@@ -54,6 +54,25 @@ namespace
     return true;
   }
 
+  // Second Life writes shape XML as encoding="US-ASCII". Qt reads that only where it is built
+  // with ICU (not on Windows), so it is read as UTF-8, which ASCII is a part of.
+  QByteArray asciiAsUtf8(const QByteArray& xml)
+  {
+    if (!xml.startsWith("<?xml")) return xml;
+    const int end = xml.indexOf("?>");
+    if (end < 0 || end > 256) return xml;
+    QByteArray declaration = xml.left(end);
+    const QByteArray lower = declaration.toLower();
+    for (const char* name : {"\"us-ascii\"", "'us-ascii'", "\"ascii\"", "'ascii'"})
+    {
+      const int at = lower.indexOf(name);
+      if (at < 0) continue;
+      declaration.replace(at, int(qstrlen(name)), "\"UTF-8\"");
+      return declaration + xml.mid(end);
+    }
+    return xml;
+  }
+
   QVector3D mul(const QVector3D& a, const QVector3D& b) { return QVector3D(a.x() * b.x(), a.y() * b.y(), a.z() * b.z()); }
 
   // a collision volume's turn in Second Life's axes (x, then y, then z)
@@ -299,7 +318,7 @@ QString applyShape(const QByteArray& xml, const QString& fileName, Profile& p)
   QHash<QString, int> volumeIndex;
   for (int i = 0; i < out.volumes.size(); i++) volumeIndex.insert(out.volumes[i].name, i);
 
-  QXmlStreamReader reader(xml);
+  QXmlStreamReader reader(asciiAsUtf8(xml));
   int elements = 0, bones = 0, volumes = 0, unknown = 0, bad = 0;
   bool rootSeen = false;
   const QString notShape = fileName + ": this is not a shape XML. Save one in the viewer with Develop > Avatar > "

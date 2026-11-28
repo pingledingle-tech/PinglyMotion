@@ -226,6 +226,14 @@ void BodyMeasureTest::badShapeFilesAreRefused()
   QVERIFY(refused("<?xml version=\"1.0\"?><!DOCTYPE x [<!ENTITY a \"aaaa\">]><linden_genepool/>", "DTD"));
   QVERIFY(refused("<linden_genepool><bone name=\"mKneeLeft\"", ""));
   QVERIFY(refused(QByteArray(AvatarProfile::MAX_SHAPE_BYTES + 1, ' '), "too big"));
+  // Second Life writes US-ASCII in the declaration; it must be read everywhere (Qt on Windows has no ICU)
+  {
+    AvatarProfile::Profile p = base;
+    QVERIFY(readShape("synthetic_stand.xml").startsWith("<?xml version=\"1.0\" encoding=\"US-ASCII\""));
+    const QString e = AvatarProfile::applyShape("<?xml version='1.0' encoding='ascii'?><linden_genepool><archetype>"
+                                                "<bone name=\"mKneeRight\" position=\"0 0 -0.5\" scale=\"1 1 1\"/></archetype></linden_genepool>", "x.xml", p);
+    QVERIFY2(e.isEmpty(), qPrintable(e));
+  }
 
   // numbers that cannot be used are skipped with a warning, the rest is read
   AvatarProfile::Profile p = base;
