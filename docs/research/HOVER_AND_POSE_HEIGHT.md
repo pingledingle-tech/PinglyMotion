@@ -117,7 +117,8 @@ What this means for WP-04 (ASSUMED, a design lesson): the same pattern fits our 
 - KNOWN: Second Life mixes animations joint by joint, and the highest priority wins for each joint. With equal priority the order can vary. A forum report says a restraint animation at priority 4 lost to an AO walk and that 5 or 6 helped (user report, not official). Source: https://wiki.secondlife.com/wiki/Animation_Priority and the forum threads linked there.
 - KNOWN (repo): `.anim` export can carry priority per joint in the code (`options.jointPriority` in `src/animexport.cpp`) but the export dialog does not use it yet. That is WP-02 task C6.
 - The owner's pose animations show these priorities in the viewer: Kne 3, Kneel up 2, Lay 2 (from screenshots).
-- Not found: the priority and joints of the owner's restraints, whether Real Restraint's Anim plugin is what overrides the poses (for example making the avatar turn while kneeling in mouselook), and anything about "sublimator".
+- MEASURED (owner's observation, 28 Nov 2026): the avatar turning around while kneeling in mouselook has to do with ground sit, not with priority alone. This fits that the HUD plays its kneeling poses in the Standing state, while a restraint or the viewer can put the avatar in the ground sit state, where Second Life treats turning differently (ASSUMED, not tested). Real Restraint's notecards have a separate `[ Sitting On Ground ]` section.
+- Not found: the priority and joints of the owner's restraints, which restraint or state starts the turning, and anything about "sublimator".
 - ASSUMED: if a restraint animation has a higher priority on hips and legs, it controls those joints. A possible way out is poses with higher priority on hips and legs and low priority on arms and hands.
 
 ## 7. Recommendations for WP-04
@@ -126,7 +127,7 @@ What this means for WP-04 (ASSUMED, a design lesson): the same pattern fits our 
 2. For new animations, let PinglyMotion suggest hover from the XML method with the contact set per pose type, and correct the suggestion against the owner's answers ("too high", "too low") in steps of 0.5 to 1 cm.
 3. Store one table line per animation with its state (stand or ground sit), and let the player apply it when the animation changes, as Real Restraint does.
 4. Record which outfit and shoes the XML was saved with.
-5. Measure the restraint priority in Second Life before choosing the priority of the AO poses.
+5. Treat the turning in mouselook as a ground sit problem first: check which state (stand or ground sit) each pose and each restraint animation uses, then measure the restraint priority in Second Life before choosing the priority of the AO poses.
 
 ## 8. Not checked
 
@@ -136,7 +137,7 @@ What this means for WP-04 (ASSUMED, a design lesson): the same pattern fits our 
 - The viewer limits `MIN_HOVER_Z` and `MAX_HOVER_Z`.
 - How often hover can be sent to the server.
 - Whether the XML numbers change within a looping animation.
-- Real Restraint's animation priorities, and "sublimator".
+- Real Restraint's animation priorities, which state starts the turning in mouselook, and "sublimator".
 
 ## 9. Thanks
 
