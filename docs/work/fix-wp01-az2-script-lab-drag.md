@@ -1,6 +1,6 @@
 Branch: fix/wp01-az2-script-lab-drag
-Status: active
-Pull request: pending
+Status: done
+Pull request: #559
 Files:
 - src/scriptlab/scriptlabpanel.h
 - src/scriptlab/scriptlabpanel.cpp

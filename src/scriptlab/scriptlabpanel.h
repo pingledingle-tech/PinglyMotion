@@ -731,7 +731,7 @@ class ScriptLabPanel : public QWidget
     bool m_stepsAsked = false;            // Help > Script Lab steps asked for them (shown in Expert mode too)
     void saveSubTabsState();
     static bool s_layoutRestoring;
-    QSize m_dockSize;                     // AZ2: the floating dock's size at its last move, to tell a drag from a resize
+    QRect m_dockRect;                     // AZ2: the dock's place at its last move or resize, to tell a drag from a resize
     // --- job UX-B
     QWidget* m_pages[PageCount] = {};
     LabPopWindow* m_popWindows[PageCount] = {};
