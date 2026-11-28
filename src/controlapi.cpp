@@ -21,6 +21,7 @@
 #include <cmath>
 
 #include "animation.h"
+#include "animcompare.h"
 #include "animcheck.h"
 #include "animexport.h"
 #include "animexportdialog.h"
@@ -93,6 +94,8 @@ namespace
      "{\"frame\":{\"type\":\"integer\",\"description\":\"Frame number, first frame is 1\"}}", "[]"},
     {"describe_motion", "Describes the movement over a frame range (default: frame 2 to the last, because Second Life does not play frame 1) in words instead of pictures: for each classic joint that moves, its main axis increasing, holding or decreasing, by how many degrees, how fast (slow, medium, fast, very fast) and from which frame; the joints in the order they start; the paths of the hands and feet (straight, arc or out and back, length, top speed); foot contact, both feet off the floor, and where the weight is; the hip's height, bob and travel; the rhythm (repeat period, beats per minute, legs and arms in opposition or together, feet alternating); the loop seam between the loop points; what changes between consecutive keys; and a one-line summary. Never changes the animation or the current frame.",
      "{\"from\":{\"type\":\"integer\",\"description\":\"First frame, first frame of the animation is 1. Default 2 (1 when the animation has only 2 frames)\"},\"to\":{\"type\":\"integer\",\"description\":\"Last frame. Default the last frame\"}}", "[]"},
+    {"compare", "Compares two versions of an animation on every frame and every joint, computed by the program, so no frame is left out: base is a file in the PinglyMotion folder (.dingle, .bvh or .avm, for example the original you saved before a change); variant is another file, or by default the animation that is open. Differences are the variant minus the base, in inches and degrees. The answer: turned (the joints whose own angles differ: largest difference as one rotation, its frame, the frames where it differs), moved (every joint whose world position differs, also when a joint above it turned: largest distance, its frame, the difference as x y z there, x the figure's left, y up, z forward), hip_position (the body's position track), by_frame (the largest move on each frame) and changed_frames (frame ranges where anything differs, so the rest is proven unchanged, in-between frames and soft transitions included), keys (key frames only one version has, and keys whose easing differs), pairs (the distance between two joints in both versions, for example [[\"lShin\",\"rShin\"]] for the knees, with each version's smallest and the largest change), notes (different lengths, speeds or loop points), same and a one-line summary. A difference counts from 0.5 degrees or 0.1 inches. joints, from and to narrow it down. Never changes the open animation or the current frame.",
+     "{\"base\":{\"type\":\"string\",\"description\":\"The version to compare against: a file in the PinglyMotion folder (.dingle, .bvh or .avm)\"},\"variant\":{\"type\":\"string\",\"description\":\"The changed version: a file in the PinglyMotion folder. Default the open animation\"},\"joints\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Only these joints. Default every joint\"},\"from\":{\"type\":\"integer\",\"description\":\"First frame, first frame is 1. Default 1\"},\"to\":{\"type\":\"integer\",\"description\":\"Last frame. Default the last frame both versions have\"},\"pairs\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"minItems\":2,\"maxItems\":2},\"description\":\"Joint pairs to measure in both versions, e.g. [[\\\"lShin\\\",\\\"rShin\\\"]]\"}}", "[\"base\"]"},
     {"joint_positions", "Gives where joints are on every frame, computed by the program: the world position [x, y, z] of each joint centre (the point it turns around: lShin is the knee, lFoot the ankle, mToeLeft the toes) on each frame from 'from' to 'to', the in-between frames the easing makes included. Inches; x is the figure's left, y up, z forward as the figure stands in the start pose; the floor is y 0. Default: every joint on every frame (frame 1 included); at most 20000 joint positions per answer, so ask for fewer joints or frames for a long clip. pairs (up to 32, for example [[\"lShin\",\"rShin\"]]) adds the distance between the two joints on each frame with the smallest and largest value and their frames (in inches and metres), for example how close the knees come when they pass; positions: false gives only the pairs. Never changes the animation or the current frame.",
      "{\"joints\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Only these joints (names from the joints command). Default every joint\"},\"from\":{\"type\":\"integer\",\"description\":\"First frame, first frame is 1. Default 1\"},\"to\":{\"type\":\"integer\",\"description\":\"Last frame. Default the last frame\"},\"pairs\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"minItems\":2,\"maxItems\":2},\"description\":\"Joint pairs to measure the distance between, e.g. [[\\\"lShin\\\",\\\"rShin\\\"]]\"},\"positions\":{\"type\":\"boolean\",\"description\":\"Default true; false gives only the pairs\"}}", "[]"},
     {"describe_body", "Describes the body in words and numbers: which figure (female or male) and which body (Ruth2 or Max) the 3D view shows, and the sizes of the skeleton in the start pose (standing straight, arms out), in inches and metres: height (floor to the top of the skull), eye, shoulder, hip joint, knee and ankle height above the floor, shoulder and hip width, upper arm, forearm, hand, whole arm, arm span, thigh, shin, foot, body and neck with head; the proportions (legs of the height, arm span of the height, shoulders of the height, thigh to shin, upper arm to forearm); plain sentences and a one-line summary. Both figures and both bodies use the same Second Life skeleton, so the sizes are the same for all of them; sizes are between joint centres, the skin adds a little. Use it to judge reach (can the hand touch the floor, how high is a seat for this figure) and to describe the body to the user. Never changes the animation.", "{}", "[]"},
@@ -109,7 +112,7 @@ namespace
      "{\"text\":{\"type\":\"string\"},\"tags\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"min_seconds\":{\"type\":\"number\"},\"max_seconds\":{\"type\":\"number\"},\"limit\":{\"type\":\"integer\"}}", "[]"},
     {"load_reference", "Opens a reference library clip by the id that find_reference gave, in PinglyMotion, like open_file. Only library files are opened, never a path you give. The file is checked against the index (size and SHA-256) first. Fails if there are unsaved changes, if the id is unknown, if the clip is not on the Second Life skeleton, or if the file is missing or changed; then nothing is changed. The library folder is read-only: change the clip and save it with save_file under a new name. Frame 1 is the reference pose, edit from frame 2. The answer is the state, plus the clip's licence and credit. Keep the credit when you pass the animation on.",
      "{\"id\":{\"type\":\"string\",\"description\":\"A clip id from find_reference\"}}", "[\"id\"]"},
-    {"lab_watch", "Script Lab Live: watches a folder of LSL scripts on this computer (for example the repository you edit), read only. path: the whole path of the folder. Whenever a .lsl file in it (or in its subfolders, up to 4 levels, hidden folders like .git skipped) is saved, PinglyMotion checks it as lsl_check does and, when it compiles, runs it as lsl_run does, about 0.3 seconds after the last write, and shows the script, its errors with line and column, the event log and the RLV state in the Script Lab panel. Read the outcome with lab_result. seconds, inputs and keep_rlv are given to every run, as in lsl_run, and so are avatars, transfers, order, seed, permissions and replies (also with linkset true); llOwnerSay(\"@...\") goes to the sandbox RLV state that rlv_state and the panel show (emptied before each run unless keep_rlv is true). The newest script is run once at once. Limits: at most 200 scripts of at most 262144 bytes, 5000 entries scanned; links that lead out of the folder are not followed; every run has lsl_run's limits. Watching another folder stops the one before. linkset true: the folder is one object (one linkset): scripts and notecards (.txt or .notecard) right in the folder, and in a subfolder named Root, are in the root prim (link 1); every other subfolder is one child prim (links 2, 3, ... in name order); a script's name is its file name without .lsl. Every saved script or notecard runs the whole folder again as one object, so llMessageLinked and link_message reach the other scripts. All scripts are checked at once; the folder runs only when every script compiles and no limit is broken (at most 32 scripts, 256 prims, 262144 bytes per file and 1048576 bytes in all, paths inside the folder up to 255 characters, names up to 63 characters, every script and notecard name used once); otherwise the result says why, with the file and prim of each problem. Every log entry names its source: prim and file next to script, or prim and source sandbox for an input. Never writes to the folder, except recipe.rlvtest and recipe.rlvresult of record and replay (see lab_replay), and never changes the animation.",
+    {"lab_watch", "Script Lab Live: watches a folder of LSL scripts on this computer (for example the repository you edit), read only. path: the whole path of the folder. Only the PinglyMotion folder (see 'folder' in state) and the folders the user added in the AI Assistant window, under \"Folders an AI may read scripts from\", and their subfolders can be watched; any other folder is refused, and only the user can add one. Whenever a .lsl file in it (or in its subfolders, up to 4 levels, hidden folders like .git skipped) is saved, PinglyMotion checks it as lsl_check does and, when it compiles, runs it as lsl_run does, about 0.3 seconds after the last write, and shows the script, its errors with line and column, the event log and the RLV state in the Script Lab panel. Read the outcome with lab_result. seconds, inputs and keep_rlv are given to every run, as in lsl_run, and so are avatars, transfers, order, seed, permissions and replies (also with linkset true); llOwnerSay(\"@...\") goes to the sandbox RLV state that rlv_state and the panel show (emptied before each run unless keep_rlv is true). The newest script is run once at once. Limits: at most 200 scripts of at most 262144 bytes, 5000 entries scanned; links that lead out of the folder are not followed; every run has lsl_run's limits. Watching another folder stops the one before. linkset true: the folder is one object (one linkset): scripts and notecards (.txt or .notecard) right in the folder, and in a subfolder named Root, are in the root prim (link 1); every other subfolder is one child prim (links 2, 3, ... in name order); a script's name is its file name without .lsl. Every saved script or notecard runs the whole folder again as one object, so llMessageLinked and link_message reach the other scripts. All scripts are checked at once; the folder runs only when every script compiles and no limit is broken (at most 32 scripts, 256 prims, 262144 bytes per file and 1048576 bytes in all, paths inside the folder up to 255 characters, names up to 63 characters, every script and notecard name used once); otherwise the result says why, with the file and prim of each problem. Every log entry names its source: prim and file next to script, or prim and source sandbox for an input. Never writes to the folder, except recipe.rlvtest and recipe.rlvresult of record and replay (see lab_replay), and never changes the animation.",
      "{\"path\":{\"type\":\"string\",\"description\":\"Whole path of the folder with the .lsl scripts\"},\"seconds\":{\"type\":\"number\",\"description\":\"Simulated seconds for every run, 0 to 3600, default 10\"},\"inputs\":{\"type\":\"array\",\"description\":\"Chat or touches for every run, as in lsl_run, at most 200\",\"items\":{\"type\":\"object\"}},\"avatars\":{\"type\":\"array\",\"description\":\"Avatars the sensors can find, at most 64: {name, key (optional), position [x,y,z], velocity [x,y,z], rotation [x,y,z,s], in_group, friend (for llIsFriend), height, online, login, logout}\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"key\":{\"type\":\"string\"},\"position\":{\"type\":\"array\",\"items\":{\"type\":\"number\"}},\"velocity\":{\"type\":\"array\",\"items\":{\"type\":\"number\"}},\"rotation\":{\"type\":\"array\",\"items\":{\"type\":\"number\"}},\"in_group\":{\"type\":\"boolean\"},\"friend\":{\"type\":\"boolean\"},\"height\":{\"type\":\"number\"},\"online\":{\"type\":\"boolean\",\"description\":\"Online at the start, default true\"},\"login\":{\"type\":\"number\",\"description\":\"Simulated second the avatar logs in, 0 to 3600\"},\"logout\":{\"type\":\"number\",\"description\":\"Simulated second the avatar logs out, 0 to 3600\"}},\"required\":[\"name\"]}},\"transfers\":{\"type\":\"array\",\"description\":\"How llTransferLindenDollars calls are answered, as in lsl_run\",\"items\":{\"type\":\"object\"}},\"order\":{\"type\":\"string\",\"enum\":[\"fixed\",\"reverse\",\"shuffle\"],\"description\":\"The order the scripts run in, as in lsl_run\"},\"seed\":{\"type\":\"integer\",\"description\":\"With order shuffle, as in lsl_run\"},\"permissions\":{\"type\":\"array\",\"description\":\"How the owner answers llRequestPermissions, as in lsl_run\",\"items\":{\"type\":\"object\"}},\"replies\":{\"type\":\"object\",\"description\":\"How the RLV viewer's replies and the dataserver replies come, as in lsl_run\"},\"relay\":{\"description\":\"The built-in RLV relay worn by the owner, as in lsl_run (job 23)\"},\"keep_rlv\":{\"type\":\"boolean\",\"description\":\"Keep the RLV restrictions held before each run (default false)\"},\"linkset\":{\"type\":\"boolean\",\"description\":\"The folder is one object: subfolders are prims and all scripts run together (default false: every script on its own)\"},\"script_memory\":{\"type\":\"integer\",\"description\":\"Run with Second Life's memory limit for each script (code estimate plus values), 1024 to 65536 bytes; a script over it stops with a Stack-Heap Collision message. Default: off\"}}", "[\"path\"]"},
     {"lab_unwatch", "Script Lab Live: stops watching the folder that lab_watch (or the panel) started. Scripts are no longer run when they change.", "{}", "[]"},
     {"lab_result", "Script Lab Live: the latest result of the watched folder: watching (true or false), folder, scripts (the .lsl files found, relative to the folder), runs (counts up by one with every run, so you can tell whether your last save was run yet: it is run about 0.3 seconds after the last write) and result: file, run, valid, errors and warnings (line, column, message, as in lsl_check), read_error when the file could not be read, and result (the lsl_run answer: log, state, stopped, stop_reason and the rest) when it compiled. file: a script path relative to the folder, for that script's latest result instead of the newest one. When the folder is watched with linkset true: linkset is true, every script's result has script, prim and link, its own errors and warnings, and the shared run of the whole folder (result) or not_run (why the folder did not run) with problems; folder_result is the whole folder's answer: linkset (object, prims with their scripts and notecards, problems, notes), check (every script's errors with file, script and prim), result or error, run and file. With linkset true also recording (true while the user records in the panel), recipe (recipe.rlvtest when the folder has one, else null) and replay (the newest replay of the recipe, which the program makes after every save, as lab_replay answers it, or null). With linkset true also improve (job 23), what the Script Lab page Improve a setup shows: ran (and not_run), weight (valid, scripts, reserved, limited, sent, received, unused and rows per script: name, prim, limit, used, sent, received, unused, ignored, stopped), replayed, compared and weight_changes (what changed since the replay before), suggestions (kind, script, file, line, text: what can be better) and can_run (one per script: script, file, prim, verdict, works, missing), log_full. The page's buttons need no command: Import a setup is lab_watch with linkset true, and Record today's behaviour is the recipe.rlvtest file you may write yourself, then lab_replay. Typical loop: edit a .lsl file on disk, call lab_result until runs goes up, read the errors or the log, fix the file, again.",
@@ -288,7 +291,7 @@ QJsonObject ControlApi::execute(const QJsonObject& request)
     {"set_figure", &ControlApi::setFigure}, {"set_camera", &ControlApi::setCamera},
     {"describe_pose", &ControlApi::describePose}, {"describe_motion", &ControlApi::describeMotion},
     {"motion_script", &ControlApi::motionScript}, {"load_motion_script", &ControlApi::loadMotionScript},
-    {"describe_body", &ControlApi::describeBody}, {"joint_positions", &ControlApi::jointPositions},
+    {"describe_body", &ControlApi::describeBody}, {"joint_positions", &ControlApi::jointPositions}, {"compare", &ControlApi::compare},
     {"check_animation", &ControlApi::checkAnimation}, {"export_anim", &ControlApi::exportAnim},
     {"find_reference", &ControlApi::findReference}, {"load_reference", &ControlApi::loadReference},
   };
@@ -300,7 +303,7 @@ QJsonObject ControlApi::execute(const QJsonObject& request)
   };
 
   const QString command = request.value("command").toString();
-  if (command.isEmpty()) return fail("Missing \"command\". Commands: state, joints, get_pose, set_pose, set_position, delete_key, keys, set_loop, set_frame, set_frame_count, set_fps, play, stop, new_animation, open_file, save_file, screenshot, set_figure, set_camera, describe_pose, describe_motion, describe_body, joint_positions, motion_script, load_motion_script, check_animation, export_anim, find_reference, load_reference, rlv_command, rlv_state, rlv_reset, lsl_check, lsl_lint, lsl_run, lsl_event, lab_watch, lab_unwatch, lab_result, lab_replay.");
+  if (command.isEmpty()) return fail("Missing \"command\". Commands: state, joints, get_pose, set_pose, set_position, delete_key, keys, set_loop, set_frame, set_frame_count, set_fps, play, stop, new_animation, open_file, save_file, screenshot, set_figure, set_camera, describe_pose, describe_motion, describe_body, joint_positions, compare, motion_script, load_motion_script, check_animation, export_anim, find_reference, load_reference, rlv_command, rlv_state, rlv_reset, lsl_check, lsl_lint, lsl_run, lsl_event, lab_watch, lab_unwatch, lab_result, lab_replay.");
   for (const auto& entry : rlvTable)
     if (command == QLatin1String(entry.name))
       return (this->*entry.handler)(request);
@@ -313,7 +316,8 @@ QJsonObject ControlApi::execute(const QJsonObject& request)
   const bool startsOne = command == QLatin1String("new_animation") || command == QLatin1String("open_file") ||
                          command == QLatin1String("load_motion_script") ||
                          command == QLatin1String("find_reference") || command == QLatin1String("load_reference");
-  if (!m_host->animation() && !startsOne) return fail("No animation is open.");
+  // compare reads two files when it is given a variant, so it checks for an open animation itself
+  if (!m_host->animation() && !startsOne && command != QLatin1String("compare")) return fail("No animation is open.");
 
   for (const auto& entry : table)
     if (command == QLatin1String(entry.name))
@@ -417,14 +421,10 @@ static void loopPoints(Animation* animation, int& loopIn, int& loopOut)
 // that key is selected), as the program plays it: a custom curve, else the stored
 // choice, else the one the ease switches of the key before and this key give.
 // The first key has no movement into it; it shows the default.
+// the easing of the movement into a key (shared with compare, src/animcompare.cpp)
 static QString easingOf(Animation* animation, BVHNode* node, int frame)
 {
-  int start = frame - 1;
-  while (start >= 0 && !node->isKeyframe(start)) start--;
-  if (start < 0) return QString::fromLatin1(Easing::technicalName(Easing::defaultPreset()));
-  if (animation->customCurve(node, start)) return QStringLiteral("custom");
-  return QString::fromLatin1(Easing::technicalName(
-    Easing::segmentPreset(animation->curve(node, start), animation->easeOut(node, start), animation->easeIn(node, frame))));
+  return AnimCompare::keyEasing(animation, node, frame);
 }
 
 // The two ease switches of the four old-style choices (the same table as
@@ -1118,6 +1118,95 @@ QJsonObject ControlApi::jointPositions(const QJsonObject& request)
   return JointPositions::measure(animation, parsed.request);
 }
 
+namespace
+{
+  // a version for compare, from the whole bytes of its file (docs/DEV.md, "Web-ready code": the
+  // reading is done by the caller), checked as the window checks a file before opening it
+  struct Version
+  {
+    std::unique_ptr<BVH> bvh;
+    std::unique_ptr<Animation> animation;
+  };
+
+  QString versionFromBytes(const QString& file, const QByteArray& data, Version& out)
+  {
+    const BVH::CheckResult check = BVH::checkFile(file, &data);
+    if (!check.ok()) return QFileInfo(file).fileName() + ": " + check.error;
+    out.bvh.reset(new BVH());
+    out.animation.reset(new Animation(out.bvh.get(), file, &data));
+    if (!out.animation->getMotion() || out.animation->getNumberOfFrames() < 1)
+      return QFileInfo(file).fileName() + ": the file has no animation that can be compared.";
+    return QString();
+  }
+}
+
+QString ControlApi::loadVersion(const QString& key, const QString& path, std::unique_ptr<BVH>& bvh, std::unique_ptr<Animation>& animation)
+{
+  const QString suffix = QFileInfo(path).suffix().toLower();
+  if (suffix != "dingle" && suffix != "bvh" && suffix != "avm")
+    return QString("\"%1\" must be a .dingle, .bvh or .avm file in the PinglyMotion folder.").arg(key);
+  QString error;
+  const QString file = resolveInWorkFolder(path, true, error);
+  if (file.isEmpty()) return error;
+  QFile in(file);
+  if (in.size() > AnimFile::MAX_FILE_BYTES) return QFileInfo(file).fileName() + ": the file is too big to be an animation.";
+  if (!in.open(QIODevice::ReadOnly)) return "Could not read " + QFileInfo(file).fileName() + ".";
+  const QByteArray data = in.read(AnimFile::MAX_FILE_BYTES + 1);
+  if (data.size() > AnimFile::MAX_FILE_BYTES) return QFileInfo(file).fileName() + ": the file is too big to be an animation.";
+  Version version;
+  error = versionFromBytes(file, data, version);
+  if (!error.isEmpty()) return error;
+  bvh = std::move(version.bvh);
+  animation = std::move(version.animation);
+  return QString();
+}
+
+QJsonObject ControlApi::compare(const QJsonObject& request)
+{
+  if (!request.value("base").isString() || request.value("base").toString().isEmpty())
+    return fail("Missing \"base\": the file name of the version to compare against, for example walk-original.dingle.");
+  if (request.contains("variant") && (!request.value("variant").isString() || request.value("variant").toString().isEmpty()))
+    return fail("\"variant\" must be a file name in the PinglyMotion folder; leave it out to compare with the open animation.");
+
+  std::unique_ptr<BVH> baseBvh, variantBvh;
+  std::unique_ptr<Animation> baseAnimation, variantAnimation;
+  QString error = loadVersion("base", request.value("base").toString(), baseBvh, baseAnimation);
+  if (!error.isEmpty()) return fail(error);
+  AnimCompare::Options options;
+  options.baseName = QFileInfo(request.value("base").toString()).fileName();
+  Animation* variant = m_host->animation();
+  if (request.contains("variant"))
+  {
+    error = loadVersion("variant", request.value("variant").toString(), variantBvh, variantAnimation);
+    if (!error.isEmpty()) return fail(error);
+    variant = variantAnimation.get();
+    options.variantName = QFileInfo(request.value("variant").toString()).fileName();
+  }
+  else
+  {
+    if (!variant) return fail("No animation is open. Open the changed version, or give it as \"variant\".");
+    options.variantName = m_host->fileName().isEmpty() ? QStringLiteral("the open animation")
+                                                       : "the open animation (" + QFileInfo(m_host->fileName()).fileName() + ")";
+  }
+
+  const int common = std::min(baseAnimation->getNumberOfFrames(), variant->getNumberOfFrames());
+  error = JointPositions::parseRange(request, common, options.from, options.to);
+  if (!error.isEmpty()) return fail(error + " Both versions have that many frames.");
+  if (request.contains("joints"))
+  {
+    error = JointPositions::parseJoints(variant, request.value("joints"), options.joints);
+    if (!error.isEmpty()) return fail(error);
+  }
+  if (request.contains("pairs"))
+  {
+    QList<QPair<BVHNode*, BVHNode*>> pairs;
+    error = JointPositions::parsePairs(variant, request.value("pairs"), pairs);
+    if (!error.isEmpty()) return fail(error);
+    for (const auto& pair : pairs) options.pairs << qMakePair(pair.first->name(), pair.second->name());
+  }
+  return AnimCompare::compare(baseAnimation.get(), variant, options);
+}
+
 QJsonObject ControlApi::motionScript(const QJsonObject& request)
 {
   QStringList only;
@@ -1681,13 +1770,28 @@ QJsonObject ControlApi::loadReference(const QJsonObject& request)
   const bool readOk = input.error() == QFileDevice::NoError;
   input.close();
   if (!readOk || data.size() > REFERENCE_MAX_CLIP_BYTES) return fail("The clip's file could not be read.");
-  const QByteArray sha256 = QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex();
-  if (found->sha256.isEmpty() || QString::fromLatin1(sha256) != found->sha256 ||
-      (found->bytes >= 0 && data.size() != found->bytes))
+  auto matchesIndex = [found](const QByteArray& bytes) {
+    const QByteArray sha256 = QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex();
+    return !found->sha256.isEmpty() && QString::fromLatin1(sha256) == found->sha256 &&
+           (found->bytes < 0 || bytes.size() == found->bytes);
+  };
+  // A Windows checkout with core.autocrlf (git's default there, and the release build's Windows
+  // runner) gives every clip CRLF line ends, which changes its size and SHA-256, so every clip was
+  // refused (WP-02, task A3). .gitattributes keeps library/ byte for byte from now on; a clip that
+  // still has CRLF ends is accepted only when, with every CRLF turned back into LF, it is exactly the
+  // file the index names, and those LF bytes are what is opened.
+  QByteArray checked = data;
+  if (!matchesIndex(checked) && data.contains("\r\n"))
+  {
+    QByteArray lf = data;
+    lf.replace("\r\n", "\n");
+    if (matchesIndex(lf)) checked = lf;
+  }
+  if (!matchesIndex(checked))
     return fail("The clip's file does not match the library index (changed or damaged), so it was not opened.");
 
   if (m_host->unsavedChanges()) return fail("There are unsaved changes. Save with save_file first, or ask the user to save or close them in PinglyMotion.");
-  if (!m_host->openFileData(file, data, error)) return fail(error);
+  if (!m_host->openFileData(file, checked, error)) return fail(error);
 
   QJsonObject answer = state(QJsonObject());
   answer["reference"] = QJsonObject{{"id", found->id}, {"name", clip(found->name, 80)}, {"licence", clip(found->licence, 200)}, {"credit", clip(found->credit, 400)}};
@@ -1770,6 +1874,11 @@ QJsonObject ControlApi::labWatch(const QJsonObject& request)
     if (!known.contains(it.key()))
       return fail("lab_watch: unknown option \"" + it.key().left(40) + "\". Options: " + known.mid(1).join(", ") + ".");
   if (!request.value("path").isString()) return fail("lab_watch needs \"path\": the whole path of the folder with the .lsl scripts.");
+  // only the PinglyMotion folder and the folders the user added in the AI Assistant window (WP-03);
+  // relative and network paths fall through to the watcher's own answers, which refuse them too
+  const QString path = request.value("path").toString();
+  if (QDir::isAbsolutePath(path) && !path.startsWith("\\\\") && !path.startsWith("//"))
+    if (!insideAllowedFolder(path, QStringList{m_workFolder} + m_aiReadFolders)) return fail(notAllowedMessage());
   // every option but path is a run option, given to every run (LabWatcher checks it as lsl_run does)
   QJsonObject options;
   for (const QString& key : known.mid(2))
@@ -1786,6 +1895,44 @@ QJsonObject ControlApi::labWatch(const QJsonObject& request)
   answer["result"] = last.isEmpty() ? QJsonValue() : QJsonValue(last);
   if (m_lab.scripts().isEmpty()) answer["note"] = "No .lsl file in the folder yet. Save one there and call lab_result.";
   return answer;
+}
+
+QString ControlApi::notAllowedMessage()
+{
+  return QStringLiteral("This folder is not on your list. Add it in the AI Assistant window, under \"Folders an AI may read scripts from\", and try again.");
+}
+
+bool ControlApi::insideAllowedFolder(const QString& path, const QStringList& allowed)
+{
+#ifdef Q_OS_WIN
+  const Qt::CaseSensitivity cs = Qt::CaseInsensitive;
+#else
+  const Qt::CaseSensitivity cs = Qt::CaseSensitive;
+#endif
+  auto inside = [cs](const QString& folder, const QString& candidate)
+  {
+    if (folder.isEmpty() || candidate.isEmpty()) return false;
+    const QString root = folder.endsWith('/') ? folder : folder + '/';
+    return candidate.compare(folder, cs) == 0 || candidate.startsWith(root, cs);
+  };
+  if (path.isEmpty() || !QDir::isAbsolutePath(path)) return false;
+  for (const QChar c : path)
+    if (c.unicode() < 0x20 || c.unicode() == 0x7f) return false;
+  // by the text alone first ("..", "." and separators made clean), so a path outside every
+  // allowed folder is refused before the file system is asked anything (issue 244)
+  const QString text = QDir::cleanPath(QDir::fromNativeSeparators(path));
+  for (const QString& entry : allowed)
+  {
+    if (entry.isEmpty() || !QDir::isAbsolutePath(entry)) continue;
+    const QString folder = QDir::cleanPath(QDir::fromNativeSeparators(entry));
+    if (!inside(folder, text)) continue;
+    // then with links resolved: a link inside the folder that leads out of it does not count
+    const QString realPath = QFileInfo(text).canonicalFilePath();
+    if (realPath.isEmpty()) return true;   // not there (yet): the watcher says so
+    const QString realFolder = QFileInfo(folder).canonicalFilePath();
+    if (inside(realFolder, realPath)) return true;
+  }
+  return false;
 }
 
 QJsonObject ControlApi::labUnwatch(const QJsonObject& request)

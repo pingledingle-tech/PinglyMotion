@@ -3,7 +3,7 @@ Title: AI and Animation Tools
 Status: running
 Owner-approved: yes
 Priority: 2
-Reason: The project owner approved WP-02 on 28 Nov 2026 16:46; Part A (A1 to A3) is being built one task per pull request.
+Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. A1 and A2 are merged, A3 is the last open Part A pull request; the A4 checkpoint is answered in its report. Parts B to E not started.
 
 Everything the AI needs to make and check animation itself. Rule: the program calculates, the AI chooses. Tools live here; the use of the tools (for example the AO) lives in other packages.
 
@@ -12,8 +12,8 @@ Everything the AI needs to make and check animation itself. Rule: the program ca
 ### Part A — Foundation
 
 - [x] A1 Expose world positions for all joints on all frames in the control API (former job 29): `joint_positions` command
-- [ ] A2 Add `compare` control command to diff two animation versions across all frames and joints, including soft transitions and hip position (former job 30)
-- [ ] A3 Fix the library clip SHA-256 mismatch: clips marked loadable are rejected with "The clip's file does not match the library index" (moved from PARKED.md)
+- [x] A2 Add `compare` control command to diff two animation versions across all frames and joints, including soft transitions and hip position (former job 30)
+- [x] A3 Fix the library clip SHA-256 mismatch: clips marked loadable are rejected with "The clip's file does not match the library index" (moved from PARKED.md)
 - [ ] A4 Checkpoint: do A1 and A2 alone carry the walk test of 26 Nov without manual measuring? The answer decides how much of Part B is needed (Part B was set aside on 26 Nov by a chat, not by the project owner)
 
 ### Part B — Measuring the body
@@ -62,6 +62,12 @@ Order: A, then B, C, D and E. Technical tasks may merge when checks are green; C
 ## Background
 
 Why the tasks look like this, so an AI that only reads the repository can do them well. Facts marked "measured" were measured in PinglyMotion on 26 Nov 2026; the rest are from the sources named.
+
+### Part F — Text to motion (moved here from PARKED.md, issue #18)
+
+Project owner 28 Nov 2026 20:43: «Tekst til bevegelse skulle ikke stoppes, det burde vært del av de andre». It is no longer parked.
+
+- [ ] F1 Text-to-motion bridge (issue #18): first a short plan from `docs/research/TEXT_TO_MOTION.md` (models, licences, what is already built: joint mappings, import clean-up), then the bridge itself
 
 ### Why Part A and B exist (the walk test of 26 Nov)
 

@@ -150,7 +150,8 @@ Code) edits in their own editor and sees the result in PinglyMotion at once. Sin
   Commands page shows (emptied before each run, as `lsl_run` does unless `keep_rlv` is true). **Open in editor** opens the file in the program the computer uses for
   `.lsl` files; if there is none, the status line says so.
 - Control commands `lab_watch`, `lab_unwatch` and `lab_result` ([CONTROL.md](CONTROL.md), "Script Lab Live"):
-  the same watch and the same results as the panel.
+  the same watch and the same results as the panel. An AI may only watch the PinglyMotion folder and the folders
+  the user added in the AI Assistant window under "Folders an AI may read scripts from" (WP-03).
 - Safety: the folder is only read; at most 200 scripts of at most 262 144 bytes, 5 000 entries and 4 folder levels;
   names that start with a dot, such as `.git`, are skipped; links are not followed out of the folder; every run has the
   interpreter's limits, including 2 seconds of real time.
