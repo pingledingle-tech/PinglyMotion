@@ -23,6 +23,15 @@
 
 #include <QNetworkAccessManager>
 #include <QObject>
+#include <QPointer>
+
+#include "releaseinfo.h"
+#include "updateinstall.h"
+
+class QProgressDialog;
+class UpdateInstaller;
+
+#include "releaseinfo.h"
 
 class UpdateCheckResults
 {
@@ -54,6 +63,9 @@ class UpdateChecker : public QObject
 
     bool hasNews();
 
+    // the newest release the last check found newer than this program (version empty if none)
+    const ReleaseInfo::Release& newestRelease() const { return m_newestRelease; }
+
   signals:
     void updateCheckFinished();
 
@@ -63,6 +75,8 @@ class UpdateChecker : public QObject
 
   private slots:
     void replyFinished(QNetworkReply* reply);
+    void installerReady(const QString& version);
+    void installerFailed(const QString& reason);
 
   private:
     UpdateCheckResults processUpdates(const QByteArray& updates);
@@ -77,12 +91,17 @@ class UpdateChecker : public QObject
     bool tryWriteCurrentVersion();
 
     bool execDialog(DialogType dialogType);
+    void startInstall(const UpdateInstall::Plan& plan, const UpdateInstall::Target& target);
+
+    UpdateInstaller* m_installer = nullptr;
+    QPointer<QProgressDialog> m_progress;
 
     QScopedPointer<QNetworkAccessManager> m_networkAccessManager;
 
     QWidget* m_parentWidget;
 
     QString m_news;
+    ReleaseInfo::Release m_newestRelease;
 
     const QString m_url;
     const QString m_newsFilePath;

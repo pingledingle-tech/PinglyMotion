@@ -42,6 +42,10 @@
         <source>Last Checked: %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Offer to download and install updates</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AiAssistant</name>
@@ -8468,6 +8472,58 @@ Try a BVH file for a person with arms and legs.</source>
         <source>The downloaded file&apos;s checksum does not match. It may be damaged or changed.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>PinglyMotion is not in its own folder from the download, so it cannot update itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PinglyMotion&apos;s folder cannot be changed with your user rights.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only the AppImage of PinglyMotion can update itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The AppImage&apos;s folder cannot be changed with your user rights.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This version of PinglyMotion cannot update itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Installing updates from PinglyMotion is turned off in Help, About.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This release is not signed, so it can only be downloaded by hand.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description is for version %1, not for version %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This update has no file for your system.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The release does not have the file the update description names.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file to replace is missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update could not be copied next to PinglyMotion.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PinglyMotion could not be replaced. The old version is kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RetargetDialog</name>
@@ -9866,6 +9922,30 @@ Error: %2</source>
         <source>The example could not be read.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Each box is a part of your object. Each arrow is a message from one part to another.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Example: the arrow from Root to Collar says link message 7002: lock.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Root told Collar to lock, using the number 7002.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A channel is a number scripts talk on, like a radio channel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only scripts that listen on that channel hear the message.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An arrow with a cross reached nobody. It says why.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ScriptLabSection</name>
@@ -10654,6 +10734,60 @@ Click to turn them on or off.</source>
     </message>
 </context>
 <context>
+    <name>UpdateChecker</name>
+    <message>
+        <source>Downloading version %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version %1 is downloaded and its signature is checked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is installed when PinglyMotion closes. Your work is not changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close and update now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When I close PinglyMotion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update was not installed. Your PinglyMotion is unchanged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UpdateInstaller</name>
+    <message>
+        <source>The update could not be saved on this PC.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The download was larger than the update description says.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The download was stopped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update could not be downloaded. Check the internet connection and try again later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>UpdateNotificationDialog</name>
     <message>
         <source>Update</source>
@@ -10665,6 +10799,30 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Check for updates automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What&apos;s new</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version %1 is available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the download page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PinglyMotion downloads the new version, checks its signature, and installs it when PinglyMotion closes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Later</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

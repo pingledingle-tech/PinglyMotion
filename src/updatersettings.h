@@ -32,6 +32,9 @@ class UpdaterSettings
     static void setLastSuccessfulCheck(const QString& checkDateTime);
     static bool hasAutomaticUpdates();
     static void setHasAutomaticUpdates(bool on);
+    // offer to download and install a new version (always after asking; on by default)
+    static bool installUpdates();
+    static void setInstallUpdates(bool on);
     static const QString greatestInstalledVersion();
     static void setGreatestInstalledVersion(const QString& version);
 
@@ -48,6 +51,8 @@ class UpdaterSettings
     static const QString m_lastSuccessfulCheckKey;
     static bool m_hasAutomaticUpdates;
     static const QString m_hasAutomaticUpdatesKey;
+    static bool m_installUpdates;
+    static const QString m_installUpdatesKey;
     static QString m_greatestInstalledVersion;
     static const QString m_greatestInstalledVersionKey;
 };

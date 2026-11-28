@@ -23,6 +23,7 @@ SET (PINGLYMOTION_CORE_SRC animation.cpp
               settings.cpp
               textsize.cpp
               translation.cpp
+              updateinstall.cpp
               updateverify.cpp
               usersettings.cpp
               versionnumber.cpp)
@@ -176,6 +177,7 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               scene.cpp
               skinrenderer.cpp
               updatechecker.cpp
+              updateinstaller.cpp
               updatenotificationdialog.cpp
               updatersettings.cpp
               usersettingsdialog.cpp

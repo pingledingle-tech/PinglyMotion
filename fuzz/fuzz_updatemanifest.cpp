@@ -5,6 +5,8 @@
  * to UpdateVerify::verifyManifest(). It must never crash; an accepted manifest
  * must keep the limits in updateverify.h; and no bytes may ever pass the
  * signature check without the private key (the key below has none).
+ * The same bytes also go to ReleaseInfo::newestRelease() (GitHub's answer to
+ * the update check): only this project's download addresses may come out.
  *
  * Licensed under the GNU General Public License version 2 or later.
  */
@@ -13,6 +15,7 @@
 
 #include <QSet>
 
+#include "releaseinfo.h"
 #include "updateverify.h"
 
 static void check(bool ok)
@@ -55,5 +58,17 @@ extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data, size_t size)
     check(!signedResult.ok());
   }
   UpdateVerify::decodeSignature(bytes);
+
+  const std::optional<ReleaseInfo::Release> release = ReleaseInfo::newestRelease(bytes);
+  if (release)
+  {
+    check(UpdateVerify::isReleaseVersion(release->version));
+    check(release->notes.size() <= ReleaseInfo::MAX_NOTES_CHARS);
+    for (auto it = release->assets.constBegin(); it != release->assets.constEnd(); ++it)
+    {
+      check(it.value().startsWith(ReleaseInfo::downloadPrefix()));
+      check(!it.key().contains('/') && !it.value().contains(".."));
+    }
+  }
   return 0;
 }

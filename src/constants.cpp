@@ -27,6 +27,7 @@
 #include <QString>
 #include <QStringList>
 
+#include "updateverify.h"
 #include "versionnumber.h"
 
 #include "buildinfo.h"
@@ -113,6 +114,13 @@ const VersionNumber& Constants::versionNumber()
 const QString Constants::versionNumberString()
 {
   return m_versionNumber.toString();
+}
+
+QString Constants::releaseVersion()
+{
+  const QString release = QStringLiteral(PINGLYMOTION_RELEASE_VERSION);
+  if (UpdateVerify::isReleaseVersion(release)) return release;
+  return versionNumberString();
 }
 
 const QString Constants::buildNumber()
