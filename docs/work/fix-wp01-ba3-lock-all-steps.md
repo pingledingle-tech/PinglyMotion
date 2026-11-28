@@ -1,6 +1,6 @@
 Branch: fix/wp01-ba3-lock-all-steps
 Status: done
-Pull request: pending
+Pull request: #567
 Files:
 - src/scriptlab/scriptlabpanel.h
 - src/scriptlab/scriptlabpanelbeginner.cpp
