@@ -1,6 +1,6 @@
 Branch: ci/wp03-build-filter
 Status: active
-Pull request: pending
+Pull request: #548
 Files:
 - tools/ci/changes.py
 - tests/test_ci_changes.py
