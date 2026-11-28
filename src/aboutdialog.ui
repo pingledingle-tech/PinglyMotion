@@ -68,6 +68,12 @@
         <property name="checked"><bool>true</bool></property>
        </widget>
       </item>
+      <item>
+       <widget class="QCheckBox" name="installUpdatesCheckBox">
+        <property name="text"><string>Offer to download and install updates</string></property>
+        <property name="checked"><bool>true</bool></property>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>
