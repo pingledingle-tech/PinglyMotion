@@ -1,6 +1,6 @@
 Branch: feat/update-verify
 Status: active
-Pull request: pending
+Pull request: #555
 Files:
 - src/updateverify.*
 - src/CMakeLists.txt
