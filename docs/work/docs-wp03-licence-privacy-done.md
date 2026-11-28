@@ -1,6 +1,6 @@
 Branch: docs/wp03-licence-privacy-done
 Status: active
-Pull request: pending
+Pull request: #542
 Files:
 - docs/packages/WP-03-audit-release-cleanup.md
 - docs/STATUS.md
