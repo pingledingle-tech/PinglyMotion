@@ -1,6 +1,6 @@
 Branch: fix/dingle-roundtrip-text-float
-Status: active
-Pull request: pending
+Status: done
+Pull request: #571
 Files:
 - src/dingle.cpp
 - tests/dingle/tst_dingle.cpp
