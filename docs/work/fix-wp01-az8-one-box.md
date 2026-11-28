@@ -1,6 +1,6 @@
 Branch: fix/wp01-az8-one-box
 Status: done
-Pull request: pending
+Pull request: #565
 Files:
 - examples/objects/First_colour/example.json
 - docs/EXAMPLES.md
