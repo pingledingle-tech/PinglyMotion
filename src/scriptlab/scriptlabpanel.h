@@ -851,6 +851,10 @@ class ScriptLabPanel : public QWidget
     void buildTips();
     void refreshTips();
     void refreshSteps();
+    // WP-01 BA3: the prop of the example that a Touch step touches (its HUD, or its only prop); empty when none
+    QString stepTouchTarget() const;
+    // WP-01 BA3: the menu over the 3D view is open and has this button
+    bool menuHasButton(const QString& button) const;
     void updateWorkLayout();
     void chooseNewFolder();
     SceneHooks m_hooks;

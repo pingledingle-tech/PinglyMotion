@@ -57,7 +57,7 @@
     {
       "id": "EXTIMER-06",
       "part": "step",
-      "text": "Open Send input, low on Live scripts, and press Touch.",
+      "text": "Press Touch, or click the ring in the 3D view.",
       "control": "Touch"
     },
     {

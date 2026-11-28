@@ -9730,6 +9730,18 @@ Error: %2</source>
         <source>Stops watching the example project, takes its props out of the scene and moves its folder to the bin. Asks first.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The example could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Watch the folder and Show effects first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Touch the plate first. The menu opens over the 3D view.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ScriptLabSection</name>

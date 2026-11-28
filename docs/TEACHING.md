@@ -445,8 +445,10 @@ Texts drawn in `docs/mockup/index.html` (the project owner, 24 Nov 2026, 11:48: 
 | LABTWO-27 | 6 Reason | Show what can be better is greyed, as its tip | Record today's behaviour first, so you can see that nothing breaks. | draft | Mockup 2 (pull request 456), proposal |
 | LABTWO-28 | 6 Reason | Record today's behaviour is greyed, as its tip | Import a setup first. | draft | Mockup 2 (pull request 456), proposal |
 | LABTWO-37 | 4 What to do next | Status line after Make example project | Example project made: First colour. The box turns red. | draft | Mockup 2 (pull request 456), proposal |
-| LABTWO-38 | 4 What to do next | Status line after the Gear set example is opened | Watching Gear_set. Click the flat box beside the figure. | draft | Mockup 2 (pull request 456), proposal |
+| LABTWO-38 | 4 What to do next | Status line after the Gear set example is opened | Watching Gear_set. Click the thin plate Root beside the figure. A menu with Lock all opens. | draft | Mockup 2 (pull request 456), proposal |
 | LABTWO-39 | Script Lab | Steps card: the button after the last step of First colour | Next example: Gear set | draft | Mockup 2 (pull request 456), proposal |
+| STEPS-01 | 4 What to do next | Steps card: the reason under the Touch step until the folder is watched and the effects are shown | Press Watch the folder and Show effects first. | in the program (WP-01 BA3, 28 Nov 2026) | WP-01 BA3 |
+| STEPS-02 | 4 What to do next | Steps card: the reason under a menu button step (Lock all, Free all, Red) until the menu is open | Touch the plate first. The menu opens over the 3D view. | in the program (WP-01 BA3, 28 Nov 2026) | WP-01 BA3 |
 | LABTWO-40 | Script Lab | Player row: an open menu; the program puts in its message and the part | Menu open: %1 (%2) | draft | Mockup 2 (pull request 456), proposal |
 | LABTWO-41 | Script Lab | Player row: what a part said last; the program puts in the part and the line | %1 said: %2 | draft | Mockup 2 (pull request 456), proposal |
 | LABTWO-42 | Script Lab | Player row: a part's colour; the program puts in the part and the colour | %1 is %2. | draft | Mockup 2 (pull request 456), proposal |

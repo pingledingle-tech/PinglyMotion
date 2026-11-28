@@ -378,11 +378,13 @@ void ScriptLabPanel::refreshMenuBox()
   {
     m_menuKey = key;
     m_menuBox->hide();
+    refreshSteps();   // WP-01 BA3: the steps that press a menu button follow the menu
     return;
   }
   if (key == m_menuKey && m_menuBox->isVisible()) return;
   m_menuKey = key;
   m_menuBox->showDialog(dialog, m_menuAnchor);
+  refreshSteps();
 }
 
 bool ScriptLabPanel::answerMenu(const QString& button)
@@ -390,6 +392,7 @@ bool ScriptLabPanel::answerMenu(const QString& button)
   if (!m_watcher) return false;
   m_menuDone = m_menuKey;
   if (m_menuBox) m_menuBox->hide();
+  refreshSteps();
   const LabWatcher::Result result = m_watcher->answerDialog(button);
   if (!result.ok())
   {

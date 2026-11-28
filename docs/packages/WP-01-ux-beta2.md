@@ -29,4 +29,4 @@ Reason: The project owner approved the start on 28 Nov 2026 14:07 Oslo: «kjør 
 - [ ] AZ2: the Script Lab window can be dragged, but the panel does not follow
 - [ ] AZ8: only one box shows, and the name "box" feels illogical
 - [ ] BA2: unsure how the channel map works; wants an example or a better manual
-- [ ] BA3: did not understand "flat box" and found no "Lock all"
+- [x] BA3: did not understand "flat box" and found no "Lock all" (guides say "thin square plate"; the steps Touch and Lock all now work from the steps card)
