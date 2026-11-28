@@ -21,6 +21,7 @@
 #include <cmath>
 
 #include "animation.h"
+#include "animcompare.h"
 #include "animcheck.h"
 #include "animexport.h"
 #include "animexportdialog.h"
@@ -93,6 +94,8 @@ namespace
      "{\"frame\":{\"type\":\"integer\",\"description\":\"Frame number, first frame is 1\"}}", "[]"},
     {"describe_motion", "Describes the movement over a frame range (default: frame 2 to the last, because Second Life does not play frame 1) in words instead of pictures: for each classic joint that moves, its main axis increasing, holding or decreasing, by how many degrees, how fast (slow, medium, fast, very fast) and from which frame; the joints in the order they start; the paths of the hands and feet (straight, arc or out and back, length, top speed); foot contact, both feet off the floor, and where the weight is; the hip's height, bob and travel; the rhythm (repeat period, beats per minute, legs and arms in opposition or together, feet alternating); the loop seam between the loop points; what changes between consecutive keys; and a one-line summary. Never changes the animation or the current frame.",
      "{\"from\":{\"type\":\"integer\",\"description\":\"First frame, first frame of the animation is 1. Default 2 (1 when the animation has only 2 frames)\"},\"to\":{\"type\":\"integer\",\"description\":\"Last frame. Default the last frame\"}}", "[]"},
+    {"compare", "Compares two versions of an animation on every frame and every joint, computed by the program, so no frame is left out: base is a file in the PinglyMotion folder (.dingle, .bvh or .avm, for example the original you saved before a change); variant is another file, or by default the animation that is open. Differences are the variant minus the base, in inches and degrees. The answer: turned (the joints whose own angles differ: largest difference as one rotation, its frame, the frames where it differs), moved (every joint whose world position differs, also when a joint above it turned: largest distance, its frame, the difference as x y z there, x the figure's left, y up, z forward), hip_position (the body's position track), by_frame (the largest move on each frame) and changed_frames (frame ranges where anything differs, so the rest is proven unchanged, in-between frames and soft transitions included), keys (key frames only one version has, and keys whose easing differs), pairs (the distance between two joints in both versions, for example [[\"lShin\",\"rShin\"]] for the knees, with each version's smallest and the largest change), notes (different lengths, speeds or loop points), same and a one-line summary. A difference counts from 0.5 degrees or 0.1 inches. joints, from and to narrow it down. Never changes the open animation or the current frame.",
+     "{\"base\":{\"type\":\"string\",\"description\":\"The version to compare against: a file in the PinglyMotion folder (.dingle, .bvh or .avm)\"},\"variant\":{\"type\":\"string\",\"description\":\"The changed version: a file in the PinglyMotion folder. Default the open animation\"},\"joints\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Only these joints. Default every joint\"},\"from\":{\"type\":\"integer\",\"description\":\"First frame, first frame is 1. Default 1\"},\"to\":{\"type\":\"integer\",\"description\":\"Last frame. Default the last frame both versions have\"},\"pairs\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"minItems\":2,\"maxItems\":2},\"description\":\"Joint pairs to measure in both versions, e.g. [[\\\"lShin\\\",\\\"rShin\\\"]]\"}}", "[\"base\"]"},
     {"joint_positions", "Gives where joints are on every frame, computed by the program: the world position [x, y, z] of each joint centre (the point it turns around: lShin is the knee, lFoot the ankle, mToeLeft the toes) on each frame from 'from' to 'to', the in-between frames the easing makes included. Inches; x is the figure's left, y up, z forward as the figure stands in the start pose; the floor is y 0. Default: every joint on every frame (frame 1 included); at most 20000 joint positions per answer, so ask for fewer joints or frames for a long clip. pairs (up to 32, for example [[\"lShin\",\"rShin\"]]) adds the distance between the two joints on each frame with the smallest and largest value and their frames (in inches and metres), for example how close the knees come when they pass; positions: false gives only the pairs. Never changes the animation or the current frame.",
      "{\"joints\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Only these joints (names from the joints command). Default every joint\"},\"from\":{\"type\":\"integer\",\"description\":\"First frame, first frame is 1. Default 1\"},\"to\":{\"type\":\"integer\",\"description\":\"Last frame. Default the last frame\"},\"pairs\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"minItems\":2,\"maxItems\":2},\"description\":\"Joint pairs to measure the distance between, e.g. [[\\\"lShin\\\",\\\"rShin\\\"]]\"},\"positions\":{\"type\":\"boolean\",\"description\":\"Default true; false gives only the pairs\"}}", "[]"},
     {"describe_body", "Describes the body in words and numbers: which figure (female or male) and which body (Ruth2 or Max) the 3D view shows, and the sizes of the skeleton in the start pose (standing straight, arms out), in inches and metres: height (floor to the top of the skull), eye, shoulder, hip joint, knee and ankle height above the floor, shoulder and hip width, upper arm, forearm, hand, whole arm, arm span, thigh, shin, foot, body and neck with head; the proportions (legs of the height, arm span of the height, shoulders of the height, thigh to shin, upper arm to forearm); plain sentences and a one-line summary. Both figures and both bodies use the same Second Life skeleton, so the sizes are the same for all of them; sizes are between joint centres, the skin adds a little. Use it to judge reach (can the hand touch the floor, how high is a seat for this figure) and to describe the body to the user. Never changes the animation.", "{}", "[]"},
@@ -288,7 +291,7 @@ QJsonObject ControlApi::execute(const QJsonObject& request)
     {"set_figure", &ControlApi::setFigure}, {"set_camera", &ControlApi::setCamera},
     {"describe_pose", &ControlApi::describePose}, {"describe_motion", &ControlApi::describeMotion},
     {"motion_script", &ControlApi::motionScript}, {"load_motion_script", &ControlApi::loadMotionScript},
-    {"describe_body", &ControlApi::describeBody}, {"joint_positions", &ControlApi::jointPositions},
+    {"describe_body", &ControlApi::describeBody}, {"joint_positions", &ControlApi::jointPositions}, {"compare", &ControlApi::compare},
     {"check_animation", &ControlApi::checkAnimation}, {"export_anim", &ControlApi::exportAnim},
     {"find_reference", &ControlApi::findReference}, {"load_reference", &ControlApi::loadReference},
   };
@@ -300,7 +303,7 @@ QJsonObject ControlApi::execute(const QJsonObject& request)
   };
 
   const QString command = request.value("command").toString();
-  if (command.isEmpty()) return fail("Missing \"command\". Commands: state, joints, get_pose, set_pose, set_position, delete_key, keys, set_loop, set_frame, set_frame_count, set_fps, play, stop, new_animation, open_file, save_file, screenshot, set_figure, set_camera, describe_pose, describe_motion, describe_body, joint_positions, motion_script, load_motion_script, check_animation, export_anim, find_reference, load_reference, rlv_command, rlv_state, rlv_reset, lsl_check, lsl_lint, lsl_run, lsl_event, lab_watch, lab_unwatch, lab_result, lab_replay.");
+  if (command.isEmpty()) return fail("Missing \"command\". Commands: state, joints, get_pose, set_pose, set_position, delete_key, keys, set_loop, set_frame, set_frame_count, set_fps, play, stop, new_animation, open_file, save_file, screenshot, set_figure, set_camera, describe_pose, describe_motion, describe_body, joint_positions, compare, motion_script, load_motion_script, check_animation, export_anim, find_reference, load_reference, rlv_command, rlv_state, rlv_reset, lsl_check, lsl_lint, lsl_run, lsl_event, lab_watch, lab_unwatch, lab_result, lab_replay.");
   for (const auto& entry : rlvTable)
     if (command == QLatin1String(entry.name))
       return (this->*entry.handler)(request);
@@ -313,7 +316,8 @@ QJsonObject ControlApi::execute(const QJsonObject& request)
   const bool startsOne = command == QLatin1String("new_animation") || command == QLatin1String("open_file") ||
                          command == QLatin1String("load_motion_script") ||
                          command == QLatin1String("find_reference") || command == QLatin1String("load_reference");
-  if (!m_host->animation() && !startsOne) return fail("No animation is open.");
+  // compare reads two files when it is given a variant, so it checks for an open animation itself
+  if (!m_host->animation() && !startsOne && command != QLatin1String("compare")) return fail("No animation is open.");
 
   for (const auto& entry : table)
     if (command == QLatin1String(entry.name))
@@ -417,14 +421,10 @@ static void loopPoints(Animation* animation, int& loopIn, int& loopOut)
 // that key is selected), as the program plays it: a custom curve, else the stored
 // choice, else the one the ease switches of the key before and this key give.
 // The first key has no movement into it; it shows the default.
+// the easing of the movement into a key (shared with compare, src/animcompare.cpp)
 static QString easingOf(Animation* animation, BVHNode* node, int frame)
 {
-  int start = frame - 1;
-  while (start >= 0 && !node->isKeyframe(start)) start--;
-  if (start < 0) return QString::fromLatin1(Easing::technicalName(Easing::defaultPreset()));
-  if (animation->customCurve(node, start)) return QStringLiteral("custom");
-  return QString::fromLatin1(Easing::technicalName(
-    Easing::segmentPreset(animation->curve(node, start), animation->easeOut(node, start), animation->easeIn(node, frame))));
+  return AnimCompare::keyEasing(animation, node, frame);
 }
 
 // The two ease switches of the four old-style choices (the same table as
@@ -1116,6 +1116,95 @@ QJsonObject ControlApi::jointPositions(const QJsonObject& request)
   const JointPositions::Parsed parsed = JointPositions::parse(animation, request);
   if (!parsed.ok()) return fail(parsed.error);
   return JointPositions::measure(animation, parsed.request);
+}
+
+namespace
+{
+  // a version for compare, from the whole bytes of its file (docs/DEV.md, "Web-ready code": the
+  // reading is done by the caller), checked as the window checks a file before opening it
+  struct Version
+  {
+    std::unique_ptr<BVH> bvh;
+    std::unique_ptr<Animation> animation;
+  };
+
+  QString versionFromBytes(const QString& file, const QByteArray& data, Version& out)
+  {
+    const BVH::CheckResult check = BVH::checkFile(file, &data);
+    if (!check.ok()) return QFileInfo(file).fileName() + ": " + check.error;
+    out.bvh.reset(new BVH());
+    out.animation.reset(new Animation(out.bvh.get(), file, &data));
+    if (!out.animation->getMotion() || out.animation->getNumberOfFrames() < 1)
+      return QFileInfo(file).fileName() + ": the file has no animation that can be compared.";
+    return QString();
+  }
+}
+
+QString ControlApi::loadVersion(const QString& key, const QString& path, std::unique_ptr<BVH>& bvh, std::unique_ptr<Animation>& animation)
+{
+  const QString suffix = QFileInfo(path).suffix().toLower();
+  if (suffix != "dingle" && suffix != "bvh" && suffix != "avm")
+    return QString("\"%1\" must be a .dingle, .bvh or .avm file in the PinglyMotion folder.").arg(key);
+  QString error;
+  const QString file = resolveInWorkFolder(path, true, error);
+  if (file.isEmpty()) return error;
+  QFile in(file);
+  if (in.size() > AnimFile::MAX_FILE_BYTES) return QFileInfo(file).fileName() + ": the file is too big to be an animation.";
+  if (!in.open(QIODevice::ReadOnly)) return "Could not read " + QFileInfo(file).fileName() + ".";
+  const QByteArray data = in.read(AnimFile::MAX_FILE_BYTES + 1);
+  if (data.size() > AnimFile::MAX_FILE_BYTES) return QFileInfo(file).fileName() + ": the file is too big to be an animation.";
+  Version version;
+  error = versionFromBytes(file, data, version);
+  if (!error.isEmpty()) return error;
+  bvh = std::move(version.bvh);
+  animation = std::move(version.animation);
+  return QString();
+}
+
+QJsonObject ControlApi::compare(const QJsonObject& request)
+{
+  if (!request.value("base").isString() || request.value("base").toString().isEmpty())
+    return fail("Missing \"base\": the file name of the version to compare against, for example walk-original.dingle.");
+  if (request.contains("variant") && (!request.value("variant").isString() || request.value("variant").toString().isEmpty()))
+    return fail("\"variant\" must be a file name in the PinglyMotion folder; leave it out to compare with the open animation.");
+
+  std::unique_ptr<BVH> baseBvh, variantBvh;
+  std::unique_ptr<Animation> baseAnimation, variantAnimation;
+  QString error = loadVersion("base", request.value("base").toString(), baseBvh, baseAnimation);
+  if (!error.isEmpty()) return fail(error);
+  AnimCompare::Options options;
+  options.baseName = QFileInfo(request.value("base").toString()).fileName();
+  Animation* variant = m_host->animation();
+  if (request.contains("variant"))
+  {
+    error = loadVersion("variant", request.value("variant").toString(), variantBvh, variantAnimation);
+    if (!error.isEmpty()) return fail(error);
+    variant = variantAnimation.get();
+    options.variantName = QFileInfo(request.value("variant").toString()).fileName();
+  }
+  else
+  {
+    if (!variant) return fail("No animation is open. Open the changed version, or give it as \"variant\".");
+    options.variantName = m_host->fileName().isEmpty() ? QStringLiteral("the open animation")
+                                                       : "the open animation (" + QFileInfo(m_host->fileName()).fileName() + ")";
+  }
+
+  const int common = std::min(baseAnimation->getNumberOfFrames(), variant->getNumberOfFrames());
+  error = JointPositions::parseRange(request, common, options.from, options.to);
+  if (!error.isEmpty()) return fail(error + " Both versions have that many frames.");
+  if (request.contains("joints"))
+  {
+    error = JointPositions::parseJoints(variant, request.value("joints"), options.joints);
+    if (!error.isEmpty()) return fail(error);
+  }
+  if (request.contains("pairs"))
+  {
+    QList<QPair<BVHNode*, BVHNode*>> pairs;
+    error = JointPositions::parsePairs(variant, request.value("pairs"), pairs);
+    if (!error.isEmpty()) return fail(error);
+    for (const auto& pair : pairs) options.pairs << qMakePair(pair.first->name(), pair.second->name());
+  }
+  return AnimCompare::compare(baseAnimation.get(), variant, options);
 }
 
 QJsonObject ControlApi::motionScript(const QJsonObject& request)

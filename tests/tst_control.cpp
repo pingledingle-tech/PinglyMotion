@@ -36,6 +36,7 @@
 #include "scriptlab/labimprove.h"
 #include "scriptlab/labweight.h"
 #include "animation.h"
+#include "animcompare.h"
 #include "animexport.h"
 #include "animexportdialog.h"
 #include "animimport.h"
@@ -237,6 +238,10 @@ class ControlTest : public QObject
     void jointPositionsFollowTheEasingBetweenKeys();
     void jointPositionsMeasurePairs();
     void jointPositionsRefuseBadRequests();
+    void compareFindsTheChangedJointsAndFrames();
+    void compareSeesASoftTransitionChange();
+    void compareTwoFilesWithPairs();
+    void compareRefusesBadRequests();
     void motionScriptReadsAndLoadsTheAnimation();
     void loadMotionScriptRefusesBadScripts();
     void loadMotionScriptMergesOnTopOfTheOpenAnimation();
@@ -4038,10 +4043,219 @@ void ControlTest::jointPositionsRefuseBadRequests()
   QCOMPARE(answer["pairs"].toArray()[0].toObject()["distance"].toArray().size(), 1000);
 }
 
+// ------------------------------------------------------------ compare (WP-02, task A2)
+
+// a small walk-like animation: the thighs swing on keys 2, 9, 17, 24 and 31 (31 frames)
+static void makeSwing(ControlTest*, ControlApi* api)
+{
+  api->execute(QJsonObject{{"command", "set_frame_count"}, {"frames", 31}});
+  const struct { int frame; double left; } keys[] = {{2, 20}, {9, 0}, {17, -20}, {24, 0}, {31, 20}};
+  for (const auto& key : keys)
+  {
+    const QJsonObject answer = api->execute(QJsonObject{{"command", "set_pose"}, {"frame", key.frame},
+      {"joints", QJsonObject{{"lThigh", QJsonArray{-key.left, 0, 0}}, {"rThigh", QJsonArray{key.left, 0, 0}}}}});
+    QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  }
+}
+
+// the open animation against the saved original: only the edited joint turned, the joints below it
+// moved, only the frames around the edit differ (between the keys before and after it), the hip and
+// the other leg are unchanged, and the new key is named
+void ControlTest::compareFindsTheChangedJointsAndFrames()
+{
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  m_api->setWorkFolder(dir.path());
+  makeSwing(this, m_api);
+  QJsonObject answer = run(R"({"command":"save_file","path":"original.dingle"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+
+  // the same animation: no difference at all
+  answer = run(R"({"command":"compare","base":"original.dingle"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QVERIFY2(answer["same"].toBool(), qPrintable(QJsonDocument(answer).toJson()));
+  QCOMPARE(answer["frames"].toInt(), 31);
+  QCOMPARE(answer["changed_frames"].toArray(), QJsonArray());
+  QCOMPARE(answer["unchanged_frames"].toInt(), 31);
+  QVERIFY(answer["summary"].toString().startsWith("No difference on frames 1 to 31"));
+
+  // swing the left leg out (Z) on a new key at frame 6, between the keys at 2 and 9
+  QVERIFY(run(R"({"command":"set_pose","frame":6,"joints":{"lThigh":[-9,0,8]}})")["ok"].toBool());
+  QVERIFY(run(R"({"command":"set_frame","frame":20})")["ok"].toBool());
+  answer = run(R"({"command":"compare","base":"original.dingle"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(m_animation->getFrame(), 19);
+  QVERIFY(!answer["same"].toBool());
+  QCOMPARE(answer["base"].toString(), QString("original.dingle"));
+  QVERIFY(answer["variant"].toString().startsWith("the open animation"));
+
+  const QJsonArray turned = answer["turned"].toArray();
+  QCOMPARE(turned.size(), 1);
+  const QJsonObject thigh = turned[0].toObject();
+  QCOMPARE(thigh["joint"].toString(), QString("lThigh"));
+  QCOMPARE(thigh["frame"].toInt(), 6);
+  QVERIFY(thigh["degrees"].toDouble() > 6.0);
+  // the change fades in after key 2 and out before key 9
+  QCOMPARE(thigh["frames"].toArray(), (QJsonArray{3, 8}));
+  QCOMPARE(answer["changed_frames"].toArray(), (QJsonArray{QJsonArray{3, 8}}));
+  QCOMPARE(answer["unchanged_frames"].toInt(), 25);
+
+  // the knee and everything below it moved; the knee sideways (x) most at frame 6
+  QStringList moved;
+  for (const QJsonValue& v : answer["moved"].toArray()) moved << v.toObject()["joint"].toString();
+  for (const char* name : {"lShin", "lFoot", "mToeLeft"}) QVERIFY2(moved.contains(name), name);
+  for (const char* name : {"hip", "rThigh", "rShin", "rFoot", "lThigh", "head"}) QVERIFY2(!moved.contains(name), name);
+  QJsonObject knee;
+  for (const QJsonValue& v : answer["moved"].toArray()) if (v.toObject()["joint"] == "lShin") knee = v.toObject();
+  QCOMPARE(knee["frame"].toInt(), 6);
+  const QJsonArray d = knee["difference"].toArray();
+  QVERIFY2(qAbs(d[0].toDouble()) > qAbs(d[2].toDouble()), qPrintable(QJsonDocument(knee).toJson()));
+  QCOMPARE(knee["frames"].toArray(), (QJsonArray{3, 8}));
+
+  // nothing on the frames outside the change, the hip position the same
+  const QJsonArray byFrame = answer["by_frame"].toArray();
+  QCOMPARE(byFrame.size(), 31);
+  for (int frame = 1; frame <= 31; frame++)
+    QVERIFY2((byFrame[frame - 1].toDouble() > 0.0) == (frame >= 3 && frame <= 8), qPrintable(QString::number(frame)));
+  QCOMPARE(answer["hip_position"].toObject()["changed"].toBool(), false);
+
+  // the new key, and nothing else, differs in the keys
+  const QJsonArray keys = answer["keys"].toArray();
+  QCOMPARE(keys.size(), 1);
+  QCOMPARE(keys[0].toObject()["joint"].toString(), QString("lThigh"));
+  QCOMPARE(keys[0].toObject()["only_variant"].toArray(), QJsonArray{6});
+  QVERIFY2(answer["summary"].toString().contains("1 joint(s) turned") && answer["summary"].toString().contains("frames 3-8"),
+           qPrintable(answer["summary"].toString()));
+
+  // joints and from/to narrow it down
+  answer = run(R"({"command":"compare","base":"original.dingle","joints":["rShin","lShin"],"from":10,"to":31})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QVERIFY(answer["same"].toBool());
+  QCOMPARE(answer["by_frame"].toArray().size(), 22);
+
+  // moving the body shows in hip_position and moves every joint
+  QVERIFY(run(R"({"command":"set_position","frame":20,"x":0,"y":41.5,"z":0})")["ok"].toBool());
+  answer = run(R"({"command":"compare","base":"original.dingle"})");
+  const QJsonObject hip = answer["hip_position"].toObject();
+  QVERIFY2(hip["changed"].toBool(), qPrintable(QJsonDocument(answer).toJson()));
+  QCOMPARE(hip["frame"].toInt(), 20);
+  QVERIFY(answer["moved_more"].toInt() > 0);
+  QCOMPARE(answer["moved"].toArray().size(), AnimCompare::MAX_LISTED);
+}
+
+// changing only the easing of a key changes no key pose, but the frames before it: compare sees
+// the in-between frames and names the easing
+void ControlTest::compareSeesASoftTransitionChange()
+{
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  m_api->setWorkFolder(dir.path());
+  makeSwing(this, m_api);
+  QVERIFY(run(R"({"command":"save_file","path":"original.dingle"})")["ok"].toBool());
+  // the same angle at frame 17, now with an even (linear) movement into it
+  QVERIFY(run(R"({"command":"set_pose","frame":17,"easing":"linear","joints":{"lThigh":[20,0,0]}})")["ok"].toBool());
+  const QJsonObject answer = run(R"({"command":"compare","base":"original.dingle"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QVERIFY(!answer["same"].toBool());
+  const QJsonArray keys = answer["keys"].toArray();
+  QCOMPARE(keys.size(), 1);
+  const QJsonObject key = keys[0].toObject();
+  QCOMPARE(key["joint"].toString(), QString("lThigh"));
+  QCOMPARE(key["easing"].toArray(), (QJsonArray{QJsonObject{{"frame", 17}, {"base", "ease-in-out"}, {"variant", "linear"}}}));
+  // the keys themselves are the same, the frames between key 9 and key 17 are not
+  const QJsonArray byFrame = answer["by_frame"].toArray();
+  QCOMPARE(byFrame[8].toDouble(), 0.0);
+  QCOMPARE(byFrame[16].toDouble(), 0.0);
+  const QJsonArray changed = answer["changed_frames"].toArray();
+  QVERIFY2(!changed.isEmpty(), qPrintable(QJsonDocument(answer).toJson()));
+  for (const QJsonValue& range : changed)
+    QVERIFY2(range.toArray()[0].toInt() >= 10 && range.toArray()[1].toInt() <= 16, qPrintable(QJsonDocument(changed).toJson()));
+}
+
+// two saved files, the open animation untouched; pairs give the knee distance in both versions;
+// different lengths are said and only the common frames compared
+void ControlTest::compareTwoFilesWithPairs()
+{
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  m_api->setWorkFolder(dir.path());
+  makeSwing(this, m_api);
+  QVERIFY(run(R"({"command":"save_file","path":"a.dingle"})")["ok"].toBool());
+  // only the swing leg out a little around the passing at frame 6 (variant C of the walk test)
+  QVERIFY(run(R"({"command":"set_pose","frame":6,"joints":{"lThigh":[-9,0,6]}})")["ok"].toBool());
+  QVERIFY(run(R"({"command":"save_file","path":"c.dingle"})")["ok"].toBool());
+  QVERIFY(run(R"({"command":"set_frame_count","frames":40})")["ok"].toBool());
+  QVERIFY(run(R"({"command":"save_file","path":"long.bvh"})")["ok"].toBool());
+
+  QJsonObject answer = run(R"({"command":"compare","base":"a.dingle","variant":"c.dingle","pairs":[["lShin","rShin"],["lFoot","rFoot"]]})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["variant"].toString(), QString("c.dingle"));
+  QCOMPARE(answer["frame_count"].toObject()["variant"].toInt(), 31);
+  const QJsonObject knees = answer["pairs"].toArray()[0].toObject();
+  QCOMPARE(knees["a"].toString(), QString("lShin"));
+  QCOMPARE(knees["base"].toArray().size(), 31);
+  QCOMPARE(knees["variant"].toArray().size(), 31);
+  const QJsonObject change = knees["largest_change"].toObject();
+  QCOMPARE(change["frame"].toInt(), 6);
+  QVERIFY(qAbs(change["inches"].toDouble()) > 0.5);
+  QCOMPARE(change["inches"].toDouble(), std::round((change["variant"].toDouble() - change["base"].toDouble()) * 100.0) / 100.0);
+  // outside the change the two versions measure the same
+  QCOMPARE(knees["base"].toArray()[20].toDouble(), knees["variant"].toArray()[20].toDouble());
+  QVERIFY(knees["base_min"].toObject()["inches"].toDouble() > 0.0);
+
+  // a version of another length: the notes say so and the common frames are compared
+  answer = run(R"({"command":"compare","base":"a.dingle","variant":"long.bvh"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["frames"].toInt(), 31);
+  QVERIFY2(answer["notes"].toArray().first().toString().contains("different lengths"), qPrintable(QJsonDocument(answer).toJson()));
+}
+
+void ControlTest::compareRefusesBadRequests()
+{
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  m_api->setWorkFolder(dir.path());
+  QVERIFY(run(R"({"command":"save_file","path":"ok.dingle"})")["ok"].toBool());
+  {
+    QFile broken(dir.filePath("broken.bvh"));
+    QVERIFY(broken.open(QIODevice::WriteOnly));
+    broken.write("HIERARCHY\nROOT hip\n{\n");
+  }
+  const struct { const char* request; const char* error; } cases[] = {
+    {R"({"command":"compare"})", "Missing \"base\""},
+    {R"({"command":"compare","base":3})", "Missing \"base\""},
+    {R"({"command":"compare","base":"ok.txt"})", "\"base\" must be a .dingle, .bvh or .avm file"},
+    {R"({"command":"compare","base":"../outside.dingle"})", "Files can only be opened and saved in the PinglyMotion folder"},
+    {R"({"command":"compare","base":"missing.dingle"})", "No such file in the PinglyMotion folder"},
+    {R"({"command":"compare","base":"broken.bvh"})", "broken.bvh: "},
+    {R"({"command":"compare","base":"ok.dingle","variant":""})", "\"variant\" must be a file name"},
+    {R"({"command":"compare","base":"ok.dingle","variant":"nope.bvh"})", "No such file"},
+    {R"({"command":"compare","base":"ok.dingle","to":31})", "\"to\" must be a whole number from 1 to 30"},
+    {R"({"command":"compare","base":"ok.dingle","joints":["knee"]})", "Unknown joint \"knee\""},
+    {R"({"command":"compare","base":"ok.dingle","pairs":[["lShin"]]})", "\"pairs\" must be a list of joint pairs"},
+  };
+  for (const auto& c : cases)
+  {
+    const QJsonObject answer = run(c.request);
+    QVERIFY2(!answer["ok"].toBool(), c.request);
+    QVERIFY2(answer["error"].toString().contains(c.error), qPrintable(QString(c.request) + " -> " + answer["error"].toString()));
+  }
+
+  // with nothing open: a variant file still works, without one it says what to do
+  EmptyHost empty(m_animation);
+  ControlApi api(&empty);
+  api.setWorkFolder(dir.path());
+  QJsonObject answer = api.execute(QJsonObject{{"command", "compare"}, {"base", "ok.dingle"}, {"variant", "ok.dingle"}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QVERIFY(answer["same"].toBool());
+  answer = api.execute(QJsonObject{{"command", "compare"}, {"base", "ok.dingle"}});
+  QVERIFY(answer["error"].toString().startsWith("No animation is open"));
+}
+
 // the table in controlserver.cpp and docs/CONTROL.md: only commands that read run during a dialog
 void ControlTest::onlyReadingCommandsRunWhileADialogIsOpen()
 {
-  const QStringList allowed = {"state", "joints", "keys", "describe_motion", "describe_body", "joint_positions", "motion_script",
+  const QStringList allowed = {"state", "joints", "keys", "describe_motion", "describe_body", "joint_positions", "compare", "motion_script",
                                "check_animation", "find_reference", "rlv_state", "lab_result", "lsl_check", "lsl_lint"};
   QStringList known;
   for (const QJsonValue& entry : ControlApi::commandList()) known << entry.toObject().value("name").toString();

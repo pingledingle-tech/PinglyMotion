@@ -16,6 +16,8 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Script Lab 3D controls (WP-01 Part C):** On the Script side, look around with Alt + drag, orbit with Ctrl + Alt + drag and focus with Alt + click, also with Maya or Blender chosen in Setup. Does it feel like Firestorm?
 - [ ] **Prop blink:** Click a prop. Is the short blink easy to see without being annoying?
 
+- [ ] **Restraint and ground sit test in Second Life (WP-04):** Follow `examples/sltests/README.md` (about 5 minutes). Paste the lines that start with RESULTAT into the job chat.
+
 ## WP-01 Part A (first start and Reset layout)
 
 - [ ] **First start window:** On a fresh start the bottom panel shows every control without a scroll bar, and the 3D view still feels big enough to work in.
