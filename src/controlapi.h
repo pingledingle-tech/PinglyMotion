@@ -136,6 +136,7 @@ class ControlApi
     QJsonObject describePose(const QJsonObject&);
     QJsonObject describeMotion(const QJsonObject&);
     QJsonObject describeBody(const QJsonObject&);
+    QJsonObject jointPositions(const QJsonObject&);
     QJsonObject motionScript(const QJsonObject&);
     QJsonObject loadMotionScript(const QJsonObject&);
     QJsonObject checkAnimation(const QJsonObject&);
