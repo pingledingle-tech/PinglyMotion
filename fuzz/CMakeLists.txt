@@ -45,6 +45,7 @@ SET (FUZZ_CONTROL_SRC ${CMAKE_SOURCE_DIR}/src/controlapi.cpp
                    ${CMAKE_SOURCE_DIR}/src/motiondescribe.cpp
                    ${CMAKE_SOURCE_DIR}/src/motionscript.cpp
                    ${CMAKE_SOURCE_DIR}/src/bodydescribe.cpp
+                   ${CMAKE_SOURCE_DIR}/src/jointpositions.cpp
                    ${CMAKE_SOURCE_DIR}/src/animcheck.cpp
                    ${CMAKE_SOURCE_DIR}/src/animexport.cpp
                    ${CMAKE_SOURCE_DIR}/src/animexportdialog.cpp
