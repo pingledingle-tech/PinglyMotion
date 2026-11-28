@@ -1,5 +1,5 @@
 Branch: feat/wp03-ai-notice
-Status: active
+Status: done
 Pull request: #547
 Files:
 - src/aiconnectdialog.cpp
