@@ -1,6 +1,6 @@
 Branch: ci/wp03-deeper-fuzzing
-Status: active
-Pull request: pending
+Status: done
+Pull request: #546
 Files:
 - .github/workflows/fuzz.yml
 - fuzz/fuzz_anim.cpp
