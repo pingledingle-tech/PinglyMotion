@@ -1,5 +1,5 @@
 Branch: feat/wp02-a1-joint-positions
-Status: active
+Status: done
 Pull request: #543
 Files:
 - src/jointpositions.*
@@ -8,10 +8,10 @@ Files:
 - src/CMakeLists.txt
 - fuzz/CMakeLists.txt
 - fuzz/control.dict
+- fuzz/corpus/control/**
 - tests/tst_control.cpp
 - tests/CMakeLists.txt
 - docs/CONTROL.md
-- docs/MANUAL.md
 - docs/ASSISTANT_GUIDE.md
 - tools/mcp/commands.json
 - docs/packages/WP-02-ai-scriptlab-tools.md

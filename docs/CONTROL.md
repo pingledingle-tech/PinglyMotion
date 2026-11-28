@@ -92,6 +92,7 @@ Commands that only read still run:
 |---|---|---|
 | `state`, `joints`, `keys` | runs | reads only |
 | `describe_motion`, `describe_body` | runs | reads only |
+| `joint_positions` | runs | reads only, never moves the current frame |
 | `motion_script`, `check_animation` | runs | reads only |
 | `find_reference` | runs | reads the library index, not the animation |
 | `rlv_state`, `lab_result` | runs | read the Script Lab state only |
@@ -118,7 +119,7 @@ differs. The MCP server does this before every request.
 Commands: `state`, `joints`, `get_pose`, `set_pose`, `set_position`, `delete_key`, `keys`,
 `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `new_animation`, `open_file`,
 `save_file`, `screenshot`, `set_figure`, `set_camera`, `describe_pose`, `describe_motion`, `describe_body`,
-`motion_script`, `load_motion_script`, `check_animation`,
+`joint_positions`, `motion_script`, `load_motion_script`, `check_animation`,
 `export_anim`, `find_reference`, `load_reference`, `rlv_command`, `rlv_state`, `rlv_reset`, `lsl_check`, `lsl_lint`, `lsl_run`,
 `lab_watch`, `lab_unwatch`, `lab_result`, `lab_replay`. `screenshot` has options for several views, frames and labels (below).
 
@@ -338,6 +339,37 @@ The sizes are measured on the skeleton in the start pose (every angle 0, arms ou
 centres, with the floor at the lowest point of the feet; the skin adds a little. Both figures and both
 bodies use the same Second Life skeleton, so the sizes are the same for all of them (1.79 m tall,
 legs 57 % of the height, arm span 1.68 m). Code: `src/bodydescribe.*`.
+
+### joint_positions
+
+`joint_positions` (WP-02, task A1) gives where the joints are on every frame, computed by the program,
+so an assistant can measure (how close the knees come when they pass, how far the foot on the floor
+moves) without working positions out by hand from angles and leg lengths. It never changes the
+animation or the current frame, and it runs while a dialog is open.
+
+- `joints`: names from `joints`; default every joint of the skeleton (End Sites left out). The answer
+  lists them in skeleton order (parents first) under `joints`, whatever order the request used.
+- `from`, `to`: frame numbers, first frame is 1; default every frame, frame 1 included (unlike
+  `describe_motion`, so the reference pose can be compared too).
+- `pairs`: up to 32 pairs such as `[["lShin","rShin"],["lFoot","rFoot"]]`. Each gives `a`, `b`, the
+  `distance` on every frame, and `min` and `max`, each with `frame`, `inches` and `metres`. On a tie the
+  first frame wins.
+- `positions`: default `true`; `false` leaves the positions out and gives only the pairs (then `pairs`
+  is needed).
+
+`positions` maps each joint name to one `[x, y, z]` per frame from `from` to `to`. A position is the
+joint centre, the point the joint turns around: `lShin` is the knee, `lFoot` the ankle, `mToeLeft` the
+toes, `lHand` the wrist. Positions are in the program's units (inches, a metre is 39.37 inches), rounded
+to 0.01, in the world: x is the figure's left, y is up and z is forward, as the figure stands in the start
+pose; the floor is y 0. These are the same numbers `describe_pose` gives for the head, hands, feet and hip
+(`PoseDescribe::worldTransforms`). Frames between keys are computed with the easing of the key after
+them, as the program plays them, so a soft transition is measured where it is, not only on the keys.
+The answer also has `from`, `to`, `frames`, `units` and `axes`.
+
+At most 20000 joint positions (joints times frames) fit in one answer: the whole skeleton (about 130
+joints) for 150 frames. For a longer clip ask for fewer joints or a shorter range, or only the pairs;
+the error says how many were asked for. Distances are between joint centres, not skin, so comparing two
+versions is safer than reading the centimetres as gaps. Code: `src/jointpositions.*`.
 
 ### motion_script and load_motion_script
 

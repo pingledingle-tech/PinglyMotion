@@ -86,6 +86,7 @@ SET (PINGLYMOTION_SHARED_SRC
               bodydescribe.cpp
               paneltitlebar.cpp
               posedescribe.cpp
+              jointpositions.cpp
               retarget.cpp
               retargetdialog.cpp
               retargetmapping.cpp

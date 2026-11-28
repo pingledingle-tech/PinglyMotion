@@ -232,6 +232,10 @@ class ControlTest : public QObject
     void describeMotionOfTheCmuWave();
     void describeMotionOfTheGeneratedEdgeCases();
     void describeBodyGivesTheSizes();
+    void jointPositionsOfTheStartPose();
+    void jointPositionsFollowTheEasingBetweenKeys();
+    void jointPositionsMeasurePairs();
+    void jointPositionsRefuseBadRequests();
     void motionScriptReadsAndLoadsTheAnimation();
     void loadMotionScriptRefusesBadScripts();
     void loadMotionScriptMergesOnTopOfTheOpenAnimation();
@@ -3860,10 +3864,182 @@ void ControlTest::serverRefusesChangesWhileAFilePickerIsOpen()
   QCOMPARE(m_animation->getNumberOfFrames(), 40);
 }
 
+// ------------------------------------------------------------ joint_positions (WP-02, task A1)
+
+// every joint on every frame by default; the same points describe_pose gives, the knees
+// where a standing figure has them, and the current frame never moves
+void ControlTest::jointPositionsOfTheStartPose()
+{
+  QVERIFY(run(R"({"command":"set_frame","frame":5})")["ok"].toBool());
+  const QJsonObject answer = run(R"({"command":"joint_positions"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(m_animation->getFrame(), 4);
+  QCOMPARE(answer["from"].toInt(), 1);
+  QCOMPARE(answer["to"].toInt(), 30);
+  QCOMPARE(answer["frames"].toInt(), 30);
+  QVERIFY(answer["axes"].toString().contains("x is the figure's left"));
+
+  const QJsonArray order = answer["joints"].toArray();
+  const QJsonObject positions = answer["positions"].toObject();
+  // the whole Second Life skeleton, End Sites left out, parents first
+  QVERIFY2(order.size() > 100, qPrintable(QString::number(order.size())));
+  QCOMPARE(order.first().toString(), QString("hip"));
+  QCOMPARE(positions.size(), order.size());
+  for (const char* name : {"hip", "lShin", "rShin", "lFoot", "rFoot", "head", "mToeLeft", "mHandIndex1Left"})
+  {
+    QVERIFY2(order.contains(name), qPrintable(name));
+    QCOMPARE(positions[name].toArray().size(), 30);
+  }
+
+  // the same numbers as describe_pose for the points it gives
+  const QJsonObject pose = run(R"({"command":"describe_pose","frame":5})");
+  QVERIFY(pose["ok"].toBool());
+  for (const char* name : {"hip", "head", "lHand", "rHand", "lFoot", "rFoot"})
+  {
+    const QJsonObject described = pose["positions"].toObject()[name].toObject();
+    const QJsonArray here = positions[name].toArray()[4].toArray();
+    QVERIFY2(qAbs(here[0].toDouble() - described["x"].toDouble()) < 0.02 &&
+             qAbs(here[1].toDouble() - described["y"].toDouble()) < 0.02 &&
+             qAbs(here[2].toDouble() - described["z"].toDouble()) < 0.02, qPrintable(name));
+  }
+
+  // standing straight: the left knee on the figure's left (+x), the right knee on its right,
+  // both between the ankle and the hip, and nothing moves from frame to frame
+  const QJsonArray lKnee = positions["lShin"].toArray()[0].toArray();
+  const QJsonArray rKnee = positions["rShin"].toArray()[0].toArray();
+  const QJsonArray lAnkle = positions["lFoot"].toArray()[0].toArray();
+  const QJsonArray hip = positions["hip"].toArray()[0].toArray();
+  QVERIFY(lKnee[0].toDouble() > 1.0);
+  QVERIFY(rKnee[0].toDouble() < -1.0);
+  // the Second Life skeleton is not exactly symmetric (3.19 against 3.15)
+  QVERIFY(qAbs(lKnee[0].toDouble() + rKnee[0].toDouble()) < 0.1);
+  QVERIFY(lKnee[1].toDouble() > lAnkle[1].toDouble() + 10.0);
+  QVERIFY(lKnee[1].toDouble() < hip[1].toDouble() - 10.0);
+  QCOMPARE(positions["lShin"].toArray()[29].toArray(), lKnee);
+}
+
+// a thigh swung between two linear keys: the knee moves on every frame in between, not only on
+// the keys, and moves half way at the middle frame; the ankle hangs below it
+void ControlTest::jointPositionsFollowTheEasingBetweenKeys()
+{
+  for (const char* request : {R"({"command":"set_pose","frame":2,"easing":"linear","joints":{"lThigh":[0,0,0]}})",
+                              R"({"command":"set_pose","frame":12,"easing":"linear","joints":{"lThigh":[-40,0,0]}})"})
+  {
+    const QJsonObject answer = run(request);
+    QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  }
+  const QJsonObject answer = run(R"({"command":"joint_positions","joints":["rShin","lShin"],"from":2,"to":12})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["frames"].toInt(), 11);
+  // skeleton order, whatever order the request used; only the joints asked for
+  QCOMPARE(answer["joints"].toArray(), (QJsonArray{"lShin", "rShin"}));
+  QCOMPARE(answer["positions"].toObject().size(), 2);
+
+  const QJsonArray knee = answer["positions"].toObject()["lShin"].toArray();
+  const QJsonArray still = answer["positions"].toObject()["rShin"].toArray();
+  QCOMPARE(knee.size(), 11);
+  auto z = [](const QJsonArray& track, int i) { return track[i].toArray()[2].toDouble(); };
+  const double travel = z(knee, 10) - z(knee, 0);
+  QVERIFY2(qAbs(travel) > 5.0, qPrintable(QString::number(travel)));
+  for (int i = 1; i < 11; i++)
+  {
+    // every in-between frame moves the same way, a little further each frame
+    QVERIFY2((z(knee, i) - z(knee, i - 1)) * travel > 0, qPrintable(QString::number(i)));
+    QCOMPARE(still[i].toArray(), still[0].toArray());
+  }
+  // linear: 20 degrees at frame 7, so the knee is on the circle half way round, not half way along the line
+  const double angle = qDegreesToRadians(20.0);
+  const double thigh = qSqrt(qPow(z(knee, 10) - z(knee, 0), 2) + qPow(knee[10].toArray()[1].toDouble() - knee[0].toArray()[1].toDouble(), 2)) /
+                       (2.0 * qSin(qDegreesToRadians(20.0)));
+  QVERIFY2(qAbs(qAbs(z(knee, 5) - z(knee, 0)) - thigh * qSin(angle)) < 0.3, qPrintable(QString::number(z(knee, 5))));
+}
+
+// pairs: the distance on every frame, with the smallest and largest and their frames;
+// positions: false leaves the positions out
+void ControlTest::jointPositionsMeasurePairs()
+{
+  // the knees come together at frame 10 and go back apart by frame 20
+  for (const char* request : {R"({"command":"set_pose","frame":2,"easing":"linear","joints":{"lThigh":[0,0,0],"rThigh":[0,0,0]}})",
+                              R"({"command":"set_pose","frame":10,"easing":"linear","joints":{"lThigh":[0,0,6],"rThigh":[0,0,-6]}})",
+                              R"({"command":"set_pose","frame":20,"easing":"linear","joints":{"lThigh":[0,0,0],"rThigh":[0,0,0]}})"})
+  {
+    const QJsonObject answer = run(request);
+    QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  }
+  const QJsonObject answer = run(R"({"command":"joint_positions","positions":false,"pairs":[["lShin","rShin"],["lFoot","rFoot"]]})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QVERIFY(!answer.contains("positions"));
+  QVERIFY(!answer.contains("joints"));
+  const QJsonArray pairs = answer["pairs"].toArray();
+  QCOMPARE(pairs.size(), 2);
+  const QJsonObject knees = pairs[0].toObject();
+  QCOMPARE(knees["a"].toString(), QString("lShin"));
+  QCOMPARE(knees["b"].toString(), QString("rShin"));
+  QCOMPARE(knees["distance"].toArray().size(), 30);
+  const QJsonObject closest = knees["min"].toObject();
+  const QJsonObject widest = knees["max"].toObject();
+  // one way or the other: the knees are closest or widest exactly at the key, frame 10
+  const bool together = closest["frame"].toInt() == 10;
+  QVERIFY2(together || widest["frame"].toInt() == 10, qPrintable(QJsonDocument(knees).toJson()));
+  QVERIFY(closest["inches"].toDouble() < widest["inches"].toDouble());
+  QCOMPARE(closest["metres"].toDouble(), std::round(closest["inches"].toDouble() * AnimExport::INCHES_TO_METERS * 1000.0) / 1000.0);
+  // frame 1 (the reference) holds the start distance, and so does every frame from 20 on: the first one wins a tie
+  const QJsonObject other = together ? widest : closest;
+  QCOMPARE(other["frame"].toInt(), 1);
+  QCOMPARE(knees["distance"].toArray()[0].toDouble(), knees["distance"].toArray()[29].toDouble());
+  // the figure's own measure: the knees in the start pose are as far apart as describe_body's hip width or less
+  QVERIFY(knees["distance"].toArray()[0].toDouble() > 2.0);
+}
+
+void ControlTest::jointPositionsRefuseBadRequests()
+{
+  const struct { const char* request; const char* error; } cases[] = {
+    {R"({"command":"joint_positions","joints":["lShin","noSuchJoint"]})", "Unknown joint \"noSuchJoint\""},
+    {R"({"command":"joint_positions","joints":[]})", "\"joints\" must be a list"},
+    {R"({"command":"joint_positions","joints":"lShin"})", "\"joints\" must be a list"},
+    {R"({"command":"joint_positions","joints":[3]})", "\"joints\" must be a list of joint names"},
+    {R"({"command":"joint_positions","from":0})", "\"from\" must be a whole number from 1 to 30"},
+    {R"({"command":"joint_positions","to":31})", "\"to\" must be a whole number from 1 to 30"},
+    {R"({"command":"joint_positions","from":2.5})", "\"from\" must be a whole number"},
+    {R"({"command":"joint_positions","from":"2"})", "\"from\" must be a whole number"},
+    {R"({"command":"joint_positions","from":20,"to":10})", "must not be after"},
+    {R"({"command":"joint_positions","pairs":[["lShin"]]})", "\"pairs\" must be a list of joint pairs"},
+    {R"({"command":"joint_positions","pairs":["lShin","rShin"]})", "\"pairs\" must be a list of joint pairs"},
+    {R"({"command":"joint_positions","pairs":[["lShin","lShin"]]})", "two different joints"},
+    {R"({"command":"joint_positions","pairs":[["lShin","knee"]]})", "Unknown joint \"knee\""},
+    {R"({"command":"joint_positions","positions":false})", "give \"pairs\""},
+    {R"({"command":"joint_positions","positions":"no"})", "\"positions\" must be true or false"},
+  };
+  for (const auto& c : cases)
+  {
+    const QJsonObject answer = run(c.request);
+    QVERIFY2(!answer["ok"].toBool(), c.request);
+    QVERIFY2(answer["error"].toString().contains(c.error), qPrintable(QString(c.request) + " -> " + answer["error"].toString()));
+  }
+
+  // 33 pairs is one too many
+  QJsonArray many;
+  for (int i = 0; i < 33; i++) many.append(QJsonArray{"lShin", "rShin"});
+  QJsonObject answer = m_api->execute(QJsonObject{{"command", "joint_positions"}, {"pairs", many}});
+  QVERIFY(answer["error"].toString().contains("At most 32 pairs"));
+
+  // a long clip: the whole skeleton does not fit, a few joints or only the pairs do
+  QVERIFY(run(R"({"command":"set_frame_count","frames":1000})")["ok"].toBool());
+  answer = run(R"({"command":"joint_positions"})");
+  QVERIFY(!answer["ok"].toBool());
+  QVERIFY2(answer["error"].toString().contains("at most 20000 fit in one answer"), qPrintable(answer["error"].toString()));
+  answer = run(R"({"command":"joint_positions","joints":["lShin","rShin","lFoot","rFoot","hip"]})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["positions"].toObject()["hip"].toArray().size(), 1000);
+  answer = run(R"({"command":"joint_positions","positions":false,"pairs":[["lShin","rShin"]]})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["pairs"].toArray()[0].toObject()["distance"].toArray().size(), 1000);
+}
+
 // the table in controlserver.cpp and docs/CONTROL.md: only commands that read run during a dialog
 void ControlTest::onlyReadingCommandsRunWhileADialogIsOpen()
 {
-  const QStringList allowed = {"state", "joints", "keys", "describe_motion", "describe_body", "motion_script",
+  const QStringList allowed = {"state", "joints", "keys", "describe_motion", "describe_body", "joint_positions", "motion_script",
                                "check_animation", "find_reference", "rlv_state", "lab_result", "lsl_check", "lsl_lint"};
   QStringList known;
   for (const QJsonValue& entry : ControlApi::commandList()) known << entry.toObject().value("name").toString();
