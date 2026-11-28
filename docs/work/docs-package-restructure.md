@@ -1,6 +1,6 @@
 Branch: docs/package-restructure
-Status: active
-Pull request: pending
+Status: done
+Pull request: #538
 Files:
 - docs/packages/**
 - docs/STATUS.md
