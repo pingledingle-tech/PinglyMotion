@@ -10,7 +10,6 @@ Not started and not in a work package. Do not start anything here unless the pro
 - Separate RLV tools repository, issue #294 (carried over)
 - Bento face joints support (owner, 23 Nov 2026, confirmed 28 Nov 2026)
 - `relay` line in `.rlvtest` + `llRegionSayTo` between prims in sandbox (carried over)
-- Text-to-motion AI bridge, issue #18 (owner, 20 Nov 2026: side track)
 - Video-to-animation, issue #17 (owner, 28 Nov 2026)
 - Shared pose library from users, issue #20 (owner, 28 Nov 2026). The "Teach the AI" form itself is done: `.github/ISSUE_TEMPLATE/teach_the_ai.yml`
 - "Connect another AI", issue #414 (carried over)

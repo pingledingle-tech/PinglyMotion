@@ -63,6 +63,12 @@ Order: A, then B, C, D and E. Technical tasks may merge when checks are green; C
 
 Why the tasks look like this, so an AI that only reads the repository can do them well. Facts marked "measured" were measured in PinglyMotion on 26 Nov 2026; the rest are from the sources named.
 
+### Part F — Text to motion (moved here from PARKED.md, issue #18)
+
+Project owner 28 Nov 2026 20:43: «Tekst til bevegelse skulle ikke stoppes, det burde vært del av de andre». It is no longer parked.
+
+- [ ] F1 Text-to-motion bridge (issue #18): first a short plan from `docs/research/TEXT_TO_MOTION.md` (models, licences, what is already built: joint mappings, import clean-up), then the bridge itself
+
 ### Why Part A and B exist (the walk test of 26 Nov)
 
 The AI (Claude through the PinglyMotion control tools) made a plain walk (31 frames, 30 fps, 1 s, loop, keys on 2, 9, 17, 24, 31) for a slim Reborn shape whose knees glitched because the Bento legs stand too close. The user said one sentence: "give the knees a little more room when they pass, and check that the foot on the ground is as calm as before." Three variants were made and measured:
