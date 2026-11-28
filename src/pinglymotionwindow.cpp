@@ -650,6 +650,8 @@ PinglyMotionWindow::PinglyMotionWindow() :
   m_controlHost.reset(new WindowControlHost(this));
   m_controlApi.reset(new ControlApi(m_controlHost.data()));
   m_controlServer.reset(new ControlServer(m_controlApi.data()));
+  // the folders the user allowed an AI to read scripts from (WP-03); only the AI Assistant window changes them
+  m_controlApi->setAiReadFolders(AiAssistant::readFolders());
   // the Script Lab: the same RLV state, LSL session and folder watch as the control commands, its
   // effects and overrides in the 3D view, and the scene's props (job R5, src/scriptlabcontroller.h)
   m_scriptLab->connectControl(m_controlApi.data());
@@ -831,6 +833,7 @@ void PinglyMotionWindow::aiAssistantClicked()
 void PinglyMotionWindow::showAiConnectDialog()
 {
   AiConnectDialog dialog(m_controlServer->running(),this);
+  connect(&dialog,&AiConnectDialog::readFoldersChanged,this,[this](const QStringList& folders){ m_controlApi->setAiReadFolders(folders); });
   connect(&dialog,&AiConnectDialog::turnOnRequested,this,[this,&dialog]()
   {
     setRemoteControl(true);

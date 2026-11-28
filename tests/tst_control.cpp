@@ -303,6 +303,7 @@ class ControlTest : public QObject
     void rlvaModeSwitch();
     void rlvaModeInputIsValidated();
     void scriptLabLiveCommands();
+    void aiReadFolders();
 
   private:
     QJsonObject run(const char* text) { return m_api->execute(json(text)); }
@@ -3580,6 +3581,69 @@ void ControlTest::rlvaModeInputIsValidated()
   QVERIFY(m_api->rlv().has("showselfhead"));
 }
 
+// WP-03: lab_watch only reads folders the user allows: the PinglyMotion folder (the work folder)
+// and the folders added in the AI Assistant window. Any other folder gets the owner-approved
+// answer, also through a link or "..", and no control command can change the list.
+void ControlTest::aiReadFolders()
+{
+  QTemporaryDir work, other;
+  QVERIFY(work.isValid() && other.isValid());
+  const auto stopWatching = qScopeGuard([this] { m_api->lab().unwatch(); });
+  m_api->setWorkFolder(work.path());
+  m_api->setAiReadFolders({});
+  QVERIFY(QDir(work.path()).mkpath("scripts/hud"));
+  QVERIFY(QDir(other.path()).mkpath("mine"));
+  const QString refused = "This folder is not on your list. Add it in the AI Assistant window, under \"Folders an AI may read scripts from\", and try again.";
+  QCOMPARE(ControlApi::notAllowedMessage(), refused);
+  auto watch = [this](const QString& path) { return m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", path}}); };
+
+  // first run: only the PinglyMotion folder, and its subfolders
+  QJsonObject answer = watch(work.path());
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  answer = watch(work.filePath("scripts/hud"));
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  // scripts somewhere else: the clear answer, and nothing is watched there
+  answer = watch(other.path());
+  QCOMPARE(answer["ok"].toBool(), false);
+  QCOMPARE(answer["error"].toString(), refused);
+  QCOMPARE(m_api->lab().folder(), QFileInfo(work.filePath("scripts/hud")).canonicalFilePath());
+  QCOMPARE(watch(other.filePath("mine"))["error"].toString(), refused);
+  // ".." out of the folder, and a folder whose name only starts the same
+  QCOMPARE(watch(work.path() + "/scripts/../../" + QFileInfo(other.path()).fileName())["error"].toString(), refused);
+  QVERIFY(QDir().mkpath(work.path() + "-more"));
+  QCOMPARE(watch(work.path() + "-more")["error"].toString(), refused);
+  QDir(work.path() + "-more").removeRecursively();
+#ifndef Q_OS_WIN
+  // a link inside the allowed folder that leads out of it
+  QVERIFY(QFile::link(other.path(), work.filePath("out")));
+  QCOMPARE(watch(work.filePath("out"))["error"].toString(), refused);
+#endif
+
+  // the AI cannot change the list: no command for it, unknown options and commands are refused
+  for (const QJsonValue& command : ControlApi::commandList())
+  {
+    const QString name = command.toObject().value("name").toString();
+    QVERIFY2(!name.contains("folder") && !name.contains("allow") && !name.contains("setting"), qPrintable(name));
+  }
+  for (const char* key : {"allow", "folders", "read_folders", "add_folder"})
+    QVERIFY(!m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", other.path()}, {key, QJsonArray{other.path()}}})["ok"].toBool());
+  for (const char* name : {"add_folder", "allow_folder", "set_read_folders", "settings", "set_setting"})
+    QVERIFY(!m_api->execute(QJsonObject{{"command", name}, {"path", other.path()}, {"folders", QJsonArray{other.path()}}})["ok"].toBool());
+  QCOMPARE(m_api->aiReadFolders(), QStringList());
+  QCOMPARE(watch(other.path())["error"].toString(), refused);
+
+  // the user added the folder in the window: now it can be read, with its subfolders
+  m_api->setAiReadFolders({other.path()});
+  answer = watch(other.filePath("mine"));
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  // and taken off again
+  m_api->setAiReadFolders({});
+  QCOMPARE(watch(other.path())["error"].toString(), refused);
+  // relative and network paths keep their own answers
+  QCOMPARE(watch("relative/folder")["error"].toString(), QString("lab_watch: Give the whole path of the folder, not a relative one."));
+  QCOMPARE(watch("//host/share")["error"].toString(), QString("lab_watch: Network folders cannot be watched. Use a folder on this computer."));
+}
+
 // Script Lab Live (issue 292): lab_watch, lab_result and lab_unwatch on a temporary folder;
 // the folder is only read and the animation never changes
 void ControlTest::scriptLabLiveCommands()
@@ -3589,6 +3653,8 @@ void ControlTest::scriptLabLiveCommands()
   QVERIFY(dir.isValid());
   // never leave a watch on a folder that is about to be removed, even when a check fails
   const auto stopWatching = qScopeGuard([this] { m_api->lab().unwatch(); });
+  // the temporary folders are allowed as if the user had added them in the AI Assistant window (WP-03)
+  m_api->setAiReadFolders({QDir::tempPath()});
 
   QJsonObject answer = run(R"({"command":"lab_result"})");
   QCOMPARE(answer["ok"].toBool(), true);
