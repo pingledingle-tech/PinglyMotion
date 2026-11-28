@@ -1,6 +1,6 @@
 Branch: feat/wp02-a2-compare
-Status: active
-Pull request: pending
+Status: done
+Pull request: #549
 Files:
 - src/animcompare.*
 - src/controlapi.*
