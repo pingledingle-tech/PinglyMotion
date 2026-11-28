@@ -1,5 +1,5 @@
 Branch: feat/wp02-b-body-measure
-Status: active
+Status: done
 Pull request: #568
 Files:
 - src/avatarprofile.*
