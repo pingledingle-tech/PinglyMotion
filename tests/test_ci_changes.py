@@ -15,8 +15,8 @@ sys.path.insert(0, os.path.join(HERE, "..", "tools", "ci"))
 
 import changes as c  # noqa: E402
 
-# the website files of pull request 342 (the Pages workflow is no longer one of them:
-# tests/test_ci_auto_merge.py and tests/test_watch.py read it, so it runs the full build)
+# the website files of pull request 342 (the Pages workflow is website again: the website job
+# runs tests/test_ci_auto_merge.py, which reads it, and the Work board runs tests/test_watch.py)
 WEBSITE_342 = [
     ".github/ISSUE_TEMPLATE/bug_report.yml",
     ".github/ISSUE_TEMPLATE/suggestion.yml",
@@ -73,15 +73,84 @@ class Classify(unittest.TestCase):
                      ".github/workflows/release.yml", ".github/workflows/privacy.yml",
                      ".github/pull_request_template.md.bak", ".github/dependabot.yml",
                      "tools/sitemap.py", "tools/site", "tests/test_build_status_extra.py",
-                     ".github/workflows/pages.yml.orig"]:
+                     ".github/workflows/pages.yml.orig", "tools/ci/auto_merge.py.orig",
+                     "tools/ci/rerun_failed_tests.py", "tests/test_watch.py"]:
             self.assertEqual(c.kind(path), "program", path)
+
+    def test_mockup_runs_the_builds_and_the_website_job(self):
+        # pull request 507 changed only the mockup, the builds were skipped and two C++ tests
+        # that read it turned main red
+        for path in ["docs/mockup/index.html", "docs/mockup/x.js"]:
+            self.assertEqual(c.kind(path), "program", path)
+            self.assertEqual(c.classify([path]), {"code": True, "analyze": True, "site": True,
+                                                  "python": False, "actions": False}, path)
+
+    def test_website_helpers_skip_the_program_builds(self):
+        # the files of pull request 508 that are not text, minus the mockup and docs/README.md
+        # (which tests of the Linux job read): only the website job and CodeQL run
+        files = [".github/workflows/pages.yml", "tools/ci/auto_merge.py", "tools/site/build_status.py",
+                 "tests/test_ci_auto_merge.py", "tests/test_site_landing.py", "docs/home.html",
+                 "docs/index.html", "docs/TEACHING_TEXTS.md", "docs/work/job-x.md"]
+        for path in files[:5]:
+            self.assertEqual(c.kind(path), "website", path)
+        self.assertEqual(c.classify(files), {"code": False, "analyze": True, "site": True,
+                                             "python": True, "actions": True})
 
 
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 # Python calls that open, join, list or check a path: a string inside one is a file a test reads
 READ_CALLS = {"open", "read", "read_text", "join", "isfile", "exists", "isdir", "listdir", "walk",
               "copyfile", "copy", "load", "glob", "readfile", "read_file", "Path", "normpath", "abspath"}
-WEBSITE_READERS = re.compile(r"^(tests/test_site_[^/]+\.py|tests/test_build_status\.py|tools/site/[^/]+\.py)$")
+# readers that do not run in the Linux job: the website job runs the website tests and the
+# auto-merge test (build.yml), the Work board runs the watch test on every pull request
+WEBSITE_READERS = re.compile(r"^(tests/test_site_[^/]+\.py|tests/test_build_status\.py|tools/site/[^/]+\.py|"
+                             r"tests/test_ci_auto_merge\.py|tests/test_watch\.py)$")
+# Readers the scan over-counts: it takes a folder name given to a path call as reading every file
+# in that folder. These name only the files listed (checked in NarrowReaders below).
+NARROW_READERS = {
+    "tests/test_rlv_template.py": {".github/workflows/rlv-scenarios.yml"},
+}
+
+
+def program_readers(rel, who):
+    """The readers of rel that run in the Linux job, without the narrow readers that do not name it."""
+    return [w for w in who if not WEBSITE_READERS.match(w)
+            and not (w in NARROW_READERS and rel not in NARROW_READERS[w])]
+
+
+# the docs/ files a C++ test or a test CMakeLists.txt names (comments left out)
+CPP_DOC_PATH = re.compile(r"docs/[\w./-]+")
+CPP_DOCS_DIR = re.compile(r'PINGLYMOTION_DOCS_DIR\s*"/([\w./-]+)"')
+CPP_DOC_CALL = re.compile(r'\bdoc\(\s*"([\w./-]+)"')
+
+
+def strip_comments(code, hash_comments):
+    if hash_comments:
+        return "\n".join(line.split("#")[0] for line in code.split("\n"))
+    code = re.sub(r"/\*.*?\*/", " ", code, flags=re.S)
+    return re.sub(r"(^|[^:\"])//[^\n]*", r"\1", code)
+
+
+def files_read_by_cpp_tests():
+    """{repository path: set of readers} for the docs/ files that the C++ tests read: the
+    tests/ .cpp and .h files and the CMakeLists.txt files under tests/."""
+    readers = collections.defaultdict(set)
+    for folder, dirs, names in os.walk(os.path.join(ROOT, "tests")):
+        dirs[:] = [d for d in dirs if d not in ("data", "__pycache__", "node_modules")]
+        for name in names:
+            if not (name.endswith((".cpp", ".h")) or name == "CMakeLists.txt"):
+                continue
+            path = os.path.join(folder, name)
+            rel_reader = os.path.relpath(path, ROOT).replace(os.sep, "/")
+            with open(path, encoding="utf-8") as f:
+                code = strip_comments(f.read(), name == "CMakeLists.txt")
+            found = set(CPP_DOC_PATH.findall(code))
+            found |= {"docs/" + m for m in CPP_DOCS_DIR.findall(code) + CPP_DOC_CALL.findall(code)}
+            for rel in found:
+                rel = rel.rstrip("./")
+                if os.path.isfile(os.path.join(ROOT, rel)):
+                    readers[rel].add(rel_reader)
+    return readers
 
 
 def call_name(node):
@@ -154,7 +223,7 @@ class TestReadFiles(unittest.TestCase):
 
     def test_a_file_read_by_a_program_test_runs_the_full_build(self):
         for rel, who in sorted(files_read_by_tests().items()):
-            if any(not WEBSITE_READERS.match(w) for w in who):
+            if program_readers(rel, who):
                 self.assertEqual(c.kind(rel), "program", "%s is read by %s" % (rel, sorted(who)))
                 self.assertTrue(c.classify([rel, "docs/DEV.md"])["code"], rel)
 
@@ -172,9 +241,41 @@ class TestReadFiles(unittest.TestCase):
             self.assertEqual(c.classify([rel]), {"code": False, "analyze": False, "site": False,
                                                  "python": False, "actions": False})
 
-    def test_pages_workflow_runs_the_full_build(self):
-        self.assertEqual(c.kind(".github/workflows/pages.yml"), "program")
-        self.assertTrue(c.classify([".github/workflows/pages.yml"])["code"])
+    def test_pages_workflow_runs_the_website_job(self):
+        self.assertEqual(c.kind(".github/workflows/pages.yml"), "website")
+        self.assertEqual(c.classify([".github/workflows/pages.yml"]),
+                         {"code": False, "analyze": True, "site": True, "python": False, "actions": True})
+
+    def test_the_cpp_scan_finds_the_mockup_readers(self):
+        found = files_read_by_cpp_tests()
+        self.assertIn("docs/mockup/index.html", found)
+        for reader in ["tests/scriptlabpanel/tst_scriptlabdesign.cpp", "tests/undo/tst_undo.cpp",
+                       "tests/menutexts/CMakeLists.txt"]:
+            self.assertIn(reader, found["docs/mockup/index.html"])
+        self.assertIn("docs/design_tokens.json", found)
+
+    def test_a_file_a_cpp_test_reads_runs_the_full_build(self):
+        for rel, who in sorted(files_read_by_cpp_tests().items()):
+            self.assertEqual(c.kind(rel), "program", "%s is read by %s" % (rel, sorted(who)))
+            self.assertTrue(c.classify([rel])["code"], rel)
+
+    def test_a_program_file_a_website_test_reads_also_runs_the_website_job(self):
+        for rel, who in sorted(files_read_by_tests().items()):
+            if c.kind(rel) == "program" and rel.startswith("docs/mockup/") and \
+                    any(WEBSITE_READERS.match(w) for w in who):
+                self.assertTrue(c.classify([rel])["site"], rel)
+
+
+class NarrowReaders(unittest.TestCase):
+    def test_narrow_readers_name_no_other_workflow(self):
+        for reader, allowed in NARROW_READERS.items():
+            with open(os.path.join(ROOT, reader), encoding="utf-8") as f:
+                code = f.read()
+            named = set(re.findall(r"[\w.-]+\.ya?ml\b", code))
+            allowed_names = {a.rsplit("/", 1)[-1] for a in allowed}
+            for name in named:
+                if os.path.exists(os.path.join(ROOT, ".github", "workflows", name)):
+                    self.assertIn(name, allowed_names, "%s names %s" % (reader, name))
 
 
 class CodeQLLanguages(unittest.TestCase):
