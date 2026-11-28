@@ -211,6 +211,40 @@ namespace PropEdit
   std::optional<State> keyStep(Mode chosen,int key,Qt::KeyboardModifiers keys,const State& state,
                                Mode* usedMode=nullptr,int* usedAxis=nullptr);
 
+  // WP-01 C1: Delete (or Backspace) in the 3D view removes the picked prop, as in Second Life's
+  // build tool. Only without Ctrl, Alt, Shift or Meta, and not the number pad's Delete key, which
+  // is the Blender habit's focus key (Camera::isFocusKey).
+  bool isDeleteKey(int key,Qt::KeyboardModifiers keys);
+
+  // WP-01 C2: a clicked prop blinks briefly, so the user sees which one was hit: it is drawn in
+  // the blink colour (ViewColours::propBlink) for onMs, then as usual for offMs, `flashes` times.
+  // Plain time arithmetic (milliseconds from any clock), so tests/propedit checks it exactly.
+  class Blink
+  {
+    public:
+      static constexpr int flashes=2;
+      static constexpr int onMs=120;
+      static constexpr int offMs=100;
+      static constexpr int totalMs=flashes*onMs+(flashes-1)*offMs;
+
+      void start(unsigned int propId,qint64 now) { m_id=propId; m_start=now; m_on=true; }
+      void stop() { m_on=false; }
+      unsigned int propId() const { return m_on ? m_id : 0; }
+      // true until totalMs after start()
+      bool running(qint64 now) const { return m_on && now>=m_start && now-m_start<totalMs; }
+      // true while this prop is drawn in the blink colour
+      bool lit(unsigned int propId,qint64 now) const
+      {
+        if(!running(now) || propId!=m_id) return false;
+        return (now-m_start)%(onMs+offMs)<onMs;
+      }
+
+    private:
+      unsigned int m_id=0;
+      qint64 m_start=0;
+      bool m_on=false;
+  };
+
   // ---------------------------------------------------------------- texts
   // The words of Mockup 2 (PROPED-xx in docs/TEACHING.md), through tr().
   inline QString tr(const char* text) { return QCoreApplication::translate("PropEdit",text); }

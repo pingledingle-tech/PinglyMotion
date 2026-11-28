@@ -28,6 +28,7 @@
 #include <QWidget>
 
 #include "libraryindex.h"
+#include "scriptlab/labbeginner.h"
 
 class ControlApi;
 class QAction;
@@ -78,7 +79,15 @@ class LibraryPanel : public QWidget
     void setOpenFile(const QString& path);
     QString openClipId() const { return m_openClipId; }
 
-    // search and kind of move ("" for All)
+    // WP-01 C3: the folders whose example toys show under Examples (examples/objects and
+    // examples/scriptlab next to the program; the window gives them, the tests their own)
+    void setExampleFolders(const QStringList& folders);
+    const QList<LabExample>& examples() const { return m_examples; }
+    QPushButton* examplesButton() const { return m_examplesKind; }
+    // true while Examples is chosen
+    bool examplesShown() const { return m_kind == QLatin1String(LibrarySpec::examplesKind); }
+
+    // search and kind of move ("" for All, LibrarySpec::examplesKind for the example toys)
     void setSearchText(const QString& text);
     QString searchText() const;
     void setKind(const QString& kind);
@@ -139,6 +148,8 @@ class LibraryPanel : public QWidget
 
   signals:
     void useRequested(const QString& id);
+    // WP-01 C3: Make this example on an example toy: the window makes it in Script Lab
+    void exampleRequested(const QString& folder);
     void addFigureRequested(const QString& id);
     void statusMessage(const QString& text);
 
@@ -158,6 +169,9 @@ class LibraryPanel : public QWidget
     void moveKind(int step, bool toEnd);
     void fitUseRow();
     void refreshAddFigure();
+    void buildExampleList();
+    void refreshExampleDetails(const LabExample& example);
+    const LabExample* findExample(const QString& id) const;
 
     LibraryIndex m_index;
     QString m_kind;
@@ -201,6 +215,8 @@ class LibraryPanel : public QWidget
     QLabel* m_missingTitle = nullptr;
     QLabel* m_missingLine = nullptr;
     QSizeGrip* m_sizeGrip = nullptr;
+    QList<LabExample> m_examples;
+    QPushButton* m_examplesKind = nullptr;
 };
 
 #endif

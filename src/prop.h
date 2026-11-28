@@ -82,6 +82,9 @@ class Prop : public QStandardItem
     void setRotation(double rx,double ry,double rz);
 
     void draw(State state) const;
+    // WP-01 C2: drawn in this colour in place of the state's colour (the brief blink after a
+    // click); an invalid colour draws as draw(state)
+    void draw(State state, const QColor& flash) const;
 
     // Script Lab, lane 1 job E: a script can give the prim of the same name a colour and a
     // transparency, and the prop then shows them in place of its own colour. clearTint() gives the

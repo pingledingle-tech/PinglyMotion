@@ -121,7 +121,8 @@ tokens in both themes (`src/theme.cpp`). Each answer has an automatic test
   changed, `selection` with a 3 pixel `on_accent` edge when selected, a 3 pixel
   `accent_text` edge under the mouse), bones `text_muted` (to the selected joint
   and in a pulled limb `accent_text`),
-  effect markers `accent` (box, object) and `danger_fill` (ball, lock), Script Lab chain lines
+  effect markers `accent` (box, object) and `danger_fill` (ball, lock), a clicked prop's brief blink
+  `accent_text` (WP-01 Part C, `ViewColours::propBlink`), Script Lab chain lines
   (job A4, `src/chainlines.h`) `danger` and solid when locked, `success` and dashed (8 on, 6 off,
   3 pixels wide, scaled with the text size) when free, each with a word tag (the line's colour as
   text and 1 pixel border on `surface`, `radius.small`). Since

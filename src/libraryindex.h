@@ -85,6 +85,26 @@ namespace LibrarySpec
     {"wave", QT_TRANSLATE_NOOP("LibraryPanel", "Wave")},
   };
 
+  // WP-01 C3: the example toys with props (examples/objects and examples/scriptlab), as one more
+  // choice after the kinds of move; picking one and pressing Make this example makes it in Script Lab
+  inline constexpr const char* examplesKind = "examples";
+  inline constexpr const char* examplesText = QT_TRANSLATE_NOOP("LibraryPanel", "Examples");
+  inline constexpr const char* examplesName = QT_TRANSLATE_NOOP("LibraryPanel", "Examples: %1 example toys with props");
+  inline constexpr const char* examplesCount = QT_TRANSLATE_NOOP("LibraryPanel", "%1 example toys");
+  inline constexpr const char* examplesCountSome = QT_TRANSLATE_NOOP("LibraryPanel", "%1 of %2 example toys");
+  inline constexpr const char* examplesListName = QT_TRANSLATE_NOOP("LibraryPanel", "Example toys");
+  inline constexpr const char* exampleRow = QT_TRANSLATE_NOOP("LibraryPanel", "%1 props");
+  inline constexpr const char* exampleRowNow = QT_TRANSLATE_NOOP("LibraryPanel", "%1 props · works now");
+  inline constexpr const char* factProps = QT_TRANSLATE_NOOP("LibraryPanel", "Props");
+  inline constexpr const char* factWorks = QT_TRANSLATE_NOOP("LibraryPanel", "Works now");
+  inline constexpr const char* worksYes = QT_TRANSLATE_NOOP("LibraryPanel", "Yes. Every step works in the program today.");
+  inline constexpr const char* worksNo = QT_TRANSLATE_NOOP("LibraryPanel", "Partly. Some steps need parts that are not built yet.");
+  inline constexpr const char* exampleUse = QT_TRANSLATE_NOOP("LibraryPanel", "Make this example");
+  inline constexpr const char* exampleUseTip = QT_TRANSLATE_NOOP("LibraryPanel",
+    "Copies this example to your scripts folder, watches it in Script Lab and puts its props in the scene.");
+  inline constexpr const char* examplesExplain = QT_TRANSLATE_NOOP("LibraryPanel",
+    "Example toys with props for Script Lab. Pick one, then press Make this example.");
+
   // View > Panels > Library and the top bar button
   inline constexpr const char* key = "Ctrl+Shift+B";
 

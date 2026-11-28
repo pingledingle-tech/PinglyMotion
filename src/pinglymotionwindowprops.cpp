@@ -52,6 +52,7 @@
 #include <QLineEdit>
 #include <QTabBar>
 #include <QTableWidget>
+#include <QListWidget>
 
 #include "aboutdialog.h"
 #include "animexportdialog.h"
@@ -73,6 +74,8 @@
 #include "sliderscale.h"
 #include <QStatusBar>
 #include "prop.h"
+#include "librarypanel.h"
+#include "propdelete.h"
 #include "propedit.h"
 #include "propmanager.h"
 #include "panelcontent.h"
@@ -97,6 +100,9 @@
 #include "selectedjointpanel.h"
 #include "playback.h"
 #include "theme.h"
+#include "workmode.h"
+#include "scriptlab/scriptlabpanel.h"
+#include "scriptlabcontroller.h"
 #include "ui_pinglymotionwindow.h"
 #include "whatsnewdialog.h"
 #include "wheelguard.h"
@@ -207,7 +213,8 @@ void PinglyMotionWindow::on_propNameCombo_activated(int)
 
 void PinglyMotionWindow::on_deletePropButton_clicked()
 {
-  emit deleteProp();
+  // the same as Delete in the 3D view: a question first when a script uses the prop (WP-01 C1)
+  deletePickedProp();
 }
 
 void PinglyMotionWindow::on_attachToComboBox_activated(int attachmentPoint)
@@ -346,4 +353,78 @@ void PinglyMotionWindow::recordPropStep(unsigned int propId,const PropEdit::Stat
   if(!m_undo || before==after) return;
   m_undo->recordStep([this,propId,before]() { applyPropStep(propId,before); },
                      [this,propId,after]() { applyPropStep(propId,after); });
+}
+
+// ------------------------------------------------- WP-01 Part C: props, 3D controls and examples
+
+bool PinglyMotionWindow::deletePickedProp()
+{
+  Prop* prop=scene ? scene->getPropById(scene->propManager()->getSelectedPropId()) : nullptr;
+  if(!prop) return false;
+  const QString name=prop->name();
+  // a part of the object Script Lab watches: the question first, nothing goes until it is confirmed
+  const bool used=m_scriptLabPanel && m_scriptLabPanel->propUsedByScript(name);
+  if(!PropDelete::mayDelete(this,name,used))
+  {
+    statusBar()->showMessage(PropDelete::tr(PropDelete::kept).arg(name),5000);
+    return false;
+  }
+  emit deleteProp();
+  statusBar()->showMessage(PropDelete::tr(PropDelete::deleted).arg(name),5000);
+  ui->animationView->update();
+  return true;
+}
+
+void PinglyMotionWindow::connectPropsAndExamples()
+{
+  // C1: Delete or Backspace in the 3D view with a prop picked
+  connect(ui->animationView,&AnimationView::propDeleteRequested,this,[this](Prop*) { deletePickedProp(); });
+
+  // C2: on the Script side the 3D view takes the Second Life (Firestorm) mouse and keys, whatever
+  // camera habit is chosen; on the Animate side the chosen habit again
+  if(m_workMode)
+  {
+    ui->animationView->setScriptLabControls(m_workMode->side()==WorkMode::Side::Script);
+    connect(m_workMode->scriptAction(),&QAction::toggled,this,[this](bool on)
+    {
+      if(on==ui->animationView->scriptLabControls()) return;
+      ui->animationView->setScriptLabControls(on);
+      if(on) statusBar()->showMessage(tr("Script Lab: the 3D view uses the Second Life camera and edit keys. "
+                                         "Alt + drag looks around, Alt + click focuses, Ctrl turns a prop."),8000);
+    });
+  }
+
+  // C3: the Library lists the example toys under Examples; Make this example makes it in Script Lab
+  if(m_libraryPanel && m_scriptLabPanel)
+  {
+    m_libraryPanel->setExampleFolders({m_scriptLabPanel->exampleObjectsFolder(),m_scriptLabPanel->exampleScriptsFolder()});
+    connect(m_libraryPanel,&LibraryPanel::exampleRequested,this,[this](const QString& folder)
+    {
+      if(m_workMode) m_workMode->setSide(WorkMode::Side::Script);
+      if(m_scriptLabPanel->makeExampleProjectFrom(folder))
+        statusBar()->showMessage(tr("The example is in Script Lab now, with its props in the scene."),5000);
+    });
+    // More examples... in Script Lab opens the Library on Examples
+    connect(m_scriptLabPanel,&ScriptLabPanel::moreExamplesRequested,this,[this]()
+    {
+      m_libraryDock->show();
+      m_libraryDock->raise();
+      m_libraryPanel->setKind(QLatin1String(LibrarySpec::examplesKind));
+      if(m_libraryPanel->list()) m_libraryPanel->list()->setFocus();
+      statusBar()->showMessage(LibrarySpec::tr(LibrarySpec::examplesExplain),5000);
+    });
+  }
+
+  // C5: File > Open folder in Script Lab: a whole folder, its sub-folders the parts of one object
+  QAction* openFolder=new QAction(tr("Open folder in Script Lab..."),this);
+  openFolder->setObjectName(QStringLiteral("fileOpenScriptFolderAction"));
+  openFolder->setToolTip(tr("Watch a whole folder of scripts in Script Lab. Its sub-folders are the parts of one object."));
+  openFolder->setStatusTip(openFolder->toolTip());
+  connect(openFolder,&QAction::triggered,this,[this]()
+  {
+    if(m_workMode) m_workMode->setSide(WorkMode::Side::Script);
+    m_scriptLabPanel->chooseFolder();
+  });
+  QAction* after=ui->fileImportAnimAction;
+  ui->menuFile->insertAction(after,openFolder);
 }

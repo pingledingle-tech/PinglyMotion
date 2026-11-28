@@ -37,6 +37,7 @@ class TestCameraHabits : public QObject
     void habitSurvivesRestart();
     void viewFollowsTheHabit();
     void windowPassesTheChoiceOn();
+    void scriptLabUsesFirestormControls();
 
   private:
     static QString read(const QString& path);
@@ -231,6 +232,47 @@ void TestCameraHabits::windowPassesTheChoiceOn()
   QVERIFY(body.contains(QStringLiteral("UserSettings::setCameraHabit(habit);")));
   QVERIFY(body.contains(QStringLiteral("ui->animationView->setCameraHabit(")));
   QVERIFY(body.contains(QStringLiteral("CameraHabitSpec::chosenMessage(")));
+}
+
+// WP-01 C2 (the project owner, 28 November 2026: "If you run Script Lab, editing 3D objects should
+// have the same controls as FS, whatever model is chosen"; 14:10 "yes, and the other edit controls in
+// FS"): on the Script side every habit gives the Second Life (Firestorm) mouse and keys
+void TestCameraHabits::scriptLabUsesFirestormControls()
+{
+  const QList<Qt::KeyboardModifiers> keys = {Qt::NoModifier, Qt::AltModifier, Qt::ControlModifier | Qt::AltModifier,
+                                             Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier, Qt::ShiftModifier,
+                                             Qt::ControlModifier};
+  for (CameraHabit chosen : {CameraHabit::PinglyMotion, CameraHabit::Maya, CameraHabit::Blender, CameraHabit::SecondLife})
+  {
+    QCOMPARE(Camera::habitInView(chosen, true), CameraHabit::SecondLife);
+    QCOMPARE(Camera::habitInView(chosen, false), chosen);
+    const CameraHabit inLab = Camera::habitInView(chosen, true);
+    // Alt + drag orbits and zooms, Ctrl + Alt + drag orbits, Ctrl + Alt + Shift + drag pans, a click picks
+    QCOMPARE(Camera::gestureFor(inLab, Qt::LeftButton, Qt::AltModifier).drag, CameraDrag::OrbitAndZoom);
+    QCOMPARE(Camera::gestureFor(inLab, Qt::LeftButton, Qt::ControlModifier | Qt::AltModifier).drag, CameraDrag::Orbit);
+    QCOMPARE(Camera::gestureFor(inLab, Qt::LeftButton, Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier).drag, CameraDrag::Pan);
+    QVERIFY(Camera::gestureFor(inLab, Qt::LeftButton, Qt::NoModifier).picks);
+    QCOMPARE(Camera::gestureFor(inLab, Qt::LeftButton, Qt::NoModifier).drag, CameraDrag::None);
+    // Alt + click focuses; no double-click focus
+    QVERIFY(Camera::focusesOnAltClick(inLab));
+    QVERIFY(!Camera::focusesOnDoubleClick(inLab));
+    // every press is the Second Life one, whatever was chosen
+    for (Qt::MouseButton button : {Qt::LeftButton, Qt::RightButton, Qt::MiddleButton})
+      for (Qt::KeyboardModifiers k : keys)
+        QCOMPARE(Camera::gestureFor(inLab, ViewTool::Pick, button, k), Camera::gestureFor(CameraHabit::SecondLife, ViewTool::Pick, button, k));
+  }
+  // the 3D view keeps the chosen habit and follows the side switch; the window turns it on with the Script side
+  const QString header = read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/animationview.h"));
+  QVERIFY(header.contains(QStringLiteral("void setCameraHabit(CameraHabit habit) { m_chosenHabit = habit; m_cameraHabit = Camera::habitInView(habit, m_scriptLabControls); }")));
+  QVERIFY(header.contains(QStringLiteral("void setScriptLabControls(bool on) { m_scriptLabControls = on; m_cameraHabit = Camera::habitInView(m_chosenHabit, on); }")));
+  QVERIFY(header.contains(QStringLiteral("CameraHabit cameraHabit() const { return m_chosenHabit; }")));
+  const QString props = read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/pinglymotionwindowprops.cpp"));
+  QVERIFY(props.contains(QStringLiteral("ui->animationView->setScriptLabControls(m_workMode->side()==WorkMode::Side::Script);")));
+  QVERIFY(props.contains(QStringLiteral("connect(m_workMode->scriptAction(),&QAction::toggled,this,[this](bool on)")));
+  QVERIFY(props.contains(QStringLiteral("ui->animationView->setScriptLabControls(on);")));
+  // the window calls it once the side switch exists
+  const QString window = read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/pinglymotionwindow.cpp"));
+  QVERIFY(window.indexOf(QStringLiteral("m_workMode=new WorkMode::Switcher(")) < window.indexOf(QStringLiteral("  connectPropsAndExamples();")));
 }
 
 QTEST_MAIN(TestCameraHabits)

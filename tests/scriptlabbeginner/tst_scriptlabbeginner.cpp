@@ -37,6 +37,8 @@
 #include <QTabWidget>
 #include <QTextBrowser>
 #include <QTemporaryDir>
+#include <QMessageBox>
+#include <QSignalSpy>
 #include <QToolButton>
 #include <QTreeWidget>
 
@@ -103,6 +105,7 @@ namespace
     QStringList selected;
     int propsTabShown = 0;
     QMap<QString, LabExample::Prop> places;   // where each prop stands (job A1)
+    QStringList removed;                      // props taken out (WP-01 C4)
     ScriptLabPanel::SceneHooks hooks()
     {
       ScriptLabPanel::SceneHooks h;
@@ -112,6 +115,7 @@ namespace
       h.hasProp = [this](const QString& name) { return props.contains(name); };
       h.selectProp = [this](const QString& name) { if (!props.contains(name)) return false; selected << name; return true; };
       h.showPropsTab = [this]() { ++propsTabShown; };
+      h.removeProp = [this](const QString& name) { if (!props.contains(name)) return false; props.removeAll(name); places.remove(name); removed << name; return true; };
       return h;
     }
   };
@@ -156,6 +160,10 @@ class TestScriptLabBeginner : public QObject
     void activeChoiceIsClear();
     void helpViewOutOfThePanel();
     void guideStepsNameRealControls();
+    void propUsedByScript();
+    void moreExamplesListAndMake();
+    void removeExampleProject();
+    void openFolderWhileWatching();
 
   private:
     void setUpPanel(ScriptLabPanel& panel, LabWatcher& watcher, RlvState& state, const QString& root, FakeScene& scene);
@@ -296,9 +304,15 @@ void TestScriptLabBeginner::emptyStateTexts()
   // the order on screen and with Tab: Make example project first
   QWidget* card = panel.liveEmpty();
   QVERIFY(panel.makeExampleButton()->mapTo(card, QPoint(0, 0)).y() <= panel.watchButton()->mapTo(card, QPoint(0, 0)).y());
+  // then More examples... (WP-01 C3), then Watch folder...
   QWidget* next = panel.makeExampleButton()->nextInFocusChain();
   while (next && !(next->focusPolicy() & Qt::TabFocus)) next = next->nextInFocusChain();
+  QCOMPARE(next, static_cast<QWidget*>(panel.moreExamplesEmptyButton()));
+  next = next->nextInFocusChain();
+  while (next && !(next->focusPolicy() & Qt::TabFocus)) next = next->nextInFocusChain();
   QCOMPARE(next, static_cast<QWidget*>(panel.watchButton()));
+  QCOMPARE(panel.moreExamplesEmptyButton()->toolTip(),
+           QString("Shows every example toy with props in the Library, under Examples. Pick one and press Make this example."));
 }
 
 // one click: the copy, the props by name, the watch, the effects, the Live page and the steps, all ticked
@@ -1651,6 +1665,164 @@ void TestScriptLabBeginner::guideStepsNameRealControls()
     }
   }
   QVERIFY(checked >= 20);
+}
+
+// WP-01 C1: a prop that is a part of the watched object is used by a script (deleting it asks first)
+void TestScriptLabBeginner::propUsedByScript()
+{
+  QTemporaryDir dir;
+  RlvState state;
+  LabWatcher watcher;
+  ScriptLabPanel panel;
+  FakeScene scene;
+  setUpPanel(panel, watcher, state, dir.path(), scene);
+  QVERIFY(!panel.propUsedByScript("Box 0"));   // nothing watched
+  QVERIFY(panel.makeExampleProject());
+  QVERIFY(panel.primPropsShown());
+  QVERIFY(panel.propUsedByScript("Box 0"));
+  QVERIFY(!panel.propUsedByScript("Box 1"));
+  QVERIFY(!panel.propUsedByScript(QString()));
+  // with the effects off the props are not the object's: no question
+  panel.effectsBox()->setChecked(false);
+  QVERIFY(!panel.propUsedByScript("Box 0"));
+  panel.effectsBox()->setChecked(true);
+  panel.stopWatching();
+  QVERIFY(!panel.propUsedByScript("Box 0"));
+}
+
+// WP-01 C3: every example toy with props, and making any of them (not only the first)
+void TestScriptLabBeginner::moreExamplesListAndMake()
+{
+  QTemporaryDir dir;
+  RlvState state;
+  LabWatcher watcher;
+  ScriptLabPanel panel;
+  FakeScene scene;
+  setUpPanel(panel, watcher, state, dir.path(), scene);
+  panel.setExampleScriptsFolder(QStringLiteral(PINGLYMOTION_EXAMPLES_DIR "/scriptlab"));
+  QStringList objects;
+  for (const LabExample& e : panel.moreExamples()) objects << e.object;
+  QCOMPARE(objects, QStringList({"First_colour", "Button_HUD", "Gear_set", "Timed_lock", "RLV_relay", "Work_system", "cuffs"}));
+  for (const LabExample& e : panel.moreExamples()) QVERIFY2(!e.props.isEmpty(), qPrintable(e.object));
+  // More examples... in the empty state and on the Live page ask the window for the Library's Examples
+  QCOMPARE(panel.moreExamplesEmptyButton()->text(), QString("More examples..."));
+  QCOMPARE(panel.moreExamplesButton()->text(), QString("More examples..."));
+  QSignalSpy asked(&panel, &ScriptLabPanel::moreExamplesRequested);
+  QTest::mouseClick(panel.moreExamplesEmptyButton(), Qt::LeftButton);
+  QCOMPARE(asked.size(), 1);
+  // the cuff set from the Library: copied, watched, its ten props in the scene
+  QVERIFY(panel.makeExampleProjectFrom(QStringLiteral(PINGLYMOTION_EXAMPLES_DIR "/scriptlab/cuffs")));
+  QCOMPARE(panel.projectFolder(), QDir::cleanPath(dir.path() + "/cuffs"));
+  QVERIFY(watcher.watching());
+  QCOMPARE(QDir::cleanPath(watcher.folder()), QDir::cleanPath(dir.path() + "/cuffs"));
+  QCOMPARE(scene.added.size(), 10);
+  QVERIFY(scene.props.contains("Wrist_left"));
+  QVERIFY(scene.props.contains("Ceiling_ring"));
+  QVERIFY(QFileInfo(dir.path() + "/cuffs/example.json").isFile());
+  QCOMPARE(panel.stepCard()->titleLabel()->text(), QString("Steps: Cuff set with chains"));
+  panel.show();
+  QVERIFY(panel.moreExamplesButton()->isVisible());
+  QTest::mouseClick(panel.moreExamplesButton(), Qt::LeftButton);
+  QCOMPARE(asked.size(), 2);
+  // a folder that is no example is refused with the reason
+  QTemporaryDir notExample;
+  QVERIFY(!panel.makeExampleProjectFrom(notExample.path()));
+  QCOMPARE(panel.projectFolder(), QDir::cleanPath(dir.path() + "/cuffs"));
+}
+
+// WP-01 C4: Remove example project asks first; Cancel keeps everything, Remove takes it all away
+void TestScriptLabBeginner::removeExampleProject()
+{
+  // the scripts folder sits in the test's own data folder, next to the bin there, so the folder goes
+  // into the test's bin and never into the working folder (the system bin needs the same drive)
+  const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+  QVERIFY(QDir().mkpath(data));
+  QTemporaryDir dir(data + QStringLiteral("/scripts-XXXXXX"));
+  QVERIFY(dir.isValid());
+  const QStringList before = QDir::current().entryList(QDir::AllEntries | QDir::NoDotAndDotDot);
+  RlvState state;
+  LabWatcher watcher;
+  ScriptLabPanel panel;
+  FakeScene scene;
+  setUpPanel(panel, watcher, state, dir.path(), scene);
+  panel.show();
+  QVERIFY(panel.removeExampleButton()->isHidden());   // no example project yet
+  QVERIFY(!panel.removeExampleProject());
+  QVERIFY(panel.makeExampleProject());
+  const QString project = QDir::cleanPath(dir.path() + "/First_colour");
+  QVERIFY(panel.removeExampleButton()->isVisible());
+  QCOMPARE(panel.removeExampleButton()->text(), QString("Remove example project"));
+  // a danger button
+  const QString fill = Theme::color(Theme::Token::DangerFill, true).name(QColor::HexRgb).toUpper();
+  QVERIFY(panel.removeExampleButton()->styleSheet().toUpper().contains("BACKGROUND: " + fill));
+
+  auto press = [](const char* name) {
+    return [name](QMessageBox* box) {
+      QCOMPARE(box->objectName(), QString("scriptLabRemoveExampleBox"));
+      QCOMPARE(box->text(), QString("Remove the example project First colour?"));
+      QCOMPARE(box->defaultButton()->objectName(), QString("scriptLabRemoveExampleCancel"));
+      QCOMPARE(box->escapeButton()->objectName(), QString("scriptLabRemoveExampleCancel"));
+      if (QPushButton* b = box->findChild<QPushButton*>(QLatin1String(name))) b->click();
+    };
+  };
+  // Cancel: nothing changes
+  QVERIFY(!panel.removeExampleProject(press("scriptLabRemoveExampleCancel")));
+  QVERIFY(watcher.watching());
+  QCOMPARE(panel.projectFolder(), project);
+  QVERIFY(scene.props.contains("Box 0"));
+  QVERIFY(QFileInfo(project).isDir());
+  QCOMPARE(panel.liveStatusText(), QString("The example project First colour stays. Nothing was removed."));
+  // closed without a button: nothing changes either
+  QVERIFY(!panel.removeExampleProject([](QMessageBox*) {}));
+  QVERIFY(QFileInfo(project).isDir());
+  // Remove: not watched, its prop out of the scene, the steps closed, the folder in the bin
+  QVERIFY(panel.removeExampleProject(press("scriptLabRemoveExampleConfirm")));
+  QVERIFY(!watcher.watching());
+  QCOMPARE(panel.projectFolder(), QString());
+  QCOMPARE(scene.removed, QStringList({"Box 0"}));
+  QVERIFY(!scene.props.contains("Box 0"));
+  QVERIFY(!panel.stepCard()->isVisibleTo(&panel));
+  QVERIFY(panel.removeExampleButton()->isHidden());
+  const bool gone = !QFileInfo::exists(project);
+#ifdef Q_OS_LINUX
+  QVERIFY(gone);
+#endif
+  if (gone) QCOMPARE(panel.liveStatusText(), QString("Example project First colour removed. Its folder is in the bin."));
+  else QVERIFY(panel.liveStatusText().contains("It stays in"));
+  // nothing landed in the working folder
+  QCOMPARE(QDir::current().entryList(QDir::AllEntries | QDir::NoDotAndDotDot), before);
+  // Make example project makes it again, fresh
+  QVERIFY(panel.makeExampleProject());
+  QVERIFY(QFileInfo(project + "/example.json").isFile());
+  QVERIFY(scene.props.contains("Box 0"));
+  // the test's own bin (in the test mode data folder) is emptied again
+  QDir(data + QStringLiteral("/Trash")).removeRecursively();
+}
+
+// WP-01 C4: only an example copy in the scripts folder goes to the bin
+void TestScriptLabBeginner::openFolderWhileWatching()
+{
+  QTemporaryDir dir;
+  RlvState state;
+  LabWatcher watcher;
+  ScriptLabPanel panel;
+  FakeScene scene;
+  setUpPanel(panel, watcher, state, dir.path(), scene);
+  panel.show();
+  // WP-01 C5: Open folder... stands under the folder while one is watched (Watch folder... before)
+  QVERIFY(!panel.openFolderButton()->isVisible());
+  QVERIFY(panel.watchButton()->isVisible());
+  QVERIFY(panel.makeNewFolder("Mine"));
+  QVERIFY(panel.openFolderButton()->isVisible());
+  QCOMPARE(panel.openFolderButton()->text(), QString("Open folder..."));
+  QVERIFY(panel.openFolderButton()->toolTip().contains("sub-folders are the parts of one object"));
+  QVERIFY(panel.removeExampleButton()->isHidden());   // a folder of your own is no example project
+  // moveExampleToBin refuses anything that is not an example copy directly in the scripts folder
+  QVERIFY(!LabBeginner::moveExampleToBin(dir.path() + "/Mine", dir.path()).isEmpty());
+  QVERIFY(QFileInfo(dir.path() + "/Mine").isDir());
+  QVERIFY(!LabBeginner::moveExampleToBin(examplesDir() + "/First_colour", dir.path()).isEmpty());
+  QVERIFY(QFileInfo(examplesDir() + "/First_colour").isDir());
+  QCOMPARE(LabBeginner::moveExampleToBin(dir.path() + "/Nothing", dir.path()), QString("The example folder is not there any more."));
 }
 
 QTEST_MAIN(TestScriptLabBeginner)

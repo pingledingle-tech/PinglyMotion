@@ -120,6 +120,10 @@ namespace ViewColours
   inline QColor objectMarker() { return objectMarker(Theme::isDark()); }
   inline QColor lockMarker(bool dark) { return Theme::color(Theme::Token::DangerFill,dark); }
   inline QColor lockMarker() { return lockMarker(Theme::isDark()); }
+
+  // WP-01 C2: a clicked prop blinks in accent_text, the colour of a hovered joint
+  inline QColor propBlink(bool dark) { return Theme::color(Theme::Token::AccentText,dark); }
+  inline QColor propBlink() { return propBlink(Theme::isDark()); }
 }
 
 #endif

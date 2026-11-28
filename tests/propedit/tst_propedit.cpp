@@ -31,6 +31,7 @@
 #include <QDoubleSpinBox>
 #include <QFile>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QSignalSpy>
 
@@ -40,6 +41,7 @@
 #include "bvh.h"
 #include "bvhnode.h"
 #include "constants.h"
+#include "propdelete.h"
 #include "propedit.h"
 #include "propeditcard.h"
 #include "propfile.h"
@@ -189,6 +191,15 @@ class TestPropEdit : public QObject
     void propFileRoundTrip();
     void viewDrawsTrianglesOnly();
     void windowMakesUndoSteps();
+
+    // WP-01 Part C
+    void deleteKeyIsDeleteOrBackspace();
+    void deleteNeedsNoQuestionWithoutAScript();
+    void deleteAsksFirstWhenAScriptUsesIt();
+    void deleteQuestionLooksAsTheDesignSystem();
+    void deleteIsWiredInViewAndWindow();
+    void blinkTiming();
+    void blinkIsWiredInTheView();
 };
 
 void TestPropEdit::initTestCase()
@@ -963,6 +974,164 @@ void TestPropEdit::windowMakesUndoSteps()
   QVERIFY(view.contains(QStringLiteral("emit statusMessage(PropEdit::tr(PropEdit::cancelled));")));
   // the prop file is written in one go
   QVERIFY(source("pinglymotionwindowfile.cpp").contains(QStringLiteral("file.write(PropFile::write(records));")));
+}
+
+// ---------------------------------------------------------------- WP-01 Part C
+
+void TestPropEdit::deleteKeyIsDeleteOrBackspace()
+{
+  QVERIFY(PropEdit::isDeleteKey(Qt::Key_Delete, Qt::NoModifier));
+  QVERIFY(PropEdit::isDeleteKey(Qt::Key_Backspace, Qt::NoModifier));
+  // not with Ctrl, Alt, Shift or Meta, and not the number pad's Delete (the Blender habit's focus key)
+  for (Qt::KeyboardModifier m : {Qt::ControlModifier, Qt::AltModifier, Qt::ShiftModifier, Qt::MetaModifier, Qt::KeypadModifier})
+    QVERIFY(!PropEdit::isDeleteKey(Qt::Key_Delete, m));
+  QVERIFY(!PropEdit::isDeleteKey(Qt::Key_D, Qt::NoModifier));
+  QVERIFY(!PropEdit::isDeleteKey(Qt::Key_Escape, Qt::NoModifier));
+}
+
+void TestPropEdit::deleteNeedsNoQuestionWithoutAScript()
+{
+  bool shown = false, asked = true;
+  QVERIFY(PropDelete::mayDelete(nullptr, QStringLiteral("Box 0"), false, [&](QMessageBox*) { shown = true; }, &asked));
+  QVERIFY(!shown);
+  QVERIFY(!asked);
+  QCOMPARE(PropDelete::tr(PropDelete::deleted).arg(QStringLiteral("Box 0")), QStringLiteral("Box 0 deleted."));
+}
+
+void TestPropEdit::deleteAsksFirstWhenAScriptUsesIt()
+{
+  auto press = [](const char* name) {
+    return [name](QMessageBox* box) {
+      QPushButton* b = box->findChild<QPushButton*>(QLatin1String(name));
+      QVERIFY(b);
+      b->click();
+    };
+  };
+  bool asked = false;
+  // Cancel keeps the prop
+  QVERIFY(!PropDelete::mayDelete(nullptr, QStringLiteral("Collar"), true, press("propDeleteCancel"), &asked));
+  QVERIFY(asked);
+  // closing the question without a button keeps it too
+  QVERIFY(!PropDelete::mayDelete(nullptr, QStringLiteral("Collar"), true, [](QMessageBox*) {}));
+  // Esc keeps it
+  QVERIFY(!PropDelete::mayDelete(nullptr, QStringLiteral("Collar"), true, [](QMessageBox* box) {
+    box->show();
+    QTest::keyClick(box, Qt::Key_Escape);
+  }));
+  // Enter alone presses the default button, Cancel
+  QVERIFY(!PropDelete::mayDelete(nullptr, QStringLiteral("Collar"), true, [](QMessageBox* box) {
+    box->show();
+    QTest::keyClick(box, Qt::Key_Return);
+  }));
+  // only Delete prop deletes
+  QVERIFY(PropDelete::mayDelete(nullptr, QStringLiteral("Collar"), true, press("propDeleteConfirm")));
+  QCOMPARE(PropDelete::tr(PropDelete::kept).arg(QStringLiteral("Collar")), QStringLiteral("Collar kept. Nothing was deleted."));
+}
+
+void TestPropEdit::deleteQuestionLooksAsTheDesignSystem()
+{
+  for (const bool dark : {true, false})
+  {
+    Theme::apply(dark);
+    QScopedPointer<QMessageBox> box(PropDelete::box(nullptr, QStringLiteral("Collar")));
+    QCOMPARE(box->objectName(), QStringLiteral("propDeleteBox"));
+    QCOMPARE(box->windowTitle(), QStringLiteral("Delete Collar?"));
+    QCOMPARE(box->text(), QStringLiteral("Delete Collar?"));
+    QCOMPARE(box->informativeText(), QStringLiteral("A script in Script Lab uses Collar: it is a part of the object Script Lab watches. "
+                                                    "While Show effects in 3D view is on, it comes back the next time the script runs."));
+    QPushButton* yes = box->findChild<QPushButton*>(QStringLiteral("propDeleteConfirm"));
+    QPushButton* no = box->findChild<QPushButton*>(QStringLiteral("propDeleteCancel"));
+    QVERIFY(yes && no);
+    QCOMPARE(yes->text(), QStringLiteral("Delete prop"));
+    QCOMPARE(no->text(), QStringLiteral("Cancel"));
+    QCOMPARE(box->defaultButton(), no);
+    QCOMPARE(box->escapeButton(), static_cast<QAbstractButton*>(no));
+    // a danger button: danger_fill with on_accent; Cancel a normal button
+    const QString fill = Theme::color(Theme::Token::DangerFill, dark).name(QColor::HexRgb);
+    QVERIFY(yes->styleSheet().contains(QStringLiteral("background: ") + fill));
+    QVERIFY(yes->styleSheet().contains(QStringLiteral("color: ") + Theme::color(Theme::Token::OnAccent, dark).name(QColor::HexRgb)));
+    QVERIFY(no->styleSheet().contains(QStringLiteral("background: ") + Theme::color(Theme::Token::SurfaceRaised, dark).name(QColor::HexRgb)));
+  }
+  Theme::apply(true);
+}
+
+void TestPropEdit::deleteIsWiredInViewAndWindow()
+{
+  // the 3D view: Delete with a picked prop asks the window, before the view tool keys
+  const QString view = source("animationview.cpp");
+  const int key = view.indexOf(QStringLiteral("if(PropEdit::isDeleteKey(event->key(),event->modifiers()))"));
+  QVERIFY(key > 0);
+  QVERIFY(view.indexOf(QStringLiteral("emit propDeleteRequested(prop);"), key) > key);
+  QVERIFY(key < view.indexOf(QStringLiteral("if(Camera::toolForKey(event->key(),event->modifiers(),&tool))")));
+  // the window: the key and the Props panel's Delete prop button both go through deletePickedProp(),
+  // which asks first when a Script Lab script uses the prop and deletes only after that
+  const QString props = source("pinglymotionwindowprops.cpp");
+  QVERIFY(props.contains(QStringLiteral("connect(ui->animationView,&AnimationView::propDeleteRequested,this,[this](Prop*) { deletePickedProp(); });")));
+  const int button = props.indexOf(QStringLiteral("void PinglyMotionWindow::on_deletePropButton_clicked()"));
+  QVERIFY(button > 0);
+  const QString buttonBody = props.mid(button, props.indexOf(QStringLiteral("\n}\n"), button) - button);
+  QVERIFY(buttonBody.contains(QStringLiteral("deletePickedProp();")));
+  QVERIFY(!buttonBody.contains(QStringLiteral("emit deleteProp();")));
+  const int start = props.indexOf(QStringLiteral("bool PinglyMotionWindow::deletePickedProp()"));
+  QVERIFY(start > 0);
+  const QString body = props.mid(start, props.indexOf(QStringLiteral("\n}\n"), start) - start);
+  const int ask = body.indexOf(QStringLiteral("m_scriptLabPanel->propUsedByScript(name)"));
+  const int may = body.indexOf(QStringLiteral("if(!PropDelete::mayDelete(this,name,used))"));
+  const int del = body.indexOf(QStringLiteral("emit deleteProp();"));
+  QVERIFY(ask > 0 && may > ask && del > may);
+  QVERIFY(body.mid(may, del - may).contains(QStringLiteral("return false;")));
+}
+
+void TestPropEdit::blinkTiming()
+{
+  using PropEdit::Blink;
+  QCOMPARE(Blink::flashes, 2);
+  QCOMPARE(Blink::totalMs, 340);
+  Blink blink;
+  QVERIFY(!blink.running(0));
+  QVERIFY(!blink.lit(7, 0));
+  QCOMPARE(blink.propId(), 0u);
+  blink.start(7, 1000);
+  QCOMPARE(blink.propId(), 7u);
+  // lit 0-119, dark 120-219, lit 220-339, over at 340
+  QVERIFY(blink.lit(7, 1000));
+  QVERIFY(blink.lit(7, 1119));
+  QVERIFY(!blink.lit(7, 1120));
+  QVERIFY(!blink.lit(7, 1219));
+  QVERIFY(blink.lit(7, 1220));
+  QVERIFY(blink.lit(7, 1339));
+  QVERIFY(blink.running(1339));
+  QVERIFY(!blink.lit(7, 1340));
+  QVERIFY(!blink.running(1340));
+  // only the clicked prop blinks; a clock before the start does nothing
+  QVERIFY(!blink.lit(8, 1000));
+  QVERIFY(!blink.lit(7, 999));
+  // a second click starts it again; stop() ends it at once
+  blink.start(8, 2000);
+  QVERIFY(blink.lit(8, 2000));
+  QVERIFY(!blink.lit(7, 2000));
+  blink.stop();
+  QVERIFY(!blink.running(2000));
+  QCOMPARE(blink.propId(), 0u);
+  // the colour is a token: accent_text, in both themes
+  QCOMPARE(ViewColours::propBlink(true), Theme::color(Theme::Token::AccentText, true));
+  QCOMPARE(ViewColours::propBlink(false), Theme::color(Theme::Token::AccentText, false));
+}
+
+void TestPropEdit::blinkIsWiredInTheView()
+{
+  const QString view = source("animationview.cpp");
+  // a click on a prop starts the blink and the timer that draws again until it ends
+  const int click = view.indexOf(QStringLiteral("m_blink.start(selected,m_blinkClock.elapsed());"));
+  QVERIFY(click > 0);
+  QVERIFY(view.indexOf(QStringLiteral("m_blinkTimer->start();"), click) > click);
+  QVERIFY(view.indexOf(QStringLiteral("emit propClicked(m_scene->getPropById(selected));"), click) > click);
+  // the prop is drawn in the blink colour while lit, never in the picking pass
+  QVERIFY(view.contains(QStringLiteral("if(!isPicking() && m_blink.lit(prop->id(),m_blinkClock.elapsed())) prop->draw(state,ViewColours::propBlink());")));
+  QVERIFY(view.contains(QStringLiteral("if(!m_blink.running(m_blinkClock.elapsed()))")));
+  // the prop takes the colour in place of its state's colour
+  const QString prop = source("prop.cpp");
+  QVERIFY(prop.contains(QStringLiteral("if(flash.isValid())\n    SceneState::setColor(flash.redF(), flash.greenF(), flash.blueF(), alpha);")));
 }
 
 QTEST_MAIN(TestPropEdit)
