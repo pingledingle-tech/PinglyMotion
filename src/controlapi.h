@@ -17,6 +17,7 @@
 #include <QImage>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QSet>
 #include <QString>
 #include <QVector3D>
 
@@ -112,6 +113,18 @@ class ControlApi
     // the Script Lab's folder watch that lab_watch, lab_unwatch and lab_result work on (issue 292)
     LabWatcher& lab() { return m_lab; }
 
+    // lab_watch (an AI) may only watch a folder inside the work folder or inside one of these
+    // folders, which the user added in the AI Assistant window (WP-03, src/aiassistant.*). Only
+    // the program sets them; no control command can read or change them. The Script Lab panel's
+    // own watch (the user's choice) is not limited.
+    void setAiReadFolders(const QStringList& folders) { m_aiReadFolders = folders; }
+    QStringList aiReadFolders() const { return m_aiReadFolders; }
+    // true when path (absolute) is one of the folders or inside one: first by its text alone,
+    // before any file system call, then again with links resolved when the folder exists
+    static bool insideAllowedFolder(const QString& path, const QStringList& allowed);
+    // the answer when the folder is not on the list (approved by the project owner)
+    static QString notAllowedMessage();
+
   private:
     typedef QJsonObject (ControlApi::*Handler)(const QJsonObject&);
 
@@ -158,6 +171,10 @@ class ControlApi
     QJsonObject labResult(const QJsonObject&);
     QJsonObject improveAnswer();
     QJsonObject labReplay(const QJsonObject&);
+    QJsonObject saveScript(const QJsonObject&);
+    // save_script: the path made safe (relative, no "..", no hidden or reserved names, at most
+    // LabWatcher::MAX_DEPTH folders, ending in .lsl); empty and an error when it is refused
+    static QString cleanScriptPath(const QString& path, QString& error);
 
     BVHNode* findJoint(const QString& name, QString& error);
     QStringList jointNames();
@@ -179,6 +196,12 @@ class ControlApi
     RlvState m_rlv;
     lsl::Session m_lslSession;     // after m_rlv: its world refers to m_rlv
     LabWatcher m_lab;
+    QStringList m_aiReadFolders;
+    // WP-07: the files save_script made since the program started (absolute paths); only these
+    // may be replaced, and at most MAX_SAVED_SCRIPTS new ones are made
+    QSet<QString> m_savedScripts;
+    static constexpr int MAX_SAVED_SCRIPTS = 100;
+    static constexpr int MAX_SCRIPT_PATH_CHARS = 255;
     // job 23: lab_result's "improve" (the suggestions and reports read every script: made again only after a new folder run)
     QString m_improveKey;
     QJsonObject m_improveCache;

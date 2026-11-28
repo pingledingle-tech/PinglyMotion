@@ -1293,8 +1293,18 @@ void TestScriptLabBeginner::channelMap()
   QVERIFY(!panel.mapSection()->isVisibleTo(&panel));   // nothing watched: no map
   QVERIFY(panel.mapEmpty()->isVisibleTo(&panel));
   QCOMPARE(panel.mapEmpty()->text(), QString("Watch a folder as one object on Live scripts. Then this page shows who talks to whom."));
+  // WP-01 BA2: how to read the map, with one example, in sight before and after a folder is watched
+  QVERIFY(panel.page(ScriptLabPanel::MapPage)->isAncestorOf(panel.mapHow()));
+  QVERIFY(panel.mapHow()->isVisibleTo(&panel));
+  QCOMPARE(panel.mapHow()->text(), QString("Each box is a part of your object. Each arrow is a message from one part to another.\n"
+                                           "Example: the arrow from Root to Collar says link message 7002: lock.\n"
+                                           "Root told Collar to lock, using the number 7002.\n"
+                                           "A channel is a number scripts talk on, like a radio channel.\n"
+                                           "Only scripts that listen on that channel hear the message.\n"
+                                           "An arrow with a cross reached nobody. It says why."));
   QVERIFY(panel.watchFolder(top));
   panel.showPage(ScriptLabPanel::MapPage);
+  QVERIFY(panel.mapHow()->isVisibleTo(&panel));
   ScriptLabSection* map = panel.mapSection();
   QCOMPARE(map->key(), QString("map"));
   QCOMPARE(map->title(), QString("Who talks to whom"));

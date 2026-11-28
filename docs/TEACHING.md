@@ -314,6 +314,12 @@ Built in pull request 453 (24 Nov 2026). The texts are in `src/scriptlab/scriptl
 | LABMAP-20 | 2 Tip on hover | Channel map: an arrow from outside the scripts (a click, a menu answer, a viewer answer) | It came from outside the scripts. | in the program (pull request 453, 24 Nov 2026) | job A4 |
 | LABMAP-21 | 1 Label | 3D view: the tag in the middle of a chain line while the object holds @detach | Locked | in the program (pull request 455, 24 Nov 2026) | job A4 |
 | LABMAP-22 | 1 Label | 3D view: the tag in the middle of a chain line while the object is free | Free | in the program (pull request 455, 24 Nov 2026) | job A4 |
+| LABMAP-23 | 4 What to do next | How to read the map: the first line on the tab Who talks to whom | Each box is a part of your object. Each arrow is a message from one part to another. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-24 | 4 What to do next | How to read the map: the example, first line | Example: the arrow from Root to Collar says link message 7002: lock. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-25 | 4 What to do next | How to read the map: the example, what it means | Root told Collar to lock, using the number 7002. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-26 | 4 What to do next | How to read the map: what a channel is | A channel is a number scripts talk on, like a radio channel. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-27 | 4 What to do next | How to read the map: who hears a message | Only scripts that listen on that channel hear the message. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-28 | 4 What to do next | How to read the map: the arrow with a cross | An arrow with a cross reached nobody. It says why. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
 
 ### Script Lab: the player (job B3)
 
@@ -524,6 +530,25 @@ Built in pull request 464 (the project owner, 24 Nov 2026, 13:26: «Fiks dette o
 | UXB-10 | 1 Label | The tab Who talks to whom while no folder is watched as one object | Watch a folder as one object on Live scripts. Then this page shows who talks to whom. | in the program (pull request 464, 24 Nov 2026) | job UX-B |
 | UXB-11 | 1 Label | The Player tab while no folder is watched as one object | Watch a folder as one object on Live scripts. Then press Record what I do here, and watch your steps again. | in the program (pull request 464, 24 Nov 2026) | job UX-B |
 
+### Signed updates (WP-03, 28 Nov 2026)
+
+Texts of the update window, the download and Help > About for installing a signed update (`src/updatenotificationdialog.cpp`, `src/updatechecker.cpp`, `src/aboutdialog.ui`; the reasons in `src/updateinstall.cpp` and `src/updateverify.cpp`). Drafts, written by the job; the project owner has not reviewed them yet.
+
+| ID | Place | Trigger | Text | Status | Used by |
+|---|---|---|---|---|---|
+| UPD-01 | Update window | A newer version was found | Version %1 is available. | draft | WP-03 part 3 |
+| UPD-02 | Update window | Link under UPD-01 | Open the download page | draft | WP-03 part 3 |
+| UPD-03 | Update window | Title over the release text | What's new | draft | WP-03 part 3 |
+| UPD-04 | Update window | The update can be installed | PinglyMotion downloads the new version, checks its signature, and installs it when PinglyMotion closes. | draft | WP-03 part 3 |
+| UPD-05 | Update window | Main button and other button | Update now / Later | draft | WP-03 part 3 |
+| UPD-06 | Download window | While downloading | Downloading version %1... (button: Stop) | draft | WP-03 part 3 |
+| UPD-07 | Message | Download checked | Version %1 is downloaded and its signature is checked.<br>It is installed when PinglyMotion closes. Your work is not changed. | draft | WP-03 part 3 |
+| UPD-08 | Message buttons | After UPD-07 | Close and update now / When I close PinglyMotion | draft | WP-03 part 3 |
+| UPD-09 | Message | Any failure | The update was not installed. Your PinglyMotion is unchanged.<br>(then the reason, for example "The update's signature is not valid. It may have been changed on the way.") | draft | WP-03 part 3 |
+| UPD-10 | Help > About | Switch under "Check for updates automatically" | Offer to download and install updates | draft | WP-03 part 3 |
+| UPD-11 | Update window | Installing is turned off | Installing updates from PinglyMotion is turned off in Help, About. | draft | WP-03 part 3 |
+| UPD-12 | Update window | No key in this build, or an unsigned release | This build of PinglyMotion has no key to check updates with. / This release is not signed, so it can only be downloaded by hand. | draft | WP-03 part 3 |
+
 ### AI notice (job K, 23 Nov 2026)
 
 What the AI Assistant window will say about what a connected AI can see and do, below its "How it's kept safe" list (`src/aiconnectdialog.cpp`; keep `tools/mcp/README.txt` in step). Every line was checked against the code first; the proof for each is in [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md), section 2 (for AI-08, section 1). The project owner approved all eight texts exactly as written on 28 Nov 2026 (17:13 Oslo, «Ja»); built in `src/aiconnectdialog.cpp` and `tools/mcp/README.txt`, with the texts AI-02 to AI-08 under the title AI-01. "It is off each time PinglyMotion starts" is already in the program's safety list, so it is not repeated here.
@@ -532,8 +557,8 @@ What the AI Assistant window will say about what a connected AI can see and do, 
 |---|---|---|---|---|---|
 | AI-01 | AI Assistant window | Section title under "How it's kept safe" | What an AI can see and do | approved by the owner (28 Nov 2026) | Job K, security bundle (pull request 432) |
 | AI-02 | AI Assistant window | First line of the notice | When it is on, an AI app on this PC can help.<br>It can read and change the animation that is open. | approved by the owner (28 Nov 2026) | Job K, security bundle (pull request 432) |
-| AI-03 | AI Assistant window | Second line of the notice | It can take pictures of the 3D view.<br>It can save files in the PinglyMotion folder. | approved by the owner (28 Nov 2026) | Job K, security bundle (pull request 432) |
-| AI-04 | AI Assistant window | Third line of the notice (Script Lab Live) | It can read scripts in a folder it names.<br>It never changes them. | approved by the owner (28 Nov 2026) | Job K, security bundle (pull request 432) |
+| AI-03 | AI Assistant window | Second line of the notice | It can take pictures of the 3D view.<br>It can save animations in the PinglyMotion folder. | approved by the owner (28 Nov 2026, new wording 20:36 Oslo: animations only, not scripts) | Job K, security bundle (pull request 432); new wording in WP-03 folder list (pull request 560) |
+| AI-04 | AI Assistant window | Third line of the notice (Script Lab Live) | It can read scripts in the folders you allow, and save new ones there.<br>It never changes scripts it did not make. | approved by the owner (28 Nov 2026, new wording 21:21 Oslo) | Job K, security bundle (pull request 432); WP-03 folder list (pull request 560); save_script in WP-07 |
 | AI-05 | AI Assistant window | Fourth line of the notice | Your AI app may send what it sees to its company.<br>That company's privacy rules apply. | approved by the owner (28 Nov 2026) | Job K, security bundle (pull request 432) |
 | AI-06 | AI Assistant window | Fifth line of the notice | PinglyMotion itself sends nothing to any AI company. | approved by the owner (28 Nov 2026) | Job K, security bundle (pull request 432) |
 | AI-07 | AI Assistant window | Sixth line of the notice | The status bar shows which AI is connected.<br>The name comes from the AI app itself. | approved by the owner (28 Nov 2026) | Job K, security bundle (pull request 432) |

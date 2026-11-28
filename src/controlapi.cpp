@@ -14,6 +14,7 @@
 #include <QJsonDocument>
 #include <QJsonValue>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QtMath>
 
@@ -112,8 +113,10 @@ namespace
      "{\"text\":{\"type\":\"string\"},\"tags\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"min_seconds\":{\"type\":\"number\"},\"max_seconds\":{\"type\":\"number\"},\"limit\":{\"type\":\"integer\"}}", "[]"},
     {"load_reference", "Opens a reference library clip by the id that find_reference gave, in PinglyMotion, like open_file. Only library files are opened, never a path you give. The file is checked against the index (size and SHA-256) first. Fails if there are unsaved changes, if the id is unknown, if the clip is not on the Second Life skeleton, or if the file is missing or changed; then nothing is changed. The library folder is read-only: change the clip and save it with save_file under a new name. Frame 1 is the reference pose, edit from frame 2. The answer is the state, plus the clip's licence and credit. Keep the credit when you pass the animation on.",
      "{\"id\":{\"type\":\"string\",\"description\":\"A clip id from find_reference\"}}", "[\"id\"]"},
-    {"lab_watch", "Script Lab Live: watches a folder of LSL scripts on this computer (for example the repository you edit), read only. path: the whole path of the folder. Whenever a .lsl file in it (or in its subfolders, up to 4 levels, hidden folders like .git skipped) is saved, PinglyMotion checks it as lsl_check does and, when it compiles, runs it as lsl_run does, about 0.3 seconds after the last write, and shows the script, its errors with line and column, the event log and the RLV state in the Script Lab panel. Read the outcome with lab_result. seconds, inputs and keep_rlv are given to every run, as in lsl_run, and so are avatars, transfers, order, seed, permissions and replies (also with linkset true); llOwnerSay(\"@...\") goes to the sandbox RLV state that rlv_state and the panel show (emptied before each run unless keep_rlv is true). The newest script is run once at once. Limits: at most 200 scripts of at most 262144 bytes, 5000 entries scanned; links that lead out of the folder are not followed; every run has lsl_run's limits. Watching another folder stops the one before. linkset true: the folder is one object (one linkset): scripts and notecards (.txt or .notecard) right in the folder, and in a subfolder named Root, are in the root prim (link 1); every other subfolder is one child prim (links 2, 3, ... in name order); a script's name is its file name without .lsl. Every saved script or notecard runs the whole folder again as one object, so llMessageLinked and link_message reach the other scripts. All scripts are checked at once; the folder runs only when every script compiles and no limit is broken (at most 32 scripts, 256 prims, 262144 bytes per file and 1048576 bytes in all, paths inside the folder up to 255 characters, names up to 63 characters, every script and notecard name used once); otherwise the result says why, with the file and prim of each problem. Every log entry names its source: prim and file next to script, or prim and source sandbox for an input. Never writes to the folder, except recipe.rlvtest and recipe.rlvresult of record and replay (see lab_replay), and never changes the animation.",
+    {"lab_watch", "Script Lab Live: watches a folder of LSL scripts on this computer (for example the repository you edit), read only. path: the whole path of the folder. Only the PinglyMotion folder (see 'folder' in state) and the folders the user added in the AI Assistant window, under \"Folders an AI may read scripts from\", and their subfolders can be watched; any other folder is refused, and only the user can add one. Whenever a .lsl file in it (or in its subfolders, up to 4 levels, hidden folders like .git skipped) is saved, PinglyMotion checks it as lsl_check does and, when it compiles, runs it as lsl_run does, about 0.3 seconds after the last write, and shows the script, its errors with line and column, the event log and the RLV state in the Script Lab panel. Read the outcome with lab_result. seconds, inputs and keep_rlv are given to every run, as in lsl_run, and so are avatars, transfers, order, seed, permissions and replies (also with linkset true); llOwnerSay(\"@...\") goes to the sandbox RLV state that rlv_state and the panel show (emptied before each run unless keep_rlv is true). The newest script is run once at once. Limits: at most 200 scripts of at most 262144 bytes, 5000 entries scanned; links that lead out of the folder are not followed; every run has lsl_run's limits. Watching another folder stops the one before. linkset true: the folder is one object (one linkset): scripts and notecards (.txt or .notecard) right in the folder, and in a subfolder named Root, are in the root prim (link 1); every other subfolder is one child prim (links 2, 3, ... in name order); a script's name is its file name without .lsl. Every saved script or notecard runs the whole folder again as one object, so llMessageLinked and link_message reach the other scripts. All scripts are checked at once; the folder runs only when every script compiles and no limit is broken (at most 32 scripts, 256 prims, 262144 bytes per file and 1048576 bytes in all, paths inside the folder up to 255 characters, names up to 63 characters, every script and notecard name used once); otherwise the result says why, with the file and prim of each problem. Every log entry names its source: prim and file next to script, or prim and source sandbox for an input. Never writes to the folder itself, except recipe.rlvtest and recipe.rlvresult of record and replay (see lab_replay); save_script is the command that saves new scripts there. Never changes the animation.",
      "{\"path\":{\"type\":\"string\",\"description\":\"Whole path of the folder with the .lsl scripts\"},\"seconds\":{\"type\":\"number\",\"description\":\"Simulated seconds for every run, 0 to 3600, default 10\"},\"inputs\":{\"type\":\"array\",\"description\":\"Chat or touches for every run, as in lsl_run, at most 200\",\"items\":{\"type\":\"object\"}},\"avatars\":{\"type\":\"array\",\"description\":\"Avatars the sensors can find, at most 64: {name, key (optional), position [x,y,z], velocity [x,y,z], rotation [x,y,z,s], in_group, friend (for llIsFriend), height, online, login, logout}\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"key\":{\"type\":\"string\"},\"position\":{\"type\":\"array\",\"items\":{\"type\":\"number\"}},\"velocity\":{\"type\":\"array\",\"items\":{\"type\":\"number\"}},\"rotation\":{\"type\":\"array\",\"items\":{\"type\":\"number\"}},\"in_group\":{\"type\":\"boolean\"},\"friend\":{\"type\":\"boolean\"},\"height\":{\"type\":\"number\"},\"online\":{\"type\":\"boolean\",\"description\":\"Online at the start, default true\"},\"login\":{\"type\":\"number\",\"description\":\"Simulated second the avatar logs in, 0 to 3600\"},\"logout\":{\"type\":\"number\",\"description\":\"Simulated second the avatar logs out, 0 to 3600\"}},\"required\":[\"name\"]}},\"transfers\":{\"type\":\"array\",\"description\":\"How llTransferLindenDollars calls are answered, as in lsl_run\",\"items\":{\"type\":\"object\"}},\"order\":{\"type\":\"string\",\"enum\":[\"fixed\",\"reverse\",\"shuffle\"],\"description\":\"The order the scripts run in, as in lsl_run\"},\"seed\":{\"type\":\"integer\",\"description\":\"With order shuffle, as in lsl_run\"},\"permissions\":{\"type\":\"array\",\"description\":\"How the owner answers llRequestPermissions, as in lsl_run\",\"items\":{\"type\":\"object\"}},\"replies\":{\"type\":\"object\",\"description\":\"How the RLV viewer's replies and the dataserver replies come, as in lsl_run\"},\"relay\":{\"description\":\"The built-in RLV relay worn by the owner, as in lsl_run (job 23)\"},\"keep_rlv\":{\"type\":\"boolean\",\"description\":\"Keep the RLV restrictions held before each run (default false)\"},\"linkset\":{\"type\":\"boolean\",\"description\":\"The folder is one object: subfolders are prims and all scripts run together (default false: every script on its own)\"},\"script_memory\":{\"type\":\"integer\",\"description\":\"Run with Second Life's memory limit for each script (code estimate plus values), 1024 to 65536 bytes; a script over it stops with a Stack-Heap Collision message. Default: off\"}}", "[\"path\"]"},
+    {"save_script", "Script Lab Live: saves a new LSL script as a .lsl file in the folder that is watched now (lab_watch), so you can build a script, or a whole object of scripts, without the user copying anything. path: the file name, or a path under the watched folder with / between folders (at most 4 folder levels, made when they are missing; with linkset true a subfolder is one prim). text: the whole script, saved exactly as given (UTF-8, line breaks kept). The folder watch then checks and runs it about 0.3 seconds after the write, as when the user saves in an editor: call lab_result until runs goes up. Only works while a folder is watched, and only when that folder is the PinglyMotion folder or a folder the user added in the AI Assistant window (and their subfolders); otherwise nothing is written. Never replaces a file: a file that already exists is refused, except with replace true for a script that save_script itself saved since the program started. Refused: a whole path, \"..\" or \".\", hidden names (starting with a dot), links, the characters \\ : * ? \" < > |, names Windows keeps for itself (CON, NUL, COM1 and the like), any ending but .lsl, a path over 255 characters, a text over 262144 bytes, and more than 100 new files since the program started. Never writes anywhere else and never changes the animation.",
+     "{\"path\":{\"type\":\"string\",\"description\":\"File name or path under the watched folder, ending in .lsl\"},\"text\":{\"type\":\"string\",\"description\":\"The whole script\"},\"replace\":{\"type\":\"boolean\",\"description\":\"true replaces a script that save_script saved since the program started\"}}", "[\"path\",\"text\"]"},
     {"lab_unwatch", "Script Lab Live: stops watching the folder that lab_watch (or the panel) started. Scripts are no longer run when they change.", "{}", "[]"},
     {"lab_result", "Script Lab Live: the latest result of the watched folder: watching (true or false), folder, scripts (the .lsl files found, relative to the folder), runs (counts up by one with every run, so you can tell whether your last save was run yet: it is run about 0.3 seconds after the last write) and result: file, run, valid, errors and warnings (line, column, message, as in lsl_check), read_error when the file could not be read, and result (the lsl_run answer: log, state, stopped, stop_reason and the rest) when it compiled. file: a script path relative to the folder, for that script's latest result instead of the newest one. When the folder is watched with linkset true: linkset is true, every script's result has script, prim and link, its own errors and warnings, and the shared run of the whole folder (result) or not_run (why the folder did not run) with problems; folder_result is the whole folder's answer: linkset (object, prims with their scripts and notecards, problems, notes), check (every script's errors with file, script and prim), result or error, run and file. With linkset true also recording (true while the user records in the panel), recipe (recipe.rlvtest when the folder has one, else null) and replay (the newest replay of the recipe, which the program makes after every save, as lab_replay answers it, or null). With linkset true also improve (job 23), what the Script Lab page Improve a setup shows: ran (and not_run), weight (valid, scripts, reserved, limited, sent, received, unused and rows per script: name, prim, limit, used, sent, received, unused, ignored, stopped), replayed, compared and weight_changes (what changed since the replay before), suggestions (kind, script, file, line, text: what can be better) and can_run (one per script: script, file, prim, verdict, works, missing), log_full. The page's buttons need no command: Import a setup is lab_watch with linkset true, and Record today's behaviour is the recipe.rlvtest file you may write yourself, then lab_replay. Typical loop: edit a .lsl file on disk, call lab_result until runs goes up, read the errors or the log, fix the file, again.",
      "{\"file\":{\"type\":\"string\",\"description\":\"A script path relative to the watched folder. Omit for the newest result\"}}", "[]"},
@@ -300,10 +303,11 @@ QJsonObject ControlApi::execute(const QJsonObject& request)
   {
     {"rlv_command", &ControlApi::rlvCommand}, {"rlv_state", &ControlApi::rlvStateAnswer}, {"rlv_reset", &ControlApi::rlvReset},
     {"lab_watch", &ControlApi::labWatch}, {"lab_unwatch", &ControlApi::labUnwatch}, {"lab_result", &ControlApi::labResult}, {"lab_replay", &ControlApi::labReplay},
+    {"save_script", &ControlApi::saveScript},
   };
 
   const QString command = request.value("command").toString();
-  if (command.isEmpty()) return fail("Missing \"command\". Commands: state, joints, get_pose, set_pose, set_position, delete_key, keys, set_loop, set_frame, set_frame_count, set_fps, play, stop, new_animation, open_file, save_file, screenshot, set_figure, set_camera, describe_pose, describe_motion, describe_body, joint_positions, compare, motion_script, load_motion_script, check_animation, export_anim, find_reference, load_reference, rlv_command, rlv_state, rlv_reset, lsl_check, lsl_lint, lsl_run, lsl_event, lab_watch, lab_unwatch, lab_result, lab_replay.");
+  if (command.isEmpty()) return fail("Missing \"command\". Commands: state, joints, get_pose, set_pose, set_position, delete_key, keys, set_loop, set_frame, set_frame_count, set_fps, play, stop, new_animation, open_file, save_file, screenshot, set_figure, set_camera, describe_pose, describe_motion, describe_body, joint_positions, compare, motion_script, load_motion_script, check_animation, export_anim, find_reference, load_reference, rlv_command, rlv_state, rlv_reset, lsl_check, lsl_lint, lsl_run, lsl_event, lab_watch, lab_unwatch, lab_result, lab_replay, save_script.");
   for (const auto& entry : rlvTable)
     if (command == QLatin1String(entry.name))
       return (this->*entry.handler)(request);
@@ -1874,6 +1878,11 @@ QJsonObject ControlApi::labWatch(const QJsonObject& request)
     if (!known.contains(it.key()))
       return fail("lab_watch: unknown option \"" + it.key().left(40) + "\". Options: " + known.mid(1).join(", ") + ".");
   if (!request.value("path").isString()) return fail("lab_watch needs \"path\": the whole path of the folder with the .lsl scripts.");
+  // only the PinglyMotion folder and the folders the user added in the AI Assistant window (WP-03);
+  // relative and network paths fall through to the watcher's own answers, which refuse them too
+  const QString path = request.value("path").toString();
+  if (QDir::isAbsolutePath(path) && !path.startsWith("\\\\") && !path.startsWith("//"))
+    if (!insideAllowedFolder(path, QStringList{m_workFolder} + m_aiReadFolders)) return fail(notAllowedMessage());
   // every option but path is a run option, given to every run (LabWatcher checks it as lsl_run does)
   QJsonObject options;
   for (const QString& key : known.mid(2))
@@ -1890,6 +1899,192 @@ QJsonObject ControlApi::labWatch(const QJsonObject& request)
   answer["result"] = last.isEmpty() ? QJsonValue() : QJsonValue(last);
   if (m_lab.scripts().isEmpty()) answer["note"] = "No .lsl file in the folder yet. Save one there and call lab_result.";
   return answer;
+}
+
+// WP-07: save_script writes a new .lsl file into the watched folder, only when that folder is one
+// the user allows (the same list as lab_watch), and never replaces a file it did not make itself
+QString ControlApi::cleanScriptPath(const QString& path, QString& error)
+{
+  if (path.isEmpty()) { error = "Give the script's file name, ending in .lsl."; return QString(); }
+  if (path.size() > MAX_SCRIPT_PATH_CHARS)
+  {
+    error = QString("The path is longer than %1 characters. Use a shorter name.").arg(MAX_SCRIPT_PATH_CHARS);
+    return QString();
+  }
+  for (const QChar c : path)
+    if (c.unicode() < 0x20 || c.unicode() == 0x7f || QStringLiteral("\\:*?\"<>|").contains(c))
+    {
+      error = "The path may not hold \\ : * ? \" < > | or control characters. Use / between folders.";
+      return QString();
+    }
+  if (path.startsWith('/'))
+  {
+    error = "Give a path under the watched folder, not a whole path.";
+    return QString();
+  }
+  static const QRegularExpression reserved("^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\\..*)?$", QRegularExpression::CaseInsensitiveOption);
+  const QStringList parts = path.split('/');
+  for (const QString& part : parts)
+  {
+    if (part.isEmpty()) { error = "The path has an empty folder name (two / in a row, or / at the end)."; return QString(); }
+    if (part == QLatin1String(".") || part == QLatin1String(".."))
+    {
+      error = "\"..\" and \".\" are not allowed in the path. Give a path under the watched folder.";
+      return QString();
+    }
+    if (part.startsWith('.')) { error = "Names that start with a dot are hidden and are not watched. Choose another name."; return QString(); }
+    if (part.endsWith(' ') || part.endsWith('.')) { error = "A name may not end in a space or a dot."; return QString(); }
+    if (reserved.match(part).hasMatch()) { error = "\"" + part + "\" is a name Windows keeps for itself. Choose another name."; return QString(); }
+  }
+  if (parts.size() - 1 > LabWatcher::MAX_DEPTH)
+  {
+    error = QString("The path has more than %1 folder levels; deeper scripts are not watched.").arg(LabWatcher::MAX_DEPTH);
+    return QString();
+  }
+  if (QFileInfo(parts.last()).suffix().toLower() != QLatin1String("lsl"))
+  {
+    error = "Only .lsl files can be saved. The name must end in .lsl.";
+    return QString();
+  }
+  return path;
+}
+
+QJsonObject ControlApi::saveScript(const QJsonObject& request)
+{
+  static const QStringList known = {"command", "path", "text", "replace"};
+  for (auto it = request.begin(); it != request.end(); ++it)
+    if (!known.contains(it.key()))
+      return fail("save_script: unknown option \"" + it.key().left(40) + "\". Options: " + known.mid(1).join(", ") + ".");
+  if (!request.value("path").isString())
+    return fail("save_script needs \"path\": the script's file name, or a path under the watched folder, ending in .lsl.");
+  if (!request.value("text").isString()) return fail("save_script needs \"text\": the whole script.");
+  if (request.contains("replace") && !request.value("replace").isBool())
+    return fail("save_script: \"replace\" must be true or false.");
+  const bool replace = request.value("replace").toBool(false);
+
+  if (!m_lab.watching())
+    return fail("save_script: no folder is watched, so nothing was written. Start with lab_watch and the folder's path.");
+  // the panel may watch any folder (the user's choice); an AI only writes in an allowed one
+  const QString folder = m_lab.folder();
+  if (!insideAllowedFolder(folder, QStringList{m_workFolder} + m_aiReadFolders)) return fail(notAllowedMessage());
+
+  QString error;
+  const QString relative = cleanScriptPath(request.value("path").toString(), error);
+  if (relative.isEmpty()) return fail("save_script: " + error);
+  const QByteArray bytes = request.value("text").toString().toUtf8();
+  if (bytes.size() > LabWatcher::MAX_FILE_BYTES)
+    return fail(QString("save_script: the script is %1 bytes; at most %2 bytes can be saved. Nothing was written.")
+                .arg(bytes.size()).arg(LabWatcher::MAX_FILE_BYTES));
+
+  const QString realFolder = QFileInfo(folder).canonicalFilePath();
+  if (realFolder.isEmpty()) return fail("save_script: the watched folder cannot be found any more. Nothing was written.");
+  auto inside = [&realFolder](const QString& candidate)
+  {
+#ifdef Q_OS_WIN
+    const Qt::CaseSensitivity cs = Qt::CaseInsensitive;
+#else
+    const Qt::CaseSensitivity cs = Qt::CaseSensitive;
+#endif
+    return !candidate.isEmpty() && candidate.startsWith(realFolder + '/', cs);
+  };
+  const QString linkRefused = "save_script: the path goes through a link. Scripts are only saved in real folders inside the watched folder. Nothing was written.";
+
+  // every folder on the way must be a real folder inside the watched one; missing ones are made
+  const QStringList parts = relative.split('/');
+  QString walk = realFolder;
+  for (int i = 0; i + 1 < parts.size(); ++i)
+  {
+    walk += '/' + parts.at(i);
+    QFileInfo info(walk);
+    if (info.isSymLink()) return fail(linkRefused);
+    if (info.exists() && !info.isDir()) return fail("save_script: \"" + parts.at(i) + "\" is a file, not a folder. Nothing was written.");
+    if (!info.exists() && !QDir().mkdir(walk)) return fail("save_script: could not make the folder \"" + parts.at(i) + "\". Nothing was written.");
+    if (!inside(QFileInfo(walk).canonicalFilePath())) return fail(linkRefused);
+  }
+
+  const QString target = realFolder + '/' + relative;
+  const QFileInfo info(target);
+  if (info.isSymLink()) return fail(linkRefused);
+  const bool exists = info.exists();
+  if (exists)
+  {
+    if (!replace)
+      return fail("save_script: a file with this name already exists: " + relative + ". Nothing was written. Choose another name, or give \"replace\": true for a script you saved in this session.");
+    if (!m_savedScripts.contains(target) || !info.isFile())
+      return fail("save_script: " + relative + " was not saved by save_script since the program started, so it is not replaced. Choose another name.");
+    // written to a new file first and then put in place, so a half-written script is never run
+    QSaveFile out(target);
+    if (!out.open(QIODevice::WriteOnly) || out.write(bytes) != bytes.size() || !out.commit())
+      return fail("save_script: could not write " + relative + ": " + out.errorString());
+  }
+  else
+  {
+    if (m_savedScripts.size() >= MAX_SAVED_SCRIPTS)
+      return fail(QString("save_script: %1 new scripts were saved since the program started; that is the limit. Replace one with \"replace\": true, or ask the user to restart PinglyMotion.").arg(MAX_SAVED_SCRIPTS));
+    // NewOnly: a file that appears between the check above and now is never replaced
+    QFile out(target);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::NewOnly))
+    {
+      if (QFileInfo::exists(target))
+        return fail("save_script: a file with this name already exists: " + relative + ". Nothing was written. Choose another name.");
+      return fail("save_script: could not write " + relative + ": " + out.errorString());
+    }
+    const bool written = out.write(bytes) == bytes.size() && out.flush();
+    out.close();
+    if (!written)
+    {
+      QFile::remove(target);
+      return fail("save_script: could not write " + relative + ". Nothing was kept.");
+    }
+    m_savedScripts.insert(target);
+  }
+
+  QJsonObject answer = ok();
+  answer["file"] = relative;
+  answer["folder"] = folder;
+  answer["bytes"] = bytes.size();
+  answer["replaced"] = exists;
+  answer["runs"] = m_lab.runCount();
+  answer["note"] = "Saved. The folder watch checks and runs it about 0.3 seconds after the write: call lab_result until runs goes up.";
+  return answer;
+}
+
+QString ControlApi::notAllowedMessage()
+{
+  return QStringLiteral("This folder is not on your list. Add it in the AI Assistant window, under \"Folders an AI may read scripts from\", and try again.");
+}
+
+bool ControlApi::insideAllowedFolder(const QString& path, const QStringList& allowed)
+{
+#ifdef Q_OS_WIN
+  const Qt::CaseSensitivity cs = Qt::CaseInsensitive;
+#else
+  const Qt::CaseSensitivity cs = Qt::CaseSensitive;
+#endif
+  auto inside = [cs](const QString& folder, const QString& candidate)
+  {
+    if (folder.isEmpty() || candidate.isEmpty()) return false;
+    const QString root = folder.endsWith('/') ? folder : folder + '/';
+    return candidate.compare(folder, cs) == 0 || candidate.startsWith(root, cs);
+  };
+  if (path.isEmpty() || !QDir::isAbsolutePath(path)) return false;
+  for (const QChar c : path)
+    if (c.unicode() < 0x20 || c.unicode() == 0x7f) return false;
+  // by the text alone first ("..", "." and separators made clean), so a path outside every
+  // allowed folder is refused before the file system is asked anything (issue 244)
+  const QString text = QDir::cleanPath(QDir::fromNativeSeparators(path));
+  for (const QString& entry : allowed)
+  {
+    if (entry.isEmpty() || !QDir::isAbsolutePath(entry)) continue;
+    const QString folder = QDir::cleanPath(QDir::fromNativeSeparators(entry));
+    if (!inside(folder, text)) continue;
+    // then with links resolved: a link inside the folder that leads out of it does not count
+    const QString realPath = QFileInfo(text).canonicalFilePath();
+    if (realPath.isEmpty()) return true;   // not there (yet): the watcher says so
+    const QString realFolder = QFileInfo(folder).canonicalFilePath();
+    if (inside(realFolder, realPath)) return true;
+  }
+  return false;
 }
 
 QJsonObject ControlApi::labUnwatch(const QJsonObject& request)

@@ -68,10 +68,10 @@ Guide:
 | ID | Place | Trigger | Text | Status | Used by |
 |---|---|---|---|---|---|
 | EXCOLOUR-01 | Example guide | What it is | The smallest example. It works with what the program has now. | draft | E1, shown by U3 |
-| EXCOLOUR-02 | Example guide | What it is | The script in folder Box 0 turns the prop Box 0 red. | draft | E1, shown by U3 |
+| EXCOLOUR-02 | Example guide | What it is | This example has one part: a box named Box 0. Its script turns it red. | draft | E1, shown by U3 |
 | EXCOLOUR-03 | Example guide | Word | Prim: one part of an object. Each folder is one prim. | draft | E1, shown by U3 |
 | EXCOLOUR-04 | Example guide | Step 1 (Props) | Start with no props. Pick Props in the Joints panel. | draft | E1, shown by U3 |
-| EXCOLOUR-05 | Example guide | Step 2 (Props) | On Props, press the box button, the first shape button. It is Box 0. | draft | E1, shown by U3 |
+| EXCOLOUR-05 | Example guide | Step 2 (Props) | On Props, press the box button, the first shape button. It makes Box 0, named from its shape. | draft | E1, shown by U3 |
 | EXCOLOUR-06 | Example guide | Step 3 (Live scripts) | Open Script Lab with its button in the top bar. Live scripts is its first tab. | draft | E1, shown by U3 |
 | EXCOLOUR-07 | Example guide | Step 4 (Watch folder...) | Press Watch folder. Pick your copy of First_colour. | draft | E1, shown by U3 |
 | EXCOLOUR-08 | Example guide | Step 5 (Show effects in 3D view) | Press Show effects in 3D view, so it shows a tick. | draft | E1, shown by U3 |

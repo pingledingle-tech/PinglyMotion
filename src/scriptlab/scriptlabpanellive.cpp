@@ -4,6 +4,7 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <QDockWidget>
 #include <QCheckBox>
 #include <QMouseEvent>
 #include <QRegularExpression>
@@ -81,6 +82,17 @@ void ScriptLabPanel::buildLivePage()
   m_mapEmpty->setObjectName("scriptLabMapEmpty");
   m_mapEmpty->setWordWrap(true);
   mapLayout->addWidget(m_mapEmpty);
+  // WP-01 BA2: how to read the map, with one example, always in sight (the owner could not tell how it works)
+  m_mapHow = new QLabel(QStringList{tr("Each box is a part of your object. Each arrow is a message from one part to another."),
+                                    tr("Example: the arrow from Root to Collar says link message 7002: lock."),
+                                    tr("Root told Collar to lock, using the number 7002."),
+                                    tr("A channel is a number scripts talk on, like a radio channel."),
+                                    tr("Only scripts that listen on that channel hear the message."),
+                                    tr("An arrow with a cross reached nobody. It says why.")}.join(QLatin1Char('\n')), mapPage);
+  m_mapHow->setObjectName("scriptLabMapHow");
+  m_mapHow->setWordWrap(true);
+  m_mapHow->setTextFormat(Qt::PlainText);
+  mapLayout->addWidget(m_mapHow);
   QWidget* playerPage = new QWidget(m_tabs);
   playerPage->setObjectName("scriptLabPlayerPage");
   QVBoxLayout* playerLayout = new QVBoxLayout(playerPage);
@@ -770,6 +782,21 @@ bool ScriptLabPanel::showLogLine(int logLine)
 
 bool ScriptLabPanel::eventFilter(QObject* watched, QEvent* event)
 {
+  // AZ2: the floating window is dragged: the windows of its parts follow, so the whole of Script Lab moves.
+  // A drag changes the place and keeps the size; a resize from the top or left edge changes both.
+  if (QDockWidget* dock = qobject_cast<QDockWidget*>(parentWidget()); dock && watched == static_cast<QObject*>(dock))
+  {
+    const QEvent::Type type = event->type();
+    if (type == QEvent::Move || type == QEvent::Resize || type == QEvent::Show)
+    {
+      const QRect now = dock->geometry();
+      const bool dragged = type == QEvent::Move && dock->isFloating() && dock->isVisible() && !s_layoutRestoring &&
+                           m_dockRect.isValid() && now.size() == m_dockRect.size() && now.topLeft() != m_dockRect.topLeft();
+      const QPoint delta = now.topLeft() - m_dockRect.topLeft();
+      m_dockRect = now;
+      if (dragged) moveWindowsBy(delta);
+    }
+  }
   // job UX-B: the Live page changed its width (in the window or in a window of its own)
   if (watched == m_pages[LivePage] && event->type() == QEvent::Resize) updateWorkLayout();
   // a click on a log line shows its code line (job R3)

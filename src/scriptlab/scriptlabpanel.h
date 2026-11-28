@@ -169,6 +169,8 @@ class ScriptLabPanel : public QWidget
     QToolButton* popOutButton() const { return m_popOutButton; }
     // the empty lines of the map and player tabs while no folder is watched as one object
     QLabel* mapEmpty() const { return m_mapEmpty; }
+    // WP-01 BA2: how to read the map, with one example, on the tab Who talks to whom
+    QLabel* mapHow() const { return m_mapHow; }
     QLabel* playerEmpty() const { return m_playerEmpty; }
     // what is remembered (LabTabState text) and back; a restart reads it in the constructor
     QString windowState() const;
@@ -194,6 +196,9 @@ class ScriptLabPanel : public QWidget
     // the grip: shown only while the panel floats
     QWidget* sizeGrip() const { return m_sizeGrip; }
     void setFloatingGrip(bool floating);
+    // AZ2: the windows of its popped-out parts move with a floating Script Lab that is dragged
+    // (each keeps its place beside it); a window of a part dragged alone moves alone
+    void moveWindowsBy(const QPoint& delta);
 
     explicit ScriptLabPanel(QWidget* parent = nullptr);
 
@@ -728,12 +733,14 @@ class ScriptLabPanel : public QWidget
     bool m_stepsAsked = false;            // Help > Script Lab steps asked for them (shown in Expert mode too)
     void saveSubTabsState();
     static bool s_layoutRestoring;
+    QRect m_dockRect;                     // AZ2: the dock's place at its last move or resize, to tell a drag from a resize
     // --- job UX-B
     QWidget* m_pages[PageCount] = {};
     LabPopWindow* m_popWindows[PageCount] = {};
     QMap<QString, QRect> m_popPlaces;     // the last place of each tab's own window
     QToolButton* m_popOutButton = nullptr;
     QLabel* m_mapEmpty = nullptr;
+    QLabel* m_mapHow = nullptr;
     QLabel* m_playerEmpty = nullptr;
     bool m_windowStateReady = false;      // false while building and restoring: nothing is saved
     bool m_popWindowsShown = false;
