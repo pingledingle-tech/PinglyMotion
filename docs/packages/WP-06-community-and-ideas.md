@@ -7,8 +7,9 @@ Reason: Long-term and post-UX items; waiting for owner priority.
 
 ## Tasks
 
-- [ ] Prepare thank-you branch/PR for OpenCollar after owner's Second Life verification
 - [ ] Finish remaining teaching texts once UX strings stabilize (issue #54)
 - [ ] Evaluate Firestorm LEAP / Pingly Viewer Bridge integration (issue #531)
+
+Dropped by the project owner on 28 Nov 2026 20:40 Oslo: the thank-you branch for OpenCollar («Ja» to stopping it). All sources are credited in `CREDITS.md`.
 
 Moved to WP-02 Part C on 28 Nov 2026 by the project owner: improved hand and finger animation workflow (issue #532).
