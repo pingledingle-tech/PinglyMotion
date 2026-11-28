@@ -194,6 +194,9 @@ class ScriptLabPanel : public QWidget
     // the grip: shown only while the panel floats
     QWidget* sizeGrip() const { return m_sizeGrip; }
     void setFloatingGrip(bool floating);
+    // AZ2: the windows of its popped-out parts move with a floating Script Lab that is dragged
+    // (each keeps its place beside it); a window of a part dragged alone moves alone
+    void moveWindowsBy(const QPoint& delta);
 
     explicit ScriptLabPanel(QWidget* parent = nullptr);
 
@@ -728,6 +731,7 @@ class ScriptLabPanel : public QWidget
     bool m_stepsAsked = false;            // Help > Script Lab steps asked for them (shown in Expert mode too)
     void saveSubTabsState();
     static bool s_layoutRestoring;
+    QSize m_dockSize;                     // AZ2: the floating dock's size at its last move, to tell a drag from a resize
     // --- job UX-B
     QWidget* m_pages[PageCount] = {};
     LabPopWindow* m_popWindows[PageCount] = {};

@@ -770,6 +770,19 @@ bool ScriptLabPanel::showLogLine(int logLine)
 
 bool ScriptLabPanel::eventFilter(QObject* watched, QEvent* event)
 {
+  // AZ2: the floating window is dragged: the windows of its parts follow, so the whole of Script Lab moves
+  if (QDockWidget* dock = qobject_cast<QDockWidget*>(parentWidget()); dock && watched == dock)
+  {
+    if (event->type() == QEvent::Resize) m_dockSize = dock->size();
+    else if (event->type() == QEvent::Move)
+    {
+      const QMoveEvent* move = static_cast<QMoveEvent*>(event);
+      const bool dragged = dock->isFloating() && dock->isVisible() && !s_layoutRestoring &&
+                           dock->size() == m_dockSize && move->oldPos() != move->pos() && !move->oldPos().isNull();
+      m_dockSize = dock->size();
+      if (dragged) moveWindowsBy(move->pos() - move->oldPos());
+    }
+  }
   // job UX-B: the Live page changed its width (in the window or in a window of its own)
   if (watched == m_pages[LivePage] && event->type() == QEvent::Resize) updateWorkLayout();
   // a click on a log line shows its code line (job R3)

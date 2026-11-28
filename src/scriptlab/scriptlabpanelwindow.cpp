@@ -332,6 +332,15 @@ void ScriptLabPanel::refreshPopOutButton()
   m_popOutButton->setAccessibleDescription(tip);
 }
 
+void ScriptLabPanel::moveWindowsBy(const QPoint& delta)
+{
+  if (delta.isNull()) return;
+  for (LabPopWindow* window : m_popWindows)
+    if (window && window->isVisible()) window->move(window->pos() + delta);
+  for (LabSubTabs* sub : {m_liveSub, m_commandsSub})
+    if (sub) sub->moveWindowsBy(delta);
+}
+
 void ScriptLabPanel::setPopWindowsShown(bool shown)
 {
   m_popWindowsShown = shown;
