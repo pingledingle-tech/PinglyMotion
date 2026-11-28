@@ -11,7 +11,7 @@ Reason: The project owner approved the start on 28 Nov 2026 16:46 Oslo: «Du kan
 - [x] Update privacy page with GitHub-based contact/controller wording (decided 25 Nov: GitHub contact is sufficient). Already done on main: `docs/privacy.html` (all five languages) names the GitHub account as responsible and gives a private GitHub message as contact.
 - [ ] Implement signed automatic client update (`ed25519` + SHA-256 verification before file swap)
 - [ ] Standardize error-reporting convention across new and old code (issue #207). Part 1 done in the WP-03 job: `JointInfo::load` and the Script Lab example and folder functions return result structs. Left: `Animation::saveBVH` with the BVH writers, `ControlServer::start`/`writeConnectionFile` and the `QString&` virtuals in `controlapi.h` (they wait for the open WP-02 job, which claims those files).
-- [ ] Remove temporary QAvimator scene-refactor scaffolding (issue #200)
+- [x] Remove temporary QAvimator scene-refactor scaffolding (issue #200). Steps 1 to 3 were merged earlier (pull requests 259 and 279 and the first step); the last two leftovers (the "Temporary fix" FIXME in `setLoopInPoint` and the "Temporary pointer" TODO in `pinglymotionwindow.h`) are now plain comments that say what the code does. The other FIXMEs in `animationview.cpp` are about multi-avatar behaviour, not scaffolding, and stay
 - [ ] Deeper nightly fuzzing (persistent corpus, per-input timeouts, near-limit files, `.anim` conversion)
 - [ ] Tighten AI assistant folder reading and add AI-window external-data notice (with owner-approved wording)
 - [ ] Improve the build filter so jobs build and test only what a change touches (was in no package; see Background, a filter already exists in `tools/ci/changes.py`)
