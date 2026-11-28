@@ -1,6 +1,6 @@
 Branch: fix/wp01-ba2-channel-map-example
 Status: done
-Pull request: pending
+Pull request: #566
 Files:
 - src/scriptlab/scriptlabpanel.h
 - src/scriptlab/scriptlabpanellive.cpp
