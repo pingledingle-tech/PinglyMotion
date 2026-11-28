@@ -133,6 +133,8 @@ What this means for WP-04 (ASSUMED, a design lesson): the same pattern fits our 
 
 The project owner decided: "AO må bruke ground sit" (the AO must use ground sit). Floor poses are therefore to be played in the ground sit state, not in the Standing state. This is option B in `docs/packages/WP-04-pingle-ao.md`. Reasons given: the turning in mouselook is a ground sit matter, and Second Life lowers the avatar itself in that state, so hover only needs small corrections.
 
+The owner adds (28 Nov 2026): with Firestorm's own ground sit function the behaviour is right, but then hover is wrong. So the AO and the animations must be made anew for ground sit. In plain words: the old animations were fitted to the Standing state and corrected by hover. In ground sit Second Life lowers the avatar itself, so the old animations together with the old hover end up at the wrong height. New animations are built for the ground sit height, and hover then only needs small corrections.
+
 Consequences to check (KNOWN or ASSUMED, not yet tested):
 
 - WP-04 lists as a drawback of B that one cannot walk or turn while sitting on the ground, and that Kne to walk is not possible. How the owner wants walking handled is not decided.
