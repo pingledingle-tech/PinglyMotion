@@ -1,14 +1,14 @@
 ID: WP-03
 Title: Audit Follow-ups, Release Polish, and Code Cleanup
-Status: waiting
-Owner-approved: no
+Status: running
+Owner-approved: yes
 Priority: 3
-Reason: Security audit R0-R8 completed with no critical/high findings; remaining items wait for owner approval.
+Reason: The project owner approved the start on 28 Nov 2026 16:46 Oslo: «Du kan kjøre wp 2 og wp 3». Signed update, AI folder reading and the build filter still wait for a separate owner word.
 
 ## Tasks
 
-- [ ] Bundle third-party licence notices in Windows zip and AppImage, unify GPL-2.0-or-later statement, add unsigned-binary notice on download page, and fix minor README/NEWS wording (audit J03-J08)
-- [ ] Update privacy page with GitHub-based contact/controller wording (decided 25 Nov: GitHub contact is sufficient)
+- [x] Bundle third-party licence notices in Windows zip and AppImage, unify GPL-2.0-or-later statement, add unsigned-binary notice on download page, and fix minor README/NEWS wording (audit J03-J08). Already done on main before this job: `THIRD_PARTY_NOTICES.md` and `licenses/` ship in every package (`tools/ci/package_notices.sh`, checked by `tests/test_site_licence_notices.py`), README and site say GPL version 2 or later, the download page and README say the build is not code-signed; there is no NEWS file.
+- [x] Update privacy page with GitHub-based contact/controller wording (decided 25 Nov: GitHub contact is sufficient). Already done on main: `docs/privacy.html` (all five languages) names the GitHub account as responsible and gives a private GitHub message as contact.
 - [ ] Implement signed automatic client update (`ed25519` + SHA-256 verification before file swap)
 - [ ] Standardize error-reporting convention across new and old code (issue #207)
 - [ ] Remove temporary QAvimator scene-refactor scaffolding (issue #200)
