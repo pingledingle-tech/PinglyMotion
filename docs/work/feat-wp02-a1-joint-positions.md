@@ -1,6 +1,6 @@
 Branch: feat/wp02-a1-joint-positions
 Status: active
-Pull request: pending
+Pull request: #543
 Files:
 - src/jointpositions.*
 - src/controlapi.*
