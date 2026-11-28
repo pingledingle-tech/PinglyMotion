@@ -37,8 +37,24 @@ Owner decision 28 Nov 2026 14:55: the whole finger plan belongs in WP-02, includ
 
 ### Part D — Method and tests
 
-- [ ] D1 Add the working method to `docs/ASSISTANT_GUIDE.md`: sentence becomes goal plus guards, one change per variant, the program measures everything, two variants to the project owner, answers remembered in a profile; default guards per type (walk, stand, kneel, sit, lie, dance, gestures)
+- [ ] D1 Add the working method to `docs/ASSISTANT_GUIDE.md`: sentence becomes goal plus guards, one change per variant, the program measures everything, two variants to the project owner, answers remembered in a profile; default guards per type (walk, stand, kneel, sit, lie, dance, gestures); also write our own lessons into the guide's lesson section, one line each with the mistake, how it shows, and the fix with numbers (project owner read and approved them 28 Nov 2026):
+  - from the 26 Nov walk test: estimated the passing frame without measuring; called a large change "small"; measured the support foot on only 3 frames per step; claimed all frames were checked when four were not
+  - from the finger work: finger bend is Z negative on the left hand and positive on the right; "up/down" in the calibration table only holds for the start pose
 - [ ] D2 Library test: the AI finds a clip, uses it as the start and checks its own work (needs A3 and B2)
 - [ ] D3 Automated test sets measured before and after: fingers (15–20 fixed sentences with numeric expectations and tolerances, on `tests/assistant/`) and body
 
-Order: A, then B, C and D. Technical tasks may merge when checks are green; C6 is GUI. Model: strong.
+### Part E — Reference library expansion (issue #19)
+
+Project owner 28 Nov 2026: more clips, and more text for the AI; funny ones, crawling and creeping are especially wanted. Runs after A3 (library fix). All sources are checked by the program; clips that fail the checks are marked.
+
+- [ ] E1 Text card for every clip, made by the program: what happens step by step (extract of `describe_motion`), key poses as numbers (joint angles and contacts at start, middle and end), and how the clip can be used (for example "transition stand to lie, not a pose that can be held"). For old and new clips. Used by `find_reference` and the library test D2
+- [ ] E2 Mesh2Motion: all 234 clips (CC0; 60 today; already in `tools/reference_manifest.json`)
+- [ ] E3 Quaternius: the 46 free clips (CC0); add a line under Help > About and in CREDITS.md. Most useful: Crouch_Idle_Loop, Crouch_Fwd_Loop, Fixing_Kneeling, Death01, Roll, Sitting_*, Dance_Loop, Swim_*
+- [ ] E4 CMU floor and transitions: 111_12, 113_08, 114_02, 114_11 (lie down / get up); 139_16–139_18, 140_01–140_09 (get up from back, belly, side); 82_05 (sit on ground); 136_09–136_16 (crouch walk); 22_03 / 23_03 (kneel)
+- [ ] E5 CMU crawling and creeping (project owner: very good): 111_03; 133_01, 133_02; 77_14, 77_15, 77_29, 77_30, 77_32–77_34; 139_11, 139_14, 139_15, 139_29, 139_31–139_34; 142_22, 143_41
+- [ ] E6 CMU funny clips: animals played by humans (28_11–28_18, 29_16–29_25, 30_15–30_23, 31_13–31_21, 32_14–32_22, 54_01–54_27, 55_06–55_28, 79_45–79_62, 80_51–80_64), chicken dance, Macarena, marches, drunk and zombie walks, robot, the 137 series, cartwheels, monkey flips, Russian dance, breakdance, hopscotch, salsa, lambada. The cartoon dance and sneak clips (120_05–120_14) get neutral names in the library, not the trademark names CMU uses
+- [ ] E7 Mesh2Motion funny and creeping clips: crawl, crouch-walk, crouch-idle, kneel, tired-kneeling, sit-ground-idle, sleeping, laytoidle, zombie set, drunk-walk, moonwalk, dab, charleston, body-roll, dizzy, shiver, meditate, tightrope-walk, tumbling, anime run, happy walk, victory, pushup, burpee, jumping-jacks, swim-fwd
+
+Not Mixamo: its terms do not allow sharing the animation files, and the repo already decided that Mixamo never ships (`docs/REFERENCE_LIBRARY_PLAN.md`, `docs/DECISIONS.md`); text cards made from Mixamo clips would count as sharing. Limits, stated honestly in the text cards: no fingers in any source; CMU has no formal licence text (marked UNCERTAIN in `docs/REFERENCE_LIBRARY_PLAN.md`); CMU floor clips are mostly transitions, not poses an AO can hold; Mesh2Motion quality varies; Mesh2Motion clips stay in place.
+
+Order: A, then B, C, D and E. Technical tasks may merge when checks are green; C6 is GUI. Model: strong.

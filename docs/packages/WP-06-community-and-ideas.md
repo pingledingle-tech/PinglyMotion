@@ -11,4 +11,4 @@ Reason: Long-term and post-UX items; waiting for owner priority.
 - [ ] Finish remaining teaching texts once UX strings stabilize (issue #54)
 - [ ] Evaluate Firestorm LEAP / Pingly Viewer Bridge integration (issue #531)
 
-Moved to WP-02 Part B on 28 Nov 2026 by the project owner: improved hand and finger animation workflow (issue #532).
+Moved to WP-02 Part C on 28 Nov 2026 by the project owner: improved hand and finger animation workflow (issue #532).
