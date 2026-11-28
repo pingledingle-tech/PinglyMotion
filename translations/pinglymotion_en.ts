@@ -9922,6 +9922,30 @@ Error: %2</source>
         <source>The example could not be read.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Each box is a part of your object. Each arrow is a message from one part to another.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Example: the arrow from Root to Collar says link message 7002: lock.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Root told Collar to lock, using the number 7002.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A channel is a number scripts talk on, like a radio channel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only scripts that listen on that channel hear the message.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An arrow with a cross reached nobody. It says why.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ScriptLabSection</name>

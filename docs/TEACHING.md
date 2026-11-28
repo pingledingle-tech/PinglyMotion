@@ -314,6 +314,12 @@ Built in pull request 453 (24 Nov 2026). The texts are in `src/scriptlab/scriptl
 | LABMAP-20 | 2 Tip on hover | Channel map: an arrow from outside the scripts (a click, a menu answer, a viewer answer) | It came from outside the scripts. | in the program (pull request 453, 24 Nov 2026) | job A4 |
 | LABMAP-21 | 1 Label | 3D view: the tag in the middle of a chain line while the object holds @detach | Locked | in the program (pull request 455, 24 Nov 2026) | job A4 |
 | LABMAP-22 | 1 Label | 3D view: the tag in the middle of a chain line while the object is free | Free | in the program (pull request 455, 24 Nov 2026) | job A4 |
+| LABMAP-23 | 4 What to do next | How to read the map: the first line on the tab Who talks to whom | Each box is a part of your object. Each arrow is a message from one part to another. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-24 | 4 What to do next | How to read the map: the example, first line | Example: the arrow from Root to Collar says link message 7002: lock. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-25 | 4 What to do next | How to read the map: the example, what it means | Root told Collar to lock, using the number 7002. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-26 | 4 What to do next | How to read the map: what a channel is | A channel is a number scripts talk on, like a radio channel. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-27 | 4 What to do next | How to read the map: who hears a message | Only scripts that listen on that channel hear the message. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-28 | 4 What to do next | How to read the map: the arrow with a cross | An arrow with a cross reached nobody. It says why. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
 
 ### Script Lab: the player (job B3)
 

@@ -3434,13 +3434,14 @@ function m2Commands() {
   h += m2Part("replies", `${icon("message-square")}Replies and messages`, "none", '<p class="muted" style="margin:0">The lines you run, what happened and the replies a script would hear show here.</p>');
   return h;
 }
+const M2_MAP_HOW = `<p class="cap" style="margin:0">Each box is a part of your object. Each arrow is a message from one part to another.<br>Example: the arrow from Root to Collar says link message 7002: lock.<br>Root told Collar to lock, using the number 7002.<br>A channel is a number scripts talk on, like a radio channel.<br>Only scripts that listen on that channel hear the message.<br>An arrow with a cross reached nobody. It says why.</p>`;
 function m2Map() {
-  if (!m2Watching() || M2.log.length < 2) return `<p class="muted" style="margin:0">Nothing talked yet. Save a script or click a prop.</p><p class="cap" style="margin:0">Each box is a part. Each arrow is a message, with its channel.</p>`;
+  if (!m2Watching() || M2.log.length < 2) return M2_MAP_HOW + `<p class="muted" style="margin:0">Nothing talked yet. Save a script or click a prop.</p><p class="cap" style="margin:0">Each box is a part. Each arrow is a message, with its channel.</p>`;
   const rows = M2.example === "gear" ? [["You", "out", "touch", "Root", "hub"], ["Root", "hub", "menu on channel -7001: Gear set", "You", "out"]].concat(M2.locked || M2.log.some(l => /Lock all|Free all/.test(l)) ? [
     ["You", "out", "says on channel -7001: Lock all", "Root", "hub"], ["Root", "hub", "link message 7002: lock", "8 pieces", ""], ["Collar", "", "RLV: @detach=n", "Your viewer (RLV)", "out"], ["Gag", "", "RLV: @sendchat=n", "Your viewer (RLV)", "out"],
     ["8 pieces", "", "link message 7003: locked", "Root", "hub"], ["Hood", "", "says on channel 7: hood ready", null, ""]] : []) : [["You", "out", "touch", "Box 0", ""]];
   const probs = rows.filter(r => r[3] === null).length;
-  return `<p class="cap" style="margin:0">Each box is a part. Each arrow is a message, with its channel.</p><div class="label">${rows.length} messages, ${probs} problem${probs === 1 ? "" : "s"}</div>
+  return M2_MAP_HOW + `<p class="cap" style="margin:0">Each box is a part. Each arrow is a message, with its channel.</p><div class="label">${rows.length} messages, ${probs} problem${probs === 1 ? "" : "s"}</div>
     <div class="m2map" role="list" tabindex="0" aria-label="Who talks to whom">${rows.map(r => `<div class="m2maprow" role="listitem"><span class="m2mapbox ${r[1]}">${esc(r[0])}${r[1] === "hub" ? " (hub)" : ""}</span>
       <span class="m2arrow${r[3] === null ? " bad" : ""}"><span>${esc(r[2])}</span><span class="ln"></span></span>${r[3] === null ? `<span class="m2nobody">${icon("circle-x")}Nobody listens on channel 7.</span>` : `<span class="m2mapbox ${r[4]}">${esc(r[3])}${r[4] === "hub" ? " (hub)" : ""}</span>`}</div>`).join("")}</div>
     ${probs ? '<p class="cap" style="margin:0">1 arrow reached nobody. It has a cross and says why.</p>' : ""}`;
