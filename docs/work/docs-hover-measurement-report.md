@@ -1,6 +1,6 @@
 Branch: docs/hover-measurement-report
-Status: active
-Pull request: pending
+Status: done
+Pull request: #552
 Files:
 - docs/research/HOVER_AND_POSE_HEIGHT.md
 - docs/packages/WP-04-pingle-ao.md
