@@ -316,6 +316,62 @@
         <source>Turns on the AI Assistant until you turn it off or close PinglyMotion.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>What an AI can see and do</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When it is on, an AI app on this PC can help.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It can read and change the animation that is open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It can take pictures of the 3D view.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It can save files in the PinglyMotion folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It can read scripts in a folder it names.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It never changes them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your AI app may send what it sees to its company.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That company&apos;s privacy rules apply.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PinglyMotion itself sends nothing to any AI company.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The status bar shows which AI is connected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The name comes from the AI app itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PinglyMotion only goes online to look for updates.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn that off in Help, About.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AnimExportDialog</name>

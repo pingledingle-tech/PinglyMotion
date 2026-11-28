@@ -13,7 +13,7 @@ Reason: The project owner approved the start on 28 Nov 2026 16:46 Oslo: «Du kan
 - [ ] Standardize error-reporting convention across new and old code (issue #207)
 - [x] Remove temporary QAvimator scene-refactor scaffolding (issue #200). Steps 1 to 3 were merged earlier (pull requests 259 and 279 and the first step); the last two leftovers (the "Temporary fix" FIXME in `setLoopInPoint` and the "Temporary pointer" TODO in `pinglymotionwindow.h`) are now plain comments that say what the code does. The other FIXMEs in `animationview.cpp` are about multi-avatar behaviour, not scaffolding, and stay
 - [ ] Deeper nightly fuzzing (persistent corpus, per-input timeouts, near-limit files, `.anim` conversion)
-- [ ] Tighten AI assistant folder reading and add AI-window external-data notice (with owner-approved wording)
+- [ ] Tighten AI assistant folder reading and add AI-window external-data notice (with owner-approved wording). Notice part done (owner approved AI-01 to AI-08 on 28 Nov 2026 17:13 Oslo; window, README and tests). Folder reading is not tightened: the audit notes name no limit for `lab_watch`, so it needs its own decision; this item stays open for that
 - [ ] Improve the build filter so jobs build and test only what a change touches (was in no package; see Background, a filter already exists in `tools/ci/changes.py`)
 
 ## Background
