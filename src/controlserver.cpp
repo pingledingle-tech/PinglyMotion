@@ -482,7 +482,7 @@ void ControlServer::handle(QTcpSocket* socket, const QByteArray& request)
   {
     const QJsonObject busy{{"ok", false}, {"busy", "dialog"}, {"retry_after", DIALOG_RETRY_SECONDS},
                            {"error", "A dialog is open in PinglyMotion. Close it and try again. "
-                                     "Only commands that read (state, joints, keys, describe_motion, describe_body, joint_positions, "
+                                     "Only commands that read (state, joints, keys, describe_motion, describe_body, joint_positions, compare, "
                                      "motion_script, check_animation, find_reference, rlv_state, lab_result, lsl_check, "
                                      "lsl_lint) work while it is open."}};
     respond(socket, 503, QJsonDocument(busy).toJson(QJsonDocument::Compact),
@@ -513,6 +513,7 @@ bool ControlServer::dialogOpen()
 //   state, joints, keys                        allowed                  read only
 //   describe_motion, describe_body             allowed                  read only
 //   joint_positions                            allowed                  read only, never moves the frame
+//   compare                                    allowed                  reads files and the animation, changes nothing
 //   motion_script, check_animation             allowed                  read only
 //   find_reference                             allowed                  reads the library index, not the document
 //   rlv_state, lab_result                      allowed                  read the Script Lab state only
@@ -529,7 +530,7 @@ bool ControlServer::allowedWhileDialogOpen(const QString& command)
 {
   static const QStringList readOnly = {
     QStringLiteral("state"), QStringLiteral("joints"), QStringLiteral("keys"),
-    QStringLiteral("describe_motion"), QStringLiteral("describe_body"), QStringLiteral("joint_positions"),
+    QStringLiteral("describe_motion"), QStringLiteral("describe_body"), QStringLiteral("joint_positions"), QStringLiteral("compare"),
     QStringLiteral("motion_script"), QStringLiteral("check_animation"),
     QStringLiteral("find_reference"), QStringLiteral("rlv_state"), QStringLiteral("lab_result"),
     QStringLiteral("lsl_check"), QStringLiteral("lsl_lint"),
