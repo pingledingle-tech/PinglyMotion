@@ -4,6 +4,8 @@
 
 #define PINGLYMOTION_BUILD_SOURCE "@PINGLYMOTION_BUILD_SOURCE@"
 #define PINGLYMOTION_COMMIT "@PINGLYMOTION_COMMIT@"
+// the release version with its -beta part, or empty (CMakeLists.txt, PINGLYMOTION_RELEASE_VERSION)
+#define PINGLYMOTION_RELEASE_VERSION "@PINGLYMOTION_RELEASE_VERSION@"
 
 // Only constants.cpp includes this header, so a new build number or time rebuilds that one file.
 // A -D on the command line still wins.

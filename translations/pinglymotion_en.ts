@@ -333,15 +333,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>It can save files in the PinglyMotion folder.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>It can read scripts in a folder it names.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>It never changes them.</source>
+        <source>It never changes scripts it did not make.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -370,6 +362,50 @@
     </message>
     <message>
         <source>Turn that off in Help, About.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It can save animations in the PinglyMotion folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It can read scripts in the folders you allow, and save new ones there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folders an AI may read scripts from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add folder...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a folder. An AI may then read scripts in it and in its subfolders.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PinglyMotion folder (always allowed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a folder an AI may read scripts from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes the selected folder off the list. An AI can no longer read scripts there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The PinglyMotion folder is always allowed and cannot be removed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a folder you added to remove it.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

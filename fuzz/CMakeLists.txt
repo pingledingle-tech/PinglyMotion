@@ -32,10 +32,13 @@ SET (FUZZ_CORE_FILES ${CMAKE_SOURCE_DIR}/src/animation.cpp
                     ${CMAKE_SOURCE_DIR}/src/scriptlab/rlvstate.cpp
                     ${CMAKE_SOURCE_DIR}/src/settings.cpp
                     ${CMAKE_SOURCE_DIR}/src/textsize.cpp
+                    ${CMAKE_SOURCE_DIR}/src/updateverify.cpp
+                    ${CMAKE_SOURCE_DIR}/thirdparty/monocypher/monocypher.c
+                    ${CMAKE_SOURCE_DIR}/thirdparty/monocypher/monocypher-ed25519.c
                     ${CMAKE_SOURCE_DIR}/src/usersettings.cpp
                     ${CMAKE_SOURCE_DIR}/src/versionnumber.cpp)
 ADD_LIBRARY (fuzz_core STATIC ${FUZZ_CORE_FILES})
-TARGET_INCLUDE_DIRECTORIES (fuzz_core PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
+TARGET_INCLUDE_DIRECTORIES (fuzz_core PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/thirdparty/monocypher ${CMAKE_CURRENT_BINARY_DIR})
 TARGET_COMPILE_OPTIONS (fuzz_core PRIVATE ${FUZZ_FLAGS})
 TARGET_LINK_LIBRARIES (fuzz_core PUBLIC ${PINGLYMOTION_QT_LIBS})
 
@@ -46,7 +49,6 @@ SET (FUZZ_CONTROL_SRC ${CMAKE_SOURCE_DIR}/src/controlapi.cpp
                    ${CMAKE_SOURCE_DIR}/src/motionscript.cpp
                    ${CMAKE_SOURCE_DIR}/src/bodydescribe.cpp
                    ${CMAKE_SOURCE_DIR}/src/jointpositions.cpp
-                   ${CMAKE_SOURCE_DIR}/src/animcompare.cpp
                    ${CMAKE_SOURCE_DIR}/src/animcheck.cpp
                    ${CMAKE_SOURCE_DIR}/src/animexport.cpp
                    ${CMAKE_SOURCE_DIR}/src/animexportdialog.cpp
@@ -179,8 +181,8 @@ TARGET_COMPILE_OPTIONS (fuzz_recipe PRIVATE ${FUZZ_FLAGS})
 TARGET_LINK_OPTIONS (fuzz_recipe PRIVATE ${FUZZ_LINK})
 TARGET_LINK_LIBRARIES (fuzz_recipe fuzz_core Qt6::Core)
 
-# the update manifest of signed updates (WP-03): format check and signature check
-ADD_EXECUTABLE (fuzz_updatemanifest fuzz_updatemanifest.cpp ${CMAKE_SOURCE_DIR}/src/updateverify.cpp
+# the update manifest of signed updates (WP-03): format check and signature check; GitHub's release list
+ADD_EXECUTABLE (fuzz_updatemanifest fuzz_updatemanifest.cpp ${CMAKE_SOURCE_DIR}/src/updateverify.cpp ${CMAKE_SOURCE_DIR}/src/releaseinfo.cpp
                 ${CMAKE_SOURCE_DIR}/thirdparty/monocypher/monocypher.c ${CMAKE_SOURCE_DIR}/thirdparty/monocypher/monocypher-ed25519.c)
 TARGET_INCLUDE_DIRECTORIES (fuzz_updatemanifest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/thirdparty/monocypher)
 TARGET_COMPILE_OPTIONS (fuzz_updatemanifest PRIVATE ${FUZZ_FLAGS})

@@ -521,7 +521,8 @@ bool ControlServer::dialogOpen()
 //   new_animation, open_file, load_reference,  refused                  replace or change the document
 //   load_motion_script, save_file, export_anim
 //   rlv_command, rlv_reset, lsl_run,           refused                  change the Script Lab state
-//   lsl_event, lab_watch, lab_unwatch, lab_replay
+//   lsl_event, lab_watch, lab_unwatch, lab_replay,
+//   save_script
 //   anything else (also unknown names)         refused                  only what is known to be safe runs
 bool ControlServer::allowedWhileDialogOpen(const QString& command)
 {

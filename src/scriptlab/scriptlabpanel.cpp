@@ -991,6 +991,8 @@ QDockWidget* ScriptLabPanel::makeDock(QMainWindow* window, ScriptLabPanel* panel
   dock->hide();
   // the size grip shows while the panel floats (the custom title bar takes the system frame away)
   connect(dock, &QDockWidget::topLevelChanged, panel, [panel](bool floating) { panel->setFloatingGrip(floating); });
+  // AZ2: the windows of the popped-out parts follow when the floating window is dragged
+  dock->installEventFilter(panel);
   // job UX-B: big the first time it opens docked and the first time it floats (remembered); the
   // tabs popped out of it show while it is open and hide while it is closed
   // Docked: when the user opens it (View, the top bar, Ctrl+Shift+L), not when a saved layout

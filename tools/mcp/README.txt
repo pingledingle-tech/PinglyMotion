@@ -117,10 +117,17 @@ When it is on, an AI app on this PC can help.
 It can read and change the animation that is open.
 
 It can take pictures of the 3D view.
-It can save files in the PinglyMotion folder.
+It can save animations in the PinglyMotion folder.
 
-It can read scripts in a folder it names.
-It never changes them.
+It can read scripts in the folders you allow, and save new ones there.
+It never changes scripts it did not make.
+
+Folders an AI may read scripts from: the PinglyMotion folder is always
+on the list. Add more with "Add folder..." in the AI Assistant window,
+and take one off with "Remove". Only you can change the list; an AI
+cannot. In any other folder an AI gets this answer:
+This folder is not on your list. Add it in the AI Assistant window, under
+"Folders an AI may read scripts from", and try again.
 
 Your AI app may send what it sees to its company.
 That company's privacy rules apply.

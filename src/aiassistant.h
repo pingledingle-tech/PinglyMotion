@@ -53,6 +53,15 @@ namespace AiAssistant
   // tests only: forget every remembered name
   void forgetAll();
 
+  // The folders the user added in the AI Assistant window under "Folders an AI may read scripts
+  // from" (WP-03). The PinglyMotion folder is always allowed and is not in this list. Only the
+  // window changes it; no control command reads or writes it (src/controlapi.cpp only gets a copy).
+  // Clean absolute paths with / separators, each once, in the order the user added them.
+  QStringList readFolders();
+  void setReadFolders(const QStringList& folders);
+  // the same list made clean: absolute, / separators, no empty or repeated entries
+  QStringList cleanFolders(const QStringList& folders);
+
   // "3 s ago", "2 min ago", "1 h ago"
   QString ago(qint64 ms);
 
