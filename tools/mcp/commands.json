@@ -346,6 +346,45 @@
             ]
         },
         {
+            "description": "Gives where joints are on every frame, computed by the program: the world position [x, y, z] of each joint centre (the point it turns around: lShin is the knee, lFoot the ankle, mToeLeft the toes) on each frame from 'from' to 'to', the in-between frames the easing makes included. Inches; x is the figure's left, y up, z forward as the figure stands in the start pose; the floor is y 0. Default: every joint on every frame (frame 1 included); at most 20000 joint positions per answer, so ask for fewer joints or frames for a long clip. pairs (up to 32, for example [[\"lShin\",\"rShin\"]]) adds the distance between the two joints on each frame with the smallest and largest value and their frames (in inches and metres), for example how close the knees come when they pass; positions: false gives only the pairs. Never changes the animation or the current frame.",
+            "name": "joint_positions",
+            "parameters": {
+                "from": {
+                    "description": "First frame, first frame is 1. Default 1",
+                    "type": "integer"
+                },
+                "joints": {
+                    "description": "Only these joints (names from the joints command). Default every joint",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "pairs": {
+                    "description": "Joint pairs to measure the distance between, e.g. [[\"lShin\",\"rShin\"]]",
+                    "items": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                    },
+                    "type": "array"
+                },
+                "positions": {
+                    "description": "Default true; false gives only the pairs",
+                    "type": "boolean"
+                },
+                "to": {
+                    "description": "Last frame. Default the last frame",
+                    "type": "integer"
+                }
+            },
+            "required": [
+            ]
+        },
+        {
             "description": "Describes the body in words and numbers: which figure (female or male) and which body (Ruth2 or Max) the 3D view shows, and the sizes of the skeleton in the start pose (standing straight, arms out), in inches and metres: height (floor to the top of the skull), eye, shoulder, hip joint, knee and ankle height above the floor, shoulder and hip width, upper arm, forearm, hand, whole arm, arm span, thigh, shin, foot, body and neck with head; the proportions (legs of the height, arm span of the height, shoulders of the height, thigh to shin, upper arm to forearm); plain sentences and a one-line summary. Both figures and both bodies use the same Second Life skeleton, so the sizes are the same for all of them; sizes are between joint centres, the skin adds a little. Use it to judge reach (can the hand touch the floor, how high is a seat for this figure) and to describe the body to the user. Never changes the animation.",
             "name": "describe_body",
             "parameters": {
