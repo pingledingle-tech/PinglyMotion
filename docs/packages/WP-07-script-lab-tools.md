@@ -7,7 +7,7 @@ Reason: The project owner approved WP-07 on 28 Nov 2026 18:00 Oslo: «WP-04 og W
 
 ## Tasks
 
-- [x] Add `save_script` control command to write `.lsl` files inside the watched Script Lab folder (former job 34; pull request 569; the new notice line AI-04 waits for the owner's approval of its wording)
+- [x] Add `save_script` control command to write `.lsl` files inside the watched Script Lab folder (former job 34; pull request 569; new notice line AI-04 approved by the owner 28 Nov 2026 21:21 Oslo)
 - [ ] Support chains/leashes attached to an external object outside the watched object (former job 35)
 - [ ] Keep avatar state consistent between LSL and RLV (found in the external review of 26 Nov; was in no package)
 - [ ] Reference answers from Second Life for the LSL interpreter (the RLV part is done: pull request 524, `.rlvref` files, runner `pinglymotion_rlvref`, Firestorm question script in `tools/firestorm/`)
