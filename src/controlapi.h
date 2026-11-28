@@ -112,6 +112,18 @@ class ControlApi
     // the Script Lab's folder watch that lab_watch, lab_unwatch and lab_result work on (issue 292)
     LabWatcher& lab() { return m_lab; }
 
+    // lab_watch (an AI) may only watch a folder inside the work folder or inside one of these
+    // folders, which the user added in the AI Assistant window (WP-03, src/aiassistant.*). Only
+    // the program sets them; no control command can read or change them. The Script Lab panel's
+    // own watch (the user's choice) is not limited.
+    void setAiReadFolders(const QStringList& folders) { m_aiReadFolders = folders; }
+    QStringList aiReadFolders() const { return m_aiReadFolders; }
+    // true when path (absolute) is one of the folders or inside one: first by its text alone,
+    // before any file system call, then again with links resolved when the folder exists
+    static bool insideAllowedFolder(const QString& path, const QStringList& allowed);
+    // the answer when the folder is not on the list (approved by the project owner)
+    static QString notAllowedMessage();
+
   private:
     typedef QJsonObject (ControlApi::*Handler)(const QJsonObject&);
 
@@ -179,6 +191,7 @@ class ControlApi
     RlvState m_rlv;
     lsl::Session m_lslSession;     // after m_rlv: its world refers to m_rlv
     LabWatcher m_lab;
+    QStringList m_aiReadFolders;
     // job 23: lab_result's "improve" (the suggestions and reports read every script: made again only after a new folder run)
     QString m_improveKey;
     QJsonObject m_improveCache;

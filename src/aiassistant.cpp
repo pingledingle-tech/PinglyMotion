@@ -27,6 +27,8 @@ namespace
 
   const char* const SETTINGS_GROUP = "ai_assistant";
   const char* const KNOWN_KEY = "known";
+  const char* const READ_FOLDERS_KEY = "read_folders";
+  const int MAX_READ_FOLDERS = 50;
   const int MAX_KNOWN = 20;
   const int MAX_MENU_NAMES = 8;
   const qint64 CONNECTED_MS = 30000;   // the same as ControlIndicator::CONTACT_TIMEOUT_MS
@@ -65,6 +67,43 @@ namespace
     else settings.setValue(QLatin1String(KNOWN_KEY), entries);
     settings.endGroup();
   }
+}
+
+QStringList AiAssistant::cleanFolders(const QStringList& folders)
+{
+#ifdef Q_OS_WIN
+  const Qt::CaseSensitivity cs = Qt::CaseInsensitive;
+#else
+  const Qt::CaseSensitivity cs = Qt::CaseSensitive;
+#endif
+  QStringList clean;
+  for (const QString& folder : folders)
+  {
+    if (folder.trimmed().isEmpty() || !QDir::isAbsolutePath(folder)) continue;
+    const QString path = QDir::cleanPath(QDir::fromNativeSeparators(folder));
+    if (!clean.contains(path, cs)) clean << path;
+    if (clean.size() >= MAX_READ_FOLDERS) break;
+  }
+  return clean;
+}
+
+QStringList AiAssistant::readFolders()
+{
+  Settings settings;
+  settings.beginGroup(QLatin1String(SETTINGS_GROUP));
+  const QStringList folders = settings.value(QLatin1String(READ_FOLDERS_KEY)).toStringList();
+  settings.endGroup();
+  return cleanFolders(folders);
+}
+
+void AiAssistant::setReadFolders(const QStringList& folders)
+{
+  const QStringList clean = cleanFolders(folders);
+  Settings settings;
+  settings.beginGroup(QLatin1String(SETTINGS_GROUP));
+  if (clean.isEmpty()) settings.remove(QLatin1String(READ_FOLDERS_KEY));
+  else settings.setValue(QLatin1String(READ_FOLDERS_KEY), clean);
+  settings.endGroup();
 }
 
 QString AiAssistant::friendlyName(const QString& client)
