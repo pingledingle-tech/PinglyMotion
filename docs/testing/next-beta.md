@@ -13,6 +13,8 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 - [ ] **Script Lab sub-tabs (WP-01 Part B):** Watch the example folder. Does the list of parts on the left of Live scripts and Type commands feel easier than the long page?
 - [ ] **Parts in windows of their own:** Pop out Object, then Script, then the whole Object and Script group, and close the windows. Is it clear where each one went and how to get it back?
+- [ ] **Script Lab 3D controls (WP-01 Part C):** On the Script side, look around with Alt + drag, orbit with Ctrl + Alt + drag and focus with Alt + click, also with Maya or Blender chosen in Setup. Does it feel like Firestorm?
+- [ ] **Prop blink:** Click a prop. Is the short blink easy to see without being annoying?
 
 ## WP-01 Part A (first start and Reset layout)
 

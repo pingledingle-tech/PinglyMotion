@@ -4,7 +4,11 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <QAbstractButton>
+#include <QFileInfo>
 #include <QInputDialog>
+#include <QMessageBox>
+#include <QScopedPointer>
 #include <QDir>
 #include <QFile>
 #include <QScrollArea>
@@ -278,8 +282,19 @@ bool ScriptLabPanel::watchingProject() const
 
 bool ScriptLabPanel::makeExampleProject()
 {
+  return makeExampleProjectFrom(QString());
+}
+
+QList<LabExample> ScriptLabPanel::moreExamples() const
+{
+  return LabBeginner::examplesWithProps({exampleObjectsFolder(), exampleScriptsFolder()});
+}
+
+bool ScriptLabPanel::makeExampleProjectFrom(const QString& exampleFolder)
+{
   QString error;
-  const LabExample example = LabBeginner::firstExample(exampleObjectsFolder(), &error);
+  const LabExample example = exampleFolder.isEmpty() ? LabBeginner::firstExample(exampleObjectsFolder(), &error)
+                                                     : LabBeginner::readExample(exampleFolder, &error);
   if (!example.isValid())
   {
     m_refusal = tr("Error: %1").arg(error);
@@ -308,6 +323,79 @@ bool ScriptLabPanel::makeExampleProject()
   showPage(LivePage);
   m_effectsBox->setChecked(true);
   refreshLive();
+  return true;
+}
+
+QMessageBox* ScriptLabPanel::removeExampleBox(const QString& title)
+{
+  QMessageBox* box = new QMessageBox(QMessageBox::Warning, tr("Remove the example project?"),
+                                     tr("Remove the example project %1?").arg(title), QMessageBox::NoButton, this);
+  box->setObjectName(QStringLiteral("scriptLabRemoveExampleBox"));
+  box->setInformativeText(tr("Script Lab stops watching it, its props leave the scene and its folder goes to "
+                             "the bin, where you can get it back. Make example project or More examples... "
+                             "makes it again."));
+  QPushButton* no = box->addButton(tr("Cancel"), QMessageBox::RejectRole);
+  no->setObjectName(QStringLiteral("scriptLabRemoveExampleCancel"));
+  QPushButton* yes = box->addButton(tr("Remove example project"), QMessageBox::DestructiveRole);
+  yes->setObjectName(QStringLiteral("scriptLabRemoveExampleConfirm"));
+  const bool dark = isDark(palette());
+  const Tokens& t = tokens(dark);
+  // Remove is a danger button with its words on it; Cancel a normal button (docs/DESIGN_SYSTEM.md)
+  yes->setStyleSheet(QStringLiteral(
+    "QPushButton { background: %1; color: %2; border: 1px solid %1; border-radius: %3px; padding: 0 %4px; min-height: %5px; }"
+    "QPushButton:focus { border: 2px solid %6; }")
+    .arg(QLatin1String(t.dangerFill), QLatin1String(t.onAccent)).arg(RadiusControl).arg(SpacingM).arg(ControlHeight)
+    .arg(QLatin1String(t.focusRing)));
+  no->setStyleSheet(QStringLiteral(
+    "QPushButton { background: %1; color: %2; border: 1px solid %3; border-radius: %4px; padding: 0 %5px; min-height: %6px; }"
+    "QPushButton:focus { border: 2px solid %7; }")
+    .arg(QLatin1String(t.surfaceRaised), QLatin1String(t.text), QLatin1String(t.border)).arg(RadiusControl).arg(SpacingM)
+    .arg(ControlHeight).arg(QLatin1String(t.focusRing)));
+  box->setDefaultButton(no);
+  box->setEscapeButton(no);
+  return box;
+}
+
+bool ScriptLabPanel::removeExampleProject(const std::function<void(QMessageBox*)>& show)
+{
+  if (m_projectFolder.isEmpty()) return false;
+  const LabExample example = LabBeginner::readExample(m_projectFolder);
+  const QString title = example.isValid() ? example.title : QFileInfo(m_projectFolder).fileName();
+  {
+    QScopedPointer<QMessageBox> box(removeExampleBox(title));
+    if (show) show(box.data());
+    else box->exec();
+    const QAbstractButton* clicked = box->clickedButton();
+    if (!clicked || clicked->objectName() != QLatin1String("scriptLabRemoveExampleConfirm"))
+    {
+      setLiveStatus(tr("The example project %1 stays. Nothing was removed.").arg(title), 0);
+      return false;
+    }
+  }
+  const QString folder = m_projectFolder;
+  // the watch first, so nothing runs while the folder goes
+  if (m_watcher && m_watcher->watching()
+      && QDir::cleanPath(m_watcher->folder()) == QDir::cleanPath(QDir::fromNativeSeparators(folder)))
+    stopWatching();
+  // its props: the example's own and every prim prop of that object
+  QStringList names;
+  for (const LabExample::Prop& prop : example.props) names << prop.name;
+  for (const LabExample::Prop& prop : m_primExample)
+    if (!names.contains(prop.name) && m_primExampleFolder == folder) names << prop.name;
+  if (m_hooks.removeProp)
+    for (const QString& name : names) m_hooks.removeProp(name);
+  m_primBase.clear();
+  m_projectFolder.clear();
+  m_stepExample = LabExample();
+  m_doneSteps.clear();
+  closeSteps();
+  const QString binError = LabBeginner::moveExampleToBin(folder, scriptsRoot());
+  if (binError.isEmpty()) m_refusal.clear();
+  refreshLive();
+  if (binError.isEmpty())
+    setLiveStatus(tr("Example project %1 removed. Its folder is in the bin.").arg(title), 1);
+  else
+    setLiveStatus(tr("Example project %1 removed from Script Lab. %2").arg(title, binError), 0);
   return true;
 }
 

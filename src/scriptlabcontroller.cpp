@@ -112,6 +112,16 @@ void ScriptLabController::connectScene(Scene* scene,const Meshes& meshes,const W
     return true;
   };
   hooks.placeProp=[this](const LabExample::Prop& p) { return placeProp(p); };
+  // WP-01 C4: Remove example project takes the example's props out of the scene
+  hooks.removeProp=[this](const QString& name)
+  {
+    Prop* prop=m_scene->getPropByName(name);
+    if(!prop) return false;
+    m_scene->deleteProp(prop);
+    if(m_hooks.propRemoved) m_hooks.propRemoved(name);
+    if(m_hooks.redraw) m_hooks.redraw();
+    return true;
+  };
   m_scriptLabPanel->setSceneHooks(hooks);
 }
 

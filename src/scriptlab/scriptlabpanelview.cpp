@@ -67,6 +67,11 @@ bool ScriptLabPanel::primPropsShown() const
   return m_effectsBox && m_effectsBox->isChecked() && m_watcher && m_watcher->watching() && m_watcher->linkset();
 }
 
+bool ScriptLabPanel::propUsedByScript(const QString& name) const
+{
+  return primPropsShown() && m_watcher->linkOf(name) >= 1;
+}
+
 void ScriptLabPanel::updatePrimProps()
 {
   // props from prims (job A1): every prim of the watched object gets a prop of its name

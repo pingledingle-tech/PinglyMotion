@@ -83,6 +83,15 @@ namespace LabBeginner
   // the example with the lowest "order" in a folder of examples (examples/objects)
   LabExample firstExample(const QString& objectsFolder, QString* error = nullptr);
 
+  // WP-01 C3: every example with props in these folders of examples (examples/objects and
+  // examples/scriptlab next to the program), the example toys: sorted by order, then by name.
+  // An example without props, or one whose example.json cannot be read, is left out.
+  QList<LabExample> examplesWithProps(const QStringList& parents);
+  // WP-01 C4: the example project folder (a copy copyExample() made under root) goes to the
+  // system's bin, so it can still be brought back. Only a folder directly under root whose
+  // example.json names the same object is moved; "" when it was moved, otherwise why not.
+  QString moveExampleToBin(const QString& folder, const QString& root);
+
   // Documents/PinglyMotion/Scripts: the only place the program makes folders
   QString defaultScriptsRoot();
 

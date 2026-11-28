@@ -170,6 +170,11 @@ void Prop::setRotation(double rx,double ry,double rz)
 
 void Prop::draw(State state) const
 {
+  draw(state,QColor());
+}
+
+void Prop::draw(State state, const QColor& flash) const
+{
   glEnable(GL_DEPTH_TEST);
   // lighting on: the shader lights the prop
   SceneState::setLighting(true);
@@ -188,7 +193,9 @@ void Prop::draw(State state) const
   // the 3D view blends already; turned on here only if it was off, and back off after
   const bool blendOn=alpha<1.0f && !glIsEnabled(GL_BLEND);
   if(blendOn) glEnable(GL_BLEND);
-  if(state==Normal)
+  if(flash.isValid())
+    SceneState::setColor(flash.redF(), flash.greenF(), flash.blueF(), alpha);
+  else if(state==Normal)
   {
     const QColor colour=drawColour();
     SceneState::setColor(colour.redF(), colour.greenF(), colour.blueF(), alpha);

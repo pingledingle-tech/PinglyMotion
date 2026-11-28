@@ -4,6 +4,8 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <algorithm>
+
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -146,6 +148,50 @@ LabExample LabBeginner::firstExample(const QString& objectsFolder, QString* erro
   }
   if (!best.isValid() && error) *error = QObject::tr("The example objects are not next to the program.");
   return best;
+}
+
+QList<LabExample> LabBeginner::examplesWithProps(const QStringList& parents)
+{
+  QList<LabExample> out;
+  QStringList seen;
+  for (const QString& parent : parents)
+  {
+    if (parent.isEmpty()) continue;
+    const QDir dir(parent);
+    for (const QString& name : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name))
+    {
+      const LabExample example = readExample(dir.filePath(name));
+      if (!example.isValid() || example.props.isEmpty()) continue;
+      const QString key = QDir::cleanPath(example.folder);
+      if (seen.contains(key)) continue;
+      seen << key;
+      out << example;
+    }
+  }
+  std::stable_sort(out.begin(), out.end(), [](const LabExample& a, const LabExample& b)
+  {
+    return a.order != b.order ? a.order < b.order : a.object < b.object;
+  });
+  return out;
+}
+
+QString LabBeginner::moveExampleToBin(const QString& folder, const QString& root)
+{
+  const QFileInfo info(folder);
+  if (folder.isEmpty() || !info.isDir()) return QObject::tr("The example folder is not there any more.");
+  // only a copy the program made: directly in the scripts folder, with the example's own file
+  if (QDir::cleanPath(info.absolutePath()) != QDir::cleanPath(QDir(root).absolutePath()))
+    return QObject::tr("Only an example folder in %1 is moved to the bin.").arg(QDir::toNativeSeparators(root));
+  const LabExample example = readExample(info.absoluteFilePath());
+  if (!example.isValid() || example.object != info.fileName())
+    return QObject::tr("This folder is not an example project, so it stays where it is.");
+  QString path = info.absoluteFilePath();
+  // the bin lives in the user's data folder: Qt finds no bin when that folder is missing
+  const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+  if (!data.isEmpty()) QDir().mkpath(data);
+  if (!QFile::moveToTrash(path))
+    return QObject::tr("The folder could not go to the bin. It stays in %1.").arg(QDir::toNativeSeparators(info.absoluteFilePath()));
+  return QString();
 }
 
 QString LabBeginner::defaultScriptsRoot()

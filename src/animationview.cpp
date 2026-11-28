@@ -106,6 +106,20 @@ AnimationView::AnimationView(QWidget* parent, const char* /* name */)
     joints[i]=reader.animOpen(model,limFile).root.release();
   }
 
+  // WP-01 C2: the blink of a clicked prop draws the view again until it is over
+  m_blinkClock.start();
+  m_blinkTimer=new QTimer(this);
+  m_blinkTimer->setInterval(30);
+  connect(m_blinkTimer,&QTimer::timeout,this,[this]()
+  {
+    if(!m_blink.running(m_blinkClock.elapsed()))
+    {
+      m_blink.stop();
+      m_blinkTimer->stop();
+    }
+    update();
+  });
+
   const AvatarSkin::Result skinResult=m_avatarSkin.load(Constants::pinglyMotionDataPath());
   if(!skinResult.ok())
     qWarning("AnimationView::AnimationView(): no avatar body: %s",skinResult.error.toLatin1().constData());
@@ -342,7 +356,9 @@ void AnimationView::drawProp(const Prop* prop) const
     state=Prop::Selected;
   else if(partHighlighted==prop->id()) state=Prop::Highlighted;
   if(isPicking()) pickName(prop->id());
-  prop->draw(state);
+  // WP-01 C2: a prop that was just clicked blinks briefly in the blink colour
+  if(!isPicking() && m_blink.lit(prop->id(),m_blinkClock.elapsed())) prop->draw(state,ViewColours::propBlink());
+  else prop->draw(state);
   // job A4: where the prop's centre was drawn, for a chain line to it
   if(!isPicking()) m_propEye.insert(prop->name(),(SceneState::modelview()*QVector4D(prop->position(),1.0f)).toVector3D());
   // the picked prop's handles are drawn over the picture later, with the camera of this picture
@@ -1202,6 +1218,9 @@ void AnimationView::clickSelect(unsigned int selected)
   }
   else if (selected < static_cast<unsigned int>(OpenGlIds::DragHandlStart))
   {
+    // WP-01 C2: the clicked prop blinks briefly, so the user sees which one was hit
+    m_blink.start(selected,m_blinkClock.elapsed());
+    m_blinkTimer->start();
     emit propClicked(m_scene->getPropById(selected));
     propManager()->selectProp(selected);
   }
@@ -1445,6 +1464,17 @@ void AnimationView::keyPressEvent(QKeyEvent* event)
         emit propEdited(prop,before,*after,mode);
         update();
       }
+      return;
+    }
+  }
+
+  // WP-01 C1: Delete or Backspace removes the picked prop (the window asks first when a script uses it)
+  if(PropEdit::isDeleteKey(event->key(),event->modifiers()))
+  {
+    if(Prop* prop=selectedProp())
+    {
+      event->accept();
+      emit propDeleteRequested(prop);
       return;
     }
   }

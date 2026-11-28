@@ -273,6 +273,20 @@ LibraryPanel::LibraryPanel(QWidget* parent) : QWidget(parent)
     const QString id = QLatin1String(k.id);
     connect(b, &QPushButton::clicked, this, [this, id]() { setKind(id); });
   }
+  // WP-01 C3: Examples, the example toys with props, as the last choice of the row
+  {
+    QPushButton* b = new QPushButton(kindsBox);
+    b->setObjectName(QStringLiteral("libraryKind_examples"));
+    b->setProperty("kind", QLatin1String(LibrarySpec::examplesKind));
+    b->setCheckable(true);
+    b->setMinimumHeight(TextSize::scaled(Size::controlCompact));
+    b->installEventFilter(this);
+    kinds->addWidget(b);
+    m_kinds->addButton(b);
+    m_kindButtons << b;
+    m_examplesKind = b;
+    connect(b, &QPushButton::clicked, this, [this]() { setKind(QLatin1String(LibrarySpec::examplesKind)); });
+  }
   mainLayout->addWidget(kindsBox);
 
   m_count = new QLabel(main);
@@ -513,7 +527,7 @@ bool LibraryPanel::useRowWrapped() const
 void LibraryPanel::setExpertMode(bool expert)
 {
   m_expert = expert;
-  m_addFigure->setVisible(expert);
+  m_addFigure->setVisible(expert && !findExample(m_selected));
   fitUseRow();
 }
 
@@ -640,13 +654,15 @@ void LibraryPanel::refreshKinds()
   for (QPushButton* b : m_kindButtons)
   {
     const QString id = b->property("kind").toString();
-    const char* text = "";
+    const bool examples = b == m_examplesKind;
+    const char* text = examples ? LibrarySpec::examplesText : "";
     for (const LibrarySpec::Kind& k : LibrarySpec::kinds)
       if (id == QLatin1String(k.id)) text = k.text;
-    const int n = m_index.count(id);
+    const int n = examples ? int(m_examples.size()) : m_index.count(id);
     // the number after the name (the mockup's .n); the chosen kind is bold, not colour alone
     b->setText(QStringLiteral("%1  %2").arg(LibrarySpec::tr(text)).arg(n));
-    b->setAccessibleName(LibrarySpec::tr(LibrarySpec::kindName).arg(LibrarySpec::tr(text)).arg(n));
+    b->setAccessibleName(examples ? LibrarySpec::tr(LibrarySpec::examplesName).arg(n)
+                                  : LibrarySpec::tr(LibrarySpec::kindName).arg(LibrarySpec::tr(text)).arg(n));
     b->setToolTip(b->accessibleName());
     const bool chosen = id == m_kind;
     b->setChecked(chosen);
@@ -672,6 +688,13 @@ void LibraryPanel::moveKind(int step, bool toEnd)
 
 void LibraryPanel::buildList()
 {
+  if (examplesShown())
+  {
+    buildExampleList();
+    return;
+  }
+  m_list->setAccessibleName(LibrarySpec::tr(LibrarySpec::clipsName));
+  m_explain->setText(LibrarySpec::tr(LibrarySpec::explain));
   const QList<int> hits = m_index.search(m_search->text(), m_kind);
   m_count->setText(LibraryIndex::countText(int(hits.size()), m_index.size()));
   m_count->setVisible(m_index.loaded());
@@ -716,8 +739,26 @@ void LibraryPanel::buildList()
 
 void LibraryPanel::refreshDetails()
 {
+  if (const LabExample* example = findExample(m_selected))
+  {
+    refreshExampleDetails(*example);
+    return;
+  }
   const LibraryClip* c = m_index.find(m_selected);
   if (!c) return;
+  // a clip: the preview, the four facts and Use this (an example toy changed them)
+  const char* names[] = {LibrarySpec::factLength, LibrarySpec::factSkeleton, LibrarySpec::factFrom, LibrarySpec::factLicence};
+  for (int row = 0; row < 4; row++)
+  {
+    m_factNames.at(row)->setText(LibrarySpec::tr(names[row]));
+    m_factNames.at(row)->show();
+    m_facts.at(row)->show();
+  }
+  m_preview->show();
+  m_previewButton->show();
+  m_use->setText(LibrarySpec::tr(LibrarySpec::use));
+  m_addFigure->setVisible(m_expert);
+  refreshAddFigure();
   m_name->setText(c->name);
   m_description->setText(c->description);
   m_facts.at(0)->setText(LibraryIndex::lengthText(*c));
@@ -734,6 +775,11 @@ void LibraryPanel::refreshDetails()
 
 void LibraryPanel::refreshPreviewClip()
 {
+  if (findExample(m_selected))
+  {
+    m_preview->setPlaying(false);
+    return;
+  }
   const LibraryClip* c = m_index.find(m_selected);
   const QString path = c ? m_index.absolutePath(*c) : QString();
   if (path == m_preview->clip() && !m_previewDirty) return;
@@ -757,6 +803,12 @@ void LibraryPanel::showEvent(QShowEvent* event)
 
 bool LibraryPanel::useSelected()
 {
+  if (const LabExample* example = findExample(m_selected))
+  {
+    if (m_details->isHidden()) return false;
+    emit exampleRequested(example->folder);
+    return true;
+  }
   if (!m_index.find(m_selected) || !m_use->isEnabled() || m_details->isHidden()) return false;
   emit useRequested(m_selected);
   return true;
@@ -764,6 +816,7 @@ bool LibraryPanel::useSelected()
 
 void LibraryPanel::togglePreview()
 {
+  if (findExample(m_selected)) return;   // an example toy has no preview
   if (m_previewDirty) refreshPreviewClip();
   m_preview->setPlaying(!m_preview->playing());
 }
@@ -873,6 +926,108 @@ void LibraryPanel::applyStyle()
   muted.setColor(QPalette::WindowText, Theme::color(Token::TextMuted));
   for (QLabel* label : {m_explain, m_count, m_description, m_noHitLine, m_missingLine}) label->setPalette(muted);
   for (QLabel* label : m_factNames) label->setPalette(muted);
+}
+
+void LibraryPanel::setExampleFolders(const QStringList& folders)
+{
+  m_examples = LabBeginner::examplesWithProps(folders);
+  refreshKinds();
+  buildList();
+}
+
+const LabExample* LibraryPanel::findExample(const QString& id) const
+{
+  if (!id.startsWith(QLatin1String("example:"))) return nullptr;
+  for (const LabExample& example : m_examples)
+    if (QStringLiteral("example:") + example.object == id) return &example;
+  return nullptr;
+}
+
+void LibraryPanel::buildExampleList()
+{
+  m_list->setAccessibleName(LibrarySpec::tr(LibrarySpec::examplesListName));
+  m_explain->setText(LibrarySpec::tr(LibrarySpec::examplesExplain));
+  // the search works here too: every word must start a word of the title, the folder or a prop
+  const QStringList words = m_search->text().simplified().toLower().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+  QList<int> hits;
+  for (int i = 0; i < m_examples.size(); i++)
+  {
+    const LabExample& e = m_examples.at(i);
+    QStringList names = e.title.toLower().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    names << e.object.toLower().split(QLatin1Char('_'), Qt::SkipEmptyParts) << e.object.toLower();
+    for (const LabExample::Prop& p : e.props) names << p.name.toLower().split(QLatin1Char('_'), Qt::SkipEmptyParts);
+    bool all = true;
+    for (const QString& w : words)
+    {
+      bool found = false;
+      for (const QString& n : names)
+        if (n.startsWith(w)) found = true;
+      all = all && found;
+    }
+    if (all) hits << i;
+  }
+  m_count->setText(hits.size() == m_examples.size() ? LibrarySpec::tr(LibrarySpec::examplesCount).arg(m_examples.size())
+                                                    : LibrarySpec::tr(LibrarySpec::examplesCountSome).arg(hits.size()).arg(m_examples.size()));
+  m_count->setVisible(true);
+  {
+    const QSignalBlocker block(m_list);
+    m_list->clear();
+    for (int i : hits)
+    {
+      const LabExample& e = m_examples.at(i);
+      QListWidgetItem* item = new QListWidgetItem(e.title, m_list);
+      item->setData(IdRole, QStringLiteral("example:") + e.object);
+      item->setData(LineRole, LibrarySpec::tr(e.worksNow ? LibrarySpec::exampleRowNow : LibrarySpec::exampleRow).arg(e.props.size()));
+      item->setData(OpenRole, false);
+      item->setToolTip(e.texts(QStringLiteral("what")).join(QLatin1Char(' ')));
+    }
+  }
+  if (hits.isEmpty())
+  {
+    m_listPages->setCurrentWidget(m_noHit);
+    m_details->hide();
+    m_preview->setPlaying(false);
+    return;
+  }
+  m_listPages->setCurrentWidget(m_list);
+  m_details->show();
+  bool keep = false;
+  for (int i : hits)
+    if (QStringLiteral("example:") + m_examples.at(i).object == m_selected) keep = true;
+  const QString want = keep ? m_selected : QStringLiteral("example:") + m_examples.at(hits.first()).object;
+  {
+    const QSignalBlocker block(m_list);
+    for (int i = 0; i < m_list->count(); i++)
+      if (m_list->item(i)->data(IdRole).toString() == want) { m_list->setCurrentRow(i); m_list->scrollToItem(m_list->item(i)); }
+  }
+  m_selected = want;
+  refreshDetails();
+}
+
+void LibraryPanel::refreshExampleDetails(const LabExample& example)
+{
+  m_name->setText(example.title);
+  m_description->setText(example.texts(QStringLiteral("what")).join(QLatin1Char(' ')));
+  // no preview for a toy: its props, and whether every step works now
+  m_preview->setPlaying(false);
+  m_preview->hide();
+  m_previewButton->hide();
+  QStringList props;
+  for (const LabExample::Prop& p : example.props) props << p.name;
+  m_factNames.at(0)->setText(LibrarySpec::tr(LibrarySpec::factProps));
+  m_facts.at(0)->setText(QStringLiteral("%1: %2").arg(example.props.size()).arg(props.join(QStringLiteral(", "))));
+  m_factNames.at(1)->setText(LibrarySpec::tr(LibrarySpec::factWorks));
+  m_facts.at(1)->setText(LibrarySpec::tr(example.worksNow ? LibrarySpec::worksYes : LibrarySpec::worksNo));
+  for (int row = 0; row < 4; row++)
+  {
+    m_factNames.at(row)->setVisible(row < 2);
+    m_facts.at(row)->setVisible(row < 2);
+  }
+  m_use->setText(LibrarySpec::tr(LibrarySpec::exampleUse));
+  m_use->setEnabled(true);
+  m_use->setToolTip(LibrarySpec::tr(LibrarySpec::exampleUseTip));
+  m_use->setStatusTip(m_use->toolTip());
+  m_addFigure->hide();
 }
 
 QMessageBox* LibraryPanel::unsavedBox(QWidget* parent, const QString& clipName)

@@ -165,6 +165,12 @@ class Camera : public QObject
     // looks from 10 degrees up) it is Front, Right side, Back or Left side; from 89.5 degrees up
     // Top, from 89.5 degrees down Below; anything else is Free.
     static ViewName viewNameFor(float height, float angle);
+    // WP-01 C2: the habit the 3D view follows. On the Script side (Script Lab) the mouse and keys
+    // are those of Second Life and Firestorm whatever is chosen, because the user scripts for
+    // Second Life there (the project owner, 28 November 2026): Alt + drag looks around, Ctrl + Alt
+    // + drag orbits, Ctrl + Alt + Shift + drag pans, Alt + click focuses, and a picked prop takes
+    // Ctrl for Turn and Ctrl+Shift for Size (src/propedit.h). On the Animate side the chosen habit.
+    static CameraHabit habitInView(CameraHabit chosen, bool scriptLab) { return scriptLab ? CameraHabit::SecondLife : chosen; }
     // Second Life: Alt + click on a joint turns the camera around it
     static bool focusesOnAltClick(CameraHabit habit) { return habit == CameraHabit::SecondLife; }
     // PinglyMotion: a double click on a joint turns the camera around it
