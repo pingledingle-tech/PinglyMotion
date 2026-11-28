@@ -28,5 +28,5 @@ Reason: The project owner approved the start on 28 Nov 2026 14:07 Oslo: «kjør 
 ### Owner test notes 27 Nov (from the owner's test page, not fixed in this PR)
 - [ ] AZ2: the Script Lab window can be dragged, but the panel does not follow
 - [ ] AZ8: only one box shows, and the name "box" feels illogical
-- [ ] BA2: unsure how the channel map works; wants an example or a better manual
+- [x] BA2: unsure how the channel map works; wants an example or a better manual (the tab now shows how to read the map, with one example)
 - [ ] BA3: did not understand "flat box" and found no "Lock all"
