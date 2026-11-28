@@ -545,6 +545,7 @@ void TestScriptLabPanel::liveFollowsControlCommands()
   panel.setWatcher(&api.lab());
   QTemporaryDir dir;
   QVERIFY(writeScript(dir.filePath("hello.lsl"), "default { state_entry() { llOwnerSay(\"hi\"); } }"));
+  api.setAiReadFolders({QDir::tempPath()});   // as if the user had allowed it in the AI Assistant window
   const QJsonObject answer = api.execute(QJsonObject{{"command", "lab_watch"}, {"path", dir.path()}});
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   QCOMPARE(panel.liveFolderField()->text(), QDir::toNativeSeparators(QFileInfo(dir.path()).canonicalFilePath()));
