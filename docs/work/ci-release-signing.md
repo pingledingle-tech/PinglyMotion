@@ -1,6 +1,6 @@
 Branch: ci/release-signing
 Status: active
-Pull request: pending
+Pull request: #564
 Files:
 - .github/workflows/release.yml
 - .github/workflows/fuzz.yml
