@@ -1,5 +1,5 @@
 Branch: feat/wp01-part-c-props-examples
-Status: active
+Status: done
 Pull request: #540
 Files:
 - src/animationview.*
