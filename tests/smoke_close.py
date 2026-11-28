@@ -83,9 +83,10 @@ def main():
     folder = os.path.join(work, "files")
     os.makedirs(os.path.join(home, ".config", "PinglyMotion"))
     os.makedirs(folder)
-    # Expert mode, no welcome card: the program reads these as its own settings
+    # Expert mode, no welcome card: the program reads these as its own settings. The window has the
+    # small size the click positions below were measured in (a first start is bigger since WP-01 A2)
     with open(os.path.join(home, ".config", "PinglyMotion", "PinglyMotion-Development.ini"), "w") as ini:
-        ini.write("[user_settings]\n1.0\\expert_mode=true\n1.0\\welcome_seen=true\n")
+        ini.write("[user_settings]\n1.0\\expert_mode=true\n1.0\\welcome_seen=true\n1.0\\main_window_width=850\n1.0\\main_window_height=600\n")
     first = os.path.join(folder, "first.dingle")
     second = os.path.join(folder, "second.dingle")
     shutil.copy(os.path.join(ROOT, "examples", "wave.dingle"), first)
