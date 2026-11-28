@@ -276,9 +276,8 @@ void PinglyMotionWindow::setLoopInPoint(int inFrame)
 {
   Animation* anim=scene->getAnimation();
 
-  // FIXME: Temporary fix for a seg fault caused
-  //  by adding then deleting a prop immediately
-  //  before closing the PinglyMotion window
+  // the scene has no animation after the last one is closed (and while the window shuts down),
+  // so there is nothing to set; setLoopOutPoint() does the same
   if (!anim) return;
 
   int numOfFrames=anim->getNumberOfFrames();
@@ -299,7 +298,7 @@ void PinglyMotionWindow::setLoopInPoint(int inFrame)
 void PinglyMotionWindow::setLoopOutPoint(int outFrame)
 {
   Animation* anim=scene->getAnimation();
-  // as setLoopInPoint(): no animation, nothing to set
+  // no animation open (as in setLoopInPoint()): nothing to set
   if(!anim) return;
   int numOfFrames=anim->getNumberOfFrames();
   int inFrame=anim->getLoopInPoint();
