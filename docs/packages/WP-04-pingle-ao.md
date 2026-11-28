@@ -9,6 +9,7 @@ Only what belongs to the AO itself. The measuring tools are in WP-02.
 
 ## Tasks
 
+- [x] Test script for restraints and ground sit (`examples/sltests/`): the owner runs it once in Second Life and pastes the RESULTAT lines (about 5 minutes)
 - [ ] Phase 0: collect reference measurements in Second Life (body Appearance XML and current 10-pose heights; about 30 minutes for the project owner)
 - [ ] Calibrate once (Aditi, measuring grid)
 - [ ] Build one pose first (Kne), then the ten (Stand, Bundle, Kne, Kneel up, TT Bow, Doggie, Belly, Lay, Crawl, Reset), the crawl set, the neck layer and transitions
