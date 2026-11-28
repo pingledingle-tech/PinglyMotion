@@ -630,10 +630,10 @@ void BentoTest::avmIsNotWrittenAnyMore()
   QTemporaryDir dir;
   BVH bvh;
   Animation anim(&bvh);
-  QString error;
   const QString path = dir.path() + "/old.avm";
-  QVERIFY(!anim.saveBVH(path, &error));
-  QVERIFY(error.contains(".dingle"));
+  const Animation::SaveResult saved = anim.saveBVH(path);
+  QVERIFY(!saved.ok());
+  QVERIFY(saved.error.contains(".dingle"));
   QVERIFY(!QFileInfo::exists(path));
 }
 
@@ -657,7 +657,8 @@ void BentoTest::savedDingleMatchesTheAnimation()
   BVH bvh;
   Animation anim(&bvh, file);
   QString error;
-  QVERIFY2(anim.saveBVH(saved, &error), qPrintable(error));
+  const Animation::SaveResult saved_anim = anim.saveBVH(saved);
+  QVERIFY2(saved_anim.ok(), qPrintable(saved_anim.error));
 
   QFile in(saved);
   QVERIFY(in.open(QIODevice::ReadOnly));

@@ -217,7 +217,8 @@ void EasingTilesTest::clickStoresSwitchesOrCurve()
   QVERIFY(dir.isValid());
   const QString path = dir.path() + "/tiles.dingle";
   QString error;
-  QVERIFY2(anim->saveBVH(path, &error), qPrintable(error));
+  const Animation::SaveResult savedFile1 = anim->saveBVH(path);
+  QVERIFY2(savedFile1.ok(), qPrintable(savedFile1.error));
   const QByteArray text = readAll(path);
   const QByteArray stored = "\"curve\": {\"type\": \"" + QByteArray(Easing::technicalName(chosen)) + "\"}";
   QCOMPARE(text.contains(stored), hasCurve);
@@ -565,7 +566,8 @@ void EasingTilesTest::customCurveStoredPlayedAndSaved()
   QVERIFY(dir.isValid());
   const QString path = dir.path() + "/custom.dingle";
   QString error;
-  QVERIFY2(anim->saveBVH(path, &error), qPrintable(error));
+  const Animation::SaveResult savedFile2 = anim->saveBVH(path);
+  QVERIFY2(savedFile2.ok(), qPrintable(savedFile2.error));
   QVERIFY(readAll(path).contains("\"curve\": {\"type\": \"bezier\", \"points\": [0.7, 0.05, 0.9, 0.5]}"));
   BVH bvh2;
   Animation again(&bvh2, path);
@@ -588,7 +590,8 @@ void EasingTilesTest::customCurveStoredPlayedAndSaved()
   row.setChoice(EasingChoice::choiceOf(joint2, from, to));
   QVERIFY(!row.isCustom());
   const QString path2 = dir.path() + "/even.dingle";
-  QVERIFY2(again.saveBVH(path2, &error), qPrintable(error));
+  const Animation::SaveResult saved_again = again.saveBVH(path2);
+  QVERIFY2(saved_again.ok(), qPrintable(saved_again.error));
   QVERIFY(!readAll(path2).contains("bezier"));
 }
 

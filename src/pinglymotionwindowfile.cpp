@@ -398,11 +398,11 @@ bool PinglyMotionWindow::fileSave()
   if(!avmFile.isEmpty() && !checkFileOverwrite(QFileInfo(currentFile))) return false;
   if(!stillSameDocument(watch,fileBefore)) return false;
 
-  QString error;
   storePropsInAnimation();
-  if(!scene->getAnimation()->saveBVH(currentFile,&error))
+  const Animation::SaveResult saved=scene->getAnimation()->saveBVH(currentFile);
+  if(!saved.ok())
   {
-    QMessageBox::warning(this,tr("Save Animation File"),error);
+    QMessageBox::warning(this,tr("Save Animation File"),saved.error);
     return false;
   }
   if(!avmFile.isEmpty()) replaceOldAvm(avmFile,currentFile);
@@ -450,11 +450,11 @@ bool PinglyMotionWindow::fileSaveAs()
   if(!stillSameDocument(watch,fileBefore)) return false;
 
   const QString oldFile=m_avmOrigin.value(currentFile,currentFile);
-  QString error;
   storePropsInAnimation();
-  if(!scene->getAnimation()->saveBVH(file,&error))
+  const Animation::SaveResult saved=scene->getAnimation()->saveBVH(file);
+  if(!saved.ok())
   {
-    QMessageBox::warning(this,tr("Save Animation File"),error);
+    QMessageBox::warning(this,tr("Save Animation File"),saved.error);
     return false;
   }
   m_avmOrigin.remove(currentFile);
@@ -514,10 +514,10 @@ void PinglyMotionWindow::fileExportForSecondLife()
     QString exportName=fileInfo.path()+"/"+fileInfo.completeBaseName()+".bvh";
 
     qCDebug(lcFile,"fileExportForSecondLife(): exporting animation as '%s'.",exportName.toLatin1().constData());
-    QString error;
-    if(!scene->getAnimation()->saveBVH(exportName,&error))
+    const Animation::SaveResult saved=scene->getAnimation()->saveBVH(exportName);
+    if(!saved.ok())
     {
-      QMessageBox::warning(this,QObject::tr("Export for Second Life"),error);
+      QMessageBox::warning(this,QObject::tr("Export for Second Life"),saved.error);
       return;
     }
     QMessageBox::information(this,QObject::tr("Export for Second Life"),QObject::tr("Animation was exported for Second Life as:\n%1").arg(exportName));

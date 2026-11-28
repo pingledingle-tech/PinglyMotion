@@ -36,8 +36,14 @@ class ControlServer : public QObject
 
     // Removes a stale connection file, starts listening (on preferredPort if it is
     // free, otherwise on any free port) and writes the connection file. If the file
-    // cannot be written safely the server does not start: false, and error says why.
-    bool start(quint16 preferredPort, QString* error = nullptr);
+    // cannot be written safely the server does not start, and error says why.
+    // What start() and writeConnectionFile() answer: error is empty when it worked.
+    struct Result
+    {
+      QString error;
+      bool ok() const { return error.isEmpty(); }
+    };
+    Result start(quint16 preferredPort);
     void stop();
     bool running() const;
 
@@ -48,8 +54,8 @@ class ControlServer : public QObject
     // Where programs find the address and key: <data folder>/PinglyMotion/control.json
     static QString connectionFilePath();
     // Writes the file atomically and readable by the owner only (issue #144).
-    // false (and error) if any step fails; the old file is then left as it was.
-    bool writeConnectionFile(QString* error = nullptr) const;
+    // The error says which step failed; the old file is then left as it was.
+    Result writeConnectionFile() const;
     void removeConnectionFile() const;
 
     // tests only: make one step of writeConnectionFile() fail
