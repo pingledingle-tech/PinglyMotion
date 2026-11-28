@@ -1,6 +1,6 @@
 Branch: fix/wp02-a3-library-sha
-Status: active
-Pull request: pending
+Status: done
+Pull request: #556
 Files:
 - .gitattributes
 - src/controlapi.cpp
