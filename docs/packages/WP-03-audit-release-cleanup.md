@@ -14,3 +14,4 @@ Reason: Security audit R0-R8 completed with no critical/high findings; remaining
 - [ ] Remove temporary QAvimator scene-refactor scaffolding (issue #200)
 - [ ] Deeper nightly fuzzing (persistent corpus, per-input timeouts, near-limit files, `.anim` conversion)
 - [ ] Tighten AI assistant folder reading and add AI-window external-data notice (with owner-approved wording)
+- [ ] Add a build filter so jobs build and test only what a change touches (was in no package)
