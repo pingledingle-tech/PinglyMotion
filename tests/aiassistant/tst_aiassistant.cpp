@@ -585,7 +585,7 @@ class TestAiAssistant : public QObject
       const QString notice = child<QLabel>(&dialog, "aiNotice")->text();
       for (const char* line : {"When it is on, an AI app on this PC can help.<br>It can read and change the animation that is open.",
                                "It can take pictures of the 3D view.<br>It can save animations in the PinglyMotion folder.",
-                               "It can read scripts in the folders you allow.<br>It never changes them.",
+                               "It can read scripts in the folders you allow, and save new ones there.<br>It never changes scripts it did not make.",
                                "Your AI app may send what it sees to its company.<br>That company's privacy rules apply.",
                                "PinglyMotion itself sends nothing to any AI company.",
                                "The status bar shows which AI is connected.<br>The name comes from the AI app itself.",

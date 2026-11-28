@@ -211,8 +211,8 @@ AiConnectDialog::AiConnectDialog(bool running, QWidget* parent) :
          tr("It can read and change the animation that is open."),
          tr("It can take pictures of the 3D view."),
          tr("It can save animations in the PinglyMotion folder."),
-         tr("It can read scripts in the folders you allow."),
-         tr("It never changes them."),
+         tr("It can read scripts in the folders you allow, and save new ones there."),
+         tr("It never changes scripts it did not make."),
          tr("Your AI app may send what it sees to its company."),
          tr("That company's privacy rules apply."),
          tr("PinglyMotion itself sends nothing to any AI company."))
