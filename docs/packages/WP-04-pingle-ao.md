@@ -9,8 +9,9 @@ Only what belongs to the AO itself. The measuring tools are in WP-02.
 
 ## Tasks
 
-- [x] Test script for restraints and ground sit (`examples/sltests/`): the owner runs it once in Second Life and pastes the RESULTAT lines (about 5 minutes)
-- [ ] Phase 0: collect reference measurements in Second Life (body Appearance XML and current 10-pose heights; about 30 minutes for the project owner)
+- [x] Test script for restraints and ground sit (`examples/sltests/`). Dropped by the project owner on 28 Nov 2026 20:31 Oslo: «Dette er unødvendig»; the owner does not need to run it.
+- [ ] Hover is set by the owner per outfit, with a slider and a Save button in the AO, using RLV (`@adjustheight`); the value is saved in the linkset of the AO per animation and outfit (owner decision 28 Nov 2026 20:31 Oslo: «Man justerer hoover i en rlv løsning med en slider og lagrer i linkset i AO»). PinglyMotion only gives a starting suggestion per animation.
+- [ ] Phase 0 (optional, no longer required): body Appearance XML and current 10-pose heights, only if the suggestion needs a better start value
 - [ ] Calibrate once (Aditi, measuring grid)
 - [ ] Build one pose first (Kne), then the ten (Stand, Bundle, Kne, Kneel up, TT Bow, Doggie, Belly, Lay, Crawl, Reset), the crawl set, the neck layer and transitions
 - [ ] Ensure floor poses do not use Standing state that sinks into the floor when walking
