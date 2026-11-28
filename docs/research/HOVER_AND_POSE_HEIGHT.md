@@ -123,13 +123,23 @@ What this means for WP-04 (ASSUMED, a design lesson): the same pattern fits our 
 
 ## 7. Recommendations for WP-04
 
-1. Use the owner's table (section 3) as the reference. Do not ask the owner to measure those poses again.
+1. Use the owner's table (section 3) as the reference for the Standing state; ground sit poses need new numbers (section 8). Do not ask the owner to measure those poses again.
 2. For new animations, let PinglyMotion suggest hover from the XML method with the contact set per pose type, and correct the suggestion against the owner's answers ("too high", "too low") in steps of 0.5 to 1 cm.
 3. Store one table line per animation with its state (stand or ground sit), and let the player apply it when the animation changes, as Real Restraint does.
 4. Record which outfit and shoes the XML was saved with.
 5. Treat the turning in mouselook as a ground sit problem first: check which state (stand or ground sit) each pose and each restraint animation uses, then measure the restraint priority in Second Life before choosing the priority of the AO poses.
 
-## 8. Not checked
+## 8. Owner decision, 28 Nov 2026
+
+The project owner decided: "AO må bruke ground sit" (the AO must use ground sit). Floor poses are therefore to be played in the ground sit state, not in the Standing state. This is option B in `docs/packages/WP-04-pingle-ao.md`. Reasons given: the turning in mouselook is a ground sit matter, and Second Life lowers the avatar itself in that state, so hover only needs small corrections.
+
+Consequences to check (KNOWN or ASSUMED, not yet tested):
+
+- WP-04 lists as a drawback of B that one cannot walk or turn while sitting on the ground, and that Kne to walk is not possible. How the owner wants walking handled is not decided.
+- The hover table needs a state on each line (stand or ground sit), and the numbers for ground sit poses are measured from the lowered position, so the numbers in section 3 (measured in the Standing state) will change.
+- Whether hover works while sitting on the ground is not checked.
+
+## 9. Not checked
 
 - Whether the owner's Stand value is exactly the floor.
 - How much high heels lift the skeleton.
@@ -139,11 +149,11 @@ What this means for WP-04 (ASSUMED, a design lesson): the same pattern fits our 
 - Whether the XML numbers change within a looping animation.
 - Real Restraint's animation priorities, which state starts the turning in mouselook, and "sublimator".
 
-## 9. Thanks
+## 10. Thanks
 
 Thank you to Marine Kelley for Real Restraint and RestrainedLove, and for writing down openly how her Anim plugin handles height, animations and neck and feet blending. Thank you also to Henri Beauchamp, whose work on `@adjustheight` she credits and which the current HUD relies on. Her blog: https://realrestraint.blogspot.com. The page text quoted above was read from the owner's saved copies of the two posts. The address of the v2 post was checked on 28 Nov 2026 (title and date match).
 
-## 10. Sources
+## 11. Sources
 
 - Owner measurements and HUD script (28 Nov 2026), and shape XML saved in the poses Stand, Kne, Kneel up and Lay (the files are private and not in the repository).
 - `docs/packages/WP-04-pingle-ao.md`, `docs/packages/WP-02-ai-scriptlab-tools.md`.
