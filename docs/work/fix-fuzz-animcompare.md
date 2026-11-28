@@ -1,6 +1,6 @@
 Branch: fix/fuzz-animcompare
 Status: done
-Pull request: pending
+Pull request: #570
 Files:
 - fuzz/CMakeLists.txt
 
