@@ -665,8 +665,8 @@ class TestTwoFigures : public QObject
 
       // figure 2 changes and is saved (the window saves scene->getAnimation(), the active figure)
       turn(b, lForeArm, 20, 45);
-      const Animation::SaveResult saved_b = b.saveBVH(fileB);
-      QVERIFY2(saved_b.ok(), qPrintable(saved_b.error));
+      const Animation::SaveResult savedAgain = b.saveBVH(fileB);
+      QVERIFY2(savedAgain.ok(), qPrintable(savedAgain.error));
       QFile again(fileA);
       QVERIFY(again.open(QIODevice::ReadOnly));
       QCOMPARE(again.readAll(), bytesA);
