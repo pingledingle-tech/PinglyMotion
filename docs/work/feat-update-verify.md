@@ -1,5 +1,5 @@
 Branch: feat/update-verify
-Status: active
+Status: done
 Pull request: #555
 Files:
 - src/updateverify.*
