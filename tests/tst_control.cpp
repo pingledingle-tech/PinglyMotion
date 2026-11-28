@@ -113,7 +113,8 @@ class FakeHost : public ControlHost
     {
       existedAtSave = QFileInfo::exists(path);
       if (failSave) { error = "Could not write " + QFileInfo(path).fileName() + ": simulated"; return false; }
-      if (!m_animation->saveBVH(path, &error)) return false;
+      const Animation::SaveResult saved = m_animation->saveBVH(path);
+      if (!saved.ok()) { error = saved.error; return false; }
       m_file = path;
       return true;
     }
@@ -337,7 +338,7 @@ void ControlTest::init()
   m_host = new FakeHost(m_animation);
   m_api = new ControlApi(m_host);
   m_server = new ControlServer(m_api);
-  QVERIFY(m_server->start(0));
+  QVERIFY(m_server->start(0).ok());
 }
 
 void ControlTest::cleanup()
@@ -671,8 +672,8 @@ void ControlTest::loopPointsAreSetAndRoundTrip()
   QTemporaryDir dir;
   QVERIFY(dir.isValid());
   const QString file = dir.filePath("loop.dingle");
-  QString error;
-  QVERIFY2(m_bvh->dingleWrite(m_animation, file, error), qPrintable(error));
+  const BVH::WriteResult written = m_bvh->dingleWrite(m_animation, file);
+  QVERIFY2(written.ok(), qPrintable(written.error));
 
   // new_animation, then open_file: the program's own reader gives the same animation
   m_animation->setDirty(false);
@@ -1585,7 +1586,7 @@ void ControlTest::connectionFileHasAddressAndKey()
   QTemporaryDir dir;
   const QString path = dir.filePath("sub/control.json");
   qputenv("PINGLYMOTION_CONTROL_FILE", path.toUtf8());
-  QVERIFY(m_server->writeConnectionFile());
+  QVERIFY(m_server->writeConnectionFile().ok());
   info = readJson(path);
   QCOMPARE(info["token"].toString(), m_server->token());
   QVERIFY(onlyOwnerCanRead(path));
@@ -1606,8 +1607,8 @@ void ControlTest::connectionFileReplacesStaleFile()
   stale.close();
   QVERIFY(stale.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther));
 
-  QString error;
-  QVERIFY2(m_server->start(0, &error), qPrintable(error));
+  const ControlServer::Result started = m_server->start(0);
+  QVERIFY2(started.ok(), qPrintable(started.error));
   const QJsonObject info = readJson(m_controlFile);
   QCOMPARE(info["token"].toString(), m_server->token());
   QCOMPARE(info["url"].toString(), m_server->url());
@@ -1623,11 +1624,11 @@ void ControlTest::connectionFileFailureStopsTheServer()
   {
     m_server->stop();
     ControlServer::failConnectionFileStepForTests(step);
-    QString error;
-    QVERIFY(!m_server->start(0, &error));
+    const ControlServer::Result refused = m_server->start(0);
+    QVERIFY(!refused.ok());
     QVERIFY(!m_server->running());
     QVERIFY(m_server->token().isEmpty());
-    QVERIFY2(error.contains("could not be written safely"), qPrintable(error));
+    QVERIFY2(refused.error.contains("could not be written safely"), qPrintable(refused.error));
     // the stale file from the run before is gone and nothing half-written took its place
     QVERIFY(!QFile::exists(m_controlFile));
     QCOMPARE(QDir(m_controlDir.path()).entryList(QDir::Files | QDir::Hidden), QStringList());
@@ -1640,14 +1641,15 @@ void ControlTest::connectionFileFailureStopsTheServer()
   QVERIFY(blocker.open(QIODevice::WriteOnly));
   blocker.close();
   qputenv("PINGLYMOTION_CONTROL_FILE", dir.filePath("blocked/control.json").toUtf8());
-  QString error;
-  QVERIFY(!m_server->start(0, &error));
+  const ControlServer::Result blockedStart = m_server->start(0);
+  QVERIFY(!blockedStart.ok());
   QVERIFY(!m_server->running());
-  QVERIFY2(error.contains("could not be written safely"), qPrintable(error));
+  QVERIFY2(blockedStart.error.contains("could not be written safely"), qPrintable(blockedStart.error));
 
   // and it starts again when the file can be written
   qputenv("PINGLYMOTION_CONTROL_FILE", m_controlFile.toUtf8());
-  QVERIFY2(m_server->start(0, &error), qPrintable(error));
+  const ControlServer::Result again = m_server->start(0);
+  QVERIFY2(again.ok(), qPrintable(again.error));
   QCOMPARE(readJson(m_controlFile)["token"].toString(), m_server->token());
 }
 
@@ -1665,9 +1667,9 @@ void ControlTest::connectionFileFailureKeepsTheOldFile()
   for (const ControlServer::FileStep step : steps)
   {
     ControlServer::failConnectionFileStepForTests(step);
-    QString error;
-    QVERIFY(!m_server->writeConnectionFile(&error));
-    QVERIFY(!error.isEmpty());
+    const ControlServer::Result failed = m_server->writeConnectionFile();
+    QVERIFY(!failed.ok());
+    QVERIFY(!failed.error.isEmpty());
     QVERIFY(file.open(QIODevice::ReadOnly));
     QCOMPARE(file.readAll(), before);
     file.close();

@@ -527,7 +527,8 @@ void UndoTest::historySurvivesSave()
   QVERIFY(f.anim.dirty());
 
   QString error;
-  QVERIFY2(f.anim.saveBVH(path, &error), qPrintable(error));
+  const Animation::SaveResult savedFile1 = f.anim.saveBVH(path);
+  QVERIFY2(savedFile1.ok(), qPrintable(savedFile1.error));
   QVERIFY(!f.anim.dirty());
   // nothing is lost by saving
   QCOMPARE(f.undo.history(&f.anim)->undoCount(), 2);

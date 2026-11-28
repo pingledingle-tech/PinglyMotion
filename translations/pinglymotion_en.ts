@@ -951,6 +951,10 @@ Red: a request with a wrong key was refused</source>
         <source>other users could read it</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The server could not start listening.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CurveEditor</name>

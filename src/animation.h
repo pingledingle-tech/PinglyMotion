@@ -91,7 +91,13 @@ class Animation : public QObject
     const QList<PropRecord>& props() const { return m_props; }
     void setProps(const QList<PropRecord>& props) { m_props=props; }
     // false and an error text when the file could not be written; unsaved changes stay marked
-    bool saveBVH(const QString& bvhFile, QString* error=nullptr);
+    // what saveBVH() answers: error is empty when the file was written
+    struct SaveResult
+    {
+      QString error;
+      bool ok() const { return error.isEmpty(); }
+    };
+    SaveResult saveBVH(const QString& bvhFile);
     // the pose of one frame as a small BVH, for the Aurora link
     QString poseBvhText(int frame);
     // the same pose as quaternions per joint, for Aurora's "pose" message

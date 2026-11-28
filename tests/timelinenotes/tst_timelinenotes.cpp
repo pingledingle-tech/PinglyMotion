@@ -336,7 +336,8 @@ void TimelineNotesTest::notesKeptWhenSavedAndOpenedAgain()
     original = anim.extensions();
     QVERIFY(!original.isEmpty());
     QString error;
-    QVERIFY2(anim.saveBVH(path, &error), qPrintable(error));
+    const Animation::SaveResult saved_anim = anim.saveBVH(path);
+    QVERIFY2(saved_anim.ok(), qPrintable(saved_anim.error));
   }
   QFile saved(path);
   QVERIFY(saved.open(QIODevice::ReadOnly));
@@ -355,7 +356,8 @@ void TimelineNotesTest::notesKeptWhenSavedAndOpenedAgain()
   // a BVH file has no extensions: opening one gives none
   const QString bvhPath = dir.filePath(QStringLiteral("wave.bvh"));
   QString error;
-  QVERIFY2(reopened.saveBVH(bvhPath, &error), qPrintable(error));
+  const Animation::SaveResult saved_reopened = reopened.saveBVH(bvhPath);
+  QVERIFY2(saved_reopened.ok(), qPrintable(saved_reopened.error));
   BVH bvh2;
   Animation fromBvh(&bvh2, bvhPath);
   QVERIFY(fromBvh.extensions().isEmpty());

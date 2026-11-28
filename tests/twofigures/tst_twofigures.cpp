@@ -657,13 +657,16 @@ class TestTwoFigures : public QObject
       const QString fileA = dir.filePath(QStringLiteral("figure1.dingle"));
       const QString fileB = dir.filePath(QStringLiteral("figure2.dingle"));
       QString error;
-      QVERIFY2(a.saveBVH(fileA, &error), qPrintable(error));
-      QVERIFY2(b.saveBVH(fileB, &error), qPrintable(error));
+      const Animation::SaveResult saved_a = a.saveBVH(fileA);
+      QVERIFY2(saved_a.ok(), qPrintable(saved_a.error));
+      const Animation::SaveResult saved_b = b.saveBVH(fileB);
+      QVERIFY2(saved_b.ok(), qPrintable(saved_b.error));
       const QByteArray bytesA = QFile(fileA).exists() ? [&]() { QFile f(fileA); f.open(QIODevice::ReadOnly); return f.readAll(); }() : QByteArray();
 
       // figure 2 changes and is saved (the window saves scene->getAnimation(), the active figure)
       turn(b, lForeArm, 20, 45);
-      QVERIFY2(b.saveBVH(fileB, &error), qPrintable(error));
+      const Animation::SaveResult savedAgain = b.saveBVH(fileB);
+      QVERIFY2(savedAgain.ok(), qPrintable(savedAgain.error));
       QFile again(fileA);
       QVERIFY(again.open(QIODevice::ReadOnly));
       QCOMPARE(again.readAll(), bytesA);
@@ -685,7 +688,7 @@ class TestTwoFigures : public QObject
       QVERIFY(Dingle::parse(plain.readAll()).ok());
       // the window saves the active figure only
       const QString file = source("pinglymotionwindowfile.cpp");
-      QVERIFY(body(file, QStringLiteral("bool PinglyMotionWindow::fileSave()")).contains(QStringLiteral("scene->getAnimation()->saveBVH(currentFile,&error)")));
+      QVERIFY(body(file, QStringLiteral("bool PinglyMotionWindow::fileSave()")).contains(QStringLiteral("scene->getAnimation()->saveBVH(currentFile)")));
     }
 
     // ---- the Library panel ----
