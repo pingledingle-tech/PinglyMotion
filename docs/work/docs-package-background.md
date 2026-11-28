@@ -1,6 +1,6 @@
 Branch: docs/package-background
 Status: done
-Pull request: pending
+Pull request: #541
 Files:
 - docs/packages/WP-02-ai-scriptlab-tools.md
 - docs/packages/WP-03-audit-release-cleanup.md
