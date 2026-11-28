@@ -1,6 +1,6 @@
 Branch: docs/wp03-status-final
 Status: done
-Pull request: pending
+Pull request: #554
 Files:
 - docs/packages/WP-03-audit-release-cleanup.md
 - docs/STATUS.md
