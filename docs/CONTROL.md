@@ -120,7 +120,8 @@ differs. The MCP server does this before every request.
 Commands: `state`, `joints`, `get_pose`, `set_pose`, `set_position`, `delete_key`, `keys`,
 `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `new_animation`, `open_file`,
 `save_file`, `screenshot`, `set_figure`, `set_camera`, `describe_pose`, `describe_motion`, `describe_body`,
-`joint_positions`, `compare`, `motion_script`, `load_motion_script`, `check_animation`,
+`joint_positions`, `compare`, `avatar_profile`, `measure_clearance`, `check_balance`, `suggest_hover`,
+`motion_script`, `load_motion_script`, `check_animation`,
 `export_anim`, `find_reference`, `load_reference`, `rlv_command`, `rlv_state`, `rlv_reset`, `lsl_check`, `lsl_lint`, `lsl_run`,
 `lab_watch`, `lab_unwatch`, `lab_result`, `lab_replay`. `screenshot` has options for several views, frames and labels (below).
 
@@ -421,6 +422,80 @@ so the rounding of a saved file does not count. The answer:
 
 `moved`, `turned` and `keys` list at most 40 entries; the rest is counted in `moved_more`, `turned_more`
 and `keys_more` (moving the hip moves every joint). Code: `src/animcompare.*`.
+
+### avatar_profile, measure_clearance, check_balance and suggest_hover
+
+The body measuring commands (WP-02, part B). They measure on a body with volume instead of between joint
+centres, in one run inside the program, on every frame. Lengths are centimetres, frames start at 1, and
+frame 1 (the reference pose) is left out unless `from` is given. None of them changes the animation or the
+current frame. They are refused while a dialog is open (they are not in the table above).
+
+**The body (`avatar_profile`, B1).** By default the default Second Life shape: the skeleton and the 26
+collision volumes of `bin/data/firestorm/avatar_skeleton.xml` (from Firestorm, LGPL). `shape` loads a shape
+XML from the PinglyMotion folder, saved in the viewer with Develop > Avatar > Character Tests > Appearance to
+XML: its bone positions and scales and its collision volumes replace the default ones, and its
+`joint_rig_info` boxes (per bone, a box around every mesh point that bone moves, clothes, hair and shoes
+included) give the yellow limit. The shape stays loaded until another `shape` or `reset: true`. Only body
+data is read; the archetype's name and every texture and mesh id are ignored. A file over 8 MB, with a DTD
+or entities, or without `linden_genepool` at the top is refused; unreadable numbers and unknown bones are
+skipped and named in `warnings`. The answer: `source`, `sizes` (height, hip-joint, knee and ankle height,
+thigh, lower leg, upper arm and forearm length, hip-joint and shoulder distance), `collision_volume_sizes_cm`,
+`feet` (the shoe values of the shape, and how far the mesh reaches below the blue foot: heels show here),
+`rig_boxes`, `yellow_limit`, `warnings` and `notes`. With no animation open it still works.
+
+The two limits (WP-02, "Why B1 and B2"): the collision volumes (**blue**, ellipsoids) lie inside the skin,
+so two of them overlapping is surely wrong; the rig boxes (**yellow**) lie around the mesh, so two of them
+apart is surely free. In between is uncertain, for the owner to judge. The profile is placed on the
+program's skeleton joint by joint: the animation's rotations, the profile's bone lengths, and the hip of
+frame 1 at standing height (as Second Life does); 0 cm is the bottom of the feet standing straight.
+
+**`measure_clearance` (B2).** `from`, `to`; `pairs` (up to 64, collision volume names such as
+`L_LOWER_LEG` or joint names such as `lShin`, which mean the first volume on that joint); `all`.
+Without `pairs` every pair of volumes that are not neighbours (same bone or parent and child) is checked,
+except pairs that already touch or are uncertain standing straight (listed in `touching_when_standing`);
+those through or uncertain at some moment are listed, worst first, at most 40 (`pairs_not_shown` counts
+the rest). Each pair: `status` (`through`, `uncertain` or `free`), `worst` (`frame`, `blue_cm` with a
+negative value for how deep they overlap along the line between their centres, `yellow_cm` or null) and
+the frame ranges `through` and `uncertain`. Without a shape XML a blue gap under 2 cm is uncertain.
+`floor`: `through_floor` (parts more than 0.5 cm under the floor: frames, `worst_cm`, `worst_frame`),
+`lowest_by_group` (feet, lower_legs, thighs, hips, torso, arms, hands, head; blue and yellow) and
+`lowest_cm` / `lowest_part` on every frame. `walk` is null unless both feet stand on the floor in turn and
+the ankles pass each other: then `passing_frames` (with tenths, where the ankles are level along the walking
+direction, found by the program), `knees_at_passing` (`joints_apart_cm`, `blue_gap_cm`), `steps` (per foot
+the frames it stays within 1.5 cm of its lowest height, with `sideways_cm` and `along_cm`: how far it moves
+on the floor meanwhile) and `in_place`. Gaps between ellipsoids and boxes are computed exactly (Gilbert's
+distance method), to a hundredth of a millimetre.
+
+**`check_balance` (B3).** `from`, `to`, `tolerance_cm` (0.1 to 20, default 2). The centre of mass (each
+collision volume weighs as much as its size) seen from above against the footprint of the parts within the
+tolerance of the lowest point (the lower half of each such volume; these carry the body once hover puts the
+lowest point on the floor). `margin_cm` per frame (negative: outside the footprint by that much),
+`support` per frame (the groups that carry it, such as `feet` or `lower_legs+feet`), `out_of_balance`,
+`near_the_edge` (under 2 cm), `worst` (with `centre_of_mass_cm`) and `summary`.
+
+**`suggest_hover` (B4).** A starting value for Second Life hover, in cm, so the parts that should touch the
+floor do. The owner fine-tunes it with the AO's slider and saves it per outfit (WP-04); the answer says so.
+The contact set comes from `type` (`stand`: feet; `kneel`: thighs and lower legs, not the feet, which point
+back in a kneel; `sit`: hips, thighs and lower legs; `lie`: the whole body; `crawl`: lower legs, thighs,
+hands and arms; default `kneel`) or `contact` (a list of groups). `stand_hover`: the owner's hover for plain
+standing (default 0), added to every value. `state`: `stand` or `ground` (ground sit), written in the table.
+
+- From animations: the open one (named by `name` or its file name), or `files` (up to 50 animation files
+  in the PinglyMotion folder, each a file name or `{file, name, type, contact, state}`). Over `from` to
+  `to`, the lowest point of the contact set is put on the floor. With a shape XML loaded the yellow boxes
+  are used (`basis` says which), otherwise the blue volumes, which lie inside the skin, so the true value is
+  then usually a little higher. Each row: `hover_cm`, `hover_blue_cm`, `hover_yellow_cm`, `lowest_part`,
+  `lowest_frame`, `spread_cm` (how much the lowest point moves over the frames) and `rlv` (the
+  `@adjustheight:<metres>=force` line).
+- From shape XML files (the method of `docs/research/HOVER_AND_POSE_HEIGHT.md`): `shapes` (up to 50,
+  each `{file, name, type or contact, state}`, saved while the pose played) and `stand_shape` (saved while
+  standing). hover = stand_hover + (lowest feet box standing) - (lowest contact box in the pose), from the
+  boxes' `tmin`. With no animation open it still works.
+
+The answer has `rows`, `stand_hover_cm`, `note` and `notecard`: the hover table as text, three lines
+starting with `#`, then one line per animation `name|hover in cm|state` (a `|` or line break in a name
+becomes a space; names are cut at 63 characters, Second Life's limit). `save`: a `.txt` file in the
+PinglyMotion folder to write the notecard to; an existing file is never replaced.
 
 ### motion_script and load_motion_script
 

@@ -88,6 +88,9 @@ SET (PINGLYMOTION_SHARED_SRC
               posedescribe.cpp
               jointpositions.cpp
               animcompare.cpp
+              avatarprofile.cpp
+              bodymeasure.cpp
+              controlapibody.cpp
               retarget.cpp
               retargetdialog.cpp
               retargetmapping.cpp

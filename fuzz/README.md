@@ -7,7 +7,7 @@ The targets, all built with libFuzzer, AddressSanitizer and UndefinedBehaviorSan
 | Target | What it tests | Why |
 |---|---|---|
 | `fuzz_prop` | `PropFile::parse()` – prop files (`.prp`) | People send each other prop files |
-| `fuzz_control` | `ControlApi::execute()` – the remote control commands | An AI client sends them, and it can be steered by text it read somewhere else |
+| `fuzz_control` | `ControlApi::execute()` – the remote control commands; an input starting with `<` is a shape XML instead (WP-02 part B): `AvatarProfile::applyShape()`, then `avatar_profile`, `measure_clearance`, `check_balance` and `suggest_hover` on that shape | An AI client sends them, and it can be steered by text it read somewhere else |
 | `fuzz_animfile` | `AnimFile::parse()` – the new BVH/AVM parser (`src/animfile.*`, issue #62), each input as a BVH and as an AVM file | BVH files are traded freely in Second Life communities, and they reach the parser through File > Open, "Open with" and the remote control |
 | `fuzz_dingle` | `Dingle::parse()` and `Dingle::write()` – the `.dingle` working format (`src/dingle.*`, issue #26, [DINGLE_FORMAT.md](../docs/DINGLE_FORMAT.md)); an accepted file must keep every rule, and `write(parse(x))` must read back equal and stay byte-stable | `.dingle` files will be opened from outside, like BVH files |
 | `fuzz_anim` | `AnimImport::parse()` – Second Life `.anim` files (`src/animimport.*`, issue #22, [ANIM_FORMAT.md](../docs/ANIM_FORMAT.md)); an accepted file must keep every limit of the data model | `.anim` files will be opened from outside |

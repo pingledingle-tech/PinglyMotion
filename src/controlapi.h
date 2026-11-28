@@ -22,6 +22,7 @@
 
 #include <memory>
 
+#include "avatarprofile.h"
 #include "scriptlab/labwatcher.h"
 #include "scriptlab/rlvstate.h"
 #include "scriptlab/lsl/session.h"
@@ -144,6 +145,16 @@ class ControlApi
     // compare: reads the file "path" (a request's "key") from the work folder whole and builds it
     // as open_file would, without showing it; empty when it worked
     QString loadVersion(const QString& key, const QString& path, std::unique_ptr<BVH>& bvh, std::unique_ptr<Animation>& animation);
+    // WP-02 part B (src/controlapibody.cpp): the avatar profile and the body measuring commands
+    QJsonObject avatarProfile(const QJsonObject&);
+    QJsonObject measureClearance(const QJsonObject&);
+    QJsonObject checkBalance(const QJsonObject&);
+    QJsonObject suggestHover(const QJsonObject&);
+    // the loaded shape (avatar_profile), or the default shape when none is loaded; null and an error if neither
+    const AvatarProfile::Profile* profile(QString& error);
+    // reads a shape XML from the work folder onto the default shape; empty when it worked
+    QString loadShape(const QString& key, const QString& path, AvatarProfile::Profile& out);
+    std::shared_ptr<AvatarProfile::Profile> m_profile;
     QJsonObject motionScript(const QJsonObject&);
     QJsonObject loadMotionScript(const QJsonObject&);
     QJsonObject checkAnimation(const QJsonObject&);

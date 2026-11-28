@@ -1,20 +1,21 @@
 Branch: feat/wp02-b-body-measure
 Status: active
-Pull request: pending
+Pull request: #568
 Files:
 - src/avatarprofile.*
 - src/bodymeasure.*
 - src/controlapi.*
-- src/controlserver.cpp
+- src/controlapibody.cpp
 - src/CMakeLists.txt
-- CMakeLists.txt
 - bin/data/firestorm/avatar_skeleton.xml
 - bin/data/firestorm/README.md
-- tests/tst_control.cpp
 - tests/bodymeasure/**
 - tests/CMakeLists.txt
 - tests/data/shapes/**
-- fuzz/**
+- fuzz/fuzz_control.cpp
+- fuzz/CMakeLists.txt
+- fuzz/README.md
+- fuzz/corpus/control/**
 - tools/mcp/commands.json
 - docs/CONTROL.md
 - docs/ASSISTANT_GUIDE.md
