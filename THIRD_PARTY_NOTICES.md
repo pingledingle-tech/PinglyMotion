@@ -22,6 +22,11 @@ PinglyMotion is an independent project. It is not made, endorsed or supported by
 - Qt is copyright The Qt Company Ltd. and other contributors. Source code and licence terms: https://www.qt.io/licensing and https://download.qt.io. Qt itself contains parts of other projects; their notices are in Qt's own documentation.
 - The Windows zip also holds the runtime libraries `libgcc_s_seh-1.dll`, `libstdc++-6.dll` and `libwinpthread-1.dll` from the MinGW-w64 compiler. They come under the GCC Runtime Library Exception and the MinGW-w64 licences.
 
+### Monocypher
+
+- The Ed25519 signature check of the program's updates (built into the program file; source in `thirdparty/monocypher/` of the source code, version 4.0.2, unchanged).
+- Copyright (c) 2017-2023, Loup Vaillant; (c) 2017-2019, Michael Savage; (c) 2017-2023, Fabio Scotoni. Licence: 2-clause BSD, or CC0 1.0 (public domain), at your choice; PinglyMotion uses it under the 2-clause BSD licence. Text: `licenses/Monocypher-BSD-2-Clause-or-CC0.txt`.
+
 ### Lucide icons
 
 - The icons drawn by the program (the path data is copied unchanged).

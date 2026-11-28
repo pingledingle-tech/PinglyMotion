@@ -177,6 +177,8 @@ IF (PINGLYMOTION_TESTS)
   # loading of translation files (docs/TRANSLATION.md)
   ADD_SUBDIRECTORY (tests/translation)
   ADD_SUBDIRECTORY (tests/buildinfo)
+  # the check of signed updates: signature, checksum, no downgrade (WP-03)
+  ADD_SUBDIRECTORY (tests/updateverify)
   # the Timeline panel at start and when the window closes
   ADD_SUBDIRECTORY (tests/panelvisibility)
   # wheel over sliders in the Properties panel (#82)
