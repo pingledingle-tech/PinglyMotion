@@ -1,0 +1,151 @@
+# Hover and pose height in Second Life: what was measured and what is known
+
+Status: report, 28 Nov 2026. Written for WP-04 (Pingle AO). No code changed.
+
+Marking used below: MEASURED = measured by the project owner or by the program. KNOWN = stated in a source (code, wiki, blog, repo). ASSUMED = reasonable, not checked.
+
+## 1. Short conclusion
+
+1. The project owner has already measured hover per pose by hand against measuring grids in Second Life. Those numbers are the reference ("facit") for everything else.
+2. A machine can suggest hover from the avatar shape XML saved while a pose plays. For a pose that lies flat it came within about 1 cm of the owner's number. For kneeling poses it was off by 2 to 4 cm. It is a good first guess, not a replacement for the owner's fine-tuning ("too high" or "too low").
+3. The numbers only hold for the outfit and shoes worn when the XML was saved.
+4. Marine Kelley's Real Restraint "Anim plugin" already does automatic height adjustment with `@adjustheight`, including shoe height, per animation, back to zero when standing, plus a user modifier on top. That is a working precedent for what WP-04 plans (hover table per animation).
+5. Not found anywhere: the animation priority and joints used by the owner's restraints, and anything about "sublimator".
+
+## 2. The problem
+
+Hover is a visual lift or lowering of the avatar. Other people see it, but it does not change physics. A pose made for one height floats or sinks on another avatar, and each pose needs its own hover. The owner's current HUD ("Hoover AO", 10 buttons) sets hover per pose with RLVa `@adjustheight`. Floor poses use the Standing state, so Second Life thinks the avatar stands and hover must carry the whole height difference (up to -21 cm). Hover also stays when walking out of a kneeling pose. The solution options A, B and C (HUD plus RLVa, ground sit state, viewer sets hover per animation) are described in `docs/packages/WP-04-pingle-ao.md`.
+
+## 3. The owner's measured numbers (MEASURED, by hand)
+
+Found by adjusting against a measuring grid (centimetres, behind the avatar) until it looked right. Accuracy is about 1 cm (ASSUMED from the method). Hover in the saved shape is 0, so these values come only from the HUD.
+
+| Pose | Hover (cm) |
+|---|---|
+| Stand | -1.9 |
+| Bundle | 4.3 |
+| Kne | 2.5 |
+| Kneel up | -21 |
+| TT Bow | -9.5 |
+| Doggie | -14.5 |
+| Belly | -7.5 |
+| Lay | -9 |
+| Crawl | -11 |
+| Reset | 0 |
+
+The HUD sets each value with `@adjustheight:<cm>=force`. Each pose also replaces Standing and both Turning animations so nothing jumps when turning, and `walk1` is used for walking in all poses.
+
+## 4. Machine measurement from the shape XML
+
+### Method
+
+1. In the viewer: Develop > Avatar > Character Tests > Appearance to XML, saved while the pose plays, with hover 0 and the AO off.
+2. The file holds, per bone, a box around the mesh points that bone controls (`joint_rig_info`). `min` and `max` are in rest pose. `tmin` and `tmax` are the same box in the current pose, measured from the avatar root. Only points where the bone has more than 20 % weight count, and everything worn counts (clothes, hair, shoes). KNOWN, from the viewer source (`llskinningutil.cpp`, `llvoavatar.cpp`).
+3. The lowest `tmin` height over the relevant bones is the lowest point of the avatar in that pose.
+4. The ground level is taken from the Stand pose: the lowest point in Stand, lowered by the owner's own Stand hover of 1.9 cm (ASSUMED: that the owner's Stand value is the floor).
+5. Suggested hover = ground level minus lowest point in the pose.
+
+### Repeatability (MEASURED)
+
+The same pose saved again gave exactly the same numbers. Stand was saved twice, Kne twice and Lay three times; all saves were identical, and the shape values were identical in all files. A file saved while standing and another saved while kneeling differ clearly. So the XML does contain the pose, and the numbers can be used to compare variants.
+
+### Example 1: Lay (lying flat)
+
+Lowest point in Lay, measured from the avatar root: -1.141 m (a hand). Stand foot: -1.217 m, so the floor is 1.9 cm lower: -1.236 m.
+
+Suggested hover = -1.236 - (-1.141) = -0.095 m, that is -9.5 cm. The owner's value is -9. Difference 0.5 cm.
+
+### Example 2: Kne (kneeling)
+
+The result depends on which body parts are said to touch the floor.
+
+| Contact set | Lowest point (m) | Suggested hover (cm) | Owner (cm) |
+|---|---|---|---|
+| Whole avatar (the feet are lowest) | -1.360 | +12.4 | +2.5 |
+| Knees and lower legs only | -1.209 | -2.7 | +2.5 |
+| Thighs, knees and lower legs | -1.283 | +4.7 | +2.5 |
+
+The last row is about 2 cm too high. The feet must not be counted: in a kneeling pose the boots point backwards and are not what touches the floor.
+
+### Example 3: Kneel up
+
+| Contact set | Lowest point (m) | Suggested hover (cm) | Owner (cm) |
+|---|---|---|---|
+| Whole avatar (the feet are lowest) | -1.117 | -11.9 | -21 |
+| Knees and lower legs only | -0.962 | -27.4 | -21 |
+| Thighs, knees and lower legs | -0.988 | -24.8 | -21 |
+
+The last row is about 4 cm too low.
+
+### Summary of the comparison
+
+| Pose | Machine (cm) | Owner (cm) | Difference |
+|---|---|---|---|
+| Lay | -9.5 | -9 | 0.5 |
+| Kne | +4.7 | +2.5 | +2.2 |
+| Kneel up | -24.8 | -21 | -3.8 |
+
+### What limits the accuracy
+
+- The boxes are not the skin. A knee box is larger or smaller than the real knee.
+- The result holds only for the outfit and shoes worn when the XML was saved (the owner pointed this out: it depends entirely on the clothes). Another outfit needs new files. Part of the 2 to 4 cm error for the kneeling poses probably comes from the full outfit and boots, because the plan was to save the files with only body and head on.
+- Which parts touch the floor must be stated per pose type (lying: any; kneeling: thighs, knees and lower legs; standing: feet).
+- Looped animations are a snapshot at one moment of the loop (ASSUMED; identical repeats suggest it is stable).
+- The ground level rests on the assumption in step 4.
+
+### Ideas that were dropped
+
+- Reading the foot height with a script on an attached object: animations are played in the viewer and not on the server, so a script probably cannot see the animated position (ASSUMED, not tested).
+
+## 5. How Marine Kelley's Real Restraint does it (KNOWN, from her blog)
+
+Marine Kelley is the creator of Real Restraint and of RestrainedLove (RLV). Her tutorial "RR Tutorial : Anim plugin v2" (8 Nov 2012, https://realrestraint.blogspot.com/2012/11/rr-tutorial-anim-plugin-v2.html) describes automatic height adjustment in her restraints. Short quotes:
+
+- The plugin can "automatically adjust your height, thanks to Henri Beauchamp's work on the "@adjustheight" command in the RLV".
+- Why: she designs her animations with her own shape, "which means that if you are significantly smaller than me you will sink into the ground if you are in a hogtie, for example, unless you wear high heels". She cannot make a version per shape: "There are over 300 animations in these ropes".
+- What it does: "If the plugin detects you are using the RLV, and if the animation is meant to change your height, then it will adjust so you are as close to the ground as possible. It also takes the height of your shoes into account so high heels will not give the same offset than flatties."
+- When: "The offset also changes every time the animation changes, which means it changes when you start moving and changes back when you stop. Finally, it is set back to zero once you're untied or switch to an animation that does not trigger the automatic offset feature such as standing animations."
+- Limits: "It works pretty well but is not perfect, and it is not meant to decide for you the height that you prefer." So she added a custom modifier that is added every time. Her example: the plugin corrected by -0.09, she likes it 0.05 lower, and the total became -0.14 (-0.09 plus -0.05).
+- Standing is left alone: "Since I am standing, my height does not matter when it comes to making my feet touch the floor. SL calculates it automatically, so the Z offset can stay at zero". The adjustment happens only when the animation changes.
+
+The earlier post "RR Tutorial : Anim plugin" (27 Feb 2012, https://realrestraint.blogspot.com/2012/02/rr-tutorial-anim-plugin.html) shows that the restraints carry their own AO: notecards per lock with sections `[ Standing ]`, `[ Walking ]`, `[ Sitting ]`, `[ Sitting On Ground ]` and `[ LABEL ]`. She writes that the plugin "does not even work the same way (if it did, it would conflict with your regular AO)". Blending animations such as `:NF30` force the neck (N) and feet (F) into a position (0, 30 or 60 degrees). The post gives no animation priority numbers and says nothing about hover or about how a restraint overrides another AO.
+
+What this means for WP-04 (ASSUMED, a design lesson): the same pattern fits our plan. One table with a hover value per animation and the state written on the line (stand or ground sit), set when the animation changes, back to zero in plain standing, a shoe-dependent part, and an owner modifier on top. It also confirms that a hover value computed by a program is a good start but not the final word.
+
+## 6. Restraints and animation priority
+
+- KNOWN: Second Life mixes animations joint by joint, and the highest priority wins for each joint. With equal priority the order can vary. A forum report says a restraint animation at priority 4 lost to an AO walk and that 5 or 6 helped (user report, not official). Source: https://wiki.secondlife.com/wiki/Animation_Priority and the forum threads linked there.
+- KNOWN (repo): `.anim` export can carry priority per joint in the code (`options.jointPriority` in `src/animexport.cpp`) but the export dialog does not use it yet. That is WP-02 task C6.
+- The owner's pose animations show these priorities in the viewer: Kne 3, Kneel up 2, Lay 2 (from screenshots).
+- Not found: the priority and joints of the owner's restraints, whether Real Restraint's Anim plugin is what overrides the poses (for example making the avatar turn while kneeling in mouselook), and anything about "sublimator".
+- ASSUMED: if a restraint animation has a higher priority on hips and legs, it controls those joints. A possible way out is poses with higher priority on hips and legs and low priority on arms and hands.
+
+## 7. Recommendations for WP-04
+
+1. Use the owner's table (section 3) as the reference. Do not ask the owner to measure those poses again.
+2. For new animations, let PinglyMotion suggest hover from the XML method with the contact set per pose type, and correct the suggestion against the owner's answers ("too high", "too low") in steps of 0.5 to 1 cm.
+3. Store one table line per animation with its state (stand or ground sit), and let the player apply it when the animation changes, as Real Restraint does.
+4. Record which outfit and shoes the XML was saved with.
+5. Measure the restraint priority in Second Life before choosing the priority of the AO poses.
+
+## 8. Not checked
+
+- Whether the owner's Stand value is exactly the floor.
+- How much high heels lift the skeleton.
+- Whether hover works while sitting on the ground.
+- The viewer limits `MIN_HOVER_Z` and `MAX_HOVER_Z`.
+- How often hover can be sent to the server.
+- Whether the XML numbers change within a looping animation.
+- Real Restraint's animation priorities, and "sublimator".
+
+## 9. Thanks
+
+Thank you to Marine Kelley for Real Restraint and RestrainedLove, and for writing down openly how her Anim plugin handles height, animations and neck and feet blending. Thank you also to Henri Beauchamp, whose work on `@adjustheight` she credits and which the current HUD relies on. Her blog: https://realrestraint.blogspot.com. The page text quoted above was read from the owner's saved copies of the two posts. The address of the v2 post was checked on 28 Nov 2026 (title and date match).
+
+## 10. Sources
+
+- Owner measurements and HUD script (28 Nov 2026), and shape XML saved in the poses Stand, Kne, Kneel up and Lay (the files are private and not in the repository).
+- `docs/packages/WP-04-pingle-ao.md`, `docs/packages/WP-02-ai-scriptlab-tools.md`.
+- Marine Kelley, "RR Tutorial : Anim plugin v2" (8 Nov 2012) and "RR Tutorial : Anim plugin" (27 Feb 2012), https://realrestraint.blogspot.com.
+- https://wiki.secondlife.com/wiki/Animation_Priority, and the forum threads https://community.secondlife.com/forums/topic/382080-priority-5-animation/ and https://community.secondlife.com/forums/topic/437067-animation-priority-documentation-not-quite-right/.
+- Second Life viewer source (`llskinningutil.cpp`, `llvoavatar.cpp`).
