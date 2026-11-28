@@ -104,6 +104,23 @@ class Index(unittest.TestCase):
             self.assertAlmostEqual(clip["duration_s"], (clip["frames"] - 1) / clip["fps"], delta=0.01, msg=cid)
             self.assertTrue(("file" in clip) != ("download" in clip), "%s: file or download" % cid)
 
+    def test_library_files_are_never_converted(self):
+        # WP-02 task A3: a Windows checkout with core.autocrlf turned LF into CRLF, so every clip's size
+        # and SHA-256 differed from the index and load_reference refused all of them
+        with open(os.path.join(ROOT, ".gitattributes"), encoding="utf-8") as f:
+            lines = [l.split() for l in f if l.strip() and not l.startswith("#")]
+        self.assertIn(["library/**", "-text"], lines)
+        try:
+            out = subprocess.run(["git", "check-attr", "text", "--", "library/index.json"]
+                                 + ["library/" + c["file"] for c in self.index["clips"]],
+                                 cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest("git is not available")
+        answers = [l for l in out.splitlines() if l.strip()]
+        self.assertEqual(len(answers), len(self.index["clips"]) + 1)
+        for line in answers:
+            self.assertTrue(line.endswith(": text: unset"), line)
+
     def test_bundled_files(self):
         bundled = [c for c in self.index["clips"] if "file" in c]
         self.assertTrue(bundled)

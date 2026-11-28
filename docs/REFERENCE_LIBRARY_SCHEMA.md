@@ -36,7 +36,7 @@ All fields are required unless marked.
 | `fps` | Frames per second. |
 | `duration_s` | `(frames - 1) / fps`. At most 60 (the Second Life limit). |
 | `file` | Path relative to `index.json`, for a bundled clip. |
-| `bytes`, `sha256` | Size and SHA-256 of `file`. |
+| `bytes`, `sha256` | Size and SHA-256 of `file`, with LF line ends as in the repository (`.gitattributes` keeps `library/` unconverted; `load_reference` also accepts a CRLF copy that matches once turned back into LF). |
 | `tags_reviewed` | Optional. `false` on the clips of the second batch: their tags and descriptions were written from the source's clip names and index text, and checked by numbers only, not yet reviewed by the project owner. Absent on the first batch. |
 
 A clip that is not bundled has `download` instead of `file`: `{"url": ..., "sha256": ..., "conversion": ...}` (written by `tools/fetch_reference.py`; `bytes` and `sha256` of the converted file may be added once it exists). The bundled-file tests apply only to entries with `file`; every entry needs the licence and credit fields.

@@ -184,7 +184,10 @@ starting poses and motions on the Second Life skeleton. Start from one instead o
   links that leave the folder and any file ending other than `.bvh` or `.dingle`, and first checks the file's size
   and SHA-256 against the index. It reads the file once and opens the clip from those same bytes, so the file
   cannot change between the check and the open. The index lies in the same folder as the clips, so the check
-  finds damage, not tampering: the library is trusted like any file the user opens. The answer is the `state` plus `reference` with the clip's `licence` and
+  finds damage, not tampering: the library is trusted like any file the user opens. A clip with Windows (CRLF)
+  line ends, as a Windows git checkout with `core.autocrlf` makes them, is accepted only when it matches the index
+  exactly once every CRLF is turned back into LF, and the LF bytes are opened (WP-02, task A3; `.gitattributes`
+  keeps `library/` byte for byte, so new checkouts are not converted). The answer is the `state` plus `reference` with the clip's `licence` and
   `credit`. The library is read-only; `save_file` with a new name keeps the edited animation.
 - Clips downloaded with `tools/fetch_reference.py` (its `downloaded_index.json`) are listed too, with
   `downloaded: true`. They open only when their `skeleton` is `sl-classic`: the raw CMU, Mesh2Motion and Quaternius
