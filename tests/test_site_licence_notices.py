@@ -34,6 +34,7 @@ LICENCE_TEXTS = {
     "Lucide-ISC-and-Feather-MIT.txt": "src/icons/lucide/LICENSE",
     "Linden-lsl-definitions-MIT.txt": "tests/data/lsl-definitions/LICENSE",
     "OpenCollar-License-Terms.txt": "examples/improve/OpenCollar/LICENSE",
+    "Monocypher-BSD-2-Clause-or-CC0.txt": "thirdparty/monocypher/LICENCE.md",
     "GPL-3.0.txt": None,
     "LGPL-3.0.txt": None,
 }
@@ -65,7 +66,7 @@ class Notices(unittest.TestCase):
             self.assertIn("licenses/" + name, text, name)
         for needle in ("Qt 6", "LGPL version 3", "shared libraries", "Lucide", "ISC", "lsl-definitions", "MIT", "Firestorm",
                        "Ruth2", "Roth2", "Maxine", "CC BY 4.0", "OpenCollar", "Source offer", "CMU", "NSF EIA-0196217",
-                       "Mesh2Motion", "CC0", "Luau", "Aurora", "not made, endorsed or supported by Linden Research"):
+                       "Mesh2Motion", "CC0", "Monocypher", "Luau", "Aurora", "not made, endorsed or supported by Linden Research"):
             self.assertIn(needle, text, needle)
         self.assertNotIn("@", text)  # no email address
 

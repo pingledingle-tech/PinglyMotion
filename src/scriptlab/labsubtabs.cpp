@@ -545,6 +545,12 @@ void LabSubTabs::setPopWindowsShown(bool shown)
   for (LabPopWindow* window : m_windows) window->setVisible(shown);
 }
 
+void LabSubTabs::moveWindowsBy(const QPoint& delta)
+{
+  for (LabPopWindow* window : m_windows)
+    if (window->isVisible()) window->move(window->pos() + delta);
+}
+
 void LabSubTabs::refreshList()
 {
   m_refreshing = true;

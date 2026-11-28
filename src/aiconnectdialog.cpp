@@ -10,10 +10,12 @@
 #include <QButtonGroup>
 #include <QClipboard>
 #include <QDir>
+#include <QFileDialog>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QListWidget>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QStackedWidget>
@@ -127,6 +129,8 @@ namespace
     return QStringLiteral("<a href=\"%1\">%2</a>").arg(url.toHtmlEscaped(), text.toHtmlEscaped());
   }
 
+  std::function<QString()> testFolderPicker;
+
   QString steps(const QStringList& items)
   {
     QString html = QStringLiteral("<ol style=\"margin-left: 0px; -qt-list-indent: 1;\">");
@@ -139,7 +143,8 @@ AiConnectDialog::AiConnectDialog(bool running, QWidget* parent) :
   QDialog(parent),
   m_pages(new ShownPageStack(this)),
   m_claudeRadio(nullptr), m_chatGptRadio(nullptr), m_otherRadio(nullptr),
-  m_turnOn(nullptr), m_chatGptResult(nullptr), m_claudeMessage(nullptr), m_otherMessage(nullptr)
+  m_turnOn(nullptr), m_chatGptResult(nullptr), m_claudeMessage(nullptr), m_otherMessage(nullptr),
+  m_readFolderList(nullptr), m_removeReadFolder(nullptr)
 {
   setObjectName(QStringLiteral("aiConnectDialog"));
   setWindowTitle(tr("Connect an AI"));
@@ -205,9 +210,9 @@ AiConnectDialog::AiConnectDialog(bool running, QWidget* parent) :
     .arg(tr("When it is on, an AI app on this PC can help."),
          tr("It can read and change the animation that is open."),
          tr("It can take pictures of the 3D view."),
-         tr("It can save files in the PinglyMotion folder."),
-         tr("It can read scripts in a folder it names."),
-         tr("It never changes them."),
+         tr("It can save animations in the PinglyMotion folder."),
+         tr("It can read scripts in the folders you allow, and save new ones there."),
+         tr("It never changes scripts it did not make."),
          tr("Your AI app may send what it sees to its company."),
          tr("That company's privacy rules apply."),
          tr("PinglyMotion itself sends nothing to any AI company."))
@@ -215,6 +220,9 @@ AiConnectDialog::AiConnectDialog(bool running, QWidget* parent) :
          tr("The name comes from the AI app itself."),
          tr("PinglyMotion only goes online to look for updates."),
          tr("Turn that off in Help, About.")), QStringLiteral("aiNotice")));
+  // Folders an AI may read scripts from (WP-03, texts approved by the project owner on 28 Nov 2026)
+  outer->addWidget(sectionLabel(this, tr("Folders an AI may read scripts from")));
+  outer->addWidget(makeReadFolders());
   outer->addWidget(captionLabel(this, tr("It has been through a security review and is tested automatically on every change: %1.")
     .arg(link(AiAssistant::securityReportUrl(), tr("security report"))), QStringLiteral("aiSecurityReview")));
   outer->addStretch(1);
@@ -266,6 +274,104 @@ QWidget* AiConnectDialog::makeClaudePage()
   layout->addWidget(textLabel(page, link(AiAssistant::claudeHelpUrl(), tr("Anthropic's help page: local MCP servers and extensions in Claude")),
                               QStringLiteral("aiClaudeHelp")));
   return page;
+}
+
+QWidget* AiConnectDialog::makeReadFolders()
+{
+  QWidget* box = new QWidget(this);
+  box->setObjectName(QStringLiteral("aiReadFolders"));
+  QVBoxLayout* layout = new QVBoxLayout(box);
+  layout->setContentsMargins(0, 0, 0, 0);
+  layout->setSpacing(Theme::Size::spacingS);
+
+  m_readFolderList = new QListWidget(box);
+  m_readFolderList->setObjectName(QStringLiteral("aiReadFolderList"));
+  m_readFolderList->setSelectionMode(QAbstractItemView::SingleSelection);
+  m_readFolderList->setAccessibleName(tr("Folders an AI may read scripts from"));
+  // room for four lines; the list scrolls when there are more
+  m_readFolderList->setFixedHeight(m_readFolderList->fontMetrics().height() * 4 + 4 * Theme::Size::spacingS);
+  layout->addWidget(m_readFolderList);
+
+  QHBoxLayout* row = new QHBoxLayout();
+  QPushButton* add = new QPushButton(icon("folder-open"), tr("Add folder..."), box);
+  add->setObjectName(QStringLiteral("aiAddReadFolderButton"));
+  add->setToolTip(tr("Pick a folder. An AI may then read scripts in it and in its subfolders."));
+  row->addWidget(add);
+  m_removeReadFolder = new QPushButton(tr("Remove"), box);
+  m_removeReadFolder->setObjectName(QStringLiteral("aiRemoveReadFolderButton"));
+  row->addWidget(m_removeReadFolder);
+  row->addStretch(1);
+  layout->addLayout(row);
+
+  connect(add, &QPushButton::clicked, this, &AiConnectDialog::addReadFolder);
+  connect(m_removeReadFolder, &QPushButton::clicked, this, &AiConnectDialog::removeReadFolder);
+  connect(m_readFolderList, &QListWidget::currentRowChanged, this, &AiConnectDialog::updateRemoveButton);
+  fillReadFolders(AiAssistant::readFolders());
+  return box;
+}
+
+void AiConnectDialog::fillReadFolders(const QStringList& folders)
+{
+  m_readFolderList->clear();
+  // the PinglyMotion folder: always first, always allowed; named, never shown as a path
+  QListWidgetItem* home = new QListWidgetItem(icon("folder-open"), tr("PinglyMotion folder (always allowed)"), m_readFolderList);
+  home->setData(Qt::UserRole, QString());
+  for (const QString& folder : folders)
+  {
+    const QString name = QFileInfo(folder).fileName();
+    QListWidgetItem* item = new QListWidgetItem(icon("folder-open"), name.isEmpty() ? QDir::toNativeSeparators(folder) : name, m_readFolderList);
+    item->setData(Qt::UserRole, folder);
+    item->setToolTip(QDir::toNativeSeparators(folder));
+  }
+  updateRemoveButton();
+}
+
+QStringList AiConnectDialog::readFolders() const
+{
+  QStringList folders;
+  for (int i = 1; i < m_readFolderList->count(); ++i) folders << m_readFolderList->item(i)->data(Qt::UserRole).toString();
+  return folders;
+}
+
+void AiConnectDialog::setFolderPickerForTests(const std::function<QString()>& picker)
+{
+  testFolderPicker = picker;
+}
+
+void AiConnectDialog::addReadFolder()
+{
+  const QString picked = testFolderPicker ? testFolderPicker()
+                                          : QFileDialog::getExistingDirectory(this, tr("Add a folder an AI may read scripts from"));
+  if (picked.isEmpty()) return;
+  const QStringList before = readFolders();
+  const QStringList after = AiAssistant::cleanFolders(before + QStringList{picked});
+  if (after == before) return;   // there already
+  AiAssistant::setReadFolders(after);
+  fillReadFolders(after);
+  m_readFolderList->setCurrentRow(m_readFolderList->count() - 1);
+  emit readFoldersChanged(after);
+}
+
+void AiConnectDialog::removeReadFolder()
+{
+  const int row = m_readFolderList->currentRow();
+  if (row < 1) return;   // the PinglyMotion folder stays
+  QStringList folders = readFolders();
+  folders.removeAt(row - 1);
+  AiAssistant::setReadFolders(folders);
+  fillReadFolders(folders);
+  m_readFolderList->setCurrentRow(std::min(row, m_readFolderList->count() - 1));
+  emit readFoldersChanged(folders);
+}
+
+void AiConnectDialog::updateRemoveButton()
+{
+  const int row = m_readFolderList->currentRow();
+  m_removeReadFolder->setEnabled(row >= 1);
+  // greyed with a reason (charter P6)
+  m_removeReadFolder->setToolTip(row >= 1 ? tr("Takes the selected folder off the list. An AI can no longer read scripts there.")
+                                 : row == 0 ? tr("The PinglyMotion folder is always allowed and cannot be removed.")
+                                            : tr("Select a folder you added to remove it."));
 }
 
 QString AiConnectDialog::nodeStatusText(bool installed)

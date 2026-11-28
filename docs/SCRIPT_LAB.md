@@ -150,8 +150,14 @@ Code) edits in their own editor and sees the result in PinglyMotion at once. Sin
   Commands page shows (emptied before each run, as `lsl_run` does unless `keep_rlv` is true). **Open in editor** opens the file in the program the computer uses for
   `.lsl` files; if there is none, the status line says so.
 - Control commands `lab_watch`, `lab_unwatch` and `lab_result` ([CONTROL.md](CONTROL.md), "Script Lab Live"):
-  the same watch and the same results as the panel.
-- Safety: the folder is only read; at most 200 scripts of at most 262 144 bytes, 5 000 entries and 4 folder levels;
+  the same watch and the same results as the panel. An AI may only watch the PinglyMotion folder and the folders
+  the user added in the AI Assistant window under "Folders an AI may read scripts from" (WP-03).
+- `save_script` (WP-07, [CONTROL.md](CONTROL.md), "Saving a new script"): an AI can save a new `.lsl` file in the
+  watched folder, when that folder is on the same list; the watch runs it about 0.3 seconds later, as when the
+  user saves. It never replaces a file it did not make itself, writes only `.lsl` files under the watched folder
+  (no `..`, no links, no hidden names) and at most 262 144 bytes per script and 100 new files per program start.
+  So a user who starts with nothing can let an AI build a whole object, one script at a time, without copying.
+- Safety: the watch only reads the folder (only `save_script` writes, see above); at most 200 scripts of at most 262 144 bytes, 5 000 entries and 4 folder levels;
   names that start with a dot, such as `.git`, are skipped; links are not followed out of the folder; every run has the
   interpreter's limits, including 2 seconds of real time.
 - `lab_watch` has an `inputs` option: the chat and touches given to every run. Each run starts fresh with a

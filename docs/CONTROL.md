@@ -102,7 +102,7 @@ Commands that only read still run:
 | `screenshot` | `503` | draws the 3D view and may move the frame |
 | `set_pose`, `set_position`, `delete_key`, `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `set_figure`, `set_camera` | `503` | change the animation or the window |
 | `new_animation`, `open_file`, `load_reference`, `load_motion_script`, `save_file`, `export_anim` | `503` | replace, change or write the animation |
-| `rlv_command`, `rlv_reset`, `lsl_run`, `lsl_event`, `lab_watch`, `lab_unwatch`, `lab_replay` | `503` | change the Script Lab state |
+| `rlv_command`, `rlv_reset`, `lsl_run`, `lsl_event`, `lab_watch`, `lab_unwatch`, `lab_replay`, `save_script` | `503` | change the Script Lab state or write a script |
 | any other name | `503` | only what is known to be safe runs |
 
 `GET /api/commands`, `GET /api/hello` and `POST /api/heartbeat` always answer. The MCP server passes the
@@ -122,7 +122,7 @@ Commands: `state`, `joints`, `get_pose`, `set_pose`, `set_position`, `delete_key
 `save_file`, `screenshot`, `set_figure`, `set_camera`, `describe_pose`, `describe_motion`, `describe_body`,
 `joint_positions`, `compare`, `motion_script`, `load_motion_script`, `check_animation`,
 `export_anim`, `find_reference`, `load_reference`, `rlv_command`, `rlv_state`, `rlv_reset`, `lsl_check`, `lsl_lint`, `lsl_run`,
-`lab_watch`, `lab_unwatch`, `lab_result`, `lab_replay`. `screenshot` has options for several views, frames and labels (below).
+`lab_watch`, `lab_unwatch`, `lab_result`, `lab_replay`, `save_script`. `screenshot` has options for several views, frames and labels (below).
 
 ### Files
 
@@ -1529,6 +1529,13 @@ tools, PinglyMotion notices the save, checks and runs the script, and the assist
 The Script Lab panel's Live page shows the same watch and the same results, so the user sees what the
 assistant sees. The code is `src/scriptlab/labwatcher.*`.
 
+Which folders (WP-03): `lab_watch` only watches the PinglyMotion folder (the work folder, see `folder` in
+`state`) and the folders the user added in the AI Assistant window under "Folders an AI may read scripts
+from" (**Add folder...**, **Remove**), with their subfolders. Any other folder, also one reached through `..`
+or a link, gets exactly: `This folder is not on your list. Add it in the AI Assistant window, under "Folders an
+AI may read scripts from", and try again.` Only the user changes the list; no command can read or change it
+(`ControlApi::setAiReadFolders`, saved by `AiAssistant::setReadFolders`). The panel's own folder is not limited.
+
 - `lab_watch {path, seconds, inputs, keep_rlv}` watches the folder `path` (the whole path; a relative path,
   a file, a missing folder or a network folder is refused). Watching another folder stops the one before.
   `seconds`, `inputs` and `keep_rlv` are given to every run, as in `lsl_run`, and are checked the same way; so are
@@ -1551,6 +1558,31 @@ the RLV state at the end and the rest), only when the script compiled.
 When a run happens: about 0.3 seconds after the last write to a `.lsl` file in the folder or its
 subfolders (several writes in a row count as one change), also when an editor saves by writing a new
 file and renaming it over the old one.
+
+#### Saving a new script: `save_script` (WP-07)
+
+For an assistant without file tools, or a user who starts with nothing: `save_script {path, text, replace}`
+writes `text` (the whole script, UTF-8, exactly as given, so Windows line breaks stay) as a `.lsl` file in
+the folder that is watched now. The folder watch then checks and runs it as after any save; the assistant
+calls `lab_result` until `runs` goes up. With `linkset: true` a subfolder is one prim, so a whole object can be
+built one script at a time.
+
+- Only while a folder is watched, and only when that folder is on the same list as `lab_watch` (the
+  PinglyMotion folder and the folders the user added, with their subfolders). The panel may watch any folder;
+  `save_script` then gets the same answer as `lab_watch`: `This folder is not on your list. ...`. Without a
+  watched folder: `save_script: no folder is watched, so nothing was written. Start with lab_watch and the
+  folder's path.`
+- `path` is the file name or a path under the watched folder with `/` between folders, at most 4 folder levels
+  (missing folders are made) and 255 characters, ending in `.lsl` (any case). Refused: a whole path, `..` or
+  `.`, names that start with a dot, an empty folder name, a name that ends in a space or a dot, `\ : * ? " < > |`
+  and control characters, names Windows keeps for itself (`CON`, `NUL`, `COM1` and the like), and any folder
+  or file on the way that is a link.
+- Never replaces a file: an existing file is refused. `replace: true` replaces a script only when
+  `save_script` itself made it since the program started (written to a new file and renamed into place, so a
+  half-written script never runs); a file the user made is never replaced.
+- At most 262 144 bytes per script (the watch's limit) and 100 new files since the program started.
+- The answer has `file` (relative to the folder), `folder`, `bytes`, `replaced`, `runs` (before the run of
+  this save) and `note`. Every refusal writes nothing. Tests: `pinglymotion_control_tests` `saveScript`.
 
 Limits and safety (the folder may hold anything):
 

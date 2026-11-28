@@ -83,6 +83,7 @@ class TestScriptLabSubTabs : public QObject
     void groupPopsOutWhole();
     void onePartPopsOutAlone();
     void resetViewOnlyScriptLab();
+    void partWindowsFollowTheDraggedWindow();
     void layoutComesBackAfterARestart();
     void stepsHideInExpertMode();
 
@@ -460,6 +461,63 @@ void TestScriptLabSubTabs::resetViewOnlyScriptLab()
   // a part popped after the reset opens at the first place again, not the old one
   QVERIFY(live->popOut("script"));
   QVERIFY(live->places().contains("script"));
+  QVERIFY(live->putBack("script"));
+}
+
+void TestScriptLabSubTabs::partWindowsFollowTheDraggedWindow()
+{
+  // WP-01 AZ2: the Script Lab window could be dragged, but the windows of its parts stayed behind
+  RlvState state;
+  LabWatcher watcher;
+  watcher.setRlvState(&state);
+  QMainWindow window;
+  window.resize(1400, 900);
+  window.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&window));
+  ScriptLabPanel* panel = new ScriptLabPanel;
+  panel->setState(&state);
+  panel->setWatcher(&watcher);
+  QDockWidget* dock = ScriptLabPanel::makeDock(&window, panel);
+  dock->setFloating(true);
+  dock->toggleViewAction()->trigger();
+  settle();
+  QTemporaryDir dir;
+  QVERIFY(panel->watchFolder(makeObject(dir)));
+  settle();
+  LabSubTabs* live = panel->subTabs(ScriptLabPanel::LivePage);
+  QVERIFY(panel->popOut(ScriptLabPanel::PlayerPage));
+  QVERIFY(live->popOut("script"));
+  settle();
+  LabPopWindow* tab = panel->popWindow(ScriptLabPanel::PlayerPage);
+  LabPopWindow* part = live->popWindow("script");
+  QVERIFY(tab && part);
+  QVERIFY(dock->isFloating() && dock->isVisible());
+  const QPoint dockBefore = dock->pos();
+  const QPoint tabBefore = tab->pos();
+  const QPoint partBefore = part->pos();
+  // dragging the window: the windows of the parts keep their place beside it
+  dock->move(dockBefore + QPoint(37, 21));
+  settle();
+  QCOMPARE(dock->pos(), dockBefore + QPoint(37, 21));
+  QCOMPARE(tab->pos(), tabBefore + QPoint(37, 21));
+  QCOMPARE(part->pos(), partBefore + QPoint(37, 21));
+  // a window of a part dragged alone moves alone
+  const QPoint dockNow = dock->pos();
+  const QPoint tabNow = tab->pos();
+  part->move(part->pos() + QPoint(-15, 9));
+  settle();
+  QCOMPARE(dock->pos(), dockNow);
+  QCOMPARE(tab->pos(), tabNow);
+  // a resize from the top left corner changes the place but is not a drag
+  const QPoint partNow = part->pos();
+  dock->setGeometry(QRect(dock->pos() + QPoint(20, 20), dock->size() - QSize(20, 20)));
+  settle();
+  QCOMPARE(tab->pos(), tabNow);
+  QCOMPARE(part->pos(), partNow);
+  // docked again: nothing follows
+  dock->setFloating(false);
+  settle();
+  QVERIFY(panel->putBack(ScriptLabPanel::PlayerPage));
   QVERIFY(live->putBack("script"));
 }
 

@@ -4,6 +4,7 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <QDockWidget>
 #include <QCheckBox>
 #include <QMouseEvent>
 #include <QRegularExpression>
@@ -781,6 +782,21 @@ bool ScriptLabPanel::showLogLine(int logLine)
 
 bool ScriptLabPanel::eventFilter(QObject* watched, QEvent* event)
 {
+  // AZ2: the floating window is dragged: the windows of its parts follow, so the whole of Script Lab moves.
+  // A drag changes the place and keeps the size; a resize from the top or left edge changes both.
+  if (QDockWidget* dock = qobject_cast<QDockWidget*>(parentWidget()); dock && watched == static_cast<QObject*>(dock))
+  {
+    const QEvent::Type type = event->type();
+    if (type == QEvent::Move || type == QEvent::Resize || type == QEvent::Show)
+    {
+      const QRect now = dock->geometry();
+      const bool dragged = type == QEvent::Move && dock->isFloating() && dock->isVisible() && !s_layoutRestoring &&
+                           m_dockRect.isValid() && now.size() == m_dockRect.size() && now.topLeft() != m_dockRect.topLeft();
+      const QPoint delta = now.topLeft() - m_dockRect.topLeft();
+      m_dockRect = now;
+      if (dragged) moveWindowsBy(delta);
+    }
+  }
   // job UX-B: the Live page changed its width (in the window or in a window of its own)
   if (watched == m_pages[LivePage] && event->type() == QEvent::Resize) updateWorkLayout();
   // a click on a log line shows its code line (job R3)

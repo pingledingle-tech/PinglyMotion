@@ -13,6 +13,7 @@
 #include <QFile>
 #include <QGuiApplication>
 #include <QLabel>
+#include <QListWidget>
 #include <QMenu>
 #include <QPushButton>
 #include <QRadioButton>
@@ -102,11 +103,14 @@ class TestAiAssistant : public QObject
       qputenv("PINGLYMOTION_MCP_FOLDER", m_mcp.toUtf8());
       qputenv("CODEX_HOME", m_codex.toUtf8());
       AiAssistant::setNodeForTests(QStringLiteral("/usr/bin/node"));
+      // "Add folder..." never opens the real folder dialog in these tests
+      AiConnectDialog::setFolderPickerForTests([this]() { return m_secret + "/my scripts"; });
     }
 
     void init()
     {
       AiAssistant::forgetAll();
+      AiAssistant::setReadFolders({});
       QDir(m_codex).removeRecursively();
     }
 
@@ -580,8 +584,8 @@ class TestAiAssistant : public QObject
       AiConnectDialog dialog(false);
       const QString notice = child<QLabel>(&dialog, "aiNotice")->text();
       for (const char* line : {"When it is on, an AI app on this PC can help.<br>It can read and change the animation that is open.",
-                               "It can take pictures of the 3D view.<br>It can save files in the PinglyMotion folder.",
-                               "It can read scripts in a folder it names.<br>It never changes them.",
+                               "It can take pictures of the 3D view.<br>It can save animations in the PinglyMotion folder.",
+                               "It can read scripts in the folders you allow, and save new ones there.<br>It never changes scripts it did not make.",
                                "Your AI app may send what it sees to its company.<br>That company's privacy rules apply.",
                                "PinglyMotion itself sends nothing to any AI company.",
                                "The status bar shows which AI is connected.<br>The name comes from the AI app itself.",
@@ -591,6 +595,83 @@ class TestAiAssistant : public QObject
       for (QLabel* label : dialog.findChildren<QLabel*>())
         if (label->text() == QLatin1String("What an AI can see and do")) titleFound = true;
       QVERIFY(titleFound);
+    }
+
+    // WP-03: "Folders an AI may read scripts from": the PinglyMotion folder first and fixed,
+    // Add folder... and Remove, saved at once and still there after a restart
+    void readFoldersList()
+    {
+      bool titleFound = false;
+      {
+        AiConnectDialog dialog(false);
+        for (QLabel* label : dialog.findChildren<QLabel*>())
+          if (label->text() == QLatin1String("Folders an AI may read scripts from")) titleFound = true;
+        QListWidget* list = child<QListWidget>(&dialog, "aiReadFolderList");
+        QPushButton* add = child<QPushButton>(&dialog, "aiAddReadFolderButton");
+        QPushButton* remove = child<QPushButton>(&dialog, "aiRemoveReadFolderButton");
+        QCOMPARE(add->text(), QString("Add folder..."));
+        QCOMPARE(remove->text(), QString("Remove"));
+        // the default entry: first, and it cannot be removed (greyed with a reason, charter P6)
+        QCOMPARE(list->count(), 1);
+        QCOMPARE(list->item(0)->text(), QString("PinglyMotion folder (always allowed)"));
+        QVERIFY(!remove->isEnabled());
+        list->setCurrentRow(0);
+        QVERIFY(!remove->isEnabled());
+        QCOMPARE(remove->toolTip(), QString("The PinglyMotion folder is always allowed and cannot be removed."));
+        remove->click();
+        QCOMPARE(list->count(), 1);
+
+        // Add folder...: shown by its name, saved at once, handed on with the signal
+        QSignalSpy changed(&dialog, &AiConnectDialog::readFoldersChanged);
+        add->click();
+        QCOMPARE(list->count(), 2);
+        QCOMPARE(list->item(1)->text(), QString("my scripts"));
+        QCOMPARE(list->item(1)->toolTip(), QDir::toNativeSeparators(m_secret + "/my scripts"));
+        QCOMPARE(dialog.readFolders(), QStringList{m_secret + "/my scripts"});
+        QCOMPARE(AiAssistant::readFolders(), QStringList{m_secret + "/my scripts"});
+        QCOMPARE(changed.count(), 1);
+        QCOMPARE(changed.at(0).at(0).toStringList(), QStringList{m_secret + "/my scripts"});
+        // the same folder again is not added twice; a cancelled dialog adds nothing
+        add->click();
+        AiConnectDialog::setFolderPickerForTests([]() { return QString(); });
+        add->click();
+        QCOMPARE(list->count(), 2);
+        QCOMPARE(changed.count(), 1);
+        AiConnectDialog::setFolderPickerForTests([this]() { return m_secret + "/hud"; });
+        add->click();
+        QCOMPARE(dialog.readFolders(), (QStringList{m_secret + "/my scripts", m_secret + "/hud"}));
+        QCOMPARE(list->currentRow(), 2);
+        QVERIFY(remove->isEnabled());
+      }
+      QVERIFY(titleFound);
+
+      // after a restart: the same list, in the same order (read from the settings again)
+      QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, m_dir.filePath("settings"));
+      QCOMPARE(AiAssistant::readFolders(), (QStringList{m_secret + "/my scripts", m_secret + "/hud"}));
+      {
+        AiConnectDialog dialog(false);
+        QListWidget* list = child<QListWidget>(&dialog, "aiReadFolderList");
+        QCOMPARE(list->count(), 3);
+        QCOMPARE(list->item(0)->text(), QString("PinglyMotion folder (always allowed)"));
+        QCOMPARE(list->item(2)->text(), QString("hud"));
+        // Remove takes the selected folder off and saves at once
+        QSignalSpy changed(&dialog, &AiConnectDialog::readFoldersChanged);
+        list->setCurrentRow(1);
+        child<QPushButton>(&dialog, "aiRemoveReadFolderButton")->click();
+        QCOMPARE(dialog.readFolders(), QStringList{m_secret + "/hud"});
+        QCOMPARE(AiAssistant::readFolders(), QStringList{m_secret + "/hud"});
+        QCOMPARE(changed.count(), 1);
+      }
+      AiConnectDialog::setFolderPickerForTests([this]() { return m_secret + "/my scripts"; });
+    }
+
+    // the stored list is made clean: absolute paths only, each once
+    void readFoldersClean()
+    {
+      AiAssistant::setReadFolders({"relative/folder", "", m_secret + "/a/", m_secret + "/a", m_secret + "/b/../c"});
+      QCOMPARE(AiAssistant::readFolders(), (QStringList{m_secret + "/a", m_secret + "/c"}));
+      AiAssistant::setReadFolders({});
+      QCOMPARE(AiAssistant::readFolders(), QStringList());
     }
 
     void safetySectionAndTurnOn()
