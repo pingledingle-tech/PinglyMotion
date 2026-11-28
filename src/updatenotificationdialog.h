@@ -36,11 +36,19 @@ class UpdateNotificationDialog : public QDialog
     explicit UpdateNotificationDialog(QWidget* parent = nullptr);
     ~UpdateNotificationDialog();
 
+    // Shows the new version, its release text and either an "Update now" button
+    // (canInstall) or the reason why only the download page is offered.
+    void setRelease(const QString& version, const QString& notes, const QString& pageUrl,
+                    bool canInstall, const QString& reason);
+    // true when the user chose "Update now"
+    bool updateChosen() const { return m_updateChosen; }
+
   private slots:
     void on_autoUpdatesCheckBox_stateChanged(int state);
 
   private:
     QScopedPointer<Ui::UpdateNotificationDialog> ui;
+    bool m_updateChosen = false;
 };
 
 #endif

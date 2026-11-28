@@ -26,6 +26,24 @@
         </widget>
        </item>
        <item>
+        <widget class="QLabel" name="notesTitleLabel">
+         <property name="text"><string>What's new</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="notesView">
+         <property name="readOnly"><bool>true</bool></property>
+         <property name="minimumSize"><size><width>0</width><height>100</height></size></property>
+         <property name="accessibleName"><string>What's new</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="reasonLabel">
+         <property name="text"><string/></property>
+         <property name="wordWrap"><bool>true</bool></property>
+        </widget>
+       </item>
+       <item>
         <widget class="QCheckBox" name="autoUpdatesCheckBox">
          <property name="text">
           <string>Check for updates automatically</string>

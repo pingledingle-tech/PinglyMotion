@@ -23,8 +23,13 @@
 
 #include <QNetworkAccessManager>
 #include <QObject>
+#include <QPointer>
 
 #include "releaseinfo.h"
+#include "updateinstall.h"
+
+class QProgressDialog;
+class UpdateInstaller;
 
 class UpdateCheckResults
 {
@@ -68,6 +73,8 @@ class UpdateChecker : public QObject
 
   private slots:
     void replyFinished(QNetworkReply* reply);
+    void installerReady(const QString& version);
+    void installerFailed(const QString& reason);
 
   private:
     UpdateCheckResults processUpdates(const QByteArray& updates);
@@ -82,6 +89,10 @@ class UpdateChecker : public QObject
     bool tryWriteCurrentVersion();
 
     bool execDialog(DialogType dialogType);
+    void startInstall(const UpdateInstall::Plan& plan, const UpdateInstall::Target& target);
+
+    UpdateInstaller* m_installer = nullptr;
+    QPointer<QProgressDialog> m_progress;
 
     QScopedPointer<QNetworkAccessManager> m_networkAccessManager;
 

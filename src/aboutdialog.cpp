@@ -51,6 +51,13 @@ AboutDialog::AboutDialog(QWidget* parent) :
   ui->dateTimeLabel->setText(Constants::buildDateTime());
   setLastUpdateCheckLabel(UpdaterSettings::lastSuccessfulCheck());
   ui->autoUpdatesCheckBox->setChecked(UpdaterSettings::hasAutomaticUpdates());
+  // a new version is always installed only after asking; this turns even the offer off (WP-03)
+  ui->installUpdatesCheckBox->setChecked(UpdaterSettings::installUpdates());
+  connect(ui->installUpdatesCheckBox, &QCheckBox::toggled, this, [](bool on)
+  {
+    UpdaterSettings::setInstallUpdates(on);
+    UpdaterSettings::writeSettings();
+  });
   DialogFit::install(this, ui->scrollArea, QSize(420, 520));
 }
 
