@@ -121,6 +121,9 @@ ADD_SUBDIRECTORY (applog)
 # body measuring for the AI (WP-02 part B): shape profile, clearance, balance, hover
 ADD_SUBDIRECTORY (bodymeasure)
 
+# fingers in the hand's own words for the AI (WP-02 part C): calibration, set_hand, describe_pose
+ADD_SUBDIRECTORY (handaxes)
+
 # the runner for .rlvtest scenarios with pass or fail (package A)
 ADD_SUBDIRECTORY (rlvtest)
 

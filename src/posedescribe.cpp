@@ -12,6 +12,7 @@
 #include "animation.h"
 #include "animexport.h"
 #include "bvhnode.h"
+#include "handaxes.h"
 
 #include "posedescribe.h"
 #include "skeletonwalk.h"
@@ -435,6 +436,14 @@ QJsonObject PoseDescribe::describe(Animation* animation, int frame)
   QJsonObject hands;
   hands["lHand"] = handJson(root, world, joint.value("lHand"), true, body);
   hands["rHand"] = handJson(root, world, joint.value("rHand"), false, body);
+  // WP-02 task C3: bend per finger, spread, the nearest preset, contacts and crossing fingers
+  for (const auto& [key, side] : {std::pair<const char*, HandPose::Side>{"lHand", HandPose::Side::Left}, {"rHand", HandPose::Side::Right}})
+  {
+    QJsonObject hand = hands[key].toObject();
+    const QJsonObject words = HandAxes::describeHand(animation, side, frame, world);
+    for (auto it = words.begin(); it != words.end(); ++it) hand[it.key()] = it.value();
+    hands[key] = hand;
+  }
 
   QJsonObject answer;
   answer["ok"] = true;

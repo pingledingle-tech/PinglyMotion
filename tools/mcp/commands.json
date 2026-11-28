@@ -318,6 +318,57 @@
             ]
         },
         {
+            "description": "Shapes a hand in hand words instead of 30 finger joints: hand (left, right or both), and at least one of preset (one of the nine of the Hands tab: Flat, Grip, Horns, Okay, Pointing, Relaxed, Thumbs Up, Tight Grip, Two Finger Salute; applied first), bend (0 = straight to 100 = Tight Grip, one number for all five fingers or {thumb, index, middle, ring, pinky}; the outer joints follow the middle joint as in a real hand), spread (degrees, -15 = fingers pressed together to 25 = spread wide, 0 = straight as the open hand; index and pinky by the full angle, ring by half, middle not) and thumb (rest = as the open hand, close = against the side of the index finger, out = straight out to the thumb side as in Thumbs Up, across = over the palm towards the little finger; with a thumb word, bend.thumb curls only the thumb's two outer joints). The program computes the joints with the right signs for each hand and makes a key for each of the 15 joints per hand at the frame (default: current frame; frame 1 is protected). Joint limits are not applied (the ready-made presets already pass them; check_animation reports them). The answer per hand: applied (the 15 joints' angles) and the same hand numbers as describe_pose (bend per finger, spread, nearest_preset, similarity, contacts, crossing). Mesh hands follow the Bento finger joints; the .anim file's old hand_pose is not used.",
+            "name": "set_hand",
+            "parameters": {
+                "bend": {
+                    "description": "0 (straight) to 100 (Tight Grip): one number for all fingers, or {thumb, index, middle, ring, pinky}"
+                },
+                "frame": {
+                    "description": "Frame number, first frame is 1",
+                    "type": "integer"
+                },
+                "hand": {
+                    "enum": [
+                        "left",
+                        "right",
+                        "both"
+                    ],
+                    "type": "string"
+                },
+                "preset": {
+                    "enum": [
+                        "Flat",
+                        "Grip",
+                        "Horns",
+                        "Okay",
+                        "Pointing",
+                        "Relaxed",
+                        "Thumbs Up",
+                        "Tight Grip",
+                        "Two Finger Salute"
+                    ],
+                    "type": "string"
+                },
+                "spread": {
+                    "description": "Degrees, -15 (together) to 25 (wide); 0 is straight",
+                    "type": "number"
+                },
+                "thumb": {
+                    "enum": [
+                        "rest",
+                        "close",
+                        "out",
+                        "across"
+                    ],
+                    "type": "string"
+                }
+            },
+            "required": [
+                "hand"
+            ]
+        },
+        {
             "description": "Describes a frame (default: current frame) in words instead of a picture: world positions of the head, hands, feet and hip (inches and metres, each foot's height above the floor); plain sentences for notable things (bent knees or elbows, a hand above the head or behind the body, feet flat or lifted, weight on one foot, a lean, the head turned or tipped); the classic joints that moved from frame 1, in everyday names, with \"more\" or \"less\"; left/right symmetry of the arms and legs; a one-line summary; and for each hand which way the palm faces (forward, back, in, out, up or down, in the character's own directions) and where each Bento fingertip (thumb, index, middle, ring, pinky) is, from the wrist (forward, up, out) and in the world (fingertips in the program's units only; a metre is 0.0254 of a unit). The sentences, changed joints and symmetry cover the classic joints only; the face, wings and tail are not covered.",
             "name": "describe_pose",
             "parameters": {

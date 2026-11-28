@@ -1,8 +1,9 @@
 Branch: feat/wp02-c-hands
-Status: active
-Pull request: pending
+Status: done
+Pull request: #572
 Files:
 - src/handaxes.*
+- src/handpose.*
 - src/controlapihand.cpp
 - src/controlapi.*
 - src/posedescribe.*
@@ -16,6 +17,10 @@ Files:
 - docs/packages/WP-02-ai-scriptlab-tools.md
 - docs/STATUS.md
 - tools/mcp/**
+- fuzz/CMakeLists.txt
+- fuzz/README.md
+- fuzz/control.dict
+- fuzz/corpus/control/43.json
 
 ## What
 

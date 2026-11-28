@@ -53,6 +53,10 @@ SET (FUZZ_CONTROL_SRC ${CMAKE_SOURCE_DIR}/src/controlapi.cpp
                    ${CMAKE_SOURCE_DIR}/src/avatarprofile.cpp
                    ${CMAKE_SOURCE_DIR}/src/bodymeasure.cpp
                    ${CMAKE_SOURCE_DIR}/src/controlapibody.cpp
+                   ${CMAKE_SOURCE_DIR}/src/controlapihand.cpp
+                   ${CMAKE_SOURCE_DIR}/src/handaxes.cpp
+                   ${CMAKE_SOURCE_DIR}/src/handpose.cpp
+                   ${CMAKE_SOURCE_DIR}/src/jointinfo.cpp
                    ${CMAKE_SOURCE_DIR}/src/animcheck.cpp
                    ${CMAKE_SOURCE_DIR}/src/animexport.cpp
                    ${CMAKE_SOURCE_DIR}/src/animexportdialog.cpp
