@@ -170,10 +170,13 @@ void UpdateInstaller::onFinished()
   }
 }
 
-void UpdateInstaller::fail(const QString& reason)
+void UpdateInstaller::fail(QString reason)
 {
   m_step = Step::None;
   m_pending = false;
+  // nothing from a failed attempt can be installed later
+  m_prepared = UpdateInstall::Prepared();
+  m_download.clear();
   qCWarning(lcUpdate, "Update not installed: %s", qPrintable(reason));
   emit failed(reason);
 }

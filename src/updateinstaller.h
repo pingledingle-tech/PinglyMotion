@@ -26,7 +26,7 @@
 #include "releaseinfo.h"
 #include "updateinstall.h"
 
-class QNetworkReply;
+#include <QNetworkReply>
 
 class UpdateInstaller : public QObject
 {
@@ -61,7 +61,7 @@ class UpdateInstaller : public QObject
     void fetch(const QString& url, Step step);
     void onReadyRead();
     void onFinished();
-    void fail(const QString& reason);
+    void fail(QString reason);  // by value: callers pass members that fail() clears
 
     QNetworkAccessManager m_network;
     QPointer<QNetworkReply> m_reply;
