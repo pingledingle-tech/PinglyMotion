@@ -1,5 +1,5 @@
 Branch: refactor/wp03-scene-scaffolding
-Status: active
+Status: done
 Pull request: #545
 Files:
 - src/pinglymotionwindow.h
