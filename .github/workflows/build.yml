@@ -30,7 +30,8 @@ permissions:
 
 jobs:
   # pull requests that only change text (Markdown, docs/, licence files) or only the
-  # website (issue templates, pages.yml, tools/site/) skip the build; a skipped job
+  # website (issue templates, pages.yml, tools/site/, tools/ci/auto_merge.py) skip the build;
+  # a mockup change runs the build (C++ tests read docs/mockup/index.html); a skipped job
   # counts as passed for the required checks. The rule is tools/ci/changes.py.
   changes:
     runs-on: ubuntu-latest
@@ -62,8 +63,9 @@ jobs:
             printf 'code=true\nsite=true\n' >> "$GITHUB_OUTPUT"
           fi
 
-  # the website builder's tests (pages.yml runs them again before it publishes);
-  # not a required check
+  # the website builder's tests (pages.yml runs them again before it publishes) and the
+  # auto-merge script's test, which reads pages.yml; not a required check, but a red run
+  # stops tools/ci/auto_merge.py from merging
   website:
     needs: changes
     if: needs.changes.outputs.site == 'true'
@@ -76,6 +78,7 @@ jobs:
       - name: Tests for the page builder and the website pages
         run: |
           python3 tests/test_build_status.py
+          python3 tests/test_ci_auto_merge.py
           for t in tests/test_site_*.py; do [ -e "$t" ] || continue; echo "== $t"; python3 "$t"; done
 
   windows:

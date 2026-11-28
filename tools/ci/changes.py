@@ -16,12 +16,16 @@ Reads one path per line on standard input (the output of
 Each file is one of three kinds:
   text     Markdown anywhere, docs/, LICENSE, COPYING, INSTALL, except the
            files a test reads (below)
-  website  issue templates, tools/site/ and its test, the website page tests
-           tests/test_site_*.py, and the docs/ files only those website tests
-           read (the pages, the manual, the mockup)
+  website  issue templates, tools/site/ and its test, the Pages workflow,
+           the auto-merge script and its test (the website job runs both
+           tests), the website page tests tests/test_site_*.py, and the docs/
+           files only those website tests read (the pages, the manual)
   program  everything else (src/, CMake, tests, other tools, every other
-           workflow including the Pages workflow, this script) and the docs/
-           files that tests of the Linux job read
+           workflow, this script) and the docs/ files that tests of the Linux
+           job read, including the mockup (C++ tests read it)
+
+A program file that the website tests also read (the mockup) runs the website
+job as well (SITE_ALSO).
 
 `analyze` is kept for older readers; codeql.yml reads `python` and `actions`.
 
@@ -42,6 +46,12 @@ WEBSITE_PREFIXES = (
 )
 WEBSITE_FILES = {
     "tests/test_build_status.py",
+    # the Pages workflow and the auto-merge script: no program code; the website job runs
+    # tests/test_ci_auto_merge.py (which reads both) and the Work board runs tests/test_watch.py
+    # (which reads every workflow) on every pull request
+    ".github/workflows/pages.yml",
+    "tools/ci/auto_merge.py",
+    "tests/test_ci_auto_merge.py",
 }
 # tests of the website pages themselves (the website job runs them)
 WEBSITE_TESTS = re.compile(r"^tests/test_site_[^/]+\.py$")
@@ -54,6 +64,7 @@ WEBSITE_TESTS = re.compile(r"^tests/test_site_[^/]+\.py$")
 PROGRAM_READ_FILES = {
     ".github/pull_request_template.md",
     "docs/ASSISTANT_GUIDE.md",
+    "docs/CONTROL.md",  # tests/tst_control.cpp compares its command list
     "docs/README.md",
     "docs/SECURITY_AUDIT.md",
     "docs/TEACHING.md",
@@ -62,6 +73,13 @@ PROGRAM_READ_FILES = {
 }
 PROGRAM_READ_PREFIXES = (
     "docs/research/",
+    # the C++ GUI tests read docs/mockup/index.html (a mockup-only merge with the builds
+    # skipped once left main red); the website tests read it too, see SITE_ALSO
+    "docs/mockup/",
+)
+# program files that the website tests read as well: they run both the builds and the website job
+SITE_ALSO_PREFIXES = (
+    "docs/mockup/",
 )
 # Read only by the website tests (the "website" job): that job runs, the program builds do not.
 WEBSITE_READ_FILES = {
@@ -76,7 +94,7 @@ WEBSITE_READ_FILES = {
 }
 WEBSITE_READ_PATTERNS = re.compile(
     r"^docs/(MANUAL(\.[a-z]+)?\.md|manual(\.[a-z]+)?\.html|PinglyMotion-Manual(\.[a-z]+)?\.pdf|"
-    r"manual/.*|mockup/.*)$"
+    r"manual/.*)$"
 )
 
 # files the CodeQL Actions analysis reads
@@ -105,7 +123,7 @@ def classify(paths):
     return {
         "code": "program" in kinds,
         "analyze": bool(kinds - {"text"}),
-        "site": "website" in kinds,
+        "site": "website" in kinds or any(p.strip().startswith(SITE_ALSO_PREFIXES) for p in paths),
         "python": any(p.strip().endswith(".py") for p in paths),
         "actions": any(p.strip().startswith(ACTIONS_PREFIXES) for p in paths),
     }

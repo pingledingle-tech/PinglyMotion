@@ -3,7 +3,7 @@ Title: Audit Follow-ups, Release Polish, and Code Cleanup
 Status: running
 Owner-approved: yes
 Priority: 3
-Reason: The project owner approved the start on 28 Nov 2026 16:46 Oslo: «Du kan kjøre wp 2 og wp 3». Signed update, AI folder reading and the build filter still wait for a separate owner word.
+Reason: The project owner approved the start on 28 Nov 2026 16:46 Oslo: «Du kan kjøre wp 2 og wp 3». Signed update and AI folder reading still wait for a separate owner word; the build filter was started on «start byggefilte» (28 Nov 2026).
 
 ## Tasks
 
@@ -14,7 +14,7 @@ Reason: The project owner approved the start on 28 Nov 2026 16:46 Oslo: «Du kan
 - [x] Remove temporary QAvimator scene-refactor scaffolding (issue #200). Steps 1 to 3 were merged earlier (pull requests 259 and 279 and the first step); the last two leftovers (the "Temporary fix" FIXME in `setLoopInPoint` and the "Temporary pointer" TODO in `pinglymotionwindow.h`) are now plain comments that say what the code does. The other FIXMEs in `animationview.cpp` are about multi-avatar behaviour, not scaffolding, and stay
 - [x] Deeper nightly fuzzing (persistent corpus, per-input timeouts, near-limit files, `.anim` conversion). Done: the corpus is minimized and kept in the Actions cache between runs, every input has a 30 second and 2 GB limit, `fuzz_anim` now also checks the conversion onto the skeleton; near-limit start files were already in the corpora
 - [ ] Tighten AI assistant folder reading and add AI-window external-data notice (with owner-approved wording). Notice part done (owner approved AI-01 to AI-08 on 28 Nov 2026 17:13 Oslo; window, README and tests). Folder reading is not tightened: the audit notes name no limit for `lab_watch`, so it needs its own decision; this item stays open for that
-- [ ] Improve the build filter so jobs build and test only what a change touches (was in no package; see Background, a filter already exists in `tools/ci/changes.py`)
+- [x] Improve the build filter so jobs build and test only what a change touches (was in no package; see Background, a filter already exists in `tools/ci/changes.py`). Started on the project owner's word on 28 Nov 2026 17:50 Oslo: «start byggefilte». Text-only and website-only changes already skipped the builds; now a mockup change runs the builds (the C++ tests read it) and the website job, `docs/CONTROL.md` (read by a C++ test) runs the builds, and the Pages workflow and the auto-merge script run only the website job and CodeQL. `tests/test_ci_changes.py` now also scans the C++ tests for the `docs/` files they read. Required checks unchanged
 
 ## Background
 
