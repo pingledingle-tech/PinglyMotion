@@ -3,3 +3,6 @@
 # the OpenCollar scripts are an unchanged copy (their licence): never convert their line ends
 examples/improve/OpenCollar/** -text
 examples/improve/OpenCollar-more/** -text
+# the reference library is checked byte for byte against library/index.json (size and SHA-256):
+# never convert its line ends, or a Windows checkout refuses every clip (WP-02, task A3)
+library/** -text
