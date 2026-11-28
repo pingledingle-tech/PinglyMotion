@@ -1,0 +1,1 @@
+[{"command":"avatar_profile"},{"command":"measure_clearance","pairs":[["lShin","rShin"],["L_HAND","PELVIS"]],"from":2,"to":9},{"command":"check_balance","tolerance_cm":3},{"command":"suggest_hover","type":"kneel","stand_hover":-1.9,"state":"ground","name":"Kne"}]

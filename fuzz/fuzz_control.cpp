@@ -11,19 +11,27 @@
  * touched. A fresh animation is made for every input, so a crash can always
  * be repeated with the single input that caused it.
  *
+ * An input that starts with '<' is a shape XML instead (WP-02 part B): it goes
+ * to AvatarProfile::applyShape(), and when it is read it is saved in the work
+ * folder and used by avatar_profile, measure_clearance, check_balance and
+ * suggest_hover, which must answer without crashing, with finite numbers.
+ *
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <cmath>
 #include <cstdlib>
 
 #include <QGuiApplication>
 #include <QDir>
+#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTemporaryDir>
 
 #include "animation.h"
+#include "avatarprofile.h"
 #include "bvh.h"
 #include "controlapi.h"
 #include "usersettings.h"
@@ -84,6 +92,66 @@ void quiet(QtMsgType type, const QMessageLogContext&, const QString& message)
 BVH* g_bvh = nullptr;
 QTemporaryDir* g_folder = nullptr;
 
+bool allFinite(const QJsonValue& value)
+{
+  if (value.isDouble()) return std::isfinite(value.toDouble());
+  if (value.isArray())
+  {
+    for (const QJsonValue& v : value.toArray()) if (!allFinite(v)) return false;
+  }
+  else if (value.isObject())
+  {
+    const QJsonObject object = value.toObject();
+    for (auto it = object.begin(); it != object.end(); ++it) if (!allFinite(it.value())) return false;
+  }
+  return true;
+}
+
+// a shape XML: the parser, then the measuring commands on the body it gives
+int fuzzShape(const QByteArray& bytes)
+{
+  QString error;
+  AvatarProfile::Profile profile = AvatarProfile::defaultProfile(&error);
+  check(error.isEmpty());
+  const AvatarProfile::Profile before = profile;
+  error = AvatarProfile::applyShape(bytes, "shape.xml", profile);
+  if (!error.isEmpty())
+  {
+    // a refused file leaves the profile as it was
+    check(profile.bones.size() == before.bones.size() && profile.source == before.source);
+    return 0;
+  }
+  check(profile.fromShape && profile.bones.size() == before.bones.size() && profile.volumes.size() == before.volumes.size());
+  for (const AvatarProfile::RigBox& box : profile.rigBoxes) check(box.bone >= 0 && box.bone < profile.bones.size());
+
+  QFile file(QDir(g_folder->path()).filePath("shape.xml"));
+  check(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+  file.write(bytes);
+  file.close();
+  Animation animation(g_bvh);
+  animation.setNumberOfFrames(4);
+  FuzzHost host(&animation);
+  ControlApi api(&host);
+  api.setWorkFolder(g_folder->path());
+  const char* requests[] = {
+    R"({"command":"avatar_profile","shape":"shape.xml"})",
+    R"({"command":"measure_clearance","all":true})",
+    R"({"command":"check_balance"})",
+    R"({"command":"suggest_hover","type":"lie"})",
+    R"({"command":"suggest_hover","stand_shape":"shape.xml","shapes":["shape.xml"]})",
+  };
+  for (const char* text : requests)
+  {
+    const QJsonObject answer = api.execute(QJsonDocument::fromJson(text).object());
+    check(answer.contains("ok") && answer["ok"].isBool());
+    if (!answer["ok"].toBool()) check(!answer["error"].toString().isEmpty());
+    // no number in an answer may be infinite or not a number (JSON would write it as null)
+    check(allFinite(answer));
+  }
+  check(api.execute(QJsonObject{{"command", "avatar_profile"}, {"shape", "shape.xml"}})["ok"].toBool());
+  return 0;
+}
+
 } // namespace
 
 extern "C" int LLVMFuzzerInitialize(int* argc, char*** argv)
@@ -104,6 +172,7 @@ extern "C" int LLVMFuzzerInitialize(int* argc, char*** argv)
 extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data, size_t size)
 {
   const QByteArray bytes(reinterpret_cast<const char*>(data), static_cast<int>(size));
+  if (bytes.startsWith('<')) return fuzzShape(bytes);
   const QJsonDocument document = QJsonDocument::fromJson(bytes);
   // one request, or a list of up to 8 requests sent one after another to the same API
   // (so commands that build on an earlier one, such as lsl_event after lsl_run, are reached)

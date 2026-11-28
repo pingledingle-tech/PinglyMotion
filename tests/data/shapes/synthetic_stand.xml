@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="US-ASCII" standalone="yes"?>
+<linden_genepool version="1.0">
+<archetype name="Synthetic Test Shape">
+	<param id="198" name="heel_height" display="Heel Height" value="1.000" u8="255" type="shoes" wearable="shoes" group="0"/>
+	<param id="503" name="platform_height" display="Platform Height" value="0.500" u8="191" type="shoes" wearable="shoes" group="0"/>
+	<param id="11001" name="AvatarHoverOffsetZ" display="Hover" value="0.000" u8="127" type="shape" wearable="shape" group="0"/>
+	<param id="33" name="height" display="Height" value="0.000" u8="127" type="shape" wearable="shape" group="0"/>
+	<texture te="0" uuid="00000000-0000-0000-0000-000000000000"/>
+		<root name="mRoot" position="0.000000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mPelvis" position="0.000000 0.000000 1.067000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mSpine1" position="0.000000 0.000000 0.084000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mSpine2" position="0.000000 0.000000 -0.084000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mTorso" position="0.000000 0.000000 0.084000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mSpine3" position="-0.015000 0.000000 0.205000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mSpine4" position="0.015000 0.000000 -0.205000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mChest" position="-0.015000 0.000000 0.205000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mNeck" position="-0.010000 0.000000 0.251000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHead" position="0.000000 -0.000000 0.076000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mSkull" position="0.000000 0.000000 0.079000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mEyeRight" position="0.098000 -0.036000 0.079000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mEyeLeft" position="0.098000 0.036000 0.079000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceRoot" position="0.025000 0.000000 0.045000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyeAltRight" position="0.073000 -0.036000 0.034000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyeAltLeft" position="0.073000 0.036000 0.034000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceForeheadLeft" position="0.061000 0.035000 0.083000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceForeheadRight" position="0.061000 -0.035000 0.083000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyebrowOuterLeft" position="0.064000 0.051000 0.048000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyebrowCenterLeft" position="0.070000 0.043000 0.056000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyebrowInnerLeft" position="0.075000 0.022000 0.051000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyebrowOuterRight" position="0.064000 -0.051000 0.048000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyebrowCenterRight" position="0.070000 -0.043000 0.056000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyebrowInnerRight" position="0.075000 -0.022000 0.051000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyeLidUpperLeft" position="0.073000 0.036000 0.034000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyeLidLowerLeft" position="0.073000 0.036000 0.034000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyeLidUpperRight" position="0.073000 -0.036000 0.034000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyeLidLowerRight" position="0.073000 -0.036000 0.034000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEar1Left" position="0.000000 0.080000 0.002000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEar2Left" position="-0.019000 0.018000 0.025000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEar1Right" position="0.000000 -0.080000 0.002000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEar2Right" position="-0.019000 -0.018000 0.025000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceNoseLeft" position="0.086000 0.015000 -0.004000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceNoseCenter" position="0.102000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceNoseRight" position="0.086000 -0.015000 -0.004000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceCheekLowerLeft" position="0.050000 0.034000 -0.031000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceCheekUpperLeft" position="0.070000 0.034000 -0.005000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceCheekLowerRight" position="0.050000 -0.034000 -0.031000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceCheekUpperRight" position="0.070000 -0.034000 -0.005000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceJaw" position="-0.001000 0.000000 -0.015000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceChin" position="0.074000 0.000000 -0.054000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceTeethLower" position="0.021000 0.000000 -0.039000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceLipLowerLeft" position="0.045000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceLipLowerRight" position="0.045000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceLipLowerCenter" position="0.045000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceTongueBase" position="0.039000 0.000000 0.005000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceTongueTip" position="0.022000 0.000000 0.007000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceJawShaper" position="0.000000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceForeheadCenter" position="0.069000 0.000000 0.065000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceNoseBase" position="0.094000 0.000000 -0.016000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceTeethUpper" position="0.020000 0.000000 -0.030000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceLipUpperLeft" position="0.045000 0.000000 -0.003000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceLipUpperRight" position="0.045000 0.000000 -0.003000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceLipCornerLeft" position="0.028000 -0.019000 -0.010000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceLipCornerRight" position="0.028000 0.019000 -0.010000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceLipUpperCenter" position="0.045000 0.000000 -0.003000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyecornerInnerLeft" position="0.075000 0.017000 0.032000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceEyecornerInnerRight" position="0.075000 -0.017000 0.032000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFaceNoseBridge" position="0.091000 0.000000 0.020000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mCollarLeft" position="-0.021000 0.085000 0.165000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mShoulderLeft" position="0.000000 0.079000 -0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mElbowLeft" position="0.000000 0.248000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mWristLeft" position="-0.000000 0.205000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandMiddle1Left" position="0.013000 0.101000 0.015000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandMiddle2Left" position="-0.001000 0.040000 -0.006000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandMiddle3Left" position="-0.001000 0.049000 -0.008000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandIndex1Left" position="0.038000 0.097000 0.015000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandIndex2Left" position="0.017000 0.036000 -0.006000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandIndex3Left" position="0.014000 0.032000 -0.006000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandRing1Left" position="-0.010000 0.099000 0.009000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandRing2Left" position="-0.013000 0.038000 -0.008000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandRing3Left" position="-0.013000 0.040000 -0.009000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandPinky1Left" position="-0.031000 0.095000 0.003000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandPinky2Left" position="-0.024000 0.025000 -0.006000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandPinky3Left" position="-0.015000 0.018000 -0.004000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandThumb1Left" position="0.031000 0.026000 0.004000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandThumb2Left" position="0.028000 0.032000 -0.001000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandThumb3Left" position="0.023000 0.031000 -0.001000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mCollarRight" position="-0.021000 -0.085000 0.165000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mShoulderRight" position="0.000000 -0.079000 -0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mElbowRight" position="0.000000 -0.248000 -0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mWristRight" position="0.000000 -0.205000 -0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandMiddle1Right" position="0.013000 -0.101000 0.015000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandMiddle2Right" position="-0.001000 -0.040000 -0.006000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandMiddle3Right" position="-0.001000 -0.049000 -0.008000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandIndex1Right" position="0.038000 -0.097000 0.015000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandIndex2Right" position="0.017000 -0.036000 -0.006000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandIndex3Right" position="0.014000 -0.032000 -0.006000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandRing1Right" position="-0.010000 -0.099000 0.009000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandRing2Right" position="-0.013000 -0.038000 -0.008000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandRing3Right" position="-0.013000 -0.040000 -0.009000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandPinky1Right" position="-0.031000 -0.095000 0.003000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandPinky2Right" position="-0.024000 -0.025000 -0.006000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandPinky3Right" position="-0.015000 -0.018000 -0.004000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandThumb1Right" position="0.031000 -0.026000 0.004000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandThumb2Right" position="0.028000 -0.032000 -0.001000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHandThumb3Right" position="0.023000 -0.031000 -0.001000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mWingsRoot" position="-0.014000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mWing1Left" position="-0.099000 0.105000 0.181000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mWing2Left" position="-0.168000 0.169000 0.067000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mWing3Left" position="-0.181000 0.183000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mWing4Left" position="-0.171000 0.173000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mWing4FanLeft" position="-0.171000 0.173000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mWing1Right" position="-0.099000 -0.105000 0.181000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mWing2Right" position="-0.168000 -0.169000 0.067000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mWing3Right" position="-0.181000 -0.183000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mWing4Right" position="-0.171000 -0.173000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mWing4FanRight" position="-0.171000 -0.173000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHipRight" position="0.034000 -0.129000 -0.041000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mKneeRight" position="-0.001040 0.050960 -0.510640" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mAnkleRight" position="-0.030160 0.000000 -0.486720" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFootRight" position="0.112000 -0.000000 -0.061000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mToeRight" position="0.109000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHipLeft" position="0.034000 0.127000 -0.041000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mKneeLeft" position="-0.001040 -0.047840 -0.510640" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mAnkleLeft" position="-0.030160 0.001040 -0.486720" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mFootLeft" position="0.112000 -0.000000 -0.061000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mToeLeft" position="0.109000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mTail1" position="-0.116000 0.000000 0.047000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mTail2" position="-0.197000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mTail3" position="-0.168000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mTail4" position="-0.142000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mTail5" position="-0.112000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mTail6" position="-0.094000 0.000000 0.000000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mGroin" position="0.064000 0.000000 -0.097000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHindLimbsRoot" position="-0.200000 0.000000 0.084000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHindLimb1Left" position="-0.204000 0.129000 -0.125000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHindLimb2Left" position="0.002000 -0.046000 -0.491000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHindLimb3Left" position="-0.030000 -0.003000 -0.468000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHindLimb4Left" position="0.112000 0.000000 -0.061000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHindLimb1Right" position="-0.204000 -0.129000 -0.125000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHindLimb2Right" position="0.002000 0.046000 -0.491000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHindLimb3Right" position="-0.030000 0.003000 -0.468000" scale="1.000000 1.000000 1.000000"/>
+		<bone name="mHindLimb4Right" position="0.112000 0.000000 -0.061000" scale="1.000000 1.000000 1.000000"/>
+		<collision_volume name="PELVIS" position="-0.010000 0.000000 -0.020000" scale="0.120000 0.160000 0.170000"/>
+		<collision_volume name="BUTT" position="-0.060000 0.000000 -0.100000" scale="0.100000 0.100000 0.100000"/>
+		<collision_volume name="BELLY" position="0.028000 0.000000 0.040000" scale="0.090000 0.130000 0.150000"/>
+		<collision_volume name="LEFT_HANDLE" position="0.000000 0.100000 0.058000" scale="0.050000 0.050000 0.050000"/>
+		<collision_volume name="RIGHT_HANDLE" position="0.000000 -0.100000 0.058000" scale="0.050000 0.050000 0.050000"/>
+		<collision_volume name="LOWER_BACK" position="0.000000 0.000000 0.023000" scale="0.090000 0.130000 0.150000"/>
+		<collision_volume name="CHEST" position="0.028000 0.000000 0.070000" scale="0.110000 0.150000 0.200000"/>
+		<collision_volume name="LEFT_PEC" position="0.119000 0.082000 0.042000" scale="0.050000 0.050000 0.050000"/>
+		<collision_volume name="RIGHT_PEC" position="0.119000 -0.082000 0.042000" scale="0.050000 0.050000 0.050000"/>
+		<collision_volume name="UPPER_BACK" position="0.000000 0.000000 0.017000" scale="0.090000 0.130000 0.150000"/>
+		<collision_volume name="NECK" position="0.000000 0.000000 0.020000" scale="0.050000 0.060000 0.080000"/>
+		<collision_volume name="HEAD" position="0.020000 0.000000 0.070000" scale="0.110000 0.090000 0.120000"/>
+		<collision_volume name="L_CLAVICLE" position="0.020000 0.000000 0.020000" scale="0.070000 0.140000 0.050000"/>
+		<collision_volume name="L_UPPER_ARM" position="0.000000 0.120000 0.010000" scale="0.050000 0.170000 0.050000"/>
+		<collision_volume name="L_LOWER_ARM" position="0.000000 0.100000 0.000000" scale="0.040000 0.140000 0.040000"/>
+		<collision_volume name="L_HAND" position="0.010000 0.050000 0.000000" scale="0.050000 0.080000 0.030000"/>
+		<collision_volume name="R_CLAVICLE" position="0.020000 0.000000 0.020000" scale="0.070000 0.140000 0.050000"/>
+		<collision_volume name="R_UPPER_ARM" position="0.000000 -0.120000 0.010000" scale="0.050000 0.170000 0.050000"/>
+		<collision_volume name="R_LOWER_ARM" position="0.000000 -0.100000 0.000000" scale="0.040000 0.140000 0.040000"/>
+		<collision_volume name="R_HAND" position="0.010000 -0.050000 0.000000" scale="0.050000 0.080000 0.030000"/>
+		<collision_volume name="R_UPPER_LEG" position="-0.020000 0.050000 -0.220000" scale="0.090000 0.090000 0.320000"/>
+		<collision_volume name="R_LOWER_LEG" position="-0.020000 0.000000 -0.200000" scale="0.060000 0.060000 0.250000"/>
+		<collision_volume name="R_FOOT" position="0.077000 0.000000 -0.041000" scale="0.130000 0.050000 0.050000"/>
+		<collision_volume name="L_UPPER_LEG" position="-0.020000 -0.050000 -0.220000" scale="0.090000 0.090000 0.320000"/>
+		<collision_volume name="L_LOWER_LEG" position="-0.020000 0.000000 -0.200000" scale="0.060000 0.060000 0.250000"/>
+		<collision_volume name="L_FOOT" position="0.077000 0.000000 -0.041000" scale="0.130000 0.050000 0.050000"/>
+		<joint_offset name="mHandIndex1Left" position="0.010000 0.000000 0.000000" mesh_id="00000000-0000-0000-0000-000000000000" count="1" distinct="1"/>
+		<joint_rig_info num="0" name="mPelvis" min="-0.175000 -0.175000 -0.215000" max="0.125000 0.175000 0.165000" tmin="-0.175000 -0.175000 -0.257640" tmax="0.125000 0.175000 0.122360"/>
+		<joint_rig_info num="1" name="mTorso" min="-0.105000 -0.165000 -0.142000" max="0.133000 0.165000 0.205000" tmin="-0.105000 -0.165000 -0.100640" tmax="0.133000 0.165000 0.246360"/>
+		<joint_rig_info num="2" name="mChest" min="-0.105000 -0.165000 -0.148000" max="0.184000 0.165000 0.285000" tmin="-0.120000 -0.165000 0.098360" tmax="0.169000 0.165000 0.531360"/>
+		<joint_rig_info num="3" name="mNeck" min="-0.065000 -0.075000 -0.075000" max="0.065000 0.075000 0.115000" tmin="-0.090000 -0.075000 0.422360" tmax="0.040000 0.075000 0.612360"/>
+		<joint_rig_info num="4" name="mHead" min="-0.105000 -0.105000 -0.065000" max="0.145000 0.105000 0.205000" tmin="-0.130000 -0.105000 0.508360" tmax="0.120000 0.105000 0.778360"/>
+		<joint_rig_info num="5" name="mCollarLeft" min="-0.065000 -0.155000 -0.045000" max="0.105000 0.155000 0.085000" tmin="-0.101000 -0.070000 0.366360" tmax="0.069000 0.240000 0.496360"/>
+		<joint_rig_info num="6" name="mShoulderLeft" min="-0.065000 -0.065000 -0.055000" max="0.065000 0.305000 0.075000" tmin="-0.101000 0.099000 0.356360" tmax="0.029000 0.469000 0.486360"/>
+		<joint_rig_info num="7" name="mElbowLeft" min="-0.055000 -0.055000 -0.055000" max="0.055000 0.255000 0.055000" tmin="-0.091000 0.357000 0.356360" tmax="0.019000 0.667000 0.466360"/>
+		<joint_rig_info num="8" name="mWristLeft" min="-0.055000 -0.045000 -0.045000" max="0.075000 0.145000 0.045000" tmin="-0.091000 0.572000 0.366360" tmax="0.039000 0.762000 0.456360"/>
+		<joint_rig_info num="9" name="mCollarRight" min="-0.065000 -0.155000 -0.045000" max="0.105000 0.155000 0.085000" tmin="-0.101000 -0.240000 0.366360" tmax="0.069000 0.070000 0.496360"/>
+		<joint_rig_info num="10" name="mShoulderRight" min="-0.065000 -0.305000 -0.055000" max="0.065000 0.065000 0.075000" tmin="-0.101000 -0.469000 0.356360" tmax="0.029000 -0.099000 0.486360"/>
+		<joint_rig_info num="11" name="mElbowRight" min="-0.055000 -0.255000 -0.055000" max="0.055000 0.055000 0.055000" tmin="-0.091000 -0.667000 0.356360" tmax="0.019000 -0.357000 0.466360"/>
+		<joint_rig_info num="12" name="mWristRight" min="-0.055000 -0.145000 -0.045000" max="0.075000 0.045000 0.045000" tmin="-0.091000 -0.762000 0.366360" tmax="0.039000 -0.572000 0.456360"/>
+		<joint_rig_info num="13" name="mHipRight" min="-0.125000 -0.055000 -0.555000" max="0.085000 0.155000 0.115000" tmin="-0.091000 -0.184000 -0.638640" tmax="0.119000 0.026000 0.031360"/>
+		<joint_rig_info num="14" name="mKneeRight" min="-0.095000 -0.075000 -0.465000" max="0.055000 0.075000 0.065000" tmin="-0.062040 -0.153040 -1.059280" tmax="0.087960 -0.003040 -0.529280"/>
+		<joint_rig_info num="15" name="mAnkleRight" min="-0.068000 -0.065000 -0.136000" max="0.222000 0.065000 0.024000" tmin="-0.065200 -0.143040 -1.217000" tmax="0.224800 -0.013040 -1.057000"/>
+		<joint_rig_info num="16" name="mHipLeft" min="-0.125000 -0.155000 -0.555000" max="0.085000 0.055000 0.115000" tmin="-0.091000 -0.028000 -0.638640" tmax="0.119000 0.182000 0.031360"/>
+		<joint_rig_info num="17" name="mKneeLeft" min="-0.095000 -0.075000 -0.465000" max="0.055000 0.075000 0.065000" tmin="-0.062040 0.004160 -1.059280" tmax="0.087960 0.154160 -0.529280"/>
+		<joint_rig_info num="18" name="mAnkleLeft" min="-0.068000 -0.065000 -0.136000" max="0.222000 0.065000 0.024000" tmin="-0.065200 0.015200 -1.217000" tmax="0.224800 0.145200 -1.057000"/>
+	</archetype>
+</linden_genepool>
