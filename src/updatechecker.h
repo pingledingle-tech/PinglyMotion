@@ -24,6 +24,8 @@
 #include <QNetworkAccessManager>
 #include <QObject>
 
+#include "releaseinfo.h"
+
 class UpdateCheckResults
 {
   public:
@@ -57,6 +59,9 @@ class UpdateChecker : public QObject
   signals:
     void updateCheckFinished();
 
+    // the newest release the last check found newer than this program (version empty if none)
+    const ReleaseInfo::Release& newestRelease() const { return m_newestRelease; }
+
   public slots:
     void checkUpdates();
     bool showNews();
@@ -83,6 +88,7 @@ class UpdateChecker : public QObject
     QWidget* m_parentWidget;
 
     QString m_news;
+    ReleaseInfo::Release m_newestRelease;
 
     const QString m_url;
     const QString m_newsFilePath;

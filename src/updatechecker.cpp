@@ -32,6 +32,7 @@
 #include "settings.h"
 #include "updatenotificationdialog.h"
 #include "updatersettings.h"
+#include "updateverify.h"
 #include "versionnumber.h"
 
 #include "updatechecker.h"
@@ -129,6 +130,9 @@ void UpdateChecker::onStartup()
     }
   }
 
+#ifdef Q_OS_WASM
+  wasNewsShown = true;  // no update check in the web version (checkUpdates)
+#endif
   if (!wasNewsShown && UpdaterSettings::hasAutomaticUpdates())
   {
     if (UpdaterSettings::lastSuccessfulCheck() == "Never"
@@ -148,6 +152,12 @@ bool UpdateChecker::hasNews()
 
 void UpdateChecker::checkUpdates()
 {
+#ifdef Q_OS_WASM
+  // the web version has no update check: the browser always loads the newest page
+  // (and refuses the User-Agent header GitHub needs)
+  emit updateCheckFinished();
+  return;
+#endif
   QNetworkRequest request{QUrl(m_url)};
   // GitHub refuses requests without a User-Agent
   request.setHeader(QNetworkRequest::UserAgentHeader,
@@ -194,20 +204,23 @@ void UpdateChecker::replyFinished(QNetworkReply* reply)
 
 UpdateCheckResults UpdateChecker::processUpdates(const QByteArray& updates)
 {
-  // the answer from GitHub describes the newest release
-  const QString latest = ReleaseInfo::latestVersion(updates);
+  // GitHub's answer lists the newest releases, pre-releases included
+  const std::optional<ReleaseInfo::Release> newest = ReleaseInfo::newestRelease(updates);
 
   UpdateCheckResults results;
-  if (latest.isEmpty())
+  if (!newest)
   {
     qDebug("Update check: no usable release in the answer");
     return results;
   }
 
   results.setHasSuccessfulUpdateCheck(true);
-  if (VersionNumber(latest).compare(Constants::versionNumber()) > 0)
+  // the full release version ("0.3.0-beta.2"), so a newer beta of the same numbers is found
+  const std::optional<ReleaseInfo::Release> newer = ReleaseInfo::newerRelease(updates, Constants::releaseVersion());
+  if (newer)
   {
     results.setHasUpdates(true);
+    m_newestRelease = *newer;
   }
   return results;
 }
