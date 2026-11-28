@@ -35,7 +35,7 @@
     {
       "id": "EXCOLOUR-02",
       "part": "what",
-      "text": "The script in folder Box 0 turns the prop Box 0 red."
+      "text": "This example has one part: a box named Box 0. Its script turns it red."
     },
     {
       "id": "EXCOLOUR-03",
@@ -51,7 +51,7 @@
     {
       "id": "EXCOLOUR-05",
       "part": "step",
-      "text": "On Props, press the box button, the first shape button. It is Box 0.",
+      "text": "On Props, press the box button, the first shape button. It makes Box 0, named from its shape.",
       "control": "Props"
     },
     {

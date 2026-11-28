@@ -31,6 +31,8 @@
 class QProgressDialog;
 class UpdateInstaller;
 
+#include "releaseinfo.h"
+
 class UpdateCheckResults
 {
   public:

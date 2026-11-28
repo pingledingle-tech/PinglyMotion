@@ -167,6 +167,15 @@ class ExamplesTest(unittest.TestCase):
         self.assertLess(sizes["Blindfold"][2], sizes["Blindfold"][0] / 4)
         self.assertLess(sizes["Root"][2], sizes["Root"][0] / 4)
 
+    def test_first_colour_says_why_one_box_shows(self):
+        # WP-01 AZ8: the owner saw one box and found the name illogical: the guide says it is one part
+        # and where the name comes from (the folder, prop and saved names stay Box 0)
+        first = dict(examples())["First_colour"]
+        texts = [g["text"] for g in first["guide"]]
+        self.assertTrue(any("one part" in t and "Box 0" in t for t in texts), texts)
+        self.assertTrue(any("named from its shape" in t for t in texts), texts)
+        self.assertEqual([p["name"] for p in first["props"]], ["Box 0"])
+
     def test_steps_name_controls_that_exist(self):
         texts = program_texts()
         for name, e in examples():
