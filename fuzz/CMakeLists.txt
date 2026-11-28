@@ -73,11 +73,14 @@ TARGET_LINK_OPTIONS (fuzz_dingle PRIVATE ${FUZZ_LINK})
 TARGET_LINK_LIBRARIES (fuzz_dingle fuzz_core Qt6::Core Qt6::Gui)
 
 # the .anim reader (#22); reads from memory
-ADD_EXECUTABLE (fuzz_anim fuzz_anim.cpp ${CMAKE_SOURCE_DIR}/src/animimport.cpp)
+# and its conversion onto the program's skeleton (what File > Import does)
+ADD_EXECUTABLE (fuzz_anim fuzz_anim.cpp ${CMAKE_SOURCE_DIR}/src/animimport.cpp
+                ${CMAKE_SOURCE_DIR}/src/animimportconvert.cpp ${CMAKE_SOURCE_DIR}/src/animexport.cpp
+                ${CMAKE_SOURCE_DIR}/src/retarget.cpp)
 TARGET_INCLUDE_DIRECTORIES (fuzz_anim PRIVATE ${CMAKE_SOURCE_DIR}/src)
 TARGET_COMPILE_OPTIONS (fuzz_anim PRIVATE ${FUZZ_FLAGS})
 TARGET_LINK_OPTIONS (fuzz_anim PRIVATE ${FUZZ_LINK})
-TARGET_LINK_LIBRARIES (fuzz_anim Qt6::Core)
+TARGET_LINK_LIBRARIES (fuzz_anim fuzz_core Qt6::Core Qt6::Gui)
 
 # the glTF import (#12): reader, sampling and retargeting; reads from memory
 ADD_EXECUTABLE (fuzz_gltf fuzz_gltf.cpp ${CMAKE_SOURCE_DIR}/src/gltfimport.cpp

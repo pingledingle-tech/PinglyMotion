@@ -14,6 +14,10 @@ name: Fuzz
 # the branch.
 # The summary job "fuzz" fails when any target failed; the check name stays "fuzz".
 #
+# Every input has a time limit of 30 seconds and a memory limit of 2 GB (a hang or a memory
+# blow-up is a failure, not a slow run). The inputs a run finds are minimized and kept in the
+# Actions cache for the next run (fuzz/README.md, "Collected inputs").
+#
 # A new fuzz target in fuzz/CMakeLists.txt needs a line in the matrix below.
 
 on:
@@ -209,7 +213,15 @@ jobs:
         run: |
           mkdir -p targets
           tar -xf fuzz-targets.tar -C targets
+      - name: Restore the collected inputs of earlier runs
+        # the inputs a run finds are kept (minimized) between runs, so every night starts where the last one ended
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: corpus-cache/${{ matrix.target }}
+          key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
+          restore-keys: fuzz-corpus-${{ matrix.target }}-
       - name: Fuzz ${{ matrix.target }}
+        id: fuzz
         env:
           TARGET: ${{ matrix.target }}
           CORPUS: ${{ matrix.corpus }}
@@ -219,10 +231,35 @@ jobs:
         run: |
           mkdir -p "work/$TARGET" crashes
           for dir in $CORPUS; do cp "$dir"/* "work/$TARGET/"; done
+          if [ -d "corpus-cache/$TARGET" ]; then
+            echo "Collected inputs from earlier runs: $(ls "corpus-cache/$TARGET" | wc -l)"
+            cp "corpus-cache/$TARGET"/* "work/$TARGET/" 2>/dev/null || true
+          fi
           dict_arg=()
           if [ -n "$DICT" ]; then dict_arg=("-dict=$DICT"); fi
+          # -timeout: one input that runs longer than 30 seconds is a hang and fails the run;
+          # -rss_limit_mb: one input that needs more than 2 GB of memory fails the run
           "targets/fuzz_$TARGET" -max_total_time="$SECONDS_PER_TARGET" -max_len="$MAX_LEN" \
+            -timeout=30 -rss_limit_mb=2048 \
             "${dict_arg[@]}" -artifact_prefix="crashes/$TARGET-" "work/$TARGET"
+      - name: Minimize the collected inputs
+        # keeps only the inputs that reach something the others do not; a failure here never fails the run
+        if: ${{ !cancelled() }}
+        env:
+          TARGET: ${{ matrix.target }}
+          MAX_LEN: ${{ matrix.max_len }}
+        run: |
+          mkdir -p "corpus-merged/$TARGET"
+          if [ -d "work/$TARGET" ]; then
+            "targets/fuzz_$TARGET" -merge=1 -max_len="$MAX_LEN" -timeout=30 "corpus-merged/$TARGET" "work/$TARGET" > /dev/null 2>&1 || true
+          fi
+          echo "Inputs kept: $(ls "corpus-merged/$TARGET" | wc -l), size $(du -sh "corpus-merged/$TARGET" | cut -f1)"
+      - name: Keep the collected inputs for the next run
+        if: ${{ !cancelled() && hashFiles(format('corpus-merged/{0}/*', matrix.target)) != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: corpus-merged/${{ matrix.target }}
+          key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
       - name: Keep crash files
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
