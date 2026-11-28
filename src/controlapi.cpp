@@ -1770,13 +1770,28 @@ QJsonObject ControlApi::loadReference(const QJsonObject& request)
   const bool readOk = input.error() == QFileDevice::NoError;
   input.close();
   if (!readOk || data.size() > REFERENCE_MAX_CLIP_BYTES) return fail("The clip's file could not be read.");
-  const QByteArray sha256 = QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex();
-  if (found->sha256.isEmpty() || QString::fromLatin1(sha256) != found->sha256 ||
-      (found->bytes >= 0 && data.size() != found->bytes))
+  auto matchesIndex = [found](const QByteArray& bytes) {
+    const QByteArray sha256 = QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex();
+    return !found->sha256.isEmpty() && QString::fromLatin1(sha256) == found->sha256 &&
+           (found->bytes < 0 || bytes.size() == found->bytes);
+  };
+  // A Windows checkout with core.autocrlf (git's default there, and the release build's Windows
+  // runner) gives every clip CRLF line ends, which changes its size and SHA-256, so every clip was
+  // refused (WP-02, task A3). .gitattributes keeps library/ byte for byte from now on; a clip that
+  // still has CRLF ends is accepted only when, with every CRLF turned back into LF, it is exactly the
+  // file the index names, and those LF bytes are what is opened.
+  QByteArray checked = data;
+  if (!matchesIndex(checked) && data.contains("\r\n"))
+  {
+    QByteArray lf = data;
+    lf.replace("\r\n", "\n");
+    if (matchesIndex(lf)) checked = lf;
+  }
+  if (!matchesIndex(checked))
     return fail("The clip's file does not match the library index (changed or damaged), so it was not opened.");
 
   if (m_host->unsavedChanges()) return fail("There are unsaved changes. Save with save_file first, or ask the user to save or close them in PinglyMotion.");
-  if (!m_host->openFileData(file, data, error)) return fail(error);
+  if (!m_host->openFileData(file, checked, error)) return fail(error);
 
   QJsonObject answer = state(QJsonObject());
   answer["reference"] = QJsonObject{{"id", found->id}, {"name", clip(found->name, 80)}, {"licence", clip(found->licence, 200)}, {"credit", clip(found->credit, 400)}};

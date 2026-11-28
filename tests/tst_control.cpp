@@ -269,6 +269,7 @@ class ControlTest : public QObject
     void emptyStateStartChoicesOpenTheRightClip();
     void commandsThatStartAnAnimationWorkWithNoneOpen();
     void loadReferenceRefusesChangedAndOutsideFiles();
+    void loadReferenceAcceptsWindowsLineEnds();
     void scriptLabLslCommands();
     void scriptLabLslRlv();
     void readerParsesTheGivenBytes();
@@ -3240,6 +3241,73 @@ void ControlTest::loadReferenceRefusesChangedAndOutsideFiles()
 #endif
   answer = run(R"({"command":"load_reference","id":"t-gone"})");
   QCOMPARE(answer["error"].toString(), QString("The clip's file is missing from the library folder."));
+}
+
+// WP-02 task A3: a Windows checkout with core.autocrlf gives the clips CRLF line ends, so their size and
+// SHA-256 no longer match the index and every clip was refused. A clip whose bytes match the index once
+// CRLF is turned back into LF is opened, with the LF bytes; anything else is still refused.
+void ControlTest::loadReferenceAcceptsWindowsLineEnds()
+{
+  QTemporaryDir root;
+  QVERIFY(root.isValid());
+  const QString library = root.filePath("library");
+  QTemporaryDir nothing;
+  m_api->setLibraryFolder(library);
+  m_api->setReferenceFolder(nothing.path());
+  m_animation->setDirty(false);
+
+  const QByteArray lf = "HIERARCHY\nROOT hip\n";
+  const QByteArray sha = QCryptographicHash::hash(lf, QCryptographicHash::Sha256).toHex();
+  QByteArray crlf = lf;
+  crlf.replace("\n", "\r\n");
+  writeClip(library, "a/windows.bvh", crlf);
+  writeClip(library, "a/windows-changed.bvh", "HIERARCHY\r\nROOT hips\r\n");
+  writeClip(library, "a/lone-cr.bvh", "HIERARCHY\rROOT hip\n");
+  QJsonArray clips{
+    libraryEntry("t-windows", "a/windows.bvh", sha, lf.size()),
+    libraryEntry("t-windows-changed", "a/windows-changed.bvh", sha, lf.size()),
+    libraryEntry("t-lone-cr", "a/lone-cr.bvh", sha, lf.size()),
+    libraryEntry("t-windows-size", "a/windows.bvh", sha, lf.size() + 1),
+  };
+  writeJson(library + "/index.json", QJsonObject{{"schema_version", 1}, {"tag_vocabulary", QJsonArray{"sit"}}, {"clips", clips}});
+
+  QJsonObject answer = run(R"({"command":"load_reference","id":"t-windows"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  // the program gets the LF bytes that matched the index, not the CRLF file
+  QCOMPARE(m_host->openedData, lf);
+
+  for (const char* id : {"t-windows-changed", "t-lone-cr", "t-windows-size"})
+  {
+    m_host->opened.clear();
+    answer = run((QString(R"({"command":"load_reference","id":")") + id + "\"}").toUtf8().constData());
+    QVERIFY2(!answer["ok"].toBool(), id);
+    QCOMPARE(answer["error"].toString(), QString("The clip's file does not match the library index (changed or damaged), so it was not opened."));
+    QVERIFY2(m_host->opened.isEmpty(), id);
+  }
+
+  // the three walk clips of the walk test of 26 November, from a copy of the real library with
+  // Windows line ends (what a Windows checkout with core.autocrlf gives): all open again
+  const QString real = QDir::cleanPath(QString(PINGLYMOTION_TOOLS) + "/../library");
+  const QString windows = root.filePath("windows-library");
+  QFile index(real + "/index.json");
+  QVERIFY(index.open(QIODevice::ReadOnly));
+  const QByteArray indexText = index.readAll();
+  writeClip(windows, "index.json", QByteArray(indexText).replace("\n", "\r\n"));
+  for (const char* file : {"mesh2motion/m2m_walk-relaxed.bvh", "mesh2motion/m2m_walk-formal.bvh", "cmu/cmu_07_04.bvh"})
+  {
+    QFile clip(real + "/" + file);
+    QVERIFY2(clip.open(QIODevice::ReadOnly), file);
+    const QByteArray original = clip.readAll();
+    QVERIFY2(!original.contains('\r'), file);
+    writeClip(windows, file, QByteArray(original).replace("\n", "\r\n"));
+  }
+  m_api->setLibraryFolder(windows);
+  for (const char* id : {"m2m-walk-relaxed", "m2m-walk-formal", "cmu-07-04"})
+  {
+    answer = run((QString(R"({"command":"load_reference","id":")") + id + "\"}").toUtf8().constData());
+    QVERIFY2(answer["ok"].toBool(), qPrintable(QString(id) + ": " + answer["error"].toString()));
+    QVERIFY2(!m_host->openedData.contains('\r'), id);
+  }
 }
 
 // BVH::checkFile and animRead with bytes parse those bytes, never the file of that name
