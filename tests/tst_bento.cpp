@@ -20,6 +20,7 @@
 #include "dingle.h"
 #include "dinglesave.h"
 #include "releaseinfo.h"
+#include "updateverify.h"
 #include "versionnumber.h"
 #include "pmmesh.h"
 #include "jointgroups.h"
@@ -121,6 +122,9 @@ class BentoTest : public QObject
     void posedFingerIsSaved();
     void updateCheckReadsGitHubRelease_data();
     void updateCheckReadsGitHubRelease();
+    void updateCheckReadsReleaseList();
+    void updateCheckFindsNewerRelease_data();
+    void updateCheckFindsNewerRelease();
     void programHasVersionNumber();
     void skinRestPose();
     void skinFollowsSkeleton();
@@ -1259,7 +1263,7 @@ void BentoTest::jointGroupsInLists()
 }
 
 QTEST_MAIN(BentoTest)
-// the update check reads the version from GitHub's "latest release" answer
+// the update check reads the version from GitHub's answer (one release, or the list)
 void BentoTest::updateCheckReadsGitHubRelease_data()
 {
   QTest::addColumn<QByteArray>("json");
@@ -1267,7 +1271,15 @@ void BentoTest::updateCheckReadsGitHubRelease_data()
 
   QTest::newRow("normal release") << QByteArray(R"({"tag_name":"v0.3.0","draft":false,"prerelease":false})") << "0.3.0";
   QTest::newRow("tag without v") << QByteArray(R"({"tag_name":"1.2.10"})") << "1.2.10";
-  QTest::newRow("pre-release is ignored") << QByteArray(R"({"tag_name":"v0.3.0","prerelease":true})") << "";
+  // every release so far is a pre-release: they count (WP-03; "releases/latest" ignored them and gave 404)
+  QTest::newRow("pre-release counts") << QByteArray(R"({"tag_name":"v0.3.0-beta.1","prerelease":true})") << "0.3.0-beta.1";
+  QTest::newRow("list, newest first") << QByteArray(R"([{"tag_name":"v0.3.0-beta.2","prerelease":true},{"tag_name":"v0.3.0-beta.1","prerelease":true}])") << "0.3.0-beta.2";
+  QTest::newRow("list, any order") << QByteArray(R"([{"tag_name":"v0.2.0"},{"tag_name":"v0.3.0-beta.10","prerelease":true},{"tag_name":"v0.3.0-beta.9","prerelease":true}])") << "0.3.0-beta.10";
+  QTest::newRow("release beats its betas") << QByteArray(R"([{"tag_name":"v0.3.0-beta.3","prerelease":true},{"tag_name":"v0.3.0"}])") << "0.3.0";
+  QTest::newRow("draft in a list is skipped") << QByteArray(R"([{"tag_name":"v9.0.0","draft":true},{"tag_name":"v0.3.0"}])") << "0.3.0";
+  QTest::newRow("empty list") << QByteArray("[]") << "";
+  QTest::newRow("list of junk") << QByteArray(R"([1,"x",null,{"tag_name":"v0.3"}])") << "";
+  QTest::newRow("rc tag is not a release") << QByteArray(R"({"tag_name":"v0.3.0-rc.1"})") << "";
   QTest::newRow("draft is ignored") << QByteArray(R"({"tag_name":"v0.3.0","draft":true})") << "";
   QTest::newRow("no releases yet") << QByteArray(R"({"message":"Not Found","status":"404"})") << "";
   QTest::newRow("odd tag name") << QByteArray(R"({"tag_name":"nightly"})") << "";
@@ -1280,6 +1292,62 @@ void BentoTest::updateCheckReadsGitHubRelease()
   QFETCH(QByteArray, json);
   QFETCH(QString, version);
   QCOMPARE(ReleaseInfo::latestVersion(json), version);
+}
+
+// the release's notes, page and download addresses are kept, and only this project's own files
+void BentoTest::updateCheckReadsReleaseList()
+{
+  const QByteArray json =
+    "[{\"tag_name\":\"v0.4.0-beta.1\",\"prerelease\":true,\"body\":\"New: a button.\","
+    "\"html_url\":\"https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.4.0-beta.1\","
+    "\"assets\":["
+    "{\"name\":\"update-manifest.txt\",\"browser_download_url\":\"https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.4.0-beta.1/update-manifest.txt\"},"
+    "{\"name\":\"evil.zip\",\"browser_download_url\":\"https://example.com/pingledingle-tech/PinglyMotion/releases/download/v0.4.0-beta.1/evil.zip\"},"
+    "{\"name\":\"other.zip\",\"browser_download_url\":\"https://github.com/someone/PinglyMotion/releases/download/v0.4.0-beta.1/other.zip\"},"
+    "{\"name\":\"renamed.zip\",\"browser_download_url\":\"https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.4.0-beta.1/different.zip\"},"
+    "{\"name\":\"x.zip\",\"browser_download_url\":\"https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.4.0-beta.1/../x.zip\"},"
+    "{\"name\":\"../up.zip\",\"browser_download_url\":\"https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.4.0-beta.1/../up.zip\"}"
+    "]}]";
+  const std::optional<ReleaseInfo::Release> release = ReleaseInfo::newestRelease(json);
+  QVERIFY(release.has_value());
+  QCOMPARE(release->version, QString("0.4.0-beta.1"));
+  QVERIFY(release->prerelease);
+  QCOMPARE(release->notes, QString("New: a button."));
+  QCOMPARE(release->pageUrl, QString("https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.4.0-beta.1"));
+  QCOMPARE(release->assets.keys(), QStringList() << "update-manifest.txt");
+  QVERIFY(ReleaseInfo::apiUrl().startsWith("https://api.github.com/repos/pingledingle-tech/PinglyMotion/releases?"));
+  QVERIFY(!ReleaseInfo::apiUrl().contains("latest"));
+  // a very long text is cut
+  const QByteArray longNotes = R"({"tag_name":"v1.0.0","body":")" + QByteArray(ReleaseInfo::MAX_NOTES_CHARS + 50, 'n') + R"("})";
+  QCOMPARE(ReleaseInfo::newestRelease(longNotes)->notes.size(), ReleaseInfo::MAX_NOTES_CHARS);
+  // a page address of another site is not kept
+  QVERIFY(ReleaseInfo::newestRelease("{\"tag_name\":\"v1.0.0\",\"html_url\":\"https://example.com/x\"}")->pageUrl.isEmpty());
+}
+
+void BentoTest::updateCheckFindsNewerRelease_data()
+{
+  QTest::addColumn<QString>("offered");
+  QTest::addColumn<QString>("installed");
+  QTest::addColumn<bool>("newer");
+  QTest::newRow("newer beta") << "0.3.0-beta.2" << "0.3.0-beta.1" << true;
+  QTest::newRow("same beta") << "0.3.0-beta.1" << "0.3.0-beta.1" << false;
+  QTest::newRow("beta of the installed version") << "0.3.0-beta.2" << "0.3.0" << false;
+  QTest::newRow("release after its beta") << "0.3.0" << "0.3.0-beta.2" << true;
+  QTest::newRow("older") << "0.2.0" << "0.3.0" << false;
+  QTest::newRow("newer patch") << "0.3.1" << "0.3.0" << true;
+  QTest::newRow("installed version unknown") << "9.0.0" << "dev" << false;
+}
+
+void BentoTest::updateCheckFindsNewerRelease()
+{
+  QFETCH(QString, offered);
+  QFETCH(QString, installed);
+  QFETCH(bool, newer);
+  const QByteArray json = "[{\"tag_name\":\"v" + offered.toLatin1() + "\",\"prerelease\":true}]";
+  QCOMPARE(ReleaseInfo::newerRelease(json, installed).has_value(), newer);
+  // the program itself compares with its full release version
+  QVERIFY(UpdateVerify::isReleaseVersion(Constants::releaseVersion()));
+  QVERIFY(Constants::releaseVersion().startsWith(Constants::versionNumberString()));
 }
 
 // a build without a real version number would never see an update as "newer"

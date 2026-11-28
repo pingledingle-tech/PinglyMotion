@@ -80,6 +80,21 @@ ENDIF ()
 # every commit only rebuilds constants.cpp. Quotes and backslashes would break the C string.
 STRING (REPLACE "\\" "/" PINGLYMOTION_BUILD_SOURCE "${PINGLYMOTION_BUILD_SOURCE}")
 STRING (REPLACE "\"" "'" PINGLYMOTION_BUILD_SOURCE "${PINGLYMOTION_BUILD_SOURCE}")
+# The full release version, with its -beta part ("0.3.0-beta.2"), so the update check knows which
+# beta it is (CMakeLists.txt holds only "0.3.0"). Passed with -DPINGLYMOTION_RELEASE_VERSION, or
+# read from the tag when GitHub Actions builds a release tag (v0.3.0 or v0.3.0-beta.2) of this
+# version. Empty for every other build: then the update check counts it as the plain version.
+IF (NOT DEFINED PINGLYMOTION_RELEASE_VERSION)
+  SET (PINGLYMOTION_RELEASE_VERSION "")
+  IF ("$ENV{GITHUB_REF_TYPE}" STREQUAL "tag" AND "$ENV{GITHUB_REF_NAME}" MATCHES "^v([0-9]+\\.[0-9]+\\.[0-9]+)(-beta\\.[0-9]+)?$")
+    IF ("${CMAKE_MATCH_1}" STREQUAL "${PROJECT_VERSION}")
+      SET (PINGLYMOTION_RELEASE_VERSION "${CMAKE_MATCH_1}${CMAKE_MATCH_2}")
+    ENDIF ()
+  ENDIF ()
+ENDIF ()
+IF (NOT "${PINGLYMOTION_RELEASE_VERSION}" MATCHES "^([0-9]+\\.[0-9]+\\.[0-9]+(-beta\\.[0-9]+)?)?$")
+  MESSAGE (FATAL_ERROR "PINGLYMOTION_RELEASE_VERSION must look like 0.3.0 or 0.3.0-beta.2, not ${PINGLYMOTION_RELEASE_VERSION}")
+ENDIF ()
 CONFIGURE_FILE (${CMAKE_SOURCE_DIR}/src/buildinfo.h.in ${CMAKE_BINARY_DIR}/generated/buildinfo.h @ONLY)
 INCLUDE_DIRECTORIES (${CMAKE_BINARY_DIR}/generated)
 

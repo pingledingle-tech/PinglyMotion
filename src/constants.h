@@ -40,6 +40,9 @@ class Constants
     static const QString buildDateTime();
     static const VersionNumber& versionNumber();
     static const QString versionNumberString();
+    // the version the update check compares with: the release version with its -beta part
+    // when this is a release build ("0.3.0-beta.2"), otherwise versionNumberString()
+    static QString releaseVersion();
     static const QString buildNumber();
     static const QString updateChannel();
     // "0.4.0" for a release, otherwise "0.4.0 · PR #12 · 5085c90 · build 345" or "0.4.0 · dev · 5085c90"
