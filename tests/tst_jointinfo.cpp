@@ -33,8 +33,8 @@ class TestJointInfo : public QObject
 
 void TestJointInfo::initTestCase()
 {
-  QString error;
-  QVERIFY2(info.load("data/firestorm",&error),qPrintable(error+" (run from bin/)"));
+  const JointInfo::Result loaded=info.load("data/firestorm");
+  QVERIFY2(loaded.ok(),qPrintable(loaded.error+" (run from bin/)"));
 }
 
 QStringList TestJointInfo::skeletonJoints()

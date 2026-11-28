@@ -149,9 +149,9 @@
 void PinglyMotionWindow::buildJointPicker()
 {
   m_jointInfo.reset(new JointInfo);
-  QString error;
-  if(!m_jointInfo->load(Constants::pinglyMotionDataPath()+"/firestorm",&error))
-    qWarning("joint names not loaded, the joint list shows file names: %s",qPrintable(error));
+  const JointInfo::Result loaded=m_jointInfo->load(Constants::pinglyMotionDataPath()+"/firestorm");
+  if(!loaded.ok())
+    qWarning("joint names not loaded, the joint list shows file names: %s",qPrintable(loaded.error));
 
   // Left / Right / Mirror (posing UX phase 2a, docs/mockup): which side of a
   // mirror pair an edit also changes (Animation::setMirrored()), and which
