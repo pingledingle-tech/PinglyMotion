@@ -19,6 +19,7 @@ https://github.com/FirestormViewer/phoenix-firestorm
 | `joints.json` | `indra/newview/fsposeranimator.h` (`PoserJoints`: joint order, type, mirror partner, `dontFlipOnMirror`) and `indra/newview/skins/default/xui/en/floater_fs_poser.xml` (`title_*` names, `header_*` section headings, `joint_transform_*`, `joint_frame_*`, `joint_delta_rotate_*`) |
 | `hand_presets/*.xml` | `indra/newview/app_settings/poses/hand_presets/*.xml`, copied unchanged |
 | `LICENSE.txt` | `doc/LGPL-license.txt`, unchanged |
+| `avatar_skeleton.xml` | `indra/newview/character/avatar_skeleton.xml` at commit 6759a401ee7ca65e6a39c00180b9808b7b823fa7, copied unchanged (the same file as `tools/firestorm/avatar_skeleton.xml`) |
 
 `joints.json` is made by `tools/make_firestorm_joints.py` (run from the
 repository root with a Firestorm checkout and its commit). To update the data,
@@ -64,8 +65,10 @@ limbs, wings, spine), then the joints Firestorm does not list:
 Okay, Pointing, Relaxed, Thumbs Up, Tight Grip, Two Finger Salute. Each sets
 the 15 finger joints of both hands.
 
-Firestorm's collision volumes (`HEAD`, `L_UPPER_ARM` …) are left out: they are
-not joints in BVH files.
+Firestorm's collision volumes (`HEAD`, `L_UPPER_ARM` …) are left out of
+`joints.json`: they are not joints in BVH files. They are in `avatar_skeleton.xml`,
+which the body measuring (`src/avatarprofile.*`, WP-02 part B) reads as the
+default shape: the skeleton with its bone positions and the 26 collision volumes.
 
 ## Changes and additions by PinglyMotion
 
