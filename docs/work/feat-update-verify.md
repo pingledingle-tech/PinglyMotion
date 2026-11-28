@@ -19,6 +19,8 @@ Files:
 - docs/RELEASE_SIGNING.md
 - docs/packages/WP-03-audit-release-cleanup.md
 - docs/STATUS.md
+- translations/pinglymotion_en.ts
+- fuzz/README.md
 
 ## What
 

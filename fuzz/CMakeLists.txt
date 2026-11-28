@@ -1,7 +1,7 @@
 # PinglyMotion fuzz targets (libFuzzer). Needs clang:
 #   CC=clang CXX=clang++ cmake -S . -B build-fuzz -DPINGLYMOTION_FUZZ=ON
 #   cmake --build build-fuzz --target fuzz_prop fuzz_control fuzz_animfile fuzz_dingle fuzz_anim fuzz_gltf fuzz_retargetmapping \
-#     fuzz_openfile fuzz_retargetbvh fuzz_controlserver fuzz_rlv fuzz_lsl fuzz_recipe
+#     fuzz_openfile fuzz_retargetbvh fuzz_controlserver fuzz_rlv fuzz_lsl fuzz_recipe fuzz_updatemanifest
 # See fuzz/README.md for how to run them.
 
 SET (FUZZ_FLAGS -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer -g)
@@ -177,3 +177,11 @@ TARGET_INCLUDE_DIRECTORIES (fuzz_recipe PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_
 TARGET_COMPILE_OPTIONS (fuzz_recipe PRIVATE ${FUZZ_FLAGS})
 TARGET_LINK_OPTIONS (fuzz_recipe PRIVATE ${FUZZ_LINK})
 TARGET_LINK_LIBRARIES (fuzz_recipe fuzz_core Qt6::Core)
+
+# the update manifest of signed updates (WP-03): format check and signature check
+ADD_EXECUTABLE (fuzz_updatemanifest fuzz_updatemanifest.cpp ${CMAKE_SOURCE_DIR}/src/updateverify.cpp
+                ${CMAKE_SOURCE_DIR}/thirdparty/monocypher/monocypher.c ${CMAKE_SOURCE_DIR}/thirdparty/monocypher/monocypher-ed25519.c)
+TARGET_INCLUDE_DIRECTORIES (fuzz_updatemanifest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/thirdparty/monocypher)
+TARGET_COMPILE_OPTIONS (fuzz_updatemanifest PRIVATE ${FUZZ_FLAGS})
+TARGET_LINK_OPTIONS (fuzz_updatemanifest PRIVATE ${FUZZ_LINK})
+TARGET_LINK_LIBRARIES (fuzz_updatemanifest Qt6::Core)

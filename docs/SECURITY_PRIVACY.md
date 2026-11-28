@@ -70,6 +70,7 @@ The AI Assistant lets an AI app on the same PC (Claude Desktop, ChatGPT, or anot
 | New dependencies are checked for known problems on every pull request. | Required check `dependency-review`. |
 | Every pull request is checked for personal data (names, e-mail addresses). | Required check `privacy`, `tools/check_privacy.py`, tested by `tests/test_check_privacy.py`. |
 | Security alerts are fixed as ordinary jobs, and only counted as fixed when CodeQL confirms it. No alert is dismissed by hand. | The rule: `CLAUDE.md`, "The job queue", "Security alerts". |
+| The check that a signed update must pass before any file is replaced is in the program: the Ed25519 signature over the release's update manifest with the public key built into the program, then the manifest's format, then that the version is newer (no downgrade), then the downloaded file's exact size and SHA-256. Any failure refuses the update. It is not used by the program yet (the download and install steps come in later pull requests). Format and key steps: [RELEASE_SIGNING.md](RELEASE_SIGNING.md). | **tested:** `pinglymotion_updateverify_tests` (tampered manifest and file, wrong key, cut-off manifest and signature, downgrade, RFC 8032 vectors); fuzz target `fuzz_updatemanifest`. |
 | Each release has `SHA256SUMS` and a signed build attestation. | **not tested here.** `.github/workflows/release.yml`; how to check a download: [SECURITY.md](../SECURITY.md). |
 
 ## 6. Honest limits
