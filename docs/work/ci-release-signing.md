@@ -1,5 +1,5 @@
 Branch: ci/release-signing
-Status: active
+Status: done
 Pull request: #564
 Files:
 - .github/workflows/release.yml
