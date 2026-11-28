@@ -1,5 +1,5 @@
 Branch: ci/wp03-build-filter
-Status: active
+Status: done
 Pull request: #548
 Files:
 - tools/ci/changes.py
