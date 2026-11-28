@@ -339,7 +339,7 @@ namespace HandAxes
     {
       const JointAxes j = calibrate(animation, side, finger * partCount);
       if (j.spreadAxis < 0) return 0.0;
-      const double turn = j.spreadSign * hand[finger * partCount][j.spreadAxis];
+      const double turn = double(j.spreadSign) * double(hand[finger * partCount][j.spreadAxis]);
       total += finger == 1 ? turn : -turn;
     }
     return total / 2.0;
