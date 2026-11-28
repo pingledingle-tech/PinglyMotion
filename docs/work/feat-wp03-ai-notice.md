@@ -1,6 +1,6 @@
 Branch: feat/wp03-ai-notice
 Status: active
-Pull request: pending
+Pull request: #547
 Files:
 - src/aiconnectdialog.cpp
 - tools/mcp/README.txt
