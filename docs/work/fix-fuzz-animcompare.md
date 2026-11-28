@@ -8,4 +8,4 @@ Files:
 
 ## What
 
-Puts `src/animcompare.cpp` back into the fuzz control target: a merge in the WP-03 signed update part 2 (pull request 557) dropped the line, so `fuzz_control` no longer links.
+WP-03 package note for the signed update: parts 1 to 3 merged, part 4 (pull request 564) waits for the project owner. The fuzz line this job first restored was already put back on main by pull request 568.
