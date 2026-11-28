@@ -1,9 +1,9 @@
 ID: WP-02
 Title: AI and Animation Tools
-Status: waiting
-Owner-approved: no
+Status: running
+Owner-approved: yes
 Priority: 2
-Reason: Planned and ready; waiting for the project owner's go-ahead. Regrouped 28 Nov 2026: Script Lab tools moved to WP-07, body measuring moved in from WP-04 and PARKED.md.
+Reason: The project owner approved WP-02 on 28 Nov 2026 16:46; Part A (A1 to A3) is being built one task per pull request.
 
 Everything the AI needs to make and check animation itself. Rule: the program calculates, the AI chooses. Tools live here; the use of the tools (for example the AO) lives in other packages.
 
