@@ -634,11 +634,11 @@ QJsonObject BVH::bvhPoseQuaternions(Animation* anim,int frame)
 namespace
 {
   // writes to a temporary file and only replaces the real one when everything was written
-  bool openForWriting(QSaveFile& f, QString& error)
+  // the error for the user, empty when the file is open
+  QString openForWriting(QSaveFile& f)
   {
-    if(f.open(QIODevice::WriteOnly)) return true;
-    error=QObject::tr("Could not write %1: %2").arg(QDir::toNativeSeparators(f.fileName()),f.errorString());
-    return false;
+    if(f.open(QIODevice::WriteOnly)) return QString();
+    return QObject::tr("Could not write %1: %2").arg(QDir::toNativeSeparators(f.fileName()),f.errorString());
   }
 }
 
@@ -646,17 +646,18 @@ namespace
 {
   // writes the bytes to a temporary file and only replaces the real one when
   // everything was written
-  bool saveBytes(const QString& file,const QByteArray& bytes,QString& error)
+  BVH::WriteResult saveBytes(const QString& file,const QByteArray& bytes)
   {
     QSaveFile f(file);
-    if(!openForWriting(f,error)) return false;
+    const QString openError=openForWriting(f);
+    if(!openError.isEmpty()) return BVH::WriteResult{openError};
     if(f.write(bytes)!=bytes.size() || !f.commit())
     {
-      error=QObject::tr("Could not write %1: %2").arg(QDir::toNativeSeparators(file),f.errorString());
+      const QString error=QObject::tr("Could not write %1: %2").arg(QDir::toNativeSeparators(file),f.errorString());
       f.cancelWriting();
-      return false;
+      return BVH::WriteResult{error};
     }
-    return true;
+    return BVH::WriteResult();
   }
 
   void collectJoints(BVHNode* node,int parent,int depth,QVector<BVHNode*>& nodes,AnimFile::Animation& anim)
@@ -754,31 +755,27 @@ AnimFile::Animation BVH::snapshot(Animation* anim,AnimFile::Format format)
   return model;
 }
 
-bool BVH::bvhWrite(Animation* anim,const QString& file,QString& error)
+BVH::WriteResult BVH::bvhWrite(Animation* anim,const QString& file)
 {
-  return saveBytes(file,AnimFile::write(snapshot(anim,AnimFile::Format::Bvh)),error);
+  return saveBytes(file,AnimFile::write(snapshot(anim,AnimFile::Format::Bvh)));
 }
 
-bool BVH::dingleWrite(Animation* anim,const QString& file,QString& error)
+BVH::WriteResult BVH::dingleWrite(Animation* anim,const QString& file)
 {
   // the file's "extensions" (for example the wave example's notes) are kept
-  return saveBytes(file,Dingle::write(snapshot(anim,AnimFile::Format::Avm),anim->extensions(),QStringLiteral("PinglyMotion"),anim->props()),error);
+  return saveBytes(file,Dingle::write(snapshot(anim,AnimFile::Format::Avm),anim->extensions(),QStringLiteral("PinglyMotion"),anim->props()));
 }
 
-bool BVH::animWrite(Animation* anim,const QString& file,QString& error)
+BVH::WriteResult BVH::animWrite(Animation* anim,const QString& file)
 {
   // rudimentary file type identification from filename
   if(file.endsWith(".bvh",Qt::CaseInsensitive))
-    return bvhWrite(anim,file,error);
+    return bvhWrite(anim,file);
   if(file.endsWith(".dingle",Qt::CaseInsensitive))
-    return dingleWrite(anim,file,error);
+    return dingleWrite(anim,file);
   if(file.endsWith(".avm",Qt::CaseInsensitive))
-  {
-    error=QObject::tr("Old .avm files are not saved any more. Save as .dingle instead.");
-    return false;
-  }
-  error=QObject::tr("The file name must end in .dingle or .bvh.");
-  return false;
+    return WriteResult{QObject::tr("Old .avm files are not saved any more. Save as .dingle instead.")};
+  return WriteResult{QObject::tr("The file name must end in .dingle or .bvh.")};
 }
 
 BVHNode* BVH::bvhFindNode(BVHNode* root,const QString& name) const

@@ -563,7 +563,8 @@ void AnimFileTest::savedFileIsReadable()
     BVH bvh;
     Animation anim(&bvh, file);
     QString error;
-    QVERIFY2(anim.saveBVH(saved, &error), qPrintable(error));
+    const Animation::SaveResult saved_anim = anim.saveBVH(saved);
+    QVERIFY2(saved_anim.ok(), qPrintable(saved_anim.error));
     frames = anim.getNumberOfFrames();
   }
   const std::optional<AnimFile::Animation> animation = [&]() -> std::optional<AnimFile::Animation> {

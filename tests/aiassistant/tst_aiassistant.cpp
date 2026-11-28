@@ -574,6 +574,25 @@ class TestAiAssistant : public QObject
       QCOMPARE(child<QLabel>(&dialog, "aiOtherMessage")->text(), QString("Copied. Paste it into your AI tool's settings."));
     }
 
+    // the notice under the safety list: the approved texts AI-02 to AI-08 (docs/TEACHING.md), exactly
+    void whatAnAiCanSeeAndDoNotice()
+    {
+      AiConnectDialog dialog(false);
+      const QString notice = child<QLabel>(&dialog, "aiNotice")->text();
+      for (const char* line : {"When it is on, an AI app on this PC can help.<br>It can read and change the animation that is open.",
+                               "It can take pictures of the 3D view.<br>It can save files in the PinglyMotion folder.",
+                               "It can read scripts in a folder it names.<br>It never changes them.",
+                               "Your AI app may send what it sees to its company.<br>That company's privacy rules apply.",
+                               "PinglyMotion itself sends nothing to any AI company.",
+                               "The status bar shows which AI is connected.<br>The name comes from the AI app itself.",
+                               "PinglyMotion only goes online to look for updates.<br>Turn that off in Help, About."})
+        QVERIFY2(notice.contains(QLatin1String(line)), line);
+      bool titleFound = false;
+      for (QLabel* label : dialog.findChildren<QLabel*>())
+        if (label->text() == QLatin1String("What an AI can see and do")) titleFound = true;
+      QVERIFY(titleFound);
+    }
+
     void safetySectionAndTurnOn()
     {
       AiConnectDialog dialog(false);

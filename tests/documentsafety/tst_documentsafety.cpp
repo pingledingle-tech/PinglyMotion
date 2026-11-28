@@ -236,7 +236,7 @@ void DocumentSafetyTest::savePathsCheckTheAnimationAfterTheirDialogs()
   const QString save = body(file, QStringLiteral("bool PinglyMotionWindow::fileSave()"));
   const int question = save.indexOf(QStringLiteral("!checkFileOverwrite(QFileInfo(currentFile))"));
   const int check = save.indexOf(QStringLiteral("if(!stillSameDocument(watch,fileBefore)) return false;"));
-  const int write = save.indexOf(QStringLiteral("scene->getAnimation()->saveBVH(currentFile,&error)"));
+  const int write = save.indexOf(QStringLiteral("scene->getAnimation()->saveBVH(currentFile)"));
   QVERIFY(save.indexOf(QStringLiteral("const DocumentWatch watch(scene->getAnimation());")) >= 0);
   QVERIFY(question > 0 && check > question && write > check);
 
@@ -245,7 +245,7 @@ void DocumentSafetyTest::savePathsCheckTheAnimationAfterTheirDialogs()
   const int asPicker = saveAs.indexOf(QStringLiteral("file = QFileDialog::getSaveFileName(this"));
   const int asQuestion = saveAs.indexOf(QStringLiteral("if(!checkFileOverwrite(fileInfo)) return false;"));
   const int asCheck = saveAs.indexOf(QStringLiteral("if(!stillSameDocument(watch,fileBefore)) return false;"));
-  const int asWrite = saveAs.indexOf(QStringLiteral("scene->getAnimation()->saveBVH(file,&error)"));
+  const int asWrite = saveAs.indexOf(QStringLiteral("scene->getAnimation()->saveBVH(file)"));
   QVERIFY(asWatch >= 0 && asPicker > asWatch && asQuestion > asPicker && asCheck > asQuestion && asWrite > asCheck);
 }
 

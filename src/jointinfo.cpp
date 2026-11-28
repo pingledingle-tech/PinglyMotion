@@ -13,13 +13,7 @@
 #include <QJsonObject>
 #include <QXmlStreamReader>
 
-static bool fail(QString* error,const QString& text)
-{
-  if(error) *error=text;
-  return false;
-}
-
-bool JointInfo::load(const QString& dir,QString* error)
+JointInfo::Result JointInfo::load(const QString& dir)
 {
   m_joints.clear();
   m_presets.clear();
@@ -28,11 +22,11 @@ bool JointInfo::load(const QString& dir,QString* error)
 
   QFile file(QDir(dir).filePath("joints.json"));
   if(!file.open(QIODevice::ReadOnly))
-    return fail(error,QStringLiteral("cannot open %1").arg(file.fileName()));
+    return Result{QStringLiteral("cannot open %1").arg(file.fileName())};
   QJsonParseError parseError;
   const QJsonDocument doc=QJsonDocument::fromJson(file.readAll(),&parseError);
   if(!doc.isObject())
-    return fail(error,QStringLiteral("%1: %2").arg(file.fileName(),parseError.errorString()));
+    return Result{QStringLiteral("%1: %2").arg(file.fileName(),parseError.errorString())};
 
   const QJsonArray joints=doc.object().value("joints").toArray();
   for(const QJsonValue& value : joints)
@@ -52,9 +46,9 @@ bool JointInfo::load(const QString& dir,QString* error)
     j.firestormFrame=o.value("firestormFrame").toString();
     j.firestormDeltaRotate=o.value("firestormDeltaRotate").toBool();
     if(j.sl.isEmpty() || j.bvh.isEmpty())
-      return fail(error,QStringLiteral("joint without a name in %1").arg(file.fileName()));
+      return Result{QStringLiteral("joint without a name in %1").arg(file.fileName())};
     if(m_index.contains(j.sl) || (j.bvh!=j.sl && m_index.contains(j.bvh)))
-      return fail(error,QStringLiteral("joint %1 listed twice").arg(j.sl));
+      return Result{QStringLiteral("joint %1 listed twice").arg(j.sl)};
     m_index.insert(j.sl,m_joints.count());
     m_index.insert(j.bvh,m_joints.count());
     m_nameCount[j.name]++;
@@ -67,10 +61,11 @@ bool JointInfo::load(const QString& dir,QString* error)
     HandPreset preset;
     preset.name=value.toObject().value("name").toString();
     preset.file=value.toObject().value("file").toString();
-    if(!loadPreset(QDir(dir).filePath(preset.file),preset,error)) return false;
+    const QString presetError=loadPreset(QDir(dir).filePath(preset.file),preset);
+    if(!presetError.isEmpty()) return Result{presetError};
     m_presets << preset;
   }
-  return true;
+  return Result();
 }
 
 // reads the next <real> values of an LLSD <array>
@@ -104,15 +99,15 @@ static QString readValueMap(QXmlStreamReader& xml)
 
 // Firestorm pose file: LLSD XML, a map of joint name -> map of
 // enabled, jointBaseRotationIsZero, position, rotation, scale
-bool JointInfo::loadPreset(const QString& path,HandPreset& preset,QString* error)
+QString JointInfo::loadPreset(const QString& path,HandPreset& preset)
 {
   QFile file(path);
   if(!file.open(QIODevice::ReadOnly))
-    return fail(error,QStringLiteral("cannot open %1").arg(path));
+    return QStringLiteral("cannot open %1").arg(path);
   QXmlStreamReader xml(&file);
   if(!xml.readNextStartElement() || xml.name()!=QLatin1String("llsd") ||
      !xml.readNextStartElement() || xml.name()!=QLatin1String("map"))
-    return fail(error,QStringLiteral("%1 is not an LLSD map").arg(path));
+    return QStringLiteral("%1 is not an LLSD map").arg(path);
 
   QString key;
   while(xml.readNextStartElement())
@@ -150,8 +145,8 @@ bool JointInfo::loadPreset(const QString& path,HandPreset& preset,QString* error
     }
   }
   if(xml.hasError())
-    return fail(error,QStringLiteral("%1: %2").arg(path,xml.errorString()));
-  return true;
+    return QStringLiteral("%1: %2").arg(path,xml.errorString());
+  return QString();
 }
 
 const JointInfo::Joint* JointInfo::joint(const QString& name) const

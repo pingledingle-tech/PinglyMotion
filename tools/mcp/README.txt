@@ -110,6 +110,29 @@ How it's kept safe
 - Turn off locks every AI out and deletes the key.
 - Nothing secret is stored in these files.
 
+What an AI can see and do
+-------------------------
+
+When it is on, an AI app on this PC can help.
+It can read and change the animation that is open.
+
+It can take pictures of the 3D view.
+It can save files in the PinglyMotion folder.
+
+It can read scripts in a folder it names.
+It never changes them.
+
+Your AI app may send what it sees to its company.
+That company's privacy rules apply.
+
+PinglyMotion itself sends nothing to any AI company.
+
+The status bar shows which AI is connected.
+The name comes from the AI app itself.
+
+PinglyMotion only goes online to look for updates.
+Turn that off in Help, About.
+
 It has been through a security review and is tested automatically on every
 change:
 https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SECURITY_AUDIT_21NOV.md

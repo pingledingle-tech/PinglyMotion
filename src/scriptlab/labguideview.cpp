@@ -153,22 +153,20 @@ QString LabGuide::freeName(const QString& root, const QString& object)
   return QString();
 }
 
-QString LabGuide::makeExampleFolder(const LabExample& example, const QString& root, QString* error)
+LabBeginner::FolderResult LabGuide::makeExampleFolder(const LabExample& example, const QString& root)
 {
   if (!example.isValid())
   {
-    if (error) *error = QObject::tr("The example is not next to the program.");
-    return QString();
+    return LabBeginner::FolderResult{QString(), QObject::tr("The example is not next to the program.")};
   }
   const QString name = freeName(root, example.object);
   if (name.isEmpty())
   {
-    if (error) *error = QObject::tr("Too many folders with this name are there. Pick another place.");
-    return QString();
+    return LabBeginner::FolderResult{QString(), QObject::tr("Too many folders with this name are there. Pick another place.")};
   }
   LabExample copy = example;
   copy.object = name;   // copyExample names the new folder after the object
-  return LabBeginner::copyExample(copy, root, error);
+  return LabBeginner::copyExample(copy, root);
 }
 
 LabGuideView::LabGuideView(const QString& examplesFolder, QWidget* parent) :
@@ -178,7 +176,7 @@ LabGuideView::LabGuideView(const QString& examplesFolder, QWidget* parent) :
   setWindowTitle(tr("Guide page"));
   setModal(false);
   setAttribute(Qt::WA_DeleteOnClose, false);
-  m_example = LabBeginner::firstExample(examplesFolder);
+  m_example = LabBeginner::firstExample(examplesFolder).example;
   m_rows = m_example.isValid() ? LabGuide::folderRows(m_example) : QList<LabGuide::FolderRow>();
   m_samples = sampleAnimations(QDir::cleanPath(examplesFolder + QStringLiteral("/..")));
   m_chooser = [this]() {
@@ -347,13 +345,13 @@ void LabGuideView::chooseAndMake()
 bool LabGuideView::makeIn(const QString& root)
 {
   if (!m_status || !m_open) return false;   // no example, so no page for it
-  QString error;
-  const QString made = LabGuide::makeExampleFolder(m_example, root, &error);
-  if (made.isEmpty())
+  const LabBeginner::FolderResult result = LabGuide::makeExampleFolder(m_example, root);
+  if (!result.ok())
   {
-    m_status->setText(tr("Error: %1").arg(error));
+    m_status->setText(tr("Error: %1").arg(result.error));
     return false;
   }
+  const QString made = result.path;
   m_made = made;
   m_status->setText(tr("Made the folder %1. Nothing was replaced.").arg(QDir::toNativeSeparators(made)));
   m_open->setEnabled(true);

@@ -49,9 +49,14 @@ class BVH
     void setNumFrames(int numFrames);
     int numFrames() const;
 
-    // the write functions return false and set error when the file could not be written;
-    // an existing file is then left as it was
-    bool bvhWrite(Animation* root,const QString& file,QString& error);
+    // what the write functions answer: error is empty when the file was written; when it
+    // could not be written an existing file is left as it was
+    struct WriteResult
+    {
+      QString error;
+      bool ok() const { return error.isEmpty(); }
+    };
+    WriteResult bvhWrite(Animation* root,const QString& file);
     // what is written to a file: the animation as the plain data model of animfile.h
     AnimFile::Animation snapshot(Animation* anim,AnimFile::Format format);
     // one frame as a small BVH for the Aurora link: neutral frame, then the pose twice
@@ -91,8 +96,8 @@ class BVH
     // empty, the other lastLoaded... values are set as after animRead()
     ReadResult animOpen(const QString& file,const QString& limFile,const QByteArray* data=nullptr);
 
-    bool dingleWrite(Animation* root,const QString& file,QString& error);
-    bool animWrite(Animation* root,const QString& file,QString& error);
+    WriteResult dingleWrite(Animation* root,const QString& file);
+    WriteResult animWrite(Animation* root,const QString& file);
     void bvhDelete(BVHNode* node);
 
     // Bento: rebuild a loaded animation on the reference skeleton, so every

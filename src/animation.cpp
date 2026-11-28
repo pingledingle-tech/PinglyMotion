@@ -124,16 +124,12 @@ void Animation::loadBVH(const QString& bvhFile,const QByteArray* data)
   setFrame(0);
 }
 
-bool Animation::saveBVH(const QString& bvhFile, QString* error)
+Animation::SaveResult Animation::saveBVH(const QString& bvhFile)
 {
-  QString message;
-  if(!bvh->animWrite(this,bvhFile,message))
-  {
-    if(error) *error=message;
-    return false;
-  }
+  const BVH::WriteResult written=bvh->animWrite(this,bvhFile);
+  if(!written.ok()) return SaveResult{written.error};
   setDirty(false);
-  return true;
+  return SaveResult();
 }
 
 QString Animation::poseBvhText(int frameNumber)

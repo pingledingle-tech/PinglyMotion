@@ -146,36 +146,34 @@ ControlServer::~ControlServer()
     socket->disconnect(this);
 }
 
-bool ControlServer::start(quint16 preferredPort, QString* error)
+ControlServer::Result ControlServer::start(quint16 preferredPort)
 {
-  if (m_server.isListening()) return true;
+  if (m_server.isListening()) return Result();
 
   // A file left behind by a crash has an old key and maybe a port that another
   // program uses now: remove it before anything else (issue #144).
   removeConnectionFile();
   const QFileInfo stale(connectionFilePath());
   if (stale.exists() || stale.isSymLink())
-  {
-    if (error) *error = tr("The old connection file %1 could not be removed.").arg(QDir::toNativeSeparators(stale.filePath()));
-    return false;
-  }
+    return Result{tr("The old connection file %1 could not be removed.").arg(QDir::toNativeSeparators(stale.filePath()))};
 
   m_token = makeToken();
   // 127.0.0.1 only: nothing on the network can reach this
   if (!m_server.listen(QHostAddress::LocalHost, preferredPort) && !m_server.listen(QHostAddress::LocalHost, 0))
   {
-    if (error) *error = m_server.errorString();
+    const QString reason = m_server.errorString();
     m_token.clear();
-    return false;
+    return Result{reason.isEmpty() ? tr("The server could not start listening.") : reason};
   }
 
   // fail closed: without a safely written connection file the server does not run
-  if (!writeConnectionFile(error))
+  const Result written = writeConnectionFile();
+  if (!written.ok())
   {
     stop();
-    return false;
+    return written;
   }
-  return true;
+  return Result();
 }
 
 void ControlServer::stop()
@@ -219,13 +217,12 @@ QString ControlServer::connectionFilePath()
 // owner can read from the moment it is created; it replaces control.json in one step
 // only when everything was written. A full disk or a failed permission change never
 // leaves a half-written or readable file behind.
-bool ControlServer::writeConnectionFile(QString* error) const
+ControlServer::Result ControlServer::writeConnectionFile() const
 {
   const QString path = connectionFilePath();
   const auto fail = [&](const QString& reason)
   {
-    if (error) *error = tr("The connection file %1 could not be written safely: %2").arg(QDir::toNativeSeparators(path), reason);
-    return false;
+    return Result{tr("The connection file %1 could not be written safely: %2").arg(QDir::toNativeSeparators(path), reason)};
   };
   const QString simulated = QStringLiteral("simulated failure (test)");
 
@@ -274,7 +271,7 @@ bool ControlServer::writeConnectionFile(QString* error) const
     return fail(simulated);
   }
   if (!file.commit()) return fail(file.errorString());
-  return true;
+  return Result();
 }
 
 void ControlServer::removeConnectionFile() const

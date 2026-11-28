@@ -96,19 +96,17 @@ QList<LabExample::Entry> LabExample::steps() const
   return out;
 }
 
-LabExample LabBeginner::readExample(const QString& folder, QString* error)
+LabExample LabBeginner::readExample(const QString& folder)
 {
   LabExample example;
   QFile file(QDir(folder).filePath(QStringLiteral("example.json")));
   if (QFileInfo(file.fileName()).size() > MaxExampleFile || !file.open(QIODevice::ReadOnly))
   {
-    if (error) *error = QObject::tr("The example could not be read.");
     return example;
   }
   const QJsonObject root = QJsonDocument::fromJson(file.read(MaxExampleFile)).object();
   if (root.value("format").toInt() != 1)
   {
-    if (error) *error = QObject::tr("The example could not be read.");
     return example;
   }
   example.folder = QDir(folder).absolutePath();
@@ -131,13 +129,12 @@ LabExample LabBeginner::readExample(const QString& folder, QString* error)
   // the object's name is a folder name: refuse anything that could leave the folder
   if (!checkFolderName(example.object).isEmpty())
   {
-    if (error) *error = QObject::tr("The example could not be read.");
     return LabExample();
   }
   return example;
 }
 
-LabExample LabBeginner::firstExample(const QString& objectsFolder, QString* error)
+LabBeginner::ExampleResult LabBeginner::firstExample(const QString& objectsFolder)
 {
   LabExample best;
   const QDir dir(objectsFolder);
@@ -146,8 +143,8 @@ LabExample LabBeginner::firstExample(const QString& objectsFolder, QString* erro
     const LabExample example = readExample(dir.filePath(name));
     if (example.isValid() && (!best.isValid() || example.order < best.order)) best = example;
   }
-  if (!best.isValid() && error) *error = QObject::tr("The example objects are not next to the program.");
-  return best;
+  if (!best.isValid()) return ExampleResult{LabExample(), QObject::tr("The example objects are not next to the program.")};
+  return ExampleResult{best, QString()};
 }
 
 QList<LabExample> LabBeginner::examplesWithProps(const QStringList& parents)
@@ -212,52 +209,45 @@ QString LabBeginner::checkFolderName(const QString& name)
   return QString();
 }
 
-QString LabBeginner::makeFolder(const QString& root, const QString& name, QString* error)
+LabBeginner::FolderResult LabBeginner::makeFolder(const QString& root, const QString& name)
 {
   const QString why = checkFolderName(name);
   if (!why.isEmpty())
   {
-    if (error) *error = why;
-    return QString();
+    return FolderResult{QString(), why};
   }
   const QString path = QDir::cleanPath(QDir(root).absolutePath() + QLatin1Char('/') + name);
   if (path.size() > MaxPathLength)
   {
-    if (error) *error = QObject::tr("The folder path would be too long. Use a shorter name.");
-    return QString();
+    return FolderResult{QString(), QObject::tr("The folder path would be too long. Use a shorter name.")};
   }
   if (QFileInfo::exists(path))
   {
-    if (error) *error = QObject::tr("A folder with this name is already there. Pick another name.");
-    return QString();
+    return FolderResult{QString(), QObject::tr("A folder with this name is already there. Pick another name.")};
   }
   if (!QDir().mkpath(path))
   {
-    if (error) *error = QObject::tr("Could not make the folder. Check that Documents can be written.");
-    return QString();
+    return FolderResult{QString(), QObject::tr("Could not make the folder. Check that Documents can be written.")};
   }
-  return path;
+  return FolderResult{path, QString()};
 }
 
-QString LabBeginner::copyExample(const LabExample& example, const QString& root, QString* error)
+LabBeginner::FolderResult LabBeginner::copyExample(const LabExample& example, const QString& root)
 {
   if (!example.isValid() || !checkFolderName(example.object).isEmpty())
   {
-    if (error) *error = QObject::tr("The example could not be read.");
-    return QString();
+    return FolderResult{QString(), QObject::tr("The example could not be read.")};
   }
   const QString dest = QDir::cleanPath(QDir(root).absolutePath() + QLatin1Char('/') + example.object);
   if (dest.size() > MaxPathLength)
   {
-    if (error) *error = QObject::tr("The folder path would be too long. Use a shorter name.");
-    return QString();
+    return FolderResult{QString(), QObject::tr("The folder path would be too long. Use a shorter name.")};
   }
   // made before: open it as it is, so the user's own changes stay
-  if (QFileInfo(dest).isDir()) return dest;
+  if (QFileInfo(dest).isDir()) return FolderResult{dest, QString()};
   if (QFileInfo::exists(dest))
   {
-    if (error) *error = QObject::tr("A folder with this name is already there. Pick another name.");
-    return QString();
+    return FolderResult{QString(), QObject::tr("A folder with this name is already there. Pick another name.")};
   }
 
   // what is copied: the scripts, notecards and example.json, at most two folders deep, no links
@@ -279,13 +269,11 @@ QString LabBeginner::copyExample(const LabExample& example, const QString& root,
   }
   if (files.size() > MaxCopiedFiles)
   {
-    if (error) *error = QObject::tr("The example could not be read.");
-    return QString();
+    return FolderResult{QString(), QObject::tr("The example could not be read.")};
   }
   if (!QDir().mkpath(dest))
   {
-    if (error) *error = QObject::tr("Could not make the folder. Check that Documents can be written.");
-    return QString();
+    return FolderResult{QString(), QObject::tr("Could not make the folder. Check that Documents can be written.")};
   }
   files.sort();
   for (const QString& relative : files)
@@ -295,12 +283,11 @@ QString LabBeginner::copyExample(const LabExample& example, const QString& root,
     // QFile::copy never overwrites, and the folder is new
     if (!QFile::copy(source.filePath(relative), target))
     {
-      if (error) *error = QObject::tr("Could not make the folder. Check that Documents can be written.");
-      return QString();
+      return FolderResult{QString(), QObject::tr("Could not make the folder. Check that Documents can be written.")};
     }
     QFile::setPermissions(target, QFile::permissions(target) | QFileDevice::WriteOwner);
   }
-  return dest;
+  return FolderResult{dest, QString()};
 }
 
 QList<LabBeginner::Tip> LabBeginner::jargonTips()

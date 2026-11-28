@@ -103,7 +103,7 @@ extern "C" int LLVMFuzzerInitialize(int* argc, char*** argv)
   g_api = new ControlApi(g_host);
   g_api->setWorkFolder(g_folder->filePath("work"));
   g_server = new ControlServer(g_api);
-  check(g_server->start(0));
+  check(g_server->start(0).ok());
   return 0;
 }
 

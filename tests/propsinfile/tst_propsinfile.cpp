@@ -107,7 +107,8 @@ void TestPropsInFile::saveAndOpenAgain()
   QVERIFY(dir.isValid());
   const QString file = dir.filePath(QStringLiteral("with-props.dingle"));
   QString error;
-  QVERIFY2(anim.saveBVH(file, &error), qPrintable(error));
+  const Animation::SaveResult saved_anim = anim.saveBVH(file);
+  QVERIFY2(saved_anim.ok(), qPrintable(saved_anim.error));
   QVERIFY(readFile(file).contains("\"props\""));
 
   BVH bvh2;
@@ -142,10 +143,10 @@ void TestPropsInFile::saveTwiceIsTheSame()
   QTemporaryDir dir;
   const QString one = dir.filePath(QStringLiteral("one.dingle"));
   const QString two = dir.filePath(QStringLiteral("two.dingle"));
-  QVERIFY(anim.saveBVH(one));
+  QVERIFY(anim.saveBVH(one).ok());
   BVH bvh2;
   Animation opened(&bvh2, one);
-  QVERIFY(opened.saveBVH(two));
+  QVERIFY(opened.saveBVH(two).ok());
   QCOMPARE(readFile(two), readFile(one));
 }
 
@@ -155,7 +156,7 @@ void TestPropsInFile::noPropsWritesNoPropsList()
   Animation anim(&bvh);
   QTemporaryDir dir;
   const QString file = dir.filePath(QStringLiteral("plain.dingle"));
-  QVERIFY(anim.saveBVH(file));
+  QVERIFY(anim.saveBVH(file).ok());
   QVERIFY(!readFile(file).contains("props"));
   BVH bvh2;
   Animation opened(&bvh2, file);

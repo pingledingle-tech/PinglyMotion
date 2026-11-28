@@ -224,7 +224,8 @@ class WindowControlHost : public ControlHost
       const QFileInfo info(path);
       if (!QDir(info.absolutePath()).exists()) { error = "The folder does not exist: " + info.absolutePath(); return false; }
       w->storePropsInAnimation();
-      if (!animation()->saveBVH(path, &error)) return false;
+      const Animation::SaveResult saved = animation()->saveBVH(path);
+      if (!saved.ok()) { error = saved.error; return false; }
       if (path != w->currentFile)
       {
         w->setCurrentFile(path);
@@ -786,10 +787,12 @@ void PinglyMotionWindow::setRemoteControl(bool on)
   if(on)
   {
     if(m_controlServer->running()) return;
-    QString error;
     // a new secret key every time (ControlServer::start)
-    if(!m_controlServer->start(ControlServer::DEFAULT_PORT,&error) || !m_controlServer->writeConnectionFile(&error))
+    ControlServer::Result started=m_controlServer->start(ControlServer::DEFAULT_PORT);
+    if(started.ok()) started=m_controlServer->writeConnectionFile();
+    if(!started.ok())
     {
+      QString error=started.error;
       m_controlServer->stop();
       // never the user's account folder on screen
       error.replace(QDir::toNativeSeparators(QDir::homePath()),tr("<your user folder>"));

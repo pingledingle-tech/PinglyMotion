@@ -45,8 +45,8 @@ class TestJointList : public QObject
 
 void TestJointList::initTestCase()
 {
-  QString error;
-  QVERIFY2(info.load("data/firestorm",&error),qPrintable(error+" (run from bin/)"));
+  const JointInfo::Result loaded=info.load("data/firestorm");
+  QVERIFY2(loaded.ok(),qPrintable(loaded.error+" (run from bin/)"));
 
   QFile file("data/SLFemale.bvh");
   QVERIFY2(file.open(QIODevice::ReadOnly | QIODevice::Text),"data/SLFemale.bvh not found (run from bin/)");

@@ -178,8 +178,8 @@ class HandsTabTest : public QObject
 
 void HandsTabTest::initTestCase()
 {
-  QString error;
-  QVERIFY2(m_info.load(Constants::pinglyMotionDataPath() + QStringLiteral("/firestorm"), &error), qPrintable(error));
+  const JointInfo::Result loaded = m_info.load(Constants::pinglyMotionDataPath() + QStringLiteral("/firestorm"));
+  QVERIFY2(loaded.ok(), qPrintable(loaded.error));
   m_presets = HandPose::presets(m_info);
   QCOMPARE(m_presets.count(), 9);
 }
@@ -855,7 +855,8 @@ void HandsTabTest::applySaveAndOpenAgain()
   QVERIFY(dir.isValid());
   const QString file = dir.filePath(QStringLiteral("hands.dingle"));
   QString error;
-  QVERIFY2(anim.saveBVH(file, &error), qPrintable(error));
+  const Animation::SaveResult saved_anim = anim.saveBVH(file);
+  QVERIFY2(saved_anim.ok(), qPrintable(saved_anim.error));
   BVH bvh2;
   Animation opened(&bvh2, file);
   opened.setFrame(3);
