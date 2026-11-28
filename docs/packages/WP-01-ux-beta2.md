@@ -26,7 +26,7 @@ Reason: The project owner approved the start on 28 Nov 2026 14:07 Oslo: «kjør 
 - [x] Add an import/open option to open a whole folder set from Script Lab
 
 ### Owner test notes 27 Nov (from the owner's test page, not fixed in this PR)
-- [ ] AZ2: the Script Lab window can be dragged, but the panel does not follow
+- [x] AZ2: the Script Lab window can be dragged, but the panel does not follow (the windows of popped-out tabs and parts now move with the dragged window; PR 559)
 - [x] AZ8: only one box shows, and the name "box" feels illogical (the First colour guide now says it is one part and where the name Box 0 comes from)
 - [ ] BA2: unsure how the channel map works; wants an example or a better manual
 - [ ] BA3: did not understand "flat box" and found no "Lock all"

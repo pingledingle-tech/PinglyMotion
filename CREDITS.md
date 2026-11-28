@@ -10,6 +10,7 @@ Where a licence does not require a credit (CC0, ideas only), we give one anyway.
 |---|---|---|---|
 | QAvimator (by Zi Ree and the QAvimator team), itself a Qt port of Avimator | The origin of this program: the editor, the 3D view and the file handling started as QAvimator | GPL 2 or later | https://bitbucket.org/QAvimator_Team/qavimator |
 | Qt 6 | The program's windows, 3D view widget, networking and tests; Qt for WebAssembly in the web trial build | LGPL 3 / GPL (we use it as a shared library; the web trial build links it statically, under the GPL) | https://www.qt.io |
+| Monocypher 4.0.2 (Loup Vaillant, Michael Savage, Fabio Scotoni) | The Ed25519 signature check of signed updates (`src/updateverify.*`); unchanged copies of `monocypher.c`, `monocypher.h`, `monocypher-ed25519.c` and `monocypher-ed25519.h` in `thirdparty/monocypher/` (plain C, builds for Windows, Linux and WebAssembly) | BSD 2-Clause or CC0 1.0 | https://monocypher.org, https://github.com/LoupVaillant/Monocypher |
 | OpenGL | The 3D view | Khronos specifications | https://www.khronos.org/opengl/ |
 | CMake | Build system | BSD 3-Clause | https://cmake.org |
 | Mesh2Motion (retargeting design) | The idea of the bone-name matching and swing-twist retargeting in `src/retarget.*`. No code copied; written from the idea | MIT | https://github.com/Mesh2Motion/mesh2motion-app |
