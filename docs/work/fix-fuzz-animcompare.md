@@ -3,6 +3,8 @@ Status: done
 Pull request: #570
 Files:
 - fuzz/CMakeLists.txt
+- docs/packages/WP-03-audit-release-cleanup.md
+- docs/STATUS.md
 
 ## What
 

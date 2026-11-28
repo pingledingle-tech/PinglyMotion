@@ -18,10 +18,12 @@ Everything the AI needs to make and check animation itself. Rule: the program ca
 
 ### Part B — Measuring the body
 
-- [ ] B1 Avatar profile: read shape XML (skeleton, collision volumes, rig boxes, foot posture) (moved from PARKED.md)
-- [ ] B2 `measure_clearance` control command: floor contact and distance between body parts on all frames including in-betweens, blue and yellow limits, worst moment per pair, steps found by itself in walking; runs inside the program, not as hundreds of AI calls (moved from PARKED.md)
-- [ ] B3 Balance check (centre of mass over feet or knees)
-- [ ] B4 Hover suggestion and hover table output (notecard)
+- [x] B1 Avatar profile: read shape XML (skeleton, collision volumes, rig boxes, foot posture) (moved from PARKED.md)
+- [x] B2 `measure_clearance` control command: floor contact and distance between body parts on all frames including in-betweens, blue and yellow limits, worst moment per pair, steps found by itself in walking; runs inside the program, not as hundreds of AI calls (moved from PARKED.md)
+- [x] B3 Balance check (centre of mass over feet or knees)
+- [x] B4 Hover suggestion and hover table output (notecard)
+
+Part B is built as the control commands `avatar_profile` (B1), `measure_clearance` (B2), `check_balance` (B3) and `suggest_hover` (B4), described in `docs/CONTROL.md`. Tested with synthetic shapes only (`tests/data/shapes`); how close the numbers come on the owner's own shape is not measured yet (the owner's hover values stay the truth, and WP-04 phase 3 calibrates against them).
 
 ### Part C — Better hands and fingers (moved here from WP-06, issue #532)
 

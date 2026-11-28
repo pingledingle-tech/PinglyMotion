@@ -118,6 +118,9 @@ ADD_SUBDIRECTORY (aboutdialog)
 # the local error log (#239)
 ADD_SUBDIRECTORY (applog)
 
+# body measuring for the AI (WP-02 part B): shape profile, clearance, balance, hover
+ADD_SUBDIRECTORY (bodymeasure)
+
 # the runner for .rlvtest scenarios with pass or fail (package A)
 ADD_SUBDIRECTORY (rlvtest)
 
