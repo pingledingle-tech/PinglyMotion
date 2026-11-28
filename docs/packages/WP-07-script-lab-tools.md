@@ -1,9 +1,9 @@
 ID: WP-07
 Title: Script Lab Tools
 Status: waiting
-Owner-approved: no
+Owner-approved: yes
 Priority: 7
-Reason: Split out of WP-02 on 28 Nov 2026 so animation tools and Script Lab tools can run as two jobs without touching the same files; waiting for the project owner's go-ahead.
+Reason: The project owner approved WP-07 on 28 Nov 2026 18:00 Oslo: «WP-04 og WP-07 kan kjøres i den rekkefølgen som er mest effektiv og hensiktsmessig». Runs before WP-04, which waits for WP-02 tools.
 
 ## Tasks
 

@@ -1,9 +1,9 @@
 ID: WP-04
 Title: Custom 10-Pose AO / HUD Project
 Status: waiting
-Owner-approved: no
+Owner-approved: yes
 Priority: 4
-Reason: Waiting for Phase 0 body/shape measurements and the project owner's go-ahead. Uses WP-02: starts when A1, A2, B1, B2 and B4 in WP-02 are done. This is the first real test of the WP-02 tools.
+Reason: The project owner approved WP-04 on 28 Nov 2026 18:00 Oslo: «WP-04 og WP-07 kan kjøres i den rekkefølgen som er mest effektiv og hensiktsmessig». Phase 0 (measurements in Second Life by the owner) can be done any time; the build phases start when A2, B1, B2 and B4 in WP-02 are done.
 
 Only what belongs to the AO itself. The measuring tools are in WP-02.
 
