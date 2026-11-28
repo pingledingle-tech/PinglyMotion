@@ -1,9 +1,10 @@
 Branch: feat/save-script
 Status: active
-Pull request: pending
+Pull request: #569
 Files:
 - src/controlapi.*
 - src/aiconnectdialog.cpp
+- src/controlserver.cpp
 - tests/tst_control.cpp
 - tests/aiassistant/tst_aiassistant.cpp
 - tools/mcp/commands.json

@@ -333,7 +333,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>It never changes them.</source>
+        <source>It never changes scripts it did not make.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -369,7 +369,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>It can read scripts in the folders you allow.</source>
+        <source>It can read scripts in the folders you allow, and save new ones there.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -553,7 +553,7 @@
             ]
         },
         {
-            "description": "Script Lab Live: watches a folder of LSL scripts on this computer (for example the repository you edit), read only. path: the whole path of the folder. Only the PinglyMotion folder (see 'folder' in state) and the folders the user added in the AI Assistant window, under \"Folders an AI may read scripts from\", and their subfolders can be watched; any other folder is refused, and only the user can add one. Whenever a .lsl file in it (or in its subfolders, up to 4 levels, hidden folders like .git skipped) is saved, PinglyMotion checks it as lsl_check does and, when it compiles, runs it as lsl_run does, about 0.3 seconds after the last write, and shows the script, its errors with line and column, the event log and the RLV state in the Script Lab panel. Read the outcome with lab_result. seconds, inputs and keep_rlv are given to every run, as in lsl_run, and so are avatars, transfers, order, seed, permissions and replies (also with linkset true); llOwnerSay(\"@...\") goes to the sandbox RLV state that rlv_state and the panel show (emptied before each run unless keep_rlv is true). The newest script is run once at once. Limits: at most 200 scripts of at most 262144 bytes, 5000 entries scanned; links that lead out of the folder are not followed; every run has lsl_run's limits. Watching another folder stops the one before. linkset true: the folder is one object (one linkset): scripts and notecards (.txt or .notecard) right in the folder, and in a subfolder named Root, are in the root prim (link 1); every other subfolder is one child prim (links 2, 3, ... in name order); a script's name is its file name without .lsl. Every saved script or notecard runs the whole folder again as one object, so llMessageLinked and link_message reach the other scripts. All scripts are checked at once; the folder runs only when every script compiles and no limit is broken (at most 32 scripts, 256 prims, 262144 bytes per file and 1048576 bytes in all, paths inside the folder up to 255 characters, names up to 63 characters, every script and notecard name used once); otherwise the result says why, with the file and prim of each problem. Every log entry names its source: prim and file next to script, or prim and source sandbox for an input. Never writes to the folder, except recipe.rlvtest and recipe.rlvresult of record and replay (see lab_replay), and never changes the animation.",
+            "description": "Script Lab Live: watches a folder of LSL scripts on this computer (for example the repository you edit), read only. path: the whole path of the folder. Only the PinglyMotion folder (see 'folder' in state) and the folders the user added in the AI Assistant window, under \"Folders an AI may read scripts from\", and their subfolders can be watched; any other folder is refused, and only the user can add one. Whenever a .lsl file in it (or in its subfolders, up to 4 levels, hidden folders like .git skipped) is saved, PinglyMotion checks it as lsl_check does and, when it compiles, runs it as lsl_run does, about 0.3 seconds after the last write, and shows the script, its errors with line and column, the event log and the RLV state in the Script Lab panel. Read the outcome with lab_result. seconds, inputs and keep_rlv are given to every run, as in lsl_run, and so are avatars, transfers, order, seed, permissions and replies (also with linkset true); llOwnerSay(\"@...\") goes to the sandbox RLV state that rlv_state and the panel show (emptied before each run unless keep_rlv is true). The newest script is run once at once. Limits: at most 200 scripts of at most 262144 bytes, 5000 entries scanned; links that lead out of the folder are not followed; every run has lsl_run's limits. Watching another folder stops the one before. linkset true: the folder is one object (one linkset): scripts and notecards (.txt or .notecard) right in the folder, and in a subfolder named Root, are in the root prim (link 1); every other subfolder is one child prim (links 2, 3, ... in name order); a script's name is its file name without .lsl. Every saved script or notecard runs the whole folder again as one object, so llMessageLinked and link_message reach the other scripts. All scripts are checked at once; the folder runs only when every script compiles and no limit is broken (at most 32 scripts, 256 prims, 262144 bytes per file and 1048576 bytes in all, paths inside the folder up to 255 characters, names up to 63 characters, every script and notecard name used once); otherwise the result says why, with the file and prim of each problem. Every log entry names its source: prim and file next to script, or prim and source sandbox for an input. Never writes to the folder itself, except recipe.rlvtest and recipe.rlvresult of record and replay (see lab_replay); save_script is the command that saves new scripts there. Never changes the animation.",
             "name": "lab_watch",
             "parameters": {
                 "avatars": {
@@ -677,6 +677,28 @@
             },
             "required": [
                 "path"
+            ]
+        },
+        {
+            "description": "Script Lab Live: saves a new LSL script as a .lsl file in the folder that is watched now (lab_watch), so you can build a script, or a whole object of scripts, without the user copying anything. path: the file name, or a path under the watched folder with / between folders (at most 4 folder levels, made when they are missing; with linkset true a subfolder is one prim). text: the whole script, saved exactly as given (UTF-8, line breaks kept). The folder watch then checks and runs it about 0.3 seconds after the write, as when the user saves in an editor: call lab_result until runs goes up. Only works while a folder is watched, and only when that folder is the PinglyMotion folder or a folder the user added in the AI Assistant window (and their subfolders); otherwise nothing is written. Never replaces a file: a file that already exists is refused, except with replace true for a script that save_script itself saved since the program started. Refused: a whole path, \"..\" or \".\", hidden names (starting with a dot), links, the characters \\ : * ? \" < > |, names Windows keeps for itself (CON, NUL, COM1 and the like), any ending but .lsl, a path over 255 characters, a text over 262144 bytes, and more than 100 new files since the program started. Never writes anywhere else and never changes the animation.",
+            "name": "save_script",
+            "parameters": {
+                "path": {
+                    "description": "File name or path under the watched folder, ending in .lsl",
+                    "type": "string"
+                },
+                "replace": {
+                    "description": "true replaces a script that save_script saved since the program started",
+                    "type": "boolean"
+                },
+                "text": {
+                    "description": "The whole script",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "path",
+                "text"
             ]
         },
         {
