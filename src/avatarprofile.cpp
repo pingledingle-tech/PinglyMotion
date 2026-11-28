@@ -558,10 +558,14 @@ double lowest(const Shape& s)
 {
   double down = 0;
   if (s.box)
-    for (int k = 0; k < 3; k++) down += s.half[k] * std::fabs(s.axis[k].y());
+    for (int k = 0; k < 3; k++) down += double(s.half[k]) * std::fabs(double(s.axis[k].y()));
   else
   {
-    for (int k = 0; k < 3; k++) down += double(s.half[k] * s.axis[k].y()) * double(s.half[k] * s.axis[k].y());
+    for (int k = 0; k < 3; k++)
+    {
+      const double d = double(s.half[k]) * double(s.axis[k].y());
+      down += d * d;
+    }
     down = std::sqrt(down);
   }
   return s.centre.y() - down;
