@@ -29,6 +29,7 @@
 #include "bodydescribe.h"
 #include "bvhnode.h"
 #include "camera.h"
+#include "jointpositions.h"
 #include "motiondescribe.h"
 #include "motionscript.h"
 #include "posedescribe.h"
@@ -92,6 +93,8 @@ namespace
      "{\"frame\":{\"type\":\"integer\",\"description\":\"Frame number, first frame is 1\"}}", "[]"},
     {"describe_motion", "Describes the movement over a frame range (default: frame 2 to the last, because Second Life does not play frame 1) in words instead of pictures: for each classic joint that moves, its main axis increasing, holding or decreasing, by how many degrees, how fast (slow, medium, fast, very fast) and from which frame; the joints in the order they start; the paths of the hands and feet (straight, arc or out and back, length, top speed); foot contact, both feet off the floor, and where the weight is; the hip's height, bob and travel; the rhythm (repeat period, beats per minute, legs and arms in opposition or together, feet alternating); the loop seam between the loop points; what changes between consecutive keys; and a one-line summary. Never changes the animation or the current frame.",
      "{\"from\":{\"type\":\"integer\",\"description\":\"First frame, first frame of the animation is 1. Default 2 (1 when the animation has only 2 frames)\"},\"to\":{\"type\":\"integer\",\"description\":\"Last frame. Default the last frame\"}}", "[]"},
+    {"joint_positions", "Gives where joints are on every frame, computed by the program: the world position [x, y, z] of each joint centre (the point it turns around: lShin is the knee, lFoot the ankle, mToeLeft the toes) on each frame from 'from' to 'to', the in-between frames the easing makes included. Inches; x is the figure's left, y up, z forward as the figure stands in the start pose; the floor is y 0. Default: every joint on every frame (frame 1 included); at most 20000 joint positions per answer, so ask for fewer joints or frames for a long clip. pairs (up to 32, for example [[\"lShin\",\"rShin\"]]) adds the distance between the two joints on each frame with the smallest and largest value and their frames (in inches and metres), for example how close the knees come when they pass; positions: false gives only the pairs. Never changes the animation or the current frame.",
+     "{\"joints\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Only these joints (names from the joints command). Default every joint\"},\"from\":{\"type\":\"integer\",\"description\":\"First frame, first frame is 1. Default 1\"},\"to\":{\"type\":\"integer\",\"description\":\"Last frame. Default the last frame\"},\"pairs\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"minItems\":2,\"maxItems\":2},\"description\":\"Joint pairs to measure the distance between, e.g. [[\\\"lShin\\\",\\\"rShin\\\"]]\"},\"positions\":{\"type\":\"boolean\",\"description\":\"Default true; false gives only the pairs\"}}", "[]"},
     {"describe_body", "Describes the body in words and numbers: which figure (female or male) and which body (Ruth2 or Max) the 3D view shows, and the sizes of the skeleton in the start pose (standing straight, arms out), in inches and metres: height (floor to the top of the skull), eye, shoulder, hip joint, knee and ankle height above the floor, shoulder and hip width, upper arm, forearm, hand, whole arm, arm span, thigh, shin, foot, body and neck with head; the proportions (legs of the height, arm span of the height, shoulders of the height, thigh to shin, upper arm to forearm); plain sentences and a one-line summary. Both figures and both bodies use the same Second Life skeleton, so the sizes are the same for all of them; sizes are between joint centres, the skin adds a little. Use it to judge reach (can the hand touch the floor, how high is a seat for this figure) and to describe the body to the user. Never changes the animation.", "{}", "[]"},
     {"motion_script", "Gives the open animation as a motion script: a small plain-text table that you can read, change and send back with load_motion_script. First the settings (fps, frames, loop when set), then one row per key: frame | joint | x | y | z | easing. frame starts at 1; joint is a name from the joints command, or position for the hip position (in inches); x y z are degrees; easing is how the movement into this key from the joint's key before goes (linear, ease-in, ease-out, ease-in-out, ease-out-overshoot, constant; custom for a curve drawn in the curve editor, which load_motion_script refuses). Frame 1 rows: the hip position, and every joint that is not at 0 there. Rows come in frame order. joints: only the rows of these joints (and position for the hip). The answer has script, rows and, when there are any, custom (the joints with a custom curve). A motion-capture clip has a key on every frame, so its script is long: ask for a few joints. Never changes the animation.",
      "{\"joints\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Only these joints (position for the hip position). Default every joint\"}}", "[]"},
@@ -285,7 +288,7 @@ QJsonObject ControlApi::execute(const QJsonObject& request)
     {"set_figure", &ControlApi::setFigure}, {"set_camera", &ControlApi::setCamera},
     {"describe_pose", &ControlApi::describePose}, {"describe_motion", &ControlApi::describeMotion},
     {"motion_script", &ControlApi::motionScript}, {"load_motion_script", &ControlApi::loadMotionScript},
-    {"describe_body", &ControlApi::describeBody},
+    {"describe_body", &ControlApi::describeBody}, {"joint_positions", &ControlApi::jointPositions},
     {"check_animation", &ControlApi::checkAnimation}, {"export_anim", &ControlApi::exportAnim},
     {"find_reference", &ControlApi::findReference}, {"load_reference", &ControlApi::loadReference},
   };
@@ -297,7 +300,7 @@ QJsonObject ControlApi::execute(const QJsonObject& request)
   };
 
   const QString command = request.value("command").toString();
-  if (command.isEmpty()) return fail("Missing \"command\". Commands: state, joints, get_pose, set_pose, set_position, delete_key, keys, set_loop, set_frame, set_frame_count, set_fps, play, stop, new_animation, open_file, save_file, screenshot, set_figure, set_camera, describe_pose, describe_motion, describe_body, motion_script, load_motion_script, check_animation, export_anim, find_reference, load_reference, rlv_command, rlv_state, rlv_reset, lsl_check, lsl_lint, lsl_run, lsl_event, lab_watch, lab_unwatch, lab_result, lab_replay.");
+  if (command.isEmpty()) return fail("Missing \"command\". Commands: state, joints, get_pose, set_pose, set_position, delete_key, keys, set_loop, set_frame, set_frame_count, set_fps, play, stop, new_animation, open_file, save_file, screenshot, set_figure, set_camera, describe_pose, describe_motion, describe_body, joint_positions, motion_script, load_motion_script, check_animation, export_anim, find_reference, load_reference, rlv_command, rlv_state, rlv_reset, lsl_check, lsl_lint, lsl_run, lsl_event, lab_watch, lab_unwatch, lab_result, lab_replay.");
   for (const auto& entry : rlvTable)
     if (command == QLatin1String(entry.name))
       return (this->*entry.handler)(request);
@@ -1105,6 +1108,14 @@ QJsonObject ControlApi::describeMotion(const QJsonObject& request)
 QJsonObject ControlApi::describeBody(const QJsonObject&)
 {
   return BodyDescribe::describe(m_host->animation(), m_host->male(), UserSettings::body());
+}
+
+QJsonObject ControlApi::jointPositions(const QJsonObject& request)
+{
+  Animation* animation = m_host->animation();
+  const JointPositions::Parsed parsed = JointPositions::parse(animation, request);
+  if (!parsed.ok()) return fail(parsed.error);
+  return JointPositions::measure(animation, parsed.request);
 }
 
 QJsonObject ControlApi::motionScript(const QJsonObject& request)
