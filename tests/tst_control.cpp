@@ -304,6 +304,7 @@ class ControlTest : public QObject
     void rlvaModeInputIsValidated();
     void scriptLabLiveCommands();
     void aiReadFolders();
+    void saveScript();
 
   private:
     QJsonObject run(const char* text) { return m_api->execute(json(text)); }
@@ -3642,6 +3643,163 @@ void ControlTest::aiReadFolders()
   // relative and network paths keep their own answers
   QCOMPARE(watch("relative/folder")["error"].toString(), QString("lab_watch: Give the whole path of the folder, not a relative one."));
   QCOMPARE(watch("//host/share")["error"].toString(), QString("lab_watch: Network folders cannot be watched. Use a folder on this computer."));
+}
+
+// WP-07: save_script writes a new .lsl file into the watched folder when the user allows that
+// folder; the watch then runs it. Every refusal writes nothing.
+void ControlTest::saveScript()
+{
+  QTemporaryDir work, other;
+  QVERIFY(work.isValid() && other.isValid());
+  const auto stopWatching = qScopeGuard([this] { m_api->lab().unwatch(); });
+  m_api->setWorkFolder(work.path());
+  m_api->setAiReadFolders({});
+  auto save = [this](const QString& path, const QString& text, const QJsonObject& extra = QJsonObject())
+  {
+    QJsonObject request{{"command", "save_script"}, {"path", path}, {"text", text}};
+    for (auto it = extra.begin(); it != extra.end(); ++it) request[it.key()] = it.value();
+    return m_api->execute(request);
+  };
+  auto read = [](const QString& file)
+  {
+    QFile f(file);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("<missing>");
+  };
+  const QString script = "default { state_entry() { llOwnerSay(\"locked\"); } }";
+
+  // no folder watched: nothing is written
+  QCOMPARE(save("collar.lsl", script)["error"].toString(),
+           QString("save_script: no folder is watched, so nothing was written. Start with lab_watch and the folder's path."));
+  QVERIFY(!QFileInfo::exists(work.filePath("collar.lsl")));
+
+  // the input is checked
+  QCOMPARE(m_api->execute(QJsonObject{{"command", "save_script"}, {"text", script}})["error"].toString(),
+           QString("save_script needs \"path\": the script's file name, or a path under the watched folder, ending in .lsl."));
+  QCOMPARE(m_api->execute(QJsonObject{{"command", "save_script"}, {"path", "a.lsl"}})["error"].toString(),
+           QString("save_script needs \"text\": the whole script."));
+  QCOMPARE(save("a.lsl", script, {{"fast", true}})["error"].toString(),
+           QString("save_script: unknown option \"fast\". Options: path, text, replace."));
+  QCOMPARE(save("a.lsl", script, {{"replace", 1}})["error"].toString(), QString("save_script: \"replace\" must be true or false."));
+
+  // a folder the panel watches (the user's choice) but the user did not allow for an AI
+  QVERIFY(m_api->lab().watch(other.path()).ok());
+  QCOMPARE(save("collar.lsl", script)["error"].toString(), ControlApi::notAllowedMessage());
+  QVERIFY(!QFileInfo::exists(other.filePath("collar.lsl")));
+
+  // the PinglyMotion folder is allowed: the file is written as sent, and the watch runs it
+  QJsonObject answer = m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", work.path()}, {"seconds", 1}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  answer = save("collar.lsl", script);
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["file"].toString(), QString("collar.lsl"));
+  QCOMPARE(answer["folder"].toString(), QFileInfo(work.path()).canonicalFilePath());
+  QCOMPARE(answer["bytes"].toInt(), script.toUtf8().size());
+  QCOMPARE(answer["replaced"].toBool(), false);
+  QCOMPARE(answer["runs"].toInt(), 0);
+  QCOMPARE(read(work.filePath("collar.lsl")), script.toUtf8());
+  m_api->lab().rescan();   // looked at now, not when the system's notice comes
+  QTRY_COMPARE_WITH_TIMEOUT(run(R"({"command":"lab_result"})")["runs"].toInt(), 1, 10000);
+  QJsonObject result = m_api->execute(QJsonObject{{"command", "lab_result"}, {"file", "collar.lsl"}})["result"].toObject();
+  QCOMPARE(result["valid"].toBool(), true);
+  QJsonArray said;
+  for (const QJsonValue& v : result["result"].toObject()["log"].toArray())
+    if (v.toObject()["type"] == "owner_say") said.append(v.toObject()["text"]);
+  QCOMPARE(said, QJsonArray({"locked"}));
+
+  // an existing file is not replaced without replace, and replace only works for its own files
+  QCOMPARE(save("collar.lsl", "x")["error"].toString(),
+           QString("save_script: a file with this name already exists: collar.lsl. Nothing was written. Choose another name, or give \"replace\": true for a script you saved in this session."));
+  QCOMPARE(read(work.filePath("collar.lsl")), script.toUtf8());
+  {
+    QFile mine(work.filePath("mine.lsl"));
+    QVERIFY(mine.open(QIODevice::WriteOnly));
+    mine.write("// the user's own");
+  }
+  QCOMPARE(save("mine.lsl", "x", {{"replace", true}})["error"].toString(),
+           QString("save_script: mine.lsl was not saved by save_script since the program started, so it is not replaced. Choose another name."));
+  QCOMPARE(read(work.filePath("mine.lsl")), QByteArray("// the user's own"));
+  // Windows line breaks are kept
+  const QString windows = "default\r\n{\r\n  state_entry() { llOwnerSay(\"again\"); }\r\n}\r\n";
+  answer = save("collar.lsl", windows, {{"replace", true}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["replaced"].toBool(), true);
+  QCOMPARE(read(work.filePath("collar.lsl")), windows.toUtf8());
+
+  // a subfolder is made (with linkset true it is one prim)
+  answer = save("Cuff/cuff.lsl", script);
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(read(work.filePath("Cuff/cuff.lsl")), script.toUtf8());
+
+  // refused paths: nothing is written
+  const QString dots = "save_script: \"..\" and \".\" are not allowed in the path. Give a path under the watched folder.";
+  const QString characters = "save_script: The path may not hold \\ : * ? \" < > | or control characters. Use / between folders.";
+  const struct { QString path; QString error; } refused[] = {
+    {"", "save_script: Give the script's file name, ending in .lsl."},
+    {"/x.lsl", "save_script: Give a path under the watched folder, not a whole path."},
+    {"C:/x.lsl", characters},
+    {"..\\x.lsl", characters},
+    {"a\nb.lsl", characters},
+    {"../x.lsl", dots},
+    {"Cuff/../../x.lsl", dots},
+    {"./x.lsl", dots},
+    {".git/x.lsl", "save_script: Names that start with a dot are hidden and are not watched. Choose another name."},
+    {"a//x.lsl", "save_script: The path has an empty folder name (two / in a row, or / at the end)."},
+    {"Cuff/", "save_script: The path has an empty folder name (two / in a row, or / at the end)."},
+    {"x.lsl.", "save_script: A name may not end in a space or a dot."},
+    {"CON.lsl", "save_script: \"CON.lsl\" is a name Windows keeps for itself. Choose another name."},
+    {"a/b/c/d/e/x.lsl", "save_script: The path has more than 4 folder levels; deeper scripts are not watched."},
+    {"notes.txt", "save_script: Only .lsl files can be saved. The name must end in .lsl."},
+    {"script", "save_script: Only .lsl files can be saved. The name must end in .lsl."},
+    {QString(256, 'a') + ".lsl", "save_script: The path is longer than 255 characters. Use a shorter name."},
+    {"Cuff/cuff.lsl/x.lsl", "save_script: \"cuff.lsl\" is a file, not a folder. Nothing was written."},
+  };
+  for (const auto& entry : refused)
+  {
+    answer = save(entry.path, script);
+    QCOMPARE(answer["ok"].toBool(), false);
+    QCOMPARE(answer["error"].toString(), entry.error);
+  }
+  QVERIFY(!QFileInfo::exists(other.filePath("x.lsl")));
+  QVERIFY(!QFileInfo::exists(work.filePath("x.lsl")));
+  QVERIFY(!QFileInfo::exists(work.filePath("notes.txt")));
+  // the upper case ending is fine
+  QVERIFY(save("Upper.LSL", script)["ok"].toBool());
+
+  // too large a file
+  answer = save("big.lsl", QString(LabWatcher::MAX_FILE_BYTES + 1, 'x'));
+  QCOMPARE(answer["error"].toString(), QString("save_script: the script is 262145 bytes; at most 262144 bytes can be saved. Nothing was written."));
+  QVERIFY(!QFileInfo::exists(work.filePath("big.lsl")));
+
+#ifndef Q_OS_WIN
+  // links out of the folder: a linked folder and a linked file
+  const QString linkRefused = "save_script: the path goes through a link. Scripts are only saved in real folders inside the watched folder. Nothing was written.";
+  QVERIFY(QFile::link(other.path(), work.filePath("out")));
+  QCOMPARE(save("out/x.lsl", script)["error"].toString(), linkRefused);
+  QVERIFY(!QFileInfo::exists(other.filePath("x.lsl")));
+  QVERIFY(QFile::link(other.filePath("target.lsl"), work.filePath("link.lsl")));
+  QCOMPARE(save("link.lsl", script)["error"].toString(), linkRefused);
+  QCOMPARE(save("link.lsl", script, {{"replace", true}})["error"].toString(), linkRefused);
+  QVERIFY(!QFileInfo::exists(other.filePath("target.lsl")));
+#endif
+
+  // a folder the user added is allowed too; taken off again, it is refused
+  m_api->setAiReadFolders({other.path()});
+  QVERIFY(m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", other.path()}})["ok"].toBool());
+  QVERIFY(save("hud.lsl", script)["ok"].toBool());
+  QCOMPARE(read(other.filePath("hud.lsl")), script.toUtf8());
+  m_api->setAiReadFolders({});
+  QCOMPARE(save("hud2.lsl", script)["error"].toString(), ControlApi::notAllowedMessage());
+  QVERIFY(!QFileInfo::exists(other.filePath("hud2.lsl")));
+
+  // at most 100 new files since the program started (4 so far)
+  m_api->setAiReadFolders({other.path()});
+  QVERIFY(QDir(other.path()).mkpath("many"));
+  for (int i = 0; i < 96; ++i)
+    QVERIFY(save(QString("many/s%1.lsl").arg(i), "default{}")["ok"].toBool());
+  QCOMPARE(save("many/one-more.lsl", "default{}")["error"].toString(),
+           QString("save_script: 100 new scripts were saved since the program started; that is the limit. Replace one with \"replace\": true, or ask the user to restart PinglyMotion."));
+  QVERIFY(!QFileInfo::exists(other.filePath("many/one-more.lsl")));
+  QVERIFY(save("hud.lsl", "default{}", {{"replace", true}})["ok"].toBool());
 }
 
 // Script Lab Live (issue 292): lab_watch, lab_result and lab_unwatch on a temporary folder;

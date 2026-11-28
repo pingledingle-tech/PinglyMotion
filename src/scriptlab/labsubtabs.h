@@ -118,6 +118,8 @@ class LabSubTabs : public QWidget
 
     // the popped windows show while Script Lab is open and hide while it is closed
     void setPopWindowsShown(bool shown);
+    // every shown popped window moves by delta (Script Lab was dragged)
+    void moveWindowsBy(const QPoint& delta);
     void applyStyle(bool dark);
 
     // read by the tests

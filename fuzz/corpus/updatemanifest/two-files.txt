@@ -1,0 +1,4 @@
+pinglymotion-update 1
+version 0.4.0
+file windows PinglyMotion-v0.4.0-windows.zip 31234567 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
+file linux PinglyMotion-v0.4.0-linux-x86_64.AppImage 98765432 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881

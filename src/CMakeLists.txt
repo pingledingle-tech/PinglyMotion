@@ -23,10 +23,15 @@ SET (PINGLYMOTION_CORE_SRC animation.cpp
               settings.cpp
               textsize.cpp
               translation.cpp
+              updateverify.cpp
               usersettings.cpp
               versionnumber.cpp)
+# Monocypher (thirdparty/monocypher, plain C, BSD-2-Clause or CC0): the Ed25519 check of signed updates
+ADD_LIBRARY (pinglymotion_monocypher STATIC ${CMAKE_SOURCE_DIR}/thirdparty/monocypher/monocypher.c
+                                            ${CMAKE_SOURCE_DIR}/thirdparty/monocypher/monocypher-ed25519.c)
+TARGET_INCLUDE_DIRECTORIES (pinglymotion_monocypher PUBLIC ${CMAKE_SOURCE_DIR}/thirdparty/monocypher)
 ADD_LIBRARY (pinglymotion_core STATIC ${PINGLYMOTION_CORE_SRC})
-TARGET_LINK_LIBRARIES (pinglymotion_core PUBLIC ${PINGLYMOTION_QT_LIBS})
+TARGET_LINK_LIBRARIES (pinglymotion_core PUBLIC ${PINGLYMOTION_QT_LIBS} pinglymotion_monocypher)
 # Script Lab Live (issue 292): the folder watch behind lab_watch and the panel
 TARGET_SOURCES (pinglymotion_core PRIVATE scriptlab/labwatcher.cpp)
 # Script Lab lane 1, job B: the folder is the object (one linkset per folder)

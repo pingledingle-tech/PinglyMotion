@@ -119,8 +119,8 @@ It can read and change the animation that is open.
 It can take pictures of the 3D view.
 It can save animations in the PinglyMotion folder.
 
-It can read scripts in the folders you allow.
-It never changes them.
+It can read scripts in the folders you allow, and save new ones there.
+It never changes scripts it did not make.
 
 Folders an AI may read scripts from: the PinglyMotion folder is always
 on the list. Add more with "Add folder..." in the AI Assistant window,

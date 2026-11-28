@@ -333,7 +333,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>It never changes them.</source>
+        <source>It never changes scripts it did not make.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -369,7 +369,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>It can read scripts in the folders you allow.</source>
+        <source>It can read scripts in the folders you allow, and save new ones there.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8370,6 +8370,102 @@ Try a BVH file for a person with arms and legs.</source>
     </message>
     <message>
         <source>The folder could not go to the bin. It stays in %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description is too large.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description is empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>line %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description is not in the expected format (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is not an update description of PinglyMotion.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description names the version twice.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description has no usable version number (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description names an unknown platform (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description names a platform twice (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description names too many files.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description has a file name that is not allowed (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description has a file size that is not allowed (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description has a checksum that is not allowed (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description has no version number.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description names no file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This build of PinglyMotion has no key to check updates with.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update has no usable signature.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update&apos;s signature is not valid. It may have been changed on the way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The version of this PinglyMotion is not known, so no update is installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update (version %1) is not newer than this PinglyMotion (version %2).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The update description of this file is not usable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The downloaded file cannot be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The downloaded file has the wrong size (%1 bytes, expected %2).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The downloaded file&apos;s checksum does not match. It may be damaged or changed.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

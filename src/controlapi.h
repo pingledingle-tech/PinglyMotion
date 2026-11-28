@@ -17,6 +17,7 @@
 #include <QImage>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QSet>
 #include <QString>
 #include <QVector3D>
 
@@ -181,6 +182,10 @@ class ControlApi
     QJsonObject labResult(const QJsonObject&);
     QJsonObject improveAnswer();
     QJsonObject labReplay(const QJsonObject&);
+    QJsonObject saveScript(const QJsonObject&);
+    // save_script: the path made safe (relative, no "..", no hidden or reserved names, at most
+    // LabWatcher::MAX_DEPTH folders, ending in .lsl); empty and an error when it is refused
+    static QString cleanScriptPath(const QString& path, QString& error);
 
     BVHNode* findJoint(const QString& name, QString& error);
     QStringList jointNames();
@@ -203,6 +208,11 @@ class ControlApi
     lsl::Session m_lslSession;     // after m_rlv: its world refers to m_rlv
     LabWatcher m_lab;
     QStringList m_aiReadFolders;
+    // WP-07: the files save_script made since the program started (absolute paths); only these
+    // may be replaced, and at most MAX_SAVED_SCRIPTS new ones are made
+    QSet<QString> m_savedScripts;
+    static constexpr int MAX_SAVED_SCRIPTS = 100;
+    static constexpr int MAX_SCRIPT_PATH_CHARS = 255;
     // job 23: lab_result's "improve" (the suggestions and reports read every script: made again only after a new folder run)
     QString m_improveKey;
     QJsonObject m_improveCache;
