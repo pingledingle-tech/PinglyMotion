@@ -57,9 +57,9 @@ namespace LabGuide
   // is taken in root; empty when none of the first 99 is free
   QString freeName(const QString& root, const QString& object);
 
-  // makes the example folder in root without touching anything that is there; returns its path, or
-  // empty with the reason in error
-  QString makeExampleFolder(const LabExample& example, const QString& root, QString* error);
+  // makes the example folder in root without touching anything that is there; its path, or the
+  // reason it was refused
+  LabBeginner::FolderResult makeExampleFolder(const LabExample& example, const QString& root);
 }
 
 class LabGuideView : public QDialog

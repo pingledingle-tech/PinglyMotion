@@ -66,8 +66,15 @@ class JointInfo
       QVector<PresetJoint> joints;
     };
 
-    // dir is the folder that holds joints.json; false and *error when it fails
-    bool load(const QString& dir=QStringLiteral("data/firestorm"),QString* error=nullptr);
+    // what load() answers: error is empty when it worked
+    struct Result
+    {
+      QString error;
+      bool ok() const { return error.isEmpty(); }
+    };
+
+    // dir is the folder that holds joints.json
+    Result load(const QString& dir=QStringLiteral("data/firestorm"));
 
     const QVector<Joint>& joints() const { return m_joints; }
     const QVector<HandPreset>& handPresets() const { return m_presets; }
@@ -84,7 +91,8 @@ class JointInfo
     QString mirrorOf(const QString& name) const;
 
   private:
-    bool loadPreset(const QString& path,HandPreset& preset,QString* error);
+    // the error for the user, empty when the preset was read
+    QString loadPreset(const QString& path,HandPreset& preset);
 
     QVector<Joint> m_joints;
     QVector<HandPreset> m_presets;

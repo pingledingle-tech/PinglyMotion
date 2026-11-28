@@ -292,30 +292,36 @@ QList<LabExample> ScriptLabPanel::moreExamples() const
 
 bool ScriptLabPanel::makeExampleProjectFrom(const QString& exampleFolder)
 {
-  QString error;
-  const LabExample example = exampleFolder.isEmpty() ? LabBeginner::firstExample(exampleObjectsFolder(), &error)
-                                                     : LabBeginner::readExample(exampleFolder, &error);
-  if (!example.isValid())
+  LabBeginner::ExampleResult found;
+  if (exampleFolder.isEmpty())
+    found = LabBeginner::firstExample(exampleObjectsFolder());
+  else
   {
-    m_refusal = tr("Error: %1").arg(error);
+    found.example = LabBeginner::readExample(exampleFolder);
+    if (!found.example.isValid()) found.error = tr("The example could not be read.");
+  }
+  if (!found.ok())
+  {
+    m_refusal = tr("Error: %1").arg(found.error);
     refreshLive();
     return false;
   }
-  const QString folder = LabBeginner::copyExample(example, scriptsRoot(), &error);
-  if (folder.isEmpty())
+  const LabBeginner::FolderResult copied = LabBeginner::copyExample(found.example, scriptsRoot());
+  if (!copied.ok())
   {
-    m_refusal = tr("Error: %1").arg(error);
+    m_refusal = tr("Error: %1").arg(copied.error);
     refreshLive();
     return false;
   }
+  const QString folder = copied.path;
   m_projectFolder = folder;
-  m_stepExample = example;
+  m_stepExample = found.example;
   m_doneSteps.clear();
   // the props first, so the colours of the first run find them by name
   if (m_hooks.showPropsTab) m_hooks.showPropsTab();
   if (m_hooks.addProp)
-    for (const LabExample::Prop& prop : example.props) m_hooks.addProp(prop);
-  const QList<LabExample::Entry> steps = example.steps();
+    for (const LabExample::Prop& prop : found.example.props) m_hooks.addProp(prop);
+  const QList<LabExample::Entry> steps = found.example.steps();
   for (int i = 0; i < steps.size(); ++i)
     if (steps.at(i).control == QLatin1String("Props") || steps.at(i).control == QLatin1String("Live scripts")) m_doneSteps.insert(i);
   m_stepsShown = true;
@@ -401,15 +407,14 @@ bool ScriptLabPanel::removeExampleProject(const std::function<void(QMessageBox*)
 
 bool ScriptLabPanel::makeNewFolder(const QString& name)
 {
-  QString error;
-  const QString folder = LabBeginner::makeFolder(scriptsRoot(), name, &error);
-  if (folder.isEmpty())
+  const LabBeginner::FolderResult made = LabBeginner::makeFolder(scriptsRoot(), name);
+  if (!made.ok())
   {
-    m_refusal = tr("Error: %1").arg(error);
+    m_refusal = tr("Error: %1").arg(made.error);
     refreshLive();
     return false;
   }
-  return watchFolder(folder);
+  return watchFolder(made.path);
 }
 
 void ScriptLabPanel::chooseNewFolder()
@@ -434,7 +439,7 @@ QAction* ScriptLabPanel::makeStepsAction(QObject* parent)
 void ScriptLabPanel::showSteps()
 {
   // no example made yet: the steps of the first example, whose Watch step makes the project
-  if (!m_stepExample.isValid()) m_stepExample = LabBeginner::firstExample(exampleObjectsFolder());
+  if (!m_stepExample.isValid()) m_stepExample = LabBeginner::firstExample(exampleObjectsFolder()).example;
   m_stepsShown = true;
   m_stepsAsked = true;   // asked for by name: shown in Expert mode too
   showPage(LivePage);

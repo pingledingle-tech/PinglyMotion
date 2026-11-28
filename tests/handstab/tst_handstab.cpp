@@ -178,8 +178,8 @@ class HandsTabTest : public QObject
 
 void HandsTabTest::initTestCase()
 {
-  QString error;
-  QVERIFY2(m_info.load(Constants::pinglyMotionDataPath() + QStringLiteral("/firestorm"), &error), qPrintable(error));
+  const JointInfo::Result loaded = m_info.load(Constants::pinglyMotionDataPath() + QStringLiteral("/firestorm"));
+  QVERIFY2(loaded.ok(), qPrintable(loaded.error));
   m_presets = HandPose::presets(m_info);
   QCOMPARE(m_presets.count(), 9);
 }

@@ -219,30 +219,33 @@ void TestScriptLabBeginner::makeFolderOnlyAdds()
 {
   QTemporaryDir dir;
   const QString root = dir.path() + "/Scripts";   // made when missing
-  QString error;
-  const QString made = LabBeginner::makeFolder(root, "My object", &error);
-  QCOMPARE(error, QString());
+  const LabBeginner::FolderResult first = LabBeginner::makeFolder(root, "My object");
+  QCOMPARE(first.error, QString());
+  const QString made = first.path;
   QCOMPARE(made, QDir::cleanPath(root + "/My object"));
   QVERIFY(QFileInfo(made).isDir());
   QVERIFY(writeFile(made + "/mine.lsl", "default {}\n"));
-  QCOMPARE(LabBeginner::makeFolder(root, "My object", &error), QString());
-  QCOMPARE(error, QString("A folder with this name is already there. Pick another name."));
+  LabBeginner::FolderResult refused = LabBeginner::makeFolder(root, "My object");
+  QCOMPARE(refused.path, QString());
+  QCOMPARE(refused.error, QString("A folder with this name is already there. Pick another name."));
   QCOMPARE(readFile(made + "/mine.lsl"), QString("default {}\n"));   // still there, unchanged
-  QCOMPARE(LabBeginner::makeFolder(root, "../Outside", &error), QString());
-  QCOMPARE(error, QString("Use only letters, digits, spaces, - and _ in the name."));
+  refused = LabBeginner::makeFolder(root, "../Outside");
+  QCOMPARE(refused.path, QString());
+  QCOMPARE(refused.error, QString("Use only letters, digits, spaces, - and _ in the name."));
   QVERIFY(!QFileInfo::exists(dir.path() + "/Outside"));
   // a path over 200 characters is refused
   const QString deep = dir.path() + "/" + QString(qMax(1, 190 - int(dir.path().size())), 'd');
-  QCOMPARE(LabBeginner::makeFolder(deep, "Long name here", &error), QString());
-  QCOMPARE(error, QString("The folder path would be too long. Use a shorter name."));
+  refused = LabBeginner::makeFolder(deep, "Long name here");
+  QCOMPARE(refused.path, QString());
+  QCOMPARE(refused.error, QString("The folder path would be too long. Use a shorter name."));
 }
 
 // the first example is First colour, with its prop and five steps (job E1's data)
 void TestScriptLabBeginner::readFirstExample()
 {
-  QString error;
-  const LabExample example = LabBeginner::firstExample(examplesDir(), &error);
-  QCOMPARE(error, QString());
+  const LabBeginner::ExampleResult found = LabBeginner::firstExample(examplesDir());
+  QCOMPARE(found.error, QString());
+  const LabExample example = found.example;
   QCOMPARE(example.object, QString("First_colour"));
   QCOMPARE(example.title, QString("First colour"));
   QCOMPARE(example.order, 0);
@@ -259,29 +262,31 @@ void TestScriptLabBeginner::readFirstExample()
   QCOMPARE(controls, QStringList({"Props", "Props", "Live scripts", "Watch folder...", "Show effects in 3D view"}));
   QCOMPARE(example.texts("see"), QStringList({"The box turns red. The log says: Box 0 is red now."}));
   QTemporaryDir empty;
-  QVERIFY(!LabBeginner::firstExample(empty.path(), &error).isValid());
-  QCOMPARE(error, QString("The example objects are not next to the program."));
+  const LabBeginner::ExampleResult none = LabBeginner::firstExample(empty.path());
+  QVERIFY(!none.example.isValid());
+  QCOMPARE(none.error, QString("The example objects are not next to the program."));
 }
 
 // the copy holds the scripts and example.json; a second copy opens the first as it is
 void TestScriptLabBeginner::copyExampleNeverOverwrites()
 {
   QTemporaryDir dir;
-  const LabExample example = LabBeginner::firstExample(examplesDir());
-  QString error;
-  const QString copy = LabBeginner::copyExample(example, dir.path(), &error);
-  QCOMPARE(error, QString());
+  const LabExample example = LabBeginner::firstExample(examplesDir()).example;
+  const LabBeginner::FolderResult made = LabBeginner::copyExample(example, dir.path());
+  QCOMPARE(made.error, QString());
+  const QString copy = made.path;
   QCOMPARE(copy, QDir::cleanPath(dir.path() + "/First_colour"));
   QCOMPARE(readFile(copy + "/Box 0/colour.lsl"), readFile(examplesDir() + "/First_colour/Box 0/colour.lsl"));
   QVERIFY(QFileInfo::exists(copy + "/example.json"));
   QVERIFY(writeFile(copy + "/Box 0/colour.lsl", "// my change\n"));
-  QCOMPARE(LabBeginner::copyExample(example, dir.path(), &error), copy);
+  QCOMPARE(LabBeginner::copyExample(example, dir.path()).path, copy);
   QCOMPARE(readFile(copy + "/Box 0/colour.lsl"), QString("// my change\n"));   // kept, never overwritten
   // a file (not a folder) in the way: refused, nothing changed
   QTemporaryDir other;
   QVERIFY(writeFile(other.path() + "/First_colour", "x"));
-  QCOMPARE(LabBeginner::copyExample(example, other.path(), &error), QString());
-  QCOMPARE(error, QString("A folder with this name is already there. Pick another name."));
+  const LabBeginner::FolderResult blocked = LabBeginner::copyExample(example, other.path());
+  QCOMPARE(blocked.path, QString());
+  QCOMPARE(blocked.error, QString("A folder with this name is already there. Pick another name."));
   QCOMPARE(readFile(other.path() + "/First_colour"), QString("x"));
 }
 

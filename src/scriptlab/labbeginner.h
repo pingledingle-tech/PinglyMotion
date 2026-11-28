@@ -78,10 +78,27 @@ namespace LabBeginner
   constexpr int MaxPathLength = 200;
   constexpr int MaxCopiedFiles = 64;
 
-  // reads <folder>/example.json; an invalid example and the reason when it cannot be read
-  LabExample readExample(const QString& folder, QString* error = nullptr);
+  // reads <folder>/example.json; an invalid example (isValid() is false) when it cannot be read
+  LabExample readExample(const QString& folder);
+
+  // what firstExample() answers: the example, or why there is none (error is empty when it worked)
+  struct ExampleResult
+  {
+    LabExample example;
+    QString error;
+    bool ok() const { return error.isEmpty(); }
+  };
   // the example with the lowest "order" in a folder of examples (examples/objects)
-  LabExample firstExample(const QString& objectsFolder, QString* error = nullptr);
+  ExampleResult firstExample(const QString& objectsFolder);
+
+  // what makeFolder() and copyExample() answer: the folder's path, or why it was refused
+  // (error is empty when it worked)
+  struct FolderResult
+  {
+    QString path;
+    QString error;
+    bool ok() const { return error.isEmpty(); }
+  };
 
   // WP-01 C3: every example with props in these folders of examples (examples/objects and
   // examples/scriptlab next to the program), the example toys: sorted by order, then by name.
@@ -97,13 +114,12 @@ namespace LabBeginner
 
   // "" when the name may be used for a new folder; otherwise why not, in plain words
   QString checkFolderName(const QString& name);
-  // makes <root>/<name> (and root itself when missing); "" and the reason when refused.
+  // makes <root>/<name> (and root itself when missing); the reason when refused.
   // An existing folder is refused: nothing is ever written into it.
-  QString makeFolder(const QString& root, const QString& name, QString* error = nullptr);
+  FolderResult makeFolder(const QString& root, const QString& name);
   // copies the example's scripts, notecards and example.json to <root>/<object>; when that
-  // folder is there already it is used as it is (nothing is overwritten). "" and the reason
-  // when refused.
-  QString copyExample(const LabExample& example, const QString& root, QString* error = nullptr);
+  // folder is there already it is used as it is (nothing is overwritten). The reason when refused.
+  FolderResult copyExample(const LabExample& example, const QString& root);
 
   // a word a beginner may not know, with its one-line meaning
   struct Tip
