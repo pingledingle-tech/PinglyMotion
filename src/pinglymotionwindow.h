@@ -541,6 +541,14 @@ class PinglyMotionWindow : public QMainWindow
     void setupPropEditing();
     // the Selected prop page shows the picked prop, or the empty card
     void showSelectedProp();
+    // WP-01 Part C (pinglymotionwindowprops.cpp): Delete removes the picked prop, the 3D view's
+    // Script Lab controls follow the Animate / Script side, Examples in the Library, More examples
+    // and File > Open folder in Script Lab. Called once the Script Lab, the Library and the side
+    // switch exist.
+    void connectPropsAndExamples();
+    // deletes the picked prop; asks first when a Script Lab script uses it (src/propdelete.h).
+    // False when nothing was deleted.
+    bool deletePickedProp();
     // one Undo step that puts the prop with this id back to `before` (Redo: `after`)
     void recordPropStep(unsigned int propId, const PropEdit::State& before, const PropEdit::State& after);
     void applyPropStep(unsigned int propId, const PropEdit::State& state);

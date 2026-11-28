@@ -69,6 +69,7 @@ class ScriptLabController : public QObject
       std::function<void(Prop*)> selectProp;            // the window's own prop selection
       std::function<void()> showPropsTab;               // shows Props in the Joints panel
       std::function<void(const Prop*)> propMoved;       // a prop the Script Lab moved (the selected prop's spins follow)
+      std::function<void(const QString&)> propRemoved;  // WP-01 C4: a prop the Script Lab took out (the prop list follows)
       std::function<void()> redraw;                     // the 3D view draws again
     };
 

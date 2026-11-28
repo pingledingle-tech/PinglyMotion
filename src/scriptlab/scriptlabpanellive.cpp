@@ -159,6 +159,11 @@ void ScriptLabPanel::buildLivePage()
   m_watch->setMinimumHeight(ControlLarge);
   m_watch->setIconSize(QSize(20, 20));
   m_watch->setToolTip(tr("Choose the folder with your .lsl scripts. Each time you save one, it is checked and run again here."));
+  // WP-01 C3: the other example toys, listed in the Library under Examples
+  m_moreExamplesEmpty = new QPushButton(tr("More examples..."), m_liveEmpty);
+  m_moreExamplesEmpty->setObjectName("scriptLabMoreExamplesEmpty");
+  m_moreExamplesEmpty->setMinimumHeight(ControlLarge);
+  m_moreExamplesEmpty->setToolTip(tr("Shows every example toy with props in the Library, under Examples. Pick one and press Make this example."));
   m_example = new QPushButton(tr("Try the example scripts"), m_liveEmpty);
   m_example->setObjectName("scriptLabTryExamples");
   m_example->setMinimumHeight(ControlLarge);
@@ -168,10 +173,12 @@ void ScriptLabPanel::buildLivePage()
   emptyButtons->setObjectName("scriptLabLiveEmptyButtons");
   FlowLayout* emptyFlow = new FlowLayout(emptyButtons, SpacingS);
   m_makeExample->setParent(emptyButtons);
+  m_moreExamplesEmpty->setParent(emptyButtons);
   m_watch->setParent(emptyButtons);
   m_newFolder->setParent(emptyButtons);
   m_example->setParent(emptyButtons);
   emptyFlow->addWidget(m_makeExample);
+  emptyFlow->addWidget(m_moreExamplesEmpty);
   emptyFlow->addWidget(m_watch);
   emptyFlow->addWidget(m_newFolder);
   emptyFlow->addWidget(m_example);
@@ -198,6 +205,28 @@ void ScriptLabPanel::buildLivePage()
   folderRow->addWidget(m_liveFolder, 1);
   folderRow->addWidget(m_unwatch);
   layout->addLayout(folderRow);
+
+  // WP-01 C3 to C5: open another whole folder, find more examples, and remove the example project
+  // (the project owner's beta.2 test). A row that wraps in a narrow docked panel.
+  m_liveFolderButtons = new QWidget(page);
+  m_liveFolderButtons->setObjectName("scriptLabLiveFolderButtons");
+  FlowLayout* folderFlow = new FlowLayout(m_liveFolderButtons, SpacingS);
+  m_openFolder = new QPushButton(tr("Open folder..."), m_liveFolderButtons);
+  m_openFolder->setObjectName("scriptLabOpenFolder");
+  m_openFolder->setMinimumHeight(ControlHeight);
+  m_openFolder->setToolTip(tr("Open another folder of scripts. Its sub-folders are the parts of one object; all of it is watched."));
+  m_moreExamples = new QPushButton(tr("More examples..."), m_liveFolderButtons);
+  m_moreExamples->setObjectName("scriptLabMoreExamples");
+  m_moreExamples->setMinimumHeight(ControlHeight);
+  m_moreExamples->setToolTip(m_moreExamplesEmpty->toolTip());
+  m_removeExample = new QPushButton(tr("Remove example project"), m_liveFolderButtons);
+  m_removeExample->setObjectName("scriptLabRemoveExample");
+  m_removeExample->setMinimumHeight(ControlHeight);
+  m_removeExample->setToolTip(tr("Stops watching the example project, takes its props out of the scene and moves its folder to the bin. Asks first."));
+  folderFlow->addWidget(m_openFolder);
+  folderFlow->addWidget(m_moreExamples);
+  folderFlow->addWidget(m_removeExample);
+  layout->addWidget(m_liveFolderButtons);
 
   // what happened last, in words (colour and icon only back it up): the mockup's status line,
   // a box in the tone's colour with a circle-check or circle-x icon and the word in bold
@@ -505,6 +534,10 @@ void ScriptLabPanel::buildLivePage()
   m_pages[LivePage]->installEventFilter(this);
 
   connect(m_watch, &QPushButton::clicked, this, &ScriptLabPanel::chooseFolder);
+  connect(m_openFolder, &QPushButton::clicked, this, &ScriptLabPanel::chooseFolder);
+  connect(m_moreExamples, &QPushButton::clicked, this, &ScriptLabPanel::moreExamplesRequested);
+  connect(m_moreExamplesEmpty, &QPushButton::clicked, this, &ScriptLabPanel::moreExamplesRequested);
+  connect(m_removeExample, &QPushButton::clicked, this, [this]() { removeExampleProject(); });
   connect(m_makeExample, &QPushButton::clicked, this, &ScriptLabPanel::makeExampleProject);
   connect(m_newFolder, &QPushButton::clicked, this, &ScriptLabPanel::chooseNewFolder);
   connect(m_example, &QPushButton::clicked, this, &ScriptLabPanel::tryExampleScripts);
@@ -516,12 +549,16 @@ void ScriptLabPanel::buildLivePage()
   connect(m_problems, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) { showProblem(m_problems->row(item)); });
   m_runLog->viewport()->installEventFilter(this);
 
-  setTabOrder(m_makeExample, m_watch);
+  setTabOrder(m_makeExample, m_moreExamplesEmpty);
+  setTabOrder(m_moreExamplesEmpty, m_watch);
   setTabOrder(m_watch, m_newFolder);
   setTabOrder(m_newFolder, m_example);
   setTabOrder(m_example, m_liveFolder);
   setTabOrder(m_liveFolder, m_unwatch);
-  setTabOrder(m_unwatch, m_runAgain);
+  setTabOrder(m_unwatch, m_openFolder);
+  setTabOrder(m_openFolder, m_moreExamples);
+  setTabOrder(m_moreExamples, m_removeExample);
+  setTabOrder(m_removeExample, m_runAgain);
   setTabOrder(m_runAgain, m_openEditor);
   setTabOrder(m_openEditor, m_effectsBox);
   setTabOrder(m_effectsBox, m_treeSection->header());
@@ -919,8 +956,11 @@ void ScriptLabPanel::refreshLive()
   m_newFolder->setToolTip(tr("Makes an empty folder for your scripts and watches it.") + QLatin1Char(' ')
                           + QDir::toNativeSeparators(scriptsRoot()));
   for (QWidget* w : QList<QWidget*>{m_liveFolderLabel, m_liveFolder, m_unwatch, m_runAgain, m_openEditor,
-                                    m_problemsSection, m_logSection, m_liveRestrictionsSection})
+                                    m_problemsSection, m_logSection, m_liveRestrictionsSection, m_openFolder, m_moreExamples})
     w->setVisible(watching);
+  // WP-01 C4: an example project can be removed while it is open, watched or not
+  m_removeExample->setVisible(!m_projectFolder.isEmpty());
+  m_liveFolderButtons->setVisible(watching || !m_projectFolder.isEmpty());
   updateWorldParts();
 
   // the folder as one object (lane 1 job D): the tree, and the script picked in it

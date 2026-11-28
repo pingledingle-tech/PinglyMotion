@@ -588,6 +588,18 @@ The project owner's beta.2 test (28 November 2026): Script Lab got very tall wit
 - **Expert mode** hides the example's steps; Help > Script Lab steps shows them.
 - For the combined taste round (look, not blocking): how the sub-tab list feels next to the part, and whether Pop out in each part's header is easy to find.
 
+## 6x-3. Props, 3D controls and examples (built, WP-01 Part C, 28 November 2026)
+
+The project owner's beta.2 test (28 November 2026), approved with WP-01 («kjør WP1», 14:07); the camera answer «ja og de andre edit controllene i fs» (14:10) and the blink answer «Ja» (14:51). Details: [SCRIPT_LAB.md](SCRIPT_LAB.md), "Props, 3D controls and examples (WP-01 Part C)".
+
+- **Delete** (or Backspace) in the 3D view removes the picked prop, as in Second Life's build tool; Delete prop in the Props panel does the same. A prop that is a part of the object Script Lab watches first asks "Delete <name>?" with **Delete prop** (danger button) and **Cancel** (default and Esc); nothing goes until Delete prop is pressed. The status line says "<name> deleted." or "<name> kept. Nothing was deleted."
+- **Script Lab uses Second Life (Firestorm) controls.** On the Script side the 3D view follows the Second Life habit whatever camera habit is chosen: Alt + drag looks around (sideways) and zooms (up or down), Ctrl + Alt + drag orbits, Ctrl + Alt + Shift + drag pans, Alt + click focuses; a picked prop takes Ctrl for Turn and Ctrl+Shift for Size, the arrow keys move it and Delete removes it. On the Animate side the chosen habit again. The behaviour is ported from Firestorm's public documentation, no Firestorm code. The status line says so when the Script side opens.
+- **A clicked prop blinks briefly**: twice in `accent_text` (120 ms on, 100 ms off), on both sides.
+- **Examples in the Library**: a last choice **Examples** after the kinds of move lists every example toy with props (examples/objects and examples/scriptlab, now seven), with its words, its props and whether every step works now; **Make this example** copies it, watches it in Script Lab and puts its props in the scene.
+- **Script Lab: More examples... and Remove example project.** More examples... (in the empty state and under the watched folder) opens the Library on Examples. Remove example project (a danger button, shown while an example project is open) asks first, then stops watching it, takes its props out of the scene, closes its steps and moves its folder to the system's bin, where it can be brought back.
+- **Open a whole folder**: File > **Open folder in Script Lab...** and **Open folder...** under the watched folder choose another folder; it is watched whole, its sub-folders the parts of one object (as Watch folder... does).
+- For the combined taste round (feel, not blocking): the Firestorm controls in Script Lab and how the blink looks.
+
 ## 6y. New UX direction, part C: helper mode (built, job UX-C, 24 November 2026)
 
 The project owner, 24 November 2026, 13:26: «Fiks dette og legg i køer» (the new direction; [DECISIONS.md](DECISIONS.md), "Helper mode"). One switch at the top: off is a clean tool, on is one helper beside the tool with tips and lessons that point at the real control.

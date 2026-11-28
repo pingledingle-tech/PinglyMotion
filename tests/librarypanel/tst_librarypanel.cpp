@@ -466,7 +466,10 @@ class TestLibraryPanel : public QObject
       QCOMPARE(panel->kind(), QStringLiteral("walk"));
       QCOMPARE(panel->kindButton("walk")->focusPolicy(), Qt::StrongFocus);
       QCOMPARE(panel->kindButton("")->focusPolicy(), Qt::ClickFocus);
+      // End goes to the last choice: Examples (WP-01 C3), one Left back to Wave
       QTest::keyClick(panel->kindButton("walk"), Qt::Key_End);
+      QCOMPARE(panel->kind(), QStringLiteral("examples"));
+      QTest::keyClick(panel->kindButton("examples"), Qt::Key_Left);
       QCOMPARE(panel->kind(), QStringLiteral("wave"));
       QTest::keyClick(panel->kindButton("wave"), Qt::Key_Home);
       QCOMPARE(panel->kind(), QString());
@@ -594,6 +597,80 @@ class TestLibraryPanel : public QObject
     }
 
     // colours only from the theme tokens: no colour written by hand in the panel's files
+    // WP-01 C3 (the project owner, beta.2: "Examples in Library should show all RLV toys with props
+    // too"): Examples lists every example toy with props from examples/objects and examples/scriptlab
+    void examplesListEveryToyWithProps()
+    {
+      const QString examples = QStringLiteral(PINGLYMOTION_SOURCE_DIR "/examples");
+      LibraryPanel panel;
+      QVERIFY(panel.setLibraryFolder(Library));
+      // without example folders: the choice is there, with 0
+      QCOMPARE(panel.examplesButton()->text(), QStringLiteral("Examples  0"));
+      panel.setExampleFolders({examples + QStringLiteral("/objects"), examples + QStringLiteral("/scriptlab")});
+      // the expected list, read from the example files themselves: every example.json with props
+      QStringList expected;
+      QList<QPair<int, QString>> found;
+      for (const QString& parent : {QStringLiteral("objects"), QStringLiteral("scriptlab")})
+      {
+        QDir dir(examples + QLatin1Char('/') + parent);
+        for (const QString& name : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name))
+        {
+          const LabExample e = LabBeginner::readExample(dir.filePath(name));
+          if (e.isValid() && !e.props.isEmpty()) found << qMakePair(e.order, e.object);
+        }
+      }
+      std::sort(found.begin(), found.end());
+      for (const auto& f : found) expected << QStringLiteral("example:") + f.second;
+      QCOMPARE(expected.size(), 7);   // First colour, Button HUD, Gear set, Timed lock, RLV relay, Work system, Cuff set
+      QCOMPARE(panel.examplesButton()->text(), QStringLiteral("Examples  7"));
+      QCOMPARE(panel.examplesButton()->accessibleName(), QStringLiteral("Examples: 7 example toys with props"));
+      QCOMPARE(panel.kindButton("examples"), panel.examplesButton());
+      QTest::mouseClick(panel.examplesButton(), Qt::LeftButton);
+      QVERIFY(panel.examplesShown());
+      QVERIFY(panel.examplesButton()->isChecked());
+      QCOMPARE(panel.shownClipIds(), expected);
+      QCOMPARE(panel.shownClipIds().first(), QStringLiteral("example:First_colour"));
+      QCOMPARE(panel.shownClipIds().last(), QStringLiteral("example:cuffs"));
+      QCOMPARE(panel.countLabel()->text(), QStringLiteral("7 example toys"));
+      QCOMPARE(panel.list()->accessibleName(), QStringLiteral("Example toys"));
+      QCOMPARE(panel.list()->item(0)->data(Qt::UserRole + 1).toString(), QStringLiteral("1 props · works now"));
+      // the first is picked: its words, its props, no preview, Make this example
+      QCOMPARE(panel.selectedClipId(), QStringLiteral("example:First_colour"));
+      QCOMPARE(panel.nameLabel()->text(), QStringLiteral("First colour"));
+      QCOMPARE(panel.useButton()->text(), QStringLiteral("Make this example"));
+      QVERIFY(panel.useButton()->isEnabled());
+      QVERIFY(panel.previewButton()->isHidden());
+      QVERIFY(panel.preview()->isHidden());
+      QVERIFY(panel.factValue(2)->isHidden());
+      // the cuff set: ten props
+      QVERIFY(panel.selectClip(QStringLiteral("example:cuffs")));
+      QCOMPARE(panel.nameLabel()->text(), QStringLiteral("Cuff set with chains"));
+      QVERIFY(panel.factValue(0)->text().startsWith(QStringLiteral("10: Root, ")));
+      QCOMPARE(panel.factValue(1)->text(), QStringLiteral("Yes. Every step works in the program today."));
+      // Make this example asks the window for exactly that folder
+      QSignalSpy made(&panel, &LibraryPanel::exampleRequested);
+      QSignalSpy used(&panel, &LibraryPanel::useRequested);
+      QTest::mouseClick(panel.useButton(), Qt::LeftButton);
+      QCOMPARE(made.size(), 1);
+      QCOMPARE(QDir::cleanPath(made.at(0).at(0).toString()), QDir::cleanPath(examples + QStringLiteral("/scriptlab/cuffs")));
+      QCOMPARE(used.size(), 0);
+      // the search works on the toys too
+      panel.setSearchText(QStringLiteral("gear"));
+      QCOMPARE(panel.shownClipIds(), QStringList{QStringLiteral("example:Gear_set")});
+      QCOMPARE(panel.countLabel()->text(), QStringLiteral("1 of 7 example toys"));
+      panel.setSearchText(QStringLiteral("collar"));   // a prop's name
+      QCOMPARE(panel.shownClipIds(), QStringList{QStringLiteral("example:Gear_set")});
+      panel.setSearchText(QString());
+      // back to the moves: the clip, its preview and Use this come back
+      panel.setKind(QString());
+      QCOMPARE(panel.shownClipIds().size(), 106);
+      QVERIFY(!panel.selectedClipId().startsWith(QStringLiteral("example:")));
+      QCOMPARE(panel.useButton()->text(), QStringLiteral("Use this"));
+      QVERIFY(!panel.previewButton()->isHidden());
+      QVERIFY(!panel.factValue(2)->isHidden());
+      QCOMPARE(panel.list()->accessibleName(), QStringLiteral("Clips"));
+    }
+
     void noHardCodedColours()
     {
       const QRegularExpression hexColour(QStringLiteral("#[0-9A-Fa-f]{3,8}\\b"));

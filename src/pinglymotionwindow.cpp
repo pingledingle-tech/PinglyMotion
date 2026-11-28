@@ -665,8 +665,11 @@ PinglyMotionWindow::PinglyMotionWindow() :
       if(scene->propManager()->getSelectedPropId()==prop->id()) updatePropSpins(prop->position(),prop->rotation(),prop->scale());
     };
     hooks.redraw=[this]() { ui->animationView->update(); };
+    hooks.propRemoved=[this](const QString& name) { onDeleteProp(name); };
     m_scriptLab->connectScene(scene,meshes,hooks);
   }
+  // WP-01 Part C: Delete on a prop, Script Lab's 3D controls, Examples and Open folder
+  connectPropsAndExamples();
 
   // status bar (#88): "Tips on" switch, remote control and Aurora link, left to right;
   // messages still show on the left

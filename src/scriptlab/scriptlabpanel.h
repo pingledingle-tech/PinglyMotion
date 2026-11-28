@@ -86,6 +86,7 @@
 
 
 class QAbstractButton;
+class QMessageBox;
 class QAction;
 class QToolButton;
 class QBoxLayout;
@@ -237,6 +238,9 @@ class ScriptLabPanel : public QWidget
     // (LabPrimProps::moved). Turning the effects off, a run without moves or Stop watching puts the
     // props back where they stood.
     bool primPropsShown() const;
+    // WP-01 C1: true when a prop of this name is a part (prim) of the object Script Lab watches while
+    // its props are shown: deleting it asks first (src/propdelete.h)
+    bool propUsedByScript(const QString& name) const;
     // the moves of the last run that the props show (empty while primPropsShown() is false)
     QList<LabPrimProps::Move> primMoves() const { return m_primMoves; }
     // a click on the prop of that name, as the 3D view sends it: a touch to the scripts in that prim
@@ -316,12 +320,37 @@ class ScriptLabPanel : public QWidget
       // puts the prop of that name at a place; false when there is no such prop
       std::function<bool(const QString&, LabExample::Prop&)> propPlace;
       std::function<bool(const LabExample::Prop&)> placeProp;
+      // WP-01 C4: takes the prop of that name out of the scene; false when there is none
+      std::function<bool(const QString&)> removeProp;
     };
     void setSceneHooks(const SceneHooks& hooks) { m_hooks = hooks; refreshSteps(); }
     // "Make example project": copies the first example of exampleObjectsFolder() to scriptsRoot()
     // (an earlier copy is used as it is), puts its props in the scene, watches it, shows the effects,
     // the Live page and the steps. False when refused (the status line says why).
     bool makeExampleProject();
+    // WP-01 C3: the same for the example in this folder (one of moreExamples(), from the Library's
+    // Examples); an empty folder is the first example. False when refused (the status line says why).
+    bool makeExampleProjectFrom(const QString& exampleFolder);
+    // WP-01 C3: every example toy with props next to the program (examples/objects and
+    // examples/scriptlab), in order: what the Library lists under Examples
+    QList<LabExample> moreExamples() const;
+    // WP-01 C4: "Remove example project", shown while an example project is open: asks first, then
+    // stops watching it, takes its props out of the scene, closes its steps and moves its folder to
+    // the system's bin (it can be brought back from there). True when it was removed; Cancel keeps
+    // everything. The tests press the question's button through `show` instead of exec().
+    bool removeExampleProject(const std::function<void(QMessageBox*)>& show = {});
+    // the question before it: Remove (a danger button) and Cancel (default and Esc). Object names
+    // scriptLabRemoveExampleBox, scriptLabRemoveExampleConfirm, scriptLabRemoveExampleCancel
+    QMessageBox* removeExampleBox(const QString& title);
+    QPushButton* removeExampleButton() const { return m_removeExample; }
+    // WP-01 C3: "More examples..." asks the window to show the Library's Examples
+    QPushButton* moreExamplesButton() const { return m_moreExamples; }
+    QPushButton* moreExamplesEmptyButton() const { return m_moreExamplesEmpty; }
+    // WP-01 C5: "Open folder..." on the Live page while a folder is watched (Watch folder... before):
+    // a whole folder of scripts, with its sub-folders as the parts of one object
+    QPushButton* openFolderButton() const { return m_openFolder; }
+    // the folder dialog of Watch folder... and Open folder... (also File > Open folder in Script Lab)
+    void chooseFolder();
     // "New folder": makes scriptsRoot()/<name> and watches it; false when refused (the status line says why)
     bool makeNewFolder(const QString& name);
     // the examples "Make example project" copies from (examples/objects next to the program)
@@ -540,6 +569,8 @@ class ScriptLabPanel : public QWidget
     void propTintsChanged();
     // chains() changed (job A4, part 2)
     void chainsChanged();
+    // WP-01 C3: More examples... was pressed: the window opens the Library on Examples
+    void moreExamplesRequested();
 
   public slots:
     // reads the state again (connected to RlvState::changed)
@@ -586,7 +617,6 @@ class ScriptLabPanel : public QWidget
     void appendLog(const QString& line);
     void applyStyle();
     void buildLivePage();
-    void chooseFolder();
     bool watchWith(const QString& folder, const QJsonObject& options);
     void openInEditor();
     void showProblem(int index);
@@ -833,6 +863,11 @@ class ScriptLabPanel : public QWidget
     LabStepCard* m_stepCard = nullptr;
     QPushButton* m_makeExample = nullptr;
     QPushButton* m_newFolder = nullptr;
+    QPushButton* m_removeExample = nullptr;
+    QPushButton* m_moreExamples = nullptr;
+    QPushButton* m_moreExamplesEmpty = nullptr;
+    QPushButton* m_openFolder = nullptr;
+    QWidget* m_liveFolderButtons = nullptr;
     QLabel* m_treeLine = nullptr;
     QCheckBox* m_followBox = nullptr;
     bool m_sideBySide = false;
