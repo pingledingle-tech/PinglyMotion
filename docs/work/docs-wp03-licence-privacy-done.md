@@ -1,5 +1,5 @@
 Branch: docs/wp03-licence-privacy-done
-Status: active
+Status: done
 Pull request: #542
 Files:
 - docs/packages/WP-03-audit-release-cleanup.md
