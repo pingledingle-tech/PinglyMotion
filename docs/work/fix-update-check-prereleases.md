@@ -1,6 +1,6 @@
 Branch: fix/update-check-prereleases
 Status: active
-Pull request: pending
+Pull request: #557
 Files:
 - src/releaseinfo.*
 - src/updatechecker.*
