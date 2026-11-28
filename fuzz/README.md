@@ -76,6 +76,12 @@ Time per target:
 - every night on `main` and before every release: 10 minutes (600 seconds)
 - a manual run on a branch: 2 minutes (120 seconds) by default. Give the optional `seconds` input for a longer run: Actions > Fuzz > Run workflow, or `gh api -X POST repos/pingledingle-tech/PinglyMotion/actions/workflows/fuzz.yml/dispatches -f ref=<branch> -f inputs[seconds]=600`
 
+Every input has a limit of 30 seconds and 2 GB of memory (`-timeout=30 -rss_limit_mb=2048`): a hang or a memory blow-up fails the run and the input is attached like a crash file.
+
+Collected inputs: after each target the inputs it found are minimized (`-merge=1`) and saved in the Actions cache (`fuzz-corpus-<target>-<run id>`); the next run of the same target starts from the newest saved set plus the start files in `fuzz/corpus/`. So the nightly runs add up instead of starting from nothing every time. The cache is not part of the repository. An input that found a crash still goes into `fuzz/corpus/` by hand (see below).
+
+`fuzz_anim` also converts every accepted `.anim` file onto the program's skeleton (`AnimImportConvert::convert`, what File > Import does) and checks the result (rules of a parsed animation, loop points inside the frames). Near-limit start files are in the corpora already (the generated edge files of `tests/data/generated/`): frame time at and beyond both ends of the allowed range, more frames than allowed, 216 and 217 joints in `.anim`, and loop points at the ends.
+
 It does not run on pull requests; after changing a parser or the control commands, start it on the branch. It is not a required check. A crash makes the run red, and the crash file is attached to the run as `fuzz-crashes-<target>`.
 
 A new target needs a line in the matrix of `.github/workflows/fuzz.yml` (and in the build and pack steps there).

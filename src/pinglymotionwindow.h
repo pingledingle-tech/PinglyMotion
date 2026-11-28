@@ -581,8 +581,7 @@ class PinglyMotionWindow : public QMainWindow
 
     QScopedPointer<Ui::PinglyMotionWindow> ui;
 
-    // TODO Temporary pointer while logic is moved around.
-    //  Eventually, PinglyMotion should own PinglyMotionWindow
+    // the prop commands (new, select, move, delete); owned by the window, works on `scene` below
     QScopedPointer<PinglyMotion> m_pinglyMotion;
 
     Scene* scene;
