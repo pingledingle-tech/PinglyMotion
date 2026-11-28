@@ -199,6 +199,22 @@ AiConnectDialog::AiConnectDialog(bool running, QWidget* parent) :
          tr("There is a new secret key each time you turn it on."),
          tr("Requests from web pages are refused."),
          tr("Turn off locks every AI out and deletes the key.")), QStringLiteral("aiSafety")));
+  // What an AI can see and do (texts AI-01 to AI-07 in docs/TEACHING.md, approved by the project owner)
+  outer->addWidget(sectionLabel(this, tr("What an AI can see and do")));
+  outer->addWidget(textLabel(this, QStringLiteral("<p>%1<br>%2</p><p>%3<br>%4</p><p>%5<br>%6</p><p>%7<br>%8</p><p>%9</p><p>%10<br>%11</p><p>%12<br>%13</p>")
+    .arg(tr("When it is on, an AI app on this PC can help."),
+         tr("It can read and change the animation that is open."),
+         tr("It can take pictures of the 3D view."),
+         tr("It can save files in the PinglyMotion folder."),
+         tr("It can read scripts in a folder it names."),
+         tr("It never changes them."),
+         tr("Your AI app may send what it sees to its company."),
+         tr("That company's privacy rules apply."),
+         tr("PinglyMotion itself sends nothing to any AI company."))
+    .arg(tr("The status bar shows which AI is connected."),
+         tr("The name comes from the AI app itself."),
+         tr("PinglyMotion only goes online to look for updates."),
+         tr("Turn that off in Help, About.")), QStringLiteral("aiNotice")));
   outer->addWidget(captionLabel(this, tr("It has been through a security review and is tested automatically on every change: %1.")
     .arg(link(AiAssistant::securityReportUrl(), tr("security report"))), QStringLiteral("aiSecurityReview")));
   outer->addStretch(1);

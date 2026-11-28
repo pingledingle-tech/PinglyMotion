@@ -71,6 +71,15 @@ def check_mcp_folder():
                  "It has been through a security review and is tested automatically on every\nchange"):
         assert line in readme, line
     assert "Options" not in readme
+    # the notice of what an AI can see and do: the texts AI-01 to AI-08 in docs/TEACHING.md, approved by the owner,
+    # are in the README exactly (a line break in a text is a line break here)
+    teaching = read("docs/TEACHING.md").decode("utf-8")
+    notice_rows = [row.split(" | ") for row in teaching.splitlines() if row.startswith("| AI-0")]
+    assert len(notice_rows) == 8, notice_rows
+    for row in notice_rows:
+        assert row[4].startswith("approved by the owner"), row
+        assert row[3].replace("<br>", "\n") in readme, row[3]
+    assert "What an AI can see and do" in readme
     source = read("src/aiassistant.cpp").decode("utf-8")
     urls = re.findall(r'QStringLiteral\("(https://[^"]+)"\)', source)
     assert len(urls) == 4, urls
