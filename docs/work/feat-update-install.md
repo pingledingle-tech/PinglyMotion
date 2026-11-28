@@ -1,6 +1,6 @@
 Branch: feat/update-install
 Status: active
-Pull request: pending
+Pull request: #563
 Files:
 - src/updateinstall.*
 - src/updateinstaller.*
