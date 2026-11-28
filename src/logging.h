@@ -29,5 +29,7 @@ PINGLYMOTION_LOG_CATEGORY(lcAnimation, "pinglymotion.animation")
 PINGLYMOTION_LOG_CATEGORY(lcView, "pinglymotion.view")
 // the control commands
 PINGLYMOTION_LOG_CATEGORY(lcControl, "pinglymotion.control")
+// the update check and signed updates
+PINGLYMOTION_LOG_CATEGORY(lcUpdate, "pinglymotion.update")
 
 #endif

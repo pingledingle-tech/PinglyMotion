@@ -24,12 +24,16 @@
 #include <QMessageBox>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QProgressDialog>
+#include <QPushButton>
 #include <QScopedPointer>
 
 #include "constants.h"
 #include "releaseinfo.h"
 
 #include "settings.h"
+#include "updateinstall.h"
+#include "updateinstaller.h"
 #include "updatenotificationdialog.h"
 #include "updatersettings.h"
 #include "updateverify.h"
@@ -94,6 +98,12 @@ UpdateChecker::UpdateChecker(QObject* parent, QWidget* parentWidget) :
   readNews();
 
   connect(m_networkAccessManager.data(), &QNetworkAccessManager::finished, this, &UpdateChecker::replyFinished);
+
+  // signed updates (WP-03): installed only after the user said yes, when the program quits
+  m_installer = new UpdateInstaller(this);
+  connect(m_installer, &UpdateInstaller::ready, this, &UpdateChecker::installerReady);
+  connect(m_installer, &UpdateInstaller::failed, this, &UpdateChecker::installerFailed);
+  connect(qApp, &QCoreApplication::aboutToQuit, m_installer, &UpdateInstaller::installPending);
 }
 
 UpdateChecker::~UpdateChecker()
@@ -258,6 +268,48 @@ bool UpdateChecker::tryWriteCurrentVersion()
   return isSuccessful;
 }
 
+void UpdateChecker::startInstall(const UpdateInstall::Plan& plan, const UpdateInstall::Target& target)
+{
+  m_progress = new QProgressDialog(tr("Downloading version %1...").arg(m_newestRelease.version), tr("Stop"), 0, 100,
+                                   m_parentWidget);
+  m_progress->setWindowTitle(tr("Update"));
+  m_progress->setAttribute(Qt::WA_DeleteOnClose);
+  m_progress->setMinimumDuration(0);
+  m_progress->setValue(0);
+  connect(m_progress, &QProgressDialog::canceled, m_installer, &UpdateInstaller::cancel);
+  connect(m_installer, &UpdateInstaller::progress, m_progress, [this](qint64 received, qint64 total)
+  {
+    if (m_progress && total > 0) m_progress->setValue(int(received * 100 / total));
+  });
+  m_installer->start(m_newestRelease, plan, target, UpdateVerify::builtInPublicKey(), Constants::releaseVersion());
+}
+
+void UpdateChecker::installerReady(const QString& version)
+{
+  if (m_progress) m_progress->close();
+  QMessageBox box(QMessageBox::Information, tr("Update"),
+                  tr("Version %1 is downloaded and its signature is checked.").arg(version), QMessageBox::NoButton,
+                  m_parentWidget);
+  box.setInformativeText(tr("It is installed when PinglyMotion closes. Your work is not changed."));
+  QPushButton* now = box.addButton(tr("Close and update now"), QMessageBox::AcceptRole);
+  now->setObjectName("closeAndUpdateButton");
+  QPushButton* later = box.addButton(tr("When I close PinglyMotion"), QMessageBox::RejectRole);
+  later->setObjectName("updateOnCloseButton");
+  box.setDefaultButton(now);
+  box.exec();
+  const bool restart = box.clickedButton() == now;
+  m_installer->setPending(restart);
+  // the normal close: unsaved work is asked about first; if the user stays, it installs at the next close
+  if (restart && m_parentWidget) m_parentWidget->window()->close();
+}
+
+void UpdateChecker::installerFailed(const QString& reason)
+{
+  if (m_progress) m_progress->close();
+  QMessageBox::warning(m_parentWidget, tr("Update"),
+                       tr("The update was not installed. Your PinglyMotion is unchanged.") + "\n\n" + reason);
+}
+
 bool UpdateChecker::execDialog(DialogType dialogType)
 {
   QScopedPointer<QDialog> dialog;
@@ -265,8 +317,19 @@ bool UpdateChecker::execDialog(DialogType dialogType)
   switch (dialogType)
   {
     case DialogType::UpdateNotification:
-      dialog.reset(new UpdateNotificationDialog(m_parentWidget));
-      break;
+    {
+      const UpdateInstall::Target target = UpdateInstall::currentTarget();
+      const UpdateInstall::Plan plan = UpdateInstall::plan(m_newestRelease, target,
+                                                           !UpdateVerify::builtInPublicKey().isEmpty(),
+                                                           UpdaterSettings::installUpdates());
+      auto* notification = new UpdateNotificationDialog(m_parentWidget);
+      notification->setRelease(m_newestRelease.version, m_newestRelease.notes, m_newestRelease.pageUrl,
+                               plan.canInstall && !m_installer->isRunning() && !m_installer->hasPending(), plan.reason);
+      dialog.reset(notification);
+      const bool result = dialog->exec();
+      if (notification->updateChosen()) startInstall(plan, target);
+      return result;
+    }
     case DialogType::WhatsNew:
       dialog.reset(new WhatsNewDialog(m_news, m_parentWidget));
       break;

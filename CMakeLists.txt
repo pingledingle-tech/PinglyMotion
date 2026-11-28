@@ -194,6 +194,8 @@ IF (PINGLYMOTION_TESTS)
   ADD_SUBDIRECTORY (tests/buildinfo)
   # the check of signed updates: signature, checksum, no downgrade (WP-03)
   ADD_SUBDIRECTORY (tests/updateverify)
+  # installing a signed update: plan, swap, Windows helper, download, the update window (WP-03)
+  ADD_SUBDIRECTORY (tests/updateinstall)
   # the Timeline panel at start and when the window closes
   ADD_SUBDIRECTORY (tests/panelvisibility)
   # wheel over sliders in the Properties panel (#82)

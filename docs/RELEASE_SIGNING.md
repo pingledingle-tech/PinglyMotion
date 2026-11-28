@@ -29,7 +29,7 @@ Rules (checked by `UpdateVerify::parseManifest` in `src/updateverify.cpp`): the 
 3. The version is newer than the running one. The same or an older version is refused, so an old signed release cannot be offered again (no downgrade). A release is newer than its betas (`0.3.0` is newer than `0.3.0-beta.9`).
 4. After the download: the file's size and SHA-256 match the manifest exactly.
 
-Only then are files replaced. On any failure nothing is replaced and the old version keeps working. Tests: `pinglymotion_updateverify_tests` (folder `tests/updateverify`, with keys made inside the test and the RFC 8032 test vectors); fuzz target `fuzz_updatemanifest`.
+Only then, and only after the user chose "Update now" in the update window, is the update installed, when PinglyMotion closes: on Linux the AppImage file is replaced in one step (`UpdateInstall::replaceFile`); on Windows a small PowerShell script written by the program (`UpdateInstall::windowsHelperScript`) waits for the program to close, checks the zip's SHA-256 again, unpacks it next to the program folder and swaps the folders, keeping the old one as `<folder>-previous`. The offer can be turned off in Help > About ("Offer to download and install updates"). On any failure nothing is replaced and the old version keeps working. Tests: `pinglymotion_updateverify_tests` (folder `tests/updateverify`, with keys made inside the test and the RFC 8032 test vectors); fuzz target `fuzz_updatemanifest`.
 
 The check uses Ed25519 from Monocypher (`thirdparty/monocypher/`, plain C, also builds for the web version). Signatures made by OpenSSL (`openssl pkeyutl -sign -rawin`) are standard Ed25519 and pass the check.
 

@@ -33,6 +33,8 @@ QString UpdaterSettings::m_lastSuccessfulCheck = "Never";
 const QString UpdaterSettings::m_lastSuccessfulCheckKey = "last_successful_check";
 bool UpdaterSettings::m_hasAutomaticUpdates = true;
 const QString UpdaterSettings::m_hasAutomaticUpdatesKey = "has_automatic_updates";
+bool UpdaterSettings::m_installUpdates = true;
+const QString UpdaterSettings::m_installUpdatesKey = "install_updates";
 QString UpdaterSettings::m_greatestInstalledVersion = "";
 const QString UpdaterSettings::m_greatestInstalledVersionKey = "greatest_installed_version";
 
@@ -56,6 +58,16 @@ void UpdaterSettings::setHasAutomaticUpdates(bool on)
   m_hasAutomaticUpdates = on;
 }
 
+bool UpdaterSettings::installUpdates()
+{
+  return m_installUpdates;
+}
+
+void UpdaterSettings::setInstallUpdates(bool on)
+{
+  m_installUpdates = on;
+}
+
 const QString UpdaterSettings::greatestInstalledVersion()
 {
   return m_greatestInstalledVersion;
@@ -77,6 +89,8 @@ void UpdaterSettings::readSettings()
 
     m_lastSuccessfulCheck = settings.value(m_lastSuccessfulCheckKey).toString();
     m_hasAutomaticUpdates = settings.value(m_hasAutomaticUpdatesKey).toBool();
+    // added later (WP-03): on when it was never saved
+    m_installUpdates = settings.value(m_installUpdatesKey, true).toBool();
     m_greatestInstalledVersion = settings.value(m_greatestInstalledVersionKey).toString();
 
     settings.endGroup();
@@ -92,6 +106,7 @@ void UpdaterSettings::writeSettings()
 
   settings.setValue(m_lastSuccessfulCheckKey, lastSuccessfulCheck());
   settings.setValue(m_hasAutomaticUpdatesKey, hasAutomaticUpdates());
+  settings.setValue(m_installUpdatesKey, installUpdates());
   settings.setValue(m_greatestInstalledVersionKey, greatestInstalledVersion());
 
   settings.endGroup();

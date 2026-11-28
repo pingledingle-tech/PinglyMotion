@@ -522,6 +522,25 @@ Built in pull request 464 (the project owner, 24 Nov 2026, 13:26: «Fiks dette o
 | UXB-10 | 1 Label | The tab Who talks to whom while no folder is watched as one object | Watch a folder as one object on Live scripts. Then this page shows who talks to whom. | in the program (pull request 464, 24 Nov 2026) | job UX-B |
 | UXB-11 | 1 Label | The Player tab while no folder is watched as one object | Watch a folder as one object on Live scripts. Then press Record what I do here, and watch your steps again. | in the program (pull request 464, 24 Nov 2026) | job UX-B |
 
+### Signed updates (WP-03, 28 Nov 2026)
+
+Texts of the update window, the download and Help > About for installing a signed update (`src/updatenotificationdialog.cpp`, `src/updatechecker.cpp`, `src/aboutdialog.ui`; the reasons in `src/updateinstall.cpp` and `src/updateverify.cpp`). Drafts, written by the job; the project owner has not reviewed them yet.
+
+| ID | Place | Trigger | Text | Status | Used by |
+|---|---|---|---|---|---|
+| UPD-01 | Update window | A newer version was found | Version %1 is available. | draft | WP-03 part 3 |
+| UPD-02 | Update window | Link under UPD-01 | Open the download page | draft | WP-03 part 3 |
+| UPD-03 | Update window | Title over the release text | What's new | draft | WP-03 part 3 |
+| UPD-04 | Update window | The update can be installed | PinglyMotion downloads the new version, checks its signature, and installs it when PinglyMotion closes. | draft | WP-03 part 3 |
+| UPD-05 | Update window | Main button and other button | Update now / Later | draft | WP-03 part 3 |
+| UPD-06 | Download window | While downloading | Downloading version %1... (button: Stop) | draft | WP-03 part 3 |
+| UPD-07 | Message | Download checked | Version %1 is downloaded and its signature is checked.<br>It is installed when PinglyMotion closes. Your work is not changed. | draft | WP-03 part 3 |
+| UPD-08 | Message buttons | After UPD-07 | Close and update now / When I close PinglyMotion | draft | WP-03 part 3 |
+| UPD-09 | Message | Any failure | The update was not installed. Your PinglyMotion is unchanged.<br>(then the reason, for example "The update's signature is not valid. It may have been changed on the way.") | draft | WP-03 part 3 |
+| UPD-10 | Help > About | Switch under "Check for updates automatically" | Offer to download and install updates | draft | WP-03 part 3 |
+| UPD-11 | Update window | Installing is turned off | Installing updates from PinglyMotion is turned off in Help, About. | draft | WP-03 part 3 |
+| UPD-12 | Update window | No key in this build, or an unsigned release | This build of PinglyMotion has no key to check updates with. / This release is not signed, so it can only be downloaded by hand. | draft | WP-03 part 3 |
+
 ### AI notice (job K, 23 Nov 2026)
 
 What the AI Assistant window will say about what a connected AI can see and do, below its "How it's kept safe" list (`src/aiconnectdialog.cpp`; keep `tools/mcp/README.txt` in step). Every line was checked against the code first; the proof for each is in [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md), section 2 (for AI-08, section 1). The project owner approved all eight texts exactly as written on 28 Nov 2026 (17:13 Oslo, «Ja»); built in `src/aiconnectdialog.cpp` and `tools/mcp/README.txt`, with the texts AI-02 to AI-08 under the title AI-01. "It is off each time PinglyMotion starts" is already in the program's safety list, so it is not repeated here.
