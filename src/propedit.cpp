@@ -417,3 +417,9 @@ namespace PropEdit
     return out;
   }
 }
+
+bool PropEdit::isDeleteKey(int key,Qt::KeyboardModifiers keys)
+{
+  if(key!=Qt::Key_Delete && key!=Qt::Key_Backspace) return false;
+  return !(keys & (Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier | Qt::MetaModifier | Qt::KeypadModifier));
+}

@@ -712,6 +712,14 @@ void ScriptLabPanel::applyStyle()
     .arg(QLatin1String(t.textMuted), QLatin1String(t.focusRing), halfBorder);
   m_watch->setStyleSheet(normal);
   m_newFolder->setStyleSheet(normal);
+  // WP-01 C3 to C5: Open folder and More examples are normal buttons; Remove example project is a
+  // danger button with its words on it
+  m_openFolder->setStyleSheet(normal);
+  m_moreExamples->setStyleSheet(normal);
+  m_moreExamplesEmpty->setStyleSheet(normal);
+  m_openFolder->setIcon(LucideIcons::icon(QStringLiteral("folder-open"), QColor(QLatin1String(t.text)), QColor(QLatin1String(t.textMuted))));
+  m_removeExample->setStyleSheet(button.arg(QLatin1String(t.dangerFill), QLatin1String(t.onAccent)).arg(RadiusControl).arg(SpacingM)
+                                 .arg(QLatin1String(t.focusRing)));
   m_unwatch->setStyleSheet(normal);
   m_openEditor->setStyleSheet(normal);
   m_runAgain->setStyleSheet(normal);

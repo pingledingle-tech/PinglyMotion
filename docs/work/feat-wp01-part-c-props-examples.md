@@ -4,6 +4,8 @@ Pull request: #540
 Files:
 - src/animationview.*
 - src/propedit.*
+- src/propdelete.*
+- src/CMakeLists.txt
 - src/prop.*
 - src/camera.*
 - src/viewcolours.h
@@ -15,6 +17,7 @@ Files:
 - src/libraryindex.*
 - src/scriptlabcontroller*
 - src/scriptlab/scriptlabpanel.h
+- src/scriptlab/scriptlabpanel.cpp
 - src/scriptlab/scriptlabpanelbeginner.cpp
 - src/scriptlab/scriptlabpanellive.cpp
 - src/scriptlab/scriptlabpanelview.cpp
@@ -23,6 +26,7 @@ Files:
 - tests/camerahabits/**
 - tests/librarypanel/**
 - tests/scriptlabbeginner/**
+- tests/scriptlabpanel/tst_scriptlabdesign.cpp
 - translations/pinglymotion_en.ts
 - docs/packages/WP-01-ux-beta2.md
 - docs/STATUS.md

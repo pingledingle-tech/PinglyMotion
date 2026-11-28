@@ -3989,6 +3989,62 @@ Pick the ones you want.</source>
         <source>Wave</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Examples</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Examples: %1 example toys with props</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 example toys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 example toys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Example toys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 props</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 props · works now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Props</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Works now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yes. Every step works in the program today.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Partly. Some steps need parts that are not built yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make this example</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copies this example to your scripts folder, watches it in Script Lab and puts its props in the scene.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Example toys with props for Script Lab. Pick one, then press Make this example.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MenuSpec</name>
@@ -5208,6 +5264,49 @@ Pick a smaller file, then try again.</source>
     </message>
     <message>
         <source>The AI Assistant needs the desktop program: in a web browser, AI tools cannot connect to PinglyMotion.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Script Lab: the 3D view uses the Second Life camera and edit keys. Alt + drag looks around, Alt + click focuses, Ctrl turns a prop.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The example is in Script Lab now, with its props in the scene.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open folder in Script Lab...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Watch a whole folder of scripts in Script Lab. Its sub-folders are the parts of one object.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PropDelete</name>
+    <message>
+        <source>Delete %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A script in Script Lab uses %1: it is a part of the object Script Lab watches. While Show effects in 3D view is on, it comes back the next time the script runs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete prop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 deleted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 kept. Nothing was deleted.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8161,6 +8260,22 @@ Try a BVH file for a person with arms and legs.</source>
         <source>Line %1: expected %2 not to be true, but %3</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The example folder is not there any more.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only an example folder in %1 is moved to the bin.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This folder is not an example project, so it stays where it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The folder could not go to the bin. It stays in %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RetargetDialog</name>
@@ -9497,6 +9612,58 @@ Error: %2</source>
     </message>
     <message>
         <source>What the object holds in the run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the example project?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the example project %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Script Lab stops watching it, its props leave the scene and its folder goes to the bin, where you can get it back. Make example project or More examples... makes it again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove example project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The example project %1 stays. Nothing was removed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Example project %1 removed. Its folder is in the bin.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Example project %1 removed from Script Lab. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More examples...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows every example toy with props in the Library, under Examples. Pick one and press Make this example.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open folder...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open another folder of scripts. Its sub-folders are the parts of one object; all of it is watched.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stops watching the example project, takes its props out of the scene and moves its folder to the bin. Asks first.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -846,9 +846,17 @@ void TestScriptLabDesign::runAgain()
   QCOMPARE(panel.liveStatusText(), QString("OK: again.lsl ran without errors (run 2), 3 log line(s)."));
   // a fresh clock: the run starts at 0 s again
   QVERIFY(panel.runLog()->toPlainText().startsWith("0.000 s  state: default"));
-  // the keyboard: after Stop watching comes Run again, then Open in editor
-  QCOMPARE(panel.unwatchButton()->nextInFocusChain() == panel.runAgainButton()
-           || [&]() { QWidget* w = panel.unwatchButton()->nextInFocusChain(); while (w && !(w->focusPolicy() & Qt::TabFocus)) w = w->nextInFocusChain(); return w == panel.runAgainButton(); }(), true);
+  // the keyboard: after Stop watching come Open folder..., More examples... and Remove example project
+  // (WP-01 Part C, the last one only while an example project is open), then Run again
+  auto nextStop = [](QWidget* from) {
+    QWidget* w = from->nextInFocusChain();
+    while (w && !(w->focusPolicy() & Qt::TabFocus)) w = w->nextInFocusChain();
+    return w;
+  };
+  QCOMPARE(nextStop(panel.unwatchButton()), static_cast<QWidget*>(panel.openFolderButton()));
+  QCOMPARE(nextStop(panel.openFolderButton()), static_cast<QWidget*>(panel.moreExamplesButton()));
+  QCOMPARE(nextStop(panel.moreExamplesButton()), static_cast<QWidget*>(panel.removeExampleButton()));
+  QCOMPARE(nextStop(panel.removeExampleButton()), static_cast<QWidget*>(panel.runAgainButton()));
   QVERIFY(panel.runAgain());
   QCOMPARE(watcher.runCount(), 3);
 }

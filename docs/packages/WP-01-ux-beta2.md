@@ -19,8 +19,8 @@ Reason: Collecting additional UX notes from the project owner before starting.
 - [x] Hide "steps first collar" when Expert mode is enabled
 
 ### Part C — Props, 3D controls, and examples
-- [ ] Allow Delete key to remove selected prop (with warning if linked to a script)
-- [ ] Use Firestorm-style 3D object editing controls in Script Lab regardless of chosen camera preset (open question: also `Alt`+left-click camera and brief blink on prop click)
-- [ ] Show all RLV toys with props under Examples in Library
-- [ ] Provide a clear way to remove Example Projects in Script Lab and discover more examples
-- [ ] Add an import/open option to open a whole folder set from Script Lab
+- [x] Allow Delete key to remove selected prop (with warning if linked to a script)
+- [x] Use Firestorm-style 3D object editing controls in Script Lab regardless of chosen camera preset (answered 28 Nov: also `Alt`+left-click camera and the other Firestorm edit controls, and a brief blink on prop click)
+- [x] Show all RLV toys with props under Examples in Library
+- [x] Provide a clear way to remove Example Projects in Script Lab and discover more examples
+- [x] Add an import/open option to open a whole folder set from Script Lab

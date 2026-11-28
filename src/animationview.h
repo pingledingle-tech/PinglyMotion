@@ -41,6 +41,7 @@
 #include <QList>
 #include <QRect>
 #include <memory>
+#include <QElapsedTimer>
 #include <QMatrix4x4>
 #include "avatarskin.h"
 #include "skinrenderer.h"
@@ -53,6 +54,7 @@
 
 #include <functional>
 
+class QTimer;
 class QMouseEvent;
 class QOpenGLFramebufferObject;
 class QOpenGLShaderProgram;
@@ -107,8 +109,14 @@ class AnimationView : public QOpenGLWidget
     Camera* camera() const;
     // the mouse and key habit the camera follows (UX phase 4a); the window sets it from
     // UserSettings::cameraHabit() at start and whenever Setup or Camera and keys changes it
-    void setCameraHabit(CameraHabit habit) { m_cameraHabit = habit; }
-    CameraHabit cameraHabit() const { return m_cameraHabit; }
+    void setCameraHabit(CameraHabit habit) { m_chosenHabit = habit; m_cameraHabit = Camera::habitInView(habit, m_scriptLabControls); }
+    CameraHabit cameraHabit() const { return m_chosenHabit; }
+    // WP-01 C2: while the Script side shows (src/workmode.h), the mouse and keys are those of
+    // Second Life and Firestorm whatever habit is chosen (Camera::habitInView); the window turns it
+    // on and off with the side. activeCameraHabit() is the habit the mouse follows now.
+    void setScriptLabControls(bool on) { m_scriptLabControls = on; m_cameraHabit = Camera::habitInView(m_chosenHabit, on); }
+    bool scriptLabControls() const { return m_scriptLabControls; }
+    CameraHabit activeCameraHabit() const { return m_cameraHabit; }
     // the view tool of the left mouse button (UX phase 4b); the window sets it from
     // UserSettings::viewTool() and when the toolbar or the keys V, O, M, Z choose one
     void setViewTool(ViewTool tool);
@@ -160,6 +168,9 @@ class AnimationView : public QOpenGLWidget
     const PropEdit::Gizmo& propGizmo() const { return m_gizmo; }
     // true while a prop is dragged by one of its handles
     bool propDragActive() const { return m_propDrag.active(); }
+    // WP-01 C2: the brief blink of the last clicked prop (src/propedit.h)
+    const PropEdit::Blink& propBlink() const { return m_blink; }
+    qint64 blinkClock() const { return m_blinkClock.isValid() ? m_blinkClock.elapsed() : 0; }
     // a prop's place, turn and size, and the same put back on it
     static PropEdit::State propState(const Prop* prop);
     static void applyPropState(Prop* prop, const PropEdit::State& state);
@@ -181,6 +192,9 @@ class AnimationView : public QOpenGLWidget
     // a drag or a key on a prop ended with a change: the window makes it one Undo step and says
     // "<name> moved. Ctrl+Z undoes it." (PROPED-07)
     void propEdited(Prop* prop, const PropEdit::State& before, const PropEdit::State& after, PropEdit::Mode mode);
+    // WP-01 C1: Delete or Backspace in the 3D view with a prop picked; the window asks first when
+    // a Script Lab script uses the prop, then deletes it
+    void propDeleteRequested(Prop* prop);
 
     void backgroundClicked();
     void animationSelected(Animation* animation);
@@ -326,7 +340,15 @@ class AnimationView : public QOpenGLWidget
     MouseDrag m_mouseDrag=MouseDrag::None;
     Qt::MouseButton m_dragButton=Qt::NoButton;
     CameraDrag m_cameraDrag=CameraDrag::None;
+    // the habit the mouse follows now (Camera::habitInView of the chosen one); the source tests read
+    // this name in the press, double-click and key code
     CameraHabit m_cameraHabit=CameraHabit::PinglyMotion;
+    CameraHabit m_chosenHabit=CameraHabit::PinglyMotion;
+    bool m_scriptLabControls=false;
+    // WP-01 C2: the blink of a clicked prop and its clock; the timer draws again while it runs
+    PropEdit::Blink m_blink;
+    QElapsedTimer m_blinkClock;
+    QTimer* m_blinkTimer=nullptr;
     ViewTool m_viewTool=ViewTool::Pick;
     bool m_showRings=true;
     bool m_showFloor=true;
