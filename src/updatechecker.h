@@ -61,11 +61,11 @@ class UpdateChecker : public QObject
 
     bool hasNews();
 
-  signals:
-    void updateCheckFinished();
-
     // the newest release the last check found newer than this program (version empty if none)
     const ReleaseInfo::Release& newestRelease() const { return m_newestRelease; }
+
+  signals:
+    void updateCheckFinished();
 
   public slots:
     void checkUpdates();
