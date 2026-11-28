@@ -1,5 +1,5 @@
 Branch: feat/update-install
-Status: active
+Status: done
 Pull request: #563
 Files:
 - src/updateinstall.*
@@ -17,7 +17,6 @@ Files:
 - docs/RELEASE_SIGNING.md
 - docs/TEACHING.md
 - docs/packages/WP-03-audit-release-cleanup.md
-- docs/STATUS.md
 
 ## What
 
