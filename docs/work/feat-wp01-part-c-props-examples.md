@@ -1,6 +1,6 @@
 Branch: feat/wp01-part-c-props-examples
 Status: active
-Pull request: pending
+Pull request: #540
 Files:
 - src/animationview.*
 - src/propedit.*
