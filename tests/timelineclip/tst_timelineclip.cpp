@@ -653,7 +653,8 @@ void TimelineClipTest::savedAndOpenedAgain()
     clip.paste(&f.anim, 15, true);
     for (int frame = 0; frame < 40; ++frame) expected << f.node("rThigh")->frameData(frame).rotation();
     QString error;
-    QVERIFY2(f.anim.saveBVH(path, &error), qPrintable(error));
+    const Animation::SaveResult savedFile2 = f.anim.saveBVH(path);
+    QVERIFY2(savedFile2.ok(), qPrintable(savedFile2.error));
   }
   BVH bvh;
   Animation reopened(&bvh, path);

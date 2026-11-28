@@ -145,7 +145,8 @@ void RoundTripTest::roundTrip()
   BVH bvh1;
   Animation first(&bvh1, file);
   QString error;
-  QVERIFY2(first.saveBVH(saved, &error), qPrintable(error));
+  const Animation::SaveResult saved_first = first.saveBVH(saved);
+  QVERIFY2(saved_first.ok(), qPrintable(saved_first.error));
   reason = BVH::checkFile(saved).error;
   QVERIFY2(reason.isEmpty(), qPrintable(reason));
 
@@ -217,12 +218,12 @@ void RoundTripTest::savingTwiceGivesTheSameFile()
   {
     BVH bvh;
     Animation anim(&bvh, file);
-    QVERIFY(anim.saveBVH(once));
+    QVERIFY(anim.saveBVH(once).ok());
   }
   {
     BVH bvh;
     Animation anim(&bvh, once);
-    QVERIFY(anim.saveBVH(twice));
+    QVERIFY(anim.saveBVH(twice).ok());
   }
 
   const QByteArray a = readAll(once);
@@ -356,7 +357,8 @@ void RoundTripTest::storedEasingSurvivesOpenSaveAndExport()
   // save and open again: the choice is still there and nothing else changed
   const QString second = dir.path() + "/again.dingle";
   QString error;
-  QVERIFY2(anim1.saveBVH(second, &error), qPrintable(error));
+  const Animation::SaveResult saved_anim1 = anim1.saveBVH(second);
+  QVERIFY2(saved_anim1.ok(), qPrintable(saved_anim1.error));
   QVERIFY(readAll(second).contains("\"curve\": {\"type\": \"constant\"}"));
   BVH bvh2;
   Animation anim2(&bvh2, second);
@@ -527,7 +529,8 @@ void RoundTripTest::hipPositionKeyWithoutRotationKeySurvivesReopen()
   // the hip (the root) has no rotation key at that frame
   QVERIFY(!anim1.getMotion()->isKeyframe(9));
   QString error;
-  QVERIFY2(anim1.saveBVH(file, &error), qPrintable(error));
+  const Animation::SaveResult saved_anim1 = anim1.saveBVH(file);
+  QVERIFY2(saved_anim1.ok(), qPrintable(saved_anim1.error));
 
   BVH bvh2;
   Animation anim2(&bvh2, file);
@@ -539,7 +542,8 @@ void RoundTripTest::hipPositionKeyWithoutRotationKeySurvivesReopen()
 
   // saving it again gives the same file
   const QString again = dir.path() + "/again.dingle";
-  QVERIFY2(anim2.saveBVH(again, &error), qPrintable(error));
+  const Animation::SaveResult saved_anim2 = anim2.saveBVH(again);
+  QVERIFY2(saved_anim2.ok(), qPrintable(saved_anim2.error));
   QCOMPARE(readAll(again), readAll(file));
 }
 

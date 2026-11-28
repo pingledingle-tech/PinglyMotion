@@ -67,3 +67,4 @@ Open questions: how much the shoe values lift the skeleton; whether a hover chan
 
 Sources: wiki.secondlife.com/wiki/Hover_Height; wiki.secondlife.com/wiki/Mesh/Rigging_Fitted_Mesh; Second Life knowledge base "Buying clothing that fits your avatar"; Marketplace listings Best Hover Height HUD, Dynamic Hover Height, Ground Sit Offset Corrector; Second Life forum archive on ground sit and hip height; source code of secondlife/viewer (`llskinningutil.cpp`, `llvoavatar.cpp`) and Pinglestorm (`llvoavatarself.cpp`, `rlvhandler.cpp`, `rlvhelper.cpp`, `aoengine.cpp`).
 
+Report with the measured numbers, worked examples and what Real Restraint does for height: [docs/research/HOVER_AND_POSE_HEIGHT.md](../research/HOVER_AND_POSE_HEIGHT.md).
