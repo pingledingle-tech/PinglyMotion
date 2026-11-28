@@ -346,6 +346,50 @@
             ]
         },
         {
+            "description": "Compares two versions of an animation on every frame and every joint, computed by the program, so no frame is left out: base is a file in the PinglyMotion folder (.dingle, .bvh or .avm, for example the original you saved before a change); variant is another file, or by default the animation that is open. Differences are the variant minus the base, in inches and degrees. The answer: turned (the joints whose own angles differ: largest difference as one rotation, its frame, the frames where it differs), moved (every joint whose world position differs, also when a joint above it turned: largest distance, its frame, the difference as x y z there, x the figure's left, y up, z forward), hip_position (the body's position track), by_frame (the largest move on each frame) and changed_frames (frame ranges where anything differs, so the rest is proven unchanged, in-between frames and soft transitions included), keys (key frames only one version has, and keys whose easing differs), pairs (the distance between two joints in both versions, for example [[\"lShin\",\"rShin\"]] for the knees, with each version's smallest and the largest change), notes (different lengths, speeds or loop points), same and a one-line summary. A difference counts from 0.5 degrees or 0.1 inches. joints, from and to narrow it down. Never changes the open animation or the current frame.",
+            "name": "compare",
+            "parameters": {
+                "base": {
+                    "description": "The version to compare against: a file in the PinglyMotion folder (.dingle, .bvh or .avm)",
+                    "type": "string"
+                },
+                "from": {
+                    "description": "First frame, first frame is 1. Default 1",
+                    "type": "integer"
+                },
+                "joints": {
+                    "description": "Only these joints. Default every joint",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "pairs": {
+                    "description": "Joint pairs to measure in both versions, e.g. [[\"lShin\",\"rShin\"]]",
+                    "items": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                    },
+                    "type": "array"
+                },
+                "to": {
+                    "description": "Last frame. Default the last frame both versions have",
+                    "type": "integer"
+                },
+                "variant": {
+                    "description": "The changed version: a file in the PinglyMotion folder. Default the open animation",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "base"
+            ]
+        },
+        {
             "description": "Gives where joints are on every frame, computed by the program: the world position [x, y, z] of each joint centre (the point it turns around: lShin is the knee, lFoot the ankle, mToeLeft the toes) on each frame from 'from' to 'to', the in-between frames the easing makes included. Inches; x is the figure's left, y up, z forward as the figure stands in the start pose; the floor is y 0. Default: every joint on every frame (frame 1 included); at most 20000 joint positions per answer, so ask for fewer joints or frames for a long clip. pairs (up to 32, for example [[\"lShin\",\"rShin\"]]) adds the distance between the two joints on each frame with the smallest and largest value and their frames (in inches and metres), for example how close the knees come when they pass; positions: false gives only the pairs. Never changes the animation or the current frame.",
             "name": "joint_positions",
             "parameters": {

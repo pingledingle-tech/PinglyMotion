@@ -20,11 +20,14 @@
 #include <QString>
 #include <QVector3D>
 
+#include <memory>
+
 #include "scriptlab/labwatcher.h"
 #include "scriptlab/rlvstate.h"
 #include "scriptlab/lsl/session.h"
 
 class Animation;
+class BVH;
 class BVHNode;
 
 // What the commands need from the program. The window implements it; the
@@ -137,6 +140,10 @@ class ControlApi
     QJsonObject describeMotion(const QJsonObject&);
     QJsonObject describeBody(const QJsonObject&);
     QJsonObject jointPositions(const QJsonObject&);
+    QJsonObject compare(const QJsonObject&);
+    // compare: reads the file "path" (a request's "key") from the work folder whole and builds it
+    // as open_file would, without showing it; empty when it worked
+    QString loadVersion(const QString& key, const QString& path, std::unique_ptr<BVH>& bvh, std::unique_ptr<Animation>& animation);
     QJsonObject motionScript(const QJsonObject&);
     QJsonObject loadMotionScript(const QJsonObject&);
     QJsonObject checkAnimation(const QJsonObject&);
