@@ -1529,6 +1529,13 @@ tools, PinglyMotion notices the save, checks and runs the script, and the assist
 The Script Lab panel's Live page shows the same watch and the same results, so the user sees what the
 assistant sees. The code is `src/scriptlab/labwatcher.*`.
 
+Which folders (WP-03): `lab_watch` only watches the PinglyMotion folder (the work folder, see `folder` in
+`state`) and the folders the user added in the AI Assistant window under "Folders an AI may read scripts
+from" (**Add folder...**, **Remove**), with their subfolders. Any other folder, also one reached through `..`
+or a link, gets exactly: `This folder is not on your list. Add it in the AI Assistant window, under "Folders an
+AI may read scripts from", and try again.` Only the user changes the list; no command can read or change it
+(`ControlApi::setAiReadFolders`, saved by `AiAssistant::setReadFolders`). The panel's own folder is not limited.
+
 - `lab_watch {path, seconds, inputs, keep_rlv}` watches the folder `path` (the whole path; a relative path,
   a file, a missing folder or a network folder is refused). Watching another folder stops the one before.
   `seconds`, `inputs` and `keep_rlv` are given to every run, as in `lsl_run`, and are checked the same way; so are

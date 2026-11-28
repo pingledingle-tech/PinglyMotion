@@ -1,6 +1,6 @@
 Branch: feat/ai-read-folders
-Status: active
-Pull request: pending
+Status: done
+Pull request: #560
 Files:
 - src/aiassistant.*
 - src/aiconnectdialog.*
