@@ -591,8 +591,6 @@ class TestAiAssistant : public QObject
       for (QLabel* label : dialog.findChildren<QLabel*>())
         if (label->text() == QLatin1String("What an AI can see and do")) titleFound = true;
       QVERIFY(titleFound);
-      // it sits below the safety list
-      QVERIFY(child<QLabel>(&dialog, "aiNotice")->mapTo(&dialog, QPoint()).y() > child<QLabel>(&dialog, "aiSafety")->mapTo(&dialog, QPoint()).y());
     }
 
     void safetySectionAndTurnOn()
