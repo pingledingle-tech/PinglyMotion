@@ -93,6 +93,7 @@ Commands that only read still run:
 | `state`, `joints`, `keys` | runs | reads only |
 | `describe_motion`, `describe_body` | runs | reads only |
 | `joint_positions` | runs | reads only, never moves the current frame |
+| `compare` | runs | reads files and the animation, changes nothing |
 | `motion_script`, `check_animation` | runs | reads only |
 | `find_reference` | runs | reads the library index, not the animation |
 | `rlv_state`, `lab_result` | runs | read the Script Lab state only |
@@ -119,7 +120,7 @@ differs. The MCP server does this before every request.
 Commands: `state`, `joints`, `get_pose`, `set_pose`, `set_position`, `delete_key`, `keys`,
 `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `new_animation`, `open_file`,
 `save_file`, `screenshot`, `set_figure`, `set_camera`, `describe_pose`, `describe_motion`, `describe_body`,
-`joint_positions`, `motion_script`, `load_motion_script`, `check_animation`,
+`joint_positions`, `compare`, `motion_script`, `load_motion_script`, `check_animation`,
 `export_anim`, `find_reference`, `load_reference`, `rlv_command`, `rlv_state`, `rlv_reset`, `lsl_check`, `lsl_lint`, `lsl_run`,
 `lab_watch`, `lab_unwatch`, `lab_result`, `lab_replay`. `screenshot` has options for several views, frames and labels (below).
 
@@ -183,7 +184,10 @@ starting poses and motions on the Second Life skeleton. Start from one instead o
   links that leave the folder and any file ending other than `.bvh` or `.dingle`, and first checks the file's size
   and SHA-256 against the index. It reads the file once and opens the clip from those same bytes, so the file
   cannot change between the check and the open. The index lies in the same folder as the clips, so the check
-  finds damage, not tampering: the library is trusted like any file the user opens. The answer is the `state` plus `reference` with the clip's `licence` and
+  finds damage, not tampering: the library is trusted like any file the user opens. A clip with Windows (CRLF)
+  line ends, as a Windows git checkout with `core.autocrlf` makes them, is accepted only when it matches the index
+  exactly once every CRLF is turned back into LF, and the LF bytes are opened (WP-02, task A3; `.gitattributes`
+  keeps `library/` byte for byte, so new checkouts are not converted). The answer is the `state` plus `reference` with the clip's `licence` and
   `credit`. The library is read-only; `save_file` with a new name keeps the edited animation.
 - Clips downloaded with `tools/fetch_reference.py` (its `downloaded_index.json`) are listed too, with
   `downloaded: true`. They open only when their `skeleton` is `sl-classic`: the raw CMU, Mesh2Motion and Quaternius
@@ -370,6 +374,53 @@ At most 20000 joint positions (joints times frames) fit in one answer: the whole
 joints) for 150 frames. For a longer clip ask for fewer joints or a shorter range, or only the pairs;
 the error says how many were asked for. Distances are between joint centres, not skin, so comparing two
 versions is safer than reading the centimetres as gaps. Code: `src/jointpositions.*`.
+
+### compare
+
+`compare` (WP-02, task A2) compares two versions of an animation on every frame and every joint, in the
+program, so an assistant cannot leave a frame out (the walk test of 26 November 2026 checked the support
+foot on three frames per step and missed frames it said it had checked). It never changes the open
+animation or the current frame, and it runs while a dialog is open.
+
+- `base` (needed): the version to compare against, a `.dingle`, `.bvh` or `.avm` file in the PinglyMotion
+  folder, for example the original saved with `save_file` before a change.
+- `variant`: the changed version, another file in that folder; default the open animation. With a
+  `variant` it works with no animation open.
+- `joints`, `from`, `to`, `pairs`: as for `joint_positions`. The default range is every frame both versions
+  have, frame 1 included.
+
+Differences are the variant minus the base. The two files are read whole and checked as `open_file`
+checks a file, then built the same way (the first frame is the reference pose in both), without being
+shown. A joint or frame counts as changed from 0.5 degrees or 0.1 inches (2.5 mm), below what the eye sees,
+so the rounding of a saved file does not count. The answer:
+
+- `turned`: the joints whose own angles differ, the largest first: `joint`, `degrees` (the largest
+  difference, as the one rotation between the two, so Euler angles near gimbal lock do not inflate it),
+  `frame` where it is largest, `frames` (first and last frame that differ) and `changed_frames` (how many).
+  These are the edits themselves.
+- `moved`: every joint whose world position differs, the largest first, also when only a joint above it
+  turned (a thigh turned moves the knee and the foot): `joint`, `inches`, `metres`, `frame`, `difference`
+  (`[x, y, z]` at that frame; x is the figure's left, y up, z forward as in the start pose, so a foot
+  that slides sideways shows in x), `frames` and `changed_frames`.
+- `hip_position`: the body's position track (`set_position`): `changed`, and when it changed the largest
+  `inches`, its `frame`, `difference` and `frames`.
+- `by_frame`: the largest move of any joint on each compared frame (inches), and `changed_frames`: the
+  frame ranges where anything differs, such as `[[3, 8]]`, with `unchanged_frames` counting the rest.
+  Frames between keys are computed with their easing, so a changed soft transition shows on the frames
+  where it is, even when every key pose is the same.
+- `keys`: per joint (and `position` for the hip position track) the key frames only one version has
+  (`only_base`, `only_variant`) and the keys whose easing into them differs (`easing`: `frame`, `base`,
+  `variant`, names as in `keys`).
+- `pairs`: for each pair the distance on every frame in both versions (`base`, `variant`), each version's
+  smallest (`base_min`, `variant_min` with `frame` and `inches`) and `largest_change` (`frame`, both
+  distances and the difference in inches) when it changes by 0.1 inches or more.
+- `frame_count`, `fps`, `from`, `to`, `frames`, `units`, `axes`; `notes` when the versions have different
+  lengths (only the common frames are compared), speeds (frames are compared by number) or loop points,
+  or joints only the variant has; `unchanged_joints`; `same` (no frame changed and the keys are the same);
+  and a one-line `summary`.
+
+`moved`, `turned` and `keys` list at most 40 entries; the rest is counted in `moved_more`, `turned_more`
+and `keys_more` (moving the hip moves every joint). Code: `src/animcompare.*`.
 
 ### motion_script and load_motion_script
 
@@ -1477,6 +1528,13 @@ assistant edits a `.lsl` file in the user's folder (a cloned repository, for exa
 tools, PinglyMotion notices the save, checks and runs the script, and the assistant reads the outcome.
 The Script Lab panel's Live page shows the same watch and the same results, so the user sees what the
 assistant sees. The code is `src/scriptlab/labwatcher.*`.
+
+Which folders (WP-03): `lab_watch` only watches the PinglyMotion folder (the work folder, see `folder` in
+`state`) and the folders the user added in the AI Assistant window under "Folders an AI may read scripts
+from" (**Add folder...**, **Remove**), with their subfolders. Any other folder, also one reached through `..`
+or a link, gets exactly: `This folder is not on your list. Add it in the AI Assistant window, under "Folders an
+AI may read scripts from", and try again.` Only the user changes the list; no command can read or change it
+(`ControlApi::setAiReadFolders`, saved by `AiAssistant::setReadFolders`). The panel's own folder is not limited.
 
 - `lab_watch {path, seconds, inputs, keep_rlv}` watches the folder `path` (the whole path; a relative path,
   a file, a missing folder or a network folder is refused). Watching another folder stops the one before.

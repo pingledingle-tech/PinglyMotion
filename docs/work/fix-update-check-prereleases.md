@@ -1,5 +1,5 @@
 Branch: fix/update-check-prereleases
-Status: active
+Status: done
 Pull request: #557
 Files:
 - src/releaseinfo.*

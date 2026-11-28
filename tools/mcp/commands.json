@@ -346,6 +346,50 @@
             ]
         },
         {
+            "description": "Compares two versions of an animation on every frame and every joint, computed by the program, so no frame is left out: base is a file in the PinglyMotion folder (.dingle, .bvh or .avm, for example the original you saved before a change); variant is another file, or by default the animation that is open. Differences are the variant minus the base, in inches and degrees. The answer: turned (the joints whose own angles differ: largest difference as one rotation, its frame, the frames where it differs), moved (every joint whose world position differs, also when a joint above it turned: largest distance, its frame, the difference as x y z there, x the figure's left, y up, z forward), hip_position (the body's position track), by_frame (the largest move on each frame) and changed_frames (frame ranges where anything differs, so the rest is proven unchanged, in-between frames and soft transitions included), keys (key frames only one version has, and keys whose easing differs), pairs (the distance between two joints in both versions, for example [[\"lShin\",\"rShin\"]] for the knees, with each version's smallest and the largest change), notes (different lengths, speeds or loop points), same and a one-line summary. A difference counts from 0.5 degrees or 0.1 inches. joints, from and to narrow it down. Never changes the open animation or the current frame.",
+            "name": "compare",
+            "parameters": {
+                "base": {
+                    "description": "The version to compare against: a file in the PinglyMotion folder (.dingle, .bvh or .avm)",
+                    "type": "string"
+                },
+                "from": {
+                    "description": "First frame, first frame is 1. Default 1",
+                    "type": "integer"
+                },
+                "joints": {
+                    "description": "Only these joints. Default every joint",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "pairs": {
+                    "description": "Joint pairs to measure in both versions, e.g. [[\"lShin\",\"rShin\"]]",
+                    "items": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                    },
+                    "type": "array"
+                },
+                "to": {
+                    "description": "Last frame. Default the last frame both versions have",
+                    "type": "integer"
+                },
+                "variant": {
+                    "description": "The changed version: a file in the PinglyMotion folder. Default the open animation",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "base"
+            ]
+        },
+        {
             "description": "Gives where joints are on every frame, computed by the program: the world position [x, y, z] of each joint centre (the point it turns around: lShin is the knee, lFoot the ankle, mToeLeft the toes) on each frame from 'from' to 'to', the in-between frames the easing makes included. Inches; x is the figure's left, y up, z forward as the figure stands in the start pose; the floor is y 0. Default: every joint on every frame (frame 1 included); at most 20000 joint positions per answer, so ask for fewer joints or frames for a long clip. pairs (up to 32, for example [[\"lShin\",\"rShin\"]]) adds the distance between the two joints on each frame with the smallest and largest value and their frames (in inches and metres), for example how close the knees come when they pass; positions: false gives only the pairs. Never changes the animation or the current frame.",
             "name": "joint_positions",
             "parameters": {
@@ -509,7 +553,7 @@
             ]
         },
         {
-            "description": "Script Lab Live: watches a folder of LSL scripts on this computer (for example the repository you edit), read only. path: the whole path of the folder. Whenever a .lsl file in it (or in its subfolders, up to 4 levels, hidden folders like .git skipped) is saved, PinglyMotion checks it as lsl_check does and, when it compiles, runs it as lsl_run does, about 0.3 seconds after the last write, and shows the script, its errors with line and column, the event log and the RLV state in the Script Lab panel. Read the outcome with lab_result. seconds, inputs and keep_rlv are given to every run, as in lsl_run, and so are avatars, transfers, order, seed, permissions and replies (also with linkset true); llOwnerSay(\"@...\") goes to the sandbox RLV state that rlv_state and the panel show (emptied before each run unless keep_rlv is true). The newest script is run once at once. Limits: at most 200 scripts of at most 262144 bytes, 5000 entries scanned; links that lead out of the folder are not followed; every run has lsl_run's limits. Watching another folder stops the one before. linkset true: the folder is one object (one linkset): scripts and notecards (.txt or .notecard) right in the folder, and in a subfolder named Root, are in the root prim (link 1); every other subfolder is one child prim (links 2, 3, ... in name order); a script's name is its file name without .lsl. Every saved script or notecard runs the whole folder again as one object, so llMessageLinked and link_message reach the other scripts. All scripts are checked at once; the folder runs only when every script compiles and no limit is broken (at most 32 scripts, 256 prims, 262144 bytes per file and 1048576 bytes in all, paths inside the folder up to 255 characters, names up to 63 characters, every script and notecard name used once); otherwise the result says why, with the file and prim of each problem. Every log entry names its source: prim and file next to script, or prim and source sandbox for an input. Never writes to the folder, except recipe.rlvtest and recipe.rlvresult of record and replay (see lab_replay), and never changes the animation.",
+            "description": "Script Lab Live: watches a folder of LSL scripts on this computer (for example the repository you edit), read only. path: the whole path of the folder. Only the PinglyMotion folder (see 'folder' in state) and the folders the user added in the AI Assistant window, under \"Folders an AI may read scripts from\", and their subfolders can be watched; any other folder is refused, and only the user can add one. Whenever a .lsl file in it (or in its subfolders, up to 4 levels, hidden folders like .git skipped) is saved, PinglyMotion checks it as lsl_check does and, when it compiles, runs it as lsl_run does, about 0.3 seconds after the last write, and shows the script, its errors with line and column, the event log and the RLV state in the Script Lab panel. Read the outcome with lab_result. seconds, inputs and keep_rlv are given to every run, as in lsl_run, and so are avatars, transfers, order, seed, permissions and replies (also with linkset true); llOwnerSay(\"@...\") goes to the sandbox RLV state that rlv_state and the panel show (emptied before each run unless keep_rlv is true). The newest script is run once at once. Limits: at most 200 scripts of at most 262144 bytes, 5000 entries scanned; links that lead out of the folder are not followed; every run has lsl_run's limits. Watching another folder stops the one before. linkset true: the folder is one object (one linkset): scripts and notecards (.txt or .notecard) right in the folder, and in a subfolder named Root, are in the root prim (link 1); every other subfolder is one child prim (links 2, 3, ... in name order); a script's name is its file name without .lsl. Every saved script or notecard runs the whole folder again as one object, so llMessageLinked and link_message reach the other scripts. All scripts are checked at once; the folder runs only when every script compiles and no limit is broken (at most 32 scripts, 256 prims, 262144 bytes per file and 1048576 bytes in all, paths inside the folder up to 255 characters, names up to 63 characters, every script and notecard name used once); otherwise the result says why, with the file and prim of each problem. Every log entry names its source: prim and file next to script, or prim and source sandbox for an input. Never writes to the folder, except recipe.rlvtest and recipe.rlvresult of record and replay (see lab_replay), and never changes the animation.",
             "name": "lab_watch",
             "parameters": {
                 "avatars": {
