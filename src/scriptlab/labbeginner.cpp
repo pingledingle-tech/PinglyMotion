@@ -186,6 +186,9 @@ QString LabBeginner::moveExampleToBin(const QString& folder, const QString& root
   if (!example.isValid() || example.object != info.fileName())
     return QObject::tr("This folder is not an example project, so it stays where it is.");
   QString path = info.absoluteFilePath();
+  // the bin lives in the user's data folder: Qt finds no bin when that folder is missing
+  const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+  if (!data.isEmpty()) QDir().mkpath(data);
   if (!QFile::moveToTrash(path))
     return QObject::tr("The folder could not go to the bin. It stays in %1.").arg(QDir::toNativeSeparators(info.absoluteFilePath()));
   return QString();

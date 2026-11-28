@@ -1728,7 +1728,13 @@ void TestScriptLabBeginner::moreExamplesListAndMake()
 // WP-01 C4: Remove example project asks first; Cancel keeps everything, Remove takes it all away
 void TestScriptLabBeginner::removeExampleProject()
 {
-  QTemporaryDir dir;
+  // the scripts folder sits in the test's own data folder, next to the bin there, so the folder goes
+  // into the test's bin and never into the working folder (the system bin needs the same drive)
+  const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+  QVERIFY(QDir().mkpath(data));
+  QTemporaryDir dir(data + QStringLiteral("/scripts-XXXXXX"));
+  QVERIFY(dir.isValid());
+  const QStringList before = QDir::current().entryList(QDir::AllEntries | QDir::NoDotAndDotDot);
   RlvState state;
   LabWatcher watcher;
   ScriptLabPanel panel;
@@ -1778,10 +1784,14 @@ void TestScriptLabBeginner::removeExampleProject()
 #endif
   if (gone) QCOMPARE(panel.liveStatusText(), QString("Example project First colour removed. Its folder is in the bin."));
   else QVERIFY(panel.liveStatusText().contains("It stays in"));
+  // nothing landed in the working folder
+  QCOMPARE(QDir::current().entryList(QDir::AllEntries | QDir::NoDotAndDotDot), before);
   // Make example project makes it again, fresh
   QVERIFY(panel.makeExampleProject());
   QVERIFY(QFileInfo(project + "/example.json").isFile());
   QVERIFY(scene.props.contains("Box 0"));
+  // the test's own bin (in the test mode data folder) is emptied again
+  QDir(data + QStringLiteral("/Trash")).removeRecursively();
 }
 
 // WP-01 C4: only an example copy in the scripts folder goes to the bin
