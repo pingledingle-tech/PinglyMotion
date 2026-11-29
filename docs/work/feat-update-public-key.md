@@ -1,6 +1,6 @@
 Branch: feat/update-public-key
 Status: done
-Pull request: TBD
+Pull request: #608
 Files:
 - src/updatekey.h
 - docs/work/feat-update-public-key.md
