@@ -2,8 +2,7 @@
 # It is added from tests/CMakeLists.txt, when PINGLYMOTION_TESTS is on.
 FIND_PACKAGE (Qt6 REQUIRED COMPONENTS Test)
 
-ADD_EXECUTABLE (pinglymotion_footlock_tests tst_footlock.cpp
-                ${CMAKE_SOURCE_DIR}/src/footlock.cpp)
+ADD_EXECUTABLE (pinglymotion_footlock_tests tst_footlock.cpp)
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_footlock_tests PRIVATE ${CMAKE_SOURCE_DIR}/src)
 TARGET_COMPILE_DEFINITIONS (pinglymotion_footlock_tests PRIVATE
   PINGLYMOTION_MOTIONS="${CMAKE_SOURCE_DIR}/tests/motions"

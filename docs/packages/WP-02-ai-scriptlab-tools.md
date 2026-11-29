@@ -3,7 +3,7 @@ Title: AI and Animation Tools
 Status: running
 Owner-approved: yes
 Priority: 2
-Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. Part A (A1 to A3) and Part B are merged; the A4 checkpoint is answered in its report. Part C: C1 to C3 in one pull request, C4 to C6 in one pull request, C7 waits for the owner's optional Second Life test; Part D (D1 to D3) in one pull request; Part E: E1 (text cards) merged, E2 to E7 (470 more clips) in one pull request; F not started.
+Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. Part A (A1 to A3) and Part B are merged; the A4 checkpoint is answered in its report. Part C: C1 to C3 in one pull request, C4 to C6 in one pull request, C7 waits for the owner's optional Second Life test; Part D (D1 to D3) in one pull request; Part E: E1 (text cards) merged, E2 to E7 (470 more clips) in one pull request; Part F: F1 plan and the import_motion control command in one pull request, the first real run of a text-to-motion model waits for the owner's optional test of the Kimodo helper.
 
 Everything the AI needs to make and check animation itself. Rule: the program calculates, the AI chooses. Tools live here; the use of the tools (for example the AO) lives in other packages.
 
@@ -78,6 +78,8 @@ Why the tasks look like this, so an AI that only reads the repository can do the
 Project owner 28 Nov 2026 20:43: «Tekst til bevegelse skulle ikke stoppes, det burde vært del av de andre». It is no longer parked.
 
 - [ ] F1 Text-to-motion bridge (issue #18): first a short plan from `docs/research/TEXT_TO_MOTION.md` (models, licences, what is already built: joint mappings, import clean-up), then the bridge itself
+
+F1 so far: the plan is section 10 of `docs/research/TEXT_TO_MOTION.md`. Built: the control command `import_motion` (`src/motionimport.*`, `src/controlapiimport.cpp`, `docs/CONTROL.md`): a BVH from an outside text-to-motion tool, from the PinglyMotion folder or a folder the user added, onto the Second Life skeleton with the ready mappings and the chosen clean-up steps, saved as a new file and opened, so an AI can import and check it; tested with our own generated SMPL 22 and SOMA 77 files only. Remains: no model has been run yet (the owner's optional test of the Kimodo helper on an RTX card), so F1 stays open until one real generated file has gone through the bridge.
 
 ### Why Part A and B exist (the walk test of 26 Nov)
 

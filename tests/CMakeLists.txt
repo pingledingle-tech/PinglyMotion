@@ -14,7 +14,8 @@ TARGET_LINK_LIBRARIES (pinglymotion_tests pinglymotion_core ${PINGLYMOTION_QT_LI
 
 ADD_EXECUTABLE (pinglymotion_control_tests tst_control.cpp)
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_control_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
-TARGET_COMPILE_DEFINITIONS (pinglymotion_control_tests PRIVATE PINGLYMOTION_TOOLS="${CMAKE_SOURCE_DIR}/tools")
+TARGET_COMPILE_DEFINITIONS (pinglymotion_control_tests PRIVATE PINGLYMOTION_TOOLS="${CMAKE_SOURCE_DIR}/tools"
+  PINGLYMOTION_TEST_SOURCE="${CMAKE_SOURCE_DIR}/tests")
 TARGET_LINK_LIBRARIES (pinglymotion_control_tests pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} Qt6::Test)
 IF (WIN32)
   TARGET_LINK_LIBRARIES (pinglymotion_control_tests ws2_32)
@@ -134,6 +135,8 @@ ADD_SUBDIRECTORY (retargetxra)
 ADD_SUBDIRECTORY (motioncleanup)
 ADD_SUBDIRECTORY (motionscript)
 ADD_SUBDIRECTORY (footlock)
+# WP-02 task F1: a BVH from an outside text-to-motion tool, retargeted and cleaned up in one call (src/motionimport.*)
+ADD_SUBDIRECTORY (motionimport)
 
 # the animation changing while a dialog is open (src/documentwatch.h, src/dialogguard.h)
 ADD_SUBDIRECTORY (documentsafety)

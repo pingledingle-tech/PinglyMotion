@@ -205,6 +205,8 @@ class ControlApi
     QJsonObject exportAnim(const QJsonObject&);
     QJsonObject findReference(const QJsonObject&);
     QJsonObject loadReference(const QJsonObject&);
+    // WP-02 task F1 (src/controlapiimport.cpp): a BVH from an outside tool onto the Second Life skeleton
+    QJsonObject importMotion(const QJsonObject&);
     QJsonObject rlvCommand(const QJsonObject&);
     QJsonObject rlvStateAnswer(const QJsonObject&);
     QJsonObject rlvReset(const QJsonObject&);
