@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Weekly read-only report on the repository, written as Markdown.
+"""Weekly (now nightly) read-only report on the repository, written as Markdown.
 
 Used by .github/workflows/weekly-report.yml, which appends the output to the
 run's job summary. Reads GitHub through `gh api` (GET only) and the job files
@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import build_stats as numbers_of_build  # noqa: E402
 import work  # noqa: E402
 
 DAYS = 7
@@ -90,7 +91,7 @@ def counts(mapping):
     return ", ".join("%s %d" % (k, mapping[k]) for k in sorted(mapping))
 
 
-def build_report(closed_pulls, open_pulls, runs, issues, jobs, now):
+def build_report(closed_pulls, open_pulls, runs, issues, jobs, now, numbers=None):
     out = ["# Weekly report", "", "Read %s UTC, covering the last %d days." % (now.strftime("%Y-%m-%d %H:%M"), DAYS), ""]
     merged = merged_this_week(closed_pulls, now)
     out.append("## Merged pull requests (%d)" % len(merged))
@@ -112,6 +113,13 @@ def build_report(closed_pulls, open_pulls, runs, issues, jobs, now):
         out.append("- %d of %d runs succeeded (%d%%)." % (ok, total, round(100 * ok / total)))
     else:
         out.append("- No finished Build runs on main this week.")
+    out.append("")
+    out.append("## Build time, cache and wasted minutes")
+    out.append("")
+    if numbers is None:
+        out.append("- Could not be read.")
+    else:
+        out.extend(numbers_of_build.report_lines(numbers))
     out.append("")
     out.append("## Failed or flaky checks")
     out.append("")
@@ -192,8 +200,13 @@ def main():
     now = datetime.now(timezone.utc).replace(microsecond=0)
     slug = work.repo_slug()
     closed, opened, runs, issues = gather(slug, now)
+    try:
+        numbers = numbers_of_build.build_numbers(runs, lambda path: gh_json("repos/%s/%s" % (slug, path)), now)
+    except Exception as e:  # the rest of the report is still worth reading
+        print("build numbers not available: %s" % e, file=sys.stderr)
+        numbers = None
     root = os.path.join(HERE, "..")
-    print(build_report(closed, opened, runs, issues, work.local_jobs(root), now))
+    print(build_report(closed, opened, runs, issues, work.local_jobs(root), now, numbers))
     return 0
 
 
