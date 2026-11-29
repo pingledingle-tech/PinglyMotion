@@ -32,6 +32,8 @@ class PrepushTest(unittest.TestCase):
     def test_hook_runs_the_script(self):
         text = open(os.path.join(ROOT, "tools", "setup_clone.sh"), encoding="utf-8").read()
         self.assertIn('python3 "$root/tools/prepush.py" "$base" "$local_sha" || status=1', text)
+        # an older branch without the script still gets the privacy check
+        self.assertIn('python3 "$root/tools/check_privacy.py" "$base" "$local_sha" || status=1', text)
 
     def test_failure_stops_and_warning_does_not(self):
         ok = [sys.executable, "-c", "pass"]

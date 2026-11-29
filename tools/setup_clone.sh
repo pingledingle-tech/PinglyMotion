@@ -28,7 +28,11 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   if [ "$base" = "$zero" ]; then                  # a new branch: compare with main when we have it
     base="$(git merge-base origin/main "$local_sha" 2>/dev/null || true)"
   fi
-  python3 "$root/tools/prepush.py" "$base" "$local_sha" || status=1
+  if [ -f "$root/tools/prepush.py" ]; then
+    python3 "$root/tools/prepush.py" "$base" "$local_sha" || status=1
+  else                                            # a branch from before tools/prepush.py (the hook is shared by worktrees)
+    python3 "$root/tools/check_privacy.py" "$base" "$local_sha" || status=1
+  fi
 done
 exit $status
 HOOK
