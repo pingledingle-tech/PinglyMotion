@@ -632,6 +632,14 @@ The project owner, 25 November 2026, 12:11: make the mockup match the program as
 
 **Known differences, on purpose or not drawn** (the program wins where they differ): in the program a turn with a slider or ring is a key at once (6), while the mockup still waits for Set key and shows "Changed, not a key yet"; the mockup has one header row where the program has a menu bar and a tool row; the mockup's welcome card, Setup, Library, channel map, player and Improve a setup page are close to the program but not pixel for pixel; AI Assistant, Aurora, the Connect an AI dialog, the Lua engine and the web build are not drawn; text of the Improve a setup page uses made-up numbers. Where the mockup and the program disagree, [DESIGN_CHARTER.md](DESIGN_CHARTER.md) and the source win.
 
+## 6zd. The mockup covers the whole program (29 November 2026)
+
+The project owner, 29 November 2026: "start mockup 2 jobber" (the study of a complete mockup, two jobs). `docs/mockup/index.html` now says **The program as built, 29 Nov 2026** in its top bar.
+
+- **Library and menus** (job 1): the Library lists every clip of `library/index.json` (`docs/mockup/library.js`, written by `tools/site/mockup_library.py`); File, Edit, View and Help have the program's items; Player and Improve a setup are built.
+- **Dialogs** (job 2): Export as Second Life .anim, Import glTF animation, Import a BVH from another skeleton, Connect an AI, About PinglyMotion (with Updates), What's new and the Update notice, with the program's texts; Setup has the Script editor and Connections sections. Nothing is written or opened; a button that would need a file says so in the status line.
+- **AI Assistant and Aurora**: optional and off at every start, as in the program. The status bar items and the Setup switches turn them on and off; nothing connects in the mockup. The Aurora live link is an experiment that needs our own Aurora build with live poses; it is not made or approved by the Aurora team.
+- **Explanation layer**: for visitors who do not know PinglyMotion, a short intro card and small **i** buttons beside each part, kept apart from the program's texts (the C++ tests still compare those). The **Explanations** button in the top bar hides and shows them all; the choice is remembered in the browser.
 ## 9. Build order
 
 This is the one numbered list of interface steps ("UX step N" in issues and pull requests means step N here). Other documents name a step by its name and link here; old numbers from other documents are in the table under the list. Small steps, each tested on Windows. Steps that touch the main window run one after another. Tests already waiting (pop-out panels P6, example wave, curve editor step 1, import clean-up options) come first.

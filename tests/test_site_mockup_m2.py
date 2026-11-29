@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The clickable mockup (docs/mockup/index.html) shows the program as built (since 25 Nov 2026): it says so,
+"""The clickable mockup (docs/mockup/index.html) shows the program as built (since 25 Nov 2026, the whole program since 29 Nov 2026): it says so,
 it has no proposal marks and no side tabs, it draws what the program has (the Animate / Script switch, the
 helper, Script Lab tabs that pop out, Convert to SLua, the guide page), and its program texts (the M2T
 table) are the same as the rows in docs/TEACHING.md.
@@ -13,7 +13,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(HERE, "..", "docs")
-MARK = "The program as built, 25 Nov 2026"
+MARK = "The program as built, 29 Nov 2026"
 
 
 # The statuses the register allows (the "Status" line in docs/TEACHING.md).
@@ -50,7 +50,7 @@ class MockupTwo(unittest.TestCase):
     def test_marked_as_built(self):
         page = read("mockup", "index.html")
         self.assertIn(MARK, page)
-        self.assertIn("The program as built, 25 Nov 2026", read("UX_DECISIONS.md"))
+        self.assertIn("The program as built, 29 Nov 2026", read("UX_DECISIONS.md"))
         self.assertNotIn("PROPOSAL", page)
         self.assertNotIn("Questions for the project owner", page)
         self.assertNotIn("Approved mockup", page)

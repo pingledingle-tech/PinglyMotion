@@ -1,6 +1,6 @@
 Branch: mockup/dialogs-ai-explain
-Status: active
-Pull request: pending
+Status: done
+Pull request: #610
 Files:
 - docs/mockup/index.html
 - tests/test_site_mockup_dialogs.py
