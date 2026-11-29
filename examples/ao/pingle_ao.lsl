@@ -34,8 +34,9 @@
 // Licensed under the GNU General Public License version 2 or later.
 
 list POSES = ["Stand", "Bundle", "Kne", "Kneel up", "TT Bow", "Doggie", "Belly", "Lay", "Crawl", "Reset"];
-// start hover per pose in cm, same order as POSES: the old HUD's hand values, found with measuring grids
-list BASE = [-1.9, 4.3, 2.5, -21.0, -9.5, -14.5, -7.5, -9.0, -11.0, 0.0];
+// start hover per pose in cm, same order as POSES: the old HUD's hand values, found with measuring grids, except
+// Kne: PinglyMotion's suggest_hover for examples/ao/Kne.dingle (kneel, ground sit, default shape; a start value only)
+list BASE = [-1.9, 4.3, -0.3, -21.0, -9.5, -14.5, -7.5, -9.0, -11.0, 0.0];
 // the states a standing pose replaces, so nothing jumps when turning
 list STAND_STATES = ["Standing", "Turning Left", "Turning Right"];
 // suggestion (not decided by the owner): the poses that start as ground sit; Setup changes it per pose
