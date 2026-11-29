@@ -1,6 +1,6 @@
 Branch: ci/clock-free-tests
 Status: active
-Pull request: pending
+Pull request: #598
 Files:
 - src/scriptlab/lsl/interp.*
 - tests/lslclock.h
