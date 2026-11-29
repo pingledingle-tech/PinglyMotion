@@ -1,6 +1,6 @@
 Branch: docs/security-privacy-claims
 Status: active
-Pull request: pending
+Pull request: #625
 Files:
 - docs/SECURITY_PRIVACY.md
 
