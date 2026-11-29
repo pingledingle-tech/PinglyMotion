@@ -183,6 +183,7 @@ def main(only_scriptlab=False):
         key = {"Authorization": "Bearer " + info["token"]}
         check("HTTP without key is refused", http("/api", {"command": "state"})[0] == 401)
         check("HTTP with a web page's Origin is refused", http("/api", {"command": "state"}, dict(key, Origin="https://example.com"))[0] == 403)
+        check("HTTP with a browser's Sec-Fetch header is refused", http("/api", {"command": "state"}, dict(key, **{"Sec-Fetch-Site": "cross-site"}))[0] == 403)
         status, answer = http("/api", {"command": "state"}, key)
         check("HTTP with key works", status == 200 and answer["ok"] and answer["frames"] > 0, answer)
         status, answer = http("/api/heartbeat", {}, dict(key, **{"X-PinglyMotion-Client": "smoke test"}))

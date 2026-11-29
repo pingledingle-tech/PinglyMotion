@@ -42,6 +42,7 @@
 #include "usersettings.h"
 
 #include "controlapi.h"
+#include "applog.h"
 #include "scriptlab/lsl/control.h"
 #include "scriptlab/lsl/rlvworld.h"
 #include "scriptlab/labfolder.h"
@@ -528,7 +529,8 @@ QJsonObject ControlApi::state(const QJsonObject&)
   answer["joint_limits"] = UserSettings::jointLimits();
   answer["mirror"] = animation->getMirrored();
   answer["unsaved_changes"] = animation->dirty();
-  answer["folder"] = QDir::toNativeSeparators(m_workFolder);
+  // the home folder is shown as "<home>", so the user's account name never reaches the AI app
+  answer["folder"] = AppLog::scrubPersonalData(QDir::toNativeSeparators(m_workFolder), QDir::homePath());
   answer["figure"] = m_host->male() ? "male" : "female";
   const QVector3D camera = m_host->camera();
   answer["camera"] = QJsonObject{{"height", qRound(camera.x())}, {"angle", qRound(camera.y())}, {"distance", qRound(camera.z())}};
