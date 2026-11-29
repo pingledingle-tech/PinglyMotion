@@ -1,6 +1,6 @@
 Branch: fix/check-texts-main
 Status: done
-Pull request: pending
+Pull request: #575
 Files:
 - tools/check_texts.py
 - tests/test_check_texts.py
