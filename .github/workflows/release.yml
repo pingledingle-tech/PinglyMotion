@@ -9,6 +9,10 @@ name: Release
 # workflow, type the version) on a commit that already has that tag: with
 # publish off it only builds and checks and needs no tag.
 #
+# The release is only made from a commit that is on main (checked first, in the version job).
+# The publish job uses the environment "release": with Required reviewers set on it by the
+# project owner, publishing waits for the owner's approval.
+#
 # Every release first runs the full checks: the Build workflow (Linux tests,
 # Windows build, sanitizers), CodeQL including the test code, and 10 minutes
 # of fuzzing per target. The release is only published when all of them pass.
@@ -78,6 +82,19 @@ jobs:
           grep -q "^Version $BASE\$" bin/NEWS || { echo "bin/NEWS has no entry for version $BASE"; exit 1; }
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
           if [ "$VERSION" != "$BASE" ]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+      # a release is only built from a commit that is on main (and so passed the pull request checks)
+      - name: The commit is on main
+        if: github.event_name == 'push' || inputs.publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)
+          # "identical": this is the tip of main; "behind": main has moved on and contains this commit
+          case "$status" in
+            identical|behind) echo "The commit is on main ($status).";;
+            *) echo "The commit $GITHUB_SHA is not on main (compare says: $status). Releases are only made from main."; exit 1;;
+          esac
       # fail now, not after 40 minutes of builds, when the tag cannot be used
       - name: The tag exists and points at this commit
         if: github.event_name == 'workflow_dispatch' && inputs.publish
@@ -331,6 +348,10 @@ jobs:
     if: github.event_name == 'push' || inputs.publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The environment "release" is made by GitHub the first time. If the project owner adds
+    # "Required reviewers" to it (Settings > Environments > release), nothing is published
+    # until the owner says yes. Without that setting this line changes nothing.
+    environment: release
     permissions:
       contents: write   # create the release
     env:
