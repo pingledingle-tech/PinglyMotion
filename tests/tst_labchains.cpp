@@ -58,6 +58,9 @@ class TestLabChains : public QObject
     void offAndReplaced();
     void linePieces();
     void colourAndTag();
+    void outsideTargets();
+    void outsideChainOfAFolder();
+    void outsideAnchors();
 };
 
 // the emitting prim and the target's link are in the log; a target outside the object keeps only its key
@@ -177,6 +180,111 @@ void TestLabChains::colourAndTag()
            QString("QLabel { background: #2a2b2f; color: #ff7b72; border: 1px solid #ff7b72; border-radius: 4px; padding: 0px 4px; }"));
   QCOMPARE(ChainLines::tagStyle(false, false, 4),
            QString("QLabel { background: #ffffff; color: #18794e; border: 1px solid #18794e; border-radius: 4px; padding: 0px 4px; }"));
+}
+
+// WP-07: which keys count as a target outside the object
+void TestLabChains::outsideTargets()
+{
+  QVERIFY(LabChains::outsideTarget("11111111-2222-3333-4444-555555555555"));
+  QVERIFY(LabChains::outsideTarget("ABCDEF00-2222-3333-4444-5555555555aa"));
+  QVERIFY(!LabChains::outsideTarget("00000000-0000-0000-0000-000000000000"));   // the null key
+  QVERIFY(!LabChains::outsideTarget(""));
+  QVERIFY(!LabChains::outsideTarget("wall ring"));
+  QVERIFY(!LabChains::outsideTarget("11111111-2222-3333-4444-55555555555"));    // one digit short
+  QVERIFY(!LabChains::outsideTarget("11111111-2222-3333-4444-55555555555g"));
+  QVERIFY(!LabChains::outsideTarget("11111111x2222-3333-4444-555555555555"));
+  QVERIFY(!LabChains::outsideTarget(QString("11111111-2222-3333-4444-55555555555") + QChar(0x0663)));   // a non-Latin digit
+}
+
+// WP-07: a chain to a key outside the object is kept with that key; a newer one replaces it, an invalid key removes it
+void TestLabChains::outsideChainOfAFolder()
+{
+  QTemporaryDir dir;
+  const QString top = dir.path() + "/Set";
+  QVERIFY(writeFile(top + "/Root/hud.lsl", "default { state_entry() { } }\n"));
+  // the left cuff is chained to a wall ring (LockGuard style), the right cuff to the left cuff, the collar to a post
+  // and then to an invalid key (no chain)
+  QVERIFY(writeFile(top + "/Cuff_left/cuff_left.lsl",
+                    "default { state_entry() { llParticleSystem([PSYS_SRC_TARGET_KEY, \"AAAAAAAA-0000-4000-8000-000000000001\"]); } }\n"));
+  QVERIFY(writeFile(top + "/Cuff_right/cuff_right.lsl", "default { state_entry() { llParticleSystem([PSYS_SRC_TARGET_KEY, llGetLinkKey(2)]); } }\n"));
+  QVERIFY(writeFile(top + "/Collar/collar.lsl",
+                    "default { state_entry() { llParticleSystem([PSYS_SRC_TARGET_KEY, \"bbbbbbbb-0000-4000-8000-000000000002\"]); "
+                    "llParticleSystem([PSYS_SRC_TARGET_KEY, NULL_KEY]); } }\n"));
+  const QJsonObject result = LabFolder::run(LabFolder::open(top));
+  QVERIFY(result.value("ok").toBool());
+  QList<QPair<int, QString>> prims;
+  for (const QJsonValue& v : result.value("linkset").toObject().value("prims").toArray())
+    prims.append({v.toObject().value("link").toInt(), v.toObject().value("name").toString()});
+  QCOMPARE(prims, (QList<QPair<int, QString>>{{1, "Root"}, {2, "Collar"}, {3, "Cuff_left"}, {4, "Cuff_right"}}));
+  const QVector<LabChains::Chain> chains = LabChains::fromFolderResult(result, true);
+  QCOMPARE(chains.size(), 2);
+  QCOMPARE(chains[0].from, QString("Cuff_left"));
+  QCOMPARE(chains[0].fromLink, 3);
+  QVERIFY(chains[0].outside);
+  QCOMPARE(chains[0].toKey, QString("aaaaaaaa-0000-4000-8000-000000000001"));
+  QCOMPARE(chains[0].to, QString());
+  QCOMPARE(chains[0].toLink, 0);
+  QVERIFY(chains[0].locked);
+  QCOMPARE(chains[0].word(), QString("Locked"));
+  QCOMPARE(chains[0].file, QString("Cuff_left/cuff_left.lsl"));
+  QCOMPARE(chains[1].from, QString("Cuff_right"));
+  QVERIFY(!chains[1].outside);
+  QCOMPARE(chains[1].to, QString("Collar"));
+  QCOMPARE(chains[1].toKey, QString());
+
+  // from a log: an outside chain replaced by one to a prim and back; off removes it; a key with a target_link is a prim
+  const QList<QPair<int, QString>> names{{1, "Root"}, {2, "A"}, {3, "B"}};
+  const auto entry = [](int emitter, const QString& key, int link)
+  {
+    QJsonObject e{{"type", "recorded_only"}, {"function", "llParticleSystem"}, {"emitter_link", emitter}, {"args", QJsonArray{2}}};
+    if (!key.isEmpty()) e["target"] = key;
+    if (link > 0) e["target_link"] = link;
+    return e;
+  };
+  const QString ring = "11111111-2222-3333-4444-555555555555";
+  QVector<LabChains::Chain> fromLog = LabChains::fromLog(QJsonArray{entry(2, ring, 0), entry(2, "k", 3), entry(3, ring, 0)}, names, false);
+  QCOMPARE(fromLog.size(), 2);
+  QVERIFY(!fromLog[0].outside);
+  QCOMPARE(fromLog[0].to, QString("B"));
+  QVERIFY(fromLog[1].outside);
+  QCOMPARE(fromLog[1].toKey, ring);
+  fromLog = LabChains::fromLog(QJsonArray{entry(2, ring, 0), entry(2, QString(), 0)}, names, false);
+  QVERIFY(fromLog.isEmpty());
+  // an emitter that is not a prim of the object makes no chain
+  QVERIFY(LabChains::fromLog(QJsonArray{entry(9, ring, 0)}, names, false).isEmpty());
+}
+
+// WP-07: one anchor per outside key, side by side in front of the figure; a square marks it
+void TestLabChains::outsideAnchors()
+{
+  QCOMPARE(ChainLines::anchorPosition(0, 1), QVector3D(0.0f, 35.4331f, 39.3701f));
+  QCOMPARE(ChainLines::anchorPosition(0, 2), QVector3D(-9.8425f, 35.4331f, 39.3701f));
+  QCOMPARE(ChainLines::anchorPosition(1, 2), QVector3D(9.8425f, 35.4331f, 39.3701f));
+  QCOMPARE(ChainLines::anchorPosition(2, 3), QVector3D(19.6850f, 35.4331f, 39.3701f));
+  QCOMPARE(ChainLines::anchorSquare(QPointF(100, 50), 1.0),
+           QVector<QPointF>({QPointF(95, 45), QPointF(105, 45), QPointF(105, 45), QPointF(105, 55), QPointF(105, 55), QPointF(95, 55),
+                             QPointF(95, 55), QPointF(95, 45)}));
+  QCOMPARE(ChainLines::anchorSquare(QPointF(0, 0), 2.0).first(), QPointF(-10, -10));
+
+  // two cuffs on the same ring share its anchor; a post gets the next one; a chain to a prim gets none
+  LabChains::Chain left{3, "Cuff_left", 0, QString(), true, "aaaaaaaa-0000-4000-8000-000000000001", true, "a.lsl"};
+  LabChains::Chain right = left;
+  right.fromLink = 4;
+  right.from = "Cuff_right";
+  LabChains::Chain collar{2, "Collar", 0, QString(), true, "bbbbbbbb-0000-4000-8000-000000000002", false, "c.lsl"};
+  LabChains::Chain inside{5, "Belt", 2, "Collar", false, QString(), false, "d.lsl"};
+  const QList<ChainLines::Line> lines = ChainLines::fromChains({left, inside, right, collar});
+  QCOMPARE(lines.size(), 4);
+  QVERIFY(lines[0].outside);
+  QCOMPARE(lines[0].from, QString("Cuff_left"));
+  QCOMPARE(lines[0].word, QString("Locked"));
+  QCOMPARE(lines[0].anchor, ChainLines::anchorPosition(0, 2));
+  QVERIFY(!lines[1].outside);
+  QCOMPARE(lines[1].to, QString("Collar"));
+  QCOMPARE(lines[1].word, QString("Free"));
+  QCOMPARE(lines[2].anchor, ChainLines::anchorPosition(0, 2));
+  QCOMPARE(lines[3].anchor, ChainLines::anchorPosition(1, 2));
+  QCOMPARE(lines[3].word, QString("Free"));
 }
 
 QTEST_GUILESS_MAIN(TestLabChains)

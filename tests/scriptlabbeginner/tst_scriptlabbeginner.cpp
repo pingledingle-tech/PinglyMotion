@@ -20,6 +20,7 @@
 #include <QAction>
 #include <QCheckBox>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -137,6 +138,7 @@ class TestScriptLabBeginner : public QObject
     void makeExampleRefused();
     void stepButtons();
     void stepThatDoesNotWorkYet();
+    void stepsTouchAndPressTheMenu();
     void stepsFromHelpMenu();
     void newFolder();
     void selectionFollowsBothWays();
@@ -434,6 +436,7 @@ void TestScriptLabBeginner::stepButtons()
 }
 
 // a step the program cannot do yet: greyed, with the reason as a line and as the tip
+// (WP-01 BA3: Touch and the menu buttons work now, so they are greyed only until their turn comes)
 void TestScriptLabBeginner::stepThatDoesNotWorkYet()
 {
   QTemporaryDir objects;
@@ -451,15 +454,69 @@ void TestScriptLabBeginner::stepThatDoesNotWorkYet()
   QStringList buttons;
   for (QPushButton* b : card->stepButtons()) buttons << b->text();
   QCOMPARE(buttons, QStringList({"Watch the folder", "Show effects", "Touch", "Lock all", "Free all"}));
+  const QStringList reasons = {QString("Press Watch the folder and Show effects first."),
+                               QString("Touch the plate first. The menu opens over the 3D view."),
+                               QString("Touch the plate first. The menu opens over the 3D view.")};
   for (int i = 2; i < 5; ++i)
   {
     QVERIFY(!card->stepButtons().at(i)->isEnabled());
-    QCOMPARE(card->stepButtons().at(i)->toolTip(), QString("This step does not work in the program yet."));
-    QCOMPARE(card->reasons().at(i)->text(), QString("This step does not work in the program yet."));
+    QCOMPARE(card->stepButtons().at(i)->toolTip(), reasons.at(i - 2));
+    QCOMPARE(card->reasons().at(i)->text(), reasons.at(i - 2));
     QVERIFY(!card->reasons().at(i)->isHidden());
     QVERIFY(!panel.doStep(i));
   }
   QVERIFY(card->reasons().at(0)->isHidden());
+}
+
+// WP-01 BA3: the owner found no "Lock all". The Touch step touches the HUD plate, the menu opens over the
+// 3D view, and the step "Lock all" presses its button; the tick follows
+void TestScriptLabBeginner::stepsTouchAndPressTheMenu()
+{
+  QTemporaryDir objects;
+  const QString from = examplesDir() + "/Gear_set";
+  QDirIterator it(from, QDir::Files, QDirIterator::Subdirectories);
+  while (it.hasNext())
+  {
+    const QString file = it.next();
+    const QString to = objects.path() + "/Gear_set/" + QDir(from).relativeFilePath(file);
+    QVERIFY(QDir().mkpath(QFileInfo(to).path()));
+    QVERIFY(QFile::copy(file, to));
+  }
+  QTemporaryDir dir;
+  RlvState state;
+  LabWatcher watcher;
+  ScriptLabPanel panel;
+  FakeScene scene;
+  setUpPanel(panel, watcher, state, dir.path(), scene);
+  panel.setExampleObjectsFolder(objects.path());
+  QWidget host;   // stands in for the 3D view
+  host.resize(800, 600);
+  host.show();
+  panel.setMenuBoxHost(&host);
+  panel.showSteps();
+  LabStepCard* card = panel.stepCard();
+  QVERIFY(!card->stepButtons().at(2)->isEnabled());   // nothing watched yet
+  QTest::mouseClick(card->stepButtons().at(0), Qt::LeftButton);
+  QVERIFY(watcher.watching());
+  panel.effectsBox()->setChecked(false);
+  QVERIFY(!card->stepButtons().at(2)->isEnabled());   // effects off: the plate is not in the 3D view
+  QTest::mouseClick(card->stepButtons().at(1), Qt::LeftButton);
+  QVERIFY(card->stepButtons().at(2)->isEnabled());
+  QVERIFY(!card->stepButtons().at(3)->isEnabled());   // no menu yet
+  QVERIFY(!panel.doStep(3));
+  // Touch: the menu with Lock all opens over the view, and its step wakes up
+  QTest::mouseClick(card->stepButtons().at(2), Qt::LeftButton);
+  QVERIFY(panel.menuBox()->isVisible());
+  QVERIFY(card->stepButtons().at(3)->isEnabled());
+  QVERIFY(card->stepButtons().at(4)->isEnabled());
+  QVERIFY(card->ticks().at(2)->property("done").toBool());
+  QVERIFY(panel.runLog()->toPlainText().contains("You clicked Root."));
+  // Lock all: the menu answers, every piece is locked
+  QTest::mouseClick(card->stepButtons().at(3), Qt::LeftButton);
+  QVERIFY(!panel.menuBox()->isVisible());
+  QVERIFY(card->ticks().at(3)->property("done").toBool());
+  QVERIFY(!card->stepButtons().at(3)->isEnabled());   // the menu is closed again
+  QCOMPARE(state.actions().value("detach"), false);
 }
 
 // Help > Script Lab steps opens the steps again
@@ -852,7 +909,7 @@ void TestScriptLabBeginner::windowWiring()
   QVERIFY(view.contains("m_scriptLabPanel->setMenuBoxHost(view);"));
   // job A4, part 2: the chains go to the 3D view
   QVERIFY(view.contains("connect(m_scriptLabPanel,&ScriptLabPanel::chainsChanged,this,[this,view]()"));
-  QVERIFY(source.contains("lines.append(ChainLines::Line{chain.from,chain.to,chain.locked,chain.word()});"));
+  QVERIFY(source.contains("return ChainLines::fromChains(m_scriptLabPanel->chains());"));
   QVERIFY(view.contains("view->setChainLines(chainLines());"));
   QVERIFY(source.contains("hooks.propPlace="));
   QVERIFY(source.contains("hooks.placeProp="));
@@ -1236,8 +1293,18 @@ void TestScriptLabBeginner::channelMap()
   QVERIFY(!panel.mapSection()->isVisibleTo(&panel));   // nothing watched: no map
   QVERIFY(panel.mapEmpty()->isVisibleTo(&panel));
   QCOMPARE(panel.mapEmpty()->text(), QString("Watch a folder as one object on Live scripts. Then this page shows who talks to whom."));
+  // WP-01 BA2: how to read the map, with one example, in sight before and after a folder is watched
+  QVERIFY(panel.page(ScriptLabPanel::MapPage)->isAncestorOf(panel.mapHow()));
+  QVERIFY(panel.mapHow()->isVisibleTo(&panel));
+  QCOMPARE(panel.mapHow()->text(), QString("Each box is a part of your object. Each arrow is a message from one part to another.\n"
+                                           "Example: the arrow from Root to Collar says link message 7002: lock.\n"
+                                           "Root told Collar to lock, using the number 7002.\n"
+                                           "A channel is a number scripts talk on, like a radio channel.\n"
+                                           "Only scripts that listen on that channel hear the message.\n"
+                                           "An arrow with a cross reached nobody. It says why."));
   QVERIFY(panel.watchFolder(top));
   panel.showPage(ScriptLabPanel::MapPage);
+  QVERIFY(panel.mapHow()->isVisibleTo(&panel));
   ScriptLabSection* map = panel.mapSection();
   QCOMPARE(map->key(), QString("map"));
   QCOMPARE(map->title(), QString("Who talks to whom"));
@@ -1623,7 +1690,7 @@ void TestScriptLabBeginner::guideStepsNameRealControls()
           QVERIFY(touch);
           QCOMPARE(touch->text(), QString("Touch"));
           QVERIFY(input->isAncestorOf(touch));
-          QVERIFY2(step.text.startsWith("Open Send input, low on Live scripts, and press Touch."), qPrintable(what));
+          QVERIFY2(step.text.startsWith("Press Touch, or click the "), qPrintable(what));   // WP-01 BA3
         }
         else if (c == "Channel")
         {

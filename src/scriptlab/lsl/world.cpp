@@ -11,6 +11,7 @@
 #include <QDate>
 
 #include "world.h"
+#include "scriptlab/utf8cut.h"
 
 namespace lsl
 {
@@ -142,7 +143,7 @@ int World::breakAllLinks(double time)
 
 QString World::clip(const QString& text)
 {
-  return text.size() > MAX_TEXT_CHARS ? text.left(MAX_TEXT_CHARS) : text;
+  return Utf8Cut::prefix(text, MAX_TEXT_BYTES);
 }
 
 void World::log(double time, QJsonObject entry, bool force)

@@ -9,6 +9,7 @@
 
 #include "scriptlab/rlvbehaviours.h"
 #include "scriptlab/rlvstate.h"
+#include "scriptlab/utf8cut.h"
 
 class TestRlvState : public QObject
 {
@@ -31,6 +32,9 @@ class TestRlvState : public QObject
     void reset();
     void limits();
     void changedSignal();
+    void utf8Cut();
+    void replyCutInUtf8Bytes();
+    void avatarAnswers();
 
   private:
     static QList<Rlv::Result> results(const RlvState::ApplyResult& r)
@@ -274,6 +278,7 @@ void TestRlvState::limits()
   // a long answer is cut to one chat message
   const RlvState::ApplyResult status = state.apply("collar", "@getstatus=9");
   QCOMPARE(status.replies[0].text.length(), 1023);
+  QCOMPARE(RlvState::MAX_REPLY_BYTES, 1023);
 }
 
 void TestRlvState::changedSignal()
@@ -290,6 +295,109 @@ void TestRlvState::changedSignal()
   QCOMPARE(spy.count(), 2);
   state.reset();
   QCOMPARE(spy.count(), 2);   // nothing to reset
+}
+
+void TestRlvState::utf8Cut()
+{
+  const QString e(QChar(0xE9));                              // 2 bytes
+  const QString euro(QChar(0x20AC));                         // 3 bytes
+  const QString emoji = QString::fromUcs4(U"\U0001F600");    // 4 bytes, 2 UTF-16 units
+  QCOMPARE(Utf8Cut::bytes(QString("abc")), qsizetype(3));
+  QCOMPARE(Utf8Cut::bytes(e + euro + emoji), qsizetype(9));
+  QCOMPARE(Utf8Cut::bytes(QString(QChar(0xD800))), qsizetype(3));   // a lone surrogate is written as U+FFFD
+  QCOMPARE(Utf8Cut::prefix(QString(1100, 'x'), 1023), QString(1023, 'x'));
+  QCOMPARE(Utf8Cut::prefix(QString(1023, 'x'), 1023), QString(1023, 'x'));
+  QCOMPARE(Utf8Cut::prefix(e.repeated(600), 1023), e.repeated(511));         // 1022 bytes, the next would split
+  QCOMPARE(Utf8Cut::prefix(euro.repeated(400), 1023), euro.repeated(341));   // 1023 bytes
+  QCOMPARE(Utf8Cut::prefix(emoji.repeated(300), 1023), emoji.repeated(255)); // 1020 bytes, never half a pair
+  QCOMPARE(Utf8Cut::prefix("ab" + euro, 4), QString("ab"));
+  QCOMPARE(Utf8Cut::prefix("ab" + euro, 5), "ab" + euro);
+  QCOMPARE(Utf8Cut::prefix(QString("abc"), 0), QString());
+  // a real U+FFFD in the text is kept, not taken for a broken character
+  const QString replacement(QChar(0xFFFD));
+  QCOMPARE(Utf8Cut::prefix(QString(1020, 'x') + replacement + "y", 1023), QString(1020, 'x') + replacement);
+  // the same answer as encoding and checking each cut by hand
+  const QString mixed = (QString("a") + e + euro + emoji).repeated(150);
+  const QString cut = Utf8Cut::prefix(mixed, 1023);
+  QVERIFY(cut.toUtf8().size() <= 1023);
+  QVERIFY(mixed.startsWith(cut));
+  QVERIFY(cut.size() < mixed.size());
+  int next = cut.size();
+  const int nextLength = mixed.at(next).isHighSurrogate() ? 2 : 1;
+  QVERIFY((cut + mixed.mid(next, nextLength)).toUtf8().size() > 1023);
+}
+
+void TestRlvState::replyCutInUtf8Bytes()
+{
+  // an answer longer than one chat line is cut at 1023 UTF-8 bytes, between whole characters:
+  // getstatus with the separator "\u20ac" (3 bytes) and 128 restrictions makes an answer far over the limit
+  RlvState state;
+  for (int i = 0; i < RlvState::MAX_RESTRICTIONS_PER_OBJECT; i++) state.apply("collar", QString("@sendim:%1=n").arg(i));
+  const QString euro(QChar(0x20AC));
+  const RlvState::ApplyResult status = state.apply("collar", "@getstatus:;" + euro + "=9");
+  QCOMPARE(status.replies.size(), 1);
+  QString whole;
+  for (int i = 0; i < RlvState::MAX_RESTRICTIONS_PER_OBJECT; i++) whole += euro + QString("sendim:%1").arg(i);
+  // the expected start, worked out character by character with toUtf8
+  QString expected;
+  for (const QChar c : whole)
+  {
+    if ((expected + c).toUtf8().size() > 1023) break;
+    expected += c;
+  }
+  QCOMPARE(status.replies[0].text, expected);
+  QVERIFY(status.replies[0].text.toUtf8().size() <= 1023);
+  QVERIFY(status.replies[0].text.length() < 1023);   // counted in characters it would have been too long
+}
+
+namespace
+{
+  struct FakeAvatar : RlvState::Avatar
+  {
+    QString sitOn;
+    QSet<int> points;
+    QString sitId() const override { return sitOn; }
+    QSet<int> attachmentPoints() const override { return points; }
+  };
+}
+
+void TestRlvState::avatarAnswers()
+{
+  RlvState state;
+  const QString nullKey = "00000000-0000-0000-0000-000000000000";
+  const auto answer = [&state](const QString& line) { return state.apply("collar", line).replies.value(0).text; };
+  // without an avatar: the fixed answers
+  QCOMPARE(state.avatar(), static_cast<const RlvState::Avatar*>(nullptr));
+  QCOMPARE(answer("@getsitid=1"), nullKey);
+  QCOMPARE(answer("@getattach=1"), QString(41, '0'));
+  QCOMPARE(answer("@getattach:neck=1"), QString("0"));
+
+  // with one: what it sits on and where something is worn (39 neck, 2 skull, 35 the HUD center, 50 a point the list does not have)
+  FakeAvatar avatar;
+  avatar.sitOn = "c0ffee00-0000-4000-8000-0000000000aa";
+  avatar.points = {39, 2, 35, 50};
+  QCOMPARE(state.setAvatar(&avatar), static_cast<const RlvState::Avatar*>(nullptr));
+  QCOMPARE(state.avatar(), static_cast<const RlvState::Avatar*>(&avatar));
+  QCOMPARE(answer("@getsitid=1"), avatar.sitOn);
+  QString worn(41, '0');
+  worn[2] = '1';
+  worn[35] = '1';
+  worn[39] = '1';
+  QCOMPARE(answer("@getattach=1"), worn);
+  QCOMPARE(answer("@getattach:neck=1"), QString("1"));
+  QCOMPARE(answer("@getattach:skull=1"), QString("1"));
+  QCOMPARE(answer("@getattach:center=1"), QString("1"));
+  QCOMPARE(answer("@getattach:chest=1"), QString("0"));
+  QCOMPARE(answer("@getattach:none=1"), QString("0"));
+  QCOMPARE(answer("@getattach:tail=1"), QString());
+  // standing: the null key again; the outfit stays the fixed answer
+  avatar.sitOn.clear();
+  QCOMPARE(answer("@getsitid=1"), nullKey);
+  QCOMPARE(answer("@getoutfit=1"), QString(16, '0'));
+
+  // taken away: the fixed answers again, and the one set before is returned
+  QCOMPARE(state.setAvatar(nullptr), static_cast<const RlvState::Avatar*>(&avatar));
+  QCOMPARE(answer("@getattach=1"), QString(41, '0'));
 }
 
 QTEST_GUILESS_MAIN(TestRlvState)

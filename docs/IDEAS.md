@@ -30,7 +30,7 @@ Build on the existing [local control interface](CONTROL.md) so an assistant can 
 
 ## Own AO and creator tools
 
-Create an AO using original animations, potentially for sale. Explore reusable pose/motion libraries and simple LSL controller templates for furniture and poseballs. Check rights for any imported assets; creating an animation in PinglyMotion alone does not grant rights to its source material. **Status: ideas.**
+Create an AO using original animations. Explore reusable pose/motion libraries and simple LSL controller templates for furniture and poseballs. Check rights for any imported assets; creating an animation in PinglyMotion alone does not grant rights to its source material. **Status: ideas.**
 
 ## Ideas from viewer users' wishes
 

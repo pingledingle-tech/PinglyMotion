@@ -103,6 +103,8 @@ private slots:
   void customCurveShapesTheFramesInBetween();
   void badCustomCurveFallsBackToEven();
   void customCurveWinsOverNamedChoice();
+  void roundTripOfEdgeNumbersAndText_data();
+  void roundTripOfEdgeNumbersAndText();
 };
 
 void TestDingle::readsTheSample()
@@ -725,6 +727,37 @@ void TestDingle::customCurveWinsOverNamedChoice()
   QCOMPARE(written.count("\"curve\""),1);
   QVERIFY(written.contains("\"type\": \"bezier\""));
   QVERIFY(!written.contains("\"constant\""));
+}
+
+// found by fuzz_dingle: a file that reads must read again after it is written,
+// to an equal animation, and the second write must be byte for byte the same
+void TestDingle::roundTripOfEdgeNumbersAndText_data()
+{
+  QTest::addColumn<QByteArray>("from");
+  QTest::addColumn<QByteArray>("to");
+  // FLT_MAX is written with 9 digits as 3.40282347e+38, a little above FLT_MAX as a double
+  QTest::newRow("largest float") << QByteArray("\"values\":[1,2,3]") << QByteArray("\"values\":[3.4028234e38,-3.4028235e38,3]");
+  // a character above U+FFFF is two UTF-16 units; written one by one they became replacement characters
+  QTest::newRow("emoji in a name") << QByteArray("\"name\":\"lThigh\"") << QByteArray("\"name\":\"lThigh\xF0\x9F\x98\x80\"");
+  QTest::newRow("escaped emoji in a name") << QByteArray("\"name\":\"lThigh\"") << QByteArray("\"name\":\"\\ud83d\\ude00\"");
+  // a lone surrogate from a \u escape has no UTF-8 form; two of them became the same key
+  QTest::newRow("lone surrogates") << QByteArray("\"name\":\"lThigh\"") << QByteArray("\"name\":\"a\\ud800b\\udc00\"");
+  QTest::newRow("lone surrogate keys in extensions") << QByteArray("\"extensions\":{")
+                                                    << QByteArray("\"extensions\":{\"\\ud800\":1,\"\\udc00\":2,");
+}
+
+void TestDingle::roundTripOfEdgeNumbersAndText()
+{
+  QFETCH(QByteArray,from);
+  QFETCH(QByteArray,to);
+  const Dingle::Result first=Dingle::parse(mutate(sample(),from,to));
+  QVERIFY2(first.ok(),qPrintable(first.error));
+  const QByteArray written=Dingle::write(*first.animation,first.extensions,"PinglyMotion",first.props);
+  const Dingle::Result again=Dingle::parse(written);
+  QVERIFY2(again.ok(),qPrintable(again.error));
+  QVERIFY(Dingle::equal(*first.animation,*again.animation));
+  QCOMPARE(again.extensions,first.extensions);
+  QCOMPARE(Dingle::write(*again.animation,again.extensions,"PinglyMotion",again.props),written);
 }
 
 QTEST_APPLESS_MAIN(TestDingle)

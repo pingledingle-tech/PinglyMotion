@@ -862,11 +862,22 @@ run the test and fix the table where it fails.
   name or `none` is retained), `temprun`, `alwaysrun` and `jump` (RLVa only) block their own action, `standtp` and `accepttp` are
   held as state (the sandbox has no avatar position and no teleports), and `adjustheight`, `tpto`, `sitground` and
   `setrot` are force commands, answered `retained` and not carried out. `setrot` is marked `RLV only`.
-- Questions with fixed sandbox answers. The sandbox has no avatar, group or inventory model yet:
+- Questions with fixed sandbox answers. The RLV state has no group, clothing or inventory model yet:
   `getsitid` answers the null key (`00000000-0000-0000-0000-000000000000`), `getgroup` answers `none`, `getoutfit`
   answers 16 zeros (one per clothing layer, gloves to physics; with a layer name as option, one `0`, and empty for a
   name that is none of them) and `getattach` answers 41 zeros (index 0 is "none", then 40 attachment points from
-  chest to root; one `0` for a point name as option). `getinv`, `getinvworn`, `findfolder`, `getpath` and
+  chest to root; one `0` for a point name as option).
+- Avatar state shared with LSL (WP-07). While the LSL sandbox runs scripts (`lsl_run`, `lsl_event`, Script Lab Live
+  and the folder runs), it tells the RLV state what the owner's avatar sits on and wears (`RlvState::Avatar`, filled
+  by `SandboxAvatar` in `src/scriptlab/lsl/sandbox.cpp`), so the RLV side agrees with the LSL side: `getsitid`
+  answers the key of the prim the owner sits on after a `sit` input (the object's key for the root, the key
+  `llGetLinkKey` gives for a child prim), and the null key again after `stand`; `getattach` has a `1` at every point
+  where the owner wears a live object (`attached` and the `attach` and `detach` inputs; `llAttachToAvatar` is record only and changes nothing), HUD points
+  included, and `getattach:<point>` answers `1` there. Objects owned by someone else do not count. Points 41 to 55
+  (the Bento points) are not in the sandbox's list of 40 and are left out. Between runs, and for `rlv_command` from
+  a control client, there is no avatar and the fixed answers above stay. `getoutfit`, `getgroup` and the inventory
+  questions stay fixed; `#RLV` as a subfolder of the object folder is a later step. Tests: `tests/tst_rlvstate.cpp`
+  (`avatarAnswers`) and `tests/tst_lslworld.cpp` (`avatarStateReachesRlv`). `getinv`, `getinvworn`, `findfolder`, `getpath` and
   `getpathnew` answer empty because there is no folder model yet; the same is true of `findfolders` and the
   `getadd*`, `getrem*` and `get*names` questions.
 - Families by prefix: `setdebug_<name>:<value>=force` and `setenv_<name>:<value>=force` (any name) are retained and the
@@ -952,6 +963,11 @@ Not tested automatically (gaps):
 
 - Only the behaviours in the table; others parse but are reported as unknown.
 - `force` commands are accepted (`retained`) but not carried out: there is no world to teleport in or sit on.
+- Lengths of chat lines are counted in UTF-8 bytes, as Second Life counts them, not in characters: an RLV answer and a
+  text in the log are cut at 1023 bytes ("æ" is 2 bytes, an emoji 4), always between whole characters, so a cut
+  never leaves half a character. 1023 is Aurora's limit for one chat line; whether Second Life cuts at exactly the
+  same place is still to be confirmed (WP-07, external review of 26 Nov 2026). Tests: `tests/tst_rlvstate.cpp`
+  (`utf8Cut`, `replyCutInUtf8Bytes`) and `tests/tst_lslworld.cpp` (`textsAreCutInUtf8Bytes`).
 - LSL: up to 16 objects and 64 scripts (32 per object) in one run, at most 100 RLV lines per script and run, the
   events `state_entry`, `state_exit`, `timer`, `listen`, `touch_start`, `touch`, `touch_end`, `run_time_permissions`, `attach`,
   `link_message`, `linkset_data`, `on_rez`, `changed` and the events of step 9b (`dataserver`, `object_rez`, `control`, `sensor`, `no_sensor`,
@@ -1179,6 +1195,7 @@ Built 24 November 2026, pull request 453 (plan "Script Lab: see and understand",
 
 - **Where.** A folding part **Who talks to whom** on the tab of the same name (job UX-B; it was on the Live scripts page, right after the Event log), while a folder is watched as one object. A click on an arrow brings Live scripts to the front for the line, unless Live scripts is popped out and in sight. Beginner mode keeps it folded and Expert mode opens it; switching the mode folds or opens it, and the user can still open or fold it by hand. Nothing else moves (charter P12). Lines between the parts in the 3D view are not built for messages (that choice: [UX_DECISIONS.md](UX_DECISIONS.md), 6r).
 - **Boxes.** Every prim of the object, in link order (as the tree), then the boxes outside the object as they come up: **You** (the avatar: menus, open chat and clicks), **Your viewer (RLV)** (the RLV lines a script sends) and **Web server** (llHTTPRequest; the sandbox never goes online, it answers from canned replies). A box outside the object has a dashed border. A prim that hears chat or a link message from one box and passes messages on to another is a **hub**: its name gets "(hub)" and an `accent` border. That is the "server" of a Second Life setup that listens and sends commands.
+- **How to read it (WP-01 BA2).** The tab shows six short lines above the map, before and after a folder is watched: what a box and an arrow are, one worked example (the arrow from Root to Collar, `link message 7002: lock`, means Root told Collar to lock with the number 7002), what a channel is, who hears a message, and what an arrow with a cross means. The texts are LABMAP-23 to LABMAP-28 in [TEACHING.md](TEACHING.md).
 - **Arrows.** One row per arrow: the sender, the arrow with its words over it, the receiver. The words say what kind and on which channel, and the first text: "say on channel -77: "lock"", "link message 7002: "lock"", "menu on channel -7001: "Gear set"", "menu answer on channel -7001: "Lock all"", "RLV line: "@detach=n"", "answer on channel 2222: ...", "web request: "GET https://..."", "click". The same sender, receiver, kind and channel make one arrow with "(3 times)". At most 200 arrows; a line under the map says when there were more.
 - **Who hears what** follows the sandbox's own rules: the listens each script opened (llListen; llListenRemove, a state change, a reset or a stop removes them), their name, key and message filters, a prim never hears itself, open chat (channel 0) reaches you, llRegionSayTo only the object with that key, a link message the prims its link number names that hold a script, a menu answer is said by you on the menu's channel. Distances are not checked, and llListenControl is not in the log, so a listen switched off still counts.
 - **Nobody listens.** A message nobody gets is an arrow to nobody: a dashed line in the `danger` colour that ends in a bar, the circle-x icon and the reason in words: "Nobody listens on channel 7.", "Nobody listens on channel -7001, so the menu answer is lost.", "Nobody with that key listens on channel 5.", "No script gets link message 4.", "Your viewer refused this line: ...". The part's header counts them ("4 messages, 1 problem") and a line under the map says "1 arrow reached nobody. It has a cross and says why."
@@ -1194,7 +1211,8 @@ Built 24 November 2026, pull request 455 (plan "Script Lab: see and understand",
 - **What makes a chain.** A script in a prim calls `llParticleSystem` (or `llLinkParticleSystem` for one link) with `PSYS_SRC_TARGET_KEY` and the key of another prim of the same object (`llGetKey()` for the root, `llGetLinkKey(n)`), as LockGuard and LockMeister style chains do. The sandbox logs the prim that emits (`emitter_link`), the key (`target`) and, when it is a prim of the object, its link (`target_link`). A newer particle system of the same prim replaces its chain; an empty rule list removes it ([CONTROL.md](CONTROL.md), "Prim state, L$ and recorded-only functions").
 - **What the 3D view shows.** While **Show effects in 3D view** is on and the props from prims are shown (job A1), a straight line between the centres of the two props, on top of the figure. No physics, no sag, no particles.
 - **Locked or free.** While the object holds `@detach` (without an option, the same rule as the recipe's facts), the line is solid in the `danger` colour with a tag **Locked**; otherwise dashed in the `success` colour with a tag **Free**. The tag stands in the middle of the line: the word in the line's colour, a 1 px border in the same colour, on `surface`. The words carry the meaning, the colour and the dashes back it up (charter P10). A lock or an unlock (a click, the panel's RLV lines, Reset) changes the line at once.
-- **Not built:** chains to an avatar or to another object (the target must be a prim of the watched object), chain physics, textures of the particles, a chain that is shown only while particles are on screen in Second Life (the sandbox has no particle time). Nothing here was tested in Second Life.
+- **Chains to something outside the object (WP-07, former job 35).** When `PSYS_SRC_TARGET_KEY` is a key that is not a prim of the watched object (a wall or ceiling ring of another object, a post, the avatar who holds a leash; LockGuard and leash anchors work this way), the chain is kept as an outside chain with that key (`LabChains::Chain::outside` and `toKey`). The sandbox's folder run has only the watched object and no place for the key, so the 3D view draws the line from the prop to an anchor point of its own: 1 m in front of the figure's start place and 0.9 m above the floor, one anchor per outside key (two cuffs on the same ring share it), side by side 0.5 m apart, marked by a small square in the line's colour. Locked or Free works as above. A key that is not a UUID, or the null key, is no target: no chain, as a particle system without a target. Code: `LabChains::outsideTarget` and `fromLog` in `src/scriptlab/labchains.*`, `ChainLines::anchorPosition`, `anchorSquare` and `fromChains` in `src/chainlines.h`, `AnimationView::drawChainLines`. Tests: `tests/tst_labchains.cpp` (`outsideTargets`, `outsideChainOfAFolder`, `outsideAnchors`).
+- **Not built:** the real place of an outside anchor (another object's position or the leash holder's avatar; an object of `lsl_run`'s world or an `avatars` entry is not looked up), a chain from an outside object to a prim of the watched object (the emitter must be a prim of the watched object), chain physics, textures of the particles, a chain that is shown only while particles are on screen in Second Life (the sandbox has no particle time). Nothing here was tested in Second Life.
 
 ## Convert LSL to SLua (lane 1, job G: level 1 built)
 

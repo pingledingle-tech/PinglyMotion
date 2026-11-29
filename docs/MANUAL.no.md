@@ -65,7 +65,7 @@ Hver side husker sin egen oppsetting av paneler. 3D-visningen er felles. En rekv
 
 Andre deler:
 
-- **Library** inneholder 106 ferdige bevegelser. Du kan starte med en av dem.
+- **Library** inneholder 576 ferdige bevegelser. Du kan starte med en av dem.
 - **Rekvisitter** er enkle former du kan plassere i scenen.
 - Mappen **examples** ved siden av programmet inneholder filer du kan åpne og følge med på sammen med denne veiledningen.
 - **AI Assistant** er en bryter nederst til høyre. Den er av ved hver oppstart.
@@ -122,7 +122,7 @@ Datoene er fra prosjektets dokumenter per 25. november 2026.
 | Lagre som `.dingle`, åpne `.dingle`, `.bvh`, `.avm` | Built | Gamle `.avm`-filer åpnes og lagres som `.dingle`. |
 | Eksport til Second Life (`.anim`) | Built | Eksport, opplasting og avspilling av en testanimasjon er prøvd i Second Life. |
 | Importere `.anim`, BVH fra et annet skjelett, glTF | Built | Fotlås (hindrer at føttene glir) er **not built**. |
-| Bibliotek med 106 bevegelser | Built | Bevegelsene kommer fra åpne kilder. Lisensene vises i panelet. |
+| Bibliotek med 576 bevegelser | Built | Bevegelsene kommer fra åpne kilder. Lisensene vises i panelet. |
 | Rekvisitter (boks, kule, kjegle, ring) | Built | Det er enkle former. En rekvisitt kan ikke gis nytt navn ennå. |
 | To figurer i én scene (Expert-modus) | Built | Bare i Expert-modus. |
 | Ansiktsledd | Partly built | Ansiktsleddene er satt på vent. Fanen Face finnes, men ansiktet er ikke et satsingsområde. |
@@ -332,13 +332,14 @@ Når en nøkkel er valgt, viser tidslinjen seks fliser under **How the move feel
 1. Trykk **Export** øverst, eller velg **File > Export for Second Life (.anim)...** (Ctrl+Shift+E).
 2. En liten boks åpnes.
 
-   ![Eksportboksen: Length, Priority, Slow start, Slow finish, Play again and again, Hands, Choose file og Cancel.](manual/img/export-dialog.png)
+   ![Eksportboksen: Length, Priority, Finger priority, Slow start, Slow finish, Play again and again, Hands, Choose file og Cancel.](manual/img/export-dialog.png)
 
    - **Length** vises som tekst. Second Life godtar opptil 60 sekunder.
    - **Priority (0 to 6):** når to animasjoner beveger samme ledd, vinner det høyeste tallet.
+   - **Finger priority:** prioriteten til fingerleddene alene. **Same as Priority** bruker tallet over.
    - **Slow start** og **Slow finish:** hvor lenge animasjonen bruker på å tone inn og ut.
    - **Play again and again:** bruk løkkepunktene.
-   - **Hands:** hvordan fingrene ser ut mens den spilles.
+   - **Hands:** hvordan fingrene ser ut mens den spilles. Bare de klassiske Second Life-hendene bruker det; mesh-hender følger fingerleddene.
 3. Trykk **Choose file...** og velg et navn. Filen ender på `.anim`.
 
 Programmet sjekker animasjonen mot reglene til Second Life mens du eksporterer.
@@ -556,7 +557,7 @@ En **rekvisitt** (prop) er en enkel 3D-form i scenen. Den står for et objekt. E
 
 ## Kapittel 8: Biblioteket
 
-Biblioteket inneholder 106 ferdige bevegelser. Bruk en som start.
+Biblioteket inneholder 576 ferdige bevegelser. Bruk en som start.
 
 ![Library-panelet: en søkeboks, typer bevegelser, listen over klipp, og en forhåndsvisning med lengde, skjelett, kilde og lisens.](manual/img/library-panel.png)
 

@@ -93,6 +93,29 @@ class Tests(unittest.TestCase):
         self.assertIn("</html>", out)
         self.assertLessEqual(out.count(b.MARK_START), 1)
 
+    def test_build_section(self):
+        numbers = {"days": 7, "runs_read": 3, "median_minutes": {"linux": 12.0, "<b>x</b>": 25.0},
+                   "wasted_runs": 2, "wasted_minutes": 17.0, "cache": (4 * 1024 ** 3, 7)}
+        out = b.render_build(numbers)
+        self.assertIn("<li>linux: 12 min</li>", out)
+        self.assertIn("&lt;b&gt;x&lt;/b&gt;", out)
+        self.assertNotIn("<b>x</b>", out)
+        self.assertIn("4.0 GiB of 10 GiB used (40%), 7 caches", out)
+        self.assertIn("17 min in 2 builds", out)
+        self.assertIn("could not be loaded", b.render_build(None))
+        self.assertIn("Could not be read", b.render_build(dict(numbers, cache=None)))
+        self.assertIn("No finished builds", b.render_build(dict(numbers, median_minutes={})))
+
+    def test_build_section_into_real_page(self):
+        with open(os.path.join(HERE, "..", "docs", "index.html"), encoding="utf-8") as f:
+            page = f.read()
+        self.assertEqual(page.count(b.BUILD_START), 1)
+        out = b.insert_build(page, b.render_build(None))
+        self.assertEqual(out.count(b.BUILD_START), 1)
+        self.assertIn("Build status", out)
+        self.assertLess(out.index("Build status"), out.index("</main>"))
+        self.assertEqual(b.insert_build("<p></p>", "x"), "<p></p>")
+
     def test_site_pages(self):
         import re
         import tempfile
@@ -114,11 +137,14 @@ class Tests(unittest.TestCase):
             self.assertNotIn("code-signing", read(name), name)
         with tempfile.TemporaryDirectory() as out:
             old = b.fetch
+            old_build = b.fetch_build
             b.fetch = lambda repo, token: None
+            b.fetch_build = lambda repo, token: None
             try:
                 self.assertEqual(b.main(["build_status.py", out]), 0)
             finally:
                 b.fetch = old
+                b.fetch_build = old_build
             for name in ["index.html"] + b.EXTRA_FILES:
                 self.assertTrue(os.path.exists(os.path.join(out, name)), name)
 

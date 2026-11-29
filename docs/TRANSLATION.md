@@ -22,6 +22,17 @@ The program's texts are English in the source code. The program can load a trans
 
 Give Claude `translations/pinglymotion_<code>.ts` and ask it to fill in every `<translation>` and remove `type="unfinished"` from the ones it finished. Claude must keep placeholders and punctuation, use the glossary in `TEACHING_TEXTS.md` for the English words and keep the same plain, short style in the target language. It is a first draft: a person who reads the language must check it, because a wrong word in a dialog is worse than an English one. Then run the build and the test below.
 
+## Ideas: Japanese and Chinese
+
+Status: parked, together with all other languages, until the texts are stable (the project owner added the idea on 29 Nov 2026; nothing is started).
+
+- Languages: Japanese `ja`, Chinese Simplified `zh_CN`, Chinese Traditional `zh_TW`. Chinese is two separate languages here, not one.
+- Today the program has no translation at all: every text is English, and `translations/pinglymotion_en.ts` lists about 2750 texts. The plumbing (`tr()`, automatic choice of the computer's language) is built.
+- Missing before any language ships: the language choice in Settings (see "Add a language", step 4) and Qt's own texts in the Windows zip (built with `--no-translations`, step 5).
+- Not tested: whether buttons, panels and dialogs are wide and tall enough for Japanese and Chinese text, and whether the font used shows these characters. Check every window when the first file exists.
+- The manuals (`docs/MANUAL*.md` and the PDFs) are translated separately from the program texts.
+- Translations are first drafts by Claude; a person who reads the language must check them (see above).
+
 ## The checks
 
 - `python3 tools/check_tr.py` finds texts in calls that put text on the screen (`setText`, `setToolTip`, `QLabel(...)`, `QMessageBox::...` and so on) that are not inside `tr()`. A text that is not for the user (a key, a file format, a command word) is allowed with `// tr-ok` and a reason on the same line. `python3 tests/test_check_tr.py` tests the checker.

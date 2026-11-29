@@ -20,6 +20,25 @@ QString Chain::word() const
   return locked ? QObject::tr("Locked") : QObject::tr("Free");
 }
 
+bool outsideTarget(const QString& key)
+{
+  if (key.size() != 36) return false;
+  bool nonZero = false;
+  for (int i = 0; i < 36; i++)
+  {
+    const ushort u = key.at(i).unicode();
+    if (i == 8 || i == 13 || i == 18 || i == 23)
+    {
+      if (u != '-') return false;
+      continue;
+    }
+    const bool hex = (u >= '0' && u <= '9') || (u >= 'a' && u <= 'f') || (u >= 'A' && u <= 'F');
+    if (!hex) return false;
+    if (u != '0') nonZero = true;
+  }
+  return nonZero;
+}
+
 QVector<Chain> fromLog(const QJsonArray& log, const QList<QPair<int, QString>>& prims, bool locked)
 {
   QMap<int, QString> names;
@@ -34,8 +53,12 @@ QVector<Chain> fromLog(const QJsonArray& log, const QList<QPair<int, QString>>& 
     const int emitter = e.value("emitter_link").toInt();
     if (emitter <= 0) continue;
     const int target = e.value("target_link").toInt();
-    // a new particle system replaces the prim's old one: a chain to a prim, or none
-    if (target <= 0 || target == emitter || !names.contains(target) || !names.contains(emitter))
+    const QString targetKey = e.value("target").toString();
+    // a new particle system replaces the prim's old one: a chain to a prim, a chain to a key outside the
+    // object (WP-07), or none
+    const bool toPrim = target > 0 && target != emitter && names.contains(target);
+    const bool toOutside = target <= 0 && outsideTarget(targetKey);
+    if (!names.contains(emitter) || (!toPrim && !toOutside))
     {
       byEmitter.remove(emitter);
       continue;
@@ -43,8 +66,16 @@ QVector<Chain> fromLog(const QJsonArray& log, const QList<QPair<int, QString>>& 
     Chain c;
     c.fromLink = emitter;
     c.from = names.value(emitter);
-    c.toLink = target;
-    c.to = names.value(target);
+    if (toPrim)
+    {
+      c.toLink = target;
+      c.to = names.value(target);
+    }
+    else
+    {
+      c.outside = true;
+      c.toKey = targetKey.toLower();
+    }
     c.locked = locked;
     c.file = e.value("file").toString();
     byEmitter.insert(emitter, c);

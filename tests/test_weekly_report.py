@@ -66,6 +66,16 @@ class ReportTests(unittest.TestCase):
         self.assertEqual((total, ok), (2, 1))
         self.assertIn("1 of 2 runs succeeded (50%)", self.report())
 
+    def test_build_numbers_section(self):
+        numbers = {"days": 7, "runs_read": 3, "median_minutes": {"linux": 12.0, "windows": 25.0},
+                   "wasted_runs": 2, "wasted_minutes": 17.0, "cache": (4 * 1024 ** 3, 7)}
+        text = self.report(numbers=numbers)
+        self.assertIn("## Build time, cache and wasted minutes", text)
+        self.assertIn("linux 12 min, windows 25 min", text)
+        self.assertIn("4.0 GiB of 10 GiB used (40%), 7 caches", text)
+        self.assertIn("17 min in 2 runs", text)
+        self.assertIn("- Could not be read.", self.report())
+
     def test_failed_and_reruns(self):
         total, ok, failed, reruns = wr.build_stats(RUNS, NOW)
         self.assertEqual(failed, {"Build": 2, "CodeQL": 1})
@@ -97,6 +107,27 @@ class ReportTests(unittest.TestCase):
         self.assertIn("## Merged pull requests (0)", text)
         self.assertIn("## Open pull requests (0)", text)
 
+
+class Paging(unittest.TestCase):
+    def test_all_runs_reads_every_page_and_merge_keeps_each_run_once(self):
+        pages = {1: [{"id": i} for i in range(100)], 2: [{"id": 100}, {"id": 5}]}
+        asked = []
+
+        def fake(path):
+            asked.append(path)
+            page = int(path.rsplit("page=", 1)[1])
+            return {"workflow_runs": pages.get(page, [])}
+
+        old = wr.gh_json
+        wr.gh_json = fake
+        try:
+            runs = wr.all_runs("repos/o/r/actions/runs?status=failure")
+        finally:
+            wr.gh_json = old
+        self.assertEqual(len(runs), 102)
+        self.assertEqual(len(asked), 2)
+        self.assertTrue(asked[0].endswith("status=failure&per_page=100&page=1"))
+        self.assertEqual(len(wr.merge_runs(runs, [{"id": 1}, {"id": 200}])), 102)
 
 if __name__ == "__main__":
     unittest.main()

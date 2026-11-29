@@ -3,7 +3,7 @@ Title: AI and Animation Tools
 Status: running
 Owner-approved: yes
 Priority: 2
-Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. A1 and A2 are merged, A3 is the last open Part A pull request; the A4 checkpoint is answered in its report. Parts B to E not started.
+Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. Part A (A1 to A3) and Part B are merged; the A4 checkpoint is answered in its report. Part C: C1 to C3 in one pull request, C4 to C6 in one pull request, C7 waits for the owner's optional Second Life test; Part D (D1 to D3) in one pull request; Part E: E1 (text cards) merged, E2 to E7 (470 more clips) in one pull request; Part F: F1 (plan and the import_motion bridge) merged; running a text-to-motion model on a rented graphics card is not approved.
 
 Everything the AI needs to make and check animation itself. Rule: the program calculates, the AI chooses. Tools live here; the use of the tools (for example the AO) lives in other packages.
 
@@ -18,42 +18,52 @@ Everything the AI needs to make and check animation itself. Rule: the program ca
 
 ### Part B — Measuring the body
 
-- [ ] B1 Avatar profile: read shape XML (skeleton, collision volumes, rig boxes, foot posture) (moved from PARKED.md)
-- [ ] B2 `measure_clearance` control command: floor contact and distance between body parts on all frames including in-betweens, blue and yellow limits, worst moment per pair, steps found by itself in walking; runs inside the program, not as hundreds of AI calls (moved from PARKED.md)
-- [ ] B3 Balance check (centre of mass over feet or knees)
-- [ ] B4 Hover suggestion and hover table output (notecard)
+- [x] B1 Avatar profile: read shape XML (skeleton, collision volumes, rig boxes, foot posture) (moved from PARKED.md)
+- [x] B2 `measure_clearance` control command: floor contact and distance between body parts on all frames including in-betweens, blue and yellow limits, worst moment per pair, steps found by itself in walking; runs inside the program, not as hundreds of AI calls (moved from PARKED.md)
+- [x] B3 Balance check (centre of mass over feet or knees)
+- [x] B4 Hover suggestion and hover table output (notecard)
+
+Part B is built as the control commands `avatar_profile` (B1), `measure_clearance` (B2), `check_balance` (B3) and `suggest_hover` (B4), described in `docs/CONTROL.md`. Tested with synthetic shapes only (`tests/data/shapes`); how close the numbers come on the owner's own shape is not measured yet (the owner's hover values stay the truth; in WP-04 the owner sets the final hover with a slider + Save per outfit).
 
 ### Part C — Better hands and fingers (moved here from WP-06, issue #532)
 
 Owner decision 28 Nov 2026 14:55: the whole finger plan belongs in WP-02, including per-joint priority in export. Assessment first: the repo already has 30 finger joints, a Hands tab with 9 presets, and finger tips in `describe_pose`; the gaps are in the AI control API and checks. Mesh hands only follow Bento fingers; `hand_pose` does not work on them.
 
-- [ ] C1 Calibrate finger joints in the hand's own axes (bend, spread, twist per joint, both hands; thumb gets its own words); record limits and the mid/outer joint coupling
-- [ ] C2 Add `set_hand` control command (hand, preset, bend per finger 0–100, spread, thumb); program computes the 30 joints with correct signs; reuses `src/handpose.*`
-- [ ] C3 Extend `describe_pose` with bend % per finger, spread, nearest preset and similarity, contacts (thumb tip to finger tip, finger to palm) and crossing fingers
-- [ ] C4 Add finger guide to `docs/ASSISTANT_GUIDE.md`: hand words, calibration table, human limits, sign trap, 15–20 recipes with `describe_pose` reference values
-- [ ] C5 Add fingers to `check_animation` and `describe_motion` (warnings only: bent backwards, thumb out of range, crossing, fingers missing from the animation); contact checks use the joint world positions from A1
-- [ ] C6 Add per-joint priority to `export_anim` and the export dialog (GUI, with automated tests) and a note that hand pose only works on the old body, not on mesh hands
+- [x] C1 Calibrate finger joints in the hand's own axes (bend, spread, twist per joint, both hands; thumb gets its own words); record limits and the mid/outer joint coupling
+- [x] C2 Add `set_hand` control command (hand, preset, bend per finger 0–100, spread, thumb); program computes the 30 joints with correct signs; reuses `src/handpose.*`
+- [x] C3 Extend `describe_pose` with bend % per finger, spread, nearest preset and similarity, contacts (thumb tip to finger tip, finger to palm) and crossing fingers
+C1 to C3 are built as `src/handaxes.*`, the control command `set_hand` and the hand words of `describe_pose` (`docs/CONTROL.md`); the calibration table in the hand's own axes is "Hand axes" in `docs/ASSISTANT_GUIDE.md`, made and checked by the test `handaxes`. Measured on the program's own skeleton only; the rest pose splays the pinky about 45 degrees, so its bend axis (Z) curls it towards the palm's middle.
+
+- [x] C4 Add finger guide to `docs/ASSISTANT_GUIDE.md`: hand words, calibration table, human limits, sign trap, 15–20 recipes with `describe_pose` reference values
+- [x] C5 Add fingers to `check_animation` and `describe_motion` (warnings only: bent backwards, thumb out of range, crossing, fingers missing from the animation); contact checks use the joint world positions from A1
+- [x] C6 Add per-joint priority to `export_anim` and the export dialog (GUI, with automated tests) and a note that hand pose only works on the old body, not on mesh hands
 - [ ] C7 Optional for the owner: one hand pose tested in Second Life, collected with the next Windows test
+
+C4 to C6 are built in one pull request: the finger guide (section "Finger guide" in `docs/ASSISTANT_GUIDE.md`, after "Hand axes", with 19 recipes measured by `describe_pose`), four finger checks in `check_animation` (`finger_backwards`, `thumb_range`, `finger_crossing`, `fingers_missing`; warnings only, limits in `src/handaxes.h`), `hands` in `describe_motion`, and Finger priority in the export dialog with `finger_priority` and `joint_priority` in `export_anim` plus the note under Hands that the hand pose only works on the classic hands. C7 is collected in `docs/testing/next-beta.md`; it is ticked when the owner has tried it. Found on the way: a closed finger's tip lies under its neighbour, so `describe_pose` says `ring crosses pinky` in a three-finger hand; `finger_crossing` only counts fingers bent 50 or less.
 
 ### Part D — Method and tests
 
-- [ ] D1 Add the working method to `docs/ASSISTANT_GUIDE.md`: sentence becomes goal plus guards, one change per variant, the program measures everything, two variants to the project owner, answers remembered in a profile; default guards per type (walk, stand, kneel, sit, lie, dance, gestures); also write our own lessons into the guide's lesson section, one line each with the mistake, how it shows, and the fix with numbers (project owner read and approved them 28 Nov 2026):
+- [x] D1 Add the working method to `docs/ASSISTANT_GUIDE.md`: sentence becomes goal plus guards, one change per variant, the program measures everything, two variants to the project owner, answers remembered in a profile; default guards per type (walk, stand, kneel, sit, lie, dance, gestures); also write our own lessons into the guide's lesson section, one line each with the mistake, how it shows, and the fix with numbers (project owner read and approved them 28 Nov 2026):
   - from the 26 Nov walk test: estimated the passing frame without measuring; called a large change "small"; measured the support foot on only 3 frames per step; claimed all frames were checked when four were not
   - from the finger work: finger bend is Z negative on the left hand and positive on the right; "up/down" in the calibration table only holds for the start pose
-- [ ] D2 Library test: the AI finds a clip, uses it as the start and checks its own work (needs A3 and B2)
-- [ ] D3 Automated test sets measured before and after: fingers (15–20 fixed sentences with numeric expectations and tolerances, on `tests/assistant/`) and body
+- [x] D2 Library test: the AI finds a clip, uses it as the start and checks its own work (needs A3 and B2)
+- [x] D3 Automated test sets measured before and after: fingers (15–20 fixed sentences with numeric expectations and tolerances, on `tests/assistant/`) and body
+
+D1 to D3 are built as section 4c "The working method" and the lessons in section 5 of `docs/ASSISTANT_GUIDE.md`, the library test `tests/assistant/library_test.py` (a looping walk from the library, two variants with one change each, `compare` and `measure_clearance` on every frame; the variant that gives the knees less room is dropped) and the finger test set `tests/assistant/fingers.py` (19 sentences with bend, spread, preset, contact and crossing expectations; before and after printed by `run_reference.py`), plus body guards with `measure_clearance` in `tests/assistant/cases.py`. Found on the way: at a deep kneel (`lShin` X 140) the blue volumes of the lower leg and the thigh already overlap about 10 cm, so that guard compares with the original.
 
 ### Part E — Reference library expansion (issue #19)
 
 Project owner 28 Nov 2026: more clips, and more text for the AI; funny ones, crawling and creeping are especially wanted. Runs after A3 (library fix). All sources are checked by the program; clips that fail the checks are marked.
 
-- [ ] E1 Text card for every clip, made by the program: what happens step by step (extract of `describe_motion`), key poses as numbers (joint angles and contacts at start, middle and end), and how the clip can be used (for example "transition stand to lie, not a pose that can be held"). For old and new clips. Used by `find_reference` and the library test D2
-- [ ] E2 Mesh2Motion: all 234 clips (CC0; 60 today; already in `tools/reference_manifest.json`)
-- [ ] E3 Quaternius: the 46 free clips (CC0); add a line under Help > About and in CREDITS.md. Most useful: Crouch_Idle_Loop, Crouch_Fwd_Loop, Fixing_Kneeling, Death01, Roll, Sitting_*, Dance_Loop, Swim_*
-- [ ] E4 CMU floor and transitions: 111_12, 113_08, 114_02, 114_11 (lie down / get up); 139_16–139_18, 140_01–140_09 (get up from back, belly, side); 82_05 (sit on ground); 136_09–136_16 (crouch walk); 22_03 / 23_03 (kneel)
-- [ ] E5 CMU crawling and creeping (project owner: very good): 111_03; 133_01, 133_02; 77_14, 77_15, 77_29, 77_30, 77_32–77_34; 139_11, 139_14, 139_15, 139_29, 139_31–139_34; 142_22, 143_41
-- [ ] E6 CMU funny clips: animals played by humans (28_11–28_18, 29_16–29_25, 30_15–30_23, 31_13–31_21, 32_14–32_22, 54_01–54_27, 55_06–55_28, 79_45–79_62, 80_51–80_64), chicken dance, Macarena, marches, drunk and zombie walks, robot, the 137 series, cartwheels, monkey flips, Russian dance, breakdance, hopscotch, salsa, lambada. The cartoon dance and sneak clips (120_05–120_14) get neutral names in the library, not the trademark names CMU uses
-- [ ] E7 Mesh2Motion funny and creeping clips: crawl, crouch-walk, crouch-idle, kneel, tired-kneeling, sit-ground-idle, sleeping, laytoidle, zombie set, drunk-walk, moonwalk, dab, charleston, body-roll, dizzy, shiver, meditate, tightrope-walk, tumbling, anime run, happy walk, victory, pushup, burpee, jumping-jacks, swim-fwd
+- [x] E1 Text card for every clip, made by the program: what happens step by step (extract of `describe_motion`), key poses as numbers (joint angles and contacts at start, middle and end), and how the clip can be used (for example "transition stand to lie, not a pose that can be held"). For old and new clips. Used by `find_reference` and the library test D2
+- [x] E2 Mesh2Motion: all 234 clips (CC0; 60 today; already in `tools/reference_manifest.json`)
+- [x] E3 Quaternius: the 46 free clips (CC0); add a line under Help > About and in CREDITS.md. Most useful: Crouch_Idle_Loop, Crouch_Fwd_Loop, Fixing_Kneeling, Death01, Roll, Sitting_*, Dance_Loop, Swim_*
+- [x] E4 CMU floor and transitions: 111_12, 113_08, 114_02, 114_11 (lie down / get up); 139_16–139_18, 140_01–140_09 (get up from back, belly, side); 82_05 (sit on ground); 136_09–136_16 (crouch walk); 22_03 / 23_03 (kneel)
+- [x] E5 CMU crawling and creeping (project owner: very good): 111_03; 133_01, 133_02; 77_14, 77_15, 77_29, 77_30, 77_32–77_34; 139_11, 139_14, 139_15, 139_29, 139_31–139_34; 142_22, 143_41
+- [x] E6 CMU funny clips: animals played by humans (28_11–28_18, 29_16–29_25, 30_15–30_23, 31_13–31_21, 32_14–32_22, 54_01–54_27, 55_06–55_28, 79_45–79_62, 80_51–80_64), chicken dance, Macarena, marches, drunk and zombie walks, robot, the 137 series, cartwheels, monkey flips, Russian dance, breakdance, hopscotch, salsa, lambada. The cartoon dance and sneak clips (120_05–120_14) get neutral names in the library, not the trademark names CMU uses
+- [x] E7 Mesh2Motion funny and creeping clips: crawl, crouch-walk, crouch-idle, kneel, tired-kneeling, sit-ground-idle, sleeping, laytoidle, zombie set, drunk-walk, moonwalk, dab, charleston, body-roll, dizzy, shiver, meditate, tightrope-walk, tumbling, anime run, happy walk, victory, pushup, burpee, jumping-jacks, swim-fwd
+
+Built 29 November 2026 (E2 to E7): 470 more clips, 576 in all, about 38 MB. Left out: Mesh2Motion's `rest-pose.glb` and Quaternius' `A_TPose` (rest poses, not motions), so 233 and 45 clips. Third-batch CMU trials are cut to 10 s (E4, E5) or 6 s (E6). Tags `tags_reviewed: false`; new tag words crawl, floor, fall, funny, animal, climb, swim and weapon.
 
 Not Mixamo: its terms do not allow sharing the animation files, and the repo already decided that Mixamo never ships (`docs/REFERENCE_LIBRARY_PLAN.md`, `docs/DECISIONS.md`); text cards made from Mixamo clips would count as sharing. Limits, stated honestly in the text cards: no fingers in any source; CMU has no formal licence text (marked UNCERTAIN in `docs/REFERENCE_LIBRARY_PLAN.md`); CMU floor clips are mostly transitions, not poses an AO can hold; Mesh2Motion quality varies; Mesh2Motion clips stay in place.
 
@@ -67,7 +77,9 @@ Why the tasks look like this, so an AI that only reads the repository can do the
 
 Project owner 28 Nov 2026 20:43: «Tekst til bevegelse skulle ikke stoppes, det burde vært del av de andre». It is no longer parked.
 
-- [ ] F1 Text-to-motion bridge (issue #18): first a short plan from `docs/research/TEXT_TO_MOTION.md` (models, licences, what is already built: joint mappings, import clean-up), then the bridge itself
+- [x] F1 Text-to-motion bridge (issue #18): first a short plan from `docs/research/TEXT_TO_MOTION.md` (models, licences, what is already built: joint mappings, import clean-up), then the bridge itself
+
+F1 done (project owner 29 Nov 2026 12:19: «Ja broen ok»): the plan is section 10 of `docs/research/TEXT_TO_MOTION.md`; the bridge is the control command `import_motion` (`src/motionimport.*`, `src/controlapiimport.cpp`, `docs/CONTROL.md`) and step 3b of the work rhythm in `docs/ASSISTANT_GUIDE.md`. A BVH from an outside text-to-motion tool or a library clip goes onto the Second Life skeleton with the ready mappings and the chosen clean-up steps, is saved as a new file and opened, so an AI can import and check it without a graphics card. Tested with our own generated SMPL 22 and SOMA 77 files. Not approved, each needs its own start from the project owner: running Kimodo on a rented graphics card, and key poses from `.dingle` as constraints for Kimodo. No real model output has gone through the bridge yet.
 
 ### Why Part A and B exist (the walk test of 26 Nov)
 

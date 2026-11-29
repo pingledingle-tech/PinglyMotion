@@ -23,6 +23,7 @@
 
 #include "builtins.h"
 #include "interp.h"
+#include "scriptlab/utf8cut.h"
 
 namespace lsl
 {
@@ -1014,12 +1015,7 @@ inline bool httpUrlValid(const QString& url)
 // at most max UTF-8 bytes of text, never cut inside a character
 inline QString utf8Prefix(const QString& text, int max)
 {
-  QByteArray bytes = text.toUtf8();
-  if (bytes.size() <= max) return text;
-  bytes.truncate(max);
-  QString out = QString::fromUtf8(bytes);
-  while (out.endsWith(QChar(0xFFFD))) out.chop(1);
-  return out;
+  return Utf8Cut::prefix(text, max);
 }
 
 // the animation states llSetAnimationOverride knows

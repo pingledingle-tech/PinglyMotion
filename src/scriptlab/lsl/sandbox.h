@@ -62,6 +62,7 @@ namespace lsl
 {
 
 class ObjectWorld;
+class SandboxAvatar;
 
 // one object: what lsl_run's "objects" entries give
 struct ObjectSpec
@@ -292,6 +293,7 @@ class Sandbox
 
   private:
     friend class ObjectWorld;
+    friend class SandboxAvatar;
     // step 9b-5: an avatar sitting on an object: on a prim's sit target, or just on the prim
     struct Sitter
     {
@@ -442,6 +444,9 @@ class Sandbox
     static double distance(const float a[3], const float b[3]);
 
     RlvState& m_rlv;
+    // WP-07: what the owner's avatar sits on and wears, for the RLV questions (@getsitid, @getattach); given to
+    // m_rlv only while scripts run (start, runUntil), so an rlv_command between runs keeps the fixed answers
+    std::unique_ptr<SandboxAvatar> m_avatarView;
     bool m_tag;
     std::unique_ptr<RlvRelay> m_relay;   // job 23: the built-in relay, or none
     bool m_started = false;

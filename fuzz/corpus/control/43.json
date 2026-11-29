@@ -1,0 +1,1 @@
+[{"command":"set_hand","hand":"both","preset":"Okay","frame":2},{"command":"set_hand","hand":"left","bend":{"thumb":40,"index":0,"pinky":100},"spread":-15,"thumb":"across","frame":3},{"command":"set_hand","hand":"right","bend":100,"thumb":"out"},{"command":"set_hand","hand":"both","spread":25,"thumb":"close","frame":2},{"command":"describe_pose","frame":3}]

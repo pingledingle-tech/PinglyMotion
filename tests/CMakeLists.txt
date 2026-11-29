@@ -14,7 +14,8 @@ TARGET_LINK_LIBRARIES (pinglymotion_tests pinglymotion_core ${PINGLYMOTION_QT_LI
 
 ADD_EXECUTABLE (pinglymotion_control_tests tst_control.cpp)
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_control_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
-TARGET_COMPILE_DEFINITIONS (pinglymotion_control_tests PRIVATE PINGLYMOTION_TOOLS="${CMAKE_SOURCE_DIR}/tools")
+TARGET_COMPILE_DEFINITIONS (pinglymotion_control_tests PRIVATE PINGLYMOTION_TOOLS="${CMAKE_SOURCE_DIR}/tools"
+  PINGLYMOTION_TEST_SOURCE="${CMAKE_SOURCE_DIR}/tests")
 TARGET_LINK_LIBRARIES (pinglymotion_control_tests pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} Qt6::Test)
 IF (WIN32)
   TARGET_LINK_LIBRARIES (pinglymotion_control_tests ws2_32)
@@ -118,6 +119,12 @@ ADD_SUBDIRECTORY (aboutdialog)
 # the local error log (#239)
 ADD_SUBDIRECTORY (applog)
 
+# body measuring for the AI (WP-02 part B): shape profile, clearance, balance, hover
+ADD_SUBDIRECTORY (bodymeasure)
+
+# fingers in the hand's own words for the AI (WP-02 part C): calibration, set_hand, describe_pose
+ADD_SUBDIRECTORY (handaxes)
+
 # the runner for .rlvtest scenarios with pass or fail (package A)
 ADD_SUBDIRECTORY (rlvtest)
 
@@ -128,6 +135,8 @@ ADD_SUBDIRECTORY (retargetxra)
 ADD_SUBDIRECTORY (motioncleanup)
 ADD_SUBDIRECTORY (motionscript)
 ADD_SUBDIRECTORY (footlock)
+# WP-02 task F1: a BVH from an outside text-to-motion tool, retargeted and cleaned up in one call (src/motionimport.*)
+ADD_SUBDIRECTORY (motionimport)
 
 # the animation changing while a dialog is open (src/documentwatch.h, src/dialogguard.h)
 ADD_SUBDIRECTORY (documentsafety)
@@ -214,7 +223,7 @@ IF (Python3_Interpreter_FOUND)
 ENDIF ()
 
 # Script Lab: the LSL interpreter (issue 289): lexer, parser and checker, running scripts
-FOREACH (LSL_TEST lsllexer lslparser lslinterp lslrlv lslworld lsllink lslpure lslevents lslprims lslinventory lslsitting lslcontrols lslsensors lslstubs lslhttp lslmovement lslcollision lslmotion lslland lslimprove labweight lslorder lslanswers lslnewfunctions lslrelay)
+FOREACH (LSL_TEST lsllexer lslparser lslinterp lslrlv lslworld lsllink lslpure lslevents lslprims lslinventory lslsitting lslcontrols lslsensors lslstubs lslhttp lslmovement lslcollision lslmotion lslland lslimprove labweight lslorder lslanswers lslnewfunctions lslrelay pingleao)
   ADD_EXECUTABLE (pinglymotion_${LSL_TEST}_tests tst_${LSL_TEST}.cpp)
   TARGET_INCLUDE_DIRECTORIES (pinglymotion_${LSL_TEST}_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
   TARGET_COMPILE_DEFINITIONS (pinglymotion_${LSL_TEST}_tests PRIVATE PINGLYMOTION_EXAMPLES="${CMAKE_SOURCE_DIR}/examples")

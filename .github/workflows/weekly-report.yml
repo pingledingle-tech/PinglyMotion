@@ -1,12 +1,14 @@
 name: Weekly report
 
 # A short plain-English report on the repository, written to the run's job
-# summary once a week (Monday, early morning UTC) or on request. Read-only:
+# summary every night (early morning UTC) or on request. It covers the last
+# seven days, including build time per machine, how full the build cache is and
+# wasted minutes (numbers in tools/build_stats.py, shared with the homepage). Read-only:
 # the token cannot write anything, and the script only reads. The logic is in
 # tools/weekly_report.py (tests: tests/test_weekly_report.py).
 on:
   schedule:
-    - cron: '23 4 * * 1'
+    - cron: '23 4 * * *'
   workflow_dispatch:
 
 permissions:

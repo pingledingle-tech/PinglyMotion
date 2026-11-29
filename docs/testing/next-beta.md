@@ -15,9 +15,33 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Parts in windows of their own:** Pop out Object, then Script, then the whole Object and Script group, and close the windows. Is it clear where each one went and how to get it back?
 - [ ] **Script Lab 3D controls (WP-01 Part C):** On the Script side, look around with Alt + drag, orbit with Ctrl + Alt + drag and focus with Alt + click, also with Maya or Blender chosen in Setup. Does it feel like Firestorm?
 - [ ] **Prop blink:** Click a prop. Is the short blink easy to see without being annoying?
+- [ ] **Leash to something outside (WP-07):** Watch the cuff set example, turn on Show effects in 3D view, then touch the cuffs and choose Leash and a cuff. A line goes from the cuff's leash point to a small square in front of the figure. Does it read as a leash held outside the cuffs?
 - [ ] **Dragging Script Lab (WP-01 AZ2):** Float Script Lab, pop out a tab or a part, then drag the Script Lab window by its title bar. Do the other windows follow it, and does a part window you drag alone stay alone?
 
 
 ## WP-01 Part A (first start and Reset layout)
 
 - [ ] **First start window:** On a fresh start the bottom panel shows every control without a scroll bar, and the 3D view still feels big enough to work in.
+
+## WP-02 Part C (fingers in Second Life, optional)
+
+- [ ] **One hand pose in Second Life (C7):** In PinglyMotion make a hand pose (for example Hands tab > Pointing on the right hand, with the arm raised), export it with **Finger priority** 4 or 5, upload it and play it on your avatar with mesh hands. Does the hand hold the pose while the body HUD or AO plays its own hands? Do the fingers stay bent the right way?
+
+## WP-02 Part E (more library clips, optional)
+
+- [ ] **New library clips:** Open the Library and search for crawl, sneak, chicken and get up. Play the preview of a few. Do they look like their names? Clips that look broken can be told by name and dropped later.
+
+## WP-02 Part F (text to motion, optional, needs an NVIDIA RTX card)
+
+- [ ] **A motion from a sentence (F1):** Make one motion with the Kimodo helper (`docs/TEXT_TO_MOTION_GUIDE.md`), for example "walk forward slowly" for 4 seconds. Then ask your AI in PinglyMotion to import it with `import_motion`, kept in one place and with the end matching the start. Does the walk look natural on the figure, and do the feet stay calm?
+
+## WP-04 (the new Pingle AO in Second Life, optional)
+
+- [ ] **Hover slider and Save:** Make the AO as `examples/ao/README.md` says, wear it, choose Kne, press Hover and move it with `+1` and `-1`. Does the avatar move at once? Press Save, choose Lay, then Kne again. Does Kne come back at the saved height?
+- [ ] **Ground sit per pose:** Choose Kne. Do you sit on the ground in the Kne pose? Choose Stand. Do you stand up? Sit on a chair and choose Kne: nothing should happen.
+- [ ] **Crawl from a floor pose:** In Kne, hold the forward key. Do you stand up and crawl? Let go. Do you sit down in Kne again, and does the switch look acceptable?
+- [ ] **Outfit in the AO menu:** Setup > Outfit > New outfit, type a name. Save a hover for Kne in it, then switch back to Standard. Does the height change when you switch?
+- [ ] **Hover on furniture:** In Stand, sit on a chair. Does the chair decide the height (the AO does not move you)? Stand up. Does the Stand height come back within a few seconds?
+- [ ] **Restraints before ground sit:** Wear Real Restraint cuffs and choose Kne. Does the AO only sit you down and say so in chat, and does the restraint's own ground sit animation and height play?
+- [ ] **The Kne pose:** Upload `examples/ao/Kne.anim` and `Kne B.anim` from the zip, play each on yourself on the ground. Which one is right, and is it too high or too low (the hover fixes that, not the animation)?
+- [ ] **The crawl walk:** Upload `examples/ao/Crawl walk.anim`, put it in the AO and crawl from Kne. Do the hands and knees look planted while they carry you, or do they slide?

@@ -165,6 +165,7 @@ private slots:
   void workedExampleBytes();
   void roundTripSizeAndHeader();
   void channelOrderAndAxes();
+  void fingerPriorityPerJoint();
   void pelvisRelativeToFrameZeroAndInches();
   void staticJointsAreLeftOut();
   void timeAndOneFrame();
@@ -256,6 +257,63 @@ void TestAnimExport::roundTripSizeAndHeader()
   QCOMPARE(int(ra.joints[0].pos.size()),11);
   QVERIFY(std::fabs(ra.joints[1].rot.front().t)<1e-9);       // frame 1 is time 0
   QVERIFY(std::fabs(ra.joints[1].rot.back().t-ra.duration)<1e-3);
+}
+
+// WP-02 C6: the finger joints get their own priority; a joint in jointPriority wins over both
+void TestAnimExport::fingerPriorityPerJoint()
+{
+  QVERIFY(AnimExport::isFingerJoint("mHandIndex2Left"));
+  QVERIFY(AnimExport::isFingerJoint("mHandThumb1Right"));
+  QVERIFY(AnimExport::isFingerJoint("mHandPinky3Right"));
+  QVERIFY(!AnimExport::isFingerJoint("mWristLeft"));
+  QVERIFY(!AnimExport::isFingerJoint("mHandIndex4Left"));
+  QVERIFY(!AnimExport::isFingerJoint("lHand"));
+
+  JointDef hip; hip.name="hip"; hip.channels=POS_ROT;
+  JointDef arm; arm.name="lShldr"; arm.channels=ROT_ZXY; arm.parent=0;
+  JointDef index; index.name="mHandIndex1Left"; index.channels=ROT_ZXY; index.parent=1;
+  JointDef thumb; thumb.name="mHandThumb1Left"; thumb.channels=ROT_ZXY; thumb.parent=1;
+  for(int f=0;f<4;f++)
+  {
+    hip.frames.push_back({0,0,0,0,0,float(f)});
+    arm.frames.push_back({float(f)*5,0,0});
+    index.frames.push_back({float(f)*10,0,0});
+    thumb.frames.push_back({float(f)*8,0,0});
+  }
+  const AnimFile::Animation a=makeAnimation({hip,arm,index,thumb},4,0.1);
+
+  auto priorities=[&a](const AnimExport::Options& o) {
+    QHash<QString,int> out;
+    const AnimExport::Result r=AnimExport::write(a,o);
+    bool good=false;
+    const ReadAnim ra=readAnim(r.bytes,&good);
+    if(!r.ok() || !good) return out;
+    for(const auto& j : ra.joints) out[j.name]=j.priority;
+    return out;
+  };
+
+  AnimExport::Options o;
+  o.basePriority=3;
+  QHash<QString,int> p=priorities(o);
+  QCOMPARE(p.size(),4);
+  QCOMPARE(p.value("mShoulderLeft"),3);
+  QCOMPARE(p.value("mHandIndex1Left"),3);       // no finger priority: the base priority
+
+  o.fingerPriority=5;
+  p=priorities(o);
+  QCOMPARE(p.value("mPelvis"),3);
+  QCOMPARE(p.value("mShoulderLeft"),3);
+  QCOMPARE(p.value("mHandIndex1Left"),5);
+  QCOMPARE(p.value("mHandThumb1Left"),5);
+
+  o.jointPriority["mHandThumb1Left"]=1;         // one joint of its own wins over the finger priority
+  o.jointPriority["mShoulderLeft"]=9;           // and is kept within 0 to 6
+  p=priorities(o);
+  QCOMPARE(p.value("mHandThumb1Left"),1);
+  QCOMPARE(p.value("mHandIndex1Left"),5);
+  QCOMPARE(p.value("mShoulderLeft"),6);
+  QCOMPARE(AnimExport::priorityOf("mHandRing2Right",o),5);
+  QCOMPARE(AnimExport::priorityOf("mHead",o),3);
 }
 
 // Z X Y channels mean Rz * Rx * Ry; BVH x, y, z are Second Life y, z, x

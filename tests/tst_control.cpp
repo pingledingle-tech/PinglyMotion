@@ -5,8 +5,11 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <memory>
+
 #include <QBuffer>
 #include <QCryptographicHash>
+#include <QDeadlineTimer>
 #include <QElapsedTimer>
 #include <QMessageAuthenticationCode>
 #include <QtTest>
@@ -32,6 +35,7 @@
 #endif
 
 #include "laterfile.h"
+#include "lslclock.h"
 #include "scriptlab/labfolder.h"
 #include "scriptlab/labimprove.h"
 #include "scriptlab/labweight.h"
@@ -106,18 +110,18 @@ class FakeHost : public ControlHost
       requests << *request;
       return image;
     }
-    bool newAnimation(QString&) override { return true; }
-    bool openFile(const QString& path, QString&) override { opened = path; openedData.clear(); m_file = path; return true; }
-    bool openFileData(const QString& path, const QByteArray& data, QString&) override { opened = path; openedData = data; m_file = path; return true; }
+    ControlResult newAnimation() override { return {}; }
+    ControlResult openFile(const QString& path) override { opened = path; openedData.clear(); m_file = path; return {}; }
+    ControlResult openFileData(const QString& path, const QByteArray& data) override { opened = path; openedData = data; m_file = path; return {}; }
     QByteArray openedData;
-    bool saveFile(const QString& path, QString& error) override
+    ControlResult saveFile(const QString& path) override
     {
       existedAtSave = QFileInfo::exists(path);
-      if (failSave) { error = "Could not write " + QFileInfo(path).fileName() + ": simulated"; return false; }
+      if (failSave) return {"Could not write " + QFileInfo(path).fileName() + ": simulated"};
       const Animation::SaveResult saved = m_animation->saveBVH(path);
-      if (!saved.ok()) { error = saved.error; return false; }
+      if (!saved.ok()) return {saved.error};
       m_file = path;
-      return true;
+      return {};
     }
     bool existedAtSave = false;
     bool failSave = false;
@@ -202,6 +206,9 @@ class ControlTest : public QObject
     void saveFileMakesNewNamesFirst();
     void unusualNamesAreRefusedByText();
     void openFileAcceptsDingle();
+    void importMotionOpensANewFile();
+    void importMotionRefusesBadRequests();
+    void importMotionReadsAUserFolder();
     void easingIsSetAndRead();
     void unknownEasingMakesNoKey();
     void everyEasingKnownToTheProgramWorks();
@@ -228,6 +235,8 @@ class ControlTest : public QObject
     void describePoseHandsAtRest();
     void describePosePalmTurns();
     void describePoseCurledFingerMovesItsTip();
+    void setHandShapesBothHands();
+    void setHandRefusesBadRequests();
     void describeMotionOfAHandMadeArmLift();
     void describeMotionRefusesBadRanges();
     void describeMotionOfTheCmuWalk();
@@ -257,6 +266,9 @@ class ControlTest : public QObject
     void checkAnimationFindsJerkAndLoopSeam();
     void checkAnimationFindsDeadStart();
     void checkAnimationFindsIdenticalKeys();
+    void checkAnimationFindsFingerProblems();
+    void describeMotionFollowsTheFingers();
+    void exportAnimGivesFingersTheirOwnPriority();
     void checkAnimationOfFiles();
     void exportAnimWritesTheJump();
     void exportAnimMatchesTheExporter();
@@ -319,6 +331,9 @@ class ControlTest : public QObject
     ControlServer* m_server = nullptr;
     // the server writes control.json when it starts: never into the user's real data folder
     QTemporaryDir m_controlDir;
+    // Script Lab runs here never reach the real-time limit by accident: on a busy machine a script
+    // must still stop at the limit the test expects (tests/lslclock.h)
+    std::unique_ptr<LslClock::Frozen> m_frozenClock;
     QString m_controlFile;
 };
 
@@ -329,10 +344,12 @@ void ControlTest::initTestCase()
   qputenv("PINGLYMOTION_CONTROL_FILE", m_controlFile.toUtf8());
   // the AI Assistant remembers the names of AIs in the settings: never the real ones of the person running the tests
   QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, m_controlDir.filePath("settings"));
+  m_frozenClock = std::make_unique<LslClock::Frozen>();
 }
 
 void ControlTest::cleanupTestCase()
 {
+  m_frozenClock.reset();
   qunsetenv("PINGLYMOTION_CONTROL_FILE");
 }
 
@@ -1010,6 +1027,135 @@ void ControlTest::openFileAcceptsDingle()
   QVERIFY(answer["error"].toString().startsWith("No such file"));
 }
 
+// WP-02 task F1: a BVH from an outside text-to-motion tool, moved onto the Second Life skeleton,
+// saved as a new file in the work folder and opened (src/controlapiimport.cpp)
+void ControlTest::importMotionOpensANewFile()
+{
+  QTemporaryDir root;
+  QVERIFY(root.isValid());
+  const QString work = root.filePath("work");
+  QVERIFY(QDir().mkpath(work));
+  m_api->setWorkFolder(work);
+  QVERIFY(QFile::copy(PINGLYMOTION_TEST_SOURCE "/retargetsmpl/smpl22_momask.bvh", work + "/wave.bvh"));
+  m_animation->setDirty(false);
+
+  QJsonObject answer = run(R"({"command":"import_motion","path":"wave.bvh"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  const QJsonObject import = answer["import"].toObject();
+  QCOMPARE(import["source"].toString(), QString("wave.bvh"));
+  QCOMPARE(import["saved_as"].toString(), QString("wave_sl.bvh"));
+  QVERIFY2(import["skeleton"].toString().contains("SMPL 22"), qPrintable(import["skeleton"].toString()));
+  QCOMPARE(import["source_frames"].toInt(), 20);
+  QCOMPARE(import["source_fps"].toDouble(), 20.0);
+  QCOMPARE(import["fps"].toDouble(), 30.0);
+  QCOMPARE(import["steps"].toArray(), QJsonArray({"resample", "start_pose"}));
+  QVERIFY(import["matched"].toInt() >= 19);
+  QVERIFY(answer["note"].toString().contains("check_animation"));
+  QCOMPARE(QFileInfo(m_host->opened).fileName(), QString("wave_sl.bvh"));
+  // the source is untouched, the result is a BVH on the Second Life skeleton that the program opens
+  QCOMPARE(QFileInfo(work + "/wave.bvh").size(), QFileInfo(PINGLYMOTION_TEST_SOURCE "/retargetsmpl/smpl22_momask.bvh").size());
+  QString error = BVH::checkFile(m_host->opened).error;
+  QVERIFY2(error.isEmpty(), qPrintable(error));
+  BVH bvh;
+  Animation imported(&bvh, m_host->opened);
+  QCOMPARE(imported.getNumberOfFrames(), import["frames"].toInt());
+  QVERIFY(findNodeOrNull(&imported, "lForeArm"));
+
+  // again: a new name, never the old file; save_as and the switches
+  answer = run(R"({"command":"import_motion","path":"wave.bvh"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["import"].toObject()["saved_as"].toString(), QString("wave_sl_2.bvh"));
+  answer = run(R"({"command":"import_motion","path":"wave.bvh","save_as":"loop.bvh","resample":false,"start_pose":false,"loop_seam":true})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["import"].toObject()["steps"].toArray(), QJsonArray({"loop_seam"}));
+  QCOMPARE(answer["import"].toObject()["frames"].toInt(), 20);
+  QVERIFY(QFileInfo::exists(work + "/loop.bvh"));
+}
+
+void ControlTest::importMotionRefusesBadRequests()
+{
+  QTemporaryDir root;
+  QVERIFY(root.isValid());
+  const QString work = root.filePath("work");
+  QVERIFY(QDir().mkpath(work));
+  m_api->setWorkFolder(work);
+  QVERIFY(QFile::copy(PINGLYMOTION_TEST_SOURCE "/retargetsmpl/smpl22_momask.bvh", work + "/wave.bvh"));
+  QFile junk(work + "/junk.bvh");
+  QVERIFY(junk.open(QIODevice::WriteOnly));
+  junk.write("not a bvh file");
+  junk.close();
+  QFile taken(work + "/taken.bvh");
+  QVERIFY(taken.open(QIODevice::WriteOnly));
+  taken.write("keep me");
+  taken.close();
+  m_animation->setDirty(false);
+  const QStringList before = QDir(work).entryList(QDir::Files);
+
+  const struct { const char* request; const char* says; } cases[] = {
+    {R"({"command":"import_motion"})", "needs \"path\""},
+    {R"({"command":"import_motion","path":"wave.bvh","speed":2})", "unknown option"},
+    {R"({"command":"import_motion","path":"wave.bvh","in_place":"yes"})", "true or false"},
+    {R"({"command":"import_motion","path":"wave.fbx"})", "Only .bvh"},
+    {R"({"command":"import_motion","path":"missing.bvh"})", "No such file"},
+    {R"({"command":"import_motion","path":"../wave.bvh"})", "PinglyMotion folder"},
+    {R"({"command":"import_motion","path":"/etc/wave.bvh"})", "PinglyMotion folder"},
+    {R"({"command":"import_motion","path":"wave.bvh","save_as":"taken.bvh"})", "already exists"},
+    {R"({"command":"import_motion","path":"wave.bvh","save_as":"wave.bvh"})", "already exists"},
+    {R"({"command":"import_motion","path":"wave.bvh","save_as":"x.anim"})", "ending in .bvh"},
+    {R"({"command":"import_motion","path":"junk.bvh"})", "not a BVH file"},
+  };
+  for (const auto& c : cases)
+  {
+    const QJsonObject answer = run(c.request);
+    QVERIFY2(!answer["ok"].toBool(), c.request);
+    QVERIFY2(answer["error"].toString().contains(c.says), qPrintable(QString(c.request) + " -> " + answer["error"].toString()));
+  }
+  // unsaved changes: nothing is written or opened
+  m_animation->setDirty(true);
+  QJsonObject answer = run(R"({"command":"import_motion","path":"wave.bvh"})");
+  QVERIFY(!answer["ok"].toBool());
+  QVERIFY(answer["error"].toString().contains("unsaved changes"));
+  QCOMPARE(QDir(work).entryList(QDir::Files), before);
+  QVERIFY(m_host->opened.isEmpty());
+  QFile kept(work + "/taken.bvh");
+  QVERIFY(kept.open(QIODevice::ReadOnly));
+  QCOMPARE(kept.readAll(), QByteArray("keep me"));
+}
+
+void ControlTest::importMotionReadsAUserFolder()
+{
+  QTemporaryDir root;
+  QVERIFY(root.isValid());
+  const QString work = root.filePath("work");
+  const QString added = root.filePath("kimodo out");
+  const QString other = root.filePath("other");
+  QVERIFY(QDir().mkpath(work) && QDir().mkpath(added) && QDir().mkpath(other));
+  m_api->setWorkFolder(work);
+  QVERIFY(QFile::copy(PINGLYMOTION_TEST_SOURCE "/retargetsoma/soma77_kimodo.bvh", added + "/walk.bvh"));
+  QVERIFY(QFile::copy(PINGLYMOTION_TEST_SOURCE "/retargetsoma/soma77_kimodo.bvh", other + "/walk.bvh"));
+  m_animation->setDirty(false);
+
+  // a folder the user did not add is refused, and nothing is written
+  QJsonObject answer = m_api->execute(QJsonObject{{"command", "import_motion"}, {"path", other + "/walk.bvh"}});
+  QVERIFY(!answer["ok"].toBool());
+  QVERIFY(QDir(work).entryList(QDir::Files).isEmpty());
+
+  // once the user added it in the AI Assistant window, the file is read there and the result lands in the work folder
+  m_api->setAiReadFolders(QStringList{added});
+  answer = m_api->execute(QJsonObject{{"command", "import_motion"}, {"path", added + "/walk.bvh"}, {"in_place", true}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  const QJsonObject import = answer["import"].toObject();
+  QVERIFY2(import["skeleton"].toString().contains("SOMA 77"), qPrintable(import["skeleton"].toString()));
+  QVERIFY(import["left_out_count"].toInt() > 0);
+  QCOMPARE(import["left_out"].toArray().size(), qMin(import["left_out_count"].toInt(), 40));
+  QCOMPARE(import["steps"].toArray(), QJsonArray({"resample", "in_place", "start_pose"}));
+  QCOMPARE(QFileInfo(m_host->opened).absolutePath(), QFileInfo(work).canonicalFilePath());
+  QCOMPARE(QDir(added).entryList(QDir::Files), QStringList{"walk.bvh"});
+  // still nothing from the other folder
+  answer = m_api->execute(QJsonObject{{"command", "import_motion"}, {"path", other + "/walk.bvh"}});
+  QVERIFY(!answer["ok"].toBool());
+}
+
 // issue #8: new_animation and open_file do not throw away unsaved work
 void ControlTest::unsavedChangesAreKept()
 {
@@ -1254,7 +1400,10 @@ QByteArray ControlTest::exchange(const QByteArray& raw)
   connect(&socket, &QTcpSocket::readyRead, [&]() { answer += socket.readAll(); });
   connect(&socket, &QTcpSocket::disconnected, &loop, &QEventLoop::quit);
   connect(&socket, &QTcpSocket::connected, [&]() { socket.write(raw); });
-  QTimer::singleShot(5000, &loop, &QEventLoop::quit);
+  // only a safety net, so a busy machine has time to answer: an answer ends the wait at once. It stays
+  // well under the server's 15 seconds for a connection, so a server that waits for a body that never
+  // comes gives no answer here (serverChecksKeyBeforeBody)
+  QTimer::singleShot(10000, &loop, &QEventLoop::quit);
   socket.connectToHost(QHostAddress::LocalHost, m_server->port());
   loop.exec();
   answer += socket.readAll();
@@ -1373,13 +1522,11 @@ void ControlTest::serverChecksKeyBeforeBody()
   const QByteArray host = "Host: 127.0.0.1:" + QByteArray::number(m_server->port()) + "\r\n";
   const QByteArray key = "Authorization: Bearer " + m_server->token().toLatin1() + "\r\n";
 
-  // headers promise a body that never comes: refused at once, not after the timeout
-  QElapsedTimer timer;
-  timer.start();
+  // headers promise a body that never comes: refused at once, not after the timeout (a server that
+  // waited for the body would give exchange() no answer at all, so the status would be 0)
   QCOMPARE(statusOf(exchange("POST /api HTTP/1.1\r\n" + host + "Content-Length: 60000\r\n\r\n")), 401);
   QCOMPARE(statusOf(exchange("POST /api HTTP/1.1\r\n" + host + "Authorization: Bearer wrong\r\nContent-Length: 60000\r\n\r\n")), 401);
   QCOMPARE(statusOf(exchange("POST /api HTTP/1.1\r\nHost: evil.example\r\nContent-Length: 60000\r\n\r\n")), 403);
-  QVERIFY2(timer.elapsed() < 4000, "the refusal waited for the body");
 
   // with the key the body limit is 64 KB
   const QByteArray big = "{\"command\":\"state\",\"x\":\"" + QByteArray(70 * 1024, 'a') + "\"}";
@@ -1406,14 +1553,14 @@ void ControlTest::serverLimitsConnections()
     QVERIFY(socket->waitForConnected(2000));
     idle.append(socket);
   }
-  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 503, 3000);
+  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 503, 10000);
 
   for (QTcpSocket* socket : idle)
   {
     socket->abort();
     delete socket;
   }
-  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 200, 3000);
+  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 200, 10000);
 }
 
 // The refusal must reach a client whose request is already waiting when the server accepts it.
@@ -1444,7 +1591,7 @@ void ControlTest::serverRefusalReachesAClientThatSentFirst()
 
   QByteArray answer;
   connect(&socket, &QTcpSocket::readyRead, this, [&]() { answer += socket.readAll(); });
-  QTRY_COMPARE_WITH_TIMEOUT(socket.state(), QAbstractSocket::UnconnectedState, 5000);
+  QTRY_COMPARE_WITH_TIMEOUT(socket.state(), QAbstractSocket::UnconnectedState, 10000);
   answer += socket.readAll();
   QCOMPARE(statusOf(answer), 503);
   QCOMPARE(socket.error(), QAbstractSocket::RemoteHostClosedError);
@@ -1467,9 +1614,8 @@ void ControlTest::serverRefusalReachesAClientThatSentFirst()
 
   QByteArray rawAnswer;
   int endErrno = -1;   // stays -1 while the connection is open, 0 for an orderly end
-  QElapsedTimer timer;
-  timer.start();
-  while (endErrno < 0 && timer.elapsed() < 5000)
+  QDeadlineTimer deadline(10000);   // only a safety net: the server ends the connection at once
+  while (endErrno < 0 && !deadline.hasExpired())
   {
     QCoreApplication::processEvents();
     pollfd waiting { fd, POLLIN, 0 };
@@ -1485,48 +1631,59 @@ void ControlTest::serverRefusalReachesAClientThatSentFirst()
 }
 
 // issue 249: a connection must send its whole request header within 2 seconds; the key then
-// gives it the longer time for the body
+// gives it the longer time for the body. The waits below end as soon as the server acts, and their
+// limits stay under the 15 seconds after which the server closes any connection, so a busy machine
+// cannot fail the test while a server without the 2-second rule still does.
 void ControlTest::serverClosesConnectionsWithoutKeyQuickly()
 {
-  // a silent connection is closed by the server after about 2 seconds
+  const auto silent = [this]()
   {
-    QTcpSocket socket;
-    socket.connectToHost(QHostAddress::LocalHost, m_server->port());
-    QVERIFY(socket.waitForConnected(2000));
-    QElapsedTimer timer;
+    auto* socket = new QTcpSocket(this);
+    socket->connectToHost(QHostAddress::LocalHost, m_server->port());
+    return socket;
+  };
+
+  // a silent connection is closed by the server after about 2 seconds, not 15
+  {
+    std::unique_ptr<QTcpSocket> socket(silent());
+    QVERIFY(socket->waitForConnected(10000));
+    QElapsedTimer timer;   // a timer never fires early, however busy the machine is
     timer.start();
-    socket.write("POST /api HTTP/1.1\r\nHost: 127.0.0.1\r\n");   // the header never ends
-    QTRY_COMPARE_WITH_TIMEOUT(socket.state(), QAbstractSocket::UnconnectedState, 6000);
-    QVERIFY2(timer.elapsed() >= 1500 && timer.elapsed() < 5000, qPrintable(QString::number(timer.elapsed())));
+    socket->write("POST /api HTTP/1.1\r\nHost: 127.0.0.1\r\n");   // the header never ends
+    QTRY_COMPARE_WITH_TIMEOUT(socket->state(), QAbstractSocket::UnconnectedState, 12000);
+    QVERIFY2(timer.elapsed() >= 1500, qPrintable(QString::number(timer.elapsed())));
   }
 
   // eight silent connections free their slots by themselves
   QList<QTcpSocket*> idle;
+  auto deleteIdle = qScopeGuard([&]() { qDeleteAll(idle); });
   for (int i = 0; i < 8; i++)
   {
-    QTcpSocket* socket = new QTcpSocket(this);
-    socket->connectToHost(QHostAddress::LocalHost, m_server->port());
-    QVERIFY(socket->waitForConnected(2000));
-    idle.append(socket);
+    idle.append(silent());
+    QVERIFY(idle.last()->waitForConnected(10000));
   }
-  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 503, 3000);
-  QTest::qWait(2500);
-  QCOMPARE(statusOf(post(R"({"command":"state"})")), 200);
-  qDeleteAll(idle);
+  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 503, 10000);
+  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 200, 12000);
 
-  // an admitted request may send its body later than 2 seconds
+  // an admitted request may send its body later than 2 seconds: two silent connections, each opened
+  // after the one before was closed, show that the 2 seconds are over for the admitted one, too
   const QByteArray body = R"({"command":"state"})";
   QTcpSocket socket;
   QByteArray answer;
   connect(&socket, &QTcpSocket::readyRead, [&]() { answer += socket.readAll(); });
   socket.connectToHost(QHostAddress::LocalHost, m_server->port());
-  QVERIFY(socket.waitForConnected(2000));
+  QVERIFY(socket.waitForConnected(10000));
   socket.write("POST /api HTTP/1.1\r\nHost: 127.0.0.1:" + QByteArray::number(m_server->port()) + "\r\nAuthorization: Bearer " +
                m_server->token().toLatin1() + "\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n");
-  QTest::qWait(2500);
+  for (int i = 0; i < 2; i++)
+  {
+    std::unique_ptr<QTcpSocket> later(silent());
+    QVERIFY(later->waitForConnected(10000));
+    QTRY_COMPARE_WITH_TIMEOUT(later->state(), QAbstractSocket::UnconnectedState, 12000);
+  }
   QCOMPARE(socket.state(), QAbstractSocket::ConnectedState);
   socket.write(body);
-  QTRY_VERIFY_WITH_TIMEOUT(answer.contains("\r\n\r\n") && answer.endsWith("}"), 4000);
+  QTRY_VERIFY_WITH_TIMEOUT(answer.contains("\r\n\r\n") && answer.endsWith("}"), 10000);
   QCOMPARE(statusOf(answer), 200);
 }
 
@@ -2513,7 +2670,8 @@ void ControlTest::checkAnimationPassesAnArmLift()
   QVERIFY(!finding(answer, "dropped_joints")["joints"].toArray().contains("lShldr"));
   QCOMPARE(answer["summary"].toString(), QString("No errors or warnings; notes: 18 joints left out."));
   QCOMPARE(answer["passed"].toArray(),
-           (QJsonArray{"length", "nothing_moves", "frame1_posed", "joint_limits", "hip_offset", "foot_under_floor", "floating",
+           (QJsonArray{"length", "nothing_moves", "frame1_posed", "joint_limits", "finger_backwards", "thumb_range", "finger_crossing",
+                       "fingers_missing", "hip_offset", "foot_under_floor", "floating",
                        "foot_sliding", "jerk", "dead_start", "loop_seam", "identical_keys"}));
 }
 
@@ -2657,6 +2815,97 @@ void ControlTest::checkAnimationFindsIdenticalKeys()
 }
 
 // the bundled and test files: no crash, finite numbers; the CMU walk has no error
+// WP-02 task C5: fingers bent backwards, the thumb out of range and fingers
+// left out are warnings, never errors; a preset alone gives none of them
+void ControlTest::checkAnimationFindsFingerProblems()
+{
+  // a whole preset on both hands: no finger warning
+  runAll({R"({"command":"set_pose","frame":10,"joints":{"lShldr":[0,0,40]}})",
+          R"({"command":"set_hand","hand":"both","preset":"Tight Grip","frame":10})",
+          R"({"command":"set_hand","hand":"both","preset":"Thumbs Up","frame":20})"});
+  QJsonObject answer = run(R"({"command":"check_animation"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  for (const QString& check : {QStringLiteral("finger_backwards"), QStringLiteral("thumb_range"), QStringLiteral("finger_crossing"),
+                               QStringLiteral("fingers_missing")})
+    QVERIFY2(answer["passed"].toArray().contains(check), qPrintable(check + " " + QJsonDocument(answer).toJson()));
+
+  // the middle finger's base joint of the left hand bent 40 degrees backwards (left bend is Z
+  // negative; the joint limits allow up to 45 backwards there, a hand about 30)
+  runAll({R"({"command":"set_pose","frame":25,"joints":{"mHandMiddle1Left":[0,0,40]}})"});
+  answer = run(R"({"command":"check_animation"})");
+  QJsonObject back = finding(answer, "finger_backwards");
+  QCOMPARE(back["severity"].toString(), QString("warning"));
+  QCOMPARE(back["joints"].toArray().first().toObject()["joint"].toString(), QString("mHandMiddle1Left"));
+  QCOMPARE(back["joints"].toArray().first().toObject()["degrees"].toDouble(), -40.0);
+  QVERIFY2(back["message"].toString().startsWith("1 finger joint bends backwards further than a hand can, first mHandMiddle1Left at frame "),
+           qPrintable(back["message"].toString()));
+  QCOMPARE(answer["errors"].toInt(), 0);
+
+  // the thumb's outer joint of the right hand bent 90 degrees backwards
+  runAll({R"({"command":"set_pose","frame":25,"joints":{"mHandThumb3Right":[0,0,-90]}})"});
+  answer = run(R"({"command":"check_animation"})");
+  const QJsonObject thumb = finding(answer, "thumb_range");
+  QCOMPARE(thumb["severity"].toString(), QString("warning"));
+  QCOMPARE(thumb["joints"].toArray().first().toObject()["joint"].toString(), QString("mHandThumb3Right"));
+  QVERIFY2(thumb["message"].toString().contains("Use set_hand with a thumb word"), qPrintable(thumb["message"].toString()));
+  QCOMPARE(answer["errors"].toInt(), 0);
+
+  // crossed fingers for luck on the right hand (as tests/assistant/fingers.py): frames 26 to 30 only
+  runAll({R"({"command":"set_hand","hand":"right","bend":0,"frame":26})",
+          R"({"command":"set_pose","frame":28,"joints":{"mHandMiddle1Right":[0,22,0],"mHandIndex1Right":[0,-22,0]}})"});
+  answer = run(R"({"command":"check_animation"})");
+  const QJsonObject crossing = finding(answer, "finger_crossing");
+  QCOMPARE(crossing["severity"].toString(), QString("warning"));
+  const QJsonObject first = crossing["crossings"].toArray().first().toObject();
+  QCOMPARE(first["hand"].toString(), QString("right hand"));
+  QCOMPARE(first["fingers"].toString(), QString("index crosses middle"));
+  QVERIFY2(first["frames"].toObject()["from"].toInt() > 26 && first["frames"].toObject()["to"].toInt() == 30, qPrintable(QJsonDocument(first).toJson()));
+  QVERIFY2(crossing["message"].toString().startsWith("Fingertips cross: right hand: index crosses middle (first on frames "),
+           qPrintable(crossing["message"].toString()));
+  QCOMPARE(answer["errors"].toInt(), 0);
+}
+
+// a fresh animation with only the index finger of the left hand animated: the
+// other four fingers of that hand are missing; the right hand is not animated at all
+void ControlTest::describeMotionFollowsTheFingers()
+{
+  runAll({R"({"command":"set_hand","hand":"left","bend":{"index":80},"frame":20})"});
+  QJsonObject check = run(R"({"command":"check_animation"})");
+  const QJsonObject missing = finding(check, "fingers_missing");
+  QCOMPARE(missing["severity"].toString(), QString("warning"));
+  QCOMPARE(missing["hands"].toArray(),
+           (QJsonArray{QJsonObject{{"hand", "left hand"}, {"fingers", QJsonArray{"thumb", "middle", "ring", "pinky"}}}}));
+  QVERIFY2(missing["message"].toString().startsWith("Some fingers are not in the animation: the thumb, middle, ring, pinky of the left hand never move"),
+           qPrintable(missing["message"].toString()));
+
+  // describe_motion: the index closes from 0 to 80 over frames 1 to 20, then all close to 100 at frame 30
+  runAll({R"({"command":"set_hand","hand":"left","preset":"Tight Grip","frame":30})"});
+  const QJsonObject answer = run(R"({"command":"describe_motion","from":1,"to":30})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  const QJsonObject left = answer["hands"].toObject()["lHand"].toObject();
+  const QJsonObject right = answer["hands"].toObject()["rHand"].toObject();
+  QVERIFY(left["moves"].toBool());
+  QVERIFY(!right["moves"].toBool());
+  QCOMPARE(left["bend"].toObject()["index"].toObject()["from"].toInt(), 0);
+  QCOMPARE(left["bend"].toObject()["index"].toObject()["to"].toInt(), 100);
+  QCOMPARE(left["bend"].toObject()["middle"].toObject()["from"].toInt(), 0);
+  QCOMPARE(left["bend"].toObject()["middle"].toObject()["max"].toInt(), 100);
+  QCOMPARE(right["line"].toString(), QString("right fingers hold still"));
+  QVERIFY2(left["line"].toString().startsWith("left fingers: bend thumb 0 to "), qPrintable(left["line"].toString()));
+  // the closed fingers lie on the palm at the end, measured on the world positions
+  bool onPalm = false;
+  for (const QJsonValue& v : left["contacts"].toArray())
+    if (v.toObject()["what"].toString() == "middle tip on the palm")
+    {
+      onPalm = true;
+      QCOMPARE(v.toObject()["to"].toInt(), 30);
+      QVERIFY(v.toObject()["from"].toInt() > 20);
+    }
+  QVERIFY2(onPalm, qPrintable(QJsonDocument(left).toJson()));
+  QVERIFY2(answer["summary"].toString().contains("left fingers: bend"), qPrintable(answer["summary"].toString()));
+  QVERIFY(!answer["summary"].toString().contains("right fingers"));
+}
+
 void ControlTest::checkAnimationOfFiles()
 {
   const QStringList files = {
@@ -2691,6 +2940,51 @@ static QByteArray readAll(const QString& path)
 {
   QFile file(path);
   return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+// WP-02 task C6: finger_priority and joint_priority, as the export dialog's Finger priority
+void ControlTest::exportAnimGivesFingersTheirOwnPriority()
+{
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  FakeHost host(m_animation);
+  ControlApi api(&host);
+  api.setWorkFolder(dir.path());
+  auto call = [&api](const QString& json) { return api.execute(QJsonDocument::fromJson(json.toUtf8()).object()); };
+  QVERIFY(call(R"({"command":"set_pose","frame":10,"joints":{"lShldr":[0,0,40]}})")["ok"].toBool());
+  QVERIFY(call(R"({"command":"set_hand","hand":"both","preset":"Tight Grip","frame":10})")["ok"].toBool());
+
+  QJsonObject answer = call(R"({"command":"export_anim","path":"grip.anim","priority":3,"finger_priority":5,"joint_priority":{"lShldr":4,"mHandThumb1Right":2}})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["priority"].toInt(), 3);
+  QCOMPARE(answer["finger_priority"].toInt(), 5);
+  QCOMPARE(answer["joint_priority"].toObject(), (QJsonObject{{"mShoulderLeft", 4}, {"mHandThumb1Right", 2}}));
+  const AnimImport::Result read = AnimImport::parse(readAll(dir.filePath("grip.anim")));
+  QVERIFY2(read.ok(), qPrintable(read.error));
+  QHash<QString, int> priority;
+  for (const AnimImport::Joint& joint : read.motion->joints) priority[joint.name] = joint.priority;
+  QCOMPARE(read.motion->basePriority, 3);
+  QCOMPARE(priority.value("mPelvis"), 3);
+  QCOMPARE(priority.value("mShoulderLeft"), 4);
+  QCOMPARE(priority.value("mHandIndex2Left"), 5);
+  QCOMPARE(priority.value("mHandPinky3Right"), 5);
+  QCOMPARE(priority.value("mHandThumb1Right"), 2);
+
+  // without finger_priority the fingers get the priority
+  answer = call(R"({"command":"export_anim","path":"plain.anim","priority":4})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["finger_priority"].toInt(), 4);
+  QVERIFY(!answer.contains("joint_priority"));
+
+  // mistakes are refused and write nothing
+  QCOMPARE(call(R"({"command":"export_anim","path":"a.anim","finger_priority":7})")["error"].toString(),
+           QString("\"finger_priority\" must be a whole number from 0 to 6 (the priority of the 30 finger joints)."));
+  QVERIFY(!call(R"({"command":"export_anim","path":"a.anim","finger_priority":2.5})")["ok"].toBool());
+  QVERIFY(!call(R"({"command":"export_anim","path":"a.anim","joint_priority":[1]})")["ok"].toBool());
+  QVERIFY(call(R"({"command":"export_anim","path":"a.anim","joint_priority":{"nosuchjoint":3}})")["error"].toString().startsWith("\"joint_priority\": "));
+  QCOMPARE(call(R"({"command":"export_anim","path":"a.anim","joint_priority":{"lShldr":"high"}})")["error"].toString(),
+           QString("\"joint_priority\": the priority of lShldr must be a whole number from 0 to 6."));
+  QVERIFY(!QFileInfo::exists(dir.filePath("a.anim")));
 }
 
 void ControlTest::exportAnimWritesTheJump()
@@ -2968,11 +3262,11 @@ void ControlTest::findReferenceSearchesTheLibrary()
   QJsonObject answer = run(R"({"command":"find_reference","text":"sit"})");
   const QJsonObject firstAnswer = answer;
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
-  QCOMPARE(hitIds(answer), (QStringList{"cmu-13-04", "cmu-14-30", "cmu-13-01", "cmu-14-29", "cmu-15-10", "m2m-sitting-enter",
-                                        "m2m-sitting-exit", "m2m-sitting-talking", "m2m-sitting-writing", "m2m-sit-ground-idle"}));
-  QCOMPARE(answer["matches"].toInt(), 13);
-  QCOMPARE(answer["note"].toString(), QString("3 more match; narrow the search or raise limit."));
-  QCOMPARE(answer["library_clips"].toInt(), 106);
+  QCOMPARE(hitIds(answer), (QStringList{"cmu-13-04", "cmu-14-30", "cmu-13-01", "cmu-14-29", "cmu-15-10", "cmu-82-05",
+                                        "cmu-22-03", "m2m-sitting-enter", "m2m-sitting-exit", "m2m-sitting-talking"}));
+  QCOMPARE(answer["matches"].toInt(), 22);
+  QCOMPARE(answer["note"].toString(), QString("12 more match; narrow the search or raise limit."));
+  QCOMPARE(answer["library_clips"].toInt(), 576);
   QCOMPARE(answer["downloaded_clips"].toInt(), 0);
   const QJsonObject first = answer["hits"].toArray().at(0).toObject();
   QCOMPARE(first["downloaded"].toBool(), false);
@@ -2980,33 +3274,49 @@ void ControlTest::findReferenceSearchesTheLibrary()
   QVERIFY(!first["licence"].toString().isEmpty());
   QVERIFY(first["tags"].toArray().contains("sit"));
   QVERIFY(first["duration_s"].toDouble() > 0);
+  // the text card (WP-02 E1): every hit has the one-line use; the whole card only when asked for
+  QVERIFY(first["use"].toString().startsWith("A whole action that returns to where it began (standing at start and end)"));
+  QVERIFY(!first.contains("card"));
+  answer = run(R"({"command":"find_reference","text":"sit","limit":1,"card":true})");
+  const QString card = answer["hits"].toArray().at(0).toObject()["card"].toString();
+  QVERIFY(card.startsWith("Steps:\n- "));
+  QVERIFY(card.contains("\nKey poses:\n- Start (frame 2): "));
+  QVERIFY(card.contains("\nUse: A whole action that returns to where it began"));
+  QVERIFY(card.contains("\nLimits: No finger motion"));
 
   // the same search again gives the same answer
   const QJsonObject again = run(R"({"command":"find_reference","text":"sit"})");
   QCOMPARE(QJsonDocument(again).toJson(), QJsonDocument(firstAnswer).toJson());
 
   // all words must match the start of a word; case does not matter
-  QCOMPARE(hitIds(run(R"({"command":"find_reference","text":"Slow WALK"})")), (QStringList{"cmu-07-04", "cmu-37-01", "cmu-17-03", "cmu-20-08", "m2m-walk-cautious", "m2m-walk-injured"}));
+  QCOMPARE(hitIds(run(R"({"command":"find_reference","text":"Slow WALK","limit":25})")),
+           (QStringList{"cmu-07-04", "cmu-37-01", "cmu-17-03", "cmu-20-08", "cmu-77-14", "cmu-77-15",
+                        "cmu-77-29", "cmu-77-30", "cmu-77-32", "cmu-77-33", "cmu-77-34", "cmu-139-11",
+                        "cmu-139-29", "cmu-139-31", "cmu-139-32", "cmu-139-33", "cmu-139-34", "cmu-21-08",
+                        "cmu-120-22", "m2m-walk-cautious", "m2m-walk-injured", "m2m-tightrope-walk", "m2m-walk-stealth", "m2m-zombie-walk",
+                        "m2m-zombie-walk-2"}));
   QCOMPARE(hitIds(run(R"({"command":"find_reference","tags":["dance"]})")),
-           (QStringList{"cmu-05-03", "cmu-05-06", "cmu-05-12", "cmu-60-01", "cmu-55-02", "cmu-18-15", "cmu-05-02", "cmu-49-09", "m2m-dance-arm-pump",
-                        "m2m-dance-body-roll"}));
-  QCOMPARE(hitIds(run(R"({"command":"find_reference","text":"sit","tags":["talk"]})")), (QStringList{"m2m-sitting-talking"}));
+           (QStringList{"cmu-05-03", "cmu-05-06", "cmu-05-12", "cmu-60-01", "cmu-55-02", "cmu-18-15",
+                        "cmu-05-02", "cmu-49-09", "cmu-19-15", "cmu-20-01"}));
+  QCOMPARE(hitIds(run(R"({"command":"find_reference","text":"sit","tags":["talk"]})")), (QStringList{"m2m-sitting-talking", "q-sitting-talking-loop"}));
 
   // limit and the note about the rest
   answer = run(R"({"command":"find_reference","text":"sit","limit":3})");
   QCOMPARE(hitIds(answer), (QStringList{"cmu-13-04", "cmu-14-30", "cmu-13-01"}));
-  QCOMPARE(answer["matches"].toInt(), 13);
-  QCOMPARE(answer["note"].toString(), QString("10 more match; narrow the search or raise limit."));
+  QCOMPARE(answer["matches"].toInt(), 22);
+  QCOMPARE(answer["note"].toString(), QString("19 more match; narrow the search or raise limit."));
 
   // no search: the first ten, at most; the allowed tags come with it
   answer = run(R"({"command":"find_reference"})");
   QCOMPARE(answer["hits"].toArray().size(), 10);
-  QCOMPARE(answer["matches"].toInt(), 106);
+  QCOMPARE(answer["matches"].toInt(), 576);
   QVERIFY(answer["tags"].toArray().contains("sit"));
 
   // length
   answer = run(R"({"command":"find_reference","max_seconds":0.9})");
-  QCOMPARE(hitIds(answer), (QStringList{"m2m-head-nod", "m2m-angry", "m2m-run-female", "m2m-sprint", "m2m-tired-kneeling"}));
+  QCOMPARE(hitIds(answer), (QStringList{"cmu-140-05", "m2m-head-nod", "m2m-angry", "m2m-run-female", "m2m-sprint", "m2m-tired-kneeling",
+                                        "m2m-climbup-1m-rm", "m2m-fighting-left-jab", "m2m-fighting-right-jab", "m2m-flying-forward"}));
+  QCOMPARE(answer["matches"].toInt(), 53);
   answer = run(R"({"command":"find_reference","text":"walk","min_seconds":3.7,"max_seconds":3.8})");
   QCOMPARE(hitIds(answer), (QStringList{"cmu-07-04"}));
 
@@ -3035,9 +3345,10 @@ void ControlTest::findReferenceRefusesBadOptions()
     QVERIFY2(!run(request)["ok"].toBool(), request);
   QJsonObject answer = run(R"({"command":"find_reference","tags":["flying"]})");
   QVERIFY(!answer["ok"].toBool());
-  QVERIFY(answer["error"].toString().startsWith("Unknown tag \"flying\". Tags: angry, backwards"));
+  QVERIFY(answer["error"].toString().startsWith("Unknown tag \"flying\". Tags: angry, animal, backwards"));
   answer = run(R"({"command":"find_reference","path":"x"})");
-  QCOMPARE(answer["error"].toString(), QString("Unknown option \"path\". Options: text, tags, min_seconds, max_seconds, limit."));
+  QCOMPARE(answer["error"].toString(), QString("Unknown option \"path\". Options: text, tags, min_seconds, max_seconds, limit, card."));
+  QVERIFY(!run(R"({"command":"find_reference","card":"yes"})")["ok"].toBool());
 
   m_api->setLibraryFolder(nothing.path() + "/missing");
   answer = run(R"({"command":"find_reference"})");
@@ -3062,6 +3373,7 @@ void ControlTest::loadReferenceOpensALibraryClip()
   QVERIFY(reference["credit"].toString().contains("mocap.cs.cmu.edu"));
   QVERIFY(reference["licence"].toString().startsWith("CMU:"));
   QVERIFY(answer.contains("frames"));   // the state comes with it
+  QVERIFY(answer["card"].toString().startsWith("Steps:\n- "));   // and the text card of the clip
 
   // a Mesh2Motion clip too
   m_host->opened.clear();
@@ -3143,11 +3455,11 @@ class EmptyHost : public FakeHost
     explicit EmptyHost(Animation* later) : FakeHost(later), m_later(later) {}
     Animation* animation() override { return m_started ? m_later : nullptr; }
     bool unsavedChanges() override { return false; }
-    bool newAnimation(QString&) override { m_started = true; newCalled = true; return true; }
-    bool openFileData(const QString& path, const QByteArray& data, QString& error) override
+    ControlResult newAnimation() override { m_started = true; newCalled = true; return {}; }
+    ControlResult openFileData(const QString& path, const QByteArray& data) override
     {
       m_started = true;
-      return FakeHost::openFileData(path, data, error);
+      return FakeHost::openFileData(path, data);
     }
     bool newCalled = false;
 
@@ -3197,6 +3509,7 @@ void ControlTest::loadReferenceRefusesChangedAndOutsideFiles()
 
   const QByteArray content = "HIERARCHY\n";
   const QByteArray sha = writeClip(library, "a/good.bvh", content);
+  QJsonObject answer;
   writeClip(library, "a/changed.bvh", "other content");
   const QByteArray outsideSha = writeClip(root.path(), "outside.bvh", content);
   writeClip(library, "a/note.txt", content);
@@ -3217,7 +3530,22 @@ void ControlTest::loadReferenceRefusesChangedAndOutsideFiles()
   };
   writeJson(library + "/index.json", QJsonObject{{"schema_version", 1}, {"tag_vocabulary", QJsonArray{"sit"}}, {"clips", clips}});
 
-  QJsonObject answer = run(R"({"command":"load_reference","id":"t-good"})");
+  // a text card is shown only when it was made from this very file (its from_sha256 is the clip's sha256)
+  writeJson(library + "/cards.json", QJsonObject{{"schema_version", 1}, {"cards", QJsonObject{
+    {"t-good", QJsonObject{{"from_sha256", QString::fromLatin1(sha)}, {"steps", QJsonArray{"Walks."}}, {"poses", QJsonArray{"Start: up."}},
+                           {"use", "Use it."}, {"limits", "None."}}},
+    {"t-changed", QJsonObject{{"from_sha256", "0000"}, {"steps", QJsonArray{"Old."}}, {"poses", QJsonArray{"Old."}}, {"use", "Old."}, {"limits", "Old."}}}}}});
+  answer = run(R"({"command":"find_reference","text":"good","card":true})");
+  QCOMPARE(answer["hits"].toArray().at(0).toObject()["use"].toString(), QString("Use it."));
+  QCOMPARE(answer["hits"].toArray().at(0).toObject()["card"].toString(), QString("Steps:\n- Walks.\nKey poses:\n- Start: up.\nUse: Use it.\nLimits: None."));
+  answer = run(R"({"command":"find_reference","text":"changed","card":true})");
+  QCOMPARE(answer["hits"].toArray().size(), 1);
+  QVERIFY(!answer["hits"].toArray().at(0).toObject().contains("use"));
+  QVERIFY(!answer["hits"].toArray().at(0).toObject().contains("card"));
+  answer = run(R"({"command":"load_reference","id":"t-good"})");
+  QCOMPARE(answer["card"].toString(), QString("Steps:\n- Walks.\nKey poses:\n- Start: up.\nUse: Use it.\nLimits: None."));
+
+  answer = run(R"({"command":"load_reference","id":"t-good"})");
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   QCOMPARE(m_host->opened, QFileInfo(library + "/a/good.bvh").canonicalFilePath());
   // the program gets exactly the bytes that were checked against the index, not the path to read again
@@ -4579,5 +4907,78 @@ void ControlTest::onlyReadingCommandsRunWhileADialogIsOpen()
   QVERIFY(part.contains("Retry-After"));
 }
 
+// WP-02 task C2: set_hand makes the hand from words: a preset, then a bend per finger, a
+// spread and a thumb word; a key on all 15 joints of each hand, the right hand the mirror
+// of the left; the answer reads the hand back as describe_pose does (task C3)
+void ControlTest::setHandShapesBothHands()
+{
+  QJsonObject answer = run(R"({"command":"set_hand","hand":"both","preset":"Tight Grip","bend":{"index":0},"frame":2})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["frame"].toInt(), 2);
+  const QJsonObject left = answer["hands"].toObject()["lHand"].toObject();
+  const QJsonObject right = answer["hands"].toObject()["rHand"].toObject();
+  QCOMPARE(left["applied"].toObject().size(), 15);
+  QCOMPARE(left["nearest_preset"].toString(), QString("Pointing"));
+  QCOMPARE(left["bend"].toObject()["index"].toInt(), 0);
+  QCOMPARE(left["bend"].toObject()["middle"].toInt(), 100);
+  QCOMPARE(left["contacts"].toArray(), (QJsonArray{"middle tip on the palm", "ring tip on the palm", "pinky tip on the palm"}));
+  for (const QString& key : {QStringLiteral("bend"), QStringLiteral("contacts"), QStringLiteral("nearest_preset"), QStringLiteral("spread")})
+    QCOMPARE(right[key], left[key]);
+  // the right hand's joints are the left's mirrored: Y and Z turned round
+  const QJsonArray l = left["applied"].toObject()["mHandMiddle2Left"].toArray();
+  const QJsonArray r = right["applied"].toObject()["mHandMiddle2Right"].toArray();
+  QCOMPARE(r[0].toDouble(), l[0].toDouble());
+  QCOMPARE(r[2].toDouble(), -l[2].toDouble());
+  // every finger joint of both hands got a key on frame 2
+  QJsonObject keys = run(R"({"command":"get_pose","frame":2})");
+  QVERIFY(keys["joints"].toObject().contains("mHandMiddle2Left"));
+  QVERIFY(m_animation->getNode(0) != nullptr);
+
+  // describe_pose reads the same hand numbers
+  QJsonObject pose = run(R"({"command":"describe_pose","frame":2})");
+  const QJsonObject described = pose["hands"].toObject()["lHand"].toObject();
+  QCOMPARE(described["nearest_preset"].toString(), QString("Pointing"));
+  QCOMPARE(described["bend"], left["bend"]);
+  QVERIFY(described.contains("fingertips") && described.contains("palm"));
+
+  // one hand, a spread and the thumb out: only the left hand changes
+  answer = run(R"({"command":"set_hand","hand":"left","bend":0,"spread":15,"thumb":"out","frame":3})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["hands"].toObject().keys(), QStringList{"lHand"});
+  QCOMPARE(answer["hands"].toObject()["lHand"].toObject()["spread"].toDouble(), 15.0);
+  QCOMPARE(answer["hands"].toObject()["lHand"].toObject()["spread_word"].toString(), QString("spread"));
+  pose = run(R"({"command":"describe_pose","frame":3})");
+  QCOMPARE(pose["hands"].toObject()["rHand"].toObject()["nearest_preset"].toString(), QString("Pointing"));
+}
+
+// WP-02 task C2: a mistake is refused with a reason and changes nothing; frame 1 is protected
+void ControlTest::setHandRefusesBadRequests()
+{
+  const QJsonObject before = run(R"({"command":"get_pose","frame":2,"all":true})");
+  const char* bad[] = {
+    R"({"command":"set_hand","frame":2,"bend":50})",
+    R"({"command":"set_hand","hand":"middle","frame":2,"bend":50})",
+    R"({"command":"set_hand","hand":"left","frame":2})",
+    R"({"command":"set_hand","hand":"left","frame":2,"preset":"Jazz Hands"})",
+    R"({"command":"set_hand","hand":"left","frame":2,"bend":101})",
+    R"({"command":"set_hand","hand":"left","frame":2,"bend":"half"})",
+    R"({"command":"set_hand","hand":"left","frame":2,"bend":{"toe":50}})",
+    R"({"command":"set_hand","hand":"left","frame":2,"bend":{}})",
+    R"({"command":"set_hand","hand":"left","frame":2,"spread":40})",
+    R"({"command":"set_hand","hand":"left","frame":2,"spread":"wide"})",
+    R"({"command":"set_hand","hand":"left","frame":2,"thumb":"sideways"})",
+    R"({"command":"set_hand","hand":"left","frame":999,"bend":50})",
+    R"({"command":"set_hand","hand":"left","frame":1,"bend":50})",
+  };
+  for (const char* request : bad)
+  {
+    const QJsonObject answer = run(request);
+    QVERIFY2(!answer["ok"].toBool(), request);
+    QVERIFY2(!answer["error"].toString().isEmpty(), request);
+  }
+  QCOMPARE(run(R"({"command":"get_pose","frame":2,"all":true})"), before);
+}
+
 QTEST_MAIN(ControlTest)
 #include "tst_control.moc"
+

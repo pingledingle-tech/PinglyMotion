@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Weekly read-only report on the repository, written as Markdown.
+"""Weekly (now nightly) read-only report on the repository, written as Markdown.
 
 Used by .github/workflows/weekly-report.yml, which appends the output to the
 run's job summary. Reads GitHub through `gh api` (GET only) and the job files
@@ -19,9 +19,12 @@ from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import build_stats as numbers_of_build  # noqa: E402
 import work  # noqa: E402
 
 DAYS = 7
+# GitHub gives at most 1,000 runs (10 pages of 100) for one query with created=
+MAX_PAGES = 10
 LISTS = ((47, "Owner test list"), (74, "Jobs list"))
 
 
@@ -88,7 +91,7 @@ def counts(mapping):
     return ", ".join("%s %d" % (k, mapping[k]) for k in sorted(mapping))
 
 
-def build_report(closed_pulls, open_pulls, runs, issues, jobs, now):
+def build_report(closed_pulls, open_pulls, runs, issues, jobs, now, numbers=None):
     out = ["# Weekly report", "", "Read %s UTC, covering the last %d days." % (now.strftime("%Y-%m-%d %H:%M"), DAYS), ""]
     merged = merged_this_week(closed_pulls, now)
     out.append("## Merged pull requests (%d)" % len(merged))
@@ -110,6 +113,13 @@ def build_report(closed_pulls, open_pulls, runs, issues, jobs, now):
         out.append("- %d of %d runs succeeded (%d%%)." % (ok, total, round(100 * ok / total)))
     else:
         out.append("- No finished Build runs on main this week.")
+    out.append("")
+    out.append("## Build time, cache and wasted minutes")
+    out.append("")
+    if numbers is None:
+        out.append("- Could not be read.")
+    else:
+        out.extend(numbers_of_build.report_lines(numbers))
     out.append("")
     out.append("## Failed or flaky checks")
     out.append("")
@@ -142,12 +152,41 @@ def gh_json(path):
     return json.loads(result.stdout)
 
 
+def all_runs(path, max_pages=MAX_PAGES):
+    """Every workflow run of a runs query, 100 per page, at most max_pages pages."""
+    runs = []
+    for page in range(1, max_pages + 1):
+        batch = gh_json("%s&per_page=100&page=%d" % (path, page)).get("workflow_runs", [])
+        runs.extend(batch)
+        if len(batch) < 100:
+            break
+    return runs
+
+
+def merge_runs(*lists):
+    """One list of runs, each run (by id) once."""
+    seen = {}
+    for runs in lists:
+        for run in runs:
+            seen.setdefault(run.get("id"), run)
+    return list(seen.values())
+
+
 def gather(slug, now):
     base = "repos/%s/" % slug
-    since = (now - timedelta(days=DAYS)).strftime("%Y-%m-%d")
     closed = gh_json(base + "pulls?state=closed&sort=updated&direction=desc&per_page=100")
     opened = gh_json(base + "pulls?state=open&per_page=100")
-    runs = gh_json(base + "actions/runs?created=%%3E%%3D%s&per_page=100" % since).get("workflow_runs", [])
+    # not one page of all runs: Watch and Auto-merge start hundreds of runs a day, so the newest
+    # 100 covered only the last hours (issue 580). The failed runs of every workflow, plus every
+    # Build run (the success rate on main and the reruns), page by page and one day per query,
+    # because GitHub returns at most 1,000 runs for a query with created=.
+    runs = []
+    for day in range(DAYS + 1):
+        created = "created=%s" % (now - timedelta(days=day)).strftime("%Y-%m-%d")
+        runs += all_runs(base + "actions/runs?status=failure&" + created)
+        runs += all_runs(base + "actions/runs?status=timed_out&" + created)
+        runs += all_runs(base + "actions/workflows/build.yml/runs?" + created)
+    runs = merge_runs(runs)
     issues = {}
     for number, _ in LISTS:
         try:
@@ -161,8 +200,13 @@ def main():
     now = datetime.now(timezone.utc).replace(microsecond=0)
     slug = work.repo_slug()
     closed, opened, runs, issues = gather(slug, now)
+    try:
+        numbers = numbers_of_build.build_numbers(runs, lambda path: gh_json("repos/%s/%s" % (slug, path)), now)
+    except Exception as e:  # the rest of the report is still worth reading
+        print("build numbers not available: %s" % e, file=sys.stderr)
+        numbers = None
     root = os.path.join(HERE, "..")
-    print(build_report(closed, opened, runs, issues, work.local_jobs(root), now))
+    print(build_report(closed, opened, runs, issues, work.local_jobs(root), now, numbers))
     return 0
 
 

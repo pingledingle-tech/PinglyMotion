@@ -502,7 +502,9 @@ class World
     static constexpr int MAX_LOG_ENTRIES = 2000;
     // the group every object of the sandbox is set to (llSameGroup, OBJECT_GROUP)
     static const char* const GROUP_KEY;
-    static constexpr int MAX_TEXT_CHARS = 1024;   // Second Life cuts chat messages here too
+    // a text in the log (and chat typed by the avatar) is cut to this many UTF-8 bytes, never inside a
+    // character: Aurora's limit for one chat line; the same in Second Life is still to be confirmed
+    static constexpr int MAX_TEXT_BYTES = 1023;
 
     virtual ~World() {}
 
@@ -739,7 +741,7 @@ class World
     bool truncated() const { return m_truncated; }
     void clear() { m_log = QJsonArray(); m_truncated = false; }
 
-    // text cut to MAX_TEXT_CHARS
+    // text cut to MAX_TEXT_BYTES UTF-8 bytes, between whole characters
     static QString clip(const QString& text);
 
   protected:

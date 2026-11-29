@@ -105,9 +105,9 @@ Guide:
 | EXBUTTON-04 | Example guide | Word | Channel: a number scripts use to talk, like a radio channel. | draft | E1, shown by U3 |
 | EXBUTTON-05 | Example guide | Step 1 (Watch folder...) | Press Watch folder. Pick examples, then objects, then Button_HUD. | draft | E1, shown by U3 |
 | EXBUTTON-06 | Example guide | Step 2 (Show effects in 3D view) | Press Show effects in 3D view, so it shows a tick. | draft | E1, shown by U3 |
-| EXBUTTON-07 | Example guide | Step 3 (Touch) | Open Send input, low on Live scripts, and press Touch. The dialog buttons appear there. | draft | E1, shown by U3 |
-| EXBUTTON-08 | Example guide | Step 4 (Red) | Press Red in the dialog. | draft | E1, shown by U3 |
-| EXBUTTON-09 | Example guide | What you should see | The flat box beside the figure turns red. The log says: Now red. | draft | E1, shown by U3 |
+| EXBUTTON-07 | Example guide | Step 3 (Touch) | Press Touch, or click the thin plate in the 3D view. A menu of buttons opens over it. | draft | E1, shown by U3 |
+| EXBUTTON-08 | Example guide | Step 4 (Red) | Press Red in the menu over the 3D view. | draft | E1, shown by U3 |
+| EXBUTTON-09 | Example guide | What you should see | The thin square plate beside the figure turns red. The log says: Now red. | draft | E1, shown by U3 |
 | EXBUTTON-10 | Example guide | What to change next | Add a third button, Blue, to the list in llDialog. | draft | E1, shown by U3 |
 | EXBUTTON-11 | Example guide | What to change next | Then add a line that gives Blue the colour <0.0, 0.0, 1.0>. | draft | E1, shown by U3 |
 
@@ -162,7 +162,7 @@ Guide:
 | EXGEAR-02 | Example guide | What it is | Eight pieces: wrist cuffs, ankle cuffs, a collar, hood, gag and blindfold. | draft | E1, shown by U3 |
 | EXGEAR-03 | Example guide | What it is | Each piece is a folder with its own script and prop. | draft | E1, shown by U3 |
 | EXGEAR-04 | Example guide | What it is | The HUD tells every piece what to do. Each piece answers. | draft | E1, shown by U3 |
-| EXGEAR-05 | Example guide | Which piece is which | Root: the flat box beside the figure. It is the HUD. | draft | E1, shown by U3 |
+| EXGEAR-05 | Example guide | Which piece is which | Root: the thin square plate beside the figure. It is the HUD. | draft | E1, shown by U3 |
 | EXGEAR-06 | Example guide | Which piece is which | Wrist_left and Wrist_right: the rings at the wrists. | draft | E1, shown by U3 |
 | EXGEAR-07 | Example guide | Which piece is which | Ankle_left and Ankle_right: the rings at the ankles. | draft | E1, shown by U3 |
 | EXGEAR-08 | Example guide | Which piece is which | Collar: the ring at the neck. | draft | E1, shown by U3 |
@@ -176,8 +176,8 @@ Guide:
 | EXGEAR-16 | Example guide | Word | @sendchat=n: you cannot talk in open chat. The gag sends it. | draft | E1, shown by U3 |
 | EXGEAR-17 | Example guide | Step 1 (Watch folder...) | Press Watch folder. Pick examples, then objects, then Gear_set. | draft | E1, shown by U3 |
 | EXGEAR-18 | Example guide | Step 2 (Show effects in 3D view) | Press Show effects in 3D view, so it shows a tick. Every piece turns green. | draft | E1, shown by U3 |
-| EXGEAR-19 | Example guide | Step 3 (Touch) | Open Send input, low on Live scripts, and press Touch. The dialog buttons appear there. | draft | E1, shown by U3 |
-| EXGEAR-20 | Example guide | Step 4 (Lock all) | Press Lock all in the dialog. | draft | E1, shown by U3 |
+| EXGEAR-19 | Example guide | Step 3 (Touch) | Press Touch, or click the thin plate in the 3D view. A menu of buttons opens over it. | draft | E1, shown by U3 |
+| EXGEAR-20 | Example guide | Step 4 (Lock all) | Press Lock all in the menu over the 3D view. | draft | E1, shown by U3 |
 | EXGEAR-21 | Example guide | Step 5 (Free all) | Press Free all to open everything again. | draft | E1, shown by U3 |
 | EXGEAR-22 | Example guide | What you should see | After Lock all, every piece turns red, and the HUD too. | draft | E1, shown by U3 |
 | EXGEAR-23 | Example guide | What you should see | The log says: All 8 pieces are locked. | draft | E1, shown by U3 |
@@ -213,7 +213,7 @@ Guide:
 | EXTIMER-03 | Example guide | Word | Timer: wakes the script every second, here to count down. | draft | E1, shown by U3 |
 | EXTIMER-04 | Example guide | Step 1 (Watch folder...) | Press Watch folder. Pick examples, then objects, then Timed_lock. | draft | E1, shown by U3 |
 | EXTIMER-05 | Example guide | Step 2 (Show effects in 3D view) | Press Show effects in 3D view, so it shows a tick. | draft | E1, shown by U3 |
-| EXTIMER-06 | Example guide | Step 3 (Touch) | Open Send input, low on Live scripts, and press Touch. | draft | E1, shown by U3 |
+| EXTIMER-06 | Example guide | Step 3 (Touch) | Press Touch, or click the ring in the 3D view. | draft | E1, shown by U3 |
 | EXTIMER-07 | Example guide | What you should see | The ring at the left wrist turns red. | draft | E1, shown by U3 |
 | EXTIMER-08 | Example guide | What you should see | The log counts down: 4 seconds left, 3 seconds left. | draft | E1, shown by U3 |
 | EXTIMER-09 | Example guide | What you should see | After 5 seconds the ring turns green again. | draft | E1, shown by U3 |
@@ -290,13 +290,13 @@ Guide:
 |---|---|---|---|---|---|
 | EXWORK-01 | Example guide | What it is | One HUD drives two other parts, a bottle and a score board. | draft | E1, shown by U3 |
 | EXWORK-02 | Example guide | What it is | Each press of Work fills the bottle a quarter. A full bottle scores a point. | draft | E1, shown by U3 |
-| EXWORK-03 | Example guide | Which piece is which | Root: the flat box beside the figure. It is the HUD. | draft | E1, shown by U3 |
+| EXWORK-03 | Example guide | Which piece is which | Root: the thin square plate beside the figure. It is the HUD. | draft | E1, shown by U3 |
 | EXWORK-04 | Example guide | Which piece is which | Bottle: the cone standing on the floor. | draft | E1, shown by U3 |
-| EXWORK-05 | Example guide | Which piece is which | Score_board: the flat box above the bottle. | draft | E1, shown by U3 |
+| EXWORK-05 | Example guide | Which piece is which | Score_board: the thin square plate above the bottle. | draft | E1, shown by U3 |
 | EXWORK-06 | Example guide | Word | Alpha: how solid a prim is. 1 is solid, 0 is clear. | draft | E1, shown by U3 |
 | EXWORK-07 | Example guide | Step 1 (Watch folder...) | Press Watch folder. Pick examples, then objects, then Work_system. | draft | E1, shown by U3 |
 | EXWORK-08 | Example guide | Step 2 (Show effects in 3D view) | Press Show effects in 3D view, so it shows a tick. | draft | E1, shown by U3 |
-| EXWORK-09 | Example guide | Step 3 (Touch) | Open Send input, low on Live scripts, and press Touch. The dialog buttons appear there. | draft | E1, shown by U3 |
+| EXWORK-09 | Example guide | Step 3 (Touch) | Press Touch, or click the thin plate in the 3D view. A menu of buttons opens over it. | draft | E1, shown by U3 |
 | EXWORK-10 | Example guide | Step 4 (Work) | Press Work in the dialog four times. | draft | E1, shown by U3 |
 | EXWORK-11 | Example guide | What you should see | The bottle gets more solid with every press. | draft | E1, shown by U3 |
 | EXWORK-12 | Example guide | What you should see | At the fourth press the score board turns gold for a second. | draft | E1, shown by U3 |
@@ -356,7 +356,7 @@ The state stays: it is kept in Linkset Data, so a reset (saving a script in Seco
 Not as in Second Life, said plainly:
 
 - The four cuffs, the leash points and the ceiling ring are one object here, so a chain line can be drawn between them (the chain and ribbon lines of job A4 only join prims of the watched object). In Second Life the cuffs would be four worn objects and the ceiling ring a rezzed one, talking on a chat channel (LockGuard or LockMeister style).
-- A leash goes to an avatar, and the 3D view draws no line to an avatar; the leash shows as the gold leash point, the log line and the menu text.
+- A leash goes to an avatar outside the object. Since WP-07 the 3D view draws it as a line from the leash point to an anchor point (a small square) in front of the figure, not to the avatar itself; the leash also shows as the gold leash point, the log line and the menu text.
 - The chain lines are straight; nothing pulls, swings or holds the body up. Hanging is the pose `cuffs_hang.dingle`, played while a wrist hangs from the ceiling; an ankle on the ceiling changes the restrictions but plays no pose.
 - Nothing here was tested in Second Life.
 
@@ -394,7 +394,7 @@ What a later "make example project" button has to do, found in the code on 23 No
 1. **Put the props into the scene with their names.** The route that exists: `Scene::addProp(type, mesh, attach, x, y, z, scale x, y, z, turn x, y, z)` (`src/scene.h`), as File, Open props does in `PinglyMotionWindow::fileLoadProps` (`src/pinglymotionwindowfile.cpp`): the shape picks the mesh (`cubeMesh`, `sphereMesh`, `coneMesh`, `torusMesh`), each new prop is added to `propNameCombo`, and `emit clearProps()` empties the scene first. The missing part: `PropManager::addProp` always names a prop `Box 0`, `Box 1` and so on. The smallest change is an optional name argument on `PropManager::addProp` and `Scene::addProp` (the name used when it is free) and a new prop name in `propNameCombo`; then the tint code finds the props by name with no other change.
 2. **Turn the joint name into the attachment number:** the number is the joint's index in `AnimationView::partNames()` (0 is position, then every joint and end site in skeleton order), the same list `buildPartLists` puts in Attach to.
 3. **Watch the folder as one object and tick Show effects in 3D view:** the panel's Watch folder does `lab_watch` with `linkset: true` on the folder; ticking `m_effectsBox` (`ScriptLabPanel::effectsToggled`) then sends the tints. Both need a small public call on `ScriptLabPanel`, as the button lives outside the panel.
-4. **Let Send input reach the watched object.** Today Touch, Say and the dialog buttons go to the world of the last `lsl_run` (`lsl::Control::event` with the panel's `lsl::Session`), and `LabFolder::run` keeps no world, so pressing Touch or Lock all does nothing to a watched example. The examples need the watched folder's run to keep its world in a session, and the tints to follow each input (today `LabTint::fromFolder` reads only the folder run's log). Without this, steps such as "Press Touch" and "Press Lock all" in the guides above cannot work. **Partly built in job A1 (pull request 447):** the watched folder's run now keeps its world, and a click on a prop in the 3D view sends a touch to it (the tints and places follow); Touch, Say and the dialog buttons under Send input still go to the world of the last `lsl_run`.
+4. **Let Send input reach the watched object.** (WP-01 BA3: the steps Touch and the menu buttons, such as Lock all, work from the steps card now: Touch clicks the example's HUD plate, and a step button presses a button of the menu that opens over the 3D view. Send input itself still goes to the world of the last `lsl_run`; Say and Channel steps stay greyed.) Today Touch, Say and the dialog buttons go to the world of the last `lsl_run` (`lsl::Control::event` with the panel's `lsl::Session`), and `LabFolder::run` keeps no world, so pressing Touch or Lock all does nothing to a watched example. The examples need the watched folder's run to keep its world in a session, and the tints to follow each input (today `LabTint::fromFolder` reads only the folder run's log). Without this, steps such as "Press Touch" and "Press Lock all" in the guides above cannot work. **Partly built in job A1 (pull request 447):** the watched folder's run now keeps its world, and a click on a prop in the 3D view sends a touch to it (the tints and places follow); Touch, Say and the dialog buttons under Send input still go to the world of the last `lsl_run`.
 5. **Show the guide:** read `guide` from `example.json`; the texts are in the order to show, and each step's `control` names what it points at.
 
 ## Tests

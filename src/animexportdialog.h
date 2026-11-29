@@ -33,6 +33,7 @@ namespace AnimExportUi
   struct Settings
   {
     int priority=2;            // 0 to 6
+    int fingerPriority=-1;     // 0 to 6 for the finger joints; -1: the same as priority
     double slowStart=0.3;      // seconds
     double slowFinish=0.3;
     bool loop=false;
@@ -63,6 +64,9 @@ namespace AnimExportUi
 
   // the names of the 14 hand poses, in the order of the file format
   QStringList handPoseNames();
+
+  // the line under Hands: the hand pose only works on the classic hands
+  QString handPoseNote();
 }
 
 class AnimExportDialog : public QDialog
@@ -75,6 +79,7 @@ class AnimExportDialog : public QDialog
 
   private:
     QSpinBox* priority;
+    QSpinBox* fingerPriority;
     QDoubleSpinBox* slowStart;
     QDoubleSpinBox* slowFinish;
     QCheckBox* loop;

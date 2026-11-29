@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Builds the homepage: docs/index.html plus a live status section.
+"""Builds the homepage: docs/index.html plus live sections.
 
-Used by .github/workflows/pages.yml. The section is built from GitHub's own
-data (milestones, the owner test list issue, open pull requests), so nothing
-is kept up to date by hand. Without data (no token, no network) the page is
-still built, with a plain note instead of numbers.
+Used by .github/workflows/pages.yml. The status section is built from GitHub's
+own data (milestones, the owner test list issue, open pull requests), the build
+section from the build numbers of tools/build_stats.py (the same numbers as the
+weekly report: build time per machine, build cache, wasted minutes; no names,
+no people), so nothing is kept up to date by hand. Without data (no token, no
+network) the page is still built, with a plain note instead of numbers.
 
 Usage: python3 tools/site/build_status.py <out_dir>
 Environment: GITHUB_TOKEN (optional), GITHUB_REPOSITORY (default below).
@@ -17,11 +19,19 @@ import re
 import shutil
 import sys
 import urllib.request
+from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+import build_stats  # noqa: E402
 
 REPO_DEFAULT = "pingledingle-tech/PinglyMotion"
 TEST_LIST_ISSUE = 47
 MARK_START = "<!--STATUS-->"
 MARK_END = "<!--/STATUS-->"
+BUILD_START = "<!--BUILD-->"
+BUILD_END = "<!--/BUILD-->"
+MAX_BUILD_PAGES = 5  # pages of 100 Build runs
 MAX_MILESTONES = 3
 MAX_BUILDING = 6
 # files next to docs/index.html that are published with it
@@ -52,6 +62,24 @@ def fetch(repo, token):
         }
     except Exception as e:  # network, rate limit, missing token: build without
         print("status data not available: %s" % e, file=sys.stderr)
+        return None
+
+
+def fetch_build(repo, token, now=None):
+    """The build numbers (tools/build_stats.py), or None when GitHub cannot be reached."""
+    now = now or datetime.now(timezone.utc).replace(microsecond=0)
+    since = (now - timedelta(days=build_stats.DAYS)).strftime("%Y-%m-%d")
+    try:
+        runs = []
+        for page in range(1, MAX_BUILD_PAGES + 1):
+            batch = api("actions/workflows/build.yml/runs?created=%%3E%%3D%s&per_page=100&page=%d" % (since, page),
+                        repo, token).get("workflow_runs", [])
+            runs.extend(batch)
+            if len(batch) < 100:
+                break
+        return build_stats.build_numbers(runs, lambda path: api(path, repo, token), now)
+    except Exception as e:
+        print("build data not available: %s" % e, file=sys.stderr)
         return None
 
 
@@ -141,6 +169,36 @@ def render(view):
             "</section>%s") % (MARK_START, body, MARK_END)
 
 
+def render_build(numbers):
+    """The build section: only build numbers. Pure, so it is testable."""
+    if numbers is None:
+        body = ("<p>The build numbers could not be loaded when this page was built. "
+                "See the project on GitHub for the current state.</p>")
+    else:
+        medians = numbers["median_minutes"]
+        if medians:
+            rows = "".join("<li>%s: %s</li>" % (html.escape(name), html.escape(build_stats.minutes_text(m)))
+                           for name, m in medians.items())
+            times = "<h3>Middle build time per machine</h3><ul>%s</ul>" % rows
+        else:
+            times = "<h3>Middle build time per machine</h3><p>No finished builds in the last %d days.</p>" % numbers["days"]
+        body = ("<p>The last %d days.</p>%s<h3>Build cache</h3><p>%s.</p><h3>Wasted minutes</h3>"
+                "<p>%d min in %d builds that failed, were cancelled or timed out.</p>") % (
+            numbers["days"], times, html.escape(build_stats.cache_text(numbers["cache"])[:1].upper() + build_stats.cache_text(numbers["cache"])[1:]),
+            round(numbers["wasted_minutes"]), numbers["wasted_runs"])
+    return ("%s<section class=\"status\" id=\"build\" lang=\"en\" aria-labelledby=\"build-h\">"
+            "<h2 id=\"build-h\">Build status</h2>%s"
+            "<p class=\"note\">Build numbers only. Built automatically from GitHub when the page is published.</p>"
+            "</section>%s") % (BUILD_START, body, BUILD_END)
+
+
+def insert_build(page, section):
+    pattern = re.compile(re.escape(BUILD_START) + ".*?" + re.escape(BUILD_END), re.S)
+    if not pattern.search(page):
+        return page
+    return pattern.sub(lambda _: section, page, count=1)
+
+
 def insert(page, section):
     pattern = re.compile(re.escape(MARK_START) + ".*?" + re.escape(MARK_END), re.S)
     if not pattern.search(page):
@@ -162,6 +220,8 @@ def main(argv):
         out = insert(page, render(build_view(fetch(repo, token), repo)))
     else:
         out = page  # the page has no status section: publish it unchanged
+    if BUILD_START in out:
+        out = insert_build(out, render_build(fetch_build(repo, token)))
     os.makedirs(argv[1], exist_ok=True)
     # the other pages and the shared style and script of the website
     for name in EXTRA_FILES:

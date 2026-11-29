@@ -314,6 +314,14 @@ Built in pull request 453 (24 Nov 2026). The texts are in `src/scriptlab/scriptl
 | LABMAP-20 | 2 Tip on hover | Channel map: an arrow from outside the scripts (a click, a menu answer, a viewer answer) | It came from outside the scripts. | in the program (pull request 453, 24 Nov 2026) | job A4 |
 | LABMAP-21 | 1 Label | 3D view: the tag in the middle of a chain line while the object holds @detach | Locked | in the program (pull request 455, 24 Nov 2026) | job A4 |
 | LABMAP-22 | 1 Label | 3D view: the tag in the middle of a chain line while the object is free | Free | in the program (pull request 455, 24 Nov 2026) | job A4 |
+| LABMAP-23 | 4 What to do next | How to read the map: the first line on the tab Who talks to whom | Each box is a part of your object. Each arrow is a message from one part to another. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-24 | 4 What to do next | How to read the map: the example, first line | Example: the arrow from Root to Collar says link message 7002: lock. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-25 | 4 What to do next | How to read the map: the example, what it means | Root told Collar to lock, using the number 7002. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-26 | 4 What to do next | How to read the map: what a channel is | A channel is a number scripts talk on, like a radio channel. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-27 | 4 What to do next | How to read the map: who hears a message | Only scripts that listen on that channel hear the message. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| LABMAP-28 | 4 What to do next | How to read the map: the arrow with a cross | An arrow with a cross reached nobody. It says why. | in the program (pull request 566, 28 Nov 2026) | WP-01 BA2 |
+| STEPS-01 | 4 What to do next | Steps card: the reason under the Touch step until the folder is watched and the effects are shown | Press Watch the folder and Show effects first. | in the program (pull request 567, 28 Nov 2026) | WP-01 BA3 |
+| STEPS-02 | 4 What to do next | Steps card: the reason under a menu button step (Lock all, Free all, Red) until the menu is open | Touch the plate first. The menu opens over the 3D view. | in the program (pull request 567, 28 Nov 2026) | WP-01 BA3 |
 
 ### Script Lab: the player (job B3)
 
@@ -445,7 +453,7 @@ Texts drawn in `docs/mockup/index.html` (the project owner, 24 Nov 2026, 11:48: 
 | LABTWO-27 | 6 Reason | Show what can be better is greyed, as its tip | Record today's behaviour first, so you can see that nothing breaks. | draft | Mockup 2 (pull request 456), proposal |
 | LABTWO-28 | 6 Reason | Record today's behaviour is greyed, as its tip | Import a setup first. | draft | Mockup 2 (pull request 456), proposal |
 | LABTWO-37 | 4 What to do next | Status line after Make example project | Example project made: First colour. The box turns red. | draft | Mockup 2 (pull request 456), proposal |
-| LABTWO-38 | 4 What to do next | Status line after the Gear set example is opened | Watching Gear_set. Click the flat box beside the figure. | draft | Mockup 2 (pull request 456), proposal |
+| LABTWO-38 | 4 What to do next | Status line after the Gear set example is opened | Watching Gear_set. Click the thin plate Root beside the figure. A menu with Lock all opens. | draft | Mockup 2 (pull request 456), proposal |
 | LABTWO-39 | Script Lab | Steps card: the button after the last step of First colour | Next example: Gear set | draft | Mockup 2 (pull request 456), proposal |
 | LABTWO-40 | Script Lab | Player row: an open menu; the program puts in its message and the part | Menu open: %1 (%2) | draft | Mockup 2 (pull request 456), proposal |
 | LABTWO-41 | Script Lab | Player row: what a part said last; the program puts in the part and the line | %1 said: %2 | draft | Mockup 2 (pull request 456), proposal |

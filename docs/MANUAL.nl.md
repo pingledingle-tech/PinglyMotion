@@ -65,7 +65,7 @@ Elke kant onthoudt zijn eigen indeling. De 3D-weergave wordt gedeeld. Een prop (
 
 Andere onderdelen:
 
-- De **Library** bevat 106 kant-en-klare bewegingen. Je kunt met een ervan beginnen.
+- De **Library** bevat 576 kant-en-klare bewegingen. Je kunt met een ervan beginnen.
 - **Props** zijn eenvoudige vormen die je in de scène kunt plaatsen.
 - De map **examples** naast het programma bevat bestanden die je kunt openen en samen met deze handleiding kunt volgen.
 - De **AI Assistant** is een schakelaar rechtsonder. Hij staat bij elke start uit.
@@ -122,7 +122,7 @@ De data komen uit de projectdocumenten van 25 november 2026.
 | Opslaan als `.dingle`, `.dingle`, `.bvh`, `.avm` openen | Built | Oude `.avm`-bestanden gaan open en worden als `.dingle` opgeslagen. |
 | Export voor Second Life (`.anim`) | Built | Export, upload en afspelen van een testanimatie zijn in Second Life geprobeerd. |
 | `.anim` importeren, BVH van een ander skelet, glTF | Built | Voetvergrendeling (voorkomen dat voeten glijden) is **not built**. |
-| Bibliotheek met 106 bewegingen | Built | De bewegingen komen uit open bronnen. Hun licenties staan in het paneel. |
+| Bibliotheek met 576 bewegingen | Built | De bewegingen komen uit open bronnen. Hun licenties staan in het paneel. |
 | Props (doos, bol, kegel, torus) | Built | Het zijn eenvoudige vormen. Een prop kan nog niet worden hernoemd. |
 | Twee figuren in één scène (Expert-modus) | Built | Alleen in de Expert-modus. |
 | Gezichtsgewrichten | Partly built | De gezichtsgewrichten zijn geparkeerd. Het tabblad Face bestaat, maar het gezicht is geen aandachtspunt. |
@@ -332,13 +332,14 @@ Als een key is gekozen, toont de tijdlijn zes tegels onder **How the move feels*
 1. Druk bovenaan op **Export** of kies **File > Export for Second Life (.anim)...** (Ctrl+Shift+E).
 2. Er opent een klein venster.
 
-   ![Het exportvenster: Length, Priority, Slow start, Slow finish, Play again and again, Hands, Choose file en Cancel.](manual/img/export-dialog.png)
+   ![Het exportvenster: Length, Priority, Finger priority, Slow start, Slow finish, Play again and again, Hands, Choose file en Cancel.](manual/img/export-dialog.png)
 
    - **Length** wordt als tekst getoond. Second Life accepteert tot 60 seconden.
    - **Priority (0 to 6):** als twee animaties hetzelfde gewricht bewegen, wint het hogere getal.
+   - **Finger priority:** de prioriteit van alleen de vingergewrichten. **Same as Priority** gebruikt het getal erboven.
    - **Slow start** en **Slow finish:** hoe lang de animatie erover doet om in en uit te faden.
    - **Play again and again:** gebruik de luspunten.
-   - **Hands:** hoe de vingers eruitzien tijdens het afspelen.
+   - **Hands:** hoe de vingers eruitzien tijdens het afspelen. Alleen de klassieke Second Life-handen gebruiken het; mesh-handen volgen de vingergewrichten.
 3. Druk op **Choose file...** en kies een naam. Het bestand eindigt op `.anim`.
 
 Het programma controleert de animatie tijdens het exporteren aan de regels van Second Life.
@@ -556,7 +557,7 @@ Een **prop** is een eenvoudige 3D-vorm in de scène. Hij staat voor een object. 
 
 ## Hoofdstuk 8: De bibliotheek
 
-De bibliotheek bevat 106 kant-en-klare bewegingen. Gebruik er een als begin.
+De bibliotheek bevat 576 kant-en-klare bewegingen. Gebruik er een als begin.
 
 ![Het paneel Library: een zoekvak, soorten beweging, de lijst met clips en een voorbeeld met lengte, skelet, bron en licentie.](manual/img/library-panel.png)
 

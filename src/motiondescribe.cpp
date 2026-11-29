@@ -18,6 +18,8 @@
 #include "animation.h"
 #include "animexport.h"
 #include "bvhnode.h"
+#include "handaxes.h"
+#include "handpose.h"
 #include "posedescribe.h"
 
 #include "motiondescribe.h"
@@ -904,6 +906,119 @@ namespace
   }
 }
 
+namespace
+{
+  // ------------------------------------------------------------ fingers (WP-02 C5)
+  // a finger "moves" when its bend (0 straight to 100 as Tight Grip) spans at least this
+  const int FINGER_MOVES_FROM = 5;
+  // the fingers are read on every frame of a range up to this many frames, on evenly spaced ones beyond
+  const int FINGER_SAMPLES = 400;
+
+  // per hand: the bend of each finger at the start and end of the range and
+  // its smallest and largest, and when each contact (thumb tip to a fingertip,
+  // a fingertip on the palm, from describe_pose) and each crossing holds; the
+  // contacts are measured on the joints' world positions, as joint_positions
+  QJsonObject handsJson(Animation* animation, int from, int to, QString& line)
+  {
+    QJsonObject out;
+    const HandPose::Side sides[2] = {HandPose::Side::Left, HandPose::Side::Right};
+    const char* keys[2] = {"lHand", "rHand"};
+    const char* words[2] = {"left", "right"};
+    bool has[2] = {false, false};
+    for (int h = 0; h < 2; h++) has[h] = HandAxes::handFrame(animation, sides[h]).ok;
+    if (!has[0] && !has[1]) return out;
+
+    struct Span { QString what; int from = 0, to = 0; };
+    struct Track
+    {
+      int start[HandPose::fingerCount] = {}, end[HandPose::fingerCount] = {};
+      int low[HandPose::fingerCount], high[HandPose::fingerCount];
+      QList<Span> contacts, crossing;
+      QStringList openContacts, openCrossing;
+      Track() { std::fill(low, low + HandPose::fingerCount, INT_MAX); std::fill(high, high + HandPose::fingerCount, INT_MIN); }
+    } tracks[2];
+
+    auto follow = [](QList<Span>& spans, QStringList& open, const QJsonArray& now, int frame) {
+      QStringList current;
+      for (const QJsonValue& v : now) current << v.toString();
+      for (const QString& what : current)
+      {
+        if (open.contains(what))
+        {
+          for (int i = int(spans.size()) - 1; i >= 0; i--)
+            if (spans[i].what == what) { spans[i].to = frame; break; }
+        }
+        else
+        {
+          Span span;
+          span.what = what; span.from = frame; span.to = frame;
+          spans << span;
+        }
+      }
+      open = current;
+    };
+
+    const int stride = std::max(1, (to - from + FINGER_SAMPLES - 1) / FINGER_SAMPLES);
+    for (int f = from; f <= to; f = (f == to ? to + 1 : std::min(f + stride, to)))
+    {
+      const QHash<BVHNode*, QMatrix4x4> world = PoseDescribe::worldTransforms(animation, f);
+      for (int h = 0; h < 2; h++)
+      {
+        if (!has[h]) continue;
+        const QJsonObject hand = HandAxes::describeHand(animation, sides[h], f, world);
+        Track& t = tracks[h];
+        const QJsonObject bend = hand["bend"].toObject();
+        for (int finger = 0; finger < HandPose::fingerCount; finger++)
+        {
+          const int b = bend[HandAxes::fingerWord(finger)].toInt();
+          if (f == from) t.start[finger] = b;
+          t.end[finger] = b;
+          t.low[finger] = std::min(t.low[finger], b);
+          t.high[finger] = std::max(t.high[finger], b);
+        }
+        follow(t.contacts, t.openContacts, hand["contacts"].toArray(), f + 1);
+        follow(t.crossing, t.openCrossing, hand["crossing"].toArray(), f + 1);
+      }
+    }
+
+    QStringList lines;
+    for (int h = 0; h < 2; h++)
+    {
+      if (!has[h]) continue;
+      const Track& t = tracks[h];
+      QJsonObject hand, bend;
+      QStringList moving;
+      for (int finger = 0; finger < HandPose::fingerCount; finger++)
+      {
+        const QString word = HandAxes::fingerWord(finger);
+        bend[word] = QJsonObject{{"from", t.start[finger]}, {"to", t.end[finger]}, {"min", t.low[finger]}, {"max", t.high[finger]}};
+        if (t.high[finger] - t.low[finger] >= FINGER_MOVES_FROM)
+          moving << QString("%1 %2 to %3").arg(word).arg(t.start[finger]).arg(t.end[finger]);
+      }
+      auto spansJson = [](const QList<Span>& spans) {
+        QJsonArray a;
+        for (const Span& sp : spans) a << QJsonObject{{"what", sp.what}, {"from", sp.from}, {"to", sp.to}};
+        return a;
+      };
+      hand["bend"] = bend;
+      hand["moves"] = !moving.isEmpty();
+      hand["contacts"] = spansJson(t.contacts);
+      hand["crossing"] = spansJson(t.crossing);
+      QStringList parts;
+      if (!moving.isEmpty()) parts << "bend " + moving.join(", ");
+      for (const Span& sp : t.contacts) parts << QString("%1 (frames %2 to %3)").arg(sp.what).arg(sp.from).arg(sp.to);
+      for (const Span& sp : t.crossing) parts << QString("%1 (frames %2 to %3)").arg(sp.what).arg(sp.from).arg(sp.to);
+      const QString handLine = parts.isEmpty() ? QString("%1 fingers hold still").arg(words[h])
+                                               : QString("%1 fingers: %2").arg(words[h], parts.join(", "));
+      hand["line"] = handLine;
+      out[keys[h]] = hand;
+      if (!moving.isEmpty() || !t.crossing.isEmpty()) lines << handLine;
+    }
+    line = lines.join("; ");
+    return out;
+  }
+}
+
 QJsonObject MotionDescribe::describe(Animation* animation, int from, int to)
 {
   for (const QString& name : POINTS)
@@ -931,6 +1046,8 @@ QJsonObject MotionDescribe::describe(Animation* animation, int from, int to)
   const QJsonObject hipAnswer = hipJson(s, travelLine);
   const QJsonObject rhythmAnswer = rhythmJson(s, contact, !motions.empty(), rhythmLine);
   const QJsonObject seamAnswer = seamJson(animation, seamLine);
+  QString handsLine;
+  const QJsonObject handsAnswer = handsJson(animation, from, to, handsLine);
 
   QJsonObject answer;
   answer["ok"] = true;
@@ -946,6 +1063,7 @@ QJsonObject MotionDescribe::describe(Animation* animation, int from, int to)
   for (const QString& name : still) stillJson << name;
   answer["still"] = stillJson;
   answer["paths"] = paths;
+  if (!handsAnswer.isEmpty()) answer["hands"] = handsAnswer;
   answer["contact"] = contactAnswer;
   answer["hip"] = hipAnswer;
   answer["rhythm"] = rhythmAnswer;
@@ -970,6 +1088,7 @@ QJsonObject MotionDescribe::describe(Animation* animation, int from, int to)
   if (!rhythmLine.isEmpty()) parts << rhythmLine;
   parts << weightLine;
   if (!travelLine.isEmpty()) parts << travelLine;
+  if (!handsLine.isEmpty()) parts << handsLine;
   parts << seamLine;
   answer["summary"] = SkeletonWalk::capitalize(parts.join("; ")) + ".";
   return answer;

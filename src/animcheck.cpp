@@ -16,6 +16,8 @@
 #include "animation.h"
 #include "animexport.h"
 #include "bvhnode.h"
+#include "handaxes.h"
+#include "handpose.h"
 #include "motiondescribe.h"
 #include "posedescribe.h"
 
@@ -62,6 +64,12 @@ namespace
   const double SAME_KEY = 0.01;
   // lists in a finding are cut after this many entries
   const int MAX_LIST = 8;
+  // the finger checks look at every frame of an animation up to this many
+  // frames, and at evenly spaced frames of a longer one; the limits are in
+  // src/handaxes.h (HandAxes::rangeOf, crossing at HandAxes::CROSS)
+  const int FINGER_SAMPLES = 400;
+  // crossed fingertips count only when both fingers are bent at most this much (0 to 100)
+  const int CROSS_BEND = 50;
 
   const double HIP_LIMIT_INCHES = AnimExport::MAX_POSITION / AnimExport::INCHES_TO_METERS;
 
@@ -290,6 +298,166 @@ QJsonObject AnimCheck::check(Animation* animation)
                    QString("%1 key%2 past joint limits").arg(count).arg(count == 1 ? "" : "s"), QJsonObject{{"keys", past}, {"count", count}});
     }
     else findings.passed << "joint_limits";
+  }
+
+  // ---------------------------------------------------------- fingers (WP-02 C5), warnings only:
+  // a finger joint bent backwards, the thumb out of its range, crossed
+  // fingertips, and a hand with some fingers animated and others left out
+  {
+    struct Past { QString joint; int frame = 0; int frames = 0; double degrees = 0, limit = 0; QString what; };
+    QList<Past> backwards, thumb;
+    QJsonArray crossed, missing;
+    QStringList crossedWords, missingWords;
+    bool anyHand = false;
+    const HandPose::Side sides[2] = {HandPose::Side::Left, HandPose::Side::Right};
+    const char* handWords[2] = {"left hand", "right hand"};
+    HandAxes::JointAxes axes[2][HandPose::jointCount];
+    HandAxes::Range ranges[2][HandPose::jointCount];
+    bool hasHand[2] = {false, false};
+    for (int h = 0; h < 2; h++)
+    {
+      if (!HandAxes::handFrame(animation, sides[h]).ok) continue;
+      hasHand[h] = anyHand = true;
+      bool fingerMoves[HandPose::fingerCount] = {};
+      bool anyMoves = false;
+      for (int row = 0; row < HandPose::jointCount; row++)
+      {
+        axes[h][row] = HandAxes::calibrate(animation, sides[h], row);
+        ranges[h][row] = HandAxes::rangeOf(animation, sides[h], row, axes[h][row]);
+        BVHNode* node = PoseDescribe::findJoint(animation, axes[h][row].joint);
+        if (node && moves.value(node)) fingerMoves[row / HandPose::partCount] = anyMoves = true;
+      }
+      QStringList left;
+      for (int finger = 0; finger < HandPose::fingerCount; finger++)
+        if (!fingerMoves[finger]) left << HandAxes::fingerWord(finger);
+      if (anyMoves && !left.isEmpty())
+      {
+        QJsonArray list;
+        for (const QString& word : left) list << word;
+        missing << QJsonObject{{"hand", handWords[h]}, {"fingers", list}};
+        missingWords << QString("%1 of the %2").arg(left.join(", "), handWords[h]);
+      }
+    }
+
+    if (anyHand && last >= 1)
+    {
+      const int stride = std::max(1, (last + FINGER_SAMPLES - 1) / FINGER_SAMPLES);
+      QHash<QString, int> crossFirst, crossLast;
+      QStringList crossOrder;
+      auto note = [](QList<Past>& list, const QString& joint, int frame, double degrees, double limit, const QString& what) {
+        for (Past& p : list)
+          if (p.joint == joint && p.what == what)
+          {
+            p.frames++;
+            if (std::abs(degrees) > std::abs(p.degrees)) p.degrees = degrees;
+            return;
+          }
+        Past p;
+        p.joint = joint; p.frame = frame; p.frames = 1; p.degrees = degrees; p.limit = limit; p.what = what;
+        list << p;
+      };
+      for (int f = 1; f <= last; f = (f == last ? last + 1 : std::min(f + stride, last)))
+      {
+        const QHash<BVHNode*, QMatrix4x4> world = PoseDescribe::worldTransforms(animation, f);
+        for (int h = 0; h < 2; h++)
+        {
+          if (!hasHand[h]) continue;
+          const HandPose::Hand hand = HandAxes::readFrame(animation, sides[h], f);
+          for (int row = 0; row < HandPose::jointCount; row++)
+          {
+            const HandAxes::Range& range = ranges[h][row];
+            if (!range.ok) continue;
+            const double bend = HandAxes::bendOf(axes[h][row], hand[row]);
+            const bool isThumb = row < HandPose::partCount;
+            if (bend < -range.back)
+              note(isThumb ? thumb : backwards, axes[h][row].joint, f + 1, bend, -range.back, "back");
+            else if (isThumb && bend > range.bend)
+              note(thumb, axes[h][row].joint, f + 1, bend, range.bend, "bend");
+            if (isThumb && range.spreadLow < range.spreadHigh)
+            {
+              const double spread = HandAxes::spreadOf(axes[h][row], hand[row]);
+              if (spread < range.spreadLow) note(thumb, axes[h][row].joint, f + 1, spread, range.spreadLow, "spread");
+              else if (spread > range.spreadHigh) note(thumb, axes[h][row].joint, f + 1, spread, range.spreadHigh, "spread");
+            }
+          }
+          const QJsonObject words = HandAxes::describeHand(animation, sides[h], f, world);
+          const QJsonObject bends = words["bend"].toObject();
+          for (const QJsonValue& v : words["crossing"].toArray())
+          {
+            // a curled finger's tip lies under its neighbour without crossing it: only fingers
+            // bent at most CROSS_BEND count ("ring crosses pinky" with the pinky closed is a fist)
+            const QStringList two = v.toString().split(QStringLiteral(" crosses "));
+            if (two.size() == 2 && (bends[two[0]].toInt() > CROSS_BEND || bends[two[1]].toInt() > CROSS_BEND)) continue;
+            const QString key = QString("%1: %2").arg(handWords[h], v.toString());
+            if (!crossFirst.contains(key)) { crossFirst[key] = f + 1; crossOrder << key; }
+            crossLast[key] = f + 1;
+          }
+        }
+      }
+      for (const QString& key : crossOrder)
+      {
+        const int colon = key.indexOf(": ");
+        if (crossed.size() < MAX_LIST)
+          crossed << QJsonObject{{"hand", key.left(colon)}, {"fingers", key.mid(colon + 2)}, {"frames", span(crossFirst[key], crossLast[key])}};
+        crossedWords << key;
+      }
+    }
+
+    auto pastJson = [](const QList<Past>& list) {
+      QJsonArray out;
+      for (const Past& p : list.mid(0, MAX_LIST))
+        out << QJsonObject{{"joint", p.joint}, {"first_frame", p.frame}, {"frames", p.frames}, {"what", p.what},
+                           {"degrees", round1(p.degrees)}, {"limit", round1(p.limit)}};
+      return out;
+    };
+    if (anyHand)
+    {
+      if (!backwards.isEmpty())
+      {
+        const Past& first = backwards.first();
+        findings.add("warning", "finger_backwards",
+                     QString("%1 finger joint%2 bend%3 backwards further than a hand can, first %4 at frame %5 (%6 degrees back, a hand goes about %7). "
+                             "Use set_hand with a bend of 0 or more for that finger.")
+                       .arg(backwards.size()).arg(backwards.size() == 1 ? "" : "s").arg(backwards.size() == 1 ? "s" : "")
+                       .arg(first.joint).arg(first.frame).arg(number(-first.degrees, 0)).arg(number(-first.limit, 0)),
+                     QString("%1 finger%2 bent backwards").arg(backwards.size()).arg(backwards.size() == 1 ? "" : "s"),
+                     QJsonObject{{"joints", pastJson(backwards)}, {"count", int(backwards.size())}});
+      }
+      else findings.passed << "finger_backwards";
+
+      if (!thumb.isEmpty())
+      {
+        const Past& first = thumb.first();
+        const QString how = first.what == "back" ? QString("bent %1 degrees backwards").arg(number(-first.degrees, 0))
+                          : first.what == "bend" ? QString("bent %1 degrees towards the palm").arg(number(first.degrees, 0))
+                                                 : QString("turned %1 degrees sideways").arg(number(first.degrees, 0));
+        findings.add("warning", "thumb_range",
+                     QString("The thumb goes out of its range in %1 joint%2, first %3 at frame %4 (%5, the limit is %6). "
+                             "Use set_hand with a thumb word (rest, close, out, across) instead of setting the thumb joints by hand.")
+                       .arg(thumb.size()).arg(thumb.size() == 1 ? "" : "s").arg(first.joint).arg(first.frame).arg(how)
+                       .arg(number(std::abs(first.limit), 0)),
+                     QString("thumb out of range"), QJsonObject{{"joints", pastJson(thumb)}, {"count", int(thumb.size())}});
+      }
+      else findings.passed << "thumb_range";
+
+      if (!crossedWords.isEmpty())
+      {
+        const QJsonObject first = crossed.first().toObject();
+        findings.add("warning", "finger_crossing",
+                     QString("Fingertips cross: %1 (first on frames %2 to %3). Fingers lie side by side; lower the spread or bend the two fingers alike.")
+                       .arg(crossedWords.join("; ")).arg(first["frames"].toObject()["from"].toInt()).arg(first["frames"].toObject()["to"].toInt()),
+                     QString("fingers crossing"), QJsonObject{{"crossings", crossed}, {"count", int(crossedWords.size())}});
+      }
+      else findings.passed << "finger_crossing";
+
+      if (!missingWords.isEmpty())
+        findings.add("warning", "fingers_missing",
+                     QString("Some fingers are not in the animation: the %1 never move from frame 1, so in Second Life they keep the pose of another animation "
+                             "while the other fingers of that hand follow this one. Give every finger of an animated hand a key (set_hand sets all five).")
+                       .arg(missingWords.join("; ")),
+                     QString("fingers missing"), QJsonObject{{"hands", missing}});
+      else findings.passed << "fingers_missing";
+    }
   }
 
   // ---------------------------------------------------------- the motion, frame by frame

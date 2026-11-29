@@ -81,12 +81,15 @@ SET (PINGLYMOTION_SHARED_SRC
               handstab.cpp
               importoptions.cpp
               jointinfo.cpp
+              librarycard.cpp
               libraryindex.cpp
               librarypanel.cpp
               librarypreview.cpp
               lucideicons.cpp
               mesh.cpp
               motioncleanup.cpp
+              motionimport.cpp
+              footlock.cpp
               motiondescribe.cpp
               motionscript.cpp
               bodydescribe.cpp
@@ -94,6 +97,12 @@ SET (PINGLYMOTION_SHARED_SRC
               posedescribe.cpp
               jointpositions.cpp
               animcompare.cpp
+              avatarprofile.cpp
+              bodymeasure.cpp
+              controlapibody.cpp
+              controlapihand.cpp
+              controlapiimport.cpp
+              handaxes.cpp
               retarget.cpp
               retargetdialog.cpp
               retargetmapping.cpp

@@ -262,8 +262,13 @@ namespace
   {
     double v=0.0;
     if(!doubleNumber(value,what,v)) return false;
-    if(std::fabs(v)>static_cast<double>(FLT_MAX)) return fail(QObject::tr("%1 is too large.").arg(what));
-    out=static_cast<float>(v);
+    // Every number that rounds to a finite float is accepted. That includes a little
+    // above FLT_MAX: the writer prints FLT_MAX with 9 digits as 3.40282347e+38, which
+    // is larger than FLT_MAX as a double, and the saved file must read back.
+    // The halfway point to the next step (2^104) rounds to infinity (ties to even).
+    const double limit=static_cast<double>(FLT_MAX)+std::ldexp(1.0,103);
+    if(std::fabs(v)>=limit) return fail(QObject::tr("%1 is too large.").arg(what));
+    out=static_cast<float>(std::clamp(v,-static_cast<double>(FLT_MAX),static_cast<double>(FLT_MAX)));
     return true;
   }
 
@@ -734,13 +739,24 @@ namespace
   void text(QByteArray& out,const QString& value)
   {
     out+='"';
-    for(QChar ch : value)
+    for(qsizetype i=0;i<value.size();i++)
     {
-      const ushort u=ch.unicode();
+      const ushort u=value[i].unicode();
       if(u=='"') out+="\\\"";
       else if(u=='\\') out+="\\\\";
       else if(u<0x20 || u==0x7F) out+=QByteArray("\\u00")+QByteArray::number(u,16).rightJustified(2,'0');
-      else out+=QString(ch).toUtf8();
+      else if(QChar::isHighSurrogate(u) && i+1<value.size() && QChar::isLowSurrogate(value[i+1].unicode()))
+      {
+        // a character above U+FFFF is two UTF-16 units; encode them together,
+        // one at a time each would turn into a replacement character
+        out+=value.mid(i,2).toUtf8();
+        i++;
+      }
+      else if(QChar::isSurrogate(u))
+        // a lone surrogate (only possible from a \u escape in the file) has no
+        // UTF-8 form; keep it as the same escape so it reads back unchanged
+        out+=QByteArray("\\u")+QByteArray::number(u,16).rightJustified(4,'0');
+      else out+=QString(value[i]).toUtf8();
     }
     out+='"';
   }

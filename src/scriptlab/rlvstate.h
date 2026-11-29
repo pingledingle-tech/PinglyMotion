@@ -19,6 +19,7 @@
 
 #include <QMap>
 #include <QObject>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QVector>
@@ -40,6 +41,9 @@ class RlvState : public QObject
     static constexpr int MAX_REPLIES_PER_LINE = 256;
     // at most this many effects outside the sandbox are recorded (setdebug_<name> and setenv_<name> take any name)
     static constexpr int MAX_RECORDED_ENTRIES = 256;
+    // an answer is cut to this many UTF-8 bytes, never inside a character: Aurora's limit for one
+    // chat line from the viewer; the same in Second Life is still to be confirmed
+    static constexpr int MAX_REPLY_BYTES = 1023;
 
     struct Reply
     {
@@ -70,7 +74,26 @@ class RlvState : public QObject
       QString option;
     };
 
+    // What the avatar sits on and wears, told by a world that knows it: the Script Lab sandbox fills it while
+    // its scripts run, so @getsitid and @getattach answer what the LSL side sees. Without one (an rlv_command
+    // from a control client, or between runs) the questions keep their fixed answers: the null key and zeros.
+    class Avatar
+    {
+      public:
+        virtual ~Avatar() = default;
+        // the key of the prim the avatar sits on, empty while standing
+        virtual QString sitId() const = 0;
+        // the attachment point numbers (1 chest ... 40 avatar center, as LSL's ATTACH_*) where something is worn;
+        // numbers outside Rlv::attachmentPoints() are left out of the answers
+        virtual QSet<int> attachmentPoints() const = 0;
+    };
+
     explicit RlvState(QObject* parent = nullptr);
+
+    // Sets the avatar the questions are answered from (nullptr: none, the fixed answers) and returns the one set
+    // before, so a caller can put it back. The state does not own it; the caller removes it before it goes away.
+    const Avatar* setAvatar(const Avatar* avatar);
+    const Avatar* avatar() const { return m_avatar; }
 
     // An object id is 1 to 64 characters: letters, digits, "-", "_", "." and space
     // (a UUID or a plain name such as "collar").
@@ -148,6 +171,8 @@ class RlvState : public QObject
     QMap<QString, QString> m_recorded;
     // behaviour -> the object that set the recorded value
     QMap<QString, QString> m_recordedBy;
+    // what the avatar sits on and wears, or nullptr (not owned)
+    const Avatar* m_avatar = nullptr;
 };
 
 #endif

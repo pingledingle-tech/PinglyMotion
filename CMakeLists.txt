@@ -263,6 +263,8 @@ IF (PINGLYMOTION_TESTS)
   ADD_SUBDIRECTORY (tests/scriptlabcontroller)
   # the Library panel (roadmap item 6, issue 19)
   ADD_SUBDIRECTORY (tests/librarypanel)
+  # the text cards of the library clips (WP-02 task E1)
+  ADD_SUBDIRECTORY (tests/librarycards)
   # two figures in one scene, Expert mode only (docs/UX_DECISIONS.md 6m)
   ADD_SUBDIRECTORY (tests/twofigures)
   # Setup, Camera and keys, and Keys and mouse dialogs (UX phase 1d)
@@ -290,3 +292,9 @@ ENDIF (PINGLYMOTION_FUZZ)
 # Install data
 INSTALL (DIRECTORY bin/data DESTINATION ${INSTALL_DATA})
 INSTALL (FILES bin/NEWS DESTINATION ${INSTALL_DATA})
+
+# tests that share a file in the user's folders never run at the same time under ctest -j
+# (after every test folder above has been added; cmake/test_locks.cmake)
+IF (PINGLYMOTION_TESTS)
+  INCLUDE (${CMAKE_SOURCE_DIR}/cmake/test_locks.cmake)
+ENDIF (PINGLYMOTION_TESTS)

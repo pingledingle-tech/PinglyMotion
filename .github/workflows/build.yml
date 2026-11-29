@@ -14,6 +14,13 @@ on:
   schedule:
     - cron: '23 2 * * *'
   workflow_dispatch:
+    inputs:
+      quick:
+        # tools/ci/auto_merge.py starts this after a merge with quick=true: only the Linux job,
+        # the same quick check as a push to main (the pull request already passed all jobs)
+        description: 'Only the quick Linux check, as after a push to main'
+        type: boolean
+        default: false
   # release.yml runs this workflow before it publishes
   workflow_call:
 
@@ -83,8 +90,9 @@ jobs:
 
   windows:
     needs: changes
-    # not after a merge to main (the quick check there is the Linux job)
-    if: needs.changes.outputs.code == 'true' && !(github.event_name == 'push' && github.ref == 'refs/heads/main')
+    # not after a merge to main (the quick check there is the Linux job), neither on a push nor
+    # when tools/ci/auto_merge.py starts the quick run after its merge
+    if: needs.changes.outputs.code == 'true' && !(github.event_name == 'push' && github.ref == 'refs/heads/main') && !(github.event_name == 'workflow_dispatch' && inputs.quick)
     runs-on: windows-latest
     timeout-minutes: 40
     env:
@@ -112,14 +120,27 @@ jobs:
           # keeps the Qt and MinGW installation between runs (the cache is scoped to the branch)
           cache: true
       - name: Install ccache
-        # the Chocolatey package is pinned to one version; Ninja is part of the runner image
+        # the official release zip from GitHub, pinned by version and SHA-256 (the Chocolatey feed
+        # failed now and then, issue 580); Ninja is part of the runner image
         shell: bash
+        env:
+          CCACHE_VERSION: '4.10.2'
+          CCACHE_SHA256: '6252f081876a9a9f700fae13a5aec5d0d486b28261d7f1f72ac11c7ad9df4da9'
         run: |
-          choco install ccache --version=4.10.2 --no-progress -y
-          ccache --version | head -1
+          name="ccache-$CCACHE_VERSION-windows-x86_64"
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/ccache.zip" "https://github.com/ccache/ccache/releases/download/v$CCACHE_VERSION/$name.zip"
+          echo "$CCACHE_SHA256  $RUNNER_TEMP/ccache.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/ccache.zip" -d "$RUNNER_TEMP"
+          mkdir -p /c/ccache-bin
+          cp "$RUNNER_TEMP/$name/ccache.exe" /c/ccache-bin/
+          echo 'C:\ccache-bin' >> "$GITHUB_PATH"
+          /c/ccache-bin/ccache.exe --version | head -1
           ninja --version
-      - name: Cache compiler output (ccache)
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore compiler output (ccache)
+        # pull requests only read the cache of main (the nightly run and the runs after a merge
+        # save it, below the build); a pull request saving its own ~1 GB filled the 10 GB of the
+        # repository and pushed main's caches out (issue 580)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: C:\ccache
           key: ccache-windows-${{ hashFiles('**/CMakeLists.txt') }}-${{ github.sha }}
@@ -142,6 +163,13 @@ jobs:
           cmake --build build
           ccache --show-stats
           { echo '### Windows ccache'; echo '```'; ccache --show-stats; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save compiler output (ccache)
+        # not for pull requests (see the restore step); saved right after the build, also when a test fails
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: C:\ccache
+          key: ccache-windows-${{ hashFiles('**/CMakeLists.txt') }}-${{ github.sha }}
       - name: Automatic tests
         # the same ctest run as in the Linux job: each test sets QT_QPA_PLATFORM=offscreen itself
         # (tests/CMakeLists.txt), so no display is needed; Qt's DLLs are on PATH from install-qt-action
@@ -154,7 +182,9 @@ jobs:
         run: |
           export PATH="$IQTA_TOOLS/mingw1310_64/bin:$PATH"
           # a failed test is run again with its Qt Test output written to a file, so the log shows why
-          ctest --test-dir build --output-on-failure || { python tools/ci/rerun_failed_tests.py build; exit 1; }
+          # -j 4: four tests at once on the 4 CPUs; tests that share a user file never run together
+          # (RESOURCE_LOCK, cmake/test_locks.cmake)
+          ctest --test-dir build --output-on-failure -j 4 || { python tools/ci/rerun_failed_tests.py build; exit 1; }
       - name: Package
         shell: bash
         run: |
@@ -216,10 +246,13 @@ jobs:
         run: |
           mkdir -p /home/runner/apt-archives/partial
           sudo apt-get update
-          sudo apt-get install -y -o Dir::Cache::archives=/home/runner/apt-archives ccache qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-l10n-tools libqt6opengl6-dev libgl-dev xvfb glslang-tools
+          sudo apt-get install -y -o Dir::Cache::archives=/home/runner/apt-archives ccache ninja-build qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-l10n-tools libqt6opengl6-dev libgl-dev xvfb glslang-tools
           sudo chown -R "$USER" /home/runner/apt-archives
-      - name: Cache compiler output (ccache)
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore compiler output (ccache)
+        # pull requests only read the cache of main (the nightly run and the runs after a merge
+        # save it, below the build); a pull request saving its own ~1 GB filled the 10 GB of the
+        # repository and pushed main's caches out (issue 580)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /home/runner/.ccache
           key: ccache-linux-${{ hashFiles('**/CMakeLists.txt') }}-${{ github.sha }}
@@ -240,13 +273,21 @@ jobs:
           BUILD_SOURCE: "${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || github.ref_name }}"
         run: |
           ccache --zero-stats
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=0 -DPINGLYMOTION_TESTS=ON -DPINGLYMOTION_LUA=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache "-DPINGLYMOTION_BUILD_SOURCE=$BUILD_SOURCE"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=0 -DPINGLYMOTION_TESTS=ON -DPINGLYMOTION_LUA=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache "-DPINGLYMOTION_BUILD_SOURCE=$BUILD_SOURCE"
           cmake --build build -j 4
           ccache --show-stats
+      - name: Save compiler output (ccache)
+        # not for pull requests (see the restore step); saved right after the build, also when a test fails
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/.ccache
+          key: ccache-linux-${{ hashFiles('**/CMakeLists.txt') }}-${{ github.sha }}
       - name: Automatic tests
         env:
           PINGLYMOTION_EXPECT_BUILD_SOURCE: "${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || github.ref_name }}"
-        run: ctest --test-dir build --output-on-failure
+        # -j 4: tests that share a user file never run together (RESOURCE_LOCK, cmake/test_locks.cmake)
+        run: ctest --test-dir build --output-on-failure -j 4
       - name: Translations (warning only; docs/TRANSLATION.md)
         # texts without tr() in the source, and translations/pinglymotion_en.ts out of date: reported, never failed
         continue-on-error: true
@@ -267,6 +308,10 @@ jobs:
         run: |
           python3 tests/test_check_shared_lib.py
           python3 tools/check_shared_lib.py
+      - name: Tests that share a user file have their lock for ctest -j (cmake/test_locks.cmake)
+        run: |
+          python3 tests/test_check_test_locks.py
+          python3 tools/check_test_locks.py
       - name: CI path filter decides which jobs run
         run: python3 tests/test_ci_changes.py
       - name: Release update manifest and its signing step (WP-03)
@@ -336,8 +381,9 @@ jobs:
 
   asan-ubsan:
     needs: changes
-    # not after a merge to main (the quick check there is the Linux job)
-    if: needs.changes.outputs.code == 'true' && !(github.event_name == 'push' && github.ref == 'refs/heads/main')
+    # not after a merge to main (the quick check there is the Linux job), neither on a push nor
+    # when tools/ci/auto_merge.py starts the quick run after its merge
+    if: needs.changes.outputs.code == 'true' && !(github.event_name == 'push' && github.ref == 'refs/heads/main') && !(github.event_name == 'workflow_dispatch' && inputs.quick)
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env:
@@ -348,6 +394,8 @@ jobs:
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
       CCACHE_MAXSIZE: 1G
+      # the file readers' and writers' tests: run with the leak sanitizer (last step), not twice
+      LEAK_TESTS: '^(animfile|generated|dingle|dingle_conversion|roundtrip|luaengine)$'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -362,10 +410,13 @@ jobs:
         run: |
           mkdir -p /home/runner/apt-archives/partial
           sudo apt-get update
-          sudo apt-get install -y -o Dir::Cache::archives=/home/runner/apt-archives ccache qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-l10n-tools libqt6opengl6-dev libgl-dev xvfb xdotool glslang-tools
+          sudo apt-get install -y -o Dir::Cache::archives=/home/runner/apt-archives ccache ninja-build qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-l10n-tools libqt6opengl6-dev libgl-dev xvfb xdotool glslang-tools
           sudo chown -R "$USER" /home/runner/apt-archives
-      - name: Cache compiler output (ccache)
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore compiler output (ccache)
+        # pull requests only read the cache of main (the nightly run and the runs after a merge
+        # save it, below the build); a pull request saving its own ~1 GB filled the 10 GB of the
+        # repository and pushed main's caches out (issue 580)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /home/runner/.ccache
           key: ccache-asan-${{ hashFiles('**/CMakeLists.txt') }}-${{ github.sha }}
@@ -375,18 +426,29 @@ jobs:
       - name: Configure and build with ASan/UBSan
         # -fno-sanitize-recover: any undefined behaviour stops the program, so a test cannot pass over it
         # build number and build time are fixed so that ccache can reuse objects (nothing is shipped from here)
+        # -g1: line tables only, enough for the file and line in every sanitizer stack trace, and the
+        # cache is a fraction of full -g (issue 580); -j 4 on the 4 CPUs (16 GB RAM)
         env:
           SOURCE_DATE_EPOCH: '0'
         run: |
           ccache --zero-stats
-          cmake -S . -B build-sanitize -DCMAKE_BUILD_TYPE=Debug -DPINGLYMOTION_TESTS=ON -DPINGLYMOTION_LUA=ON -DBUILD_NUMBER=0 \
+          cmake -S . -B build-sanitize -G Ninja -DCMAKE_BUILD_TYPE=Debug -DPINGLYMOTION_TESTS=ON -DPINGLYMOTION_LUA=ON -DBUILD_NUMBER=0 \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g" \
+            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g1" \
             -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
-          cmake --build build-sanitize -j 2
+          cmake --build build-sanitize -j 4
           ccache --show-stats
+      - name: Save compiler output (ccache)
+        # not for pull requests (see the restore step); saved right after the build, also when a test fails
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/.ccache
+          key: ccache-asan-${{ hashFiles('**/CMakeLists.txt') }}-${{ github.sha }}
       - name: Run tests under sanitizers
-        run: xvfb-run -a -s "-screen 0 1280x1000x24" ctest --test-dir build-sanitize --output-on-failure
+        # four at a time (RESOURCE_LOCK keeps tests that share a user file apart); the file tests
+        # run once, in the leak-sanitizer step below, with the same options plus leak detection
+        run: xvfb-run -a -s "-screen 0 1280x1000x24" ctest --test-dir build-sanitize --output-on-failure -j 4 -E "$LEAK_TESTS"
       - name: Program starts and opens files (under sanitizers)
         run: xvfb-run -a -s "-screen 0 1280x1000x24" tests/smoke_gui.sh build-sanitize/src/PinglyMotion
       - name: Remote control from start to finish (under sanitizers)
@@ -400,4 +462,4 @@ jobs:
         # the file code leave none, so a reader that loses a node on a refused file fails here (audit item C16)
         env:
           ASAN_OPTIONS: detect_leaks=1:halt_on_error=1:abort_on_error=1
-        run: xvfb-run -a -s "-screen 0 1280x1000x24" ctest --test-dir build-sanitize -R '^(animfile|generated|dingle|dingle_conversion|roundtrip|luaengine)$' --output-on-failure
+        run: xvfb-run -a -s "-screen 0 1280x1000x24" ctest --test-dir build-sanitize -R "$LEAK_TESTS" --output-on-failure -j 4

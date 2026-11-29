@@ -354,7 +354,7 @@ namespace
       if (o.contains(field) && !o.value(field).isString()) return where + "\"" + field + "\" must be text.";
     in.name = o.value("name").toString().left(255);
     in.id = o.value("id").toString().left(36);
-    in.text = o.value("text").toString().left(World::MAX_TEXT_CHARS);
+    in.text = World::clip(o.value("text").toString());
     in.object = o.value("object").toString().left(63);
     if (o.contains("kind"))
     {
@@ -406,7 +406,7 @@ namespace
     }
     if (in.type == "dialog")
     {
-      if (o.contains("button")) in.text = o.value("button").toString().left(World::MAX_TEXT_CHARS);
+      if (o.contains("button")) in.text = World::clip(o.value("button").toString());
       if (in.text.isEmpty()) return where + "a dialog answer needs \"button\": the text of the button pressed.";
     }
     else if (o.contains("button")) return where + "\"button\" is only for a dialog answer.";
