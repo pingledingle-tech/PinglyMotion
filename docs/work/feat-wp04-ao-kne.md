@@ -1,6 +1,6 @@
 Branch: feat/wp04-ao-kne
-Status: active
-Pull request: pending
+Status: done
+Pull request: #591
 Files:
 - examples/ao/**
 - tests/tst_pingleao.cpp
