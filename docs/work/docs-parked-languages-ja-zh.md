@@ -1,6 +1,6 @@
 Branch: docs/parked-languages-ja-zh
 Status: done
-Pull request: pending
+Pull request: #603
 Files:
 - docs/packages/PARKED.md
 - docs/ROADMAP.md
