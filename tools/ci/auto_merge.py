@@ -71,6 +71,7 @@ PAGES_PATHS = (
     "docs/site.js",
     "docs/mockup/**",
     "tools/site/**",
+    "tools/build_stats.py",
     ".github/workflows/pages.yml",
 )
 
