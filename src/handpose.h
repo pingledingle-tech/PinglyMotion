@@ -34,6 +34,7 @@
 #define HANDPOSE_H
 
 #include <QList>
+#include <QQuaternion>
 #include <QString>
 #include <QStringList>
 #include <QVector>
@@ -82,6 +83,12 @@ namespace HandPose
   // channels come in the given order. Of the two sets of angles that make the
   // same turn, the one with the smaller angles in all is taken.
   QVector3D fromFirestorm(const QVector3D& radians, Rotation::Order order = fingerOrder);
+
+  // the turn of a joint with these angles (X, Y, Z in degrees) and channel order,
+  // and back: the angles of a turn (of the two sets that make it, the one with the
+  // smaller angles in all); shared with set_hand and describe_pose (src/handaxes.*)
+  QQuaternion turnOf(const QVector3D& angles, Rotation::Order order = fingerOrder);
+  QVector3D anglesOf(const QQuaternion& turn, Rotation::Order order = fingerOrder);
 
   // the same turn on the other hand: Y and Z turned round
   QVector3D mirrored(const QVector3D& angles);

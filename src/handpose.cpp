@@ -25,8 +25,7 @@ namespace
     return axis == 0 ? QVector3D(1, 0, 0) : (axis == 1 ? QVector3D(0, 1, 0) : QVector3D(0, 0, 1));
   }
 
-  // the turn of a joint with these angles (X, Y, Z in degrees) and channel order
-  QQuaternion turnOf(const QVector3D& angles, Rotation::Order order)
+  QQuaternion turnOfAngles(const QVector3D& angles, Rotation::Order order)
   {
     int axes[3];
     if (!Rotation::axesOf(order, axes)) return QQuaternion();
@@ -45,7 +44,7 @@ namespace
   // the angles (X, Y, Z) of a turn in channel order; of the two sets of
   // angles that make the same turn the one with the smaller angles in all is
   // taken when it is clearly smaller
-  QVector3D anglesOf(const QQuaternion& q, Rotation::Order order, bool smallest)
+  QVector3D anglesOfTurn(const QQuaternion& q, Rotation::Order order, bool smallest)
   {
     int axes[3];
     if (!Rotation::axesOf(order, axes)) return QVector3D();
@@ -79,6 +78,16 @@ namespace
 
 namespace HandPose
 {
+  QQuaternion turnOf(const QVector3D& angles, Rotation::Order order)
+  {
+    return turnOfAngles(angles, order);
+  }
+
+  QVector3D anglesOf(const QQuaternion& turn, Rotation::Order order)
+  {
+    return anglesOfTurn(turn, order, true);
+  }
+
   QString jointName(Side side, int index)
   {
     if (index < 0 || index >= jointCount) return QString();
@@ -125,7 +134,7 @@ namespace HandPose
     const QQuaternion q = QQuaternion::fromAxisAndAngle(QVector3D(0, 0, 1), radians.x() * toDegrees) *
                           QQuaternion::fromAxisAndAngle(QVector3D(1, 0, 0), radians.y() * toDegrees) *
                           QQuaternion::fromAxisAndAngle(QVector3D(0, 1, 0), radians.z() * toDegrees);
-    return anglesOf(q, order, true);
+    return anglesOfTurn(q, order, true);
   }
 
   QVector3D mirrored(const QVector3D& angles)
@@ -198,8 +207,8 @@ namespace HandPose
     t = std::clamp(t, 0.0, 1.0);
     if (t <= 0.0) return QVector3D(0, 0, 0);
     if (t >= 1.0) return closed;
-    const QQuaternion q = QQuaternion::slerp(QQuaternion(), turnOf(closed, order), static_cast<float>(t));
-    return anglesOf(q, order, true);
+    const QQuaternion q = QQuaternion::slerp(QQuaternion(), turnOfAngles(closed, order), static_cast<float>(t));
+    return anglesOfTurn(q, order, true);
   }
 
   Hand withBend(const Hand& hand, const Hand& closed, int finger, int percent)
@@ -222,8 +231,8 @@ namespace HandPose
     QQuaternion full[partCount];
     for (int part = 0; part < partCount; ++part)
     {
-      now[part] = turnOf(hand[finger * partCount + part], fingerOrder);
-      full[part] = turnOf(closed[finger * partCount + part], fingerOrder);
+      now[part] = turnOfAngles(hand[finger * partCount + part], fingerOrder);
+      full[part] = turnOfAngles(closed[finger * partCount + part], fingerOrder);
     }
     int best = 0;
     double bestError = std::numeric_limits<double>::max();

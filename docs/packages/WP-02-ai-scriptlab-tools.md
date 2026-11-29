@@ -3,7 +3,7 @@ Title: AI and Animation Tools
 Status: running
 Owner-approved: yes
 Priority: 2
-Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. A1 and A2 are merged, A3 is the last open Part A pull request; the A4 checkpoint is answered in its report. Parts B to E not started.
+Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. Part A (A1 to A3) and Part B are merged; the A4 checkpoint is answered in its report. Part C: C1 to C3 in one pull request, C4 to C7 not started; D, E and F not started.
 
 Everything the AI needs to make and check animation itself. Rule: the program calculates, the AI chooses. Tools live here; the use of the tools (for example the AO) lives in other packages.
 
@@ -23,15 +23,17 @@ Everything the AI needs to make and check animation itself. Rule: the program ca
 - [x] B3 Balance check (centre of mass over feet or knees)
 - [x] B4 Hover suggestion and hover table output (notecard)
 
-Part B is built as the control commands `avatar_profile` (B1), `measure_clearance` (B2), `check_balance` (B3) and `suggest_hover` (B4), described in `docs/CONTROL.md`. Tested with synthetic shapes only (`tests/data/shapes`); how close the numbers come on the owner's own shape is not measured yet (the owner's hover values stay the truth, and WP-04 phase 3 calibrates against them).
+Part B is built as the control commands `avatar_profile` (B1), `measure_clearance` (B2), `check_balance` (B3) and `suggest_hover` (B4), described in `docs/CONTROL.md`. Tested with synthetic shapes only (`tests/data/shapes`); how close the numbers come on the owner's own shape is not measured yet (the owner's hover values stay the truth; in WP-04 the owner sets the final hover with a slider + Save per outfit).
 
 ### Part C — Better hands and fingers (moved here from WP-06, issue #532)
 
 Owner decision 28 Nov 2026 14:55: the whole finger plan belongs in WP-02, including per-joint priority in export. Assessment first: the repo already has 30 finger joints, a Hands tab with 9 presets, and finger tips in `describe_pose`; the gaps are in the AI control API and checks. Mesh hands only follow Bento fingers; `hand_pose` does not work on them.
 
-- [ ] C1 Calibrate finger joints in the hand's own axes (bend, spread, twist per joint, both hands; thumb gets its own words); record limits and the mid/outer joint coupling
-- [ ] C2 Add `set_hand` control command (hand, preset, bend per finger 0–100, spread, thumb); program computes the 30 joints with correct signs; reuses `src/handpose.*`
-- [ ] C3 Extend `describe_pose` with bend % per finger, spread, nearest preset and similarity, contacts (thumb tip to finger tip, finger to palm) and crossing fingers
+- [x] C1 Calibrate finger joints in the hand's own axes (bend, spread, twist per joint, both hands; thumb gets its own words); record limits and the mid/outer joint coupling
+- [x] C2 Add `set_hand` control command (hand, preset, bend per finger 0–100, spread, thumb); program computes the 30 joints with correct signs; reuses `src/handpose.*`
+- [x] C3 Extend `describe_pose` with bend % per finger, spread, nearest preset and similarity, contacts (thumb tip to finger tip, finger to palm) and crossing fingers
+C1 to C3 are built as `src/handaxes.*`, the control command `set_hand` and the hand words of `describe_pose` (`docs/CONTROL.md`); the calibration table in the hand's own axes is "Hand axes" in `docs/ASSISTANT_GUIDE.md`, made and checked by the test `handaxes`. Measured on the program's own skeleton only; the rest pose splays the pinky about 45 degrees, so its bend axis (Z) curls it towards the palm's middle.
+
 - [ ] C4 Add finger guide to `docs/ASSISTANT_GUIDE.md`: hand words, calibration table, human limits, sign trap, 15–20 recipes with `describe_pose` reference values
 - [ ] C5 Add fingers to `check_animation` and `describe_motion` (warnings only: bent backwards, thumb out of range, crossing, fingers missing from the animation); contact checks use the joint world positions from A1
 - [ ] C6 Add per-joint priority to `export_anim` and the export dialog (GUI, with automated tests) and a note that hand pose only works on the old body, not on mesh hands

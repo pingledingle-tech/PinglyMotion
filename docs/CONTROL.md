@@ -282,6 +282,57 @@ third joint (`mHandIndex3Left` and so on), where the finger ends. Fingers a skel
 are left out. The largest part decides the word; on an exact tie `forward` wins over `up`, and `up`
 over `out`. The face, wings and tail are not covered.
 
+Each hand also has the hand in its own words (WP-02 task C3, `src/handaxes.*`), measured from the
+finger joints, so the words hold however the wrist is turned:
+
+- `bend`: per finger (`thumb`, `index`, `middle`, `ring`, `pinky`) how far it is bent, 0 (straight)
+  to 100 (as in Tight Grip): the same number as the Hands tab's "Bend each finger" and `set_hand`.
+- `spread` (degrees) and `spread_word`: the mean sideways turn of the index base joint towards the
+  thumb side and of the pinky base joint away from it; 0 is the open hand, `together` below -5,
+  `spread` above 8, otherwise `normal`.
+- `nearest_preset` and `similarity`: the nearest of the nine Hands tab presets, or `Open` for the
+  open hand (every angle 0), by the mean turn between the 15 joints; `similarity` is 100 when they
+  are the same and 0 at a mean difference of 45 degrees or more.
+- `contacts`: plain lines such as `thumb tip touches index tip` (the tips closer than 0.8 inch) and
+  `middle tip on the palm` (in front of the palm, less than 2.2 inches from the bones, between the
+  wrist and the knuckles and between the little finger's and the index finger's knuckle).
+- `crossing`: lines such as `index crosses middle`, when two neighbouring fingertips lie the wrong
+  way round across the hand by more than 0.15 inch.
+
+These five are left out when the skeleton has no Bento finger joints.
+
+### set_hand
+
+`set_hand` (WP-02 task C2) shapes a hand in hand words instead of 30 finger joints with three
+numbers each. The program computes the joints with the right signs for each hand (finger bend is
+Z, negative on the left hand and positive on the right; `docs/ASSISTANT_GUIDE.md`, "Hand axes").
+
+- `hand`: `left`, `right` or `both` (required).
+- `preset`: one of the nine presets of the Hands tab (`Flat`, `Grip`, `Horns`, `Okay`, `Pointing`,
+  `Relaxed`, `Thumbs Up`, `Tight Grip`, `Two Finger Salute`); applied first.
+- `bend`: 0 (straight) to 100 (as in Tight Grip), one number for all five fingers or an object
+  with any of `thumb`, `index`, `middle`, `ring` and `pinky`. Each of the finger's three joints
+  turns the same share of the way to Tight Grip, exactly as the Hands tab's sliders do, so the
+  outer joints follow the middle joint as in a real hand.
+- `spread`: degrees from -15 (fingers pressed together) to 25 (spread wide); 0 is straight, as the
+  open hand. The index and pinky base joints turn by the full angle, the ring by half, the middle
+  not, each away from the middle finger. It replaces the base joints' sideways angle.
+- `thumb`: `rest` (as the open hand), `close` (against the side of the index finger, pointing along
+  the fingers), `out` (straight out to the thumb side, flat to the palm, as in Thumbs Up) or `across`
+  (over the palm towards the base of the little finger). It sets the thumb's base joint; with a
+  thumb word, `bend.thumb` curls only the thumb's two outer joints.
+- `frame`: the frame (default the current frame). Frame 1 is protected, as for `set_pose`.
+
+At least one of `preset`, `bend`, `spread` and `thumb` is needed. Every value is checked before
+anything changes; a mistake changes nothing. Each of the 15 joints of each hand gets a key on the
+frame (a new key gets the default easing, as with `set_pose`). Joint limits are not applied: the
+ready-made presets already pass them, and `check_animation` reports joints past their limits. The
+answer has `frame`, a `note`, and `hands` with `lHand` and/or `rHand`, each with `applied` (the 15
+joints' new angles) and the hand words of `describe_pose` (`bend`, `spread`, `spread_word`,
+`nearest_preset`, `similarity`, `contacts`, `crossing`). Mesh hands follow the Bento finger joints;
+the old `hand_pose` field of an `.anim` file is not used. Refused while a dialog is open, like every
+command that changes the animation.
+
 ### describe_motion
 
 `describe_motion` turns the movement over a range of frames into text, because movement over time
