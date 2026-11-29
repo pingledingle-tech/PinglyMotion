@@ -11,11 +11,12 @@
 #include "rlvstate.h"
 
 #include "rlvbehaviours.h"
+#include "utf8cut.h"
 
 namespace
 {
-  // a chat message in Second Life holds at most 1023 bytes; longer answers are cut
-  const int MAX_REPLY_LENGTH = 1023;
+  // an answer is one chat line of at most MAX_REPLY_BYTES UTF-8 bytes, cut between whole characters
+  QString cutReply(const QString& text) { return Utf8Cut::prefix(text, RlvState::MAX_REPLY_BYTES); }
 }
 
 RlvState::RlvState(QObject* parent) : QObject(parent)
@@ -249,7 +250,7 @@ RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& com
         outcome.reason = QStringLiteral("no answer for this behaviour");
         return outcome;
       }
-      if (reply.text.length() > MAX_REPLY_LENGTH) reply.text.truncate(MAX_REPLY_LENGTH);
+      reply.text = cutReply(reply.text);
       replies << reply;
       outcome.result = Rlv::Result::Success;
       return outcome;
@@ -295,7 +296,7 @@ void RlvState::notifyChange(const QString& objectId, const Entry& changed, bool 
     Reply reply;
     reply.channel = channel;
     reply.text = QStringLiteral("/") + changed.key() + (added ? QStringLiteral("=n") : QStringLiteral("=y"));
-    if (reply.text.length() > MAX_REPLY_LENGTH) reply.text.truncate(MAX_REPLY_LENGTH);
+    reply.text = cutReply(reply.text);
     replies << reply;
   }
 }
@@ -327,7 +328,8 @@ QString RlvState::status(const QString& objectId, const QString& option, bool al
     {
       if (!filter.isEmpty() && !entry.behaviour.contains(filter)) continue;
       text += separator + entry.key();
-      if (text.length() > MAX_REPLY_LENGTH) return text;
+      // more characters than bytes allowed: already too long, the caller cuts it
+      if (text.length() > MAX_REPLY_BYTES) return text;
     }
   }
   return text;

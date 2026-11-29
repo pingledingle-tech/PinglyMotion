@@ -40,6 +40,9 @@ class RlvState : public QObject
     static constexpr int MAX_REPLIES_PER_LINE = 256;
     // at most this many effects outside the sandbox are recorded (setdebug_<name> and setenv_<name> take any name)
     static constexpr int MAX_RECORDED_ENTRIES = 256;
+    // an answer is cut to this many UTF-8 bytes, never inside a character: Aurora's limit for one
+    // chat line from the viewer; the same in Second Life is still to be confirmed
+    static constexpr int MAX_REPLY_BYTES = 1023;
 
     struct Reply
     {

@@ -1,9 +1,9 @@
 ID: WP-07
 Title: Script Lab Tools
-Status: waiting
+Status: running
 Owner-approved: yes
 Priority: 7
-Reason: The project owner approved WP-07 on 28 Nov 2026 18:00 Oslo: «WP-04 og WP-07 kan kjøres i den rekkefølgen som er mest effektiv og hensiktsmessig». Runs before WP-04, which waits for WP-02 tools.
+Reason: The project owner approved WP-07 on 28 Nov 2026 18:00 Oslo: «WP-04 og WP-07 kan kjøres i den rekkefølgen som er mest effektiv og hensiktsmessig». save_script is merged; the reply length in bytes, avatar state and external chains run one pull request at a time; the reference answers for the LSL interpreter wait for the project owner to run a Firestorm script.
 
 ## Tasks
 

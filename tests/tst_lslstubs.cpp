@@ -110,7 +110,7 @@ void LslStubsTest::recordedOnlyKeepsItsLimits()
   const QJsonObject a = run("llSetTouchText(\"" + QString("x").repeated(2000) + "\"); integer i; for (i = 0; i < 3000; ++i) llPassTouches(i);");
   QVERIFY(a["ok"].toBool());
   const QString quote(QChar(34));
-  const QString expectedFirst = rec("llSetTouchText", "[" + quote + QString("x").repeated(1024) + quote + "]");
+  const QString expectedFirst = rec("llSetTouchText", "[" + quote + QString("x").repeated(1023) + quote + "]");
   QCOMPARE(entries(a, "recorded_only")[0], expectedFirst);
   const bool truncated = a["log_truncated"].toBool();
   const int logSize = a["log"].toArray().size();
