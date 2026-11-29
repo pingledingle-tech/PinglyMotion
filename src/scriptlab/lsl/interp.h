@@ -20,7 +20,6 @@
 #include <deque>
 #include <vector>
 
-#include <QElapsedTimer>
 #include <QMap>
 #include <QString>
 #include <QStringList>
@@ -32,6 +31,19 @@ namespace lsl
 {
 
 namespace builtin_detail { enum class Fn; }   // the built-in functions that run (builtins_internal.h)
+
+// The clock behind the real-time limit (Limits::maxWallMs), in milliseconds; only differences count.
+// The program always uses the machine's steady clock. A test may put its own clock in, so a busy
+// machine cannot reach the real-time limit before the step, memory or recursion limit the test is
+// about, and the real-time limit itself is tested without waiting (tests/tst_lslinterp.cpp).
+class WallClock
+{
+public:
+  using Source = qint64 (*)();
+  static qint64 now();
+  // nullptr puts the steady clock back; returns the clock that was in use (nullptr: the steady clock)
+  static Source setSource(Source source);
+};
 
 struct Limits
 {
@@ -350,7 +362,8 @@ class Interpreter
     int m_events = 0;
     quint32 m_random = 12345u;
     int m_keyCounter = 0;
-    QElapsedTimer m_clock;
+    qint64 m_clockStart = 0;          // WallClock::now() when the real-time budget began
+    qint64 elapsedMs() const { return WallClock::now() - m_clockStart; }
 
     bool m_stopped = false;
     QString m_stopReason;

@@ -19,7 +19,7 @@ Status words (six, each with a short reason, the project owner, 24 Nov 2026, 23:
 | 5 | Easing per joint (issue 11) | done, merged | [EASING.md](EASING.md) |
 | 6 | Reference library browser (issue 19) and two figures in one scene | done, merged (an optional look test is on the test list) | [UX_DECISIONS.md](UX_DECISIONS.md) 6l, 6m |
 | 7 | Teaching texts (issue 54), once the texts are stable. Most of it is built (the project owner, 24 Nov 2026, 22:55; see [TEACHING.md](TEACHING.md)) | waiting, the rest needs the texts to be stable | [TEACHING.md](TEACHING.md) |
-| 8 | Translations and the language choice in Settings (the plumbing is built, no translation exists) | parked, the texts must be stable first or everything is translated twice | [TRANSLATION.md](TRANSLATION.md) |
+| 8 | Translations and the language choice in Settings (the plumbing is built, no translation exists). Ideas added 29 Nov 2026: Japanese and Chinese (Simplified and Traditional) | parked, the texts must be stable first or everything is translated twice | [TRANSLATION.md](TRANSLATION.md) |
 
 ## Script Lab: folder, editor, converter
 

@@ -7,7 +7,9 @@ and HEAD:
 - author and committer email must be a GitHub noreply address
   (...@users.noreply.github.com, or noreply@github.com for commits GitHub makes)
 - commit messages and added lines may not contain an email address other than
-  a noreply address
+  a noreply address. One exception: the line "Signed-off-by: dependabot[bot]"
+  with GitHub's support address, in a commit made by Dependabot itself (see
+  without_dependabot_signoff); the same line from anyone else is refused
 - commit messages, added lines and author names may not contain a blocked word.
   Blocked words are stored only as SHA-256 hashes of the lower-case word, so
   this file does not publish them. Add a hash with:
@@ -41,6 +43,12 @@ BLOCKED_HASHES = {
     "8e17d1a8738801cf7a6f14e289f021df079b3c06a4d82219f9f721a204058bc2",
 }
 
+# Dependabot writes one sign-off line with GitHub's support address into its commit messages. It is accepted only
+# as that exact line, and only in a commit made by Dependabot itself: an author
+# named dependabot[bot] with GitHub's own noreply address for that bot.
+DEPENDABOT_SIGNOFF = re.compile(r"^Signed-off-by: dependabot\[bot\] <support@github\.com>[ \t]*$", re.MULTILINE)
+DEPENDABOT_EMAIL = re.compile(r"^\d+\+dependabot\[bot\]@users\.noreply\.github\.com$", re.IGNORECASE)
+
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 WORD = re.compile(r"[A-Za-zÀ-ɏ]+")
 
@@ -55,6 +63,13 @@ def git(*args):
 def allowed_email(address):
     address = address.lower()
     return address.endswith("@users.noreply.github.com") or address == "noreply@github.com"
+
+
+def without_dependabot_signoff(message, author_name, author_email):
+    """The commit message without Dependabot's own sign-off line, when Dependabot made the commit."""
+    if author_name == "dependabot[bot]" and DEPENDABOT_EMAIL.match(author_email):
+        return DEPENDABOT_SIGNOFF.sub("", message)
+    return message
 
 
 def problems_in(text, where):
@@ -151,7 +166,8 @@ def main():
         if not allowed_email(ce):
             problems.append(f"commit {short}: committer email is not a GitHub noreply address")
         problems += problems_in(an + " " + cn, f"commit {short} author/committer name")
-        problems += problems_in(git("show", "-s", "--format=%B", sha), f"commit {short} message")
+        message = without_dependabot_signoff(git("show", "-s", "--format=%B", sha), an, ae)
+        problems += problems_in(message, f"commit {short} message")
 
     # from the start there is no base to diff against: the log shows what each commit added
     diff = git("log", "--root", "-p", "--format=", "--unified=0", "--no-color", head) if from_start \
