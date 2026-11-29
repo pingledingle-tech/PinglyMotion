@@ -23,7 +23,7 @@ Everything the AI needs to make and check animation itself. Rule: the program ca
 - [x] B3 Balance check (centre of mass over feet or knees)
 - [x] B4 Hover suggestion and hover table output (notecard)
 
-Part B is built as the control commands `avatar_profile` (B1), `measure_clearance` (B2), `check_balance` (B3) and `suggest_hover` (B4), described in `docs/CONTROL.md`. Tested with synthetic shapes only (`tests/data/shapes`); how close the numbers come on the owner's own shape is not measured yet (the owner's hover values stay the truth, and WP-04 phase 3 calibrates against them).
+Part B is built as the control commands `avatar_profile` (B1), `measure_clearance` (B2), `check_balance` (B3) and `suggest_hover` (B4), described in `docs/CONTROL.md`. Tested with synthetic shapes only (`tests/data/shapes`); how close the numbers come on the owner's own shape is not measured yet (the owner's hover values stay the truth; in WP-04 the owner sets the final hover with a slider + Save per outfit).
 
 ### Part C — Better hands and fingers (moved here from WP-06, issue #532)
 
