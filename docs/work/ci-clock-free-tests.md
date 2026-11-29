@@ -7,6 +7,7 @@ Files:
 - tests/tst_lslinterp.cpp
 - tests/tst_labfolder.cpp
 - tests/tst_control.cpp
+- cmake/test_locks.cmake
 
 ## What
 

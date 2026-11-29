@@ -32,11 +32,10 @@ SET (PINGLYMOTION_LOCK_scriptlab_data
      librarypanel scriptlabbeginner scriptlabcontroller scriptlabplayer scriptlabsubtabs scriptlabwindow)
 SET (PINGLYMOTION_LOCK_GROUPS user_settings control_file aurora_tokens skeleton_maps scriptlab_data)
 
-# tests with real-time limits (a script stopped after so many milliseconds, a server that closes
-# a silent connection after 2 seconds) run alone: with other tests on the same CPUs a different
-# limit is reached first and the test fails although the program is right (seen on the first
-# parallel runs: control on Windows, lslinterp and labfolder under the sanitizers)
-SET (PINGLYMOTION_SERIAL_TESTS control lslinterp labfolder)
+# tests that must run alone (RUN_SERIAL). None now: control, lslinterp and labfolder ran alone
+# because a busy CPU reached a real-time limit before the limit they checked; they no longer
+# measure milliseconds (tests/lslclock.h, issue 580), so they run beside the others again
+SET (PINGLYMOTION_SERIAL_TESTS)
 
 # the slowest tests start first, so the others fill the remaining CPUs around them
 # (ctest otherwise starts tests in the order they were added when it has no timings yet)
