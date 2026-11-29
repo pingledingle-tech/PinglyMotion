@@ -1,6 +1,6 @@
 Branch: site/front-mockup-try
 Status: done
-Pull request: pending
+Pull request: #620
 Files:
 - docs/index*.html
 - docs/site/**
