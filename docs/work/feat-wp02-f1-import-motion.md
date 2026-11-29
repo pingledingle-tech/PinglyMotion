@@ -1,12 +1,16 @@
 Branch: feat/wp02-f1-import-motion
 Status: active
-Pull request: pending
+Pull request: #593
 Files:
 - docs/research/TEXT_TO_MOTION.md
 - docs/packages/WP-02-ai-scriptlab-tools.md
 - docs/STATUS.md
 - src/motionimport.*
 - src/controlapi.*
+- src/controlapiimport.cpp
+- src/controlserver.cpp
+- tests/footlock/CMakeLists.txt
+- docs/testing/next-beta.md
 - src/CMakeLists.txt
 - tests/motionimport/**
 - tests/CMakeLists.txt

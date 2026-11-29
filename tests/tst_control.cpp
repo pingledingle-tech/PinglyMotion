@@ -202,6 +202,9 @@ class ControlTest : public QObject
     void saveFileMakesNewNamesFirst();
     void unusualNamesAreRefusedByText();
     void openFileAcceptsDingle();
+    void importMotionOpensANewFile();
+    void importMotionRefusesBadRequests();
+    void importMotionReadsAUserFolder();
     void easingIsSetAndRead();
     void unknownEasingMakesNoKey();
     void everyEasingKnownToTheProgramWorks();
@@ -1013,6 +1016,135 @@ void ControlTest::openFileAcceptsDingle()
   answer = run(R"({"command":"open_file","path":"missing.dingle"})");
   QVERIFY(!answer["ok"].toBool());
   QVERIFY(answer["error"].toString().startsWith("No such file"));
+}
+
+// WP-02 task F1: a BVH from an outside text-to-motion tool, moved onto the Second Life skeleton,
+// saved as a new file in the work folder and opened (src/controlapiimport.cpp)
+void ControlTest::importMotionOpensANewFile()
+{
+  QTemporaryDir root;
+  QVERIFY(root.isValid());
+  const QString work = root.filePath("work");
+  QVERIFY(QDir().mkpath(work));
+  m_api->setWorkFolder(work);
+  QVERIFY(QFile::copy(PINGLYMOTION_TEST_SOURCE "/retargetsmpl/smpl22_momask.bvh", work + "/wave.bvh"));
+  m_animation->setDirty(false);
+
+  QJsonObject answer = run(R"({"command":"import_motion","path":"wave.bvh"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  const QJsonObject import = answer["import"].toObject();
+  QCOMPARE(import["source"].toString(), QString("wave.bvh"));
+  QCOMPARE(import["saved_as"].toString(), QString("wave_sl.bvh"));
+  QVERIFY2(import["skeleton"].toString().contains("SMPL 22"), qPrintable(import["skeleton"].toString()));
+  QCOMPARE(import["source_frames"].toInt(), 20);
+  QCOMPARE(import["source_fps"].toDouble(), 20.0);
+  QCOMPARE(import["fps"].toDouble(), 30.0);
+  QCOMPARE(import["steps"].toArray(), QJsonArray({"resample", "start_pose"}));
+  QVERIFY(import["matched"].toInt() >= 19);
+  QVERIFY(answer["note"].toString().contains("check_animation"));
+  QCOMPARE(QFileInfo(m_host->opened).fileName(), QString("wave_sl.bvh"));
+  // the source is untouched, the result is a BVH on the Second Life skeleton that the program opens
+  QCOMPARE(QFileInfo(work + "/wave.bvh").size(), QFileInfo(PINGLYMOTION_TEST_SOURCE "/retargetsmpl/smpl22_momask.bvh").size());
+  QString error = BVH::checkFile(m_host->opened).error;
+  QVERIFY2(error.isEmpty(), qPrintable(error));
+  BVH bvh;
+  Animation imported(&bvh, m_host->opened);
+  QCOMPARE(imported.getNumberOfFrames(), import["frames"].toInt());
+  QVERIFY(findNodeOrNull(&imported, "lForeArm"));
+
+  // again: a new name, never the old file; save_as and the switches
+  answer = run(R"({"command":"import_motion","path":"wave.bvh"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["import"].toObject()["saved_as"].toString(), QString("wave_sl_2.bvh"));
+  answer = run(R"({"command":"import_motion","path":"wave.bvh","save_as":"loop.bvh","resample":false,"start_pose":false,"loop_seam":true})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["import"].toObject()["steps"].toArray(), QJsonArray({"loop_seam"}));
+  QCOMPARE(answer["import"].toObject()["frames"].toInt(), 20);
+  QVERIFY(QFileInfo::exists(work + "/loop.bvh"));
+}
+
+void ControlTest::importMotionRefusesBadRequests()
+{
+  QTemporaryDir root;
+  QVERIFY(root.isValid());
+  const QString work = root.filePath("work");
+  QVERIFY(QDir().mkpath(work));
+  m_api->setWorkFolder(work);
+  QVERIFY(QFile::copy(PINGLYMOTION_TEST_SOURCE "/retargetsmpl/smpl22_momask.bvh", work + "/wave.bvh"));
+  QFile junk(work + "/junk.bvh");
+  QVERIFY(junk.open(QIODevice::WriteOnly));
+  junk.write("not a bvh file");
+  junk.close();
+  QFile taken(work + "/taken.bvh");
+  QVERIFY(taken.open(QIODevice::WriteOnly));
+  taken.write("keep me");
+  taken.close();
+  m_animation->setDirty(false);
+  const QStringList before = QDir(work).entryList(QDir::Files);
+
+  const struct { const char* request; const char* says; } cases[] = {
+    {R"({"command":"import_motion"})", "needs \"path\""},
+    {R"({"command":"import_motion","path":"wave.bvh","speed":2})", "unknown option"},
+    {R"({"command":"import_motion","path":"wave.bvh","in_place":"yes"})", "true or false"},
+    {R"({"command":"import_motion","path":"wave.fbx"})", "Only .bvh"},
+    {R"({"command":"import_motion","path":"missing.bvh"})", "No such file"},
+    {R"({"command":"import_motion","path":"../wave.bvh"})", "PinglyMotion folder"},
+    {R"({"command":"import_motion","path":"/etc/wave.bvh"})", "PinglyMotion folder"},
+    {R"({"command":"import_motion","path":"wave.bvh","save_as":"taken.bvh"})", "already exists"},
+    {R"({"command":"import_motion","path":"wave.bvh","save_as":"wave.bvh"})", "already exists"},
+    {R"({"command":"import_motion","path":"wave.bvh","save_as":"x.anim"})", "ending in .bvh"},
+    {R"({"command":"import_motion","path":"junk.bvh"})", "not a BVH file"},
+  };
+  for (const auto& c : cases)
+  {
+    const QJsonObject answer = run(c.request);
+    QVERIFY2(!answer["ok"].toBool(), c.request);
+    QVERIFY2(answer["error"].toString().contains(c.says), qPrintable(QString(c.request) + " -> " + answer["error"].toString()));
+  }
+  // unsaved changes: nothing is written or opened
+  m_animation->setDirty(true);
+  QJsonObject answer = run(R"({"command":"import_motion","path":"wave.bvh"})");
+  QVERIFY(!answer["ok"].toBool());
+  QVERIFY(answer["error"].toString().contains("unsaved changes"));
+  QCOMPARE(QDir(work).entryList(QDir::Files), before);
+  QVERIFY(m_host->opened.isEmpty());
+  QFile kept(work + "/taken.bvh");
+  QVERIFY(kept.open(QIODevice::ReadOnly));
+  QCOMPARE(kept.readAll(), QByteArray("keep me"));
+}
+
+void ControlTest::importMotionReadsAUserFolder()
+{
+  QTemporaryDir root;
+  QVERIFY(root.isValid());
+  const QString work = root.filePath("work");
+  const QString added = root.filePath("kimodo out");
+  const QString other = root.filePath("other");
+  QVERIFY(QDir().mkpath(work) && QDir().mkpath(added) && QDir().mkpath(other));
+  m_api->setWorkFolder(work);
+  QVERIFY(QFile::copy(PINGLYMOTION_TEST_SOURCE "/retargetsoma/soma77_kimodo.bvh", added + "/walk.bvh"));
+  QVERIFY(QFile::copy(PINGLYMOTION_TEST_SOURCE "/retargetsoma/soma77_kimodo.bvh", other + "/walk.bvh"));
+  m_animation->setDirty(false);
+
+  // a folder the user did not add is refused, and nothing is written
+  QJsonObject answer = m_api->execute(QJsonObject{{"command", "import_motion"}, {"path", other + "/walk.bvh"}});
+  QVERIFY(!answer["ok"].toBool());
+  QVERIFY(QDir(work).entryList(QDir::Files).isEmpty());
+
+  // once the user added it in the AI Assistant window, the file is read there and the result lands in the work folder
+  m_api->setAiReadFolders(QStringList{added});
+  answer = m_api->execute(QJsonObject{{"command", "import_motion"}, {"path", added + "/walk.bvh"}, {"in_place", true}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  const QJsonObject import = answer["import"].toObject();
+  QVERIFY2(import["skeleton"].toString().contains("SOMA 77"), qPrintable(import["skeleton"].toString()));
+  QVERIFY(import["left_out_count"].toInt() > 0);
+  QCOMPARE(import["left_out"].toArray().size(), qMin(import["left_out_count"].toInt(), 40));
+  QCOMPARE(import["steps"].toArray(), QJsonArray({"resample", "in_place", "start_pose"}));
+  QCOMPARE(QFileInfo(m_host->opened).absolutePath(), QFileInfo(work).canonicalFilePath());
+  QCOMPARE(QDir(added).entryList(QDir::Files), QStringList{"walk.bvh"});
+  // still nothing from the other folder
+  answer = m_api->execute(QJsonObject{{"command", "import_motion"}, {"path", other + "/walk.bvh"}});
+  QVERIFY(!answer["ok"].toBool());
 }
 
 // issue #8: new_animation and open_file do not throw away unsaved work

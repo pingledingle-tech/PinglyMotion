@@ -1,6 +1,6 @@
 # Text-to-motion AI and Second Life: research report (issue 18)
 
-Status: **research report; parts of it are built since (22 November 2026 check): the two ready joint mappings (pull requests 174 and 216), the import clean-up core (pull requests 179 and 182) and its import-dialog options (pull request 183), and the optional Kimodo helper outside the program (pull request 175). No model is bundled.** Written 20 November 2026 for [issue 18](https://github.com/pingledingle-tech/PinglyMotion/issues/18). Sources were read on that date; prices and licences change, so check them again before acting. **The licence notes are a reading of public texts, not legal advice.**
+Status: **research report; parts of it are built since (22 November 2026 check): the two ready joint mappings (pull requests 174 and 216), the import clean-up core (pull requests 179 and 182) and its import-dialog options (pull request 183), and the optional Kimodo helper outside the program (pull request 175), and on 29 November 2026 the control command `import_motion` (WP-02 task F1, plan in section 10). No model is bundled.** Written 20 November 2026 for [issue 18](https://github.com/pingledingle-tech/PinglyMotion/issues/18). Sources were read on that date; prices and licences change, so check them again before acting. **The licence notes are a reading of public texts, not legal advice.**
 
 Builds on the study in [issue 129](https://github.com/pingledingle-tech/PinglyMotion/issues/129) (an assistant needs the animation as computed text; language models plan movement well in words but judge it badly from pictures) and on [AI_HELP_PLAN.md](../archive/AI_HELP_PLAN.md). That study ended with "a licence-checked text-to-motion trial" as a later step; this report is that licence check plus the integration choice. The earlier private project note on AI animation help could not be read from this session, so this report relies on the issue 129 study, which summarises it.
 
@@ -146,3 +146,75 @@ Status 20 November 2026: the helper is written ([tools/kimodo/](../../tools/kimo
 - **What:** run Kimodo-SOMA from its own repo in low-VRAM mode on a rented or local GPU, generate three clips (wave, walk in place, sit down from standing) and one keyframe-constrained clip made from a PinglyMotion `.dingle` key set, import them, export `.anim`, and write a short dated guide with the licence notice.
 - **Acceptance tests:** the four BVH files import with Job 1's mapping and no unmatched body joint; `check_animation` reports no Second Life error after Job 2's clean-up; the `.anim` export passes the existing export tests; the guide names the exact model version and quotes its licence name; no weights or generated motion are committed unless their licence allows it.
 - **Blocker:** a background session has no GPU; this job needs a machine with one, or it stops and reports.
+
+## 10. Plan for WP-02 task F1: the bridge (29 November 2026)
+
+Written by the background job for WP-02 task F1 (issue 18). It replaces nothing above; it says what exists, what is
+missing and what this job builds.
+
+### What is already built
+
+| Part | Where | State |
+|---|---|---|
+| Ready joint mappings for SOMA 77 (Kimodo) and SMPL 22 (MoMask, HumanML3D tools) | `src/retarget.*`, `docs/RETARGET_MAPPING.md` | Done (pull requests 174, 216) |
+| Import clean-up: resample, start pose, in place, loop seam, smoothing | `src/motioncleanup.*` | Done (pull request 179) |
+| Foot lock | `src/footlock.*` | Done as a function (pull request 182); not a box in the import window yet |
+| Clean-up boxes in the import window | `src/importoptions.*`, `src/retargetdialog.*` | Done (pull request 183) |
+| Optional Kimodo helper outside the program (Windows, own NVIDIA card, BVH into the PinglyMotion folder) | `tools/kimodo/`, `docs/TEXT_TO_MOTION_GUIDE.md` | Written (pull request 175); the first real run waits for the owner's optional test on an RTX card |
+| Checking commands for the AI | `check_animation`, `describe_motion`, `measure_clearance`, `compare` | Done |
+
+What was missing (section 6, option a): **no control command to import**, so an AI could not bring a generated file
+in and check it; the clean-up had no control command either.
+
+### Models and services, and their licences (from sections 1 to 3; not re-checked today)
+
+| Source | Licence of what it makes | Use with PinglyMotion |
+|---|---|---|
+| Kimodo SOMA models (NVIDIA) | NVIDIA Open Model License: commercially usable, no claim on outputs (per its README at the pinned commit); code Apache-2.0; the text encoder is Meta Llama 3 under Meta's licence, accepted by each user | The one open model that fits: BVH out, known skeleton. Runs only on the user's own NVIDIA card through the helper |
+| Kimodo SMPL-X model | NVIDIA R&D licence, research only | Never for sold animations; the helper never uses it |
+| MoMask, MDM, MotionGPT, T2M-GPT, Light-T2M | Code MIT, but the weights are trained on AMASS / HumanML3D, which forbids commercial use | A user's private experiments only; never bundled, never recommended for sold animations |
+| MotionLCM | Non-commercial licence | Not used |
+| HY-Motion 1.0 (Tencent) | Community licence that excludes the EU, the UK and South Korea | Not used |
+| ARDY, SnapMoGen, OpenT2M | Licence or release not stated | Not used until a licence is published |
+| Hosted services (Uthana, Rokoko Create, DeepMotion SayMotion, Krikey) | Their own terms; paid plans name commercial use for Uthana and Rokoko | The user's own account and browser, outside PinglyMotion; the BVH they export imports the same way |
+| Mixamo | Its terms block passing raw files on | Never (repository decision) |
+
+FreeMoCap (AGPL) and MocapNET (proprietary) are video-to-motion tools, not text-to-motion; they stay excluded
+(`docs/research/VIDEO_TO_MOTION.md`).
+
+**What could and could not be checked today.** This job ran in a sandbox that reaches only this repository on GitHub.
+Hugging Face, nvidia.com, uthana.com and other GitHub repositories (also `nv-tlabs/kimodo`) could not be reached, so
+no licence, price or model page was read again: the table repeats sections 1 to 3 (read 20 November 2026) and
+`tools/kimodo/README.md` (pinned commit of 15 October 2026). Nothing was downloaded and no model was run.
+
+### The smallest bridge that fits the repository's rules
+
+1. **The AI writes the prompt; the user runs the tool.** The AI turns the user's wish into a short motion prompt
+   (one or two actions, length, "in place" for an AO walk). The user runs the Kimodo helper or a service. PinglyMotion
+   never starts the tool, never downloads a model and never sends the user's text to any company (AI notice line
+   AI-06: "PinglyMotion itself sends nothing to any AI company").
+2. **The program calculates: a new control command `import_motion`.** It reads a `.bvh` file from the PinglyMotion
+   folder (where the Kimodo helper writes) or from a folder the user added in the AI Assistant window, matches the
+   skeleton with the ready mappings, runs the clean-up steps the AI chose (resample, smooth, foot lock, in place,
+   loop seam, start pose; the import window's defaults when none are given), writes the result as a **new** BVH file
+   in the PinglyMotion folder (never replacing a file) and opens it. The answer lists the skeleton found, the joints
+   matched and left out, the frames before and after, and the steps done. The maths sits in one function without a
+   window (`src/motionimport.*`), so it is web-ready and testable.
+3. **The AI chooses and checks.** With the existing commands: `check_animation`, `describe_motion`,
+   `measure_clearance`, then `set_pose` for fixes, one change per variant (`docs/ASSISTANT_GUIDE.md`, section 4c).
+
+No new window, button or visible text: the import window already does the same for the user. Tests use only our own
+generated fixtures (`tools/gen_smpl22_bvh.py`, `tools/gen_soma77_bvh.py`), changed in memory. Because a control command
+is added, `fuzz.yml` runs on the branch, and `fuzz_retargetbvh` also runs the whole import with every clean-up step.
+
+### Not built here, and why
+
+- **A real run of a model:** needs an NVIDIA card and model downloads; it stays the owner's optional test of the
+  Kimodo helper (section 9, job 3). Until then the bridge is proven only with generated test files.
+- **Key poses from a `.dingle` as Kimodo constraints:** needs a Second Life to SOMA retarget; later, if wanted.
+- **A button that starts the helper from PinglyMotion:** PinglyMotion would then start an outside program that
+  downloads gigabytes; not without the owner's decision.
+- **A hosted service inside PinglyMotion (option d):** brings API keys, payments and sending the user's text into the
+  program, against AI-06 and `docs/PRODUCT.md`; not planned.
+- **Foot lock as a box in the import window:** a visible change for another job; `import_motion` already offers it.
+

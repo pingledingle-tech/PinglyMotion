@@ -88,6 +88,8 @@ SET (PINGLYMOTION_SHARED_SRC
               lucideicons.cpp
               mesh.cpp
               motioncleanup.cpp
+              motionimport.cpp
+              footlock.cpp
               motiondescribe.cpp
               motionscript.cpp
               bodydescribe.cpp
@@ -99,6 +101,7 @@ SET (PINGLYMOTION_SHARED_SRC
               bodymeasure.cpp
               controlapibody.cpp
               controlapihand.cpp
+              controlapiimport.cpp
               handaxes.cpp
               retarget.cpp
               retargetdialog.cpp
