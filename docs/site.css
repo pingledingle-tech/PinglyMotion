@@ -1,4 +1,4 @@
-/* The one style file of the website: front page, download, privacy, the shorter page in five languages and the manual.
+/* The one style file of the website: the front page in every language, download, privacy and the manual.
    Colours, shapes and spacing: docs/DESIGN_SYSTEM.md and docs/design_tokens.json (the same blue and corners as the program).
    Every colour is a token below; the rules after the tokens use only var(...). Light theme first, dark theme from the
    system setting or the theme switch. Calm and plain: humour lives in the words, not in the layout. */
@@ -63,7 +63,7 @@ code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospac
   padding:0 var(--xs);border-radius:var(--r-small);overflow-wrap:anywhere}
 .note{color:var(--text-muted)}
 
-/* ---- Page frame (download, privacy, the shorter page, the manual) ---- */
+/* ---- Page frame (download, privacy, the manual) ---- */
 .wrap{max-width:52rem;margin:0 auto;padding:0 var(--l)}
 .wrap:has(main.manual){max-width:64rem}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s) var(--l);padding:var(--l) 0;
@@ -88,7 +88,6 @@ html.js .themes{display:flex}
 header.hero{padding:var(--l) 0 var(--s)}
 header.hero h1{font-size:var(--heading);letter-spacing:-.01em}
 main{padding:0 0 var(--x3)}
-.tagline{font-size:var(--title);font-weight:500;color:var(--text-muted);line-height:1.45;margin:0 0 var(--xl);max-width:38em}
 section{background:var(--surface);border:var(--bw) solid var(--hairline);border-radius:var(--r-panel);
   padding:var(--xxl);margin:0 0 var(--xl)}
 section>:last-child{margin-bottom:0}
@@ -122,11 +121,6 @@ ul.foot{gap:var(--s) var(--l);margin:0 0 var(--s)}
 /* Second button: surface fill, border */
 .btn.quiet{background:var(--surface);color:var(--text);border-color:var(--border)}
 .btn.quiet:hover{background:color-mix(in srgb,var(--text) 6%,var(--surface))}
-.try{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s) var(--l);margin:0 0 var(--xl);padding:var(--l) var(--xl);background:var(--surface);border:var(--bw) solid var(--hairline);border-radius:var(--r-panel)}
-.try p{margin:0;color:var(--text-muted)}
-.try .btn{background:var(--selection);border-color:var(--selection);color:var(--on-accent)}
-.try .btn:hover{background:color-mix(in srgb,var(--on-accent) 12%,var(--selection))}
-.try .btn:active{background:color-mix(in srgb,var(--on-accent) 20%,var(--selection))}
 .status{margin:0 0 var(--xl);padding:var(--l) var(--xl);background:var(--surface-raised);border:var(--bw) solid var(--hairline);border-radius:var(--r-panel)}
 .status p{margin:0}
 

@@ -319,9 +319,10 @@ class Builder(unittest.TestCase):
         self.assertIn("&amp;", out)
 
     def test_language_names(self):
-        self.assertEqual(bm.LANGS, ["en", "no", "de", "pl", "nl"])  # the five site languages, as the homepage has them
-        home = read(os.path.join(DOCS, "home.html"))
-        self.assertEqual(re.findall(r'<article id="(\w+)"', home), bm.LANGS)
+        # the manual's languages: every language of the download page except Japanese (no Japanese manual yet)
+        self.assertEqual(bm.LANGS, ["en", "no", "de", "pl", "nl"])
+        download = read(os.path.join(DOCS, "download.html"))
+        self.assertEqual(re.findall(r'<article id="(\w+)"', download), bm.LANGS + ["ja"])
 
     def test_file_names(self):
         self.assertEqual(bm.html_name("en"), "manual.html")
