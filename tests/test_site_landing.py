@@ -140,7 +140,7 @@ class FrontPage(unittest.TestCase):
     def test_one_shared_style_file(self):
         self.assertIn('<link rel="stylesheet" href="site.css">', self.page)
         self.assertNotIn("<style", self.page)
-        for name in ("download.html", "privacy.html", "home.html", "manual.html"):
+        for name in ("download.html", "privacy.html", "manual.html"):
             self.assertIn('<link rel="stylesheet" href="site.css">', read(name), name)
 
     def test_no_external_requests(self):
@@ -241,13 +241,16 @@ class UpdateTexts(unittest.TestCase):
             self.assertIn(needle, en, needle)
 
 
-class ShorterPage(unittest.TestCase):
-    def test_real_homepage_kept(self):
+class OldShorterPage(unittest.TestCase):
+    """The old shorter homepage (docs/home.html) only sends old links on to the front page in that language."""
+
+    def test_home_sends_old_links_on(self):
         home = read("home.html")
         self.assertIn('<meta name="robots" content="noindex">', home)
-        self.assertIn('<script src="site.js"></script>', home)
-        self.assertEqual(re.findall(r'<article id="(\w+)"', home), LANGS)
-        self.assertNotIn("index.html#", home)
+        self.assertNotIn("<article", home)
+        self.assertIn('location.replace(L.indexOf(h)>=0?"index."+h+".html":"index.html")', home)
+        for lang in ("no", "de", "pl", "nl", "ja"):
+            self.assertIn('href="index.%s.html"' % lang, home)
 
     def test_pages_in_site_build(self):
         b = load("bs", os.path.join(ROOT, "tools", "site", "build_status.py"))
