@@ -178,6 +178,19 @@ class Helpers(unittest.TestCase):
             paths.append(line.strip()[2:].strip())
         self.assertEqual(sorted(paths), sorted(am.PAGES_PATHS))
 
+    def test_build_after_a_merge_is_the_quick_linux_check(self):
+        self.assertEqual(am.dispatch_fields("build.yml"), {"ref": "main", "inputs[quick]": "true"})
+        self.assertEqual(am.dispatch_fields("pages.yml"), {"ref": "main"})
+        path = os.path.join(HERE, "..", ".github", "workflows", "build.yml")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("    inputs:\n      quick:\n", text)
+        skip = "!(github.event_name == 'workflow_dispatch' && inputs.quick)"
+        # windows and asan-ubsan skip a quick run; the Linux job always runs
+        self.assertEqual(text.count(skip), 2)
+        linux = text[text.index("\n  linux:\n"):text.index("\n  asan-ubsan:\n")]
+        self.assertNotIn(skip, linux)
+
 
 if __name__ == "__main__":
     unittest.main()

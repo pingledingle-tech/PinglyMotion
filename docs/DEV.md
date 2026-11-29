@@ -19,6 +19,7 @@ cmake --build /tmp/build -j2                 # slow the first time (several minu
 ctest --test-dir /tmp/build --output-on-failure
 ```
 
+- Several tests at once: `ctest --test-dir /tmp/build --output-on-failure -j 4` (CI does this; needs CMake 3.28). Tests that share a file in the user's folders (the settings file, `control.json`, Aurora tokens, skeleton maps, Script Lab folders) have a `RESOURCE_LOCK` in `cmake/test_locks.cmake`, so they never run together; `tools/check_test_locks.py` (Linux job) fails when a new test that uses one of them is missing from its group.
 - Build only what you need: `cmake --build /tmp/build --target pinglymotion_buildinfo_tests`. The pull request checks build everything anyway, so a small local test is enough for most jobs.
 - Qt test programs without a display: `QT_QPA_PLATFORM=offscreen`. The program itself needs a display: use `xvfb-run -a`.
 - Run the program from `bin/` (it finds its data folder there). If it writes a lot of output, redirect stdout to a file.
@@ -39,9 +40,9 @@ Sanitizers (as the `asan-ubsan` check):
 
 ```
 cmake -S . -B /tmp/asan -DCMAKE_BUILD_TYPE=Debug -DPINGLYMOTION_TESTS=ON \
-  -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -g" \
+  -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -g1" \
   -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
-ASAN_OPTIONS=detect_leaks=0 ctest --test-dir /tmp/asan --output-on-failure
+ASAN_OPTIONS=detect_leaks=0 ctest --test-dir /tmp/asan --output-on-failure -j 4 -E '^(animfile|generated|dingle|dingle_conversion|roundtrip|luaengine)$'
 # the file code leaves nothing behind, so it runs with the leak sanitizer on (a step of the asan-ubsan check)
 ASAN_OPTIONS=detect_leaks=1 ctest --test-dir /tmp/asan -R '^(animfile|generated|dingle|dingle_conversion|roundtrip|luaengine)$' --output-on-failure
 ```

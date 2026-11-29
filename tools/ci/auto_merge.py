@@ -25,8 +25,9 @@ means "wait for the next trigger". The merge is asked for with the head commit
 the checks were read on, so a push in between makes GitHub refuse it.
 
 A merge made with the workflow's own token starts no workflow on main, so after
-a merge this script starts the Build workflow on main (workflow_dispatch), and
-the Pages workflow when the pull request changed a website file.
+a merge this script starts the Build workflow on main (workflow_dispatch, with
+quick=true: only the Linux job, as for a push to main), and the Pages workflow
+when the pull request changed a website file.
 
 The script does not update the owner test list or the jobs list (issues 47
 and 74); the session that labelled the pull request still does that.
@@ -224,6 +225,16 @@ def permission_of(repo, login):
     return role if role in WRITE_PERMISSIONS else data.get("permission")
 
 
+def dispatch_fields(workflow):
+    """The fields of the workflow_dispatch call after a merge. build.yml gets quick=true:
+    only its Linux job, the same quick check as a push to main, because the pull request
+    has just passed the Windows and sanitizer jobs (a full run cost ~30 min, issue 580)."""
+    fields = {"ref": BASE_BRANCH}
+    if workflow == "build.yml":
+        fields["inputs[quick]"] = "true"
+    return fields
+
+
 def handle(repo, pr, required, dry_run):
     number = pr["number"]
     sha = pr["head"]["sha"]
@@ -251,7 +262,7 @@ def handle(repo, pr, required, dry_run):
     workflows = ["build.yml"] + (["pages.yml"] if needs_pages(files) else [])
     for wf in workflows:
         if safe(api, f"repos/{repo}/actions/workflows/{wf}/dispatches", method="POST",
-                fields={"ref": BASE_BRANCH}) is not None:
+                fields=dispatch_fields(wf)) is not None:
             print(f"  started {wf} on {BASE_BRANCH}")
         else:
             print(f"  could not start {wf} on {BASE_BRANCH}; it runs again at night")
