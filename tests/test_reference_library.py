@@ -20,7 +20,7 @@ CLIP_FIELDS = ["id", "name", "description", "tags", "source", "licence", "credit
                "skeleton", "joints", "frames", "fps", "duration_s"]
 
 
-EXPECTED_CLIPS = 106  # 55 first batch + 51 second batch (change with the index)
+EXPECTED_CLIPS = 576  # 55 first batch + 51 second batch + 470 third batch (WP-02 part E; change with the index)
 
 
 def load():
@@ -50,15 +50,16 @@ class Index(unittest.TestCase):
         for tag in self.index["tag_vocabulary"]:
             self.assertRegex(tag, r"^[a-z]+$")
         self.assertGreaterEqual(len(self.index["clips"]), 30)
-        self.assertLessEqual(len(self.index["clips"]), 200)
+        self.assertLessEqual(len(self.index["clips"]), 1000)
 
     def test_clip_count_and_size(self):
         clips = self.index["clips"]
         self.assertEqual(len(clips), EXPECTED_CLIPS)
         files = [os.path.join(f, n) for f, _, names in os.walk(LIB) for n in names if n.endswith(".bvh")]
         self.assertEqual(len(files), len(clips))
-        # Keep the bundled data small (the Windows zip carries it): a few MB in all, no heavy clip.
-        self.assertLess(sum(c["bytes"] for c in clips if "file" in c), 8 * 1024 * 1024)
+        # Keep the bundled data in bounds (the Windows zip carries it; BVH text packs about
+        # 4 to 1 in the zip): WP-02 part E added the full CC0 sets and chosen CMU clips.
+        self.assertLess(sum(c["bytes"] for c in clips if "file" in c), 48 * 1024 * 1024)
         for clip in clips:
             self.assertLess(clip.get("bytes", 0), 200 * 1024, clip["id"])
 
@@ -149,6 +150,27 @@ class Index(unittest.TestCase):
             for name in names:
                 if name.endswith(".bvh"):
                     self.assertIn(os.path.normpath(os.path.join(folder, name)), paths, name)
+
+    def test_every_bundled_clip_has_a_current_text_card(self):
+        # WP-02 task E1: library/cards.json is made by the program (tools/library_cards.cpp); a clip that
+        # changes without its card, or a card of a clip that is gone, is found here. The words of the cards
+        # are checked in tests/librarycards.
+        with open(os.path.join(LIB, "cards.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertEqual(data["schema_version"], 1)
+        cards = data["cards"]
+        bundled = {c["id"]: c for c in self.index["clips"] if "file" in c}
+        self.assertEqual(sorted(cards), sorted(bundled))
+        for cid, card in cards.items():
+            self.assertEqual(card["from_sha256"], bundled[cid]["sha256"], cid)
+            self.assertEqual(sorted(card), ["from_sha256", "limits", "poses", "steps", "use"], cid)
+            self.assertTrue(card["steps"] and all(isinstance(x, str) and x.strip() for x in card["steps"]), cid)
+            self.assertEqual(len(card["poses"]), 3, cid)
+            self.assertTrue(card["use"].strip() and card["limits"].strip(), cid)
+            text = json.dumps(card)
+            # a card is data for an assistant: plain words and numbers, nothing like a path or an address
+            self.assertNotIn("http", text, cid)
+            self.assertNotIn("/home", text, cid)
 
     def test_sl_uploader_accepts_every_bundled_clip(self):
         files = [os.path.join(LIB, c["file"]) for c in self.index["clips"] if "file" in c]
