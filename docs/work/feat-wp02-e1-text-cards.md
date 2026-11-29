@@ -1,5 +1,5 @@
 Branch: feat/wp02-e1-text-cards
-Status: active
+Status: done
 Pull request: #583
 Files:
 - src/librarycard.*
