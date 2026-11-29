@@ -14,6 +14,13 @@ Filen er `pingle_ao.lsl` i denne mappen.
 
 Har HUD-en knapper (egne prims), kan en knapp hete som en pose, eller `Hover`. Da virker knappen uten meny.
 
+## Ground sit
+
+- Gulvposene (Bundle, Kne, Kneel up, TT Bow, Doggie, Belly, Lay) spilles som ground sit: AO-en setter deg på bakken med RLV og posen erstatter «Sitting on Ground».
+- Stand og Crawl spilles stående: posen erstatter Standing og Turning.
+- Velger du en stående pose etter en gulvpose, reiser AO-en deg opp. Sitter du på noe (en stol, en møbel), gjør den ikke det.
+- Bytt for én pose: velg posen, trykk **Setup**, så **Ground sit** eller **Standing**. Valget lagres i AO-en.
+
 ## Hover
 
 - Velg en pose. AO-en setter en startverdi for hover.
