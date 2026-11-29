@@ -1,6 +1,6 @@
 Branch: feat/wp07-avatar-state
-Status: active
-Pull request: pending
+Status: done
+Pull request: #579
 Files:
 - src/scriptlab/rlvstate.*
 - src/scriptlab/lsl/sandbox.*
