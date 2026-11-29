@@ -1,6 +1,6 @@
 Branch: feat/wp02-e2-e3-more-clips
 Status: active
-Pull request: pending
+Pull request: #584
 Files:
 - library/index.json
 - library/mesh2motion/
