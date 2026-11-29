@@ -1,6 +1,6 @@
 Branch: docs/wp04-ao-owner-design
 Status: done
-Pull request: pending
+Pull request: #574
 Files:
 - docs/packages/WP-04-pingle-ao.md
 - docs/packages/WP-02-ai-scriptlab-tools.md
