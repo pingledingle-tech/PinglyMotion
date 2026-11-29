@@ -730,6 +730,40 @@ tr.m2bad td:first-child { color:var(--danger); font-weight:700; }
 @keyframes m2pulse { 50% { outline-offset:7px; } }
 .m2spotbadge { position:fixed; z-index:94; background:var(--accent); color:var(--on_accent); font-weight:700; font-size:var(--caption); padding:0 var(--s); border-radius:var(--r-small); pointer-events:none; }
 @media (prefers-reduced-motion: reduce) { .m2spot { animation:none; } }
+
+/* ---- Mockup job 2: the program's dialogs, the AI Assistant and Aurora, and the explanation layer (only token colours) ---- */
+.dlgform { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:var(--s) var(--m); align-items:center; }
+.dlgform label { font-weight:600; }
+.dlgform .cap, .dlgform .hint2 { grid-column:2; margin-top:calc(-1 * var(--xs)); }
+.hint2 { color:var(--text_muted); font-size:var(--caption); white-space:pre-line; }
+.inp { height:var(--h-default); padding:0 var(--s); border:var(--bw) solid var(--border); border-radius:var(--r-control); background:var(--background); color:var(--text); font:inherit; min-width:0; }
+.inp:focus { outline:2px solid var(--focus_ring); outline-offset:2px; }
+input.inp[type=number] { width:96px; }
+.dlgbox { border:var(--bw) solid var(--border); border-radius:var(--r-control); padding:var(--s) var(--m); display:flex; flex-direction:column; gap:var(--s); }
+.dlgbox h4 { margin:0; font-size:var(--body); font-weight:600; }
+.dlgbox ul, .dlgbox ol { margin:0; padding-left:var(--xl); display:flex; flex-direction:column; gap:var(--xs); }
+.dlglead { margin:0; white-space:pre-line; }
+.dlgcols { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:var(--s); }
+.rtable { border-collapse:collapse; width:100%; }
+.rtable th, .rtable td { text-align:left; padding:var(--xs) var(--s); border-bottom:var(--bw) solid var(--border); }
+.rtable th { color:var(--text_muted); font-weight:600; }
+.rtable .left { color:var(--warning); }
+.rtable .ok { color:var(--success); }
+.dlgsplit { display:flex; justify-content:space-between; gap:var(--s); flex-wrap:wrap; }
+.status .ind.btnind { cursor:pointer; border:0; background:transparent; color:inherit; font:inherit; display:inline-flex; align-items:center; gap:var(--xs); border-radius:var(--r-control); padding:0 var(--xs); }
+.status .ind.btnind:hover { background:var(--surface_raised); }
+.status .ind.btnind[aria-pressed="true"] { color:var(--accent_text); }
+.xlintro { position:fixed; left:var(--m); bottom:calc(var(--h-large) + var(--m)); z-index:70; max-width:420px; background:var(--surface_raised); border:var(--bw) solid var(--accent); border-radius:var(--r-panel); padding:var(--m); display:flex; flex-direction:column; gap:var(--s); box-shadow:0 6px 24px color-mix(in srgb, var(--background) 60%, transparent); }
+.xlintro h2 { margin:0; font-size:var(--heading); display:flex; align-items:center; gap:var(--s); }
+.xlintro p { margin:0; }
+.xlintro ul { margin:0; padding-left:var(--xl); display:flex; flex-direction:column; gap:var(--xs); }
+.xlb { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; padding:0; border-radius:var(--r-round); border:var(--bw) solid var(--accent); background:transparent; color:var(--accent_text); font:600 12px/1 inherit; cursor:pointer; flex:none; }
+.xlb:focus-visible { outline:2px solid var(--focus_ring); outline-offset:2px; }
+body.xl-off .xlb, body.xl-off .xlintro, body.xl-off .xlpop { display:none !important; }
+.xlpop { position:fixed; z-index:80; max-width:320px; background:var(--surface_raised); border:var(--bw) solid var(--accent); border-radius:var(--r-control); padding:var(--s) var(--m); display:flex; flex-direction:column; gap:var(--xs); }
+.xlpop h4 { margin:0; font-size:var(--body); }
+.xlpop p { margin:0; }
+.m2chip.xltoggle { cursor:pointer; font:inherit; }
 </style>
 </head>
 <body>
@@ -1000,14 +1034,23 @@ tr.m2bad td:first-child { color:var(--danger); font-weight:700; }
 
 <footer class="status" data-p="P6 P4">
   <div class="msgline" id="msgline" role="status" aria-live="polite"></div>
-  <span class="ind" data-name="AI Assistant" data-tipline="Off. Click to connect an AI (the first time) or to turn it on. It is off each time PinglyMotion starts."><svg class="i" data-i="bot"></svg>AI Assistant off</span>
-  <span class="ind" data-name="Aurora link" data-tipline="Live preview on your avatar in Aurora. Not connected in this mockup."><svg class="i" data-i="link"></svg>Aurora: off</span>
+  <button class="ind btnind" id="aiInd" data-cmd="aiind" aria-pressed="false" data-name="AI Assistant" data-tipline="Off. Click to connect an AI (the first time) or to turn it on. It is off each time PinglyMotion starts."><svg class="i" data-i="bot"></svg><span id="aiIndT">AI Assistant off</span></button>
+  <button class="ind btnind" id="auroraInd" data-cmd="auroraind" aria-pressed="false" data-name="Live link to Aurora" data-tipline="Live preview on your avatar in Aurora. An experiment: it needs our own Aurora build with live poses."><svg class="i" data-i="link"></svg><span id="auroraIndT">Aurora off</span></button>
   <button class="btn compact" data-cmd="camera" id="camInd" data-name="Camera and keys"><svg class="i" data-i="video"></svg><span></span></button>
   <button class="switch" role="switch" id="hintSw" aria-checked="true" data-cmd="hints" data-name="Show hints" data-key="Shift+H" data-p="P4"><span class="track"></span>Hints<span class="st"></span></button>
   <button class="btn compact" data-cmd="charter" data-name="Show charter principles" data-key="C"><svg class="i" data-i="list-checks"></svg>Charter</button>
 </footer>
 </div>
 
+<aside class="xlintro" id="xlIntro" aria-labelledby="xlT" data-p="P4">
+  <h2 id="xlT"><svg class="i i20" data-i="info"></svg>What you are looking at</h2>
+  <p>A clickable mockup of PinglyMotion, a free animation editor for Second Life. Try it here; nothing is saved and no file is opened.</p>
+  <ul><li>The 3D view shows the figure. On the right: the picked joint, Script Lab and the Library. At the bottom: the timeline. Expert mode adds the Joints list on the left.</li>
+    <li>The small <b>i</b> buttons explain each part.</li>
+    <li>The AI Assistant and the Aurora link at the bottom right are optional and off at the start.</li></ul>
+  <div class="row"><button class="btn compact" data-cmd="xloff" data-name="Hide all explanations" data-tipline="The Explanations button at the top brings them back."><svg class="i" data-i="eye-off"></svg>Hide explanations</button><button class="btn compact main" data-cmd="xlintroclose">Got it</button></div>
+</aside>
+<div class="xlpop" id="xlPop" role="dialog" aria-labelledby="xlPopT" hidden><h4 id="xlPopT"></h4><p id="xlPopB"></p></div>
 <div class="tip" id="tip" role="tooltip"></div>
 <div class="dragtip" id="dragtip" aria-hidden="true"></div>
 
@@ -1060,10 +1103,17 @@ tr.m2bad td:first-child { color:var(--danger); font-weight:700; }
       <button class="btn" role="radio" data-su="light"><svg class="i" data-i="sun"></svg>Light</button></div></div>
   <div class="setupsec"><div class="label" id="suScL">Text size</div>
     <div class="seg" role="radiogroup" aria-labelledby="suScL" id="suScale"></div></div>
-  <div class="setupsec" style="border:0;padding:0"><div class="label">Guidance</div>
+  <div class="setupsec"><div class="label">Guidance</div>
     <button class="switch" role="switch" id="suHints" data-cmd="hints" aria-checked="true" data-name="Show hints" data-key="Shift+H"><span class="track"></span>Show hints, tips and the next-step line<span class="st"></span></button>
-    <button class="switch" role="switch" id="suLua" data-cmd="luaswitch" aria-checked="false" data-name="Lua (trial)" data-tipline="Shows the language choice and the Convert to SLua button in the Script Lab editor."><span class="track"></span>Lua (trial): show the language choice in the editor<span class="st"></span></button>
     <button class="btn compact" data-cmd="firstrun" style="align-self:flex-start"><svg class="i" data-i="lightbulb"></svg>Show the welcome card again</button></div>
+  <div class="setupsec"><div class="label">Script editor</div>
+    <button class="switch" role="switch" id="suSuggest" data-cmd="suggestswitch" aria-checked="false" data-name="Show suggestions only when I press Ctrl+Space" data-tipline="Off: suggestions come up while you type. Enter never picks one by itself."><span class="track"></span>Show suggestions only when I press Ctrl+Space<span class="st"></span></button>
+    <button class="switch" role="switch" id="suLua" data-cmd="luaswitch" aria-checked="false" data-name="Lua (trial)" data-tipline="Shows the language choice and the Convert to SLua button in the Script Lab editor."><span class="track"></span>Lua (trial): show the language choice in the editor<span class="st"></span></button></div>
+  <div class="setupsec" style="border:0;padding:0"><div class="label">Connections</div>
+    <button class="switch" role="switch" id="suAi" data-cmd="aiswitch" aria-checked="false" data-name="AI Assistant" data-tipline="Lets an AI app on this PC help. Off each time PinglyMotion starts."><span class="track"></span>AI Assistant<span class="st"></span></button>
+    <span class="cap" id="suAiSt">AI Assistant off</span>
+    <button class="switch" role="switch" id="suAurora" data-cmd="auroraswitch" aria-checked="false" data-name="Live link to Aurora" data-tipline="Shows your animation live on your avatar in Aurora."><span class="track"></span>Live link to Aurora<span class="st"></span></button>
+    <span class="cap" id="suAuroraSt">Aurora off</span></div>
   <div class="actions"><button class="btn main" data-cmd="dlgclose">Done</button></div>
 </div></div>
 
@@ -1079,6 +1129,110 @@ tr.m2bad td:first-child { color:var(--danger); font-weight:700; }
   <h3 id="kT"><svg class="i i24" data-i="keyboard"></svg>Keys and mouse</h3>
   <table class="keys" id="keysTable"></table>
   <div class="actions"><button class="btn main" data-cmd="dlgclose">Close</button></div>
+</div></div>
+
+<div class="scrim" id="dlgExport"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="exT" data-p="P3 P4 P6">
+  <h3 id="exT"><svg class="i i24" data-i="upload"></svg>Export as Second Life .anim</h3>
+  <p class="muted" style="margin:0" id="exLen"></p>
+  <div class="dlgform">
+    <label for="exPrio">Priority (0 to 6):</label><input class="inp" id="exPrio" type="number" min="0" max="6" value="2">
+    <span class="hint2">When two animations move the same joint,
+the higher number wins.</span>
+    <label for="exFPrio">Finger priority:</label><select class="inp" id="exFPrio"><option value="-1" selected>Same as Priority</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+    <span class="hint2">Priority for the finger joints only.
+Hand animations from a body or a HUD win when their number is higher.</span>
+    <label for="exIn">Slow start:</label><span class="row tight"><input class="inp" id="exIn" type="number" min="0" max="60" step="0.1" value="0.3"> seconds</span>
+    <span class="hint2">How long the animation takes to fade in.</span>
+    <label for="exOut">Slow finish:</label><span class="row tight"><input class="inp" id="exOut" type="number" min="0" max="60" step="0.1" value="0.3"> seconds</span>
+    <span class="hint2">How long the animation takes to fade out.</span>
+    <span></span><button class="switch" role="switch" id="exLoop" data-cmd="exloop" aria-checked="true" data-name="Play again and again"><span class="track"></span>Play again and again<span class="st"></span></button>
+    <span class="hint2">The loop points of the animation are used.</span>
+    <label for="exHands">Hands:</label><select class="inp" id="exHands"><option>Fingers spread</option><option selected>Relaxed</option><option>Pointing</option><option>Fist</option><option>Relaxed, left hand only</option><option>Pointing, left hand only</option><option>Fist, left hand only</option><option>Relaxed, right hand only</option><option>Pointing, right hand only</option><option>Fist, right hand only</option><option>Salute, right hand</option><option>Typing</option><option>Peace sign, right hand</option><option>Flat hand, right hand</option></select>
+    <span class="hint2">How the fingers look while it plays.
+Only for the classic Second Life hands.
+Mesh hands ignore it and follow the finger joints.</span>
+  </div>
+  <div class="actions"><button class="btn" data-cmd="dlgclose">Cancel</button><button class="btn main" data-cmd="exportfile">Choose file...</button></div>
+</div></div>
+
+<div class="scrim" id="dlgGltf"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="glT" data-p="P3 P4">
+  <h3 id="glT"><svg class="i i24" data-i="import"></svg>Import glTF animation</h3>
+  <p class="dlglead">This file holds more than one choice.
+Pick the ones you want.</p>
+  <div class="dlgform">
+    <label for="glAnim">Animation:</label><select class="inp" id="glAnim"><option>Walk (1.4 seconds)</option><option>Run (0.8 seconds)</option><option>Wave (2.0 seconds)</option></select>
+    <label for="glSkel">Skeleton:</label><select class="inp" id="glSkel"><option>Skeleton 1</option></select>
+  </div>
+  <span class="cap">Mockup: an example file with three animations.</span>
+  <div class="actions"><button class="btn" data-cmd="dlgclose">Cancel</button><button class="btn main" data-cmd="gltfok">OK</button></div>
+</div></div>
+
+<div class="scrim" id="dlgRetarget"><div class="dialog m2wide" role="dialog" aria-modal="true" aria-labelledby="rtT" data-p="P3 P4 P6 P12">
+  <h3 id="rtT"><svg class="i i24" data-i="import"></svg>Import a BVH from another skeleton</h3>
+  <p class="muted" style="margin:0" id="rtSum"></p>
+  <table class="rtable" aria-labelledby="rtT"><thead><tr><th>Joint in your file</th><th>Joint on the avatar</th><th>What happens</th></tr></thead><tbody id="rtBody"></tbody></table>
+  <button class="switch" role="switch" id="rtPose" data-cmd="rtpose" aria-checked="false" data-name="My file starts in a T-pose or A-pose" data-tipline="Tick this if the first frame is a standing pose with the arms out."><span class="track"></span>My file starts in a T-pose or A-pose<span class="st"></span></button>
+  <div class="dlgbox"><h4>Clean up the movement</h4>
+    <button class="switch" role="switch" data-cmd="rtclean" aria-checked="true" data-name="Make it 30 frames a second" data-tipline="Second Life plays 30 frames a second. The movement looks the same."><span class="track"></span>Make it 30 frames a second<span class="st"></span></button>
+    <button class="switch" role="switch" data-cmd="rtclean" aria-checked="true" data-name="Add a start pose at frame 1" data-tipline="Second Life does not play frame 1. This makes every moving joint count."><span class="track"></span>Add a start pose at frame 1<span class="st"></span></button>
+    <button class="switch" role="switch" data-cmd="rtclean" aria-checked="false" data-name="Keep it in one place" data-tipline="Takes away the walk forward. The sway of the hips stays."><span class="track"></span>Keep it in one place<span class="st"></span></button></div>
+  <button class="switch" role="switch" id="rtRemember" data-cmd="rtclean" aria-checked="true" data-name="Remember my changes for files with this skeleton" data-tipline="The next file from the same skeleton gets your changes."><span class="track"></span>Remember my changes for files with this skeleton<span class="st"></span></button>
+  <div class="actions" style="justify-content:space-between"><button class="btn" data-cmd="rtauto" data-tipline="Undo all your changes in this list.">Use the automatic match</button>
+    <span class="row tight"><button class="btn" data-cmd="dlgclose">Cancel</button><button class="btn main" data-cmd="rtopen">Open the animation</button></span></div>
+</div></div>
+
+<div class="scrim" id="dlgAi"><div class="dialog m2wide" role="dialog" aria-modal="true" aria-labelledby="aiT" data-p="P3 P4 P6 P11">
+  <h3 id="aiT"><svg class="i i24" data-i="bot"></svg>Connect an AI</h3>
+  <p style="margin:0">An AI assistant on this PC can pose, play, look at and save your animation in PinglyMotion.</p>
+  <div><div class="label" id="aiWhoL" style="margin-bottom:6px">Which AI do you use?</div>
+    <div class="seg" role="radiogroup" aria-labelledby="aiWhoL" id="aiWho">
+      <button class="btn" role="radio" data-aiwho="claude">Claude</button><button class="btn" role="radio" data-aiwho="chatgpt">ChatGPT</button><button class="btn" role="radio" data-aiwho="other">Other</button></div></div>
+  <div class="dlgbox" id="aiSteps"></div>
+  <div class="dlgcols"><div class="dlgbox"><h4>How it's kept safe</h4><ul>
+    <li>It only works on your own PC. Nothing on the network or the internet can reach it.</li>
+    <li>It is off each time PinglyMotion starts.</li>
+    <li>There is a new secret key each time you turn it on.</li>
+    <li>Requests from web pages are refused.</li>
+    <li>Turn off locks every AI out and deletes the key.</li></ul></div>
+  <div class="dlgbox"><h4>What an AI can see and do</h4><ul>
+    <li>It can read and change the animation that is open.</li>
+    <li>It can take pictures of the 3D view.</li>
+    <li>It can save animations in the PinglyMotion folder.</li>
+    <li>It never changes scripts it did not make.</li>
+    <li>Your AI app may send what it sees to its company. That company's privacy rules apply.</li>
+    <li>PinglyMotion itself sends nothing to any AI company.</li></ul></div></div>
+  <div class="actions"><button class="btn" data-cmd="dlgclose">Close</button><button class="btn main" data-cmd="aiturnon" id="aiTurnOn">Turn on AI Assistant</button></div>
+</div></div>
+
+<div class="scrim" id="dlgAbout"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="abT" data-p="P3 P11">
+  <h3 id="abT"><svg class="i i24" data-i="sparkles"></svg>About PinglyMotion</h3>
+  <p style="margin:0"><b>PinglyMotion</b></p>
+  <p style="margin:0">Website: <a href="https://github.com/pingledingle-tech/PinglyMotion" target="_blank" rel="noopener">PinglyMotion on GitHub</a> – based on QAvimator</p>
+  <span class="cap">The program shows its version number and the licences of the parts it uses here.</span>
+  <div class="dlgbox"><h4>Updates</h4>
+    <div class="row"><button class="btn compact" data-cmd="checknow">Check now</button><span class="cap" id="abLast">Last Checked: never</span></div>
+    <button class="switch" role="switch" data-cmd="updauto" aria-checked="true" data-name="Check for updates automatically"><span class="track"></span>Check for updates automatically<span class="st"></span></button>
+    <button class="switch" role="switch" data-cmd="updinstall" aria-checked="false" data-name="Offer to download and install updates"><span class="track"></span>Offer to download and install updates<span class="st"></span></button></div>
+  <div class="actions"><button class="btn main" data-cmd="dlgclose">Close</button></div>
+</div></div>
+
+<div class="scrim" id="dlgWhatsNew"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="wnT" data-p="P3">
+  <h3 id="wnT"><svg class="i i24" data-i="sparkles"></svg>What's new</h3>
+  <p class="muted" style="margin:0">In the program this window shows the release notes of the version you have. Some of what came lately:</p>
+  <ul style="margin:0;padding-left:var(--xl);display:flex;flex-direction:column;gap:var(--xs)">
+    <li>The Library: 576 ready-made moves to start from.</li>
+    <li>Script Lab: Player and Improve a setup.</li>
+    <li>Two figures in one scene (Expert mode).</li>
+    <li>The AI Assistant: optional, on your own PC, off at every start.</li></ul>
+  <div class="actions"><button class="btn main" data-cmd="dlgclose">Close</button></div>
+</div></div>
+
+<div class="scrim" id="dlgUpdate"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="upT" data-p="P3 P6">
+  <h3 id="upT"><svg class="i i24" data-i="refresh-cw"></svg>Update</h3>
+  <p style="margin:0;text-align:center"><b>A new version is available.</b></p>
+  <p style="margin:0;text-align:center">Version 9.9 is available. <span class="cap">(Mockup: an example number.)</span></p>
+  <button class="switch" role="switch" data-cmd="updauto" aria-checked="true" data-name="Check for updates automatically"><span class="track"></span>Check for updates automatically<span class="st"></span></button>
+  <div class="actions"><button class="btn" data-cmd="whatsnew">What's new</button><button class="btn" data-cmd="updpage">Open the download page</button><button class="btn" data-cmd="dlgclose">Later</button><button class="btn main" data-cmd="updnow">Update now</button></div>
 </div></div>
 
 <div class="scrim" id="dlgInfo"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="iT">
@@ -2338,8 +2492,6 @@ function setView(yaw, pitch, label) { cam.yaw = yaw; cam.pitch = pitch; cam.labe
 let clickBend = store.get("clickBend", true), fogOn = store.get("fog", false), lockFirst = store.get("lockFirst", false);
 const MENU_SAYS = {
   importanim: "In the program this asks for a Second Life .anim file and opens it as an animation. The mockup has no files.",
-  importbvh: "In the program this asks for a BVH file from another skeleton and fits it to the Second Life skeleton. The mockup has no files.",
-  importgltf: "In the program this asks for a glTF file and lets you pick one of its animations. The mockup has no files.",
   exportbvh: "In the program this writes the animation as a BVH file. The mockup writes nothing.",
   openprops: "In the program this opens a file of props for the scene. The mockup has no files.",
   saveprops: "In the program this saves the props of the scene in a file. The mockup writes nothing.",
@@ -2348,10 +2500,8 @@ const MENU_SAYS = {
   copy: "Cut, Copy and Paste work on the stretch you select on the timeline. Not part of this mockup.",
   paste: "Cut, Copy and Paste work on the stretch you select on the timeline. Not part of this mockup.",
   lighting: "In the program this opens a window for the light on the body: brightness, shine, warmth, floor shadow.",
-  whatsnew: "In the program this shows what is new in this version.",
   openlog: "In the program this opens the log file in your text editor.",
   clearlog: "In the program this empties the log file.",
-  about: "In the program this shows the version, the licence and the credits."
 };
 const MENU_SUBS = { groups: "Joint groups: Wings, Tail, Hind limbs, Face, Fingers and toes, and Hide in lists. Hiding changes only what you see.",
   body: "Body: Ruth2 or Max, the open source avatars with fingers and a face.",
@@ -2377,6 +2527,128 @@ function syncMenuChecks() {
   $$('[data-cmd="lockfirst"]').forEach(m => m.setAttribute("aria-checked", lockFirst));
 }
 
+// ---------- Mockup job 2: the program's dialogs (src/animexportdialog.cpp, gltfimportdialog.cpp, retargetdialog.cpp,
+// aiconnectdialog.cpp, aboutdialog.ui, whatsnewdialog.ui, updatenotificationdialog.*), the AI Assistant and Aurora ----------
+let aiOn = false, auroraOn = false, aiWho = "claude", suggestOnRequest = store.get("suggest", false); // the AI Assistant and Aurora are off at every start, as in the program
+function openExport() {
+  const secs = doc ? (doc.frames / 30) : 0;
+  $("#exLen").textContent = `Length: ${secs.toFixed(1)} seconds. Second Life accepts up to 60 seconds.`;
+  openDialog("#dlgExport");
+}
+const RT_ROWS = [["Hips", "Pelvis", "ok"], ["Spine", "Torso", "ok"], ["Spine1", "Chest", "ok"], ["Neck", "Neck", "ok"], ["Head", "Head", "ok"],
+  ["LeftShoulder", "Left Collar", "ok"], ["LeftArm", "Left Shoulder", "ok"], ["LeftForeArm", "Left Elbow", "ok"], ["LeftHand", "Left Wrist", "ok"],
+  ["LeftUpLeg", "Left Hip", "ok"], ["LeftLeg", "Left Knee", "ok"], ["LeftFoot", "Left Ankle", "ok"], ["Tail1", "(leave out)", "left"]];
+function openRetarget() {
+  const left = RT_ROWS.filter(r => r[2] === "left").length;
+  $("#rtSum").textContent = `${RT_ROWS.length - left} of ${RT_ROWS.length} joints matched. ${left} were left out.`;
+  $("#rtBody").innerHTML = RT_ROWS.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="${r[2]}">${r[2] === "ok" ? "Matched" : "Left out"}</td></tr>`).join("");
+  openDialog("#dlgRetarget");
+}
+const AI_STEPS = {
+  claude: `<h4>Claude</h4><ol><li>Click <b>Show the file</b>. A folder opens with PinglyMotion.mcpb selected.</li>
+    <li>In the Claude app, open <b>Settings &gt; Desktop app</b> and click <b>Manage</b> next to <b>Extensions</b>.</li>
+    <li>Click <b>Advanced settings</b>, then <b>Install Extension...</b>, and pick PinglyMotion.mcpb. Follow the prompts to finish.</li>
+    <li>Click <b>Turn on AI Assistant</b> below. It is off each time PinglyMotion starts.</li></ol>
+    <div class="row"><button class="btn compact" data-cmd="aishowfile">Show the file</button></div>`,
+  chatgpt: `<h4>ChatGPT <span class="chip">Not yet tested</span></h4><p style="margin:0">Adds PinglyMotion to ChatGPT's settings file. A backup is made first.</p>
+    <div class="row"><button class="btn compact" data-cmd="aishowfile">Connect ChatGPT</button></div>`,
+  other: `<h4>Other <span class="chip">Not tested by us</span></h4><p style="margin:0">Most AI tools that can start a local MCP server need a command and a file:</p>
+    <ul><li>Command: <b>node</b></li><li>Argument: the file <b>pinglymotion_mcp.js</b> in the mcp folder next to PinglyMotion</li></ul>
+    <div class="row"><button class="btn compact" data-cmd="aishowfile">Copy the command</button></div>`
+};
+function renderAiDialog() {
+  $$("#aiWho [data-aiwho]").forEach(b => { const v = b.dataset.aiwho === aiWho; b.setAttribute("aria-checked", v); b.tabIndex = v ? 0 : -1; });
+  $("#aiSteps").innerHTML = AI_STEPS[aiWho];
+  const t = $("#aiTurnOn"); t.textContent = aiOn ? "AI Assistant is on" : "Turn on AI Assistant"; t.setAttribute("aria-disabled", aiOn);
+}
+function openAi() { renderAiDialog(); openDialog("#dlgAi"); }
+function setAi(on) {
+  aiOn = on; syncConnections();
+  feedback(on ? "AI Assistant on, waiting for an AI. (Mockup: no AI can connect to a web page.)" : "AI Assistant off. Every AI is locked out and the key is deleted.");
+}
+function setAurora(on) {
+  auroraOn = on; syncConnections();
+  feedback(on ? "Aurora's LiveMesh preview is not on. In Aurora: Build > LiveMesh > Enable preview. (Mockup: there is no Aurora here.)" : "Live link to Aurora off.");
+}
+function syncConnections() {
+  const aiT = aiOn ? "AI Assistant on, waiting for an AI" : "AI Assistant off", auT = auroraOn ? "Waiting for Aurora" : "Aurora off";
+  const a = $("#aiIndT"); if (a) a.textContent = aiT; const b = $("#auroraIndT"); if (b) b.textContent = auT;
+  $("#aiInd").setAttribute("aria-pressed", aiOn); $("#auroraInd").setAttribute("aria-pressed", auroraOn);
+  $("#suAiSt").textContent = aiT; $("#suAuroraSt").textContent = auT;
+  $("#suAi").setAttribute("aria-checked", aiOn); $("#suAurora").setAttribute("aria-checked", auroraOn); $("#suSuggest").setAttribute("aria-checked", suggestOnRequest);
+  syncSwitches($("#dlgSetup"));
+  if ($("#dlgAi").classList.contains("open")) renderAiDialog();
+}
+function flipSwitch(el) { if (!el) return; el.setAttribute("aria-checked", el.getAttribute("aria-checked") !== "true"); syncSwitches(el.parentElement); }
+function runDialogs(cmd, el) {
+  switch (cmd) {
+    case "importbvh": openRetarget(); return true;
+    case "importgltf": openDialog("#dlgGltf"); return true;
+    case "about": openDialog("#dlgAbout"); return true;
+    case "whatsnew": openDialog("#dlgWhatsNew"); return true;
+    case "exportfile": closeDialogs(); feedback("In the program a save window opens and the .anim file is written. (Mockup: nothing is written.)"); return true;
+    case "exloop": case "rtpose": case "rtclean": case "updauto": case "updinstall": flipSwitch(el); return true;
+    case "gltfok": closeDialogs(); run("open"); feedback("Mockup: the example opens in place of the glTF animation."); return true;
+    case "rtauto": openRetarget(); feedback("Back to the automatic match."); return true;
+    case "rtopen": closeDialogs(); run("open"); feedback("Mockup: the example opens in place of your BVH file."); return true;
+    case "checknow": $("#abLast").textContent = "Last Checked: just now"; openDialog("#dlgUpdate"); return true;
+    case "updpage": feedback("In the program this opens the download page in your web browser."); return true;
+    case "updnow": closeDialogs(); feedback("In the program the update is downloaded, checked and installed, then PinglyMotion starts again."); return true;
+    case "aiind": if (aiOn) setAi(false); else openAi(); return true;
+    case "auroraind": setAurora(!auroraOn); return true;
+    case "aiswitch": if (aiOn) setAi(false); else openAi(); return true;
+    case "auroraswitch": setAurora(!auroraOn); return true;
+    case "aiturnon": if (!aiOn) setAi(true); return true;
+    case "aishowfile": feedback("In the program this opens the mcp folder next to PinglyMotion. (Mockup: there are no files.)"); return true;
+    case "suggestswitch": suggestOnRequest = !suggestOnRequest; store.set("suggest", suggestOnRequest); syncConnections(); feedback(suggestOnRequest ? "Suggestions come up only when you press Ctrl+Space." : "Suggestions come up while you type."); return true;
+    case "xltoggle": setXl(!xlOn); return true;
+    case "xloff": setXl(false); return true;
+    case "xlintroclose": store.set("xlIntro", false); $("#xlIntro").hidden = true; return true;
+  }
+  return false;
+}
+document.addEventListener("click", e => { const w = e.target.closest("[data-aiwho]"); if (w) { aiWho = w.dataset.aiwho; renderAiDialog(); w.focus(); } }, true);
+
+// ---------- the explanation layer: for visitors, not part of the program (the program's own texts stay as they are) ----------
+let xlOn = store.get("xl", true);
+const XL = {
+  top: ["The top bar", "File, Edit, View and Help are the program's menus. Animate and Script switch between making moves and testing scripts."],
+  joints: ["Joints", "Every joint of the Second Life skeleton. Click one to pick it, here or on the figure."],
+  selected: ["Selected joint", "Turn the picked joint with the sliders. Set key keeps the pose at this frame."],
+  timeline: ["Timeline", "Each diamond is a key: a pose at a frame. PinglyMotion moves smoothly from key to key."],
+  scriptlab: ["Script Lab", "A safe sandbox for RLV and LSL scripts. Nothing here reaches Second Life."],
+  library: ["Library", "576 ready-made moves from free motion capture collections. Pick one to start from."],
+  ai: ["AI Assistant (optional)", "Lets an AI app on your own PC help with the animation. Off at every start; nothing is sent anywhere by PinglyMotion."],
+  aurora: ["Live link to Aurora (an experiment)", "Shows the animation live on your avatar in the Aurora viewer. It needs our own Aurora build with live poses (Aurora-Viewer-Fork); it is not made or approved by the Aurora team."]
+};
+const XL_AT = { top: "#menubar", joints: "#joints .ph", selected: "#selected .ph", timeline: "#tbar", scriptlab: "#scriptlab .ph", library: "#library .ph", ai: "#aiInd", aurora: "#auroraInd" };
+function xlButtons() {
+  for (const [k, at] of Object.entries(XL_AT)) {
+    const host = $(at); if (!host || $(`.xlb[data-xl="${k}"]`)) continue;
+    const b = document.createElement("button"); b.className = "xlb"; b.dataset.xl = k; b.type = "button"; b.textContent = "i"; b.setAttribute("aria-label", "What is this: " + XL[k][0]);
+    if (host.matches("button")) host.insertAdjacentElement("beforebegin", b);
+    else if (host.id === "menubar") host.parentElement.insertAdjacentElement("afterend", b);
+    else { const h = $("h2", host); (h || host).insertAdjacentElement("afterend", b); }
+  }
+}
+function xlShow(b) {
+  const p = $("#xlPop"), [t, body] = XL[b.dataset.xl];
+  if (!p.hidden && p.dataset.for === b.dataset.xl) { xlHide(); return; }
+  $("#xlPopT").textContent = t; $("#xlPopB").textContent = body; p.dataset.for = b.dataset.xl; p.hidden = false;
+  const r = b.getBoundingClientRect(), w = Math.min(320, window.innerWidth - 16);
+  p.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + "px";
+  p.style.top = (r.bottom + 6 + p.offsetHeight > window.innerHeight ? Math.max(8, r.top - 6 - p.offsetHeight) : r.bottom + 6) + "px";
+}
+function xlHide() { const p = $("#xlPop"); if (p) p.hidden = true; }
+function setXl(on) {
+  xlOn = on; store.set("xl", on); document.body.classList.toggle("xl-off", !on); xlHide(); m2Banner();
+  if (on) { store.set("xlIntro", true); $("#xlIntro").hidden = false; }
+  feedback(on ? "Explanations on: the small i buttons say what each part is." : "Explanations off. The Explanations button at the top brings them back.");
+}
+document.addEventListener("click", e => { const b = e.target.closest(".xlb"); if (b) { e.stopPropagation(); xlShow(b); return; } if (!e.target.closest("#xlPop")) xlHide(); }, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#xlPop").hidden) { xlHide(); e.stopPropagation(); } }, true);
+function initXl() { document.body.classList.toggle("xl-off", !xlOn); $("#xlIntro").hidden = !store.get("xlIntro", true); xlButtons(); syncConnections(); }
+
 function blocked(el) { return el && el.getAttribute("aria-disabled") === "true"; }
 function run(cmd, el) {
   if (blocked(el)) { const d = el.dataset.why; if (d) say((el.dataset.name || "") + ": " + d, "reason"); return; }
@@ -2384,13 +2656,14 @@ function run(cmd, el) {
   if (m2Run(cmd, el)) return; // Mockup 2
   if (runExtra(cmd, el)) return;
   if (runMenuItem(cmd, el)) return;
+  if (runDialogs(cmd, el)) return;
   if (cmd === "new" || cmd === "open" || cmd === "close") libOpenId = null;
   switch (cmd) {
     case "new": pushUndoClear(); doc = standDoc(); frame = 0; sel = null; selKey = null; override = {}; feedback("New animation. " + TXT["NEXT-01"], "hint"); break;
     case "open": pushUndoClear(); doc = waveDoc(); frame = 15; sel = "Rshoulder"; selKey = 15; override = {}; feedback("Opened wave.dingle (the dance example). In the program, Open... asks for a file."); break;
     case "close": doc = null; sel = null; playing = false; override = {}; pushUndoClear(); feedback("Animation closed."); break;
     case "save": undoStack = []; redoStack = []; feedback("Saved " + doc.name + ". (Mockup: nothing is written.)"); break;
-    case "export": openInfo("Export for Second Life", "<p style='margin:0'>In the program this dialog sets the priority, fade in and fade out, and writes an .anim file. This mockup writes nothing.</p>", [["Close", "dlgclose", "main"]]); return;
+    case "export": openExport(); return;
     case "undo": redoStack.push(snapshot()); restore(undoStack.pop()); feedback("Undone."); break;
     case "redo": undoStack.push(snapshot()); restore(redoStack.pop()); feedback("Redone."); break;
     case "start": play(frame >= doc.loop[1] ? doc.loop[0] : frame); advanceIf("#bStart"); return;
@@ -3045,7 +3318,7 @@ M2.on = true; // the approved-mockup switch is gone: the page always shows the p
 // ---------- the mark in the top bar ----------
 function m2Banner() {
   const b = $("#m2banner"); if (!b) return;
-  b.innerHTML = `<span class="m2chip" data-name="The program as built" data-tipline="This mockup shows the program as it is built on 25 November 2026. Checked against the source and the merged pull requests.">${icon("circle-check")}The program as built, 25 Nov 2026</span><span class="m2webnote">The mockup is just a web page and doesn't quite show how this really works.</span>`;
+  b.innerHTML = `<span class="m2chip" data-name="The program as built" data-tipline="This mockup shows the program as it is built on 29 November 2026. Checked against the source and the merged pull requests.">${icon("circle-check")}The program as built, 29 Nov 2026</span><button class="m2chip xltoggle" data-cmd="xltoggle" aria-pressed="${xlOn}" data-name="Explanations" data-tipline="Short notes for people who do not know PinglyMotion yet. Not part of the program.">${icon("info")}Explanations ${xlOn ? "on" : "off"}</button><span class="m2webnote">The mockup is just a web page and doesn't quite show how this really works.</span>`;
   fillIcons(b);
 }
 function m2Tag() { return ""; } // every part drawn here is built; the old Built / Planned / Proposal marks are gone
@@ -3722,7 +3995,7 @@ document.addEventListener("click", e => { // the Joints panel's Avatar / Props s
 m2Banner(); m2SyncAvatarSeg();
 fillIcons(); renderAreaTabs(); applyPrefs();
 doc = waveDoc(); frame = 15;
-renderAll();
+renderAll(); initXl();
 if (!store.get("welcome", false)) openWelcome(); else showCard();
 </script>
 </body>
