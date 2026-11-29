@@ -1,5 +1,5 @@
 Branch: feat/wp02-f1-import-motion
-Status: active
+Status: done
 Pull request: #593
 Files:
 - docs/research/TEXT_TO_MOTION.md
