@@ -1,6 +1,6 @@
 Branch: ci/dependabot-group-signoff
-Status: active
-Pull request: pending
+Status: done
+Pull request: #600
 Files:
 - .github/dependabot.yml
 - tools/check_privacy.py
