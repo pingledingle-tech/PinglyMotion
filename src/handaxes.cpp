@@ -434,4 +434,50 @@ namespace HandAxes
     out["crossing"] = crossing;
     return out;
   }
+
+  // ------------------------------------------------------------------ C5
+
+  const char* fingerWord(int finger)
+  {
+    return finger >= 0 && finger < fingerCount ? FINGER_WORDS[finger] : "";
+  }
+
+  double bendOf(const JointAxes& axes, const QVector3D& angles)
+  {
+    return axes.bendAxis < 0 ? 0.0 : double(angles[axes.bendAxis]) * axes.bendSign;
+  }
+
+  double spreadOf(const JointAxes& axes, const QVector3D& angles)
+  {
+    return axes.spreadAxis < 0 ? 0.0 : double(angles[axes.spreadAxis]) * axes.spreadSign;
+  }
+
+  Range rangeOf(Animation* animation, Side side, int row, const JointAxes& axes)
+  {
+    Range out;
+    if (axes.bendAxis < 0 || !HandPose::node(animation, axes.joint)) return out;
+    const bool thumb = row / partCount == 0;
+    const int part = row % partCount;
+    double most = thumb ? HUMAN_BEND_THUMB[part] : HUMAN_BEND_FINGER[part];
+    const double humanBack = part == 0 ? BACK_BASE : BACK_OUTER;
+    double back = 0.0;
+    double low = 0.0, high = 0.0;
+    for (const HandPose::Preset& preset : presets())
+    {
+      const QVector3D angles = preset.hand(side)[row];
+      most = std::max(most, bendOf(axes, angles));
+      back = std::max(back, -bendOf(axes, angles));
+      low = std::min(low, spreadOf(axes, angles));
+      high = std::max(high, spreadOf(axes, angles));
+    }
+    out.bend = most + RANGE_MARGIN;
+    out.back = std::max(humanBack, back + RANGE_MARGIN);
+    if (thumb && axes.spreadAxis >= 0 && axes.spreadAxis != axes.bendAxis)
+    {
+      out.spreadLow = low - THUMB_SPREAD;
+      out.spreadHigh = high + THUMB_SPREAD;
+    }
+    out.ok = true;
+    return out;
+  }
 }

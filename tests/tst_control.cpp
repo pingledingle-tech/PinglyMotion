@@ -259,6 +259,9 @@ class ControlTest : public QObject
     void checkAnimationFindsJerkAndLoopSeam();
     void checkAnimationFindsDeadStart();
     void checkAnimationFindsIdenticalKeys();
+    void checkAnimationFindsFingerProblems();
+    void describeMotionFollowsTheFingers();
+    void exportAnimGivesFingersTheirOwnPriority();
     void checkAnimationOfFiles();
     void exportAnimWritesTheJump();
     void exportAnimMatchesTheExporter();
@@ -2515,7 +2518,8 @@ void ControlTest::checkAnimationPassesAnArmLift()
   QVERIFY(!finding(answer, "dropped_joints")["joints"].toArray().contains("lShldr"));
   QCOMPARE(answer["summary"].toString(), QString("No errors or warnings; notes: 18 joints left out."));
   QCOMPARE(answer["passed"].toArray(),
-           (QJsonArray{"length", "nothing_moves", "frame1_posed", "joint_limits", "hip_offset", "foot_under_floor", "floating",
+           (QJsonArray{"length", "nothing_moves", "frame1_posed", "joint_limits", "finger_backwards", "thumb_range", "finger_crossing",
+                       "fingers_missing", "hip_offset", "foot_under_floor", "floating",
                        "foot_sliding", "jerk", "dead_start", "loop_seam", "identical_keys"}));
 }
 
@@ -2659,6 +2663,97 @@ void ControlTest::checkAnimationFindsIdenticalKeys()
 }
 
 // the bundled and test files: no crash, finite numbers; the CMU walk has no error
+// WP-02 task C5: fingers bent backwards, the thumb out of range and fingers
+// left out are warnings, never errors; a preset alone gives none of them
+void ControlTest::checkAnimationFindsFingerProblems()
+{
+  // a whole preset on both hands: no finger warning
+  runAll({R"({"command":"set_pose","frame":10,"joints":{"lShldr":[0,0,40]}})",
+          R"({"command":"set_hand","hand":"both","preset":"Tight Grip","frame":10})",
+          R"({"command":"set_hand","hand":"both","preset":"Thumbs Up","frame":20})"});
+  QJsonObject answer = run(R"({"command":"check_animation"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  for (const QString& check : {QStringLiteral("finger_backwards"), QStringLiteral("thumb_range"), QStringLiteral("finger_crossing"),
+                               QStringLiteral("fingers_missing")})
+    QVERIFY2(answer["passed"].toArray().contains(check), qPrintable(check + " " + QJsonDocument(answer).toJson()));
+
+  // the middle finger's base joint of the left hand bent 40 degrees backwards (left bend is Z
+  // negative; the joint limits allow up to 45 backwards there, a hand about 30)
+  runAll({R"({"command":"set_pose","frame":25,"joints":{"mHandMiddle1Left":[0,0,40]}})"});
+  answer = run(R"({"command":"check_animation"})");
+  QJsonObject back = finding(answer, "finger_backwards");
+  QCOMPARE(back["severity"].toString(), QString("warning"));
+  QCOMPARE(back["joints"].toArray().first().toObject()["joint"].toString(), QString("mHandMiddle1Left"));
+  QCOMPARE(back["joints"].toArray().first().toObject()["degrees"].toDouble(), -40.0);
+  QVERIFY2(back["message"].toString().startsWith("1 finger joint bends backwards further than a hand can, first mHandMiddle1Left at frame "),
+           qPrintable(back["message"].toString()));
+  QCOMPARE(answer["errors"].toInt(), 0);
+
+  // the thumb's outer joint of the right hand bent 90 degrees backwards
+  runAll({R"({"command":"set_pose","frame":25,"joints":{"mHandThumb3Right":[0,0,-90]}})"});
+  answer = run(R"({"command":"check_animation"})");
+  const QJsonObject thumb = finding(answer, "thumb_range");
+  QCOMPARE(thumb["severity"].toString(), QString("warning"));
+  QCOMPARE(thumb["joints"].toArray().first().toObject()["joint"].toString(), QString("mHandThumb3Right"));
+  QVERIFY2(thumb["message"].toString().contains("Use set_hand with a thumb word"), qPrintable(thumb["message"].toString()));
+  QCOMPARE(answer["errors"].toInt(), 0);
+
+  // crossed fingers for luck on the right hand (as tests/assistant/fingers.py): frames 26 to 30 only
+  runAll({R"({"command":"set_hand","hand":"right","bend":0,"frame":26})",
+          R"({"command":"set_pose","frame":28,"joints":{"mHandMiddle1Right":[0,22,0],"mHandIndex1Right":[0,-22,0]}})"});
+  answer = run(R"({"command":"check_animation"})");
+  const QJsonObject crossing = finding(answer, "finger_crossing");
+  QCOMPARE(crossing["severity"].toString(), QString("warning"));
+  const QJsonObject first = crossing["crossings"].toArray().first().toObject();
+  QCOMPARE(first["hand"].toString(), QString("right hand"));
+  QCOMPARE(first["fingers"].toString(), QString("index crosses middle"));
+  QVERIFY2(first["frames"].toObject()["from"].toInt() > 26 && first["frames"].toObject()["to"].toInt() == 30, qPrintable(QJsonDocument(first).toJson()));
+  QVERIFY2(crossing["message"].toString().startsWith("Fingertips cross: right hand: index crosses middle (first on frames "),
+           qPrintable(crossing["message"].toString()));
+  QCOMPARE(answer["errors"].toInt(), 0);
+}
+
+// a fresh animation with only the index finger of the left hand animated: the
+// other four fingers of that hand are missing; the right hand is not animated at all
+void ControlTest::describeMotionFollowsTheFingers()
+{
+  runAll({R"({"command":"set_hand","hand":"left","bend":{"index":80},"frame":20})"});
+  QJsonObject check = run(R"({"command":"check_animation"})");
+  const QJsonObject missing = finding(check, "fingers_missing");
+  QCOMPARE(missing["severity"].toString(), QString("warning"));
+  QCOMPARE(missing["hands"].toArray(),
+           (QJsonArray{QJsonObject{{"hand", "left hand"}, {"fingers", QJsonArray{"thumb", "middle", "ring", "pinky"}}}}));
+  QVERIFY2(missing["message"].toString().startsWith("Some fingers are not in the animation: the thumb, middle, ring, pinky of the left hand never move"),
+           qPrintable(missing["message"].toString()));
+
+  // describe_motion: the index closes from 0 to 80 over frames 1 to 20, then all close to 100 at frame 30
+  runAll({R"({"command":"set_hand","hand":"left","preset":"Tight Grip","frame":30})"});
+  const QJsonObject answer = run(R"({"command":"describe_motion","from":1,"to":30})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  const QJsonObject left = answer["hands"].toObject()["lHand"].toObject();
+  const QJsonObject right = answer["hands"].toObject()["rHand"].toObject();
+  QVERIFY(left["moves"].toBool());
+  QVERIFY(!right["moves"].toBool());
+  QCOMPARE(left["bend"].toObject()["index"].toObject()["from"].toInt(), 0);
+  QCOMPARE(left["bend"].toObject()["index"].toObject()["to"].toInt(), 100);
+  QCOMPARE(left["bend"].toObject()["middle"].toObject()["from"].toInt(), 0);
+  QCOMPARE(left["bend"].toObject()["middle"].toObject()["max"].toInt(), 100);
+  QCOMPARE(right["line"].toString(), QString("right fingers hold still"));
+  QVERIFY2(left["line"].toString().startsWith("left fingers: bend thumb 0 to "), qPrintable(left["line"].toString()));
+  // the closed fingers lie on the palm at the end, measured on the world positions
+  bool onPalm = false;
+  for (const QJsonValue& v : left["contacts"].toArray())
+    if (v.toObject()["what"].toString() == "middle tip on the palm")
+    {
+      onPalm = true;
+      QCOMPARE(v.toObject()["to"].toInt(), 30);
+      QVERIFY(v.toObject()["from"].toInt() > 20);
+    }
+  QVERIFY2(onPalm, qPrintable(QJsonDocument(left).toJson()));
+  QVERIFY2(answer["summary"].toString().contains("left fingers: bend"), qPrintable(answer["summary"].toString()));
+  QVERIFY(!answer["summary"].toString().contains("right fingers"));
+}
+
 void ControlTest::checkAnimationOfFiles()
 {
   const QStringList files = {
@@ -2693,6 +2788,51 @@ static QByteArray readAll(const QString& path)
 {
   QFile file(path);
   return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+// WP-02 task C6: finger_priority and joint_priority, as the export dialog's Finger priority
+void ControlTest::exportAnimGivesFingersTheirOwnPriority()
+{
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  FakeHost host(m_animation);
+  ControlApi api(&host);
+  api.setWorkFolder(dir.path());
+  auto call = [&api](const QString& json) { return api.execute(QJsonDocument::fromJson(json.toUtf8()).object()); };
+  QVERIFY(call(R"({"command":"set_pose","frame":10,"joints":{"lShldr":[0,0,40]}})")["ok"].toBool());
+  QVERIFY(call(R"({"command":"set_hand","hand":"both","preset":"Tight Grip","frame":10})")["ok"].toBool());
+
+  QJsonObject answer = call(R"({"command":"export_anim","path":"grip.anim","priority":3,"finger_priority":5,"joint_priority":{"lShldr":4,"mHandThumb1Right":2}})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["priority"].toInt(), 3);
+  QCOMPARE(answer["finger_priority"].toInt(), 5);
+  QCOMPARE(answer["joint_priority"].toObject(), (QJsonObject{{"mShoulderLeft", 4}, {"mHandThumb1Right", 2}}));
+  const AnimImport::Result read = AnimImport::parse(readAll(dir.filePath("grip.anim")));
+  QVERIFY2(read.ok(), qPrintable(read.error));
+  QHash<QString, int> priority;
+  for (const AnimImport::Joint& joint : read.motion->joints) priority[joint.name] = joint.priority;
+  QCOMPARE(read.motion->basePriority, 3);
+  QCOMPARE(priority.value("mPelvis"), 3);
+  QCOMPARE(priority.value("mShoulderLeft"), 4);
+  QCOMPARE(priority.value("mHandIndex2Left"), 5);
+  QCOMPARE(priority.value("mHandPinky3Right"), 5);
+  QCOMPARE(priority.value("mHandThumb1Right"), 2);
+
+  // without finger_priority the fingers get the priority
+  answer = call(R"({"command":"export_anim","path":"plain.anim","priority":4})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["finger_priority"].toInt(), 4);
+  QVERIFY(!answer.contains("joint_priority"));
+
+  // mistakes are refused and write nothing
+  QCOMPARE(call(R"({"command":"export_anim","path":"a.anim","finger_priority":7})")["error"].toString(),
+           QString("\"finger_priority\" must be a whole number from 0 to 6 (the priority of the 30 finger joints)."));
+  QVERIFY(!call(R"({"command":"export_anim","path":"a.anim","finger_priority":2.5})")["ok"].toBool());
+  QVERIFY(!call(R"({"command":"export_anim","path":"a.anim","joint_priority":[1]})")["ok"].toBool());
+  QVERIFY(call(R"({"command":"export_anim","path":"a.anim","joint_priority":{"nosuchjoint":3}})")["error"].toString().startsWith("\"joint_priority\": "));
+  QCOMPARE(call(R"({"command":"export_anim","path":"a.anim","joint_priority":{"lShldr":"high"}})")["error"].toString(),
+           QString("\"joint_priority\": the priority of lShldr must be a whole number from 0 to 6."));
+  QVERIFY(!QFileInfo::exists(dir.filePath("a.anim")));
 }
 
 void ControlTest::exportAnimWritesTheJump()

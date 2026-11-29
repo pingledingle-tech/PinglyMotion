@@ -332,13 +332,14 @@ Gdy klucz jest wybrany, oś czasu pokazuje sześć kafelków pod **How the move 
 1. Naciśnij **Export** u góry albo wybierz **File > Export for Second Life (.anim)...** (Ctrl+Shift+E).
 2. Otwiera się małe okienko.
 
-   ![Okienko eksportu: Length, Priority, Slow start, Slow finish, Play again and again, Hands, Choose file i Cancel.](manual/img/export-dialog.png)
+   ![Okienko eksportu: Length, Priority, Finger priority, Slow start, Slow finish, Play again and again, Hands, Choose file i Cancel.](manual/img/export-dialog.png)
 
    - **Length** jest pokazana jako tekst. Second Life przyjmuje do 60 sekund.
    - **Priority (0 to 6):** gdy dwie animacje poruszają ten sam staw, wygrywa wyższa liczba.
+   - **Finger priority:** priorytet samych stawów palców. **Same as Priority** używa liczby powyżej.
    - **Slow start** i **Slow finish:** jak długo animacja się wygasza na początku i końcu.
    - **Play again and again:** użyj punktów pętli.
-   - **Hands:** jak wyglądają palce podczas odtwarzania.
+   - **Hands:** jak wyglądają palce podczas odtwarzania. Używają tego tylko klasyczne dłonie Second Life; dłonie mesh podążają za stawami palców.
 3. Naciśnij **Choose file...** i wybierz nazwę. Plik kończy się na `.anim`.
 
 Program sprawdza animację pod kątem zasad Second Life podczas eksportu.

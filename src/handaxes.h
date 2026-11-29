@@ -152,6 +152,38 @@ namespace HandAxes
   // nearest_preset, similarity, contacts and crossing; empty when the
   // skeleton lacks the finger joints
   QJsonObject describeHand(Animation* animation, Side side, int frame, const QHash<BVHNode*, QMatrix4x4>& world);
+
+  // ------------------------------------------------------------------ C5
+
+  // the words of the fingers, "thumb" to "pinky"
+  const char* fingerWord(int finger);
+
+  // How far a finger joint may go before check_animation warns (C5), in
+  // degrees: "bend" towards the palm and "back" away from it, measured on
+  // the joint's bend axis (calibrate()); for the thumb also its spread axis.
+  // bend is the larger of the human range (docs/ASSISTANT_GUIDE.md, finger
+  // guide) and the furthest a Hands tab preset goes, plus RANGE_MARGIN; back
+  // is BACK_BASE or BACK_OUTER, or the furthest preset plus RANGE_MARGIN when
+  // that is more; the thumb's spread is the presets' span plus THUMB_SPREAD
+  // on both sides. So a preset never warns.
+  inline constexpr double HUMAN_BEND_THUMB[3] = {61.0, 61.0, 81.0};    // base, middle, outer
+  inline constexpr double HUMAN_BEND_FINGER[3] = {87.0, 107.0, 70.0};
+  inline constexpr double BACK_BASE = 30.0;      // base joints bend back about this far
+  inline constexpr double BACK_OUTER = 10.0;     // the middle and outer joints hardly bend back
+  inline constexpr double THUMB_SPREAD = 30.0;   // the thumb's sideways turn beyond the presets
+  inline constexpr double RANGE_MARGIN = 15.0;
+  struct Range
+  {
+    double bend = 0, back = 0;                   // both positive
+    double spreadLow = 0, spreadHigh = 0;        // thumb only; 0 and 0 for the fingers
+    bool ok = false;                             // false when the joint is missing
+  };
+  Range rangeOf(Animation* animation, Side side, int row, const JointAxes& axes);
+
+  // the bend (towards the palm, negative is backwards) and the spread
+  // (towards the thumb side) of one joint's angles, in degrees
+  double bendOf(const JointAxes& axes, const QVector3D& angles);
+  double spreadOf(const JointAxes& axes, const QVector3D& angles);
 }
 
 #endif

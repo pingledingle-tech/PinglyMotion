@@ -4,11 +4,16 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <QFormLayout>
+#include <QLabel>
+#include <QSpinBox>
 #include <QtTest>
 
 #include "animexport.h"
 #include "animexportdialog.h"
 #include "animfile.h"
+#include "theme.h"
+#include "uirender.h"
 
 static AnimFile::Animation makeAnimation(int frames,double frameTime)
 {
@@ -101,6 +106,57 @@ class TestAnimExportDialog : public QObject
       QCOMPARE(AnimExportUi::toOptions(settings,0.1,0,0).handPose,0);
     }
 
+    // WP-02 C6: Finger priority, "Same as Priority" by default
+    void fingerPriorityBecomesOptions()
+    {
+      AnimExportUi::Settings settings;
+      QCOMPARE(settings.fingerPriority,-1);
+      settings.priority=3;
+      QCOMPARE(AnimExportUi::toOptions(settings,0.1,0,0).fingerPriority,-1);
+      settings.fingerPriority=5;
+      QCOMPARE(AnimExportUi::toOptions(settings,0.1,0,0).fingerPriority,5);
+      settings.fingerPriority=12;
+      QCOMPARE(AnimExportUi::toOptions(settings,0.1,0,0).fingerPriority,6);
+      settings.fingerPriority=-7;
+      QCOMPARE(AnimExportUi::toOptions(settings,0.1,0,0).fingerPriority,-1);
+    }
+
+    void dialogHasFingerPriorityAndTheHandNote()
+    {
+      AnimExportDialog dialog(4.0);
+      QSpinBox* finger=nullptr;
+      for(QSpinBox* box : dialog.findChildren<QSpinBox*>())
+        if(box->specialValueText()==QString("Same as Priority")) finger=box;
+      QVERIFY(finger);
+      QCOMPARE(finger->minimum(),-1);
+      QCOMPARE(finger->maximum(),6);
+      QCOMPARE(finger->value(),-1);
+      QCOMPARE(finger->text(),QString("Same as Priority"));
+      QVERIFY(finger->toolTip().contains("finger joints only"));
+      QCOMPARE(dialog.settings().fingerPriority,-1);
+      finger->setValue(5);
+      QCOMPARE(dialog.settings().fingerPriority,5);
+      QCOMPARE(dialog.settings().priority,2);
+      finger->setValue(0);
+      QCOMPARE(dialog.settings().fingerPriority,0);
+
+      // the label of the row says what it is, and the keyboard reaches the box
+      QFormLayout* form=dialog.findChild<QFormLayout*>();
+      QVERIFY(form);
+      QLabel* label=qobject_cast<QLabel*>(form->labelForField(finger));
+      QVERIFY(label);
+      QCOMPARE(label->text(),QString("Finger priority:"));
+      QCOMPARE(label->buddy(),finger);
+      QVERIFY(finger->focusPolicy() & Qt::TabFocus);
+
+      QLabel* note=dialog.findChild<QLabel*>("handPoseNote");
+      QVERIFY(note);
+      QCOMPARE(note->text(),QString("Only for the classic Second Life hands.\nMesh hands ignore it and follow the finger joints."));
+      QCOMPARE(note->text(),AnimExportUi::handPoseNote());
+      QVERIFY(note->wordWrap());
+      QCOMPARE(note->palette().color(QPalette::WindowText),dialog.palette().color(QPalette::PlaceholderText));
+    }
+
     void handPoseNamesCoverTheFormat()
     {
       QCOMPARE(AnimExportUi::handPoseNames().size(),AnimExport::MAX_HAND_POSE+1);
@@ -115,6 +171,25 @@ class TestAnimExportDialog : public QObject
       QCOMPARE(settings.slowFinish,0.3);
       QCOMPARE(settings.handPose,1);
       QVERIFY(!settings.loop);
+    }
+
+    // the dialog in the program's theme, dark and light, at 100 to 200 percent text: nothing is
+    // clipped, and the hand note is text_muted (docs/DESIGN_SYSTEM.md, hints under fields)
+    void dialogInBothThemesAndAllTextSizes()
+    {
+      for(const UiRender::Variant& v : UiRender::variants())
+      {
+        UiRender::Scope scope(v);
+        AnimExportDialog dialog(4.0);
+        const QImage image=UiRender::render(&dialog);
+        UiRender::save(image,QStringLiteral("animexportdialog"),v);
+        const QStringList problems=UiRender::clipping(&dialog);
+        QVERIFY2(problems.isEmpty(),qPrintable(v.name()+": "+problems.join("; ")));
+        QLabel* note=dialog.findChild<QLabel*>("handPoseNote");
+        QVERIFY(note);
+        QCOMPARE(note->palette().color(QPalette::WindowText).name(),Theme::color(Theme::Token::TextMuted,v.dark).name());
+        QVERIFY2(note->isVisible() && note->height()>=note->fontMetrics().height()*2,qPrintable(v.name()));
+      }
     }
 
     void exportedFileIsWritten()
