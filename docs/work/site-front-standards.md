@@ -1,6 +1,6 @@
 Branch: site/front-standards
 Status: active
-Pull request: pending
+Pull request: #624
 Files:
 - docs/index*.html
 - docs/site/**
