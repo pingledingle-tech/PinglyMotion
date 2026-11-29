@@ -13,6 +13,8 @@ Files:
 - tools/site/build_status.py
 - tests/test_site_*.py
 - .github/workflows/pages.yml
+- tools/ci/changes.py
+- tools/ci/auto_merge.py
 
 ## What
 
