@@ -72,7 +72,7 @@ cmake --build build --target pinglymotion_library_cards
 cd bin && ../build/tests/librarycards/pinglymotion_library_cards ../library
 ```
 
-`--check` writes nothing and exits with 1 when the file differs from what the program makes now. Tests: `tests/librarycards` (every clip has its card, the stored cards are what the program makes now, the exact text of several cards) and `tests/test_reference_library.py` (complete, matches the clips' SHA-256).
+`--check` writes nothing and exits with 1 when the file differs from what the program makes now. Tests: `tests/librarycards` (every clip has its card, about 16 clips spread over the library give the stored card again, the exact text of several cards) and `tests/test_reference_library.py` (complete, matches the clips' SHA-256).
 
 ## Make the files again
 

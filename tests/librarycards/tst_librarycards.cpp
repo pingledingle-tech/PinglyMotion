@@ -74,15 +74,22 @@ private slots:
   // the stored cards are what the program makes now. The words must be the same everywhere; the numbers may
   // differ by rounding, because the floating point of another compiler or Qt version rounds a value that lies
   // on the edge of two numbers the other way (the first run of this test on the CI runner found one), so
-  // each number may differ by 1 or by 2 percent, whichever is larger.
+  // each number may differ by 1 or by 2 percent, whichever is larger. Making all the cards takes a minute (more
+  // than five minutes under the address and undefined-behaviour sanitizers, which is the limit of one test function),
+  // so about 16 clips spread over the whole library are made again here; the whole library is checked with
+  // `pinglymotion_library_cards <library> --check` (docs/REFERENCE_LIBRARY_SCHEMA.md), and tests/test_reference_library.py
+  // checks every card against its clip's SHA-256.
   void storedCardsAreWhatTheProgramMakes()
   {
     const QJsonObject index = readJson(PINGLYMOTION_LIBRARY "/index.json");
     const QJsonObject cards = readJson(PINGLYMOTION_LIBRARY "/cards.json").value("cards").toObject();
+    const int step = std::max(1, int(index.value("clips").toArray().size()) / 16);
+    int position = -1;
     for (const QJsonValue& value : index.value("clips").toArray())
     {
       const QJsonObject clip = value.toObject();
       if (!clip.contains("file")) continue;
+      if (++position % step != 0) continue;
       QJsonObject card = makeCard(clip);
       card["from_sha256"] = clip.value("sha256").toString();
       const QString id = clip.value("id").toString();
