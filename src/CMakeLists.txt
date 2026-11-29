@@ -81,6 +81,7 @@ SET (PINGLYMOTION_SHARED_SRC
               handstab.cpp
               importoptions.cpp
               jointinfo.cpp
+              librarycard.cpp
               libraryindex.cpp
               librarypanel.cpp
               librarypreview.cpp

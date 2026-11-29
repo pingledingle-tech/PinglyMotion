@@ -43,18 +43,51 @@ A clip that is not bundled has `download` instead of `file`: `{"url": ..., "sha2
 
 ## Bundled content (November 2026)
 
-106 clips, about 6.8 MB, 11.3 s at most, in `library/cmu/` (47 clips from the CMU Graphics Lab Motion Capture Database, converted with `tools/cmu_to_sl.py`) and `library/mesh2motion/` (59 CC0 clips from Mesh2Motion, converted with `glb2sl_bvh`). The first 55 are the first batch (3.8 MB); the second batch (51 clips, about 3.0 MB, 21 November 2026) has `tags_reviewed: false`. Not bundled: the clips already in `tests/motions/` (they stay there), Quaternius (see below).
+576 clips, about 38 MB (about 15 MB packed in a zip), 11.3 s at most:
 
-Quaternius Universal Animation Library: not bundled, a download source instead (see below). Bundling clips of it would also need the name Quaternius in the Help > About credits text, which the bundled-index test requires; that is a visible change and a separate job.
+- `library/cmu/`: 299 clips from the CMU Graphics Lab Motion Capture Database, converted with `tools/cmu_to_sl.py`.
+- `library/mesh2motion/`: 233 CC0 clips from Mesh2Motion, converted with `glb2sl_bvh`: every animation of the source except `rest-pose.glb`, a single rest pose.
+- `library/quaternius/`: 45 CC0 clips from the Universal Animation Library by Quaternius (free standard tier), converted with `glb2sl_bvh`: every animation except `A_TPose`, the rest pose. Mesh2Motion's clips of the same names are retimed copies of these; both are kept, and the source field tells them apart.
+
+Batches: the first 55 (3.8 MB) have reviewed tags; the second batch (51 clips, about 3.0 MB, 21 November 2026) and the third (470 clips, WP-02 part E, 29 November 2026: the rest of Mesh2Motion, Quaternius, and CMU floor and transition clips, crawling and creeping, and funny clips) have `tags_reviewed: false`. Third-batch CMU trials are cut to their first 10 s (floor, crawling and creeping) or 6 s (funny clips); the cut is in each clip's `origin`. Not bundled: the clips already in `tests/motions/` (they stay there).
+
+Limits: no source has fingers; CMU has no formal licence text (UNCERTAIN, see `docs/REFERENCE_LIBRARY_PLAN.md`); the CMU floor clips are mostly transitions, not poses that can be held; Mesh2Motion and Quaternius clips stay in place unless the name says "moving" (their `-rm` files); the quality of the CC0 game clips varies.
+
+## Text cards (`library/cards.json`, WP-02 task E1)
+
+`library/cards.json` holds one text card per bundled clip, made by the program from the clip itself (`src/librarycard.*`, written by `tools/library_cards.cpp`; nothing is written by hand per clip):
+
+```
+{"schema_version": 1, "cards": {"<clip id>": {"from_sha256": "...", "steps": [...], "poses": [..3..], "use": "...", "limits": "..."}}}
+```
+
+| Field | Meaning |
+|---|---|
+| `from_sha256` | SHA-256 of the clip file the card was made from. `find_reference` and `load_reference` use a card only when it equals the clip's `sha256` in `index.json`. |
+| `steps` | What happens, step by step: an extract of `describe_motion` (summary, hip, feet, biggest joint moves, hands, rhythm, loop seam) and the postures in order. |
+| `poses` | Three key poses (start, middle, end; frame 2 is the first played frame): the posture in words, hip and head height above the clip's lowest ankle, feet, knees and hands near the floor, and every joint turned by 1 degree or more (x/y/z in degrees). |
+| `use` | How the clip can be used, by fixed rules: a transition between two postures ("not a pose that can be held and not made to loop"), a whole action that returns to its start, a held pose, a loop, a one-off motion; and whether it stays in place or travels. |
+| `limits` | What the card cannot say: no fingers, reference proportions, the source's own limits (CMU: free to use with credit, no formal licence text, UNCERTAIN, floor clips are mostly transitions; Mesh2Motion: the figure does not walk away, quality varies). |
+
+The postures (standing, crouched, sitting or squatting, kneeling, bent over, on hands and knees, lying on the back, front or side) come from the hip's height, how upright the torso is and how vertical the thighs are, compared with the clip's own rest pose; every threshold is named at the top of `src/librarycard.cpp`. The cards say "measured by the program's rules", not "true": check a clip in PinglyMotion before building on it.
+
+After every change to a clip or to `src/librarycard.cpp`, make the cards again (the checks fail until you do):
+
+```
+cmake --build build --target pinglymotion_library_cards
+cd bin && ../build/tests/librarycards/pinglymotion_library_cards ../library
+```
+
+`--check` writes nothing and exits with 1 when the file differs from what the program makes now. Tests: `tests/librarycards` (every clip has its card, about 16 clips spread over the library give the stored card again, the exact text of several cards) and `tests/test_reference_library.py` (complete, matches the clips' SHA-256).
 
 ## Make the files again
 
 ```
 cmake --build build --target glb2sl_bvh
-python3 tools/build_reference_index.py --cmu <cmu-mocap>/data --m2m <mesh2motion-app>/static/assets/human/animations --glb2sl build/tests/gltfimport/glb2sl_bvh
+python3 tools/build_reference_index.py --cmu <cmu-mocap>/data --m2m <mesh2motion-app>/static/assets/human/animations --quaternius <gltf-universal-animation-library>/glTF/AnimationLibrary_Godot_Standard.gltf --glb2sl build/tests/gltfimport/glb2sl_bvh
 ```
 
-Source commits are in `tools/build_reference_index.py` and in each source's `origin` field.
+`tools/fetch_reference.py --source mesh2motion --source quaternius` downloads the two CC0 sources; the CMU trials are in the same download (`--source cmu`, large). A clip file that is already in `library/` is kept as it is; `--rebuild` converts every clip again (the converters have changed a little since the first batches, so this changes old clips and their text cards). The lists of the third batch are in `tools/reference_library_more.py`. Source commits are in `tools/build_reference_index.py` and in each source's `origin` field.
 
 ## The download folder
 
