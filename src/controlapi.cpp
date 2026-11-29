@@ -229,20 +229,20 @@ bool ControlApi::plainNameInWorkFolder(const QString& workFolder, const QString&
   return true;
 }
 
-QString ControlApi::resolveInWorkFolder(const QString& path, bool mustExist, QString& error)
+ControlApi::PathResult ControlApi::resolveInWorkFolder(const QString& path, bool mustExist)
 {
   const QString outside = "Files can only be opened and saved in the PinglyMotion folder: " + QDir::toNativeSeparators(m_workFolder);
   QString relative;
-  if (!plainNameInWorkFolder(m_workFolder, path, relative)) { error = outside; return QString(); }
-  if (!QDir().mkpath(m_workFolder)) { error = "The PinglyMotion folder could not be created: " + QDir::toNativeSeparators(m_workFolder); return QString(); }
+  if (!plainNameInWorkFolder(m_workFolder, path, relative)) return {QString(), outside};
+  if (!QDir().mkpath(m_workFolder)) return {QString(), "The PinglyMotion folder could not be created: " + QDir::toNativeSeparators(m_workFolder)};
   const QString folder = QFileInfo(m_workFolder).canonicalFilePath();
-  if (folder.isEmpty()) { error = outside; return QString(); }
+  if (folder.isEmpty()) return {QString(), outside};
 
   // a plain file name means a file in the work folder
   const QFileInfo info(QDir(folder), relative);
   // resolve links and ".." so the check below sees the real place
   const QString parent = QFileInfo(info.absolutePath()).canonicalFilePath();
-  if (parent.isEmpty()) { error = outside; return QString(); }
+  if (parent.isEmpty()) return {QString(), outside};
   QString resolved = QDir(parent).filePath(info.fileName());
   if (QFileInfo(resolved).isSymLink() || QFileInfo::exists(resolved))
   {
@@ -255,9 +255,9 @@ QString ControlApi::resolveInWorkFolder(const QString& path, bool mustExist, QSt
 #else
   const Qt::CaseSensitivity cs = Qt::CaseSensitive;
 #endif
-  if (!resolved.startsWith(folder + "/", cs)) { error = outside; return QString(); }
-  if (mustExist && !QFileInfo(resolved).isFile()) { error = "No such file in the PinglyMotion folder: " + info.fileName(); return QString(); }
-  return resolved;
+  if (!resolved.startsWith(folder + "/", cs)) return {QString(), outside};
+  if (mustExist && !QFileInfo(resolved).isFile()) return {QString(), "No such file in the PinglyMotion folder: " + info.fileName()};
+  return {resolved, QString()};
 }
 
 QJsonArray ControlApi::commandList()
@@ -352,10 +352,10 @@ QStringList ControlApi::jointNames()
   return names;
 }
 
-BVHNode* ControlApi::findJoint(const QString& name, QString& error)
+ControlApi::JointResult ControlApi::findJoint(const QString& name)
 {
   for (BVHNode* node : allJoints(m_host->animation()))
-    if (node->name() == name) return node;
+    if (node->name() == name) return {node, QString()};
 
   // help with a wrong spelling, or with everyday words for the classic joints
   static const struct { const char* word; const char* joint; } words[] =
@@ -374,26 +374,23 @@ BVHNode* ControlApi::findJoint(const QString& name, QString& error)
         match = true;
     if (match) similar << candidate;
   }
-  error = QString("Unknown joint \"%1\".").arg(name);
+  QString error = QString("Unknown joint \"%1\".").arg(name);
   if (!similar.isEmpty()) error += " Did you mean: " + similar.mid(0, 6).join(", ") + "?";
   else error += " Use the \"joints\" command to see the names.";
-  return nullptr;
+  return {nullptr, error};
 }
 
-bool ControlApi::applyFrame(const QJsonObject& request, QString& error)
+ControlResult ControlApi::applyFrame(const QJsonObject& request)
 {
   Animation* animation = m_host->animation();
-  if (!request.contains("frame")) return true;
+  if (!request.contains("frame")) return {};
 
   const QJsonValue value = request.value("frame");
   const int frame = value.toInt(0);
   if (!value.isDouble() || value.toDouble() != frame || frame < 1 || frame > animation->getNumberOfFrames())
-  {
-    error = QString("Frame must be a whole number from 1 to %1.").arg(animation->getNumberOfFrames());
-    return false;
-  }
+    return {QString("Frame must be a whole number from 1 to %1.").arg(animation->getNumberOfFrames())};
   goToFrame(frame - 1);
-  return true;
+  return {};
 }
 
 // The window goes to a frame by moving its frame slider. Right after a file is opened
@@ -406,14 +403,11 @@ void ControlApi::goToFrame(int frame)
   if (animation->getFrame() != frame) animation->setFrame(frame);
 }
 
-bool ControlApi::checkNotProtected(QString& error)
+ControlResult ControlApi::checkNotProtected()
 {
   if (UserSettings::protectFirstFrame() && m_host->animation()->getFrame() == 0)
-  {
-    error = "Frame 1 is protected: it holds the reference pose that Second Life compares the other frames against. Use frame 2 or later, or turn off Edit > Lock the first frame.";
-    return false;
-  }
-  return true;
+    return {"Frame 1 is protected: it holds the reference pose that Second Life compares the other frames against. Use frame 2 or later, or turn off Edit > Lock the first frame."};
+  return {};
 }
 
 // The loop points as frame numbers (first frame is 1). A new animation has none
@@ -558,8 +552,7 @@ QJsonObject ControlApi::joints(const QJsonObject&)
 
 QJsonObject ControlApi::getPose(const QJsonObject& request)
 {
-  QString error;
-  if (!applyFrame(request, error)) return fail(error);
+  if (const ControlResult frameSet = applyFrame(request); !frameSet.ok()) return fail(frameSet.error);
 
   Animation* animation = m_host->animation();
   const bool all = request.value("all").toBool(false);
@@ -582,7 +575,6 @@ QJsonObject ControlApi::setPose(const QJsonObject& request)
   if (!request.value("joints").isObject() || request.value("joints").toObject().isEmpty())
     return fail("\"joints\" must be an object like {\"lForeArm\":[0,0,-90]}.");
 
-  QString error;
   Animation* animation = m_host->animation();
   const QJsonObject wanted = request.value("joints").toObject();
 
@@ -601,15 +593,16 @@ QJsonObject ControlApi::setPose(const QJsonObject& request)
   for (auto it = wanted.begin(); it != wanted.end(); ++it)
   {
     Change change;
-    change.node = findJoint(it.key(), error);
-    if (!change.node) return fail(error);
+    const JointResult jointFound = findJoint(it.key());
+    if (!jointFound.ok()) return fail(jointFound.error);
+    change.node = jointFound.joint;
     if (change.node->type == BVH_POS) return fail("Use set_position to move the body.");
     if (!readVector(it.value(), change.rotation))
       return fail(QString("The rotation of %1 must be three numbers [x, y, z] in degrees.").arg(it.key()));
     changes << change;
   }
-  if (!applyFrame(request, error)) return fail(error);
-  if (!checkNotProtected(error)) return fail(error);
+  if (const ControlResult frameSet = applyFrame(request); !frameSet.ok()) return fail(frameSet.error);
+  if (const ControlResult editable = checkNotProtected(); !editable.ok()) return fail(editable.error);
 
   QJsonObject applied;
   QJsonArray clamped;
@@ -655,9 +648,8 @@ QJsonObject ControlApi::setPosition(const QJsonObject& request)
     if (!request.value(axis).isDouble() || !qIsFinite(request.value(axis).toDouble()) || qAbs(request.value(axis).toDouble()) > 10000.0)
       return fail("x, y and z must be numbers.");
 
-  QString error;
-  if (!applyFrame(request, error)) return fail(error);
-  if (!checkNotProtected(error)) return fail(error);
+  if (const ControlResult frameSet = applyFrame(request); !frameSet.ok()) return fail(frameSet.error);
+  if (const ControlResult editable = checkNotProtected(); !editable.ok()) return fail(editable.error);
 
   Animation* animation = m_host->animation();
   animation->setPosition(request.value("x").toDouble(), request.value("y").toDouble(), request.value("z").toDouble());
@@ -672,9 +664,9 @@ QJsonObject ControlApi::setPosition(const QJsonObject& request)
 
 QJsonObject ControlApi::deleteKey(const QJsonObject& request)
 {
-  QString error;
-  BVHNode* node = findJoint(request.value("joint").toString(), error);
-  if (!node) return fail(error);
+  const JointResult jointFound = findJoint(request.value("joint").toString());
+  if (!jointFound.ok()) return fail(jointFound.error);
+  BVHNode* node = jointFound.joint;
 
   Animation* animation = m_host->animation();
   const int frame = request.value("frame").toInt(0);
@@ -712,9 +704,9 @@ QJsonObject ControlApi::keys(const QJsonObject& request)
   QJsonObject answer = ok();
   if (request.contains("joint"))
   {
-    QString error;
-    BVHNode* node = findJoint(request.value("joint").toString(), error);
-    if (!node) return fail(error);
+    const JointResult jointFound = findJoint(request.value("joint").toString());
+    if (!jointFound.ok()) return fail(jointFound.error);
+    BVHNode* node = jointFound.joint;
     answer["frames"] = keyFramesOf(node);
     answer["easing"] = easingsOf(node);
     return answer;
@@ -782,9 +774,8 @@ QJsonObject ControlApi::setLoop(const QJsonObject& request)
 
 QJsonObject ControlApi::setFrame(const QJsonObject& request)
 {
-  QString error;
   if (!request.contains("frame")) return fail("Missing \"frame\".");
-  if (!applyFrame(request, error)) return fail(error);
+  if (const ControlResult frameSet = applyFrame(request); !frameSet.ok()) return fail(frameSet.error);
   m_host->refresh();
   QJsonObject answer = ok();
   answer["frame"] = m_host->animation()->getFrame() + 1;
@@ -833,8 +824,7 @@ QJsonObject ControlApi::stop(const QJsonObject&)
 QJsonObject ControlApi::newAnimation(const QJsonObject&)
 {
   if (m_host->unsavedChanges()) return fail("There are unsaved changes. Save with save_file first, or ask the user to save or close them in PinglyMotion.");
-  QString error;
-  if (!m_host->newAnimation(error)) return fail(error);
+  if (const ControlResult made = m_host->newAnimation(); !made.ok()) return fail(made.error);
   return state(QJsonObject());
 }
 
@@ -845,11 +835,11 @@ QJsonObject ControlApi::openFile(const QJsonObject& request)
   const QString suffix = QFileInfo(path).suffix().toLower();
   if (suffix != "dingle" && suffix != "bvh" && suffix != "avm") return fail("Only .dingle, .bvh and .avm files can be opened.");
 
-  QString error;
-  const QString file = resolveInWorkFolder(path, true, error);
-  if (file.isEmpty()) return fail(error);
+  const PathResult inFolder = resolveInWorkFolder(path, true);
+  if (!inFolder.ok()) return fail(inFolder.error);
+  const QString file = inFolder.path;
   if (m_host->unsavedChanges()) return fail("There are unsaved changes. Save with save_file first, or ask the user to save or close them in PinglyMotion.");
-  if (!m_host->openFile(file, error)) return fail(error);
+  if (const ControlResult opened = m_host->openFile(file); !opened.ok()) return fail(opened.error);
   return state(QJsonObject());
 }
 
@@ -862,9 +852,9 @@ QJsonObject ControlApi::saveFile(const QJsonObject& request)
   if (suffix == "avm") return fail("Old .avm files are not saved any more. Use a path ending in .dingle.");
   if (suffix != "bvh" && suffix != "dingle") return fail("The file name must end in .dingle or .bvh.");
 
-  QString error;
-  const QString file = resolveInWorkFolder(path, false, error);
-  if (file.isEmpty()) return fail(error);
+  const PathResult inFolder = resolveInWorkFolder(path, false);
+  if (!inFolder.ok()) return fail(inFolder.error);
+  const QString file = inFolder.path;
   // never replace another file; saving again to the open file is fine
   const QString current = m_host->fileName().isEmpty() ? QString() : QFileInfo(m_host->fileName()).canonicalFilePath();
   const bool exists = QFileInfo::exists(file);
@@ -883,11 +873,11 @@ QJsonObject ControlApi::saveFile(const QJsonObject& request)
     }
     reserve.close();
   }
-  if (!m_host->saveFile(file, error))
+  if (const ControlResult saved = m_host->saveFile(file); !saved.ok())
   {
     // the empty file made above is not left behind
     if (!exists) QFile::remove(file);
-    return fail(error);
+    return fail(saved.error);
   }
   QJsonObject answer = ok();
   answer["file"] = file;
@@ -1104,8 +1094,7 @@ QJsonObject ControlApi::setFigure(const QJsonObject& request)
 
 QJsonObject ControlApi::describePose(const QJsonObject& request)
 {
-  QString error;
-  if (!applyFrame(request, error)) return fail(error);
+  if (const ControlResult frameSet = applyFrame(request); !frameSet.ok()) return fail(frameSet.error);
   return PoseDescribe::describe(m_host->animation(), m_host->animation()->getFrame());
 }
 
@@ -1172,8 +1161,9 @@ QString ControlApi::loadVersion(const QString& key, const QString& path, std::un
   if (suffix != "dingle" && suffix != "bvh" && suffix != "avm")
     return QString("\"%1\" must be a .dingle, .bvh or .avm file in the PinglyMotion folder.").arg(key);
   QString error;
-  const QString file = resolveInWorkFolder(path, true, error);
-  if (file.isEmpty()) return error;
+  const PathResult inFolder = resolveInWorkFolder(path, true);
+  if (!inFolder.ok()) return inFolder.error;
+  const QString file = inFolder.path;
   QFile in(file);
   if (in.size() > AnimFile::MAX_FILE_BYTES) return QFileInfo(file).fileName() + ": the file is too big to be an animation.";
   if (!in.open(QIODevice::ReadOnly)) return "Could not read " + QFileInfo(file).fileName() + ".";
@@ -1247,9 +1237,9 @@ QJsonObject ControlApi::motionScript(const QJsonObject& request)
       if (!entry.isString()) return fail("\"joints\" must be a list of joint names.");
       if (name != QLatin1String(MotionScript::positionName))
       {
-        QString error;
-        BVHNode* node = findJoint(name, error);
-        if (!node) return fail(error);
+        const JointResult jointFound = findJoint(name);
+        if (!jointFound.ok()) return fail(jointFound.error);
+        BVHNode* node = jointFound.joint;
         if (node->type == BVH_POS) return fail("Use position for the hip position.");
       }
       only << name;
@@ -1308,8 +1298,7 @@ QJsonObject ControlApi::loadMotionScript(const QJsonObject& request)
   }
   if (m_host->unsavedChanges()) return fail("There are unsaved changes. Save with save_file first, or ask the user to save or close them in PinglyMotion.");
 
-  QString error;
-  if (!m_host->newAnimation(error)) return fail(error);
+  if (const ControlResult made = m_host->newAnimation(); !made.ok()) return fail(made.error);
   Animation* animation = m_host->animation();
   if (!animation) return fail("No animation could be made.");
   const MotionScript::Applied applied = MotionScript::apply(animation, *parsed.value);
@@ -1376,8 +1365,9 @@ QJsonObject ControlApi::exportAnim(const QJsonObject& request)
     for (auto it = list.begin(); it != list.end(); ++it)
     {
       QString error;
-      BVHNode* node = findJoint(it.key(), error);
-      if (!node) return fail("\"joint_priority\": " + error);
+      const JointResult jointFound = findJoint(it.key());
+      if (!jointFound.ok()) return fail("\"joint_priority\": " + jointFound.error);
+      BVHNode* node = jointFound.joint;
       const int priority = it.value().toInt(-1);
       if (!it.value().isDouble() || it.value().toDouble() != priority || priority < 0 || priority > AnimExport::MAX_PRIORITY)
         return fail(QString("\"joint_priority\": the priority of %1 must be a whole number from 0 to %2.").arg(it.key()).arg(AnimExport::MAX_PRIORITY));
@@ -1396,8 +1386,9 @@ QJsonObject ControlApi::exportAnim(const QJsonObject& request)
   }
 
   QString error;
-  const QString file = resolveInWorkFolder(path, false, error);
-  if (file.isEmpty()) return fail(error);
+  const PathResult inFolder = resolveInWorkFolder(path, false);
+  if (!inFolder.ok()) return fail(inFolder.error);
+  const QString file = inFolder.path;
   if (QFileInfo::exists(file)) return fail("A file with this name already exists: " + QFileInfo(file).fileName() + ". Choose another name.");
 
   // check_animation first: an error means Second Life refuses the file or loses part of it
@@ -1493,9 +1484,9 @@ QJsonObject ControlApi::setCamera(const QJsonObject& request)
   {
     const QJsonValue value = request.value("joint");
     if (!value.isString() || value.toString().isEmpty()) return fail("\"joint\" must be a joint name, for example rHand. Use the \"joints\" command to see the names.");
-    QString error;
-    focus = findJoint(value.toString(), error);
-    if (!focus) return fail(error);
+    const JointResult jointFound = findJoint(value.toString());
+    if (!jointFound.ok()) return fail(jointFound.error);
+    focus = jointFound.joint;
     if (request.value("reset").toBool(false)) return fail("Give either reset or joint, not both.");
   }
 
@@ -1878,7 +1869,7 @@ QJsonObject ControlApi::loadReference(const QJsonObject& request)
     return fail("The clip's file does not match the library index (changed or damaged), so it was not opened.");
 
   if (m_host->unsavedChanges()) return fail("There are unsaved changes. Save with save_file first, or ask the user to save or close them in PinglyMotion.");
-  if (!m_host->openFileData(file, checked, error)) return fail(error);
+  if (const ControlResult opened = m_host->openFileData(file, checked); !opened.ok()) return fail(opened.error);
 
   QJsonObject answer = state(QJsonObject());
   answer["reference"] = QJsonObject{{"id", found->id}, {"name", clip(found->name, 80)}, {"licence", clip(found->licence, 200)}, {"credit", clip(found->credit, 400)}};
@@ -1988,50 +1979,32 @@ QJsonObject ControlApi::labWatch(const QJsonObject& request)
 
 // WP-07: save_script writes a new .lsl file into the watched folder, only when that folder is one
 // the user allows (the same list as lab_watch), and never replaces a file it did not make itself
-QString ControlApi::cleanScriptPath(const QString& path, QString& error)
+ControlApi::PathResult ControlApi::cleanScriptPath(const QString& path)
 {
-  if (path.isEmpty()) { error = "Give the script's file name, ending in .lsl."; return QString(); }
+  if (path.isEmpty()) return {QString(), "Give the script's file name, ending in .lsl."};
   if (path.size() > MAX_SCRIPT_PATH_CHARS)
-  {
-    error = QString("The path is longer than %1 characters. Use a shorter name.").arg(MAX_SCRIPT_PATH_CHARS);
-    return QString();
-  }
+    return {QString(), QString("The path is longer than %1 characters. Use a shorter name.").arg(MAX_SCRIPT_PATH_CHARS)};
   for (const QChar c : path)
     if (c.unicode() < 0x20 || c.unicode() == 0x7f || QStringLiteral("\\:*?\"<>|").contains(c))
-    {
-      error = "The path may not hold \\ : * ? \" < > | or control characters. Use / between folders.";
-      return QString();
-    }
+      return {QString(), "The path may not hold \\ : * ? \" < > | or control characters. Use / between folders."};
   if (path.startsWith('/'))
-  {
-    error = "Give a path under the watched folder, not a whole path.";
-    return QString();
-  }
+    return {QString(), "Give a path under the watched folder, not a whole path."};
   static const QRegularExpression reserved("^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\\..*)?$", QRegularExpression::CaseInsensitiveOption);
   const QStringList parts = path.split('/');
   for (const QString& part : parts)
   {
-    if (part.isEmpty()) { error = "The path has an empty folder name (two / in a row, or / at the end)."; return QString(); }
+    if (part.isEmpty()) return {QString(), "The path has an empty folder name (two / in a row, or / at the end)."};
     if (part == QLatin1String(".") || part == QLatin1String(".."))
-    {
-      error = "\"..\" and \".\" are not allowed in the path. Give a path under the watched folder.";
-      return QString();
-    }
-    if (part.startsWith('.')) { error = "Names that start with a dot are hidden and are not watched. Choose another name."; return QString(); }
-    if (part.endsWith(' ') || part.endsWith('.')) { error = "A name may not end in a space or a dot."; return QString(); }
-    if (reserved.match(part).hasMatch()) { error = "\"" + part + "\" is a name Windows keeps for itself. Choose another name."; return QString(); }
+      return {QString(), "\"..\" and \".\" are not allowed in the path. Give a path under the watched folder."};
+    if (part.startsWith('.')) return {QString(), "Names that start with a dot are hidden and are not watched. Choose another name."};
+    if (part.endsWith(' ') || part.endsWith('.')) return {QString(), "A name may not end in a space or a dot."};
+    if (reserved.match(part).hasMatch()) return {QString(), "\"" + part + "\" is a name Windows keeps for itself. Choose another name."};
   }
   if (parts.size() - 1 > LabWatcher::MAX_DEPTH)
-  {
-    error = QString("The path has more than %1 folder levels; deeper scripts are not watched.").arg(LabWatcher::MAX_DEPTH);
-    return QString();
-  }
+    return {QString(), QString("The path has more than %1 folder levels; deeper scripts are not watched.").arg(LabWatcher::MAX_DEPTH)};
   if (QFileInfo(parts.last()).suffix().toLower() != QLatin1String("lsl"))
-  {
-    error = "Only .lsl files can be saved. The name must end in .lsl.";
-    return QString();
-  }
-  return path;
+    return {QString(), "Only .lsl files can be saved. The name must end in .lsl."};
+  return {path, QString()};
 }
 
 QJsonObject ControlApi::saveScript(const QJsonObject& request)
@@ -2053,9 +2026,9 @@ QJsonObject ControlApi::saveScript(const QJsonObject& request)
   const QString folder = m_lab.folder();
   if (!insideAllowedFolder(folder, QStringList{m_workFolder} + m_aiReadFolders)) return fail(notAllowedMessage());
 
-  QString error;
-  const QString relative = cleanScriptPath(request.value("path").toString(), error);
-  if (relative.isEmpty()) return fail("save_script: " + error);
+  const PathResult cleaned = cleanScriptPath(request.value("path").toString());
+  if (!cleaned.ok()) return fail("save_script: " + cleaned.error);
+  const QString relative = cleaned.path;
   const QByteArray bytes = request.value("text").toString().toUtf8();
   if (bytes.size() > LabWatcher::MAX_FILE_BYTES)
     return fail(QString("save_script: the script is %1 bytes; at most %2 bytes can be saved. Nothing was written.")

@@ -1,12 +1,15 @@
 Branch: refactor/control-error-results
-Status: active
-Pull request: pending
+Status: done
+Pull request: #594
 Files:
 - src/controlapi.*
 - src/controlapibody.cpp
 - src/controlapihand.cpp
 - src/pinglymotionwindow.cpp
 - tests/tst_control.cpp
+- tests/scriptlabpanel/tst_scriptlabpanel.cpp
+- fuzz/fuzz_control.cpp
+- fuzz/fuzz_controlserver.cpp
 - tests/librarypanel/tst_librarypanel.cpp
 - tests/scriptlabcontroller/tst_scriptlabcontroller.cpp
 - tests/bodymeasure/tst_bodymeasure.cpp
@@ -14,7 +17,6 @@ Files:
 - tests/scriptlabpanel/tst_scriptlabinput.cpp
 - tests/scriptlabpanel/tst_scriptlabdesign.cpp
 - tests/scriptlabpanel/tst_scriptlabobjects.cpp
-- docs/DEV.md
 - docs/packages/WP-03-audit-release-cleanup.md
 - docs/STATUS.md
 

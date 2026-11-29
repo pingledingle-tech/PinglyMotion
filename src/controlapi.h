@@ -32,6 +32,14 @@ class Animation;
 class BVH;
 class BVHNode;
 
+// What the host and the ControlApi helpers answer (issue 207, docs/DEV.md): error is
+// empty when it worked.
+struct ControlResult
+{
+  QString error;
+  bool ok() const { return error.isEmpty(); }
+};
+
 // What the commands need from the program. The window implements it; the
 // automatic tests use a stand-in.
 class ControlHost
@@ -45,12 +53,12 @@ class ControlHost
     virtual void selectJoint(const QString& name) = 0;
     // a picture of the 3D view, drawn at this size
     virtual QImage screenshot(int width, int height) = 0;
-    virtual bool newAnimation(QString& error) = 0;
-    virtual bool openFile(const QString& path, QString& error) = 0;
+    virtual ControlResult newAnimation() = 0;
+    virtual ControlResult openFile(const QString& path) = 0;
     // like openFile, but parses these bytes instead of reading the file again
     // (load_reference: the bytes it checked against the library index)
-    virtual bool openFileData(const QString& path, const QByteArray& data, QString& error) = 0;
-    virtual bool saveFile(const QString& path, QString& error) = 0;
+    virtual ControlResult openFileData(const QString& path, const QByteArray& data) = 0;
+    virtual ControlResult saveFile(const QString& path) = 0;
     virtual void setPlaying(bool on) = 0;
     virtual bool playing() = 0;
     virtual QString fileName() = 0;
@@ -78,6 +86,27 @@ class ControlHost
 class ControlApi
 {
   public:
+    // a path made safe or found in the work folder; error is empty when it worked
+    struct PathResult
+    {
+      QString path;
+      QString error;
+      bool ok() const { return error.isEmpty(); }
+    };
+    // a joint found by name; error is empty when it worked
+    struct JointResult
+    {
+      BVHNode* joint = nullptr;
+      QString error;
+      bool ok() const { return error.isEmpty(); }
+    };
+    // the shape the body commands use; error is empty when it worked
+    struct ProfileResult
+    {
+      const AvatarProfile::Profile* profile = nullptr;
+      QString error;
+      bool ok() const { return error.isEmpty(); }
+    };
     explicit ControlApi(ControlHost* host);
 
     // Runs one command, e.g. {"command":"set_pose","joints":{...}}.
@@ -165,8 +194,8 @@ class ControlApi
     QJsonObject measureClearance(const QJsonObject&);
     QJsonObject checkBalance(const QJsonObject&);
     QJsonObject suggestHover(const QJsonObject&);
-    // the loaded shape (avatar_profile), or the default shape when none is loaded; null and an error if neither
-    const AvatarProfile::Profile* profile(QString& error);
+    // the loaded shape (avatar_profile), or the default shape when none is loaded; an error if neither
+    ProfileResult profile();
     // reads a shape XML from the work folder onto the default shape; empty when it worked
     QString loadShape(const QString& key, const QString& path, AvatarProfile::Profile& out);
     std::shared_ptr<AvatarProfile::Profile> m_profile;
@@ -186,21 +215,21 @@ class ControlApi
     QJsonObject labReplay(const QJsonObject&);
     QJsonObject saveScript(const QJsonObject&);
     // save_script: the path made safe (relative, no "..", no hidden or reserved names, at most
-    // LabWatcher::MAX_DEPTH folders, ending in .lsl); empty and an error when it is refused
-    static QString cleanScriptPath(const QString& path, QString& error);
+    // LabWatcher::MAX_DEPTH folders, ending in .lsl); an error when it is refused
+    static PathResult cleanScriptPath(const QString& path);
 
-    BVHNode* findJoint(const QString& name, QString& error);
+    JointResult findJoint(const QString& name);
     QStringList jointNames();
-    // goes to "frame" when the request has one; false and an error if it is out of range
-    bool applyFrame(const QJsonObject& request, QString& error);
+    // goes to "frame" when the request has one; an error if it is out of range
+    ControlResult applyFrame(const QJsonObject& request);
     // goes to a frame (0-based) and makes sure the animation is on it
     void goToFrame(int frame);
     // the first frame is the reference pose; PinglyMotion refuses edits there unless the option is off
-    bool checkNotProtected(QString& error);
+    ControlResult checkNotProtected();
     QJsonObject fail(const QString& message);
     QJsonObject ok();
-    // the absolute path of a file in the work folder; empty and an error if it is outside
-    QString resolveInWorkFolder(const QString& path, bool mustExist, QString& error);
+    // the absolute path of a file in the work folder; an error if it is outside
+    PathResult resolveInWorkFolder(const QString& path, bool mustExist);
 
     ControlHost* m_host;
     QString m_workFolder;
