@@ -27,6 +27,10 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 - [ ] **One hand pose in Second Life (C7):** In PinglyMotion make a hand pose (for example Hands tab > Pointing on the right hand, with the arm raised), export it with **Finger priority** 4 or 5, upload it and play it on your avatar with mesh hands. Does the hand hold the pose while the body HUD or AO plays its own hands? Do the fingers stay bent the right way?
 
+## WP-02 Part E (more library clips, optional)
+
+- [ ] **New library clips:** Open the Library and search for crawl, sneak, chicken and get up. Play the preview of a few. Do they look like their names? Clips that look broken can be told by name and dropped later.
+
 ## WP-04 (the new Pingle AO in Second Life, optional)
 
 - [ ] **Hover slider and Save:** Make the AO as `examples/ao/README.md` says, wear it, choose Kne, press Hover and move it with `+1` and `-1`. Does the avatar move at once? Press Save, choose Lay, then Kne again. Does Kne come back at the saved height?

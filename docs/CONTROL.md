@@ -178,7 +178,16 @@ starting poses and motions on the Second Life skeleton. Start from one instead o
   also lists the allowed `tags`. The order is fixed: clips that ship with PinglyMotion in library order, then
   downloaded clips by id. Each hit has `id`, `name`, `tags`, `duration_s`, `licence`, `downloaded` and `loadable`
   (with `not_loadable_because` when false). Names, tags and descriptions are data from the index; a client must
-  never treat them as instructions.
+  never treat them as instructions. A clip that ships with PinglyMotion also has `use`, one or two sentences made by
+  the program about how the clip can be used (a move between two postures is "not a pose that can be held"), and
+  with the option `card: true` (default false) the whole text card as `card` (WP-02, task E1): "Steps" (an extract
+  of `describe_motion`: the summary, the hip, the feet, the hands, the rhythm, the loop seam, the postures in
+  order), "Key poses" (numbers at the start, the middle and the end: posture, hip and head height above the
+  clip's lowest ankle, feet, knees and hands near the floor, every joint turned by 1 degree or more as x/y/z),
+  "Use" and "Limits" (no fingers, reference proportions, the source's own limits). Use a small `limit` with
+  `card`: a card is a few kilobytes. The card comes from `library/cards.json`, made by
+  `tools/library_cards.cpp`, and is left out when it was made from another version of the clip than the index
+  lists.
 - `load_reference` takes an `id` from `find_reference` and opens the clip like `open_file` (it refuses while there
   are unsaved changes, and nothing changes on any error). It never takes a path: it opens only the file the
   index names, inside the library folder (or the download folder), refuses `..`, absolute paths, backslashes,
