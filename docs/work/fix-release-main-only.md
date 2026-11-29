@@ -1,6 +1,6 @@
 Branch: fix/release-claude-codeql
 Status: done
-Pull request: pending
+Pull request: #618
 Files:
 - .github/workflows/release.yml
 
