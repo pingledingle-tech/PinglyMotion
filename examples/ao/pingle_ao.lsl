@@ -13,6 +13,8 @@
 // A "stand" pose replaces Standing and Turning. A "ground" pose replaces Sitting on Ground and the AO sits
 // the avatar on the ground with RLV @sitground=force; choosing a "stand" pose after it stands up again
 // (@unsit=force), but never while sitting on an object. Change it per pose in Setup.
+// Outfit: Setup > Outfit chooses the outfit worn now, or adds one (a name you type) or removes one.
+//   ao:outfits              the outfit names, separated by "|"; ao:outfit is the one worn now
 // Crawl (suggestion for the details): a move key in a ground pose stands up (@unsit=force) and crawls with
 // the animation "Crawl walk" at the Crawl pose's hover; letting go sits down in the pose again
 // (@sitground=force) at the pose's hover. The Crawl pose itself also walks with "Crawl walk".
@@ -40,6 +42,7 @@ float CRAWL_STOP_DELAY = 0.6;   // suggestion
 integer MOVE_KEYS = 0xF;        // CONTROL_FWD | CONTROL_BACK | CONTROL_LEFT | CONTROL_RIGHT
 
 string DEFAULT_OUTFIT = "Standard";
+integer MAX_OUTFITS = 9;   // one menu page
 // hover limits in cm (the viewer's own limits were not checked; see "Not tested" in WP-04)
 float HOVER_MIN = -200.0;
 float HOVER_MAX = 200.0;
@@ -53,6 +56,7 @@ float gHover = 0.0;      // the hover sent last (cm), saved or not
 string gMode = "";       // how the current pose plays: "stand", "ground" or "" (none yet)
 integer gCrawling = FALSE;  // TRUE while crawling out of a ground pose
 integer gWalkSet = FALSE;   // TRUE while WALK_STATES are overridden
+string gMenu = "";          // the menu open now, for answers that are names: "outfit", "remove", "newoutfit"
 
 say(string text)
 {
@@ -247,16 +251,95 @@ setPose(string pose)
 
 setupMenu()
 {
+    gMenu = "";
+    string text = "Setup\nOutfit: " + gOutfit;
     if (gPose == "" || gPose == "Reset")
     {
-        say("Choose a pose first.");
-        mainMenu();
+        llDialog(llGetOwner(), text, ["Outfit", "Back"], gMenuChannel);
         return;
     }
-    string text = "Setup for " + gPose + "\nNow: ";
-    if (sitMode(gPose) == "ground") text += "ground sit (replaces Sitting on Ground).";
+    text += "\n" + gPose + " plays ";
+    if (sitMode(gPose) == "ground") text += "as ground sit (replaces Sitting on Ground).";
     else text += "standing (replaces Standing and Turning).";
-    llDialog(llGetOwner(), text, ["Ground sit", "Standing", "Back"], gMenuChannel);
+    llDialog(llGetOwner(), text, ["Ground sit", "Standing", "Outfit", "Back"], gMenuChannel);
+}
+
+list outfits()
+{
+    list names = llParseString2List(llLinksetDataRead("ao:outfits"), ["|"], []);
+    if (llListFindList(names, [DEFAULT_OUTFIT]) == -1) names = [DEFAULT_OUTFIT] + names;
+    return names;
+}
+
+outfitMenu()
+{
+    gMenu = "outfit";
+    list names = outfits();
+    list buttons = names;
+    if (llGetListLength(names) < MAX_OUTFITS) buttons += ["New outfit"];
+    if (llGetListLength(names) > 1) buttons += ["Remove"];
+    llDialog(llGetOwner(), "Outfit worn now: " + gOutfit + "\nChoose the outfit you wear, so the AO uses its hover.",
+        buttons + ["Back"], gMenuChannel);
+}
+
+chooseOutfit(string name)
+{
+    gOutfit = name;
+    llLinksetDataWrite("ao:outfit", name);
+    string text = "Outfit: " + name + ".";
+    if (gPose != "")
+    {
+        if (gCrawling) sendHover(hoverFor(CRAWL_POSE));
+        else sendHover(hoverFor(gPose));
+        text += " Hover for " + gPose + ": " + fmt(gHover) + " cm.";
+    }
+    say(text);
+}
+
+// a typed outfit name: why it cannot be used, or "" when it can
+string badOutfitName(string name)
+{
+    if (name == "") return "The name is empty.";
+    if (llStringLength(name) > 20) return "Use at most 20 letters.";
+    if (llSubStringIndex(name, ":") != -1 || llSubStringIndex(name, "|") != -1) return "Do not use : or | in the name.";
+    if (llListFindList(["base", "outfit", "New outfit", "Remove", "Back"], [name]) != -1) return "That word is used by the AO. Choose another name.";
+    if (llListFindList(outfits(), [name]) != -1) return "You already have that outfit.";
+    return "";
+}
+
+addOutfit(string name)
+{
+    name = llStringTrim(name, STRING_TRIM);
+    string bad = badOutfitName(name);
+    if (bad != "")
+    {
+        say(bad);
+        outfitMenu();
+        return;
+    }
+    llLinksetDataWrite("ao:outfits", llDumpList2String(outfits() + [name], "|"));
+    chooseOutfit(name);
+    outfitMenu();
+}
+
+removeMenu()
+{
+    gMenu = "remove";
+    list names = outfits();
+    names = llDeleteSubList(names, llListFindList(names, [DEFAULT_OUTFIT]), llListFindList(names, [DEFAULT_OUTFIT]));
+    llDialog(llGetOwner(), "Remove which outfit? Its saved hover goes too.", names + ["Back"], gMenuChannel);
+}
+
+removeOutfit(string name)
+{
+    list names = outfits();
+    integer i = llListFindList(names, [name]);
+    if (i == -1 || name == DEFAULT_OUTFIT) return;
+    llLinksetDataWrite("ao:outfits", llDumpList2String(llDeleteSubList(names, i, i), "|"));
+    llLinksetDataDelete("hover:outfit:" + name);
+    for (i = 0; i < llGetListLength(POSES); ++i) llLinksetDataDelete("hover:" + name + ":" + llList2String(POSES, i));
+    say("Removed the outfit " + name + ".");
+    if (gOutfit == name) chooseOutfit(DEFAULT_OUTFIT);
 }
 
 setSitMode(string mode)
@@ -269,6 +352,7 @@ setSitMode(string mode)
 
 mainMenu()
 {
+    gMenu = "";
     string text = "Pingle AO\nOutfit: " + gOutfit;
     if (gPose != "") text += "\nPose: " + gPose + ", hover " + fmt(gHover) + " cm";
     llDialog(llGetOwner(), text, POSES + ["Hover", "Setup"], gMenuChannel);
@@ -282,6 +366,7 @@ hoverMenu()
         mainMenu();
         return;
     }
+    gMenu = "";
     string text = "Hover for " + gPose + " in " + gOutfit + ": " + fmt(gHover) + " cm.\n";
     string saved = savedHover(gPose);
     if (saved != "") text += "Saved for this pose and outfit: " + fmt((float)saved) + " cm.\n";
@@ -371,7 +456,36 @@ default
 
     listen(integer channel, string name, key id, string message)
     {
-        if (llListFindList(POSES, [message]) != -1)
+        string menu = gMenu;
+        gMenu = "";
+        if (menu == "newoutfit")
+        {
+            addOutfit(message);
+            return;
+        }
+        if (menu == "outfit" || menu == "remove")
+        {
+            if (message == "Back")
+            {
+                if (menu == "remove") outfitMenu();
+                else setupMenu();
+            }
+            else if (menu == "outfit" && message == "New outfit")
+            {
+                gMenu = "newoutfit";
+                llTextBox(llGetOwner(), "Name of the new outfit (at most 20 letters):", gMenuChannel);
+            }
+            else if (menu == "outfit" && message == "Remove") removeMenu();
+            else if (llListFindList(outfits(), [message]) != -1)
+            {
+                if (menu == "outfit") chooseOutfit(message);
+                else removeOutfit(message);
+                outfitMenu();
+            }
+            return;
+        }
+        if (message == "Outfit") outfitMenu();
+        else if (llListFindList(POSES, [message]) != -1)
         {
             setPose(message);
             mainMenu();
