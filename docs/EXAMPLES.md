@@ -356,7 +356,7 @@ The state stays: it is kept in Linkset Data, so a reset (saving a script in Seco
 Not as in Second Life, said plainly:
 
 - The four cuffs, the leash points and the ceiling ring are one object here, so a chain line can be drawn between them (the chain and ribbon lines of job A4 only join prims of the watched object). In Second Life the cuffs would be four worn objects and the ceiling ring a rezzed one, talking on a chat channel (LockGuard or LockMeister style).
-- A leash goes to an avatar, and the 3D view draws no line to an avatar; the leash shows as the gold leash point, the log line and the menu text.
+- A leash goes to an avatar outside the object. Since WP-07 the 3D view draws it as a line from the leash point to an anchor point (a small square) in front of the figure, not to the avatar itself; the leash also shows as the gold leash point, the log line and the menu text.
 - The chain lines are straight; nothing pulls, swings or holds the body up. Hanging is the pose `cuffs_hang.dingle`, played while a wrist hangs from the ceiling; an ankle on the ceiling changes the restrictions but plays no pose.
 - Nothing here was tested in Second Life.
 

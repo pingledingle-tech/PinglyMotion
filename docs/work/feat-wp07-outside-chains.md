@@ -1,5 +1,5 @@
 Branch: feat/wp07-outside-chains
-Status: active
+Status: done
 Pull request: #582
 Files:
 - src/scriptlab/labchains.*
@@ -8,6 +8,8 @@ Files:
 - src/animationview.cpp
 - tests/tst_labchains.cpp
 - tests/scriptlabbeginner/tst_scriptlabbeginner.cpp
+- tests/tst_examples.cpp
+- docs/EXAMPLES.md
 - docs/SCRIPT_LAB.md
 - docs/testing/next-beta.md
 - docs/packages/WP-07-script-lab-tools.md

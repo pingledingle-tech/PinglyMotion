@@ -192,7 +192,8 @@ namespace
   QStringList chainLines(const QJsonObject& run)
   {
     QStringList out;
-    for (const LabChains::Chain& c : LabChains::fromFolderResult(run, false)) out << c.from + QStringLiteral(" -> ") + c.to;
+    for (const LabChains::Chain& c : LabChains::fromFolderResult(run, false))
+      out << c.from + QStringLiteral(" -> ") + (c.outside ? QStringLiteral("outside ") + c.toKey : c.to);
     return out;
   }
 
@@ -684,7 +685,7 @@ void TestExamples::cuffSetLeashByAnotherAvatar()
   QCOMPARE(saidAfterReady(run), QStringList({"Root: Leash on Wrist L, held by Test Helper."}));
   QCOMPARE(entries(run, "region_say_to", "text"), QStringList({"You hold the leash on Wrist L."}));
   QCOMPARE(entries(run, "region_say_to", "to"), QStringList({helper}));
-  // the leash point emits to the helper; the 3D view draws no line to an avatar (docs/SCRIPT_LAB.md, chain lines)
+  // the leash point emits to the helper; the 3D view draws it to an anchor point (WP-07, docs/SCRIPT_LAB.md, chain lines)
   QStringList streams;
   for (const QJsonValue& v : run.value("result").toObject().value("log").toArray())
   {
@@ -693,7 +694,7 @@ void TestExamples::cuffSetLeashByAnotherAvatar()
       streams << QString::number(e.value("emitter_link").toInt()) + QStringLiteral(" ") + e.value("target").toString();
   }
   QCOMPARE(streams, QStringList({"7 " + helper}));
-  QCOMPARE(chainLines(run), QStringList());
+  QCOMPARE(chainLines(run), QStringList({"Leash_wrist_left -> outside " + helper}));
   QCOMPARE(rlvLines(run), QStringList({"tplm", "tploc", "tplure"}));
   QCOMPARE(propColours(cuffsJson(), run).at(5), QStringLiteral("Leash_wrist_left: 1.00 0.80 0.00 1.00"));
   QVERIFY(lastMenu(run).value(0).contains(QLatin1String("Leash: Wrist L (Test Helper).")));
@@ -733,8 +734,9 @@ void TestExamples::cuffSetKeepsStateAfterResetAndRewear()
   const QStringList setUp = {"Lock", "All", "Chain", "Wrist L", "Wrist R", "Hang", "Leash", "Ankle L"};
   const QStringList rlv = {"detach", "detach:l forearm", "detach:l lower leg", "detach:r forearm", "detach:r lower leg",
                            "edit", "fly", "rez", "sittp", "tplm", "tploc", "tplure"};
-  // the leash on Ankle L goes to the owner, an avatar: the 3D view draws no line for it
-  const QStringList lines = {"Leash_wrist_left -> Ceiling_ring", "Wrist_left -> Wrist_right", "Wrist_right -> Ceiling_ring"};
+  // the leash on Ankle L goes to the owner, an avatar outside the object: the 3D view draws it to an anchor point (WP-07)
+  const QStringList lines = {"Leash_ankle_left -> outside a2e76fcd-9360-4f6d-a924-000000000001", "Leash_wrist_left -> Ceiling_ring",
+                             "Wrist_left -> Wrist_right", "Wrist_right -> Ceiling_ring"};
   const QJsonObject before = runCuffs(clicks(setUp));
   dump("cuffs set up", before);
   QCOMPARE(rlvLines(before), rlv);
