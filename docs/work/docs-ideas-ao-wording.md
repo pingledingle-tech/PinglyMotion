@@ -1,6 +1,6 @@
 Branch: docs/ideas-ao-wording
 Status: done
-Pull request: pending
+Pull request: #576
 Files:
 - docs/IDEAS.md
 - docs/work/**
