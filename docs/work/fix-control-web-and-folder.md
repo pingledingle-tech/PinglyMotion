@@ -5,6 +5,7 @@ Files:
 - src/controlserver.cpp
 - src/controlapi.cpp
 - tests/tst_control.cpp
+- docs/CONTROL.md
 
 ## What
 
