@@ -1,6 +1,6 @@
 Branch: fix/wp07-reply-bytes
 Status: active
-Pull request: pending
+Pull request: #573
 Files:
 - src/scriptlab/utf8cut.h
 - src/scriptlab/rlvstate.*

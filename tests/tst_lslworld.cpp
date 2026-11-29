@@ -355,8 +355,8 @@ void LslWorldTest::textsAreCutInUtf8Bytes()
     const QJsonObject entry = v.toObject();
     if (entry["type"] == "owner_say" || entry["type"] == "say") texts << entry["object"].toString() + " " + entry["type"].toString() + " " + entry["text"].toString();
   }
-  // the speaker's llSay itself is heard whole (400 characters); only the log entry is cut
-  QCOMPARE(texts, QStringList({"speaker owner_say " + e.repeated(511), "speaker say " + euro.repeated(341), "ear owner_say 400",
+  // (the ear starts listening after the speaker's state_entry, so it hears only the avatar)
+  QCOMPARE(texts, QStringList({"speaker owner_say " + e.repeated(511), "speaker say " + euro.repeated(341),
                                "speaker owner_say " + emoji.repeated(255), "ear owner_say 511"}));
 }
 
