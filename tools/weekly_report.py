@@ -22,6 +22,8 @@ sys.path.insert(0, HERE)
 import work  # noqa: E402
 
 DAYS = 7
+# GitHub gives at most 1,000 runs (10 pages of 100) for one query with created=
+MAX_PAGES = 10
 LISTS = ((47, "Owner test list"), (74, "Jobs list"))
 
 
@@ -142,12 +144,41 @@ def gh_json(path):
     return json.loads(result.stdout)
 
 
+def all_runs(path, max_pages=MAX_PAGES):
+    """Every workflow run of a runs query, 100 per page, at most max_pages pages."""
+    runs = []
+    for page in range(1, max_pages + 1):
+        batch = gh_json("%s&per_page=100&page=%d" % (path, page)).get("workflow_runs", [])
+        runs.extend(batch)
+        if len(batch) < 100:
+            break
+    return runs
+
+
+def merge_runs(*lists):
+    """One list of runs, each run (by id) once."""
+    seen = {}
+    for runs in lists:
+        for run in runs:
+            seen.setdefault(run.get("id"), run)
+    return list(seen.values())
+
+
 def gather(slug, now):
     base = "repos/%s/" % slug
-    since = (now - timedelta(days=DAYS)).strftime("%Y-%m-%d")
     closed = gh_json(base + "pulls?state=closed&sort=updated&direction=desc&per_page=100")
     opened = gh_json(base + "pulls?state=open&per_page=100")
-    runs = gh_json(base + "actions/runs?created=%%3E%%3D%s&per_page=100" % since).get("workflow_runs", [])
+    # not one page of all runs: Watch and Auto-merge start hundreds of runs a day, so the newest
+    # 100 covered only the last hours (issue 580). The failed runs of every workflow, plus every
+    # Build run (the success rate on main and the reruns), page by page and one day per query,
+    # because GitHub returns at most 1,000 runs for a query with created=.
+    runs = []
+    for day in range(DAYS + 1):
+        created = "created=%s" % (now - timedelta(days=day)).strftime("%Y-%m-%d")
+        runs += all_runs(base + "actions/runs?status=failure&" + created)
+        runs += all_runs(base + "actions/runs?status=timed_out&" + created)
+        runs += all_runs(base + "actions/workflows/build.yml/runs?" + created)
+    runs = merge_runs(runs)
     issues = {}
     for number, _ in LISTS:
         try:
