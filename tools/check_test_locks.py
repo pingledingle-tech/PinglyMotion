@@ -26,6 +26,15 @@ PATTERNS = {
 SOURCE_VARS = ("${CMAKE_SOURCE_DIR}", "${PROJECT_SOURCE_DIR}")
 
 
+def name_list(text, variable):
+    """The names in SET (<variable> ...), or [] when there is none."""
+    for args in call_args(strip_comments(text), "SET"):
+        w = words(args)
+        if w and w[0] == variable:
+            return w[1:]
+    return []
+
+
 def lock_groups(text):
     """{group: [test names]} from the SET (PINGLYMOTION_LOCK_<group> ...) lines."""
     groups = {}
@@ -36,6 +45,19 @@ def lock_groups(text):
     return groups
 
 
+def expand_foreach(text):
+    """Write out FOREACH (VAR a b c) ... ENDFOREACH () loops once per item, with ${VAR}
+    replaced (loops over IN LISTS stay as they are)."""
+    rx = re.compile(r"FOREACH\s*\(\s*(\w+)\s+([^)]*)\)(.*?)ENDFOREACH\s*\([^)]*\)", re.I | re.S)
+
+    def expand(m):
+        items = m.group(2).split()
+        if items and items[0].upper() == "IN":
+            return m.group(0)
+        return "\n".join(m.group(3).replace("${%s}" % m.group(1), item) for item in items)
+    return rx.sub(expand, text)
+
+
 def tests_and_sources(root):
     """{test name: [source files, absolute]} for every ADD_TEST in a CMakeLists.txt
     whose COMMAND is a program made by ADD_EXECUTABLE."""
@@ -44,7 +66,7 @@ def tests_and_sources(root):
         if "CMakeLists.txt" not in files:
             continue
         with open(os.path.join(folder, "CMakeLists.txt"), encoding="utf-8") as f:
-            text = strip_comments(f.read())
+            text = expand_foreach(strip_comments(f.read()))
         for args in call_args(text, "ADD_EXECUTABLE"):
             w = words(args)
             files_ = []
@@ -95,8 +117,14 @@ def main():
     root = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else
                            os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     with open(os.path.join(root, "cmake", "test_locks.cmake"), encoding="utf-8") as f:
-        groups = lock_groups(f.read())
-    found = problems(groups, tests_and_sources(root))
+        text = f.read()
+    groups = lock_groups(text)
+    tests = tests_and_sources(root)
+    found = problems(groups, tests)
+    for variable in ("PINGLYMOTION_SERIAL_TESTS", "PINGLYMOTION_SLOW_TESTS"):
+        for name in name_list(text, variable):
+            if name not in tests:
+                found.append(f"{variable} names '{name}', which is not a test")
     for p in found:
         print(p)
     if found:

@@ -61,6 +61,17 @@ class TestLocks(unittest.TestCase):
         found = c.problems(c.lock_groups(LOCKS), {})
         self.assertTrue(any("names 'b', which is not a test" in p for p in found), found)
 
+    def test_foreach_loops_are_written_out(self):
+        text = c.expand_foreach("FOREACH (T x y)\n  ADD_TEST (NAME ${T} COMMAND p_${T})\nENDFOREACH ()\n"
+                                "FOREACH (n IN LISTS L)\nADD_TEST (NAME ${n} COMMAND q)\nENDFOREACH ()")
+        self.assertIn("ADD_TEST (NAME x COMMAND p_x)", text)
+        self.assertIn("ADD_TEST (NAME y COMMAND p_y)", text)
+        self.assertIn("IN LISTS L", text)
+
+    def test_serial_and_slow_names(self):
+        self.assertEqual(c.name_list("SET (PINGLYMOTION_SERIAL_TESTS a b)", "PINGLYMOTION_SERIAL_TESTS"), ["a", "b"])
+        self.assertEqual(c.name_list("SET (OTHER a)", "PINGLYMOTION_SERIAL_TESTS"), [])
+
     def test_repository_is_clean(self):
         root = os.path.abspath(ROOT)
         with open(os.path.join(root, "cmake", "test_locks.cmake"), encoding="utf-8") as f:
