@@ -1,8 +1,9 @@
 Branch: feat/wp02-e2-e3-more-clips
-Status: active
+Status: done
 Pull request: #584
 Files:
 - library/index.json
+- library/cards.json
 - library/mesh2motion/
 - library/quaternius/
 - library/cmu/
