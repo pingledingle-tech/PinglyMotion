@@ -1,6 +1,6 @@
 Branch: feat/wp02-c4-c7-fingers
-Status: active
-Pull request: pending
+Status: done
+Pull request: #581
 Files:
 - src/animcheck.*
 - src/animexport.*
