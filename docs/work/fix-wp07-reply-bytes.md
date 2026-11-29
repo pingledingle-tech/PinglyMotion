@@ -1,5 +1,5 @@
 Branch: fix/wp07-reply-bytes
-Status: active
+Status: done
 Pull request: #573
 Files:
 - src/scriptlab/utf8cut.h
