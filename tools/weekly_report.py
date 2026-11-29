@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-import build_stats  # noqa: E402
+import build_stats as numbers_of_build  # noqa: E402
 import work  # noqa: E402
 
 DAYS = 7
@@ -119,7 +119,7 @@ def build_report(closed_pulls, open_pulls, runs, issues, jobs, now, numbers=None
     if numbers is None:
         out.append("- Could not be read.")
     else:
-        out.extend(build_stats.report_lines(numbers))
+        out.extend(numbers_of_build.report_lines(numbers))
     out.append("")
     out.append("## Failed or flaky checks")
     out.append("")
@@ -201,7 +201,7 @@ def main():
     slug = work.repo_slug()
     closed, opened, runs, issues = gather(slug, now)
     try:
-        numbers = build_stats.build_numbers(runs, lambda path: gh_json("repos/%s/%s" % (slug, path)), now)
+        numbers = numbers_of_build.build_numbers(runs, lambda path: gh_json("repos/%s/%s" % (slug, path)), now)
     except Exception as e:  # the rest of the report is still worth reading
         print("build numbers not available: %s" % e, file=sys.stderr)
         numbers = None
