@@ -862,11 +862,22 @@ run the test and fix the table where it fails.
   name or `none` is retained), `temprun`, `alwaysrun` and `jump` (RLVa only) block their own action, `standtp` and `accepttp` are
   held as state (the sandbox has no avatar position and no teleports), and `adjustheight`, `tpto`, `sitground` and
   `setrot` are force commands, answered `retained` and not carried out. `setrot` is marked `RLV only`.
-- Questions with fixed sandbox answers. The sandbox has no avatar, group or inventory model yet:
+- Questions with fixed sandbox answers. The RLV state has no group, clothing or inventory model yet:
   `getsitid` answers the null key (`00000000-0000-0000-0000-000000000000`), `getgroup` answers `none`, `getoutfit`
   answers 16 zeros (one per clothing layer, gloves to physics; with a layer name as option, one `0`, and empty for a
   name that is none of them) and `getattach` answers 41 zeros (index 0 is "none", then 40 attachment points from
-  chest to root; one `0` for a point name as option). `getinv`, `getinvworn`, `findfolder`, `getpath` and
+  chest to root; one `0` for a point name as option).
+- Avatar state shared with LSL (WP-07). While the LSL sandbox runs scripts (`lsl_run`, `lsl_event`, Script Lab Live
+  and the folder runs), it tells the RLV state what the owner's avatar sits on and wears (`RlvState::Avatar`, filled
+  by `SandboxAvatar` in `src/scriptlab/lsl/sandbox.cpp`), so the RLV side agrees with the LSL side: `getsitid`
+  answers the key of the prim the owner sits on after a `sit` input (the object's key for the root, the key
+  `llGetLinkKey` gives for a child prim), and the null key again after `stand`; `getattach` has a `1` at every point
+  where the owner wears a live object (`attached` and the `attach` and `detach` inputs; `llAttachToAvatar` is record only and changes nothing), HUD points
+  included, and `getattach:<point>` answers `1` there. Objects owned by someone else do not count. Points 41 to 55
+  (the Bento points) are not in the sandbox's list of 40 and are left out. Between runs, and for `rlv_command` from
+  a control client, there is no avatar and the fixed answers above stay. `getoutfit`, `getgroup` and the inventory
+  questions stay fixed; `#RLV` as a subfolder of the object folder is a later step. Tests: `tests/tst_rlvstate.cpp`
+  (`avatarAnswers`) and `tests/tst_lslworld.cpp` (`avatarStateReachesRlv`). `getinv`, `getinvworn`, `findfolder`, `getpath` and
   `getpathnew` answer empty because there is no folder model yet; the same is true of `findfolders` and the
   `getadd*`, `getrem*` and `get*names` questions.
 - Families by prefix: `setdebug_<name>:<value>=force` and `setenv_<name>:<value>=force` (any name) are retained and the

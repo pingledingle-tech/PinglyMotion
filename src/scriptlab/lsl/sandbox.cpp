@@ -308,7 +308,57 @@ class ObjectWorld : public RlvWorld
 
 // ---------------------------------------------------------------- set up
 
-Sandbox::Sandbox(RlvState& rlv, bool tagEntries) : m_rlv(rlv), m_tag(tagEntries) {}
+// WP-07: the owner's avatar as the RLV state sees it. The owner is the one wearing the RLV viewer: it sits where a
+// sit input put the owner's key, and wears the live objects it owns that are attached.
+class SandboxAvatar : public RlvState::Avatar
+{
+  public:
+    explicit SandboxAvatar(const Sandbox& sandbox) : m_sandbox(sandbox) {}
+    QString sitId() const override
+    {
+      for (const Sandbox::Object& o : m_sandbox.m_objects)
+      {
+        if (o.dead) continue;
+        for (const Sandbox::Sitter& sitter : o.sitters)
+          if (sitter.key == QLatin1String(Sandbox::OWNER_KEY))
+            // the prim sat on: the root has the object's key, a child prim the key llGetLinkKey gives it
+            return sitter.link <= 1 ? o.spec.key : Inventory::derivedKey(o.spec.key, "link/" + QString::number(sitter.link));
+      }
+      return QString();
+    }
+    QSet<int> attachmentPoints() const override
+    {
+      QSet<int> points;
+      for (const Sandbox::Object& o : m_sandbox.m_objects)
+      {
+        const QString owner = o.spec.ownerKey.isEmpty() ? QString(Sandbox::OWNER_KEY) : o.spec.ownerKey;
+        if (!o.dead && owner == QLatin1String(Sandbox::OWNER_KEY) && o.spec.attached > 0) points.insert(o.spec.attached);
+      }
+      return points;
+    }
+
+  private:
+    const Sandbox& m_sandbox;
+};
+
+namespace
+{
+  // gives the RLV state the sandbox's avatar while scripts run, and puts back what was there before
+  class AvatarScope
+  {
+    public:
+      AvatarScope(RlvState& rlv, const RlvState::Avatar* avatar) : m_rlv(rlv), m_before(rlv.setAvatar(avatar)) {}
+      ~AvatarScope() { m_rlv.setAvatar(m_before); }
+      AvatarScope(const AvatarScope&) = delete;
+      AvatarScope& operator=(const AvatarScope&) = delete;
+
+    private:
+      RlvState& m_rlv;
+      const RlvState::Avatar* m_before;
+  };
+}
+
+Sandbox::Sandbox(RlvState& rlv, bool tagEntries) : m_rlv(rlv), m_avatarView(new SandboxAvatar(*this)), m_tag(tagEntries) {}
 
 Sandbox::~Sandbox()
 {
@@ -669,6 +719,7 @@ void Sandbox::start()
 {
   if (m_started) return;
   m_started = true;
+  const AvatarScope scope(m_rlv, m_avatarView.get());
   // every script enters its default state first; then the events run, in run order (list order unless setRunOrder changed it)
   const std::vector<int> order = orderedSlots();
   for (int i : order) m_slots[size_t(i)].interp->start(false);
@@ -787,6 +838,7 @@ void Sandbox::newCommand()
 void Sandbox::runUntil(double seconds)
 {
   if (!m_started) start();
+  const AvatarScope scope(m_rlv, m_avatarView.get());
   const double end = std::isfinite(seconds) ? qBound(0.0, seconds, MAX_TIME) : 0.0;
   while (true)
   {
