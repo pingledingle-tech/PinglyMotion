@@ -125,6 +125,7 @@ class PingleAoTest : public QObject
     void outfitNamesAreChecked();
     void outfitRemovedWithItsHover();
     void outfitIsRememberedAfterRelog();
+    void hoverHeldOnObjectAndSentAfterStanding();
 };
 
 void PingleAoTest::compiles()
@@ -358,6 +359,7 @@ void PingleAoTest::setupChangesTheMode()
 void PingleAoTest::groundPoseWaitsWhileOnObject()
 {
   // sitting on a chair: a ground pose neither forces a ground sit nor changes anything; a standing pose never unsits
+  // and sends no hover there
   const QJsonObject chair{{"name", "chair"}, {"source", "default { state_entry() { } }"}, {"position", QJsonArray{2, 0, 0}}};
   const QJsonObject a = runAo({touch(1), press(2, "Stand"), QJsonObject{{"at", 3}, {"type", "sit"}, {"object", "chair"}},
                                press(4, "Kne"), press(5, "Reset")},
@@ -367,7 +369,6 @@ void PingleAoTest::groundPoseWaitsWhileOnObject()
     "rlv @adjustheight:-1.9=force",
     "say You sit on something. Kne plays when you sit on the ground.",
     "lsd write ao:pose = Reset",
-    "rlv @adjustheight:0.0=force",
   }));
 }
 
@@ -594,6 +595,29 @@ void PingleAoTest::outfitIsRememberedAfterRelog()
   QVERIFY2(!b.contains("error"), qPrintable(b["error"].toString()));
   const QJsonObject c = Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "attach"}, {"object", AO}}, &session);
   QCOMPARE(lines(c, {"rlv_command", "owner_say"}), QStringList({"rlv @sitground=force", "rlv @adjustheight:1.5=force"}));
+}
+
+void PingleAoTest::hoverHeldOnObjectAndSentAfterStanding()
+{
+  // Stand, sit on a chair at 3: the slider sends nothing and the menu says why; stand up at 6.5: the next look
+  // (every 2 s from the last timer start) sends the hover the slider left, -0.9
+  const QJsonObject chair{{"name", "chair"}, {"source", "default { state_entry() { } }"}, {"position", QJsonArray{2, 0, 0}}};
+  const QJsonObject a = runAo({touch(1), press(2, "Stand"), QJsonObject{{"at", 3}, {"type", "sit"}, {"object", "chair"}},
+                               press(4, "Hover"), press(5, "+1"), QJsonObject{{"at", 6.5}, {"type", "stand"}, {"object", "chair"}}},
+                              10, ALL_POSES, {chair});
+  QCOMPARE(lines(a, {"rlv_command"}), QStringList({"rlv @adjustheight:-1.9=force", "rlv @adjustheight:-0.9=force"}));
+  double sentAt = -1;
+  QString menu;
+  for (const QJsonValue& v : a["log"].toArray())
+  {
+    const QJsonObject e = v.toObject();
+    if (e["type"].toString() == "rlv_command" && e["text"].toString() == "@adjustheight:-0.9=force") sentAt = e["t"].toDouble();
+    if (e["type"].toString() == "dialog" && e["message"].toString().startsWith("Hover for Stand")) menu = e["message"].toString();
+  }
+  QVERIFY2(sentAt > 6.5 && sentAt <= 8.5, qPrintable(QString::number(sentAt)));
+  QCOMPARE(menu, QString("Hover for Stand in Standard: -0.9 cm.\nStart value -1.9, outfit 0.0.\n"
+                         "You sit on something, so the AO does not send it now.\n"
+                         "Move it, then Save (this pose) or Save outfit (every pose in Standard)."));
 }
 
 QTEST_GUILESS_MAIN(PingleAoTest)
