@@ -1,6 +1,6 @@
 Branch: feat/wp07-outside-chains
 Status: active
-Pull request: pending
+Pull request: #582
 Files:
 - src/scriptlab/labchains.*
 - src/chainlines.h
