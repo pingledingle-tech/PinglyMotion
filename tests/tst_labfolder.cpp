@@ -14,15 +14,17 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <memory>
+
 #include <QtTest>
 
 #include <QDir>
-#include <QElapsedTimer>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QTemporaryDir>
 
+#include "lslclock.h"
 #include "scriptlab/labfolder.h"
 #include "scriptlab/lsl/control.h"
 
@@ -80,6 +82,8 @@ class TestLabFolder : public QObject
   Q_OBJECT
 
   private slots:
+    void initTestCase();
+    void cleanupTestCase();
     void pathRules();
     void rootFolderAndChildPrims();
     void topFolderIsTheRootPrim();
@@ -104,7 +108,23 @@ class TestLabFolder : public QObject
     void anafinRunOptionsReachTheRun();
     void scriptMemoryOptionStopsABigScript();
     void scriptMemoryOptionIsChecked();
+
+  private:
+    // the real-time cap is never reached by accident: a busy machine (tests side by side, a sanitizer
+    // build) must not stop a script before the limit a test checks; slowLoopsShareOneRealTimeCap
+    // puts in a clock of its own to test the cap
+    std::unique_ptr<LslClock::Frozen> m_frozen;
 };
+
+void TestLabFolder::initTestCase()
+{
+  m_frozen = std::make_unique<LslClock::Frozen>();
+}
+
+void TestLabFolder::cleanupTestCase()
+{
+  m_frozen.reset();
+}
 
 void TestLabFolder::pathRules()
 {
@@ -473,20 +493,14 @@ void TestLabFolder::endlessLoopsStopWithTheirSource()
   QVERIFY(writeFile(top + "/B/b.lsl", "default { state_entry() { integer i; for (;;) { ++i; } } }"));
   QVERIFY(writeFile(top + "/C/c.lsl", "f() { f(); }\ndefault { state_entry() { f(); } }"));
   QVERIFY(writeFile(top + "/D/d.lsl", "default { state_entry() { llOwnerSay(\"still alive\"); } }"));
-  QElapsedTimer clock;
-  clock.start();
+  // the clock is frozen (initTestCase), so however busy the machine is each script meets its own limit
   const QJsonObject run = LabFolder::run(LabFolder::open(top), QJsonObject{{"seconds", 1}});
-  QVERIFY2(clock.elapsed() < 10000, qPrintable(QString::number(clock.elapsed())));
   QVERIFY2(run.value("ok").toBool(), qPrintable(run.value("error").toString()));
   QJsonArray stops;
   for (const QJsonValue& v : run.value("result").toObject().value("log").toArray())
   {
     const QJsonObject e = v.toObject();
-    if (e.value("type").toString() != "limit") continue;
-    // a slow machine (a sanitizer build) may reach the shared real-time cap before the step limit
-    QString message = e.value("message").toString();
-    if (message == "The script ran longer than 2000 ms of real time and was stopped.") message = "The script ran more than 500000 steps and was stopped (an endless loop?).";
-    stops.append(QJsonArray{e.value("script"), e.value("prim"), e.value("file"), message});
+    if (e.value("type").toString() == "limit") stops.append(QJsonArray{e.value("script"), e.value("prim"), e.value("file"), e.value("message")});
   }
   QCOMPARE(stops, QJsonArray({QJsonArray{"a", "Loops", "a.lsl", "The script ran more than 500000 steps and was stopped (an endless loop?)."},
                               QJsonArray{"b", "B", "B/b.lsl", "The script ran more than 500000 steps and was stopped (an endless loop?)."},
@@ -500,7 +514,8 @@ void TestLabFolder::endlessLoopsStopWithTheirSource()
 
 // loops that never yield and are slow per step reach the real-time cap, not the step limit; the cap counts
 // from when the scripts are made, the same moment for all of them, so three such scripts together stop after
-// about one cap (2000 ms), not three
+// about one cap (2000 ms), not three. The clock moves on by 50 ms at each reading instead of in real time:
+// one shared cap is over after about 40 readings, three separate caps would take about 120 (6000 ms).
 void TestLabFolder::slowLoopsShareOneRealTimeCap()
 {
   QTemporaryDir dir;
@@ -510,12 +525,11 @@ void TestLabFolder::slowLoopsShareOneRealTimeCap()
   QVERIFY(writeFile(top + "/a.lsl", slow));
   QVERIFY(writeFile(top + "/B/b.lsl", slow));
   QVERIFY(writeFile(top + "/C/c.lsl", slow));
-  QElapsedTimer clock;
-  clock.start();
+  LslClock::Stepping clock(50);
   const QJsonObject run = LabFolder::run(LabFolder::open(top), QJsonObject{{"seconds", 1}});
-  const qint64 elapsed = clock.elapsed();
+  const qint64 elapsed = LslClock::Stepping::now();
   QVERIFY2(run.value("ok").toBool(), qPrintable(run.value("error").toString()));
-  QVERIFY2(elapsed < 5000, qPrintable(QString::number(elapsed)));
+  QVERIFY2(elapsed < 3000, qPrintable(QString::number(elapsed)));
   QJsonArray stops;
   for (const QJsonValue& v : run.value("result").toObject().value("log").toArray())
   {
@@ -580,15 +594,11 @@ void TestLabFolder::runawayLoopStillStopsWithAutoTime()
   QVERIFY(dir.isValid());
   const QString top = dir.filePath("Runaway");
   QVERIFY(writeFile(top + "/a.lsl", "default { state_entry() { while (TRUE) { } } }"));
-  QElapsedTimer clock;
-  clock.start();
   const QJsonObject run = LabFolder::run(LabFolder::open(top), QJsonObject());
-  QVERIFY2(clock.elapsed() < 10000, qPrintable(QString::number(clock.elapsed())));
   QVERIFY2(run.value("ok").toBool(), qPrintable(run.value("error").toString()));
   QString message;
   for (const QJsonValue& v : run.value("result").toObject().value("log").toArray())
     if (v.toObject().value("type").toString() == "limit") message = v.toObject().value("message").toString();
-  if (message == "The script ran longer than 2000 ms of real time and was stopped.") message = "The script ran more than 500000 steps and was stopped (an endless loop?).";
   QCOMPARE(message, QString("The script ran more than 500000 steps and was stopped (an endless loop?)."));
 }
 

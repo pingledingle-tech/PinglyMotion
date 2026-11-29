@@ -15,6 +15,8 @@
 #include <cmath>
 #include <limits>
 
+#include <QElapsedTimer>
+
 #include "builtins.h"
 #include "interp.h"
 
@@ -66,12 +68,34 @@ namespace
   };
 }
 
+namespace
+{
+  std::atomic<WallClock::Source> wallClockSource{nullptr};
+
+  qint64 steadyClock()
+  {
+    static const QElapsedTimer started = []() { QElapsedTimer t; t.start(); return t; }();
+    return started.elapsed();
+  }
+}
+
+qint64 WallClock::now()
+{
+  const Source source = wallClockSource.load();
+  return source ? source() : steadyClock();
+}
+
+WallClock::Source WallClock::setSource(Source source)
+{
+  return wallClockSource.exchange(source);
+}
+
 Interpreter::Interpreter(const Script& script, World& world, const Limits& limits)
   : m_script(script), m_world(world), m_limits(limits)
 {
   static std::atomic<quint64> lastId{0};
   m_id = ++lastId;
-  m_clock.start();
+  m_clockStart = WallClock::now();
 }
 
 QString Interpreter::currentState() const
@@ -104,7 +128,7 @@ void Interpreter::step(int line, int column)
   if (m_profiling && m_memory > m_spPeak) m_spPeak = m_memory;
   if (++m_steps > m_limits.maxSteps)
     failAt("limit", QString("The script ran more than %1 steps and was stopped (an endless loop?).").arg(m_limits.maxSteps));
-  if ((m_steps & 1023) == 0 && m_clock.elapsed() > m_limits.maxWallMs)
+  if ((m_steps & 1023) == 0 && elapsedMs() > m_limits.maxWallMs)
     failAt("limit", QString("The script ran longer than %1 ms of real time and was stopped.").arg(m_limits.maxWallMs));
   if (m_evalDepth > m_limits.maxEvalDepth)
     failAt("limit", "The script nests too deeply while running (deep recursion?) and was stopped.");
@@ -399,7 +423,7 @@ void Interpreter::dispatch(const Event& event)
 
   if (++m_events > m_limits.maxEvents)
     failAt("limit", QString("The script handled more than %1 events and was stopped.").arg(m_limits.maxEvents));
-  if (m_clock.elapsed() > m_limits.maxWallMs)
+  if (elapsedMs() > m_limits.maxWallMs)
     failAt("limit", QString("The script ran longer than %1 ms of real time and was stopped.").arg(m_limits.maxWallMs));
   // Second Life: a link message or a linkset_data value that does not fit in the receiving script's
   // free memory crashes that script with a Stack-Heap Collision (step 9a)
@@ -871,14 +895,14 @@ void Interpreter::sense(const QString& name, const QString& id, int type, double
 
 bool Interpreter::checkRealTime()
 {
-  if (!m_stopped && m_clock.elapsed() > m_limits.maxWallMs)
+  if (!m_stopped && elapsedMs() > m_limits.maxWallMs)
     stopWith(Stop{"limit", QString("The script ran longer than %1 ms of real time and was stopped.").arg(m_limits.maxWallMs), 0, 0});
   return m_stopped;
 }
 
 void Interpreter::newBudget()
 {
-  m_clock.restart();
+  m_clockStart = WallClock::now();
   m_steps = 0;
   m_events = 0;
 }
@@ -891,7 +915,7 @@ void Interpreter::runUntil(double seconds)
   {
     processQueue();
     if (m_stopped) break;
-    if (m_clock.elapsed() > m_limits.maxWallMs)
+    if (elapsedMs() > m_limits.maxWallMs)
     {
       stopWith(Stop{"limit", QString("The script ran longer than %1 ms of real time and was stopped.").arg(m_limits.maxWallMs), 0, 0});
       break;

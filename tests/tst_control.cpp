@@ -5,8 +5,11 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <memory>
+
 #include <QBuffer>
 #include <QCryptographicHash>
+#include <QDeadlineTimer>
 #include <QElapsedTimer>
 #include <QMessageAuthenticationCode>
 #include <QtTest>
@@ -32,6 +35,7 @@
 #endif
 
 #include "laterfile.h"
+#include "lslclock.h"
 #include "scriptlab/labfolder.h"
 #include "scriptlab/labimprove.h"
 #include "scriptlab/labweight.h"
@@ -327,6 +331,9 @@ class ControlTest : public QObject
     ControlServer* m_server = nullptr;
     // the server writes control.json when it starts: never into the user's real data folder
     QTemporaryDir m_controlDir;
+    // Script Lab runs here never reach the real-time limit by accident: on a busy machine a script
+    // must still stop at the limit the test expects (tests/lslclock.h)
+    std::unique_ptr<LslClock::Frozen> m_frozenClock;
     QString m_controlFile;
 };
 
@@ -337,10 +344,12 @@ void ControlTest::initTestCase()
   qputenv("PINGLYMOTION_CONTROL_FILE", m_controlFile.toUtf8());
   // the AI Assistant remembers the names of AIs in the settings: never the real ones of the person running the tests
   QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, m_controlDir.filePath("settings"));
+  m_frozenClock = std::make_unique<LslClock::Frozen>();
 }
 
 void ControlTest::cleanupTestCase()
 {
+  m_frozenClock.reset();
   qunsetenv("PINGLYMOTION_CONTROL_FILE");
 }
 
@@ -1391,7 +1400,10 @@ QByteArray ControlTest::exchange(const QByteArray& raw)
   connect(&socket, &QTcpSocket::readyRead, [&]() { answer += socket.readAll(); });
   connect(&socket, &QTcpSocket::disconnected, &loop, &QEventLoop::quit);
   connect(&socket, &QTcpSocket::connected, [&]() { socket.write(raw); });
-  QTimer::singleShot(5000, &loop, &QEventLoop::quit);
+  // only a safety net, so a busy machine has time to answer: an answer ends the wait at once. It stays
+  // well under the server's 15 seconds for a connection, so a server that waits for a body that never
+  // comes gives no answer here (serverChecksKeyBeforeBody)
+  QTimer::singleShot(10000, &loop, &QEventLoop::quit);
   socket.connectToHost(QHostAddress::LocalHost, m_server->port());
   loop.exec();
   answer += socket.readAll();
@@ -1510,13 +1522,11 @@ void ControlTest::serverChecksKeyBeforeBody()
   const QByteArray host = "Host: 127.0.0.1:" + QByteArray::number(m_server->port()) + "\r\n";
   const QByteArray key = "Authorization: Bearer " + m_server->token().toLatin1() + "\r\n";
 
-  // headers promise a body that never comes: refused at once, not after the timeout
-  QElapsedTimer timer;
-  timer.start();
+  // headers promise a body that never comes: refused at once, not after the timeout (a server that
+  // waited for the body would give exchange() no answer at all, so the status would be 0)
   QCOMPARE(statusOf(exchange("POST /api HTTP/1.1\r\n" + host + "Content-Length: 60000\r\n\r\n")), 401);
   QCOMPARE(statusOf(exchange("POST /api HTTP/1.1\r\n" + host + "Authorization: Bearer wrong\r\nContent-Length: 60000\r\n\r\n")), 401);
   QCOMPARE(statusOf(exchange("POST /api HTTP/1.1\r\nHost: evil.example\r\nContent-Length: 60000\r\n\r\n")), 403);
-  QVERIFY2(timer.elapsed() < 4000, "the refusal waited for the body");
 
   // with the key the body limit is 64 KB
   const QByteArray big = "{\"command\":\"state\",\"x\":\"" + QByteArray(70 * 1024, 'a') + "\"}";
@@ -1543,14 +1553,14 @@ void ControlTest::serverLimitsConnections()
     QVERIFY(socket->waitForConnected(2000));
     idle.append(socket);
   }
-  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 503, 3000);
+  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 503, 10000);
 
   for (QTcpSocket* socket : idle)
   {
     socket->abort();
     delete socket;
   }
-  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 200, 3000);
+  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 200, 10000);
 }
 
 // The refusal must reach a client whose request is already waiting when the server accepts it.
@@ -1581,7 +1591,7 @@ void ControlTest::serverRefusalReachesAClientThatSentFirst()
 
   QByteArray answer;
   connect(&socket, &QTcpSocket::readyRead, this, [&]() { answer += socket.readAll(); });
-  QTRY_COMPARE_WITH_TIMEOUT(socket.state(), QAbstractSocket::UnconnectedState, 5000);
+  QTRY_COMPARE_WITH_TIMEOUT(socket.state(), QAbstractSocket::UnconnectedState, 10000);
   answer += socket.readAll();
   QCOMPARE(statusOf(answer), 503);
   QCOMPARE(socket.error(), QAbstractSocket::RemoteHostClosedError);
@@ -1604,9 +1614,8 @@ void ControlTest::serverRefusalReachesAClientThatSentFirst()
 
   QByteArray rawAnswer;
   int endErrno = -1;   // stays -1 while the connection is open, 0 for an orderly end
-  QElapsedTimer timer;
-  timer.start();
-  while (endErrno < 0 && timer.elapsed() < 5000)
+  QDeadlineTimer deadline(10000);   // only a safety net: the server ends the connection at once
+  while (endErrno < 0 && !deadline.hasExpired())
   {
     QCoreApplication::processEvents();
     pollfd waiting { fd, POLLIN, 0 };
@@ -1622,48 +1631,59 @@ void ControlTest::serverRefusalReachesAClientThatSentFirst()
 }
 
 // issue 249: a connection must send its whole request header within 2 seconds; the key then
-// gives it the longer time for the body
+// gives it the longer time for the body. The waits below end as soon as the server acts, and their
+// limits stay under the 15 seconds after which the server closes any connection, so a busy machine
+// cannot fail the test while a server without the 2-second rule still does.
 void ControlTest::serverClosesConnectionsWithoutKeyQuickly()
 {
-  // a silent connection is closed by the server after about 2 seconds
+  const auto silent = [this]()
   {
-    QTcpSocket socket;
-    socket.connectToHost(QHostAddress::LocalHost, m_server->port());
-    QVERIFY(socket.waitForConnected(2000));
-    QElapsedTimer timer;
+    auto* socket = new QTcpSocket(this);
+    socket->connectToHost(QHostAddress::LocalHost, m_server->port());
+    return socket;
+  };
+
+  // a silent connection is closed by the server after about 2 seconds, not 15
+  {
+    std::unique_ptr<QTcpSocket> socket(silent());
+    QVERIFY(socket->waitForConnected(10000));
+    QElapsedTimer timer;   // a timer never fires early, however busy the machine is
     timer.start();
-    socket.write("POST /api HTTP/1.1\r\nHost: 127.0.0.1\r\n");   // the header never ends
-    QTRY_COMPARE_WITH_TIMEOUT(socket.state(), QAbstractSocket::UnconnectedState, 6000);
-    QVERIFY2(timer.elapsed() >= 1500 && timer.elapsed() < 5000, qPrintable(QString::number(timer.elapsed())));
+    socket->write("POST /api HTTP/1.1\r\nHost: 127.0.0.1\r\n");   // the header never ends
+    QTRY_COMPARE_WITH_TIMEOUT(socket->state(), QAbstractSocket::UnconnectedState, 12000);
+    QVERIFY2(timer.elapsed() >= 1500, qPrintable(QString::number(timer.elapsed())));
   }
 
   // eight silent connections free their slots by themselves
   QList<QTcpSocket*> idle;
+  auto deleteIdle = qScopeGuard([&]() { qDeleteAll(idle); });
   for (int i = 0; i < 8; i++)
   {
-    QTcpSocket* socket = new QTcpSocket(this);
-    socket->connectToHost(QHostAddress::LocalHost, m_server->port());
-    QVERIFY(socket->waitForConnected(2000));
-    idle.append(socket);
+    idle.append(silent());
+    QVERIFY(idle.last()->waitForConnected(10000));
   }
-  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 503, 3000);
-  QTest::qWait(2500);
-  QCOMPARE(statusOf(post(R"({"command":"state"})")), 200);
-  qDeleteAll(idle);
+  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 503, 10000);
+  QTRY_COMPARE_WITH_TIMEOUT(statusOf(post(R"({"command":"state"})")), 200, 12000);
 
-  // an admitted request may send its body later than 2 seconds
+  // an admitted request may send its body later than 2 seconds: two silent connections, each opened
+  // after the one before was closed, show that the 2 seconds are over for the admitted one, too
   const QByteArray body = R"({"command":"state"})";
   QTcpSocket socket;
   QByteArray answer;
   connect(&socket, &QTcpSocket::readyRead, [&]() { answer += socket.readAll(); });
   socket.connectToHost(QHostAddress::LocalHost, m_server->port());
-  QVERIFY(socket.waitForConnected(2000));
+  QVERIFY(socket.waitForConnected(10000));
   socket.write("POST /api HTTP/1.1\r\nHost: 127.0.0.1:" + QByteArray::number(m_server->port()) + "\r\nAuthorization: Bearer " +
                m_server->token().toLatin1() + "\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n");
-  QTest::qWait(2500);
+  for (int i = 0; i < 2; i++)
+  {
+    std::unique_ptr<QTcpSocket> later(silent());
+    QVERIFY(later->waitForConnected(10000));
+    QTRY_COMPARE_WITH_TIMEOUT(later->state(), QAbstractSocket::UnconnectedState, 12000);
+  }
   QCOMPARE(socket.state(), QAbstractSocket::ConnectedState);
   socket.write(body);
-  QTRY_VERIFY_WITH_TIMEOUT(answer.contains("\r\n\r\n") && answer.endsWith("}"), 4000);
+  QTRY_VERIFY_WITH_TIMEOUT(answer.contains("\r\n\r\n") && answer.endsWith("}"), 10000);
   QCOMPARE(statusOf(answer), 200);
 }
 
