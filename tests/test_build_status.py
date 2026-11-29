@@ -120,20 +120,20 @@ class Tests(unittest.TestCase):
         import re
         import tempfile
         docs = os.path.join(HERE, "..", "docs")
-        for name in ["index.html"] + b.EXTRA_FILES:
+        for name in b.FRONT_PAGES + b.EXTRA_FILES:
             self.assertTrue(os.path.exists(os.path.join(docs, name)), name)
         def read(name):
             with open(os.path.join(docs, name), encoding="utf-8") as f:
                 return f.read()
         for name in ["index.html", "download.html", "privacy.html"]:
             page = read(name)
-            # download and privacy: five languages, each with the footer links to the policy pages;
-            # the front page is English for now (the shorter page home.html has the other languages)
+            # download and privacy: six languages, each with the footer links to the policy pages;
+            # the front page has one file per language (index.no.html and so on)
             if name == "index.html":
                 self.assertIn('href="privacy.html#en"', page)
-                self.assertIn('href="home.html#no"', page)
+                self.assertIn('href="index.no.html"', page)
             else:
-                self.assertEqual(len(re.findall(r"<article id=", page)), 5, name)
+                self.assertEqual(len(re.findall(r"<article id=", page)), 6, name)
                 self.assertEqual(page.count("privacy.html#") >= 5, True, name)
             # nothing is loaded from another site
             self.assertIsNone(re.search(r'(src|href)="https?://(?!github\.com/pingledingle-tech|docs\.github\.com|huggingface)[^"]*"[^>]*rel="stylesheet"', page))
@@ -150,7 +150,7 @@ class Tests(unittest.TestCase):
             finally:
                 b.fetch = old
                 b.fetch_build = old_build
-            for name in ["index.html"] + b.EXTRA_FILES:
+            for name in b.FRONT_PAGES + b.EXTRA_FILES:
                 self.assertTrue(os.path.exists(os.path.join(out, name)), name)
 
 if __name__ == "__main__":

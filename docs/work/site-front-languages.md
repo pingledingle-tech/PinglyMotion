@@ -1,6 +1,6 @@
 Branch: site/front-languages
-Status: active
-Pull request: pending
+Status: done
+Pull request: #613
 Files:
 - docs/index*.html
 - docs/download.html

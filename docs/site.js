@@ -1,9 +1,10 @@
 // Language picker and light/dark switch for every page of the website.
 // Texts that change per page come from the JSON block with id "i18n" in the page.
-// The front page has no language texts (English only, for now): then only the theme switch is set up.
+// The front page has one file per language (index.html, index.no.html, ...; tools/site/build_front.py) and no
+// language texts here: then only the theme switch is set up.
 (function(){
 var J=document.getElementById("i18n");
-var M=J?JSON.parse(J.textContent):null,L=["en","no","de","pl","nl"];
+var M=J?JSON.parse(J.textContent):null,L=["en","no","de","pl","nl","ja"];
 function ok(c){return L.indexOf(c)>=0;}
 function pick(){
   var h=location.hash.slice(1);if(ok(h))return h;
