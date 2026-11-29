@@ -7,6 +7,7 @@ Files:
 - src/scriptlabcontroller.cpp
 - src/animationview.cpp
 - tests/tst_labchains.cpp
+- tests/scriptlabbeginner/tst_scriptlabbeginner.cpp
 - docs/SCRIPT_LAB.md
 - docs/testing/next-beta.md
 - docs/packages/WP-07-script-lab-tools.md
