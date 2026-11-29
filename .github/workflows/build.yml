@@ -158,7 +158,10 @@ jobs:
           ccache --zero-stats
           # PINGLYMOTION_LUA=ON builds the Lua engine trial and its test (cmake/slua.cmake); the program itself does not use it
           # Ninja instead of MinGW Makefiles; the compilers are named so that CMake never picks a Visual Studio one from the runner's PATH
-          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=${{ github.run_number }} "-DPINGLYMOTION_BUILD_SOURCE=$BUILD_SOURCE" "-DPINGLYMOTION_COMMIT=$BUILD_COMMIT" -DPINGLYMOTION_TESTS=ON -DPINGLYMOTION_LUA=ON
+          # every test runs through tools/ci/test_output.py, which keeps what it printed in build/test-output even when
+          # the output does not reach ctest (a crash on Windows); CMake 3.29 or newer (CMAKE_TEST_LAUNCHER)
+          root="$(cygpath -m "$PWD")"
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=${{ github.run_number }} "-DPINGLYMOTION_BUILD_SOURCE=$BUILD_SOURCE" "-DPINGLYMOTION_COMMIT=$BUILD_COMMIT" -DPINGLYMOTION_TESTS=ON -DPINGLYMOTION_LUA=ON "-DCMAKE_TEST_LAUNCHER=python;$root/tools/ci/test_output.py;$root/build/test-output"
           # no -j: Ninja runs as many jobs as the runner has CPUs plus two (4 CPUs, 16 GB RAM)
           cmake --build build
           ccache --show-stats
@@ -181,10 +184,18 @@ jobs:
           QT_QPA_FONTDIR: 'C:\Windows\Fonts'
         run: |
           export PATH="$IQTA_TOOLS/mingw1310_64/bin:$PATH"
-          # a failed test is run again with its Qt Test output written to a file, so the log shows why
+          # a failed test: what it printed in this run (kept in build/test-output), then the test run again
+          # with its Qt Test output written to a file, so the log shows why
           # -j 4: four tests at once on the 4 CPUs; tests that share a user file never run together
           # (RESOURCE_LOCK, cmake/test_locks.cmake)
           ctest --test-dir build --output-on-failure -j 4 || { python tools/ci/rerun_failed_tests.py build; exit 1; }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        # the kept output of every test (tools/ci/test_output.py), when a test failed
+        if: failure()
+        with:
+          name: PinglyMotion-windows-test-output
+          path: build/test-output
+          if-no-files-found: ignore
       - name: Package
         shell: bash
         run: |
@@ -318,6 +329,8 @@ jobs:
         run: python3 tests/test_update_manifest_tool.py
       - name: Auto-merge decides only on green required checks
         run: python3 tests/test_ci_auto_merge.py
+      - name: The Windows test launcher keeps every test's output
+        run: python3 tests/test_test_output.py
       - name: Combined test build script refuses foreign pull requests (issue 245)
         run: python3 tests/test_update_combined.py
       - name: Generated SMPL 22 test skeletons are up to date (issue 18)
