@@ -1,6 +1,6 @@
 Branch: docs/security-reviews-summary
 Status: active
-Pull request: pending
+Pull request: #614
 Files:
 - docs/SECURITY_REVIEWS.md
 - SECURITY.md
