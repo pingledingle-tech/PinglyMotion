@@ -97,6 +97,8 @@ SET (PINGLYMOTION_SHARED_SRC
               avatarprofile.cpp
               bodymeasure.cpp
               controlapibody.cpp
+              controlapihand.cpp
+              handaxes.cpp
               retarget.cpp
               retargetdialog.cpp
               retargetmapping.cpp

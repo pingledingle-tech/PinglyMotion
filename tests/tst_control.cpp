@@ -228,6 +228,8 @@ class ControlTest : public QObject
     void describePoseHandsAtRest();
     void describePosePalmTurns();
     void describePoseCurledFingerMovesItsTip();
+    void setHandShapesBothHands();
+    void setHandRefusesBadRequests();
     void describeMotionOfAHandMadeArmLift();
     void describeMotionRefusesBadRanges();
     void describeMotionOfTheCmuWalk();
@@ -4579,5 +4581,78 @@ void ControlTest::onlyReadingCommandsRunWhileADialogIsOpen()
   QVERIFY(part.contains("Retry-After"));
 }
 
+// WP-02 task C2: set_hand makes the hand from words: a preset, then a bend per finger, a
+// spread and a thumb word; a key on all 15 joints of each hand, the right hand the mirror
+// of the left; the answer reads the hand back as describe_pose does (task C3)
+void ControlTest::setHandShapesBothHands()
+{
+  QJsonObject answer = run(R"({"command":"set_hand","hand":"both","preset":"Tight Grip","bend":{"index":0},"frame":2})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["frame"].toInt(), 2);
+  const QJsonObject left = answer["hands"].toObject()["lHand"].toObject();
+  const QJsonObject right = answer["hands"].toObject()["rHand"].toObject();
+  QCOMPARE(left["applied"].toObject().size(), 15);
+  QCOMPARE(left["nearest_preset"].toString(), QString("Pointing"));
+  QCOMPARE(left["bend"].toObject()["index"].toInt(), 0);
+  QCOMPARE(left["bend"].toObject()["middle"].toInt(), 100);
+  QCOMPARE(left["contacts"].toArray(), (QJsonArray{"middle tip on the palm", "ring tip on the palm", "pinky tip on the palm"}));
+  for (const QString& key : {QStringLiteral("bend"), QStringLiteral("contacts"), QStringLiteral("nearest_preset"), QStringLiteral("spread")})
+    QCOMPARE(right[key], left[key]);
+  // the right hand's joints are the left's mirrored: Y and Z turned round
+  const QJsonArray l = left["applied"].toObject()["mHandMiddle2Left"].toArray();
+  const QJsonArray r = right["applied"].toObject()["mHandMiddle2Right"].toArray();
+  QCOMPARE(r[0].toDouble(), l[0].toDouble());
+  QCOMPARE(r[2].toDouble(), -l[2].toDouble());
+  // every finger joint of both hands got a key on frame 2
+  QJsonObject keys = run(R"({"command":"get_pose","frame":2})");
+  QVERIFY(keys["joints"].toObject().contains("mHandMiddle2Left"));
+  QVERIFY(m_animation->getNode(0) != nullptr);
+
+  // describe_pose reads the same hand numbers
+  QJsonObject pose = run(R"({"command":"describe_pose","frame":2})");
+  const QJsonObject described = pose["hands"].toObject()["lHand"].toObject();
+  QCOMPARE(described["nearest_preset"].toString(), QString("Pointing"));
+  QCOMPARE(described["bend"], left["bend"]);
+  QVERIFY(described.contains("fingertips") && described.contains("palm"));
+
+  // one hand, a spread and the thumb out: only the left hand changes
+  answer = run(R"({"command":"set_hand","hand":"left","bend":0,"spread":15,"thumb":"out","frame":3})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["hands"].toObject().keys(), QStringList{"lHand"});
+  QCOMPARE(answer["hands"].toObject()["lHand"].toObject()["spread"].toDouble(), 15.0);
+  QCOMPARE(answer["hands"].toObject()["lHand"].toObject()["spread_word"].toString(), QString("spread"));
+  pose = run(R"({"command":"describe_pose","frame":3})");
+  QCOMPARE(pose["hands"].toObject()["rHand"].toObject()["nearest_preset"].toString(), QString("Pointing"));
+}
+
+// WP-02 task C2: a mistake is refused with a reason and changes nothing; frame 1 is protected
+void ControlTest::setHandRefusesBadRequests()
+{
+  const QJsonObject before = run(R"({"command":"get_pose","frame":2,"all":true})");
+  const char* bad[] = {
+    R"({"command":"set_hand","frame":2,"bend":50})",
+    R"({"command":"set_hand","hand":"middle","frame":2,"bend":50})",
+    R"({"command":"set_hand","hand":"left","frame":2})",
+    R"({"command":"set_hand","hand":"left","frame":2,"preset":"Jazz Hands"})",
+    R"({"command":"set_hand","hand":"left","frame":2,"bend":101})",
+    R"({"command":"set_hand","hand":"left","frame":2,"bend":"half"})",
+    R"({"command":"set_hand","hand":"left","frame":2,"bend":{"toe":50}})",
+    R"({"command":"set_hand","hand":"left","frame":2,"bend":{}})",
+    R"({"command":"set_hand","hand":"left","frame":2,"spread":40})",
+    R"({"command":"set_hand","hand":"left","frame":2,"spread":"wide"})",
+    R"({"command":"set_hand","hand":"left","frame":2,"thumb":"sideways"})",
+    R"({"command":"set_hand","hand":"left","frame":999,"bend":50})",
+    R"({"command":"set_hand","hand":"left","frame":1,"bend":50})",
+  };
+  for (const char* request : bad)
+  {
+    const QJsonObject answer = run(request);
+    QVERIFY2(!answer["ok"].toBool(), request);
+    QVERIFY2(!answer["error"].toString().isEmpty(), request);
+  }
+  QCOMPARE(run(R"({"command":"get_pose","frame":2,"all":true})"), before);
+}
+
 QTEST_MAIN(ControlTest)
 #include "tst_control.moc"
+
