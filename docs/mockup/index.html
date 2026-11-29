@@ -146,7 +146,7 @@ kbd { font-family:ui-monospace, monospace; font-size:var(--caption); border:var(
 .mtitle { height:var(--h-default); padding:0 var(--s); border:var(--bw) solid transparent; border-radius:var(--r-control);
   background:transparent; color:var(--text); font:inherit; cursor:pointer; }
 .mtitle:hover, .mtitle[aria-expanded="true"] { background:var(--surface_raised); }
-.menu { position:absolute; top:calc(100% + 2px); left:0; min-width:270px; z-index:50; display:none;
+.menu { position:absolute; top:calc(100% + 2px); left:0; min-width:270px; z-index:50; display:none; max-height:calc(100vh - 64px); overflow-y:auto;
   background:var(--surface); border:var(--bw) solid var(--border); border-radius:var(--r-panel); padding:var(--xs); }
 .menu.open { display:block; }
 .menu [role="menuitem"], .menu [role="menuitemcheckbox"], .menu [role="menuitemradio"] {
@@ -446,7 +446,7 @@ kbd { font-family:ui-monospace, monospace; font-size:var(--caption); border:var(
 .lab .body { overflow-x:hidden; }
 .grid2 { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:var(--s); align-items:center; }
 
-/* ---- Library panel (roadmap item 6) and two figures (Expert mode): drawn in the mockup, not built yet ---- */
+/* ---- Library panel and two figures (Expert mode), as built ---- */
 #library { container-type:inline-size; }
 body[data-layout="narrow"] .dock > .panel:not(.floating) { flex:none; } /* one column: each docked panel as tall as its content, so two never overlap */
 .docktabs .tab { flex:1 1 auto; min-width:fit-content; white-space:nowrap; } /* four tabs in a narrow column wrap to a second row instead of cutting words */
@@ -741,11 +741,20 @@ tr.m2bad td:first-child { color:var(--danger); font-weight:700; }
     <li role="none"><button class="mtitle" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="file">File</button>
       <div class="menu" role="menu" id="m-file" aria-label="File">
         <button role="menuitem" data-cmd="new"><svg class="i" data-i="file-plus"></svg><span class="grow">New animation</span><kbd>Ctrl+N</kbd></button>
-        <button role="menuitem" data-cmd="open"><svg class="i" data-i="folder-open"></svg><span class="grow">Open the dance example</span><kbd>Ctrl+O</kbd></button>
-        <button role="menuitem" data-cmd="save"><svg class="i" data-i="save"></svg><span class="grow">Save</span><kbd>Ctrl+S</kbd></button>
+        <button role="menuitem" data-cmd="open"><svg class="i" data-i="folder-open"></svg><span class="grow">Open...</span><kbd>Ctrl+O</kbd></button>
+        <button role="menuitem" data-cmd="openfolder"><svg class="i" data-i="folder"></svg><span class="grow">Open folder in Script Lab...</span></button>
+        <button role="menuitem" data-cmd="importanim"><svg class="i" data-i="import"></svg><span class="grow">Import Second Life .anim...</span></button>
+        <button role="menuitem" data-cmd="importbvh"><span class="chk"></span><span class="grow">Import BVH from another skeleton...</span></button>
+        <button role="menuitem" data-cmd="importgltf"><span class="chk"></span><span class="grow">Import glTF animation...</span></button>
+        <hr><button role="menuitem" data-cmd="save"><svg class="i" data-i="save"></svg><span class="grow">Save</span><kbd>Ctrl+S</kbd></button>
+        <button role="menuitem" data-cmd="saveas"><span class="chk"></span><span class="grow">Save as...</span><kbd>Ctrl+A</kbd></button>
+        <button role="menuitem" data-cmd="exportbvh"><span class="chk"></span><span class="grow">Export BVH</span></button>
         <button role="menuitem" data-cmd="export"><svg class="i" data-i="upload"></svg><span class="grow">Export for Second Life...</span><kbd>Ctrl+Shift+E</kbd></button>
         <button role="menuitem" class="figx" data-cmd="addfig" data-p="P5"><svg class="i" data-i="user-plus"></svg><span class="grow">Add a second figure...</span></button>
+        <hr><button role="menuitem" data-cmd="openprops"><svg class="i" data-i="package"></svg><span class="grow">Open props...</span></button>
+        <button role="menuitem" data-cmd="saveprops"><span class="chk"></span><span class="grow">Save props...</span></button>
         <hr><button role="menuitem" data-cmd="close"><svg class="i" data-i="x"></svg><span class="grow">Close animation</span><kbd>Ctrl+W</kbd></button>
+        <button role="menuitem" data-cmd="exit"><span class="chk"></span><span class="grow">Exit</span><kbd>Ctrl+Q</kbd></button>
       </div></li>
     <li role="none"><button class="mtitle" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="edit">Edit</button>
       <div class="menu" role="menu" id="m-edit" aria-label="Edit">
@@ -753,6 +762,10 @@ tr.m2bad td:first-child { color:var(--danger); font-weight:700; }
         <button role="menuitem" data-cmd="redo"><svg class="i" data-i="redo-2"></svg><span class="grow">Redo</span><kbd>Ctrl+Shift+Z</kbd></button>
         <hr><button role="menuitem" data-cmd="setkey"><svg class="i" data-i="diamond-plus"></svg><span class="grow">Set key</span><kbd>K</kbd></button>
         <button role="menuitem" data-cmd="pastemirror"><svg class="i" data-i="flip-horizontal-2"></svg><span class="grow">Paste mirrored</span><kbd>Ctrl+Shift+V</kbd></button>
+        <hr><button role="menuitem" data-cmd="cut"><span class="chk"></span><span class="grow">Cut</span><kbd>Ctrl+X</kbd></button>
+        <button role="menuitem" data-cmd="copy"><span class="chk"></span><span class="grow">Copy</span><kbd>Ctrl+C</kbd></button>
+        <button role="menuitem" data-cmd="paste"><span class="chk"></span><span class="grow">Paste</span><kbd>Ctrl+V</kbd></button>
+        <hr><button role="menuitemcheckbox" data-cmd="lockfirst" aria-checked="false"><span class="chk"></span><span class="grow">Lock the first frame</span></button>
       </div></li>
     <li role="none"><button class="mtitle" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="view">View</button>
       <div class="menu" role="menu" id="m-view" aria-label="View">
@@ -761,6 +774,17 @@ tr.m2bad td:first-child { color:var(--danger); font-weight:700; }
         <button role="menuitem" data-cmd="vside"><span class="chk"></span><span class="grow">Side</span><kbd>Numpad 3</kbd></button>
         <button role="menuitem" data-cmd="vtop"><span class="chk"></span><span class="grow">Top</span><kbd>Numpad 7</kbd></button>
         <button role="menuitem" data-cmd="home"><svg class="i" data-i="house"></svg><span class="grow">Home view</span><kbd>0</kbd></button>
+        <hr><div class="mh" role="presentation">Show</div>
+        <button role="menuitemcheckbox" data-cmd="viewshow" data-part="floor" aria-checked="true"><span class="chk"></span><span class="grow">Floor grid</span></button>
+        <button role="menuitemcheckbox" data-cmd="viewshow" data-part="rings" aria-checked="true"><span class="chk"></span><span class="grow">Rotation rings</span></button>
+        <button role="menuitemcheckbox" data-cmd="viewshow" data-part="joints" aria-checked="true"><span class="chk"></span><span class="grow">Joint dots</span></button>
+        <button role="menuitemcheckbox" data-cmd="viewshow" data-part="names" aria-checked="true"><span class="chk"></span><span class="grow">Tool names in the view toolbar</span></button>
+        <button role="menuitemcheckbox" data-cmd="clickbend" aria-checked="true"><span class="chk"></span><span class="grow">Click and bend on the figure</span><kbd>B</kbd></button>
+        <button role="menuitem" data-cmd="viewsub" data-sub="groups" aria-haspopup="true"><span class="chk"></span><span class="grow">Joint groups</span><svg class="i chev" data-i="chevron-right"></svg></button>
+        <button role="menuitem" data-cmd="viewsub" data-sub="body" aria-haspopup="true"><span class="chk"></span><span class="grow">Body</span><svg class="i chev" data-i="chevron-right"></svg></button>
+        <button role="menuitem" data-cmd="lighting"><svg class="i" data-i="sun"></svg><span class="grow">Lighting...</span></button>
+        <button role="menuitemcheckbox" data-cmd="fog" aria-checked="false"><span class="chk"></span><span class="grow">Fog</span></button>
+        <button role="menuitem" data-cmd="viewsub" data-sub="floor" aria-haspopup="true"><span class="chk"></span><span class="grow">Floor transparency</span><svg class="i chev" data-i="chevron-right"></svg></button>
         <hr><div class="mh" role="presentation">Panels</div>
         <button role="menuitemcheckbox" data-cmd="paneltoggle" data-panel="joints" aria-checked="true"><span class="chk"></span><span class="grow">Joints</span></button>
         <button role="menuitemcheckbox" data-cmd="paneltoggle" data-panel="selected" aria-checked="true"><span class="chk"></span><span class="grow">Selected joint</span></button>
@@ -781,10 +805,15 @@ tr.m2bad td:first-child { color:var(--danger); font-weight:700; }
       <div class="menu" role="menu" id="m-help" aria-label="Help">
         <button role="menuitem" data-cmd="setup"><svg class="i" data-i="settings"></svg><span class="grow">Setup: beginner or experienced, mouse and keys...</span></button>
         <button role="menuitem" data-cmd="firstrun"><svg class="i" data-i="lightbulb"></svg><span class="grow">Show the welcome card again</span></button>
+        <button role="menuitem" data-cmd="labsteps"><svg class="i" data-i="flask-conical"></svg><span class="grow">Script Lab steps</span></button>
         <button role="menuitemcheckbox" data-cmd="hints" aria-checked="true"><span class="chk"></span><span class="grow">Show hints</span><kbd>Shift+H</kbd></button>
         <hr><button role="menuitem" data-cmd="keys"><svg class="i" data-i="keyboard"></svg><span class="grow">Keys and mouse</span><kbd>?</kbd></button>
         <button role="menuitem" data-cmd="camera"><svg class="i" data-i="video"></svg><span class="grow">Camera and keys...</span></button>
         <button role="menuitem" data-cmd="charter"><svg class="i" data-i="list-checks"></svg><span class="grow">Show charter principles</span><kbd>C</kbd></button>
+        <hr><button role="menuitem" data-cmd="whatsnew"><svg class="i" data-i="sparkles"></svg><span class="grow">What's new...</span></button>
+        <button role="menuitem" data-cmd="openlog"><svg class="i" data-i="notebook-text"></svg><span class="grow">Open log</span></button>
+        <button role="menuitem" data-cmd="clearlog"><span class="chk"></span><span class="grow">Clear log</span></button>
+        <button role="menuitem" data-cmd="about"><svg class="i" data-i="info"></svg><span class="grow">About...</span></button>
       </div></li>
   </ul></nav>
   <div class="m2work" role="toolbar" aria-label="Work side and helper" data-p="P3 P6 P8 P10">
@@ -1080,6 +1109,7 @@ tr.m2bad td:first-child { color:var(--danger); font-weight:700; }
   <div class="body"><p class="cap" style="margin:0">Yellow dashed boxes mark where each principle shows in this mockup. From docs/DESIGN_CHARTER.md.</p><dl id="legendList"></dl></div>
 </section>
 
+<script src="library.js"></script>
 <script>
 "use strict";
 const ICONS = {"play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","square":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","step-back":"<path d=\"M13.971 4.285A2 2 0 0 1 17 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z\"/><path d=\"M21 20V4\"/>","step-forward":"<path d=\"M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z\"/><path d=\"M3 4v16\"/>","repeat":"<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","folder-open":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>","save":"<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","redo-2":"<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>","upload":"<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","diamond":"<path d=\"M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z\"/>","diamond-plus":"<path d=\"M12 8v8\"/><path d=\"M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41L13.7 2.71a2.41 2.41 0 0 0-3.41 0z\"/><path d=\"M8 12h8\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","keyboard":"<path d=\"M10 8h.01\"/><path d=\"M12 12h.01\"/><path d=\"M14 8h.01\"/><path d=\"M16 12h.01\"/><path d=\"M18 8h.01\"/><path d=\"M6 8h.01\"/><path d=\"M7 16h10\"/><path d=\"M8 12h.01\"/><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/>","video":"<path d=\"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5\"/><rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\"/>","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/> <circle cx=\"12\" cy=\"12\" r=\"3\"/>","circle-help":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5\"/><path d=\"M12 17h.01\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","rotate-3d":"<path d=\"M16.466 7.5C15.643 4.237 13.952 2 12 2 9.239 2 7 6.477 7 12s2.239 10 5 10c.342 0 .677-.069 1-.2\"/> <path d=\"m15.194 13.707 3.814 1.86-1.86 3.814\"/> <path d=\"M19 15.57c-1.804.885-4.274 1.43-7 1.43-5.523 0-10-2.239-10-5s4.477-5 10-5c4.838 0 8.873 1.718 9.8 4\"/>","move-3d":"<path d=\"M5 3v16h16\"/><path d=\"m5 19 6-6\"/><path d=\"m2 6 3-3 3 3\"/><path d=\"m18 16 3 3-3 3\"/>","flip-horizontal-2":"<path d=\"M10 12H8\"/><path d=\"M16 12h-2\"/><path d=\"M22 12h-2\"/><path d=\"M4 12H2\"/><path d=\"M7.298 20.288A1 1 0 0 0 8 22h8a1 1 0 0 0 .703-1.712l-3.991-3.99a1 1 0 0 0-1.424-.001z\"/><path d=\"M7.298 3.712A1 1 0 0 1 8 2h8a1 1 0 0 1 .703 1.712l-3.991 3.99a1 1 0 0 1-1.424.001z\"/>","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>","hand":"<path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\"/> <path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\"/> <path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\"/> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>","smile":"<path d=\"M15 10V9\"/><path d=\"M16.472 15a6 6 0 01-8.943 0\"/><path d=\"M9 10V9\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","shapes":"<path d=\"M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"3.5\"/>","bot":"<path d=\"M12 8V4H8\"/><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\"/><path d=\"M2 14h2\"/><path d=\"M20 14h2\"/><path d=\"M15 13v2\"/><path d=\"M9 13v2\"/>","link":"<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>","file-plus":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M9 15h6\"/><path d=\"M12 18v-6\"/>","circle-alert":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","footprints":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","flask-conical":"<path d=\"M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2\"/> <path d=\"M8.5 2h7\"/> <path d=\"M7 16h10\"/>","square-arrow-out-up-right":"<path d=\"M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6\"/> <path d=\"m21 3-9 9\"/> <path d=\"M15 3h6v6\"/>","square-arrow-down-left":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"m16 8-8 8\"/> <path d=\"M16 16H8V8\"/>","mouse-pointer-2":"<path d=\"M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z\"/>","orbit":"<circle cx=\"12\" cy=\"12\" r=\"3\"/> <circle cx=\"19\" cy=\"5\" r=\"2\"/> <circle cx=\"5\" cy=\"19\" r=\"2\"/> <path d=\"M10.4 21.9a10 10 0 0 0 9.941-15.416\"/> <path d=\"M13.5 2.1a10 10 0 0 0-9.841 15.416\"/>","zoom-in":"<circle cx=\"11\" cy=\"11\" r=\"8\"/> <line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/> <line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/> <line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","scan":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/>","maximize":"<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/> <path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/> <path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/> <path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","grid-3x3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M3 9h18\"/> <path d=\"M3 15h18\"/> <path d=\"M9 3v18\"/> <path d=\"M15 3v18\"/>","layout-template":"<rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/> <rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/> <rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"/>","chevrons-left":"<path d=\"m11 17-5-5 5-5\"/> <path d=\"m18 17-5-5 5-5\"/>","chevrons-right":"<path d=\"m6 17 5-5-5-5\"/> <path d=\"m13 17 5-5-5-5\"/>","ban":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m4.9 4.9 14.2 14.2\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m9 12 2 2 4-4\"/>","terminal":"<polyline points=\"4 17 10 11 4 5\"/> <line x1=\"12\" x2=\"20\" y1=\"19\" y2=\"19\"/>","file-code":"<path d=\"M10 12.5 8 15l2 2.5\"/> <path d=\"m14 12.5 2 2.5-2 2.5\"/> <path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/> <path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z\"/>","message-square":"<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>","box":"<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/> <path d=\"m3.3 7 8.7 5 8.7-5\"/> <path d=\"M12 22V12\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","grip-vertical":"<circle cx=\"9\" cy=\"12\" r=\"1\"/> <circle cx=\"9\" cy=\"5\" r=\"1\"/> <circle cx=\"9\" cy=\"19\" r=\"1\"/> <circle cx=\"15\" cy=\"12\" r=\"1\"/> <circle cx=\"15\" cy=\"5\" r=\"1\"/> <circle cx=\"15\" cy=\"19\" r=\"1\"/>","move":"<path d=\"M12 2v20\"/> <path d=\"m15 19-3 3-3-3\"/> <path d=\"m19 9 3 3-3 3\"/> <path d=\"M2 12h20\"/> <path d=\"m5 9-3 3 3 3\"/> <path d=\"m9 5 3-3 3 3\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/> <path d=\"M21 3v5h-5\"/> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/> <path d=\"M8 16H3v5\"/>","notebook-text":"<path d=\"M2 6h4\"/> <path d=\"M2 10h4\"/> <path d=\"M2 14h4\"/> <path d=\"M2 18h4\"/> <rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/> <path d=\"M9.5 8h5\"/> <path d=\"M9.5 12H16\"/> <path d=\"M9.5 16H14\"/>","pointer":"<path d=\"M22 14a8 8 0 0 1-8 8\"/> <path d=\"M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2\"/> <path d=\"M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1\"/> <path d=\"M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10\"/> <path d=\"M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/> <path d=\"m21.854 2.147-10.94 10.939\"/>","axis-3d":"<path d=\"M4 4v16h16\"/> <path d=\"m4 20 7-7\"/>","settings-2":"<path d=\"M20 7h-9\"/> <path d=\"M14 17H5\"/> <circle cx=\"17\" cy=\"17\" r=\"3\"/> <circle cx=\"7\" cy=\"7\" r=\"3\"/>","package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/> <path d=\"M12 22V12\"/> <path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\"/> <path d=\"m7.5 4.27 9 5.15\"/>","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m15 9-6 6\"/> <path d=\"m9 9 6 6\"/>","list":"<path d=\"M3 12h.01\"/> <path d=\"M3 18h.01\"/> <path d=\"M3 6h.01\"/> <path d=\"M8 12h13\"/> <path d=\"M8 18h13\"/> <path d=\"M8 6h13\"/>","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/> <path d=\"M20 3v4\"/> <path d=\"M22 5h-4\"/> <path d=\"M4 17v2\"/> <path d=\"M5 18H3\"/>","palette":"<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/> <circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/> <circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/> <circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/> <path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>","panel-right-open":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M15 3v18\"/> <path d=\"m10 15-3-3 3-3\"/>","crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\"/> <line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\"/> <line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\"/> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\"/>"};
@@ -1446,7 +1476,7 @@ function renderJointList() {
   list.hidden = handsOn; $("#handsBody").hidden = !handsOn; if (handsOn) renderHands();
 }
 
-// ---------- Hands tab (UX phase M1, drawn in the mockup, not yet built) ----------
+// ---------- Hands tab (UX phase M1, as built) ----------
 const isFinger = id => /^[LR](Thumb|Index|Middle|Ring|Pinky)[123]$/.test(id);
 function mirrorVal(id, v) { return isFinger(id) ? v.map((x, i) => x * HAND_MIRROR[i] || 0) : [v[0], -v[1], -v[2]]; }
 function fingerIds(s) { const a = []; for (const [f] of FINGERS) for (const [n] of PARTS) a.push(s + f + n); return a; }
@@ -1768,119 +1798,10 @@ function labRun() { // a pretend run of cuffs.lsl after "save"
 }
 function renderLab() { renderLab2(); }
 
-// ---------- Library panel (roadmap item 6, issue 19: drawn in the mockup, not built yet) ----------
-// The 106 clips of library/index.json, copied from it on 23 Nov 2026: id, name, description, tags, source, frames, seconds, file.
-// All are 30 frames a second, 19 joints, on the Second Life skeleton (sl-classic).
-const LIB = [
-  ["cmu-07-04", "Slow walk", "A slow, relaxed walk forward.", ["walk", "slow", "calm"], "cmu", 114, 3.77, "cmu_07_04.bvh"],
-  ["cmu-07-12", "Brisk walk", "A quick, purposeful walk forward.", ["walk", "fast"], "cmu", 67, 2.2, "cmu_07_12.bvh"],
-  ["cmu-37-01", "Slow walk, long", "A slow walk that goes on for a few steps.", ["walk", "slow"], "cmu", 129, 4.27, "cmu_37_01.bvh"],
-  ["cmu-16-11", "Walk and veer left", "A walk that curves to the left.", ["walk", "turn"], "cmu", 135, 4.47, "cmu_16_11.bvh"],
-  ["cmu-16-30", "Walk, turn right", "A walk with a 90 degree turn to the right.", ["walk", "turn"], "cmu", 68, 2.23, "cmu_16_30.bvh"],
-  ["cmu-111-01", "Walk backwards", "Walks backwards.", ["walk", "backwards"], "cmu", 251, 8.33, "cmu_111_01.bvh"],
-  ["cmu-02-03", "Jog", "A short jog.", ["run"], "cmu", 45, 1.47, "cmu_02_03.bvh"],
-  ["cmu-16-08", "Jog and stop", "A jog that ends in a sudden stop.", ["run", "transition"], "cmu", 61, 2.0, "cmu_16_08.bvh"],
-  ["cmu-75-01", "Run and jump", "A run that ends in a jump.", ["run", "jump"], "cmu", 96, 3.17, "cmu_75_01.bvh"],
-  ["cmu-16-05", "Forward jump", "A standing jump forward.", ["jump"], "cmu", 75, 2.47, "cmu_16_05.bvh"],
-  ["cmu-118-01", "Jumps", "A few jumps in place.", ["jump"], "cmu", 180, 5.97, "cmu_118_01.bvh"],
-  ["cmu-05-03", "Ballet, sideways steps", "Sideways arabesque, a turn step, folding arms.", ["dance", "calm"], "cmu", 110, 3.63, "cmu_05_03.bvh"],
-  ["cmu-05-06", "Ballet, pirouettes", "A cartwheel-like start, pirouettes and a jete.", ["dance"], "cmu", 223, 7.4, "cmu_05_06.bvh"],
-  ["cmu-05-12", "Ballet, arms high", "Arms held high, a pointed foot, upper body rotation.", ["dance", "calm"], "cmu", 340, 11.3, "cmu_05_12.bvh"],
-  ["cmu-60-01", "Salsa", "Salsa dancing, eight seconds.", ["dance", "music"], "cmu", 241, 8.0, "cmu_60_01.bvh"],
-  ["cmu-10-01", "Kick a ball", "Walks up and kicks a soccer ball.", ["sport"], "cmu", 202, 6.7, "cmu_10_01.bvh"],
-  ["cmu-13-09", "Drink soda", "Lifts a can and drinks from it.", ["drink", "stand"], "cmu", 277, 9.2, "cmu_13_09.bvh"],
-  ["cmu-14-37", "Drink soda, short", "A shorter version of drinking from a can.", ["drink", "stand"], "cmu", 130, 4.3, "cmu_14_37.bvh"],
-  ["cmu-79-01", "Chop wood", "Swings an axe to chop wood.", ["tool", "work"], "cmu", 148, 4.9, "cmu_79_01.bvh"],
-  ["cmu-80-01", "Shake hands", "Reaches out and shakes hands with someone.", ["gesture"], "cmu", 214, 7.1, "cmu_80_01.bvh"],
-  ["cmu-77-01", "Look around", "Stands and looks around.", ["stand", "idle"], "cmu", 274, 9.1, "cmu_77_01.bvh"],
-  ["cmu-13-04", "Sit on a stool, chin in hand", "Sits down on a stepstool and rests the chin in the hand.", ["sit", "calm"], "cmu", 227, 7.53, "cmu_13_04.bvh"],
-  ["cmu-14-30", "Sit on a stool, ankle on knee", "Sits on a stepstool with one ankle on the other knee.", ["sit", "calm"], "cmu", 242, 8.03, "cmu_14_30.bvh"],
-  ["cmu-13-14", "Laugh", "Standing, laughing.", ["emote", "happy"], "cmu", 241, 8.0, "cmu_13_14.bvh"],
-  ["cmu-13-17", "Boxing", "Boxing moves: jabs and footwork.", ["fight"], "cmu", 241, 8.0, "cmu_13_17.bvh"],
-  ["cmu-13-27", "Direct traffic", "Waves and points like a traffic guard.", ["gesture", "wave"], "cmu", 242, 8.03, "cmu_13_27.bvh"],
-  ["cmu-18-08", "Explain with gestures", "Talks and explains with hand gestures.", ["talk", "gesture"], "cmu", 301, 10.0, "cmu_18_08.bvh"],
-  ["cmu-18-10", "Angry gestures", "An argument with angry hand gestures.", ["talk", "gesture", "angry"], "cmu", 301, 10.0, "cmu_18_10.bvh"],
-  ["cmu-13-01", "Sit on a high stool and get up", "Sits down on a high stool and stands up again.", ["sit", "transition"], "cmu", 242, 8.03, "cmu_13_01.bvh"],
-  ["cmu-14-29", "Sit on a stepstool, swing legs", "Sits on a stepstool, swings the legs and stands up.", ["sit", "transition"], "cmu", 212, 7.03, "cmu_14_29.bvh"],
-  ["cmu-15-10", "Sit on a high stool, second take", "Sits on a high stool and stands up again.", ["sit", "transition"], "cmu", 212, 7.03, "cmu_15_10.bvh"],
-  ["cmu-14-24", "Direct traffic, wave and point", "Waves and points like a traffic guard.", ["gesture", "wave"], "cmu", 242, 8.03, "cmu_14_24.bvh"],
-  ["cmu-17-01", "Walk, angry", "A walk with anger and frustration.", ["walk", "angry"], "cmu", 182, 6.03, "cmu_17_01.bvh"],
-  ["cmu-17-03", "Walk, stealthy", "A stealthy walk.", ["walk", "slow"], "cmu", 182, 6.03, "cmu_17_03.bvh"],
-  ["cmu-17-05", "Walk, hobbling", "A hobbling walk.", ["walk", "sad"], "cmu", 182, 6.03, "cmu_17_05.bvh"],
-  ["cmu-17-06", "Walk, jaunty", "A jaunty, cheerful walk.", ["walk", "happy"], "cmu", 182, 6.03, "cmu_17_06.bvh"],
-  ["cmu-17-08", "Walk, heavy build", "The walk of a muscular, heavyset person.", ["walk"], "cmu", 182, 6.03, "cmu_17_08.bvh"],
-  ["cmu-20-06", "March", "Soldiers march.", ["walk", "loop"], "cmu", 74, 2.43, "cmu_20_06.bvh"],
-  ["cmu-20-08", "Zombie march", "A stiff zombie march.", ["walk", "slow"], "cmu", 55, 1.8, "cmu_20_08.bvh"],
-  ["cmu-20-11", "High five and walk", "Reaches for a high five and walks on.", ["gesture", "walk", "happy"], "cmu", 59, 1.93, "cmu_20_11.bvh"],
-  ["cmu-55-02", "Lambada", "Lambada dancing, eight seconds.", ["dance", "music"], "cmu", 241, 8.0, "cmu_55_02.bvh"],
-  ["cmu-18-15", "Chicken dance", "The chicken dance, eight seconds.", ["dance", "happy"], "cmu", 241, 8.0, "cmu_18_15.bvh"],
-  ["cmu-05-02", "Dance, expressive arms", "Modern dance with expressive arms and a pirouette.", ["dance"], "cmu", 241, 8.0, "cmu_05_02.bvh"],
-  ["cmu-49-09", "Dance, arms high", "Modern dance with arms held high and a side arabesque.", ["dance", "calm"], "cmu", 241, 8.0, "cmu_49_09.bvh"],
-  ["cmu-13-29", "Jumping jacks and twists", "Jumping jacks and side twists.", ["sport", "fast"], "cmu", 241, 8.0, "cmu_13_29.bvh"],
-  ["cmu-26-09", "Bend and pick up", "Bends down and picks something up.", ["work", "transition"], "cmu", 186, 6.17, "cmu_26_09.bvh"],
-  ["m2m-sitting-enter", "Sit down", "Lowers into a chair.", ["sit", "transition"], "mesh2motion", 51, 1.67, "m2m_sitting-enter.bvh"],
-  ["m2m-sitting-exit", "Stand up from chair", "Gets up from a chair.", ["sit", "transition"], "mesh2motion", 41, 1.33, "m2m_sitting-exit.bvh"],
-  ["m2m-sitting-talking", "Sit and talk", "Seated, talking with small gestures.", ["sit", "talk"], "mesh2motion", 111, 3.67, "m2m_sitting-talking.bvh"],
-  ["m2m-sitting-writing", "Sit and write", "Seated, writing.", ["sit", "work"], "mesh2motion", 121, 4.0, "m2m_sitting-writing.bvh"],
-  ["m2m-sit-ground-idle", "Sit on the ground", "Sits on the ground, idle.", ["sit", "idle", "calm"], "mesh2motion", 91, 3.0, "m2m_sit-ground-idle.bvh"],
-  ["m2m-sit-ground-crying", "Sit on the ground, crying", "Sits on the ground and cries.", ["sit", "sad", "emote"], "mesh2motion", 76, 2.5, "m2m_sit-ground-crying.bvh"],
-  ["m2m-crouch-idle", "Crouch", "Crouching, idle.", ["crouch", "idle"], "mesh2motion", 111, 3.67, "m2m_crouch-idle.bvh"],
-  ["m2m-kneel", "Kneel", "Kneels down.", ["kneel"], "mesh2motion", 90, 2.97, "m2m_kneel.bvh"],
-  ["m2m-idle-foldarms", "Stand, arms folded", "Standing with folded arms.", ["stand", "idle"], "mesh2motion", 76, 2.5, "m2m_idle-foldarms.bvh"],
-  ["m2m-idle-listening", "Stand and listen", "Standing, listening.", ["stand", "idle", "talk"], "mesh2motion", 51, 1.67, "m2m_idle-listening.bvh"],
-  ["m2m-idle-talking", "Stand and talk", "Standing, talking with gestures.", ["stand", "talk", "gesture"], "mesh2motion", 111, 3.67, "m2m_idle-talking.bvh"],
-  ["m2m-idle-subtle", "Stand, subtle idle", "A quiet standing idle.", ["stand", "idle", "calm"], "mesh2motion", 78, 2.57, "m2m_idle-subtle.bvh"],
-  ["m2m-head-nod", "Nod", "A head nod.", ["gesture", "emote"], "mesh2motion", 26, 0.83, "m2m_head-nod.bvh"],
-  ["m2m-clapping", "Clap", "Clapping hands.", ["gesture", "happy"], "mesh2motion", 46, 1.5, "m2m_clapping.bvh"],
-  ["m2m-victory", "Victory", "A victory pose and cheer.", ["emote", "happy"], "mesh2motion", 57, 1.87, "m2m_victory.bvh"],
-  ["m2m-reject", "Reject", "A dismissive, rejecting gesture.", ["gesture", "emote"], "mesh2motion", 113, 3.73, "m2m_reject.bvh"],
-  ["m2m-confused", "Confused", "Looks confused.", ["emote"], "mesh2motion", 87, 2.87, "m2m_confused.bvh"],
-  ["m2m-angry", "Angry", "An angry outburst.", ["emote", "angry"], "mesh2motion", 25, 0.8, "m2m_angry.bvh"],
-  ["m2m-meditate", "Meditate", "Meditating.", ["sit", "calm"], "mesh2motion", 44, 1.43, "m2m_meditate.bvh"],
-  ["m2m-pray", "Pray", "Praying.", ["kneel", "calm"], "mesh2motion", 121, 4.0, "m2m_pray.bvh"],
-  ["m2m-dance-arm-pump", "Dance, arm pump", "A dance with pumping arms.", ["dance", "happy"], "mesh2motion", 61, 2.0, "m2m_dance-arm-pump.bvh"],
-  ["m2m-dance-body-roll", "Dance, body roll", "A dance with a body roll.", ["dance"], "mesh2motion", 194, 6.43, "m2m_dance-body-roll.bvh"],
-  ["m2m-dance-charleston", "Dance, Charleston", "The Charleston.", ["dance"], "mesh2motion", 70, 2.3, "m2m_dance-charleston.bvh"],
-  ["m2m-dance-reach-hip", "Dance, reach and hip", "A dance reaching out, hand on hip.", ["dance"], "mesh2motion", 77, 2.53, "m2m_dance-reach-hip.bvh"],
-  ["m2m-walk-happy", "Walk, happy", "A cheerful walk, on the spot.", ["walk", "happy", "loop"], "mesh2motion", 33, 1.07, "m2m_walk-happy.bvh"],
-  ["m2m-walk-relaxed", "Walk, relaxed", "A relaxed walk, on the spot.", ["walk", "calm", "loop"], "mesh2motion", 43, 1.4, "m2m_walk-relaxed.bvh"],
-  ["m2m-walk-female", "Walk, female", "A walk with a female gait, on the spot.", ["walk", "loop"], "mesh2motion", 42, 1.37, "m2m_walk-female.bvh"],
-  ["m2m-sitting-idle", "Sit, idle", "Seated, idle.", ["sit", "idle", "calm"], "mesh2motion", 63, 2.07, "m2m_sitting-idle.bvh"],
-  ["m2m-greeting", "Greeting", "A greeting with a wave.", ["wave", "gesture", "happy"], "mesh2motion", 149, 4.93, "m2m_greeting.bvh"],
-  ["m2m-dance-simple", "Dance, simple", "A simple dance.", ["dance"], "mesh2motion", 38, 1.23, "m2m_dance-simple.bvh"],
-  ["m2m-dab", "Dab", "A dab move.", ["dance", "emote"], "mesh2motion", 59, 1.93, "m2m_dab.bvh"],
-  ["m2m-drunk-walk", "Walk, drunk", "A staggering walk.", ["walk"], "mesh2motion", 51, 1.67, "m2m_drunk-walk.bvh"],
-  ["m2m-walk", "Walk", "A plain walk, on the spot.", ["walk", "loop"], "mesh2motion", 51, 1.67, "m2m_walk.bvh"],
-  ["m2m-walk-backwards", "Walk backwards", "Walks backwards, on the spot.", ["walk", "backwards", "loop"], "mesh2motion", 31, 1.0, "m2m_walk-backwards.bvh"],
-  ["m2m-walk-cautious", "Walk, cautious", "A careful walk, on the spot.", ["walk", "slow", "loop"], "mesh2motion", 56, 1.83, "m2m_walk-cautious.bvh"],
-  ["m2m-walk-formal", "Walk, formal", "A formal, upright walk, on the spot.", ["walk", "calm", "loop"], "mesh2motion", 51, 1.67, "m2m_walk-formal.bvh"],
-  ["m2m-walk-injured", "Walk, injured", "A limping walk, on the spot.", ["walk", "sad", "slow", "loop"], "mesh2motion", 51, 1.67, "m2m_walk-injured.bvh"],
-  ["m2m-walk-carry", "Walk, carrying", "Walks carrying something, on the spot.", ["walk", "work", "loop"], "mesh2motion", 61, 2.0, "m2m_walk-carry.bvh"],
-  ["m2m-jog", "Jog", "A jog, on the spot.", ["run", "loop"], "mesh2motion", 37, 1.2, "m2m_jog.bvh"],
-  ["m2m-run-female", "Run, female", "A run with a female gait, on the spot.", ["run", "loop"], "mesh2motion", 27, 0.87, "m2m_run-female.bvh"],
-  ["m2m-sprint", "Sprint", "A fast sprint, on the spot.", ["run", "fast", "loop"], "mesh2motion", 26, 0.83, "m2m_sprint.bvh"],
-  ["m2m-idle-a", "Stand, idle", "A standing idle.", ["stand", "idle"], "mesh2motion", 94, 3.1, "m2m_idle-a.bvh"],
-  ["m2m-idle-hurt", "Stand, hurt", "A standing idle, as if hurt.", ["stand", "idle", "sad"], "mesh2motion", 51, 1.67, "m2m_idle-hurt.bvh"],
-  ["m2m-idle-talkingphone", "Stand, on the phone", "Standing and talking on a phone.", ["stand", "talk"], "mesh2motion", 88, 2.9, "m2m_idle-talkingphone.bvh"],
-  ["m2m-texting-walk", "Walk and text", "Walks while looking at a phone, on the spot.", ["walk", "loop"], "mesh2motion", 36, 1.17, "m2m_texting-walk.bvh"],
-  ["m2m-singing", "Sing", "Singing.", ["emote", "music", "happy"], "mesh2motion", 121, 4.0, "m2m_singing.bvh"],
-  ["m2m-sleeping", "Sleep", "Sleeping.", ["lie", "calm"], "mesh2motion", 50, 1.63, "m2m_sleeping.bvh"],
-  ["m2m-yes", "Say yes", "A nod for yes.", ["gesture", "emote"], "mesh2motion", 76, 2.5, "m2m_yes.bvh"],
-  ["m2m-tired-hunched", "Tired, hunched", "Standing tired and hunched over.", ["stand", "sad", "slow"], "mesh2motion", 31, 1.0, "m2m_tired-hunched.bvh"],
-  ["m2m-tired-kneeling", "Tired, kneeling", "Kneeling, tired.", ["kneel", "sad"], "mesh2motion", 25, 0.8, "m2m_tired-kneeling.bvh"],
-  ["m2m-jumping-jacks", "Jumping jacks", "Jumping jacks, on the spot.", ["sport", "loop"], "mesh2motion", 40, 1.3, "m2m_jumping-jacks.bvh"],
-  ["m2m-moonwalk", "Moonwalk", "A moonwalk.", ["dance", "backwards"], "mesh2motion", 31, 1.0, "m2m_moonwalk.bvh"],
-  ["m2m-drumming", "Drum", "Drumming.", ["music"], "mesh2motion", 122, 4.03, "m2m_drumming.bvh"],
-  ["m2m-guitar-playing", "Play guitar", "Playing a guitar.", ["music"], "mesh2motion", 121, 4.0, "m2m_guitar-playing.bvh"],
-  ["m2m-consume", "Eat or drink", "Brings something to the mouth to eat or drink.", ["drink"], "mesh2motion", 41, 1.33, "m2m_consume.bvh"],
-  ["m2m-pick-up", "Pick up", "Bends down and picks something up.", ["work"], "mesh2motion", 72, 2.37, "m2m_pick-up.bvh"],
-  ["m2m-open-door", "Open a door", "Opens a door.", ["work"], "mesh2motion", 138, 4.57, "m2m_open-door.bvh"],
-  ["m2m-knock", "Knock", "Knocks on a door.", ["gesture"], "mesh2motion", 88, 2.9, "m2m_knock.bvh"],
-  ["m2m-crawl", "Crawl", "Crawls on hands and knees.", ["crouch"], "mesh2motion", 52, 1.7, "m2m_crawl.bvh"],
-  ["m2m-crouch-walk", "Crouch walk", "Walks in a crouch.", ["crouch", "walk"], "mesh2motion", 76, 2.5, "m2m_crouch-walk.bvh"]
-];
+// ---------- Library panel (as built: the program's LibraryPanel) ----------
+// LIB, the 576 clips of library/index.json, comes from library.js (written by tools/site/mockup_library.py).
 const LIB_CATS = [["all", "All"], ["walk", "Walk"], ["dance", "Dance"], ["sit", "Sit"], ["stand", "Stand"], ["gesture", "Gesture"], ["idle", "Idle"], ["wave", "Wave"]];
-const LIB_SOURCE = { cmu: ["CMU motion capture database", "No restrictions on use. No formal licence text."], mesh2motion: ["Mesh2Motion", "CC0 1.0: free to use for anything."] };
+const LIB_SOURCE = { cmu: ["CMU motion capture database", "No restrictions on use. No formal licence text."], mesh2motion: ["Mesh2Motion", "CC0 1.0: free to use for anything."], quaternius: ["Quaternius", "CC0 1.0: free to use for anything."] };
 const START_CLIPS = { stand: "m2m-idle-a", sit: "m2m-sitting-idle", wave: "m2m-dance-simple" }; // the welcome card's three start choices open these clips, as in the program
 let libUi = Object.assign({ open: false, q: "", cat: "all", sel: "m2m-idle-a" }, store.get("lib", {})); libUi.open = false; // the Library is closed at every start
 let libMissing = false, libOpenId = null, libPrev = null; // mockup only: no library folder; the clip that is open now; the running preview
@@ -1993,7 +1914,7 @@ function libToggle(focus) {
   showCard(); if (libUi.open && focus !== false) focusLib(libMissing ? '#libBody button' : "#libsearch");
 }
 
-// ---------- Two figures in one scene (Expert mode only: drawn in the mockup, not built yet) ----------
+// ---------- Two figures in one scene (Expert mode only, as built) ----------
 // figs is empty for the normal scene with one figure. With two, figs[i] keeps each figure's animation; the globals
 // (doc, sel, override, the undo lists) always belong to the active figure, so the rest of the mockup works unchanged.
 let figs = [], figAct = 0, figCur = -1;
@@ -2141,7 +2062,7 @@ function updateStates() {
   $$('[data-cmd="setkey"]').forEach(e => setDis(e, none || (!sel ? "Pick a joint first: click it on the figure or in the Joints list." : (playing ? "Stop playing first." : null))));
   $$('[data-cmd="undo"]').forEach(e => setDis(e, undoStack.length ? null : "Nothing to undo yet."));
   $$('[data-cmd="redo"]').forEach(e => setDis(e, redoStack.length ? null : "Nothing to redo. Redo works after Undo."));
-  $$('[data-cmd="save"],[data-cmd="export"],[data-cmd="close"],[data-cmd="flip"],[data-cmd="tpose"],[data-cmd="resetall"],[data-cmd="loop"],[data-cmd="frameall"]').forEach(e => setDis(e, none));
+  $$('[data-cmd="save"],[data-cmd="saveas"],[data-cmd="exportbvh"],[data-cmd="export"],[data-cmd="close"],[data-cmd="flip"],[data-cmd="tpose"],[data-cmd="resetall"],[data-cmd="loop"],[data-cmd="frameall"]').forEach(e => setDis(e, none));
   $$('[data-cmd="focus"]').forEach(e => setDis(e, none || (sel ? null : "Pick a joint first.")));
   $$('[data-cmd="pastemirror"]').forEach(e => setDis(e, none || "Copy a stretch of the timeline first (select keys, then Ctrl+C)."));
   $$('[data-cmd="curve"]').forEach(e => setDis(e, none || (easingTarget() ? null : "Select a key on the timeline first.")));
@@ -2403,6 +2324,7 @@ function applyPrefs() {
   $$('[data-cmd="hints"]').forEach(m => m.setAttribute("aria-checked", hintsOn));
   $("#loopSw").setAttribute("aria-checked", loopOn);
   applyLayout();
+  syncMenuChecks();
   $$(".menu [role=menuitemcheckbox] .chk").forEach(c => { c.innerHTML = c.parentElement.getAttribute("aria-checked") === "true" ? icon("check") : ""; });
   $("#themeBtn").innerHTML = icon(theme === "dark" ? "sun" : "moon"); $("#themeBtn").dataset.name = theme === "dark" ? "Switch to the light theme" : "Switch to the dark theme";
   $("#camInd span").textContent = "Camera: " + SCHEMES[scheme].name;
@@ -2411,16 +2333,61 @@ function applyPrefs() {
 let theme = store.get("theme", window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 function setView(yaw, pitch, label) { cam.yaw = yaw; cam.pitch = pitch; cam.label = label; viewLabel(); }
 
+// ---------- Menu items the program has that the mockup only shows (src/pinglymotionwindow.ui, src/viewmenuspec.h) ----------
+// The mockup has no files and no real 3D settings: these items say in one line what the program does.
+let clickBend = store.get("clickBend", true), fogOn = store.get("fog", false), lockFirst = store.get("lockFirst", false);
+const MENU_SAYS = {
+  importanim: "In the program this asks for a Second Life .anim file and opens it as an animation. The mockup has no files.",
+  importbvh: "In the program this asks for a BVH file from another skeleton and fits it to the Second Life skeleton. The mockup has no files.",
+  importgltf: "In the program this asks for a glTF file and lets you pick one of its animations. The mockup has no files.",
+  exportbvh: "In the program this writes the animation as a BVH file. The mockup writes nothing.",
+  openprops: "In the program this opens a file of props for the scene. The mockup has no files.",
+  saveprops: "In the program this saves the props of the scene in a file. The mockup writes nothing.",
+  exit: "In the program this closes PinglyMotion. It asks first if something is not saved.",
+  cut: "Cut, Copy and Paste work on the stretch you select on the timeline. Not part of this mockup.",
+  copy: "Cut, Copy and Paste work on the stretch you select on the timeline. Not part of this mockup.",
+  paste: "Cut, Copy and Paste work on the stretch you select on the timeline. Not part of this mockup.",
+  lighting: "In the program this opens a window for the light on the body: brightness, shine, warmth, floor shadow.",
+  whatsnew: "In the program this shows what is new in this version.",
+  openlog: "In the program this opens the log file in your text editor.",
+  clearlog: "In the program this empties the log file.",
+  about: "In the program this shows the version, the licence and the credits."
+};
+const MENU_SUBS = { groups: "Joint groups: Wings, Tail, Hind limbs, Face, Fingers and toes, and Hide in lists. Hiding changes only what you see.",
+  body: "Body: Ruth2 or Max, the open source avatars with fingers and a face.",
+  floor: "Floor transparency: 0%, 25%, 33%, 50% or 75%. 0% is solid." };
+function runMenuItem(cmd, el) {
+  if (MENU_SAYS[cmd]) { feedback(MENU_SAYS[cmd]); return true; }
+  switch (cmd) {
+    case "viewsub": feedback(MENU_SUBS[el.dataset.sub]); return true;
+    case "openfolder": run("sidescript"); feedback("In the program a folder window opens. Script Lab watches the folder; its sub-folders are the parts of one object."); return true;
+    case "saveas": undoStack = []; redoStack = []; feedback("Saved " + doc.name + " under a new name. (Mockup: nothing is written.)"); applyPrefs(); renderAll(); return true;
+    case "viewshow": show[el.dataset.part] = !show[el.dataset.part]; store.set("show", show); renderTools(); renderScene(); applyPrefs(); feedback((show[el.dataset.part] ? "Showing: " : "Hiding: ") + $(".grow", el).textContent.toLowerCase() + "."); return true;
+    case "clickbend": clickBend = !clickBend; store.set("clickBend", clickBend); applyPrefs(); feedback(clickBend ? "Click and bend is on. Click a joint to pick it, drag to bend." : "Click and bend is off. Clicks on the figure do nothing now. (Mockup: clicks still work.)"); return true;
+    case "fog": fogOn = !fogOn; store.set("fog", fogOn); applyPrefs(); feedback(fogOn ? "Fog on: the far end of the floor fades into the background." : "Fog off."); return true;
+    case "lockfirst": lockFirst = !lockFirst; store.set("lockFirst", lockFirst); applyPrefs(); feedback(lockFirst ? "The first frame is locked." : "The first frame is not locked."); return true;
+    case "labsteps": if (!lab.open) run("labtoggle"); feedback("Script Lab shows the steps of the example project again."); return true;
+  }
+  return false;
+}
+function syncMenuChecks() {
+  $$('[data-cmd="viewshow"]').forEach(m => m.setAttribute("aria-checked", !!show[m.dataset.part]));
+  $$('[data-cmd="clickbend"]').forEach(m => m.setAttribute("aria-checked", clickBend));
+  $$('[data-cmd="fog"]').forEach(m => m.setAttribute("aria-checked", fogOn));
+  $$('[data-cmd="lockfirst"]').forEach(m => m.setAttribute("aria-checked", lockFirst));
+}
+
 function blocked(el) { return el && el.getAttribute("aria-disabled") === "true"; }
 function run(cmd, el) {
   if (blocked(el)) { const d = el.dataset.why; if (d) say((el.dataset.name || "") + ": " + d, "reason"); return; }
   closeMenus(); closePops();
   if (m2Run(cmd, el)) return; // Mockup 2
   if (runExtra(cmd, el)) return;
+  if (runMenuItem(cmd, el)) return;
   if (cmd === "new" || cmd === "open" || cmd === "close") libOpenId = null;
   switch (cmd) {
     case "new": pushUndoClear(); doc = standDoc(); frame = 0; sel = null; selKey = null; override = {}; feedback("New animation. " + TXT["NEXT-01"], "hint"); break;
-    case "open": pushUndoClear(); doc = waveDoc(); frame = 15; sel = "Rshoulder"; selKey = 15; override = {}; feedback("Opened wave.dingle (the dance example)."); break;
+    case "open": pushUndoClear(); doc = waveDoc(); frame = 15; sel = "Rshoulder"; selKey = 15; override = {}; feedback("Opened wave.dingle (the dance example). In the program, Open... asks for a file."); break;
     case "close": doc = null; sel = null; playing = false; override = {}; pushUndoClear(); feedback("Animation closed."); break;
     case "save": undoStack = []; redoStack = []; feedback("Saved " + doc.name + ". (Mockup: nothing is written.)"); break;
     case "export": openInfo("Export for Second Life", "<p style='margin:0'>In the program this dialog sets the priority, fade in and fade out, and writes an .anim file. This mockup writes nothing.</p>", [["Close", "dlgclose", "main"]]); return;
@@ -3335,7 +3302,7 @@ function m2Touch(name, ev) {
 
 // ---------- Script Lab in short pages ----------
 const M2_PAGES = [["live", "Live scripts", "file-code", "built", "Live: your .lsl scripts run each time you save them"], ["commands", "Type commands", "terminal", "built", "Commands: type RLV lines by hand"],
-  ["map", "Who talks to whom", "network", "built", "LABTWO-08"], ["player", "LABTWO-04", "rotate-ccw", "building", "LABTWO-09"], ["improve", "LABTWO-05", "gauge", "planned", "LABTWO-10"]];
+  ["map", "Who talks to whom", "network", "built", "LABTWO-08"], ["player", "LABTWO-04", "rotate-ccw", "built", "LABTWO-09"], ["improve", "LABTWO-05", "gauge", "built", "LABTWO-10"]];
 const pageName = p => (M2T[p[1]] ? T(p[1]) : p[1]);
 function m2Held() { return (M2.locked && M2.example === "gear" ? 2 : 0) + Object.values(M2.restr).filter(Boolean).length; }
 function m2Convert() { M2.conv = true; M2.acc = "script"; m2Save(); renderAll(); feedback("Converted to SLua. Nothing needs a closer look."); const f = $(".m2conv h4"); if (f) f.scrollIntoView({ block: "nearest" }); }
