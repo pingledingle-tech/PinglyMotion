@@ -80,7 +80,7 @@
     {
       "id": "EXWORK-03",
       "part": "piece",
-      "text": "Root: the flat box beside the figure. It is the HUD."
+      "text": "Root: the thin square plate beside the figure. It is the HUD."
     },
     {
       "id": "EXWORK-04",
@@ -90,7 +90,7 @@
     {
       "id": "EXWORK-05",
       "part": "piece",
-      "text": "Score_board: the flat box above the bottle."
+      "text": "Score_board: the thin square plate above the bottle."
     },
     {
       "id": "EXWORK-06",
@@ -112,7 +112,7 @@
     {
       "id": "EXWORK-09",
       "part": "step",
-      "text": "Open Send input, low on Live scripts, and press Touch. The dialog buttons appear there.",
+      "text": "Press Touch, or click the thin plate in the 3D view. A menu of buttons opens over it.",
       "control": "Touch"
     },
     {

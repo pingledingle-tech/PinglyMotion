@@ -17,6 +17,7 @@
 #include <QHBoxLayout>
 #include <QLineEdit>
 #include <QPushButton>
+#include "labdialogbox.h"
 #include <QTreeWidgetItemIterator>
 #include <QVBoxLayout>
 #include <QScrollBar>
@@ -556,9 +557,25 @@ void ScriptLabPanel::refreshSteps()
       step.button = tr("Show effects");
       step.done = m_effectsBox->isChecked() && watchingProject();
     }
+    else if (e.control == QLatin1String("Touch"))
+    {
+      // WP-01 BA3: the step button touches the example's HUD, as a click on it in the 3D view does
+      step.button = e.control;
+      step.enabled = primPropsShown() && !stepTouchTarget().isEmpty();
+      step.reason = tr("Press Watch the folder and Show effects first.");
+      step.done = m_doneSteps.contains(i);
+    }
+    else if (e.control != QLatin1String("Say") && e.control != QLatin1String("Channel"))
+    {
+      // WP-01 BA3: a button of the menu a touch opens over the 3D view (Lock all, Free all, Red ...)
+      step.button = e.control;
+      step.enabled = menuHasButton(e.control);
+      step.reason = tr("Touch the plate first. The menu opens over the 3D view.");
+      step.done = m_doneSteps.contains(i);
+    }
     else
     {
-      // Touch, Say and the dialog buttons do not reach a watched folder yet (docs/EXAMPLES.md)
+      // Say and Channel do not reach a watched folder yet (docs/EXAMPLES.md)
       step.button = e.control;
       step.enabled = false;
       step.reason = notReady;
@@ -566,6 +583,24 @@ void ScriptLabPanel::refreshSteps()
     steps << step;
   }
   m_stepCard->setSteps(steps);
+}
+
+QString ScriptLabPanel::stepTouchTarget() const
+{
+  if (!m_stepExample.isValid() || !m_watcher) return QString();
+  QString name;
+  for (const LabExample::Prop& prop : m_stepExample.props)
+    if (prop.joint.isEmpty()) { name = prop.name; break; }
+  if (name.isEmpty() && !m_stepExample.props.isEmpty()) name = m_stepExample.props.first().name;
+  return m_watcher->linkOf(name) >= 1 ? name : QString();
+}
+
+bool ScriptLabPanel::menuHasButton(const QString& button) const
+{
+  if (!m_menuBox || !m_menuBox->isVisible()) return false;
+  for (const QPushButton* b : m_menuBox->buttons())
+    if (b->text() == button) return true;
+  return false;
 }
 
 bool ScriptLabPanel::doStep(int index)
@@ -600,6 +635,10 @@ bool ScriptLabPanel::doStep(int index)
   }
   else if (control == QLatin1String("Show effects in 3D view"))
     m_effectsBox->setChecked(true);
+  else if (control == QLatin1String("Touch"))
+    ok = touchPrim(stepTouchTarget());
+  else if (control != QLatin1String("Say") && control != QLatin1String("Channel") && menuHasButton(control))
+    ok = answerMenu(control);
   else
     return false;
   if (ok) m_doneSteps.insert(index);
