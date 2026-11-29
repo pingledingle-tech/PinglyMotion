@@ -1,5 +1,5 @@
 Branch: ci/clock-free-tests
-Status: active
+Status: done
 Pull request: #598
 Files:
 - src/scriptlab/lsl/interp.*
