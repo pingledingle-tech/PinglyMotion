@@ -6,6 +6,7 @@ Files:
 - src/controlapi.cpp
 - tests/tst_control.cpp
 - docs/CONTROL.md
+- tests/smoke_control.py
 
 ## What
 
