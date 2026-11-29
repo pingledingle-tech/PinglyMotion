@@ -1,6 +1,6 @@
 Branch: fix/control-web-and-folder
 Status: done
-Pull request: pending
+Pull request: #617
 Files:
 - src/controlserver.cpp
 - src/controlapi.cpp
