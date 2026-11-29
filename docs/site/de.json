@@ -129,5 +129,7 @@
  "try_f2_b": "Erklärungen zum Ausblenden.",
  "try_f2": "Der Knopf Explanations schaltet die i-Knöpfe aus, sobald du dich auskennst.",
  "try_f3_b": "Die Worte des Programms.",
- "try_f3": "Menüs, Dialoge und Texte sind aus dem Programm übernommen, also funktioniert, was du hier lernst, dort auch."
+ "try_f3": "Menüs, Dialoge und Texte sind aus dem Programm übernommen, also funktioniert, was du hier lernst, dort auch.",
+ "std_7": "<b>Rahmenwerke:</b> Wir haben das Projekt an den Themen von NIST, ISO/IEC 27001 und 27002, ISO/IEC 42001 (KI-Management), DORA, OpenSSF Scorecard, OWASP, WCAG 2.2 AA und DSGVO geprüft. Wir nutzen CodeQL, Fuzz-Tests und signierte Build-Nachweise für jede Veröffentlichung.",
+ "std_not": "Das ist keine Zertifizierung und keine Prüfung durch Außenstehende; wir sind Hobbyleute und geben unser Bestes."
 }

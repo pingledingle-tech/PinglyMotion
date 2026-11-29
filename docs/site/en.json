@@ -128,5 +128,7 @@
  "try_f2_b": "Explanations you can hide.",
  "try_f2": "The Explanations button switches the i buttons off once you know your way around.",
  "try_f3_b": "The program's own words.",
- "try_f3": "Menus, dialogs and texts are copied from the program, so what you learn here works there too."
+ "try_f3": "Menus, dialogs and texts are copied from the program, so what you learn here works there too.",
+ "std_7": "<b>Frameworks:</b> we checked the project against the themes of NIST, ISO/IEC 27001 and 27002, ISO/IEC 42001 (AI management), DORA, OpenSSF Scorecard, OWASP, WCAG 2.2 AA and GDPR. We use CodeQL, fuzz tests and signed build records for every release.",
+ "std_not": "This is not a certification and not an audit by an outside party; we are hobbyists doing our best."
 }

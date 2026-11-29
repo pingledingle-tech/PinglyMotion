@@ -129,5 +129,7 @@
  "try_f2_b": "Uitleg die je kunt verbergen.",
  "try_f2": "De knop Explanations zet de i-knoppen uit zodra je de weg kent.",
  "try_f3_b": "De eigen woorden van het programma.",
- "try_f3": "Menu's, dialoogvensters en teksten zijn uit het programma overgenomen, dus wat je hier leert, werkt daar ook."
+ "try_f3": "Menu's, dialoogvensters en teksten zijn uit het programma overgenomen, dus wat je hier leert, werkt daar ook.",
+ "std_7": "<b>Kaders:</b> we hebben het project getoetst aan de thema's van NIST, ISO/IEC 27001 en 27002, ISO/IEC 42001 (AI-management), DORA, OpenSSF Scorecard, OWASP, WCAG 2.2 AA en AVG. We gebruiken CodeQL, fuzztests en ondertekende buildgegevens voor elke release.",
+ "std_not": "Dit is geen certificering en geen audit door een externe partij; we zijn hobbyisten die hun best doen."
 }
