@@ -7,7 +7,7 @@ Read `CLAUDE.md` first: it has the rules for jobs, pull requests and privacy. Th
 ```
 git clone https://github.com/pingledingle-tech/PinglyMotion
 cd PinglyMotion
-tools/setup_clone.sh      # commit author and a pre-push privacy check
+tools/setup_clone.sh      # commit author and a pre-push hook with the fast checks (tools/prepush.py)
 tools/dev_setup.sh        # installs build tools (Debian/Ubuntu), then configures; add "build" to build too
 ```
 
@@ -287,4 +287,4 @@ To pin hashes again (new commit or set), edit `sources` in the manifest and run 
 
 ## Privacy
 
-The privacy rules are in `CLAUDE.md`, "Privacy: no personal data anywhere". `tools/setup_clone.sh` installs a hook that runs `tools/check_privacy.py` before every push; the same check runs on every pull request. Run it by hand with `python3 tools/check_privacy.py origin/main HEAD`.
+The privacy rules are in `CLAUDE.md`, "Privacy: no personal data anywhere". `tools/setup_clone.sh` installs a hook that runs `tools/prepush.py` before every push: the privacy check and the other fast checks of the pull request checks (old name, shared test library, CI rules, the .mcpb extension, website tests), side by side in a few seconds; `python3 tools/prepush.py` runs them by hand and `--list` names them. The same checks run on every pull request. Run it by hand with `python3 tools/check_privacy.py origin/main HEAD`.
