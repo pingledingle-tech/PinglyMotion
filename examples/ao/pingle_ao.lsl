@@ -15,6 +15,9 @@
 // (@unsit=force), but never while sitting on an object. Change it per pose in Setup.
 // Outfit: Setup > Outfit chooses the outfit worn now, or adds one (a name you type) or removes one.
 //   ao:outfits              the outfit names, separated by "|"; ao:outfit is the one worn now
+// Sitting on an object (suggestion): the furniture decides the height, so the AO sends no hover while
+// llGetAgentInfo says AGENT_ON_OBJECT; when the avatar stands up it sends the pose's hover again.
+// Set LEAVE_HOVER_ON_OBJECT to FALSE to turn this off.
 // Crawl (suggestion for the details): a move key in a ground pose stands up (@unsit=force) and crawls with
 // the animation "Crawl walk" at the Crawl pose's hover; letting go sits down in the pose again
 // (@sitground=force) at the pose's hover. The Crawl pose itself also walks with "Crawl walk".
@@ -40,6 +43,9 @@ string CRAWL_WALK = "Crawl walk";
 list WALK_STATES = ["Walking", "Running"];
 float CRAWL_STOP_DELAY = 0.6;   // suggestion
 integer MOVE_KEYS = 0xF;        // CONTROL_FWD | CONTROL_BACK | CONTROL_LEFT | CONTROL_RIGHT
+// suggestion: no hover while sitting on an object; how often the AO looks whether that changed (seconds)
+integer LEAVE_HOVER_ON_OBJECT = TRUE;
+float POLL = 2.0;
 
 string DEFAULT_OUTFIT = "Standard";
 integer MAX_OUTFITS = 9;   // one menu page
@@ -56,6 +62,8 @@ float gHover = 0.0;      // the hover sent last (cm), saved or not
 string gMode = "";       // how the current pose plays: "stand", "ground" or "" (none yet)
 integer gCrawling = FALSE;  // TRUE while crawling out of a ground pose
 integer gWalkSet = FALSE;   // TRUE while WALK_STATES are overridden
+integer gStopPending = FALSE;  // TRUE between letting go of the move keys and sitting down again
+integer gHeld = FALSE;      // TRUE while a hover is held back because the avatar sits on an object
 string gMenu = "";          // the menu open now, for answers that are names: "outfit", "remove", "newoutfit"
 
 say(string text)
@@ -116,10 +124,22 @@ float hoverFor(string pose)
     return baseHover(pose) + outfitOffset();
 }
 
+integer holdHover()
+{
+    return LEAVE_HOVER_ON_OBJECT && (llGetAgentInfo(llGetOwner()) & AGENT_ON_OBJECT);
+}
+
 sendHover(float cm)
 {
     gHover = (float)fmt(clampHover(cm));   // rounded to 0.1 cm, so steps never drift
-    llOwnerSay("@adjustheight:" + fmt(gHover) + "=force");
+    gHeld = holdHover();
+    if (!gHeld) llOwnerSay("@adjustheight:" + fmt(gHover) + "=force");
+}
+
+// every POLL seconds: after standing up from an object, the held hover is sent
+poll()
+{
+    if (gHeld && !holdHover()) sendHover(gHover);
 }
 
 integer mayOverride()
@@ -196,7 +216,7 @@ startCrawl()
 stopCrawl()
 {
     gCrawling = FALSE;
-    llSetTimerEvent(0.0);
+    gStopPending = FALSE;
     crawlWalk(FALSE);
     resetStates(STAND_STATES);
     if (onObject()) return;
@@ -222,7 +242,8 @@ setPose(string pose)
     if (gCrawling)
     {
         gCrawling = FALSE;
-        llSetTimerEvent(0.0);
+        gStopPending = FALSE;
+        llSetTimerEvent(POLL);
         if (mode == "ground") resetStates(STAND_STATES);
     }
     gPose = pose;
@@ -371,6 +392,7 @@ hoverMenu()
     string saved = savedHover(gPose);
     if (saved != "") text += "Saved for this pose and outfit: " + fmt((float)saved) + " cm.\n";
     else text += "Start value " + fmt(baseHover(gPose)) + ", outfit " + signed(outfitOffset()) + ".\n";
+    if (holdHover()) text += "You sit on something, so the AO does not send it now.\n";
     text += "Move it, then Save (this pose) or Save outfit (every pose in " + gOutfit + ").";
     // llDialog fills rows of three from the bottom left
     llDialog(llGetOwner(), text,
@@ -423,6 +445,7 @@ default
     {
         if (!(perms & PERMISSION_OVERRIDE_ANIMATIONS)) return;
         if (perms & PERMISSION_TAKE_CONTROLS) llTakeControls(MOVE_KEYS, TRUE, TRUE);
+        llSetTimerEvent(POLL);
         string pose = llLinksetDataRead("ao:pose");
         if (pose != "") setPose(pose);
     }
@@ -431,16 +454,22 @@ default
     {
         if (level & MOVE_KEYS)
         {
-            llSetTimerEvent(0.0);
+            if (gStopPending) llSetTimerEvent(POLL);
+            gStopPending = FALSE;
             if (!gCrawling && gMode == "ground" && !onObject()) startCrawl();
         }
-        else if (gCrawling) llSetTimerEvent(CRAWL_STOP_DELAY);
+        else if (gCrawling)
+        {
+            gStopPending = TRUE;
+            llSetTimerEvent(CRAWL_STOP_DELAY);
+        }
     }
 
     timer()
     {
-        llSetTimerEvent(0.0);
-        if (gCrawling) stopCrawl();
+        if (gStopPending) stopCrawl();
+        llSetTimerEvent(POLL);
+        poll();
     }
 
     touch_start(integer n)

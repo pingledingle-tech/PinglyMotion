@@ -38,6 +38,8 @@ Har HUD-en knapper (egne prims), kan en knapp hete som en pose, eller `Hover`. D
 - **Save outfit** flytter alle poser i antrekket like mye.
 - **Clear** glemmer verdien du lagret for denne posen.
 
+- Sitter du på noe (en stol, en møbel), sender AO-en ingen hover. Da bestemmer møbelet. Når du reiser deg, setter AO-en hovern for posen igjen (innen ca. 2 sekunder).
+
 Alt lagres i AO-ens linkset data, så det blir med når du tar den av og på.
 
 Scriptet er GPL versjon 2 eller senere, som resten av prosjektet.
