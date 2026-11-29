@@ -2572,14 +2572,18 @@ void AnimationView::drawChainLines()
   {
     QPointF a,b;
     const auto from=m_propEye.constFind(line.from);
-    const auto to=m_propEye.constFind(line.to);
-    if(from==m_propEye.constEnd() || to==m_propEye.constEnd() || !screen(from.value(),&a) || !screen(to.value(),&b))
+    // WP-07: a chain to a key outside the object ends at its anchor point in the scene, marked by a small square
+    const auto to=line.outside ? m_propEye.constEnd() : m_propEye.constFind(line.to);
+    const bool toFound=line.outside ? screen((m_viewMatrix*QVector4D(line.anchor,1.0f)).toVector3D(),&b)
+                                    : (to!=m_propEye.constEnd() && screen(to.value(),&b));
+    if(from==m_propEye.constEnd() || !toFound || !screen(from.value(),&a))
     {
       m_chainMiddles << QPointF(-1,-1);
       continue;
     }
     QVector<QVector3D> pieces;
     for(const QPointF& p : ChainLines::pieces(a,b,line.locked,scale)) pieces << clip(p);
+    if(line.outside) for(const QPointF& p : ChainLines::anchorSquare(b,scale)) pieces << clip(p);
     const QVector4D colour=ViewColours::vector(ChainLines::colour(line.locked,dark));
     m_skinRenderer.drawGeometry(GL_LINES,pieces,QVector<QVector3D>(),QVector<QVector4D>(pieces.size(),colour),
                                 QMatrix4x4(),QMatrix4x4(),SceneState::Fog(),float(ChainLines::Width*devicePixelRatioF()*scale));

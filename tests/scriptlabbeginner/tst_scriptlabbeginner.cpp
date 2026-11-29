@@ -909,7 +909,7 @@ void TestScriptLabBeginner::windowWiring()
   QVERIFY(view.contains("m_scriptLabPanel->setMenuBoxHost(view);"));
   // job A4, part 2: the chains go to the 3D view
   QVERIFY(view.contains("connect(m_scriptLabPanel,&ScriptLabPanel::chainsChanged,this,[this,view]()"));
-  QVERIFY(source.contains("lines.append(ChainLines::Line{chain.from,chain.to,chain.locked,chain.word()});"));
+  QVERIFY(source.contains("return ChainLines::fromChains(m_scriptLabPanel->chains());"));
   QVERIFY(view.contains("view->setChainLines(chainLines());"));
   QVERIFY(source.contains("hooks.propPlace="));
   QVERIFY(source.contains("hooks.placeProp="));
