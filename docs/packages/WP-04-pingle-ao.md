@@ -3,19 +3,49 @@ Title: Custom 10-Pose AO / HUD Project
 Status: waiting
 Owner-approved: yes
 Priority: 4
-Reason: The project owner approved WP-04 on 28 Nov 2026 18:00 Oslo: «WP-04 og WP-07 kan kjøres i den rekkefølgen som er mest effektiv og hensiktsmessig». Phase 0 (measurements in Second Life by the owner) can be done any time; the build phases start when A2, B1, B2 and B4 in WP-02 are done.
+Reason: The project owner approved WP-04 on 28 Nov 2026 18:00 Oslo: «WP-04 og WP-07 kan kjøres i den rekkefølgen som er mest effektiv og hensiktsmessig». The WP-02 tools it needed (A2, B1, B2, B4) are done. Design updated 29 Nov 2026 from the owner's answers in the explorer chat (section "Design").
 
 Only what belongs to the AO itself. The measuring tools are in WP-02.
 
+## Design (owner decisions, 28 and 29 Nov 2026)
+
+Owner's words are quoted with Oslo time. Everything marked **suggestion** is from the AI, not decided by the owner, and not tested in Second Life.
+
+- **Floor poses use ground sit.** 28 Nov ~19:00: «AO må bruke ground sit». This is option B in the table below.
+- **Ground sit is a choice per pose**, set in the AO script. 29 Nov 01:10: «Det skal være valgfritt i script vel?» Suggestion: each pose has the setting "stand" (the pose replaces Standing) or "ground sit" (RLV `@sitground=force`, the pose replaces "Sitting on Ground"); the setting is saved in the linkset.
+- **Walking from a floor pose is a crawl, and stopping sits again.** 29 Nov 01:11: «Ja, eller at man krabber med en crawl vi enten låner av noen, eller lager selv. Når jeg stopper skal jeg ha en sit». 01:12: «Vi har jo et studio til å lage animasjoner» (the crawl is made in PinglyMotion). Suggestion for the script: move key, leave ground sit, Walking = crawl, crawl hover; stop, `@sitground=force` again, play the pose, sit hover.
+- **Hover is set by hand per outfit**, with an RLV slider (`@adjustheight`) and a Save button in the AO, saved in the AO's linkset. 28 Nov 20:31: «Man justerer hoover i en rlv løsning med en slider og lagrer i linkset i AO». PinglyMotion only gives a start value per pose (`suggest_hover`, WP-02 B4).
+- **Hover differs per pose, per outfit and when sitting on something.** 29 Nov 01:24: «det vil si en meny for oppsett av AO, og lagre hoover ? Men hva da for alle anim? de er jo ulike hoover etter hva man har på seg, eller om man sitter på noe». The owner answered «ok» (01:25) to this suggested model: hover = base value per pose + offset per outfit; slider + Save in one pose stores an override for exactly that pose and outfit, which wins (stored for example as `hover:Latex:Kne`). Floor poses need one value for sit and one for crawl (suggestion).
+- **Sitting on furniture: the AO leaves hover alone** (suggestion; the furniture decides). Detected with `llGetAgentInfo`. Must be tried in Second Life.
+- **How the AO knows the outfit.** 29 Nov 01:21: «Men kan vi ha en oppsetsmodus, hvor det rezzes en prim ?» / «Jeg mener antrekksprim». Suggested order: 1) choose the outfit in the AO menu; 2) later an outfit prim setup mode (the AO rezzes a copy of a small prim, it names itself `antrekk:<name>`, attaches, and tells the AO on a secret channel when worn; the owner saves the outfit in Firestorm, since a script cannot change My Outfits); 3) LEAP (uncharted). 1 and 2 use the same saved name. Background: LSL cannot see the outfit or inventory; RLV only sees `#RLV`.
+- **Check worn restraints first.** 28 Nov 19:09: the owner wants the worn restraints checked before the AO sets its ground sit animation, because some restraints (Real Restraint Anim plugin) have their own ground sit animations, and the restraint's automatic height (`@adjustheight`) must not fight the AO hover.
+
 ## Tasks
 
-- [x] Test script for restraints and ground sit (`examples/sltests/`). Dropped by the project owner on 28 Nov 2026 20:31 Oslo: «Dette er unødvendig»; the owner does not need to run it.
-- [ ] Hover is set by the owner per outfit, with a slider and a Save button in the AO, using RLV (`@adjustheight`); the value is saved in the linkset of the AO per animation and outfit (owner decision 28 Nov 2026 20:31 Oslo: «Man justerer hoover i en rlv løsning med en slider og lagrer i linkset i AO»). PinglyMotion only gives a starting suggestion per animation.
-- [ ] Phase 0 (optional, no longer required): body Appearance XML and current 10-pose heights, only if the suggestion needs a better start value
-- [ ] Calibrate once (Aditi, measuring grid)
-- [ ] Build one pose first (Kne), then the ten (Stand, Bundle, Kne, Kneel up, TT Bow, Doggie, Belly, Lay, Crawl, Reset), the crawl set, the neck layer and transitions
-- [ ] Ensure floor poses do not use Standing state that sinks into the floor when walking
-- [ ] HUD script that reads hover from the notecard
+- [x] Test script for restraints and ground sit (`examples/sltests/`). Optional and blocks nothing. The owner first said on 28 Nov 2026 20:31 Oslo «Dette er unødvendig», then «jeg kan godt kjøre testsriptene til uka».
+- [ ] Hover per outfit with RLV slider (`@adjustheight`) and Save button, saved in the AO's linkset per pose and outfit (owner 28 Nov 20:31), with base per pose + offset per outfit + override per pose and outfit (owner «ok» 29 Nov 01:25)
+- [ ] Ground sit as a setting per pose in the AO script, saved in the linkset (owner 29 Nov 01:10)
+- [ ] Crawl when walking from a floor pose, back to the ground sit pose when stopping (owner 29 Nov 01:11); own crawl made in PinglyMotion, start from `library/mesh2motion/m2m_crawl.bvh` (CC0); hands and knees must not slide
+- [ ] Choose the current outfit in the AO menu (step 1); outfit prim setup mode later (step 2)
+- [ ] Do not set hover while sitting on an object (suggestion, test in Second Life)
+- [ ] Check worn restraints before the AO starts its ground sit animation (owner 28 Nov 19:09)
+- [ ] Build one pose first (Kne), then the ten (Stand, Bundle, Kne, Kneel up, TT Bow, Doggie, Belly, Lay, Crawl, Reset), the neck layer and transitions; check with `compare` (WP-02 A2) that each sit pose ends where the crawl starts and the other way round
+
+### No longer planned
+
+Replaced by the slider + Save decision (owner 28 Nov 20:31), so the hover is the owner's own hand value and PinglyMotion only gives the start value:
+
+- Phase 0 (body XML and 10-pose heights measured in Second Life by the owner). Already optional; not needed.
+- Phase 3, calibrate once on Aditi with measuring grids. Not needed.
+- Phase 6, HUD script that reads hover from a notecard (solution A). Replaced by the linkset.
+- "Ensure floor poses do not use Standing state": covered by ground sit per pose.
+
+### Not tested (open questions)
+
+- Whether hover works, and gives the same height, while sitting on the ground (the viewer applies hover through another code path in ground sit; read in code only).
+- Real Restraint also writes `@adjustheight`; the last writer wins. It can be turned off in its Offset menu.
+- Crawl and sit one after the other has never been tried in Second Life with Aurora. The owner: «Men aldri med flere anim etter hverandre». Aurora plays what PinglyMotion sends; PinglyMotion plays one animation at a time. A sequence (sit, crawl, sit) in PinglyMotion is only an idea (`docs/IDEAS.md`, "reusable motion sequences"), not approved.
+- `MIN_HOVER_Z` / `MAX_HOVER_Z` limits, and how often hover can be sent to the sim.
 
 ## Background
 
@@ -26,7 +56,7 @@ Goal: Pingle gets a new AO (pose HUD) built from animations made in PinglyMotion
 - 10 buttons: Stand, Bundle, Kne, Kneel up, TT Bow, Doggie, Belly, Lay, Crawl, Reset. Each pose replaces Standing and Turning so nothing jumps when turning. Walking is `walk1` for all poses. Crawling swaps stand/walk/run for puppy animations. `neck_0` plays on top of 6 of the poses (own layer).
 - Height is set with RLVa `@adjustheight:<cm>=force`. The values were found by hand with measuring grids: Stand −1.9, Bundle 4.3, Kne 2.5, Kneel up −21, TT Bow −9.5, Doggie −14.5, Belly −7.5, Lay −9, Crawl −11, Reset 0.
 - Most of the animations are bought and no-transfer, so they cannot be opened in PinglyMotion. The new AO must be built from our own animations.
-- Known weakness: the hover stays when walking. From Kneel up (−21) one walks 21 cm into the floor if `walk1` is a normal walk.
+- Known weakness: the hover stays when walking (the new design crawls instead, see Design). From Kneel up (−21) one walks 21 cm into the floor if `walk1` is a normal walk.
 
 ### The body
 
@@ -38,7 +68,7 @@ Goal: Pingle gets a new AO (pose HUD) built from animations made in PinglyMotion
 - Hover is only a visual lift or lowering; it does not change the position for physics. Others see it.
 - Viewer code (Pinglestorm): hover is stored in `AvatarHoverOffsetZ`, set with `setHoverOffset` and sent to the sim; limited by `MIN_HOVER_Z` and `MAX_HOVER_Z` (values not checked). The region must allow hover (`avatarHoverHeightEnabled`).
 - RLVa `@adjustheight` with one number takes centimetres divided by 100. With 2–3 numbers it calculates from "pelvis to foot" (`(target − own pelvis-to-foot) × factor + offset`); not used in today's HUD but it can make hover independent of the shape.
-- Ground sit: Second Life switches to "sitting on the ground" and lowers the avatar from the hip height. Animations made for another height make the avatar float or sink. Today's HUD uses the Standing state for all floor poses, so SL thinks Pingle stands and hover must take the whole difference (up to −21 cm).
+- Ground sit: the animation `SIT_GROUND_CONSTRAINED` plays. Read in the viewer code (not tested): ground sit does not lower the avatar by itself, and hover is applied through another code path than when standing, so the same value need not give the same height. While it plays, the body does not turn after the camera in mouselook (`AGENT_NO_ROTATE_ANIMS`). Earlier text here said Second Life lowers the avatar by itself; the code does not support that (see the research report, section 6). Today's HUD uses the Standing state for all floor poses, so SL thinks Pingle stands and hover must take the whole difference (up to −21 cm).
 - Firestorm's built-in AO (`aoengine.cpp`) knows ground sit as its own state but has no hover per animation. HUDs exist that switch hover automatically between stand, sit and ground sit; none finds the right value per animation by itself.
 
 Three ways to solve height:
@@ -46,25 +76,25 @@ Three ways to solve height:
 | | How | Advantage | Drawback |
 |---|---|---|---|
 | A | As today: HUD + RLVa `@adjustheight` per button | Works now, everyone sees it | RLVa must be on. Numbers found by hand. Hover stays when walking. |
-| B | Use the ground sit state for floor poses (override sit_ground with Pingle's poses) | SL lowers by itself, so hover needs small adjustments only | Cannot walk or turn while sitting on the ground. Kne to walk not possible. Must be tested. |
+| B | Use the ground sit state for floor poses (override sit_ground with Pingle's poses) | Body does not turn after the camera in mouselook | Cannot walk while sitting on the ground, so the AO leaves ground sit and crawls (see Design). Must be tested. |
 | C | Pinglestorm: hover per animation in the viewer, set from a table when a known animation starts on one's own avatar | No script, works with all AOs, right also when walking | Only the owner needs Pinglestorm (others see the hover since it goes to the sim). Needs a Windows build and a table. Not checked how often hover can be sent. |
 
-Recommendation: start with A (exists) and let PinglyMotion make the hover table; C is the tidiest long-term solution because the table can be used directly and walking from kneeling poses becomes right; B is a small test in Second Life before it is chosen or dropped (phase 0).
+Chosen: B, ground sit, as a setting per pose (owner 28 Nov and 29 Nov, see Design), with hover per outfit from the slider + Save. A was today's HUD. C (Pinglestorm) is not chosen.
 
 ### What the machine can and cannot check
 
 Can: contact with the floor (knees, buttocks, belly, hands) and hover from the lowest point; body parts through each other with two limits (blue/yellow, see WP-02); balance (centre of mass over knees or feet); loop, priority, transitions; whether the pose is what was asked (checked with numbers, not pictures).
-Cannot: whether a pose looks natural and pretty (the project owner looks once); whether the numbers match the body in Second Life (needs one calibration per foot posture).
+Cannot: whether a pose looks natural and pretty (the project owner looks once); whether the numbers match the body in Second Life (the owner sets the final hover with the slider + Save).
 
 ### Phases (all in this package; tools come from WP-02)
 
-- Phase 0: the owner measures in Second Life (about 30 minutes): new XML with only body and head on, same shape and shoes; one picture from the front and one from the side with Collision Skeleton on and off, measuring grids behind, same camera; test B (sit on the ground with standard ground sit: does hover stay? can a kneeling animation start there?); decide which poses are stand-based and which ground-sit-based.
-- Phase 3: calibration, once. PinglyMotion makes one plain kneeling pose; the owner uploads it on Aditi (free) and measures hover with the grids; the difference between measured and calculated becomes the correction in the profile.
-- Phase 4: first real test with one pose (Kne). The AI makes variants, the machine discards those that fail, the owner gets 1–2 with hover. Passed if the owner says "ok" within three rounds.
-- Phase 5: the rest of the poses, the crawl set, the neck layer, transitions, walking from kneeling poses; export `.anim` + hover table.
-- Phase 6: new HUD script that reads hover from a notecard (solution A); optional: Pinglestorm hover per animation (solution C) as its own plan.
+- First real test with one pose (Kne). The AI makes variants, the machine discards those that fail, the owner gets 1–2 with a start hover. Passed if the owner says "ok" within three rounds.
+- The rest of the poses, the crawl, the neck layer and transitions; export `.anim` + start hover per pose.
+- New AO script: ground sit per pose, crawl when walking, slider + Save per outfit in the linkset.
 
-Open questions: how much the shoe values lift the skeleton; whether a hover change works while sitting on the ground; how often hover can be sent to the sim without trouble; the `MIN_HOVER_Z`/`MAX_HOVER_Z` limits; whether `joint_rig_info` with only the body gives usable thigh and leg thickness.
+The old phases 0, 3 and 6 are no longer planned (see Tasks).
+
+Other open questions: how much the shoe values lift the skeleton; whether `joint_rig_info` with only the body gives usable thigh and leg thickness.
 
 Sources: wiki.secondlife.com/wiki/Hover_Height; wiki.secondlife.com/wiki/Mesh/Rigging_Fitted_Mesh; Second Life knowledge base "Buying clothing that fits your avatar"; Marketplace listings Best Hover Height HUD, Dynamic Hover Height, Ground Sit Offset Corrector; Second Life forum archive on ground sit and hip height; source code of secondlife/viewer (`llskinningutil.cpp`, `llvoavatar.cpp`) and Pinglestorm (`llvoavatarself.cpp`, `rlvhandler.cpp`, `rlvhelper.cpp`, `aoengine.cpp`).
 
