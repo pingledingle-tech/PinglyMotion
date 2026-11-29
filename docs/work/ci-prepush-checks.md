@@ -1,6 +1,6 @@
 Branch: ci/prepush-checks
 Status: done
-Pull request: pending
+Pull request: #605
 Files:
 - tools/prepush.py
 - tools/setup_clone.sh
