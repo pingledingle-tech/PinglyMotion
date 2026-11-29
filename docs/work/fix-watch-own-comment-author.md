@@ -1,6 +1,6 @@
 Branch: fix/watch-own-comment-author
-Status: active
-Pull request: pending
+Status: done
+Pull request: #615
 Files:
 - tools/watch.py
 - tests/test_watch.py
