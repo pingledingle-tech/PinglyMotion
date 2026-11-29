@@ -53,6 +53,33 @@ Batches: the first 55 (3.8 MB) have reviewed tags; the second batch (51 clips, a
 
 Limits: no source has fingers; CMU has no formal licence text (UNCERTAIN, see `docs/REFERENCE_LIBRARY_PLAN.md`); the CMU floor clips are mostly transitions, not poses that can be held; Mesh2Motion and Quaternius clips stay in place unless the name says "moving" (their `-rm` files); the quality of the CC0 game clips varies.
 
+## Text cards (`library/cards.json`, WP-02 task E1)
+
+`library/cards.json` holds one text card per bundled clip, made by the program from the clip itself (`src/librarycard.*`, written by `tools/library_cards.cpp`; nothing is written by hand per clip):
+
+```
+{"schema_version": 1, "cards": {"<clip id>": {"from_sha256": "...", "steps": [...], "poses": [..3..], "use": "...", "limits": "..."}}}
+```
+
+| Field | Meaning |
+|---|---|
+| `from_sha256` | SHA-256 of the clip file the card was made from. `find_reference` and `load_reference` use a card only when it equals the clip's `sha256` in `index.json`. |
+| `steps` | What happens, step by step: an extract of `describe_motion` (summary, hip, feet, biggest joint moves, hands, rhythm, loop seam) and the postures in order. |
+| `poses` | Three key poses (start, middle, end; frame 2 is the first played frame): the posture in words, hip and head height above the clip's lowest ankle, feet, knees and hands near the floor, and every joint turned by 1 degree or more (x/y/z in degrees). |
+| `use` | How the clip can be used, by fixed rules: a transition between two postures ("not a pose that can be held and not made to loop"), a whole action that returns to its start, a held pose, a loop, a one-off motion; and whether it stays in place or travels. |
+| `limits` | What the card cannot say: no fingers, reference proportions, the source's own limits (CMU: free to use with credit, no formal licence text, UNCERTAIN, floor clips are mostly transitions; Mesh2Motion: the figure does not walk away, quality varies). |
+
+The postures (standing, crouched, sitting or squatting, kneeling, bent over, on hands and knees, lying on the back, front or side) come from the hip's height, how upright the torso is and how vertical the thighs are, compared with the clip's own rest pose; every threshold is named at the top of `src/librarycard.cpp`. The cards say "measured by the program's rules", not "true": check a clip in PinglyMotion before building on it.
+
+After every change to a clip or to `src/librarycard.cpp`, make the cards again (the checks fail until you do):
+
+```
+cmake --build build --target pinglymotion_library_cards
+cd bin && ../build/tests/librarycards/pinglymotion_library_cards ../library
+```
+
+`--check` writes nothing and exits with 1 when the file differs from what the program makes now. Tests: `tests/librarycards` (every clip has its card, about 16 clips spread over the library give the stored card again, the exact text of several cards) and `tests/test_reference_library.py` (complete, matches the clips' SHA-256).
+
 ## Make the files again
 
 ```
