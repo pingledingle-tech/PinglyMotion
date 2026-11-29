@@ -31,6 +31,7 @@ def checks(base, head):
         ("privacy: no personal data", [PY, "tools/check_privacy.py", base, head], True),
         ("privacy: no old project name", [PY, "tools/check_old_name.py", base, head], True),
         ("tests use the shared test library", [PY, "tools/check_shared_lib.py"], True),
+        ("tests that share a user file have their lock", [PY, "tools/check_test_locks.py"], True),
         # a warning in the Work board workflow as well: two jobs on the same file is something to look at
         ("work board: no overlapping job (warning only)", [PY, "tools/work.py", "check", "--mine"], False),
         ("CI path filter", [PY, "tests/test_ci_changes.py"], True),
@@ -39,6 +40,7 @@ def checks(base, head):
         ("checker tests", [PY, "tests/test_check_privacy.py"], True),
         ("checker tests (old name)", [PY, "tests/test_check_old_name.py"], True),
         ("checker tests (shared library)", [PY, "tests/test_check_shared_lib.py"], True),
+        ("checker tests (test locks)", [PY, "tests/test_check_test_locks.py"], True),
         ("work board tests", [PY, "tests/test_work.py"], True),
         ("status page tests", [PY, "tests/test_build_status.py"], True),
         ("tests of this script", [PY, "tests/test_prepush.py"], True),
