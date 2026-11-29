@@ -1,6 +1,6 @@
 Branch: feat/wp04-ao-onobject
-Status: active
-Pull request: pending
+Status: done
+Pull request: #589
 Files:
 - examples/ao/**
 - tests/tst_pingleao.cpp
