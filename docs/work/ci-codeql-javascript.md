@@ -1,6 +1,6 @@
 Branch: ci/codeql-javascript
 Status: done
-Pull request: pending
+Pull request: #621
 Files:
 - .github/workflows/codeql.yml
 
