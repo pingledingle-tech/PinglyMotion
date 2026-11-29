@@ -31,3 +31,4 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 - [ ] **Hover slider and Save:** Make the AO as `examples/ao/README.md` says, wear it, choose Kne, press Hover and move it with `+1` and `-1`. Does the avatar move at once? Press Save, choose Lay, then Kne again. Does Kne come back at the saved height?
 - [ ] **Ground sit per pose:** Choose Kne. Do you sit on the ground in the Kne pose? Choose Stand. Do you stand up? Sit on a chair and choose Kne: nothing should happen.
+- [ ] **Crawl from a floor pose:** In Kne, hold the forward key. Do you stand up and crawl? Let go. Do you sit down in Kne again, and does the switch look acceptable?

@@ -13,6 +13,9 @@
 // A "stand" pose replaces Standing and Turning. A "ground" pose replaces Sitting on Ground and the AO sits
 // the avatar on the ground with RLV @sitground=force; choosing a "stand" pose after it stands up again
 // (@unsit=force), but never while sitting on an object. Change it per pose in Setup.
+// Crawl (suggestion for the details): a move key in a ground pose stands up (@unsit=force) and crawls with
+// the animation "Crawl walk" at the Crawl pose's hover; letting go sits down in the pose again
+// (@sitground=force) at the pose's hover. The Crawl pose itself also walks with "Crawl walk".
 // Hover menu: the buttons move the hover at once (the RLV "slider"); Save keeps it for this pose and
 // outfit; Save outfit keeps the difference for every pose of the outfit; Clear forgets this pose's value.
 //
@@ -28,6 +31,13 @@ list BASE = [-1.9, 4.3, 2.5, -21.0, -9.5, -14.5, -7.5, -9.0, -11.0, 0.0];
 list STAND_STATES = ["Standing", "Turning Left", "Turning Right"];
 // suggestion (not decided by the owner): the poses that start as ground sit; Setup changes it per pose
 list GROUND_POSES = ["Bundle", "Kne", "Kneel up", "TT Bow", "Doggie", "Belly", "Lay"];
+// crawling: the pose whose animation is the crawl's idle and whose hover the crawl uses, the walking
+// animation, the states it replaces, and how long after the last move key the AO sits down again (seconds)
+string CRAWL_POSE = "Crawl";
+string CRAWL_WALK = "Crawl walk";
+list WALK_STATES = ["Walking", "Running"];
+float CRAWL_STOP_DELAY = 0.6;   // suggestion
+integer MOVE_KEYS = 0xF;        // CONTROL_FWD | CONTROL_BACK | CONTROL_LEFT | CONTROL_RIGHT
 
 string DEFAULT_OUTFIT = "Standard";
 // hover limits in cm (the viewer's own limits were not checked; see "Not tested" in WP-04)
@@ -41,6 +51,8 @@ string gPose = "";       // the pose chosen now ("" = none yet)
 string gOutfit = "";     // the outfit worn now
 float gHover = 0.0;      // the hover sent last (cm), saved or not
 string gMode = "";       // how the current pose plays: "stand", "ground" or "" (none yet)
+integer gCrawling = FALSE;  // TRUE while crawling out of a ground pose
+integer gWalkSet = FALSE;   // TRUE while WALK_STATES are overridden
 
 say(string text)
 {
@@ -143,6 +155,51 @@ integer hasAnimation(string pose)
     return FALSE;
 }
 
+setStates(list states, string animation)
+{
+    integer i;
+    for (i = 0; i < llGetListLength(states); ++i) llSetAnimationOverride(llList2String(states, i), animation);
+}
+
+// walk with the crawl, or give walking back
+crawlWalk(integer on)
+{
+    if (on)
+    {
+        if (llGetInventoryType(CRAWL_WALK) == INVENTORY_ANIMATION)
+        {
+            setStates(WALK_STATES, CRAWL_WALK);
+            gWalkSet = TRUE;
+        }
+        else say("The animation \"" + CRAWL_WALK + "\" is missing. Put it in the AO's contents.");
+    }
+    else if (gWalkSet)
+    {
+        resetStates(WALK_STATES);
+        gWalkSet = FALSE;
+    }
+}
+
+startCrawl()
+{
+    gCrawling = TRUE;
+    llOwnerSay("@unsit=force");
+    if (llGetInventoryType(CRAWL_POSE) == INVENTORY_ANIMATION) setStates(STAND_STATES, CRAWL_POSE);
+    crawlWalk(TRUE);
+    sendHover(hoverFor(CRAWL_POSE));
+}
+
+stopCrawl()
+{
+    gCrawling = FALSE;
+    llSetTimerEvent(0.0);
+    crawlWalk(FALSE);
+    resetStates(STAND_STATES);
+    if (onObject()) return;
+    llOwnerSay("@sitground=force");
+    sendHover(hoverFor(gPose));
+}
+
 setPose(string pose)
 {
     if (!mayOverride())
@@ -158,9 +215,15 @@ setPose(string pose)
         say("You sit on something. " + pose + " plays when you sit on the ground.");
         return;
     }
+    if (gCrawling)
+    {
+        gCrawling = FALSE;
+        llSetTimerEvent(0.0);
+        if (mode == "ground") resetStates(STAND_STATES);
+    }
     gPose = pose;
     llLinksetDataWrite("ao:pose", pose);
-    integer i;
+    crawlWalk(FALSE);
     if (mode == "ground")
     {
         if (hasAnimation(pose)) llSetAnimationOverride("Sitting on Ground", pose);
@@ -175,8 +238,8 @@ setPose(string pose)
             if (!onObject()) llOwnerSay("@unsit=force");
         }
         if (pose == "Reset") resetStates(STAND_STATES);
-        else if (hasAnimation(pose))
-            for (i = 0; i < llGetListLength(STAND_STATES); ++i) llSetAnimationOverride(llList2String(STAND_STATES, i), pose);
+        else if (hasAnimation(pose)) setStates(STAND_STATES, pose);
+        if (pose == CRAWL_POSE) crawlWalk(TRUE);
     }
     gMode = mode;
     sendHover(hoverFor(pose));
@@ -274,8 +337,25 @@ default
     run_time_permissions(integer perms)
     {
         if (!(perms & PERMISSION_OVERRIDE_ANIMATIONS)) return;
+        if (perms & PERMISSION_TAKE_CONTROLS) llTakeControls(MOVE_KEYS, TRUE, TRUE);
         string pose = llLinksetDataRead("ao:pose");
         if (pose != "") setPose(pose);
+    }
+
+    control(key id, integer level, integer edge)
+    {
+        if (level & MOVE_KEYS)
+        {
+            llSetTimerEvent(0.0);
+            if (!gCrawling && gMode == "ground" && !onObject()) startCrawl();
+        }
+        else if (gCrawling) llSetTimerEvent(CRAWL_STOP_DELAY);
+    }
+
+    timer()
+    {
+        llSetTimerEvent(0.0);
+        if (gCrawling) stopCrawl();
     }
 
     touch_start(integer n)
