@@ -1,6 +1,6 @@
 Branch: docs/wp04-adjustheight-note
 Status: done
-Pull request: pending
+Pull request: #578
 Files:
 - docs/packages/WP-04-pingle-ao.md
 - docs/STATUS.md
