@@ -23,7 +23,7 @@ Owner's words are quoted with Oslo time. Everything marked **suggestion** is fro
 ## Tasks
 
 - [x] Test script for restraints and ground sit (`examples/sltests/`). Optional and blocks nothing. The owner first said on 28 Nov 2026 20:31 Oslo «Dette er unødvendig», then «jeg kan godt kjøre testsriptene til uka».
-- [ ] Hover per outfit with RLV slider (`@adjustheight`) and Save button, saved in the AO's linkset per pose and outfit (owner 28 Nov 20:31), with base per pose + offset per outfit + override per pose and outfit (owner «ok» 29 Nov 01:25)
+- [x] Hover per outfit with RLV slider (`@adjustheight`) and Save button, saved in the AO's linkset per pose and outfit (owner 28 Nov 20:31), with base per pose + offset per outfit + override per pose and outfit (owner «ok» 29 Nov 01:25). Built in `examples/ao/pingle_ao.lsl` (pull request 585), tested in the Script Lab sandbox only (`tests/tst_pingleao.cpp`); the slider is a row of step buttons in the AO's Hover menu; the outfit is "Standard" until the outfit task below
 - [ ] Ground sit as a setting per pose in the AO script, saved in the linkset (owner 29 Nov 01:10)
 - [ ] Crawl when walking from a floor pose, back to the ground sit pose when stopping (owner 29 Nov 01:11); own crawl made in PinglyMotion, start from `library/mesh2motion/m2m_crawl.bvh` (CC0); hands and knees must not slide
 - [ ] Choose the current outfit in the AO menu (step 1); outfit prim setup mode later (step 2)
