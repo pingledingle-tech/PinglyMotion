@@ -5,7 +5,8 @@ result with the case's own acceptance checks (the file is saved as .dingle, open
 asked through the control commands). This proves that every check CAN be passed. It also proves
 the checks are not empty: an untouched animation must fail them, and so must the broken start
 file of a "fix this" prompt. Then it runs the worked recipes of docs/ASSISTANT_GUIDE.md, section 7,
-exactly as the guide writes them (recipes.py). Part of CI; needs a display (xvfb-run) and no network.
+exactly as the guide writes them (recipes.py), the finger test set (fingers.py, WP-02 D3) with the
+bend per finger measured before and after, and the library test (library_test.py, WP-02 D2). Part of CI; needs a display (xvfb-run) and no network.
 
 Usage: tests/assistant/run_reference.py path/to/PinglyMotion
 """
@@ -16,7 +17,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import cases  # noqa: E402
+import fingers  # noqa: E402
 import lib  # noqa: E402
+import library_test  # noqa: E402
 import recipes  # noqa: E402
 
 failed = []
@@ -40,6 +43,35 @@ def apply(app, commands):
         answer = app.run(command, **arguments)
         if not answer.get("ok"):
             raise AssertionError("%s %s failed: %s" % (command, arguments, answer.get("error")))
+
+
+def bend_line(app, frame):
+    """The bend per finger of both hands on a frame, as a short text: before and after."""
+    hands = app.ask("describe_pose", frame=frame).get("hands", {})
+    if "bend" not in hands.get("lHand", {}):
+        return "no hand words"
+    return "  ".join("%s %s" % (side[0].upper(), "/".join(str(hands[side]["bend"][f]) for f in fingers.FINGERS))
+                     for side in ("lHand", "rHand"))
+
+
+def run_fingers(app):
+    """The finger test set: before (an untouched animation fails) and after (the reference passes)."""
+    print("finger test set: bend per finger, thumb/index/middle/ring/pinky, L and R hand")
+    for case in fingers.CASES:
+        app.reset()
+        apply(app, fingers.start())
+        problems, _ = lib.run_checks(app, case["checks"])
+        before = bend_line(app, fingers.FRAME)
+        app.ask("save_file", path=case["id"] + "_before.dingle")
+        report("fingers %s: an untouched animation fails" % case["id"], [] if problems else ["it passes"], [])
+        app.reset()
+        apply(app, case["reference"])
+        saved = case["id"] + ".dingle"
+        app.ask("save_file", path=saved)
+        problems, skips = lib.check_saved(app, saved, case["checks"])
+        after = bend_line(app, fingers.FRAME)
+        report("fingers %s: the reference solution passes" % case["id"], problems, skips)
+        print("        before %s\n        after  %s" % (before, after))
 
 
 def main():
@@ -69,7 +101,9 @@ def main():
                 problems, _ = lib.run_checks(app, [c for c in case["checks"] if c["type"] != "check_animation"])
                 report(case["id"] + ": an untouched animation fails", [] if problems else ["it passes"], [])
 
+        run_fingers(app)
         recipes.run_all(app, report)
+        library_test.run(app, report)
     finally:
         app.close()
 

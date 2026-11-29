@@ -3,7 +3,7 @@ Title: AI and Animation Tools
 Status: running
 Owner-approved: yes
 Priority: 2
-Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. Part A (A1 to A3) and Part B are merged; the A4 checkpoint is answered in its report. Part C: C1 to C3 in one pull request, C4 to C7 not started; D, E and F not started.
+Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. Part A (A1 to A3) and Part B are merged; the A4 checkpoint is answered in its report. Part C: C1 to C3 in one pull request, C4 to C7 not started; Part D (D1 to D3) in one pull request; E and F not started.
 
 Everything the AI needs to make and check animation itself. Rule: the program calculates, the AI chooses. Tools live here; the use of the tools (for example the AO) lives in other packages.
 
@@ -41,11 +41,13 @@ C1 to C3 are built as `src/handaxes.*`, the control command `set_hand` and the h
 
 ### Part D — Method and tests
 
-- [ ] D1 Add the working method to `docs/ASSISTANT_GUIDE.md`: sentence becomes goal plus guards, one change per variant, the program measures everything, two variants to the project owner, answers remembered in a profile; default guards per type (walk, stand, kneel, sit, lie, dance, gestures); also write our own lessons into the guide's lesson section, one line each with the mistake, how it shows, and the fix with numbers (project owner read and approved them 28 Nov 2026):
+- [x] D1 Add the working method to `docs/ASSISTANT_GUIDE.md`: sentence becomes goal plus guards, one change per variant, the program measures everything, two variants to the project owner, answers remembered in a profile; default guards per type (walk, stand, kneel, sit, lie, dance, gestures); also write our own lessons into the guide's lesson section, one line each with the mistake, how it shows, and the fix with numbers (project owner read and approved them 28 Nov 2026):
   - from the 26 Nov walk test: estimated the passing frame without measuring; called a large change "small"; measured the support foot on only 3 frames per step; claimed all frames were checked when four were not
   - from the finger work: finger bend is Z negative on the left hand and positive on the right; "up/down" in the calibration table only holds for the start pose
-- [ ] D2 Library test: the AI finds a clip, uses it as the start and checks its own work (needs A3 and B2)
-- [ ] D3 Automated test sets measured before and after: fingers (15–20 fixed sentences with numeric expectations and tolerances, on `tests/assistant/`) and body
+- [x] D2 Library test: the AI finds a clip, uses it as the start and checks its own work (needs A3 and B2)
+- [x] D3 Automated test sets measured before and after: fingers (15–20 fixed sentences with numeric expectations and tolerances, on `tests/assistant/`) and body
+
+D1 to D3 are built as section 4c "The working method" and the lessons in section 5 of `docs/ASSISTANT_GUIDE.md`, the library test `tests/assistant/library_test.py` (a looping walk from the library, two variants with one change each, `compare` and `measure_clearance` on every frame; the variant that gives the knees less room is dropped) and the finger test set `tests/assistant/fingers.py` (19 sentences with bend, spread, preset, contact and crossing expectations; before and after printed by `run_reference.py`), plus body guards with `measure_clearance` in `tests/assistant/cases.py`. Found on the way: at a deep kneel (`lShin` X 140) the blue volumes of the lower leg and the thigh already overlap about 10 cm, so that guard compares with the original.
 
 ### Part E — Reference library expansion (issue #19)
 

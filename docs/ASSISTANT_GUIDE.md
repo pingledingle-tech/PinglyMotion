@@ -354,6 +354,36 @@ A good loop: plan the movement in words, write the table, `load_motion_script`, 
 
 **The body.** `describe_body` gives the figure in numbers and plain sentences: which figure and body the user sees (female or male; Ruth2 or Max), the height (1.79 m, 70.5 inches, floor to the top of the skull), eye, shoulder, hip-joint, knee and ankle height, shoulder and hip width, the lengths of the upper arm, forearm, hand, whole arm, thigh, shin and foot, the arm span, and the proportions (legs 57 % of the height, arm span 0.94 of it). Both figures and both bodies share the same Second Life skeleton, so the numbers are the same for all of them. Use it for reach: the hand cannot reach further than `arm` (0.68 m) from the shoulder; a seat for a relaxed sit is about `knee_height` (0.53 m) high. The sizes are between joint centres in the start pose; the skin adds a little.
 
+## 4c. The working method: goal, guards, two variants
+
+When the user asks for a change in one sentence ("give the knees a little more room when they pass, and keep the foot on the ground as calm as before"), work like this. The program measures; you choose. You forget to check, the program does not, so let it check everything every time.
+
+1. **Goal and guards.** Turn the sentence into one goal (what must get better, with a number: "knee distance at the passing up from 25 cm") and guards (what must not get worse: "support foot sideways stays at about 1 cm"). Read both back to the user in plain words before you change anything. Start from the default guards for the type of animation (table below) and add what the user said.
+2. **Save the original.** `save_file` it under its own name before the first change. Every variant is compared with it.
+3. **One change per variant.** A variant changes one thing (one joint, one body part, one range of frames). Two changes at once make it impossible to say which one helped.
+4. **The program measures every variant, on every frame.** `compare` with the original as `base` (every frame and joint, the hip position and the soft transitions between keys); `measure_clearance` for distances between body parts, the floor and, in a walk, the passing frames and the support foot; `check_balance` for poses that must stand; `check_animation` before export. Never measure by hand on a few frames, and never write "all frames are checked" unless the answer covers all of them (`from` and `to` in the answer).
+5. **Throw away what breaks a guard.** A variant that makes a guard worse is dropped before the user sees it.
+6. **Two variants to the user.** Show the two best with a small table: the goal's number and each guard's number, for the original and both variants. Say plainly which numbers are **given by the program**, which are **calculated** by you, and which are **assumed**. Distances are between collision volumes or joint centres, not skin: comparing variants is safer than the centimetres themselves.
+7. **The user tests and answers.** The user tries them in Second Life and answers better, worse or the same. Write the answer down in the avatar's profile: one line with what changed, the numbers and the answer. Use one profile for all animations of the same avatar, so the limits are the same everywhere, and read it before the next change. The program has no store for these notes yet: keep them in your own notes, or give the user the line to keep.
+
+Some contact is wanted (knees on the floor in a kneel, the hips on the seat, the back on the floor, hands on the thighs): then the guard is "must touch, not go through". Some movement is wanted (a foot may slide on purpose in a dance): switch the foot-sliding guard off only when the user says so.
+
+Default guards per type (body parts as `measure_clearance` names them; `L_` and `R_` for the two sides):
+
+| Type | Typical faults | Default guards |
+|---|---|---|
+| Walk, run | knees and ankles collide, the support foot slides, hands go into the hips | `L_LOWER_LEG`–`R_LOWER_LEG` and `L_FOOT`–`R_FOOT` free (`walk.knees_at_passing`), `L_HAND`–`PELVIS` free; `walk.steps` sideways about as before; the loop has no jump (`describe_motion` `loop`) |
+| Stand (idle) | hands through the thighs, locked knees, an unnatural weight shift | `L_HAND`–`L_UPPER_LEG` and `R_HAND`–`R_UPPER_LEG` free; feet stay on the floor (`floor`); `check_balance` inside; the loop has no jump |
+| Dance | arms through the head and the body, hands through each other, long and not repeating | every pair (`measure_clearance` without `pairs`), worst moment shown; foot sliding allowed only if the user says so |
+| Kneel | lower leg into the thigh at a deep bend, heel in the buttock, knees through the floor | knees touch the floor, not through (`floor`, `suggest_hover` `type` `kneel`); `L_LOWER_LEG`–`L_UPPER_LEG` not deeper through than before (at a deep bend, `lShin` X 140, the blue volumes already overlap about 10 cm, so compare with the original instead of asking for free); hip height right |
+| Sit | thighs through the seat, hands through the thighs, depends on the chair | hip height (against the sit target), `L_HAND`–`L_UPPER_LEG` and `R_HAND`–`R_UPPER_LEG`, feet on the floor |
+| Lie | the back or head through the floor, arms through the body | the body on the floor, not under (`floor.through_floor` empty); `L_UPPER_ARM`–`CHEST` and `R_UPPER_ARM`–`CHEST` |
+| Talk, gestures | hands through the face and chest, arms through each other | `L_HAND`–`HEAD`, `R_HAND`–`HEAD`, hands–`CHEST`, `L_HAND`–`R_HAND`; only the upper body changes (`compare` `turned` has no leg joints) |
+
+For a whole set of animations (an AO): one avatar profile for all of them; the transitions between stand, walk, turn and sit must not jump; the priority fits the type so animations do not fight; and one sentence may apply to the whole set ("more knee room in all of them"): go through every animation, and let the program check every one.
+
+The library test in `tests/assistant/library_test.py` runs this method on a library walk in the Linux build check: find a clip, save the original, one change, then `compare` and `measure_clearance` on every frame.
+
 ## 5. Known mistakes and the fix
 
 - **The arms follow the chest when it bends.** The arms hang from the chest, so bending `abdomen` or `chest` moves both hands. Bend the body first, then pose the arms, and look again.
@@ -365,6 +395,15 @@ A good loop: plan the movement in words, write the table, `load_motion_script`, 
 - **Mirror is on.** Posing a left joint then also poses the right one. Say so if the other side moves.
 - **Frame 1 does not take poses.** Pose from frame 2.
 - **"A dialog is open in PinglyMotion".** The user has a window or menu open there. Commands that change something get this error (HTTP 503) and change nothing; reading commands such as `state` still work. Wait a few seconds and send it again, or ask the user to close the window. Never assume the change was made.
+
+Lessons from our own work (the project owner read and approved them on 28 November 2026):
+
+- **The passing frame was guessed.** In the walk test of 26 November the knees' passing was put at frame 9 without measuring; it was at frame 6.8 (and 21.8). Fix: take `walk.passing_frames` from `measure_clearance`, never a guess.
+- **A large change was called "small".** The word hid the size: in the same test variant B2 moved the support foot sideways from 1.0 cm to 6.9 cm, almost seven times as much. Fix: give the number from `compare` or `measure_clearance` instead of a size word, and let the user judge.
+- **The support foot was measured on 3 frames per step.** A bigger move on frame 6 or 8 would not have been seen. Fix: `measure_clearance` `walk.steps` and `compare` cover every frame of the step.
+- **"All frames are checked" when four were not.** Frames 3–4 and 18–19 had not been checked. Fix: only say "all frames" when the answer's `from` and `to` cover the whole animation; otherwise name the frames.
+- **Finger bend has opposite signs.** Bending a finger towards the palm is Z negative on the left hand and Z positive on the right; the same number on both hands curls one and bends the other backwards. Fix: use `set_hand` (`bend` 0–100), or the "Bend to the palm" column of "Hand axes".
+- **"Up" and "down" for fingers only hold in the start pose.** The calibration table is made with the arms straight out and the palm down; once the wrist turns, "tip up" is no longer up. Fix: use the hand's own words (bend, spread, twist) from "Hand axes", and check with `describe_pose` `hands` (`bend` per finger), not with a picture.
 
 ### Adding a lesson
 

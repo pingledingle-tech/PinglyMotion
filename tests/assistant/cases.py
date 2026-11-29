@@ -8,7 +8,8 @@ A case has
   setup       optional: commands that make the file the prompt talks about (saved as "start")
   start       the file name of that file; the prompt names it
   reference   the commands that solve the prompt (a scripted "perfect assistant")
-  checks      acceptance checks on the saved <id>.dingle (see lib.run_check)
+  checks      acceptance checks on the saved <id>.dingle (see lib.run_check); type "clearance" is
+              a body guard measured by measure_clearance on every frame (WP-02 D3)
   broken_start  True when the start file must FAIL the checks (a "fix this" prompt)
 
 Frames: frame 1 is the reference pose and cannot be keyed; 1 second at 30 per second is frame 31.
@@ -74,6 +75,7 @@ CASES = [
             {"type": "pose", "expect": "rFoot.z@last > hip.z@last + 8"},
             {"type": "pose", "expect": "lFoot.above_floor@last < 8"},
             {"type": "changed", "joints": ["lThigh", "rThigh", "lShin", "rShin"]},
+            {"type": "clearance", "pair": ["L_LOWER_LEG", "R_LOWER_LEG"], "status": ["free"]},
             NO_ERRORS,
         ],
     },
@@ -93,6 +95,7 @@ CASES = [
             {"type": "pose", "expect": "rHand.y@mid > head.y@mid"},
             {"type": "moves", "joints": ["rForeArm"]},
             {"type": "loop_seam", "allowed": ["smooth"]},
+            {"type": "clearance", "pair": ["R_HAND", "HEAD"], "status": ["free", "uncertain"]},
             NO_ERRORS,
         ],
     },
@@ -150,6 +153,7 @@ CASES = [
             {"type": "pose", "expect": "lHand.y@last > rHand.y@last - 1"},
             {"type": "pose", "expect": "lHand.y@last < rHand.y@last + 1"},
             {"type": "changed", "joints": ["lShldr", "rShldr"]},
+            {"type": "clearance", "pair": ["L_UPPER_ARM", "HEAD"], "status": ["free", "uncertain"]},
             NO_ERRORS,
         ],
     },
@@ -253,6 +257,8 @@ CASES = [
             {"type": "pose", "expect": "lHand.x@last < 22"},
             {"type": "pose", "expect": "rHand.x@last > -22"},
             {"type": "changed", "joints": ["lShldr", "rShldr"]},
+            {"type": "clearance", "pair": ["L_HAND", "L_UPPER_LEG"], "status": ["free", "uncertain"]},
+            {"type": "clearance", "pair": ["R_HAND", "R_UPPER_LEG"], "status": ["free", "uncertain"]},
             NO_ERRORS,
         ],
     },

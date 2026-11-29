@@ -1,6 +1,6 @@
 Branch: feat/wp02-d-method-tests
-Status: active
-Pull request: pending
+Status: done
+Pull request: #577
 Files:
 - docs/ASSISTANT_GUIDE.md
 - tests/assistant/**
