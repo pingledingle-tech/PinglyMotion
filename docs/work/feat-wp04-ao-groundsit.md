@@ -1,6 +1,6 @@
 Branch: feat/wp04-ao-groundsit
-Status: active
-Pull request: pending
+Status: done
+Pull request: #586
 Files:
 - examples/ao/**
 - tests/tst_pingleao.cpp

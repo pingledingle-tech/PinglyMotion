@@ -82,6 +82,7 @@ namespace
       else if (type == "debug" || type == "error") out << type + " " + e["text"].toString() + e["message"].toString();
       else out << type;
     }
+    if (qEnvironmentVariableIsSet("PINGLEAO_DUMP")) qDebug().noquote() << out.join("\n");
     return out;
   }
 
@@ -102,6 +103,10 @@ class PingleAoTest : public QObject
     void missingAnimationIsNamed();
     void resetGivesBackTheStates();
     void buttonPrimSetsPose();
+    void groundPoseSitsOnGround();
+    void groundToStandStandsUp();
+    void setupChangesTheMode();
+    void groundPoseWaitsWhileOnObject();
 };
 
 void PingleAoTest::compiles()
@@ -117,14 +122,15 @@ void PingleAoTest::compiles()
 
 void PingleAoTest::poseSetsOverridesAndStartHover()
 {
-  const QJsonObject a = runAo({touch(1), press(2, "Kne")}, 5);
+  // Stand plays standing: it replaces Standing and both Turning states
+  const QJsonObject a = runAo({touch(1), press(2, "Stand")}, 5);
   QVERIFY2(!a["stopped"].toBool(), qPrintable(a["stop_reason"].toString()));
   QCOMPARE(lines(a, TYPES), QStringList({
-    "lsd write ao:pose = Kne",
-    "ao set Standing = Kne",
-    "ao set Turning Left = Kne",
-    "ao set Turning Right = Kne",
-    "rlv @adjustheight:2.5=force",
+    "lsd write ao:pose = Stand",
+    "ao set Standing = Stand",
+    "ao set Turning Left = Stand",
+    "ao set Turning Right = Stand",
+    "rlv @adjustheight:-1.9=force",
   }));
 }
 
@@ -136,6 +142,7 @@ void PingleAoTest::sliderMovesHoverAndSaveKeepsIt()
                               12);
   QCOMPARE(lines(a, {"rlv_command", "owner_say", "linkset_data"}), QStringList({
     "lsd write ao:pose = Kne",
+    "rlv @sitground=force",
     "rlv @adjustheight:2.5=force",
     "rlv @adjustheight:3.5=force",
     "rlv @adjustheight:4.0=force",
@@ -143,8 +150,10 @@ void PingleAoTest::sliderMovesHoverAndSaveKeepsIt()
     "lsd write hover:Standard:Kne = 3.9",
     "say Saved: Kne in Standard, hover 3.9 cm.",
     "lsd write ao:pose = Lay",
+    "rlv @sitground=force",
     "rlv @adjustheight:-9.0=force",
     "lsd write ao:pose = Kne",
+    "rlv @sitground=force",
     "rlv @adjustheight:3.9=force",
   }));
 }
@@ -157,14 +166,17 @@ void PingleAoTest::saveOutfitShiftsEveryPose()
                               10);
   QCOMPARE(lines(a, {"rlv_command", "owner_say", "linkset_data"}), QStringList({
     "lsd write ao:pose = Kne",
+    "rlv @sitground=force",
     "rlv @adjustheight:2.5=force",
     "rlv @adjustheight:3.5=force",
     "lsd write hover:outfit:Standard = 1.0",
     "lsd delete hover:Standard:Kne",
     "say Saved for every pose in Standard: +1.0 cm. Poses with their own saved value keep it.",
     "lsd write ao:pose = Lay",
+    "rlv @sitground=force",
     "rlv @adjustheight:-8.0=force",
     "lsd write ao:pose = Kneel up",
+    "rlv @sitground=force",
     "rlv @adjustheight:-20.0=force",
   }));
 }
@@ -177,6 +189,7 @@ void PingleAoTest::clearForgetsThePoseValue()
                               8);
   QCOMPARE(lines(a, {"rlv_command", "owner_say", "linkset_data"}), QStringList({
     "lsd write ao:pose = Lay",
+    "rlv @sitground=force",
     "rlv @adjustheight:-9.0=force",
     "rlv @adjustheight:-14.0=force",
     "lsd write hover:Standard:Lay = -14.0",
@@ -191,7 +204,7 @@ void PingleAoTest::hoverMenuTexts()
 {
   const QJsonObject a = runAo({touch(1), press(2, "Hover"), press(3, "Kne"), press(4, "Hover"), press(5, "+5"), press(6, "Save")}, 8);
   const QString hoverButtons = "[-0.1,+0.1,Back,-0.5,+0.5,Clear,-1,+1,Save outfit,-5,+5,Save]";
-  const QString poseButtons = "[Stand,Bundle,Kne,Kneel up,TT Bow,Doggie,Belly,Lay,Crawl,Reset,Hover]";
+  const QString poseButtons = "[Stand,Bundle,Kne,Kneel up,TT Bow,Doggie,Belly,Lay,Crawl,Reset,Hover,Setup]";
   QCOMPARE(lines(a, {"dialog", "owner_say"}), QStringList({
     "dialog Pingle AO | Outfit: Standard " + poseButtons,
     "say Choose a pose first.",
@@ -210,19 +223,20 @@ void PingleAoTest::missingAnimationIsNamed()
   QCOMPARE(lines(a, TYPES), QStringList({
     "lsd write ao:pose = Bundle",
     "say The animation \"Bundle\" is missing. Put it in the AO's contents.",
+    "rlv @sitground=force",
     "rlv @adjustheight:4.3=force",
   }));
 }
 
 void PingleAoTest::resetGivesBackTheStates()
 {
-  const QJsonObject a = runAo({touch(1), press(2, "Doggie"), press(3, "Reset")}, 5);
+  const QJsonObject a = runAo({touch(1), press(2, "Stand"), press(3, "Reset")}, 5);
   QCOMPARE(lines(a, TYPES), QStringList({
-    "lsd write ao:pose = Doggie",
-    "ao set Standing = Doggie",
-    "ao set Turning Left = Doggie",
-    "ao set Turning Right = Doggie",
-    "rlv @adjustheight:-14.5=force",
+    "lsd write ao:pose = Stand",
+    "ao set Standing = Stand",
+    "ao set Turning Left = Stand",
+    "ao set Turning Right = Stand",
+    "rlv @adjustheight:-1.9=force",
     "lsd write ao:pose = Reset",
     "ao reset Standing",
     "ao reset Turning Left",
@@ -243,10 +257,99 @@ void PingleAoTest::buttonPrimSetsPose()
   const QJsonArray inputs{QJsonObject{{"at", 1}, {"type", "touch"}, {"object", AO}, {"link", 2}}};
   const QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{ao}}, {"seconds", 3}, {"inputs", inputs}}, &rlv, nullptr);
   QCOMPARE(lines(a, {"rlv_command", "dialog", "animation_override"}), QStringList({
-    "ao set Standing = Belly",
-    "ao set Turning Left = Belly",
-    "ao set Turning Right = Belly",
+    "ao set Sitting on Ground = Belly",
+    "rlv @sitground=force",
     "rlv @adjustheight:-7.5=force",
+  }));
+}
+
+void PingleAoTest::groundPoseSitsOnGround()
+{
+  // Kne is a ground pose: it replaces Sitting on Ground, the AO sits the avatar down, then sets the hover
+  const QJsonObject a = runAo({touch(1), press(2, "Kne")}, 4);
+  QCOMPARE(lines(a, TYPES), QStringList({
+    "lsd write ao:pose = Kne",
+    "ao set Sitting on Ground = Kne",
+    "rlv @sitground=force",
+    "rlv @adjustheight:2.5=force",
+  }));
+}
+
+void PingleAoTest::groundToStandStandsUp()
+{
+  // stand -> ground resets the standing states; ground -> stand gives back Sitting on Ground and stands up
+  const QJsonObject a = runAo({touch(1), press(2, "Stand"), press(3, "Doggie"), press(4, "Stand")}, 6);
+  QCOMPARE(lines(a, TYPES), QStringList({
+    "lsd write ao:pose = Stand",
+    "ao set Standing = Stand",
+    "ao set Turning Left = Stand",
+    "ao set Turning Right = Stand",
+    "rlv @adjustheight:-1.9=force",
+    "lsd write ao:pose = Doggie",
+    "ao set Sitting on Ground = Doggie",
+    "ao reset Standing",
+    "ao reset Turning Left",
+    "ao reset Turning Right",
+    "rlv @sitground=force",
+    "rlv @adjustheight:-14.5=force",
+    "lsd write ao:pose = Stand",
+    "ao reset Sitting on Ground",
+    "rlv @unsit=force",
+    "ao set Standing = Stand",
+    "ao set Turning Left = Stand",
+    "ao set Turning Right = Stand",
+    "rlv @adjustheight:-1.9=force",
+  }));
+}
+
+void PingleAoTest::setupChangesTheMode()
+{
+  // Setup for Kne: Standing makes it a standing pose (saved), Ground sit makes it a ground pose again
+  const QJsonObject a = runAo({touch(1), press(2, "Kne"), press(3, "Setup"), press(4, "Standing"), press(5, "Ground sit")}, 7);
+  QCOMPARE(lines(a, {"rlv_command", "owner_say", "linkset_data", "animation_override", "dialog"}), QStringList({
+    "dialog Pingle AO | Outfit: Standard [Stand,Bundle,Kne,Kneel up,TT Bow,Doggie,Belly,Lay,Crawl,Reset,Hover,Setup]",
+    "lsd write ao:pose = Kne",
+    "ao set Sitting on Ground = Kne",
+    "rlv @sitground=force",
+    "rlv @adjustheight:2.5=force",
+    "dialog Pingle AO | Outfit: Standard | Pose: Kne, hover 2.5 cm [Stand,Bundle,Kne,Kneel up,TT Bow,Doggie,Belly,Lay,Crawl,Reset,Hover,Setup]",
+    "dialog Setup for Kne | Now: ground sit (replaces Sitting on Ground). [Ground sit,Standing,Back]",
+    "lsd write sit:Kne = stand",
+    "say Kne now plays standing.",
+    "lsd write ao:pose = Kne",
+    "ao reset Sitting on Ground",
+    "rlv @unsit=force",
+    "ao set Standing = Kne",
+    "ao set Turning Left = Kne",
+    "ao set Turning Right = Kne",
+    "rlv @adjustheight:2.5=force",
+    "dialog Setup for Kne | Now: standing (replaces Standing and Turning). [Ground sit,Standing,Back]",
+    "lsd write sit:Kne = ground",
+    "say Kne now plays as ground sit.",
+    "lsd write ao:pose = Kne",
+    "ao set Sitting on Ground = Kne",
+    "ao reset Standing",
+    "ao reset Turning Left",
+    "ao reset Turning Right",
+    "rlv @sitground=force",
+    "rlv @adjustheight:2.5=force",
+    "dialog Setup for Kne | Now: ground sit (replaces Sitting on Ground). [Ground sit,Standing,Back]",
+  }));
+}
+
+void PingleAoTest::groundPoseWaitsWhileOnObject()
+{
+  // sitting on a chair: a ground pose neither forces a ground sit nor changes anything; a standing pose never unsits
+  const QJsonObject chair{{"name", "chair"}, {"source", "default { state_entry() { } }"}, {"position", QJsonArray{2, 0, 0}}};
+  const QJsonObject a = runAo({touch(1), press(2, "Stand"), QJsonObject{{"at", 3}, {"type", "sit"}, {"object", "chair"}},
+                               press(4, "Kne"), press(5, "Reset")},
+                              7, ALL_POSES, {chair});
+  QCOMPARE(lines(a, {"rlv_command", "owner_say", "linkset_data"}), QStringList({
+    "lsd write ao:pose = Stand",
+    "rlv @adjustheight:-1.9=force",
+    "say You sit on something. Kne plays when you sit on the ground.",
+    "lsd write ao:pose = Reset",
+    "rlv @adjustheight:0.0=force",
   }));
 }
 

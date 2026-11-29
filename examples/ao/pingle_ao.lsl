@@ -9,6 +9,10 @@
 //   hover:outfit:<outfit>   offset for one outfit, added to every pose of that outfit
 //   hover:<outfit>:<pose>   the value saved for exactly that pose and outfit; it wins over the two above
 // So: hover = hover:<outfit>:<pose> when saved, else base + outfit offset.
+//   sit:<pose>              "ground" or "stand": how the pose is played (see GROUND_POSES)
+// A "stand" pose replaces Standing and Turning. A "ground" pose replaces Sitting on Ground and the AO sits
+// the avatar on the ground with RLV @sitground=force; choosing a "stand" pose after it stands up again
+// (@unsit=force), but never while sitting on an object. Change it per pose in Setup.
 // Hover menu: the buttons move the hover at once (the RLV "slider"); Save keeps it for this pose and
 // outfit; Save outfit keeps the difference for every pose of the outfit; Clear forgets this pose's value.
 //
@@ -22,6 +26,8 @@ list POSES = ["Stand", "Bundle", "Kne", "Kneel up", "TT Bow", "Doggie", "Belly",
 list BASE = [-1.9, 4.3, 2.5, -21.0, -9.5, -14.5, -7.5, -9.0, -11.0, 0.0];
 // the states a standing pose replaces, so nothing jumps when turning
 list STAND_STATES = ["Standing", "Turning Left", "Turning Right"];
+// suggestion (not decided by the owner): the poses that start as ground sit; Setup changes it per pose
+list GROUND_POSES = ["Bundle", "Kne", "Kneel up", "TT Bow", "Doggie", "Belly", "Lay"];
 
 string DEFAULT_OUTFIT = "Standard";
 // hover limits in cm (the viewer's own limits were not checked; see "Not tested" in WP-04)
@@ -34,6 +40,7 @@ integer gMenuChannel;
 string gPose = "";       // the pose chosen now ("" = none yet)
 string gOutfit = "";     // the outfit worn now
 float gHover = 0.0;      // the hover sent last (cm), saved or not
+string gMode = "";       // how the current pose plays: "stand", "ground" or "" (none yet)
 
 say(string text)
 {
@@ -115,6 +122,27 @@ resetStates(list states)
     for (i = 0; i < llGetListLength(states); ++i) llResetAnimationOverride(llList2String(states, i));
 }
 
+// "ground" or "stand" for a pose: the saved choice, else the list above
+string sitMode(string pose)
+{
+    string v = llLinksetDataRead("sit:" + pose);
+    if (v != "") return v;
+    if (llListFindList(GROUND_POSES, [pose]) != -1) return "ground";
+    return "stand";
+}
+
+integer onObject()
+{
+    return (llGetAgentInfo(llGetOwner()) & AGENT_ON_OBJECT) != 0;
+}
+
+integer hasAnimation(string pose)
+{
+    if (llGetInventoryType(pose) == INVENTORY_ANIMATION) return TRUE;
+    say("The animation \"" + pose + "\" is missing. Put it in the AO's contents.");
+    return FALSE;
+}
+
 setPose(string pose)
 {
     if (!mayOverride())
@@ -123,24 +151,64 @@ setPose(string pose)
         askPermissions();
         return;
     }
+    string mode = sitMode(pose);
+    if (pose == "Reset") mode = "stand";
+    if (mode == "ground" && onObject())
+    {
+        say("You sit on something. " + pose + " plays when you sit on the ground.");
+        return;
+    }
     gPose = pose;
     llLinksetDataWrite("ao:pose", pose);
-    if (pose == "Reset") resetStates(STAND_STATES);
-    else if (llGetInventoryType(pose) != INVENTORY_ANIMATION)
-        say("The animation \"" + pose + "\" is missing. Put it in the AO's contents.");
+    integer i;
+    if (mode == "ground")
+    {
+        if (hasAnimation(pose)) llSetAnimationOverride("Sitting on Ground", pose);
+        if (gMode == "stand") resetStates(STAND_STATES);
+        llOwnerSay("@sitground=force");
+    }
     else
     {
-        integer i;
-        for (i = 0; i < llGetListLength(STAND_STATES); ++i) llSetAnimationOverride(llList2String(STAND_STATES, i), pose);
+        if (gMode == "ground")
+        {
+            llResetAnimationOverride("Sitting on Ground");
+            if (!onObject()) llOwnerSay("@unsit=force");
+        }
+        if (pose == "Reset") resetStates(STAND_STATES);
+        else if (hasAnimation(pose))
+            for (i = 0; i < llGetListLength(STAND_STATES); ++i) llSetAnimationOverride(llList2String(STAND_STATES, i), pose);
     }
+    gMode = mode;
     sendHover(hoverFor(pose));
+}
+
+setupMenu()
+{
+    if (gPose == "" || gPose == "Reset")
+    {
+        say("Choose a pose first.");
+        mainMenu();
+        return;
+    }
+    string text = "Setup for " + gPose + "\nNow: ";
+    if (sitMode(gPose) == "ground") text += "ground sit (replaces Sitting on Ground).";
+    else text += "standing (replaces Standing and Turning).";
+    llDialog(llGetOwner(), text, ["Ground sit", "Standing", "Back"], gMenuChannel);
+}
+
+setSitMode(string mode)
+{
+    llLinksetDataWrite("sit:" + gPose, mode);
+    if (mode == "ground") say(gPose + " now plays as ground sit.");
+    else say(gPose + " now plays standing.");
+    setPose(gPose);
 }
 
 mainMenu()
 {
     string text = "Pingle AO\nOutfit: " + gOutfit;
     if (gPose != "") text += "\nPose: " + gPose + ", hover " + fmt(gHover) + " cm";
-    llDialog(llGetOwner(), text, POSES + ["Hover"], gMenuChannel);
+    llDialog(llGetOwner(), text, POSES + ["Hover", "Setup"], gMenuChannel);
 }
 
 hoverMenu()
@@ -230,6 +298,7 @@ default
         }
         else if (message == "Hover") hoverMenu();
         else if (message == "Back") mainMenu();
+        else if (message == "Setup") setupMenu();
         else if (gPose == "") mainMenu();
         else if (llListFindList(["-5", "-1", "-0.5", "-0.1", "+0.1", "+0.5", "+1", "+5"], [message]) != -1)
         {
@@ -247,6 +316,12 @@ default
         {
             saveOutfit();
             hoverMenu();
+        }
+        else if (message == "Ground sit" || message == "Standing")
+        {
+            if (message == "Ground sit") setSitMode("ground");
+            else setSitMode("stand");
+            setupMenu();
         }
         else if (message == "Clear")
         {
