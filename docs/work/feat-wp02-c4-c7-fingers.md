@@ -22,6 +22,7 @@ Files:
 - docs/testing/next-beta.md
 - docs/STATUS.md
 - docs/work/feat-wp02-c4-c7-fingers.md
+- bin/NEWS
 
 ## What
 

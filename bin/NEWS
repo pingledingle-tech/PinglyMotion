@@ -15,6 +15,7 @@ Version 0.3.0
   - FEATURE: The name of the joint under the mouse is shown next to the pointer
   - FEATURE: Male body shape (Figure: male)
   - FEATURE: Linux build (AppImage)
+  - FEATURE: Finger priority in the .anim export, so the fingers can win over a body's own hand animations
   - Safer file reading: broken or hostile BVH, AVM, prop and mesh files are refused with a message instead of crashing
   - Data files are read from the program folder, never from the current folder
   - Saving reports errors and no longer leaves half-written files
