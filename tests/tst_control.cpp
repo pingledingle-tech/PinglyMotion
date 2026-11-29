@@ -321,9 +321,10 @@ class ControlTest : public QObject
     void rlvaModeSwitch();
     void rlvaModeInputIsValidated();
     void scriptLabLiveCommands();
-    void labWatchWritesNothing();
     void aiReadFolders();
     void saveScript();
+    // last on purpose: it watches a folder, and a watched folder on Windows can hold a file for a moment
+    void labWatchWritesNothing();
 
   private:
     QJsonObject run(const char* text) { return m_api->execute(json(text)); }
