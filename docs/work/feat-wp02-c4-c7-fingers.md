@@ -23,6 +23,7 @@ Files:
 - docs/STATUS.md
 - docs/work/feat-wp02-c4-c7-fingers.md
 - bin/NEWS
+- tests/test_mcp_node.py
 
 ## What
 
