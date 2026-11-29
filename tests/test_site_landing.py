@@ -114,6 +114,20 @@ class FrontPage(unittest.TestCase):
         # old links (the manual's home link is index.html#<language>) go to the page in that language
         self.assertIn('location.replace("index."+h+".html")', self.page)
 
+    def test_mockup_explained_before_the_link(self):
+        """Website part 2b: the updated mockup gets its own short section with an honest explanation."""
+        sec = re.search(r'<section class="block split" id="try".*?</section>', self.page, re.S).group(0)
+        w = text(sec)
+        for needle in ("Try it in your browser", "clickable drawing of the whole program", "It is a drawing, not the program",
+                       "nothing is saved", "can be a few days behind", "Explanations"):
+            self.assertIn(needle, w, needle)
+        self.assertIn('<a class="btn quiet" href="mockup/">Open the mockup</a>', sec)
+        # after the three steps and the manual, before Script Lab; the top menu leads to the explanation first
+        self.assertLess(self.page.index('id="how"'), self.page.index('id="try"'))
+        self.assertLess(self.page.index('id="try"'), self.page.index('id="scripts"'))
+        self.assertIn('<li><a href="#try">Try in browser</a></li>', self.page)
+        self.assertEqual(self.page.count('href="mockup/"'), 1)
+
     def test_real_screenshots_with_text(self):
         imgs = re.findall(r'<img src="([^"]+)"[^>]*alt="([^"]+)"', self.page)
         self.assertGreaterEqual(len(imgs), 2)
