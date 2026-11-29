@@ -15,6 +15,7 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Parts in windows of their own:** Pop out Object, then Script, then the whole Object and Script group, and close the windows. Is it clear where each one went and how to get it back?
 - [ ] **Script Lab 3D controls (WP-01 Part C):** On the Script side, look around with Alt + drag, orbit with Ctrl + Alt + drag and focus with Alt + click, also with Maya or Blender chosen in Setup. Does it feel like Firestorm?
 - [ ] **Prop blink:** Click a prop. Is the short blink easy to see without being annoying?
+- [ ] **Leash to something outside (WP-07):** Watch the cuff set example, turn on Show effects in 3D view, then touch the cuffs and choose Leash and a cuff. A line goes from the cuff's leash point to a small square in front of the figure. Does it read as a leash held outside the cuffs?
 - [ ] **Dragging Script Lab (WP-01 AZ2):** Float Script Lab, pop out a tab or a part, then drag the Script Lab window by its title bar. Do the other windows follow it, and does a part window you drag alone stay alone?
 
 

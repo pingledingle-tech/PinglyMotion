@@ -52,10 +52,7 @@ void ScriptLabController::connectControl(ControlApi* controlApi)
 
 QList<ChainLines::Line> ScriptLabController::chainLines() const
 {
-  QList<ChainLines::Line> lines;
-  for(const LabChains::Chain& chain : m_scriptLabPanel->chains())
-    lines.append(ChainLines::Line{chain.from,chain.to,chain.locked,chain.word()});
-  return lines;
+  return ChainLines::fromChains(m_scriptLabPanel->chains());
 }
 
 void ScriptLabController::applyPropTints()
