@@ -113,7 +113,8 @@ class Quiet:
 class StuckRun(unittest.TestCase):
     def data(self, comment_body=None):
         stuck = check("linux", "in_progress", None, "2026-11-25T11:00:00Z", run=77)  # 60 min
-        comments = [{"id": 5, "body": comment_body, "created_at": "2026-11-25T11:00:00Z"}] if comment_body else []
+        comments = [{"id": 5, "body": comment_body, "created_at": "2026-11-25T11:00:00Z",
+                     "user": {"login": "github-actions[bot]", "type": "Bot"}}] if comment_body else []
         return {
             "actions/workflows/build.yml/runs?status=success&per_page=20": {"workflow_runs": [{"id": i} for i in range(3)]},
             "actions/runs/0/jobs?per_page=100": {"jobs": [job("linux", 10)]},
@@ -152,6 +153,25 @@ class StuckRun(unittest.TestCase):
         methods = [(m, p) for m, p, _ in gh.writes]
         self.assertEqual(methods, [("PATCH", "issues/comments/5")])
         self.assertIn("not rerun again", gh.writes[0][2]["body"])
+
+    def test_marker_comment_from_someone_else_is_ignored(self):
+        # a person (or another bot) copies the marker and a state that says "already rerun";
+        # the watch must not read it, so it still reruns once and writes its own new comment
+        first, _ = self.run_watch(self.data())
+        data = self.data(first.writes[2][2]["body"])
+        data["issues/8/comments?per_page=100"][0]["user"] = {"login": "someone", "type": "User"}
+        gh, _ = self.run_watch(data)
+        methods = [(m, p) for m, p, _ in gh.writes]
+        self.assertIn(("POST", "actions/runs/77/rerun-failed-jobs"), methods)
+        self.assertIn(("POST", "issues/8/comments"), methods)
+        self.assertNotIn(("PATCH", "issues/comments/5"), methods)
+
+    def test_only_the_bot_account_is_the_watch(self):
+        self.assertTrue(watch.is_watch_author({"user": {"login": "github-actions[bot]", "type": "Bot"}}))
+        self.assertFalse(watch.is_watch_author({"user": {"login": "github-actions[bot]", "type": "User"}}))
+        self.assertFalse(watch.is_watch_author({"user": {"login": "github-actions", "type": "User"}}))
+        self.assertFalse(watch.is_watch_author({"user": {"login": "someone", "type": "User"}}))
+        self.assertFalse(watch.is_watch_author({}))
 
     def test_dry_run_writes_nothing(self):
         gh, report = self.run_watch(self.data(), dry=True)
