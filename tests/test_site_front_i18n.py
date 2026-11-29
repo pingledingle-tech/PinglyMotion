@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""The front page in six languages (website part 2a).
+
+- docs/index.html (English) and docs/index.<code>.html (no, de, pl, nl, ja) are built from one template
+  (docs/site/front.html) and one text file per language (docs/site/<code>.json) by tools/site/build_front.py,
+  and the committed pages are up to date.
+- Every language has every text; translated pages say at the top that they are a first draft, not yet read by a
+  native speaker; the English page has no such note.
+- Every page has the same sections, links, pictures and build status section; only English has the mare button.
+- The language picker is on every page, the current language is marked, and each link carries its language.
+- The download and privacy pages have Japanese too, and the safety section in every language.
+- Owner rules stay true in every language: Aurora is an experiment with our own fork, not approved by the Aurora
+  team; no certificate claims; no names of friends.
+Run: python3 tests/test_site_front_i18n.py"""
+
+import html
+import importlib.util
+import json
+import os
+import re
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..")
+DOCS = os.path.join(ROOT, "docs")
+CODES = ["en", "no", "de", "pl", "nl", "ja"]
+HTML_LANG = {"en": "en", "no": "nb", "de": "de", "pl": "pl", "nl": "nl", "ja": "ja"}
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+BF = load("build_front", os.path.join(ROOT, "tools", "site", "build_front.py"))
+
+
+def read(name):
+    with open(os.path.join(DOCS, name), encoding="utf-8") as f:
+        return f.read()
+
+
+def page(code):
+    return read("index.html" if code == "en" else "index.%s.html" % code)
+
+
+def texts(code):
+    with open(os.path.join(DOCS, "site", code + ".json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def words(fragment):
+    fragment = re.sub(r"<(script|style)\b.*?</\1>", " ", fragment, flags=re.S)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", fragment)))
+
+
+def article(p, lang):
+    return re.search(r'<article id="%s".*?</article>' % lang, p, re.S).group(0)
+
+
+class Build(unittest.TestCase):
+    def test_pages_up_to_date(self):
+        self.assertEqual(BF.main(["--check"]), 0, "run python3 tools/site/build_front.py")
+
+    def test_languages(self):
+        self.assertEqual(BF.CODES, CODES)
+
+    def test_every_text_in_every_language(self):
+        en = set(texts("en"))
+        for code in CODES[1:]:
+            t = texts(code)
+            self.assertEqual(set(t) - {"draft_note"}, en, code)
+            for key, value in t.items():
+                self.assertTrue(value or key == "thanks_end", (code, key))
+
+    def test_no_place_left(self):
+        for code in CODES:
+            self.assertNotIn("{{", page(code), code)
+
+
+class Pages(unittest.TestCase):
+    def shape(self, p):
+        # sections, links and pictures, without the language-specific links
+        ids = re.findall(r'\bid="([^"]+)"', p)
+        hrefs = [h for h in re.findall(r'href="([^"]+)"', p)
+                 if not re.match(r"(index|manual)(\.\w\w)?\.html|PinglyMotion-Manual(\.\w\w)?\.pdf|(download|privacy)\.html#", h)]
+        imgs = re.findall(r'<img src="([^"]+)"', p)
+        return ids, sorted(hrefs), imgs
+
+    def test_same_shape_as_english(self):
+        ids, hrefs, imgs = self.shape(page("en"))
+        ids = [i for i in ids if i != "mare"]
+        for code in CODES[1:]:
+            i, h, im = self.shape(page(code))
+            self.assertEqual(i, ids, code)
+            self.assertEqual(im, imgs, code)
+            # the draft note adds one link (to the suggestion form)
+            self.assertEqual(sorted(set(h)), sorted(set(hrefs)), code)
+
+    def test_language_and_own_links(self):
+        for code in CODES:
+            p = page(code)
+            self.assertIn('<html lang="%s">' % HTML_LANG[code], p)
+            self.assertIn('href="download.html#%s"' % code, p)
+            self.assertIn('href="privacy.html#%s"' % code, p)
+            self.assertEqual(p.count("<!--BUILD--><!--/BUILD-->"), 1, code)
+            self.assertIn('<link rel="stylesheet" href="site.css">', p)
+            self.assertIn('<script src="site.js"></script>', p)
+
+    def test_manual_in_own_language_where_there_is_one(self):
+        for code in ("no", "de", "pl", "nl"):
+            self.assertIn('href="manual.%s.html"' % code, page(code))
+            self.assertIn('href="PinglyMotion-Manual.%s.pdf"' % code, page(code))
+            self.assertTrue(os.path.isfile(os.path.join(DOCS, "manual.%s.html" % code)))
+        ja = page("ja")
+        self.assertIn('href="manual.html"', ja)  # no Japanese manual: the English one, and the link says so
+        self.assertIn("マニュアル（英語）", ja)
+
+    def test_language_picker(self):
+        for code in CODES:
+            p = page(code)
+            picker = re.search(r'<ul class="langs small">(.*?)</ul>', p, re.S).group(1)
+            links = re.findall(r'<a href="([^"]+)" hreflang="([^"]+)" lang="([^"]+)" aria-label="[^"]+"( aria-current="true")?>', picker)
+            self.assertEqual([l[0] for l in links], ["index.html"] + ["index.%s.html" % c for c in CODES[1:]], code)
+            self.assertEqual([l[2] for l in links], [HTML_LANG[c] for c in CODES], code)
+            current = [l[0] for l in links if l[3]]
+            self.assertEqual(current, [BF.page_name(code)], code)
+
+    def test_draft_note_only_on_translations(self):
+        self.assertNotIn("draft-note", page("en"))
+        for code in CODES[1:]:
+            p = page(code)
+            note = re.search(r'<p class="draft-note" role="note">(.*?)</p>', p, re.S)
+            self.assertIsNotNone(note, code)
+            self.assertLess(p.index("draft-note"), p.index('id="top-h"'), code)
+            self.assertIn("issues/new?template=suggestion.yml", note.group(1), code)
+        self.assertIn(".draft-note{", read("site.css"))
+
+    def test_mare_only_in_english(self):
+        self.assertIn('id="mare"', page("en"))
+        for code in CODES[1:]:
+            self.assertNotIn("mare", page(code).lower(), code)
+
+    def test_old_language_links_still_work(self):
+        p = page("en")
+        for code in CODES[1:]:
+            self.assertIn('h==="%s"' % code, p)
+        self.assertIn('location.replace("index."+h+".html")', p)
+
+
+class OwnerRules(unittest.TestCase):
+    """What the owner asked for, in every language."""
+
+    NOT_OFFICIAL = {"en": "has not been approved by the Aurora team", "no": "ikke godkjent av Aurora-teamet",
+                    "de": "nicht vom Aurora-Team genehmigt", "pl": "nie została zatwierdzona przez zespół Aurory",
+                    "nl": "niet goedgekeurd door het Aurora-team", "ja": "Auroraチームの承認も受けていません"}
+    FORK = {"en": "(a fork)", "no": "(en fork)", "de": "(einem Fork)", "pl": "(forkiem)", "nl": "(een fork)", "ja": "（フォーク）"}
+
+    def test_aurora_is_an_experiment_with_our_fork(self):
+        for code in CODES:
+            w = words(page(code))
+            self.assertIn(self.NOT_OFFICIAL[code], w, code)
+            self.assertIn(self.FORK[code], w, code)
+
+    def test_no_certificate_claims(self):
+        for code in CODES:
+            w = words(page(code))
+            # ISO only inside the frameworks line, next to the "not a certification" sentence
+            self.assertEqual(w.count("ISO"), 2, code)
+            self.assertIn(texts(code)["std_not"], page(code), code)
+            for bad in ("compliant", "konform", "zgodn", "conform", "準拠"):
+                self.assertNotIn(bad, w.lower(), (code, bad))
+            for bad in ("certified", "zertifiziert", "sertifisert", "certyfikowan", "gecertificeerd", "認証済み", "認定"):
+                self.assertNotIn(bad, w.lower(), (code, bad))
+
+    def test_signed_updates_only_as_a_test(self):
+        for code in CODES:
+            self.assertIn("beta.3", words(page(code)), code)
+
+    def test_no_personal_data(self):
+        for code in CODES:
+            p = page(code)
+            self.assertIsNone(re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", p), code)
+            self.assertIsNone(re.search(r"C:\\Users|/home/|/Users/", p), code)
+
+
+class DownloadAndPrivacy(unittest.TestCase):
+    def test_six_languages(self):
+        for name in ("download.html", "privacy.html"):
+            p = read(name)
+            self.assertEqual(re.findall(r'<article id="(\w+)"', p), CODES, name)
+            m = json.loads(re.search(r'<script type="application/json" id="i18n">(.*?)</script>', p, re.S).group(1))
+            self.assertEqual(sorted(m), sorted(CODES), name)
+            self.assertIn('<a href="#ja" hreflang="ja" lang="ja" aria-label="日本語">JA</a>', p)
+            ja = article(p, "ja")
+            self.assertIn('lang="ja"', ja)
+            self.assertIn("draft-note", ja)
+            self.assertIn("0.3.0-beta.2", ja)
+            self.assertIn("beta.3", ja)
+            # the home links go straight to the page in that language
+            for code in CODES[1:]:
+                self.assertNotIn('href="index.html#%s"' % code, p, name)
+                self.assertIn('href="index.%s.html"' % code, article(p, code), (name, code))
+        self.assertIn('L=["en","no","de","pl","nl","ja"]', read("site.js"))
+
+    def test_safety_and_uninstall_in_every_language(self):
+        p = read("download.html")
+        for code in CODES:
+            a = article(p, code)
+            self.assertIn('<section aria-labelledby="%s-safe">' % code, a, code)
+            self.assertRegex(a, r'<section aria-labelledby="%s-rm"%s>' % (code, ' lang="en"' if code == "en" else ""))
+            self.assertIn("blob/main/SECURITY.md", a, code)
+            self.assertIn("Antigravity", a, code)
+            self.assertRegex(a, r"Claude[,、] ?ChatGPT", code)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -8,7 +8,8 @@
   "Afraid to download? Fair.", a short roadmap, the Pingle story ("a friend", no name), thanks (QAvimator and friends in
   Second Life, no names), "Standards and checks" without certificate claims, and the build status section.
 - One shared style file (docs/site.css), no inline style block, nothing loaded from another site, no personal data.
-- The other languages stay on the shorter page (docs/home.html); old links to index.html#no etc. are sent there.
+- The other languages have their own pages (docs/index.<code>.html, tests/test_site_front_i18n.py); old links to
+  index.html#no etc. are sent there.
 - The download and privacy pages no longer say the update check cannot find betas (true only for 0.3.0-beta.2).
 Run: python3 tests/test_site_landing.py"""
 
@@ -74,8 +75,14 @@ class FrontPage(unittest.TestCase):
             self.assertIn(needle, self.words, needle)
 
     def test_no_certificate_claims(self):
-        self.assertNotIn("ISO", self.words)
-        self.assertNotIn("certified", self.words.lower())
+        # ISO and other frameworks only as themes we checked against, with the plain "not a certification" sentence
+        # (the project owner, 29 Nov: list them honestly; never "compliant", "certified" or "follows ISO")
+        rest = self.words.replace("ISO/IEC 27001 and 27002, ISO/IEC 42001", "")
+        self.assertNotIn("ISO", rest)
+        self.assertIn("we checked the project against the themes of NIST, ISO/IEC 27001", self.words)
+        self.assertIn("This is not a certification and not an audit by an outside party", self.words)
+        for bad in ("certified", "compliant", "follows iso", "conforms"):
+            self.assertNotIn(bad, self.words.lower(), bad)
         self.assertNotIn("hand-tested", self.words)
 
     def test_order_of_sections(self):
@@ -107,11 +114,25 @@ class FrontPage(unittest.TestCase):
         for name in ("download.html", "privacy.html", "mockup/index.html", "manual.html", "PinglyMotion-Manual.pdf", "home.html"):
             self.assertTrue(os.path.isfile(os.path.join(DOCS, name)), name)
 
-    def test_other_languages_on_the_shorter_page(self):
-        for lang in ("no", "de", "pl", "nl"):
-            self.assertIn('href="home.html#%s"' % lang, self.page)
+    def test_other_languages_have_their_own_pages(self):
+        for lang in ("no", "de", "pl", "nl", "ja"):
+            self.assertIn('href="index.%s.html"' % lang, self.page)
         # old links (the manual's home link is index.html#<language>) go to the page in that language
-        self.assertIn('if(h==="no"||h==="de"||h==="pl"||h==="nl")location.replace("home.html#"+h)', self.page)
+        self.assertIn('location.replace("index."+h+".html")', self.page)
+
+    def test_mockup_explained_before_the_link(self):
+        """Website part 2b: the updated mockup gets its own short section with an honest explanation."""
+        sec = re.search(r'<section class="block split" id="try".*?</section>', self.page, re.S).group(0)
+        w = text(sec)
+        for needle in ("Try it in your browser", "clickable drawing of the whole program", "It is a drawing, not the program",
+                       "nothing is saved", "can be a few days behind", "Explanations"):
+            self.assertIn(needle, w, needle)
+        self.assertIn('<a class="btn quiet" href="mockup/">Open the mockup</a>', sec)
+        # after the three steps and the manual, before Script Lab; the top menu leads to the explanation first
+        self.assertLess(self.page.index('id="how"'), self.page.index('id="try"'))
+        self.assertLess(self.page.index('id="try"'), self.page.index('id="scripts"'))
+        self.assertIn('<li><a href="#try">Try in browser</a></li>', self.page)
+        self.assertEqual(self.page.count('href="mockup/"'), 1)
 
     def test_real_screenshots_with_text(self):
         imgs = re.findall(r'<img src="([^"]+)"[^>]*alt="([^"]+)"', self.page)
@@ -125,7 +146,7 @@ class FrontPage(unittest.TestCase):
     def test_one_shared_style_file(self):
         self.assertIn('<link rel="stylesheet" href="site.css">', self.page)
         self.assertNotIn("<style", self.page)
-        for name in ("download.html", "privacy.html", "home.html", "manual.html"):
+        for name in ("download.html", "privacy.html", "manual.html"):
             self.assertIn('<link rel="stylesheet" href="site.css">', read(name), name)
 
     def test_no_external_requests(self):
@@ -226,13 +247,16 @@ class UpdateTexts(unittest.TestCase):
             self.assertIn(needle, en, needle)
 
 
-class ShorterPage(unittest.TestCase):
-    def test_real_homepage_kept(self):
+class OldShorterPage(unittest.TestCase):
+    """The old shorter homepage (docs/home.html) only sends old links on to the front page in that language."""
+
+    def test_home_sends_old_links_on(self):
         home = read("home.html")
         self.assertIn('<meta name="robots" content="noindex">', home)
-        self.assertIn('<script src="site.js"></script>', home)
-        self.assertEqual(re.findall(r'<article id="(\w+)"', home), LANGS)
-        self.assertNotIn("index.html#", home)
+        self.assertNotIn("<article", home)
+        self.assertIn('location.replace(L.indexOf(h)>=0?"index."+h+".html":"index.html")', home)
+        for lang in ("no", "de", "pl", "nl", "ja"):
+            self.assertIn('href="index.%s.html"' % lang, home)
 
     def test_pages_in_site_build(self):
         b = load("bs", os.path.join(ROOT, "tools", "site", "build_status.py"))

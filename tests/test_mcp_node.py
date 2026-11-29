@@ -8,6 +8,7 @@ It is spoken to over stdin/stdout, as an AI tool does, and checks:
 - It sends the key only after the program on the port proved it knows the key (issue #15).
 - It names the AI tool (X-PinglyMotion-Client) and sends heartbeats (issue #43).
 - The assistant guide (issue #129): short instructions, the read_guide tool and the guide resource.
+- An answer over 64 MB is stopped with a clear error (MAX_REPLY_BYTES).
 - MCP basics: initialize, tools/list (falls back to the bundled list), tools/call, screenshot
   as an image, errors, and it stops when the AI tool closes stdin.
 
@@ -73,6 +74,20 @@ class FakeServer(http.server.BaseHTTPRequestHandler):
                                 "width": 640, "height": 480})
         if command == "stop":
             return self.answer({"ok": False, "error": "nothing is playing"}, 400)
+        if command == "state" and body.get("huge"):
+            # an answer over the MCP server's 64 MB limit; it hangs up before the end
+            size = 65 * 1024 * 1024
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(size))
+            self.end_headers()
+            block = b" " * (1024 * 1024)
+            try:
+                for _ in range(65):
+                    self.wfile.write(block)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            return
         self.answer({"ok": True, "from": self.server.name, "got": body})
 
     def log_message(self, *args):
@@ -222,6 +237,11 @@ def main():
         assert "640x480" in result["content"][1]["text"], result
         result = mcp.tool("stop")
         assert result == {"content": [{"type": "text", "text": "nothing is playing"}], "isError": True}, result
+        # an answer over 64 MB is stopped, not kept in memory, and the next call still works
+        result = mcp.tool("state", huge=True)
+        assert result.get("isError") and "larger than 64 MB" in result["content"][0]["text"], result
+        result = mcp.tool("state")
+        assert not result.get("isError"), result
         result = mcp.tool("format_disk")
         assert result.get("isError") and "Unknown tool" in result["content"][0]["text"], result
 

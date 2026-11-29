@@ -94,7 +94,7 @@ WEBSITE_READ_FILES = {
 }
 WEBSITE_READ_PATTERNS = re.compile(
     r"^docs/(MANUAL(\.[a-z]+)?\.md|manual(\.[a-z]+)?\.html|PinglyMotion-Manual(\.[a-z]+)?\.pdf|"
-    r"manual/.*)$"
+    r"manual/.*|index\.[a-z]+\.html|site/.*)$"
 )
 
 # files the CodeQL Actions analysis reads

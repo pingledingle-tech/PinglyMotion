@@ -51,6 +51,17 @@ namespace ReleaseInfo
     return QString("https://api.github.com/repos/pingledingle-tech/PinglyMotion/releases?per_page=10");
   }
 
+  QString userAgent(const QString& versionText)
+  {
+    return QString("PinglyMotion/%1").arg(versionText);
+  }
+
+  bool checkIsDue(const QString& lastSuccessfulCheck, const QDateTime& now)
+  {
+    return lastSuccessfulCheck == "Never"
+        || QDateTime::fromString(lastSuccessfulCheck).addDays(CHECK_EVERY_DAYS) < now;
+  }
+
   QString downloadPrefix()
   {
     return REPOSITORY + "/releases/download/";

@@ -8,7 +8,7 @@
 <title>PinglyMotion: Second Life animations and a safe place for your scripts</title>
 <meta name="description" content="A free tool to make Second Life animations and to try your LSL scripts safely on your own PC. Free, open source, for Windows and Linux. Early beta.">
 <script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}
-var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl")location.replace("home.html#"+h);})();</script>
+var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja")location.replace("index."+h+".html");})();</script>
 <link rel="stylesheet" href="site.css">
 </head>
 <body class="front">
@@ -24,17 +24,18 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl")location.
     <li><a href="#download">Download</a></li>
     <li><a href="manual.html">Manual</a></li>
     <li><a href="#roadmap">Roadmap</a></li>
-    <li><a href="mockup/">Mockup</a></li>
+    <li><a href="#try">Try in browser</a></li>
   </ul>
   </nav>
   <div class="tools">
-    <nav aria-label="Language / Språk / Sprache / Język / Taal">
+    <nav aria-label="Language / Språk / Sprache / Język / Taal / 言語">
     <ul class="langs small">
       <li><a href="index.html" hreflang="en" lang="en" aria-label="English" aria-current="true">EN</a></li>
-      <li><a href="home.html#no" hreflang="nb" lang="nb" aria-label="Norsk (kortere side)">NO</a></li>
-      <li><a href="home.html#de" hreflang="de" lang="de" aria-label="Deutsch (kürzere Seite)">DE</a></li>
-      <li><a href="home.html#pl" hreflang="pl" lang="pl" aria-label="Polski (krótsza strona)">PL</a></li>
-      <li><a href="home.html#nl" hreflang="nl" lang="nl" aria-label="Nederlands (kortere pagina)">NL</a></li>
+      <li><a href="index.no.html" hreflang="nb" lang="nb" aria-label="Norsk">NO</a></li>
+      <li><a href="index.de.html" hreflang="de" lang="de" aria-label="Deutsch">DE</a></li>
+      <li><a href="index.pl.html" hreflang="pl" lang="pl" aria-label="Polski">PL</a></li>
+      <li><a href="index.nl.html" hreflang="nl" lang="nl" aria-label="Nederlands">NL</a></li>
+      <li><a href="index.ja.html" hreflang="ja" lang="ja" aria-label="日本語">JA</a></li>
     </ul>
     </nav>
     <div class="themes" role="group" aria-labelledby="theme-label">
@@ -44,7 +45,7 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl")location.
         <li><button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button></li>
       </ul>
     </div>
-    <button class="mare-btn" id="mare" type="button" aria-pressed="false" title="Pingle's own joke script. Just for fun; screen readers still get the plain text.">mare</button>
+    <!--MARE--><button class="mare-btn" id="mare" type="button" aria-pressed="false" title="Pingle's own joke script. Just for fun; screen readers still get the plain text.">mare</button><!--/MARE-->
   </div>
 </header>
 </div>
@@ -107,7 +108,24 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl")location.
       <p class="aside">Uploading costs a small fee, charged by Second Life, not by us.</p>
     </div>
   </div>
-  <p style="margin-top:var(--xl)"><a href="manual.html">Read the manual</a> · <a href="PinglyMotion-Manual.pdf" download>Download the manual (PDF)</a> · <a href="mockup/">Click through the mockup</a> <span class="note">(a web drawing of the program, not the program)</span></p>
+  <p style="margin-top:var(--xl)"><a href="manual.html">Read the manual</a> · <a href="PinglyMotion-Manual.pdf" download>Download the manual (PDF)</a></p>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block split" id="try" aria-labelledby="try-h">
+  <div>
+    <p class="eyebrow">Try it in your browser</p>
+    <h2 id="try-h">Click through it before you download anything</h2>
+    <p>The mockup is a clickable drawing of the whole program, made as a web page. Every panel, menu and dialog is there, as the program is built now, and small i buttons explain what each part is for.</p>
+    <p class="note">It is a drawing, not the program: nothing is saved, the avatar does not really move, and it can be a few days behind the newest build. Good for looking around. Less good for making animations.</p>
+    <div class="actions"><a class="btn quiet" href="mockup/">Open the mockup</a></div>
+  </div>
+  <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
+    <li><b>Nothing to install.</b>It opens in this browser tab. Close the tab and it is gone.</li>
+    <li><b>Explanations you can hide.</b>The Explanations button switches the i buttons off once you know your way around.</li>
+    <li><b>The program's own words.</b>Menus, dialogs and texts are copied from the program, so what you learn here works there too.</li>
+  </ul>
 </section>
 </div>
 
@@ -220,7 +238,9 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl")location.
         <li><b>Downloads:</b> SHA-256 checksums and signed build records on GitHub.</li>
         <li><b>Privacy:</b> no telemetry, no tracking. This website sets no cookies.</li>
         <li><b>Review:</b> a code review with Antigravity has been done.</li>
+        <li><b>Frameworks:</b> we checked the project against the themes of NIST, ISO/IEC 27001 and 27002, ISO/IEC 42001 (AI management), DORA, OpenSSF Scorecard, OWASP, WCAG 2.2 AA and GDPR. We use CodeQL, fuzz tests and signed build records for every release.</li>
       </ul>
+      <p class="note">This is not a certification and not an audit by an outside party; we are hobbyists doing our best.</p>
       <p style="margin-top:var(--m)"><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SECURITY_PRIVACY.md">What we check, and what we cannot promise yet</a></p>
     </section>
     <nav aria-labelledby="more-h">
@@ -233,7 +253,7 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl")location.
         <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Send a suggestion</a></li>
         <li><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">Credits and licences</a></li>
         <li><a href="https://github.com/pingledingle-tech/PinglyMotion">The project on GitHub</a></li>
-        <li><a href="home.html#no">Norsk</a> · <a href="home.html#de">Deutsch</a> · <a href="home.html#pl">Polski</a> · <a href="home.html#nl">Nederlands</a> <span class="note">(shorter page)</span></li>
+        <li><a href="index.no.html" hreflang="nb" lang="nb">Norsk</a> · <a href="index.de.html" hreflang="de" lang="de">Deutsch</a> · <a href="index.pl.html" hreflang="pl" lang="pl">Polski</a> · <a href="index.nl.html" hreflang="nl" lang="nl">Nederlands</a> · <a href="index.ja.html" hreflang="ja" lang="ja">日本語</a></li>
       </ul>
     </nav>
   </div>
@@ -243,7 +263,7 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl")location.
 </div>
 
 <script src="site.js"></script>
-<script>
+<!--MARE--><script>
 // mare: Pingle's joke script, off by default. It only swaps the letters of the text on screen; the plain text stays
 // for screen readers, and nothing is loaded or sent anywhere.
 (function(){
@@ -273,6 +293,6 @@ function set(m){if(m&&!runs.length)on();if(!m)off();btn.setAttribute("aria-press
 btn.addEventListener("click",function(){set(!runs.length);});
 if(location.hash==="#mare")set(true);
 })();
-</script>
+</script><!--/MARE-->
 </body>
 </html>

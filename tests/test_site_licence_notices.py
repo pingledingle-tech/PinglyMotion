@@ -127,7 +127,8 @@ class OnlyGplTwoOrLater(unittest.TestCase):
         later = r"(?:,? ?(?:or later|eller senere|oder später|lub nowsza|of later))"
         pattern = re.compile(r"General Public License,? (?:version|versjon|Version|wersja|versie) 2(?!\d)(?!%s)" % later)
         files = ["README.md", "CREDITS.md", "THIRD_PARTY_NOTICES.md", "tools/mcp/mcpb/manifest.json", "tools/mcp/mcpb/README.txt",
-                 "docs/home.html", "docs/index.html", "docs/download.html", "docs/privacy.html"]
+                 "docs/index.html", "docs/download.html", "docs/privacy.html"]
+        files += ["docs/" + n for n in os.listdir(os.path.join(ROOT, "docs")) if re.match(r"index\.\w+\.html$", n)]
         files += ["docs/" + n for n in os.listdir(os.path.join(ROOT, "docs")) if n.startswith("MANUAL") and n.endswith(".md")]
         for name in files:
             # OpenCollar's own licence is GPL 2 (not "or later"): the lines that name OpenCollar are left out

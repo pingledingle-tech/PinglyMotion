@@ -12,6 +12,7 @@
 #include <limits>
 #include <QTemporaryDir>
 
+#include <QDateTime>
 #include "animation.h"
 #include "bvh.h"
 #include "bvhnode.h"
@@ -123,6 +124,7 @@ class BentoTest : public QObject
     void updateCheckReadsGitHubRelease_data();
     void updateCheckReadsGitHubRelease();
     void updateCheckReadsReleaseList();
+    void updateCheckRequestAndTiming();
     void updateCheckFindsNewerRelease_data();
     void updateCheckFindsNewerRelease();
     void programHasVersionNumber();
@@ -1322,6 +1324,25 @@ void BentoTest::updateCheckReadsReleaseList()
   QCOMPARE(ReleaseInfo::newestRelease(longNotes)->notes.size(), ReleaseInfo::MAX_NOTES_CHARS);
   // a page address of another site is not kept
   QVERIFY(ReleaseInfo::newestRelease("{\"tag_name\":\"v1.0.0\",\"html_url\":\"https://example.com/x\"}")->pageUrl.isEmpty());
+}
+
+// what the update check sends and when it runs: only the program name and version as User-Agent,
+// and at startup only when the last successful check is more than 7 days old (or there was none)
+void BentoTest::updateCheckRequestAndTiming()
+{
+  QCOMPARE(ReleaseInfo::userAgent("0.3.0-beta.3"), QString("PinglyMotion/0.3.0-beta.3"));
+  QCOMPARE(ReleaseInfo::userAgent(Constants::versionNumberString()), "PinglyMotion/" + Constants::versionNumberString());
+  QCOMPARE(ReleaseInfo::CHECK_EVERY_DAYS, 7);
+
+  const QDateTime now(QDate(2026, 11, 29), QTime(12, 0, 0));
+  // never checked
+  QVERIFY(ReleaseInfo::checkIsDue("Never", now));
+  // a check 6 days and 23 hours ago is not due, more than 7 days ago is (the program writes the time with toString())
+  QVERIFY(!ReleaseInfo::checkIsDue(now.addDays(-7).addSecs(3600).toString(), now));
+  QVERIFY(!ReleaseInfo::checkIsDue(now.addDays(-1).toString(), now));
+  QVERIFY(!ReleaseInfo::checkIsDue(now.toString(), now));
+  QVERIFY(ReleaseInfo::checkIsDue(now.addDays(-7).addSecs(-3600).toString(), now));
+  QVERIFY(ReleaseInfo::checkIsDue(now.addDays(-30).toString(), now));
 }
 
 void BentoTest::updateCheckFindsNewerRelease_data()

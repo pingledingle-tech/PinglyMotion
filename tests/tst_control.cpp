@@ -18,6 +18,10 @@
 #include <QEventLoop>
 #include <QJsonDocument>
 #include <QTcpSocket>
+#include <QNetworkInterface>
+#include <QSet>
+#include <QDirIterator>
+#include <QHostAddress>
 #include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QSettings>
@@ -49,6 +53,7 @@
 #include "constants.h"
 #include "camera.h"
 #include "controlapi.h"
+#include "applog.h"
 #include "aiassistant.h"
 #include "controlindicator.h"
 #include "controlserver.h"
@@ -203,6 +208,7 @@ class ControlTest : public QObject
     void saveWritesBvh();
     void saveFailureIsReported();
     void filesStayInWorkFolder();
+    void stateHidesTheHomeFolder();
     void saveFileMakesNewNamesFirst();
     void unusualNamesAreRefusedByText();
     void openFileAcceptsDingle();
@@ -299,6 +305,8 @@ class ControlTest : public QObject
     void serverClosesConnectionsWithoutKeyQuickly();
     void serverRefusesLargeHeaders();
     void serverListensOnLoopbackOnly();
+    void serverIsNotReachableOnOtherAddresses();
+    void everyStartMakesANewKeyAndStopRemovesIt();
     void connectionFileHasAddressAndKey();
     void connectionFileReplacesStaleFile();
     void connectionFileFailureStopsTheServer();
@@ -317,6 +325,8 @@ class ControlTest : public QObject
     void scriptLabLiveCommands();
     void aiReadFolders();
     void saveScript();
+    // last on purpose: it watches a folder, and a watched folder on Windows can hold a file for a moment
+    void labWatchWritesNothing();
 
   private:
     QJsonObject run(const char* text) { return m_api->execute(json(text)); }
@@ -844,6 +854,17 @@ void ControlTest::saveFailureIsReported()
 
 // issue #8: remote control may only read and write inside the work folder,
 // and never replaces a file other than the open one
+// the state answer never holds the user's home folder (and with it the account name)
+void ControlTest::stateHidesTheHomeFolder()
+{
+  const QString work = QDir::homePath() + "/PinglyMotion-state-test";
+  m_api->setWorkFolder(work);
+  const QString folder = run(R"({"command":"state"})")["folder"].toString();
+  QCOMPARE(folder, QDir::toNativeSeparators(QStringLiteral("<home>/PinglyMotion-state-test")));
+  QVERIFY(!folder.contains(QDir::homePath(), Qt::CaseInsensitive));
+  QVERIFY(!folder.contains(QDir::toNativeSeparators(QDir::homePath()), Qt::CaseInsensitive));
+}
+
 void ControlTest::filesStayInWorkFolder()
 {
   QTemporaryDir root;
@@ -856,7 +877,7 @@ void ControlTest::filesStayInWorkFolder()
   QJsonObject answer = run(R"({"command":"save_file","path":"pose.bvh"})");
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   QVERIFY(QFileInfo(work + "/pose.bvh").isFile());
-  QCOMPARE(run(R"({"command":"state"})")["folder"].toString(), QDir::toNativeSeparators(work));
+  QCOMPARE(run(R"({"command":"state"})")["folder"].toString(), AppLog::scrubPersonalData(QDir::toNativeSeparators(work), QDir::homePath()));
 
   // saving again to the open file is fine
   QVERIFY(run(R"({"command":"save_file"})")["ok"].toBool());
@@ -1487,6 +1508,16 @@ void ControlTest::serverRefusesWebPages()
 {
   // a web page in a browser always sends Origin; even with the right key it is refused
   QCOMPARE(statusOf(post(R"({"command":"state"})", "Origin: https://example.com\r\n")), 403);
+  // simple requests (an image, a link, a form) may come without Origin, but browsers
+  // add Sec-Fetch-* headers to them; each one alone is refused, any spelling
+  QCOMPARE(statusOf(post(R"({"command":"state"})", "Sec-Fetch-Site: cross-site\r\n")), 403);
+  QCOMPARE(statusOf(post(R"({"command":"state"})", "Sec-Fetch-Mode: no-cors\r\n")), 403);
+  QCOMPARE(statusOf(post(R"({"command":"state"})", "sec-fetch-dest: image\r\n")), 403);
+  // also before the key: the hello answer is not given to a web page
+  const QByteArray hostLine = "Host: 127.0.0.1:" + QByteArray::number(m_server->port()) + "\r\n";
+  QCOMPARE(statusOf(exchange("GET /api/hello?nonce=" + QByteArray(32, 'a') + " HTTP/1.1\r\n" + hostLine + "Sec-Fetch-Site: same-site\r\n\r\n")), 403);
+  // a normal client without these headers still works
+  QCOMPARE(statusOf(post(R"({"command":"state"})")), 200);
 }
 
 void ControlTest::serverRefusesWrongHost()
@@ -1718,6 +1749,60 @@ void ControlTest::serverListensOnLoopbackOnly()
   QTcpSocket probe;
   QVERIFY(m_server->token().length() >= 64);
   QVERIFY(m_server->running());
+}
+
+static QJsonObject readJson(const QString& path);
+
+// the socket itself is bound to 127.0.0.1: no other address of this PC (a network card, IPv6)
+// reaches it, only the loopback address does
+void ControlTest::serverIsNotReachableOnOtherAddresses()
+{
+  const quint16 port = m_server->port();
+  {
+    QTcpSocket loopback;
+    loopback.connectToHost(QHostAddress(QHostAddress::LocalHost), port);
+    QVERIFY(loopback.waitForConnected(3000));
+  }
+  {
+    QTcpSocket ipv6;
+    ipv6.connectToHost(QHostAddress(QHostAddress::LocalHostIPv6), port);
+    QVERIFY(!ipv6.waitForConnected(1500));
+  }
+  int others = 0;
+  for (const QHostAddress& address : QNetworkInterface::allAddresses())
+  {
+    if (address.isLoopback() || address.protocol() != QAbstractSocket::IPv4Protocol) continue;
+    ++others;
+    QTcpSocket socket;
+    socket.connectToHost(address, port);
+    QVERIFY2(!socket.waitForConnected(1500), qPrintable("reachable on " + address.toString()));
+  }
+  if (others == 0) qInfo("this machine has only the loopback address: only IPv6 and loopback were tried");
+}
+
+// a new secret key every time it is turned on; turning it off stops the server and deletes the key file
+void ControlTest::everyStartMakesANewKeyAndStopRemovesIt()
+{
+  QStringList keys;
+  for (int round = 0; round < 3; ++round)
+  {
+    m_server->stop();
+    QVERIFY(m_server->start(0).ok());
+    keys << m_server->token();
+    QCOMPARE(readJson(m_controlFile)["token"].toString(), m_server->token());
+  }
+  QCOMPARE(QSet<QString>(keys.begin(), keys.end()).size(), 3);
+  for (const QString& key : keys) QVERIFY(key.length() >= 64);
+
+  // what the "off" button does (PinglyMotionWindow::setRemoteControl(false))
+  const quint16 port = m_server->port();
+  m_server->removeConnectionFile();
+  m_server->stop();
+  QVERIFY(!m_server->running());
+  QVERIFY(!QFile::exists(m_controlFile));
+  QTcpSocket socket;
+  socket.connectToHost(QHostAddress(QHostAddress::LocalHost), port);
+  QVERIFY(!socket.waitForConnected(1500));
 }
 
 static QJsonObject readJson(const QString& path)
@@ -4132,6 +4217,64 @@ void ControlTest::saveScript()
 
 // Script Lab Live (issue 292): lab_watch, lab_result and lab_unwatch on a temporary folder;
 // the folder is only read and the animation never changes
+// every file and folder under a path as "relative path|size|SHA-1|modified|permissions", sorted
+static QStringList folderSnapshot(const QString& root)
+{
+  QStringList lines;
+  QDirIterator it(root, QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System, QDirIterator::Subdirectories);
+  while (it.hasNext())
+  {
+    it.next();
+    const QFileInfo info = it.fileInfo();
+    QByteArray hash;
+    if (info.isFile())
+    {
+      QFile file(info.filePath());
+      if (file.open(QIODevice::ReadOnly)) hash = QCryptographicHash::hash(file.readAll(), QCryptographicHash::Sha1).toHex();
+    }
+    lines << QDir(root).relativeFilePath(info.filePath()) + "|" + QString::number(info.size()) + "|" + QString::fromLatin1(hash) + "|"
+             + QString::number(info.lastModified().toMSecsSinceEpoch()) + "|" + QString::number(int(info.permissions()));
+  }
+  lines.sort();
+  return lines;
+}
+
+// the Script Lab watch only reads: after watching, rescanning, running and reading the result,
+// the folder holds the same files, byte for byte, with the same times (no file made, changed or removed)
+void ControlTest::labWatchWritesNothing()
+{
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  const auto stopWatching = qScopeGuard([this] { m_api->lab().unwatch(); });
+  m_api->setAiReadFolders({QDir::tempPath()});
+  QVERIFY(QDir(dir.path()).mkpath("notecards/sub"));
+  const QList<QPair<QString, QByteArray>> files = {
+    {"collar.lsl", "default { state_entry() { llOwnerSay(\"hi\"); } }"},
+    {"broken.lsl", "default { state_entry() { llOwnerSay(1); } }"},
+    {"notecards/config.txt", "name=test\n"},
+    {".hidden.lsl", "default { state_entry() { } }"},
+  };
+  for (const auto& entry : files)
+  {
+    QFile file(dir.filePath(entry.first));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(entry.second);
+  }
+  const QStringList before = folderSnapshot(dir.path());
+  QCOMPARE(before.size(), 6);   // 4 files, 2 folders
+
+  QJsonObject answer = m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", dir.path()}, {"seconds", 1}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  m_api->lab().rescan();
+  QTRY_VERIFY_WITH_TIMEOUT(run(R"({"command":"lab_result"})")["runs"].toInt() >= 1, 10000);
+  m_api->execute(QJsonObject{{"command", "lab_result"}, {"file", "broken.lsl"}});
+  m_api->execute(QJsonObject{{"command", "lab_result"}, {"file", "collar.lsl"}});
+  m_api->lab().rescan();
+  QVERIFY(run(R"({"command":"lab_unwatch"})")["ok"].toBool());
+
+  QCOMPARE(folderSnapshot(dir.path()), before);
+}
+
 void ControlTest::scriptLabLiveCommands()
 {
   const int frames = m_animation->getNumberOfFrames();

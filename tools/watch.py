@@ -42,6 +42,15 @@ sys.path.insert(0, os.path.join(HERE, "ci"))
 import changes  # noqa: E402  (tools/ci/changes.py: which files need the program builds)
 
 MARKER = "<!-- pinglymotion-watch -->"
+# the account that writes the watch's own comment (the workflow's GITHUB_TOKEN); a comment
+# with the marker from anyone else is ignored, so nobody can plant a fake rerun count
+WATCH_LOGIN = "github-actions[bot]"
+def is_watch_author(comment):
+    """True when the comment was written by the watch itself (WATCH_LOGIN, a bot account)."""
+    user = comment.get("user") or {}
+    return user.get("login") == WATCH_LOGIN and user.get("type", "Bot") == "Bot"
+
+
 STATE_RE = re.compile(r"<!-- pinglymotion-watch-state (\{.*?\}) -->", re.S)
 SAMPLES = 20                   # green runs used to measure the normal time
 FLOOR_MINUTES = 10             # a check is never stuck before this
@@ -269,7 +278,7 @@ class Watch:
 
     def own_comment(self, number):
         for c in self.gh.get("issues/%d/comments?per_page=100" % number) or []:
-            if MARKER in (c.get("body") or ""):
+            if MARKER in (c.get("body") or "") and is_watch_author(c):
                 return c
         return None
 

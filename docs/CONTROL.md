@@ -129,11 +129,11 @@ Commands: `state`, `joints`, `get_pose`, `set_pose`, `set_position`, `delete_key
 
 `open_file`, `save_file` and `export_anim` only work in one folder: `PinglyMotion` in the Documents folder of the user
 who runs PinglyMotion (for example `C:\Users\<name>\Documents\PinglyMotion` on Windows). It is made when
-it is first needed, and `state` shows it as `folder`. A plain file name such as `pose.bvh` means a file
+it is first needed, and `state` shows it as `folder`, with the user's home folder written as `<home>` so the account name stays out of the AI app. A plain file name such as `pose.bvh` means a file
 in that folder. Paths outside it, also through `..` or links, are refused. Unusual names are refused by their
 text alone, before the program looks at any file (issue 244): network names (`//host/...`, `\\host\...`), drive
 letters, `:` anywhere, `..`, empty parts, a trailing dot or space, and device names such as `CON`, `NUL` or `COM1`
-(also `NUL.bvh`). A full path is only accepted when its text starts with the folder shown in `state`.
+(also `NUL.bvh`). A full path is only accepted when its text starts with the real work folder; use plain file names, since `state` shows `<home>` instead of the home folder.
 
 - `open_file` opens `.dingle`, `.bvh` and `.avm` files (the ending in any case). A file that cannot be
   read gives an error that says why, at once: while remote control opens a file the program shows
