@@ -1,9 +1,9 @@
 ID: WP-04
 Title: Custom 10-Pose AO / HUD Project
-Status: waiting
+Status: running
 Owner-approved: yes
 Priority: 4
-Reason: The project owner approved WP-04 on 28 Nov 2026 18:00 Oslo: «WP-04 og WP-07 kan kjøres i den rekkefølgen som er mest effektiv og hensiktsmessig». The WP-02 tools it needed (A2, B1, B2, B4) are done. Design updated 29 Nov 2026 from the owner's answers in the explorer chat (section "Design").
+Reason: Running: the AO script tasks are built one small pull request at a time (first: hover per outfit with slider and Save). The project owner approved WP-04 on 28 Nov 2026 18:00 Oslo: «WP-04 og WP-07 kan kjøres i den rekkefølgen som er mest effektiv og hensiktsmessig». The WP-02 tools it needed (A2, B1, B2, B4) are done. Design updated 29 Nov 2026 from the owner's answers in the explorer chat (section "Design").
 
 Only what belongs to the AO itself. The measuring tools are in WP-02.
 
