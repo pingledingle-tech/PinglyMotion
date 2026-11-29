@@ -54,6 +54,20 @@
   <p>There is no version for macOS and none for ARM processors.</p>
   <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.2">Release notes and all files</a></p>
 </section>
+<section aria-labelledby="en-safe">
+  <h2 id="en-safe">How we tried to make it as safe as we can</h2>
+  <ul class="list">
+    <li><b>Nothing leaves your PC.</b> No telemetry, no accounts. The only thing the program asks the internet for is the version number of the newest release, about once a week. You can switch that off.</li>
+    <li><b>Nothing installs by itself.</b> Nothing is downloaded or installed without asking you first. Signed updates are new: we are testing them with beta.3.</li>
+    <li><b>Hostile files are tested for.</b> The readers for animation, model and script files are fed broken and hostile test files every night, and the program is built with memory checks on every change.</li>
+    <li><b>Code is scanned.</b> CodeQL security scans run on every change and every night. New add-ons are checked for known problems before they are accepted.</li>
+    <li><b>Local only.</b> The AI helper and the Aurora preview talk to your own PC only, are off every time the program starts, and need a secret key.</li>
+    <li><b>You can check your download.</b> Every release has SHA-256 checksums and a signed build record on GitHub (see above).</li>
+  </ul>
+  <p><b>What we cannot promise yet.</b> The beta is not code-signed, so Windows will warn you. What an AI app does with what it reads is up to that app and its company.</p>
+  <p>We are hobbyists and have no certificate. We tried to follow well-known methods and standards, such as WCAG 2.2 for readable colours, CodeQL security scans, checksums for downloads and open licences. We found them with help from Claude, ChatGPT and Grok, and we have also had the code reviewed with Antigravity. We do our best.</p>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/SECURITY.md">Read more about security</a> · <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SECURITY_PRIVACY.md">What we check, and what we cannot promise yet</a></p>
+</section>
 <section aria-labelledby="en-which">
   <h2 id="en-which">Which file?</h2>
   <h3>Windows (64-bit)</h3>
@@ -61,7 +75,7 @@
   <h3>Linux (x86_64)</h3>
   <p>An AppImage file. Make it executable (chmod +x) and start it.</p>
   <p>Both need a graphics driver with OpenGL 3.3. Every release also has a SHA256SUMS file for checking your download.</p>
-  <p>PinglyMotion does not yet tell you when a new beta is out. Look at the release page now and then. Only the latest release gets fixes.</p>
+  <p>Version 0.3.0-beta.2 does not tell you when a new beta is out, so look at the release page now and then. Newer versions do: their update check finds betas too. Signed updates are new: we are testing them with beta.3. Only the latest release gets fixes.</p>
   <p>PinglyMotion is free software. You may use, study, share and change it under the GNU General Public License, version 2 or later. It carries other people’s work under their own licences, for example the Qt toolkit, avatar bodies, motion clips and example scripts. The full list with each licence is in CREDITS.md.</p>
 </section>
 <section aria-labelledby="en-rm" lang="en">
@@ -109,7 +123,7 @@
   <h3>Linux (x86_64)</h3>
   <p>En AppImage-fil. Gjør den kjørbar (chmod +x) og start den.</p>
   <p>Begge krever en grafikkdriver med OpenGL 3.3. Hver utgivelse har også en fil SHA256SUMS som du kan bruke til å kontrollere nedlastingen.</p>
-  <p>PinglyMotion sier ennå ikke fra når en ny beta er ute. Se på utgivelsessiden nå og da. Bare den nyeste utgivelsen får rettelser.</p>
+  <p>Versjon 0.3.0-beta.2 sier ikke fra når en ny beta er ute, så se på utgivelsessiden nå og da. Nyere versjoner gjør det: oppdateringssjekken deres finner også betaer. Signerte oppdateringer er nye: vi tester dem med beta.3. Bare den nyeste utgivelsen får rettelser.</p>
   <p>PinglyMotion er fri programvare. Du kan bruke, studere, dele og endre det under GNU General Public License, versjon 2 eller senere. Det inneholder andres arbeid under deres egne lisenser, for eksempel Qt-verktøyet, avatarkropper, bevegelsesklipp og eksempelskript. Hele listen med hver lisens står i CREDITS.md.</p>
 </section>
 <section aria-labelledby="no-rm" lang="en">
@@ -157,7 +171,7 @@
   <h3>Linux (x86_64)</h3>
   <p>Eine AppImage-Datei. Ausführbar machen (chmod +x) und starten.</p>
   <p>Beide brauchen einen Grafiktreiber mit OpenGL 3.3. Jede Veröffentlichung enthält außerdem eine Datei SHA256SUMS, mit der du deinen Download prüfen kannst.</p>
-  <p>PinglyMotion sagt dir noch nicht, wenn eine neue Beta erscheint. Schau ab und zu auf die Release-Seite. Nur die neueste Version bekommt Korrekturen.</p>
+  <p>Version 0.3.0-beta.2 sagt dir nicht, wenn eine neue Beta erscheint, schau also ab und zu auf die Release-Seite. Neuere Versionen tun das: Ihre Update-Prüfung findet auch Betas. Signierte Updates sind neu: Wir testen sie mit beta.3. Nur die neueste Version bekommt Korrekturen.</p>
   <p>PinglyMotion ist freie Software. Du darfst es unter der GNU General Public License, Version 2 oder später, nutzen, untersuchen, weitergeben und ändern. Es enthält die Arbeit anderer unter deren eigenen Lizenzen, zum Beispiel das Qt-Toolkit, Avatarkörper, Bewegungsclips und Beispielscripts. Die vollständige Liste mit jeder Lizenz steht in CREDITS.md.</p>
 </section>
 <section aria-labelledby="de-rm" lang="en">
@@ -205,7 +219,7 @@
   <h3>Linux (x86_64)</h3>
   <p>Plik AppImage. Nadaj mu prawo uruchamiania (chmod +x) i uruchom.</p>
   <p>Oba wymagają sterownika graficznego z OpenGL 3.3. Każde wydanie ma też plik SHA256SUMS do sprawdzenia pobranego pliku.</p>
-  <p>PinglyMotion jeszcze nie informuje, że wyszła nowa beta. Zaglądaj od czasu do czasu na stronę wydań. Poprawki dostaje tylko najnowsze wydanie.</p>
+  <p>Wersja 0.3.0-beta.2 nie informuje, że wyszła nowa beta, więc zaglądaj od czasu do czasu na stronę wydań. Nowsze wersje to robią: ich sprawdzanie aktualizacji znajduje też wersje beta. Podpisane aktualizacje są nowe: testujemy je z beta.3. Poprawki dostaje tylko najnowsze wydanie.</p>
   <p>PinglyMotion to wolne oprogramowanie. Możesz go używać, badać, udostępniać i zmieniać na warunkach GNU General Public License, wersja 2 lub nowsza. Zawiera cudzą pracę na jej własnych licencjach, na przykład zestaw narzędzi Qt, ciała awatarów, klipy ruchu i przykładowe skrypty. Pełna lista z każdą licencją jest w pliku CREDITS.md.</p>
 </section>
 <section aria-labelledby="pl-rm" lang="en">
@@ -253,7 +267,7 @@
   <h3>Linux (x86_64)</h3>
   <p>Een AppImage-bestand. Maak het uitvoerbaar (chmod +x) en start het.</p>
   <p>Beide hebben een grafisch stuurprogramma met OpenGL 3.3 nodig. Elke release heeft ook een bestand SHA256SUMS om je download te controleren.</p>
-  <p>PinglyMotion meldt nog niet wanneer er een nieuwe beta is. Kijk af en toe op de releasepagina. Alleen de nieuwste release krijgt fixes.</p>
+  <p>Versie 0.3.0-beta.2 meldt niet wanneer er een nieuwe beta is, dus kijk af en toe op de releasepagina. Nieuwere versies doen dat wel: hun updatecontrole vindt ook beta's. Ondertekende updates zijn nieuw: we testen ze met beta.3. Alleen de nieuwste release krijgt fixes.</p>
   <p>PinglyMotion is vrije software. Je mag het gebruiken, bestuderen, delen en wijzigen onder de GNU General Public License, versie 2 of later. Het bevat werk van anderen onder hun eigen licenties, bijvoorbeeld de Qt-toolkit, avatarlichamen, bewegingsclips en voorbeeldscripts. De volledige lijst met elke licentie staat in CREDITS.md.</p>
 </section>
 <section aria-labelledby="nl-rm" lang="en">

@@ -127,9 +127,14 @@ class Tests(unittest.TestCase):
                 return f.read()
         for name in ["index.html", "download.html", "privacy.html"]:
             page = read(name)
-            # five languages, each with the footer links to the policy pages
-            self.assertEqual(len(re.findall(r"<article id=", page)), 5, name)
-            self.assertEqual(page.count("privacy.html#") >= 5, True, name)
+            # download and privacy: five languages, each with the footer links to the policy pages;
+            # the front page is English for now (the shorter page home.html has the other languages)
+            if name == "index.html":
+                self.assertIn('href="privacy.html#en"', page)
+                self.assertIn('href="home.html#no"', page)
+            else:
+                self.assertEqual(len(re.findall(r"<article id=", page)), 5, name)
+                self.assertEqual(page.count("privacy.html#") >= 5, True, name)
             # nothing is loaded from another site
             self.assertIsNone(re.search(r'(src|href)="https?://(?!github\.com/pingledingle-tech|docs\.github\.com|huggingface)[^"]*"[^>]*rel="stylesheet"', page))
             self.assertNotIn("<script src=\"http", page)
