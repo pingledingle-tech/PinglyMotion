@@ -292,3 +292,9 @@ ENDIF (PINGLYMOTION_FUZZ)
 # Install data
 INSTALL (DIRECTORY bin/data DESTINATION ${INSTALL_DATA})
 INSTALL (FILES bin/NEWS DESTINATION ${INSTALL_DATA})
+
+# tests that share a file in the user's folders never run at the same time under ctest -j
+# (after every test folder above has been added; cmake/test_locks.cmake)
+IF (PINGLYMOTION_TESTS)
+  INCLUDE (${CMAKE_SOURCE_DIR}/cmake/test_locks.cmake)
+ENDIF (PINGLYMOTION_TESTS)

@@ -66,6 +66,16 @@ class ReportTests(unittest.TestCase):
         self.assertEqual((total, ok), (2, 1))
         self.assertIn("1 of 2 runs succeeded (50%)", self.report())
 
+    def test_build_numbers_section(self):
+        numbers = {"days": 7, "runs_read": 3, "median_minutes": {"linux": 12.0, "windows": 25.0},
+                   "wasted_runs": 2, "wasted_minutes": 17.0, "cache": (4 * 1024 ** 3, 7)}
+        text = self.report(numbers=numbers)
+        self.assertIn("## Build time, cache and wasted minutes", text)
+        self.assertIn("linux 12 min, windows 25 min", text)
+        self.assertIn("4.0 GiB of 10 GiB used (40%), 7 caches", text)
+        self.assertIn("17 min in 2 runs", text)
+        self.assertIn("- Could not be read.", self.report())
+
     def test_failed_and_reruns(self):
         total, ok, failed, reruns = wr.build_stats(RUNS, NOW)
         self.assertEqual(failed, {"Build": 2, "CodeQL": 1})

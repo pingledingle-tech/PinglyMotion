@@ -5,6 +5,14 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # One pull request for all action updates of a week. Parts of the same tool
+    # (for example the CodeQL init, autobuild and analyze actions) must move to the
+    # same version together; separate pull requests made the security scan fail on
+    # a version mismatch (issue 580).
+    groups:
+      github-actions:
+        patterns:
+          - "*"
     commit-message:
       prefix: ci
     labels:
