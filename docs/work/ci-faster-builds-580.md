@@ -1,6 +1,6 @@
 Branch: ci/faster-builds-580
 Status: active
-Pull request: pending
+Pull request: #595
 Files:
 - .github/workflows/build.yml
 - tools/ci/auto_merge.py
