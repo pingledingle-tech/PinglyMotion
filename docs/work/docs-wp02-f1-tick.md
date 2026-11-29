@@ -1,6 +1,6 @@
 Branch: docs/wp02-f1-tick
 Status: done
-Pull request: pending
+Pull request: #597
 Files:
 - docs/packages/WP-02-ai-scriptlab-tools.md
 - docs/STATUS.md
