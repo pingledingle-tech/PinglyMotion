@@ -7,4 +7,4 @@
 # A difference that is not on this list makes the runner exit with 1; so does a line here whose case is
 # now the same (unless it says fixed). The runner: pinglymotion_rlvref (docs/SCRIPT_LAB.md).
 
-intended spec_rlv/outfit_worn_shape The sandbox has no avatar and wears nothing, so it answers 0 where every real avatar answers 1 (a shape is always worn). @getoutfit and @getattach in the sandbox always give zeros (docs/SCRIPT_LAB.md).
+intended spec_rlv/outfit_worn_shape The sandbox has no avatar and wears nothing, so it answers 0 where every real avatar answers 1 (a shape is always worn). @getoutfit always gives zeros, and @getattach too outside an LSL run (docs/SCRIPT_LAB.md).

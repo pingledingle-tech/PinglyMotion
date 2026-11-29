@@ -221,6 +221,9 @@ RLV 3.4.3; it is never identical to Second Life.
   `/detach/sendim:<uuid>` and `@getstatusall` those of all objects; a reply is at most 1023 UTF-8 bytes (Aurora's
   limit for one chat line; "æ" counts 2, an emoji 4), cut between whole characters, never inside one; whether
   Second Life cuts at the same place is still to be confirmed.
+  `@getsitid` and `@getattach` answer the fixed values (the null key, zeros) here; inside an `lsl_run` or `lsl_event`
+  they follow the sandbox's avatar (what the owner sits on and wears; [SCRIPT_LAB.md](SCRIPT_LAB.md), "Avatar state
+  shared with LSL").
   `restrictions` is the number now held. A line that does not start with `@`, is too long, has too many commands or
   a bad object id fails as a whole and changes nothing.
 - `rlv_state` returns `mode` (`rlv` or `rlva`), `rlv_version` (`3.4.3`), `objects` (object id to its restrictions, such as `detach` or

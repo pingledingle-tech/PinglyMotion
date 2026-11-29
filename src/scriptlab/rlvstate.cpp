@@ -17,6 +17,25 @@ namespace
 {
   // an answer is one chat line of at most MAX_REPLY_BYTES UTF-8 bytes, cut between whole characters
   QString cutReply(const QString& text) { return Utf8Cut::prefix(text, RlvState::MAX_REPLY_BYTES); }
+
+  const QString NULL_KEY = QStringLiteral("00000000-0000-0000-0000-000000000000");
+
+  // @getattach from the worn points: one digit per point of Rlv::attachmentPoints() (index = the LSL point number,
+  // 0 is "none" and never worn), or for a point name as option its one digit, empty for a name that is none of them
+  QString attachAnswer(const QSet<int>& worn, const QString& option)
+  {
+    const QStringList& names = Rlv::attachmentPoints();
+    if (!option.isEmpty())
+    {
+      const int index = names.indexOf(option);
+      if (index < 0) return QString();
+      return (index > 0 && worn.contains(index)) ? QStringLiteral("1") : QStringLiteral("0");
+    }
+    QString text(names.size(), QLatin1Char('0'));
+    for (int i = 1; i < names.size(); i++)
+      if (worn.contains(i)) text[i] = QLatin1Char('1');
+    return text;
+  }
 }
 
 RlvState::RlvState(QObject* parent) : QObject(parent)
@@ -231,10 +250,17 @@ RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& com
       else if (command.behaviour == QLatin1String("getheightoffset")) reply.text = QStringLiteral("0");
       else if (command.behaviour == QLatin1String("versionnumbl")) reply.text = Rlv::versionNumber() + QStringLiteral(",");
       else if (command.behaviour == QLatin1String("getcam_zoommin")) reply.text = QStringLiteral("1");
-      else if (command.behaviour == QLatin1String("getsitid")) reply.text = QStringLiteral("00000000-0000-0000-0000-000000000000");
+      else if (command.behaviour == QLatin1String("getsitid"))
+      {
+        // what the sandbox's avatar sits on; standing, or without a sandbox, the null key
+        const QString sitId = m_avatar ? m_avatar->sitId() : QString();
+        reply.text = sitId.isEmpty() ? NULL_KEY : sitId;
+      }
       else if (command.behaviour == QLatin1String("getgroup")) reply.text = QStringLiteral("none");
       else if (command.behaviour == QLatin1String("getoutfit")) reply.text = Rlv::wornString(Rlv::clothingLayers(), command.option);
-      else if (command.behaviour == QLatin1String("getattach")) reply.text = Rlv::wornString(Rlv::attachmentPoints(), command.option);
+      else if (command.behaviour == QLatin1String("getattach"))
+        reply.text = m_avatar ? attachAnswer(m_avatar->attachmentPoints(), command.option)
+                              : Rlv::wornString(Rlv::attachmentPoints(), command.option);
       else if (command.behaviour.startsWith(QLatin1String("getdebug_")))
         reply.text = m_recorded.value(QStringLiteral("setdebug_") + command.behaviour.mid(9));
       else if (command.behaviour.startsWith(QLatin1String("getenv_")))
@@ -393,6 +419,13 @@ void RlvState::reset()
   m_recorded.clear();
   m_recordedBy.clear();
   if (had) emit changed();
+}
+
+const RlvState::Avatar* RlvState::setAvatar(const Avatar* avatar)
+{
+  const Avatar* before = m_avatar;
+  m_avatar = avatar;
+  return before;
 }
 
 void RlvState::setMode(Rlv::Mode mode)

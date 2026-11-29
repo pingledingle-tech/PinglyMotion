@@ -37,6 +37,7 @@ class LslWorldTest : public QObject
     void regionSayToAndPosition();
     void avatarChatRange();
     void textsAreCutInUtf8Bytes();
+    void avatarStateReachesRlv();
     void refusesBadInput();
     void eventNeedsAWorld();
     void singleScriptCanTakeEvents();
@@ -358,6 +359,42 @@ void LslWorldTest::textsAreCutInUtf8Bytes()
   // (the ear starts listening after the speaker's state_entry, so it hears only the avatar)
   QCOMPARE(texts, QStringList({"speaker owner_say " + e.repeated(511), "speaker say " + euro.repeated(341),
                                "speaker owner_say " + emoji.repeated(255), "ear owner_say 511"}));
+}
+
+void LslWorldTest::avatarStateReachesRlv()
+{
+  // WP-07: the RLV answers follow what the sandbox knows: a seated avatar's @getsitid is the prim sat on and @getattach
+  // has a 1 where the owner wears an object. The collar asks at 2 (seated), 4 (stood up) and 6 (the cuff detached).
+  RlvState rlv;
+  const QString collar = "default { state_entry() { llListen(2222, \"\", llGetOwner(), \"\"); llSetTimerEvent(2.0); llOwnerSay(\"start\"); }"
+                         " timer() { llOwnerSay(\"@getsitid=2222,getattach:neck=2222,getattach:l forearm=2222,getattach=2222\"); }"
+                         " listen(integer c, string n, key id, string m) { llOwnerSay(m); } }";
+  const QString idle = "default { state_entry() { } }";
+  const QJsonObject a = run({object("collar", collar, {{"attached", 39}}), object("cuff", idle, {{"attached", 21}}),
+                             object("chair", idle, {{"key", "c4a1e000-0000-4000-8000-0000000000c1"}, {"prims", 3}}),
+                             object("stranger", idle, {{"attached", 2}, {"owner", "a2e76fcd-9360-4f6d-a924-0000000000ff"}})},
+                            6, rlv, nullptr,
+                            {QJsonObject{{"at", 0.5}, {"type", "sit"}, {"object", "chair"}, {"link", 2}},
+                             QJsonObject{{"at", 2.5}, {"type", "stand"}, {"object", "chair"}},
+                             QJsonObject{{"at", 4.5}, {"type", "detach"}, {"object", "cuff"}}});
+  QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
+  // point 39 (neck) and 21 (left forearm) worn by the owner; the stranger's object at 2 (skull) is not the owner's
+  QString both(41, '0');
+  both[39] = '1';
+  both[21] = '1';
+  QString neckOnly(41, '0');
+  neckOnly[39] = '1';
+  // the child prim 2 of the chair has the key llGetLinkKey(2) gives in the chair
+  const QString prim2 = Inventory::derivedKey("c4a1e000-0000-4000-8000-0000000000c1", "link/2");
+  const QString nullKey = "00000000-0000-0000-0000-000000000000";
+  QCOMPARE(lines(a, {"owner_say"}),
+           QStringList({"0 collar owner_say start",
+                        "2 collar owner_say " + prim2, "2 collar owner_say 1", "2 collar owner_say 1", "2 collar owner_say " + both,
+                        "4 collar owner_say " + nullKey, "4 collar owner_say 1", "4 collar owner_say 1", "4 collar owner_say " + both,
+                        "6 collar owner_say " + nullKey, "6 collar owner_say 1", "6 collar owner_say 0", "6 collar owner_say " + neckOnly}));
+  // after the run the RLV state has no avatar: a control client's question gets the fixed answer again
+  QCOMPARE(rlv.avatar(), static_cast<const RlvState::Avatar*>(nullptr));
+  QCOMPARE(rlv.apply("client", "@getsitid=1").replies.value(0).text, nullKey);
 }
 
 void LslWorldTest::refusesBadInput()
