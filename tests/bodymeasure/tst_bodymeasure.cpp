@@ -38,10 +38,10 @@ namespace
       void refresh() override {}
       void selectJoint(const QString&) override {}
       QImage screenshot(int, int) override { return QImage(1, 1, QImage::Format_RGB32); }
-      bool newAnimation(QString&) override { return true; }
-      bool openFile(const QString&, QString&) override { return true; }
-      bool openFileData(const QString&, const QByteArray&, QString&) override { return true; }
-      bool saveFile(const QString&, QString&) override { return true; }
+      ControlResult newAnimation() override { return {}; }
+      ControlResult openFile(const QString&) override { return {}; }
+      ControlResult openFileData(const QString&, const QByteArray&) override { return {}; }
+      ControlResult saveFile(const QString&) override { return {}; }
       void setPlaying(bool) override {}
       bool playing() override { return false; }
       QString fileName() override { return name; }

@@ -62,6 +62,7 @@ SET (FUZZ_CONTROL_SRC ${CMAKE_SOURCE_DIR}/src/controlapi.cpp
                    ${CMAKE_SOURCE_DIR}/src/animexportdialog.cpp
                    ${CMAKE_SOURCE_DIR}/src/dialogfit.cpp
                    ${CMAKE_SOURCE_DIR}/src/animimport.cpp
+                   ${CMAKE_SOURCE_DIR}/src/librarycard.cpp
                    ${CMAKE_SOURCE_DIR}/src/screenshotsheet.cpp)
 
 ADD_EXECUTABLE (fuzz_control fuzz_control.cpp ${FUZZ_CONTROL_SRC})
