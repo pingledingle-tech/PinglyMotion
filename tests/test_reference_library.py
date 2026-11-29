@@ -20,7 +20,7 @@ CLIP_FIELDS = ["id", "name", "description", "tags", "source", "licence", "credit
                "skeleton", "joints", "frames", "fps", "duration_s"]
 
 
-EXPECTED_CLIPS = 106  # 55 first batch + 51 second batch (change with the index)
+EXPECTED_CLIPS = 576  # 55 first batch + 51 second batch + 470 third batch (WP-02 part E; change with the index)
 
 
 def load():
@@ -50,15 +50,16 @@ class Index(unittest.TestCase):
         for tag in self.index["tag_vocabulary"]:
             self.assertRegex(tag, r"^[a-z]+$")
         self.assertGreaterEqual(len(self.index["clips"]), 30)
-        self.assertLessEqual(len(self.index["clips"]), 200)
+        self.assertLessEqual(len(self.index["clips"]), 1000)
 
     def test_clip_count_and_size(self):
         clips = self.index["clips"]
         self.assertEqual(len(clips), EXPECTED_CLIPS)
         files = [os.path.join(f, n) for f, _, names in os.walk(LIB) for n in names if n.endswith(".bvh")]
         self.assertEqual(len(files), len(clips))
-        # Keep the bundled data small (the Windows zip carries it): a few MB in all, no heavy clip.
-        self.assertLess(sum(c["bytes"] for c in clips if "file" in c), 8 * 1024 * 1024)
+        # Keep the bundled data in bounds (the Windows zip carries it; BVH text packs about
+        # 4 to 1 in the zip): WP-02 part E added the full CC0 sets and chosen CMU clips.
+        self.assertLess(sum(c["bytes"] for c in clips if "file" in c), 48 * 1024 * 1024)
         for clip in clips:
             self.assertLess(clip.get("bytes", 0), 200 * 1024, clip["id"])
 

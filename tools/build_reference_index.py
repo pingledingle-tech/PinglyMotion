@@ -4,14 +4,24 @@
 Not run in CI (it needs the unchanged source files). The result is committed;
 tests/test_reference_library.py checks it. Format: docs/REFERENCE_LIBRARY_SCHEMA.md.
 
-Sources (all three must be present on this machine):
+Sources (all must be present on this machine):
   --cmu DIR     the data/ folder of una-dinosauria/cmu-mocap (cgspeed BVH
                 conversion), commit 09a07f54f3bbb58797325f009282d0b2048a2871
   --m2m DIR     static/assets/human/animations of Mesh2Motion/mesh2motion-app,
                 commit bcb014ea25e44f76b3add78463f72d1faec16418
+  --quaternius PATH  glTF/AnimationLibrary_Godot_Standard.gltf of
+                J-Ponzo/gltf-universal-animation-library (the .bin next to it),
+                commit e24c23cf2a1323488a3faa226ea7ea21f644b73e
   --glb2sl PATH the built tool glb2sl_bvh (cmake target glb2sl_bvh)
 
-Usage: build_reference_index.py --cmu DIR --m2m DIR --glb2sl PATH [--out library]
+A clip file that is already in --out is kept as it is (the converters have
+changed a little since the first batches, and a clip that changes needs a new
+text card); --rebuild converts every clip again.
+
+The third batch (WP-02 part E) is listed in tools/reference_library_more.py.
+
+Usage: build_reference_index.py --cmu DIR --m2m DIR --quaternius PATH --glb2sl PATH
+                                [--out library] [--rebuild]
 Standard library only.
 """
 import argparse
@@ -20,13 +30,20 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
+sys.path.insert(0, HERE)
+
+import convert_reference  # noqa: E402
+from reference_library_more import CMU_MORE, M2M_MORE, QUATERNIUS  # noqa: E402
 
 TAGS = ["walk", "run", "jump", "sit", "stand", "idle", "dance", "gesture", "wave", "talk",
         "drink", "sport", "fight", "kneel", "crouch", "lie", "emote", "happy", "sad", "angry",
-        "calm", "slow", "fast", "turn", "backwards", "loop", "tool", "work", "transition", "music"]
+        "calm", "slow", "fast", "turn", "backwards", "loop", "tool", "work", "transition", "music",
+        # third batch (WP-02 part E): crawling, the floor, funny clips and the game clips of the sources
+        "crawl", "floor", "fall", "funny", "animal", "climb", "swim", "weapon"]
 
 SOURCES = {
     "cmu": {
@@ -47,6 +64,16 @@ SOURCES = {
         "about_name": "Mesh2Motion",
         "origin": "Mesh2Motion/mesh2motion-app commit bcb014ea25e44f76b3add78463f72d1faec16418, "
                   "static/assets/human/animations; converted with glb2sl_bvh",
+    },
+    "quaternius": {
+        "name": "Quaternius Universal Animation Library (standard)",
+        "url": "https://quaternius.com/packs/universalanimationlibrary.html",
+        "licence": "CC0 1.0",
+        "credit": "Animation from the Universal Animation Library by Quaternius (quaternius.com), CC0 1.0.",
+        "about_name": "Universal Animation Library by Quaternius",
+        "origin": "J-Ponzo/gltf-universal-animation-library commit e24c23cf2a1323488a3faa226ea7ea21f644b73e "
+                  "(the free standard tier, unchanged from the author's download), "
+                  "glTF/AnimationLibrary_Godot_Standard.gltf; converted with glb2sl_bvh",
     },
 }
 
@@ -192,12 +219,17 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--cmu", required=True)
     p.add_argument("--m2m", required=True)
+    p.add_argument("--quaternius", required=True)
     p.add_argument("--glb2sl", required=True)
     p.add_argument("--out", default=os.path.join(ROOT, "library"))
+    p.add_argument("--rebuild", action="store_true")
     a = p.parse_args()
-    for sub in ("cmu", "mesh2motion"):
+    for sub in ("cmu", "mesh2motion", "quaternius"):
         os.makedirs(os.path.join(a.out, sub), exist_ok=True)
     clips = []
+
+    def needed(rel):
+        return a.rebuild or not os.path.isfile(os.path.join(a.out, rel))
 
     def add(source, cid, rel, name, desc, tags, origin, unreviewed=False):
         path = os.path.join(a.out, rel)
@@ -213,7 +245,7 @@ def main():
         if unreviewed:
             clips[-1]["tags_reviewed"] = False
 
-    for trial, start, end, name, desc, tags, *more in CMU:
+    for trial, start, end, name, desc, tags, *more in CMU + [r + (True,) for r in CMU_MORE]:
         cid = "cmu-" + trial.replace("_", "-")
         rel = "cmu/cmu_%s.bvh" % trial
         folder = "%03d" % int(trial.split("_")[0])
@@ -223,14 +255,35 @@ def main():
         if start is not None:
             cmd += ["--start", str(start), "--end", str(end)]
             origin += ", %.1f to %.1f s" % (start, end)
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
+        if needed(rel):
+            subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
         add("cmu", cid, rel, name, desc, tags, origin, bool(more))
 
-    for stem, name, desc, tags, *more in M2M:
+    for stem, name, desc, tags, *more in M2M + [r + (True,) for r in M2M_MORE]:
         rel = "mesh2motion/m2m_%s.bvh" % stem
-        subprocess.run([a.glb2sl, os.path.join(a.m2m, stem + ".glb"), os.path.join(a.out, rel)],
-                       check=True, stdout=subprocess.DEVNULL)
+        if needed(rel):
+            subprocess.run([a.glb2sl, os.path.join(a.m2m, stem + ".glb"), os.path.join(a.out, rel)],
+                           check=True, stdout=subprocess.DEVNULL)
         add("mesh2motion", "m2m-" + stem, rel, name, desc, tags, "Mesh2Motion clip " + stem + ".glb", bool(more))
+
+    # Quaternius: one glTF with all animations, packed into a GLB once
+    glb_bytes = convert_reference.gltf_to_glb(a.quaternius)
+    names = convert_reference.animation_names(glb_bytes)
+    fd, glb = tempfile.mkstemp(suffix=".glb")
+    with os.fdopen(fd, "wb") as f:
+        f.write(glb_bytes)
+    try:
+        for anim, name, desc, tags in QUATERNIUS:
+            stem = convert_reference.slug(anim)
+            rel = "quaternius/q_%s.bvh" % stem
+            if needed(rel):
+                text = convert_reference.run_glb2sl(a.glb2sl, glb, names.index(anim), 30.0)
+                with open(os.path.join(a.out, rel), "w", newline="\n") as f:
+                    f.write(text)
+            add("quaternius", "q-" + stem, rel, name, desc, tags,
+                "Quaternius animation " + anim + " in AnimationLibrary_Godot_Standard.gltf", True)
+    finally:
+        os.remove(glb)
 
     index = {"schema_version": 1, "tag_vocabulary": sorted(TAGS), "sources": SOURCES, "clips": clips}
     with open(os.path.join(a.out, "index.json"), "w") as f:
