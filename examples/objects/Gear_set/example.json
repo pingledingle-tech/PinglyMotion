@@ -210,7 +210,7 @@
     {
       "id": "EXGEAR-05",
       "part": "piece",
-      "text": "Root: the flat box beside the figure. It is the HUD."
+      "text": "Root: the thin square plate beside the figure. It is the HUD."
     },
     {
       "id": "EXGEAR-06",
@@ -282,13 +282,13 @@
     {
       "id": "EXGEAR-19",
       "part": "step",
-      "text": "Open Send input, low on Live scripts, and press Touch. The dialog buttons appear there.",
+      "text": "Press Touch, or click the thin plate in the 3D view. A menu of buttons opens over it.",
       "control": "Touch"
     },
     {
       "id": "EXGEAR-20",
       "part": "step",
-      "text": "Press Lock all in the dialog.",
+      "text": "Press Lock all in the menu over the 3D view.",
       "control": "Lock all"
     },
     {

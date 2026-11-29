@@ -9946,6 +9946,14 @@ Error: %2</source>
         <source>An arrow with a cross reached nobody. It says why.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Press Watch the folder and Show effects first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Touch the plate first. The menu opens over the 3D view.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ScriptLabSection</name>

@@ -62,19 +62,19 @@
     {
       "id": "EXBUTTON-07",
       "part": "step",
-      "text": "Open Send input, low on Live scripts, and press Touch. The dialog buttons appear there.",
+      "text": "Press Touch, or click the thin plate in the 3D view. A menu of buttons opens over it.",
       "control": "Touch"
     },
     {
       "id": "EXBUTTON-08",
       "part": "step",
-      "text": "Press Red in the dialog.",
+      "text": "Press Red in the menu over the 3D view.",
       "control": "Red"
     },
     {
       "id": "EXBUTTON-09",
       "part": "see",
-      "text": "The flat box beside the figure turns red. The log says: Now red."
+      "text": "The thin square plate beside the figure turns red. The log says: Now red."
     },
     {
       "id": "EXBUTTON-10",
