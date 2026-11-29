@@ -468,6 +468,19 @@ the higher number wins.</source>
         <source>Choose file...</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Same as Priority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Priority for the finger joints only.
+Hand animations from a body or a HUD win when their number is higher.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finger priority:</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AnimationView</name>
@@ -8522,6 +8535,11 @@ Try a BVH file for a person with arms and legs.</source>
     </message>
     <message>
         <source>PinglyMotion could not be replaced. The old version is kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only for the classic Second Life hands.
+Mesh hands ignore it and follow the finger joints.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

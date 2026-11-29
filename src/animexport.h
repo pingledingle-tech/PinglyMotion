@@ -38,7 +38,8 @@ namespace AnimExport
   struct Options
   {
     int basePriority=2;                   // 0 to 6
-    QHash<QString,int> jointPriority;     // by Second Life joint name; others use basePriority
+    QHash<QString,int> jointPriority;     // by Second Life joint name; others use fingerPriority or basePriority
+    int fingerPriority=-1;                // the finger joints (mHand...) not in jointPriority; below 0: basePriority
     double easeIn=0.3;                    // seconds
     double easeOut=0.3;
     bool loop=false;
@@ -62,6 +63,12 @@ namespace AnimExport
 
   // the Second Life name for a BVH joint name ("hip" gives "mPelvis"); other names stay as they are
   QString slJointName(const QString& name);
+
+  // true for the 30 finger joints (mHandThumb1Left ... mHandPinky3Right)
+  bool isFingerJoint(const QString& slName);
+
+  // the priority a joint gets in the file with these options
+  int priorityOf(const QString& slName,const Options& options);
 
   Result write(const AnimFile::Animation& anim,const Options& options=Options());
 

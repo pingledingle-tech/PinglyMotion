@@ -20,6 +20,11 @@
  *   jerk              a joint or the hip jumps in one frame (warning)
  *   dead_start        nothing moves at the start (warning)
  *   loop_seam         the loop jumps from its last frame to its first (warning or note)
+ *   finger_backwards  a finger joint bent backwards further than a hand can (warning)
+ *   thumb_range       a thumb joint past its range (warning)
+ *   finger_crossing   neighbouring fingertips cross (warning)
+ *   fingers_missing   a hand with some fingers animated and others never
+ *                     moving from frame 1 (warning)
  *   dropped_joints    classic joints that never move, left out on export (note)
  *   identical_keys    keys that change nothing (note)
  *

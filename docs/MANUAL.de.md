@@ -332,13 +332,14 @@ Ist ein Key gewählt, zeigt die Zeitleiste sechs Kacheln unter **How the move fe
 1. Drücke oben **Export** oder wähle **File > Export for Second Life (.anim)...** (Ctrl+Shift+E).
 2. Ein kleines Fenster öffnet sich.
 
-   ![Das Exportfenster: Length, Priority, Slow start, Slow finish, Play again and again, Hands, Choose file und Cancel.](manual/img/export-dialog.png)
+   ![Das Exportfenster: Length, Priority, Finger priority, Slow start, Slow finish, Play again and again, Hands, Choose file und Cancel.](manual/img/export-dialog.png)
 
    - **Length** wird als Text angezeigt. Second Life akzeptiert bis zu 60 Sekunden.
    - **Priority (0 to 6):** Wenn zwei Animationen dasselbe Gelenk bewegen, gewinnt die höhere Zahl.
+   - **Finger priority:** die Priorität nur der Fingergelenke. **Same as Priority** nimmt die Zahl darüber.
    - **Slow start** und **Slow finish:** wie lange die Animation zum Ein- und Ausblenden braucht.
    - **Play again and again:** die Schleifenpunkte verwenden.
-   - **Hands:** wie die Finger beim Abspielen aussehen.
+   - **Hands:** wie die Finger beim Abspielen aussehen. Nur die klassischen Second-Life-Hände nutzen es; Mesh-Hände folgen den Fingergelenken.
 3. Drücke **Choose file...** und wähle einen Namen. Die Datei endet auf `.anim`.
 
 Das Programm prüft die Animation beim Export gegen die Regeln von Second Life.

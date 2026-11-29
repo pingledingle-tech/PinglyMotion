@@ -332,13 +332,14 @@ Når en nøkkel er valgt, viser tidslinjen seks fliser under **How the move feel
 1. Trykk **Export** øverst, eller velg **File > Export for Second Life (.anim)...** (Ctrl+Shift+E).
 2. En liten boks åpnes.
 
-   ![Eksportboksen: Length, Priority, Slow start, Slow finish, Play again and again, Hands, Choose file og Cancel.](manual/img/export-dialog.png)
+   ![Eksportboksen: Length, Priority, Finger priority, Slow start, Slow finish, Play again and again, Hands, Choose file og Cancel.](manual/img/export-dialog.png)
 
    - **Length** vises som tekst. Second Life godtar opptil 60 sekunder.
    - **Priority (0 to 6):** når to animasjoner beveger samme ledd, vinner det høyeste tallet.
+   - **Finger priority:** prioriteten til fingerleddene alene. **Same as Priority** bruker tallet over.
    - **Slow start** og **Slow finish:** hvor lenge animasjonen bruker på å tone inn og ut.
    - **Play again and again:** bruk løkkepunktene.
-   - **Hands:** hvordan fingrene ser ut mens den spilles.
+   - **Hands:** hvordan fingrene ser ut mens den spilles. Bare de klassiske Second Life-hendene bruker det; mesh-hender følger fingerleddene.
 3. Trykk **Choose file...** og velg et navn. Filen ender på `.anim`.
 
 Programmet sjekker animasjonen mot reglene til Second Life mens du eksporterer.

@@ -11,7 +11,9 @@
  * contact and where the weight is; the hip's height and travel; the rhythm
  * (the repeat period, beats per minute, legs and arms in opposition or
  * together, feet alternating); the loop seam; what changes between
- * consecutive keys; and a one-line summary.
+ * consecutive keys; per hand, how each finger's bend changes and when its
+ * contacts and crossings hold (WP-02 C5, from src/handaxes.*); and a
+ * one-line summary.
  *
  * Every word is chosen by a fixed threshold, listed at the top of
  * motiondescribe.cpp and in docs/CONTROL.md. Positions are in the program's

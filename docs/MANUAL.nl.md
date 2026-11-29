@@ -332,13 +332,14 @@ Als een key is gekozen, toont de tijdlijn zes tegels onder **How the move feels*
 1. Druk bovenaan op **Export** of kies **File > Export for Second Life (.anim)...** (Ctrl+Shift+E).
 2. Er opent een klein venster.
 
-   ![Het exportvenster: Length, Priority, Slow start, Slow finish, Play again and again, Hands, Choose file en Cancel.](manual/img/export-dialog.png)
+   ![Het exportvenster: Length, Priority, Finger priority, Slow start, Slow finish, Play again and again, Hands, Choose file en Cancel.](manual/img/export-dialog.png)
 
    - **Length** wordt als tekst getoond. Second Life accepteert tot 60 seconden.
    - **Priority (0 to 6):** als twee animaties hetzelfde gewricht bewegen, wint het hogere getal.
+   - **Finger priority:** de prioriteit van alleen de vingergewrichten. **Same as Priority** gebruikt het getal erboven.
    - **Slow start** en **Slow finish:** hoe lang de animatie erover doet om in en uit te faden.
    - **Play again and again:** gebruik de luspunten.
-   - **Hands:** hoe de vingers eruitzien tijdens het afspelen.
+   - **Hands:** hoe de vingers eruitzien tijdens het afspelen. Alleen de klassieke Second Life-handen gebruiken het; mesh-handen volgen de vingergewrichten.
 3. Druk op **Choose file...** en kies een naam. Het bestand eindigt op `.anim`.
 
 Het programma controleert de animatie tijdens het exporteren aan de regels van Second Life.
