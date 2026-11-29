@@ -249,6 +249,38 @@ def run_check(session, check):
         for foot in ("lFoot", "rFoot"):
             if contact[foot]["slide_top_speed"] > check["max_speed"]:
                 return "%s slides at %s inches per second, wanted at most %s" % (foot, contact[foot]["slide_top_speed"], check["max_speed"])
+    elif kind == "hand":
+        # the hand words of describe_pose (WP-02 D3, tests/assistant/fingers.py)
+        frame = session.frame_number(check.get("frame", "last"))
+        words = session.pose(frame).get("hands", {}).get(check["hand"])
+        if not words or "bend" not in words:
+            raise Skip("describe_pose has no hand words in this build")
+        return hand_problems(check, words, frame)
+    elif kind == "hands_mirrored":
+        # both hands bent the same within a tolerance, finger by finger
+        frame = session.frame_number(check.get("frame", "last"))
+        hands = session.pose(frame).get("hands", {})
+        if "bend" not in hands.get("lHand", {}):
+            raise Skip("describe_pose has no hand words in this build")
+        apart = {f: abs(hands["lHand"]["bend"][f] - hands["rHand"]["bend"][f]) for f in hands["lHand"]["bend"]}
+        wrong = {f: d for f, d in apart.items() if d > check["within"]}
+        if wrong:
+            return "frame %d: left and right bend differ: %s" % (frame, wrong)
+    elif kind == "clearance":
+        # one pair of measure_clearance (WP-02 B2) over the whole animation: its status, or the
+        # smallest blue gap in cm
+        app.need("measure_clearance")
+        pair = check["pair"]
+        answer = app.ask("measure_clearance", pairs=[pair])
+        found = answer["pairs"][0] if answer.get("pairs") else None
+        if found is None:
+            return "measure_clearance gives nothing for %s" % pair
+        if "status" in check and found["status"] not in check["status"]:
+            return "%s is %s (worst %s cm on frame %s), wanted %s" % (
+                "-".join(pair), found["status"], found["worst"]["blue_cm"], found["worst"]["frame"], check["status"])
+        if "min_cm" in check and found["worst"]["blue_cm"] < check["min_cm"]:
+            return "%s comes to %.1f cm on frame %s, wanted at least %s" % (
+                "-".join(pair), found["worst"]["blue_cm"], found["worst"]["frame"], check["min_cm"])
     elif kind == "check_animation":
         app.need("check_animation")
         problems = find_errors(app.ask("check_animation"))
@@ -256,6 +288,41 @@ def run_check(session, check):
             return "check_animation reports: %s" % json.dumps(problems)[:300]
     else:
         raise ValueError("unknown check type %r" % kind)
+    return None
+
+
+def hand_problems(check, words, frame):
+    """The texts for every way the hand words miss the expectations of a "hand" check."""
+    problems = []
+    name = check["hand"]
+    for finger, (low, high) in check.get("bend", {}).items():
+        value = words["bend"][finger]
+        if not low <= value <= high:
+            problems.append("%s %s bend is %s, wanted %s to %s" % (name, finger, value, low, high))
+    for finger, word in check.get("points", {}).items():
+        if words["fingertips"][finger]["points"] != word:
+            problems.append("%s %s points %s, wanted %s" % (name, finger, words["fingertips"][finger]["points"], word))
+    if "spread" in check:
+        low, high = check["spread"]
+        if not low <= words["spread"] <= high:
+            problems.append("%s spread is %s, wanted %s to %s" % (name, words["spread"], low, high))
+    for field in ("spread_word", "nearest_preset"):
+        if field in check and words[field] != check[field]:
+            problems.append("%s %s is %r, wanted %r" % (name, field, words[field], check[field]))
+    if "min_similarity" in check and words["similarity"] < check["min_similarity"]:
+        problems.append("%s is %s%% like %s, wanted at least %s" % (name, words["similarity"], words["nearest_preset"], check["min_similarity"]))
+    for line in check.get("contacts", []):
+        if line not in words["contacts"]:
+            problems.append("%s: no %r (contacts: %s)" % (name, line, words["contacts"]))
+    for line in check.get("no_contacts", []):
+        if line in words["contacts"]:
+            problems.append("%s: %r, which should not be" % (name, line))
+    if "crossing" in check:
+        want = check["crossing"]
+        if (want == [] and words["crossing"]) or any(line not in words["crossing"] for line in want):
+            problems.append("%s crossing is %s, wanted %s" % (name, words["crossing"], want or "none"))
+    if problems:
+        return "frame %d: %s" % (frame, "; ".join(problems))
     return None
 
 
