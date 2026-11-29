@@ -10,6 +10,7 @@ Files:
 - tests/scriptlabpanel/tst_scriptlabpanel.cpp
 - fuzz/fuzz_control.cpp
 - fuzz/fuzz_controlserver.cpp
+- fuzz/CMakeLists.txt
 - tests/librarypanel/tst_librarypanel.cpp
 - tests/scriptlabcontroller/tst_scriptlabcontroller.cpp
 - tests/bodymeasure/tst_bodymeasure.cpp
