@@ -1,6 +1,6 @@
 Branch: ci/save-test-output
 Status: done
-Pull request: pending
+Pull request: #609
 Files:
 - tools/ci/test_output.py
 - tools/ci/rerun_failed_tests.py
