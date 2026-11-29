@@ -8,7 +8,7 @@ The link uses Aurora's **LiveMesh**, the same local link the Blender add-on
 uses, and Aurora's own LiveMesh key. At the moment the live poses need Aurora
 built from
 [pingledingle-tech/Aurora-Viewer-Fork](https://github.com/pingledingle-tech/Aurora-Viewer-Fork)
-(branch `feat/livemesh-pose-on-main`, pull request #2 there).
+(branch `feat/livemesh-pose-29nov`, an experiment in our own fork; it is not an official Aurora feature).
 
 ## Use it
 
