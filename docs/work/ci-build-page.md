@@ -1,6 +1,6 @@
 Branch: ci/build-page
-Status: active
-Pull request: pending
+Status: done
+Pull request: #607
 Files:
 - docs/index.html
 - tools/site/build_status.py
