@@ -1,6 +1,6 @@
 Branch: ci/build-report-nightly
-Status: active
-Pull request: pending
+Status: done
+Pull request: #601
 Files:
 - tools/build_stats.py
 - tools/weekly_report.py
