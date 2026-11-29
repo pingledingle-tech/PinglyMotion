@@ -7,7 +7,7 @@ Filen er `pingle_ao.lsl` i denne mappen.
 ## Slik lager du den
 
 1. Lag en boks i Second Life. Gi den navnet `Pingle AO`.
-2. Legg animasjonene i boksens innhold (Contents). De må hete akkurat som posene: `Stand`, `Bundle`, `Kne`, `Kneel up`, `TT Bow`, `Doggie`, `Belly`, `Lay`, `Crawl`.
+2. Legg animasjonene i boksens innhold (Contents). De må hete akkurat som posene: `Stand`, `Bundle`, `Kne`, `Kneel up`, `TT Bow`, `Doggie`, `Belly`, `Lay`, `Crawl`, og kryp-animasjonen `Crawl walk`.
 3. Lag et nytt script i boksen, slett alt i det og lim inn hele `pingle_ao.lsl`. Trykk Lagre.
 4. Ta boksen på som HUD. Godta spørsmålet om tillatelse.
 5. Trykk på HUD-en for menyen. RLV må være på i viewer.
@@ -19,6 +19,8 @@ Har HUD-en knapper (egne prims), kan en knapp hete som en pose, eller `Hover`. D
 - Gulvposene (Bundle, Kne, Kneel up, TT Bow, Doggie, Belly, Lay) spilles som ground sit: AO-en setter deg på bakken med RLV og posen erstatter «Sitting on Ground».
 - Stand og Crawl spilles stående: posen erstatter Standing og Turning.
 - Velger du en stående pose etter en gulvpose, reiser AO-en deg opp. Sitter du på noe (en stol, en møbel), gjør den ikke det.
+- Står du i en gulvpose og trykker en gå-tast, reiser AO-en deg opp og du kryper (animasjonen `Crawl walk`). Slipper du tasten, setter den deg ned i posen igjen etter et halvt sekund.
+- Kryp-hovern er hovern til posen Crawl. Juster den i Crawl-posen med **Hover** og **Save**.
 - Bytt for én pose: velg posen, trykk **Setup**, så **Ground sit** eller **Standing**. Valget lagres i AO-en.
 
 ## Hover
