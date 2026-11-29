@@ -1,6 +1,6 @@
 Branch: test/security-claims
 Status: done
-Pull request: pending
+Pull request: #622
 Files:
 - src/releaseinfo.*
 - src/updatechecker.cpp
