@@ -126,6 +126,8 @@ class PingleAoTest : public QObject
     void outfitRemovedWithItsHover();
     void outfitIsRememberedAfterRelog();
     void hoverHeldOnObjectAndSentAfterStanding();
+    void restraintLeavesGroundSitToIt();
+    void otherAttachmentsDoNotCount();
 };
 
 void PingleAoTest::compiles()
@@ -305,10 +307,10 @@ void PingleAoTest::groundToStandStandsUp()
     "ao set Turning Right = Stand",
     "rlv @adjustheight:-1.9=force",
     "lsd write ao:pose = Doggie",
-    "ao set Sitting on Ground = Doggie",
     "ao reset Standing",
     "ao reset Turning Left",
     "ao reset Turning Right",
+    "ao set Sitting on Ground = Doggie",
     "rlv @sitground=force",
     "rlv @adjustheight:-14.5=force",
     "lsd write ao:pose = Stand",
@@ -346,10 +348,10 @@ void PingleAoTest::setupChangesTheMode()
     "lsd write sit:Kne = ground",
     "say Kne now plays as ground sit.",
     "lsd write ao:pose = Kne",
-    "ao set Sitting on Ground = Kne",
     "ao reset Standing",
     "ao reset Turning Left",
     "ao reset Turning Right",
+    "ao set Sitting on Ground = Kne",
     "rlv @sitground=force",
     "rlv @adjustheight:2.5=force",
     "dialog Setup | Outfit: Standard | Kne plays as ground sit (replaces Sitting on Ground). [Ground sit,Standing,Outfit,Back]",
@@ -618,6 +620,40 @@ void PingleAoTest::hoverHeldOnObjectAndSentAfterStanding()
   QCOMPARE(menu, QString("Hover for Stand in Standard: -0.9 cm.\nStart value -1.9, outfit 0.0.\n"
                          "You sit on something, so the AO does not send it now.\n"
                          "Move it, then Save (this pose) or Save outfit (every pose in Standard)."));
+}
+
+void PingleAoTest::restraintLeavesGroundSitToIt()
+{
+  // worn wrist cuffs: Kne only sits down (no animation of the AO, no hover) and the move keys do not crawl;
+  // Stand afterwards works as always
+  const QJsonObject cuffs{{"name", "RR Wrist Cuffs"}, {"source", "default { state_entry() { } }"}, {"attached", 6}};
+  const QJsonObject a = runAo({touch(1), press(2, "Kne"), forward(3, true), forward(4, false), press(6, "Stand")}, 8, ALL_POSES, {cuffs});
+  QCOMPARE(lines(a, TYPES), QStringList({
+    "lsd write ao:pose = Kne",
+    "ao reset Sitting on Ground",
+    "rlv @sitground=force",
+    "say You wear RR Wrist Cuffs. The AO only sits you down and leaves the animation and the hover to it.",
+    "lsd write ao:pose = Stand",
+    "ao reset Sitting on Ground",
+    "rlv @unsit=force",
+    "ao set Standing = Stand",
+    "ao set Turning Left = Stand",
+    "ao set Turning Right = Stand",
+    "rlv @adjustheight:-1.9=force",
+  }));
+}
+
+void PingleAoTest::otherAttachmentsDoNotCount()
+{
+  // a worn necklace is not a restraint: Kne plays as usual
+  const QJsonObject necklace{{"name", "Silver necklace"}, {"source", "default { state_entry() { } }"}, {"attached", 39}};
+  const QJsonObject a = runAo({touch(1), press(2, "Kne")}, 4, ALL_POSES, {necklace});
+  QCOMPARE(lines(a, TYPES), QStringList({
+    "lsd write ao:pose = Kne",
+    "ao set Sitting on Ground = Kne",
+    "rlv @sitground=force",
+    "rlv @adjustheight:2.5=force",
+  }));
 }
 
 QTEST_GUILESS_MAIN(PingleAoTest)
