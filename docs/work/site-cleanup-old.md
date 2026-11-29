@@ -1,5 +1,5 @@
 Branch: site/cleanup-old
-Status: active
+Status: done
 Pull request: pending
 Files:
 - docs/home.html
