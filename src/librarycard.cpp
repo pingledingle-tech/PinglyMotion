@@ -168,7 +168,19 @@ QJsonObject LibraryCard::make(Animation* animation, const QString& source)
 
   // ---- steps
   QStringList steps;
-  steps << d.value("summary").toString();
+  {
+    // describe_motion's one-line summary, but without its "the X most" part: when two joints turn almost the
+    // same, the compiler and the Qt version decide which one is "most" (the CI runner and a sandbox differed on
+    // the head and the neck), so the biggest moves are listed below by a rule of ours instead
+    QStringList parts = d.value("summary").toString().split("; ");
+    for (QString& part : parts)
+      if (part.contains(" most (turns up to"))
+      {
+        const int moving = d.value("joints").toArray().size();
+        part = QString("%1 %2 move").arg(moving).arg(moving == 1 ? "joint" : "joints");
+      }
+    steps << parts.join("; ");
+  }
   const QJsonObject hip = d.value("hip").toObject();
   {
     QString line = QString("Hip: starts %1 above the clip's lowest ankle, ends %2, lowest %3, highest %4 (standing in the rest pose: %5)")
