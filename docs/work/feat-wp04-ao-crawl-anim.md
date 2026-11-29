@@ -1,6 +1,6 @@
 Branch: feat/wp04-ao-crawl-anim
-Status: active
-Pull request: pending
+Status: done
+Pull request: #592
 Files:
 - examples/ao/**
 - docs/packages/WP-04-pingle-ao.md
