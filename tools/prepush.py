@@ -53,11 +53,18 @@ def checks(base, head):
     return out
 
 
+def clean_environment():
+    """the environment without git's own variables: a pre-push hook gets GIT_DIR and others, and a
+    test that makes a git repository in a temporary folder would then write its commits into this
+    repository instead (the checks find the repository from their folder, as on GitHub)"""
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
 def run(check):
     name, command, stops = check
     started = time.monotonic()
     try:
-        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=120)
+        result = subprocess.run(command, cwd=ROOT, env=clean_environment(), capture_output=True, text=True, timeout=120)
         code, text = result.returncode, (result.stdout + result.stderr)
     except subprocess.TimeoutExpired:
         code, text = 1, "timed out after 120 seconds"

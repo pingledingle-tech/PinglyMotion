@@ -47,6 +47,23 @@ class PrepushTest(unittest.TestCase):
         finally:
             prepush.checks = original
 
+    def test_checks_do_not_get_the_hooks_git_variables(self):
+        # a pre-push hook runs with GIT_DIR set; a checker test that makes its own repository in a
+        # temporary folder wrote its commits into this repository when the variable reached it
+        saved = dict(os.environ)
+        try:
+            os.environ["GIT_DIR"] = "/somewhere/.git"
+            os.environ["GIT_INDEX_FILE"] = "/somewhere/index"
+            env = prepush.clean_environment()
+            self.assertNotIn("GIT_DIR", env)
+            self.assertNotIn("GIT_INDEX_FILE", env)
+            self.assertEqual(env.get("PATH"), os.environ.get("PATH"))
+            show = [sys.executable, "-c", "import os, sys; sys.exit(1 if 'GIT_DIR' in os.environ else 0)"]
+            self.assertEqual(prepush.run(("no git variables", show, True))[2], 0)
+        finally:
+            os.environ.clear()
+            os.environ.update(saved)
+
     def test_list_runs_nothing(self):
         result = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "prepush.py"), "--list"],
                                 capture_output=True, text=True, timeout=30)
