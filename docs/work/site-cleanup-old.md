@@ -1,6 +1,6 @@
 Branch: site/cleanup-old
 Status: done
-Pull request: pending
+Pull request: #623
 Files:
 - docs/home.html
 - docs/site.css
