@@ -1,6 +1,6 @@
 Branch: fix/claude-md-untrusted
 Status: done
-Pull request: pending
+Pull request: #619
 Files:
 - CLAUDE.md
 
