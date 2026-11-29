@@ -49,6 +49,7 @@
 #include "constants.h"
 #include "camera.h"
 #include "controlapi.h"
+#include "applog.h"
 #include "aiassistant.h"
 #include "controlindicator.h"
 #include "controlserver.h"
@@ -203,6 +204,7 @@ class ControlTest : public QObject
     void saveWritesBvh();
     void saveFailureIsReported();
     void filesStayInWorkFolder();
+    void stateHidesTheHomeFolder();
     void saveFileMakesNewNamesFirst();
     void unusualNamesAreRefusedByText();
     void openFileAcceptsDingle();
@@ -844,6 +846,17 @@ void ControlTest::saveFailureIsReported()
 
 // issue #8: remote control may only read and write inside the work folder,
 // and never replaces a file other than the open one
+// the state answer never holds the user's home folder (and with it the account name)
+void ControlTest::stateHidesTheHomeFolder()
+{
+  const QString work = QDir::homePath() + "/PinglyMotion-state-test";
+  m_api->setWorkFolder(work);
+  const QString folder = run(R"({"command":"state"})")["folder"].toString();
+  QCOMPARE(folder, QDir::toNativeSeparators(QStringLiteral("<home>/PinglyMotion-state-test")));
+  QVERIFY(!folder.contains(QDir::homePath(), Qt::CaseInsensitive));
+  QVERIFY(!folder.contains(QDir::toNativeSeparators(QDir::homePath()), Qt::CaseInsensitive));
+}
+
 void ControlTest::filesStayInWorkFolder()
 {
   QTemporaryDir root;
@@ -856,7 +869,7 @@ void ControlTest::filesStayInWorkFolder()
   QJsonObject answer = run(R"({"command":"save_file","path":"pose.bvh"})");
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   QVERIFY(QFileInfo(work + "/pose.bvh").isFile());
-  QCOMPARE(run(R"({"command":"state"})")["folder"].toString(), QDir::toNativeSeparators(work));
+  QCOMPARE(run(R"({"command":"state"})")["folder"].toString(), AppLog::scrubPersonalData(QDir::toNativeSeparators(work), QDir::homePath()));
 
   // saving again to the open file is fine
   QVERIFY(run(R"({"command":"save_file"})")["ok"].toBool());
@@ -1487,6 +1500,16 @@ void ControlTest::serverRefusesWebPages()
 {
   // a web page in a browser always sends Origin; even with the right key it is refused
   QCOMPARE(statusOf(post(R"({"command":"state"})", "Origin: https://example.com\r\n")), 403);
+  // simple requests (an image, a link, a form) may come without Origin, but browsers
+  // add Sec-Fetch-* headers to them; each one alone is refused, any spelling
+  QCOMPARE(statusOf(post(R"({"command":"state"})", "Sec-Fetch-Site: cross-site\r\n")), 403);
+  QCOMPARE(statusOf(post(R"({"command":"state"})", "Sec-Fetch-Mode: no-cors\r\n")), 403);
+  QCOMPARE(statusOf(post(R"({"command":"state"})", "sec-fetch-dest: image\r\n")), 403);
+  // also before the key: the hello answer is not given to a web page
+  const QByteArray hostLine = "Host: 127.0.0.1:" + QByteArray::number(m_server->port()) + "\r\n";
+  QCOMPARE(statusOf(exchange("GET /api/hello?nonce=" + QByteArray(32, 'a') + " HTTP/1.1\r\n" + hostLine + "Sec-Fetch-Site: same-site\r\n\r\n")), 403);
+  // a normal client without these headers still works
+  QCOMPARE(statusOf(post(R"({"command":"state"})")), 200);
 }
 
 void ControlTest::serverRefusesWrongHost()
