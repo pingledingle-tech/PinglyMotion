@@ -1,6 +1,6 @@
 Branch: feat/wp04-ao-restraints
-Status: active
-Pull request: pending
+Status: done
+Pull request: #590
 Files:
 - examples/ao/**
 - tests/tst_pingleao.cpp
