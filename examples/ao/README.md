@@ -21,6 +21,7 @@ Har HUD-en knapper (egne prims), kan en knapp hete som en pose, eller `Hover`. D
 - Velger du en stående pose etter en gulvpose, reiser AO-en deg opp. Sitter du på noe (en stol, en møbel), gjør den ikke det.
 - Står du i en gulvpose og trykker en gå-tast, reiser AO-en deg opp og du kryper (animasjonen `Crawl walk`). Slipper du tasten, setter den deg ned i posen igjen etter et halvt sekund.
 - Kryp-hovern er hovern til posen Crawl. Juster den i Crawl-posen med **Hover** og **Save**.
+- Har du på deg noe med `restraint`, `cuff`, `shackle`, `rope`, `bind` eller `hogtie` i navnet, setter AO-en deg bare ned. Den spiller ikke sin egen animasjon, setter ingen hover og kryper ikke. Da bestemmer restraints. Listen står øverst i scriptet (`RESTRAINT_WORDS`), og `RESTRAINT_CHECK = FALSE` slår det av.
 - Bytt for én pose: velg posen, trykk **Setup**, så **Ground sit** eller **Standing**. Valget lagres i AO-en.
 
 ## Antrekk
