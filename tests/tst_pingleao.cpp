@@ -157,39 +157,39 @@ void PingleAoTest::poseSetsOverridesAndStartHover()
 
 void PingleAoTest::sliderMovesHoverAndSaveKeepsIt()
 {
-  // Kne starts at 2.5; +1, +0.5, -0.1 gives 3.9; Save keeps it for Kne in Standard; Lay then Kne again uses it
+  // Kne starts at -0.3; +1, +0.5, -0.1 gives 1.1; Save keeps it for Kne in Standard; Lay then Kne again uses it
   const QJsonObject a = runAo({touch(1), press(2, "Kne"), press(3, "Hover"), press(4, "+1"), press(5, "+0.5"), press(6, "-0.1"),
                                press(7, "Save"), press(8, "Back"), press(9, "Lay"), press(10, "Kne")},
                               12);
   QCOMPARE(lines(a, {"rlv_command", "owner_say", "linkset_data"}), QStringList({
     "lsd write ao:pose = Kne",
     "rlv @sitground=force",
-    "rlv @adjustheight:2.5=force",
-    "rlv @adjustheight:3.5=force",
-    "rlv @adjustheight:4.0=force",
-    "rlv @adjustheight:3.9=force",
-    "lsd write hover:Standard:Kne = 3.9",
-    "say Saved: Kne in Standard, hover 3.9 cm.",
+    "rlv @adjustheight:-0.3=force",
+    "rlv @adjustheight:0.7=force",
+    "rlv @adjustheight:1.2=force",
+    "rlv @adjustheight:1.1=force",
+    "lsd write hover:Standard:Kne = 1.1",
+    "say Saved: Kne in Standard, hover 1.1 cm.",
     "lsd write ao:pose = Lay",
     "rlv @sitground=force",
     "rlv @adjustheight:-9.0=force",
     "lsd write ao:pose = Kne",
     "rlv @sitground=force",
-    "rlv @adjustheight:3.9=force",
+    "rlv @adjustheight:1.1=force",
   }));
 }
 
 void PingleAoTest::saveOutfitShiftsEveryPose()
 {
-  // Kne 2.5 -> 3.5, Save outfit: offset +1.0 for Standard; Lay (-9.0) becomes -8.0, Kneel up (-21.0) becomes -20.0
+  // Kne -0.3 -> 0.7, Save outfit: offset +1.0 for Standard; Lay (-9.0) becomes -8.0, Kneel up (-21.0) becomes -20.0
   const QJsonObject a = runAo({touch(1), press(2, "Kne"), press(3, "Hover"), press(4, "+1"), press(5, "Save outfit"),
                                press(6, "Back"), press(7, "Lay"), press(8, "Kneel up")},
                               10);
   QCOMPARE(lines(a, {"rlv_command", "owner_say", "linkset_data"}), QStringList({
     "lsd write ao:pose = Kne",
     "rlv @sitground=force",
-    "rlv @adjustheight:2.5=force",
-    "rlv @adjustheight:3.5=force",
+    "rlv @adjustheight:-0.3=force",
+    "rlv @adjustheight:0.7=force",
     "lsd write hover:outfit:Standard = 1.0",
     "lsd delete hover:Standard:Kne",
     "say Saved for every pose in Standard: +1.0 cm. Poses with their own saved value keep it.",
@@ -230,11 +230,11 @@ void PingleAoTest::hoverMenuTexts()
     "dialog Pingle AO | Outfit: Standard " + poseButtons,
     "say Choose a pose first.",
     "dialog Pingle AO | Outfit: Standard " + poseButtons,
-    "dialog Pingle AO | Outfit: Standard | Pose: Kne, hover 2.5 cm " + poseButtons,
-    "dialog Hover for Kne in Standard: 2.5 cm. | Start value 2.5, outfit 0.0. | Move it, then Save (this pose) or Save outfit (every pose in Standard). " + hoverButtons,
-    "dialog Hover for Kne in Standard: 7.5 cm. | Start value 2.5, outfit 0.0. | Move it, then Save (this pose) or Save outfit (every pose in Standard). " + hoverButtons,
-    "say Saved: Kne in Standard, hover 7.5 cm.",
-    "dialog Hover for Kne in Standard: 7.5 cm. | Saved for this pose and outfit: 7.5 cm. | Move it, then Save (this pose) or Save outfit (every pose in Standard). " + hoverButtons,
+    "dialog Pingle AO | Outfit: Standard | Pose: Kne, hover -0.3 cm " + poseButtons,
+    "dialog Hover for Kne in Standard: -0.3 cm. | Start value -0.3, outfit 0.0. | Move it, then Save (this pose) or Save outfit (every pose in Standard). " + hoverButtons,
+    "dialog Hover for Kne in Standard: 4.7 cm. | Start value -0.3, outfit 0.0. | Move it, then Save (this pose) or Save outfit (every pose in Standard). " + hoverButtons,
+    "say Saved: Kne in Standard, hover 4.7 cm.",
+    "dialog Hover for Kne in Standard: 4.7 cm. | Saved for this pose and outfit: 4.7 cm. | Move it, then Save (this pose) or Save outfit (every pose in Standard). " + hoverButtons,
   }));
 }
 
@@ -292,7 +292,7 @@ void PingleAoTest::groundPoseSitsOnGround()
     "lsd write ao:pose = Kne",
     "ao set Sitting on Ground = Kne",
     "rlv @sitground=force",
-    "rlv @adjustheight:2.5=force",
+    "rlv @adjustheight:-0.3=force",
   }));
 }
 
@@ -332,8 +332,8 @@ void PingleAoTest::setupChangesTheMode()
     "lsd write ao:pose = Kne",
     "ao set Sitting on Ground = Kne",
     "rlv @sitground=force",
-    "rlv @adjustheight:2.5=force",
-    "dialog Pingle AO | Outfit: Standard | Pose: Kne, hover 2.5 cm [Stand,Bundle,Kne,Kneel up,TT Bow,Doggie,Belly,Lay,Crawl,Reset,Hover,Setup]",
+    "rlv @adjustheight:-0.3=force",
+    "dialog Pingle AO | Outfit: Standard | Pose: Kne, hover -0.3 cm [Stand,Bundle,Kne,Kneel up,TT Bow,Doggie,Belly,Lay,Crawl,Reset,Hover,Setup]",
     "dialog Setup | Outfit: Standard | Kne plays as ground sit (replaces Sitting on Ground). [Ground sit,Standing,Outfit,Back]",
     "lsd write sit:Kne = stand",
     "say Kne now plays standing.",
@@ -343,7 +343,7 @@ void PingleAoTest::setupChangesTheMode()
     "ao set Standing = Kne",
     "ao set Turning Left = Kne",
     "ao set Turning Right = Kne",
-    "rlv @adjustheight:2.5=force",
+    "rlv @adjustheight:-0.3=force",
     "dialog Setup | Outfit: Standard | Kne plays standing (replaces Standing and Turning). [Ground sit,Standing,Outfit,Back]",
     "lsd write sit:Kne = ground",
     "say Kne now plays as ground sit.",
@@ -353,7 +353,7 @@ void PingleAoTest::setupChangesTheMode()
     "ao reset Turning Right",
     "ao set Sitting on Ground = Kne",
     "rlv @sitground=force",
-    "rlv @adjustheight:2.5=force",
+    "rlv @adjustheight:-0.3=force",
     "dialog Setup | Outfit: Standard | Kne plays as ground sit (replaces Sitting on Ground). [Ground sit,Standing,Outfit,Back]",
   }));
 }
@@ -396,7 +396,7 @@ void PingleAoTest::crawlFromGroundPoseAndSitAgain()
     "lsd write ao:pose = Kne",
     "ao set Sitting on Ground = Kne",
     "rlv @sitground=force",
-    "rlv @adjustheight:2.5=force",
+    "rlv @adjustheight:-0.3=force",
     "rlv @unsit=force",
     "ao set Standing = Crawl",
     "ao set Turning Left = Crawl",
@@ -410,7 +410,7 @@ void PingleAoTest::crawlFromGroundPoseAndSitAgain()
     "ao reset Turning Left",
     "ao reset Turning Right",
     "rlv @sitground=force",
-    "rlv @adjustheight:2.5=force",
+    "rlv @adjustheight:-0.3=force",
   }));
   // the sit comes CRAWL_STOP_DELAY after the key is let go
   double sitAt = -1;
@@ -486,12 +486,12 @@ void PingleAoTest::noCrawlOnObject()
   const QJsonObject a = runAo({touch(1), press(2, "Kne"), QJsonObject{{"at", 3}, {"type", "sit"}, {"object", "chair"}},
                                forward(4, true), forward(5, false)},
                               7, ALL_POSES, {chair});
-  QCOMPARE(lines(a, {"rlv_command"}), QStringList({"rlv @sitground=force", "rlv @adjustheight:2.5=force"}));
+  QCOMPARE(lines(a, {"rlv_command"}), QStringList({"rlv @sitground=force", "rlv @adjustheight:-0.3=force"}));
 }
 
 void PingleAoTest::outfitAddedChosenAndHoverFollows()
 {
-  // a new outfit Latex: Kne saved there at 3.5; Standard keeps 2.5; back in Latex Kne is 3.5 again
+  // a new outfit Latex: Kne saved there at 0.7; Standard keeps -0.3; back in Latex Kne is 0.7 again
   const QJsonObject a = runAo({touch(1), press(2, "Kne"), press(3, "Setup"), press(4, "Outfit"), press(5, "New outfit"), press(6, "Latex"),
                                press(7, "Back"), press(8, "Back"), press(9, "Hover"), press(10, "+1"), press(11, "Save"),
                                press(12, "Back"), press(13, "Setup"), press(14, "Outfit"), press(15, "Standard"), press(16, "Latex")},
@@ -500,34 +500,34 @@ void PingleAoTest::outfitAddedChosenAndHoverFollows()
     "dialog Pingle AO | Outfit: Standard [Stand,Bundle,Kne,Kneel up,TT Bow,Doggie,Belly,Lay,Crawl,Reset,Hover,Setup]",
     "lsd write ao:pose = Kne",
     "rlv @sitground=force",
-    "rlv @adjustheight:2.5=force",
-    "dialog Pingle AO | Outfit: Standard | Pose: Kne, hover 2.5 cm [Stand,Bundle,Kne,Kneel up,TT Bow,Doggie,Belly,Lay,Crawl,Reset,Hover,Setup]",
+    "rlv @adjustheight:-0.3=force",
+    "dialog Pingle AO | Outfit: Standard | Pose: Kne, hover -0.3 cm [Stand,Bundle,Kne,Kneel up,TT Bow,Doggie,Belly,Lay,Crawl,Reset,Hover,Setup]",
     "dialog Setup | Outfit: Standard | Kne plays as ground sit (replaces Sitting on Ground). [Ground sit,Standing,Outfit,Back]",
     "dialog Outfit worn now: Standard | Choose the outfit you wear, so the AO uses its hover. [Standard,New outfit,Back]",
     "dialog Name of the new outfit (at most 20 letters): []",
     "lsd write ao:outfits = Standard|Latex",
     "lsd write ao:outfit = Latex",
-    "rlv @adjustheight:2.5=force",
-    "say Outfit: Latex. Hover for Kne: 2.5 cm.",
+    "rlv @adjustheight:-0.3=force",
+    "say Outfit: Latex. Hover for Kne: -0.3 cm.",
     "dialog Outfit worn now: Latex | Choose the outfit you wear, so the AO uses its hover. [Standard,Latex,New outfit,Remove,Back]",
     "dialog Setup | Outfit: Latex | Kne plays as ground sit (replaces Sitting on Ground). [Ground sit,Standing,Outfit,Back]",
-    "dialog Pingle AO | Outfit: Latex | Pose: Kne, hover 2.5 cm [Stand,Bundle,Kne,Kneel up,TT Bow,Doggie,Belly,Lay,Crawl,Reset,Hover,Setup]",
-    "dialog Hover for Kne in Latex: 2.5 cm. | Start value 2.5, outfit 0.0. | Move it, then Save (this pose) or Save outfit (every pose in Latex). [-0.1,+0.1,Back,-0.5,+0.5,Clear,-1,+1,Save outfit,-5,+5,Save]",
-    "rlv @adjustheight:3.5=force",
-    "dialog Hover for Kne in Latex: 3.5 cm. | Start value 2.5, outfit 0.0. | Move it, then Save (this pose) or Save outfit (every pose in Latex). [-0.1,+0.1,Back,-0.5,+0.5,Clear,-1,+1,Save outfit,-5,+5,Save]",
-    "lsd write hover:Latex:Kne = 3.5",
-    "say Saved: Kne in Latex, hover 3.5 cm.",
-    "dialog Hover for Kne in Latex: 3.5 cm. | Saved for this pose and outfit: 3.5 cm. | Move it, then Save (this pose) or Save outfit (every pose in Latex). [-0.1,+0.1,Back,-0.5,+0.5,Clear,-1,+1,Save outfit,-5,+5,Save]",
-    "dialog Pingle AO | Outfit: Latex | Pose: Kne, hover 3.5 cm [Stand,Bundle,Kne,Kneel up,TT Bow,Doggie,Belly,Lay,Crawl,Reset,Hover,Setup]",
+    "dialog Pingle AO | Outfit: Latex | Pose: Kne, hover -0.3 cm [Stand,Bundle,Kne,Kneel up,TT Bow,Doggie,Belly,Lay,Crawl,Reset,Hover,Setup]",
+    "dialog Hover for Kne in Latex: -0.3 cm. | Start value -0.3, outfit 0.0. | Move it, then Save (this pose) or Save outfit (every pose in Latex). [-0.1,+0.1,Back,-0.5,+0.5,Clear,-1,+1,Save outfit,-5,+5,Save]",
+    "rlv @adjustheight:0.7=force",
+    "dialog Hover for Kne in Latex: 0.7 cm. | Start value -0.3, outfit 0.0. | Move it, then Save (this pose) or Save outfit (every pose in Latex). [-0.1,+0.1,Back,-0.5,+0.5,Clear,-1,+1,Save outfit,-5,+5,Save]",
+    "lsd write hover:Latex:Kne = 0.7",
+    "say Saved: Kne in Latex, hover 0.7 cm.",
+    "dialog Hover for Kne in Latex: 0.7 cm. | Saved for this pose and outfit: 0.7 cm. | Move it, then Save (this pose) or Save outfit (every pose in Latex). [-0.1,+0.1,Back,-0.5,+0.5,Clear,-1,+1,Save outfit,-5,+5,Save]",
+    "dialog Pingle AO | Outfit: Latex | Pose: Kne, hover 0.7 cm [Stand,Bundle,Kne,Kneel up,TT Bow,Doggie,Belly,Lay,Crawl,Reset,Hover,Setup]",
     "dialog Setup | Outfit: Latex | Kne plays as ground sit (replaces Sitting on Ground). [Ground sit,Standing,Outfit,Back]",
     "dialog Outfit worn now: Latex | Choose the outfit you wear, so the AO uses its hover. [Standard,Latex,New outfit,Remove,Back]",
     "lsd write ao:outfit = Standard",
-    "rlv @adjustheight:2.5=force",
-    "say Outfit: Standard. Hover for Kne: 2.5 cm.",
+    "rlv @adjustheight:-0.3=force",
+    "say Outfit: Standard. Hover for Kne: -0.3 cm.",
     "dialog Outfit worn now: Standard | Choose the outfit you wear, so the AO uses its hover. [Standard,Latex,New outfit,Remove,Back]",
     "lsd write ao:outfit = Latex",
-    "rlv @adjustheight:3.5=force",
-    "say Outfit: Latex. Hover for Kne: 3.5 cm.",
+    "rlv @adjustheight:0.7=force",
+    "say Outfit: Latex. Hover for Kne: 0.7 cm.",
     "dialog Outfit worn now: Latex | Choose the outfit you wear, so the AO uses its hover. [Standard,Latex,New outfit,Remove,Back]",
   }));
 }
@@ -558,11 +558,11 @@ void PingleAoTest::outfitRemovedWithItsHover()
                                press(13, "Back"), press(14, "Setup"), press(15, "Outfit"), press(16, "Remove"), press(17, "Latex")},
                               19);
   QStringList l = lines(a, {"owner_say", "linkset_data", "rlv_command"});
-  const int from = l.indexOf("lsd write hover:Latex:Kne = 3.5");
+  const int from = l.indexOf("lsd write hover:Latex:Kne = 0.7");
   QVERIFY(from > 0);
   QCOMPARE(l.mid(from), QStringList({
-    "lsd write hover:Latex:Kne = 3.5",
-    "say Saved: Kne in Latex, hover 3.5 cm.",
+    "lsd write hover:Latex:Kne = 0.7",
+    "say Saved: Kne in Latex, hover 0.7 cm.",
     "lsd write ao:outfits = Standard",
     "lsd delete hover:outfit:Latex",
     "lsd delete hover:Latex:Stand",
@@ -577,8 +577,8 @@ void PingleAoTest::outfitRemovedWithItsHover()
     "lsd delete hover:Latex:Reset",
     "say Removed the outfit Latex.",
     "lsd write ao:outfit = Standard",
-    "rlv @adjustheight:2.5=force",
-    "say Outfit: Standard. Hover for Kne: 2.5 cm.",
+    "rlv @adjustheight:-0.3=force",
+    "say Outfit: Standard. Hover for Kne: -0.3 cm.",
   }));
 }
 
@@ -596,7 +596,7 @@ void PingleAoTest::outfitIsRememberedAfterRelog()
   const QJsonObject b = Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "detach"}, {"object", AO}}, &session);
   QVERIFY2(!b.contains("error"), qPrintable(b["error"].toString()));
   const QJsonObject c = Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "attach"}, {"object", AO}}, &session);
-  QCOMPARE(lines(c, {"rlv_command", "owner_say"}), QStringList({"rlv @sitground=force", "rlv @adjustheight:1.5=force"}));
+  QCOMPARE(lines(c, {"rlv_command", "owner_say"}), QStringList({"rlv @sitground=force", "rlv @adjustheight:-1.3=force"}));
 }
 
 void PingleAoTest::hoverHeldOnObjectAndSentAfterStanding()
@@ -652,7 +652,7 @@ void PingleAoTest::otherAttachmentsDoNotCount()
     "lsd write ao:pose = Kne",
     "ao set Sitting on Ground = Kne",
     "rlv @sitground=force",
-    "rlv @adjustheight:2.5=force",
+    "rlv @adjustheight:-0.3=force",
   }));
 }
 
