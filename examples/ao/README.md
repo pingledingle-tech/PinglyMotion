@@ -14,6 +14,13 @@ Filen er `pingle_ao.lsl` i denne mappen.
 
 Har HUD-en knapper (egne prims), kan en knapp hete som en pose, eller `Hover`. Da virker knappen uten meny.
 
+## Animasjonene
+
+- `Kne.anim` og `Kne B.anim` er Kne-posen laget i PinglyMotion: du sitter på knærne med rumpa mot hælene og hendene på lårene. `Kne` har knærne sammen, `Kne B` har dem fra hverandre. Last opp den du liker best (Bygg, Last opp, Animasjon), gi den navnet `Kne` og legg den i AO-en. Prioritet 4, går i loop.
+- `.dingle`-filene er de samme posene, til å åpne og endre i PinglyMotion.
+- Startverdien for hover i Kne er -0.3 cm (regnet ut av PinglyMotion med standardkroppen). Juster med **Hover** og **Save**.
+- De andre posene og kryp-animasjonen kommer senere.
+
 ## Ground sit
 
 - Gulvposene (Bundle, Kne, Kneel up, TT Bow, Doggie, Belly, Lay) spilles som ground sit: AO-en setter deg på bakken med RLV og posen erstatter «Sitting on Ground».
