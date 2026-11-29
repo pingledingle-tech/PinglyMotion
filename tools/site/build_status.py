@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the homepage: docs/index.html plus live sections.
+"""Builds the homepage: docs/index.html and its language pages (docs/index.<code>.html) plus live sections.
 
 Used by .github/workflows/pages.yml. The status section is built from GitHub's
 own data (milestones, the owner test list issue, open pull requests), the build
@@ -40,6 +40,9 @@ MANUAL_LANGS = ["en", "no", "de", "pl", "nl"]
 MANUAL_FILES = ["manual.html" if c == "en" else "manual.%s.html" % c for c in MANUAL_LANGS] + ["manual.mare.html"] \
     + ["PinglyMotion-Manual.pdf" if c == "en" else "PinglyMotion-Manual.%s.pdf" % c for c in MANUAL_LANGS]
 EXTRA_FILES = ["download.html", "privacy.html", "home.html"] + MANUAL_FILES + ["site.css", "site.js"]
+# the front page in every language (tools/site/build_front.py); each gets the build section
+FRONT_LANGS = ["en", "no", "de", "pl", "nl", "ja"]
+FRONT_PAGES = ["index.html" if c == "en" else "index.%s.html" % c for c in FRONT_LANGS]
 
 
 def api(path, repo, token):
@@ -211,23 +214,26 @@ def main(argv):
         print(__doc__)
         return 2
     here = os.path.dirname(os.path.abspath(__file__))
-    src = os.path.join(here, "..", "..", "docs", "index.html")
     repo = os.environ.get("GITHUB_REPOSITORY", REPO_DEFAULT)
     token = os.environ.get("GITHUB_TOKEN", "")
-    with open(src, encoding="utf-8") as f:
-        page = f.read()
-    if MARK_START in page:
-        out = insert(page, render(build_view(fetch(repo, token), repo)))
-    else:
-        out = page  # the page has no status section: publish it unchanged
-    if BUILD_START in out:
-        out = insert_build(out, render_build(fetch_build(repo, token)))
     os.makedirs(argv[1], exist_ok=True)
     # the other pages and the shared style and script of the website
     for name in EXTRA_FILES:
         shutil.copyfile(os.path.join(here, "..", "..", "docs", name), os.path.join(argv[1], name))
-    with open(os.path.join(argv[1], "index.html"), "w", encoding="utf-8") as f:
-        f.write(out)
+    status = build = None  # fetched once, for the first page that needs it
+    for name in FRONT_PAGES:
+        with open(os.path.join(here, "..", "..", "docs", name), encoding="utf-8") as f:
+            out = f.read()
+        if MARK_START in out:
+            if status is None:
+                status = render(build_view(fetch(repo, token), repo))
+            out = insert(out, status)
+        if BUILD_START in out:
+            if build is None:
+                build = render_build(fetch_build(repo, token))
+            out = insert_build(out, build)
+        with open(os.path.join(argv[1], name), "w", encoding="utf-8") as f:
+            f.write(out)
     return 0
 
 

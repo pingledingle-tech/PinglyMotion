@@ -206,4 +206,14 @@ nav.site a:not([aria-current]){background:transparent;border-color:var(--hairlin
   .band .wrap{padding-top:var(--x3);padding-bottom:var(--x3)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---- Other languages (front page) ---- */
+/* the note at the top of a translated page: a first draft, not yet read by a native speaker */
+.draft-note{margin:var(--l) 0 0;padding:var(--m) var(--l);background:var(--surface-raised);color:var(--text);
+  border:var(--bw) solid var(--border);border-radius:var(--r-panel)}
+/* Japanese: Japanese system fonts, no tight letter spacing, line breaks that keep words and punctuation together */
+html:lang(ja) body{font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+:lang(ja) h1,:lang(ja) h2,:lang(ja) .eyebrow{letter-spacing:0}
+:lang(ja) h1{line-height:1.25}
+:lang(ja){line-break:strict;word-break:auto-phrase}
+
 @media print{.skip,.themes,.tools,.mare-btn{display:none}a{color:inherit}section,.card{border:0;padding:0}.band{background:none;color:inherit}}

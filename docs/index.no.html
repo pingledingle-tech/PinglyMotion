@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>PinglyMotion: Second Life-animasjoner og et trygt sted for skriptene dine</title>
+<meta name="description" content="Et gratis verktøy for å lage Second Life-animasjoner og prøve LSL-skriptene dine trygt på din egen PC. Gratis, åpen kildekode, for Windows og Linux. Tidlig beta.">
+<script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}
+})();</script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="front">
+<a class="skip" href="#main">Gå til innholdet</a>
+
+<div class="wrap">
+<header class="bar">
+  <a class="brand" href="index.no.html">PinglyMotion</a>
+  <nav aria-label="Nettsted">
+  <ul class="menu">
+    <li><a href="#how">Slik virker det</a></li>
+    <li><a href="#scripts">Script Lab</a></li>
+    <li><a href="#download">Last ned</a></li>
+    <li><a href="manual.no.html">Veiledning</a></li>
+    <li><a href="#roadmap">Veien videre</a></li>
+    <li><a href="mockup/">Mockup</a></li>
+  </ul>
+  </nav>
+  <div class="tools">
+    <nav aria-label="Language / Språk / Sprache / Język / Taal / 言語">
+    <ul class="langs small">
+      <li><a href="index.html" hreflang="en" lang="en" aria-label="English">EN</a></li>
+      <li><a href="index.no.html" hreflang="nb" lang="nb" aria-label="Norsk" aria-current="true">NO</a></li>
+      <li><a href="index.de.html" hreflang="de" lang="de" aria-label="Deutsch">DE</a></li>
+      <li><a href="index.pl.html" hreflang="pl" lang="pl" aria-label="Polski">PL</a></li>
+      <li><a href="index.nl.html" hreflang="nl" lang="nl" aria-label="Nederlands">NL</a></li>
+      <li><a href="index.ja.html" hreflang="ja" lang="ja" aria-label="日本語">JA</a></li>
+    </ul>
+    </nav>
+    <div class="themes" role="group" aria-labelledby="theme-label">
+      <span class="themes-label sr" id="theme-label">Tema</span>
+      <ul>
+        <li><button type="button" data-theme-choice="light" aria-pressed="false">Lys</button></li>
+        <li><button type="button" data-theme-choice="dark" aria-pressed="false">Mørk</button></li>
+      </ul>
+    </div>
+    
+  </div>
+</header>
+</div>
+
+<main id="main">
+<div class="wrap"><p class="draft-note" role="note">Denne siden er et første utkast, oversatt fra engelsk med hjelp av KI. Ingen med norsk som morsmål har lest den gjennom ennå. Ser du en feil, <a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">si gjerne fra</a>.</p></div>
+<div class="wrap">
+<section class="hero-grid" aria-labelledby="top-h">
+  <div>
+    <p class="eyebrow">Laget for Second Life · Gratis · Åpen kildekode · Windows og Linux</p>
+    <h1 id="top-h">Lag Second Life-animasjoner. Prøv skriptene dine der ingenting kan ta fyr.</h1>
+    <p class="lead">Et gratis verktøy for å lage Second Life-animasjoner og prøve LSL-skriptene dine trygt på din egen PC. Nybegynnere setter en avatar i positur og lagrer en animasjon. De som skripter får et sted å teste som aldri rører Second Life.</p>
+    <div class="actions">
+      <a class="btn" href="#download">Last ned betaen</a>
+      <a class="btn quiet" href="#how">Se hvordan det virker</a>
+    </div>
+    <p class="small" style="margin-top:var(--l)">Tidlig beta. Den ble bapset mye, og nå sitter den i hjørnet og venter på ordre. Lagre ofte.</p>
+  </div>
+  <figure class="shot">
+    <img src="manual/img/window.png" width="1280" height="800" alt="PinglyMotion-vinduet: en grå avatar i 3D-visningen, listen over ledd til venstre, tidslinjen under og glidebryterne for det valgte leddet til høyre.">
+    <figcaption>Det ekte programmet, ikke en tegning. Den grå figuren venter på ordre.</figcaption>
+  </figure>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block" id="sl" aria-labelledby="sl-h">
+  <p class="eyebrow">Laget for Second Life</p>
+  <h2 id="sl-h">Den snakker Second Life, så du slipper å oversette</h2>
+  <p class="intro">PinglyMotion er ikke et generelt 3D-program med et Second Life-tillegg. Det ble laget for Second Life fra starten.</p>
+  <ul class="facts">
+    <li><b>Second Life-skjelettet</b>Avataren har de samme knoklene som din, Bento også: fingre, ansikt, vinger og hale.</li>
+    <li><b>Filer Second Life tar imot</b>Lagre som .anim eller BVH og last opp i vieweren din, slik du laster opp en hvilken som helst animasjon.</li>
+    <li><b>LSL og RLV</b>Script Lab kjører LSL og forstår RLV-kommandoer, så skript og animasjoner kan prøves sammen.</li>
+  </ul>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block" id="how" aria-labelledby="how-h">
+  <p class="eyebrow">Slik virker det</p>
+  <h2 id="how-h">Tre steg, ingen ingeniørutdanning</h2>
+  <p class="intro">En animasjon er noen få positurer med bevegelsen fylt inn mellom dem. Positurene er alt du lager.</p>
+  <div class="cards">
+    <div class="card">
+      <p class="step">Steg 1</p>
+      <h3>Sett avataren i positur</h3>
+      <p>Klikk på en kroppsdel og vri den med ringene eller glidebryterne. Hender, ansikt, vinger og hale er med.</p>
+      <p class="aside">Ser det feil ut, er det posituren som er feil. Ikke din skyld.</p>
+    </div>
+    <div class="card">
+      <p class="step">Steg 2</p>
+      <h3>Sett en nøkkel, trykk spill av</h3>
+      <p>Sett en nøkkel på tidslinjen, gå videre, sett en til. PinglyMotion fyller inn bevegelsen mellom dem, og du velger hvordan den skal føles.</p>
+      <p class="aside">Det skulle bare være én liten fiks. Den fikk en tidslinje.</p>
+    </div>
+    <div class="card">
+      <p class="step">Steg 3</p>
+      <h3>Eksporter til Second Life</h3>
+      <p>Lagre som .anim eller BVH og last den opp i vieweren din.</p>
+      <p class="aside">Opplasting koster en liten avgift. Den tar Second Life, ikke vi.</p>
+    </div>
+  </div>
+  <p style="margin-top:var(--xl)"><a href="manual.no.html">Les veiledningen</a> · <a href="PinglyMotion-Manual.no.pdf" download>Last ned veiledningen (PDF)</a> · <a href="mockup/">Klikk deg gjennom mockupen</a> <span class="note">(en nettegning av programmet, ikke selve programmet, på engelsk)</span></p>
+</section>
+</div>
+
+<div class="band" id="scripts">
+<div class="wrap">
+<section class="split wide-right" aria-labelledby="sl-lab-h">
+  <div>
+    <p class="eyebrow">For de som skripter</p>
+    <h2 id="sl-lab-h">Script Lab: prøv LSL-en din på din egen PC</h2>
+    <p>Legg skriptene dine i en mappe. Hver gang du lagrer, kjører de på nytt, og virkningen vises ved siden av avataren. RLV-linjer kan skrives inn for hånd, og et kart viser hvilket skript som snakker med hvilket.</p>
+    <p class="note">Ingen simmer ble satt i brann. Et skript som virker her, kan likevel oppføre seg annerledes i Second Life, og omvendt. Vi sier det, så du slipper å finne det ut selv.</p>
+  </div>
+  <figure class="shot">
+    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab: et stegkort for det første eksempelet, en overvåket mappe, skriptteksten og en rød boks ved siden av avataren i 3D-visningen.">
+    <figcaption>Det første eksempelet gjør en boks rød. Små steg.</figcaption>
+  </figure>
+</section>
+</div>
+</div>
+
+<div class="wrap">
+<section class="block" id="helpers" aria-labelledby="helpers-h">
+  <p class="eyebrow">Valgfritt</p>
+  <h2 id="helpers-h">Små hjelpere, alle valgfrie</h2>
+  <p class="intro">Programmet virker fint uten noen av dem. Valgfritt betyr valgfritt.</p>
+  <div class="cards">
+    <div class="card">
+      <h3>576 ferdige bevegelser</h3>
+      <p>Velg en bevegelse fra biblioteket og endre den, i stedet for å starte fra en tom positur. Hvor hvert klipp kommer fra, og lisensen, står i kredittlisten.</p>
+    </div>
+    <div class="card">
+      <h3>Direkte forhåndsvisning i Aurora: et eksperiment</h3>
+      <p>Se posituren på din egen avatar uten å laste opp. Bare du ser den. Den virker med vår egen testversjon (en fork) av Aurora-vieweren. Det er ikke en offisiell Aurora-funksjon, og den er ikke godkjent av Aurora-teamet.</p>
+    </div>
+    <div class="card">
+      <h3>En KI-hjelper, lokal og av ved oppstart</h3>
+      <p>Slå den på, så kan en KI-app på din egen PC sette positurer, spille av og lagre. Den er av hver gang programmet starter, og når du slår den av, er alle KI-er stengt ute.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block split" id="download" aria-labelledby="dl-h">
+  <div>
+    <p class="eyebrow">Last ned</p>
+    <h2 id="dl-h">Redd for å laste ned? Forståelig.</h2>
+    <p class="lead" style="margin-top:0">Her er hva du får, og hvordan du sjekker det.</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.2/PinglyMotion-v0.3.0-beta.2-windows.zip">Last ned for Windows (zip)</a>
+      <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.2/PinglyMotion-v0.3.0-beta.2-linux-x86_64.AppImage">Last ned for Linux (AppImage)</a>
+    </div>
+    <p class="small" style="margin-top:var(--m)">Versjon 0.3.0-beta.2, en tidlig forhåndsversjon. <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.2">Utgivelsesnotater og alle filer</a> · <a href="download.html#no">Hvilken fil, hvordan installere, hvordan vi holder den trygg</a></p>
+  </div>
+  <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
+    <li><b>Ingen installasjon.</b>Det er en mappe. Slett mappen, så er den borte. Ingen registeroppføringer, ingen oppstartsoppføringer, ingen tjenester.</li>
+    <li><b>Ingen sporing.</b>Ingen telemetri, ingen kontoer. Den virker uten nett. Det eneste den spør internett om, er nyeste versjonsnummer, og det kan du slå av.</li>
+    <li><b>Åpen kildekode.</b>Alle kan lese nøyaktig hva den gjør.</li>
+    <li><b>Windows kan advare deg.</b>Betaen er ikke kodesignert ennå, så Windows sier «ukjent utgiver». Fortsett bare hvis filen kom fra utgivelsessiden vår, og sjekk den så med sjekksumfilen ved siden av.</li>
+  </ul>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block" id="roadmap" aria-labelledby="road-h">
+  <p class="eyebrow">Veien videre</p>
+  <h2 id="road-h">Hvor går dette?</h2>
+  <p class="intro">Planer, ikke løfter.</p>
+  <ul class="road">
+    <li><b>Nå</b>Positurer, tidslinje, eksport til .anim og BVH, Script Lab, bevegelsesbiblioteket.</li>
+    <li><b>Neste</b>En ny beta, verktøy for hender og fingre, oppdateringer du kan installere fra programmet. Signerte oppdateringer er nye: vi tester dem med beta.3.</li>
+    <li><b>Senere</b>En roligere visning for nybegynnere, flere språk.</li>
+    <li class="idea"><b>Ideer, ikke løfter</b>En versjon som kjører i nettleseren.</li>
+  </ul>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block split" id="pingle" aria-labelledby="pingle-h">
+  <div class="prose">
+    <p class="eyebrow">Historien</p>
+    <h2 id="pingle-h">Hvem er Pingle?</h2>
+    <p>Pingle så en avatar som satt rart, og begynte å undersøke animasjonsprioriteter i stedet for å velge en annen stol. En venn hadde samme problem fra den andre siden: animasjoner som så riktige ut i programmet de ble laget i, og feil i Second Life. Det skulle bare være én liten fiks. Den fikk en tidslinje.</p>
+    <p>Pingle tapte en gang mange Lindens på et skript, så de som skripter får et trygt sted å prøve sine. Hennes eneste håp: å ikke snu Second Life på hodet.</p>
+    <p><strong>Laget med KI-hjelp, sjekket av Pingle.</strong> Ingen KI ble skadet.</p>
+  </div>
+  <div class="prose" id="thanks">
+    <p class="eyebrow">Takk</p>
+    <h2>Vi står på skuldrene til andre</h2>
+    <p><strong>QAvimator.</strong> PinglyMotion startet som QAvimator, av Zi Ree og QAvimator-teamet, som selv er en Qt-versjon av Avimator. Redigeringen, 3D-visningen og filhåndteringen begynte der. Takk.</p>
+    <p><strong>Venner i Second Life.</strong> Takk til vennene som prøvde ting, lo av de som sto på hodet og sa hva som var feil. Dere vet hvem dere er.</p>
+    <p>Alle andre som har laget noe vi bruker, med hver sin lisens, står i <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">CREDITS.md</a>.</p>
+  </div>
+</section>
+<!--BUILD--><!--/BUILD-->
+</div>
+</main>
+
+<div class="band">
+<div class="wrap">
+<footer class="site-foot">
+  <div class="split">
+    <section aria-labelledby="std-h">
+      <h2 id="std-h">Standarder og sjekker</h2>
+      <p class="note">Vi er hobbyfolk og har ikke noe sertifikat. Dette er hva vi følger og tester.</p>
+      <ul>
+        <li><b>Lisens:</b> fri programvare under GNU General Public License, versjon 2 eller senere. Andres arbeid er kreditert med sin egen lisens.</li>
+        <li><b>Tilgjengelighet:</b> farger valgt for WCAG 2.2 AA-kontrast, med en automatisk kontrasttest. Siden følger tekststørrelsen i nettleseren din.</li>
+        <li><b>Sikkerhet:</b> CodeQL-skanning ved hver endring og hver natt. Ødelagte og fiendtlige testfiler for filleserne hver natt. Bygg med minnesjekker.</li>
+        <li><b>Nedlastinger:</b> SHA-256-sjekksummer og signerte byggeposter på GitHub.</li>
+        <li><b>Personvern:</b> ingen telemetri, ingen sporing. Denne nettsiden setter ingen informasjonskapsler.</li>
+        <li><b>Gjennomgang:</b> en kodegjennomgang med Antigravity er gjort.</li>
+      </ul>
+      <p style="margin-top:var(--m)"><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/SECURITY.md">Sikkerhet (engelsk)</a> · <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SECURITY_PRIVACY.md">Hva vi sjekker, og hva vi ikke kan love ennå (engelsk)</a></p>
+    </section>
+    <nav aria-labelledby="more-h">
+      <h2 id="more-h">Mer</h2>
+      <ul class="links">
+        <li><a href="manual.no.html">Veiledning</a> · <a href="PinglyMotion-Manual.no.pdf" download>PDF</a></li>
+        <li><a href="download.html#no">Last ned og installer</a></li>
+        <li><a href="privacy.html#no">Personvern</a></li>
+        <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Meld en feil</a></li>
+        <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Send et forslag</a></li>
+        <li><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">Kreditter og lisenser</a></li>
+        <li><a href="https://github.com/pingledingle-tech/PinglyMotion">Prosjektet på GitHub</a></li>
+        <li><a href="index.html" hreflang="en" lang="en">English</a> · <a href="index.de.html" hreflang="de" lang="de">Deutsch</a> · <a href="index.pl.html" hreflang="pl" lang="pl">Polski</a> · <a href="index.nl.html" hreflang="nl" lang="nl">Nederlands</a> · <a href="index.ja.html" hreflang="ja" lang="ja">日本語</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="fine">PinglyMotion er et uavhengig prosjekt. Det er ikke laget, godkjent eller støttet av Linden Research, Inc. (Linden Lab). Second Life og Linden Lab er varemerker som tilhører Linden Research, Inc. Firestorm, Aurora, OpenCollar og andre navn tilhører sine eiere.</p>
+</footer>
+</div>
+</div>
+
+<script src="site.js"></script>
+
+</body>
+</html>

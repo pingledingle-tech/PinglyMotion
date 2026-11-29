@@ -8,7 +8,8 @@
   "Afraid to download? Fair.", a short roadmap, the Pingle story ("a friend", no name), thanks (QAvimator and friends in
   Second Life, no names), "Standards and checks" without certificate claims, and the build status section.
 - One shared style file (docs/site.css), no inline style block, nothing loaded from another site, no personal data.
-- The other languages stay on the shorter page (docs/home.html); old links to index.html#no etc. are sent there.
+- The other languages have their own pages (docs/index.<code>.html, tests/test_site_front_i18n.py); old links to
+  index.html#no etc. are sent there.
 - The download and privacy pages no longer say the update check cannot find betas (true only for 0.3.0-beta.2).
 Run: python3 tests/test_site_landing.py"""
 
@@ -107,11 +108,11 @@ class FrontPage(unittest.TestCase):
         for name in ("download.html", "privacy.html", "mockup/index.html", "manual.html", "PinglyMotion-Manual.pdf", "home.html"):
             self.assertTrue(os.path.isfile(os.path.join(DOCS, name)), name)
 
-    def test_other_languages_on_the_shorter_page(self):
-        for lang in ("no", "de", "pl", "nl"):
-            self.assertIn('href="home.html#%s"' % lang, self.page)
+    def test_other_languages_have_their_own_pages(self):
+        for lang in ("no", "de", "pl", "nl", "ja"):
+            self.assertIn('href="index.%s.html"' % lang, self.page)
         # old links (the manual's home link is index.html#<language>) go to the page in that language
-        self.assertIn('if(h==="no"||h==="de"||h==="pl"||h==="nl")location.replace("home.html#"+h)', self.page)
+        self.assertIn('location.replace("index."+h+".html")', self.page)
 
     def test_real_screenshots_with_text(self):
         imgs = re.findall(r'<img src="([^"]+)"[^>]*alt="([^"]+)"', self.page)
