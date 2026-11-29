@@ -98,5 +98,26 @@ class ReportTests(unittest.TestCase):
         self.assertIn("## Open pull requests (0)", text)
 
 
+class Paging(unittest.TestCase):
+    def test_all_runs_reads_every_page_and_merge_keeps_each_run_once(self):
+        pages = {1: [{"id": i} for i in range(100)], 2: [{"id": 100}, {"id": 5}]}
+        asked = []
+
+        def fake(path):
+            asked.append(path)
+            page = int(path.rsplit("page=", 1)[1])
+            return {"workflow_runs": pages.get(page, [])}
+
+        old = wr.gh_json
+        wr.gh_json = fake
+        try:
+            runs = wr.all_runs("repos/o/r/actions/runs?status=failure")
+        finally:
+            wr.gh_json = old
+        self.assertEqual(len(runs), 102)
+        self.assertEqual(len(asked), 2)
+        self.assertTrue(asked[0].endswith("status=failure&per_page=100&page=1"))
+        self.assertEqual(len(wr.merge_runs(runs, [{"id": 1}, {"id": 200}])), 102)
+
 if __name__ == "__main__":
     unittest.main()
