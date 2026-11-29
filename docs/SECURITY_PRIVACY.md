@@ -82,7 +82,7 @@ The AI Assistant lets an AI app on the same PC (Claude Desktop, ChatGPT, or anot
 What this page cannot promise yet:
 
 - **No test blocks the network.** That the program makes no other connection is read in the code, not tested.
-- **Windows by hand is not tested.** The automatic tests run on Linux and Windows, but nobody has checked these claims by hand on a Windows PC for this page. The key file's owner-only rights are not tested on Windows.
+- **The key file's owner-only rights are not tested on Windows.** The automatic tests run on Linux and Windows, but on Windows the test skips this one check.
 - **The update check request itself is not tested** (header, weekly timing, 1 MB limit). Only the reading of GitHub's answer is.
 - **A real update from GitHub has not been installed yet.** The download and swap are tested with a local web server and test keys; the first signed release will be the first real run.
 - **The Aurora link's "this PC only" is not tested**, only read in the code.

@@ -1,7 +1,9 @@
 // Language picker and light/dark switch for every page of the website.
 // Texts that change per page come from the JSON block with id "i18n" in the page.
+// The front page has no language texts (English only, for now): then only the theme switch is set up.
 (function(){
-var M=JSON.parse(document.getElementById("i18n").textContent),L=["en","no","de","pl","nl"];
+var J=document.getElementById("i18n");
+var M=J?JSON.parse(J.textContent):null,L=["en","no","de","pl","nl"];
 function ok(c){return L.indexOf(c)>=0;}
 function pick(){
   var h=location.hash.slice(1);if(ok(h))return h;
@@ -32,6 +34,7 @@ var tb=document.querySelectorAll("[data-theme-choice]");
 for(var q=0;q<tb.length;q++){tb[q].addEventListener("click",function(){setTheme(this.getAttribute("data-theme-choice"));});}
 if(dark){var f=function(){marks();};if(dark.addEventListener)dark.addEventListener("change",f);else if(dark.addListener)dark.addListener(f);}
 marks();
+if(!M)return;
 var c=pick();show(c,false);
 if(location.hash){window.addEventListener("load",function(){setTimeout(function(){window.scrollTo(0,0);},0);});}
 if(location.hash.slice(1)!==c&&history.replaceState){try{history.replaceState(null,"","#"+c);}catch(e){}}
