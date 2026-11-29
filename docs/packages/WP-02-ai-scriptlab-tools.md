@@ -3,7 +3,7 @@ Title: AI and Animation Tools
 Status: running
 Owner-approved: yes
 Priority: 2
-Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. Part A (A1 to A3) and Part B are merged; the A4 checkpoint is answered in its report. Part C: C1 to C3 in one pull request, C4 to C7 not started; Part D (D1 to D3) in one pull request; Part E: E1 (text cards) in its own pull request, E2 to E7 not started; F not started.
+Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. Part A (A1 to A3) and Part B are merged; the A4 checkpoint is answered in its report. Part C: C1 to C3 in one pull request, C4 to C6 in one pull request, C7 waits for the owner's optional Second Life test; Part D (D1 to D3) in one pull request; Part E: E1 (text cards) in its own pull request, E2 to E7 not started; F not started.
 
 Everything the AI needs to make and check animation itself. Rule: the program calculates, the AI chooses. Tools live here; the use of the tools (for example the AO) lives in other packages.
 
@@ -34,10 +34,12 @@ Owner decision 28 Nov 2026 14:55: the whole finger plan belongs in WP-02, includ
 - [x] C3 Extend `describe_pose` with bend % per finger, spread, nearest preset and similarity, contacts (thumb tip to finger tip, finger to palm) and crossing fingers
 C1 to C3 are built as `src/handaxes.*`, the control command `set_hand` and the hand words of `describe_pose` (`docs/CONTROL.md`); the calibration table in the hand's own axes is "Hand axes" in `docs/ASSISTANT_GUIDE.md`, made and checked by the test `handaxes`. Measured on the program's own skeleton only; the rest pose splays the pinky about 45 degrees, so its bend axis (Z) curls it towards the palm's middle.
 
-- [ ] C4 Add finger guide to `docs/ASSISTANT_GUIDE.md`: hand words, calibration table, human limits, sign trap, 15–20 recipes with `describe_pose` reference values
-- [ ] C5 Add fingers to `check_animation` and `describe_motion` (warnings only: bent backwards, thumb out of range, crossing, fingers missing from the animation); contact checks use the joint world positions from A1
-- [ ] C6 Add per-joint priority to `export_anim` and the export dialog (GUI, with automated tests) and a note that hand pose only works on the old body, not on mesh hands
+- [x] C4 Add finger guide to `docs/ASSISTANT_GUIDE.md`: hand words, calibration table, human limits, sign trap, 15–20 recipes with `describe_pose` reference values
+- [x] C5 Add fingers to `check_animation` and `describe_motion` (warnings only: bent backwards, thumb out of range, crossing, fingers missing from the animation); contact checks use the joint world positions from A1
+- [x] C6 Add per-joint priority to `export_anim` and the export dialog (GUI, with automated tests) and a note that hand pose only works on the old body, not on mesh hands
 - [ ] C7 Optional for the owner: one hand pose tested in Second Life, collected with the next Windows test
+
+C4 to C6 are built in one pull request: the finger guide (section "Finger guide" in `docs/ASSISTANT_GUIDE.md`, after "Hand axes", with 19 recipes measured by `describe_pose`), four finger checks in `check_animation` (`finger_backwards`, `thumb_range`, `finger_crossing`, `fingers_missing`; warnings only, limits in `src/handaxes.h`), `hands` in `describe_motion`, and Finger priority in the export dialog with `finger_priority` and `joint_priority` in `export_anim` plus the note under Hands that the hand pose only works on the classic hands. C7 is collected in `docs/testing/next-beta.md`; it is ticked when the owner has tried it. Found on the way: a closed finger's tip lies under its neighbour, so `describe_pose` says `ring crosses pinky` in a three-finger hand; `finger_crossing` only counts fingers bent 50 or less.
 
 ### Part D — Method and tests
 

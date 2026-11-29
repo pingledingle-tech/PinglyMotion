@@ -264,8 +264,11 @@ def main():
         assert "read_guide" in answer["result"]["instructions"]
         assert "resources" in answer["result"]["capabilities"], answer["result"]["capabilities"]
         mcp.process.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
+        before = len(pinglymotion.posts)
         mcp.tool("state")
-        assert pinglymotion.posts[-1] == ("/api", "Claude Code X-Evil: 1"), pinglymotion.posts[-1]
+        # the heartbeat runs every 0.1 s, so one may land after the command: look at every post
+        # since the call, not only the last one
+        assert ("/api", "Claude Code X-Evil: 1") in pinglymotion.posts[before:], pinglymotion.posts[before:]
         deadline = time.time() + 5
         while time.time() < deadline and pinglymotion.posts.count(("/api/heartbeat", "Claude Code X-Evil: 1")) < 2:
             time.sleep(0.05)

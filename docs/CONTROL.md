@@ -375,6 +375,13 @@ changes the animation or the current frame. The answer holds:
   `small jump` or `jump`, with the joints that jump most and how far the hip jumps.
 - `keys`: what changes between consecutive keys, or only the count when there are more than 40 keys
   (motion capture).
+- `hands` (WP-02 task C5; left out when the skeleton has no Bento finger joints): `lHand` and
+  `rHand`, each with `bend` per finger (`from`, `to`, `min` and `max`, 0 straight to 100 as in Tight
+  Grip, as `describe_pose`), `moves` (a finger's bend spans 5 or more), `contacts` and `crossing`
+  (each line of `describe_pose` with the frames it holds, `from` and `to`; contacts are measured on
+  the joints' world positions, as `joint_positions`) and a `line`. The summary names the hands whose
+  fingers move or cross. The fingers are read on every frame up to 400 frames, on evenly spaced
+  frames of a longer range.
 - `summary`: one line.
 
 Lengths are in the program's units (inches), angles in degrees, speeds per second. Lists are cut
@@ -649,8 +656,15 @@ frames, joints or numbers it is about), `passed` (the checks that found nothing)
 | `loop_seam` | warning, or note | the loop seam as `describe_motion` judges it: a `jump` is a warning, a `small jump` a note |
 | `dropped_joints` | note | classic joints that never move from frame 1 (within 0.001 radians, as the export compares): the export leaves them out |
 | `identical_keys` | note | keys equal (within 0.01) to the key before and the key after them, or a last key equal to the one before: they change nothing |
+| `finger_backwards` | warning | a finger joint (not the thumb) bent backwards, away from the palm, more than a hand can: 30 degrees at the base joint, 10 at the middle and outer joints, or 15 more than any Hands tab preset goes when that is further |
+| `thumb_range` | warning | a thumb joint past its range: bent towards the palm more than the human range (61, 61 and 81 degrees from base to outer) or any preset, plus 15; backwards as `finger_backwards`; or turned sideways 30 degrees beyond the presets' span |
+| `finger_crossing` | warning | neighbouring fingertips cross (`crossing` of `describe_pose`) while both fingers are bent 50 or less (a closed finger's tip lies under its neighbour without crossing it), with the frames |
+| `fingers_missing` | warning | a hand with some fingers animated and others that never move from frame 1: in Second Life those keep the pose of another animation |
 
-Lists in a finding are cut after 8 entries; `count` gives the total where it matters.
+Lists in a finding are cut after 8 entries; `count` gives the total where it matters. The four finger
+checks run only on a skeleton with Bento finger joints; they never give an error. They look at every
+frame up to 400 frames and at evenly spaced frames of a longer animation; the angles are measured on
+each joint's bend axis from the calibration (`docs/ASSISTANT_GUIDE.md`, Hand axes).
 
 ### export_anim
 
@@ -662,15 +676,18 @@ changes the animation. Parameters:
 |---|---|---|
 | `path` | (needed) | file name ending in `.anim`, in the PinglyMotion folder; an existing file is never replaced |
 | `priority` | 2 | 0 to 6, a whole number |
+| `finger_priority` | as `priority` | 0 to 6, the priority of the 30 finger joints (the export dialog's Finger priority) |
+| `joint_priority` | none | an object of joint names (`rHand` or `mWristRight`, `mHandIndex1Right`) and priorities 0 to 6; these joints get their own priority, before `finger_priority` and `priority` |
 | `loop` | false | repeat between the loop points (as `.dingle` stores them; the whole animation when none are set) |
 | `ease_in` | 0.3 | slow start in seconds, 0 to 60 |
 | `ease_out` | 0.3 | slow finish in seconds, 0 to 60 |
-| `hand_pose` | `Relaxed` | one of the 14 names of the export dialog (any case): `Fingers spread`, `Relaxed`, `Pointing`, `Fist`, `Relaxed, left hand only`, `Pointing, left hand only`, `Fist, left hand only`, `Relaxed, right hand only`, `Pointing, right hand only`, `Fist, right hand only`, `Salute, right hand`, `Typing`, `Peace sign, right hand`, `Flat hand, right hand` |
+| `hand_pose` | `Relaxed` | one of the 14 names of the export dialog (any case): `Fingers spread`, `Relaxed`, `Pointing`, `Fist`, `Relaxed, left hand only`, `Pointing, left hand only`, `Fist, left hand only`, `Relaxed, right hand only`, `Pointing, right hand only`, `Fist, right hand only`, `Salute, right hand`, `Typing`, `Peace sign, right hand`, `Flat hand, right hand`. It only works on the classic hands of the Second Life body; mesh hands ignore it and follow the finger joints |
 
 It runs `check_animation` first. On an error (longer than 60 s, nothing moves, the hip too far away)
 nothing is written: the answer has `ok: false`, the reasons in `error` and the whole check in `check`.
 Otherwise the answer has `file`, `bytes`, `seconds`, the options used (`priority`, `loop`, with
-`loop_in` and `loop_out` as frame numbers when it loops, `ease_in`, `ease_out`, `hand_pose`),
+`loop_in` and `loop_out` as frame numbers when it loops, `ease_in`, `ease_out`, `hand_pose`,
+`finger_priority`, and `joint_priority` when given, by Second Life joint name),
 `joints_written`, `joints_left_out` (joints that never move; the writer leaves them out, as Second
 Life's own importer does) and `warnings` (the check's warnings, then the writer's, for example keys
 thinned out to stay under Second Life's 250 000 bytes).

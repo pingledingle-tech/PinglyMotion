@@ -17,6 +17,7 @@
 #include "animexport.h"
 
 #include <QObject>
+#include <QRegularExpression>
 #include <QtEndian>
 
 #include <algorithm>
@@ -349,6 +350,20 @@ QString slJointName(const QString& name)
   return aliases.value(name,name);
 }
 
+bool isFingerJoint(const QString& slName)
+{
+  static const QRegularExpression finger(QStringLiteral("^mHand(Thumb|Index|Middle|Ring|Pinky)[123](Left|Right)$"));
+  return finger.match(slName).hasMatch();
+}
+
+int priorityOf(const QString& slName,const Options& options)
+{
+  int priority=options.basePriority;
+  if(options.jointPriority.contains(slName)) priority=options.jointPriority.value(slName);
+  else if(options.fingerPriority>=0 && isFingerJoint(slName)) priority=options.fingerPriority;
+  return std::min(std::max(priority,0),MAX_PRIORITY);
+}
+
 Result write(const AnimFile::Animation& anim,const Options& options)
 {
   Result result;
@@ -446,7 +461,7 @@ Result write(const AnimFile::Animation& anim,const Options& options)
 
     JointData data;
     data.name=name;
-    data.priority=std::min(std::max(options.jointPriority.value(name,header.basePriority),0),MAX_PRIORITY);
+    data.priority=priorityOf(name,options);
 
     const Quat q0=jointRotation(anim,ji,0);
     const Quat q0inverse=conjugate(q0);
