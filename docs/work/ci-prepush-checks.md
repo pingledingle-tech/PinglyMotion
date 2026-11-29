@@ -1,5 +1,5 @@
 Branch: ci/prepush-checks
-Status: active
+Status: done
 Pull request: pending
 Files:
 - tools/prepush.py
