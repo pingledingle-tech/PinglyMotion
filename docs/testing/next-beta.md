@@ -34,14 +34,3 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 ## WP-02 Part F (text to motion, optional, needs an NVIDIA RTX card)
 
 - [ ] **A motion from a sentence (F1):** Make one motion with the Kimodo helper (`docs/TEXT_TO_MOTION_GUIDE.md`), for example "walk forward slowly" for 4 seconds. Then ask your AI in PinglyMotion to import it with `import_motion`, kept in one place and with the end matching the start. Does the walk look natural on the figure, and do the feet stay calm?
-
-## WP-04 (the new Pingle AO in Second Life, optional)
-
-- [ ] **Hover slider and Save:** Make the AO as `examples/ao/README.md` says, wear it, choose Kne, press Hover and move it with `+1` and `-1`. Does the avatar move at once? Press Save, choose Lay, then Kne again. Does Kne come back at the saved height?
-- [ ] **Ground sit per pose:** Choose Kne. Do you sit on the ground in the Kne pose? Choose Stand. Do you stand up? Sit on a chair and choose Kne: nothing should happen.
-- [ ] **Crawl from a floor pose:** In Kne, hold the forward key. Do you stand up and crawl? Let go. Do you sit down in Kne again, and does the switch look acceptable?
-- [ ] **Outfit in the AO menu:** Setup > Outfit > New outfit, type a name. Save a hover for Kne in it, then switch back to Standard. Does the height change when you switch?
-- [ ] **Hover on furniture:** In Stand, sit on a chair. Does the chair decide the height (the AO does not move you)? Stand up. Does the Stand height come back within a few seconds?
-- [ ] **Restraints before ground sit:** Wear Real Restraint cuffs and choose Kne. Does the AO only sit you down and say so in chat, and does the restraint's own ground sit animation and height play?
-- [ ] **The Kne pose:** Upload `examples/ao/Kne.anim` and `Kne B.anim` from the zip, play each on yourself on the ground. Which one is right, and is it too high or too low (the hover fixes that, not the animation)?
-- [ ] **The crawl walk:** Upload `examples/ao/Crawl walk.anim`, put it in the AO and crawl from Kne. Do the hands and knees look planted while they carry you, or do they slide?

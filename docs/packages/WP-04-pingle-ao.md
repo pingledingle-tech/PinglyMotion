@@ -5,6 +5,8 @@ Owner-approved: yes
 Priority: 4
 Reason: Waiting: the AO script tasks and the crawl are built (pull requests 585 to 592); the other nine poses, the neck layer and the transitions wait for the project owner's verdict on the Kne pose in Second Life (`docs/testing/next-beta.md`, WP-04), and the outfit prim (step 2) is "later". The project owner approved WP-04 on 28 Nov 2026 18:00 Oslo: «WP-04 og WP-07 kan kjøres i den rekkefølgen som er mest effektiv og hensiktsmessig». Design updated 29 Nov 2026 from the owner's answers in the explorer chat (section "Design").
 
+Moved 30 Nov 2026: at the project owner's request the AO script, its animations and its Script Lab test no longer live in this repository; the work continues in a separate private project. Paths below that start with `examples/ao/` or `tests/tst_pingleao.cpp` refer to the old location.
+
 Only what belongs to the AO itself. The measuring tools are in WP-02.
 
 ## Design (owner decisions, 28 and 29 Nov 2026)
