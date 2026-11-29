@@ -58,6 +58,11 @@ const UNREACHABLE =
 
 class PinglyMotionError extends Error {}
 
+/* The most one answer from PinglyMotion may hold. The largest real answer is a screenshot
+   (a few MB); anything bigger is stopped and not kept in memory. */
+const MAX_REPLY_BYTES = 64 * 1024 * 1024;
+const TOO_LARGE = "PinglyMotion's answer was larger than 64 MB and was ignored.";
+
 function connectionFile() {
   const override = process.env.PINGLYMOTION_CONTROL_FILE;
   if (override) return override;
@@ -109,7 +114,17 @@ function httpRequest(url, method, requestPath, headers, body, timeoutSeconds) {
     if (body !== undefined) options.headers["Content-Length"] = Buffer.byteLength(body);
     const req = http.request(options, (response) => {
       const chunks = [];
-      response.on("data", (chunk) => chunks.push(chunk));
+      let received = 0;
+      response.on("data", (chunk) => {
+        received += chunk.length;
+        if (received > MAX_REPLY_BYTES) {
+          chunks.length = 0;
+          reject(new PinglyMotionError(TOO_LARGE));
+          req.destroy();
+          return;
+        }
+        chunks.push(chunk);
+      });
       response.on("end", () => {
         let json;
         try {
@@ -354,4 +369,4 @@ if (process.env.PINGLYMOTION_MCP_LIBRARY !== "1") {
   main();
 }
 
-module.exports = { connectionFile, setClientName, request, commandList, bundledCommands, PinglyMotionError };
+module.exports = { connectionFile, setClientName, request, commandList, bundledCommands, PinglyMotionError, MAX_REPLY_BYTES };
