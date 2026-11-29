@@ -9,7 +9,7 @@ Reason: The project owner approved WP-07 on 28 Nov 2026 18:00 Oslo: «WP-04 og W
 
 - [x] Add `save_script` control command to write `.lsl` files inside the watched Script Lab folder (former job 34; pull request 569; new notice line AI-04 approved by the owner 28 Nov 2026 21:21 Oslo)
 - [ ] Support chains/leashes attached to an external object outside the watched object (former job 35)
-- [ ] Keep avatar state consistent between LSL and RLV (found in the external review of 26 Nov; was in no package)
+- [x] Keep avatar state consistent between LSL and RLV (found in the external review of 26 Nov; was in no package; `@getsitid` and `@getattach` follow the sandbox while scripts run; `@getoutfit`, `@getgroup`, `@getinv` and `#RLV` stay for later)
 - [ ] Reference answers from Second Life for the LSL interpreter (the RLV part is done: pull request 524, `.rlvref` files, runner `pinglymotion_rlvref`, Firestorm question script in `tools/firestorm/`)
 - [x] Check `src/scriptlab/rlvstate.cpp` and `World::clip` count reply length in bytes, not characters, and cut without splitting a character (found in the external review; the limit is 1023 bytes in Aurora, still to confirm in Second Life; pull request 573)
 

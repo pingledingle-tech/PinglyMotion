@@ -34,6 +34,7 @@ class TestRlvState : public QObject
     void changedSignal();
     void utf8Cut();
     void replyCutInUtf8Bytes();
+    void avatarAnswers();
 
   private:
     static QList<Rlv::Result> results(const RlvState::ApplyResult& r)
@@ -347,6 +348,56 @@ void TestRlvState::replyCutInUtf8Bytes()
   QCOMPARE(status.replies[0].text, expected);
   QVERIFY(status.replies[0].text.toUtf8().size() <= 1023);
   QVERIFY(status.replies[0].text.length() < 1023);   // counted in characters it would have been too long
+}
+
+namespace
+{
+  struct FakeAvatar : RlvState::Avatar
+  {
+    QString sitOn;
+    QSet<int> points;
+    QString sitId() const override { return sitOn; }
+    QSet<int> attachmentPoints() const override { return points; }
+  };
+}
+
+void TestRlvState::avatarAnswers()
+{
+  RlvState state;
+  const QString nullKey = "00000000-0000-0000-0000-000000000000";
+  const auto answer = [&state](const QString& line) { return state.apply("collar", line).replies.value(0).text; };
+  // without an avatar: the fixed answers
+  QCOMPARE(state.avatar(), static_cast<const RlvState::Avatar*>(nullptr));
+  QCOMPARE(answer("@getsitid=1"), nullKey);
+  QCOMPARE(answer("@getattach=1"), QString(41, '0'));
+  QCOMPARE(answer("@getattach:neck=1"), QString("0"));
+
+  // with one: what it sits on and where something is worn (39 neck, 2 skull, 35 the HUD center, 50 a point the list does not have)
+  FakeAvatar avatar;
+  avatar.sitOn = "c0ffee00-0000-4000-8000-0000000000aa";
+  avatar.points = {39, 2, 35, 50};
+  QCOMPARE(state.setAvatar(&avatar), static_cast<const RlvState::Avatar*>(nullptr));
+  QCOMPARE(state.avatar(), static_cast<const RlvState::Avatar*>(&avatar));
+  QCOMPARE(answer("@getsitid=1"), avatar.sitOn);
+  QString worn(41, '0');
+  worn[2] = '1';
+  worn[35] = '1';
+  worn[39] = '1';
+  QCOMPARE(answer("@getattach=1"), worn);
+  QCOMPARE(answer("@getattach:neck=1"), QString("1"));
+  QCOMPARE(answer("@getattach:skull=1"), QString("1"));
+  QCOMPARE(answer("@getattach:center=1"), QString("1"));
+  QCOMPARE(answer("@getattach:chest=1"), QString("0"));
+  QCOMPARE(answer("@getattach:none=1"), QString("0"));
+  QCOMPARE(answer("@getattach:tail=1"), QString());
+  // standing: the null key again; the outfit stays the fixed answer
+  avatar.sitOn.clear();
+  QCOMPARE(answer("@getsitid=1"), nullKey);
+  QCOMPARE(answer("@getoutfit=1"), QString(16, '0'));
+
+  // taken away: the fixed answers again, and the one set before is returned
+  QCOMPARE(state.setAvatar(nullptr), static_cast<const RlvState::Avatar*>(&avatar));
+  QCOMPARE(answer("@getattach=1"), QString(41, '0'));
 }
 
 QTEST_GUILESS_MAIN(TestRlvState)
