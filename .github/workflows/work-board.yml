@@ -28,7 +28,9 @@ jobs:
       - name: Tests for the work board script
         run: python3 tests/test_work.py
       - name: Tests for the weekly report script
-        run: python3 tests/test_weekly_report.py
+        run: |
+          python3 tests/test_weekly_report.py
+          python3 tests/test_build_stats.py
       - name: Tests for the watch script
         run: python3 tests/test_watch.py
       - name: No overlapping jobs
