@@ -1,6 +1,6 @@
 Branch: fix/mcp-reply-limit
 Status: done
-Pull request: pending
+Pull request: #616
 Files:
 - tools/mcp/pinglymotion_mcp.js
 - tests/test_mcp_node.py
