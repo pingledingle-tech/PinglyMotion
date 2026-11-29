@@ -1,0 +1,257 @@
+// Pingle AO: a pose HUD for Second Life, built for PinglyMotion (WP-04, docs/packages/WP-04-pingle-ao.md).
+//
+// Wear it as a HUD. Touch it for the menu (or touch a button prim named like a pose, or "Hover").
+// The pose animations go in the AO's contents, named exactly like the poses: Stand, Bundle, Kne,
+// Kneel up, TT Bow, Doggie, Belly, Lay, Crawl. Reset gives back Second Life's own animations.
+//
+// Hover (RLV @adjustheight, in centimetres) is the owner's own hand value, kept in the AO's linkset data:
+//   hover:base:<pose>       start value per pose (from PinglyMotion; the table BASE below when not set)
+//   hover:outfit:<outfit>   offset for one outfit, added to every pose of that outfit
+//   hover:<outfit>:<pose>   the value saved for exactly that pose and outfit; it wins over the two above
+// So: hover = hover:<outfit>:<pose> when saved, else base + outfit offset.
+// Hover menu: the buttons move the hover at once (the RLV "slider"); Save keeps it for this pose and
+// outfit; Save outfit keeps the difference for every pose of the outfit; Clear forgets this pose's value.
+//
+// Nothing here was tried in Second Life. It was checked in PinglyMotion's Script Lab sandbox only
+// (tests/tst_pingleao.cpp). RLV must be on in the viewer; the region must allow hover.
+//
+// Licensed under the GNU General Public License version 2 or later.
+
+list POSES = ["Stand", "Bundle", "Kne", "Kneel up", "TT Bow", "Doggie", "Belly", "Lay", "Crawl", "Reset"];
+// start hover per pose in cm, same order as POSES: the old HUD's hand values, found with measuring grids
+list BASE = [-1.9, 4.3, 2.5, -21.0, -9.5, -14.5, -7.5, -9.0, -11.0, 0.0];
+// the states a standing pose replaces, so nothing jumps when turning
+list STAND_STATES = ["Standing", "Turning Left", "Turning Right"];
+
+string DEFAULT_OUTFIT = "Standard";
+// hover limits in cm (the viewer's own limits were not checked; see "Not tested" in WP-04)
+float HOVER_MIN = -200.0;
+float HOVER_MAX = 200.0;
+
+integer PERMS = 0x8014;   // PERMISSION_OVERRIDE_ANIMATIONS | PERMISSION_TRIGGER_ANIMATION | PERMISSION_TAKE_CONTROLS
+
+integer gMenuChannel;
+string gPose = "";       // the pose chosen now ("" = none yet)
+string gOutfit = "";     // the outfit worn now
+float gHover = 0.0;      // the hover sent last (cm), saved or not
+
+say(string text)
+{
+    llOwnerSay(text);
+}
+
+// a hover value with one decimal: -21.0, 2.5, -0.1
+string fmt(float cm)
+{
+    integer t = llRound(cm * 10.0);
+    string sign = "";
+    if (t < 0)
+    {
+        sign = "-";
+        t = -t;
+    }
+    return sign + (string)(t / 10) + "." + (string)(t % 10);
+}
+
+// the same with a plus sign for an offset
+string signed(float cm)
+{
+    if (llRound(cm * 10.0) > 0) return "+" + fmt(cm);
+    return fmt(cm);
+}
+
+float clampHover(float cm)
+{
+    if (cm < HOVER_MIN) return HOVER_MIN;
+    if (cm > HOVER_MAX) return HOVER_MAX;
+    return cm;
+}
+
+float baseHover(string pose)
+{
+    string v = llLinksetDataRead("hover:base:" + pose);
+    if (v != "") return (float)v;
+    integer i = llListFindList(POSES, [pose]);
+    if (i < 0) return 0.0;
+    return llList2Float(BASE, i);
+}
+
+float outfitOffset()
+{
+    return (float)llLinksetDataRead("hover:outfit:" + gOutfit);
+}
+
+string savedHover(string pose)
+{
+    return llLinksetDataRead("hover:" + gOutfit + ":" + pose);
+}
+
+float hoverFor(string pose)
+{
+    string v = savedHover(pose);
+    if (v != "") return (float)v;
+    return baseHover(pose) + outfitOffset();
+}
+
+sendHover(float cm)
+{
+    gHover = (float)fmt(clampHover(cm));   // rounded to 0.1 cm, so steps never drift
+    llOwnerSay("@adjustheight:" + fmt(gHover) + "=force");
+}
+
+integer mayOverride()
+{
+    return (llGetPermissions() & PERMISSION_OVERRIDE_ANIMATIONS) != 0;
+}
+
+askPermissions()
+{
+    if (llGetAttached()) llRequestPermissions(llGetOwner(), PERMS);
+}
+
+resetStates(list states)
+{
+    integer i;
+    for (i = 0; i < llGetListLength(states); ++i) llResetAnimationOverride(llList2String(states, i));
+}
+
+setPose(string pose)
+{
+    if (!mayOverride())
+    {
+        say("The AO has no permission yet. Take it off and wear it again.");
+        askPermissions();
+        return;
+    }
+    gPose = pose;
+    llLinksetDataWrite("ao:pose", pose);
+    if (pose == "Reset") resetStates(STAND_STATES);
+    else if (llGetInventoryType(pose) != INVENTORY_ANIMATION)
+        say("The animation \"" + pose + "\" is missing. Put it in the AO's contents.");
+    else
+    {
+        integer i;
+        for (i = 0; i < llGetListLength(STAND_STATES); ++i) llSetAnimationOverride(llList2String(STAND_STATES, i), pose);
+    }
+    sendHover(hoverFor(pose));
+}
+
+mainMenu()
+{
+    string text = "Pingle AO\nOutfit: " + gOutfit;
+    if (gPose != "") text += "\nPose: " + gPose + ", hover " + fmt(gHover) + " cm";
+    llDialog(llGetOwner(), text, POSES + ["Hover"], gMenuChannel);
+}
+
+hoverMenu()
+{
+    if (gPose == "")
+    {
+        say("Choose a pose first.");
+        mainMenu();
+        return;
+    }
+    string text = "Hover for " + gPose + " in " + gOutfit + ": " + fmt(gHover) + " cm.\n";
+    string saved = savedHover(gPose);
+    if (saved != "") text += "Saved for this pose and outfit: " + fmt((float)saved) + " cm.\n";
+    else text += "Start value " + fmt(baseHover(gPose)) + ", outfit " + signed(outfitOffset()) + ".\n";
+    text += "Move it, then Save (this pose) or Save outfit (every pose in " + gOutfit + ").";
+    // llDialog fills rows of three from the bottom left
+    llDialog(llGetOwner(), text,
+        ["-0.1", "+0.1", "Back", "-0.5", "+0.5", "Clear", "-1", "+1", "Save outfit", "-5", "+5", "Save"], gMenuChannel);
+}
+
+saveHover()
+{
+    llLinksetDataWrite("hover:" + gOutfit + ":" + gPose, fmt(gHover));
+    say("Saved: " + gPose + " in " + gOutfit + ", hover " + fmt(gHover) + " cm.");
+}
+
+saveOutfit()
+{
+    float offset = gHover - baseHover(gPose);
+    llLinksetDataWrite("hover:outfit:" + gOutfit, fmt(offset));
+    llLinksetDataDelete("hover:" + gOutfit + ":" + gPose);
+    say("Saved for every pose in " + gOutfit + ": " + signed(offset) + " cm. Poses with their own saved value keep it.");
+}
+
+clearHover()
+{
+    llLinksetDataDelete("hover:" + gOutfit + ":" + gPose);
+    sendHover(hoverFor(gPose));
+    say("Cleared: " + gPose + " in " + gOutfit + " uses " + fmt(gHover) + " cm again.");
+}
+
+default
+{
+    state_entry()
+    {
+        gMenuChannel = -1000000 - (integer)llFrand(1000000.0);
+        llListen(gMenuChannel, "", llGetOwner(), "");
+        gOutfit = llLinksetDataRead("ao:outfit");
+        if (gOutfit == "") gOutfit = DEFAULT_OUTFIT;
+        askPermissions();
+    }
+
+    attach(key id)
+    {
+        if (id != NULL_KEY) askPermissions();
+    }
+
+    changed(integer change)
+    {
+        if (change & CHANGED_OWNER) llResetScript();
+    }
+
+    run_time_permissions(integer perms)
+    {
+        if (!(perms & PERMISSION_OVERRIDE_ANIMATIONS)) return;
+        string pose = llLinksetDataRead("ao:pose");
+        if (pose != "") setPose(pose);
+    }
+
+    touch_start(integer n)
+    {
+        if (llDetectedKey(0) != llGetOwner()) return;
+        integer link = llDetectedLinkNumber(0);
+        string button = "";
+        if (link > 1) button = llGetLinkName(link);   // a button prim of a HUD with several prims
+        if (llListFindList(POSES, [button]) != -1) setPose(button);
+        else if (button == "Hover") hoverMenu();
+        else mainMenu();
+    }
+
+    listen(integer channel, string name, key id, string message)
+    {
+        if (llListFindList(POSES, [message]) != -1)
+        {
+            setPose(message);
+            mainMenu();
+        }
+        else if (message == "Hover") hoverMenu();
+        else if (message == "Back") mainMenu();
+        else if (gPose == "") mainMenu();
+        else if (llListFindList(["-5", "-1", "-0.5", "-0.1", "+0.1", "+0.5", "+1", "+5"], [message]) != -1)
+        {
+            float step = (float)message;
+            if (llGetSubString(message, 0, 0) == "+") step = (float)llDeleteSubString(message, 0, 0);
+            sendHover(gHover + step);
+            hoverMenu();
+        }
+        else if (message == "Save")
+        {
+            saveHover();
+            hoverMenu();
+        }
+        else if (message == "Save outfit")
+        {
+            saveOutfit();
+            hoverMenu();
+        }
+        else if (message == "Clear")
+        {
+            clearHover();
+            hoverMenu();
+        }
+    }
+}
