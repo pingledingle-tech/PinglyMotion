@@ -2982,6 +2982,15 @@ void ControlTest::findReferenceSearchesTheLibrary()
   QVERIFY(!first["licence"].toString().isEmpty());
   QVERIFY(first["tags"].toArray().contains("sit"));
   QVERIFY(first["duration_s"].toDouble() > 0);
+  // the text card (WP-02 E1): every hit has the one-line use; the whole card only when asked for
+  QVERIFY(first["use"].toString().startsWith("A whole action that returns to where it began (standing at start and end)"));
+  QVERIFY(!first.contains("card"));
+  answer = run(R"({"command":"find_reference","text":"sit","limit":1,"card":true})");
+  const QString card = answer["hits"].toArray().at(0).toObject()["card"].toString();
+  QVERIFY(card.startsWith("Steps:\n- "));
+  QVERIFY(card.contains("\nKey poses:\n- Start (frame 2): "));
+  QVERIFY(card.contains("\nUse: A whole action that returns to where it began"));
+  QVERIFY(card.contains("\nLimits: No finger motion"));
 
   // the same search again gives the same answer
   const QJsonObject again = run(R"({"command":"find_reference","text":"sit"})");
@@ -3039,7 +3048,8 @@ void ControlTest::findReferenceRefusesBadOptions()
   QVERIFY(!answer["ok"].toBool());
   QVERIFY(answer["error"].toString().startsWith("Unknown tag \"flying\". Tags: angry, backwards"));
   answer = run(R"({"command":"find_reference","path":"x"})");
-  QCOMPARE(answer["error"].toString(), QString("Unknown option \"path\". Options: text, tags, min_seconds, max_seconds, limit."));
+  QCOMPARE(answer["error"].toString(), QString("Unknown option \"path\". Options: text, tags, min_seconds, max_seconds, limit, card."));
+  QVERIFY(!run(R"({"command":"find_reference","card":"yes"})")["ok"].toBool());
 
   m_api->setLibraryFolder(nothing.path() + "/missing");
   answer = run(R"({"command":"find_reference"})");
@@ -3064,6 +3074,7 @@ void ControlTest::loadReferenceOpensALibraryClip()
   QVERIFY(reference["credit"].toString().contains("mocap.cs.cmu.edu"));
   QVERIFY(reference["licence"].toString().startsWith("CMU:"));
   QVERIFY(answer.contains("frames"));   // the state comes with it
+  QVERIFY(answer["card"].toString().startsWith("Steps:\n- "));   // and the text card of the clip
 
   // a Mesh2Motion clip too
   m_host->opened.clear();
@@ -3199,6 +3210,7 @@ void ControlTest::loadReferenceRefusesChangedAndOutsideFiles()
 
   const QByteArray content = "HIERARCHY\n";
   const QByteArray sha = writeClip(library, "a/good.bvh", content);
+  QJsonObject answer;
   writeClip(library, "a/changed.bvh", "other content");
   const QByteArray outsideSha = writeClip(root.path(), "outside.bvh", content);
   writeClip(library, "a/note.txt", content);
@@ -3219,7 +3231,22 @@ void ControlTest::loadReferenceRefusesChangedAndOutsideFiles()
   };
   writeJson(library + "/index.json", QJsonObject{{"schema_version", 1}, {"tag_vocabulary", QJsonArray{"sit"}}, {"clips", clips}});
 
-  QJsonObject answer = run(R"({"command":"load_reference","id":"t-good"})");
+  // a text card is shown only when it was made from this very file (its from_sha256 is the clip's sha256)
+  writeJson(library + "/cards.json", QJsonObject{{"schema_version", 1}, {"cards", QJsonObject{
+    {"t-good", QJsonObject{{"from_sha256", QString::fromLatin1(sha)}, {"steps", QJsonArray{"Walks."}}, {"poses", QJsonArray{"Start: up."}},
+                           {"use", "Use it."}, {"limits", "None."}}},
+    {"t-changed", QJsonObject{{"from_sha256", "0000"}, {"steps", QJsonArray{"Old."}}, {"poses", QJsonArray{"Old."}}, {"use", "Old."}, {"limits", "Old."}}}}}});
+  answer = run(R"({"command":"find_reference","text":"good","card":true})");
+  QCOMPARE(answer["hits"].toArray().at(0).toObject()["use"].toString(), QString("Use it."));
+  QCOMPARE(answer["hits"].toArray().at(0).toObject()["card"].toString(), QString("Steps:\n- Walks.\nKey poses:\n- Start: up.\nUse: Use it.\nLimits: None."));
+  answer = run(R"({"command":"find_reference","text":"changed","card":true})");
+  QCOMPARE(answer["hits"].toArray().size(), 1);
+  QVERIFY(!answer["hits"].toArray().at(0).toObject().contains("use"));
+  QVERIFY(!answer["hits"].toArray().at(0).toObject().contains("card"));
+  answer = run(R"({"command":"load_reference","id":"t-good"})");
+  QCOMPARE(answer["card"].toString(), QString("Steps:\n- Walks.\nKey poses:\n- Start: up.\nUse: Use it.\nLimits: None."));
+
+  answer = run(R"({"command":"load_reference","id":"t-good"})");
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   QCOMPARE(m_host->opened, QFileInfo(library + "/a/good.bvh").canonicalFilePath());
   // the program gets exactly the bytes that were checked against the index, not the path to read again

@@ -150,6 +150,27 @@ class Index(unittest.TestCase):
                 if name.endswith(".bvh"):
                     self.assertIn(os.path.normpath(os.path.join(folder, name)), paths, name)
 
+    def test_every_bundled_clip_has_a_current_text_card(self):
+        # WP-02 task E1: library/cards.json is made by the program (tools/library_cards.cpp); a clip that
+        # changes without its card, or a card of a clip that is gone, is found here. The words of the cards
+        # are checked in tests/librarycards.
+        with open(os.path.join(LIB, "cards.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertEqual(data["schema_version"], 1)
+        cards = data["cards"]
+        bundled = {c["id"]: c for c in self.index["clips"] if "file" in c}
+        self.assertEqual(sorted(cards), sorted(bundled))
+        for cid, card in cards.items():
+            self.assertEqual(card["from_sha256"], bundled[cid]["sha256"], cid)
+            self.assertEqual(sorted(card), ["from_sha256", "limits", "poses", "steps", "use"], cid)
+            self.assertTrue(card["steps"] and all(isinstance(x, str) and x.strip() for x in card["steps"]), cid)
+            self.assertEqual(len(card["poses"]), 3, cid)
+            self.assertTrue(card["use"].strip() and card["limits"].strip(), cid)
+            text = json.dumps(card)
+            # a card is data for an assistant: plain words and numbers, nothing like a path or an address
+            self.assertNotIn("http", text, cid)
+            self.assertNotIn("/home", text, cid)
+
     def test_sl_uploader_accepts_every_bundled_clip(self):
         files = [os.path.join(LIB, c["file"]) for c in self.index["clips"] if "file" in c]
         result = subprocess.run([sys.executable, CHECK] + files, capture_output=True, text=True)

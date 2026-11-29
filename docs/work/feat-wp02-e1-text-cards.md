@@ -1,20 +1,20 @@
 Branch: feat/wp02-e1-text-cards
 Status: active
-Pull request: pending
+Pull request: #583
 Files:
 - src/librarycard.*
 - src/CMakeLists.txt
 - src/controlapi.cpp
 - tools/library_cards.cpp
 - tests/librarycards/**
-- tests/CMakeLists.txt
+- CMakeLists.txt
+- tests/tst_control.cpp
 - tests/test_reference_library.py
 - library/cards.json
 - tools/mcp/commands.json
 - docs/CONTROL.md
 - docs/ASSISTANT_GUIDE.md
 - docs/REFERENCE_LIBRARY_SCHEMA.md
-- docs/TEACHING.md
 - docs/packages/WP-02-ai-scriptlab-tools.md
 - docs/STATUS.md
 

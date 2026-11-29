@@ -3,7 +3,7 @@ Title: AI and Animation Tools
 Status: running
 Owner-approved: yes
 Priority: 2
-Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. Part A (A1 to A3) and Part B are merged; the A4 checkpoint is answered in its report. Part C: C1 to C3 in one pull request, C4 to C7 not started; Part D (D1 to D3) in one pull request; E and F not started.
+Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. Part A (A1 to A3) and Part B are merged; the A4 checkpoint is answered in its report. Part C: C1 to C3 in one pull request, C4 to C7 not started; Part D (D1 to D3) in one pull request; Part E: E1 (text cards) in its own pull request, E2 to E7 not started; F not started.
 
 Everything the AI needs to make and check animation itself. Rule: the program calculates, the AI chooses. Tools live here; the use of the tools (for example the AO) lives in other packages.
 
@@ -53,7 +53,7 @@ D1 to D3 are built as section 4c "The working method" and the lessons in section
 
 Project owner 28 Nov 2026: more clips, and more text for the AI; funny ones, crawling and creeping are especially wanted. Runs after A3 (library fix). All sources are checked by the program; clips that fail the checks are marked.
 
-- [ ] E1 Text card for every clip, made by the program: what happens step by step (extract of `describe_motion`), key poses as numbers (joint angles and contacts at start, middle and end), and how the clip can be used (for example "transition stand to lie, not a pose that can be held"). For old and new clips. Used by `find_reference` and the library test D2
+- [x] E1 Text card for every clip, made by the program: what happens step by step (extract of `describe_motion`), key poses as numbers (joint angles and contacts at start, middle and end), and how the clip can be used (for example "transition stand to lie, not a pose that can be held"). For old and new clips. Used by `find_reference` and the library test D2
 - [ ] E2 Mesh2Motion: all 234 clips (CC0; 60 today; already in `tools/reference_manifest.json`)
 - [ ] E3 Quaternius: the 46 free clips (CC0); add a line under Help > About and in CREDITS.md. Most useful: Crouch_Idle_Loop, Crouch_Fwd_Loop, Fixing_Kneeling, Death01, Roll, Sitting_*, Dance_Loop, Swim_*
 - [ ] E4 CMU floor and transitions: 111_12, 113_08, 114_02, 114_11 (lie down / get up); 139_16–139_18, 140_01–140_09 (get up from back, belly, side); 82_05 (sit on ground); 136_09–136_16 (crouch walk); 22_03 / 23_03 (kneel)
