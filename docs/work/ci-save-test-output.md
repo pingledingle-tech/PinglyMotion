@@ -1,5 +1,5 @@
 Branch: ci/save-test-output
-Status: active
+Status: done
 Pull request: pending
 Files:
 - tools/ci/test_output.py
