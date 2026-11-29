@@ -38,12 +38,18 @@ namespace
     return out;
   }
 
-  const QStringList ALL_POSES = {"Stand", "Bundle", "Kne", "Kneel up", "TT Bow", "Doggie", "Belly", "Lay", "Crawl"};
+  const QStringList ALL_POSES = {"Stand", "Bundle", "Kne", "Kneel up", "TT Bow", "Doggie", "Belly", "Lay", "Crawl", "Crawl walk"};
 
   QJsonObject touch(double at) { return QJsonObject{{"at", at}, {"type", "touch"}, {"object", AO}}; }
   QJsonObject press(double at, const QString& button)
   {
     return QJsonObject{{"at", at}, {"type", "dialog"}, {"object", AO}, {"button", button}};
+  }
+
+  // the avatar holds (or lets go of) the forward key
+  QJsonObject forward(double at, bool down)
+  {
+    return QJsonObject{{"at", at}, {"type", "control"}, {"levels", down ? QJsonValue("forward") : QJsonValue(0)}, {"edges", "forward"}};
   }
 
   QJsonObject runAo(const QJsonArray& inputs, double seconds, const QStringList& anims = ALL_POSES,
@@ -60,6 +66,7 @@ namespace
   QStringList lines(const QJsonObject& answer, const QStringList& types)
   {
     QStringList out;
+    if (answer.contains("error")) out << "ERROR " + answer["error"].toString();   // a refused request shows up in the comparison
     for (const QJsonValue& v : answer["log"].toArray())
     {
       const QJsonObject e = v.toObject();
@@ -107,6 +114,13 @@ class PingleAoTest : public QObject
     void groundToStandStandsUp();
     void setupChangesTheMode();
     void groundPoseWaitsWhileOnObject();
+    void controlsAreTaken();
+    void crawlFromGroundPoseAndSitAgain();
+    void keyAgainKeepsCrawling();
+    void noCrawlFromStandPose();
+    void crawlPoseWalksWithCrawl();
+    void crawlUsesCrawlHoverOfOutfit();
+    void noCrawlOnObject();
 };
 
 void PingleAoTest::compiles()
@@ -351,6 +365,121 @@ void PingleAoTest::groundPoseWaitsWhileOnObject()
     "lsd write ao:pose = Reset",
     "rlv @adjustheight:0.0=force",
   }));
+}
+
+void PingleAoTest::controlsAreTaken()
+{
+  // the move keys are taken and passed on, so the avatar still walks
+  const QJsonObject a = runAo({}, 2);
+  QStringList takes;
+  for (const QJsonValue& v : a["log"].toArray())
+  {
+    const QJsonObject e = v.toObject();
+    if (e["type"].toString() == "controls")
+      takes << QString("%1 %2 %3 %4").arg(e["op"].toString()).arg(e["controls"].toInt()).arg(e["accept"].toBool() ? "true" : "false", e["pass_on"].toBool() ? "true" : "false");
+  }
+  QCOMPARE(takes, QStringList({"take 15 true true", "take 15 true true"}));   // state_entry and attach both ask in the sandbox
+}
+
+void PingleAoTest::crawlFromGroundPoseAndSitAgain()
+{
+  // Kne, forward at 3: stand up and crawl at the Crawl pose's hover; let go at 4: 0.6 s later sit in Kne again
+  const QJsonObject a = runAo({touch(1), press(2, "Kne"), forward(3, true), forward(4, false)}, 6);
+  QCOMPARE(lines(a, TYPES), QStringList({
+    "lsd write ao:pose = Kne",
+    "ao set Sitting on Ground = Kne",
+    "rlv @sitground=force",
+    "rlv @adjustheight:2.5=force",
+    "rlv @unsit=force",
+    "ao set Standing = Crawl",
+    "ao set Turning Left = Crawl",
+    "ao set Turning Right = Crawl",
+    "ao set Walking = Crawl walk",
+    "ao set Running = Crawl walk",
+    "rlv @adjustheight:-11.0=force",
+    "ao reset Walking",
+    "ao reset Running",
+    "ao reset Standing",
+    "ao reset Turning Left",
+    "ao reset Turning Right",
+    "rlv @sitground=force",
+    "rlv @adjustheight:2.5=force",
+  }));
+  // the sit comes CRAWL_STOP_DELAY after the key is let go
+  double sitAt = -1;
+  for (const QJsonValue& v : a["log"].toArray())
+    if (v.toObject()["type"].toString() == "rlv_command" && v.toObject()["text"].toString() == "@sitground=force") sitAt = v.toObject()["t"].toDouble();
+  QCOMPARE(sitAt, 4.6);
+}
+
+void PingleAoTest::keyAgainKeepsCrawling()
+{
+  // a key pressed again within the delay keeps crawling: one stand-up, one sit
+  const QJsonObject a = runAo({touch(1), press(2, "Lay"), forward(3, true), forward(4, false), forward(4.3, true), forward(5, false)}, 7);
+  QCOMPARE(lines(a, {"rlv_command"}), QStringList({
+    "rlv @sitground=force",
+    "rlv @adjustheight:-9.0=force",
+    "rlv @unsit=force",
+    "rlv @adjustheight:-11.0=force",
+    "rlv @sitground=force",
+    "rlv @adjustheight:-9.0=force",
+  }));
+}
+
+void PingleAoTest::noCrawlFromStandPose()
+{
+  const QJsonObject a = runAo({touch(1), press(2, "Stand"), forward(3, true), forward(4, false)}, 6);
+  QCOMPARE(lines(a, {"rlv_command"}), QStringList({"rlv @adjustheight:-1.9=force"}));
+}
+
+void PingleAoTest::crawlPoseWalksWithCrawl()
+{
+  // the Crawl pose stands with Crawl and walks with Crawl walk; Stand gives walking back
+  const QJsonObject a = runAo({touch(1), press(2, "Crawl"), press(3, "Stand")}, 5);
+  QCOMPARE(lines(a, TYPES), QStringList({
+    "lsd write ao:pose = Crawl",
+    "ao set Standing = Crawl",
+    "ao set Turning Left = Crawl",
+    "ao set Turning Right = Crawl",
+    "ao set Walking = Crawl walk",
+    "ao set Running = Crawl walk",
+    "rlv @adjustheight:-11.0=force",
+    "lsd write ao:pose = Stand",
+    "ao reset Walking",
+    "ao reset Running",
+    "ao set Standing = Stand",
+    "ao set Turning Left = Stand",
+    "ao set Turning Right = Stand",
+    "rlv @adjustheight:-1.9=force",
+  }));
+}
+
+void PingleAoTest::crawlUsesCrawlHoverOfOutfit()
+{
+  // the hover saved for the Crawl pose is the crawl's hover from every ground pose
+  const QJsonObject a = runAo({touch(1), press(2, "Crawl"), press(3, "Hover"), press(4, "+1"), press(5, "Save"), press(6, "Back"),
+                               press(7, "Belly"), forward(8, true), forward(9, false)},
+                              11);
+  QCOMPARE(lines(a, {"rlv_command"}), QStringList({
+    "rlv @adjustheight:-11.0=force",
+    "rlv @adjustheight:-10.0=force",
+    "rlv @sitground=force",
+    "rlv @adjustheight:-7.5=force",
+    "rlv @unsit=force",
+    "rlv @adjustheight:-10.0=force",
+    "rlv @sitground=force",
+    "rlv @adjustheight:-7.5=force",
+  }));
+}
+
+void PingleAoTest::noCrawlOnObject()
+{
+  // Kne chosen, then the avatar sits on a chair: the move keys do nothing
+  const QJsonObject chair{{"name", "chair"}, {"source", "default { state_entry() { } }"}, {"position", QJsonArray{2, 0, 0}}};
+  const QJsonObject a = runAo({touch(1), press(2, "Kne"), QJsonObject{{"at", 3}, {"type", "sit"}, {"object", "chair"}},
+                               forward(4, true), forward(5, false)},
+                              7, ALL_POSES, {chair});
+  QCOMPARE(lines(a, {"rlv_command"}), QStringList({"rlv @sitground=force", "rlv @adjustheight:2.5=force"}));
 }
 
 QTEST_GUILESS_MAIN(PingleAoTest)
