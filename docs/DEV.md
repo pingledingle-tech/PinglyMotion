@@ -267,7 +267,7 @@ A script that GitHub runs by itself, so nobody spends tokens on looking at check
 - **Standing still:** no push and no comment (the watch's own comment does not count) for 3 hours, on a ready or draft pull request.
 - **`main` red:** the newest finished Build run with `event=push` on `main` failed. One comment on the newest merged pull request and a line in the run summary. A stuck run on `main` is handled like one on a pull request.
 
-**Its comments:** one comment per pull request, found by the hidden first line `<!-- pinglymotion-watch -->`. It edits the same comment and never adds a second one; edits send no notification. The bullets are what needs a person now; "What the watch did" lists reruns it made. "Nothing to report now." means the problem is gone. The hidden `pinglymotion-watch-state` line holds the rerun counts: do not edit it.
+**Its comments:** one comment per pull request, found by the hidden first line `<!-- pinglymotion-watch -->` and written by `github-actions[bot]` (a comment with that line from any other account is ignored, so nobody can plant a fake rerun count). It edits the same comment and never adds a second one; edits send no notification. The bullets are what needs a person now; "What the watch did" lists reruns it made. "Nothing to report now." means the problem is gone. The hidden `pinglymotion-watch-state` line holds the rerun counts: do not edit it.
 
 **Everything it does** is also printed and written to the job summary of the run.
 

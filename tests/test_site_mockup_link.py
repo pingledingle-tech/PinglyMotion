@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The homepage links to the clickable mockup near the top, in every language.
+"""The website links to the clickable mockup, in every language: the front page explains it first in a section
+of its own ("Try it in your browser", website part 2b), and the download and privacy pages have it in their menu.
 Run: python3 tests/test_site_mockup_link.py"""
 
 import os
@@ -8,7 +9,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(HERE, "..", "docs")
-LANGS = ["en", "no", "de", "pl", "nl"]
+LANGS = ["en", "no", "de", "pl", "nl", "ja"]
 
 
 def read(name):
@@ -16,43 +17,34 @@ def read(name):
         return f.read()
 
 
-def article(html, lang):
-    m = re.search(r'<article id="%s".*?</article>' % lang, html, re.S)
-    assert m, lang
-    return m.group(0)
+def front(lang):
+    return read("index.html" if lang == "en" else "index.%s.html" % lang)
 
 
 class MockupLink(unittest.TestCase):
     def test_mockup_page_exists(self):
         self.assertTrue(os.path.isfile(os.path.join(DOCS, "mockup", "index.html")))
 
-    def test_box_near_top_in_every_language(self):
-        html = read("home.html")
+    def test_explained_on_every_front_page(self):
+        labels = []
         for lang in LANGS:
-            a = article(html, lang)
-            m = re.search(r'<aside class="try"[^>]*><a class="btn" href="mockup/">([^<]+)</a><p>([^<]+)</p></aside>', a)
+            page = front(lang)
+            sec = re.search(r'<section class="block split" id="try".*?</section>', page, re.S)
+            self.assertIsNotNone(sec, lang)
+            m = re.search(r'<a class="btn quiet" href="mockup/">([^<]+)</a>', sec.group(0))
             self.assertIsNotNone(m, lang)
-            self.assertTrue(m.group(1).strip() and m.group(2).strip(), lang)
-            # after the tagline and the short summary, before the first heading section
-            self.assertLess(a.index('class="tagline'), m.start(), lang)
-            self.assertLess(m.start(), a.index("<h2"), lang)
-
-    def test_labels_differ_per_language(self):
-        html = read("home.html")
-        labels = [re.search(r'class="btn" href="mockup/">([^<]+)<', article(html, l)).group(1) for l in LANGS]
+            labels.append(m.group(1))
+            # the explanation comes before the button
+            self.assertLess(sec.group(0).index('class="note"'), m.start(), lang)
+            self.assertIn('<li><a href="#try">', page, lang)
         self.assertEqual(len(set(labels)), len(LANGS))
 
     def test_nav_item_on_every_site_page(self):
-        for page in ("home.html", "download.html", "privacy.html"):
+        for page in ("download.html", "privacy.html"):
             html = read(page)
             for lang in LANGS:
                 nav = re.search(r'<article id="%s".*?<nav class="site".*?</nav>' % lang, html, re.S).group(0)
                 self.assertIn('<a href="mockup/">', nav, (page, lang))
-
-    def test_only_theme_tokens_in_new_css(self):
-        css = read("site.css")
-        block = css[css.index(".try{"):]
-        self.assertIsNone(re.search(r"#[0-9A-Fa-f]{3,8}\b", block))
 
 
 if __name__ == "__main__":

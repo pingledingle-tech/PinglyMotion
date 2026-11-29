@@ -398,7 +398,7 @@ bool ControlServer::admit(QTcpSocket* socket, const QByteArray& head)
   const QByteArray path = requestLine.value(1);
 
   // A web page in the user's browser can send requests to 127.0.0.1 too.
-  // Browsers add an Origin header to those, and a web address that points to
+  // Browsers add an Origin or Sec-Fetch-* header to those, and a web address that points to
   // 127.0.0.1 gets a different Host header, so both are refused.
   const QByteArray host = header(head, "Host").toLower();
   if (host != "127.0.0.1:" + QByteArray::number(port()) && host != "localhost:" + QByteArray::number(port()))
@@ -406,7 +406,10 @@ bool ControlServer::admit(QTcpSocket* socket, const QByteArray& head)
     respond(socket, 403, R"({"ok":false,"error":"Wrong Host header"})");
     return false;
   }
-  if (!header(head, "Origin").isEmpty())
+  // Browsers also send Sec-Fetch-* headers, even on simple requests that have no
+  // Origin (for example an image or a form from a web page), so those are refused too.
+  if (!header(head, "Origin").isEmpty() || !header(head, "Sec-Fetch-Site").isEmpty()
+      || !header(head, "Sec-Fetch-Mode").isEmpty() || !header(head, "Sec-Fetch-Dest").isEmpty())
   {
     respond(socket, 403, R"({"ok":false,"error":"Requests from web pages are refused"})");
     return false;

@@ -145,10 +145,7 @@ void UpdateChecker::onStartup()
 #endif
   if (!wasNewsShown && UpdaterSettings::hasAutomaticUpdates())
   {
-    if (UpdaterSettings::lastSuccessfulCheck() == "Never"
-        || QDateTime::fromString(
-          UpdaterSettings::lastSuccessfulCheck()
-          ).addDays(7) < QDateTime::currentDateTime())
+    if (ReleaseInfo::checkIsDue(UpdaterSettings::lastSuccessfulCheck(), QDateTime::currentDateTime()))
     {
       checkUpdates();
     }
@@ -171,7 +168,7 @@ void UpdateChecker::checkUpdates()
   QNetworkRequest request{QUrl(m_url)};
   // GitHub refuses requests without a User-Agent
   request.setHeader(QNetworkRequest::UserAgentHeader,
-                    QString("PinglyMotion/%1").arg(Constants::versionNumberString()));
+                    ReleaseInfo::userAgent(Constants::versionNumberString()));
   request.setRawHeader("Accept", "application/vnd.github+json");
   QNetworkReply* reply = m_networkAccessManager->get(request);
   // the release information is a few KB; a far larger answer is stopped (issue 252)
