@@ -468,7 +468,8 @@ void TestMenuTexts::phase1aOrder()
 
 // ---- UX phase 1b ----
 
-// the Edit menu of the mockup: Undo, Redo, a line, Set key, Paste mirrored
+// the Edit menu of the mockup: Undo, Redo, a line, Set key, Paste mirrored, then (as in the program)
+// a line, Cut, Copy, Paste, a line and Lock the first frame
 void TestMenuTexts::phase1bEditMenuMatchesMockup()
 {
   const QString html = readMockup();
@@ -479,13 +480,17 @@ void TestMenuTexts::phase1bEditMenuMatchesMockup()
   int last = -1;
   for (const char* marker : {"<span class=\"grow\">Undo</span><kbd>Ctrl+Z</kbd>", "<span class=\"grow\">Redo</span><kbd>Ctrl+Shift+Z</kbd>",
                              "<hr>", "<span class=\"grow\">Set key</span><kbd>K</kbd>",
-                             "<span class=\"grow\">Paste mirrored</span><kbd>Ctrl+Shift+V</kbd>"})
+                             "<span class=\"grow\">Paste mirrored</span><kbd>Ctrl+Shift+V</kbd>", "<hr>",
+                             "<span class=\"grow\">Cut</span><kbd>Ctrl+X</kbd>", "<span class=\"grow\">Copy</span><kbd>Ctrl+C</kbd>",
+                             "<span class=\"grow\">Paste</span><kbd>Ctrl+V</kbd>", "<hr>",
+                             "<span class=\"grow\">Lock the first frame</span>"})
   {
     const int at = menu.indexOf(QLatin1String(marker), last + 1);
     QVERIFY2(at > last, marker);
     last = at;
   }
-  QCOMPARE(menu.count(QStringLiteral("role=\"menuitem\"")), 4);
+  QCOMPARE(menu.count(QStringLiteral("role=\"menuitem\"")), 7);
+  QCOMPARE(menu.count(QStringLiteral("role=\"menuitemcheckbox\"")), 1);
   // the greyed-for-now reasons of the mockup's Set key, in the program's shorter words
   QCOMPARE(QString::fromLatin1(MenuSpec::openFirst), QStringLiteral("Open an animation first."));
   QCOMPARE(QString::fromLatin1(MenuSpec::setKeyPickJoint), QStringLiteral("Pick a joint first. Click it on the figure or in the list."));

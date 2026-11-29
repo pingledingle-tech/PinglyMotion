@@ -1,6 +1,6 @@
 Branch: mockup/library-and-menus
-Status: active
-Pull request: pending
+Status: done
+Pull request: #606
 Files:
 - docs/mockup/index.html
 - docs/mockup/library.js
