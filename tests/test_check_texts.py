@@ -55,6 +55,17 @@ class RowTests(unittest.TestCase):
         text = "one two three four five six seven eight nine ten eleven twelve thirteen."
         self.assertTrue(any("13 words" in x for x in problems_for(("TIP-01", text, "draft"))))
 
+    def test_long_sentence_ok_in_dialog(self):
+        text = "one two three four five six seven eight nine ten eleven twelve thirteen."
+        reg = HEAD + "| MSG-01 | Update window | when | %s | draft | #1 |\n" % text
+        self.assertEqual(ct.check_rows(ct.parse_register(reg))[0], [])
+
+    def test_dots_after_word_ok(self):
+        self.assertEqual(problems_for(("TIP-01", "Downloading version %1...", "draft")), [])
+
+    def test_dots_alone_are_placeholder(self):
+        self.assertTrue(any("placeholder" in x for x in problems_for(("TIP-01", "Then ... later.", "draft"))))
+
     def test_twelve_words_ok(self):
         text = "one two three four five six seven eight nine ten eleven twelve."
         self.assertEqual(problems_for(("TIP-01", text, "draft")), [])

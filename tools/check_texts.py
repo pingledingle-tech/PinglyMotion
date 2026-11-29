@@ -7,7 +7,9 @@ Checks:
 - every row has an ID of the form PREFIX-NN, and IDs are unique
 - the text is not empty and holds no placeholder (TODO, TBD, lorem ...)
 - the status is draft, reviewed by the owner, or in the program
-- at most 12 words per sentence
+- at most 12 words per sentence in tips, hints and labels; dialog text
+  (a place that names a window, a message or a dialog) may be longer
+  (TEACHING_TEXTS.md, voice guide rule 9)
 - no avoided word from the plain-word table
 - no personal data (email address, phone number, personal path)
 - every ID used elsewhere in the repository exists in the register
@@ -37,7 +39,11 @@ AVOIDED = [
 AVOIDED_RE = [re.compile(r"\b" + p + r"\b", re.IGNORECASE if p != "IK" and p != "Euler" else 0)
               for p in AVOIDED]
 
-PLACEHOLDER_RE = re.compile(r"\b(TODO|TBD|FIXME|XXX|lorem|ipsum|placeholder)\b|\.\.\.|\?\?\?", re.IGNORECASE)
+# Three dots right after a word ("Downloading version %1...") are an ongoing
+# action, not a placeholder; three dots on their own are.
+PLACEHOLDER_RE = re.compile(r"\b(TODO|TBD|FIXME|XXX|lorem|ipsum|placeholder)\b|(?<!\w)\.\.\.|\?\?\?", re.IGNORECASE)
+# Places whose text is dialog text: no 12-word limit (voice guide rule 9).
+DIALOG_PLACE_RE = re.compile(r"\bwindow\b|\bmessage\b|\bdialog\b", re.IGNORECASE)
 PERSONAL = [
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "email address"),
     (re.compile(r"(?<!\w)\+?\d[\d ()-]{7,}\d"), "phone number"),
@@ -47,7 +53,7 @@ PERSONAL = [
 
 
 def parse_register(text):
-    """Return rows [(line_no, id, text, status)] from the register tables.
+    """Return rows [(line_no, id, text, status, place)] from the register tables.
 
     A register table has the header columns ID | Place | Trigger | Text | Status | Used by."""
     rows = []
@@ -63,9 +69,10 @@ def parse_register(text):
         if cols is None or set("".join(cells)) <= set("-: "):
             continue
         if len(cells) != len(cols):
-            rows.append((n, cells[0], None, None))
+            rows.append((n, cells[0], None, None, None))
             continue
-        rows.append((n, cells[cols["ID"]], cells[cols["Text"]], cells[cols["Status"]]))
+        place = cells[cols["Place"]] if "Place" in cols else ""
+        rows.append((n, cells[cols["ID"]], cells[cols["Text"]], cells[cols["Status"]], place))
     return rows
 
 
@@ -79,7 +86,7 @@ def sentences(text):
 def check_rows(rows):
     problems = []
     seen = {}
-    for n, rid, text, status in rows:
+    for n, rid, text, status, place in rows:
         where = "line %d (%s)" % (n, rid or "no id")
         if not ID_RE.match(rid or ""):
             problems.append("%s: ID must look like NAME-01" % where)
@@ -104,6 +111,8 @@ def check_rows(rows):
             m = rx.search(text)
             if m:
                 problems.append("%s: avoided word '%s'" % (where, m.group(0)))
+        if place and DIALOG_PLACE_RE.search(place):
+            continue
         for s in sentences(text):
             words = len(s.split())
             if words > MAX_WORDS:
