@@ -17,12 +17,13 @@
 #include "bvh.h"
 #include "controlapi.h"
 
-const AvatarProfile::Profile* ControlApi::profile(QString& error)
+ControlApi::ProfileResult ControlApi::profile()
 {
-  if (m_profile) return m_profile.get();
+  if (m_profile) return {m_profile.get(), QString()};
+  QString error;
   const AvatarProfile::Profile& p = AvatarProfile::defaultProfile(&error);
-  if (!error.isEmpty()) return nullptr;
-  return &p;
+  if (!error.isEmpty()) return {nullptr, error};
+  return {&p, QString()};
 }
 
 QString ControlApi::loadShape(const QString& key, const QString& path, AvatarProfile::Profile& out)
@@ -30,8 +31,9 @@ QString ControlApi::loadShape(const QString& key, const QString& path, AvatarPro
   if (QFileInfo(path).suffix().toLower() != QLatin1String("xml"))
     return QString("\"%1\" must be a shape .xml file in the PinglyMotion folder (Appearance to XML in the viewer).").arg(key);
   QString error;
-  const QString file = resolveInWorkFolder(path, true, error);
-  if (file.isEmpty()) return error;
+  const PathResult inFolder = resolveInWorkFolder(path, true);
+  if (!inFolder.ok()) return inFolder.error;
+  const QString file = inFolder.path;
   QFile in(file);
   if (in.size() > AvatarProfile::MAX_SHAPE_BYTES) return QFileInfo(file).fileName() + ": the file is too big to be a shape XML.";
   if (!in.open(QIODevice::ReadOnly)) return "Could not read " + QFileInfo(file).fileName() + ".";
@@ -56,9 +58,9 @@ QJsonObject ControlApi::avatarProfile(const QJsonObject& request)
     if (!error.isEmpty()) return fail(error);
     m_profile = loaded;
   }
-  QString error;
-  const AvatarProfile::Profile* p = profile(error);
-  if (!p) return fail(error);
+  const ProfileResult shape = profile();
+  if (!shape.ok()) return fail(shape.error);
+  const AvatarProfile::Profile* p = shape.profile;
   QJsonObject answer = AvatarProfile::summary(*p);
   answer["ok"] = true;
   return answer;
@@ -66,17 +68,17 @@ QJsonObject ControlApi::avatarProfile(const QJsonObject& request)
 
 QJsonObject ControlApi::measureClearance(const QJsonObject& request)
 {
-  QString error;
-  const AvatarProfile::Profile* p = profile(error);
-  if (!p) return fail(error);
+  const ProfileResult shape = profile();
+  if (!shape.ok()) return fail(shape.error);
+  const AvatarProfile::Profile* p = shape.profile;
   return BodyMeasure::clearance(*p, m_host->animation(), request);
 }
 
 QJsonObject ControlApi::checkBalance(const QJsonObject& request)
 {
-  QString error;
-  const AvatarProfile::Profile* p = profile(error);
-  if (!p) return fail(error);
+  const ProfileResult shape = profile();
+  if (!shape.ok()) return fail(shape.error);
+  const AvatarProfile::Profile* p = shape.profile;
   return BodyMeasure::balance(*p, m_host->animation(), request);
 }
 
@@ -113,8 +115,9 @@ QJsonObject ControlApi::suggestHover(const QJsonObject& request)
   {
     if (!request.value("save").isString() || QFileInfo(request.value("save").toString()).suffix().toLower() != QLatin1String("txt"))
       return fail("\"save\" must be a file name ending in .txt in the PinglyMotion folder.");
-    savePath = resolveInWorkFolder(request.value("save").toString(), false, error);
-    if (savePath.isEmpty()) return fail(error);
+    const PathResult inFolder = resolveInWorkFolder(request.value("save").toString(), false);
+    if (!inFolder.ok()) return fail(inFolder.error);
+    savePath = inFolder.path;
     if (QFileInfo::exists(savePath)) return fail("Will not replace " + QFileInfo(savePath).fileName() + ": give a new file name.");
   }
 
@@ -174,9 +177,9 @@ QJsonObject ControlApi::suggestHover(const QJsonObject& request)
   }
   else
   {
-    QString perror;
-    const AvatarProfile::Profile* p = profile(perror);
-    if (!p) return fail(perror);
+    const ProfileResult shape = profile();
+    if (!shape.ok()) return fail(shape.error);
+    const AvatarProfile::Profile* p = shape.profile;
     auto measure = [&](Animation* animation, const Item& item) -> QString {
       int from = 0, to = 0;
       const QString e = BodyMeasure::parseRange(request, animation->getNumberOfFrames(), from, to);

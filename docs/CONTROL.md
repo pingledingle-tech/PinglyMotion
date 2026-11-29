@@ -101,7 +101,7 @@ Commands that only read still run:
 | `get_pose`, `describe_pose` | `503` | `frame` moves the current frame |
 | `screenshot` | `503` | draws the 3D view and may move the frame |
 | `set_pose`, `set_position`, `delete_key`, `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `set_figure`, `set_camera` | `503` | change the animation or the window |
-| `new_animation`, `open_file`, `load_reference`, `load_motion_script`, `save_file`, `export_anim` | `503` | replace, change or write the animation |
+| `new_animation`, `open_file`, `load_reference`, `import_motion`, `load_motion_script`, `save_file`, `export_anim` | `503` | replace, change or write the animation |
 | `rlv_command`, `rlv_reset`, `lsl_run`, `lsl_event`, `lab_watch`, `lab_unwatch`, `lab_replay`, `save_script` | `503` | change the Script Lab state or write a script |
 | any other name | `503` | only what is known to be safe runs |
 
@@ -122,7 +122,7 @@ Commands: `state`, `joints`, `get_pose`, `set_pose`, `set_position`, `delete_key
 `save_file`, `screenshot`, `set_figure`, `set_camera`, `describe_pose`, `describe_motion`, `describe_body`,
 `joint_positions`, `compare`, `avatar_profile`, `measure_clearance`, `check_balance`, `suggest_hover`,
 `motion_script`, `load_motion_script`, `check_animation`,
-`export_anim`, `find_reference`, `load_reference`, `rlv_command`, `rlv_state`, `rlv_reset`, `lsl_check`, `lsl_lint`, `lsl_run`,
+`export_anim`, `find_reference`, `load_reference`, `import_motion`, `rlv_command`, `rlv_state`, `rlv_reset`, `lsl_check`, `lsl_lint`, `lsl_run`,
 `lab_watch`, `lab_unwatch`, `lab_result`, `lab_replay`, `save_script`. `screenshot` has options for several views, frames and labels (below).
 
 ### Files
@@ -141,7 +141,7 @@ letters, `:` anywhere, `..`, empty parts, a trailing dot or space, and device na
 - `save_file` never replaces another file. Saving again to the file that is open is fine.
 - `export_anim` writes only a new file ending in `.anim`; it never replaces any file.
 - `new_animation` and `open_file` refuse while there are unsaved changes; save first.
-- After File > Close animation no animation is open. Then every command that works on an animation answers "No animation is open."; `new_animation`, `open_file`, `find_reference` and `load_reference` still work and start one.
+- After File > Close animation no animation is open. Then every command that works on an animation answers "No animation is open."; `new_animation`, `open_file`, `find_reference`, `load_reference` and `import_motion` still work and start one.
 - `PINGLYMOTION_CONTROL_FOLDER` sets another folder (used by the tests).
 
 ### Easing and loop points
@@ -205,6 +205,42 @@ starting poses and motions on the Second Life skeleton. Start from one instead o
   (ids starting with `sl/`) that open (layout in `docs/REFERENCE_LIBRARY_SCHEMA.md`).
 - Folders: `library/` next to the program, or `PINGLYMOTION_LIBRARY_FOLDER`; the download folder is
   `PinglyMotion-reference` in the user's home folder (the script's default), or `PINGLYMOTION_REFERENCE_FOLDER`.
+
+### import_motion: motion from a text-to-motion tool (WP-02 task F1)
+
+The PinglyMotion side of the text-to-motion bridge (issue 18, plan in `docs/research/TEXT_TO_MOTION.md`, section 10).
+PinglyMotion never runs a motion model and sends nothing anywhere (the AI notice line AI-06): the AI writes the motion
+prompt, the user makes a BVH file with an outside tool (the optional Kimodo helper in `tools/kimodo/`, or a service with
+their own account), and `import_motion` brings it in so the AI can check and fix it with the other commands.
+
+- `path` (needed): a `.bvh` file (the ending in any case) in the PinglyMotion folder, by the same rules as `open_file`;
+  or the whole path of one inside a folder the user added in the AI Assistant window, under "Folders an AI may read
+  scripts from" (the same list as `lab_watch`, checked by its text first and again with links resolved). Any other
+  place is refused. Other formats (FBX, glTF) are not taken here: convert them to BVH first, or the user imports a
+  glTF file with File > Import glTF animation.
+- The joints are matched as File > Import BVH from another skeleton does with no changes by hand
+  (`docs/RETARGET_MAPPING.md`): the ready table of a known skeleton (SOMA 77 from Kimodo, SMPL 22 from MoMask and
+  other HumanML3D tools), a file already on Second Life names, or the match by names and tree. Joints with no Second
+  Life joint (fingers of SOMA, extra joints) are left out and listed. A file that cannot be matched fails and says why.
+- Clean-up switches (`true` or `false`), run in this order; the defaults are those of the import window
+  (`src/importoptions.h`): `resample` (to 30 frames a second, default true), `smooth` (light smoothing against shake),
+  `foot_lock` (planted feet do not slide; within the joint limits of `bin/data/SL.lim`), `in_place` (removes the travel
+  of the hip over the ground, keeps the sway and the height), `loop_seam` (eases the last 8 frames into the first
+  frame), `start_pose` (a rest pose at frame 1, the motion from frame 2, default true). `first_frame_is_rest_pose`:
+  the file starts in a T-pose or A-pose, so its first frame is used as the rest pose (default false). The maths is in
+  `src/motionimport.*`, `src/retarget.*`, `src/motioncleanup.*` and `src/footlock.*`.
+- The result is written as a new BVH file in the PinglyMotion folder and then opened like `open_file`: `save_as` (a
+  file name ending in `.bvh`), or the source name with `_sl.bvh` (`_sl_2.bvh` and so on up to `_sl_99.bvh` when the
+  name is taken). It never replaces a file, also not the source. It fails before anything is written when there are
+  unsaved changes or the file cannot be read or matched.
+- The answer is the `state` plus `import`: `source`, `saved_as`, `skeleton` (the known skeleton's name, `Second Life`
+  or `matched by joint names`), `source_joints`, `source_frames`, `source_fps`, `matched`, `left_out` (at most 40
+  names) and `left_out_count`, `leg_scale`, `steps` (the switches that ran, in order), `frames` and `fps`; and a
+  `note`. A failed match also returns `import` with what was found.
+- Then check the motion with `check_animation`, `describe_motion` and `measure_clearance`, and fix it with `set_pose`
+  (`docs/ASSISTANT_GUIDE.md`, the working method). Generated motion has no fingers, short clips and often foot sliding.
+- Licences: the tool that made the file decides whether the animation may be sold. Research-only models and Mixamo
+  are not for sold animations (`docs/research/TEXT_TO_MOTION.md`).
 
 ### Script Lab: rlv_command, rlv_state and rlv_reset
 

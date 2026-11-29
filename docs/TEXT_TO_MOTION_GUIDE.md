@@ -37,6 +37,8 @@ The helper checks all of this first and says in plain words if something is miss
 2. The window shows which joint goes where; PinglyMotion knows Kimodo's skeleton, so all body joints are matched. Press **Open the animation**.
 3. Kimodo makes no finger movement: the fingers keep their pose.
 
+**Or let your AI do it.** If an AI is connected to PinglyMotion (the AI Assistant button), it can write the sentence for you, and after you made the file it can open it with the command `import_motion`, clean it up (for example keep a walk in one place, or make the end match the start) and check it. PinglyMotion only reads the file on your computer; it sends nothing anywhere.
+
 ## Good to know
 
 - **Selling animations:** the Kimodo-SOMA model's licence says it can be used commercially and that NVIDIA does not own what you make with it. Read the licences yourself before you sell; this guide is not legal advice.

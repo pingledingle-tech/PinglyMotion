@@ -39,10 +39,10 @@ namespace
       void refresh() override {}
       void selectJoint(const QString&) override {}
       QImage screenshot(int, int) override { return QImage(); }
-      bool newAnimation(QString&) override { return false; }
-      bool openFile(const QString&, QString&) override { return false; }
-      bool openFileData(const QString&, const QByteArray&, QString&) override { return false; }
-      bool saveFile(const QString&, QString&) override { return false; }
+      ControlResult newAnimation() override { return {"Not in this test."}; }
+      ControlResult openFile(const QString&) override { return {"Not in this test."}; }
+      ControlResult openFileData(const QString&, const QByteArray&) override { return {"Not in this test."}; }
+      ControlResult saveFile(const QString&) override { return {"Not in this test."}; }
       void setPlaying(bool) override {}
       bool playing() override { return false; }
       QString fileName() override { return QString(); }

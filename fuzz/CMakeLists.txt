@@ -54,6 +54,8 @@ SET (FUZZ_CONTROL_SRC ${CMAKE_SOURCE_DIR}/src/controlapi.cpp
                    ${CMAKE_SOURCE_DIR}/src/bodymeasure.cpp
                    ${CMAKE_SOURCE_DIR}/src/controlapibody.cpp
                    ${CMAKE_SOURCE_DIR}/src/controlapihand.cpp
+                   ${CMAKE_SOURCE_DIR}/src/controlapiimport.cpp
+                   ${CMAKE_SOURCE_DIR}/src/librarycard.cpp
                    ${CMAKE_SOURCE_DIR}/src/handaxes.cpp
                    ${CMAKE_SOURCE_DIR}/src/handpose.cpp
                    ${CMAKE_SOURCE_DIR}/src/jointinfo.cpp
@@ -62,7 +64,11 @@ SET (FUZZ_CONTROL_SRC ${CMAKE_SOURCE_DIR}/src/controlapi.cpp
                    ${CMAKE_SOURCE_DIR}/src/animexportdialog.cpp
                    ${CMAKE_SOURCE_DIR}/src/dialogfit.cpp
                    ${CMAKE_SOURCE_DIR}/src/animimport.cpp
-                   ${CMAKE_SOURCE_DIR}/src/screenshotsheet.cpp)
+                   ${CMAKE_SOURCE_DIR}/src/screenshotsheet.cpp
+                   ${CMAKE_SOURCE_DIR}/src/motionimport.cpp
+                   ${CMAKE_SOURCE_DIR}/src/retarget.cpp
+                   ${CMAKE_SOURCE_DIR}/src/motioncleanup.cpp
+                   ${CMAKE_SOURCE_DIR}/src/footlock.cpp)
 
 ADD_EXECUTABLE (fuzz_control fuzz_control.cpp ${FUZZ_CONTROL_SRC})
 TARGET_INCLUDE_DIRECTORIES (fuzz_control PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
@@ -119,7 +125,8 @@ TARGET_LINK_OPTIONS (fuzz_openfile PRIVATE ${FUZZ_LINK})
 TARGET_LINK_LIBRARIES (fuzz_openfile fuzz_core ${PINGLYMOTION_QT_LIBS})
 
 # importing a BVH from another skeleton (issue 250): mapSkeletons and retarget onto SLFemale.bvh
-ADD_EXECUTABLE (fuzz_retargetbvh fuzz_retargetbvh.cpp ${CMAKE_SOURCE_DIR}/src/retarget.cpp)
+ADD_EXECUTABLE (fuzz_retargetbvh fuzz_retargetbvh.cpp ${CMAKE_SOURCE_DIR}/src/retarget.cpp
+               ${CMAKE_SOURCE_DIR}/src/motionimport.cpp ${CMAKE_SOURCE_DIR}/src/motioncleanup.cpp ${CMAKE_SOURCE_DIR}/src/footlock.cpp)
 TARGET_INCLUDE_DIRECTORIES (fuzz_retargetbvh PRIVATE ${CMAKE_SOURCE_DIR}/src)
 TARGET_COMPILE_OPTIONS (fuzz_retargetbvh PRIVATE ${FUZZ_FLAGS})
 TARGET_LINK_OPTIONS (fuzz_retargetbvh PRIVATE ${FUZZ_LINK})

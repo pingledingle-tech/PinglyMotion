@@ -9,6 +9,10 @@
  * crash or hang, a refused file must give a reason, and every result must keep
  * the rules of a parsed animation (Retarget::validate).
  *
+ * Then the same file goes through MotionImport::convert() (WP-02 task F1, the
+ * control command import_motion) with every clean-up step switched on:
+ * resample, smooth, foot lock, in place, loop seam and start pose.
+ *
  * Licensed under the GNU General Public License version 2 or later.
  */
 
@@ -17,6 +21,7 @@
 #include <QFile>
 
 #include "animfile.h"
+#include "motionimport.h"
 #include "retarget.h"
 
 static void check(bool ok)
@@ -66,6 +71,20 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
     check(Retarget::validate(*r.animation, true).isEmpty());
     check(r.animation->frames == source.frames);
     check(r.legScale == r.legScale);   // not NaN
+  }
+
+  // import_motion: retarget and every clean-up step in one call
+  MotionImport::Options all;
+  all.firstFrameAsRest = (size & 1) != 0;
+  all.smooth = all.footLock = all.inPlace = all.loopSeam = true;
+  const MotionImport::Result imported = MotionImport::convert(source, target(), all);
+  if (!imported.ok()) check(!imported.error.isEmpty());
+  else
+  {
+    check(imported.error.isEmpty());
+    check(Retarget::validate(*imported.animation, true).isEmpty());
+    check(imported.steps.size() == 6);
+    check(imported.matched + imported.ignored.size() <= imported.sourceJoints);
   }
   return 0;
 }

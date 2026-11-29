@@ -92,8 +92,8 @@ QJsonObject ControlApi::setHand(const QJsonObject& request)
   if (!anything) return fail("Give at least one of preset, bend, spread and thumb.");
 
   QString error;
-  if (!applyFrame(request, error)) return fail(error);
-  if (!checkNotProtected(error)) return fail(error);
+  if (const ControlResult frameSet = applyFrame(request); !frameSet.ok()) return fail(frameSet.error);
+  if (const ControlResult editable = checkNotProtected(); !editable.ok()) return fail(editable.error);
 
   Animation* animation = m_host->animation();
   const int frame = animation->getFrame();

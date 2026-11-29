@@ -31,6 +31,10 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 - [ ] **New library clips:** Open the Library and search for crawl, sneak, chicken and get up. Play the preview of a few. Do they look like their names? Clips that look broken can be told by name and dropped later.
 
+## WP-02 Part F (text to motion, optional, needs an NVIDIA RTX card)
+
+- [ ] **A motion from a sentence (F1):** Make one motion with the Kimodo helper (`docs/TEXT_TO_MOTION_GUIDE.md`), for example "walk forward slowly" for 4 seconds. Then ask your AI in PinglyMotion to import it with `import_motion`, kept in one place and with the end matching the start. Does the walk look natural on the figure, and do the feet stay calm?
+
 ## WP-04 (the new Pingle AO in Second Life, optional)
 
 - [ ] **Hover slider and Save:** Make the AO as `examples/ao/README.md` says, wear it, choose Kne, press Hover and move it with `+1` and `-1`. Does the avatar move at once? Press Save, choose Lay, then Kne again. Does Kne come back at the saved height?

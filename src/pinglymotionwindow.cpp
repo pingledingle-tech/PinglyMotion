@@ -183,25 +183,25 @@ class WindowControlHost : public ControlHost
       return w->ui->animationView->renderImage(width, height);
     }
 
-    bool newAnimation(QString& error) override
+    ControlResult newAnimation() override
     {
       discardChanges();
       w->fileNew();
-      if (!animation()) { error = "Could not start a new animation."; return false; }
-      return true;
+      if (!animation()) return {"Could not start a new animation."};
+      return {};
     }
 
-    bool openFile(const QString& path, QString& error) override
+    ControlResult openFile(const QString& path) override
     {
-      return open(path, nullptr, error);
+      return open(path, nullptr);
     }
 
-    bool openFileData(const QString& path, const QByteArray& data, QString& error) override
+    ControlResult openFileData(const QString& path, const QByteArray& data) override
     {
-      return open(path, &data, error);
+      return open(path, &data);
     }
 
-    bool open(const QString& path, const QByteArray* data, QString& error)
+    ControlResult open(const QString& path, const QByteArray* data)
     {
       discardChanges();
       // no modal message box while remote control opens a file: it would block the
@@ -211,21 +211,21 @@ class WindowControlHost : public ControlHost
       else w->fileOpen(path);
       if (!animation() || (w->currentFile != path && w->m_avmOrigin.value(w->currentFile) != path))
       {
-        error = "The file could not be opened.";
+        QString error = "The file could not be opened.";
         if (!w->m_lastOpenError.isEmpty()) error += " " + w->m_lastOpenError;
-        return false;
+        return {error};
       }
-      return true;
+      return {};
     }
 
-    bool saveFile(const QString& path, QString& error) override
+    ControlResult saveFile(const QString& path) override
     {
-      if (!animation()) { error = "No animation is open."; return false; }
+      if (!animation()) return {"No animation is open."};
       const QFileInfo info(path);
-      if (!QDir(info.absolutePath()).exists()) { error = "The folder does not exist: " + info.absolutePath(); return false; }
+      if (!QDir(info.absolutePath()).exists()) return {"The folder does not exist: " + info.absolutePath()};
       w->storePropsInAnimation();
       const Animation::SaveResult saved = animation()->saveBVH(path);
-      if (!saved.ok()) { error = saved.error; return false; }
+      if (!saved.ok()) return {saved.error};
       if (path != w->currentFile)
       {
         w->setCurrentFile(path);
@@ -233,7 +233,7 @@ class WindowControlHost : public ControlHost
         w->openFiles[w->ui->selectAnimationCombo->currentIndex()] = path;
         w->ui->fileExportForSecondLifeAction->setEnabled(true);
       }
-      return true;
+      return {};
     }
 
     void setPlaying(bool on) override

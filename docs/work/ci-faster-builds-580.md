@@ -1,5 +1,5 @@
 Branch: ci/faster-builds-580
-Status: active
+Status: done
 Pull request: #595
 Files:
 - .github/workflows/build.yml
