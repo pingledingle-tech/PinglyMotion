@@ -79,7 +79,6 @@ QJsonObject ControlApi::importMotion(const QJsonObject& request)
   // the source: a plain name in the work folder, or a whole path inside a folder the user added
   const QString path = request.value("path").toString();
   if (QFileInfo(path).suffix().toLower() != QLatin1String("bvh")) return fail("Only .bvh files can be imported. Convert other files to BVH first, for example in Blender.");
-  QString error;
   QString source;
   const bool absolute = QDir::isAbsolutePath(path) && !path.startsWith("\\\\") && !path.startsWith("//");
   if (absolute && !m_aiReadFolders.isEmpty() && insideAllowedFolder(path, m_aiReadFolders) &&
@@ -92,9 +91,10 @@ QJsonObject ControlApi::importMotion(const QJsonObject& request)
   }
   else
   {
-    source = resolveInWorkFolder(path, true, error);
-    if (source.isEmpty())
-      return fail(error + ". A file elsewhere can be imported when the user adds its folder in the AI Assistant window, under \"Folders an AI may read scripts from\".");
+    const PathResult inFolder = resolveInWorkFolder(path, true);
+    source = inFolder.path;
+    if (!inFolder.ok())
+      return fail(inFolder.error + ". A file elsewhere can be imported when the user adds its folder in the AI Assistant window, under \"Folders an AI may read scripts from\".");
   }
 
   // the result: a new BVH file in the work folder, never one that exists
@@ -103,8 +103,9 @@ QJsonObject ControlApi::importMotion(const QJsonObject& request)
   {
     const QString name = request.value("save_as").toString();
     if (QFileInfo(name).suffix().toLower() != QLatin1String("bvh")) return fail("\"save_as\" must be a file name ending in .bvh.");
-    target = resolveInWorkFolder(name, false, error);
-    if (target.isEmpty()) return fail(error);
+    const PathResult named = resolveInWorkFolder(name, false);
+    if (!named.ok()) return fail(named.error);
+    target = named.path;
     if (QFileInfo::exists(target)) return fail("\"save_as\": " + shortText(QFileInfo(target).fileName(), 80) + " already exists. import_motion never replaces a file; choose another name.");
   }
   else
@@ -113,7 +114,8 @@ QJsonObject ControlApi::importMotion(const QJsonObject& request)
     for (int n = 1; n <= MAX_NUMBERED_NAMES && target.isEmpty(); n++)
     {
       const QString name = base + (n == 1 ? QString("_sl.bvh") : QString("_sl_%1.bvh").arg(n));
-      const QString candidate = resolveInWorkFolder(name, false, error);
+      const PathResult numbered = resolveInWorkFolder(name, false);
+      const QString candidate = numbered.ok() ? numbered.path : QString();
       if (candidate.isEmpty()) return fail("No name for the result could be made from the file name. Give \"save_as\".");
       if (!QFileInfo::exists(candidate)) target = candidate;
     }
@@ -173,9 +175,9 @@ QJsonObject ControlApi::importMotion(const QJsonObject& request)
   }
   import["saved_as"] = QFileInfo(target).fileName();
 
-  if (!m_host->openFile(target, error))
+  if (const ControlResult opened = m_host->openFile(target); !opened.ok())
   {
-    QJsonObject answer = fail(error + " The result was saved as " + QFileInfo(target).fileName() + "; open it with open_file.");
+    QJsonObject answer = fail(opened.error + " The result was saved as " + QFileInfo(target).fileName() + "; open it with open_file.");
     answer["import"] = import;
     return answer;
   }

@@ -106,18 +106,18 @@ class FakeHost : public ControlHost
       requests << *request;
       return image;
     }
-    bool newAnimation(QString&) override { return true; }
-    bool openFile(const QString& path, QString&) override { opened = path; openedData.clear(); m_file = path; return true; }
-    bool openFileData(const QString& path, const QByteArray& data, QString&) override { opened = path; openedData = data; m_file = path; return true; }
+    ControlResult newAnimation() override { return {}; }
+    ControlResult openFile(const QString& path) override { opened = path; openedData.clear(); m_file = path; return {}; }
+    ControlResult openFileData(const QString& path, const QByteArray& data) override { opened = path; openedData = data; m_file = path; return {}; }
     QByteArray openedData;
-    bool saveFile(const QString& path, QString& error) override
+    ControlResult saveFile(const QString& path) override
     {
       existedAtSave = QFileInfo::exists(path);
-      if (failSave) { error = "Could not write " + QFileInfo(path).fileName() + ": simulated"; return false; }
+      if (failSave) return {"Could not write " + QFileInfo(path).fileName() + ": simulated"};
       const Animation::SaveResult saved = m_animation->saveBVH(path);
-      if (!saved.ok()) { error = saved.error; return false; }
+      if (!saved.ok()) return {saved.error};
       m_file = path;
-      return true;
+      return {};
     }
     bool existedAtSave = false;
     bool failSave = false;
@@ -3435,11 +3435,11 @@ class EmptyHost : public FakeHost
     explicit EmptyHost(Animation* later) : FakeHost(later), m_later(later) {}
     Animation* animation() override { return m_started ? m_later : nullptr; }
     bool unsavedChanges() override { return false; }
-    bool newAnimation(QString&) override { m_started = true; newCalled = true; return true; }
-    bool openFileData(const QString& path, const QByteArray& data, QString& error) override
+    ControlResult newAnimation() override { m_started = true; newCalled = true; return {}; }
+    ControlResult openFileData(const QString& path, const QByteArray& data) override
     {
       m_started = true;
-      return FakeHost::openFileData(path, data, error);
+      return FakeHost::openFileData(path, data);
     }
     bool newCalled = false;
 
