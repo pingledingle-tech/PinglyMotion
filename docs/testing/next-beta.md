@@ -42,3 +42,4 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Crawl from a floor pose:** In Kne, hold the forward key. Do you stand up and crawl? Let go. Do you sit down in Kne again, and does the switch look acceptable?
 - [ ] **Outfit in the AO menu:** Setup > Outfit > New outfit, type a name. Save a hover for Kne in it, then switch back to Standard. Does the height change when you switch?
 - [ ] **Hover on furniture:** In Stand, sit on a chair. Does the chair decide the height (the AO does not move you)? Stand up. Does the Stand height come back within a few seconds?
+- [ ] **Restraints before ground sit:** Wear Real Restraint cuffs and choose Kne. Does the AO only sit you down and say so in chat, and does the restraint's own ground sit animation and height play?
