@@ -277,5 +277,37 @@ class Commits(Base):
             self.assertIn("author email is not a GitHub noreply address", out.getvalue())
 
 
+class DependabotSignoff(Base):
+    """Dependabot's own sign-off line is accepted, and nothing else with that address."""
+
+    LINE = "Signed-off-by: dependabot[bot] <support" + "@github.com>"
+    BOT_NAME = "dependabot[bot]"
+    BOT_EMAIL = "49699333+dependabot[bot]@users.noreply.github.com"
+
+    def check(self, message, name, email):
+        cleaned = check_privacy.without_dependabot_signoff(message, name, email)
+        return check_privacy.problems_in(cleaned, "commit abc message")
+
+    def test_dependabot_commit_accepted(self):
+        self.assertEqual(self.check("ci: bump x\n\n" + self.LINE + "\n", self.BOT_NAME, self.BOT_EMAIL), [])
+
+    def test_same_line_from_someone_else_refused(self):
+        self.assertTrue(self.check("ci: bump x\n\n" + self.LINE, "someone", NOREPLY))
+
+    def test_same_line_with_fake_bot_email_refused(self):
+        self.assertTrue(self.check(self.LINE, self.BOT_NAME, NOREPLY))
+        self.assertTrue(self.check(self.LINE, "other", self.BOT_EMAIL))
+
+    def test_other_address_in_dependabot_commit_refused(self):
+        self.assertTrue(self.check("Signed-off-by: dependabot[bot] <" + BAD_EMAIL + ">", self.BOT_NAME, self.BOT_EMAIL))
+        self.assertTrue(self.check("Ask " + BAD_EMAIL + "\n" + self.LINE, self.BOT_NAME, self.BOT_EMAIL))
+
+    def test_line_must_be_exact(self):
+        self.assertTrue(self.check("note: " + self.LINE, self.BOT_NAME, self.BOT_EMAIL))
+
+    def test_blocked_word_still_found_in_dependabot_commit(self):
+        self.assertTrue(self.check(TEST_WORD + "\n" + self.LINE, self.BOT_NAME, self.BOT_EMAIL))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
