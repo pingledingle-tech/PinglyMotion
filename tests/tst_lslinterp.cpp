@@ -7,12 +7,14 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <memory>
+
 #include <QDir>
-#include <QElapsedTimer>
 #include <QFile>
 #include <QJsonArray>
 #include <QTest>
 
+#include "lslclock.h"
 #include "scriptlab/lsl/control.h"
 #include "scriptlab/lsl/interp.h"
 #include "scriptlab/lsl/parser.h"
@@ -24,6 +26,8 @@ class LslInterpTest : public QObject
   Q_OBJECT
 
   private slots:
+    void initTestCase();
+    void cleanupTestCase();
     void helloWorld();
     void acceptanceVariablesListTwoStates();
     void unsupportedFunctionStops();
@@ -43,6 +47,7 @@ class LslInterpTest : public QObject
     void evaluationOrder();
     void resetScript();
     void runawayLoopIsStopped();
+    void realTimeLimitStopsAScript();
     void recursionIsStopped();
     void memoryIsLimited();
     void queueIsLimited();
@@ -54,7 +59,21 @@ class LslInterpTest : public QObject
     static QJsonObject run(const QString& source, double seconds = 10, const QJsonArray& inputs = QJsonArray());
     static QStringList said(const QJsonObject& answer, const QString& type = "owner_say");
     static QJsonObject last(const QJsonObject& answer);
+
+    // the real-time limit is never reached by accident: a busy machine must not stop a script before
+    // the limit a test checks (realTimeLimitStopsAScript tests the real-time limit itself)
+    std::unique_ptr<LslClock::Frozen> m_frozen;
 };
+
+void LslInterpTest::initTestCase()
+{
+  m_frozen = std::make_unique<LslClock::Frozen>();
+}
+
+void LslInterpTest::cleanupTestCase()
+{
+  m_frozen.reset();
+}
 
 QJsonObject LslInterpTest::run(const QString& source, double seconds, const QJsonArray& inputs)
 {
@@ -532,13 +551,10 @@ default
 
 void LslInterpTest::runawayLoopIsStopped()
 {
-  QElapsedTimer clock;
-  clock.start();
   const QJsonObject a = run("default {\n state_entry() {\n  integer i;\n  while (TRUE) { i++; }\n }\n}");
-  QVERIFY(clock.elapsed() < 10000);
   QCOMPARE(a["stopped"].toBool(), true);
   QCOMPARE(last(a)["type"].toString(), QString("limit"));
-  QVERIFY(last(a)["message"].toString().contains("steps") || last(a)["message"].toString().contains("real time"));
+  QCOMPARE(last(a)["message"].toString(), QString("The script ran more than 500000 steps and was stopped (an endless loop?)."));
   QCOMPARE(last(a)["line"].toInt(), 4);
 
   // a tight timer cannot run forever either
@@ -547,6 +563,19 @@ void LslInterpTest::runawayLoopIsStopped()
   QVERIFY(last(b)["message"].toString().contains("events"));
   QVERIFY(b["stop_reason"].toString().contains("events"));
   QCOMPARE(b["log_truncated"].toBool(), true);
+}
+
+// the real-time limit, without waiting: each reading of the clock moves it on by 100 ms, so the
+// 2000 ms limit is over after about 20 readings (one every 1024 steps), long before the 500000 steps
+void LslInterpTest::realTimeLimitStopsAScript()
+{
+  LslClock::Stepping clock(100);
+  const QJsonObject a = run("default {\n state_entry() {\n  integer i;\n  while (TRUE) { i++; }\n }\n}");
+  QCOMPARE(a["stopped"].toBool(), true);
+  QCOMPARE(last(a)["type"].toString(), QString("limit"));
+  QCOMPARE(last(a)["message"].toString(), QString("The script ran longer than 2000 ms of real time and was stopped."));
+  QCOMPARE(last(a)["line"].toInt(), 4);
+  QVERIFY2(LslClock::Stepping::now() < 3000, qPrintable(QString::number(LslClock::Stepping::now())));
 }
 
 void LslInterpTest::recursionIsStopped()
