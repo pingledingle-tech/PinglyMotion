@@ -23,6 +23,13 @@ Har HUD-en knapper (egne prims), kan en knapp hete som en pose, eller `Hover`. D
 - Kryp-hovern er hovern til posen Crawl. Juster den i Crawl-posen med **Hover** og **Save**.
 - Bytt for én pose: velg posen, trykk **Setup**, så **Ground sit** eller **Standing**. Valget lagres i AO-en.
 
+## Antrekk
+
+- Trykk **Setup**, så **Outfit**. Velg antrekket du har på deg. AO-en bruker hovern som er lagret for det antrekket.
+- **New outfit**: skriv et navn (høyst 20 tegn, ikke `:` eller `|`). Det nye antrekket blir valgt med en gang.
+- **Remove**: fjerner et antrekk og hovern som er lagret for det. `Standard` kan ikke fjernes.
+- Høyst 9 antrekk. AO-en kan ikke se hva du har på deg, så du må velge selv. En antrekks-prim som sier fra av seg selv kommer kanskje senere.
+
 ## Hover
 
 - Velg en pose. AO-en setter en startverdi for hover.

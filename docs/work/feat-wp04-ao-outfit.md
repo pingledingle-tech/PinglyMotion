@@ -1,6 +1,6 @@
 Branch: feat/wp04-ao-outfit
-Status: active
-Pull request: pending
+Status: done
+Pull request: #588
 Files:
 - examples/ao/**
 - tests/tst_pingleao.cpp
