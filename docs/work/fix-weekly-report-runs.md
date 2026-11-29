@@ -1,6 +1,6 @@
 Branch: fix/weekly-report-runs
 Status: done
-Pull request: pending
+Pull request: #596
 Files:
 - tools/weekly_report.py
 - tests/test_weekly_report.py
