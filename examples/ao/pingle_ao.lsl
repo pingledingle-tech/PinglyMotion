@@ -15,6 +15,10 @@
 // (@unsit=force), but never while sitting on an object. Change it per pose in Setup.
 // Outfit: Setup > Outfit chooses the outfit worn now, or adds one (a name you type) or removes one.
 //   ao:outfits              the outfit names, separated by "|"; ao:outfit is the one worn now
+// Restraints (owner's wish; the details are a suggestion): before a ground pose the AO looks at the names of the
+// worn attachments. When one looks like a restraint (RESTRAINT_WORDS), the restraint may have its own ground sit
+// animation and its own height (@adjustheight), so the AO only sits down: no animation of its own, no hover,
+// no crawl. Set RESTRAINT_CHECK to FALSE to turn this off.
 // Sitting on an object (suggestion): the furniture decides the height, so the AO sends no hover while
 // llGetAgentInfo says AGENT_ON_OBJECT; when the avatar stands up it sends the pose's hover again.
 // Set LEAVE_HOVER_ON_OBJECT to FALSE to turn this off.
@@ -45,6 +49,9 @@ float CRAWL_STOP_DELAY = 0.6;   // suggestion
 integer MOVE_KEYS = 0xF;        // CONTROL_FWD | CONTROL_BACK | CONTROL_LEFT | CONTROL_RIGHT
 // suggestion: no hover while sitting on an object; how often the AO looks whether that changed (seconds)
 integer LEAVE_HOVER_ON_OBJECT = TRUE;
+// suggestion: words in a worn attachment's name (lower case) that mean a restraint
+integer RESTRAINT_CHECK = TRUE;
+list RESTRAINT_WORDS = ["restraint", "cuff", "shackle", "rope", "bind", "hogtie"];
 float POLL = 2.0;
 
 string DEFAULT_OUTFIT = "Standard";
@@ -224,6 +231,23 @@ stopCrawl()
     sendHover(hoverFor(gPose));
 }
 
+// the name of a worn attachment that looks like a restraint, or ""
+string wornRestraint()
+{
+    if (!RESTRAINT_CHECK) return "";
+    list worn = llGetAttachedList(llGetOwner());
+    integer i;
+    integer w;
+    for (i = 0; i < llGetListLength(worn); ++i)
+    {
+        string name = llList2String(llGetObjectDetails(llList2Key(worn, i), [OBJECT_NAME]), 0);
+        string low = llToLower(name);
+        for (w = 0; w < llGetListLength(RESTRAINT_WORDS); ++w)
+            if (llSubStringIndex(low, llList2String(RESTRAINT_WORDS, w)) != -1) return name;
+    }
+    return "";
+}
+
 setPose(string pose)
 {
     if (!mayOverride())
@@ -251,8 +275,17 @@ setPose(string pose)
     crawlWalk(FALSE);
     if (mode == "ground")
     {
-        if (hasAnimation(pose)) llSetAnimationOverride("Sitting on Ground", pose);
+        string restraint = wornRestraint();
         if (gMode == "stand") resetStates(STAND_STATES);
+        if (restraint != "")
+        {
+            llResetAnimationOverride("Sitting on Ground");
+            llOwnerSay("@sitground=force");
+            say("You wear " + restraint + ". The AO only sits you down and leaves the animation and the hover to it.");
+            gMode = mode;
+            return;
+        }
+        if (hasAnimation(pose)) llSetAnimationOverride("Sitting on Ground", pose);
         llOwnerSay("@sitground=force");
     }
     else
@@ -456,7 +489,7 @@ default
         {
             if (gStopPending) llSetTimerEvent(POLL);
             gStopPending = FALSE;
-            if (!gCrawling && gMode == "ground" && !onObject()) startCrawl();
+            if (!gCrawling && gMode == "ground" && !onObject() && wornRestraint() == "") startCrawl();
         }
         else if (gCrawling)
         {
