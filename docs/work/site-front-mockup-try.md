@@ -1,5 +1,5 @@
 Branch: site/front-mockup-try
-Status: active
+Status: done
 Pull request: pending
 Files:
 - docs/index*.html
