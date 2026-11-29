@@ -1,6 +1,6 @@
 Branch: site/new-homepage-1
-Status: active
-Pull request: pending
+Status: done
+Pull request: #612
 Files:
 - docs/index.html
 - docs/site.css
