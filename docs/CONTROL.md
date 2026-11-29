@@ -218,7 +218,9 @@ RLV 3.4.3; it is never identical to Second Life.
   `replies` lists what a script listening on the channel would hear (`channel`, `text`): `@version` gives
   `RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)`, `@versionnew` the same with `RestrainedLove`,
   `@versionnum` gives `3040300`, `@getstatus[:<filter>[;<separator>]]` this object's restrictions as
-  `/detach/sendim:<uuid>` and `@getstatusall` those of all objects; a reply is at most 1023 characters.
+  `/detach/sendim:<uuid>` and `@getstatusall` those of all objects; a reply is at most 1023 UTF-8 bytes (Aurora's
+  limit for one chat line; "æ" counts 2, an emoji 4), cut between whole characters, never inside one; whether
+  Second Life cuts at the same place is still to be confirmed.
   `restrictions` is the number now held. A line that does not start with `@`, is too long, has too many commands or
   a bad object id fails as a whole and changes nothing.
 - `rlv_state` returns `mode` (`rlv` or `rlva`), `rlv_version` (`3.4.3`), `objects` (object id to its restrictions, such as `detach` or
@@ -925,8 +927,8 @@ own listens and timer. At most 64 scripts in all objects together. An entry with
   global variable, changed no state and made no log entry) and `ignored` (how many of its own messages the script
   that got them did nothing with), counted over the whole run and across resets, also when the log is full); its `stopped` is true only when all its
   scripts stopped (then `stop_reason` names each script), and `steps` and `open_listens` add up its scripts.
-  `linkset_data` (`count`, `used`, `available` and `pairs`, at most 200 pairs, each name and value cut at 1 024
-  characters) is in every entry given with `scripts` and in any entry whose store is not empty.
+  `linkset_data` (`count`, `used`, `available` and `pairs`, at most 200 pairs, each name and value cut at 1 023
+  UTF-8 bytes, between whole characters) is in every entry given with `scripts` and in any entry whose store is not empty.
 
 ```
 {"command": "lsl_run", "seconds": 2, "objects": [{"name": "box", "prims": 2, "scripts": [
@@ -1640,7 +1642,8 @@ events, 65 open listens, 64 waiting events, strings of 65 536 characters, lists 
 256 KB for all variables together per script (Second Life gives a script 64 KB, code included; the sandbox's
 count is rough, 16 bytes per value plus 2 per character, so it keeps the larger limit, and `llGetFreeMemory` answers
 against 64 KB) and 2 seconds of real time; the log
-keeps 2 000 entries, each text at most 1 024 characters. A limit stops the script; the last log entry and
+keeps 2 000 entries, each text at most 1 023 UTF-8 bytes (cut between whole characters, Aurora's limit for one chat
+line, still to be confirmed in Second Life; the avatar's chat and dialog answers in `inputs` are cut the same way). A limit stops the script; the last log entry and
 `stop_reason` say which.
 
 How an AI assistant uses it: write the script, `lsl_check` it, fix the errors at their line and column,

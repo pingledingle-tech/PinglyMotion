@@ -952,6 +952,11 @@ Not tested automatically (gaps):
 
 - Only the behaviours in the table; others parse but are reported as unknown.
 - `force` commands are accepted (`retained`) but not carried out: there is no world to teleport in or sit on.
+- Lengths of chat lines are counted in UTF-8 bytes, as Second Life counts them, not in characters: an RLV answer and a
+  text in the log are cut at 1023 bytes ("æ" is 2 bytes, an emoji 4), always between whole characters, so a cut
+  never leaves half a character. 1023 is Aurora's limit for one chat line; whether Second Life cuts at exactly the
+  same place is still to be confirmed (WP-07, external review of 26 Nov 2026). Tests: `tests/tst_rlvstate.cpp`
+  (`utf8Cut`, `replyCutInUtf8Bytes`) and `tests/tst_lslworld.cpp` (`textsAreCutInUtf8Bytes`).
 - LSL: up to 16 objects and 64 scripts (32 per object) in one run, at most 100 RLV lines per script and run, the
   events `state_entry`, `state_exit`, `timer`, `listen`, `touch_start`, `touch`, `touch_end`, `run_time_permissions`, `attach`,
   `link_message`, `linkset_data`, `on_rez`, `changed` and the events of step 9b (`dataserver`, `object_rez`, `control`, `sensor`, `no_sensor`,

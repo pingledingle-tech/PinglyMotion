@@ -36,6 +36,7 @@ class LslWorldTest : public QObject
     void limitStopsOneObjectOthersRun();
     void regionSayToAndPosition();
     void avatarChatRange();
+    void textsAreCutInUtf8Bytes();
     void refusesBadInput();
     void eventNeedsAWorld();
     void singleScriptCanTakeEvents();
@@ -331,6 +332,32 @@ void LslWorldTest::avatarChatRange()
                             nullptr, {QJsonObject{{"at", 1}, {"text", "hello"}}, QJsonObject{{"at", 1}, {"text", "HEY"}, {"kind", "shout"}}});
   QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
   QCOMPARE(lines(a, {"owner_say"}), QStringList({"1 worn owner_say hello", "1 worn owner_say HEY", "1 far owner_say HEY"}));
+}
+
+void LslWorldTest::textsAreCutInUtf8Bytes()
+{
+  // a text in the log and the avatar's chat are cut at 1023 UTF-8 bytes, between whole characters:
+  // 600 "\u00e9" (2 bytes each) keep 511, 400 "\u20ac" (3 bytes) keep 341, 300 emoji (4 bytes, 2 UTF-16 units) keep 255
+  RlvState rlv;
+  const QString e(QChar(0xE9));
+  const QString euro(QChar(0x20AC));
+  const QString emoji = QString::fromUcs4(U"\U0001F600");
+  const QString speaker = "default { state_entry() { integer i; string a; string b; string c; for (i = 0; i < 600; ++i) a += \"" + e +
+                          "\"; for (i = 0; i < 400; ++i) b += \"" + euro + "\"; for (i = 0; i < 300; ++i) c += \"" + emoji +
+                          "\"; llOwnerSay(a); llSay(0, b); llOwnerSay(c); } }";
+  const QString ear = "default { state_entry() { llListen(0, \"\", NULL_KEY, \"\"); } listen(integer c, string n, key id, string m) { llOwnerSay((string)llStringLength(m)); } }";
+  const QJsonObject a = run({object("speaker", speaker), object("ear", ear)}, 2, rlv, nullptr,
+                            {QJsonObject{{"at", 1}, {"text", e.repeated(600)}}});
+  QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
+  QStringList texts;
+  for (const QJsonValue& v : a["log"].toArray())
+  {
+    const QJsonObject entry = v.toObject();
+    if (entry["type"] == "owner_say" || entry["type"] == "say") texts << entry["object"].toString() + " " + entry["type"].toString() + " " + entry["text"].toString();
+  }
+  // (the ear starts listening after the speaker's state_entry, so it hears only the avatar)
+  QCOMPARE(texts, QStringList({"speaker owner_say " + e.repeated(511), "speaker say " + euro.repeated(341),
+                               "speaker owner_say " + emoji.repeated(255), "ear owner_say 511"}));
 }
 
 void LslWorldTest::refusesBadInput()
