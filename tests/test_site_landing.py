@@ -75,8 +75,14 @@ class FrontPage(unittest.TestCase):
             self.assertIn(needle, self.words, needle)
 
     def test_no_certificate_claims(self):
-        self.assertNotIn("ISO", self.words)
-        self.assertNotIn("certified", self.words.lower())
+        # ISO and other frameworks only as themes we checked against, with the plain "not a certification" sentence
+        # (the project owner, 29 Nov: list them honestly; never "compliant", "certified" or "follows ISO")
+        rest = self.words.replace("ISO/IEC 27001 and 27002, ISO/IEC 42001", "")
+        self.assertNotIn("ISO", rest)
+        self.assertIn("we checked the project against the themes of NIST, ISO/IEC 27001", self.words)
+        self.assertIn("This is not a certification and not an audit by an outside party", self.words)
+        for bad in ("certified", "compliant", "follows iso", "conforms"):
+            self.assertNotIn(bad, self.words.lower(), bad)
         self.assertNotIn("hand-tested", self.words)
 
     def test_order_of_sections(self):

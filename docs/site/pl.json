@@ -129,5 +129,7 @@
  "try_f2_b": "Wyjaśnienia, które można ukryć.",
  "try_f2": "Przycisk Explanations wyłącza przyciski i, gdy już się zorientujesz.",
  "try_f3_b": "Słowa samego programu.",
- "try_f3": "Menu, okna i teksty są skopiowane z programu, więc to, czego się tu nauczysz, działa też tam."
+ "try_f3": "Menu, okna i teksty są skopiowane z programu, więc to, czego się tu nauczysz, działa też tam.",
+ "std_7": "<b>Ramy:</b> sprawdziliśmy projekt pod kątem tematów NIST, ISO/IEC 27001 i 27002, ISO/IEC 42001 (zarządzanie SI), DORA, OpenSSF Scorecard, OWASP, WCAG 2.2 AA i RODO. Używamy CodeQL, testów fuzz i podpisanych zapisów kompilacji dla każdego wydania.",
+ "std_not": "To nie jest certyfikacja ani audyt przeprowadzony przez kogoś z zewnątrz; jesteśmy hobbystami i robimy, co możemy."
 }

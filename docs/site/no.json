@@ -129,5 +129,7 @@
  "try_f2_b": "Forklaringer du kan skjule.",
  "try_f2": "Knappen Explanations slår av i-knappene når du har funnet fram.",
  "try_f3_b": "Programmets egne ord.",
- "try_f3": "Menyer, dialoger og tekster er kopiert fra programmet, så det du lærer her, virker der også."
+ "try_f3": "Menyer, dialoger og tekster er kopiert fra programmet, så det du lærer her, virker der også.",
+ "std_7": "<b>Rammeverk:</b> vi har sjekket prosjektet mot temaene i NIST, ISO/IEC 27001 og 27002, ISO/IEC 42001 (styring av KI), DORA, OpenSSF Scorecard, OWASP, WCAG 2.2 AA og GDPR. Vi bruker CodeQL, fuzz-tester og signerte byggeposter for hver utgivelse.",
+ "std_not": "Dette er ikke en sertifisering og ikke en revisjon gjort av noen utenfra; vi er hobbyfolk som gjør vårt beste."
 }

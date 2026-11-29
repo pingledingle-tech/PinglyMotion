@@ -167,7 +167,11 @@ class OwnerRules(unittest.TestCase):
     def test_no_certificate_claims(self):
         for code in CODES:
             w = words(page(code))
-            self.assertNotIn("ISO", w, code)
+            # ISO only inside the frameworks line, next to the "not a certification" sentence
+            self.assertEqual(w.count("ISO"), 2, code)
+            self.assertIn(texts(code)["std_not"], page(code), code)
+            for bad in ("compliant", "konform", "zgodn", "conform", "準拠"):
+                self.assertNotIn(bad, w.lower(), (code, bad))
             for bad in ("certified", "zertifiziert", "sertifisert", "certyfikowan", "gecertificeerd", "認証済み", "認定"):
                 self.assertNotIn(bad, w.lower(), (code, bad))
 
