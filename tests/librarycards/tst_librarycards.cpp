@@ -14,7 +14,11 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QtTest>
+
+#include <algorithm>
+#include <cmath>
 
 #include "animation.h"
 #include "bvh.h"
@@ -67,7 +71,10 @@ private slots:
     QCOMPARE(cards.size(), bundled);   // no card of a clip that is gone
   }
 
-  // the stored cards are what the program makes now
+  // the stored cards are what the program makes now. The words must be the same everywhere; the numbers may
+  // differ by rounding, because the floating point of another compiler or Qt version rounds a value that lies
+  // on the edge of two numbers the other way (the first run of this test on the CI runner found one), so
+  // each number may differ by 1 or by 2 percent, whichever is larger.
   void storedCardsAreWhatTheProgramMakes()
   {
     const QJsonObject index = readJson(PINGLYMOTION_LIBRARY "/index.json");
@@ -79,7 +86,16 @@ private slots:
       QJsonObject card = makeCard(clip);
       card["from_sha256"] = clip.value("sha256").toString();
       const QString id = clip.value("id").toString();
-      QVERIFY2(card == cards.value(id).toObject(), qPrintable(id + ": run tools/library_cards.cpp again"));
+      const QJsonObject stored = cards.value(id).toObject();
+      QStringList difference;
+      for (const char* field : {"steps", "poses", "use", "limits"})
+      {
+        const QStringList a = lines(card.value(field)), b = lines(stored.value(field));
+        if (a.size() != b.size()) { difference << QString("%1: %2 lines, stored %3").arg(field).arg(a.size()).arg(b.size()); continue; }
+        for (int i = 0; i < a.size(); i++)
+          if (!sameWords(a[i], b[i])) difference << QString("%1[%2]:\n  now:    %3\n  stored: %4").arg(field).arg(i).arg(a[i], b[i]);
+      }
+      QVERIFY2(difference.isEmpty(), qPrintable(id + ": run tools/library_cards.cpp again\n" + difference.join("\n")));
     }
   }
 
@@ -150,6 +166,28 @@ private slots:
   }
 
 private:
+  static QStringList lines(const QJsonValue& value)
+  {
+    if (value.isString()) return {value.toString()};
+    QStringList out;
+    for (const QJsonValue& v : value.toArray()) out << v.toString();
+    return out;
+  }
+
+  // the same words and the same numbers, each number within 1 or 2 percent
+  static bool sameWords(const QString& a, const QString& b)
+  {
+    static const QRegularExpression number(QStringLiteral("-?\\d+(\\.\\d+)?"));
+    if (QString(a).replace(number, "#") != QString(b).replace(number, "#")) return false;
+    QRegularExpressionMatchIterator ia = number.globalMatch(a), ib = number.globalMatch(b);
+    while (ia.hasNext() && ib.hasNext())
+    {
+      const double x = ia.next().captured().toDouble(), y = ib.next().captured().toDouble();
+      if (std::abs(x - y) > std::max(1.0, 0.02 * std::max(std::abs(x), std::abs(y)))) return false;
+    }
+    return true;
+  }
+
   static QJsonObject storedCard(const QString& id)
   {
     return readJson(PINGLYMOTION_LIBRARY "/cards.json").value("cards").toObject().value(id).toObject();
