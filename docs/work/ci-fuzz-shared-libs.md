@@ -1,6 +1,6 @@
 Branch: ci/fuzz-shared-libs
 Status: done
-Pull request: pending
+Pull request: #599
 Files:
 - fuzz/CMakeLists.txt
 
