@@ -1,5 +1,5 @@
 Branch: site/front-standards
-Status: active
+Status: done
 Pull request: #624
 Files:
 - docs/index*.html
