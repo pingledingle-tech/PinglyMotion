@@ -58,7 +58,7 @@ Quaternius Universal Animation Library: not bundled, a download source instead (
 | Field | Meaning |
 |---|---|
 | `from_sha256` | SHA-256 of the clip file the card was made from. `find_reference` and `load_reference` use a card only when it equals the clip's `sha256` in `index.json`. |
-| `steps` | What happens, step by step: an extract of `describe_motion` (summary, hip, feet, joints in the order they start, hands, rhythm, loop seam) and the postures in order. |
+| `steps` | What happens, step by step: an extract of `describe_motion` (summary, hip, feet, biggest joint moves, hands, rhythm, loop seam) and the postures in order. |
 | `poses` | Three key poses (start, middle, end; frame 2 is the first played frame): the posture in words, hip and head height above the clip's lowest ankle, feet, knees and hands near the floor, and every joint turned by 1 degree or more (x/y/z in degrees). |
 | `use` | How the clip can be used, by fixed rules: a transition between two postures ("not a pose that can be held and not made to loop"), a whole action that returns to its start, a held pose, a loop, a one-off motion; and whether it stays in place or travels. |
 | `limits` | What the card cannot say: no fingers, reference proportions, the source's own limits (CMU: free to use with credit, no formal licence text, UNCERTAIN, floor clips are mostly transitions; Mesh2Motion: the figure does not walk away, quality varies). |

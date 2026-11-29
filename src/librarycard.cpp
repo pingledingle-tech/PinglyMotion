@@ -199,19 +199,26 @@ QJsonObject LibraryCard::make(Animation* animation, const QString& source)
     steps << line + ".";
   }
   {
-    // the joints in the order they start moving, the first few
-    QStringList parts;
+    // the joints that turn furthest, the first few; sorted here by the reach to the nearest 5 degrees and then by
+    // name, so two joints that turn almost the same come in the same order on every platform
+    struct Moved { QString text, name; double reach; };
+    std::vector<Moved> moved;
     for (const QJsonValue& v : d.value("joints").toArray())
     {
-      if (parts.size() >= 5) break;
       const QJsonObject j = v.toObject();
-      parts << QString("%1 (%2 axis, %3 degrees, %4)").arg(j.value("friendly").toString(), j.value("axis").toString(),
-                                                         degrees(j.value("reach").toDouble()), j.value("speed").toString());
+      const double reach = std::round(j.value("reach").toDouble() / 5.0) * 5.0;
+      moved.push_back({QString("%1 (%2 axis, %3 degrees, %4)").arg(j.value("friendly").toString(), j.value("axis").toString(),
+                                                                 degrees(j.value("reach").toDouble()), j.value("speed").toString()),
+                       j.value("joint").toString(), reach});
     }
-    const int count = d.value("joints").toArray().size();
+    std::sort(moved.begin(), moved.end(), [](const Moved& x, const Moved& y) {
+      return x.reach != y.reach ? x.reach > y.reach : x.name < y.name;
+    });
+    QStringList parts;
+    for (size_t i = 0; i < moved.size() && i < 5; i++) parts << moved[i].text;
     if (!parts.isEmpty())
-      steps << QString("Moves, in the order they start: %1%2.").arg(parts.join("; "))
-                   .arg(count > parts.size() ? QString(" and %1 more").arg(count - parts.size()) : QString());
+      steps << QString("Biggest joint moves: %1%2.").arg(parts.join("; "))
+                   .arg(moved.size() > size_t(parts.size()) ? QString(" and %1 more").arg(moved.size() - parts.size()) : QString());
   }
   const QJsonObject paths = d.value("paths").toObject();
   {
