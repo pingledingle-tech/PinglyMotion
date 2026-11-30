@@ -928,6 +928,56 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       return Value::key(m_world.gap().rezzed.contains(m_detected[size_t(a[0].i)].key) ? m_world.objectKey() : NULL_KEY);
     }
 
+    // -------------------------------------------- group 4: damage, health, game controller (simulated)
+    case Fn::Damage:
+    {
+      const QString target = a[0].s.toLower();
+      const double amount = double(a[1].f[0]);
+      if (!(amount > 0.0)) return Value();
+      const bool self = target == m_world.objectKey().toLower() || (target == m_world.ownerKey().toLower() && m_world.attachPoint() > 0);
+      if (self) damageEvent(m_world.objectKey(), m_world.objectName(), amount, a[2].i);
+      else if (target == m_world.ownerKey().toLower() || m_world.gap().rezzed.contains(a[0].s))
+      {
+        GapState& gap = m_world.gap();
+        const QString key = target == m_world.ownerKey().toLower() ? m_world.ownerKey() : a[0].s;
+        gap.health[key] = qMax(0.0, gap.health.value(key, 100.0) - amount);
+        if (!m_world.logFull())
+          m_world.log(m_now, QJsonObject{{"type", "damage"}, {"target", key}, {"health", gap.health[key]},
+                                         {"note", "Simulated: only the health changes; that object's scripts get no damage events here."}});
+      }
+      else if (!m_world.logFull())
+        m_world.log(m_now, QJsonObject{{"type", "damage"}, {"target", a[0].s}, {"note", "Simulated: no avatar or object of the sandbox has that key, so nothing was damaged."}});
+      return Value();
+    }
+    case Fn::AdjustDamage:
+    {
+      if (m_damageAdjustable && a[0].i >= 0 && a[0].i < qint32(m_detected.size()))
+        m_detected[size_t(a[0].i)].damage = a[1].f[0];
+      return Value();
+    }
+    case Fn::DetectedDamage:
+    {
+      if (a[0].i < 0 || a[0].i >= qint32(m_detected.size()) || !m_detected[size_t(a[0].i)].damageEvent) return Value::makeList({});
+      const Detected& d = m_detected[size_t(a[0].i)];
+      return Value::makeList({Value::number(d.damage), Value::integer(d.damageType), Value::number(d.originalDamage)});
+    }
+    case Fn::GetHealth:
+    {
+      const QString k = a[0].s.toLower();
+      const bool known = k == m_world.ownerKey().toLower() || k == m_world.objectKey().toLower() || m_world.gap().rezzed.contains(a[0].s);
+      if (!known) return Value::number(0.0f);
+      const QString key = k == m_world.ownerKey().toLower() ? m_world.ownerKey() : (k == m_world.objectKey().toLower() ? m_world.objectKey() : a[0].s);
+      return Value::number(float(m_world.gap().health.value(key, 100.0)));
+    }
+    case Fn::GetGameControlMode: return Value::integer(m_world.gap().gameControl.value(a[0].s).mode);
+    case Fn::GetGameControlModeButtons: return Value::integer(m_world.gap().gameControl.value(a[0].s).buttons);
+    case Fn::GetGameControlModeAxes:
+    {
+      std::vector<Value> out;
+      for (double v : m_world.gap().gameControl.value(a[0].s).axes) out.push_back(Value::number(float(v)));
+      return Value::makeList(out);
+    }
+
     // -------------------------------------------- RSA signatures (rsa.h)
     case Fn::SignRSA: return Value::string(Rsa::sign(a[0].s, a[1].s.toUtf8(), a[2].s));
     case Fn::VerifyRSA: return Value::integer(Rsa::verify(a[0].s, a[1].s.toUtf8(), a[2].s, a[3].s) ? 1 : 0);

@@ -472,8 +472,14 @@ void Interpreter::dispatch(const Event& event)
   const qint64 actionsBefore = m_world.actions();
   m_globalWritten = false;
   m_inEvent = true;
+  m_damageAdjustable = event.name == "on_damage";
   const Flow flow = execBlock(*handler->body);
   m_inEvent = false;
+  if (m_damageAdjustable)
+  {
+    m_damageAdjustable = false;
+    applyDamage(m_detected);
+  }
   if (message && flow != Flow::State && !m_globalWritten && m_world.actions() == actionsBefore)
   {
     ++m_messages.unused;
@@ -1370,6 +1376,59 @@ Value Interpreter::callUser(const Function& f, std::vector<Value>& args)
   if (f.returnType == Type::Void) return Value();
   if (flow == Flow::Return) return coerce(m_returnValue, f.returnType);
   return Value::defaultFor(f.returnType);
+}
+
+} // namespace lsl
+
+namespace lsl
+{
+
+QString Interpreter::damageTarget() const
+{
+  return m_world.attachPoint() > 0 ? m_world.ownerKey() : m_world.objectKey();
+}
+
+void Interpreter::damageEvent(const QString& source, const QString& name, double amount, int type)
+{
+  Detected d;
+  d.key = d.owner = source;
+  d.name = name;
+  d.type = source == m_world.ownerKey() ? 1 : 8;
+  d.damageEvent = true;
+  d.damage = d.originalDamage = float(amount);
+  d.damageType = type;
+  if (handles("on_damage")) queueEvent(Event{"on_damage", {Value::integer(1)}, source, name, {d}});
+  else applyDamage({d});
+}
+
+void Interpreter::applyDamage(const std::vector<Detected>& damage)
+{
+  const QString target = damageTarget();
+  GapState& gap = m_world.gap();
+  const double before = gap.health.value(target, 100.0);
+  double health = before;
+  for (const Detected& d : damage) health -= double(d.damage);
+  health = qBound(0.0, health, 100.0);
+  gap.health[target] = health;
+  if (!m_world.logFull())
+    m_world.log(m_now, QJsonObject{{"type", "damage"}, {"target", target}, {"health", health},
+                                   {"note", "Simulated: the sandbox applies the damage as the lsl-definitions describe it; real Second Life needs a damage-enabled parcel."}});
+  if (handles("final_damage"))
+    queueEvent(Event{"final_damage", {Value::integer(qint32(damage.size()))}, damage.empty() ? QString() : damage[0].key,
+                     damage.empty() ? QString() : damage[0].name, damage});
+  if (before > 0.0 && health <= 0.0 && m_world.attachPoint() > 0) queueEvent(Event{"on_death", {}, QString(), QString()});
+}
+
+void Interpreter::gameControlEvent(const QString& id, int mode, int buttons, const QList<double>& axes, bool deliver)
+{
+  GapState::GameControl& gc = m_world.gap().gameControl[id];
+  gc.mode = mode;
+  gc.buttons = buttons;
+  gc.axes = axes;
+  if (!deliver) return;
+  std::vector<Value> list;
+  for (double v : axes) list.push_back(Value::number(float(v)));
+  queueEvent(Event{"game_control", {Value::key(id), Value::integer(buttons), Value::makeList(list)}, QString(), QString()});
 }
 
 } // namespace lsl

@@ -2025,3 +2025,15 @@ server refuses to talk to an old PinglyMotion.
 - `set_figure` shows the female or male body. It only changes the display; the saved BVH is the same.
 - `play` and `stop` do the same as the Start and Stop buttons under the timeline: `play` plays from the current frame (from the loop-in frame when it is on the last frame), repeating between the loop points while Loop is on (Options > Loop playback, or the Loop switch next to the buttons). To replay from the start, send `set_frame` with frame 1, then `play`.
 - Mirroring (Tools > Mirror) applies to commands too: with it on, posing a left joint also poses the right one.
+
+### Script Lab: `damage` and `game_control` inputs (WP-08, group 4)
+
+Two more `inputs` types for `lsl_run`, raising the events a script cannot get on its own in the sandbox (both are simulated,
+see [LSL_GAP_FUNCTIONS.md](LSL_GAP_FUNCTIONS.md)):
+
+- `damage`: `damage` (a number above 0), `damage_type` (a whole number, default 0 = `DAMAGE_TYPE_GENERIC`); `name`/`id` say who hit. The
+  object takes the damage (an attachment's wearer does): `on_damage(1)` comes first and `llAdjustDamage` can change the amount, then the health
+  falls (`llGetHealth`, 100 at the start, never below 0), `final_damage(1)` follows, and an attachment whose wearer reaches 0 gets `on_death`.
+- `game_control`: `buttons` (the `GAME_CONTROL_BUTTON_*` masks added together), `axes` (six numbers from -1 to 1), `mode` (0 to 4, default 0).
+  Scripts in an attachment or on a seat that someone sits on get `game_control(id, buttons, axes)`; the state is kept for `llGetGameControlMode`,
+  `llGetGameControlModeButtons` and `llGetGameControlModeAxes`.

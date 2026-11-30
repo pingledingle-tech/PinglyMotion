@@ -267,6 +267,11 @@ struct Detected
   int group = 0;                    // llDetectedGroup: 1 when it shares the active group of the sensing object
   int link = 0;
   bool touch = false;               // made by a touch event: llDetectedTouchFace and friends answer with canned values
+  // group 4: a damage event (on_damage, final_damage): llDetectedDamage answers [damage, type, original damage]
+  bool damageEvent = false;
+  float damage = 0.0f;
+  float originalDamage = 0.0f;
+  int damageType = 0;
 };
 
 // Step 9b-9: a canned answer to llHTTPRequest, given in the lsl_run input ("http"). The sandbox never goes on the
@@ -536,6 +541,11 @@ struct GapState
   QMap<QString, QString> rezzed;          // objects this object rezzed, still there: key -> item name (llDerezObject, llDetectedRezzer)
   QMap<QString, int> forcedSits;          // llSitOnLink: avatar -> the link whose sit target was chosen (recorded; the avatar is not moved)
   struct ParcelSale { bool forSale = false; int price = 0; QString agent; bool objects = false; } sale;   // llSetParcelForSale
+
+  // group 4: health (100 until damaged; a missing key is 100) and the game controller state of each avatar
+  QMap<QString, double> health;
+  struct GameControl { int mode = 0; int buttons = 0; QList<double> axes = {0, 0, 0, 0, 0, 0}; };
+  QMap<QString, GameControl> gameControl;
 };
 
 class World

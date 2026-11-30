@@ -61,6 +61,12 @@ class LslGapTest : public QObject
     void rsaSigns();
     void rsaRefuses();
     void rsaVerifies();
+    void damageInput();
+    void damageSelf();
+    void damageNoHandler();
+    void healthOfOthers();
+    void gameControl();
+    void newInputsRefuse();
 
   private:
     static QJsonObject run(const QString& body, const QJsonObject& extra = QJsonObject(), const QString& events = QString());
@@ -728,6 +734,120 @@ void LslGapTest::rsaVerifies()
     say((string)llVerifyRSA("%1", "Hello, Avatar!", "%7", "sha1"));
   )lsl").arg(spki, pkcs1, flat, QString::fromLatin1(sig1024_sha256), noPad, pemText("PUBLIC KEY", k512PubSpki), QString::fromLatin1(sig1024_sha1));
   QCOMPARE(lines(body), QStringList({"1111", "0000", "1000", "00", "1"}));
+}
+
+// ---------------------------------------------------------------- group 4: damage, health, game controller (simulated)
+
+static QStringList sayOf(const QJsonObject& a)
+{
+  if (!a["ok"].toBool())
+  {
+    QString why = a["error"].toString();
+    for (const QJsonValue& e : a["errors"].toArray()) why += " | " + e.toObject()["message"].toString();
+    return QStringList{"NOT OK: " + why};
+  }
+  QStringList out;
+  for (const QJsonValue& v : a["log"].toArray())
+    if (v.toObject()["type"].toString() == "owner_say") out << v.toObject()["text"].toString();
+    else if (v.toObject()["type"].toString() == "error") out << "ERR " + v.toObject()["message"].toString();
+  return out;
+}
+
+static QJsonObject damageIn(double at, double amount, int type = -999)
+{
+  QJsonObject o{{"at", at}, {"type", "damage"}, {"damage", amount}};
+  if (type != -999) o["damage_type"] = type;
+  return o;
+}
+
+void LslGapTest::damageInput()
+{
+  const QString ev = R"lsl(on_damage(integer n) {
+    say("on " + (string)n + " " + llList2CSV(llDetectedDamage(0)));
+    llAdjustDamage(0, 10.0);
+    say("adjusted " + llList2CSV(llDetectedDamage(0)));
+  }
+  final_damage(integer n) {
+    say("final " + (string)n + " " + llList2CSV(llDetectedDamage(0)) + " health " + (string)llGetHealth(llGetKey()));
+  })lsl";
+  const QStringList got = lines("say((string)llGetHealth(llGetKey())); say(\"none \" + llList2CSV(llDetectedDamage(0)));",
+                                QJsonObject{{"inputs", QJsonArray{damageIn(0.1, 30, 5)}}}, ev);
+  QCOMPARE(got, QStringList({"100.000000", "none ",
+                             "on 1 30.000000, 5, 30.000000",
+                             "adjusted 10.000000, 5, 30.000000",
+                             "final 1 10.000000, 5, 30.000000 health 90.000000"}));
+}
+
+void LslGapTest::damageSelf()
+{
+  // llDamage on the object itself comes back as on_damage; damage past 0 stops at 0 (the second one comes from outside later)
+  const QString ev = R"lsl(on_damage(integer n) { say("hit " + llList2CSV(llDetectedDamage(0)) + " by " + (string)llDetectedKey(0)); }
+  final_damage(integer n) { say("health " + (string)llGetHealth(llGetKey())); })lsl";
+  const QStringList got = lines("llDamage(llGetKey(), 25.0, DAMAGE_TYPE_FIRE); llDamage(llGetKey(), 0.0, 0);",
+                                QJsonObject{{"inputs", QJsonArray{damageIn(0.5, 500)}}}, ev);
+  QCOMPARE(got.size(), 4);
+  QVERIFY(got[0].startsWith("hit 25.000000, 5, 25.000000 by c0ffee"));
+  QCOMPARE(got[1], QString("health 75.000000"));
+  QVERIFY(got[2].startsWith("hit 500.000000, 0, 500.000000"));
+  QCOMPARE(got[3], QString("health 0.000000"));
+}
+
+void LslGapTest::damageNoHandler()
+{
+  // a script without on_damage still has the damage applied and gets final_damage
+  const QString ev = R"lsl(final_damage(integer n) { say("final " + (string)n + " " + (string)llGetHealth(llGetKey())); })lsl";
+  QCOMPARE(lines("llDamage(llGetKey(), 40.0, DAMAGE_TYPE_ACID);", QJsonObject(), ev), QStringList({"final 1 60.000000"}));
+}
+
+void LslGapTest::healthOfOthers()
+{
+  QCOMPARE(lines(R"lsl(say((string)llGetHealth(llGetOwner()));
+    say((string)llGetHealth("aaaaaaaa-0000-4000-8000-0000000000ff"));
+    llDamage(llGetOwner(), 20.0, 0);
+    say((string)llGetHealth(llGetOwner()));)lsl"),
+           QStringList({"100.000000", "0.000000", "80.000000"}));
+  const QJsonObject a = run(R"lsl(llDamage("aaaaaaaa-0000-4000-8000-0000000000ff", 5.0, 0);)lsl");
+  QCOMPARE(entries(a, "damage").size(), 1);
+  // an attachment's wearer takes the damage, and on_death comes when the health reaches 0
+  const QString src = R"lsl(default { state_entry() { llOwnerSay((string)llGetHealth(llGetOwner())); llDamage(llGetOwner(), 60.0, 0); }
+    on_damage(integer n) { llOwnerSay("hit"); }
+    final_damage(integer n) { llOwnerSay("health " + (string)llGetHealth(llGetOwner())); }
+    on_death() { llOwnerSay("dead"); } })lsl";
+  const QJsonObject hud = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 1}, {"inputs", QJsonArray{damageIn(0.5, 60)}},
+      {"objects", QJsonArray{QJsonObject{{"name", "worn"}, {"attached", 2}, {"source", src}}}}});
+  QCOMPARE(sayOf(hud), QStringList({"100.000000", "hit", "health 40.000000", "hit", "health 0.000000", "dead"}));
+}
+
+void LslGapTest::gameControl()
+{
+  const QString ev = R"lsl(game_control(key id, integer buttons, list axes) {
+    say("event " + (string)buttons + " " + llList2CSV(axes));
+    say("mode " + (string)llGetGameControlMode(id) + " buttons " + (string)llGetGameControlModeButtons(id) + " axes " + llList2CSV(llGetGameControlModeAxes(id)));
+  })lsl";
+  const QString src = "say(string s) { llOwnerSay(s); }\ndefault { state_entry() { llOwnerSay((string)llGetGameControlMode(llGetOwner())); llOwnerSay(llList2CSV(llGetGameControlModeAxes(llGetOwner()))); }\n" + ev + "}";
+  QJsonObject input{{"at", 0.2}, {"type", "game_control"}, {"mode", 1}, {"buttons", 3}, {"axes", QJsonArray{0.5, -0.5, 0, 0, 1, 0}}};
+  const QJsonObject worn = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 1}, {"inputs", QJsonArray{input}},
+      {"objects", QJsonArray{QJsonObject{{"name", "hud"}, {"attached", 35}, {"source", src}}}}});
+  QCOMPARE(sayOf(worn), QStringList({"0", "0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000", "event 3 0.500000, -0.500000, 0.000000, 0.000000, 1.000000, 0.000000",
+                              "mode 1 buttons 3 axes 0.500000, -0.500000, 0.000000, 0.000000, 1.000000, 0.000000"}));
+  // not worn and nobody sits on it: no event
+  const QJsonObject loose = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 1}, {"inputs", QJsonArray{input}}, {"source", src}});
+  QCOMPARE(sayOf(loose).size(), 2);
+}
+
+void LslGapTest::newInputsRefuse()
+{
+  auto refused = [](const QJsonObject& in) {
+    const QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"source", "default { state_entry() { } }"}, {"seconds", 1}, {"inputs", QJsonArray{in}}});
+    return a["ok"].toBool() ? QString() : a["error"].toString() + a["errors"].toArray().first().toObject()["message"].toString();
+  };
+  QVERIFY(refused(QJsonObject{{"type", "damage"}}).contains("damage"));
+  QVERIFY(refused(QJsonObject{{"type", "damage"}, {"damage", -3}}).contains("above 0"));
+  QVERIFY(refused(QJsonObject{{"type", "chat"}, {"damage", 3}}).contains("only for damage"));
+  QVERIFY(refused(QJsonObject{{"type", "game_control"}}).contains("needs"));
+  QVERIFY(refused(QJsonObject{{"type", "game_control"}, {"axes", QJsonArray{1, 2}}}).contains("six numbers"));
+  QVERIFY(refused(QJsonObject{{"type", "game_control"}, {"buttons", 1}, {"mode", 9}}).contains("mode"));
+  QVERIFY(refused(QJsonObject{{"type", "chat"}, {"axes", QJsonArray{}}}).contains("only for game_control"));
 }
 
 QTEST_GUILESS_MAIN(LslGapTest)

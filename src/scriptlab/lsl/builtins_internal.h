@@ -136,7 +136,8 @@ enum class Fn
   GetLinkSitFlags, SetLinkSitFlags, SitOnLink, MapBeacon, OpenFloater, WorldPosToHUD, GetVisualParams, TargetedEmail,
   SetParcelForSale, GetAttachedListFiltered, ClearExperience, ClearExperiencePermissions, GetExperienceList, SetExperienceKey,
   GetInventoryAcquireTime, GiveAgentInventory, TransferOwnership, GetObjectLinkKey, RezObjectWithParams, DerezObject,
-  DetectedRezzer, SignRSA, VerifyRSA
+  DetectedRezzer, SignRSA, VerifyRSA,
+  Damage, AdjustDamage, DetectedDamage, GetHealth, GetGameControlMode, GetGameControlModeAxes, GetGameControlModeButtons
 };
 
 // indices Start..End of a string or list of this length, as LSL counts them: negative counts

@@ -120,7 +120,7 @@ void LslPureTest::tableHasTheNewNames()
 
 void LslPureTest::supportedCount()
 {
-  QCOMPARE(Builtins::supportedFunctions().size(), 507);
+  QCOMPARE(Builtins::supportedFunctions().size(), 514);
 }
 
 void LslPureTest::rotations()

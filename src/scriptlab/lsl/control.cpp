@@ -343,11 +343,11 @@ namespace
     in.type = o.value("type").toString("chat");
     static const QStringList types = {"chat", "touch", "dialog", "attach", "detach", "changed", "sit", "stand", "control", "money", "http_request", "email", "remote_data",
                                        "collision", "land_collision", "moving", "at_target", "not_at_target", "step", "drop", "experience",
-                                       "relay_release", "relay_ping"};
+                                       "relay_release", "relay_ping", "damage", "game_control"};
     if (!types.contains(in.type))
       return where + "\"type\" must be \"chat\", \"touch\", \"dialog\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", "
                       "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", "
-                      "\"relay_release\" or \"relay_ping\".";
+                      "\"relay_release\", \"relay_ping\", \"damage\" or \"game_control\".";
     if (o.contains("channel") && !wholeNumber(o.value("channel"), -2147483648.0, 2147483647.0, in.channel))
       return where + "\"channel\" must be a whole number.";
     for (const char* field : {"name", "id", "text", "object", "kind", "button"})
@@ -471,6 +471,41 @@ namespace
         return where + "a control input needs \"levels\" (the controls held now) or \"edges\" (the controls that changed), such as \"forward\".";
     }
     else if (o.contains("levels") || o.contains("edges")) return where + "\"levels\" and \"edges\" are only for control.";
+    // group 4: damage (a hit on the object, or on its wearer for an attachment; the sender is name/id) and game_control (a controller)
+    for (const char* field : {"damage", "damage_type"})
+      if (o.contains(field) && in.type != "damage") return where + "\"" + field + "\" is only for damage.";
+    for (const char* field : {"mode", "buttons", "axes"})
+      if (o.contains(field) && in.type != "game_control") return where + "\"" + field + "\" is only for game_control.";
+    if (in.type == "damage")
+    {
+      const double d = o.value("damage").toDouble(std::nan(""));
+      if (!o.value("damage").isDouble() || !std::isfinite(d) || d <= 0.0 || d > 1000000.0)
+        return where + "a damage input needs \"damage\": the amount, a number above 0 (up to 1000000).";
+      in.damage = d;
+      if (o.contains("damage_type") && !wholeNumber(o.value("damage_type"), -1, 1000, in.damageType))
+        return where + "\"damage_type\" must be a whole number such as 5 (DAMAGE_TYPE_FIRE); leave it out for 0 (DAMAGE_TYPE_GENERIC).";
+    }
+    if (in.type == "game_control")
+    {
+      if (o.contains("mode") && !wholeNumber(o.value("mode"), 0, 4, in.mode))
+        return where + "\"mode\" must be a whole number from 0 to 4 (GAME_CONTROL_MODE_AVATAR 0, MOUSELOOK 1, FLYCAM 2, CAPTIVE 3, CURSOR 4).";
+      if (o.contains("buttons") && !wholeNumber(o.value("buttons"), 0, 2147483647.0, in.buttons))
+        return where + "\"buttons\" must be a whole number, the GAME_CONTROL_BUTTON_* masks added together.";
+      in.axes = {0, 0, 0, 0, 0, 0};
+      if (o.contains("axes"))
+      {
+        if (!o.value("axes").isArray() || o.value("axes").toArray().size() != 6)
+          return where + "\"axes\" must be a list of six numbers from -1 to 1 (the canonical controller axes).";
+        const QJsonArray axes = o.value("axes").toArray();
+        for (int i = 0; i < 6; ++i)
+        {
+          const double v = axes[i].toDouble(std::nan(""));
+          if (!axes[i].isDouble() || !std::isfinite(v) || v < -1.0 || v > 1.0) return where + "\"axes\" must be a list of six numbers from -1 to 1.";
+          in.axes[i] = v;
+        }
+      }
+      else if (in.buttons == 0) return where + "a game_control input needs \"buttons\" or \"axes\".";
+    }
     if (o.contains("point"))
     {
       if (in.type != "attach") return where + "\"point\" is only for attach.";
@@ -1355,7 +1390,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     const QJsonArray list = request.value("inputs").toArray();
     if (list.size() > MAX_INPUTS) return fail(QString("At most %1 inputs.").arg(MAX_INPUTS));
     static const QStringList known = {"at", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "change", "levels", "edges",
-                                       "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "key", "value"};
+                                       "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "key", "value", "damage", "damage_type", "mode", "buttons", "axes"};
     for (int i = 0; i < list.size(); ++i)
     {
       const QString where = QString("Input %1: ").arg(i + 1);
@@ -1480,7 +1515,7 @@ QJsonObject event(const QJsonObject& request, Session* session)
 {
   Sandbox* sandbox = session ? session->sandbox() : nullptr;
   static const QStringList known = {"command", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "change", "levels", "edges",
-                                    "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "key", "value"};
+                                    "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "key", "value", "damage", "damage_type", "mode", "buttons", "axes"};
   SandboxInput in;
   const QString problem = readInput(request, known, QString(), in);
   if (!problem.isEmpty())
@@ -1492,7 +1527,7 @@ QJsonObject event(const QJsonObject& request, Session* session)
   }
   if (!request.contains("type"))
     return fail("Missing \"type\": chat, touch, dialog, attach, detach, changed, sit, stand, control, money, http_request, email, remote_data, collision, land_collision, "
-                "moving, at_target, not_at_target, step, drop, experience, relay_release or relay_ping.");
+                "moving, at_target, not_at_target, step, drop, experience, relay_release, relay_ping, damage or game_control.");
   double seconds = DEFAULT_EVENT_SECONDS;
   if (request.contains("seconds"))
   {
