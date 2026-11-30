@@ -1,5 +1,5 @@
 Branch: claude/project-thread-v3ksmc
-Status: active
+Status: done
 Pull request: pending
 Files:
 - src/scriptlab/lsl/**
@@ -18,6 +18,12 @@ Files:
 - docs/packages/WP-08-script-test-cli.md
 - docs/STATUS.md
 - docs/work/claude-project-thread-v3ksmc.md
+- docs/CONTROL.md
+- tests/tst_lslmoney.cpp
+- tests/tst_labwatcher.cpp
+- tests/tst_lslsteps19.cpp
+- tests/tst_lslworld.cpp
+- tests/data/scriptlab/scenarios.json
 
 ## What
 
