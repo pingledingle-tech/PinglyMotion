@@ -6,7 +6,7 @@ It uses the same code as the Script Lab in the program (`src/scriptlab/`): the L
 
 **The sandbox is a simulation, not Second Life.** `run` and `scenario` use a simulated clock and a simulated world. About 450 of Second Life's 526 LSL functions run; the others stop the script with `runtime-unsupported`. A script that passes here can still behave differently in Second Life. Test the final script there too.
 
-Approved by the project owner on 30 November 2026 (parts 1 and 2 of the command-line plan: «1 og 2, bygg på det vi har»). Not part of this: packing the tool into the release zip, a ready GitHub workflow, result labels per source, comparing with Second Life, and running SLua.
+Work package: [WP-08](packages/WP-08-script-test-cli.md) (approved by the project owner on 30 November 2026). Not part of it: running SLua.
 
 ## Build
 
@@ -27,18 +27,19 @@ cmake --build /tmp/build --target pinglyscript
 | `pinglyscript run --test <test.json> ...` | The same with several objects, given in the test file. |
 | `pinglyscript rlv <file> ... [--mode rlva\|rlv] [--strict] [--json]` | Checks RLV lines: a text file with one `@` line per line (`#` and `//` lines are skipped), or the `llOwnerSay("@...")` text of a `.lsl` script. |
 | `pinglyscript scenario <file.rlvtest\|folder> ... [--objects <folder>] [--mode rlva\|rlv] [--json]` | Runs `.rlvtest` scenarios, as `pinglymotion_rlvtest` does ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Tests with pass or fail"). |
+| `pinglyscript capabilities [--json]` | What this build can do: version, commands, codes, lint ids, expect keys, the levels, and how many LSL functions run in the sandbox. |
 | `pinglyscript help` | The short help, which also says that the sandbox is a simulation. |
 
 The file name `-` reads standard input (`check`, `run`, `rlv`). `--mode` picks the RLV dialect: `rlva` (RLVa as in Firestorm, the default) or `rlv` (the RLV specification and Kokua). `--strict` makes warnings fail too.
 
 ## Output
 
-One finding per line, then one last line that starts with `RESULT`:
+One finding per line, then one last line that starts with `RESULT` and ends with the level in brackets (see "How sure an answer is" below):
 
 ```
 bad.lsl:6:21: error compile: Cannot set the integer x to a string.
 bad.lsl:7:9: error compile: There is no function named llFoo.
-RESULT check: FAIL (2 errors, 0 warnings in 1 file)
+RESULT check: FAIL (2 errors, 0 warnings in 1 file) [syntax-checked]
 ```
 
 The form is `<file>:<line>:<column>: <error|warning> <code>: <message>`. A finding about the whole file has no line and column (`missing.lsl: error file: ...`). `run` also prints the simulation note first, one `LOG t=<seconds> <type> key=value ...` line per log entry, an `END` line (time, stopped, state, timer, open listens), `RLV held:` with the restrictions held at the end, and `EXPECT ok expect <n> {...}` for each met expectation.
@@ -61,7 +62,19 @@ Codes:
 
 Exit code: `0` passed, `1` errors or failed expectations, `2` the command line itself was wrong (unknown command or option, missing file name).
 
-With `--json` the answer is one JSON object: `command`, `passed`, the counts and `findings` (each with `file`, `line`, `column`, `severity`, `code`, `message`). `run --json` adds `simulation`, `expects`, `expects_passed` and `answer`, the whole `lsl_run` answer ([CONTROL.md](CONTROL.md)).
+With `--json` the answer is one JSON object: `command`, `level`, `passed`, the counts and `findings` (each with `file`, `line`, `column`, `severity`, `code`, `message`). `run --json` adds `simulation`, `expects`, `expects_passed` and `answer`, the whole `lsl_run` answer ([CONTROL.md](CONTROL.md)).
+
+## How sure an answer is
+
+Every answer says how far it can be trusted, as its level:
+
+| Level | Command | Meaning |
+|---|---|---|
+| `syntax-checked` | `check` (and `run` when the script did not compile) | The compiler rules, built from Linden Lab's LSL definitions ([LSL_DEFINITION_CHECK.md](LSL_DEFINITION_CHECK.md)). |
+| `source-checked` | `rlv` | The RLV table, compared with RLVa's source in Firestorm and with the RLV specification (`tests/tst_rlvsources.cpp`). |
+| `simulated` | `run`, `scenario` | A run in the sandbox. |
+
+A function the sandbox does not run yet is reported as `runtime-unsupported` (a warning, the sandbox's gap). No answer is called live-verified yet: no LSL or RLV answer of this tool has been compared with real Second Life (WP-08, part 5). `capabilities --json` says so with `"live_verified": false`.
 
 ## Test files for `run`
 

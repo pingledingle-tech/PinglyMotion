@@ -33,6 +33,7 @@
 
 #include "scriptlab/labfolder.h"
 #include "scriptlab/labrecipe.h"
+#include "scriptlab/lsl/builtins.h"
 #include "scriptlab/lsl/control.h"
 #include "scriptlab/lsl/lexer.h"
 #include "scriptlab/lsl/lint.h"
@@ -45,6 +46,11 @@ namespace
 {
   const char* const SIMULATION_NOTE =
     "Simulation: a sandbox with a simulated clock, not Second Life. Test the final script in Second Life too.";
+  // How sure an answer is (job 4 of the plan, docs/SCRIPT_CLI.md, "How sure an answer is"). Nothing is
+  // "live-verified" yet: no LSL or RLV answer of this tool has been compared with real Second Life.
+  const char* const LEVEL_SYNTAX = "syntax-checked";   // the compiler rules, from Linden Lab's definitions
+  const char* const LEVEL_SOURCE = "source-checked";   // the RLV table, compared with RLVa's source and the RLV specification
+  const char* const LEVEL_SIMULATED = "simulated";     // a run in the sandbox
   const qint64 MAX_TEST_FILE_BYTES = 1048576;
   const qint64 MAX_RLV_FILE_BYTES = 1048576;
   const int MAX_EXPECTS = 200;
@@ -261,12 +267,12 @@ namespace
     const bool passed = errors == 0 && (!o.strict || warnings == 0);
     if (o.json)
     {
-      printJson(QJsonObject{{"command", "check"}, {"passed", passed}, {"errors", errors}, {"warnings", warnings}, {"files", files}});
+      printJson(QJsonObject{{"command", "check"}, {"level", LEVEL_SYNTAX}, {"passed", passed}, {"errors", errors}, {"warnings", warnings}, {"files", files}});
     }
     else
     {
       for (const Finding& f : all) print(findingLine(f));
-      print(QStringLiteral("RESULT check: %1 (%2, %3 in %4)").arg(passed ? "PASS" : "FAIL", plural(errors, "error"), plural(warnings, "warning"), plural(o.files.size(), "file")));
+      print(QStringLiteral("RESULT check: %1 (%2, %3 in %4) [%5]").arg(passed ? "PASS" : "FAIL", plural(errors, "error"), plural(warnings, "warning"), plural(o.files.size(), "file"), LEVEL_SYNTAX));
     }
     return passed ? 0 : 1;
   }
@@ -362,14 +368,14 @@ namespace
     {
       QJsonArray list;
       for (const Finding& f : all) list.append(findingJson(f));
-      printJson(QJsonObject{{"command", "rlv"}, {"mode", Rlv::modeName(o.mode)}, {"passed", passed}, {"lines", lines}, {"commands", commands},
+      printJson(QJsonObject{{"command", "rlv"}, {"level", LEVEL_SOURCE}, {"mode", Rlv::modeName(o.mode)}, {"passed", passed}, {"lines", lines}, {"commands", commands},
                             {"errors", errors}, {"warnings", warnings}, {"findings", list}});
     }
     else
     {
       for (const Finding& f : all) print(findingLine(f));
-      print(QStringLiteral("RESULT rlv (%1): %2 (%3, %4 in %5)")
-              .arg(Rlv::modeName(o.mode), passed ? "PASS" : "FAIL", plural(errors, "error"), plural(warnings, "warning"), plural(o.files.size(), "file")));
+      print(QStringLiteral("RESULT rlv (%1): %2 (%3, %4 in %5) [%6]")
+              .arg(Rlv::modeName(o.mode), passed ? "PASS" : "FAIL", plural(errors, "error"), plural(warnings, "warning"), plural(o.files.size(), "file"), LEVEL_SOURCE));
     }
     return passed ? 0 : 1;
   }
@@ -643,7 +649,7 @@ namespace
       {
         QJsonArray list;
         for (const Finding& f : findings) list.append(findingJson(f));
-        QJsonObject out{{"command", "run"}, {"passed", passed}, {"simulation", QString::fromLatin1(SIMULATION_NOTE)}, {"findings", list},
+        QJsonObject out{{"command", "run"}, {"level", ran ? LEVEL_SIMULATED : LEVEL_SYNTAX}, {"passed", passed}, {"simulation", QString::fromLatin1(SIMULATION_NOTE)}, {"findings", list},
                         {"expects", expects.size()}, {"expects_passed", passedExpects}};
         if (!answer.isEmpty()) out["answer"] = answer;
         printJson(out);
@@ -651,8 +657,8 @@ namespace
       else
       {
         for (const Finding& f : findings) print(findingLine(f));
-        print(QStringLiteral("RESULT run: %1 (%2 of %3 expectations met, %4)")
-                .arg(passed ? "PASS" : "FAIL").arg(passedExpects).arg(expects.size()).arg(plural(errors, "error")));
+        print(QStringLiteral("RESULT run: %1 (%2 of %3 expectations met, %4) [%5]")
+                .arg(passed ? "PASS" : "FAIL").arg(passedExpects).arg(expects.size()).arg(plural(errors, "error"), ran ? LEVEL_SIMULATED : LEVEL_SYNTAX));
       }
       return passed ? 0 : 1;
     };
@@ -897,7 +903,7 @@ namespace
     {
       QJsonArray list;
       for (const Finding& f : findings) list.append(findingJson(f));
-      printJson(QJsonObject{{"command", "scenario"}, {"passed", passed}, {"simulation", QString::fromLatin1(SIMULATION_NOTE)}, {"scenarios", results}, {"findings", list}});
+      printJson(QJsonObject{{"command", "scenario"}, {"level", LEVEL_SIMULATED}, {"passed", passed}, {"simulation", QString::fromLatin1(SIMULATION_NOTE)}, {"scenarios", results}, {"findings", list}});
     }
     else
     {
@@ -908,9 +914,52 @@ namespace
         print(QStringLiteral("%1 %2").arg(r.value("passed").toBool() ? "PASS" : "FAIL", r.value("file").toString()));
       }
       for (const Finding& f : findings) print(findingLine(f));
-      print(QStringLiteral("RESULT scenario: %1 (%2 of %3 scenarios passed)").arg(passed ? "PASS" : "FAIL").arg(passedCount).arg(files.size()));
+      print(QStringLiteral("RESULT scenario: %1 (%2 of %3 scenarios passed) [%4]").arg(passed ? "PASS" : "FAIL").arg(passedCount).arg(files.size()).arg(LEVEL_SIMULATED));
     }
     return passed ? 0 : 1;
+  }
+
+  // ---- capabilities: what this build can do, for a tool that calls it (job 2 of the plan) ----
+
+  int commandCapabilities(const QStringList& args)
+  {
+    const Options o = readOptions(args, {"--json"});
+    if (!o.error.isEmpty()) return usageError(o.error);
+    if (!o.files.isEmpty()) return usageError(QStringLiteral("capabilities takes no file."));
+    const int total = lsl::Builtins::functionCount();
+    const int running = lsl::Builtins::supportedFunctions().size();
+    const QStringList codes = {"compile", "not-simulated", "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-option", "runtime-error",
+                               "runtime-limit", "runtime-unsupported", "expect-failed", "test-file", "scenario-file",
+                               "scenario-empty", "scenario-not-run", "step-skipped", "file", "run"};
+    QStringList keys = expectKeys();
+    keys.removeAll(QStringLiteral("note"));
+    const QJsonObject answer{
+      {"tool", "pinglyscript"},
+      {"version", QStringLiteral(PINGLYSCRIPT_VERSION)},
+      {"simulation", QString::fromLatin1(SIMULATION_NOTE)},
+      {"commands", QJsonArray{"check", "run", "rlv", "scenario", "capabilities", "help"}},
+      {"codes", QJsonArray::fromStringList(codes)},
+      {"lint_ids", QJsonArray::fromStringList(lsl::Lint::ids())},
+      {"expect_keys", QJsonArray::fromStringList(keys)},
+      {"rlv_modes", QJsonArray{"rlva", "rlv"}},
+      {"levels", QJsonArray{LEVEL_SYNTAX, LEVEL_SOURCE, LEVEL_SIMULATED}},
+      {"live_verified", false},
+      {"lsl_functions", QJsonObject{{"total", total}, {"run_in_sandbox", running}, {"not_yet", total - running}}},
+      {"lsl_events", lsl::Builtins::eventCount()},
+      {"slua", false},
+    };
+    if (o.json) printJson(answer);
+    else
+    {
+      print(QStringLiteral("pinglyscript %1").arg(answer.value("version").toString()));
+      print(QString::fromLatin1(SIMULATION_NOTE));
+      print(QStringLiteral("LSL functions: %1 of %2 run in the sandbox; the others stop a run with runtime-unsupported.").arg(running).arg(total));
+      print(QStringLiteral("Levels: %1 (check), %2 (rlv), %3 (run, scenario). Nothing is verified in Second Life yet.").arg(LEVEL_SYNTAX, LEVEL_SOURCE, LEVEL_SIMULATED));
+      print(QStringLiteral("Codes: ") + codes.join(QStringLiteral(", ")) + QStringLiteral(", and the lint ids: ") + lsl::Lint::ids().join(QStringLiteral(", ")) + QStringLiteral("."));
+      print(QStringLiteral("Expect keys: ") + keys.join(QStringLiteral(", ")) + QStringLiteral("."));
+      print(QStringLiteral("SLua: not run."));
+    }
+    return 0;
   }
 
   int help()
@@ -936,12 +985,16 @@ namespace
       "      or the llOwnerSay(\"@...\") text of a .lsl script. Mode rlva (Firestorm) is the default.\n"
       "  pinglyscript scenario <file.rlvtest|folder> ... [--objects <folder>] [--mode rlva|rlv] [--json]\n"
       "      Runs .rlvtest scenarios against a script folder (docs/SCRIPT_LAB.md).\n"
+      "  pinglyscript capabilities [--json]\n"
+      "      What this build can do: version, codes, expect keys, how many LSL functions run.\n"
       "  pinglyscript help\n"
       "\n"
       "A file name \"-\" reads standard input (check, run, rlv).\n"
       "\n"
       "Output: one finding per line, \"<file>:<line>:<column>: <error|warning> <code>: <message>\",\n"
-      "then a last line \"RESULT <command>: PASS|FAIL (...)\". run also prints LOG, END and EXPECT lines.\n"
+      "then a last line \"RESULT <command>: PASS|FAIL (...) [level]\". run also prints LOG, END and EXPECT lines.\n"
+      "The level says how sure the answer is: syntax-checked (check), source-checked (rlv: the RLVa source and\n"
+      "the RLV specification), simulated (run, scenario). Nothing is verified in Second Life yet.\n"
       "Codes: compile, not-simulated, a lint id (unused-local, unreachable, ...), rlv-syntax, rlv-unknown,\n"
       "rlv-param, rlv-option, runtime-<kind>, expect-failed, test-file, scenario-file, file.\n"
       "With --json the answer is one JSON object with the same findings.\n"
@@ -964,5 +1017,6 @@ int main(int argc, char** argv)
   if (command == QLatin1String("run")) return commandRun(args);
   if (command == QLatin1String("rlv")) return commandRlv(args);
   if (command == QLatin1String("scenario")) return commandScenario(args);
-  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, help.").arg(command.left(40)));
+  if (command == QLatin1String("capabilities")) return commandCapabilities(args);
+  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, capabilities, help.").arg(command.left(40)));
 }

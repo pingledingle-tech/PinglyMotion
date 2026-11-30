@@ -40,21 +40,21 @@ expect("check", ["check", "hud.lsl", "bad.lsl"], 1, [
     "hud.lsl:6:17: warning unused-local: The local variable unused is never used.",
     "bad.lsl:6:21: error compile: Cannot set the integer x to a string.",
     "bad.lsl:7:9: error compile: There is no function named llFoo.",
-    "RESULT check: FAIL (2 errors, 1 warning in 2 files)",
+    "RESULT check: FAIL (2 errors, 1 warning in 2 files) [syntax-checked]",
 ])
 expect("check warnings pass", ["check", "hud.lsl"], 0, [
     "hud.lsl:6:17: warning unused-local: The local variable unused is never used.",
-    "RESULT check: PASS (0 errors, 1 warning in 1 file)",
+    "RESULT check: PASS (0 errors, 1 warning in 1 file) [syntax-checked]",
 ])
 expect("check --strict", ["check", "--strict", "hud.lsl"], 1, [
     "hud.lsl:6:17: warning unused-local: The local variable unused is never used.",
-    "RESULT check: FAIL (0 errors, 1 warning in 1 file)",
+    "RESULT check: FAIL (0 errors, 1 warning in 1 file) [syntax-checked]",
 ])
-expect("check stdin", ["check", "-"], 0, ["RESULT check: PASS (0 errors, 0 warnings in 1 file)"],
+expect("check stdin", ["check", "-"], 0, ["RESULT check: PASS (0 errors, 0 warnings in 1 file) [syntax-checked]"],
        stdin='default { state_entry() { llOwnerSay("hi"); } }\n')
 expect("check missing file", ["check", "missing.lsl"], 1, [
     "missing.lsl: error file: There is no such file, or it cannot be read.",
-    "RESULT check: FAIL (1 error, 0 warnings in 1 file)",
+    "RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]",
 ])
 code, out = run("check", "--json", "hud.lsl", "bad.lsl")
 data = json.loads(out)
@@ -68,21 +68,21 @@ expect("rlv rlva", ["rlv", "lines.txt"], 1, [
     "lines.txt:3:2: error rlv-unknown: @detachh=n: unknown behaviour \"detachh\"",
     "lines.txt:4:4: warning rlv-option: @sendim:notauuid=n: \"notauuid\" is not a key or a distance. Use a key, or metres such as 20 or 5;20.",
     "lines.txt:5:1: error rlv-syntax: RLV text must start with \"@\"",
-    "RESULT rlv (rlva): FAIL (2 errors, 1 warning in 1 file)",
+    "RESULT rlv (rlva): FAIL (2 errors, 1 warning in 1 file) [source-checked]",
 ])
 expect("rlv plain rlv", ["rlv", "--mode", "rlv", "lines.txt"], 1, [
     "lines.txt:3:2: error rlv-unknown: @detachh=n: unknown behaviour \"detachh\"",
     "lines.txt:4:22: error rlv-param: @fly does not take =force",
     "lines.txt:5:1: error rlv-syntax: RLV text must start with \"@\"",
-    "RESULT rlv (rlv): FAIL (3 errors, 0 warnings in 1 file)",
+    "RESULT rlv (rlv): FAIL (3 errors, 0 warnings in 1 file) [source-checked]",
 ])
 expect("rlv in a script", ["rlv", "rlvbad.lsl"], 1, [
     "rlvbad.lsl:5:20: error rlv-unknown: @sendimm=n: sendimm is not an RLV command. Did you mean sendim?",
     "rlvbad.lsl:6:20: error rlv-syntax: @fly=maybe: maybe is not valid. Use n, y or force.",
-    "RESULT rlv (rlva): FAIL (2 errors, 0 warnings in 1 file)",
+    "RESULT rlv (rlva): FAIL (2 errors, 0 warnings in 1 file) [source-checked]",
 ])
-expect("rlv good script", ["rlv", "hud.lsl"], 0, ["RESULT rlv (rlva): PASS (0 errors, 0 warnings in 1 file)"])
-expect("rlv stdin", ["rlv", "-"], 0, ["RESULT rlv (rlva): PASS (0 errors, 0 warnings in 1 file)"], stdin="@detach=n\n@clear\n")
+expect("rlv good script", ["rlv", "hud.lsl"], 0, ["RESULT rlv (rlva): PASS (0 errors, 0 warnings in 1 file) [source-checked]"])
+expect("rlv stdin", ["rlv", "-"], 0, ["RESULT rlv (rlva): PASS (0 errors, 0 warnings in 1 file) [source-checked]"], stdin="@detach=n\n@clear\n")
 code, out = run("rlv", "--json", "lines.txt")
 data = json.loads(out)
 if code != 1 or data["mode"] != "rlva" or data["lines"] != 5 or data["commands"] != 6 or [f["code"] for f in data["findings"]] != ["rlv-unknown", "rlv-option", "rlv-syntax"]:
@@ -100,7 +100,7 @@ out = expect("run with every expect key", ["run", "hud.lsl", "--test", "hud.json
     "EXPECT ok expect 8 {\"no_restriction\":\"detach\"}",
     "EXPECT ok expect 9 {\"listens\":0}",
     "EXPECT ok expect 10 {\"no_errors\":true}",
-    "RESULT run: PASS (10 of 10 expectations met, 0 errors)",
+    "RESULT run: PASS (10 of 10 expectations met, 0 errors) [simulated]",
 ])
 for line in [SIMULATION, "LOG t=0.000 owner_say text=\"Ready\"", "LOG t=2.000 state name=\"free\"",
              "END time=5.000 stopped=false state=free timer=0 listens=0"]:
@@ -113,25 +113,25 @@ expect("run with failing expectations", ["run", "hud.lsl", "--test", "hud_fail.j
     "hud_fail.json: error expect-failed: expect 4 {\"said\":\"Goodbye\"}: no chat line containing \"Goodbye\".",
     "hud_fail.json: error test-file: expect 5 {\"colour\":\"red\"}: unknown key \"colour\". Keys: said, not_said, exact, log, no_log, "
     "state, stopped, timer, listens, restriction, no_restriction, linkset_data, object, dialog_buttons, no_errors, note.",
-    "RESULT run: FAIL (2 of 5 expectations met, 3 errors)",
+    "RESULT run: FAIL (2 of 5 expectations met, 3 errors) [simulated]",
 ])
 expect("run two objects from files", ["run", "--test", "pair.json"], 0, [
     "EXPECT ok expect 1 {\"log\":{\"object\":\"cuffs\",\"text\":\"locked\",\"type\":\"owner_say\"}}",
     "EXPECT ok expect 2 {\"restriction\":\"detach\"}",
-    "RESULT run: PASS (2 of 2 expectations met, 0 errors)",
+    "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
 ])
 expect("run a script that does not compile", ["run", "bad.lsl"], 1, [
     "bad.lsl:6:21: error compile: Cannot set the integer x to a string.",
     "bad.lsl:7:9: error compile: There is no function named llFoo.",
-    "RESULT run: FAIL (0 of 0 expectations met, 2 errors)",
+    "RESULT run: FAIL (0 of 0 expectations met, 2 errors) [syntax-checked]",
 ])
 expect("run a script that breaks a limit", ["run", "loop.lsl", "--seconds", "1"], 1, [
     "loop.lsl:6:28: error runtime-limit: A list grew longer than 4096 entries; the script was stopped.",
-    "RESULT run: FAIL (0 of 0 expectations met, 1 error)",
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [simulated]",
 ])
 expect("run a broken test file", ["run", "hud.lsl", "--test", "broken.json"], 1, [
     "broken.json:6:1: error test-file: Not valid JSON: unterminated array.",
-    "RESULT run: FAIL (0 of 0 expectations met, 1 error)",
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
 ])
 code, out = run("run", "--json", "hud.lsl", "--test", "hud.json")
 data = json.loads(out)
@@ -140,26 +140,28 @@ if code != 0 or not data["passed"] or data["expects"] != 10 or data["expects_pas
     problems.append("run --json: wrong answer (exit %d):\n%s" % (code, out[:2000]))
 
 # ---- scenario (the same .rlvtest files as pinglymotion_rlvtest) ----
+# the tool joins a folder and its files with "/" on every system, so the folder is given with "/" too
+FAILING = "tests/rlvtest/failing"
 code, out = run("scenario", os.path.join(ROOT, "scenarios"), cwd=ROOT)
 if code != 0 or not out.rstrip("\n").splitlines()[-1].startswith("RESULT scenario: PASS") or SIMULATION not in out:
     problems.append("scenario scenarios/: must pass (exit %d):\n%s" % (code, out))
-expect("scenario failing", ["scenario", os.path.join("tests", "rlvtest", "failing")], 1, [
-    "FAIL " + os.path.join("tests", "rlvtest", "failing", "no_expect.rlvtest"),
-    "FAIL " + os.path.join("tests", "rlvtest", "failing", "unknown_fact.rlvtest"),
-    "FAIL " + os.path.join("tests", "rlvtest", "failing", "wrong_state.rlvtest"),
-    os.path.join("tests", "rlvtest", "failing", "no_expect.rlvtest") + ": error scenario-empty: The scenario has no expect line, so it tests nothing.",
-    os.path.join("tests", "rlvtest", "failing", "unknown_fact.rlvtest") + ":3:1: error scenario-file: Line 3: \"blocked:nonsense\" is not an action "
+expect("scenario failing", ["scenario", FAILING], 1, [
+    "FAIL " + FAILING + "/no_expect.rlvtest",
+    "FAIL " + FAILING + "/unknown_fact.rlvtest",
+    "FAIL " + FAILING + "/wrong_state.rlvtest",
+    FAILING + "/no_expect.rlvtest" + ": error scenario-empty: The scenario has no expect line, so it tests nothing.",
+    FAILING + "/unknown_fact.rlvtest" + ":3:1: error scenario-file: Line 3: \"blocked:nonsense\" is not an action "
     "that can be blocked. Some actions: sendim, recvim, sendchat, recvchat, sendchannel, tplm, tploc, tplure ...",
-    os.path.join("tests", "rlvtest", "failing", "wrong_state.rlvtest") + ":4:1: error expect-failed: Line 4: expected blocked:sendim not to be true, "
+    FAILING + "/wrong_state.rlvtest" + ":4:1: error expect-failed: Line 4: expected blocked:sendim not to be true, "
     "but Send instant messages is blocked.",
-    os.path.join("tests", "rlvtest", "failing", "wrong_state.rlvtest") + ":5:1: error expect-failed: Line 5: expected blocked:sendim with \"allowed\", "
+    FAILING + "/wrong_state.rlvtest" + ":5:1: error expect-failed: Line 5: expected blocked:sendim with \"allowed\", "
     "but Send instant messages is blocked.",
-    "RESULT scenario: FAIL (0 of 3 scenarios passed)",
+    "RESULT scenario: FAIL (0 of 3 scenarios passed) [simulated]",
 ], cwd=ROOT)
 
 # ---- the command line itself ----
 expect("no such command", ["bogus"], 2, [
-    "usage error: unknown command \"bogus\". Commands: check, run, rlv, scenario, help.",
+    "usage error: unknown command \"bogus\". Commands: check, run, rlv, scenario, capabilities, help.",
     "Run \"pinglyscript help\" for the commands.",
 ])
 expect("unknown option", ["check", "--nope", "x.lsl"], 2, [
@@ -170,6 +172,14 @@ expect("seconds out of range", ["run", "hud.lsl", "--seconds", "99999"], 2, [
     "usage error: --seconds must be a number from 0 to 3600 (simulated seconds).",
     "Run \"pinglyscript help\" for the commands.",
 ])
+code, out = run("capabilities", "--json")
+data = json.loads(out)
+fn = data["lsl_functions"]
+if code != 0 or data["tool"] != "pinglyscript" or data["live_verified"] or data["slua"] or "not Second Life" not in data["simulation"] \
+        or fn["total"] != fn["run_in_sandbox"] + fn["not_yet"] or fn["run_in_sandbox"] < 400 or "runtime-unsupported" not in data["codes"] \
+        or "said" not in data["expect_keys"] or "note" in data["expect_keys"] or data["levels"] != ["syntax-checked", "source-checked", "simulated"]:
+    problems.append("capabilities --json: wrong answer (exit %d):\n%s" % (code, out))
+
 code, out = run("help")
 if code != 0 or "SIMULATION" not in out or "NOT\nSecond Life" not in out:
     problems.append("help must say clearly that the sandbox is a simulation, not Second Life:\n" + out)

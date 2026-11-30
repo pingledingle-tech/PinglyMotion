@@ -12,6 +12,7 @@ Files:
 - docs/SCRIPT_LAB.md
 - docs/PRODUCT.md
 - docs/packages/WP-07-script-lab-tools.md
+- docs/packages/WP-08-script-test-cli.md
 - docs/STATUS.md
 
 ## What
