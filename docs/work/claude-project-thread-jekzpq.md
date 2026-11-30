@@ -1,6 +1,6 @@
 Branch: claude/project-thread-jekzpq
-Status: active
-Pull request: pending
+Status: done
+Pull request: #640
 Files:
 - src/CMakeLists.txt
 - tests/test_pinglyscript.py
