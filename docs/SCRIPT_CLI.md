@@ -84,7 +84,7 @@ A function the sandbox does not run yet is reported as `runtime-unsupported` (a 
 
 ## Test files for `run`
 
-A test file is one JSON object. It takes every option of the control command `lsl_run` ([CONTROL.md](CONTROL.md)) except `source`: `seconds`, `inputs` (chat, touches, dialog answers, attach, sit ...), `avatars`, `http`, `permissions`, `relay`, `objects` and so on. In `objects` (and in `scripts` inside an object) an entry can give `file`, a `.lsl` file next to the test file, instead of `source`. `note` is free text and is ignored.
+A test file is one JSON object. It takes every option of the control command `lsl_run` ([CONTROL.md](CONTROL.md)) except `source`: `seconds`, `inputs` (chat, touches, dialog answers, text box answers with `textbox`, attach, sit ...), `avatars`, `http`, `permissions`, `relay`, `objects` and so on. In `objects` (and in `scripts` inside an object) an entry can give `file`, a `.lsl` file next to the test file, instead of `source`. `note` is free text and is ignored.
 
 `expect` is a list of expectations, checked once at the end of the run. Each is an object with one or more of these keys (all must be met):
 

@@ -1,11 +1,12 @@
 Branch: claude/project-thread-jekzpq
 Status: done
-Pull request: #640
+Pull request: #643
 Files:
-- src/CMakeLists.txt
-- tests/test_pinglyscript.py
-- docs/SCRIPT_CLI.md
+- src/controlapi.*
+- tests/tst_control.cpp
+- tools/mcp/commands.json
+- docs/CONTROL.md
 
 ## What
 
-F1 of the Script Lab test report (multi-object menus): `pinglyscript.exe` asked for `Qt6Gui.dll`. The QtCore part of the Script Lab core becomes its own static library, so the tool links QtCore only.
+F6 of the Script Lab test report: smaller run answers. `rlv` (true, false or "used") and `log_types` for `lsl_run`, `lsl_event`, `lab_watch` and `lab_result`.
