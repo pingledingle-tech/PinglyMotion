@@ -89,7 +89,7 @@ A test file is one JSON object. It takes every option of the control command `ls
 | `said` | A chat line (owner_say, say, whisper, shout, region_say, region_say_to, instant_message) contains the text (any case). With `"exact": true` it must be the same text. |
 | `not_said` | No chat line contains the text (or is equal to it with `exact`). |
 | `log` | A log entry has every field given: text contains the given text (any case), numbers and true/false are equal, a list holds every given item. For example `{"type": "dialog", "buttons": ["Lock"]}`. |
-| `no_log` | No log entry matches. |
+| `no_log` | No log entry matches. A field name that no log entry can have (a typo) is a `test-file` error in `log` and `no_log`, because it would otherwise pass for nothing. |
 | `state` | The script is in this state at the end (one script only). |
 | `stopped` | `true` or `false`: the script has stopped. |
 | `timer` | The timer interval at the end (one script only). |

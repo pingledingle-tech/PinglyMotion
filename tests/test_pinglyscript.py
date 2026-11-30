@@ -130,6 +130,10 @@ expect("run a script that does not compile", ["run", "bad.lsl"], 1, [
 code, out = run("run", "loop.lsl", "--seconds", "1")
 if code != 1 or " error runtime-limit: " not in out or "RESULT run: FAIL (0 of 0 expectations met, 1 error) [simulated]" not in out:
     problems.append("run a script that breaks a limit: exit %d\n%s" % (code, out[:1000]))
+# a misspelt field in no_log would match nothing and pass for nothing: it is an error instead
+code, out = run("run", "hud.lsl", "--test", "typo_nolog.json")
+if code != 1 or 'error test-file' not in out or 'names the field "buttns"' not in out:
+    problems.append("no_log with a misspelt field must fail: exit %d\n%s" % (code, out[:1000]))
 expect("run a broken test file", ["run", "hud.lsl", "--test", "broken.json"], 1, [
     "broken.json:6:1: error test-file: Not valid JSON: unterminated array.",
     "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
