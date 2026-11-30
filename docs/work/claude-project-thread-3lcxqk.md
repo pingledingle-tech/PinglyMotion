@@ -1,6 +1,6 @@
 Branch: claude/project-thread-3lcxqk
 Status: done
-Pull request: pending
+Pull request: #642
 Files:
 - .github/pull_request_template.md
 - CLAUDE.md
