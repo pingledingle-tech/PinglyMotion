@@ -151,10 +151,11 @@ Value Interpreter::callBuiltinStrings(Fn fn, const QString& name, std::vector<Va
         return Value::string(invalid);
       }
       bool empty = false;
-      const JsonNode* n = jsonFind(root, a[1].list, empty);
+      bool arraySlot = false;
+      const JsonNode* n = jsonFind(root, a[1].list, empty, &arraySlot);
       if (!n) return Value::string(invalid);
       if (empty) return Value::string(QString(JSON_NULL_C));
-      if (!type && n->kind == JsonNode::Empty) return Value::string(invalid);   // an empty slot reads as invalid (rezless, Aditi)
+      if (!type && arraySlot && n->kind == JsonNode::Empty) return Value::string(invalid);   // an empty array slot reads as invalid (rezless, Aditi)
       return Value::string(type ? QString(jsonTypeOf(*n)) : jsonGetText(*n));
     }
     case Fn::JsonSetValue:

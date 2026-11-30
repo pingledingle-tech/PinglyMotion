@@ -556,9 +556,10 @@ inline int jsonFindKey(const JsonNode& object, const QString& key)
 
 // follows the specifiers; nullptr when the path is not there. An empty value on the way ends
 // the walk as null, even when specifiers are left (the wiki's "empty node" rule).
-inline const JsonNode* jsonFind(const JsonNode& root, const std::vector<Value>& specifiers, bool& emptyOnTheWay)
+inline const JsonNode* jsonFind(const JsonNode& root, const std::vector<Value>& specifiers, bool& emptyOnTheWay, bool* arraySlot = nullptr)
 {
   emptyOnTheWay = false;
+  if (arraySlot) *arraySlot = false;
   const JsonNode* n = &root;
   for (const Value& s : specifiers)
   {
@@ -572,17 +573,20 @@ inline const JsonNode* jsonFind(const JsonNode& root, const std::vector<Value>& 
         const qint64 index = s.s.toLongLong(&ok);
         if (!ok || index >= qint64(n->items.size())) return nullptr;
         n = &n->items[size_t(index)];
+        if (arraySlot) *arraySlot = true;
         continue;
       }
       if (n->kind != JsonNode::Object) return nullptr;
       const int i = jsonFindKey(*n, s.s);
       if (i < 0) return nullptr;
       n = &n->items[size_t(i)];
+      if (arraySlot) *arraySlot = false;
     }
     else if (s.type == Type::Integer)
     {
       if (n->kind != JsonNode::Array || s.i < 0 || s.i >= qint32(n->items.size())) return nullptr;
       n = &n->items[size_t(s.i)];
+      if (arraySlot) *arraySlot = true;
     }
     else return nullptr;
   }

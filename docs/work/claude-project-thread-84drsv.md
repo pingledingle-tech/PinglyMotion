@@ -1,5 +1,5 @@
 Branch: claude/project-thread-84drsv
-Status: active
+Status: done
 Pull request: #631
 Files:
 - reference/lsl/rezless.cases
@@ -8,6 +8,7 @@ Files:
 - tools/firestorm/README.md
 - tests/test_rezlesscases.py
 - tests/test_site_licence_notices.py
+- tests/tst_lslpure.cpp
 - tests/pinglyscript/CMakeLists.txt
 - docs/rezless/**
 - src/scriptlab/lsl/ast.cpp
