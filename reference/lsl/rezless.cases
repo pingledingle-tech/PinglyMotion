@@ -1,5 +1,6 @@
 # Measurements from the rezless project that the PinglyMotion sandbox can run (WP-08, part 5).
-# From rezless, not measured by us: https://github.com/i-doll/rezless (MIT, Copyright (c) 2026 Five), commit 710d56e,
+# Measured by the rezless project on the Second Life beta grid (Aditi), not by us, and used with thanks:
+# https://github.com/i-doll/rezless (MIT, Copyright (c) 2026 Five), commit 710d56e,
 # notes in its tests that say "In-world" (the project says it measured them on the Aditi beta grid in Nov 2026). We have
 # not checked them in Second Life. Each line was written by hand from one such note, so a wrong reading is possible.
 # Line: <id> TAB <LSL expression, cast to text> TAB <answer rezless reports, as LSL prints it> TAB <file:line in rezless>

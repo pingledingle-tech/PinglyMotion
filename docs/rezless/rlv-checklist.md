@@ -1,6 +1,6 @@
 # RLV commands: checklist against rezless's list (from rezless, not checked by us)
 
-Source: the RLV/RLVa coverage matrix of the rezless project (<https://github.com/i-doll/rezless>, MIT licence,
+Thank you to the rezless project for this list, which it published openly. Source: the RLV/RLVa coverage matrix of the rezless project (<https://github.com/i-doll/rezless>, MIT licence,
 Copyright (c) 2026 Five, file `docs/rlv-coverage.md`, commit 710d56e). It has 886 command forms for two viewer profiles:
 Kokua RLV 2.09.35.00 (445 forms) and Firestorm RLVa 2.4.2 (441 forms). The "support depth" column of that matrix
 (`enforced`, `state-only`, `unsupported`) is rezless's own statement about its test fixture, not a measurement by us.

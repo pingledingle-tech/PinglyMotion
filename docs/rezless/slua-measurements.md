@@ -1,6 +1,6 @@
 # SLua measurements (taken from rezless, not run by PinglyMotion)
 
-> **From rezless, not measured by us.** The probe answers below come from the rezless project
+> **Measured by the rezless project on Aditi, not by us, and used with thanks.** The probe answers below come from the rezless project
 > (<https://github.com/i-doll/rezless>, MIT licence, Copyright (c) 2026 Five, commit 710d56e, folder `slua-grid`).
 > The project says it ran them on the Second Life beta grid (Aditi, region SLua Tideland, 2026-11-13). We have not
 > checked them in Second Life. The sandbox of PinglyMotion does not run SLua with these rules, and nothing in the

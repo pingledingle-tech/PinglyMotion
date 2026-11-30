@@ -3,7 +3,7 @@
 #   fixed       the sandbox was wrong and is now right (the line goes when it agrees)
 #   deliberate  the sandbox differs on purpose (the reason says why)
 #   unresolved  a difference nobody has fixed or decided yet
-# The answers are rezless's (MIT), not measured by us. All seven open lines are about malformed JSON: rezless reports that
+# The answers were measured by the rezless project (MIT, Copyright (c) 2026 Five, https://github.com/i-doll/rezless) on Aditi, not by us; used with thanks. All seven open lines are about malformed JSON: rezless reports that
 # Second Life reads such text leniently (the text runs to the end of the input, an empty slot is a value), the sandbox
 # reader stops and answers JSON_INVALID. A fix means a new reader for llJson2List, so it is a job of its own.
 json_list_object_no_value unresolved sandbox gives JSON_INVALID for an object member without a value, rezless reads it leniently

@@ -40,6 +40,8 @@ PinglyMotion is an independent project. It is not made, endorsed or supported by
 
 ### rezless measurements
 
+Thank you to the rezless project: its authors measured how Second Life answers on the beta grid (Aditi) and published the results openly under the MIT licence. We use them with thanks.
+
 - Facts about how Second Life answers (the answers of LSL calls, SLua probe answers, and the names of RLV commands), taken from the rezless project, commit 710d56e: `reference/lsl/rezless.cases`, `docs/rezless/slua-measurements.md`, `docs/rezless/rlv-checklist.md`. They are rezless's statements, not measured by PinglyMotion. No rezless code is included.
 - Copyright (c) 2026 Five. Licence: MIT. Text: `licenses/rezless-MIT.txt`. Source: https://github.com/i-doll/rezless.
 

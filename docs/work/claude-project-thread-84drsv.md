@@ -18,6 +18,7 @@ Files:
 - licenses/rezless-MIT.txt
 - CREDITS.md
 - THIRD_PARTY_NOTICES.md
+- README.md
 - docs/packages/WP-08-script-test-cli.md
 - docs/work/claude-project-thread-84drsv.md
 
