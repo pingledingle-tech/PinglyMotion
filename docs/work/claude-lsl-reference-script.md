@@ -1,6 +1,6 @@
 Branch: claude/lsl-reference-script
-Status: active
-Pull request: pending
+Status: done
+Pull request: #630
 Files:
 - tools/firestorm/lsl_questions.lsl
 - tools/firestorm/compare_lsl_chat.py
