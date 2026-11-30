@@ -6,7 +6,17 @@ Kokua RLV 2.09.35.00 (445 forms) and Firestorm RLVa 2.4.2 (441 forms). The "supp
 (`enforced`, `state-only`, `unsupported`) is rezless's own statement about its test fixture, not a measurement by us.
 This page only compares the behaviour **names** with what `pinglyscript rlv` knows (checked 30 Nov 2026 with
 `pinglyscript rlv` on one line `@name=n` per name; an `rlv-unknown` finding means the name is missing). It does not
-compare options, parameters or what a command does. Nothing here is implemented; it is a short list of what is missing.
+compare options, parameters or what a command does.
+
+**Correction, 30 Nov 2026 (WP-08 part 5c).** The Kokua section below counts names that `--mode rlv` does not know. That
+is by design, not a gap: plain RLV mode follows the RLV wiki specification (`docs/DECISIONS.md`, 22 Nov 2026), and 49 of
+the 57 names are in RLVa's own dictionary, so the default mode (`--mode rlva`) knows them and marks them `RLVa only`
+(`tests/tst_rlvsources.cpp` checks this against RLVa's source). Only 8 of the 57 are unknown in both modes: `addoutfitalloverorreplace`,
+`addoutfitallthisoverorreplace`, `addoutfitthisoverorreplace`, `edit_sec`, `touchhud_sec`, `touchworld_sec`, `getcam_zoom`
+and `getcam_zoommax`; RLVa's dictionary does not list them, and the wiki does not either. Whether Kokua
+really runs the 25 names rezless calls `enforced` is not known: rezless says it did not probe Kokua and Kokua's source
+could not be read, so no name was moved into plain RLV mode on rezless's word alone (the decision of 22 Nov 2026 keeps
+this question open for the project owner).
 
 ## Firestorm RLVa (our default, `--mode rlva`)
 

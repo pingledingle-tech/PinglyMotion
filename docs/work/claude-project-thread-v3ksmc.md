@@ -7,6 +7,9 @@ Files:
 - tests/tst_lslgap*.cpp
 - tests/tst_labweight.cpp
 - tests/tst_lslnewfunctions.cpp
+- tests/tst_lsllink.cpp
+- tests/tst_lslpure.cpp
+- docs/LSL_GAP_FUNCTIONS.md
 - tests/CMakeLists.txt
 - reference/lsl/**
 - docs/SCRIPT_LAB.md
