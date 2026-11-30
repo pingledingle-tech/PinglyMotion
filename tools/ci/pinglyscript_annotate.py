@@ -80,9 +80,11 @@ def main(argv):
         env.pop(var, None)
 
     def name_of(path):
-        path = os.path.abspath(path) if os.path.isabs(path) or os.path.exists(path) else path
-        if strip and path.startswith(strip):
-            path = path[len(strip):].lstrip("/")
+        # GitHub wants "/" in a file name, also for a Windows runner
+        path = path.replace("\\", "/")
+        prefix = strip.replace("\\", "/").rstrip("/")
+        if prefix and path.startswith(prefix + "/"):
+            path = path[len(prefix) + 1:]
         return path
 
     scripts, tests = collect(folder)
