@@ -874,7 +874,10 @@ Every log entry has `t` (simulated seconds) and `type`:
 `c0ffee00-0000-4000-8000-000000000002`, `...03` and so on in list order, and the owner's key); `owner_name` needs
 `owner`. `position` is `[x, y, z]` in region metres (x and y 0 to 256, z 0 to 4096; default `[128, 128, 20]`, where the
 owner's avatar stands); `attached` is an attachment point from 1 to 55 (0, the default, means rezzed at `position`). A
-worn object is where the avatar is, and gets `attach` with the owner's key after its `state_entry`. All scripts
+worn object is where the avatar is, and gets `attach` with the owner's key after its `state_entry`. `file` can take the place of `source` (at the top, in `objects` and in `scripts`): the path of a `.lsl` file, whole or relative to
+the watched folder of `lab_watch`, read only inside the folders `lab_watch` may read (the PinglyMotion folder and the folders the
+user added in the AI Assistant window); the `name` then defaults to the file name without `.lsl`. So a world of several objects is built
+from the files on disk, as `pinglyscript run --test` does, instead of pasted text. All scripts
 together are at most 1 048 576 characters (524 288 until 25 November 2026); nothing runs unless every script compiles (the answer then names the
 `object` and lists its `errors`).
 
@@ -891,7 +894,9 @@ together are at most 1 048 576 characters (524 288 until 25 November 2026); noth
   `changed` (see below), `dialog` (`button`: the text of a button of that object's last `llDialog`; the avatar says it on the dialog's
   channel; in the sandbox the object that showed the dialog always hears it, other objects within 20 m of the avatar
   too), `changed` (`change`: what changed; step 9b-2, below), `attach` (`point`, default the object's point or 1) or `detach` (the object is dropped where the avatar stands
-  and gets `attach` with `NULL_KEY`). Chat from an avatar is heard by the objects within `kind`'s range of the avatar
+  and gets `attach` with `NULL_KEY`). `textbox` (`text`: what the avatar types into the object's newest `llTextBox`; it is said on that
+  text box's channel, so a test need not know a channel the script picked with `llFrand`; without `object` it goes to the
+  object whose text box came last; `input` entry with `error` when the object has shown no text box). Chat from an avatar is heard by the objects within `kind`'s range of the avatar
   (`say`, the default, 20 m; `whisper` 10 m; `shout` 100 m). `money`, `http_request` and `email` (second gap list,
   step 4): "Money, web server and mail" below.
 - New functions: `llDialog` (Second Life's checks: a message, at most 12 buttons of at most 24 bytes; an empty list

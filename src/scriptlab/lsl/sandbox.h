@@ -312,6 +312,7 @@ class Sandbox
     {
       ObjectSpec spec;
       QJsonObject dialog;          // the object's newest dialog
+      QJsonObject textBox;         // the object's newest llTextBox (the textbox input answers it; F4 of the Script Lab test report)
       LinksetData data;            // step 9a: belongs to the object, not to a script
       PrimStore prims;             // step 9b-3: the simulated prims and the status flags of the object
       Inventory inventory;         // step 9b-4: the items and the object's scripts
@@ -472,6 +473,7 @@ class Sandbox
     std::vector<SandboxInput> m_inputs;   // sorted by time, stable
     double m_now = 0.0;
     QJsonObject m_lastDialog;
+    int m_lastTextBoxObject = -1;   // the object whose text box came last: the textbox input's default
     std::vector<PendingLoad> m_loads;
     RunOrder m_orderMode = RunOrder::Fixed;
     quint32 m_orderSeed = 0;

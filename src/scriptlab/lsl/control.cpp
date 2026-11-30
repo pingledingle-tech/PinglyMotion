@@ -341,11 +341,11 @@ namespace
     }
     if (o.contains("type") && !o.value("type").isString()) return where + "\"type\" must be text.";
     in.type = o.value("type").toString("chat");
-    static const QStringList types = {"chat", "touch", "dialog", "attach", "detach", "changed", "sit", "stand", "control", "money", "http_request", "email", "remote_data",
+    static const QStringList types = {"chat", "touch", "dialog", "textbox", "attach", "detach", "changed", "sit", "stand", "control", "money", "http_request", "email", "remote_data",
                                        "collision", "land_collision", "moving", "at_target", "not_at_target", "step", "drop", "experience",
                                        "relay_release", "relay_ping", "damage", "game_control"};
     if (!types.contains(in.type))
-      return where + "\"type\" must be \"chat\", \"touch\", \"dialog\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", "
+      return where + "\"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", "
                       "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", "
                       "\"relay_release\", \"relay_ping\", \"damage\" or \"game_control\".";
     if (o.contains("channel") && !wholeNumber(o.value("channel"), -2147483648.0, 2147483647.0, in.channel))
@@ -410,6 +410,8 @@ namespace
       if (in.text.isEmpty()) return where + "a dialog answer needs \"button\": the text of the button pressed.";
     }
     else if (o.contains("button")) return where + "\"button\" is only for a dialog answer.";
+    // F4 of the Script Lab test report: the answer typed into the object's newest llTextBox, without knowing its channel
+    if (in.type == "textbox" && in.text.isEmpty()) return where + "a text box answer needs \"text\": what the avatar types into the object's newest llTextBox.";
     if (o.contains("link"))
     {
       if (in.type != "touch" && in.type != "sit" && in.type != "money" && in.type != "collision")

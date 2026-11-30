@@ -325,6 +325,7 @@ class ControlTest : public QObject
     void scriptLabLiveCommands();
     void aiReadFolders();
     void saveScript();
+    void lslRunFiles();
     // last on purpose: it watches a folder, and a watched folder on Windows can hold a file for a moment
     void labWatchWritesNothing();
 
@@ -4241,6 +4242,76 @@ static QStringList folderSnapshot(const QString& root)
 
 // the Script Lab watch only reads: after watching, rescanning, running and reading the result,
 // the folder holds the same files, byte for byte, with the same times (no file made, changed or removed)
+// F3 of the Script Lab test report: lsl_run reads "file" from the folders lab_watch may read, so a world of
+// several objects is built from the files on disk instead of pasted text
+void ControlTest::lslRunFiles()
+{
+  QTemporaryDir work, other;
+  QVERIFY(work.isValid() && other.isValid());
+  const auto stopWatching = qScopeGuard([this] { m_api->lab().unwatch(); });
+  m_api->setWorkFolder(work.path());
+  m_api->setAiReadFolders({});
+  auto write = [](const QString& path, const QByteArray& text)
+  {
+    QDir().mkpath(QFileInfo(path).path());
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(text);
+  };
+  write(work.filePath("hud/Hud.lsl"), "default { state_entry() { llListen(5, \"\", NULL_KEY, \"\"); llRegionSay(5, \"ping\"); }\n"
+                                      "  listen(integer c, string n, key id, string m) { llOwnerSay(\"hud heard \" + m); } }\n");
+  write(work.filePath("server/Server.lsl"), "default { state_entry() { llListen(5, \"\", NULL_KEY, \"\"); }\n"
+                                            "  listen(integer c, string n, key id, string m) { llOwnerSay(\"server heard \" + m); llRegionSayTo(id, 5, \"pong\"); } }\n");
+  write(other.filePath("Other.lsl"), "default { state_entry() { llOwnerSay(\"other\"); } }\n");
+  auto runWith = [this](const QJsonObject& extra)
+  {
+    QJsonObject request{{"command", "lsl_run"}, {"seconds", 2}};
+    for (auto it = extra.begin(); it != extra.end(); ++it) request[it.key()] = it.value();
+    return m_api->execute(request);
+  };
+  auto said = [](const QJsonObject& answer)
+  {
+    QStringList out;
+    for (const QJsonValue& v : answer["log"].toArray())
+      if (v.toObject()["type"].toString() == "owner_say") out << v.toObject()["object"].toString() + ": " + v.toObject()["text"].toString();
+    return out;
+  };
+
+  // whole paths; the object's name defaults to the file name; the server starts first so it hears the ping
+  QJsonObject answer = runWith(QJsonObject{{"objects", QJsonArray{QJsonObject{{"file", work.filePath("server/Server.lsl")}},
+                                                                  QJsonObject{{"name", "HUD"}, {"file", work.filePath("hud/Hud.lsl")}}}}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(said(answer), QStringList({"Server: server heard ping", "HUD: hud heard pong"}));
+  // relative to the watched folder, also in scripts[]
+  QVERIFY2(m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", work.path()}})["ok"].toBool(), "lab_watch");
+  answer = runWith(QJsonObject{{"objects", QJsonArray{QJsonObject{{"name", "Server"}, {"scripts", QJsonArray{QJsonObject{{"file", "server/Server.lsl"}, {"link", 1}}}}},
+                                                     QJsonObject{{"name", "HUD"}, {"file", "hud/Hud.lsl"}}}}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(said(answer), QStringList({"Server: server heard ping", "HUD: hud heard pong"}));
+  // the top level takes file too
+  answer = runWith(QJsonObject{{"file", "server/Server.lsl"}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+
+  // refused: a folder not on the list, ".." out of it, not .lsl, both file and source, a missing file
+  const QString refused = ControlApi::notAllowedMessage();
+  answer = runWith(QJsonObject{{"objects", QJsonArray{QJsonObject{{"file", other.filePath("Other.lsl")}}}}});
+  QCOMPARE(answer["ok"].toBool(), false);
+  QCOMPARE(answer["error"].toString(), "lsl_run: objects 1: " + other.filePath("Other.lsl") + ": " + refused);
+  QVERIFY(runWith(QJsonObject{{"file", "../" + QFileInfo(other.path()).fileName() + "/Other.lsl"}})["error"].toString().endsWith(refused));
+  QCOMPARE(runWith(QJsonObject{{"file", "server/Server.txt"}})["error"].toString(), QString("lsl_run: server/Server.txt: only .lsl files can be read."));
+  QCOMPARE(runWith(QJsonObject{{"file", "hud/Hud.lsl"}, {"source", "default{}"}})["error"].toString(), QString("lsl_run: give either \"file\" or \"source\", not both."));
+  QCOMPARE(runWith(QJsonObject{{"file", "hud/None.lsl"}})["error"].toString(), QString("lsl_run: hud/None.lsl: there is no such file, or it cannot be read."));
+  // the user added the other folder: now it can be read
+  m_api->setAiReadFolders({other.path()});
+  answer = runWith(QJsonObject{{"file", other.filePath("Other.lsl")}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  m_api->setAiReadFolders({});
+  // without a watched folder a relative path has nothing to be relative to
+  m_api->lab().unwatch();
+  QCOMPARE(runWith(QJsonObject{{"file", "hud/Hud.lsl"}})["error"].toString(),
+           QString("lsl_run: hud/Hud.lsl: a relative path needs a watched folder (lab_watch). Give the whole path instead."));
+}
+
 void ControlTest::labWatchWritesNothing()
 {
   QTemporaryDir dir;

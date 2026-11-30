@@ -964,6 +964,8 @@ void Sandbox::deliver(const SandboxInput& input)
     return;
   }
   int target = input.object.isEmpty() ? 0 : indexOf(input.object);
+  // a text box answer without an object goes to the object whose text box came last
+  if (input.type == "textbox" && input.object.isEmpty() && m_lastTextBoxObject >= 0) target = m_lastTextBoxObject;
   if (m_objects.empty()) return;
   const bool single = m_slots.size() == 1;
   if (input.type == "http_request")
@@ -989,7 +991,7 @@ void Sandbox::deliver(const SandboxInput& input)
     return;
   }
 
-  if (input.type == "touch" || input.type == "attach" || input.type == "detach" || input.type == "dialog" || input.type == "changed" ||
+  if (input.type == "touch" || input.type == "attach" || input.type == "detach" || input.type == "dialog" || input.type == "textbox" || input.type == "changed" ||
       input.type == "sit" || input.type == "stand" || input.type == "control" || input.type == "money" || input.type == "email" || input.type == "remote_data" ||
       input.type == "collision" || input.type == "land_collision" || input.type == "moving" || input.type == "at_target" || input.type == "not_at_target" ||
       input.type == "step" || input.type == "drop" || input.type == "damage" || input.type == "game_control")
@@ -1400,14 +1402,18 @@ void Sandbox::deliver(const SandboxInput& input)
       for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->attachEvent(NULL_KEY);
       return;
     }
-    // dialog: the avatar presses a button; the button text is said on the dialog's channel
-    if (o.dialog.isEmpty())
+    // dialog: the avatar presses a button; the button text is said on the dialog's channel.
+    // textbox: the avatar types text into the object's newest llTextBox; it is said on that channel
+    const bool answersTextBox = input.type == "textbox";
+    const QJsonObject& shown = answersTextBox ? o.textBox : o.dialog;
+    if (shown.isEmpty())
     {
-      entry["error"] = "The object has not shown a dialog, so there is no button to press.";
+      entry["error"] = answersTextBox ? "The object has not shown a text box (llTextBox), so there is nothing to answer."
+                                      : "The object has not shown a dialog, so there is no button to press.";
       m_log.log(t, entry);
       return;
     }
-    const int channel = o.dialog.value("channel").toInt();
+    const int channel = shown.value("channel").toInt();
     const QString button = World::clip(input.text);
     entry["channel"] = channel;
     entry["text"] = button;
@@ -1555,7 +1561,12 @@ void Sandbox::dialog(int from, double time, const QString& avatar, const QString
     for (const QString& b : buttons) list.append(b);
   o.dialog = QJsonObject{{"t", std::round(time * 1000.0) / 1000.0}, {"object", o.spec.name}, {"to", avatar},
                          {"message", World::clip(message)}, {"buttons", list}, {"channel", channel}};
-  if (textBox) o.dialog["text_box"] = true;
+  if (textBox)
+  {
+    o.dialog["text_box"] = true;
+    o.textBox = o.dialog;
+    m_lastTextBoxObject = m_slots[size_t(from)].object;
+  }
   m_lastDialog = o.dialog;
 }
 
