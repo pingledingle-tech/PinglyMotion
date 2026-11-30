@@ -45,3 +45,7 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Restraints before ground sit:** Wear Real Restraint cuffs and choose Kne. Does the AO only sit you down and say so in chat, and does the restraint's own ground sit animation and height play?
 - [ ] **The Kne pose:** Upload `examples/ao/Kne.anim` and `Kne B.anim` from the zip, play each on yourself on the ground. Which one is right, and is it too high or too low (the hover fixes that, not the animation)?
 - [ ] **The crawl walk:** Upload `examples/ao/Crawl walk.anim`, put it in the AO and crawl from Kne. Do the hands and knees look planted while they carry you, or do they slide?
+
+## WP-08 (script questions in Second Life, optional)
+
+- [ ] **LSL questions (WP-08 part 5):** Make a box in Second Life, put a new script in it and paste `tools/firestorm/lsl_questions.lsl`. Touch the box and wait about 5 seconds until nearby chat says `LSLREF|#|done` (one dialog box to you shows up: ignore it). Select the nearby chat text, copy it and give it to your AI. It runs `python3 tools/firestorm/compare_lsl_chat.py <chat file> --pinglyscript <path>` and lists every answer where the sandbox differs from Second Life. About 5 minutes, nothing is sent to anyone, and nothing is blocked until you do it.

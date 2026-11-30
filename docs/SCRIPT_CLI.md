@@ -74,6 +74,8 @@ Every answer says how far it can be trusted, as its level:
 | `source-checked` | `rlv` | The RLV table, compared with RLVa's source in Firestorm and with the RLV specification (`tests/tst_rlvsources.cpp`). |
 | `simulated` | `run`, `scenario` | A run in the sandbox. |
 
+To get the first real answers there is a question script for Second Life, `tools/firestorm/lsl_questions.lsl`, and `tools/firestorm/compare_lsl_chat.py`, which compares the chat it makes with the sandbox ([tools/firestorm/README.md](../tools/firestorm/README.md)); until it has been run in Second Life and the differences are listed in `reference/lsl/known.txt`, nothing is live-verified.
+
 A function the sandbox does not run yet is reported as `runtime-unsupported` (a warning, the sandbox's gap). No answer is called live-verified yet: no LSL or RLV answer of this tool has been compared with real Second Life (WP-08, part 5). `capabilities --json` says so with `"live_verified": false`.
 
 ## Test files for `run`

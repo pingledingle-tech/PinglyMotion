@@ -125,10 +125,11 @@ expect("run a script that does not compile", ["run", "bad.lsl"], 1, [
     "bad.lsl:7:9: error compile: There is no function named llFoo.",
     "RESULT run: FAIL (0 of 0 expectations met, 2 errors) [syntax-checked]",
 ])
-expect("run a script that breaks a limit", ["run", "loop.lsl", "--seconds", "1"], 1, [
-    "loop.lsl:6:28: error runtime-limit: A list grew longer than 4096 entries; the script was stopped.",
-    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [simulated]",
-])
+# Which limit is hit first (list length or real time) depends on how fast the machine is
+# (slower under the sanitizers), so only the code and the result line are checked.
+code, out = run("run", "loop.lsl", "--seconds", "1")
+if code != 1 or " error runtime-limit: " not in out or "RESULT run: FAIL (0 of 0 expectations met, 1 error) [simulated]" not in out:
+    problems.append("run a script that breaks a limit: exit %d\n%s" % (code, out[:1000]))
 expect("run a broken test file", ["run", "hud.lsl", "--test", "broken.json"], 1, [
     "broken.json:6:1: error test-file: Not valid JSON: unterminated array.",
     "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
