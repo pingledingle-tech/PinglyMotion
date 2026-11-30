@@ -1,6 +1,6 @@
 Branch: claude/project-thread-jekzpq
-Status: active
-Pull request: pending
+Status: done
+Pull request: #643
 Files:
 - src/controlapi.*
 - tests/tst_control.cpp
