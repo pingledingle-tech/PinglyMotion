@@ -11,6 +11,7 @@ Reason: The project owner approved WP-07 on 28 Nov 2026 18:00 Oslo: «WP-04 og W
 - [x] Support chains/leashes attached to an external object outside the watched object (former job 35; drawn to an anchor point in front of the figure, the real place of the outside object is not looked up)
 - [x] Keep avatar state consistent between LSL and RLV (found in the external review of 26 Nov; was in no package; `@getsitid` and `@getattach` follow the sandbox while scripts run; `@getoutfit`, `@getgroup`, `@getinv` and `#RLV` stay for later)
 - [ ] Reference answers from Second Life for the LSL interpreter (the RLV part is done: pull request 524, `.rlvref` files, runner `pinglymotion_rlvref`, Firestorm question script in `tools/firestorm/`)
+- [x] Command-line tool `pinglyscript` without a window: check one script, run one script in the sandbox with a JSON test file and expectations, check RLV lines, run `.rlvtest` scenarios; plain answers with file, line and code for an AI ([SCRIPT_CLI.md](../SCRIPT_CLI.md); approved by the project owner on 30 Nov 2026: «1 og 2, bygg på det vi har»; packing it into the release, a ready GitHub workflow, result labels, comparing with Second Life and SLua are not part of it)
 - [x] Check `src/scriptlab/rlvstate.cpp` and `World::clip` count reply length in bytes, not characters, and cut without splitting a character (found in the external review; the limit is 1023 bytes in Aurora, still to confirm in Second Life; pull request 573)
 
 ## Background

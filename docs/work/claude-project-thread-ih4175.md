@@ -1,15 +1,16 @@
 Branch: claude/project-thread-ih4175
-Status: active
-Pull request: pending
+Status: done
+Pull request: #628
 Files:
 - src/cli/**
 - src/CMakeLists.txt
-- tests/CMakeLists.txt
+- CMakeLists.txt
 - tests/test_pinglyscript.py
 - tests/pinglyscript/**
 - docs/SCRIPT_CLI.md
 - docs/DEV.md
 - docs/SCRIPT_LAB.md
+- docs/PRODUCT.md
 - docs/packages/WP-07-script-lab-tools.md
 - docs/STATUS.md
 
