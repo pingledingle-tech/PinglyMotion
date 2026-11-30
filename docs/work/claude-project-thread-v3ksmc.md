@@ -5,6 +5,7 @@ Files:
 - src/scriptlab/lsl/**
 - src/CMakeLists.txt
 - tests/tst_lslgap*.cpp
+- tests/lslgap_rsa_testdata.h
 - tests/tst_labweight.cpp
 - tests/tst_lslnewfunctions.cpp
 - tests/tst_lsllink.cpp

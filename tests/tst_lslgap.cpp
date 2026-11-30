@@ -16,6 +16,7 @@
 #include <QTest>
 
 #include "scriptlab/lsl/builtins.h"
+#include "lslgap_rsa_testdata.h"
 #include "scriptlab/lsl/control.h"
 
 using namespace lsl;
@@ -47,6 +48,19 @@ class LslGapTest : public QObject
     void environmentReplace();
     void agentEnvironment();
     void groundTexture();
+    void group3FunctionsRun();
+    void sitFlags();
+    void sitOnLink();
+    void viewerAndWorld();
+    void worldPosToHud();
+    void parcelForSale();
+    void experienceFunctions();
+    void inventoryFunctions();
+    void rezWithParams();
+    void objectLinkKey();
+    void rsaSigns();
+    void rsaRefuses();
+    void rsaVerifies();
 
   private:
     static QJsonObject run(const QString& body, const QJsonObject& extra = QJsonObject(), const QString& events = QString());
@@ -449,6 +463,271 @@ void LslGapTest::groundTexture()
   QCOMPARE(lines(body, QJsonObject{{"estate", QJsonObject{{"owner", "aaaaaaaa-0000-4000-8000-000000000001"}}}}).first(), QString("-9"));
   QCOMPARE(lines(body, QJsonObject{{"estate", QJsonObject{{"owner", "aaaaaaaa-0000-4000-8000-000000000001"},
                                                           {"managers", QJsonArray{"a2e76fcd-9360-4f6d-a924-000000000001"}}}}}).first(), QString("1"));
+}
+
+void LslGapTest::group3FunctionsRun()
+{
+  for (const char* name : {"llGetLinkSitFlags", "llSetLinkSitFlags", "llSitOnLink", "llMapBeacon", "llOpenFloater", "llWorldPosToHUD",
+                           "llGetVisualParams", "llTargetedEmail", "llSetParcelForSale", "llGetAttachedListFiltered", "llClearExperience",
+                           "llClearExperiencePermissions", "llGetExperienceList", "llSetExperienceKey", "llGetInventoryAcquireTime",
+                           "llGiveAgentInventory", "llTransferOwnership", "llGetObjectLinkKey", "llRezObjectWithParams", "llDerezObject",
+                           "llDetectedRezzer", "llSignRSA", "llVerifyRSA", "llRemoteLoadScript"})
+  {
+    const BuiltinFunction* f = Builtins::function(name);
+    QVERIFY2(f != nullptr, name);
+    QVERIFY2(f->supported, name);
+  }
+}
+
+void LslGapTest::sitFlags()
+{
+  // rezless measured on a lone box: 2 when new, 18 as set, 19 after llSitTarget, 18 after it is cleared, and -1 reads 54 (the four flags a script can set)
+  const QStringList got = lines(R"lsl(
+    say((string)llGetLinkSitFlags(LINK_THIS));
+    llSetLinkSitFlags(LINK_THIS, 18);
+    say((string)llGetLinkSitFlags(LINK_THIS));
+    llSitTarget(<0, 0, 0.4>, ZERO_ROTATION);
+    say((string)llGetLinkSitFlags(LINK_THIS));
+    llSitTarget(ZERO_VECTOR, ZERO_ROTATION);
+    say((string)llGetLinkSitFlags(LINK_THIS));
+    llSetLinkSitFlags(LINK_THIS, -1);
+    say((string)llGetLinkSitFlags(1));
+    say((string)llGetLinkSitFlags(7) + " " + (string)llGetLinkSitFlags(LINK_SET));
+  )lsl");
+  QCOMPARE(got, QStringList({"2", "18", "19", "18", "54", "0 54"}));
+}
+
+void LslGapTest::sitOnLink()
+{
+  const QString ann = "aaaaaaaa-0000-4000-8000-000000000001", bob = "bbbbbbbb-0000-4000-8000-000000000002";
+  const QString body = QString(R"lsl(
+    say((string)llSitOnLink("%1", 1));
+    llSitTarget(<0, 0, 0.4>, ZERO_ROTATION);
+    say((string)llSitOnLink("%1", 1));
+    say((string)llSitOnLink("%2", 1));
+    say((string)llSitOnLink("cccccccc-0000-4000-8000-000000000003", 1));
+    say((string)llSitOnLink("%1", 5));
+  )lsl").arg(ann, bob);
+  const QJsonArray avatars{QJsonObject{{"name", "Ann"}, {"key", ann}}, QJsonObject{{"name", "Bob"}, {"key", bob}}};
+  // SIT_NOT_EXPERIENCE -1 without an experience
+  QCOMPARE(lines(body, QJsonObject{{"avatars", avatars}}), QStringList({"-1", "-1", "-1", "-1", "-1"}));
+  // in an experience Ann allowed: SIT_NO_SIT_TARGET -3 before the target exists, SIT_OK 1, SIT_NO_EXPERIENCE_PERMISSION -2 for Bob,
+  // SIT_INVALID_AGENT -4 for an avatar not here, SIT_INVALID_LINK -5 for a link that is not there
+  QCOMPARE(lines(body, QJsonObject{{"avatars", avatars}, {"experience", QJsonObject{{"members", QJsonArray{ann}}}}}),
+           QStringList({"-3", "1", "-2", "-4", "-5"}));
+}
+
+void LslGapTest::viewerAndWorld()
+{
+  const QJsonObject a = run(R"lsl(
+    llMapBeacon("Sandbox", <1, 2, 3>, [BEACON_MAP, TRUE]);
+    say((string)llOpenFloater("profile", "https://example.com", []));
+    say(llList2CSV(llGetVisualParams(llGetOwner(), [1, 2, "x"])) + " " + llList2CSV(llGetVisualParams("cccccccc-0000-4000-8000-000000000003", [1])));
+    llRemoteLoadScript(llGetKey(), "x", TRUE, 0);
+    llTargetedEmail(TARGETED_EMAIL_OBJECT_OWNER, "hello", "body");
+    say((string)llGetTime());
+    llTargetedEmail(7, "bad", "bad");
+    llGetAttachedListFiltered(llGetOwner(), [FILTER_FLAGS, 1]);
+    say(llList2CSV(llGetAttachedListFiltered("cccccccc-0000-4000-8000-000000000003", [])));
+  )lsl");
+  QVERIFY(a["ok"].toBool());
+  QStringList said;
+  for (const QJsonValue& v : a["log"].toArray())
+    if (v.toObject()["type"].toString() == "owner_say") said << v.toObject()["text"].toString();
+  QCOMPARE(said, QStringList({"0", "0.000000, 0.000000, 0.000000 NOT FOUND", "20.000000", "NOT FOUND"}));
+  const QStringList recorded = entries(a, "recorded_only");
+  QCOMPARE(recorded.size(), 3);
+  QVERIFY(recorded[0].contains("llMapBeacon"));
+  QVERIFY(recorded[1].contains("llOpenFloater"));
+  QVERIFY(recorded[2].contains("llRemoteLoadScript"));
+  QCOMPARE(entries(a, "email_sent").size(), 1);
+  QVERIFY(entries(a, "email_sent")[0].contains(R"("address":"object owner")"));
+  QVERIFY(entries(a, "debug")[0].contains("llTargetedEmail: the target must be"));
+}
+
+void LslGapTest::worldPosToHud()
+{
+  // the sandbox's camera is at <128, 128, 20> looking along +x with a 60 degree field of view on a 16:9 screen
+  const QString ev = R"lsl(run_time_permissions(integer p) {
+    say((string)llWorldPosToHUD(<138, 128, 20>));
+    say((string)llWorldPosToHUD(<138, 133, 25>));
+    say((string)llWorldPosToHUD(<118, 128, 20>));
+  })lsl";
+  QCOMPARE(lines("llRequestPermissions(llGetOwner(), PERMISSION_TRACK_CAMERA);", QJsonObject(), ev),
+           QStringList({"<0.00000, 0.00000, 0.00000>", "<0.00000, -0.24357, 0.43301>", "<0.00000, 0.00000, 0.00000>"}));
+  const QJsonObject a = run(R"lsl(say((string)llWorldPosToHUD(<138, 128, 20>));)lsl");
+  QCOMPARE(entries(a, "debug"), QStringList({R"({"channel":2147483647,"text":"Script trying to track camera but PERMISSION_TRACK_CAMERA permission not set","type":"debug"})"}));
+}
+
+void LslGapTest::parcelForSale()
+{
+  // PARCEL_SALE_OK 0, _NO_PERMISSIONS 2, _INVALID_PRICE 4, _BAD_PARAMS 5
+  const QString ev = R"lsl(run_time_permissions(integer p) {
+    say((string)llSetParcelForSale(TRUE, [PARCEL_SALE_PRICE, 500]));
+    say((string)llSetParcelForSale(TRUE, []));
+    say((string)llSetParcelForSale(TRUE, [PARCEL_SALE_AGENT, "aaaaaaaa-0000-4000-8000-000000000001"]));
+    say((string)llSetParcelForSale(TRUE, [PARCEL_SALE_PRICE, "x"]));
+    say((string)llSetParcelForSale(TRUE, [99, 1]));
+    say((string)llSetParcelForSale(FALSE, []));
+  })lsl";
+  QCOMPARE(lines("say((string)llSetParcelForSale(TRUE, [PARCEL_SALE_PRICE, 500])); llRequestPermissions(llGetOwner(), PERMISSION_PRIVILEGED_LAND_ACCESS);",
+                 QJsonObject(), ev),
+           QStringList({"2", "0", "4", "0", "5", "5", "0"}));
+}
+
+void LslGapTest::experienceFunctions()
+{
+  const QString ann = "aaaaaaaa-0000-4000-8000-000000000001";
+  const QString xp = "e0000000-0000-4000-8000-0000000000e1";
+  const QJsonObject world{{"avatars", QJsonArray{QJsonObject{{"name", "Ann"}, {"key", ann}}}},
+                          {"experience", QJsonObject{{"members", QJsonArray{ann}}}}};
+  const QString body = QString(R"lsl(
+    say(llList2CSV(llGetExperienceList("%1")) + " " + (string)llGetListLength(llGetExperienceList(llGetOwner())));
+    say((string)llSetExperienceKey("%2") + " " + (string)llSetExperienceKey("aaaaaaaa-0000-4000-8000-0000000000ff"));
+    llClearExperience("%1", "aaaaaaaa-0000-4000-8000-0000000000ff");
+    say((string)llGetListLength(llGetExperienceList("%1")));
+    llClearExperience("%1", "%2");
+    say((string)llGetListLength(llGetExperienceList("%1")));
+  )lsl").arg(ann, xp);
+  QCOMPARE(lines(body, world), QStringList({xp + " 0", "0 4", "1", "0"}));
+  QCOMPARE(lines(R"lsl(say((string)llSetExperienceKey("%1")); llClearExperiencePermissions(llGetOwner());)lsl"), QStringList({"5"}));
+  QCOMPARE(lines(QString(R"lsl(llClearExperiencePermissions("%1"); say((string)llGetListLength(llGetExperienceList("%1")));)lsl").arg(ann), world), QStringList({"0"}));
+}
+
+void LslGapTest::inventoryFunctions()
+{
+  const QString ann = "aaaaaaaa-0000-4000-8000-000000000001";
+  const QJsonObject extra{{"avatars", QJsonArray{QJsonObject{{"name", "Ann"}, {"key", ann}}}},
+                          {"inventory", QJsonArray{QJsonObject{{"name", "Card"}, {"type", "notecard"}, {"lines", QJsonArray{"x"}}}}}};
+  const QString body = QString(R"lsl(
+    say(llGetInventoryAcquireTime("Card") + " [" + llGetInventoryAcquireTime("Nope") + "]");
+    say((string)llGiveAgentInventory("%1", "Folder", ["Card"], []));
+    say((string)llGiveAgentInventory("%1", "Folder", ["Card", "Nope"], [TRANSFER_DEST, "Gifts", TRANSFER_FLAGS, 4]));
+    say((string)llGiveAgentInventory("%1", "Folder", ["Nope"], []));
+    say((string)llGiveAgentInventory("%1", "Folder", ["Card"], [TRANSFER_DEST, 5]));
+    say((string)llGiveAgentInventory("cccccccc-0000-4000-8000-000000000003", "Folder", ["Card"], []));
+    say((string)llTransferOwnership("%1", TRANSFER_FLAG_COPY, []) + " " + (string)llTransferOwnership("%1", 1, []) + " "
+        + (string)llTransferOwnership("cccccccc-0000-4000-8000-000000000003", 2, []));
+  )lsl").arg(ann);
+  const QJsonObject a = run(body, extra);
+  QStringList said;
+  for (const QJsonValue& v : a["log"].toArray())
+    if (v.toObject()["type"].toString() == "owner_say") said << v.toObject()["text"].toString();
+  // the last say evaluates its arguments from the right: -2 -1 0 printed in call order
+  QCOMPARE(said, QStringList({"2026-01-01T00:00:00Z []", "0", "0", "-4", "-1", "-2", "0 -1 -2"}));
+  QCOMPARE(entries(a, "debug").size(), 1);
+}
+
+void LslGapTest::rezWithParams()
+{
+  const QJsonObject extra{{"inventory", QJsonArray{QJsonObject{{"name", "Box"}, {"type", "object"}}}}};
+  const QJsonObject a = run(R"lsl(
+    key k = llRezObjectWithParams("Box", [REZ_PARAM, 7, REZ_POS, <1, 0, 0>, TRUE, FALSE, REZ_FLAGS, REZ_FLAG_PHYSICAL, REZ_VEL, <0, 0, 1>, FALSE, FALSE]);
+    say((string)(k != NULL_KEY));
+    say((string)llDerezObject(k, DEREZ_DIE) + " " + (string)llDerezObject(k, DEREZ_DIE) + " " + (string)llDerezObject(NULL_KEY, 0));
+    say((string)(llRezObjectWithParams("Nope", []) == NULL_KEY));
+    say((string)(llRezObjectWithParams("Box", [REZ_POS, <50, 0, 0>, FALSE, FALSE]) == NULL_KEY));
+    say((string)(llRezObjectWithParams("Box", [99, 1]) == NULL_KEY));
+    say((string)(llRezObjectWithParams("Box", [REZ_PARAM, "x"]) == NULL_KEY));
+    key temp = llRezObjectWithParams("Box", []);
+    say((string)llDetectedRezzer(0) + " " + (string)llDerezObject(temp, 9) + " " + (string)llDerezObject(temp, DEREZ_MAKE_TEMP) + " " + (string)llDerezObject(temp, DEREZ_TO_INVENTORY));
+  )lsl", extra);
+  QVERIFY2(a["ok"].toBool(), qPrintable(QJsonDocument(a).toJson()));
+  QStringList said;
+  for (const QJsonValue& v : a["log"].toArray())
+    if (v.toObject()["type"].toString() == "owner_say") said << v.toObject()["text"].toString();
+  QCOMPARE(said, QStringList({"1", "0 1 0", "1", "1", "1", "1", "00000000-0000-0000-0000-000000000000 0 0 1"}));
+}
+
+void LslGapTest::objectLinkKey()
+{
+  const QStringList got = lines(R"lsl(
+    say((string)(llGetObjectLinkKey(llGetKey(), 1) == llGetKey()));
+    say((string)llGetObjectLinkKey(llGetKey(), 2));
+    say((string)llGetObjectLinkKey(NULL_KEY, 1));
+    say((string)llGetObjectLinkKey(llGetOwner(), 1));
+  )lsl");
+  const QString none = "00000000-0000-0000-0000-000000000000";
+  QCOMPARE(got, QStringList({"1", none, none, none}));
+}
+
+static QString pemText(const char* label, const char* body, bool newlines = true)
+{
+  const QString b = QString::fromLatin1(body);
+  QString out = QString("-----BEGIN %1-----").arg(label);
+  out += newlines ? "\n" : "";
+  for (int i = 0; i < b.size(); i += 64) out += b.mid(i, 64) + (newlines ? "\n" : "");
+  out += QString("-----END %1-----").arg(label);
+  out += newlines ? "\n" : "";
+  return out;
+}
+
+void LslGapTest::rsaSigns()
+{
+  using namespace rsadata;
+  // OpenSSL's signatures of "Hello, Avatar!" (PKCS #1 v1.5 has no randomness, so the answers are exactly equal)
+  const QString p8 = pemText("PRIVATE KEY", k1024Pkcs8), p1 = pemText("RSA PRIVATE KEY", k1024Pkcs1), p1flat = pemText("RSA PRIVATE KEY", k1024Pkcs1, false);
+  const QString body = QString(R"lsl(
+    say(string s) { llOwnerSay(s); }
+    check(string pem, string algorithm, string want) { string got = llSignRSA(pem, "Hello, Avatar!", algorithm); say((string)(got == want)); }
+    default { state_entry() {
+    check("%1", "sha256", "%4");
+    check("%2", "sha1", "%5");
+    check("%2", "sha384", "%6");
+    check("%2", "sha512", "%7");
+    check("%3", "sha256", "%4");
+    check("%2", "SHA1", "%5");
+    say((string)llStringLength(llSignRSA("%2", "Hello, Avatar!", "sha224")));
+  }}
+  )lsl").arg(p8, p1, p1flat, QString::fromLatin1(sig1024_sha256), QString::fromLatin1(sig1024_sha1),
+             QString::fromLatin1(sig1024_sha384), QString::fromLatin1(sig1024_sha512));
+  const QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"source", body}, {"seconds", 1}});
+  QStringList got;
+  for (const QJsonValue& v : a["log"].toArray())
+    if (v.toObject()["type"].toString() == "owner_say") got << v.toObject()["text"].toString();
+  QVERIFY2(a["ok"].toBool(), qPrintable(QJsonDocument(a).toJson()));
+  QCOMPARE(got, QStringList({"1", "1", "1", "1", "1", "1", "172"}));
+  // a 512 bit key (64 bytes): 88 characters with sha1 and sha256, nothing for the longer digests (measured by rezless: 88 and "")
+  const QString k512 = pemText("RSA PRIVATE KEY", k512Pkcs1);
+  QCOMPARE(lines(QString(R"lsl(
+    say((string)(llSignRSA("%1", "Hello, Avatar!", "sha1") == "%2") + " " + (string)(llSignRSA("%1", "Hello, Avatar!", "sha256") == "%3"));
+    say("[" + llSignRSA("%1", "Hello, Avatar!", "sha384") + "][" + llSignRSA("%1", "Hello, Avatar!", "sha512") + "]");
+  )lsl").arg(k512, QString::fromLatin1(sig512_sha1), QString::fromLatin1(sig512_sha256))), QStringList({"1 1", "[][]"}));
+}
+
+void LslGapTest::rsaRefuses()
+{
+  using namespace rsadata;
+  const QString key = pemText("RSA PRIVATE KEY", k1024Pkcs1);
+  // not a key, a body without its header, a public key, an EC key, and digests Second Life does not know (rezless measured these as failures)
+  const QStringList got = lines(QString(R"lsl(
+    list bad = ["x", "", "%2", "%3", "%4"];
+    integer i;
+    for (i = 0; i < 5; ++i) say("[" + llSignRSA(llList2String(bad, i), "m", "sha256") + "]");
+    for (i = 0; i < 6; ++i) say("[" + llSignRSA("%1", "m", llList2String(["md5", "", "md5_sha1", "sha3-256", "SHA-256", " sha256"], i)) + "]");
+    say("[" + llSignRSA("%1", "m", "sha512-256") + "][" + llSignRSA("%1", "m", "ripemd160") + "]");
+  )lsl").arg(key, QString::fromLatin1(k1024Pkcs1), pemText("PUBLIC KEY", k1024PubSpki), pemText("PRIVATE KEY", ecPrivate)));
+  QCOMPARE(got, QStringList(11, "[]") + QStringList({"[][]"}));
+}
+
+void LslGapTest::rsaVerifies()
+{
+  using namespace rsadata;
+  const QString spki = pemText("PUBLIC KEY", k1024PubSpki), pkcs1 = pemText("RSA PUBLIC KEY", k1024PubPkcs1), flat = pemText("PUBLIC KEY", k1024PubSpki, false);
+  QString noPad = QString::fromLatin1(sig1024_sha256);
+  noPad.remove('=');
+  const QString body = QString(R"lsl(
+    string s = "%4";
+    say((string)llVerifyRSA("%1", "Hello, Avatar!", s, "sha256") + (string)llVerifyRSA("%2", "Hello, Avatar!", s, "sha256")
+        + (string)llVerifyRSA("%3", "Hello, Avatar!", s, "sha256") + (string)llVerifyRSA("%1", "Hello, Avatar!", s, "SHA256"));
+    say((string)llVerifyRSA("%1", "Hello, Avatar?", s, "sha256") + (string)llVerifyRSA("%1", "Hello, Avatar!", s, "sha1")
+        + (string)llVerifyRSA("%1", "Hello, Avatar!", s, "md5") + (string)llVerifyRSA("%1", "Hello, Avatar!", s, ""));
+    say((string)llVerifyRSA("%1", "Hello, Avatar!", "%5", "sha256") + (string)llVerifyRSA("%1", "Hello, Avatar!", "!" + s, "sha256")
+        + (string)llVerifyRSA("%1", "Hello, Avatar!", llGetSubString(s, 0, 100), "sha256") + (string)llVerifyRSA("%1", "Hello, Avatar!", "", "sha256"));
+    say((string)llVerifyRSA("x", "Hello, Avatar!", s, "sha256") + (string)llVerifyRSA("%6", "Hello, Avatar!", s, "sha256"));
+    say((string)llVerifyRSA("%1", "Hello, Avatar!", "%7", "sha1"));
+  )lsl").arg(spki, pkcs1, flat, QString::fromLatin1(sig1024_sha256), noPad, pemText("PUBLIC KEY", k512PubSpki), QString::fromLatin1(sig1024_sha1));
+  QCOMPARE(lines(body), QStringList({"1111", "0000", "1000", "00", "1"}));
 }
 
 QTEST_GUILESS_MAIN(LslGapTest)

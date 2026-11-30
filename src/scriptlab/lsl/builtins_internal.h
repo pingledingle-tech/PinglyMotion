@@ -131,7 +131,12 @@ enum class Fn
   // group 2: sky, sun, moon, day cycle, environment settings, ground textures
   GetEnvironment, SetEnvironment, ReplaceEnvironment, SetAgentEnvironment, ReplaceAgentEnvironment,
   GetDayLength, GetDayOffset, GetRegionDayLength, GetRegionDayOffset, GetSunRotation, GetMoonRotation, GetMoonDirection,
-  GetRegionSunRotation, GetRegionMoonRotation, GetRegionSunDirection, GetRegionMoonDirection, GetRegionTimeOfDay, SetGroundTexture
+  GetRegionSunRotation, GetRegionMoonRotation, GetRegionSunDirection, GetRegionMoonDirection, GetRegionTimeOfDay, SetGroundTexture,
+  // group 3: sitting, viewer and world, experience, inventory and rezzing, RSA
+  GetLinkSitFlags, SetLinkSitFlags, SitOnLink, MapBeacon, OpenFloater, WorldPosToHUD, GetVisualParams, TargetedEmail,
+  SetParcelForSale, GetAttachedListFiltered, ClearExperience, ClearExperiencePermissions, GetExperienceList, SetExperienceKey,
+  GetInventoryAcquireTime, GiveAgentInventory, TransferOwnership, GetObjectLinkKey, RezObjectWithParams, DerezObject,
+  DetectedRezzer, SignRSA, VerifyRSA
 };
 
 // indices Start..End of a string or list of this length, as LSL counts them: negative counts

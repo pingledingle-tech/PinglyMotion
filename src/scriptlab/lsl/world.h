@@ -126,6 +126,7 @@ struct PrimState
   float sitOffset[3] = {0.0f, 0.0f, 0.0f};
   float sitRotation[4] = {0.0f, 0.0f, 0.0f, 1.0f};
   int physics = 0, phantom = 0, tempOnRez = 0;
+  int sitFlags = 2;                 // llSetLinkSitFlags: SIT_FLAG_ALLOW_UNSIT is on in a new prim (rezless measured 2); bit 1 comes from the sit target
   FaceState faces[FACES];
 };
 
@@ -530,6 +531,11 @@ struct GapState
   EnvLevel regionEnv, parcelEnv;
   QMap<QString, EnvLevel> agentEnv; // per avatar, by llSetAgentEnvironment and llReplaceAgentEnvironment
   QMap<int, QJsonArray> groundTextures;   // llSetGroundTexture: TERRAIN_* -> its values
+
+  // group 3
+  QMap<QString, QString> rezzed;          // objects this object rezzed, still there: key -> item name (llDerezObject, llDetectedRezzer)
+  QMap<QString, int> forcedSits;          // llSitOnLink: avatar -> the link whose sit target was chosen (recorded; the avatar is not moved)
+  struct ParcelSale { bool forSale = false; int price = 0; QString agent; bool objects = false; } sale;   // llSetParcelForSale
 };
 
 class World

@@ -397,6 +397,7 @@ Value Interpreter::callBuiltinObject(Fn fn, const QString& name, std::vector<Val
         return Value();
       }
       const QString id = nextKey();
+      m_world.gap().rezzed.insert(id, item->name);
       entry["result"] = "ok";
       entry["object"] = id;
       if (!m_world.logFull()) m_world.log(m_now, entry);
