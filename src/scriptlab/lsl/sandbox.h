@@ -172,6 +172,12 @@ struct SandboxInput
   // remembered, as the wiki says), set or delete (the store is changed from outside: storeKey, and storeValue for set)
   QString storeKey;
   QString storeValue;
+  // group 4: damage (the amount, DAMAGE_TYPE_*; name/id: who hit) and game_control (mode, button mask, six axes)
+  double damage = 0.0;
+  int damageType = 0;
+  int mode = 0;
+  int buttons = 0;
+  QList<double> axes = {0, 0, 0, 0, 0, 0};
 };
 
 class Sandbox

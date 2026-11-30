@@ -992,7 +992,7 @@ void Sandbox::deliver(const SandboxInput& input)
   if (input.type == "touch" || input.type == "attach" || input.type == "detach" || input.type == "dialog" || input.type == "changed" ||
       input.type == "sit" || input.type == "stand" || input.type == "control" || input.type == "money" || input.type == "email" || input.type == "remote_data" ||
       input.type == "collision" || input.type == "land_collision" || input.type == "moving" || input.type == "at_target" || input.type == "not_at_target" ||
-      input.type == "step" || input.type == "drop")
+      input.type == "step" || input.type == "drop" || input.type == "damage" || input.type == "game_control")
   {
     // a stand input without an object finds the object the avatar sits on
     if (input.type == "stand" && input.object.isEmpty())
@@ -1049,6 +1049,30 @@ void Sandbox::deliver(const SandboxInput& input)
       entry["edges"] = input.edges;
       m_log.log(t, entry);
       for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->controlEvent(key, input.levels, input.edges);
+      return;
+    }
+    if (input.type == "damage")
+    {
+      // group 4: damage hits the object (every script of it that handles on_damage; the first script keeps the health state
+      // for the others); for an attachment the damage hits its wearer
+      entry["id"] = key;
+      entry["damage"] = input.damage;
+      entry["damage_type"] = input.damageType;
+      m_log.log(t, entry);
+      for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->damageEvent(key, name, input.damage, input.damageType);
+      return;
+    }
+    if (input.type == "game_control")
+    {
+      // group 4: only scripts in attachments or seats get game_control (the lsl-definitions); the state is kept for llGetGameControlMode*
+      entry["id"] = key;
+      entry["buttons"] = input.buttons;
+      const bool seated = [&]() { for (const Sitter& s : o.sitters) if (s.key == key) return true; return false; }();
+      const bool worn = o.spec.attached > 0;
+      if (!worn && !seated) entry["note"] = "Not an attachment and nobody sits on it: the lsl-definitions say it gets no game_control; the state is kept.";
+      m_log.log(t, entry);
+      for (int i = 0; i < o.slotCount; ++i)
+        m_slots[size_t(o.firstSlot + i)].interp->gameControlEvent(key, input.mode, input.buttons, input.axes, worn || seated);
       return;
     }
     if (input.type == "drop")

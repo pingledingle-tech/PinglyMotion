@@ -65,3 +65,19 @@ the function records what it was asked and answers the most common case.
 | `llGiveAgentInventory`, `llTransferOwnership` | recorded only; ownership does not change | simulated (known gap) |
 | `llGetObjectLinkKey`, `llRezObjectWithParams`, `llDerezObject`, `llDetectedRezzer` | rez parameters are applied in the order given; a rezzed object knows its rezzer | simulated |
 | `llSignRSA`, `llVerifyRSA` | real RSA (own big-integer code, PKCS#1 v1.5); algorithms sha1, sha224, sha256, sha384, sha512; PKCS#8 and PKCS#1 keys; a 512-bit key gives 88 characters for sha1/sha256 and an empty string for longer digests | rezless measured. The test keys are throwaway keys made for the tests |
+
+## Group 4: damage, health, game controller (7)
+
+There is no combat model and no controller. The sandbox keeps a health number (100 at the start, never below 0) per avatar and object and raises
+the events from the `damage` and `game_control` inputs ([CONTROL.md](CONTROL.md)). Nothing here was measured in Second Life, so every row is simulated;
+the order of the events follows the `lsl-definitions` text. Real Second Life also needs a damage-enabled parcel; the sandbox assumes it is.
+
+| Function | What the sandbox does | Basis |
+|---|---|---|
+| `llDamage` | on this object (or on its wearer for an attachment): `on_damage(1)`, then the health falls, then `final_damage(1)`; a rezzed object or the owner avatar only loses health (their scripts get no event here); an unknown key or an amount of 0 or less does nothing | simulated |
+| `llAdjustDamage` | changes the amount of the event given by index, only inside `on_damage` | simulated |
+| `llDetectedDamage` | `[current damage, damage type, original damage]` inside `on_damage` and `final_damage`, `[]` elsewhere | simulated (the list order follows the tooltip) |
+| `llGetHealth` | 100.0 until damaged for the owner, this object and objects it rezzed; 0.0 for any other key | simulated |
+| `llGetGameControlMode`, `llGetGameControlModeButtons`, `llGetGameControlModeAxes` | the state of the last `game_control` input; 0, 0 and six zeros before any | simulated |
+
+Known gaps: damage for a script in another object, respawn after `on_death`, objects dying at health 0, and a damage-disabled parcel.

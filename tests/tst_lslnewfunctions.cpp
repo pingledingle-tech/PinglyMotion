@@ -79,8 +79,8 @@ void LslNewFunctionsTest::allLiveFunctionsAreKnown()
     QVERIFY2(f != nullptr, name);
     QVERIFY2(f->supported, name);
   }
-  // known, still not run (pathfinding, combat, environment, game controller): the checker accepts them
-  for (const char* name : {"llNavigateTo", "llDamage", "llGetGameControlMode"})
+  // known, still not run (pathfinding): the checker accepts them
+  for (const char* name : {"llNavigateTo", "llWanderWithin"})
   {
     const BuiltinFunction* f = Builtins::function(name);
     QVERIFY2(f != nullptr, name);
