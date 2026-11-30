@@ -120,6 +120,19 @@ Example (`tests/pinglyscript/hud.json`):
 
 Two objects from files (`tests/pinglyscript/pair.json`): `pinglyscript run --test pair.json`.
 
+## In the download
+
+The Windows zip of every pull request and of every release holds `pinglyscript.exe` next to `PinglyMotion.exe` (it uses the same Qt files, so it runs from that folder; the release's SHA-256 sums and signature cover the whole zip). The AppImage has only the program: build the tool from source on Linux (see Build above). Run `pinglyscript capabilities --json` to see the version and what this build can do.
+
+## On GitHub
+
+The shared workflow `.github/workflows/rlv-scenarios.yml` (the one the template in `rlv-tools-template/` calls, [RLV_TOOLS_REPO.md](RLV_TOOLS_REPO.md)) also builds `pinglyscript` and runs `tools/ci/pinglyscript_annotate.py` on the folder:
+
+- every `*.lsl` file goes through `pinglyscript check`: a compile error fails the run, lint warnings are only shown;
+- every `*.pinglytest.json` file runs as the test of the script next to it (`hud.lsl` and `hud.pinglytest.json`), or with its own `objects` (see "Test files for `run`"), and a failed expectation fails the run.
+
+Findings show up as GitHub annotations on the right line of the pull request (`::error file=...,line=...,col=...`). The job has read-only permission, a time limit and no secrets; the scripts run in the sandbox, which never goes on the network. Run the same thing by hand: `python3 tools/ci/pinglyscript_annotate.py <pinglyscript> <folder> [--strict]` (`--strict` makes warnings fail too). A pass is a result in the sandbox, never a result in Second Life.
+
 ## How an AI uses it
 
 1. Write the script to a file.

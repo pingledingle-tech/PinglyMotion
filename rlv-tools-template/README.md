@@ -64,6 +64,10 @@ The options are in `docs/CONTROL.md`. Look under "The built-in RLV relay (job 23
 
 You can also start the run by hand. Choose the run in Actions. Press Run workflow.
 
+### Checking the scripts themselves
+
+The same workflow also checks every `.lsl` file with `pinglyscript check` (a compile error fails the run, warnings are shown on the line) and runs every `*.pinglytest.json` file: next to `hud.lsl`, a file `hud.pinglytest.json` is the test of that script (inputs and an `expect` list, see docs/SCRIPT_CLI.md in the PinglyMotion repository). Like the scenarios, this is a sandbox result, never a result in Second Life.
+
 ## Rules
 
 - No real account, no password, no key, no money. A test never needs one.

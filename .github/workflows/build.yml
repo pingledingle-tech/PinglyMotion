@@ -202,6 +202,8 @@ jobs:
           export PATH="$IQTA_TOOLS/mingw1310_64/bin:$PATH"
           mkdir -p dist
           cp build/src/PinglyMotion.exe dist/
+          # the command-line tool for scripts, next to the program (docs/SCRIPT_CLI.md); it uses the same Qt DLLs
+          cp build/src/pinglyscript.exe dist/
           cp -r bin/data dist/data
           cp bin/NEWS dist/
           # ONE folder examples/ next to the program holds every file the project owner may open: no

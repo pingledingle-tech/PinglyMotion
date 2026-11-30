@@ -1,8 +1,10 @@
 # The command-line tool pinglyscript (docs/SCRIPT_CLI.md): tests/test_pinglyscript.py runs check, run (with the
-# test files here), rlv and scenario and compares the exact lines and exit codes. Skipped without Python 3.
+# test files here), rlv and scenario and compares the exact lines and exit codes. pinglyscript_annotate runs the GitHub
+# annotation helper (tools/ci/pinglyscript_annotate.py) on copies of the same files. Skipped without Python 3.
 FIND_PACKAGE (Python3 COMPONENTS Interpreter QUIET)
 IF (Python3_Interpreter_FOUND)
   ADD_TEST (NAME pinglyscript COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_pinglyscript.py $<TARGET_FILE:pinglyscript>)
+  ADD_TEST (NAME pinglyscript_annotate COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_pinglyscript_annotate.py $<TARGET_FILE:pinglyscript>)
   # the LSL questions for Second Life and their comparison with the sandbox (WP-08, part 5)
   ADD_TEST (NAME lslref COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_lslref.py $<TARGET_FILE:pinglyscript>)
 ENDIF ()
