@@ -189,6 +189,18 @@ code, out = run("help")
 if code != 0 or "SIMULATION" not in out or "NOT\nSecond Life" not in out:
     problems.append("help must say clearly that the sandbox is a simulation, not Second Life:\n" + out)
 
+# a console tool: it loads QtCore and nothing of Qt's window parts (F1 of the Script Lab test report: the .exe
+# stopped with "Qt6Gui.dll was not found"). objdump lists NEEDED (Linux) or "DLL Name" (Windows); skipped without it.
+try:
+    dump = subprocess.run(["objdump", "-p", TOOL], capture_output=True, text=True, timeout=60).stdout
+except (OSError, subprocess.SubprocessError):
+    dump = ""
+if dump:
+    loaded = [l.split()[-1] for l in dump.splitlines() if l.strip().startswith(("NEEDED", "DLL Name:"))]
+    window_parts = [n for n in loaded if any(q in n for q in ("Qt6Gui", "Qt6Widgets", "Qt6OpenGL", "Qt6Network"))]
+    if not any("Qt6Core" in n for n in loaded) or window_parts:
+        problems.append("pinglyscript must load QtCore only, not: %s (all: %s)" % (", ".join(window_parts), ", ".join(loaded)))
+
 if problems:
     print("\n\n".join(problems))
     sys.exit(1)
