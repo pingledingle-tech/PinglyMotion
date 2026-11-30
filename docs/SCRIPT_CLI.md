@@ -18,6 +18,10 @@ cmake --build /tmp/build --target pinglyscript
 /tmp/build/src/pinglyscript help
 ```
 
+## Linux
+
+Every pull-request run of `build.yml` also makes the artifact `pinglyscript-linux`: a folder with the program, its libraries and a start script, `./pinglyscript help`. It needs no window and no installed Qt, only the C library of the machine. For an AI that works on Linux (the Windows `.exe` does not run there). It is not in the release yet.
+
 ## Commands
 
 | Command | What it does |
