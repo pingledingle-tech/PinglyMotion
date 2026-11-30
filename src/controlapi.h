@@ -219,6 +219,10 @@ class ControlApi
     // save_script: the path made safe (relative, no "..", no hidden or reserved names, at most
     // LabWatcher::MAX_DEPTH folders, ending in .lsl); an error when it is refused
     static PathResult cleanScriptPath(const QString& path);
+    // lsl_run (F3 of the Script Lab test report): "file" in place of "source" (top level, objects[] and
+    // objects[].scripts[]) is read from disk: a whole path, or a path relative to the watched folder, inside
+    // the folders lab_watch may read; empty when fine, else why not
+    QString loadRunFiles(QJsonObject& request);
 
     JointResult findJoint(const QString& name);
     QStringList jointNames();

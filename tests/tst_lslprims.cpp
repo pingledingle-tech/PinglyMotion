@@ -39,6 +39,7 @@ class LslPrimsTest : public QObject
     void statusFlags();
     void sitText();
     void textBox();
+    void textBoxInput();
     void lindenDollars();
     void recordOnlyStubs();
     void checkerHasNoWarnings();
@@ -355,6 +356,37 @@ void LslPrimsTest::textBox()
   QCOMPARE(entries(a, "input").size(), 1);
   QCOMPARE(QJsonDocument::fromJson(entries(a, "input")[0].toUtf8()).object()["text"].toString(), QString("free text"));
   QCOMPARE(QJsonDocument::fromJson(entries(a, "input")[0].toUtf8()).object()["channel"].toInt(), 12);
+}
+
+void LslPrimsTest::textBoxInput()
+{
+  // F4 of the Script Lab test report: the textbox input answers the newest llTextBox without knowing its random channel,
+  // also when an llDialog came after it, and in lsl_run's inputs as well as in lsl_event
+  const QString source = R"lsl(
+    integer menu; integer box;
+    default {
+      state_entry() { menu = -100000 - (integer)llFrand(900000.0); box = menu - 1; llListen(menu, "", NULL_KEY, ""); llListen(box, "", NULL_KEY, ""); }
+      touch_start(integer n) { llTextBox(llDetectedKey(0), "Name?", box); llDialog(llDetectedKey(0), "Pick", ["A", "B"], menu); }
+      listen(integer c, string n, key id, string m) { if (c == box) llOwnerSay("name " + m); else llOwnerSay("button " + m); } }
+  )lsl";
+  RlvState rlv;
+  Session session;
+  const QJsonArray inputs{QJsonObject{{"at", 0.5}, {"type", "touch"}}, QJsonObject{{"at", 1}, {"type", "textbox"}, {"text", "tester"}},
+                          QJsonObject{{"at", 1.5}, {"type", "dialog"}, {"button", "B"}}};
+  QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 2}, {"source", source}, {"inputs", inputs}}, &rlv, &session);
+  QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
+  QCOMPARE(said(a), QStringList({"name tester", "button B"}));
+  a = Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "textbox"}, {"text", "again"}, {"seconds", 1}}, &session);
+  QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
+  QCOMPARE(said(a), QStringList({"name again"}));
+  // without text, and before any text box
+  a = Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "textbox"}, {"seconds", 1}}, &session);
+  QVERIFY(!a["ok"].toBool());
+  QVERIFY2(a["error"].toString().contains("needs \"text\""), qPrintable(a["error"].toString()));
+  a = run("llSetText(\"\", <1,1,1>, 1.0);", 2, QJsonObject{{"inputs", QJsonArray{QJsonObject{{"at", 1}, {"type", "textbox"}, {"text", "x"}}}}});
+  QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
+  QVERIFY2(QString::fromUtf8(QJsonDocument(a["log"].toArray()).toJson(QJsonDocument::Compact)).contains("has not shown a text box"),
+           qPrintable(QJsonDocument(a["log"].toArray()).toJson(QJsonDocument::Compact)));
 }
 
 void LslPrimsTest::lindenDollars()
