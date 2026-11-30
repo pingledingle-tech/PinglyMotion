@@ -20,9 +20,9 @@
 
 ## Charter principles followed
 
-<!-- Required for every visible change; a visible pull request without it is not merged.
+<!-- Only for a visible change; a visible pull request without it is not merged.
      Name the ids from docs/DESIGN_CHARTER.md and one line each on how, for example:
      P1: colours and radius from docs/DESIGN_SYSTEM.md; P6: disabled with the reason "Open an animation first".
-     Write "Not visible" when nothing changes on screen. -->
+     When nothing changes on screen, delete this whole section (heading and line). -->
 
 Charter principles followed: 
