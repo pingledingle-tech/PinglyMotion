@@ -265,7 +265,7 @@ void LabWeightTest::canRunReports()
   QTemporaryDir dir;
   const QString top = dir.filePath("Odd");
   QVERIFY(writeFile(top + "/camera.lsl", "default { state_entry() { llSetCameraParams([]); llHTTPRequest(\"https://example.com\", [], \"\"); } }\n"));
-  QVERIFY(writeFile(top + "/sky.lsl", "default { state_entry() { llOwnerSay(\"before\"); llGetEnvironment(ZERO_VECTOR, []); } }\n"));
+  QVERIFY(writeFile(top + "/sky.lsl", "default { state_entry() { llOwnerSay(\"before\"); llNavigateTo(ZERO_VECTOR, []); } }\n"));
   QVERIFY(writeFile(top + "/plain.lsl", "default { state_entry() { llOwnerSay(\"hi\"); } }\n"));
   QVERIFY(writeFile(top + "/gone.lsl", "default { state_entry() { llRemoveInventory(llGetScriptName()); } }\n"));
   const LabFolder::Linkset ls = LabFolder::open(top);
@@ -281,8 +281,8 @@ void LabWeightTest::canRunReports()
       "It removed itself from the object, as it does in Second Life. | ",
     "plain | Odd | Runs here. | 1 of the 1 built-in functions it calls run here. / It handled these events: state_entry. | ",
     "sky | Odd | Stops here. | 1 of the 2 built-in functions it calls run here. / It handled these events: state_entry. | "
-      "Not in the sandbox yet: llGetEnvironment. The script stops if it calls one. / "
-      "It stopped: llGetEnvironment is not supported yet in the Script Lab sandbox, so the script was stopped here."}));
+      "Not in the sandbox yet: llNavigateTo. The script stops if it calls one. / "
+      "It stopped: llNavigateTo is not supported yet in the Script Lab sandbox, so the script was stopped here."}));
   const QJsonObject json = LabImprove::toJson({}, LabImprove::canRun(ls, answer));
   QCOMPARE(json.value("can_run").toArray().at(3).toObject().value("verdict").toString(), QString("stops"));
   QCOMPARE(json.value("can_run").toArray().at(0).toObject().value("verdict").toString(), QString("runs_with_notes"));

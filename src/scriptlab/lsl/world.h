@@ -516,6 +516,20 @@ struct EstateState
 struct GapState
 {
   QSet<QString> cachedNotecards;    // notecards an asynchronous read has put in the region cache (names of inventory items)
+
+  // group 2, sky: what llSetEnvironment, llReplaceEnvironment and the agent versions changed. Parameter values are kept as JSON
+  // (a vector or rotation is an array of numbers) in the order the parameter gives them; the type of each comes from the table
+  // in builtins_gap.cpp.
+  struct EnvLevel
+  {
+    QMap<int, QJsonArray> params;   // SKY_* and WATER_* parameter -> its values
+    int dayLength = -1;             // seconds of the day cycle, -1: not changed
+    int dayOffset = -1;
+    QString replacement;            // the environment (asset key) llReplaceEnvironment put on the level
+  };
+  EnvLevel regionEnv, parcelEnv;
+  QMap<QString, EnvLevel> agentEnv; // per avatar, by llSetAgentEnvironment and llReplaceAgentEnvironment
+  QMap<int, QJsonArray> groundTextures;   // llSetGroundTexture: TERRAIN_* -> its values
 };
 
 class World

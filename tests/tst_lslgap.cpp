@@ -37,6 +37,16 @@ class LslGapTest : public QObject
     void countFound();
     void linkSoundIsRecorded();
     void renderMaterials();
+    void group2FunctionsRun();
+    void sunAndMoonFollowTheClock();
+    void sunMatchesTheOlderFunction();
+    void dayCycleReads();
+    void environmentReadsAndSets();
+    void environmentRuleErrors();
+    void environmentLevels();
+    void environmentReplace();
+    void agentEnvironment();
+    void groundTexture();
 
   private:
     static QJsonObject run(const QString& body, const QJsonObject& extra = QJsonObject(), const QString& events = QString());
@@ -277,6 +287,168 @@ void LslGapTest::renderMaterials()
   QCOMPARE(got, QStringList({none + " 0", "Brick 1 0", "1 " + none, "bbbbbbbb-0000-4000-8000-000000000002", none + " 0", none + " 0", none}));
   const QJsonObject a = run(R"lsl(llSetRenderMaterial("no such thing", 0);)lsl", extra);
   QCOMPARE(entries(a, "debug"), QStringList({R"({"channel":2147483647,"text":"llSetRenderMaterial: the material 'no such thing' is not in the inventory and not a key.","type":"debug"})"}));
+}
+
+void LslGapTest::group2FunctionsRun()
+{
+  for (const char* name : {"llGetEnvironment", "llSetEnvironment", "llReplaceEnvironment", "llSetAgentEnvironment",
+                           "llReplaceAgentEnvironment", "llGetDayLength", "llGetDayOffset", "llGetRegionDayLength",
+                           "llGetRegionDayOffset", "llGetSunRotation", "llGetMoonRotation", "llGetMoonDirection",
+                           "llGetRegionSunRotation", "llGetRegionMoonRotation", "llGetRegionSunDirection",
+                           "llGetRegionMoonDirection", "llGetRegionTimeOfDay", "llSetGroundTexture"})
+  {
+    const BuiltinFunction* f = Builtins::function(name);
+    QVERIFY2(f != nullptr, name);
+    QVERIFY2(f->supported, name);
+  }
+}
+
+void LslGapTest::sunAndMoonFollowTheClock()
+{
+  // the sandbox's day starts at noon: the sun straight up, the moon straight down. Second Life's sun direction is the sun
+  // rotation applied to <-1, 0, 0> (rezless measured <0, 0.31095, 0, 0.95043> -> <-0.80662, 0, 0.59108>)
+  const QStringList got = lines(R"lsl(
+    say((string)llGetRegionTimeOfDay());
+    say((string)llGetSunRotation() + " " + (string)llGetRegionSunRotation());
+    say((string)llGetRegionSunDirection() + " " + (string)llGetRegionMoonDirection() + " " + (string)llGetMoonDirection());
+    say((string)llGetMoonRotation() + " " + (string)llGetRegionMoonRotation());
+    llSleep(3.0);
+    say((string)llGetRegionTimeOfDay() + " " + (string)llGetTimeOfDay());
+  )lsl");
+  QCOMPARE(got, QStringList({"7200.000000",
+    "<0.00000, 0.70711, 0.00000, 0.70711> <0.00000, 0.70711, 0.00000, 0.70711>",
+    "<0.00000, 0.00000, 1.00000> <0.00000, 0.00000, -1.00000> <0.00000, 0.00000, -1.00000>",
+    "<0.00000, -0.70711, 0.00000, 0.70711> <0.00000, -0.70711, 0.00000, 0.70711>",
+    "7203.000000 7203.000000"}));
+}
+
+void LslGapTest::sunMatchesTheOlderFunction()
+{
+  // at dawn, noon-plus-a-bit and dusk the new sun direction is the one llGetSunDirection gives
+  const QStringList got = lines(R"lsl(
+    integer i;
+    for (i = 0; i < 6; ++i) {
+      vector a = llGetSunDirection(); vector b = llGetRegionSunDirection();
+      say((string)(llVecDist(a, b) < 0.0001) + " " + (string)b);
+      llSleep(2400.0);
+    }
+  )lsl");
+  QCOMPARE(got.size(), 6);
+  for (const QString& g : got) QVERIFY2(g.startsWith("1 "), qPrintable(g));
+  // after 3600 seconds the sun has set to the east side of its path: <1, 0, 0> at a quarter of the day (14400 / 4 = 3600 -> time 7200 + 10800)
+  const QStringList dawn = lines(R"lsl(llSleep(10800.0); say((string)llGetRegionSunDirection() + " " + (string)llGetRegionMoonDirection());)lsl");
+  QCOMPARE(dawn, QStringList({"<1.00000, 0.00000, 0.00000> <-1.00000, 0.00000, 0.00000>"}));
+}
+
+void LslGapTest::dayCycleReads()
+{
+  const QStringList got = lines(R"lsl(
+    say((string)llGetDayLength() + " " + (string)llGetRegionDayLength() + " " + (string)llGetDayOffset() + " " + (string)llGetRegionDayOffset());
+    say(llList2CSV(llGetEnvironment(<-1, -1, 0>, [ENVIRONMENT_DAYINFO])));
+  )lsl");
+  QCOMPARE(got, QStringList({"14400 14400 57600 57600", "14400, 57600, 7200"}));
+}
+
+void LslGapTest::environmentReadsAndSets()
+{
+  const QStringList got = lines(R"lsl(
+    say(llList2CSV(llGetEnvironment(<-1, -1, 0>, [SKY_STAR_BRIGHTNESS, SKY_AMBIENT])));
+    say((string)llSetEnvironment(<-1, -1, -1>, [SKY_STAR_BRIGHTNESS, 0.8, SKY_AMBIENT, <0.1, 0.2, 0.3>]));
+    say(llList2CSV(llGetEnvironment(<-1, -1, 0>, [SKY_STAR_BRIGHTNESS, SKY_AMBIENT])));
+    say((string)llSetEnvironment(<-1, -1, -1>, [SKY_STAR_BRIGHTNESS, 2]));                     // an integer stands for a float
+    say(llList2CSV(llGetEnvironment(<-1, -1, 0>, [SKY_STAR_BRIGHTNESS])));
+    say((string)llGetListLength(llGetEnvironment(<-1, -1, 0>, [SKY_BLUE, WATER_FOG, SKY_SUN, SKY_MOON, SKY_LIGHT])));
+    say((string)llSetEnvironment(<-1, -1, -1>, []));                                           // clears every override
+    say(llList2CSV(llGetEnvironment(<-1, -1, 0>, [SKY_STAR_BRIGHTNESS])));
+  )lsl");
+  QCOMPARE(got, QStringList({"0.000000, <0.25000, 0.25000, 0.25000>", "1", "0.800000, <0.10000, 0.20000, 0.30000>", "1", "2.000000",
+                             QString::number(2 + 3 + 7 + 7 + 3), "1", "0.000000"}));
+}
+
+void LslGapTest::environmentRuleErrors()
+{
+  // ENV_INVALID_RULE -5, ENV_VALIDATION_FAIL -6, ENV_NO_ENVIRONMENT -3 (a position outside the region)
+  const QStringList got = lines(R"lsl(
+    say((string)llSetEnvironment(<-1, -1, -1>, [12345, 1.0]));
+    say((string)llSetEnvironment(<-1, -1, -1>, [SKY_TEXTURE_DEFAULTS, 0]));
+    say((string)llSetEnvironment(<-1, -1, -1>, [SKY_AMBIENT, "red"]));
+    say((string)llSetEnvironment(<-1, -1, -1>, [SKY_BLUE, <1, 1, 1>]));
+    say((string)llSetEnvironment(<-1, -1, -1>, [SKY_STAR_BRIGHTNESS, 0.5, SKY_AMBIENT, 7]));   // nothing is applied when one rule is wrong
+    say(llList2CSV(llGetEnvironment(<-1, -1, 0>, [SKY_STAR_BRIGHTNESS])));
+    say(llList2CSV(llGetEnvironment(<-1, -1, 0>, [12345])));
+    say(llList2CSV(llGetEnvironment(<-1, -1, 0>, ["x"])));
+    say(llList2CSV(llGetEnvironment(<300, 10, 0>, [SKY_AMBIENT])));
+    say((string)llSetEnvironment(<300, 10, 0>, [SKY_AMBIENT, <1, 1, 1>]));
+  )lsl");
+  QCOMPARE(got, QStringList({"-5", "-5", "-6", "-6", "-6", "0.000000", "-5", "-5", "-3", "-3"}));
+}
+
+void LslGapTest::environmentLevels()
+{
+  const QStringList got = lines(R"lsl(
+    llSetEnvironment(<10, 10, 0>, [SKY_STAR_BRIGHTNESS, 0.7]);                                 // one parcel
+    say(llList2CSV(llGetEnvironment(<10, 10, 0>, [SKY_STAR_BRIGHTNESS])));
+    say(llList2CSV(llGetEnvironment(<-1, -1, 0>, [SKY_STAR_BRIGHTNESS])));
+    llSetEnvironment(<-1, -1, -1>, [SKY_STAR_BRIGHTNESS, 0.3, SKY_GAMMA, 2.0]);                // the region
+    say(llList2CSV(llGetEnvironment(<10, 10, 0>, [SKY_STAR_BRIGHTNESS, SKY_GAMMA])));         // the parcel's own value first
+    say(llList2CSV(llGetEnvironment(<-1, -1, 0>, [SKY_STAR_BRIGHTNESS, SKY_GAMMA])));
+  )lsl");
+  QCOMPARE(got, QStringList({"0.700000", "0.000000", "0.700000, 2.000000", "0.300000, 2.000000"}));
+}
+
+void LslGapTest::environmentReplace()
+{
+  const QJsonObject extra{{"inventory", QJsonArray{QJsonObject{{"name", "Dusk"}, {"type", "setting"}, {"key", "dddddddd-0000-4000-8000-000000000001"}}}}};
+  const QStringList got = lines(R"lsl(
+    say((string)llReplaceEnvironment(<-1, -1, 0>, "Dusk", -1, 7200, 3600));                    // 1 ENV_OK
+    say((string)llGetRegionDayLength() + " " + (string)llGetRegionDayOffset() + " " + (string)llGetDayLength());
+    say((string)llReplaceEnvironment(<-1, -1, 0>, "nothing", -1, -1, -1));                     // -3 ENV_NO_ENVIRONMENT
+    say((string)llReplaceEnvironment(<-1, -1, 0>, "dddddddd-0000-4000-8000-000000000009", -1, -1, -1));
+    say((string)llReplaceEnvironment(<-1, -1, 0>, "", 9, -1, -1));                             // -5: no such track
+    say((string)llReplaceEnvironment(<10, 10, 0>, NULL_KEY, 1, 3600, -1));
+    say((string)llGetDayLength() + " " + (string)llGetRegionDayLength());
+    say((string)llGetRegionTimeOfDay());
+  )lsl", extra);
+  QCOMPARE(got, QStringList({"1", "7200 3600 7200", "-3", "1", "-5", "1", "3600 7200", "0.000000"}));
+}
+
+void LslGapTest::agentEnvironment()
+{
+  const QString ann = "aaaaaaaa-0000-4000-8000-000000000001", bob = "bbbbbbbb-0000-4000-8000-000000000002";
+  const QString body = QString(R"lsl(
+    say((string)llSetAgentEnvironment("%1", 2.0, [SKY_STAR_BRIGHTNESS, 1.0]));
+    say((string)llSetAgentEnvironment("%2", 2.0, [SKY_STAR_BRIGHTNESS, 1.0]));
+    say((string)llSetAgentEnvironment("cccccccc-0000-4000-8000-000000000003", 2.0, []));
+    say((string)llSetAgentEnvironment("%1", 2.0, [99999, 1.0]));
+    say((string)llSetAgentEnvironment("%1", 2.0, []));
+    say((string)llReplaceAgentEnvironment("%1", 2.0, ""));
+    say((string)llReplaceAgentEnvironment("%1", 2.0, "nothing"));
+  )lsl").arg(ann, bob);
+  const QJsonArray avatars{QJsonObject{{"name", "Ann"}, {"key", ann}}, QJsonObject{{"name", "Bob"}, {"key", bob}}};
+  // not in an experience: ENV_NOT_EXPERIENCE (-1)
+  QCOMPARE(lines(body, QJsonObject{{"avatars", avatars}}), QStringList({"-1", "-1", "-1", "-1", "-1", "-1", "-1"}));
+  // in an experience that Ann allowed: ok for Ann, -2 for Bob (no permission), -4 for an avatar that is not here
+  const QJsonObject withExperience{{"avatars", avatars}, {"experience", QJsonObject{{"members", QJsonArray{ann}}}}};
+  QCOMPARE(lines(body, withExperience), QStringList({"1", "-2", "-4", "-5", "1", "1", "-3"}));
+  // a disabled experience: ENV_NO_EXPERIENCE_LAND (-7)
+  QCOMPARE(lines(body, QJsonObject{{"avatars", avatars}, {"experience", QJsonObject{{"members", QJsonArray{ann}}, {"state", "disabled"}}}}).first(), QString("-7"));
+}
+
+void LslGapTest::groundTexture()
+{
+  const QString body = R"lsl(
+    say((string)llSetGroundTexture([TERRAIN_DETAIL_1, "89556747-24cb-43ed-920b-47caed15465f", TERRAIN_HEIGHT_RANGE_NE, 5.0, 40.0,
+                                    TERRAIN_PBR_SCALE_2, <2, 2, 0>, TERRAIN_PBR_ROTATION_3, 0.5]));
+    say((string)llSetGroundTexture([TERRAIN_DETAIL_1, 7]));                   // -6 ENV_VALIDATION_FAIL
+    say((string)llSetGroundTexture([42, 1.0]));                               // -5 ENV_INVALID_RULE
+    say((string)llSetGroundTexture([]));
+  )lsl";
+  QCOMPARE(lines(body), QStringList({"1", "-6", "-5", "1"}));
+  // the owner must manage the estate: not on mainland, not when another avatar owns the estate
+  QCOMPARE(lines(body, QJsonObject{{"estate", QJsonObject{{"mainland", true}}}}).first(), QString("-9"));
+  QCOMPARE(lines(body, QJsonObject{{"estate", QJsonObject{{"owner", "aaaaaaaa-0000-4000-8000-000000000001"}}}}).first(), QString("-9"));
+  QCOMPARE(lines(body, QJsonObject{{"estate", QJsonObject{{"owner", "aaaaaaaa-0000-4000-8000-000000000001"},
+                                                          {"managers", QJsonArray{"a2e76fcd-9360-4f6d-a924-000000000001"}}}}}).first(), QString("1"));
 }
 
 QTEST_GUILESS_MAIN(LslGapTest)

@@ -127,7 +127,11 @@ enum class Fn
   Linear2sRGB, SRGB2Linear, GetNotecardLineSync, FindNotecardTextSync, FindNotecardTextCount,
   LinksetDataWriteProtected, LinksetDataReadProtected, LinksetDataDeleteProtected, LinksetDataCountFound,
   LinkPlaySound, LinkStopSound, LinkAdjustSoundVolume, LinkSetSoundQueueing, LinkSetSoundRadius,
-  SetRenderMaterial, SetLinkRenderMaterial, GetRenderMaterial, IsLinkGLTFMaterial
+  SetRenderMaterial, SetLinkRenderMaterial, GetRenderMaterial, IsLinkGLTFMaterial,
+  // group 2: sky, sun, moon, day cycle, environment settings, ground textures
+  GetEnvironment, SetEnvironment, ReplaceEnvironment, SetAgentEnvironment, ReplaceAgentEnvironment,
+  GetDayLength, GetDayOffset, GetRegionDayLength, GetRegionDayOffset, GetSunRotation, GetMoonRotation, GetMoonDirection,
+  GetRegionSunRotation, GetRegionMoonRotation, GetRegionSunDirection, GetRegionMoonDirection, GetRegionTimeOfDay, SetGroundTexture
 };
 
 // indices Start..End of a string or list of this length, as LSL counts them: negative counts
