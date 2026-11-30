@@ -26,3 +26,22 @@ and similar effects in the event log and plays nothing.
 | `llLinksetDataCountFound` | the number of names that match the pattern, protected ones included | simulated |
 | `llLinkPlaySound`, `llLinkStopSound`, `llLinkAdjustSoundVolume`, `llLinkSetSoundQueueing`, `llLinkSetSoundRadius` | recorded per link, nothing is played | simulated |
 | `llSetRenderMaterial`, `llSetLinkRenderMaterial`, `llGetRenderMaterial`, `llIsLinkGLTFMaterial` | a material is an inventory item (type material) or a key; get gives the item's name when it is in the inventory, else the key, and the null key for no material or a face past the last | rezless measured (null key); a name that is neither item nor key is refused with a debug line: a guess |
+
+## Group 2: sky, sun, moon, day cycle, environment, ground textures (18)
+
+The sandbox has one region and one parcel. The settings are canned values of a typical daylight sky with the shapes the
+`lsl-definitions` tooltips describe; they are not measured. What a script sets is kept and read back. The sun and moon turn
+with the region's clock (the day starts at noon, the day is 14400 seconds long, as `llGetSunDirection` already did).
+
+| Function | What the sandbox does | Basis |
+|---|---|---|
+| `llGetRegionSunRotation`, `llGetSunRotation` | the sun's rotation about the y axis for the region's clock; the parcel function gives a parcel's own `SKY_SUN` rotation first | the sun direction is the rotation applied to `<-1, 0, 0>`: rezless measured (`<0, 0.31095, 0, 0.95043>` gave `<-0.80662, 0, 0.59108>`); the clock model is simulated |
+| `llGetRegionMoonRotation`, `llGetMoonRotation`, `llGetRegionMoonDirection`, `llGetMoonDirection`, `llGetRegionSunDirection` | the moon stands opposite the sun; the direction functions turn the rotation | rezless measured the moon opposite the sun; simulated otherwise. The new sun direction equals `llGetSunDirection` at every time (tested) |
+| `llGetRegionTimeOfDay` | the same clock as `llGetTimeOfDay`, with the day length of the environment | rezless measured that the two read alike |
+| `llGetDayLength`, `llGetRegionDayLength` | 14400 until `llReplaceEnvironment` changes it | simulated |
+| `llGetDayOffset`, `llGetRegionDayOffset` | 57600 until `llReplaceEnvironment` changes it | simulated (the default is a guess) |
+| `llGetEnvironment` | the values of each `SKY_*`, `WATER_*` and `ENVIRONMENT_DAYINFO` in the order asked; `[ENV_INVALID_RULE]` for an unknown parameter, `[ENV_NO_ENVIRONMENT]` for a position outside the region; a parcel position gives the parcel's own values first, then the region's | simulated (shapes from the tooltips, values canned) |
+| `llSetEnvironment` | checks every rule, then applies all; an empty list clears the level; `ENV_INVALID_RULE`, `ENV_VALIDATION_FAIL` (wrong type or too few values; an integer stands for a float), `ENV_NO_PERMISSIONS` (the parcel belongs to someone else), `ENV_NO_ENVIRONMENT` | simulated |
+| `llReplaceEnvironment` | takes a settings item (type setting) or a key, or clears; day length and offset are kept; track -1 to 4 | simulated; the settings asset itself is not read |
+| `llSetAgentEnvironment`, `llReplaceAgentEnvironment` | only in an experience (`ENV_NOT_EXPERIENCE`), a disabled one is `ENV_NO_EXPERIENCE_LAND`, an avatar not in the region `ENV_INVALID_AGENT`, one that did not allow the experience `ENV_NO_EXPERIENCE_PERMISSION`; kept per avatar | simulated |
+| `llSetGroundTexture` | the owner must manage the estate (not on mainland); checks the rule shapes (detail layers take a name or key, height ranges two floats, PBR scale and offset a vector, PBR rotation a float); gives `ENV_OK`, `ENV_NO_PERMISSIONS`, `ENV_INVALID_RULE` or `ENV_VALIDATION_FAIL` | simulated (the status values are a guess) |

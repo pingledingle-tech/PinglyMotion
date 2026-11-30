@@ -8,10 +8,10 @@ What the Script Lab interpreter lacks compared with Linden Lab's `lsl-definition
 ## Numbers
 
 - Definitions: 529 functions, 43 events, 1082 constants.
-- Functions: 465 run in the sandbox, 61 are known only (the checker accepts them, a script that calls one stops with "not supported yet"), 3 are unknown to the signature table.
+- Functions: 483 run in the sandbox, 43 are known only (the checker accepts them, a script that calls one stops with "not supported yet"), 3 are unknown to the signature table.
 - Events: 38 are raised by the sandbox, 5 are known only, 0 are unknown.
 - Constants: 1082 of 1082 are in the signature table, 0 are unknown.
-- Functions that do not run: 64, of which 12 are the known pathfinding functions, 3 are left out on purpose (god mode only) and 49 are the missing functions to work on.
+- Functions that do not run: 46, of which 12 are the known pathfinding functions, 3 are left out on purpose (god mode only) and 31 are the missing functions to work on.
 
 ## Unknown to the signature table (the checker rejects a script that uses them)
 
@@ -20,9 +20,9 @@ What the Script Lab interpreter lacks compared with Linden Lab's `lsl-definition
 - events: none
 - constants: none
 
-## Missing functions (known, not run), without the pathfinding and god-mode functions: 49
+## Missing functions (known, not run), without the pathfinding and god-mode functions: 31
 
-`llAdjustDamage`, `llClearExperience`, `llClearExperiencePermissions`, `llDamage`, `llDerezObject`, `llDetectedDamage`, `llDetectedRezzer`, `llGetAttachedListFiltered`, `llGetDayLength`, `llGetDayOffset`, `llGetEnvironment`, `llGetExperienceList`, `llGetGameControlMode`, `llGetGameControlModeAxes`, `llGetGameControlModeButtons`, `llGetHealth`, `llGetInventoryAcquireTime`, `llGetLinkSitFlags`, `llGetMoonDirection`, `llGetMoonRotation`, `llGetObjectLinkKey`, `llGetRegionDayLength`, `llGetRegionDayOffset`, `llGetRegionMoonDirection`, `llGetRegionMoonRotation`, `llGetRegionSunDirection`, `llGetRegionSunRotation`, `llGetRegionTimeOfDay`, `llGetSunRotation`, `llGetVisualParams`, `llGiveAgentInventory`, `llMapBeacon`, `llOpenFloater`, `llRemoteLoadScript`, `llReplaceAgentEnvironment`, `llReplaceEnvironment`, `llRezObjectWithParams`, `llSetAgentEnvironment`, `llSetEnvironment`, `llSetExperienceKey`, `llSetGroundTexture`, `llSetLinkSitFlags`, `llSetParcelForSale`, `llSignRSA`, `llSitOnLink`, `llTargetedEmail`, `llTransferOwnership`, `llVerifyRSA`, `llWorldPosToHUD`
+`llAdjustDamage`, `llClearExperience`, `llClearExperiencePermissions`, `llDamage`, `llDerezObject`, `llDetectedDamage`, `llDetectedRezzer`, `llGetAttachedListFiltered`, `llGetExperienceList`, `llGetGameControlMode`, `llGetGameControlModeAxes`, `llGetGameControlModeButtons`, `llGetHealth`, `llGetInventoryAcquireTime`, `llGetLinkSitFlags`, `llGetObjectLinkKey`, `llGetVisualParams`, `llGiveAgentInventory`, `llMapBeacon`, `llOpenFloater`, `llRemoteLoadScript`, `llRezObjectWithParams`, `llSetExperienceKey`, `llSetLinkSitFlags`, `llSetParcelForSale`, `llSignRSA`, `llSitOnLink`, `llTargetedEmail`, `llTransferOwnership`, `llVerifyRSA`, `llWorldPosToHUD`
 
 ## Known missing: the 12 pathfinding functions
 
