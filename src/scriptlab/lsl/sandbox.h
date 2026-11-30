@@ -282,6 +282,9 @@ class Sandbox
     QJsonArray objectsJson() const;
     // the newest dialog shown by any object (empty when none)
     QJsonObject lastDialog() const { return m_lastDialog; }
+    // F7: true holds the chat said while the scripts enter their default state and delivers it once every
+    // state_entry has run (default false: heard only by the listens open at that moment)
+    void setSettleStartup(bool on) { m_settleStartup = on; }
     // the start of the llFrand sequence of the script in this place of the world (F5)
     static quint32 randomSeed(int slot);
     int rlvLines() const;
@@ -475,7 +478,11 @@ class Sandbox
     std::vector<SandboxInput> m_inputs;   // sorted by time, stable
     double m_now = 0.0;
     QJsonObject m_lastDialog;
-    int m_lastTextBoxObject = -1;   // the object whose text box came last: the textbox input's default
+    int m_lastTextBoxObject = -1;
+    bool m_settleStartup = false;
+    bool m_settling = false;      // during start() with m_settleStartup: chat is held
+    struct HeldChat { int from; double time; QString kind; QString target; int channel; QString text; bool to; };
+    std::vector<HeldChat> m_heldChat;   // the object whose text box came last: the textbox input's default
     std::vector<PendingLoad> m_loads;
     RunOrder m_orderMode = RunOrder::Fixed;
     quint32 m_orderSeed = 0;

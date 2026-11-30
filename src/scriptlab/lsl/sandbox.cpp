@@ -733,6 +733,23 @@ void Sandbox::start()
   // every script enters its default state first; then the events run, in run order (list order unless setRunOrder changed it)
   const std::vector<int> order = orderedSlots();
   for (int i : order) m_slots[size_t(i)].interp->start(false);
+  if (m_settleStartup)
+  {
+    // F7: every state_entry runs first with the chat held, then the chat said in them is delivered in the order said
+    m_settling = true;
+    runQueues();
+    m_settling = false;
+    std::vector<HeldChat> held;
+    held.swap(m_heldChat);
+    for (const HeldChat& c : held)
+    {
+      if (c.to) chatTo(c.from, c.time, c.target, c.channel, c.text);
+      else chat(c.from, c.time, c.kind, c.channel, c.text);
+    }
+    if (!held.empty())
+      m_log.log(0.0, QJsonObject{{"type", "startup"}, {"held_chat", int(held.size())},
+                                 {"note", "startup settle: the chat said in state_entry was delivered after every script's state_entry."}});
+  }
   // an object worn at the start gets attach after its state_entry, as when it is attached in Second Life
   for (int i : order)
   {
@@ -1465,6 +1482,11 @@ void Sandbox::deliver(const SandboxInput& input)
 
 void Sandbox::chat(int from, double time, const QString& kind, int channel, const QString& text)
 {
+  if (m_settling)
+  {
+    m_heldChat.push_back(HeldChat{from, time, kind, QString(), channel, text, false});
+    return;
+  }
   const double range = kind == "whisper" ? WHISPER_RANGE : (kind == "say" ? SAY_RANGE : (kind == "shout" ? SHOUT_RANGE : -1.0));
   const Slot& speakerSlot = m_slots[size_t(from)];
   const Object& speaker = m_objects[size_t(speakerSlot.object)];
@@ -1485,6 +1507,11 @@ void Sandbox::chat(int from, double time, const QString& kind, int channel, cons
 
 void Sandbox::chatTo(int from, double time, const QString& target, int channel, const QString& text)
 {
+  if (m_settling)
+  {
+    m_heldChat.push_back(HeldChat{from, time, QString(), target, channel, text, true});
+    return;
+  }
   const Slot& speakerSlot = m_slots[size_t(from)];
   const Object& speaker = m_objects[size_t(speakerSlot.object)];
   for (Slot& slot : m_slots)

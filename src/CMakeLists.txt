@@ -53,6 +53,8 @@ ADD_LIBRARY (pinglymotion_script STATIC
              scriptlab/lsl/sandbox.cpp scriptlab/lsl/session.cpp scriptlab/lsl/relay.cpp
              scriptlab/lsl/builtins_comm.cpp scriptlab/lsl/builtins_region.cpp scriptlab/lsl/builtins_physics.cpp scriptlab/lsl/builtins_media.cpp scriptlab/lsl/builtins_object.cpp scriptlab/lsl/builtins_gap.cpp scriptlab/lsl/rsa.cpp
              scriptlab/lsl/builtins_lists.cpp scriptlab/lsl/builtins_strings.cpp scriptlab/lsl/builtins_math.cpp scriptlab/lsl/builtins_prims.cpp
+             # the expectations of a script test (pinglyscript test files, the expect option of lsl_run and lab_watch)
+             scriptlab/lsl/expect.cpp
              # Script Lab lane 1, job G: the LSL-to-SLua converter, level 1 "LSL style" (docs/SLUA_RULES.md)
              scriptlab/lsl/luair.cpp scriptlab/lsl/luaprinter.cpp scriptlab/lsl/sluadata.cpp
              scriptlab/lsl/slualevel1.cpp scriptlab/lsl/lsl2slua.cpp)

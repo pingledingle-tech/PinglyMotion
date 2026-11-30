@@ -1217,7 +1217,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   {
     static const QStringList known = {"command", "source", "objects", "seconds", "inputs", "keep_rlv",
                                        "description", "scale", "start_parameter", "inventory", "avatars", "http", "region", "experience", "estate", "transfers",
-                                       "order", "seed", "script_memory", "permissions", "replies", "relay"};
+                                       "order", "seed", "script_memory", "permissions", "replies", "relay", "startup"};
     if (!known.contains(it.key()))
       return fail("Unknown option \"" + clip(it.key(), 40) + "\". Options: " + known.mid(1).join(", ") + ".");
   }
@@ -1266,6 +1266,16 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     if (!request.value("order").isString() || (mode != "fixed" && mode != "reverse" && mode != "shuffle"))
       return fail("\"order\" must be \"fixed\" (list order, the default), \"reverse\" or \"shuffle\" (with \"seed\").");
     order = mode == "reverse" ? RunOrder::Reverse : (mode == "shuffle" ? RunOrder::Shuffle : RunOrder::Fixed);
+  }
+  // F7 of the Script Lab test report: "settle" runs every state_entry first and delivers the chat said in them afterwards
+  bool settle = false;
+  if (request.contains("startup"))
+  {
+    const QString mode = request.value("startup").toString();
+    if (!request.value("startup").isString() || (mode != "ordered" && mode != "settle"))
+      return fail("\"startup\" must be \"ordered\" (each script's state_entry in run order, chat heard only by listens already open; the default) "
+                  "or \"settle\" (every state_entry first, then the chat said in them is delivered).");
+    settle = mode == "settle";
   }
   if (request.contains("seed"))
   {
@@ -1472,6 +1482,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   sandbox->setExperience(experience);
   sandbox->setEstate(estate);
   sandbox->setRunOrder(order, seed);
+  sandbox->setSettleStartup(settle);
   if (relayOn) sandbox->setRelay(relay);
   for (const SandboxInput& in : inputs) sandbox->addInput(in);
   sandbox->start();

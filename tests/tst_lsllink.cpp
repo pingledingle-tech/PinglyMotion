@@ -38,6 +38,7 @@ class LslLinkTest : public QObject
     void primDoesNotHearItself();
     void regionSayToOwnObjectReachesOtherPrims();
     void scriptsGetTheirOwnRandomNumbers();
+    void settleStartupDeliversStateEntryChat();
     void endlessLoopBetweenScripts();
     void linksetDataStore();
     void linksetDataInScripts();
@@ -276,6 +277,29 @@ void LslLinkTest::scriptsGetTheirOwnRandomNumbers()
   const QJsonObject alone = run({QJsonObject{{"name", "hud"}, {"scripts", QJsonArray{script("AdminCore", pick)}}}}, 1, rlv);
   QCOMPARE(lines(alone["log"].toArray(), {"owner_say"}).value(0), said[0]);
   QCOMPARE(lines(run({o}, 1, rlv)["log"].toArray(), {"owner_say"}), said);
+}
+
+void LslLinkTest::settleStartupDeliversStateEntryChat()
+{
+  // F7 of the Script Lab test report: the HUD asks in its state_entry before the server's listen is open
+  RlvState rlv;
+  const QString hud = "default { state_entry() { llListen(-7, \"\", NULL_KEY, \"\"); llRegionSay(-7, \"WHO_SERVER\"); }"
+                      " listen(integer c, string n, key id, string m) { llOwnerSay(\"hud heard \" + m); } }";
+  const QString server = "default { state_entry() { llListen(-7, \"\", NULL_KEY, \"\"); }"
+                         " listen(integer c, string n, key id, string m) { if (m == \"WHO_SERVER\") llRegionSayTo(id, -7, \"SERVER_HERE\"); } }";
+  const QJsonArray objects{QJsonObject{{"name", "HUD"}, {"source", hud}}, QJsonObject{{"name", "Server"}, {"source", server}}};
+  // the default: lost, as the report saw it
+  QJsonObject r = Control::run(QJsonObject{{"command", "lsl_run"}, {"objects", objects}, {"seconds", 1}}, &rlv);
+  QVERIFY2(r["ok"].toBool(), qPrintable(r["error"].toString()));
+  QCOMPARE(lines(r["log"].toArray(), {"owner_say"}), QStringList());
+  // settle: every state_entry first, then the held chat
+  r = Control::run(QJsonObject{{"command", "lsl_run"}, {"objects", objects}, {"seconds", 1}, {"startup", "settle"}}, &rlv);
+  QVERIFY2(r["ok"].toBool(), qPrintable(r["error"].toString()));
+  QCOMPARE(lines(r["log"].toArray(), {"owner_say"}), QStringList({"0  owner_say hud heard SERVER_HERE"}));
+  QCOMPARE(lines(r["log"].toArray(), {"startup"}).size(), 1);
+  r = Control::run(QJsonObject{{"command", "lsl_run"}, {"objects", objects}, {"startup", "later"}}, &rlv);
+  QVERIFY(!r["ok"].toBool());
+  QVERIFY2(r["error"].toString().startsWith("\"startup\" must be \"ordered\""), qPrintable(r["error"].toString()));
 }
 
 void LslLinkTest::endlessLoopBetweenScripts()
