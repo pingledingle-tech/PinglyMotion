@@ -3,4 +3,6 @@
 FIND_PACKAGE (Python3 COMPONENTS Interpreter QUIET)
 IF (Python3_Interpreter_FOUND)
   ADD_TEST (NAME pinglyscript COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_pinglyscript.py $<TARGET_FILE:pinglyscript>)
+  # the LSL questions for Second Life and their comparison with the sandbox (WP-08, part 5)
+  ADD_TEST (NAME lslref COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_lslref.py $<TARGET_FILE:pinglyscript>)
 ENDIF ()
