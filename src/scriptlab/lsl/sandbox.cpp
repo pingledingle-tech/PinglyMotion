@@ -442,9 +442,19 @@ QString Sandbox::add(const ObjectSpec& spec, const std::vector<ScriptEntry>& scr
     added.world.reset(new ObjectWorld(*this, index, m_rlv));
     added.world->forwardLog(&m_log, m_tag ? s.name : QString(), tagScripts ? entry.name : QString());
     added.interp.reset(new Interpreter(*added.script, *added.world, limits));
+    added.interp->setRandomSeed(randomSeed(index));
     added.world->attach(added.interp.get());
   }
   return QString();
+}
+
+// F5 of the Script Lab test report: every script gets its own llFrand sequence, so two scripts of one object
+// that pick a random channel get different channels, as in Second Life. The first script keeps the seed every
+// script had before (12345), so a run with one script gives the same numbers as before; the same world always
+// gives the same numbers. Not yet compared with Second Life's numbers, which are not repeatable.
+quint32 Sandbox::randomSeed(int slot)
+{
+  return 12345u + quint32(slot) * 2654435761u;
 }
 
 int Sandbox::indexOf(const QString& name) const
@@ -1479,7 +1489,11 @@ void Sandbox::chatTo(int from, double time, const QString& target, int channel, 
   const Object& speaker = m_objects[size_t(speakerSlot.object)];
   for (Slot& slot : m_slots)
   {
-    if (slot.object == speakerSlot.object || m_objects[size_t(slot.object)].spec.key != target) continue;
+    // F2 of the Script Lab test report: every prim of an object shares the object's key in the sandbox, so
+    // llRegionSayTo to that key reaches the other prims of the speaker's object too (never the speaking prim);
+    // not yet compared with Second Life, where each prim has its own key
+    if (m_objects[size_t(slot.object)].spec.key != target) continue;
+    if (slot.object == speakerSlot.object && slot.link == speakerSlot.link) continue;
     slot.interp->syncTo(time);
     slot.interp->receive(channel, speaker.name, speaker.spec.key, text, speakerSlot.interp->id());
   }
@@ -1742,6 +1756,7 @@ bool Sandbox::applyLoads()
       slot.interp.reset();
       slot.script = load.script;
       slot.interp.reset(new Interpreter(*slot.script, *slot.world, o.limits));
+      slot.interp->setRandomSeed(randomSeed(at));
       slot.world->attach(slot.interp.get());
     }
     else
@@ -1764,6 +1779,7 @@ bool Sandbox::applyLoads()
       added.world.reset(new ObjectWorld(*this, at, m_rlv));
       added.world->forwardLog(&m_log, m_tag ? o.spec.name : QString(), o.tagScripts ? load.name : QString());
       added.interp.reset(new Interpreter(*added.script, *added.world, o.limits));
+      added.interp->setRandomSeed(randomSeed(at));
       added.world->attach(added.interp.get());
       o.inventory.remove(load.name);   // an item of that name (a script without code) is replaced
       InventoryItem script;
