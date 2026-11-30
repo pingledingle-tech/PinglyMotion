@@ -351,6 +351,7 @@ Value Interpreter::callBuiltinObject(Fn fn, const QString& name, std::vector<Val
       }
       const QString id = nextKey();
       QString data;
+      m_world.gap().cachedNotecards.insert(item->name);   // llGetNotecardLineSync and llFindNotecardTextSync read it from now on
       QJsonObject entry{{"type", "dataserver_request"}, {"function", name}, {"notecard", World::clip(item->name)}, {"query", id}};
       if (fn == Fn::GetNotecardLine)
       {

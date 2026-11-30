@@ -240,6 +240,7 @@ int LinksetData::cost(const QString& name, const QString& value)
 int LinksetData::write(const QString& name, const QString& value)
 {
   if (name.isEmpty()) return ENoKey;
+  if (m_pass.contains(name)) return EProtected;
   auto it = m_pairs.find(name);
   if (value.isEmpty())
   {
@@ -257,10 +258,46 @@ int LinksetData::write(const QString& name, const QString& value)
   return Ok;
 }
 
+int LinksetData::writeProtected(const QString& name, const QString& value, const QString& pass)
+{
+  if (name.isEmpty()) return ENoKey;
+  auto it = m_pairs.find(name);
+  const bool exists = it != m_pairs.end();
+  if (exists && !(m_pass.contains(name) && m_pass.value(name) == pass)) return EProtected;
+  if (value.isEmpty())
+  {
+    if (!exists) return NotFound;
+    m_used -= cost(name, *it);
+    m_pairs.erase(it);
+    m_pass.remove(name);
+    return Ok;
+  }
+  if (exists && *it == value) return NoUpdate;
+  const qint64 old = exists ? cost(name, *it) : 0;
+  const qint64 now = qint64(name.toUtf8().size()) + value.toUtf8().size();
+  if (m_used - old + now > MAX_BYTES) return EMemory;
+  m_used = int(m_used - old + now);
+  m_pairs.insert(name, value);
+  m_pass.insert(name, pass);
+  return Ok;
+}
+
+int LinksetData::removeProtected(const QString& name, const QString& pass)
+{
+  auto it = m_pairs.find(name);
+  if (it == m_pairs.end()) return NotFound;
+  if (!(m_pass.contains(name) && m_pass.value(name) == pass)) return EProtected;
+  m_used -= cost(name, *it);
+  m_pairs.erase(it);
+  m_pass.remove(name);
+  return Ok;
+}
+
 int LinksetData::remove(const QString& name)
 {
   auto it = m_pairs.find(name);
   if (it == m_pairs.end()) return NotFound;
+  if (m_pass.contains(name)) return EProtected;
   m_used -= cost(name, *it);
   m_pairs.erase(it);
   return Ok;

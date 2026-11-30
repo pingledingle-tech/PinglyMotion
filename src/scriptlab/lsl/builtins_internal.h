@@ -121,7 +121,13 @@ enum class Fn
   GetSimStats, ScriptProfiler, ManageEstateAccess,
   // job 23: the newer string, list, hash and avatar-name functions of Second Life's lsl-definitions
   Char, Ord, Hash, SHA256String, ComputeHash, HMAC, List2ListSlice, ListFindStrided, Name2Key, RequestUserKey, IsFriend,
-  GetStartString
+  GetStartString,
+  // WP-08 gap job, group 1 (builtins_gap.cpp): colour conversion, notecard reads from the cache, protected Linkset Data,
+  // per-link sound, render materials
+  Linear2sRGB, SRGB2Linear, GetNotecardLineSync, FindNotecardTextSync, FindNotecardTextCount,
+  LinksetDataWriteProtected, LinksetDataReadProtected, LinksetDataDeleteProtected, LinksetDataCountFound,
+  LinkPlaySound, LinkStopSound, LinkAdjustSoundVolume, LinkSetSoundQueueing, LinkSetSoundRadius,
+  SetRenderMaterial, SetLinkRenderMaterial, GetRenderMaterial, IsLinkGLTFMaterial
 };
 
 // indices Start..End of a string or list of this length, as LSL counts them: negative counts

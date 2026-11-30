@@ -452,14 +452,14 @@ void LslLinkTest::touchGoesToThePrim()
 void LslLinkTest::notSupportedYetIsClear()
 {
   // known to the checker (a warning), and the run stops there with "not supported yet"
-  const QString source = "default { state_entry() { llLinksetDataWriteProtected(\"a\", \"b\", \"pass\"); } }";
+  const QString source = "default { state_entry() { llNavigateTo(<1.0, 2.0, 3.0>, []); } }";
   const QJsonObject check = Control::check(QJsonObject{{"command", "lsl_check"}, {"source", source}});
   QCOMPARE(check["valid"].toBool(), true);
   QCOMPARE(check["warnings"].toArray().size(), 1);
   RlvState rlv;
   const QJsonObject r = run({QJsonObject{{"name", "p"}, {"scripts", QJsonArray{script("s", source)}}}}, 1, rlv);
   QCOMPARE(lines(r["log"].toArray(), {"unsupported"}),
-           QStringList({"0 s unsupported llLinksetDataWriteProtected is not supported yet in the Script Lab sandbox, so the script was stopped here."}));
+           QStringList({"0 s unsupported llNavigateTo is not supported yet in the Script Lab sandbox, so the script was stopped here."}));
   // the new events are raised now, so lsl_check does not warn about them
   const QJsonObject events = Control::check(QJsonObject{{"command", "lsl_check"}, {"source",
     "default { link_message(integer s, integer n, string m, key id) { } linkset_data(integer a, string n, string v) { } }"}});

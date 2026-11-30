@@ -412,6 +412,7 @@ class Interpreter
     Value callBuiltinStrings(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
     Value callBuiltinMath(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
     Value callBuiltinPrims(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
+    Value callBuiltinGap(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
 
     // variables
     Var* find(const QString& name);
