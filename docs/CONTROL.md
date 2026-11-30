@@ -901,7 +901,13 @@ together are at most 1 048 576 characters (524 288 until 25 November 2026); noth
   is heard only by objects whose `state_entry` (and `llListen`) ran before, so put the listeners first.
 - Objects hear each other's chat within the Second Life ranges: `llWhisper` 10 m, `llSay` 20 m, `llShout` 100 m,
   `llRegionSay` the whole region, `llRegionSayTo` only the object with that key, at any distance. An object never
-  hears itself. The speaker's name and key are the object's, so `llListen` filters on name, key and message work.
+  hears itself. Inside one object (several prims), a prim never hears itself but the other prims do; all prims share
+  the object's key in the sandbox, so `llRegionSayTo` to the object's own key reaches the other prims of that object
+  (a server prim and a client prim can be tested in one linkset; not yet compared with Second Life, where each prim has
+  its own key).
+- Every script has its own `llFrand` sequence (the first script of the world keeps the numbers a single script always
+  had; the same request gives the same numbers), so two scripts that pick a random channel get different channels, as
+  in Second Life. Second Life's own numbers are not repeatable, so the sandbox's numbers are never Second Life's. The speaker's name and key are the object's, so `llListen` filters on name, key and message work.
 - Each object's `llOwnerSay("@...")` goes to the shared RLV state under the object's own key: two objects can hold
   the same restriction (the count is 2), and `@clear` from one removes only its own. The cap of 100 `@` lines is per object (per script since step 9a).
 - More inputs (in `inputs` and in `lsl_event`): `object` names the object (default the first); `type` is also

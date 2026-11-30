@@ -282,6 +282,8 @@ class Sandbox
     QJsonArray objectsJson() const;
     // the newest dialog shown by any object (empty when none)
     QJsonObject lastDialog() const { return m_lastDialog; }
+    // the start of the llFrand sequence of the script in this place of the world (F5)
+    static quint32 randomSeed(int slot);
     int rlvLines() const;
     int refusedLines() const;
     // the first script of an object

@@ -82,6 +82,8 @@ class Interpreter
 {
   public:
     Interpreter(const Script& script, World& world, const Limits& limits = Limits());
+    // where llFrand's sequence starts (the sandbox gives every script its own, F5)
+    void setRandomSeed(quint32 seed) { m_random = seed; }
 
     // enters the default state and runs state_entry (and what it queues at time 0); with run false
     // state_entry only waits in the queue (the Sandbox starts every object first, then runs them)
