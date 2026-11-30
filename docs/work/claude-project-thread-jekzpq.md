@@ -1,6 +1,6 @@
 Branch: claude/project-thread-jekzpq
-Status: active
-Pull request: pending
+Status: done
+Pull request: #644
 Files:
 - src/scriptlab/lsl/sandbox.*
 - src/scriptlab/lsl/interp.h
