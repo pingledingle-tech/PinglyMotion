@@ -565,6 +565,15 @@ inline const JsonNode* jsonFind(const JsonNode& root, const std::vector<Value>& 
     if (n->kind == JsonNode::Empty) { emptyOnTheWay = true; return n; }
     if (s.type == Type::String || s.type == Type::Key)
     {
+      static const QRegularExpression digits("^[0-9]+$");
+      if (n->kind == JsonNode::Array && digits.match(s.s).hasMatch())   // "0" reads item 0 of an array (rezless, Aditi)
+      {
+        bool ok = false;
+        const qint64 index = s.s.toLongLong(&ok);
+        if (!ok || index >= qint64(n->items.size())) return nullptr;
+        n = &n->items[size_t(index)];
+        continue;
+      }
       if (n->kind != JsonNode::Object) return nullptr;
       const int i = jsonFindKey(*n, s.s);
       if (i < 0) return nullptr;
@@ -620,6 +629,29 @@ inline JsonNode jsonFromValue(const Value& v)
 
 enum class JsonSet { Ok, Invalid, Unchanged };
 
+// an object that llJsonSetValue changed is written again with its keys sorted by their UTF-8 bytes and a key that
+// was there twice kept once, with the last value (rezless, Aditi); an object nobody touched stays as written
+inline void jsonNormalizeObject(JsonNode& n)
+{
+  if (n.kind != JsonNode::Object) return;
+  std::vector<size_t> order(n.keys.size());
+  for (size_t i = 0; i < order.size(); ++i) order[i] = i;
+  std::vector<QByteArray> sortKey;
+  for (const QString& k : n.keys) sortKey.push_back(jsonUnescape(k).toUtf8());
+  std::stable_sort(order.begin(), order.end(), [&](size_t x, size_t y) { return sortKey[x] < sortKey[y]; });
+  std::vector<QString> keys;
+  std::vector<JsonNode> items;
+  for (size_t j = 0; j < order.size(); ++j)
+  {
+    const bool lastOfKey = j + 1 == order.size() || sortKey[order[j + 1]] != sortKey[order[j]];
+    if (!lastOfKey) continue;
+    keys.push_back(n.keys[order[j]]);
+    items.push_back(std::move(n.items[order[j]]));
+  }
+  n.keys = std::move(keys);
+  n.items = std::move(items);
+}
+
 // llJsonSetValue's walk; node may be absent (Empty) and is made into what the path needs
 inline JsonSet jsonSet(JsonNode& n, const std::vector<Value>& specifiers, size_t at, const QString& text)
 {
@@ -646,6 +678,7 @@ inline JsonSet jsonSet(JsonNode& n, const std::vector<Value>& specifiers, size_t
       n.keys.push_back(jsonEscape(s.s));
       n.items.push_back(std::move(child));
       n.raw.clear();
+      jsonNormalizeObject(n);
       return JsonSet::Ok;
     }
     if (remove && last)
@@ -653,12 +686,14 @@ inline JsonSet jsonSet(JsonNode& n, const std::vector<Value>& specifiers, size_t
       n.keys.erase(n.keys.begin() + i);
       n.items.erase(n.items.begin() + i);
       n.raw.clear();
+      jsonNormalizeObject(n);
       return JsonSet::Ok;
     }
     const JsonSet r = jsonSet(n.items[size_t(i)], specifiers, at + 1, text);
-    if (r == JsonSet::Ok) n.raw.clear();
+    if (r == JsonSet::Ok) { n.raw.clear(); jsonNormalizeObject(n); }
     return r;
   }
+  if (s.type == Type::Float) return JsonSet::Unchanged;   // a float specifier changes nothing (rezless, Aditi)
   if (s.type != Type::Integer) return JsonSet::Invalid;
   const qint32 size = n.kind == JsonNode::Array ? qint32(n.items.size()) : 0;
   const qint32 index = s.i == -1 ? size : s.i;   // JSON_APPEND is -1
@@ -696,8 +731,11 @@ inline Value jsonToListEntry(const JsonNode& n)
     bool ok = false;
     const qint64 v = n.raw.toLongLong(&ok);
     if (ok && v >= std::numeric_limits<qint32>::min() && v <= std::numeric_limits<qint32>::max()) return Value::integer(qint32(v));
-    return Value::number(stringToFloat(n.raw));   // too large for an integer (sandbox choice)
+    // too large for an integer: the nearest integer limit (rezless, Aditi)
+    if (ok) return Value::integer(v < 0 ? std::numeric_limits<qint32>::min() : std::numeric_limits<qint32>::max());
+    return Value::number(stringToFloat(n.raw));
   }
+  if (n.kind == JsonNode::Empty) return Value::string(QString());   // an empty slot reads as "" (rezless, Aditi)
   return Value::string(jsonGetText(n));
 }
 

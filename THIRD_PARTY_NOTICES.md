@@ -38,6 +38,11 @@ PinglyMotion is an independent project. It is not made, endorsed or supported by
 - `lsl-definitions`: copyright 2025 Linden Research, Inc. Licence: MIT. Text: `licenses/Linden-lsl-definitions-MIT.txt`.
 - The keyword list of the Second Life viewer and of the Firestorm viewer (names, types and values only): LGPL version 2.1. Text: `licenses/LGPL-2.1.txt`.
 
+### rezless measurements
+
+- Facts about how Second Life answers (the answers of LSL calls, SLua probe answers, and the names of RLV commands), taken from the rezless project, commit 710d56e: `reference/lsl/rezless.cases`, `docs/rezless/slua-measurements.md`, `docs/rezless/rlv-checklist.md`. They are rezless's statements, not measured by PinglyMotion. No rezless code is included.
+- Copyright (c) 2026 Five. Licence: MIT. Text: `licenses/rezless-MIT.txt`. Source: https://github.com/i-doll/rezless.
+
 ### Firestorm viewer data
 
 - The Bento skeleton data and the hand presets and joint names in the folder `data/firestorm/`. Licence: LGPL version 2.1 (Linden Research, Inc. and the Firestorm project). Text: `data/firestorm/LICENSE.txt` and `licenses/LGPL-2.1.txt`. Credit: the Firestorm project, https://github.com/FirestormViewer/phoenix-firestorm.

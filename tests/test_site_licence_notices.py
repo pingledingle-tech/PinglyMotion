@@ -37,8 +37,10 @@ LICENCE_TEXTS = {
     "Monocypher-BSD-2-Clause-or-CC0.txt": "thirdparty/monocypher/LICENCE.md",
     "GPL-3.0.txt": None,
     "LGPL-3.0.txt": None,
+    "rezless-MIT.txt": None,
 }
-TITLES = {"GPL-3.0.txt": "GNU GENERAL PUBLIC LICENSE", "LGPL-3.0.txt": "GNU LESSER GENERAL PUBLIC LICENSE"}
+TITLES = {"GPL-3.0.txt": "GNU GENERAL PUBLIC LICENSE", "LGPL-3.0.txt": "GNU LESSER GENERAL PUBLIC LICENSE",
+          "rezless-MIT.txt": "Copyright (c) 2026 Five"}
 
 
 def read(path, mode="rb"):
