@@ -16,6 +16,8 @@ Reason: The project owner approved parts 1 and 2 on 30 Nov 2026 («1 og 2, bygg 
 - [ ] 5b. Waiting: the project owner runs the script once in Firestorm (optional, about 5 minutes, steps in `docs/testing/next-beta.md`) and gives the chat to an AI; the differences are fixed or listed, and until then LSL answers stay `simulated`. Same open item as in WP-07
 - [ ] 6. Waiting: upkeep and bug hunting: the automatic tests run on every change (they already do in CI), and every bug found in the tool or the sandbox gets a test that fails first, then the fix (the rule of WP-07, "Rule for who is right")
 
+- [ ] 7. Build the 67 LSL functions the sandbox does not run yet (everything except the 12 pathfinding and 3 god-mode functions), in groups, one pull request after the other; every answer labelled simulated unless rezless measured it ([LSL_GAP_FUNCTIONS.md](../LSL_GAP_FUNCTIONS.md)). Approved by the project owner on 30 Nov 2026 18:01 Oslo («Vi skal ha alt!!!!!!!» and «Start alt»). Groups: 1 colour, notecards, protected data, link sound, materials (18); 2 sky and sun (19); 3 damage and health, sitting; 4 rez, inventory and ownership, experience, game control, viewer and world, RSA signature
+
 ## Background
 
 The plan was written on 30 Nov 2026 after a review of the existing code (Drive notes `FUNN_skripttest_motor.md` and `PLAN_skripttest_cli.md`). The LSL interpreter (447 of 526 functions run), the RLV core and the `.rlvtest` format already existed, so each part is a thin layer on top. Rough estimate: 2 to 3 hours of work for parts 1 to 4, 3 to 4 hours from start to merged because of the checks.

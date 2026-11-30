@@ -56,6 +56,14 @@ const struct { const char* name; Fn fn; } SUPPORTED[] =
   {"llListFindListNext", Fn::ListFindListNext}, {"llSetAgentRot", Fn::SetAgentRot},
   // job 23: newer functions of Second Life's lsl-definitions
   {"llChar", Fn::Char}, {"llOrd", Fn::Ord}, {"llHash", Fn::Hash}, {"llSHA256String", Fn::SHA256String},
+  {"llLinear2sRGB", Fn::Linear2sRGB}, {"llsRGB2Linear", Fn::SRGB2Linear}, {"llGetNotecardLineSync", Fn::GetNotecardLineSync},
+  {"llFindNotecardTextSync", Fn::FindNotecardTextSync}, {"llFindNotecardTextCount", Fn::FindNotecardTextCount},
+  {"llLinksetDataWriteProtected", Fn::LinksetDataWriteProtected}, {"llLinksetDataReadProtected", Fn::LinksetDataReadProtected},
+  {"llLinksetDataDeleteProtected", Fn::LinksetDataDeleteProtected}, {"llLinksetDataCountFound", Fn::LinksetDataCountFound},
+  {"llLinkPlaySound", Fn::LinkPlaySound}, {"llLinkStopSound", Fn::LinkStopSound}, {"llLinkAdjustSoundVolume", Fn::LinkAdjustSoundVolume},
+  {"llLinkSetSoundQueueing", Fn::LinkSetSoundQueueing}, {"llLinkSetSoundRadius", Fn::LinkSetSoundRadius},
+  {"llSetRenderMaterial", Fn::SetRenderMaterial}, {"llSetLinkRenderMaterial", Fn::SetLinkRenderMaterial},
+  {"llGetRenderMaterial", Fn::GetRenderMaterial}, {"llIsLinkGLTFMaterial", Fn::IsLinkGLTFMaterial},
   {"llComputeHash", Fn::ComputeHash}, {"llHMAC", Fn::HMAC}, {"llList2ListSlice", Fn::List2ListSlice},
   {"llListFindStrided", Fn::ListFindStrided}, {"llName2Key", Fn::Name2Key}, {"llRequestUserKey", Fn::RequestUserKey},
   {"llIsFriend", Fn::IsFriend}, {"llGetStartString", Fn::GetStartString},
@@ -474,6 +482,7 @@ Value Interpreter::callBuiltin(const QString& name, std::vector<Value>& a)
   result = callBuiltinStrings(fn, name, a, handled); if (handled) return result;
   result = callBuiltinMath(fn, name, a, handled); if (handled) return result;
   result = callBuiltinPrims(fn, name, a, handled); if (handled) return result;
+  result = callBuiltinGap(fn, name, a, handled); if (handled) return result;
   failAt("unsupported", name + " is not supported yet in the Script Lab sandbox, so the script was stopped here.");
 }
 

@@ -231,14 +231,22 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
         checkSize(out);
         return out;
       }
-      // the sandbox has no protected pairs (llLinksetDataWriteProtected is not supported yet), so every match is
-      // deleted and none is skipped; one linkset_data event with LINKSETDATA_MULTIDELETE names them, comma separated
-      for (const QString& n : matched) data.remove(n);
-      m_world.log(m_now, QJsonObject{{"type", "linkset_data"}, {"op", "delete_found"}, {"pattern", World::clip(pattern)},
-                                     {"deleted", int(matched.size())}, {"used", data.used()}});
-      if (!matched.isEmpty()) m_world.linksetDataChanged(m_now, LinksetData::ActionMultiDelete, matched.join(','), QString());
+      // a protected pair is skipped (the second number of the answer counts them); one linkset_data event with
+      // LINKSETDATA_MULTIDELETE names the deleted ones, comma separated
+      QStringList deleted;
+      int skipped = 0;
+      for (const QString& n : matched)
+      {
+        if (data.isProtected(n)) ++skipped;
+        else { data.remove(n); deleted << n; }
+      }
+      QJsonObject entry{{"type", "linkset_data"}, {"op", "delete_found"}, {"pattern", World::clip(pattern)},
+                        {"deleted", int(deleted.size())}, {"used", data.used()}};
+      if (skipped > 0) entry["protected"] = skipped;
+      m_world.log(m_now, entry);
+      if (!deleted.isEmpty()) m_world.linksetDataChanged(m_now, LinksetData::ActionMultiDelete, deleted.join(','), QString());
       Value out = Value::defaultFor(Type::List);
-      out.list = {Value::integer(qint32(matched.size())), Value::integer(0)};
+      out.list = {Value::integer(qint32(deleted.size())), Value::integer(skipped)};
       return out;
     }
     case Fn::LinksetDataAvailable: return Value::integer(m_world.linksetData().available());
