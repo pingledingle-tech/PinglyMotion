@@ -1,7 +1,8 @@
 name: RLV scenarios
 
 # Runs the RLV scenario files (.rlvtest) and the reference answers (.rlvref) of a folder with the runners
-# pinglymotion_rlvtest and pinglymotion_rlvref, built from the program's source (package E, docs/RLV_TOOLS_REPO.md).
+# pinglymotion_rlvtest and pinglymotion_rlvref, built from the program's source (package E, docs/RLV_TOOLS_REPO.md),
+# and checks every LSL script with pinglyscript (docs/SCRIPT_CLI.md), with the findings shown on the right line.
 # The runners need no window and no display: they use QtCore only. A broken expectation fails the run.
 #
 # Three ways to start it:
@@ -92,14 +93,14 @@ jobs:
           restore-keys: |
             ccache-rlv-scenarios-${{ hashFiles('engine/**/CMakeLists.txt') }}-
             ccache-rlv-scenarios-
-      - name: Build the two runners (only these targets)
+      - name: Build the runners and pinglyscript (only these targets)
         working-directory: engine
         env:
           SOURCE_DATE_EPOCH: '0'
         run: |
           ccache --zero-stats
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=0 -DPINGLYMOTION_TESTS=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-          cmake --build build --target pinglymotion_rlvtest pinglymotion_rlvref -j 4
+          cmake --build build --target pinglymotion_rlvtest pinglymotion_rlvref pinglyscript -j 4
           ccache --show-stats
       - name: Trial, no window - the runner starts with no display at all
         # package E, step 1: the answer to "does it start without a window on a hosted runner"
@@ -111,6 +112,13 @@ jobs:
       - name: Trial, no window - the same under a virtual screen (Xvfb), as the program's own CI does
         working-directory: engine
         run: xvfb-run -a build/tests/rlvtest/pinglymotion_rlvtest scenarios
+      - name: Check every LSL script and run the script tests (pinglyscript, findings shown on the right line)
+        # every *.lsl file is checked (compile errors fail the run, lint warnings are only shown); every
+        # *.pinglytest.json file is run as the test of the script next to it, or with its own objects
+        # (docs/SCRIPT_CLI.md). The sandbox is a simulation, never Second Life.
+        run: |
+          unset DISPLAY QT_QPA_PLATFORM WAYLAND_DISPLAY
+          python3 "$GITHUB_WORKSPACE/engine/tools/ci/pinglyscript_annotate.py" "$GITHUB_WORKSPACE/engine/build/src/pinglyscript" "$SCENARIO_ROOT" --strip "$GITHUB_WORKSPACE/$( [ -d work ] && echo work || echo engine )"
       - name: Run every scenario (the first broken expectation fails the run)
         run: |
           set -o pipefail

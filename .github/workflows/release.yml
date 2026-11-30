@@ -142,6 +142,8 @@ jobs:
           DIR="PinglyMotion-${TAG}-windows"
           mkdir -p "$DIR"
           cp build/src/PinglyMotion.exe "$DIR/"
+          # the command-line tool for scripts, next to the program (docs/SCRIPT_CLI.md); it uses the same Qt DLLs
+          cp build/src/pinglyscript.exe "$DIR/"
           cp -r bin/data "$DIR/data"
           cp bin/NEWS LICENSE "$DIR/"
           # the same examples/ and library/ folders as the zip of every pull request (build.yml)
