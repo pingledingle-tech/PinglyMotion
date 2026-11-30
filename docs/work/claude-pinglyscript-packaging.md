@@ -1,6 +1,6 @@
 Branch: claude/pinglyscript-packaging
-Status: active
-Pull request: pending
+Status: done
+Pull request: #629
 Files:
 - .github/workflows/build.yml
 - .github/workflows/release.yml
