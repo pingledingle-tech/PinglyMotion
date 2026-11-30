@@ -1,6 +1,6 @@
 Branch: claude/project-thread-84drsv
 Status: active
-Pull request: pending
+Pull request: #631
 Files:
 - reference/lsl/rezless.cases
 - reference/lsl/rezless_known.txt
