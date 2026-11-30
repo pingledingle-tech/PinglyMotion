@@ -26,6 +26,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSet>
 #include <QStringList>
 
 #include <cmath>
@@ -469,6 +470,53 @@ namespace
     return keys;
   }
 
+  // Field names a log entry can have (the table in docs/CONTROL.md, "lsl_run"). A name outside it, and not in this
+  // run's log either, is almost always a typo, and for no_log it would make the expectation pass for nothing.
+  const QSet<QString>& logFields()
+  {
+    static const QSet<QString> fields = {
+    "accept", "action", "address", "agent_rot", "allow", "allow_drop", "alpha", "amount", "animation",
+    "animation_override", "animation_start", "answer", "applied", "arc", "args", "at", "at_root", "avatar",
+    "bad_value", "body", "break", "break_all", "brush", "buttons", "by", "bytes", "canned", "channel", "clear",
+    "close", "closed", "color", "column", "command", "controls", "create", "damage", "data", "dataserver",
+    "dataserver_request", "debug", "degrees", "delay", "delete", "delete_found", "deleted", "denied", "description",
+    "dest", "die", "email", "email_check", "email_sent", "enabled", "error", "event", "event_dropped", "face",
+    "folder", "forward", "found", "frames", "fullbright", "function", "get", "give_inventory", "give_inventory_list",
+    "give_money", "given", "glow", "granted", "handle", "headers", "hold", "http_request", "http_server_response",
+    "id", "idata", "input", "instant_message", "inventory", "item", "items", "keyframed", "kind", "land_edit", "left",
+    "limit", "linden_dollars", "line", "link", "linked", "linkset_data", "listen", "loaded", "loop", "mask",
+    "material", "message", "message_linked", "method", "mimetype", "missing", "mode", "money", "name", "name_exists",
+    "names", "new", "no_media", "no_reply", "no_source", "none", "not_found", "not_owner", "note", "notecard", "num",
+    "object", "object_animation", "objects", "offset", "ok", "online", "op", "open", "other_owner_attachment",
+    "owner_say", "param", "params", "parent", "pass_on", "pattern", "pause", "permissions", "phantom", "physics",
+    "ping_pong", "play", "position", "prim", "prim_media", "prims", "query", "range", "rate", "recorded",
+    "recorded_only", "refused", "release", "released", "remote_data", "remote_load", "remote_pin", "remove",
+    "removed", "replaced", "replies", "reply", "reply_delayed", "reply_lost", "request", "reset", "reset_other",
+    "restrictions", "result", "results", "reverse", "rez", "rlv_command", "root", "rotation", "running", "say",
+    "script", "script_state", "scripts", "sdata", "seconds", "secure", "send", "sense", "sensor", "sensor_remove",
+    "sensor_set", "sent", "separated", "set", "set_region", "sit_target", "sit_text", "size", "size_m", "sleep",
+    "start", "state", "status", "stop", "subject", "t", "take", "target", "temp_on_rez", "text", "texture",
+    "throttled", "timed_out", "timer_set", "to", "too_far", "too_long", "too_many_scripts", "transaction",
+    "transfers", "truncated_at", "type", "unknown_channel", "unknown_message", "unknown_request", "unknown_target",
+    "unsit", "unsupported", "url", "url_release", "url_request", "used", "value", "velocity", "write", "wrong_pin"
+    };
+    return fields;
+  }
+
+  // the first field of a log expectation that no log entry can have, or an empty string
+  QString unknownLogField(const QJsonArray& log, const QJsonObject& want)
+  {
+    for (auto it = want.begin(); it != want.end(); ++it)
+    {
+      if (logFields().contains(it.key())) continue;
+      bool seen = false;
+      for (const QJsonValue& v : log)
+        if (v.toObject().contains(it.key())) { seen = true; break; }
+      if (!seen) return it.key();
+    }
+    return QString();
+  }
+
   // checks one expectation against the run's answer; empty when met, otherwise why not.
   // 'problem' is set instead when the expectation itself is wrong.
   QString checkExpect(const QJsonObject& e, const QJsonObject& answer, QString& problem)
@@ -499,12 +547,16 @@ namespace
     {
       any = true;
       if (!e.value("log").isObject()) { problem = "\"log\" must be an object, for example {\"type\":\"dialog\"}."; return QString(); }
+      { const QString bad = unknownLogField(log, e.value("log").toObject());
+        if (!bad.isEmpty()) { problem = QStringLiteral("\"log\" names the field \"%1\", which no log entry has (a typo? see the log table in CONTROL.md).").arg(bad.left(40)); return QString(); } }
       if (!logHas(log, e.value("log").toObject())) failed << QStringLiteral("no log entry matching %1").arg(compact(e.value("log")));
     }
     if (e.contains("no_log"))
     {
       any = true;
       if (!e.value("no_log").isObject()) { problem = "\"no_log\" must be an object, for example {\"type\":\"error\"}."; return QString(); }
+      { const QString bad = unknownLogField(log, e.value("no_log").toObject());
+        if (!bad.isEmpty()) { problem = QStringLiteral("\"no_log\" names the field \"%1\", which no log entry has (a typo? see the log table in CONTROL.md).").arg(bad.left(40)); return QString(); } }
       if (logHas(log, e.value("no_log").toObject())) failed << QStringLiteral("a log entry matches %1").arg(compact(e.value("no_log")));
     }
     if (e.contains("no_errors"))

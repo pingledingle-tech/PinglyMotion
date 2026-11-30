@@ -1,0 +1,6 @@
+{
+  "seconds": 2,
+  "expect": [
+    {"no_log": {"type": "dialog", "buttns": ["Lock"]}}
+  ]
+}
