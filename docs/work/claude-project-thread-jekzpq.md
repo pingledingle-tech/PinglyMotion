@@ -1,14 +1,23 @@
 Branch: claude/project-thread-jekzpq
 Status: done
-Pull request: #644
+Pull request: #645
 Files:
+- src/scriptlab/lsl/expect.*
+- src/scriptlab/lsl/control.cpp
 - src/scriptlab/lsl/sandbox.*
-- src/scriptlab/lsl/interp.h
-- src/controlapi.cpp
+- src/scriptlab/labwatcher.cpp
+- src/cli/pinglyscript.cpp
+- src/CMakeLists.txt
+- src/controlapi.*
+- src/controlserver.*
+- tests/tst_control.cpp
+- tests/tst_labwatcher.cpp
 - tests/tst_lsllink.cpp
+- tests/data/scriptlab/scenarios.json
 - tools/mcp/commands.json
 - docs/CONTROL.md
+- docs/SCRIPT_CLI.md
 
 ## What
 
-F2 and F5 of the Script Lab test report, as the report suggests (not compared with Second Life): `llRegionSayTo` to the object's own key reaches its other prims, and every script has its own `llFrand` sequence.
+F7, F8 and F9 of the Script Lab test report: startup "settle", clearer folder and dialog answers, and `expect` in `lsl_run` and `lab_watch`.

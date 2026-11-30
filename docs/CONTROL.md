@@ -898,7 +898,10 @@ together are at most 1 048 576 characters (524 288 until 25 November 2026); noth
 - One simulated clock for all objects. Things due at the same moment run in a fixed order, so the same request always
   gives the same log: every object's `state_entry` first, in list order; then timers before inputs, objects in list
   order, inputs in the order given; an object's events run before the next object's. A message said in `state_entry`
-  is heard only by objects whose `state_entry` (and `llListen`) ran before, so put the listeners first.
+  is heard only by objects whose `state_entry` (and `llListen`) ran before, so put the listeners first. Or give
+  `"startup": "settle"`: every `state_entry` runs first with the chat held, then the chat said in them is delivered in
+  the order said (a `startup` log entry counts it; `lab_watch` takes it too). In Second Life this start-up is a race;
+  separate objects have usually settled long before they talk.
 - Objects hear each other's chat within the Second Life ranges: `llWhisper` 10 m, `llSay` 20 m, `llShout` 100 m,
   `llRegionSay` the whole region, `llRegionSayTo` only the object with that key, at any distance. An object never
   hears itself. Inside one object (several prims), a prim never hears itself but the other prims do; all prims share
@@ -1754,7 +1757,18 @@ from" (**Add folder...**, **Remove**), with their subfolders. Any other folder, 
 or a link, gets exactly: `This folder is not on your list. Add it in the AI Assistant window, under "Folders an
 AI may read scripts from", and try again.` Only the user changes the list; no command can read or change it
 (`ControlApi::setAiReadFolders`, saved by `AiAssistant::setReadFolders`). The panel's own folder is not limited.
+After that sentence the answer says which path was compared (cleaned, with `/`), with how many folders on the
+list, and the rules (`\` read as `/`, `..` resolved, links followed, letter case ignored on Windows), but never the
+folders themselves. While the AI Assistant window (or any other dialog) is open, the busy answer names the open window
+in `open_dialog` and at the end of `error`.
 
+- `expect` (lab_watch, also lsl_run): a list of expectations in the shape of a pinglyscript test file
+  ([SCRIPT_CLI.md](SCRIPT_CLI.md), "Test files"): `said`, `not_said`, `exact`, `log`, `no_log`, `state`, `stopped`,
+  `timer`, `listens`, `restriction`, `no_restriction`, `linkset_data`, `object`, `dialog_buttons`, `no_errors`, `note`.
+  The answer of `lsl_run`, and every `lab_watch` and `lab_result` answer after a `lab_watch` with `expect` (checked
+  against the newest run, the whole folder with `linkset: true`), has `expects` (each `{expect, ok, why}`),
+  `expects_passed` and `expects_total`, or `expects_note` when there is no run yet. The same code checks pinglyscript's
+  test files (`src/scriptlab/lsl/expect.cpp`). `lab_watch` without `expect` and `lab_unwatch` clear them.
 - `lab_watch {path, seconds, inputs, keep_rlv}` watches the folder `path` (the whole path; a relative path,
   a file, a missing folder or a network folder is refused). Watching another folder stops the one before.
   `seconds`, `inputs` and `keep_rlv` are given to every run, as in `lsl_run`, and are checked the same way; so are

@@ -167,10 +167,14 @@ class ControlApi
     static bool insideAllowedFolder(const QString& path, const QStringList& allowed);
     // the answer when the folder is not on the list (approved by the project owner)
     static QString notAllowedMessage();
+    // notAllowedMessage plus the folders on the list now and how the path was compared (F8 of the Script Lab test report)
+    QString notAllowedAnswer(const QString& path) const;
 
   private:
     typedef QJsonObject (ControlApi::*Handler)(const QJsonObject&);
     QJsonObject executeOne(const QJsonObject& request);
+    // F9: checks the expectations against the run answer inside a lab_watch or lab_result answer
+    void addLabExpects(QJsonObject& answer) const;
 
     QJsonObject state(const QJsonObject&);
     QJsonObject joints(const QJsonObject&);
@@ -259,6 +263,7 @@ class ControlApi
     lsl::Session m_lslSession;     // after m_rlv: its world refers to m_rlv
     LabWatcher m_lab;
     QStringList m_aiReadFolders;
+    QJsonArray m_labExpect;   // F9: the expectations lab_watch was given, checked in every lab_watch and lab_result answer
     // WP-07: the files save_script made since the program started (absolute paths); only these
     // may be replaced, and at most MAX_SAVED_SCRIPTS new ones are made
     QSet<QString> m_savedScripts;

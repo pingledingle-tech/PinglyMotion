@@ -5,6 +5,8 @@
  */
 
 #include <QApplication>
+#include <QWidget>
+#include <QWindow>
 #include <QCoreApplication>
 #include <QGuiApplication>
 #include <QDir>
@@ -485,7 +487,12 @@ void ControlServer::handle(QTcpSocket* socket, const QByteArray& request)
                                      "Only commands that read (state, joints, keys, describe_motion, describe_body, joint_positions, compare, "
                                      "motion_script, check_animation, find_reference, rlv_state, lab_result, lsl_check, "
                                      "lsl_lint) work while it is open."}};
-    respond(socket, 503, QJsonDocument(busy).toJson(QJsonDocument::Compact),
+    // F8 of the Script Lab test report: name the window, so the user knows which one to close
+    QJsonObject named = busy;
+    const QString title = openDialogTitle();
+    named["open_dialog"] = title;
+    if (!title.isEmpty()) named["error"] = busy.value("error").toString() + " The open window is \"" + title + "\".";
+    respond(socket, 503, QJsonDocument(named).toJson(QJsonDocument::Compact),
             "Retry-After: " + QByteArray::number(DIALOG_RETRY_SECONDS) + "\r\n");
     emit contact(client, clientName(command.toUtf8()), false);
     return;
@@ -494,6 +501,19 @@ void ControlServer::handle(QTcpSocket* socket, const QByteArray& request)
   const QJsonObject answer = m_api->execute(document.object());
   respond(socket, 200, QJsonDocument(answer).toJson(QJsonDocument::Compact));
   emit contact(client, clientName(document.object().value("command").toString().toUtf8()), answer.value("ok").toBool());
+}
+
+QString ControlServer::openDialogTitle()
+{
+  QString title;
+  if (qobject_cast<QApplication*>(QCoreApplication::instance()))
+  {
+    if (QWidget* w = QApplication::activeModalWidget()) title = w->windowTitle();
+    else if (QApplication::activePopupWidget()) title = QStringLiteral("a menu");
+  }
+  if (title.isEmpty() && qobject_cast<QGuiApplication*>(QCoreApplication::instance()))
+    if (QWindow* w = QGuiApplication::modalWindow()) title = w->title();
+  return title.left(80);
 }
 
 bool ControlServer::dialogOpen()
