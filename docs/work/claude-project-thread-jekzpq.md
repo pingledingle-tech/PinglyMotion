@@ -1,6 +1,6 @@
 Branch: claude/project-thread-jekzpq
-Status: active
-Pull request: pending
+Status: done
+Pull request: #641
 Files:
 - src/controlapi.*
 - src/scriptlab/lsl/control.cpp
