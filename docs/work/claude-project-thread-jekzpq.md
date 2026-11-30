@@ -1,6 +1,6 @@
 Branch: claude/project-thread-jekzpq
-Status: active
-Pull request: pending
+Status: done
+Pull request: #645
 Files:
 - src/scriptlab/lsl/expect.*
 - src/scriptlab/lsl/control.cpp
