@@ -866,6 +866,20 @@ Every log entry has `t` (simulated seconds) and `type`:
 | `physics` | `llSetPhysicsMaterial` (step 18) | `op` (`material`), `mask` (the flags given, 0 to 15), `material` (the four values now: gravity multiplier, restitution, friction, density) |
 | `recorded_only` | a function whose effect the sandbox does not play: `llParticleSystem`, `llLinkParticleSystem`, `llTriggerSound`, `llPlaySound`, `llLoopSound`, `llStopSound`, `llPreloadSound`, `llTargetOmega`, `llLoadURL` (since job A4 a particle system with `PSYS_SRC_TARGET_KEY` also has `emitter_link`, `target` and, for a prim of the same object, `target_link`; an empty rule list has `emitter_link`), the 37 stubs of step 9b-8, the five movement stubs of the second gap list, step 6, part 1, and the six vehicle stubs of step 7 (see "Recorded only"; `llApplyImpulse` and `llSetBuoyancy` moved out of this list in part 3) | `function`, `args`, `note` |
 
+#### Smaller answers: rlv and log_types
+
+A run answer holds the whole RLV state (with the list of every behaviour and action) and every log entry, which can be
+tens of kilobytes. `lsl_run`, `lsl_event`, `lab_watch` and `lab_result` take two options that only change the answer,
+never the run:
+
+- `rlv`: `true` (the default, the whole `rlv` block as before), `false` (left out) or `"used"` (kept only when a script
+  sent an RLV line, a line was refused or a restriction is held at the end).
+- `log_types`: a list of 1 to 64 log entry types, for example `["owner_say", "dialog", "error"]`; only those entries stay
+  in `log`, and `log_left_out` counts the others. A `text_box` is a `dialog` entry with `text_box` true.
+
+For `lab_watch` and `lab_result` they apply to every run answer inside the answer (`result`, `folder_result` and the
+results per script). `rlv_state` still gives the whole state.
+
 #### Several objects and lsl_event (Script Lab step 5, issue 291)
 
 `lsl_run` can run several scripts in one world: instead of `source` give `objects`, a list of 1 to 16 entries

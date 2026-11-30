@@ -112,6 +112,19 @@ class ControlApi
     // Runs one command, e.g. {"command":"set_pose","joints":{...}}.
     // The answer always has "ok": true or false; on false there is an "error".
     QJsonObject execute(const QJsonObject& request);
+    // F6 of the Script Lab test report: smaller run answers. lsl_run, lsl_event, lab_watch and lab_result take
+    // rlv (true, the default: the whole rlv block; false: left out; "used": only when a script sent an RLV line or
+    // something is held) and log_types (only the log entries of these types; log_left_out counts the rest)
+    struct AnswerFilter
+    {
+      enum class Rlv { All, None, Used } rlv = Rlv::All;
+      QSet<QString> types;     // empty: every log entry
+      bool active() const { return rlv != Rlv::All || !types.isEmpty(); }
+    };
+    // takes rlv and log_types out of the request; empty when fine, else why not
+    static QString takeAnswerFilter(QJsonObject& request, AnswerFilter& filter);
+    // applies the filter to every run answer inside the answer (also result, folder_result and the per-script results)
+    static void applyAnswerFilter(QJsonObject& answer, const AnswerFilter& filter);
 
     // name and description of every command, for help texts and MCP
     static QJsonArray commandList();
@@ -157,6 +170,7 @@ class ControlApi
 
   private:
     typedef QJsonObject (ControlApi::*Handler)(const QJsonObject&);
+    QJsonObject executeOne(const QJsonObject& request);
 
     QJsonObject state(const QJsonObject&);
     QJsonObject joints(const QJsonObject&);
