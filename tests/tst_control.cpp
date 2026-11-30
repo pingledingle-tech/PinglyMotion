@@ -326,6 +326,7 @@ class ControlTest : public QObject
     void aiReadFolders();
     void saveScript();
     void lslRunFiles();
+    void smallerRunAnswers();
     // last on purpose: it watches a folder, and a watched folder on Windows can hold a file for a moment
     void labWatchWritesNothing();
 
@@ -4310,6 +4311,52 @@ void ControlTest::lslRunFiles()
   m_api->lab().unwatch();
   QCOMPARE(runWith(QJsonObject{{"file", "hud/Hud.lsl"}})["error"].toString(),
            QString("lsl_run: hud/Hud.lsl: a relative path needs a watched folder (lab_watch). Give the whole path instead."));
+}
+
+// F6 of the Script Lab test report: rlv and log_types make the run answers small enough to read
+void ControlTest::smallerRunAnswers()
+{
+  const QString source = "default { state_entry() { llListen(1, \"\", NULL_KEY, \"\"); llOwnerSay(\"hello\"); llSetTimerEvent(1); }\n"
+                         "  timer() { llSetTimerEvent(0); llOwnerSay(\"tick\"); } }";
+  auto runWith = [this, &source](const QJsonObject& extra)
+  {
+    QJsonObject request{{"command", "lsl_run"}, {"seconds", 2}, {"source", source}};
+    for (auto it = extra.begin(); it != extra.end(); ++it) request[it.key()] = it.value();
+    return m_api->execute(request);
+  };
+  // the default stays the same: the whole rlv block and every log entry
+  QJsonObject whole = runWith(QJsonObject());
+  QVERIFY2(whole["ok"].toBool(), qPrintable(whole["error"].toString()));
+  QVERIFY(whole["rlv"].toObject().contains("state"));
+  QVERIFY(!whole.contains("log_left_out"));
+  // rlv false, and "used" without any RLV line
+  QVERIFY(!runWith(QJsonObject{{"rlv", false}}).contains("rlv"));
+  QVERIFY(!runWith(QJsonObject{{"rlv", "used"}}).contains("rlv"));
+  QVERIFY(runWith(QJsonObject{{"rlv", true}})["rlv"].toObject().contains("state"));
+  // "used" keeps it when a script sent an RLV line
+  QJsonObject request{{"command", "lsl_run"}, {"seconds", 1}, {"rlv", "used"}, {"source", "default { state_entry() { llOwnerSay(\"@detach=n\"); } }"}};
+  QVERIFY(m_api->execute(request)["rlv"].toObject().contains("state"));
+  // log_types: only those entries, and how many were left out
+  QJsonObject small = runWith(QJsonObject{{"log_types", QJsonArray{"owner_say"}}, {"rlv", false}});
+  QVERIFY2(small["ok"].toBool(), qPrintable(small["error"].toString()));
+  QCOMPARE(small["log"].toArray().size(), 2);
+  for (const QJsonValue& e : small["log"].toArray()) QCOMPARE(e.toObject()["type"].toString(), QString("owner_say"));
+  QCOMPARE(small["log_left_out"].toInt(), whole["log"].toArray().size() - 2);
+  QVERIFY(QJsonDocument(small).toJson(QJsonDocument::Compact).size() * 4 < QJsonDocument(whole).toJson(QJsonDocument::Compact).size());
+  // lsl_event takes them too
+  QJsonObject event = m_api->execute(QJsonObject{{"command", "lsl_event"}, {"type", "chat"}, {"channel", 1}, {"text", "x"}, {"seconds", 1},
+                                                  {"rlv", false}, {"log_types", QJsonArray{"listen"}}});
+  QVERIFY2(event["ok"].toBool(), qPrintable(event["error"].toString()));
+  QVERIFY(!event.contains("rlv"));
+  for (const QJsonValue& e : event["log"].toArray()) QCOMPARE(e.toObject()["type"].toString(), QString("listen"));
+  // wrong values are refused with a clear answer
+  QCOMPARE(runWith(QJsonObject{{"rlv", "some"}})["error"].toString(),
+           QString("lsl_run: \"rlv\" must be true (the whole rlv block, the default), false (left out) or \"used\" (only when a script sent an RLV line or something is held)."));
+  QVERIFY(runWith(QJsonObject{{"log_types", QJsonArray()}})["error"].toString().startsWith("lsl_run: \"log_types\" must be a list of 1 to 64"));
+  QVERIFY(runWith(QJsonObject{{"log_types", QJsonArray{1}}})["error"].toString().startsWith("lsl_run: \"log_types\" must hold"));
+  // lab_result takes them: the run answers inside it are filtered
+  QJsonObject result = m_api->execute(QJsonObject{{"command", "lab_result"}, {"rlv", false}, {"log_types", QJsonArray{"owner_say"}}});
+  QVERIFY2(result["ok"].toBool(), qPrintable(result["error"].toString()));
 }
 
 void ControlTest::labWatchWritesNothing()
