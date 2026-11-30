@@ -45,3 +45,23 @@ with the region's clock (the day starts at noon, the day is 14400 seconds long, 
 | `llReplaceEnvironment` | takes a settings item (type setting) or a key, or clears; day length and offset are kept; track -1 to 4 | simulated; the settings asset itself is not read |
 | `llSetAgentEnvironment`, `llReplaceAgentEnvironment` | only in an experience (`ENV_NOT_EXPERIENCE`), a disabled one is `ENV_NO_EXPERIENCE_LAND`, an avatar not in the region `ENV_INVALID_AGENT`, one that did not allow the experience `ENV_NO_EXPERIENCE_PERMISSION`; kept per avatar | simulated |
 | `llSetGroundTexture` | the owner must manage the estate (not on mainland); checks the rule shapes (detail layers take a name or key, height ranges two floats, PBR scale and offset a vector, PBR rotation a float); gives `ENV_OK`, `ENV_NO_PERMISSIONS`, `ENV_INVALID_RULE` or `ENV_VALIDATION_FAIL` | simulated (the status values are a guess) |
+
+## Group 3: sit, camera, parcel, experience, inventory, rez, RSA (24)
+
+The sandbox has one avatar, one region and no other people. Where the real result depends on things the sandbox does not have,
+the function records what it was asked and answers the most common case.
+
+| Function | What the sandbox does | Basis |
+|---|---|---|
+| `llGetLinkSitFlags`, `llSetLinkSitFlags` | a new prim reads 2; only bits in mask 0x36 can be set; bit 1 follows the sit target; `-1` reads 54 | rezless measured |
+| `llSitOnLink` | records the request; the avatar is not moved | simulated |
+| `llMapBeacon`, `llOpenFloater`, `llTargetedEmail`, `llRemoteLoadScript` | recorded only (`llTargetedEmail` takes the 20 s delay) | simulated |
+| `llWorldPosToHUD` | camera at `<128,128,20>` looking along +x, 60 degree field of view, 16:9; needs `PERMISSION_TRACK_CAMERA` | simulated |
+| `llGetVisualParams` | 0.0 for each asked parameter | simulated |
+| `llSetParcelForSale` | needs permission 0x80000; the parcel's sale state is kept | simulated |
+| `llGetAttachedListFiltered` | the filter is not applied | simulated (known gap) |
+| `llClearExperience`, `llClearExperiencePermissions`, `llGetExperienceList`, `llSetExperienceKey` | experience state kept in the sandbox | simulated |
+| `llGetInventoryAcquireTime` | a fixed time for each item | simulated |
+| `llGiveAgentInventory`, `llTransferOwnership` | recorded only; ownership does not change | simulated (known gap) |
+| `llGetObjectLinkKey`, `llRezObjectWithParams`, `llDerezObject`, `llDetectedRezzer` | rez parameters are applied in the order given; a rezzed object knows its rezzer | simulated |
+| `llSignRSA`, `llVerifyRSA` | real RSA (own big-integer code, PKCS#1 v1.5); algorithms sha1, sha224, sha256, sha384, sha512; PKCS#8 and PKCS#1 keys; a 512-bit key gives 88 characters for sha1/sha256 and an empty string for longer digests | rezless measured. The test keys are throwaway keys made for the tests |

@@ -11,6 +11,9 @@
  */
 
 #include "builtins_internal.h"
+#include "rsa.h"
+
+#include <QDateTime>
 
 namespace lsl
 {
@@ -643,6 +646,291 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       m_world.log(m_now, QJsonObject{{"type", "environment"}, {"op", "ground_texture"}, {"params", int(parsed.size())}});
       return Value::integer(ENV_OK);
     }
+
+    // -------------------------------------------- sitting (group 3)
+    // SIT_FLAG_ALLOW_UNSIT (2) is on in a new prim and a script can set the flags 2, 4, 16 and 32; bit 1 is read-only and
+    // follows the sit target. rezless measured all of that (a new box reads 2, flags 18 read 18, 19 after llSitTarget, and
+    // llSetLinkSitFlags(3, -1) reads 54).
+    case Fn::GetLinkSitFlags:
+    {
+      const std::vector<int> links = primLinks(m_world, a[0].i);
+      if (links.size() != 1) return Value::integer(0);
+      const PrimState& p = primOf(m_world, links.front());
+      return Value::integer((p.sitFlags & 0x36) | (p.sitTargetSet ? 1 : 0));
+    }
+    case Fn::SetLinkSitFlags:
+      for (int link : primLinks(m_world, a[0].i))
+      {
+        primOf(m_world, link).sitFlags = a[1].i & 0x36;
+        logPrim(m_world, m_now, "sit_flags", link, QJsonObject{{"flags", a[1].i & 0x36}});
+      }
+      return Value();
+    case Fn::SitOnLink:
+    {
+      // checks in the order of the wiki's error list; the avatar is recorded as seated but not moved in the model
+      const ExperienceState& x = m_world.experience();
+      if (!x.present || x.state != ExperienceState::None) return Value::integer(-1);   // SIT_NOT_EXPERIENCE
+      if (!m_world.agents().contains(a[0].s)) return Value::integer(-4);              // SIT_INVALID_AGENT
+      if (!x.members.contains(a[0].s)) return Value::integer(-2);                     // SIT_NO_EXPERIENCE_PERMISSION
+      const std::vector<int> links = primLinks(m_world, a[1].i);
+      if (links.size() != 1) return Value::integer(-5);                               // SIT_INVALID_LINK
+      if (m_world.attachPoint() != 0) return Value::integer(-7);                      // SIT_INVALID_OBJECT
+      const int count = qMax(1, m_world.numberOfPrims());
+      for (int link = links.front(); link <= count; ++link)
+      {
+        if (!primOf(m_world, link).sitTargetSet || !m_world.sitterOnTarget(link).isEmpty()) continue;
+        m_world.gap().forcedSits[a[0].s] = link;
+        m_world.log(m_now, QJsonObject{{"type", "sit"}, {"op", "sit_on_link"}, {"avatar", a[0].s}, {"link", shownLink(m_world, link)},
+                                       {"note", "Recorded only: the avatar is not moved in the sandbox."}});
+        return Value::integer(1);                                                     // SIT_OK
+      }
+      return Value::integer(-3);                                                      // SIT_NO_SIT_TARGET
+    }
+
+    // -------------------------------------------- viewer and world
+    case Fn::MapBeacon:
+      m_world.recordOnly(m_now, name, recordArgs(a));
+      return Value();
+    case Fn::OpenFloater:
+      m_world.recordOnly(m_now, name, recordArgs(a));
+      return Value::integer(0);
+    case Fn::WorldPosToHUD:
+    {
+      // simulated: the sandbox's camera (llGetCameraPos: <128, 128, 20>, looking along +x, 60 degrees, 16:9); the answer is the
+      // offset on the screen in screen widths and heights (0 at the middle), x = 0
+      if (!(m_permissions & 0x400))
+      {
+        debug("Script trying to track camera but PERMISSION_TRACK_CAMERA permission not set");
+        return Value::vector(0.0f, 0.0f, 0.0f);
+      }
+      const double lx = double(a[0].f[0]) - 128.0, ly = double(a[0].f[1]) - 128.0, lz = double(a[0].f[2]) - 20.0;
+      if (lx <= 0.0) return Value::vector(0.0f, 0.0f, 0.0f);
+      const double tanV = std::tan(1.0471976 / 2.0), tanH = tanV * 16.0 / 9.0;
+      return Value::vector(0.0f, float(-(ly / lx) / tanH * 0.5), float((lz / lx) / tanV * 0.5));
+    }
+    case Fn::GetVisualParams:
+    {
+      // simulated: every avatar of the sandbox has the neutral shape, so every asked parameter is 0.0
+      if (!m_world.agents().contains(a[0].s)) return Value::makeList({Value::string("NOT FOUND")});
+      std::vector<Value> out(a[1].list.size(), Value::number(0.0f));
+      return Value::makeList(std::move(out));
+    }
+    case Fn::TargetedEmail:
+    {
+      const int target = a[0].i;
+      if (target < 1 || target > 3)
+      {
+        debug("llTargetedEmail: the target must be TARGETED_EMAIL_ROOT_CREATOR, TARGETED_EMAIL_OBJECT_OWNER or both, so no email was sent.");
+        return Value();
+      }
+      QStringList to;
+      if (target & 0x02) to << "object owner";
+      if (target & 0x01) to << "root creator";
+      float p[3];
+      m_world.position(p);
+      if (!m_world.logFull())
+        m_world.log(m_now, QJsonObject{{"type", "email_sent"}, {"address", to.join(" and ")}, {"from", m_world.objectKey() + "@lsl.secondlife.com"},
+                                       {"subject", World::clip(a[1].s)}, {"message", World::clip(a[2].s)}, {"result", "recorded"},
+                                       {"note", "Simulated: no email was sent."}});
+      m_now = qMin(m_now + EMAIL_DELAY, 1.0e7);
+      return Value();
+    }
+    case Fn::SetParcelForSale:
+    {
+      // PARCEL_SALE_OK 0, _NO_PERMISSIONS 2, _INVALID_PRICE 4, _BAD_PARAMS 5 (the wiki list); the parcel is the sandbox's one parcel
+      const QString owner = m_world.region().parcelOwner;
+      if (!(m_permissions & 0x80000) || (!owner.isEmpty() && owner != m_world.ownerKey())) return Value::integer(2);
+      GapState::ParcelSale sale;
+      const std::vector<Value>& rules = a[1].list;
+      for (size_t i = 0; i < rules.size(); i += 2)
+      {
+        if (i + 1 >= rules.size() || rules[i].type != Type::Integer) return Value::integer(5);
+        const Value& v = rules[i + 1];
+        if (rules[i].i == 1 && v.type == Type::Integer) sale.price = v.i;
+        else if (rules[i].i == 2 && (v.type == Type::Key || v.type == Type::String)) sale.agent = v.s;
+        else if (rules[i].i == 3 && v.type == Type::Integer) sale.objects = v.i != 0;
+        else return Value::integer(5);
+      }
+      if (a[0].i != 0)
+      {
+        const bool hasAgent = !sale.agent.isEmpty() && sale.agent != NULL_KEY;
+        if (sale.price <= 0 && !hasAgent) return Value::integer(4);
+        if (sale.price < 0) return Value::integer(4);
+        sale.forSale = true;
+      }
+      else sale = GapState::ParcelSale();
+      m_world.gap().sale = sale;
+      m_world.log(m_now, QJsonObject{{"type", "parcel"}, {"op", "for_sale"}, {"for_sale", sale.forSale}, {"price", sale.price}});
+      return Value::integer(0);
+    }
+    case Fn::GetAttachedListFiltered:
+    {
+      // the filter is not applied: the sandbox does not know the attachment point of the objects an avatar wears, so the
+      // answer is the whole list, as llGetAttachedList gives it
+      if (!m_world.agents().contains(a[0].s)) return Value::makeList({Value::string("NOT FOUND")});
+      std::vector<Value> out;
+      for (const QString& key : m_world.attachedKeys(a[0].s)) out.push_back(Value::key(key));
+      Value result = Value::makeList(std::move(out));
+      checkSize(result);
+      return result;
+    }
+
+    // -------------------------------------------- experiences (simulated: the wiki gives no text for these four)
+    case Fn::ClearExperience:
+    case Fn::ClearExperiencePermissions:
+    {
+      ExperienceState& x = m_world.experience();
+      const bool own = fn == Fn::ClearExperiencePermissions || a[1].s == x.key;
+      if (x.present && own) x.members.removeAll(a[0].s);
+      return Value();
+    }
+    case Fn::GetExperienceList:
+    {
+      const ExperienceState& x = m_world.experience();
+      std::vector<Value> out;
+      if (x.present && x.members.contains(a[0].s)) out.push_back(Value::key(x.key));
+      return Value::makeList(std::move(out));
+    }
+    case Fn::SetExperienceKey:
+    {
+      // XP_ERROR_NO_EXPERIENCE (5) without an experience, its state (8, 9) when it is off, XP_ERROR_NOT_PERMITTED (4) for another key
+      const ExperienceState& x = m_world.experience();
+      if (!x.present) return Value::integer(5);
+      if (x.state != ExperienceState::None) return Value::integer(x.state);
+      return Value::integer(a[0].s == x.key ? 0 : 4);
+    }
+
+    // -------------------------------------------- inventory, ownership, rezzing
+    case Fn::GetInventoryAcquireTime:
+    {
+      const InventoryItem* item = m_world.inventory().find(a[0].s);
+      if (!item)
+      {
+        debug("Couldn't find item '" + World::clip(a[0].s) + "'");
+        return Value::string(QString());
+      }
+      // simulated: every item came with the object, at the region's start time
+      return Value::string(QDateTime::fromSecsSinceEpoch(m_world.region().unixStart, Qt::UTC).toString("yyyy-MM-ddTHH:mm:ssZ"));
+    }
+    case Fn::GiveAgentInventory:
+    {
+      // TRANSFER_OK 0, _BAD_OPTS -1, _NO_TARGET -2, _NO_ITEMS -4 (the lsl-definitions list); options are [TRANSFER_DEST, text,
+      // TRANSFER_FLAGS, integer]
+      const std::vector<Value>& rules = a[3].list;
+      for (size_t i = 0; i < rules.size(); i += 2)
+        if (i + 1 >= rules.size() || rules[i].type != Type::Integer || !(rules[i].i == 0 || rules[i].i == 1) ||
+            rules[i + 1].type != (rules[i].i == 0 ? Type::String : Type::Integer))
+          return Value::integer(-1);
+      if (!m_world.agents().contains(a[0].s)) return Value::integer(-2);
+      QJsonArray given;
+      for (const Value& v : a[2].list)
+        if (v.type == Type::String && m_world.inventory().find(v.s)) given.append(World::clip(v.s));
+      if (given.isEmpty()) return Value::integer(-4);
+      m_world.log(m_now, QJsonObject{{"type", "inventory"}, {"op", "give_folder"}, {"agent", a[0].s}, {"folder", World::clip(a[1].s)}, {"items", given},
+                                     {"note", "Simulated: nothing arrives in a real inventory."}});
+      return Value::integer(0);
+    }
+    case Fn::TransferOwnership:
+    {
+      // TRANSFER_OK 0, _NO_TARGET -2, _NO_ATTACHMENT -7, _BAD_OPTS -1 (a flag other than TAKE and COPY); recorded: the owner
+      // does not change in the sandbox
+      if (a[1].i & ~0x6) return Value::integer(-1);
+      if (!m_world.agents().contains(a[0].s)) return Value::integer(-2);
+      if (m_world.attachPoint() != 0) return Value::integer(-7);
+      m_world.log(m_now, QJsonObject{{"type", "ownership"}, {"op", "transfer"}, {"agent", a[0].s}, {"flags", a[1].i},
+                                     {"note", "Recorded only: the owner of the object does not change in the sandbox."}});
+      return Value::integer(0);
+    }
+    case Fn::GetObjectLinkKey:
+    {
+      ObjectDetails d;
+      if (!m_world.details(a[0].s, d) || d.avatar || a[1].i < 1 || a[1].i > d.prims) return Value::key(NULL_KEY);
+      return Value::key(a[1].i == 1 ? d.key : Inventory::derivedKey(d.key, "link/" + QString::number(a[1].i)));
+    }
+    case Fn::RezObjectWithParams:
+    {
+      const InventoryItem* item = m_world.inventory().find(a[0].s);
+      if (!item || item->type != 6)
+      {
+        debug("Couldn't find object '" + World::clip(a[0].s) + "'");
+        return Value::key(NULL_KEY);
+      }
+      // the shapes of the rules (REZ_*): 0 start parameter, 1 flags, 2 position, 3 rotation, 4 velocity, 5 acceleration, 6 torque,
+      // 7 omega, 8 damage, 9 sound, 10 collision sound, 11 locked axes, 12 damage type, 13 start string
+      static const char* const SHAPES[] = {"i", "i", "vii", "ri", "vii", "vi", "vi", "viff", "f", "sfi", "sf", "v", "i", "s"};
+      float pos[3];
+      m_world.position(pos);
+      int startParam = 0, flags = 0, ruleCount = 0;
+      QString startString;
+      const std::vector<Value>& rules = a[1].list;
+      for (size_t i = 0; i < rules.size();)
+      {
+        step(m_line, m_column);
+        const int id = rules[i].type == Type::Integer ? rules[i].i : -1;
+        if (id < 0 || id > 13)
+        {
+          debug(name + ": unknown rez parameter.");
+          return Value::key(NULL_KEY);
+        }
+        ++i;
+        QJsonArray json;
+        const QString shape = SHAPES[id];
+        for (QChar t : shape)
+          if (i >= rules.size() || !envJson(t, rules[i++], json))
+          {
+            debug(name + ": a rez parameter has the wrong values.");
+            return Value::key(NULL_KEY);
+          }
+        ++ruleCount;
+        if (id == 0) startParam = json.at(0).toInt();
+        else if (id == 1) flags = json.at(0).toInt();
+        else if (id == 13) startString = json.at(0).toString();
+        else if (id == 2)
+        {
+          const bool relative = json.at(3).toInt() != 0;
+          for (int k = 0; k < 3; ++k) pos[k] = float(json.at(k).toDouble()) + (relative ? pos[k] : 0.0f);
+        }
+      }
+      float here[3];
+      m_world.position(here);
+      const double dx = double(pos[0]) - here[0], dy = double(pos[1]) - here[1], dz = double(pos[2]) - here[2];
+      QJsonObject entry{{"type", "rez"}, {"item", World::clip(item->name)}, {"position", vecJson(pos)}, {"param", startParam}, {"flags", flags},
+                        {"rules", ruleCount}, {"function", name}};
+      if (!startString.isEmpty()) entry["param_string"] = World::clip(startString);
+      if (std::sqrt(dx * dx + dy * dy + dz * dz) > 10.0)   // Second Life rezzes within 10 m of the rezzing object
+      {
+        entry["result"] = "too_far";
+        if (!m_world.logFull()) m_world.log(m_now, entry);
+        return Value::key(NULL_KEY);
+      }
+      const QString id = nextKey();
+      m_world.gap().rezzed.insert(id, item->name);
+      entry["result"] = "ok";
+      entry["object"] = id;
+      if (!m_world.logFull()) m_world.log(m_now, entry);
+      queueEvent(Event{"object_rez", {Value::key(id)}, QString(), QString()});
+      return Value::key(id);
+    }
+    case Fn::DerezObject:
+    {
+      // TRUE when the object was rezzed by this object and is still there; flags DEREZ_DIE 0, _MAKE_TEMP 1, _TO_INVENTORY 2
+      GapState& g = m_world.gap();
+      if (a[1].i < 0 || a[1].i > 2 || !g.rezzed.contains(a[0].s)) return Value::integer(0);
+      const QString item = g.rezzed.take(a[0].s);
+      if (a[1].i != 1)   // MAKE_TEMP leaves the object in place
+        m_world.log(m_now, QJsonObject{{"type", "rez"}, {"op", a[1].i == 0 ? "derez" : "derez_to_inventory"}, {"object", a[0].s}, {"item", World::clip(item)}});
+      else g.rezzed.insert(a[0].s, item);
+      return Value::integer(1);
+    }
+    case Fn::DetectedRezzer:
+    {
+      if (a[0].i < 0 || a[0].i >= qint32(m_detected.size())) return Value::key(NULL_KEY);
+      return Value::key(m_world.gap().rezzed.contains(m_detected[size_t(a[0].i)].key) ? m_world.objectKey() : NULL_KEY);
+    }
+
+    // -------------------------------------------- RSA signatures (rsa.h)
+    case Fn::SignRSA: return Value::string(Rsa::sign(a[0].s, a[1].s.toUtf8(), a[2].s));
+    case Fn::VerifyRSA: return Value::integer(Rsa::verify(a[0].s, a[1].s.toUtf8(), a[2].s, a[3].s) ? 1 : 0);
 
     default:
       break;
