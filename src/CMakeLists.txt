@@ -240,3 +240,14 @@ SET_TARGET_PROPERTIES (pinglymotion PROPERTIES OUTPUT_NAME PinglyMotion)
 
 # Install pinglymotion
 INSTALL (TARGETS pinglymotion DESTINATION ${INSTALL_BIN})
+
+# pinglyscript: the command-line tool without a window that checks and runs LSL scripts and RLV lines
+# with the Script Lab core above (docs/SCRIPT_CLI.md). QtCore only; not for the web build.
+IF (NOT PINGLYMOTION_WEB)
+  # a console program on Windows too (the program above is a window program in Release), so its answers reach the terminal
+  ADD_EXECUTABLE (pinglyscript cli/pinglyscript.cpp)
+  SET_TARGET_PROPERTIES (pinglyscript PROPERTIES WIN32_EXECUTABLE FALSE)
+  TARGET_COMPILE_DEFINITIONS (pinglyscript PRIVATE PINGLYSCRIPT_VERSION="${PROJECT_VERSION}")
+  TARGET_INCLUDE_DIRECTORIES (pinglyscript PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/scriptlab)
+  TARGET_LINK_LIBRARIES (pinglyscript pinglymotion_core Qt6::Core)
+ENDIF ()

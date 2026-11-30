@@ -1,0 +1,12 @@
+{
+  "seconds": 3,
+  "objects": [
+    {"name": "hud", "file": "pair_hud.lsl", "attached": 35},
+    {"name": "cuffs", "file": "pair_cuffs.lsl", "attached": 6}
+  ],
+  "inputs": [{"at": 1, "type": "touch", "object": "hud"}],
+  "expect": [
+    {"log": {"type": "owner_say", "object": "cuffs", "text": "locked"}},
+    {"restriction": "detach"}
+  ]
+}

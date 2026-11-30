@@ -1,0 +1,6 @@
+# RLV lines, one per line
+@detach=n,sendim=n
+@detachh=n
+  @sendim:notauuid=n,fly=force
+detach=n
+@getstatus=2222

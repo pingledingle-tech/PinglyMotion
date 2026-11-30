@@ -1,0 +1,19 @@
+{
+  "seconds": 5,
+  "inputs": [
+    {"at": 1, "channel": 7, "text": "menu"},
+    {"at": 2, "channel": 7, "text": "free"}
+  ],
+  "expect": [
+    {"said": "Ready"},
+    {"said": "Free now", "exact": true},
+    {"not_said": "error"},
+    {"log": {"type": "dialog", "buttons": ["Lock"]}},
+    {"dialog_buttons": ["Lock", "Unlock"]},
+    {"linkset_data": {"mode": "locked"}},
+    {"state": "free"},
+    {"no_restriction": "detach"},
+    {"listens": 0},
+    {"no_errors": true}
+  ]
+}
