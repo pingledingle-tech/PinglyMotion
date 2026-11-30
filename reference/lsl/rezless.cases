@@ -1,0 +1,100 @@
+# Measurements from the rezless project that the PinglyMotion sandbox can run (WP-08, part 5).
+# Measured by the rezless project on the Second Life beta grid (Aditi), not by us, and used with thanks:
+# https://github.com/i-doll/rezless (MIT, Copyright (c) 2026 Five), commit 710d56e,
+# notes in its tests that say "In-world" (the project says it measured them on the Aditi beta grid in Nov 2026). We have
+# not checked them in Second Life. Each line was written by hand from one such note, so a wrong reading is possible.
+# Line: <id> TAB <LSL expression, cast to text> TAB <answer rezless reports, as LSL prints it> TAB <file:line in rezless>
+# tools/firestorm/check_rezless_cases.py runs every expression in the sandbox and compares. A difference that is
+# understood goes into reference/lsl/rezless_known.txt (fixed, deliberate or unresolved).
+int_text_neg_4294967296	(integer)"-4294967296"	-1	vm/test/values.test.ts:58
+int_text_neg_3000000000	(integer)"-3000000000"	1294967296	vm/test/values.test.ts:58
+int_text_over_limit	(integer)"4294967296"	-1	vm/test/values.test.ts:47
+int_text_neg_zero	(integer)"-0"	0	vm/test/values.test.ts:58
+float_str_tiny_neg	(string)(-0.0000004)	0.000000	vitest/test/quirks.test.ts:300
+float_str_neg_zero_text	(string)((float)"-0")	-0.000000	vitest/test/quirks.test.ts:300
+float_str_neg_zero_literal	(string)(-0.0)	-0.000000	vitest/test/float-ties-key-case.test.ts:203
+csv_tiny_neg	llList2CSV([-0.0000004])	-0.000000	vitest/test/quirks.test.ts:311
+list2string_tiny_neg	llList2String([-0.0000004], 0)	0.000000	vitest/test/quirks.test.ts:311
+list_cast_tiny_neg	(string)[-0.0000004]	0.000000	vitest/test/quirks.test.ts:311
+dump_tiny_neg	llDumpList2String([-0.0000004], "|")	0.000000	vitest/test/quirks.test.ts:311
+vector_str_tiny_neg	(string)<-0.0000004, -0.000004, 0>	<0.00000, 0.00000, 0.00000>	vitest/test/quirks.test.ts:345
+b64_bad_utf8_two_bytes	llBase64ToString("w0E=")	?A	vitest/test/quirks.test.ts:558
+b64_bad_utf8_one_byte	llBase64ToString("ww==")	?	vitest/test/quirks.test.ts:558
+log_neg_one	(string)llLog(-1.0)	0.000000	vitest/test/float-ties-key-case.test.ts:294
+log10_neg_one	(string)llLog10(-1.0)	0.000000	vitest/test/float-ties-key-case.test.ts:294
+log_zero	(string)llLog(0.0)	0.000000	vitest/test/float-ties-key-case.test.ts:294
+log10_zero	(string)llLog10(0.0)	0.000000	vitest/test/utils.test.ts:1075
+log10_neg_five	(string)llLog10(-5.0)	0.000000	vitest/test/utils.test.ts:1075
+log10_hundred	(string)llLog10(100.0)	2.000000	vitest/test/utils.test.ts:1075
+ceil_1e10	llCeil(1.0e10)	-2147483648	vitest/test/utils.test.ts:1055
+floor_neg_1e10	llFloor(-1.0e10)	-2147483648	vitest/test/utils.test.ts:1055
+round_1e10	llRound(1.0e10)	-2147483648	vitest/test/utils.test.ts:1055
+ceil_infinity	llCeil(llPow(10.0, 999.0))	-2147483648	vitest/test/utils.test.ts:1064
+floor_nan	llFloor(llSqrt(-1.0))	-2147483648	vitest/test/utils.test.ts:1064
+toupper_accents	llToUpper("école straße ß")	ÉCOLE STRAßE ß	vitest/test/utils.test.ts:1087
+unescape_emoji	llUnescapeURL("😀%41")	😀A	vitest/test/utils.test.ts:1104
+unescape_accent	llUnescapeURL("é%41")	éA	vitest/test/utils.test.ts:1104
+hash_hello	llHash("hello")	684824882	vitest/test/utils.test.ts:1162
+hash_empty	llHash("")	0	vitest/test/utils.test.ts:1162
+hash_e_acute	llHash("é")	233	vitest/test/utils.test.ts:1162
+hash_emoji	llHash("😀")	128512	vitest/test/utils.test.ts:1162
+stat_sum_mixed	(string)llListStatistics(LIST_STAT_SUM, [1, 2.5, "3", "x"])	3.500000	vitest/test/list-search.test.ts:21
+stat_median_even	(string)llListStatistics(LIST_STAT_MEDIAN, [3, 1, 2, 4])	2.500000	vitest/test/list-search.test.ts:26
+stat_num_count_mixed	(string)llListStatistics(LIST_STAT_NUM_COUNT, [1, "2", 3.0])	2.000000	vitest/test/list-search.test.ts:31
+stat_5127_range	(string)llListStatistics(LIST_STAT_RANGE, [5, 1, 2, 7])	6.000000	vitest/test/list-search.test.ts:36
+stat_5127_min	(string)llListStatistics(LIST_STAT_MIN, [5, 1, 2, 7])	1.000000	vitest/test/list-search.test.ts:36
+stat_5127_max	(string)llListStatistics(LIST_STAT_MAX, [5, 1, 2, 7])	7.000000	vitest/test/list-search.test.ts:36
+stat_5127_mean	(string)llListStatistics(LIST_STAT_MEAN, [5, 1, 2, 7])	3.750000	vitest/test/list-search.test.ts:36
+stat_5127_median	(string)llListStatistics(LIST_STAT_MEDIAN, [5, 1, 2, 7])	3.500000	vitest/test/list-search.test.ts:36
+stat_5127_sum_squares	(string)llListStatistics(LIST_STAT_SUM_SQUARES, [5, 1, 2, 7])	79.000000	vitest/test/list-search.test.ts:36
+stat_5127_geometric_mean	(string)llListStatistics(LIST_STAT_GEOMETRIC_MEAN, [5, 1, 2, 7])	2.892508	vitest/test/list-search.test.ts:36
+stat_mixed_range	(string)llListStatistics(LIST_STAT_RANGE, [1, 2.0, 3, 4, "x", 9.5])	8.500000	vitest/test/list-search.test.ts:50
+stat_mixed_min	(string)llListStatistics(LIST_STAT_MIN, [1, 2.0, 3, 4, "x", 9.5])	1.000000	vitest/test/list-search.test.ts:50
+stat_mixed_max	(string)llListStatistics(LIST_STAT_MAX, [1, 2.0, 3, 4, "x", 9.5])	9.500000	vitest/test/list-search.test.ts:50
+stat_mixed_mean	(string)llListStatistics(LIST_STAT_MEAN, [1, 2.0, 3, 4, "x", 9.5])	3.900000	vitest/test/list-search.test.ts:50
+stat_mixed_std_dev	(string)llListStatistics(LIST_STAT_STD_DEV, [1, 2.0, 3, 4, "x", 9.5])	3.324154	vitest/test/list-search.test.ts:50
+stat_geo_negative	(string)llListStatistics(LIST_STAT_GEOMETRIC_MEAN, [2, -8])	0.000000	vitest/test/list-search.test.ts:68
+stat_geo_zero	(string)llListStatistics(LIST_STAT_GEOMETRIC_MEAN, [0, 4])	0.000000	vitest/test/list-search.test.ts:68
+stat_stddev_eight	(string)llListStatistics(LIST_STAT_STD_DEV, [2, 4, 4, 4, 5, 5, 7, 9])	2.138090	vitest/test/list-search.test.ts:74
+stat_stddev_one	(string)llListStatistics(LIST_STAT_STD_DEV, [2])	0.000000	vitest/test/list-search.test.ts:74
+stat_stddev_empty	(string)llListStatistics(LIST_STAT_STD_DEV, [])	0.000000	vitest/test/list-search.test.ts:74
+stat_stddev_with_text	(string)llListStatistics(LIST_STAT_STD_DEV, [2, "x"])	0.000000	vitest/test/list-search.test.ts:74
+findnext_basic	llListFindListNext([1,2,1,2], [1], 1)	2	vitest/test/list-search.test.ts:101
+findnext_string_in_mixed	llListFindListNext([1, "1", 1], ["1"], 0)	1	vitest/test/list-search.test.ts:134
+findnext_int_second	llListFindListNext([1, "1", 1], [1], 1)	2	vitest/test/list-search.test.ts:134
+findnext_float_no_match	llListFindListNext([1, "1", 1], [1.0], 0)	-1	vitest/test/list-search.test.ts:134
+find_strided_a	llListFindStrided([0,1,0,1], [1], 0, -1, 2)	-1	vitest/test/list-search.test.ts:144
+find_strided_b	llListFindStrided([0,1,0,1], [1], 1, -1, 2)	1	vitest/test/list-search.test.ts:149
+find_strided_c	llListFindStrided([5,1,5,1,5], [5], 2, -1, 2)	2	vitest/test/list-search.test.ts:149
+find_strided_d	llListFindStrided([0,0,0,1], [1], 0, 2, 1)	-1	vitest/test/list-search.test.ts:155
+find_strided_e	llListFindStrided([0,0,0,1], [1], 0, 3, 1)	3	vitest/test/list-search.test.ts:155
+find_strided_f	llListFindStrided([0,0,1], [1], 0, -1, 0)	2	vitest/test/list-search.test.ts:161
+find_strided_g	llListFindStrided([0,0,1], [1], 0, -1, -1)	2	vitest/test/list-search.test.ts:161
+find_strided_h	llListFindStrided([0,0,1], [1], 1, -1, 0)	2	vitest/test/list-search.test.ts:161
+json_big_int_clamps	llList2CSV(llJson2List("[12345678901]"))	2147483647	vitest/test/json.test.ts:107
+json_big_neg_int_clamps	llList2CSV(llJson2List("[-12345678901]"))	-2147483648	vitest/test/json.test.ts:116
+json_true_whole	(string)(llJsonGetValue(JSON_TRUE, []) == JSON_TRUE)	1	vitest/test/json.test.ts:241
+json_true_index_invalid	(string)(llJsonGetValue(JSON_TRUE, [0]) == JSON_INVALID)	1	vitest/test/json.test.ts:250
+json_type_string_index	(string)(llJsonValueType("[1,2]", ["1"]) == JSON_NUMBER)	1	vitest/test/json.test.ts:276
+json_empty_slot_invalid	(string)(llJsonGetValue("[1,,3]", [1]) == JSON_INVALID)	1	vitest/test/json.test.ts:309
+json_string_index_reads_array	llJsonGetValue("[1]", ["0"])	1	vitest/test/json.test.ts:320
+json_keeps_inner_spaces	llJsonGetValue(" { \"a\" : [ 1 , 2 ] } ", ["a"])	[ 1 , 2 ]	vitest/test/json.test.ts:340
+json_set_array_text	llJsonSetValue("{}", ["a"], "[1, 2]")	{"a":[1, 2]}	vitest/test/json.test.ts:351
+json_set_sorts_keys	llJsonSetValue("{\"b\":1}", ["a"], "2")	{"a":2,"b":1}	vitest/test/json.test.ts:540
+json_set_duplicate_keys_a	llJsonSetValue("{\"b\":1,\"a\":2,\"b\":3}", ["a"], "9")	{"a":9,"b":3}	vitest/test/json.test.ts:609
+json_set_duplicate_keys_b	llJsonSetValue("{\"a\":1,\"a\":2,\"b\":3,\"a\":4}", ["b"], "9")	{"a":4,"b":9}	vitest/test/json.test.ts:614
+json_set_float_index_ignored	llJsonSetValue("[1,2]", [1.0], "x")	[1,2]	vitest/test/json.test.ts:625
+json_set_object_text_kept	llJsonSetValue("{}", ["k"], "{\"b\":1,\"a\":2}")	{"k":{"b":1,"a":2}}	vitest/test/json.test.ts:634
+json_get_empty_array_spaces	llJsonGetValue("{\"a\":[ ]}", ["a"])	[ ]	vitest/test/json.test.ts:949
+json_set_keeps_empty_array	llJsonSetValue("{\"b\":[ ],\"a\":0}", ["a"], "1")	{"a":1,"b":[ ]}	vitest/test/json.test.ts:949
+json_list_trailing_comma	llDumpList2String(llJson2List("[1,]"), "|")	1|	vitest/test/json.test.ts:963
+json_list_object_no_value	llDumpList2String(llJson2List("{\"a\"}"), "|")	|a	vitest/test/json-malformed.test.ts:61
+json_list_unclosed_inner	llDumpList2String(llJson2List("[1,[ [2]"), "|")	1|[ [2]	vitest/test/json-malformed.test.ts:109
+json_list_two_arrays	llDumpList2String(llJson2List("[1][2]"), "|")	1	vitest/test/json-malformed.test.ts:116
+json_list_extra_bracket	llDumpList2String(llJson2List("[1]]"), "|")	1]	vitest/test/json-malformed.test.ts:116
+json_list_comma_between	llDumpList2String(llJson2List("[1],[2]"), "|")	1]|[2]	vitest/test/json-malformed.test.ts:116
+json_list_bracket_in_string	llDumpList2String(llJson2List("[\"]\"]"), "|")	]	vitest/test/json-malformed.test.ts:123
+json_list_space_array_length	(string)llGetListLength(llJson2List("[ ]"))	1	vitest/test/json-malformed.test.ts:146
+json_list_member_no_value	llDumpList2String(llJson2List("{\"a\":}"), "|")	a|	vitest/test/key-print-for-and-json-members.test.ts:65
+json_list_nested_member_no_value	llDumpList2String(llJson2List("[1,{\"a\":}]"), "|")	1|{"a":}	vitest/test/key-print-for-and-json-members.test.ts:75
+json_list_object_trailing_comma	llDumpList2String(llJson2List("{\"a\":1,}"), "|")	a|1||	vitest/test/key-print-for-and-json-members.test.ts:168

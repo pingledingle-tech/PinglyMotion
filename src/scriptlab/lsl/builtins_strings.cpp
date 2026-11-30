@@ -48,7 +48,14 @@ Value Interpreter::callBuiltinStrings(Fn fn, const QString& name, std::vector<Va
       out.insert(pos, a[2].s);
       return Value::string(out);
     }
-    case Fn::ToUpper: return Value::string(a[0].s.toUpper());
+    case Fn::ToUpper:
+    {
+      // one character to one character (rezless, Aditi: "ß" stays "ß", Qt's full mapping would give "SS")
+      QString out;
+      const QList<uint> chars = a[0].s.toUcs4();
+      for (uint c : chars) { const char32_t up = char32_t(QChar::toUpper(c)); out += QString::fromUcs4(&up, 1); }
+      return Value::string(out);
+    }
     case Fn::ToLower: return Value::string(a[0].s.toLower());
     case Fn::StringTrim: return Value::string(trim(a[0].s, (a[1].i & 1) != 0, (a[1].i & 2) != 0));
 
@@ -129,7 +136,10 @@ Value Interpreter::callBuiltinStrings(Fn fn, const QString& name, std::vector<Va
       const bool type = fn == Fn::JsonValueType;
       const QString invalid(JSON_INVALID_C);
       JsonNode root;
-      JsonReader reader(a[0].s);
+      // JSON_TRUE, JSON_FALSE and JSON_NULL as the whole text are those values (rezless, Aditi)
+      const QString whole = a[0].s == QString(JSON_TRUE_C) ? QString("true") : a[0].s == QString(JSON_FALSE_C) ? QString("false")
+                          : a[0].s == QString(JSON_NULL_C) ? QString("null") : a[0].s;
+      JsonReader reader(whole);
       const bool blank = trim(a[0].s, true, true).isEmpty();
       if (blank) return Value::string(invalid);
       if (!reader.document(root))
@@ -141,9 +151,11 @@ Value Interpreter::callBuiltinStrings(Fn fn, const QString& name, std::vector<Va
         return Value::string(invalid);
       }
       bool empty = false;
-      const JsonNode* n = jsonFind(root, a[1].list, empty);
+      bool arraySlot = false;
+      const JsonNode* n = jsonFind(root, a[1].list, empty, &arraySlot);
       if (!n) return Value::string(invalid);
       if (empty) return Value::string(QString(JSON_NULL_C));
+      if (!type && arraySlot && n->kind == JsonNode::Empty) return Value::string(invalid);   // an empty array slot reads as invalid (rezless, Aditi)
       return Value::string(type ? QString(jsonTypeOf(*n)) : jsonGetText(*n));
     }
     case Fn::JsonSetValue:

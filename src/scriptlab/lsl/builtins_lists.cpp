@@ -214,7 +214,10 @@ Value Interpreter::callBuiltinLists(Fn fn, const QString& name, std::vector<Valu
       for (size_t i = 0; i < a[0].list.size(); ++i)
       {
         if (i > 0) out += separator;
-        out += toLslString(a[0].list[i]);
+        QString item = toLslString(a[0].list[i]);
+        // llList2CSV keeps the sign of a tiny negative float that rounds to zero; the other list-to-text forms do not (rezless, Aditi)
+        if (fn == Fn::List2CSV && a[0].list[i].type == Type::Float && item == "0.000000" && std::signbit(a[0].list[i].f[0])) item = "-0.000000";
+        out += item;
         if (out.size() > m_limits.maxStringChars)
           failAt("limit", QString("A string grew longer than %1 characters; the script was stopped.").arg(m_limits.maxStringChars));
       }

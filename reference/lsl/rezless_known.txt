@@ -1,0 +1,15 @@
+# Known differences between the answers the rezless project reports for Second Life and the PinglyMotion sandbox,
+# for reference/lsl/rezless.cases (WP-08, part 5). One line per case: <id> <fixed|deliberate|unresolved> <reason in a few words>
+#   fixed       the sandbox was wrong and is now right (the line goes when it agrees)
+#   deliberate  the sandbox differs on purpose (the reason says why)
+#   unresolved  a difference nobody has fixed or decided yet
+# The answers were measured by the rezless project (MIT, Copyright (c) 2026 Five, https://github.com/i-doll/rezless) on Aditi, not by us; used with thanks. All seven open lines are about malformed JSON: rezless reports that
+# Second Life reads such text leniently (the text runs to the end of the input, an empty slot is a value), the sandbox
+# reader stops and answers JSON_INVALID. A fix means a new reader for llJson2List, so it is a job of its own.
+json_list_object_no_value unresolved sandbox gives JSON_INVALID for an object member without a value, rezless reads it leniently
+json_list_unclosed_inner unresolved sandbox gives JSON_INVALID for an unclosed inner array, rezless keeps the rest of the text as one entry
+json_list_two_arrays unresolved sandbox gives JSON_INVALID for text after the first array, rezless ignores it
+json_list_extra_bracket unresolved sandbox gives JSON_INVALID for a stray closing bracket, rezless keeps it in the last entry
+json_list_comma_between unresolved sandbox gives JSON_INVALID for two arrays joined by a comma, rezless splits at the bracket
+json_list_space_array_length unresolved an array with only a space in it is one empty entry for rezless, none for the sandbox
+json_list_object_trailing_comma unresolved a trailing comma in an object is two empty entries for rezless, nothing for the sandbox

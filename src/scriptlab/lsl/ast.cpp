@@ -65,7 +65,11 @@ QString floatToString(float v)
 {
   if (std::isnan(v)) return "NaN";
   if (std::isinf(v)) return v > 0 ? "Infinity" : "-Infinity";
-  return QString::asprintf("%.6f", double(v));
+  // Second Life (measured by rezless, Aditi): a real negative zero prints "-0.000000", a tiny negative number that
+  // rounds to zero prints "0.000000". (Qt's own formatter does the opposite, so the zero case is decided here.)
+  const QString text = QString::asprintf("%.6f", double(v));
+  if (text == "0.000000" || text == "-0.000000") return (v == 0.0f && std::signbit(v)) ? "-0.000000" : "0.000000";
+  return text;
 }
 
 namespace
@@ -74,7 +78,8 @@ namespace
   {
     if (std::isnan(v)) return "NaN";
     if (std::isinf(v)) return v > 0 ? "Infinity" : "-Infinity";
-    return QString::asprintf("%.5f", double(v));
+    const QString text = QString::asprintf("%.5f", double(v));
+    return text == "-0.00000" ? QString("0.00000") : text;   // a tiny negative number shows no minus sign (rezless, Aditi)
   }
 
   // skips leading white space; the index of the first other character
@@ -174,6 +179,7 @@ qint32 stringToInteger(const QString& s)
   bool negative = false;
   if (i < s.size() && (s[i] == '+' || s[i] == '-')) { negative = s[i] == '-'; ++i; }
   quint32 value = 0;
+  bool overflow = false;   // a decimal magnitude over 4294967295 saturates (rezless, Aditi)
   if (i + 1 < s.size() && s[i] == '0' && (s[i + 1] == 'x' || s[i + 1] == 'X'))
   {
     i += 2;
@@ -191,13 +197,18 @@ qint32 stringToInteger(const QString& s)
   }
   else
   {
+    quint64 wide = 0;
     while (i < s.size() && s[i].unicode() >= '0' && s[i].unicode() <= '9')
     {
-      value = value * 10u + quint32(s[i].unicode() - '0');
+      wide = wide * 10u + quint64(s[i].unicode() - '0');
+      if (wide > 4294967295ull) { overflow = true; wide = 4294967295ull; }
       ++i;
     }
+    value = quint32(wide);
   }
-  if (negative) value = 0u - value;
+  // rezless measured (integer)"-4294967296" = -1 but (integer)"-3000000000" = 1294967296: past the limit the
+  // answer is the saturated value whatever the sign; inside it a '-' negates modulo 2^32
+  if (negative && !overflow) value = 0u - value;
   return qint32(value);
 }
 
