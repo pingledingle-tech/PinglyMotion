@@ -128,6 +128,10 @@ Two objects from files (`tests/pinglyscript/pair.json`): `pinglyscript run --tes
 
 The Windows zip of every pull request and of every release holds `pinglyscript.exe` next to `PinglyMotion.exe` (it uses the same Qt files, so it runs from that folder; the release's SHA-256 sums and signature cover the whole zip). It is a console program that loads only `Qt6Core.dll` and the three MinGW files `libgcc_s_seh-1.dll`, `libstdc++-6.dll` and `libwinpthread-1.dll`, no window parts of Qt (`tests/test_pinglyscript.py` checks this). To run it from another folder, copy these four files next to it; without them Windows stops it with a message such as "Qt6Core.dll was not found" before the tool itself can say anything. The AppImage has only the program: build the tool from source on Linux (see Build above). Run `pinglyscript capabilities --json` to see the version and what this build can do.
 
+## In VS Code
+
+Ready tasks and a problem matcher put the findings of `check` in VS Code's Problems panel: [VSCODE.md](VSCODE.md).
+
 ## On GitHub
 
 The shared workflow `.github/workflows/rlv-scenarios.yml` (the one the template in `rlv-tools-template/` calls, [RLV_TOOLS_REPO.md](RLV_TOOLS_REPO.md)) also builds `pinglyscript` and runs `tools/ci/pinglyscript_annotate.py` on the folder:
