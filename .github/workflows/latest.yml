@@ -269,24 +269,33 @@ jobs:
   cli:
     needs: plan
     if: needs.plan.outputs.cli == 'true'
-    # the same system and Qt as the pinglyscript-linux file of build.yml
-    runs-on: ubuntu-latest
+    # the oldest supported Ubuntu with Qt from aqt (as the AppImage), so the packed tool runs on systems
+    # with an older C library too: built on ubuntu-latest it needed glibc 2.43 and did not start on Ubuntu 24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install Qt 6
+      - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-l10n-tools libqt6opengl6-dev libgl-dev
+          sudo apt-get install -y ninja-build libgl1-mesa-dev libxkbcommon-dev
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7'  # Qt 6.12 repo layout; switch back to a PyPI release when one supports it
+          version: ${{ env.QT_VERSION }}
+          arch: linux_gcc_64
       - name: Build pinglyscript
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=0 "-DPINGLYMOTION_BUILD_SOURCE=latest" "-DPINGLYMOTION_COMMIT=$GITHUB_SHA"
           cmake --build build --target pinglyscript
       - name: Package
         run: |
+          export LD_LIBRARY_PATH="$QT_ROOT_DIR/lib:${LD_LIBRARY_PATH:-}"
           bash tools/ci/package_pinglyscript_linux.sh build/src/pinglyscript dist-cli
+          # the newest C library version the packed files ask for (Ubuntu 22.04 has 2.35)
+          objdump -T dist-cli/pinglyscript-linux/pinglyscript.bin dist-cli/pinglyscript-linux/lib/* | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
           printf 'Test build from main, commit %s. Not signed, not a release.\n' "$GITHUB_SHA" > dist-cli/pinglyscript-linux/TEST-BUILD.txt
           env -i PATH=/usr/bin:/bin dist-cli/pinglyscript-linux/pinglyscript help | head -3
           tar -C dist-cli -czf pinglyscript-latest-linux.tar.gz pinglyscript-linux
