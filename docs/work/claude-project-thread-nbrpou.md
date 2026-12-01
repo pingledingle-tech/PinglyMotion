@@ -1,6 +1,6 @@
 Branch: claude/project-thread-nbrpou
-Status: active
-Pull request: pending
+Status: done
+Pull request: #654
 Files:
 - .github/workflows/latest.yml
 - .github/workflows/build.yml
