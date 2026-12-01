@@ -8,6 +8,7 @@ Files:
 - tests/test_latest_changes.py
 - tests/tst_bento.cpp
 - docs/DEV.md
+- CLAUDE.md
 
 ## What
 
