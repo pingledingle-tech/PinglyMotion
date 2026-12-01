@@ -70,6 +70,7 @@ PROGRAM_READ_FILES = {
     "docs/TEACHING.md",
     "docs/design_tokens.json",
     "docs/EXAMPLES.md",
+    "docs/vscode/tasks.json",  # tests/test_vscode_tasks.py reads it
 }
 PROGRAM_READ_PREFIXES = (
     "docs/research/",

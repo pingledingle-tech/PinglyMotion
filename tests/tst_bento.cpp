@@ -1285,6 +1285,9 @@ void BentoTest::updateCheckReadsGitHubRelease_data()
   QTest::newRow("draft is ignored") << QByteArray(R"({"tag_name":"v0.3.0","draft":true})") << "";
   QTest::newRow("no releases yet") << QByteArray(R"({"message":"Not Found","status":"404"})") << "";
   QTest::newRow("odd tag name") << QByteArray(R"({"tag_name":"nightly"})") << "";
+  // the unsigned test build at the fixed link (.github/workflows/latest.yml) is never offered as an update
+  QTest::newRow("test build tag latest") << QByteArray(R"({"tag_name":"latest","prerelease":true})") << "";
+  QTest::newRow("test build in a list") << QByteArray(R"([{"tag_name":"latest","prerelease":true},{"tag_name":"v0.3.0-beta.3","prerelease":true}])") << "0.3.0-beta.3";
   QTest::newRow("not JSON") << QByteArray("<html>error</html>") << "";
   QTest::newRow("empty answer") << QByteArray() << "";
 }
