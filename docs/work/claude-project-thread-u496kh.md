@@ -1,6 +1,6 @@
 Branch: claude/project-thread-u496kh
-Status: active
-Pull request: pending
+Status: done
+Pull request: #653
 Files:
 - docs/VSCODE.md
 - docs/vscode/tasks.json
