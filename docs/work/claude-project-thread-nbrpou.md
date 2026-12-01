@@ -9,6 +9,7 @@ Files:
 - tests/tst_bento.cpp
 - docs/DEV.md
 - CLAUDE.md
+- tools/ci/changes.py
 
 ## What
 
