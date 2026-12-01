@@ -18,6 +18,7 @@ Reason: The project owner approved parts 1 and 2 on 30 Nov 2026 («1 og 2, bygg 
 - [ ] 6. Waiting: upkeep and bug hunting: the automatic tests run on every change (they already do in CI), and every bug found in the tool or the sandbox gets a test that fails first, then the fix (the rule of WP-07, "Rule for who is right")
 
 - [x] 7. Build the 67 LSL functions the sandbox does not run yet (everything except the 12 pathfinding and 3 god-mode functions), in groups, one pull request after the other; every answer labelled simulated unless rezless measured it ([LSL_GAP_FUNCTIONS.md](../LSL_GAP_FUNCTIONS.md)). Approved by the project owner on 30 Nov 2026 18:01 Oslo («Vi skal ha alt!!!!!!!» and «Start alt»). Groups: 1 colour, notecards, protected data, link sound, materials (18); 2 sky and sun (19); 3 damage and health, sitting; 4 rez, inventory and ownership, experience, game control, viewer and world, RSA signature
+- [x] 8. VS Code tasks and recipe so a person who writes LSL in VS Code checks and runs the open file with one key (`docs/VSCODE.md`, `docs/vscode/tasks.json`, problem matcher tested on Linux, not yet tried on Windows or in a real VS Code), and a rule in `CLAUDE.md` that every LSL script is checked with pinglyscript. Asked for by the project owner on 1 Dec 2026 («start»)
 
 ## Background
 

@@ -1,0 +1,154 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "pinglyscript: check this file",
+      "type": "shell",
+      "command": "pinglyscript",
+      "args": [
+        "check",
+        "${file}"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "silent",
+        "clear": true,
+        "panel": "dedicated",
+        "revealProblems": "onProblem"
+      },
+      "problemMatcher": {
+        "owner": "pinglyscript",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(.+?):(\\d+):(\\d+): (error|warning) ([\\w-]+): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
+    },
+    {
+      "label": "pinglyscript: check this file (strict, warnings fail too)",
+      "type": "shell",
+      "command": "pinglyscript",
+      "args": [
+        "check",
+        "${file}",
+        "--strict"
+      ],
+      "group": "build",
+      "presentation": {
+        "reveal": "silent",
+        "clear": true,
+        "panel": "dedicated",
+        "revealProblems": "onProblem"
+      },
+      "problemMatcher": {
+        "owner": "pinglyscript",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(.+?):(\\d+):(\\d+): (error|warning) ([\\w-]+): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
+    },
+    {
+      "label": "pinglyscript: check RLV lines in this file",
+      "type": "shell",
+      "command": "pinglyscript",
+      "args": [
+        "rlv",
+        "${file}"
+      ],
+      "group": "build",
+      "presentation": {
+        "reveal": "silent",
+        "clear": true,
+        "panel": "dedicated",
+        "revealProblems": "onProblem"
+      },
+      "problemMatcher": {
+        "owner": "pinglyscript",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(.+?):(\\d+):(\\d+): (error|warning) ([\\w-]+): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
+    },
+    {
+      "label": "pinglyscript: run this file with its test (NAME.pinglytest.json)",
+      "type": "shell",
+      "command": "pinglyscript",
+      "args": [
+        "run",
+        "${file}",
+        "--test",
+        "${fileDirname}/${fileBasenameNoExtension}.pinglytest.json"
+      ],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "clear": true,
+        "panel": "dedicated"
+      },
+      "problemMatcher": {
+        "owner": "pinglyscript",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(.+?):(\\d+):(\\d+): (error|warning) ([\\w-]+): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
+    },
+    {
+      "label": "pinglyscript: run this file without a test file (10 simulated seconds)",
+      "type": "shell",
+      "command": "pinglyscript",
+      "args": [
+        "run",
+        "${file}"
+      ],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "clear": true,
+        "panel": "dedicated"
+      },
+      "problemMatcher": {
+        "owner": "pinglyscript",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(.+?):(\\d+):(\\d+): (error|warning) ([\\w-]+): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
+    }
+  ]
+}
