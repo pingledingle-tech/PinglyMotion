@@ -82,6 +82,8 @@ class Interpreter
 {
   public:
     Interpreter(const Script& script, World& world, const Limits& limits = Limits());
+    // where llFrand's sequence starts (the sandbox gives every script its own, F5)
+    void setRandomSeed(quint32 seed) { m_random = seed; }
 
     // enters the default state and runs state_entry (and what it queues at time 0); with run false
     // state_entry only waits in the queue (the Sandbox starts every object first, then runs them)
@@ -131,6 +133,13 @@ class Interpreter
     // Step 9b-6: queues control(avatar, levels, edges) when this script took controls with permission from that avatar and
     // the input touches a control it took (the values are cut to the controls taken)
     void controlEvent(const QString& id, int levels, int edges);
+    // Group 4: damage from outside (a damage input) or from this object's own llDamage: queues on_damage(1) with the damage
+    // detected (llDetectedDamage, llAdjustDamage); a script without on_damage has it applied at once. After on_damage the
+    // damage is applied to the health, final_damage(1) is queued and, for an attachment whose wearer reaches 0, on_death.
+    void damageEvent(const QString& source, const QString& name, double amount, int type);
+    // Group 4: a game controller input from an avatar: keeps the state llGetGameControlMode* answers and queues
+    // game_control(id, button_levels, axes)
+    void gameControlEvent(const QString& id, int mode, int buttons, const QList<double>& axes, bool deliver = true);
     // Step 9b-9: queues http_response(request, status, metadata, body); metadata is [HTTP_BODY_TRUNCATED, truncatedAt]
     // when the body was cut (truncatedAt >= 0), else empty
     // at: the simulated time it comes (job 23; below or at now: at once)
@@ -345,6 +354,9 @@ class Interpreter
     double m_sensorNext = 0.0;
     void sense(const QString& name, const QString& id, int type, double range, double arc);
     bool m_inEvent = false;
+    bool m_damageAdjustable = false;   // inside on_damage: llAdjustDamage works
+    QString damageTarget() const;      // whose health a damage to this object hits: the wearer of an attachment, else the object
+    void applyDamage(const std::vector<Detected>& damage);
     bool m_started = false;
     std::vector<IncomingRequest> m_incoming;   // gap list 2, step 4: requests waiting for llHTTPResponse
     void dropExpiredRequests();
@@ -412,6 +424,7 @@ class Interpreter
     Value callBuiltinStrings(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
     Value callBuiltinMath(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
     Value callBuiltinPrims(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
+    Value callBuiltinGap(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
 
     // variables
     Var* find(const QString& name);

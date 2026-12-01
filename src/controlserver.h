@@ -73,6 +73,8 @@ class ControlServer : public QObject
     // Retry-After header (docs/CONTROL.md, "While a dialog is open").
     // true when a Qt modal window or popup is open, or a DialogGuard exists (src/dialogguard.h)
     static bool dialogOpen();
+    // the title of the open dialog, window or menu, so the busy answer can name it (F8); empty when it has none
+    static QString openDialogTitle();
     // the commands that only read and change nothing in the document or the window
     static bool allowedWhileDialogOpen(const QString& command);
     // seconds in the Retry-After header of that answer

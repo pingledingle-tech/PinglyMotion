@@ -120,7 +120,7 @@ void LslPureTest::tableHasTheNewNames()
 
 void LslPureTest::supportedCount()
 {
-  QCOMPARE(Builtins::supportedFunctions().size(), 447);
+  QCOMPARE(Builtins::supportedFunctions().size(), 514);
 }
 
 void LslPureTest::rotations()
@@ -532,9 +532,10 @@ void LslPureTest::jsonGetValue()
   )lsl");
   QCOMPARE(got, QStringList({
     "1", "[\"x\",\"y\",\"z\"]", "z", "3.2", "{TRUE}",
-    "{INVALID}", "{INVALID}", "{INVALID}", "{INVALID}", "{INVALID}", "{INVALID}",
+    "{INVALID}", "{INVALID}", "{INVALID}", "x" /* a number as text reads an array item (rezless, Aditi) */, "{INVALID}", "{INVALID}",
     "{\"alpha\":1,\"beta\":[\"x\",\"y\",\"z\"],\"gamma\":{\"a\":3.2,\"b\":true}}",
-    "{NULL}", "{NULL}", "{NULL}",                 // the wiki's empty-value examples
+    "{INVALID}" /* an empty array slot: the wiki says null, rezless measured invalid for [1,,3] (Aditi); the measurement wins */,
+    "{NULL}", "{NULL}",                           // the wiki's empty-value examples
     "2",                                          // the last of two equal keys wins (the wiki)
     "{INVALID}", "{INVALID}", "{NULL}{FALSE}", "2", "[ 10 , 20 ]",
     QString("line\nnext \"q\" ") + QChar(0xE6),
@@ -614,7 +615,7 @@ void LslPureTest::jsonSetValue()
     "{\"a\":{\"b\":1,\"c\":[\"q\"]}}",
     "{\"a\":[1, 2]}",
     "{\"a\":\"say \\\"hi\\\"\"}",
-    "{INVALID}", "{INVALID}",
+    "{INVALID}", "{\"a\":1}" /* a float specifier changes nothing (rezless, Aditi) */,
     "{\"a\":1,\"b\":[ 1 ],\"c\":3}",      // a changed object is written again without spaces
     "{\"a\":\"{bad\"}",
     "{\"a\":5}",
@@ -676,13 +677,13 @@ void LslPureTest::json2List()
     "323",
     "0, 3.140000, [1,2,3], {}",                // the wiki's example
     "123",
-    "{TRUE}|{FALSE}|{NULL}|{NULL}",
+    "{TRUE}|{FALSE}|{NULL}|",                  // an empty slot reads as "" (rezless, Aditi)
     "0",
     "89556747-24cb-43ed-920b-47caed15465f",    // a bare text comes back as one string (the wiki)
     "{INVALID}",                               // a malformed object (sandbox choice)
     "hi",
     "42 1",
-    "12345678848.000000, -7, 100.000000 212",  // too large for an integer: a float (sandbox choice)
+    "2147483647, -7, 100.000000 112",          // too large for an integer: the nearest limit (rezless, Aditi)
     "a\"b",
     "00"}));
 }

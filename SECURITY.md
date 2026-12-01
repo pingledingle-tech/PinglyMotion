@@ -81,6 +81,10 @@ lists the honest limits.
 
 ## Known issues
 
+A short summary of all reviews so far (what was checked, what was fixed,
+what is left, and which standards were used as a checklist) is in
+[docs/SECURITY_REVIEWS.md](docs/SECURITY_REVIEWS.md).
+
 The security audits are in [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md)
 (November 2026) and [docs/SECURITY_AUDIT_21NOV.md](docs/SECURITY_AUDIT_21NOV.md)
 (21 November 2026). Their findings are public issues labelled

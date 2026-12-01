@@ -172,6 +172,12 @@ struct SandboxInput
   // remembered, as the wiki says), set or delete (the store is changed from outside: storeKey, and storeValue for set)
   QString storeKey;
   QString storeValue;
+  // group 4: damage (the amount, DAMAGE_TYPE_*; name/id: who hit) and game_control (mode, button mask, six axes)
+  double damage = 0.0;
+  int damageType = 0;
+  int mode = 0;
+  int buttons = 0;
+  QList<double> axes = {0, 0, 0, 0, 0, 0};
 };
 
 class Sandbox
@@ -276,6 +282,11 @@ class Sandbox
     QJsonArray objectsJson() const;
     // the newest dialog shown by any object (empty when none)
     QJsonObject lastDialog() const { return m_lastDialog; }
+    // F7: true holds the chat said while the scripts enter their default state and delivers it once every
+    // state_entry has run (default false: heard only by the listens open at that moment)
+    void setSettleStartup(bool on) { m_settleStartup = on; }
+    // the start of the llFrand sequence of the script in this place of the world (F5)
+    static quint32 randomSeed(int slot);
     int rlvLines() const;
     int refusedLines() const;
     // the first script of an object
@@ -306,6 +317,7 @@ class Sandbox
     {
       ObjectSpec spec;
       QJsonObject dialog;          // the object's newest dialog
+      QJsonObject textBox;         // the object's newest llTextBox (the textbox input answers it; F4 of the Script Lab test report)
       LinksetData data;            // step 9a: belongs to the object, not to a script
       PrimStore prims;             // step 9b-3: the simulated prims and the status flags of the object
       Inventory inventory;         // step 9b-4: the items and the object's scripts
@@ -466,6 +478,11 @@ class Sandbox
     std::vector<SandboxInput> m_inputs;   // sorted by time, stable
     double m_now = 0.0;
     QJsonObject m_lastDialog;
+    int m_lastTextBoxObject = -1;
+    bool m_settleStartup = false;
+    bool m_settling = false;      // during start() with m_settleStartup: chat is held
+    struct HeldChat { int from; double time; QString kind; QString target; int channel; QString text; bool to; };
+    std::vector<HeldChat> m_heldChat;   // the object whose text box came last: the textbox input's default
     std::vector<PendingLoad> m_loads;
     RunOrder m_orderMode = RunOrder::Fixed;
     quint32 m_orderSeed = 0;

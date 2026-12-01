@@ -7,7 +7,7 @@ Read `CLAUDE.md` first: it has the rules for jobs, pull requests and privacy. Th
 ```
 git clone https://github.com/pingledingle-tech/PinglyMotion
 cd PinglyMotion
-tools/setup_clone.sh      # commit author and a pre-push privacy check
+tools/setup_clone.sh      # commit author and a pre-push hook with the fast checks (tools/prepush.py)
 tools/dev_setup.sh        # installs build tools (Debian/Ubuntu), then configures; add "build" to build too
 ```
 
@@ -50,6 +50,8 @@ ASAN_OPTIONS=detect_leaks=1 ctest --test-dir /tmp/asan -R '^(animfile|generated|
 Fuzzing: `fuzz/README.md`. After changing a parser or the control commands, start the fuzz workflow on your branch and tell the user the result (rule: `CLAUDE.md`, "While you work"): `gh api -X POST repos/pingledingle-tech/PinglyMotion/actions/workflows/fuzz.yml/dispatches -f ref=<branch>`. All fuzz targets run at the same time, 2 minutes each on a branch (about 10 minutes in all), 10 minutes each at night and before a release; a longer run on a branch: add `-f inputs[seconds]=600`.
 
 Scenario files with pass or fail (package A, `.rlvtest` with `expect` lines, [SCRIPT_LAB.md](SCRIPT_LAB.md), "Tests with pass or fail"): `/tmp/build/tests/rlvtest/pinglymotion_rlvtest scenarios` runs every `scenarios/*.rlvtest` and exits with 1 when an expectation fails (`ctest -R rlvscenarios` does it, and checks the failing examples in `tests/rlvtest/failing/`).
+
+Command-line tool for scripts ([SCRIPT_CLI.md](SCRIPT_CLI.md)): `cmake --build /tmp/build --target pinglyscript`, then `/tmp/build/src/pinglyscript check|run|rlv|scenario ...`; `ctest -R pinglyscript` runs `tests/test_pinglyscript.py` on the files in `tests/pinglyscript/` (exact lines and exit codes). A new finding code or expect key goes into the table in `docs/SCRIPT_CLI.md` and into the test.
 
 Reference answers (package B, `.rlvref` files, [SCRIPT_LAB.md](SCRIPT_LAB.md), "Reference answers from Second Life"): `/tmp/build/tests/rlvtest/pinglymotion_rlvref reference/rlv` compares them with the sandbox and exits with 1 for a difference that `reference/rlv/known.txt` does not list (`ctest -R rlvreference`). After changing `reference/rlv/questions.txt` run `python3 tools/firestorm/make_rlv_questions.py`. The workflow `rlv-scenarios.yml` builds the two runners and runs the template folder `rlv-tools-template/` (`pinglymotion_rlvtest --objects scripts scenarios`; `ctest -R rlvtemplate`); it is not a required check, and it never gets the `auto-merge` label because it is a workflow.
 
@@ -267,7 +269,7 @@ A script that GitHub runs by itself, so nobody spends tokens on looking at check
 - **Standing still:** no push and no comment (the watch's own comment does not count) for 3 hours, on a ready or draft pull request.
 - **`main` red:** the newest finished Build run with `event=push` on `main` failed. One comment on the newest merged pull request and a line in the run summary. A stuck run on `main` is handled like one on a pull request.
 
-**Its comments:** one comment per pull request, found by the hidden first line `<!-- pinglymotion-watch -->`. It edits the same comment and never adds a second one; edits send no notification. The bullets are what needs a person now; "What the watch did" lists reruns it made. "Nothing to report now." means the problem is gone. The hidden `pinglymotion-watch-state` line holds the rerun counts: do not edit it.
+**Its comments:** one comment per pull request, found by the hidden first line `<!-- pinglymotion-watch -->` and written by `github-actions[bot]` (a comment with that line from any other account is ignored, so nobody can plant a fake rerun count). It edits the same comment and never adds a second one; edits send no notification. The bullets are what needs a person now; "What the watch did" lists reruns it made. "Nothing to report now." means the problem is gone. The hidden `pinglymotion-watch-state` line holds the rerun counts: do not edit it.
 
 **Everything it does** is also printed and written to the job summary of the run.
 
@@ -287,4 +289,4 @@ To pin hashes again (new commit or set), edit `sources` in the manifest and run 
 
 ## Privacy
 
-The privacy rules are in `CLAUDE.md`, "Privacy: no personal data anywhere". `tools/setup_clone.sh` installs a hook that runs `tools/check_privacy.py` before every push; the same check runs on every pull request. Run it by hand with `python3 tools/check_privacy.py origin/main HEAD`.
+The privacy rules are in `CLAUDE.md`, "Privacy: no personal data anywhere". `tools/setup_clone.sh` installs a hook that runs `tools/prepush.py` before every push: the privacy check and the other fast checks of the pull request checks (old name, shared test library, CI rules, the .mcpb extension, website tests), side by side in a few seconds; `python3 tools/prepush.py` runs them by hand and `--list` names them. The same checks run on every pull request. Run it by hand with `python3 tools/check_privacy.py origin/main HEAD`.

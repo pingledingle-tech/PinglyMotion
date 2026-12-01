@@ -158,6 +158,8 @@ IF (PINGLYMOTION_TESTS)
   # a window program in Release; this only affects the test folders added below)
   SET (CMAKE_WIN32_EXECUTABLE FALSE)
   ADD_SUBDIRECTORY (tests)
+  # the command-line tool pinglyscript (src/cli, docs/SCRIPT_CLI.md): exact answers and exit codes
+  ADD_SUBDIRECTORY (tests/pinglyscript)
   # the new BVH/AVM parser (#62), not used by the program yet
   ADD_SUBDIRECTORY (tests/animfile)
   # the .dingle reader and writer (#26), not used by the program yet

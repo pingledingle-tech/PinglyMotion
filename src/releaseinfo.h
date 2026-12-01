@@ -10,6 +10,7 @@
 #include <optional>
 
 #include <QByteArray>
+#include <QDateTime>
 #include <QMap>
 #include <QString>
 
@@ -35,6 +36,15 @@ namespace ReleaseInfo
   QString apiUrl();
   // the start of every download address the program accepts
   QString downloadPrefix();
+
+  // The User-Agent of the update check: the program name and version, nothing else
+  // (GitHub refuses a request without one).
+  QString userAgent(const QString& versionText);
+  // How many days after the last successful check the next one is made at startup.
+  constexpr int CHECK_EVERY_DAYS = 7;
+  // True when the check at startup is due: never done ("Never"), or the last successful
+  // one (written with QDateTime::toString()) is more than CHECK_EVERY_DAYS days before now.
+  bool checkIsDue(const QString& lastSuccessfulCheck, const QDateTime& now);
 
   // The newest release in GitHub's answer: the list of releases (or one release object).
   // Drafts and tags that are not a release version ("v1.2.3" or "v1.2.3-beta.4") are skipped;

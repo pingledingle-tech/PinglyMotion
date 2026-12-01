@@ -15,13 +15,14 @@
 
 <div class="wrap">
 <div class="top">
-  <nav aria-label="Language / Språk / Sprache / Język / Taal">
+  <nav aria-label="Language / Språk / Sprache / Język / Taal / 言語">
   <ul class="langs">
     <li><a href="#en" hreflang="en" lang="en" aria-label="English" aria-current="true">EN</a></li>
     <li><a href="#no" hreflang="nb" lang="nb" aria-label="Norsk">NO</a></li>
     <li><a href="#de" hreflang="de" lang="de" aria-label="Deutsch">DE</a></li>
     <li><a href="#pl" hreflang="pl" lang="pl" aria-label="Polski">PL</a></li>
     <li><a href="#nl" hreflang="nl" lang="nl" aria-label="Nederlands">NL</a></li>
+    <li><a href="#ja" hreflang="ja" lang="ja" aria-label="日本語">JA</a></li>
   </ul>
   </nav>
   <div class="themes" role="group" aria-labelledby="theme-label">
@@ -38,7 +39,7 @@
 
 <main>
 <article id="en" lang="en">
-<nav class="site" aria-label="Site"><ul><li><a href="index.html#en">Home</a></li><li><a href="download.html#en" aria-current="page">Download</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Report a bug</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Suggestions</a></li></ul></nav>
+<nav class="site" aria-label="Site"><ul><li><a href="index.html">Home</a></li><li><a href="download.html#en" aria-current="page">Download</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Report a bug</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Suggestions</a></li></ul></nav>
 <section aria-labelledby="en-dl">
   <h2 id="en-dl">Download PinglyMotion</h2>
   <p>PinglyMotion 0.3.0-beta.2 is an early preview (a prerelease on GitHub). It is made for trying out and for feedback: expect rough edges and changes.</p>
@@ -54,6 +55,20 @@
   <p>There is no version for macOS and none for ARM processors.</p>
   <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.2">Release notes and all files</a></p>
 </section>
+<section aria-labelledby="en-safe">
+  <h2 id="en-safe">How we tried to make it as safe as we can</h2>
+  <ul class="list">
+    <li><b>Nothing leaves your PC.</b> No telemetry, no accounts. The only thing the program asks the internet for is the version number of the newest release, about once a week. You can switch that off.</li>
+    <li><b>Nothing installs by itself.</b> Nothing is downloaded or installed without asking you first. Signed updates are new: we are testing them with beta.3.</li>
+    <li><b>Hostile files are tested for.</b> The readers for animation, model and script files are fed broken and hostile test files every night, and the program is built with memory checks on every change.</li>
+    <li><b>Code is scanned.</b> CodeQL security scans run on every change and every night. New add-ons are checked for known problems before they are accepted.</li>
+    <li><b>Local only.</b> The AI helper and the Aurora preview talk to your own PC only, are off every time the program starts, and need a secret key.</li>
+    <li><b>You can check your download.</b> Every release has SHA-256 checksums and a signed build record on GitHub (see above).</li>
+  </ul>
+  <p><b>What we cannot promise yet.</b> The beta is not code-signed, so Windows will warn you. What an AI app does with what it reads is up to that app and its company.</p>
+  <p>We are hobbyists and have no certificate. We tried to follow well-known methods and standards, such as WCAG 2.2 for readable colours, CodeQL security scans, checksums for downloads and open licences. We found them with help from Claude, ChatGPT and Grok, and we have also had the code reviewed with Antigravity. We do our best.</p>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/SECURITY.md">Read more about security</a> · <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SECURITY_PRIVACY.md">What we check, and what we cannot promise yet</a></p>
+</section>
 <section aria-labelledby="en-which">
   <h2 id="en-which">Which file?</h2>
   <h3>Windows (64-bit)</h3>
@@ -61,7 +76,7 @@
   <h3>Linux (x86_64)</h3>
   <p>An AppImage file. Make it executable (chmod +x) and start it.</p>
   <p>Both need a graphics driver with OpenGL 3.3. Every release also has a SHA256SUMS file for checking your download.</p>
-  <p>PinglyMotion does not yet tell you when a new beta is out. Look at the release page now and then. Only the latest release gets fixes.</p>
+  <p>Version 0.3.0-beta.2 does not tell you when a new beta is out, so look at the release page now and then. Newer versions do: their update check finds betas too. Signed updates are new: we are testing them with beta.3. Only the latest release gets fixes.</p>
   <p>PinglyMotion is free software. You may use, study, share and change it under the GNU General Public License, version 2 or later. It carries other people’s work under their own licences, for example the Qt toolkit, avatar bodies, motion clips and example scripts. The full list with each licence is in CREDITS.md.</p>
 </section>
 <section aria-labelledby="en-rm" lang="en">
@@ -86,7 +101,7 @@
 </footer>
 </article>
 <article id="no" lang="nb">
-<nav class="site" aria-label="Nettsted"><ul><li><a href="index.html#no">Hjem</a></li><li><a href="download.html#no" aria-current="page">Last ned</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Meld en feil</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Forslag</a></li></ul></nav>
+<nav class="site" aria-label="Nettsted"><ul><li><a href="index.no.html">Hjem</a></li><li><a href="download.html#no" aria-current="page">Last ned</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Meld en feil</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Forslag</a></li></ul></nav>
 <section aria-labelledby="no-dl">
   <h2 id="no-dl">Last ned PinglyMotion</h2>
   <p>PinglyMotion 0.3.0-beta.2 er en tidlig forhåndsversjon (en forhåndsutgivelse på GitHub). Den er laget for å prøves ut og for tilbakemeldinger: regn med rare kanter og endringer.</p>
@@ -102,6 +117,20 @@
   <p>Det finnes ingen versjon for macOS og ingen for ARM-prosessorer.</p>
   <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.2">Utgivelsesnotater og alle filer</a></p>
 </section>
+<section aria-labelledby="no-safe">
+  <h2 id="no-safe">Slik har vi prøvd å gjøre den så trygg vi kan</h2>
+  <ul class="list">
+    <li><b>Ingenting forlater PC-en din.</b> Ingen telemetri, ingen kontoer. Det eneste programmet spør internett om, er versjonsnummeret til nyeste utgivelse, omtrent én gang i uken. Det kan du slå av.</li>
+    <li><b>Ingenting installerer seg selv.</b> Ingenting lastes ned eller installeres uten at du blir spurt først. Signerte oppdateringer er nye: vi tester dem med beta.3.</li>
+    <li><b>Fiendtlige filer blir testet.</b> Leserne for animasjons-, modell- og skriptfiler får ødelagte og fiendtlige testfiler hver natt, og programmet bygges med minnesjekker ved hver endring.</li>
+    <li><b>Koden skannes.</b> CodeQL-sikkerhetsskanning kjører ved hver endring og hver natt. Nye tillegg sjekkes for kjente problemer før de tas inn.</li>
+    <li><b>Bare lokalt.</b> KI-hjelperen og Aurora-forhåndsvisningen snakker bare med din egen PC, er av hver gang programmet starter, og trenger en hemmelig nøkkel.</li>
+    <li><b>Du kan sjekke nedlastingen.</b> Hver utgivelse har SHA-256-sjekksummer og en signert byggeoppføring på GitHub (se over).</li>
+  </ul>
+  <p><b>Hva vi ikke kan love ennå.</b> Betaen er ikke kodesignert, så Windows vil advare deg. Hva en KI-app gjør med det den leser, bestemmer den appen og firmaet bak.</p>
+  <p>Vi er hobbyfolk og har ikke noe sertifikat. Vi har prøvd å følge kjente metoder og standarder, som WCAG 2.2 for lesbare farger, CodeQL-sikkerhetsskanning, sjekksummer for nedlastinger og åpne lisenser. Vi fant dem med hjelp fra Claude, ChatGPT og Grok, og vi har også fått koden gjennomgått med Antigravity. Vi gjør vårt beste.</p>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/SECURITY.md">Les mer om sikkerhet (engelsk)</a> · <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SECURITY_PRIVACY.md">Hva vi sjekker, og hva vi ikke kan love ennå (engelsk)</a></p>
+</section>
 <section aria-labelledby="no-which">
   <h2 id="no-which">Hvilken fil?</h2>
   <h3>Windows (64-bit)</h3>
@@ -109,23 +138,23 @@
   <h3>Linux (x86_64)</h3>
   <p>En AppImage-fil. Gjør den kjørbar (chmod +x) og start den.</p>
   <p>Begge krever en grafikkdriver med OpenGL 3.3. Hver utgivelse har også en fil SHA256SUMS som du kan bruke til å kontrollere nedlastingen.</p>
-  <p>PinglyMotion sier ennå ikke fra når en ny beta er ute. Se på utgivelsessiden nå og da. Bare den nyeste utgivelsen får rettelser.</p>
+  <p>Versjon 0.3.0-beta.2 sier ikke fra når en ny beta er ute, så se på utgivelsessiden nå og da. Nyere versjoner gjør det: oppdateringssjekken deres finner også betaer. Signerte oppdateringer er nye: vi tester dem med beta.3. Bare den nyeste utgivelsen får rettelser.</p>
   <p>PinglyMotion er fri programvare. Du kan bruke, studere, dele og endre det under GNU General Public License, versjon 2 eller senere. Det inneholder andres arbeid under deres egne lisenser, for eksempel Qt-verktøyet, avatarkropper, bevegelsesklipp og eksempelskript. Hele listen med hver lisens står i CREDITS.md.</p>
 </section>
-<section aria-labelledby="no-rm" lang="en">
-  <h2 id="no-rm">Uninstall and system changes</h2>
+<section aria-labelledby="no-rm">
+  <h2 id="no-rm">Avinstallering og endringer i systemet</h2>
   <ul class="list">
-    <li><b>Windows:</b> there is no installer. Delete the folder you extracted the zip file into. That removes the program.</li>
-    <li><b>Linux:</b> delete the AppImage file.</li>
-    <li>PinglyMotion does not change your system configuration. The program does not use the Windows registry (its settings are a plain file), does not add startup entries and does not install services or drivers.</li>
+    <li><b>Windows:</b> det finnes ingen installasjon. Slett mappen du pakket ut zip-filen i. Da er programmet borte.</li>
+    <li><b>Linux:</b> slett AppImage-filen.</li>
+    <li>PinglyMotion endrer ikke systemoppsettet ditt. Programmet bruker ikke Windows-registeret (innstillingene er en vanlig fil), legger ikke inn oppstartsoppføringer og installerer ingen tjenester eller drivere.</li>
   </ul>
-  <p>What the program writes on your computer, besides the files you save:</p>
+  <p>Dette skriver programmet på datamaskinen din, i tillegg til filene du lagrer:</p>
   <ul class="list">
-    <li>Settings, as a plain file in your user settings folder: <code>%APPDATA%\PinglyMotion</code> on Windows, <code>~/.config/PinglyMotion</code> on Linux.</li>
-    <li>The local error log, the connection file of the local remote control and saved skeleton maps, in the PinglyMotion folder of your user data folder: <code>%LOCALAPPDATA%\PinglyMotion</code> on Windows, <code>~/.local/share/PinglyMotion</code> on Linux. See the <a href="privacy.html#no">privacy policy</a>.</li>
-    <li>If you use an AI assistant with the remote control, its work folder is <code>Documents/PinglyMotion</code>.</li>
+    <li>Innstillinger, som en vanlig fil i mappen for brukerinnstillinger: <code>%APPDATA%\PinglyMotion</code> på Windows, <code>~/.config/PinglyMotion</code> på Linux.</li>
+    <li>Den lokale feilloggen, tilkoblingsfilen for den lokale fjernstyringen og lagrede skjelettkart, i PinglyMotion-mappen i mappen for brukerdata: <code>%LOCALAPPDATA%\PinglyMotion</code> på Windows, <code>~/.local/share/PinglyMotion</code> på Linux. Se <a href="privacy.html#no">personvernerklæringen</a>.</li>
+    <li>Hvis du bruker en KI-assistent med fjernstyringen, er arbeidsmappen dens <code>Documents/PinglyMotion</code>.</li>
   </ul>
-  <p>To remove every trace, delete the program as above and then these folders.</p>
+  <p>For å fjerne alle spor: slett programmet som over, og deretter disse mappene.</p>
 </section>
 
 <footer>
@@ -134,7 +163,7 @@
 </footer>
 </article>
 <article id="de" lang="de">
-<nav class="site" aria-label="Website"><ul><li><a href="index.html#de">Start</a></li><li><a href="download.html#de" aria-current="page">Download</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fehler melden</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Vorschläge</a></li></ul></nav>
+<nav class="site" aria-label="Website"><ul><li><a href="index.de.html">Start</a></li><li><a href="download.html#de" aria-current="page">Download</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fehler melden</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Vorschläge</a></li></ul></nav>
 <section aria-labelledby="de-dl">
   <h2 id="de-dl">PinglyMotion herunterladen</h2>
   <p>PinglyMotion 0.3.0-beta.2 ist eine frühe Vorabversion (eine Vorabveröffentlichung auf GitHub). Sie ist zum Ausprobieren und für Rückmeldungen gedacht: Rechne mit Ecken, Kanten und Änderungen.</p>
@@ -150,6 +179,20 @@
   <p>Es gibt keine Version für macOS und keine für ARM-Prozessoren.</p>
   <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.2">Release-Notes und alle Dateien</a></p>
 </section>
+<section aria-labelledby="de-safe">
+  <h2 id="de-safe">So haben wir versucht, es so sicher wie möglich zu machen</h2>
+  <ul class="list">
+    <li><b>Nichts verlässt deinen PC.</b> Keine Telemetrie, keine Konten. Das Einzige, was das Programm im Internet abfragt, ist die Versionsnummer der neuesten Veröffentlichung, etwa einmal pro Woche. Das kannst du ausschalten.</li>
+    <li><b>Nichts installiert sich von selbst.</b> Nichts wird heruntergeladen oder installiert, ohne dich vorher zu fragen. Signierte Updates sind neu: Wir testen sie mit beta.3.</li>
+    <li><b>Feindliche Dateien werden getestet.</b> Die Leser für Animations-, Modell- und Scriptdateien bekommen jede Nacht kaputte und feindliche Testdateien, und das Programm wird bei jeder Änderung mit Speicherprüfungen gebaut.</li>
+    <li><b>Der Code wird gescannt.</b> CodeQL-Sicherheitsscans laufen bei jeder Änderung und jede Nacht. Neue Zusatzpakete werden vor der Aufnahme auf bekannte Probleme geprüft.</li>
+    <li><b>Nur lokal.</b> Der KI-Helfer und die Aurora-Vorschau sprechen nur mit deinem eigenen PC, sind bei jedem Programmstart aus und brauchen einen geheimen Schlüssel.</li>
+    <li><b>Du kannst deinen Download prüfen.</b> Jede Veröffentlichung hat SHA-256-Prüfsummen und einen signierten Build-Nachweis auf GitHub (siehe oben).</li>
+  </ul>
+  <p><b>Was wir noch nicht versprechen können.</b> Die Beta ist nicht codesigniert, deshalb warnt Windows dich. Was eine KI-App mit dem macht, was sie liest, liegt bei dieser App und ihrer Firma.</p>
+  <p>Wir sind Hobbyleute und haben kein Zertifikat. Wir haben versucht, bekannten Methoden und Standards zu folgen, etwa WCAG 2.2 für gut lesbare Farben, CodeQL-Sicherheitsscans, Prüfsummen für Downloads und offenen Lizenzen. Gefunden haben wir sie mit Hilfe von Claude, ChatGPT und Grok, und wir haben den Code außerdem mit Antigravity prüfen lassen. Wir geben unser Bestes.</p>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/SECURITY.md">Mehr über Sicherheit (Englisch)</a> · <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SECURITY_PRIVACY.md">Was wir prüfen und was wir noch nicht versprechen können (Englisch)</a></p>
+</section>
 <section aria-labelledby="de-which">
   <h2 id="de-which">Welche Datei?</h2>
   <h3>Windows (64-Bit)</h3>
@@ -157,23 +200,23 @@
   <h3>Linux (x86_64)</h3>
   <p>Eine AppImage-Datei. Ausführbar machen (chmod +x) und starten.</p>
   <p>Beide brauchen einen Grafiktreiber mit OpenGL 3.3. Jede Veröffentlichung enthält außerdem eine Datei SHA256SUMS, mit der du deinen Download prüfen kannst.</p>
-  <p>PinglyMotion sagt dir noch nicht, wenn eine neue Beta erscheint. Schau ab und zu auf die Release-Seite. Nur die neueste Version bekommt Korrekturen.</p>
+  <p>Version 0.3.0-beta.2 sagt dir nicht, wenn eine neue Beta erscheint, schau also ab und zu auf die Release-Seite. Neuere Versionen tun das: Ihre Update-Prüfung findet auch Betas. Signierte Updates sind neu: Wir testen sie mit beta.3. Nur die neueste Version bekommt Korrekturen.</p>
   <p>PinglyMotion ist freie Software. Du darfst es unter der GNU General Public License, Version 2 oder später, nutzen, untersuchen, weitergeben und ändern. Es enthält die Arbeit anderer unter deren eigenen Lizenzen, zum Beispiel das Qt-Toolkit, Avatarkörper, Bewegungsclips und Beispielscripts. Die vollständige Liste mit jeder Lizenz steht in CREDITS.md.</p>
 </section>
-<section aria-labelledby="de-rm" lang="en">
-  <h2 id="de-rm">Uninstall and system changes</h2>
+<section aria-labelledby="de-rm">
+  <h2 id="de-rm">Deinstallieren und Änderungen am System</h2>
   <ul class="list">
-    <li><b>Windows:</b> there is no installer. Delete the folder you extracted the zip file into. That removes the program.</li>
-    <li><b>Linux:</b> delete the AppImage file.</li>
-    <li>PinglyMotion does not change your system configuration. The program does not use the Windows registry (its settings are a plain file), does not add startup entries and does not install services or drivers.</li>
+    <li><b>Windows:</b> Es gibt keinen Installer. Lösche den Ordner, in den du die Zip-Datei entpackt hast. Damit ist das Programm entfernt.</li>
+    <li><b>Linux:</b> Lösche die AppImage-Datei.</li>
+    <li>PinglyMotion ändert deine Systemkonfiguration nicht. Das Programm nutzt die Windows-Registry nicht (seine Einstellungen sind eine einfache Datei), legt keine Autostart-Einträge an und installiert keine Dienste oder Treiber.</li>
   </ul>
-  <p>What the program writes on your computer, besides the files you save:</p>
+  <p>Was das Programm auf deinen Computer schreibt, außer den Dateien, die du speicherst:</p>
   <ul class="list">
-    <li>Settings, as a plain file in your user settings folder: <code>%APPDATA%\PinglyMotion</code> on Windows, <code>~/.config/PinglyMotion</code> on Linux.</li>
-    <li>The local error log, the connection file of the local remote control and saved skeleton maps, in the PinglyMotion folder of your user data folder: <code>%LOCALAPPDATA%\PinglyMotion</code> on Windows, <code>~/.local/share/PinglyMotion</code> on Linux. See the <a href="privacy.html#de">privacy policy</a>.</li>
-    <li>If you use an AI assistant with the remote control, its work folder is <code>Documents/PinglyMotion</code>.</li>
+    <li>Einstellungen, als einfache Datei in deinem Ordner für Benutzereinstellungen: <code>%APPDATA%\PinglyMotion</code> unter Windows, <code>~/.config/PinglyMotion</code> unter Linux.</li>
+    <li>Das lokale Fehlerprotokoll, die Verbindungsdatei der lokalen Fernsteuerung und gespeicherte Skelett-Zuordnungen, im PinglyMotion-Ordner deines Benutzerdatenordners: <code>%LOCALAPPDATA%\PinglyMotion</code> unter Windows, <code>~/.local/share/PinglyMotion</code> unter Linux. Siehe die <a href="privacy.html#de">Datenschutzerklärung</a>.</li>
+    <li>Wenn du einen KI-Assistenten mit der Fernsteuerung nutzt, ist sein Arbeitsordner <code>Documents/PinglyMotion</code>.</li>
   </ul>
-  <p>To remove every trace, delete the program as above and then these folders.</p>
+  <p>Um jede Spur zu entfernen, lösche das Programm wie oben und danach diese Ordner.</p>
 </section>
 
 <footer>
@@ -182,7 +225,7 @@
 </footer>
 </article>
 <article id="pl" lang="pl">
-<nav class="site" aria-label="Strona"><ul><li><a href="index.html#pl">Start</a></li><li><a href="download.html#pl" aria-current="page">Pobierz</a></li><li><a href="mockup/">Makieta</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Zgłoś błąd</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Propozycje</a></li></ul></nav>
+<nav class="site" aria-label="Strona"><ul><li><a href="index.pl.html">Start</a></li><li><a href="download.html#pl" aria-current="page">Pobierz</a></li><li><a href="mockup/">Makieta</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Zgłoś błąd</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Propozycje</a></li></ul></nav>
 <section aria-labelledby="pl-dl">
   <h2 id="pl-dl">Pobierz PinglyMotion</h2>
   <p>PinglyMotion 0.3.0-beta.2 to wczesna wersja zapoznawcza (wydanie wstępne na GitHubie). Służy do wypróbowania i zbierania opinii: spodziewaj się niedoskonałości i zmian.</p>
@@ -198,6 +241,20 @@
   <p>Nie ma wersji dla macOS ani dla procesorów ARM.</p>
   <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.2">Informacje o wydaniu i wszystkie pliki</a></p>
 </section>
+<section aria-labelledby="pl-safe">
+  <h2 id="pl-safe">Jak staraliśmy się, żeby był jak najbezpieczniejszy</h2>
+  <ul class="list">
+    <li><b>Nic nie opuszcza twojego komputera.</b> Bez telemetrii, bez kont. Jedyne, o co program pyta internet, to numer najnowszego wydania, mniej więcej raz w tygodniu. Możesz to wyłączyć.</li>
+    <li><b>Nic nie instaluje się samo.</b> Nic nie jest pobierane ani instalowane bez wcześniejszego pytania. Podpisane aktualizacje są nowe: testujemy je w beta.3.</li>
+    <li><b>Testujemy wrogie pliki.</b> Czytniki plików animacji, modeli i skryptów co noc dostają uszkodzone i wrogie pliki testowe, a program jest kompilowany ze sprawdzaniem pamięci przy każdej zmianie.</li>
+    <li><b>Kod jest skanowany.</b> Skany bezpieczeństwa CodeQL działają przy każdej zmianie i co noc. Nowe dodatki są sprawdzane pod kątem znanych problemów, zanim zostaną przyjęte.</li>
+    <li><b>Tylko lokalnie.</b> Pomocnik SI i podgląd w Aurorze rozmawiają tylko z twoim komputerem, są wyłączone przy każdym uruchomieniu programu i wymagają tajnego klucza.</li>
+    <li><b>Możesz sprawdzić pobrany plik.</b> Każde wydanie ma sumy kontrolne SHA-256 i podpisany zapis kompilacji na GitHubie (patrz wyżej).</li>
+  </ul>
+  <p><b>Czego jeszcze nie możemy obiecać.</b> Beta nie jest podpisana cyfrowo, więc Windows cię ostrzeże. To, co aplikacja SI robi z tym, co przeczyta, zależy od tej aplikacji i jej firmy.</p>
+  <p>Jesteśmy hobbystami i nie mamy certyfikatu. Staraliśmy się stosować znane metody i standardy, takie jak WCAG 2.2 dla czytelnych kolorów, skany bezpieczeństwa CodeQL, sumy kontrolne dla plików do pobrania i otwarte licencje. Znaleźliśmy je z pomocą Claude, ChatGPT i Groka, a kod przejrzeliśmy też z Antigravity. Robimy, co możemy.</p>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/SECURITY.md">Więcej o bezpieczeństwie (po angielsku)</a> · <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SECURITY_PRIVACY.md">Co sprawdzamy i czego jeszcze nie możemy obiecać (po angielsku)</a></p>
+</section>
 <section aria-labelledby="pl-which">
   <h2 id="pl-which">Który plik?</h2>
   <h3>Windows (64-bitowy)</h3>
@@ -205,23 +262,23 @@
   <h3>Linux (x86_64)</h3>
   <p>Plik AppImage. Nadaj mu prawo uruchamiania (chmod +x) i uruchom.</p>
   <p>Oba wymagają sterownika graficznego z OpenGL 3.3. Każde wydanie ma też plik SHA256SUMS do sprawdzenia pobranego pliku.</p>
-  <p>PinglyMotion jeszcze nie informuje, że wyszła nowa beta. Zaglądaj od czasu do czasu na stronę wydań. Poprawki dostaje tylko najnowsze wydanie.</p>
+  <p>Wersja 0.3.0-beta.2 nie informuje, że wyszła nowa beta, więc zaglądaj od czasu do czasu na stronę wydań. Nowsze wersje to robią: ich sprawdzanie aktualizacji znajduje też wersje beta. Podpisane aktualizacje są nowe: testujemy je z beta.3. Poprawki dostaje tylko najnowsze wydanie.</p>
   <p>PinglyMotion to wolne oprogramowanie. Możesz go używać, badać, udostępniać i zmieniać na warunkach GNU General Public License, wersja 2 lub nowsza. Zawiera cudzą pracę na jej własnych licencjach, na przykład zestaw narzędzi Qt, ciała awatarów, klipy ruchu i przykładowe skrypty. Pełna lista z każdą licencją jest w pliku CREDITS.md.</p>
 </section>
-<section aria-labelledby="pl-rm" lang="en">
-  <h2 id="pl-rm">Uninstall and system changes</h2>
+<section aria-labelledby="pl-rm">
+  <h2 id="pl-rm">Odinstalowanie i zmiany w systemie</h2>
   <ul class="list">
-    <li><b>Windows:</b> there is no installer. Delete the folder you extracted the zip file into. That removes the program.</li>
-    <li><b>Linux:</b> delete the AppImage file.</li>
-    <li>PinglyMotion does not change your system configuration. The program does not use the Windows registry (its settings are a plain file), does not add startup entries and does not install services or drivers.</li>
+    <li><b>Windows:</b> nie ma instalatora. Usuń folder, do którego rozpakowano plik zip. To usuwa program.</li>
+    <li><b>Linux:</b> usuń plik AppImage.</li>
+    <li>PinglyMotion nie zmienia konfiguracji systemu. Program nie używa rejestru Windows (jego ustawienia to zwykły plik), nie dodaje wpisów autostartu i nie instaluje usług ani sterowników.</li>
   </ul>
-  <p>What the program writes on your computer, besides the files you save:</p>
+  <p>Co program zapisuje na twoim komputerze, poza plikami, które sam(a) zapisujesz:</p>
   <ul class="list">
-    <li>Settings, as a plain file in your user settings folder: <code>%APPDATA%\PinglyMotion</code> on Windows, <code>~/.config/PinglyMotion</code> on Linux.</li>
-    <li>The local error log, the connection file of the local remote control and saved skeleton maps, in the PinglyMotion folder of your user data folder: <code>%LOCALAPPDATA%\PinglyMotion</code> on Windows, <code>~/.local/share/PinglyMotion</code> on Linux. See the <a href="privacy.html#pl">privacy policy</a>.</li>
-    <li>If you use an AI assistant with the remote control, its work folder is <code>Documents/PinglyMotion</code>.</li>
+    <li>Ustawienia, jako zwykły plik w folderze ustawień użytkownika: <code>%APPDATA%\PinglyMotion</code> w Windows, <code>~/.config/PinglyMotion</code> w Linuksie.</li>
+    <li>Lokalny dziennik błędów, plik połączenia lokalnego zdalnego sterowania i zapisane mapy szkieletu, w folderze PinglyMotion w folderze danych użytkownika: <code>%LOCALAPPDATA%\PinglyMotion</code> w Windows, <code>~/.local/share/PinglyMotion</code> w Linuksie. Zobacz <a href="privacy.html#pl">politykę prywatności</a>.</li>
+    <li>Jeśli używasz asystenta SI ze zdalnym sterowaniem, jego folder roboczy to <code>Documents/PinglyMotion</code>.</li>
   </ul>
-  <p>To remove every trace, delete the program as above and then these folders.</p>
+  <p>Aby usunąć wszystkie ślady, usuń program jak wyżej, a potem te foldery.</p>
 </section>
 
 <footer>
@@ -230,7 +287,7 @@
 </footer>
 </article>
 <article id="nl" lang="nl">
-<nav class="site" aria-label="Website"><ul><li><a href="index.html#nl">Home</a></li><li><a href="download.html#nl" aria-current="page">Download</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fout melden</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Suggesties</a></li></ul></nav>
+<nav class="site" aria-label="Website"><ul><li><a href="index.nl.html">Home</a></li><li><a href="download.html#nl" aria-current="page">Download</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fout melden</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Suggesties</a></li></ul></nav>
 <section aria-labelledby="nl-dl">
   <h2 id="nl-dl">PinglyMotion downloaden</h2>
   <p>PinglyMotion 0.3.0-beta.2 is een vroege previewversie (een pre-release op GitHub). Bedoeld om uit te proberen en voor feedback: verwacht ruwe randjes en veranderingen.</p>
@@ -246,6 +303,20 @@
   <p>Er is geen versie voor macOS en geen voor ARM-processors.</p>
   <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.2">Release-notities en alle bestanden</a></p>
 </section>
+<section aria-labelledby="nl-safe">
+  <h2 id="nl-safe">Zo hebben we geprobeerd het zo veilig mogelijk te maken</h2>
+  <ul class="list">
+    <li><b>Niets verlaat je pc.</b> Geen telemetrie, geen accounts. Het enige wat het programma het internet vraagt, is het versienummer van de nieuwste release, ongeveer eens per week. Dat kun je uitzetten.</li>
+    <li><b>Niets installeert zichzelf.</b> Niets wordt gedownload of geïnstalleerd zonder dat je eerst gevraagd wordt. Ondertekende updates zijn nieuw: we testen ze met beta.3.</li>
+    <li><b>Er wordt getest met vijandige bestanden.</b> De lezers voor animatie-, model- en scriptbestanden krijgen elke nacht kapotte en vijandige testbestanden, en het programma wordt bij elke wijziging met geheugencontroles gebouwd.</li>
+    <li><b>De code wordt gescand.</b> CodeQL-beveiligingsscans draaien bij elke wijziging en elke nacht. Nieuwe uitbreidingen worden op bekende problemen gecontroleerd voordat ze worden toegelaten.</li>
+    <li><b>Alleen lokaal.</b> De AI-helper en het Aurora-voorbeeld praten alleen met je eigen pc, staan uit elke keer dat het programma start, en hebben een geheime sleutel nodig.</li>
+    <li><b>Je kunt je download controleren.</b> Elke release heeft SHA-256-controlesommen en ondertekende buildgegevens op GitHub (zie boven).</li>
+  </ul>
+  <p><b>Wat we nog niet kunnen beloven.</b> De beta is niet ondertekend, dus Windows waarschuwt je. Wat een AI-app doet met wat hij leest, ligt bij die app en het bedrijf erachter.</p>
+  <p>We zijn hobbyisten en hebben geen certificaat. We hebben geprobeerd bekende methoden en standaarden te volgen, zoals WCAG 2.2 voor leesbare kleuren, CodeQL-beveiligingsscans, controlesommen voor downloads en open licenties. We vonden ze met hulp van Claude, ChatGPT en Grok, en we hebben de code ook laten nakijken met Antigravity. We doen ons best.</p>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/SECURITY.md">Meer over beveiliging (Engels)</a> · <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SECURITY_PRIVACY.md">Wat we controleren, en wat we nog niet kunnen beloven (Engels)</a></p>
+</section>
 <section aria-labelledby="nl-which">
   <h2 id="nl-which">Welk bestand?</h2>
   <h3>Windows (64-bit)</h3>
@@ -253,23 +324,23 @@
   <h3>Linux (x86_64)</h3>
   <p>Een AppImage-bestand. Maak het uitvoerbaar (chmod +x) en start het.</p>
   <p>Beide hebben een grafisch stuurprogramma met OpenGL 3.3 nodig. Elke release heeft ook een bestand SHA256SUMS om je download te controleren.</p>
-  <p>PinglyMotion meldt nog niet wanneer er een nieuwe beta is. Kijk af en toe op de releasepagina. Alleen de nieuwste release krijgt fixes.</p>
+  <p>Versie 0.3.0-beta.2 meldt niet wanneer er een nieuwe beta is, dus kijk af en toe op de releasepagina. Nieuwere versies doen dat wel: hun updatecontrole vindt ook beta's. Ondertekende updates zijn nieuw: we testen ze met beta.3. Alleen de nieuwste release krijgt fixes.</p>
   <p>PinglyMotion is vrije software. Je mag het gebruiken, bestuderen, delen en wijzigen onder de GNU General Public License, versie 2 of later. Het bevat werk van anderen onder hun eigen licenties, bijvoorbeeld de Qt-toolkit, avatarlichamen, bewegingsclips en voorbeeldscripts. De volledige lijst met elke licentie staat in CREDITS.md.</p>
 </section>
-<section aria-labelledby="nl-rm" lang="en">
-  <h2 id="nl-rm">Uninstall and system changes</h2>
+<section aria-labelledby="nl-rm">
+  <h2 id="nl-rm">Verwijderen en wijzigingen aan het systeem</h2>
   <ul class="list">
-    <li><b>Windows:</b> there is no installer. Delete the folder you extracted the zip file into. That removes the program.</li>
-    <li><b>Linux:</b> delete the AppImage file.</li>
-    <li>PinglyMotion does not change your system configuration. The program does not use the Windows registry (its settings are a plain file), does not add startup entries and does not install services or drivers.</li>
+    <li><b>Windows:</b> er is geen installatieprogramma. Verwijder de map waarin je het zipbestand hebt uitgepakt. Dan is het programma weg.</li>
+    <li><b>Linux:</b> verwijder het AppImage-bestand.</li>
+    <li>PinglyMotion verandert je systeeminstellingen niet. Het programma gebruikt het Windows-register niet (de instellingen zijn een gewoon bestand), voegt geen opstartitems toe en installeert geen services of stuurprogramma's.</li>
   </ul>
-  <p>What the program writes on your computer, besides the files you save:</p>
+  <p>Wat het programma op je computer schrijft, naast de bestanden die je opslaat:</p>
   <ul class="list">
-    <li>Settings, as a plain file in your user settings folder: <code>%APPDATA%\PinglyMotion</code> on Windows, <code>~/.config/PinglyMotion</code> on Linux.</li>
-    <li>The local error log, the connection file of the local remote control and saved skeleton maps, in the PinglyMotion folder of your user data folder: <code>%LOCALAPPDATA%\PinglyMotion</code> on Windows, <code>~/.local/share/PinglyMotion</code> on Linux. See the <a href="privacy.html#nl">privacy policy</a>.</li>
-    <li>If you use an AI assistant with the remote control, its work folder is <code>Documents/PinglyMotion</code>.</li>
+    <li>Instellingen, als gewoon bestand in je map voor gebruikersinstellingen: <code>%APPDATA%\PinglyMotion</code> op Windows, <code>~/.config/PinglyMotion</code> op Linux.</li>
+    <li>Het lokale foutenlogboek, het verbindingsbestand van de lokale afstandsbediening en opgeslagen skeletkaarten, in de PinglyMotion-map van je map voor gebruikersgegevens: <code>%LOCALAPPDATA%\PinglyMotion</code> op Windows, <code>~/.local/share/PinglyMotion</code> op Linux. Zie het <a href="privacy.html#nl">privacybeleid</a>.</li>
+    <li>Als je een AI-assistent met de afstandsbediening gebruikt, is de werkmap daarvan <code>Documents/PinglyMotion</code>.</li>
   </ul>
-  <p>To remove every trace, delete the program as above and then these folders.</p>
+  <p>Om elk spoor te wissen, verwijder je het programma zoals hierboven en daarna deze mappen.</p>
 </section>
 
 <footer>
@@ -277,9 +348,73 @@
 <nav aria-label="Website"><ul class="foot"><li><a href="download.html#nl">Download</a></li><li><a href="privacy.html#nl">Privacy</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fout melden</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Suggesties</a></li></ul></nav>
 </footer>
 </article>
+
+<article id="ja" lang="ja">
+<nav class="site" aria-label="サイト"><ul><li><a href="index.ja.html">ホーム</a></li><li><a href="download.html#ja" aria-current="page">ダウンロード</a></li><li><a href="mockup/">モックアップ</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">バグを報告</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">提案</a></li></ul></nav>
+<p class="draft-note" role="note">このページは英語からAIの助けを借りて翻訳した最初の下書きです。日本語を母語とする人による確認はまだ済んでいません。誤りに気づいたら、<a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">ぜひお知らせください</a>。</p>
+<section aria-labelledby="ja-dl">
+  <h2 id="ja-dl">PinglyMotionをダウンロード</h2>
+  <p>PinglyMotion 0.3.0-beta.2は初期プレビュー版です（GitHub上のプレリリース）。試してもらい、意見をもらうためのものです。粗い部分や変更があるものと考えてください。</p>
+<aside class="status" aria-label="状態"><p>PinglyMotionはベータ版です。趣味のプロジェクトとして作った初期プレビュー版で、試してもらうためのものです。バグがあるものと考えて、作業はこまめに保存してください。スクリプトとアニメーションをそれぞれ一つ、Second Lifeで試しました。Script Labはスクリプトを自分のPCの中だけで実行します。Script Labで動くスクリプトでも、Second Lifeでは違う動きをすることがあり、その逆もあります。PinglyMotionの利用は無料です。Second Lifeへアニメーションをアップロードするには少額の料金がかかり、それはSecond Lifeが請求します。</p></aside>
+  <p>Windows用のzip、Linux用のAppImage、チェックサムファイルはリリースページにあります。</p>
+  <p><a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.2/PinglyMotion-v0.3.0-beta.2-windows.zip">Windows版をダウンロード（zip）</a></p>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.2/PinglyMotion-v0.3.0-beta.2-linux-x86_64.AppImage">Linux版をダウンロード（AppImage）</a></p>
+  <p><b>Windowsが警告することがあります。</b>この初期プレビュー版はコード署名されていないため、Windowsが「WindowsによってPCが保護されました」や「不明な発行元」と表示することがあります。これは想定どおりです。このリリースページからダウンロードしたファイルの場合だけ続行してください。「詳細情報」を選び、次に「実行」を選びます。</p>
+  <p><b>ダウンロードを確認する（任意ですがおすすめです）。</b></p>
+  <ol class="list"><li>リリースページで、SHA256SUMSというファイルもダウンロードします。</li><li>Windows PowerShellでダウンロードしたファイルのあるフォルダーに移動し、<code>Get-FileHash &lt;ファイル名&gt;</code>を実行します。Linuxでは<code>sha256sum &lt;ファイル名&gt;</code>を実行します。</li><li>表示された長い数字が、SHA256SUMSの中のそのファイルの行と一致すれば、ダウンロードが完全で改変されていないことが分かります。</li></ol>
+  <p>チェックサムファイルはダウンロードと同じページにあるため、そのページ自体が改ざんされていた場合には役に立ちません。そのため、各ファイルにはどのソースコードからビルドされたかを示す署名付きのビルド記録もあります。GitHubのコマンドラインツールを使う場合：<code>gh attestation verify &lt;ファイル名&gt; --repo pingledingle-tech/PinglyMotion</code></p>
+  <p><b>Linux：</b>AppImageが起動しない場合は、「libfuse2」ライブラリが必要かもしれません。</p>
+  <p>macOS版とARMプロセッサー版はありません。</p>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.2">リリースノートとすべてのファイル</a></p>
+</section>
+<section aria-labelledby="ja-safe">
+  <h2 id="ja-safe">できるだけ安全にするための工夫</h2>
+  <ul class="list">
+    <li><b>PCの外には何も出ていきません。</b> テレメトリーもアカウントもありません。プログラムがインターネットに問い合わせるのは、最新リリースのバージョン番号だけで、週に一度ほどです。オフにもできます。</li>
+    <li><b>勝手にインストールされるものはありません。</b> 最初にあなたに確認せずに、何かをダウンロードしたりインストールしたりすることはありません。署名付きアップデートは新しい機能で、beta.3で試験中です。</li>
+    <li><b>悪意のあるファイルでテストしています。</b> アニメーション、モデル、スクリプトのファイルを読む部分には、毎晩、壊れたファイルや悪意のあるテストファイルを与えています。また、変更のたびにメモリチェック付きでビルドしています。</li>
+    <li><b>コードはスキャンされています。</b> CodeQLのセキュリティスキャンを変更のたびと毎晩実行しています。新しい追加パッケージは、受け入れる前に既知の問題がないか確認しています。</li>
+    <li><b>ローカルのみ。</b> AIヘルパーとAuroraプレビューは自分のPCとだけ通信し、プログラムを起動するたびにオフになり、秘密の鍵が必要です。</li>
+    <li><b>ダウンロードを確認できます。</b> どのリリースにもSHA-256チェックサムと、GitHub上の署名付きビルド記録があります（上記参照）。</li>
+  </ul>
+  <p><b>まだ約束できないこと。</b>ベータ版はコード署名されていないため、Windowsが警告を出します。AIアプリが読んだ内容をどう扱うかは、そのアプリと提供会社しだいです。</p>
+  <p>私たちは趣味でやっていて、認証は持っていません。読みやすい色のためのWCAG 2.2、CodeQLのセキュリティスキャン、ダウンロード用のチェックサム、オープンなライセンスなど、よく知られた方法や規格に従うよう努めました。それらはClaude、ChatGPT、Grokの助けを借りて見つけ、さらにAntigravityでコードレビューも行いました。できる限りのことをしています。</p>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/SECURITY.md">セキュリティについて詳しく（英語）</a> · <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SECURITY_PRIVACY.md">確認していること、まだ約束できないこと（英語）</a></p>
+</section>
+<section aria-labelledby="ja-which">
+  <h2 id="ja-which">どのファイル？</h2>
+  <h3>Windows（64ビット）</h3>
+  <p>zipファイルです。好きなフォルダーに展開して、PinglyMotion.exeを起動します。dataフォルダーはその横に置いたままにしてください。</p>
+  <h3>Linux（x86_64）</h3>
+  <p>AppImageファイルです。実行可能にして（chmod +x）起動します。</p>
+  <p>どちらもOpenGL 3.3に対応したグラフィックドライバーが必要です。どのリリースにも、ダウンロードを確認するためのSHA256SUMSファイルがあります。</p>
+  <p>バージョン0.3.0-beta.2は新しいベータ版が出ても知らせないので、ときどきリリースページを見てください。新しいバージョンは知らせます。アップデートの確認でベータ版も見つけます。署名付きアップデートは新しい機能で、beta.3で試験中です。修正が入るのは最新のリリースだけです。</p>
+  <p>PinglyMotionはフリーソフトウェアです。GNU General Public License バージョン2以降の条件で、使用、研究、共有、変更ができます。Qtツールキット、アバターの体、モーションクリップ、サンプルスクリプトなど、ほかの人の作品をそれぞれのライセンスで含んでいます。各ライセンスを含む一覧はCREDITS.mdにあります。</p>
+</section>
+<section aria-labelledby="ja-rm">
+  <h2 id="ja-rm">アンインストールとシステムへの変更</h2>
+  <ul class="list">
+    <li><b>Windows：</b>インストーラーはありません。zipファイルを展開したフォルダーを削除すれば、プログラムは消えます。</li>
+    <li><b>Linux：</b>AppImageファイルを削除します。</li>
+    <li>PinglyMotionはシステムの設定を変更しません。Windowsのレジストリは使わず（設定はただのファイルです）、スタートアップ項目も追加せず、サービスやドライバーもインストールしません。</li>
+  </ul>
+  <p>保存したファイルのほかに、プログラムがPCに書き込むもの：</p>
+  <ul class="list">
+    <li>設定。ユーザー設定フォルダーにただのファイルとして保存されます。Windowsでは<code>%APPDATA%\PinglyMotion</code>、Linuxでは<code>~/.config/PinglyMotion</code>です。</li>
+    <li>ローカルのエラーログ、ローカルのリモート操作の接続ファイル、保存したスケルトン対応表。ユーザーデータフォルダー内のPinglyMotionフォルダーに保存されます。Windowsでは<code>%LOCALAPPDATA%\PinglyMotion</code>、Linuxでは<code>~/.local/share/PinglyMotion</code>です。<a href="privacy.html#ja">プライバシーポリシー</a>をご覧ください。</li>
+    <li>リモート操作でAIアシスタントを使う場合、その作業フォルダーは<code>Documents/PinglyMotion</code>です。</li>
+  </ul>
+  <p>痕跡をすべて消すには、上記のとおりプログラムを削除してから、これらのフォルダーを削除してください。</p>
+</section>
+
+<footer>
+<p>PinglyMotionは独立したプロジェクトです。Linden Research, Inc.（Linden Lab）が制作、推奨、サポートしているものではありません。Second LifeとLinden LabはLinden Research, Inc.の商標です。Firestorm、Aurora、OpenCollarなどの名称は、それぞれの所有者に帰属します。</p>
+<nav aria-label="サイト"><ul class="foot"><li><a href="download.html#ja">ダウンロード</a></li><li><a href="privacy.html#ja">プライバシー</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">バグを報告</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">提案</a></li></ul></nav>
+</footer>
+</article>
 </main>
 </div>
-<script type="application/json" id="i18n">{"en": {"lang": "en", "title": "PinglyMotion — Download PinglyMotion", "desc": "PinglyMotion 0.3 is an early preview. It is made for trying out and for feedback: expect rough edges and changes.", "skip": "Skip to content", "theme": "Theme", "light": "Light", "dark": "Dark"}, "no": {"lang": "nb", "title": "PinglyMotion — Last ned PinglyMotion", "desc": "PinglyMotion 0.3 er en tidlig forhåndsversjon. Den er laget for å prøves ut og for tilbakemeldinger: regn med rare kanter og endringer.", "skip": "Gå til innholdet", "theme": "Tema", "light": "Lys", "dark": "Mørk"}, "de": {"lang": "de", "title": "PinglyMotion — PinglyMotion herunterladen", "desc": "PinglyMotion 0.3 ist eine frühe Vorabversion. Sie ist zum Ausprobieren und für Rückmeldungen gedacht: Rechne mit Ecken, Kanten und Änderungen.", "skip": "Zum Inhalt springen", "theme": "Farbschema", "light": "Hell", "dark": "Dunkel"}, "pl": {"lang": "pl", "title": "PinglyMotion — Pobierz PinglyMotion", "desc": "PinglyMotion 0.3 to wczesna wersja zapoznawcza. Służy do wypróbowania i zbierania opinii: spodziewaj się niedoskonałości i zmian.", "skip": "Przejdź do treści", "theme": "Motyw", "light": "Jasny", "dark": "Ciemny"}, "nl": {"lang": "nl", "title": "PinglyMotion — PinglyMotion downloaden", "desc": "PinglyMotion 0.3 is een vroege previewversie. Bedoeld om uit te proberen en voor feedback: verwacht ruwe randjes en veranderingen.", "skip": "Naar de inhoud", "theme": "Thema", "light": "Licht", "dark": "Donker"}}</script>
+<script type="application/json" id="i18n">{"en": {"lang": "en", "title": "PinglyMotion — Download PinglyMotion", "desc": "PinglyMotion 0.3 is an early preview. It is made for trying out and for feedback: expect rough edges and changes.", "skip": "Skip to content", "theme": "Theme", "light": "Light", "dark": "Dark"}, "no": {"lang": "nb", "title": "PinglyMotion — Last ned PinglyMotion", "desc": "PinglyMotion 0.3 er en tidlig forhåndsversjon. Den er laget for å prøves ut og for tilbakemeldinger: regn med rare kanter og endringer.", "skip": "Gå til innholdet", "theme": "Tema", "light": "Lys", "dark": "Mørk"}, "de": {"lang": "de", "title": "PinglyMotion — PinglyMotion herunterladen", "desc": "PinglyMotion 0.3 ist eine frühe Vorabversion. Sie ist zum Ausprobieren und für Rückmeldungen gedacht: Rechne mit Ecken, Kanten und Änderungen.", "skip": "Zum Inhalt springen", "theme": "Farbschema", "light": "Hell", "dark": "Dunkel"}, "pl": {"lang": "pl", "title": "PinglyMotion — Pobierz PinglyMotion", "desc": "PinglyMotion 0.3 to wczesna wersja zapoznawcza. Służy do wypróbowania i zbierania opinii: spodziewaj się niedoskonałości i zmian.", "skip": "Przejdź do treści", "theme": "Motyw", "light": "Jasny", "dark": "Ciemny"}, "nl": {"lang": "nl", "title": "PinglyMotion — PinglyMotion downloaden", "desc": "PinglyMotion 0.3 is een vroege previewversie. Bedoeld om uit te proberen en voor feedback: verwacht ruwe randjes en veranderingen.", "skip": "Naar de inhoud", "theme": "Thema", "light": "Licht", "dark": "Donker"}, "ja": {"lang": "ja", "title": "PinglyMotion — PinglyMotionをダウンロード", "desc": "PinglyMotion 0.3は初期プレビュー版です。試してもらい、意見をもらうためのものです。粗い部分や変更があるものと考えてください。", "skip": "本文へ移動", "theme": "テーマ", "light": "ライト", "dark": "ダーク"}}</script>
 <script src="site.js"></script>
 </body>
 </html>

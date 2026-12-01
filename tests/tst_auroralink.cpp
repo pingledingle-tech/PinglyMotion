@@ -17,6 +17,8 @@
 #include <QTemporaryDir>
 #include <QQuaternion>
 #include <QTcpServer>
+#include <QNetworkInterface>
+#include <QHostAddress>
 #include <QTcpSocket>
 
 #include "animexport.h"
@@ -69,6 +71,8 @@ class AuroraLinkTest : public QObject
     void peerTextIsClipped();
     void linkReconnects();
     void noTokenFileMeansPreviewOff();
+    void linkIsOffUntilTurnedOn();
+    void linkConnectsOnlyToThisPc();
     void tokenFileOfAnotherPortIsUsed();
     void wrongKeyIsRefused();
     void oldAuroraClosesAtGreeting();
@@ -635,6 +639,46 @@ void AuroraLinkTest::noTokenFileMeansPreviewOff()
   QVERIFY(accept(5000));
   QCOMPARE(answerAuth()["type"].toString(), QString("auth"));
   QTRY_VERIFY(link.connected());
+}
+
+// a new link is off: with Aurora's token file there and a server listening, it does nothing
+// until it is turned on (and the menu entry is not restored from the settings)
+void AuroraLinkTest::linkIsOffUntilTurnedOn()
+{
+  AuroraLink link;
+  link.setPoseSource([this]() { return m_animation->poseBvhText(0); });
+  QVERIFY(!link.enabled());
+  QVERIFY(!link.connected());
+  QTest::qWait(600);
+  QVERIFY(!m_server->hasPendingConnections());
+  QVERIFY(!link.connected());
+
+  link.setEnabled(true, m_server->serverPort());
+  QVERIFY(accept(5000));
+  link.setEnabled(false);
+  QVERIFY(!link.enabled());
+}
+
+// the link only connects to 127.0.0.1: a server on another address of this PC (here the first
+// network address that is not the loopback one) never gets a connection, token file or not
+void AuroraLinkTest::linkConnectsOnlyToThisPc()
+{
+  QHostAddress other;
+  for (const QHostAddress& address : QNetworkInterface::allAddresses())
+    if (!address.isLoopback() && address.protocol() == QAbstractSocket::IPv4Protocol) { other = address; break; }
+  if (other.isNull()) QSKIP("this machine has only the loopback address");
+
+  QTcpServer elsewhere;
+  QVERIFY(elsewhere.listen(other, 0));
+  QVERIFY(QFile::remove(AuroraLink::tokenFilePath(m_server->serverPort())));
+  writeToken(elsewhere.serverPort(), m_key.toHex());
+
+  AuroraLink link;
+  link.setPoseSource([this]() { return m_animation->poseBvhText(0); });
+  link.setEnabled(true, elsewhere.serverPort());
+  QTest::qWait(1500);
+  QVERIFY(!elsewhere.hasPendingConnections());
+  QVERIFY(!link.connected());
 }
 
 void AuroraLinkTest::tokenFileOfAnotherPortIsUsed()

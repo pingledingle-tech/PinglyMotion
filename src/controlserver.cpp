@@ -5,6 +5,8 @@
  */
 
 #include <QApplication>
+#include <QWidget>
+#include <QWindow>
 #include <QCoreApplication>
 #include <QGuiApplication>
 #include <QDir>
@@ -398,7 +400,7 @@ bool ControlServer::admit(QTcpSocket* socket, const QByteArray& head)
   const QByteArray path = requestLine.value(1);
 
   // A web page in the user's browser can send requests to 127.0.0.1 too.
-  // Browsers add an Origin header to those, and a web address that points to
+  // Browsers add an Origin or Sec-Fetch-* header to those, and a web address that points to
   // 127.0.0.1 gets a different Host header, so both are refused.
   const QByteArray host = header(head, "Host").toLower();
   if (host != "127.0.0.1:" + QByteArray::number(port()) && host != "localhost:" + QByteArray::number(port()))
@@ -406,7 +408,10 @@ bool ControlServer::admit(QTcpSocket* socket, const QByteArray& head)
     respond(socket, 403, R"({"ok":false,"error":"Wrong Host header"})");
     return false;
   }
-  if (!header(head, "Origin").isEmpty())
+  // Browsers also send Sec-Fetch-* headers, even on simple requests that have no
+  // Origin (for example an image or a form from a web page), so those are refused too.
+  if (!header(head, "Origin").isEmpty() || !header(head, "Sec-Fetch-Site").isEmpty()
+      || !header(head, "Sec-Fetch-Mode").isEmpty() || !header(head, "Sec-Fetch-Dest").isEmpty())
   {
     respond(socket, 403, R"({"ok":false,"error":"Requests from web pages are refused"})");
     return false;
@@ -482,7 +487,12 @@ void ControlServer::handle(QTcpSocket* socket, const QByteArray& request)
                                      "Only commands that read (state, joints, keys, describe_motion, describe_body, joint_positions, compare, "
                                      "motion_script, check_animation, find_reference, rlv_state, lab_result, lsl_check, "
                                      "lsl_lint) work while it is open."}};
-    respond(socket, 503, QJsonDocument(busy).toJson(QJsonDocument::Compact),
+    // F8 of the Script Lab test report: name the window, so the user knows which one to close
+    QJsonObject named = busy;
+    const QString title = openDialogTitle();
+    named["open_dialog"] = title;
+    if (!title.isEmpty()) named["error"] = busy.value("error").toString() + " The open window is \"" + title + "\".";
+    respond(socket, 503, QJsonDocument(named).toJson(QJsonDocument::Compact),
             "Retry-After: " + QByteArray::number(DIALOG_RETRY_SECONDS) + "\r\n");
     emit contact(client, clientName(command.toUtf8()), false);
     return;
@@ -491,6 +501,19 @@ void ControlServer::handle(QTcpSocket* socket, const QByteArray& request)
   const QJsonObject answer = m_api->execute(document.object());
   respond(socket, 200, QJsonDocument(answer).toJson(QJsonDocument::Compact));
   emit contact(client, clientName(document.object().value("command").toString().toUtf8()), answer.value("ok").toBool());
+}
+
+QString ControlServer::openDialogTitle()
+{
+  QString title;
+  if (qobject_cast<QApplication*>(QCoreApplication::instance()))
+  {
+    if (QWidget* w = QApplication::activeModalWidget()) title = w->windowTitle();
+    else if (QApplication::activePopupWidget()) title = QStringLiteral("a menu");
+  }
+  if (title.isEmpty() && qobject_cast<QGuiApplication*>(QCoreApplication::instance()))
+    if (QWindow* w = QGuiApplication::modalWindow()) title = w->title();
+  return title.left(80);
 }
 
 bool ControlServer::dialogOpen()

@@ -1,0 +1,11 @@
+{
+  "seconds": 5,
+  "inputs": [{"at": 1, "channel": 7, "text": "menu"}],
+  "expect": [
+    {"said": "Ready"},
+    {"restriction": "detach"},
+    {"state": "free"},
+    {"said": "Goodbye"},
+    {"colour": "red"}
+  ]
+}

@@ -121,7 +121,23 @@ enum class Fn
   GetSimStats, ScriptProfiler, ManageEstateAccess,
   // job 23: the newer string, list, hash and avatar-name functions of Second Life's lsl-definitions
   Char, Ord, Hash, SHA256String, ComputeHash, HMAC, List2ListSlice, ListFindStrided, Name2Key, RequestUserKey, IsFriend,
-  GetStartString
+  GetStartString,
+  // WP-08 gap job, group 1 (builtins_gap.cpp): colour conversion, notecard reads from the cache, protected Linkset Data,
+  // per-link sound, render materials
+  Linear2sRGB, SRGB2Linear, GetNotecardLineSync, FindNotecardTextSync, FindNotecardTextCount,
+  LinksetDataWriteProtected, LinksetDataReadProtected, LinksetDataDeleteProtected, LinksetDataCountFound,
+  LinkPlaySound, LinkStopSound, LinkAdjustSoundVolume, LinkSetSoundQueueing, LinkSetSoundRadius,
+  SetRenderMaterial, SetLinkRenderMaterial, GetRenderMaterial, IsLinkGLTFMaterial,
+  // group 2: sky, sun, moon, day cycle, environment settings, ground textures
+  GetEnvironment, SetEnvironment, ReplaceEnvironment, SetAgentEnvironment, ReplaceAgentEnvironment,
+  GetDayLength, GetDayOffset, GetRegionDayLength, GetRegionDayOffset, GetSunRotation, GetMoonRotation, GetMoonDirection,
+  GetRegionSunRotation, GetRegionMoonRotation, GetRegionSunDirection, GetRegionMoonDirection, GetRegionTimeOfDay, SetGroundTexture,
+  // group 3: sitting, viewer and world, experience, inventory and rezzing, RSA
+  GetLinkSitFlags, SetLinkSitFlags, SitOnLink, MapBeacon, OpenFloater, WorldPosToHUD, GetVisualParams, TargetedEmail,
+  SetParcelForSale, GetAttachedListFiltered, ClearExperience, ClearExperiencePermissions, GetExperienceList, SetExperienceKey,
+  GetInventoryAcquireTime, GiveAgentInventory, TransferOwnership, GetObjectLinkKey, RezObjectWithParams, DerezObject,
+  DetectedRezzer, SignRSA, VerifyRSA,
+  Damage, AdjustDamage, DetectedDamage, GetHealth, GetGameControlMode, GetGameControlModeAxes, GetGameControlModeButtons
 };
 
 // indices Start..End of a string or list of this length, as LSL counts them: negative counts
@@ -556,24 +572,37 @@ inline int jsonFindKey(const JsonNode& object, const QString& key)
 
 // follows the specifiers; nullptr when the path is not there. An empty value on the way ends
 // the walk as null, even when specifiers are left (the wiki's "empty node" rule).
-inline const JsonNode* jsonFind(const JsonNode& root, const std::vector<Value>& specifiers, bool& emptyOnTheWay)
+inline const JsonNode* jsonFind(const JsonNode& root, const std::vector<Value>& specifiers, bool& emptyOnTheWay, bool* arraySlot = nullptr)
 {
   emptyOnTheWay = false;
+  if (arraySlot) *arraySlot = false;
   const JsonNode* n = &root;
   for (const Value& s : specifiers)
   {
     if (n->kind == JsonNode::Empty) { emptyOnTheWay = true; return n; }
     if (s.type == Type::String || s.type == Type::Key)
     {
+      static const QRegularExpression digits("^[0-9]+$");
+      if (n->kind == JsonNode::Array && digits.match(s.s).hasMatch())   // "0" reads item 0 of an array (rezless, Aditi)
+      {
+        bool ok = false;
+        const qint64 index = s.s.toLongLong(&ok);
+        if (!ok || index >= qint64(n->items.size())) return nullptr;
+        n = &n->items[size_t(index)];
+        if (arraySlot) *arraySlot = true;
+        continue;
+      }
       if (n->kind != JsonNode::Object) return nullptr;
       const int i = jsonFindKey(*n, s.s);
       if (i < 0) return nullptr;
       n = &n->items[size_t(i)];
+      if (arraySlot) *arraySlot = false;
     }
     else if (s.type == Type::Integer)
     {
       if (n->kind != JsonNode::Array || s.i < 0 || s.i >= qint32(n->items.size())) return nullptr;
       n = &n->items[size_t(s.i)];
+      if (arraySlot) *arraySlot = true;
     }
     else return nullptr;
   }
@@ -620,6 +649,29 @@ inline JsonNode jsonFromValue(const Value& v)
 
 enum class JsonSet { Ok, Invalid, Unchanged };
 
+// an object that llJsonSetValue changed is written again with its keys sorted by their UTF-8 bytes and a key that
+// was there twice kept once, with the last value (rezless, Aditi); an object nobody touched stays as written
+inline void jsonNormalizeObject(JsonNode& n)
+{
+  if (n.kind != JsonNode::Object) return;
+  std::vector<size_t> order(n.keys.size());
+  for (size_t i = 0; i < order.size(); ++i) order[i] = i;
+  std::vector<QByteArray> sortKey;
+  for (const QString& k : n.keys) sortKey.push_back(jsonUnescape(k).toUtf8());
+  std::stable_sort(order.begin(), order.end(), [&](size_t x, size_t y) { return sortKey[x] < sortKey[y]; });
+  std::vector<QString> keys;
+  std::vector<JsonNode> items;
+  for (size_t j = 0; j < order.size(); ++j)
+  {
+    const bool lastOfKey = j + 1 == order.size() || sortKey[order[j + 1]] != sortKey[order[j]];
+    if (!lastOfKey) continue;
+    keys.push_back(n.keys[order[j]]);
+    items.push_back(std::move(n.items[order[j]]));
+  }
+  n.keys = std::move(keys);
+  n.items = std::move(items);
+}
+
 // llJsonSetValue's walk; node may be absent (Empty) and is made into what the path needs
 inline JsonSet jsonSet(JsonNode& n, const std::vector<Value>& specifiers, size_t at, const QString& text)
 {
@@ -646,6 +698,7 @@ inline JsonSet jsonSet(JsonNode& n, const std::vector<Value>& specifiers, size_t
       n.keys.push_back(jsonEscape(s.s));
       n.items.push_back(std::move(child));
       n.raw.clear();
+      jsonNormalizeObject(n);
       return JsonSet::Ok;
     }
     if (remove && last)
@@ -653,12 +706,14 @@ inline JsonSet jsonSet(JsonNode& n, const std::vector<Value>& specifiers, size_t
       n.keys.erase(n.keys.begin() + i);
       n.items.erase(n.items.begin() + i);
       n.raw.clear();
+      jsonNormalizeObject(n);
       return JsonSet::Ok;
     }
     const JsonSet r = jsonSet(n.items[size_t(i)], specifiers, at + 1, text);
-    if (r == JsonSet::Ok) n.raw.clear();
+    if (r == JsonSet::Ok) { n.raw.clear(); jsonNormalizeObject(n); }
     return r;
   }
+  if (s.type == Type::Float) return JsonSet::Unchanged;   // a float specifier changes nothing (rezless, Aditi)
   if (s.type != Type::Integer) return JsonSet::Invalid;
   const qint32 size = n.kind == JsonNode::Array ? qint32(n.items.size()) : 0;
   const qint32 index = s.i == -1 ? size : s.i;   // JSON_APPEND is -1
@@ -696,8 +751,11 @@ inline Value jsonToListEntry(const JsonNode& n)
     bool ok = false;
     const qint64 v = n.raw.toLongLong(&ok);
     if (ok && v >= std::numeric_limits<qint32>::min() && v <= std::numeric_limits<qint32>::max()) return Value::integer(qint32(v));
-    return Value::number(stringToFloat(n.raw));   // too large for an integer (sandbox choice)
+    // too large for an integer: the nearest integer limit (rezless, Aditi)
+    if (ok) return Value::integer(v < 0 ? std::numeric_limits<qint32>::min() : std::numeric_limits<qint32>::max());
+    return Value::number(stringToFloat(n.raw));
   }
+  if (n.kind == JsonNode::Empty) return Value::string(QString());   // an empty slot reads as "" (rezless, Aditi)
   return Value::string(jsonGetText(n));
 }
 

@@ -129,11 +129,11 @@ Commands: `state`, `joints`, `get_pose`, `set_pose`, `set_position`, `delete_key
 
 `open_file`, `save_file` and `export_anim` only work in one folder: `PinglyMotion` in the Documents folder of the user
 who runs PinglyMotion (for example `C:\Users\<name>\Documents\PinglyMotion` on Windows). It is made when
-it is first needed, and `state` shows it as `folder`. A plain file name such as `pose.bvh` means a file
+it is first needed, and `state` shows it as `folder`, with the user's home folder written as `<home>` so the account name stays out of the AI app. A plain file name such as `pose.bvh` means a file
 in that folder. Paths outside it, also through `..` or links, are refused. Unusual names are refused by their
 text alone, before the program looks at any file (issue 244): network names (`//host/...`, `\\host\...`), drive
 letters, `:` anywhere, `..`, empty parts, a trailing dot or space, and device names such as `CON`, `NUL` or `COM1`
-(also `NUL.bvh`). A full path is only accepted when its text starts with the folder shown in `state`.
+(also `NUL.bvh`). A full path is only accepted when its text starts with the real work folder; use plain file names, since `state` shows `<home>` instead of the home folder.
 
 - `open_file` opens `.dingle`, `.bvh` and `.avm` files (the ending in any case). A file that cannot be
   read gives an error that says why, at once: while remote control opens a file the program shows
@@ -866,6 +866,20 @@ Every log entry has `t` (simulated seconds) and `type`:
 | `physics` | `llSetPhysicsMaterial` (step 18) | `op` (`material`), `mask` (the flags given, 0 to 15), `material` (the four values now: gravity multiplier, restitution, friction, density) |
 | `recorded_only` | a function whose effect the sandbox does not play: `llParticleSystem`, `llLinkParticleSystem`, `llTriggerSound`, `llPlaySound`, `llLoopSound`, `llStopSound`, `llPreloadSound`, `llTargetOmega`, `llLoadURL` (since job A4 a particle system with `PSYS_SRC_TARGET_KEY` also has `emitter_link`, `target` and, for a prim of the same object, `target_link`; an empty rule list has `emitter_link`), the 37 stubs of step 9b-8, the five movement stubs of the second gap list, step 6, part 1, and the six vehicle stubs of step 7 (see "Recorded only"; `llApplyImpulse` and `llSetBuoyancy` moved out of this list in part 3) | `function`, `args`, `note` |
 
+#### Smaller answers: rlv and log_types
+
+A run answer holds the whole RLV state (with the list of every behaviour and action) and every log entry, which can be
+tens of kilobytes. `lsl_run`, `lsl_event`, `lab_watch` and `lab_result` take two options that only change the answer,
+never the run:
+
+- `rlv`: `true` (the default, the whole `rlv` block as before), `false` (left out) or `"used"` (kept only when a script
+  sent an RLV line, a line was refused or a restriction is held at the end).
+- `log_types`: a list of 1 to 64 log entry types, for example `["owner_say", "dialog", "error"]`; only those entries stay
+  in `log`, and `log_left_out` counts the others. A `text_box` is a `dialog` entry with `text_box` true.
+
+For `lab_watch` and `lab_result` they apply to every run answer inside the answer (`result`, `folder_result` and the
+results per script). `rlv_state` still gives the whole state.
+
 #### Several objects and lsl_event (Script Lab step 5, issue 291)
 
 `lsl_run` can run several scripts in one world: instead of `source` give `objects`, a list of 1 to 16 entries
@@ -874,24 +888,38 @@ Every log entry has `t` (simulated seconds) and `type`:
 `c0ffee00-0000-4000-8000-000000000002`, `...03` and so on in list order, and the owner's key); `owner_name` needs
 `owner`. `position` is `[x, y, z]` in region metres (x and y 0 to 256, z 0 to 4096; default `[128, 128, 20]`, where the
 owner's avatar stands); `attached` is an attachment point from 1 to 55 (0, the default, means rezzed at `position`). A
-worn object is where the avatar is, and gets `attach` with the owner's key after its `state_entry`. All scripts
+worn object is where the avatar is, and gets `attach` with the owner's key after its `state_entry`. `file` can take the place of `source` (at the top, in `objects` and in `scripts`): the path of a `.lsl` file, whole or relative to
+the watched folder of `lab_watch`, read only inside the folders `lab_watch` may read (the PinglyMotion folder and the folders the
+user added in the AI Assistant window); the `name` then defaults to the file name without `.lsl`. So a world of several objects is built
+from the files on disk, as `pinglyscript run --test` does, instead of pasted text. All scripts
 together are at most 1 048 576 characters (524 288 until 25 November 2026); nothing runs unless every script compiles (the answer then names the
 `object` and lists its `errors`).
 
 - One simulated clock for all objects. Things due at the same moment run in a fixed order, so the same request always
   gives the same log: every object's `state_entry` first, in list order; then timers before inputs, objects in list
   order, inputs in the order given; an object's events run before the next object's. A message said in `state_entry`
-  is heard only by objects whose `state_entry` (and `llListen`) ran before, so put the listeners first.
+  is heard only by objects whose `state_entry` (and `llListen`) ran before, so put the listeners first. Or give
+  `"startup": "settle"`: every `state_entry` runs first with the chat held, then the chat said in them is delivered in
+  the order said (a `startup` log entry counts it; `lab_watch` takes it too). In Second Life this start-up is a race;
+  separate objects have usually settled long before they talk.
 - Objects hear each other's chat within the Second Life ranges: `llWhisper` 10 m, `llSay` 20 m, `llShout` 100 m,
   `llRegionSay` the whole region, `llRegionSayTo` only the object with that key, at any distance. An object never
-  hears itself. The speaker's name and key are the object's, so `llListen` filters on name, key and message work.
+  hears itself. Inside one object (several prims), a prim never hears itself but the other prims do; all prims share
+  the object's key in the sandbox, so `llRegionSayTo` to the object's own key reaches the other prims of that object
+  (a server prim and a client prim can be tested in one linkset; not yet compared with Second Life, where each prim has
+  its own key).
+- Every script has its own `llFrand` sequence (the first script of the world keeps the numbers a single script always
+  had; the same request gives the same numbers), so two scripts that pick a random channel get different channels, as
+  in Second Life. Second Life's own numbers are not repeatable, so the sandbox's numbers are never Second Life's. The speaker's name and key are the object's, so `llListen` filters on name, key and message work.
 - Each object's `llOwnerSay("@...")` goes to the shared RLV state under the object's own key: two objects can hold
   the same restriction (the count is 2), and `@clear` from one removes only its own. The cap of 100 `@` lines is per object (per script since step 9a).
 - More inputs (in `inputs` and in `lsl_event`): `object` names the object (default the first); `type` is also
   `changed` (see below), `dialog` (`button`: the text of a button of that object's last `llDialog`; the avatar says it on the dialog's
   channel; in the sandbox the object that showed the dialog always hears it, other objects within 20 m of the avatar
   too), `changed` (`change`: what changed; step 9b-2, below), `attach` (`point`, default the object's point or 1) or `detach` (the object is dropped where the avatar stands
-  and gets `attach` with `NULL_KEY`). Chat from an avatar is heard by the objects within `kind`'s range of the avatar
+  and gets `attach` with `NULL_KEY`). `textbox` (`text`: what the avatar types into the object's newest `llTextBox`; it is said on that
+  text box's channel, so a test need not know a channel the script picked with `llFrand`; without `object` it goes to the
+  object whose text box came last; `input` entry with `error` when the object has shown no text box). Chat from an avatar is heard by the objects within `kind`'s range of the avatar
   (`say`, the default, 20 m; `whisper` 10 m; `shout` 100 m). `money`, `http_request` and `email` (second gap list,
   step 4): "Money, web server and mail" below.
 - New functions: `llDialog` (Second Life's checks: a message, at most 12 buttons of at most 24 bytes; an empty list
@@ -1729,7 +1757,18 @@ from" (**Add folder...**, **Remove**), with their subfolders. Any other folder, 
 or a link, gets exactly: `This folder is not on your list. Add it in the AI Assistant window, under "Folders an
 AI may read scripts from", and try again.` Only the user changes the list; no command can read or change it
 (`ControlApi::setAiReadFolders`, saved by `AiAssistant::setReadFolders`). The panel's own folder is not limited.
+After that sentence the answer says which path was compared (cleaned, with `/`), with how many folders on the
+list, and the rules (`\` read as `/`, `..` resolved, links followed, letter case ignored on Windows), but never the
+folders themselves. While the AI Assistant window (or any other dialog) is open, the busy answer names the open window
+in `open_dialog` and at the end of `error`.
 
+- `expect` (lab_watch, also lsl_run): a list of expectations in the shape of a pinglyscript test file
+  ([SCRIPT_CLI.md](SCRIPT_CLI.md), "Test files"): `said`, `not_said`, `exact`, `log`, `no_log`, `state`, `stopped`,
+  `timer`, `listens`, `restriction`, `no_restriction`, `linkset_data`, `object`, `dialog_buttons`, `no_errors`, `note`.
+  The answer of `lsl_run`, and every `lab_watch` and `lab_result` answer after a `lab_watch` with `expect` (checked
+  against the newest run, the whole folder with `linkset: true`), has `expects` (each `{expect, ok, why}`),
+  `expects_passed` and `expects_total`, or `expects_note` when there is no run yet. The same code checks pinglyscript's
+  test files (`src/scriptlab/lsl/expect.cpp`). `lab_watch` without `expect` and `lab_unwatch` clear them.
 - `lab_watch {path, seconds, inputs, keep_rlv}` watches the folder `path` (the whole path; a relative path,
   a file, a missing folder or a network folder is refused). Watching another folder stops the one before.
   `seconds`, `inputs` and `keep_rlv` are given to every run, as in `lsl_run`, and are checked the same way; so are
@@ -2025,3 +2064,15 @@ server refuses to talk to an old PinglyMotion.
 - `set_figure` shows the female or male body. It only changes the display; the saved BVH is the same.
 - `play` and `stop` do the same as the Start and Stop buttons under the timeline: `play` plays from the current frame (from the loop-in frame when it is on the last frame), repeating between the loop points while Loop is on (Options > Loop playback, or the Loop switch next to the buttons). To replay from the start, send `set_frame` with frame 1, then `play`.
 - Mirroring (Tools > Mirror) applies to commands too: with it on, posing a left joint also poses the right one.
+
+### Script Lab: `damage` and `game_control` inputs (WP-08, group 4)
+
+Two more `inputs` types for `lsl_run`, raising the events a script cannot get on its own in the sandbox (both are simulated,
+see [LSL_GAP_FUNCTIONS.md](LSL_GAP_FUNCTIONS.md)):
+
+- `damage`: `damage` (a number above 0), `damage_type` (a whole number, default 0 = `DAMAGE_TYPE_GENERIC`); `name`/`id` say who hit. The
+  object takes the damage (an attachment's wearer does): `on_damage(1)` comes first and `llAdjustDamage` can change the amount, then the health
+  falls (`llGetHealth`, 100 at the start, never below 0), `final_damage(1)` follows, and an attachment whose wearer reaches 0 gets `on_death`.
+- `game_control`: `buttons` (the `GAME_CONTROL_BUTTON_*` masks added together), `axes` (six numbers from -1 to 1), `mode` (0 to 4, default 0).
+  Scripts in an attachment or on a seat that someone sits on get `game_control(id, buttons, axes)`; the state is kept for `llGetGameControlMode`,
+  `llGetGameControlModeButtons` and `llGetGameControlModeAxes`.

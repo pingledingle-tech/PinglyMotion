@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>PinglyMotion: Second-Life-Animationen und ein sicherer Ort für deine Scripts</title>
+<meta name="description" content="Ein kostenloses Werkzeug, um Second-Life-Animationen zu machen und deine LSL-Scripts sicher auf deinem eigenen PC auszuprobieren. Kostenlos, Open Source, für Windows und Linux. Frühe Beta.">
+<script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}
+})();</script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="front">
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<div class="wrap">
+<header class="bar">
+  <a class="brand" href="index.de.html">PinglyMotion</a>
+  <nav aria-label="Website">
+  <ul class="menu">
+    <li><a href="#how">So funktioniert es</a></li>
+    <li><a href="#scripts">Script Lab</a></li>
+    <li><a href="#download">Download</a></li>
+    <li><a href="manual.de.html">Handbuch</a></li>
+    <li><a href="#roadmap">Fahrplan</a></li>
+    <li><a href="#try">Im Browser testen</a></li>
+  </ul>
+  </nav>
+  <div class="tools">
+    <nav aria-label="Language / Språk / Sprache / Język / Taal / 言語">
+    <ul class="langs small">
+      <li><a href="index.html" hreflang="en" lang="en" aria-label="English">EN</a></li>
+      <li><a href="index.no.html" hreflang="nb" lang="nb" aria-label="Norsk">NO</a></li>
+      <li><a href="index.de.html" hreflang="de" lang="de" aria-label="Deutsch" aria-current="true">DE</a></li>
+      <li><a href="index.pl.html" hreflang="pl" lang="pl" aria-label="Polski">PL</a></li>
+      <li><a href="index.nl.html" hreflang="nl" lang="nl" aria-label="Nederlands">NL</a></li>
+      <li><a href="index.ja.html" hreflang="ja" lang="ja" aria-label="日本語">JA</a></li>
+    </ul>
+    </nav>
+    <div class="themes" role="group" aria-labelledby="theme-label">
+      <span class="themes-label sr" id="theme-label">Farbschema</span>
+      <ul>
+        <li><button type="button" data-theme-choice="light" aria-pressed="false">Hell</button></li>
+        <li><button type="button" data-theme-choice="dark" aria-pressed="false">Dunkel</button></li>
+      </ul>
+    </div>
+    
+  </div>
+</header>
+</div>
+
+<main id="main">
+<div class="wrap"><p class="draft-note" role="note">Diese Seite ist ein erster Entwurf, mit Hilfe von KI aus dem Englischen übersetzt. Noch hat sie niemand mit Deutsch als Muttersprache gegengelesen. Wenn dir ein Fehler auffällt, <a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">sag uns gern Bescheid</a>.</p></div>
+<div class="wrap">
+<section class="hero-grid" aria-labelledby="top-h">
+  <div>
+    <p class="eyebrow">Für Second Life gemacht · Kostenlos · Open Source · Windows und Linux</p>
+    <h1 id="top-h">Mach Second-Life-Animationen. Probier deine Scripts aus, wo nichts abbrennen kann.</h1>
+    <p class="lead">Ein kostenloses Werkzeug, um Second-Life-Animationen zu machen und deine LSL-Scripts sicher auf deinem eigenen PC auszuprobieren. Einsteiger bringen einen Avatar in Pose und speichern eine Animation. Wer skriptet, bekommt einen Testplatz, der Second Life nie berührt.</p>
+    <div class="actions">
+      <a class="btn" href="#download">Beta herunterladen</a>
+      <a class="btn quiet" href="#how">So funktioniert es</a>
+    </div>
+    <p class="small" style="margin-top:var(--l)">Frühe Beta. Sie wurde ordentlich gebappt, und jetzt sitzt sie in der Ecke und wartet auf Befehle. Speichere oft.</p>
+  </div>
+  <figure class="shot">
+    <img src="manual/img/window.png" width="1280" height="800" alt="Das PinglyMotion-Fenster: ein grauer Avatar in der 3D-Ansicht, links die Liste der Gelenke, darunter die Zeitleiste und rechts die Schieberegler des gewählten Gelenks.">
+    <figcaption>Das echte Programm, keine Zeichnung. Die graue Figur wartet auf Befehle.</figcaption>
+  </figure>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block" id="sl" aria-labelledby="sl-h">
+  <p class="eyebrow">Für Second Life gemacht</p>
+  <h2 id="sl-h">Es spricht Second Life, du musst nichts übersetzen</h2>
+  <p class="intro">PinglyMotion ist kein allgemeines 3D-Programm mit einem Second-Life-Plug-in. Es wurde von Anfang an für Second Life gebaut.</p>
+  <ul class="facts">
+    <li><b>Das Second-Life-Skelett</b>Der Avatar hat dieselben Knochen wie deiner, Bento eingeschlossen: Finger, Gesicht, Flügel und Schwanz.</li>
+    <li><b>Dateien, die Second Life annimmt</b>Als .anim oder BVH speichern und im Viewer hochladen, so wie du jede Animation hochlädst.</li>
+    <li><b>LSL und RLV</b>Script Lab führt LSL aus und versteht RLV-Befehle, so lassen sich Scripts und Animationen zusammen ausprobieren.</li>
+  </ul>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block" id="how" aria-labelledby="how-h">
+  <p class="eyebrow">So funktioniert es</p>
+  <h2 id="how-h">Drei Schritte, kein Ingenieurstudium</h2>
+  <p class="intro">Eine Animation besteht aus ein paar Posen, die Bewegung dazwischen wird ergänzt. Die Posen sind alles, was du machst.</p>
+  <div class="cards">
+    <div class="card">
+      <p class="step">Schritt 1</p>
+      <h3>Den Avatar in Pose bringen</h3>
+      <p>Klick auf ein Körperteil und dreh es mit den Ringen oder den Schiebereglern. Hände, Gesicht, Flügel und Schwanz inklusive.</p>
+      <p class="aside">Sieht es falsch aus, ist die Pose falsch. Nicht deine Schuld.</p>
+    </div>
+    <div class="card">
+      <p class="step">Schritt 2</p>
+      <h3>Key setzen, Play drücken</h3>
+      <p>Setz einen Key auf der Zeitleiste, geh weiter, setz noch einen. PinglyMotion ergänzt die Bewegung dazwischen, und du wählst, wie sie sich anfühlt.</p>
+      <p class="aside">Es sollte eine kleine Reparatur werden. Jetzt hat es eine Zeitleiste.</p>
+    </div>
+    <div class="card">
+      <p class="step">Schritt 3</p>
+      <h3>Für Second Life exportieren</h3>
+      <p>Als .anim oder BVH speichern und im Viewer hochladen.</p>
+      <p class="aside">Das Hochladen kostet eine kleine Gebühr. Die erhebt Second Life, nicht wir.</p>
+    </div>
+  </div>
+  <p style="margin-top:var(--xl)"><a href="manual.de.html">Handbuch lesen</a> · <a href="PinglyMotion-Manual.de.pdf" download>Handbuch herunterladen (PDF)</a></p>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block split" id="try" aria-labelledby="try-h">
+  <div>
+    <p class="eyebrow">Im Browser ausprobieren</p>
+    <h2 id="try-h">Klick dich durch, bevor du irgendetwas herunterlädst</h2>
+    <p>Der Mockup ist eine klickbare Zeichnung des ganzen Programms, gebaut als Webseite. Jedes Panel, jedes Menü und jeder Dialog ist da, so wie das Programm jetzt gebaut ist, und kleine i-Knöpfe erklären, wofür jeder Teil da ist.</p>
+    <p class="note">Es ist eine Zeichnung, nicht das Programm: Nichts wird gespeichert, der Avatar bewegt sich nicht wirklich, und er kann ein paar Tage hinter dem neuesten Stand liegen. Gut zum Umschauen. Weniger gut zum Animieren. Der Mockup ist auf Englisch.</p>
+    <div class="actions"><a class="btn quiet" href="mockup/">Mockup öffnen</a></div>
+  </div>
+  <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
+    <li><b>Nichts zu installieren.</b>Er öffnet sich in diesem Browser-Tab. Tab zu, und er ist weg.</li>
+    <li><b>Erklärungen zum Ausblenden.</b>Der Knopf Explanations schaltet die i-Knöpfe aus, sobald du dich auskennst.</li>
+    <li><b>Die Worte des Programms.</b>Menüs, Dialoge und Texte sind aus dem Programm übernommen, also funktioniert, was du hier lernst, dort auch.</li>
+  </ul>
+</section>
+</div>
+
+<div class="band" id="scripts">
+<div class="wrap">
+<section class="split wide-right" aria-labelledby="sl-lab-h">
+  <div>
+    <p class="eyebrow">Für Skripter</p>
+    <h2 id="sl-lab-h">Script Lab: dein LSL auf dem eigenen PC ausprobieren</h2>
+    <p>Leg deine Scripts in einen Ordner. Jedes Mal, wenn du speicherst, laufen sie neu, und die Wirkung zeigt sich neben dem Avatar. RLV-Zeilen kannst du von Hand eingeben, und eine Karte zeigt, welches Script mit welchem spricht.</p>
+    <p class="note">Es wurden keine Sims in Brand gesetzt. Ein Script, das hier funktioniert, kann sich in Second Life trotzdem anders verhalten, und umgekehrt. Wir sagen es, damit du es nicht selbst herausfinden musst.</p>
+  </div>
+  <figure class="shot">
+    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab: eine Schrittkarte für das erste Beispiel, ein überwachter Ordner, der Scripttext und eine rote Box neben dem Avatar in der 3D-Ansicht.">
+    <figcaption>Das erste Beispiel färbt eine Box rot. Kleine Schritte.</figcaption>
+  </figure>
+</section>
+</div>
+</div>
+
+<div class="wrap">
+<section class="block" id="helpers" aria-labelledby="helpers-h">
+  <p class="eyebrow">Optional</p>
+  <h2 id="helpers-h">Kleine Helfer, alle optional</h2>
+  <p class="intro">Das Programm funktioniert auch ohne sie. Optional heißt optional.</p>
+  <div class="cards">
+    <div class="card">
+      <h3>576 fertige Bewegungen</h3>
+      <p>Nimm eine Bewegung aus der Bibliothek und ändere sie, statt mit einer leeren Pose anzufangen. Woher jeder Clip kommt und welche Lizenz er hat, steht in den Credits.</p>
+    </div>
+    <div class="card">
+      <h3>Live-Vorschau in Aurora: ein Experiment</h3>
+      <p>Sieh deine Pose auf deinem eigenen Avatar, ohne hochzuladen. Nur du siehst sie. Das funktioniert mit unserer eigenen Testversion (einem Fork) des Aurora-Viewers. Es ist keine offizielle Aurora-Funktion und wurde nicht vom Aurora-Team genehmigt.</p>
+    </div>
+    <div class="card">
+      <h3>Ein KI-Helfer, lokal und beim Start aus</h3>
+      <p>Schalte ihn ein, und eine KI-App auf deinem eigenen PC kann posieren, abspielen und speichern. Er ist bei jedem Programmstart aus, und wenn du ihn ausschaltest, ist jede KI ausgesperrt.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block split" id="download" aria-labelledby="dl-h">
+  <div>
+    <p class="eyebrow">Download</p>
+    <h2 id="dl-h">Angst vorm Herunterladen? Verständlich.</h2>
+    <p class="lead" style="margin-top:0">Hier steht, was du bekommst und wie du es prüfst.</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.2/PinglyMotion-v0.3.0-beta.2-windows.zip">Für Windows herunterladen (zip)</a>
+      <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.2/PinglyMotion-v0.3.0-beta.2-linux-x86_64.AppImage">Für Linux herunterladen (AppImage)</a>
+    </div>
+    <p class="small" style="margin-top:var(--m)">Version 0.3.0-beta.2, eine frühe Vorabversion. <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.2">Release-Notes und alle Dateien</a> · <a href="download.html#de">Welche Datei, wie installieren, wie wir sie sicher halten</a></p>
+  </div>
+  <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
+    <li><b>Kein Installer.</b>Es ist ein Ordner. Ordner löschen, und es ist weg. Keine Registry, keine Autostart-Einträge, keine Dienste.</li>
+    <li><b>Kein Tracking.</b>Keine Telemetrie, keine Konten. Es funktioniert offline. Das Einzige, was es im Internet abfragt, ist die neueste Versionsnummer, und das kannst du ausschalten.</li>
+    <li><b>Open Source.</b>Jeder kann genau nachlesen, was es tut.</li>
+    <li><b>Windows warnt dich vielleicht.</b>Die Beta ist noch nicht codesigniert, deshalb sagt Windows „Unbekannter Herausgeber“. Mach nur weiter, wenn die Datei von unserer Release-Seite kommt, und prüf sie dann mit der Prüfsummendatei daneben.</li>
+  </ul>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block" id="roadmap" aria-labelledby="road-h">
+  <p class="eyebrow">Fahrplan</p>
+  <h2 id="road-h">Wohin geht das?</h2>
+  <p class="intro">Pläne, keine Versprechen.</p>
+  <ul class="road">
+    <li><b>Jetzt</b>Posen, Zeitleiste, Export als .anim und BVH, Script Lab, die Bewegungsbibliothek.</li>
+    <li><b>Als Nächstes</b>Eine weitere Beta, Werkzeuge für Hände und Finger, Updates, die du im Programm installieren kannst. Signierte Updates sind neu: Wir testen sie mit beta.3.</li>
+    <li><b>Später</b>Eine ruhigere Ansicht für Einsteiger, mehr Sprachen.</li>
+    <li class="idea"><b>Ideen, keine Versprechen</b>Eine Version, die im Browser läuft.</li>
+  </ul>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block split" id="pingle" aria-labelledby="pingle-h">
+  <div class="prose">
+    <p class="eyebrow">Die Geschichte</p>
+    <h2 id="pingle-h">Wer ist Pingle?</h2>
+    <p>Pingle sah einen Avatar komisch sitzen und recherchierte Animationsprioritäten, statt sich einen anderen Stuhl zu suchen. Jemand aus dem Freundeskreis hatte dasselbe Problem von der anderen Seite: Animationen, die in dem Programm, in dem sie gemacht wurden, richtig aussahen und in Second Life falsch. Es sollte eine kleine Reparatur werden. Jetzt hat es eine Zeitleiste.</p>
+    <p>Pingle hat einmal viele Lindens an ein Script verloren, darum bekommen Skripter einen sicheren Ort für ihre. Ihre einzige Hoffnung: Second Life nicht auf den Kopf zu stellen.</p>
+    <p><strong>Mit KI-Hilfe gemacht, von Pingle geprüft.</strong> Keine KI kam zu Schaden.</p>
+  </div>
+  <div class="prose" id="thanks">
+    <p class="eyebrow">Danke</p>
+    <h2>Auf den Schultern anderer</h2>
+    <p><strong>QAvimator.</strong> PinglyMotion begann als QAvimator, von Zi Ree und dem QAvimator-Team, selbst eine Qt-Portierung von Avimator. Der Editor, die 3D-Ansicht und das Dateihandling haben dort angefangen. Danke.</p>
+    <p><strong>Freunde in Second Life.</strong> Danke an die Freunde, die Dinge ausprobiert, über die kopfüber stehenden gelacht und gesagt haben, was falsch war. Ihr wisst, wer ihr seid.</p>
+    <p>Alle anderen, deren Arbeit wir nutzen, mit ihrer jeweiligen Lizenz, stehen in <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">CREDITS.md</a>.</p>
+  </div>
+</section>
+<!--BUILD--><!--/BUILD-->
+</div>
+</main>
+
+<div class="band">
+<div class="wrap">
+<footer class="site-foot">
+  <div class="split">
+    <section aria-labelledby="std-h">
+      <h2 id="std-h">Standards und Prüfungen</h2>
+      <p class="note">Wir sind Hobbyleute und haben kein Zertifikat. Das hier befolgen und testen wir.</p>
+      <ul>
+        <li><b>Lizenz:</b> freie Software unter der GNU General Public License, Version 2 oder später. Die Arbeit anderer wird mit ihrer eigenen Lizenz genannt.</li>
+        <li><b>Barrierefreiheit:</b> Farben für WCAG-2.2-AA-Kontrast gewählt, mit einem automatischen Kontrasttest. Die Seite folgt der Textgröße deines Browsers.</li>
+        <li><b>Sicherheit:</b> CodeQL-Scans bei jeder Änderung und jede Nacht. Kaputte und feindliche Testdateien für die Dateileser jede Nacht. Builds mit Speicherprüfungen.</li>
+        <li><b>Downloads:</b> SHA-256-Prüfsummen und signierte Build-Nachweise auf GitHub.</li>
+        <li><b>Datenschutz:</b> keine Telemetrie, kein Tracking. Diese Website setzt keine Cookies.</li>
+        <li><b>Prüfung:</b> Ein Code-Review mit Antigravity wurde gemacht.</li>
+        <li><b>Rahmenwerke:</b> Wir haben das Projekt an den Themen von NIST, ISO/IEC 27001 und 27002, ISO/IEC 42001 (KI-Management), DORA, OpenSSF Scorecard, OWASP, WCAG 2.2 AA und DSGVO geprüft. Wir nutzen CodeQL, Fuzz-Tests und signierte Build-Nachweise für jede Veröffentlichung.</li>
+      </ul>
+      <p class="note">Das ist keine Zertifizierung und keine Prüfung durch Außenstehende; wir sind Hobbyleute und geben unser Bestes.</p>
+      <p style="margin-top:var(--m)"><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/SECURITY.md">Sicherheit (Englisch)</a> · <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SECURITY_PRIVACY.md">Was wir prüfen und was wir noch nicht versprechen können (Englisch)</a></p>
+    </section>
+    <nav aria-labelledby="more-h">
+      <h2 id="more-h">Mehr</h2>
+      <ul class="links">
+        <li><a href="manual.de.html">Handbuch</a> · <a href="PinglyMotion-Manual.de.pdf" download>PDF</a></li>
+        <li><a href="download.html#de">Herunterladen und installieren</a></li>
+        <li><a href="privacy.html#de">Datenschutzerklärung</a></li>
+        <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fehler melden</a></li>
+        <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Vorschlag senden</a></li>
+        <li><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">Credits und Lizenzen</a></li>
+        <li><a href="https://github.com/pingledingle-tech/PinglyMotion">Das Projekt auf GitHub</a></li>
+        <li><a href="index.html" hreflang="en" lang="en">English</a> · <a href="index.no.html" hreflang="nb" lang="nb">Norsk</a> · <a href="index.pl.html" hreflang="pl" lang="pl">Polski</a> · <a href="index.nl.html" hreflang="nl" lang="nl">Nederlands</a> · <a href="index.ja.html" hreflang="ja" lang="ja">日本語</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="fine">PinglyMotion ist ein unabhängiges Projekt. Es wird nicht von Linden Research, Inc. (Linden Lab) hergestellt, empfohlen oder unterstützt. Second Life und Linden Lab sind Marken von Linden Research, Inc. Firestorm, Aurora, OpenCollar und andere Namen gehören ihren Inhabern.</p>
+</footer>
+</div>
+</div>
+
+<script src="site.js"></script>
+
+</body>
+</html>

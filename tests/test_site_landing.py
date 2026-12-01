@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
-"""The front page (docs/index.html) is the joke "mare" landing page; the real homepage is docs/home.html.
-The landing page starts in the mare language, has an "unmare" button, a language switcher in the order
-[unmare] [MARE] [EN] [NO] [DE] [PL] [NL], all five real languages, the Windows download and release notes links,
-makes no external requests and holds no personal data.
+"""The front page (docs/index.html): the new English homepage (website job 1).
+
+- Plain English first. The joke "mare" script is a small optional button, off at start; it uses the same letters and
+  readable words as the mare manual (tools/site/build_manual.py) and keeps the plain text for screen readers.
+- The owner-approved content: Made for Second Life, three steps, Script Lab, the optional helpers (576 clips, the Aurora
+  preview as an experiment with our own fork, not approved by the Aurora team, the AI helper local and off at start),
+  "Afraid to download? Fair.", a short roadmap, the Pingle story ("a friend", no name), thanks (QAvimator and friends in
+  Second Life, no names), "Standards and checks" without certificate claims, and the build status section.
+- One shared style file (docs/site.css), no inline style block, nothing loaded from another site, no personal data.
+- The other languages have their own pages (docs/index.<code>.html, tests/test_site_front_i18n.py); old links to
+  index.html#no etc. are sent there.
+- The download and privacy pages no longer say the update check cannot find betas (true only for 0.3.0-beta.2).
 Run: python3 tests/test_site_landing.py"""
 
 import html
-import json
+import importlib.util
 import os
 import re
 import unittest
-from html.parser import HTMLParser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DOCS = os.path.join(HERE, "..", "docs")
+ROOT = os.path.join(HERE, "..")
+DOCS = os.path.join(ROOT, "docs")
 LANGS = ["en", "no", "de", "pl", "nl"]
-RELEASE = "https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.2"
-WINDOWS_ZIP = "https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.2/PinglyMotion-v0.3.0-beta.2-windows.zip"
+REPO = "https://github.com/pingledingle-tech/PinglyMotion"
+RELEASE = REPO + "/releases/tag/v0.3.0-beta.2"
+WINDOWS_ZIP = REPO + "/releases/download/v0.3.0-beta.2/PinglyMotion-v0.3.0-beta.2-windows.zip"
+LINUX_APPIMAGE = REPO + "/releases/download/v0.3.0-beta.2/PinglyMotion-v0.3.0-beta.2-linux-x86_64.AppImage"
+SIGNED = "Signed updates are new: we are testing them with beta.3."
 
 
 def read(*parts):
@@ -24,168 +35,233 @@ def read(*parts):
         return f.read()
 
 
-def plain(fragment):
-    """Text a reader of the real languages sees: the mare symbol spans are dropped."""
-    fragment = re.sub(r'<span class="m" aria-hidden="true">.*?</span>', "", fragment, flags=re.S)
-    return html.unescape(re.sub(r"<[^>]+>", "", fragment))
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
-class _Collect(HTMLParser):
-    """Collects the visible text (outside script and style) and the content of the script element with a given id."""
-
-    def __init__(self, script_id=None):
-        super().__init__(convert_charrefs=True)
-        self.script_id, self.text, self.script, self._in = script_id, [], "", None
-
-    def handle_starttag(self, tag, attrs):
-        if tag in ("script", "style"):
-            self._in = (tag, dict(attrs).get("id"))
-
-    def handle_endtag(self, tag):
-        if tag in ("script", "style"):
-            self._in = None
-
-    def handle_data(self, data):
-        if self._in is None:
-            self.text.append(data)
-        elif self._in == ("script", self.script_id):
-            self.script += data
+def text(fragment):
+    fragment = re.sub(r"<(script|style)\b.*?</\1>", " ", fragment, flags=re.S)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", fragment)))
 
 
-def visible_text(page):
-    c = _Collect()
-    c.feed(page)
-    return "".join(c.text)
+def article(page, lang):
+    return re.search(r'<article id="%s".*?</article>' % lang, page, re.S).group(0)
 
 
-def script_json(page, script_id):
-    c = _Collect(script_id)
-    c.feed(page)
-    return c.script
-
-
-class Landing(unittest.TestCase):
+class FrontPage(unittest.TestCase):
     def setUp(self):
         self.page = read("index.html")
-        self.home = read("home.html")
+        self.main = re.search(r"<main.*?</main>", self.page, re.S).group(0)
+        self.words = text(self.page)
 
-    def test_starts_in_mare(self):
-        self.assertIn('<body class="mare">', self.page)
-        self.assertIn('return "mare";', self.page)  # no saved language or browser language beats the mare start
-        self.assertIn(".m{display:none}body.mare .m{display:inline}body.mare .e{display:none}", self.page)
+    def test_english_only_plain_first(self):
+        self.assertIn('<html lang="en">', self.page)
+        self.assertNotIn("<article", self.page)
+        self.assertIn('<body class="front">', self.page)  # not "mare": plain text at start
+        self.assertNotIn('class="m"', self.page)
 
-    def test_unmare_button_plain_english(self):
-        m = re.search(r'<button class="unmare" id="tg" type="button">([^<]*)</button>', self.page)
-        self.assertIsNotNone(m)
-        self.assertEqual(m.group(1), "unmare")
-        self.assertIn('textContent=c0==="mare"?"unmare":"mare"', self.page)
+    def test_owner_content(self):
+        for needle in ("Made for Second Life", "A free tool to make Second Life animations and to try your LSL scripts safely on your own PC",
+                       "Three steps", "Script Lab", "576 ready-made moves", "our own test version (a fork) of the Aurora viewer",
+                       "It is not an official Aurora feature and has not been approved by the Aurora team",
+                       "off every time the program starts", "Afraid to download? Fair.", "Where is this going?",
+                       "Who is Pingle?", "A friend", "Made with AI help, checked by Pingle.", "No AI was harmed.",
+                       "QAvimator, by Zi Ree and the QAvimator team", "Friends in Second Life", "Standards and checks",
+                       "We are hobbyists and have no certificate", "a code review with Antigravity has been done", SIGNED,
+                       "Linden Research, Inc."):
+            self.assertIn(needle, self.words, needle)
 
-    def test_switcher_order(self):
-        top = self.page[self.page.index('<div class="top">'):self.page.index("</header>")]
-        self.assertLess(top.index('id="tg"'), top.index('href="#mare"'))
-        order = re.findall(r'<li><a href="#(\w+)" hreflang', top)
-        self.assertEqual(order, ["mare"] + LANGS)
+    def test_no_certificate_claims(self):
+        # ISO and other frameworks only as themes we checked against, with the plain "not a certification" sentence
+        # (the project owner, 29 Nov: list them honestly; never "compliant", "certified" or "follows ISO")
+        rest = self.words.replace("ISO/IEC 27001 and 27002, ISO/IEC 42001", "")
+        self.assertNotIn("ISO", rest)
+        self.assertIn("we checked the project against the themes of NIST, ISO/IEC 27001", self.words)
+        self.assertIn("This is not a certification and not an audit by an outside party", self.words)
+        for bad in ("certified", "compliant", "follows iso", "conforms"):
+            self.assertNotIn(bad, self.words.lower(), bad)
+        self.assertNotIn("hand-tested", self.words)
 
-    def test_all_five_languages(self):
-        self.assertEqual(len(re.findall(r"<article id=", self.page)), 5)
-        i18n = json.loads(script_json(self.page, "i18n"))
-        self.assertEqual(sorted(i18n), sorted(["mare"] + LANGS))
-        for lang in LANGS:
-            self.assertIn('<article id="%s"' % lang, self.page)
+    def test_order_of_sections(self):
+        order = ["top-h", 'id="sl"', 'id="how"', 'id="scripts"', 'id="helpers"', 'id="download"', 'id="roadmap"', 'id="pingle"',
+                 "<!--BUILD-->", 'id="std-h"']
+        where = [self.page.index(n) for n in order]
+        self.assertEqual(where, sorted(where))
 
-    def test_real_texts_are_inside(self):
-        """The plain texts inside the landing page are the real homepage texts (they may drift: see the pull request)."""
-        for lang in LANGS:
-            real = re.search(r'<article id="%s".*?</article>' % lang, self.home, re.S).group(0)
-            land = re.search(r'<article id="%s".*?</article>' % lang, self.page, re.S).group(0)
-            for text in re.findall(r"<(?:p|h2|li)[^>]*>(?:<b>)?([^<]{25,})", real):
-                self.assertIn(text.strip(), plain(land), (lang, text[:40]))
+    def test_build_section_kept_inside_main(self):
+        self.assertEqual(self.page.count("<!--BUILD--><!--/BUILD-->"), 1)
+        self.assertIn("<!--BUILD-->", self.main)
 
-    def test_download_and_release_links(self):
-        for lang in LANGS:
-            a = re.search(r'<article id="%s".*?</article>' % lang, self.page, re.S).group(0)
-            self.assertEqual(a.count('class="btn" href="%s"' % WINDOWS_ZIP), 1, lang)
-            self.assertEqual(a.count('<a href="%s">' % RELEASE), 1, lang)
+    def test_download_links(self):
+        self.assertEqual(self.main.count('href="%s"' % WINDOWS_ZIP), 1)
+        self.assertEqual(self.main.count('href="%s"' % LINUX_APPIMAGE), 1)
+        self.assertEqual(self.main.count('href="%s"' % RELEASE), 1)
+        self.assertIn('<a class="btn" href="%s">' % WINDOWS_ZIP, self.main)
 
-    def test_manual_links(self):
-        """A link to the manual in the language of the page and a download link for its PDF, in every language, on the
-        landing page and the real homepage. English is the fallback and the only one that names no language."""
-        for name in ("index.html", "home.html"):
-            page = read(name)
-            for lang in LANGS:
-                a = re.search(r'<article id="%s".*?</article>' % lang, page, re.S).group(0)
-                top = re.search(r'<nav class="site".*?</nav>', a, re.S).group(0)
-                href = "manual.html" if lang == "en" else "manual.%s.html" % lang
-                pdf = "PinglyMotion-Manual.pdf" if lang == "en" else "PinglyMotion-Manual.%s.pdf" % lang
-                self.assertEqual(len(re.findall(r'<a href="%s"' % re.escape(href), top)), 1, (name, lang))  # at the top
-                self.assertEqual(len(re.findall(r'<a href="manual[.a-z]*html"', a)), 1, (name, lang))
-                self.assertEqual(len(re.findall(r'<a href="%s" download>' % re.escape(pdf), a)), 1, (name, lang))
-                self.assertEqual(len(re.findall(r'<a href="PinglyMotion-Manual[.a-z]*pdf" download>', a)), 1, (name, lang))
-                self.assertNotIn("English", plain(a).replace("Second Life", ""), (name, lang))  # the page names no language
-                self.assertNotIn("engelsk", plain(a), (name, lang))
-                self.assertNotIn("Englisch", plain(a), (name, lang))
-                self.assertNotIn("angielsku", plain(a), (name, lang))
-                self.assertNotIn("Engels", plain(a), (name, lang))
-                for target in (href, pdf):
-                    self.assertTrue(os.path.isfile(os.path.join(DOCS, target)), target)
-
-    def test_mare_manual_link(self):
-        """In mare the manual link goes to the mare manual (the landing page script swaps the address)."""
-        page = read("index.html")
-        en = re.search(r'<article id="en".*?</article>', page, re.S).group(0)
-        self.assertEqual(len(re.findall(r'<a href="manual.html" data-manual>', en)), 1)
-        self.assertEqual(page.count("data-manual"), 2)  # the link and the script
-        self.assertIn('c0==="mare"?"manual.mare.html":"manual.html"', page)
-        self.assertTrue(os.path.isfile(os.path.join(DOCS, "manual.mare.html")))
-
-    def test_manual_is_published(self):
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("bs", os.path.join(HERE, "..", "tools", "site", "build_status.py"))
-        b = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(b)
-        for name in ("manual.html", "manual.no.html", "manual.de.html", "manual.pl.html", "manual.nl.html", "manual.mare.html",
-                     "PinglyMotion-Manual.pdf", "PinglyMotion-Manual.no.pdf", "PinglyMotion-Manual.de.pdf",
-                     "PinglyMotion-Manual.pl.pdf", "PinglyMotion-Manual.nl.pdf"):
-            self.assertIn(name, b.EXTRA_FILES)
-        self.assertIn("cp -r docs/manual _site/manual", read("..", ".github", "workflows", "pages.yml"))
+    def test_security_links(self):
+        self.assertIn('href="%s/blob/main/SECURITY.md"' % REPO, self.page)
+        self.assertIn('href="%s/blob/main/docs/SECURITY_PRIVACY.md"' % REPO, self.page)
+        self.assertTrue(os.path.isfile(os.path.join(ROOT, "SECURITY.md")))
 
     def test_working_links_kept(self):
-        for needle in ('href="download.html#', 'href="privacy.html#', 'href="mockup/"', "CREDITS.md",
+        for needle in ('href="download.html#en"', 'href="privacy.html#en"', 'href="mockup/"', 'href="manual.html"',
+                       '<a href="PinglyMotion-Manual.pdf" download>', "CREDITS.md",
                        "issues/new?template=bug_report.yml", "issues/new?template=suggestion.yml"):
             self.assertIn(needle, self.page, needle)
-        for name in ("download.html", "privacy.html", "mockup/index.html"):
+        for name in ("download.html", "privacy.html", "mockup/index.html", "manual.html", "PinglyMotion-Manual.pdf", "home.html"):
             self.assertTrue(os.path.isfile(os.path.join(DOCS, name)), name)
 
+    def test_other_languages_have_their_own_pages(self):
+        for lang in ("no", "de", "pl", "nl", "ja"):
+            self.assertIn('href="index.%s.html"' % lang, self.page)
+        # old links (the manual's home link is index.html#<language>) go to the page in that language
+        self.assertIn('location.replace("index."+h+".html")', self.page)
+
+    def test_mockup_explained_before_the_link(self):
+        """Website part 2b: the updated mockup gets its own short section with an honest explanation."""
+        sec = re.search(r'<section class="block split" id="try".*?</section>', self.page, re.S).group(0)
+        w = text(sec)
+        for needle in ("Try it in your browser", "clickable drawing of the whole program", "It is a drawing, not the program",
+                       "nothing is saved", "can be a few days behind", "Explanations"):
+            self.assertIn(needle, w, needle)
+        self.assertIn('<a class="btn quiet" href="mockup/">Open the mockup</a>', sec)
+        # after the three steps and the manual, before Script Lab; the top menu leads to the explanation first
+        self.assertLess(self.page.index('id="how"'), self.page.index('id="try"'))
+        self.assertLess(self.page.index('id="try"'), self.page.index('id="scripts"'))
+        self.assertIn('<li><a href="#try">Try in browser</a></li>', self.page)
+        self.assertEqual(self.page.count('href="mockup/"'), 1)
+
+    def test_real_screenshots_with_text(self):
+        imgs = re.findall(r'<img src="([^"]+)"[^>]*alt="([^"]+)"', self.page)
+        self.assertGreaterEqual(len(imgs), 2)
+        for src, alt in imgs:
+            self.assertTrue(src.startswith("manual/img/"), src)
+            self.assertTrue(os.path.isfile(os.path.join(DOCS, src)), src)
+            self.assertGreater(len(alt), 30, src)
+        self.assertIn("cp -r docs/manual _site/manual", read("..", ".github", "workflows", "pages.yml"))
+
+    def test_one_shared_style_file(self):
+        self.assertIn('<link rel="stylesheet" href="site.css">', self.page)
+        self.assertNotIn("<style", self.page)
+        for name in ("download.html", "privacy.html", "manual.html"):
+            self.assertIn('<link rel="stylesheet" href="site.css">', read(name), name)
+
     def test_no_external_requests(self):
-        self.assertNotIn("<script src=", self.page)
-        self.assertNotIn("<link", re.sub(r'<link rel="stylesheet" href="site.css">', "", self.page))
+        self.assertNotIn("<link", self.page.replace('<link rel="stylesheet" href="site.css">', ""))
+        self.assertEqual(re.findall(r'<script src="([^"]*)"', self.page), ["site.js"])
         self.assertNotIn("@import", self.page)
-        self.assertNotIn("url(http", self.page)
+        self.assertNotIn("url(", self.page)
         for attr in re.findall(r'\b(?:src|action)="([^"]*)"', self.page):
-            self.fail("unexpected src/action: " + attr)
+            self.assertTrue(attr == "site.js" or attr.startswith("manual/img/"), attr)
         for url in re.findall(r'href="(https?://[^"]+)"', self.page):
-            self.assertTrue(url.startswith("https://github.com/pingledingle-tech/PinglyMotion"), url)
-        self.assertNotIn("fetch(", self.page)
-        self.assertNotIn("XMLHttpRequest", self.page)
+            self.assertTrue(url.startswith(REPO), url)
+        for bad in ("fetch(", "XMLHttpRequest", "innerHTML", "eval("):
+            self.assertNotIn(bad, self.page, bad)
 
     def test_no_personal_data(self):
         self.assertIsNone(re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", self.page))
         self.assertIsNone(re.search(r"C:\\Users|/home/|/Users/", self.page))
-        self.assertIsNone(re.search(r"\+?\d[\d ]{8,}\d", visible_text(self.page)))
+        self.assertIsNone(re.search(r"\+?\d[\d ]{8,}\d", self.words))
 
-    def test_real_homepage_kept(self):
-        self.assertIn('<meta name="robots" content="noindex">', self.home)
-        self.assertNotIn('class="mare"', self.home)
-        self.assertIn('<script src="site.js"></script>', self.home)
-        self.assertEqual(len(re.findall(r"<article id=", self.home)), 5)
-        self.assertNotIn("index.html#", self.home)
 
-    def test_home_in_site_build(self):
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("bs", os.path.join(HERE, "..", "tools", "site", "build_status.py"))
-        b = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(b)
-        self.assertIn("home.html", b.EXTRA_FILES)
+class Mare(unittest.TestCase):
+    """The optional joke script: off at start, the same letters and readable words as the mare manual."""
+
+    def setUp(self):
+        self.page = read("index.html")
+        self.bm = load("bm", os.path.join(ROOT, "tools", "site", "build_manual.py"))
+
+    def test_small_button_off_at_start(self):
+        self.assertIn('<button class="mare-btn" id="mare" type="button" aria-pressed="false"', self.page)
+        self.assertIn('btn.textContent=m?"unmare":"mare"', self.page)
+        self.assertIn('if(location.hash==="#mare")set(true);', self.page)  # the mare manual's home link
+
+    def test_same_letters_and_words_as_the_manual(self):
+        letters = re.search(r'A="([a-z]{26})",B=Array\.from\("([^"]+)"\)', self.page)
+        self.assertIsNotNone(letters)
+        chars = letters.group(2).encode("utf-8").decode("unicode_escape") if "\\u" in letters.group(2) else letters.group(2)
+        self.assertEqual(dict(zip(letters.group(1), chars)), self.bm.MARE_LETTERS)
+        words = set(re.findall(r"(\w+):1", re.search(r"var READ=\{([^}]*)\}", self.page).group(1)))
+        self.assertEqual(words, self.bm.MARE_READABLE)
+
+    def test_plain_text_kept_for_screen_readers(self):
+        self.assertIn('vis.setAttribute("aria-hidden","true")', self.page)
+        self.assertIn('sr.className="sr"', self.page)
+        self.assertIn(".sr{", read("site.css"))
+
+
+class Style(unittest.TestCase):
+    def test_colours_only_in_the_token_blocks(self):
+        css = read("site.css")
+        rules = css[css.index("/* ---- Base ---- */"):]
+        self.assertIsNone(re.search(r"#[0-9A-Fa-f]{3,8}\b", rules))
+
+    def test_tokens_are_the_design_tokens(self):
+        import json
+        tokens = json.load(open(os.path.join(DOCS, "design_tokens.json"), encoding="utf-8"))["themes"]
+        css = read("site.css")
+        light = css[css.index(":root{"):css.index("@media (prefers-color-scheme:dark)")]
+        for name in ("background", "surface", "text", "text_muted", "accent", "accent_text", "border"):
+            self.assertIn(("--%s:%s" % (name.replace("_", "-"), tokens["light"][name])).upper(), light.upper(), name)
+        band = re.search(r"--band-background:(#\w+);--band-surface:(#\w+);--band-raised:(#\w+);--band-border:(#\w+);"
+                         r"\s*--band-text:(#\w+);--band-muted:(#\w+);--band-accent-text:(#\w+)", light)
+        dark = tokens["dark"]
+        self.assertEqual([c.upper() for c in band.groups()],
+                         [dark[k].upper() for k in ("background", "surface", "surface_raised", "border", "text", "text_muted", "accent_text")])
+
+    def test_phone_width_rules(self):
+        css = read("site.css")
+        self.assertIn("@media (max-width:56rem)", css)
+        self.assertIn("@media (max-width:30rem)", css)
+        self.assertIn('<meta name="viewport" content="width=device-width, initial-scale=1">', read("index.html"))
+
+
+class UpdateTexts(unittest.TestCase):
+    """The update check finds betas since signed update parts 2 and 3; only 0.3.0-beta.2 cannot."""
+
+    def test_no_wrong_update_text(self):
+        for name in ("download.html", "privacy.html", "index.html", "home.html"):
+            page = read(name)
+            for old in ("does not yet tell you when a new beta", "At the moment it cannot find beta versions",
+                        "sier ennå ikke fra", "Foreløpig finner den ikke", "sagt dir noch nicht", "Im Moment findet sie keine",
+                        "jeszcze nie informuje", "Na razie nie znajduje", "meldt nog niet", "Op dit moment vindt ze geen"):
+                self.assertNotIn(old, page, (name, old))
+
+    def test_beta3_sentence_in_every_language(self):
+        for name in ("download.html", "privacy.html"):
+            page = read(name)
+            for lang in LANGS:
+                self.assertIn("beta.3", article(page, lang), (name, lang))
+                self.assertIn("0.3.0-beta.2", article(page, lang), (name, lang))
+        self.assertIn(SIGNED, article(read("download.html"), "en"))
+        self.assertIn(SIGNED, article(read("privacy.html"), "en"))
+
+    def test_safety_section_on_download_page(self):
+        en = article(read("download.html"), "en")
+        for needle in ("How we tried to make it as safe as we can", "We are hobbyists and have no certificate",
+                       "Claude, ChatGPT and Grok", "reviewed with Antigravity", "What we cannot promise yet",
+                       REPO + "/blob/main/SECURITY.md", REPO + "/blob/main/docs/SECURITY_PRIVACY.md"):
+            self.assertIn(needle, en, needle)
+
+
+class OldShorterPage(unittest.TestCase):
+    """The old shorter homepage (docs/home.html) only sends old links on to the front page in that language."""
+
+    def test_home_sends_old_links_on(self):
+        home = read("home.html")
+        self.assertIn('<meta name="robots" content="noindex">', home)
+        self.assertNotIn("<article", home)
+        self.assertIn('location.replace(L.indexOf(h)>=0?"index."+h+".html":"index.html")', home)
+        for lang in ("no", "de", "pl", "nl", "ja"):
+            self.assertIn('href="index.%s.html"' % lang, home)
+
+    def test_pages_in_site_build(self):
+        b = load("bs", os.path.join(ROOT, "tools", "site", "build_status.py"))
+        for name in ("home.html", "download.html", "privacy.html", "site.css", "site.js", "manual.html", "manual.mare.html"):
+            self.assertIn(name, b.EXTRA_FILES)
         self.assertIn("docs/home.html", read("..", ".github", "workflows", "pages.yml"))
 
 

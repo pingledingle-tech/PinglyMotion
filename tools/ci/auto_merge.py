@@ -60,7 +60,7 @@ OWN_CHECKS = {"auto-merge"}
 
 # keep in step with the push paths of .github/workflows/pages.yml
 PAGES_PATHS = (
-    "docs/index.html",
+    "docs/index*.html",
     "docs/home.html",
     "docs/download.html",
     "docs/privacy.html",
@@ -71,6 +71,7 @@ PAGES_PATHS = (
     "docs/site.js",
     "docs/mockup/**",
     "tools/site/**",
+    "tools/build_stats.py",
     ".github/workflows/pages.yml",
 )
 

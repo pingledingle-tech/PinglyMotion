@@ -1,0 +1,6 @@
+# Known differences between Second Life and the PinglyMotion sandbox for tools/firestorm/lsl_questions.lsl
+# (WP-08, part 5). One line per difference: <question id> <fixed|deliberate|unresolved> <reason in a few words>
+#   fixed       the sandbox was wrong and is now right (the line goes when the recorded file is made again)
+#   deliberate  the sandbox differs on purpose (the reason says why)
+#   unresolved  a difference nobody has explained or decided yet
+# Empty until the first recorded run of the question script in Second Life.

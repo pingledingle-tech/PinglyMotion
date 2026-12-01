@@ -21,6 +21,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QMap>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -43,12 +44,24 @@ class LinksetData
 
     // llLinksetDataWrite: Ok, EMemory, ENoKey, NotFound (empty value, no such pair) or NoUpdate
     int write(const QString& name, const QString& value);
-    // llLinksetDataRead: the value, or "" when there is no such pair
-    QString read(const QString& name) const { return m_pairs.value(name); }
+    // llLinksetDataRead: the value, or "" when there is no such pair (and for a protected pair)
+    QString read(const QString& name) const { return m_pass.contains(name) ? QString() : m_pairs.value(name); }
+    // Protected pairs (llLinksetDataWriteProtected and friends), simulated from the wiki text: a protected pair is
+    // readable, changeable and deletable only with its passphrase; the plain functions answer EProtected (write, delete)
+    // or "" (read). writeProtected: Ok, EMemory, ENoKey, EProtected (a pair that exists unprotected or under another
+    // passphrase), NotFound (empty value, no such pair) or NoUpdate (same value, same passphrase).
+    int writeProtected(const QString& name, const QString& value, const QString& pass);
+    QString readProtected(const QString& name, const QString& pass) const
+    {
+      auto it = m_pass.constFind(name);
+      return it != m_pass.constEnd() && *it == pass ? m_pairs.value(name) : QString();
+    }
+    int removeProtected(const QString& name, const QString& pass);
+    bool isProtected(const QString& name) const { return m_pass.contains(name); }
     // llLinksetDataDelete: Ok or NotFound
     int remove(const QString& name);
     // llLinksetDataReset
-    void reset() { m_pairs.clear(); m_used = 0; }
+    void reset() { m_pairs.clear(); m_pass.clear(); m_used = 0; }
     // llLinksetDataListKeys: alphabetical; count < 1 means all from start; a start below 0 counts as 0
     QStringList keys(qint64 start, qint64 count) const;
     int available() const { return MAX_BYTES - m_used; }
@@ -62,6 +75,7 @@ class LinksetData
 
   private:
     QMap<QString, QString> m_pairs;
+    QMap<QString, QString> m_pass;   // the passphrase of each protected pair
     int m_used = 0;
 };
 
@@ -93,6 +107,7 @@ struct FaceState
   float rotation = 0.0f;
   int fullbright = 0;
   float glow = 0.0f;
+  QString renderMaterial;           // llSetRenderMaterial: the asset key of the PBR material (empty: none)
 };
 
 struct PrimState
@@ -111,6 +126,7 @@ struct PrimState
   float sitOffset[3] = {0.0f, 0.0f, 0.0f};
   float sitRotation[4] = {0.0f, 0.0f, 0.0f, 1.0f};
   int physics = 0, phantom = 0, tempOnRez = 0;
+  int sitFlags = 2;                 // llSetLinkSitFlags: SIT_FLAG_ALLOW_UNSIT is on in a new prim (rezless measured 2); bit 1 comes from the sit target
   FaceState faces[FACES];
 };
 
@@ -251,6 +267,11 @@ struct Detected
   int group = 0;                    // llDetectedGroup: 1 when it shares the active group of the sensing object
   int link = 0;
   bool touch = false;               // made by a touch event: llDetectedTouchFace and friends answer with canned values
+  // group 4: a damage event (on_damage, final_damage): llDetectedDamage answers [damage, type, original damage]
+  bool damageEvent = false;
+  float damage = 0.0f;
+  float originalDamage = 0.0f;
+  int damageType = 0;
 };
 
 // Step 9b-9: a canned answer to llHTTPRequest, given in the lsl_run input ("http"). The sandbox never goes on the
@@ -496,6 +517,37 @@ struct EstateState
   std::deque<double> calls;                                 // when the recent calls were made (the throttle)
 };
 
+// WP-08 gap job: the small pieces of state the newer functions need (builtins_gap.cpp). Simulated, not measured in Second Life
+// unless a function's comment says so.
+struct GapState
+{
+  QSet<QString> cachedNotecards;    // notecards an asynchronous read has put in the region cache (names of inventory items)
+
+  // group 2, sky: what llSetEnvironment, llReplaceEnvironment and the agent versions changed. Parameter values are kept as JSON
+  // (a vector or rotation is an array of numbers) in the order the parameter gives them; the type of each comes from the table
+  // in builtins_gap.cpp.
+  struct EnvLevel
+  {
+    QMap<int, QJsonArray> params;   // SKY_* and WATER_* parameter -> its values
+    int dayLength = -1;             // seconds of the day cycle, -1: not changed
+    int dayOffset = -1;
+    QString replacement;            // the environment (asset key) llReplaceEnvironment put on the level
+  };
+  EnvLevel regionEnv, parcelEnv;
+  QMap<QString, EnvLevel> agentEnv; // per avatar, by llSetAgentEnvironment and llReplaceAgentEnvironment
+  QMap<int, QJsonArray> groundTextures;   // llSetGroundTexture: TERRAIN_* -> its values
+
+  // group 3
+  QMap<QString, QString> rezzed;          // objects this object rezzed, still there: key -> item name (llDerezObject, llDetectedRezzer)
+  QMap<QString, int> forcedSits;          // llSitOnLink: avatar -> the link whose sit target was chosen (recorded; the avatar is not moved)
+  struct ParcelSale { bool forSale = false; int price = 0; QString agent; bool objects = false; } sale;   // llSetParcelForSale
+
+  // group 4: health (100 until damaged; a missing key is 100) and the game controller state of each avatar
+  QMap<QString, double> health;
+  struct GameControl { int mode = 0; int buttons = 0; QList<double> axes = {0, 0, 0, 0, 0, 0}; };
+  QMap<QString, GameControl> gameControl;
+};
+
 class World
 {
   public:
@@ -579,6 +631,7 @@ class World
     virtual int breakAllLinks(double time);
     // the simulated prims of the object (step 9b-3)
     virtual PrimStore& primStore() { return m_prims; }
+    virtual GapState& gap() { return m_gap; }
     // a text box (llTextBox, or llDialog with the button "!!llTextBox!!"): the avatar answers by chat on the channel
     static bool isTextBox(const QStringList& buttons) { return !buttons.isEmpty() && buttons.first() == "!!llTextBox!!"; }
     // an effect the sandbox does not play (particles, sounds, URLs): one log entry with the function and its arguments
@@ -765,6 +818,7 @@ class World
     KeyframedMotion m_keyframes;
     float m_scale[3] = {0.5f, 0.5f, 0.5f};
     PrimStore m_prims;
+    GapState m_gap;
     Inventory m_inventory;
     std::vector<HttpReply> m_httpReplies;
     std::vector<TransferPlan> m_transfers;

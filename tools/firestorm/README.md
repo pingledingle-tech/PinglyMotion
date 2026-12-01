@@ -7,3 +7,13 @@ https://github.com/FirestormViewer/phoenix-firestorm/blob/master/indra/newview/c
 Copyright Linden Research, Inc. and the Firestorm project. Licensed under the
 GNU Lesser General Public License version 2.1. Section 3 of that licence allows
 it to be used under the GNU GPL, which PinglyMotion uses.
+
+## LSL questions for Second Life (WP-08, part 5)
+
+`lsl_questions.lsl` is a small script you paste into a box in Second Life. It asks LSL small questions (how a float becomes text, what an integer does when it overflows, how a string function cuts, how long `llSleep` and `llDialog` wait, where `llOwnerSay` cuts a long message) and says the answers in local chat as `LSLREF|<id>|<value>`. It sends no money, message or email and changes nothing; the only side effect is one dialog box to you. How to use it step by step is in `docs/testing/next-beta.md` (WP-08).
+
+`compare_lsl_chat.py` takes the copied chat, runs the same script in the PinglyMotion sandbox (`pinglyscript run`) and lists every answer as SAME, DIFFERENT, ONLY-SL or ONLY-BOX. A difference that is understood goes into `reference/lsl/known.txt` as fixed, deliberate or unresolved. `--save reference/lsl/firestorm_<date>.lslref` keeps the recorded answers. The comparison refuses text that looks like an e-mail address, a web address or a key, so look at the chat before it goes into the public repository. The tests are `tests/test_lslref.py`. Until the first run in Second Life, the LSL answers of `pinglyscript` stay `simulated`.
+
+## Measurements from the rezless project
+
+`reference/lsl/rezless.cases` holds LSL expressions and the answer the rezless project (MIT licence, <https://github.com/i-doll/rezless>) reports for Second Life; `check_rezless_cases.py` runs them in the sandbox and lists SAME, DIFFERENT, NO-ANSWER, KNOWN or STALE (`reference/lsl/rezless_known.txt` holds the understood differences). These answers are rezless's, not measured by us; the test is `tests/test_rezlesscases.py`. More: `docs/rezless/rlv-checklist.md`, `docs/rezless/slua-measurements.md`.

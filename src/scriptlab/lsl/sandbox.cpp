@@ -442,9 +442,19 @@ QString Sandbox::add(const ObjectSpec& spec, const std::vector<ScriptEntry>& scr
     added.world.reset(new ObjectWorld(*this, index, m_rlv));
     added.world->forwardLog(&m_log, m_tag ? s.name : QString(), tagScripts ? entry.name : QString());
     added.interp.reset(new Interpreter(*added.script, *added.world, limits));
+    added.interp->setRandomSeed(randomSeed(index));
     added.world->attach(added.interp.get());
   }
   return QString();
+}
+
+// F5 of the Script Lab test report: every script gets its own llFrand sequence, so two scripts of one object
+// that pick a random channel get different channels, as in Second Life. The first script keeps the seed every
+// script had before (12345), so a run with one script gives the same numbers as before; the same world always
+// gives the same numbers. Not yet compared with Second Life's numbers, which are not repeatable.
+quint32 Sandbox::randomSeed(int slot)
+{
+  return 12345u + quint32(slot) * 2654435761u;
 }
 
 int Sandbox::indexOf(const QString& name) const
@@ -723,6 +733,23 @@ void Sandbox::start()
   // every script enters its default state first; then the events run, in run order (list order unless setRunOrder changed it)
   const std::vector<int> order = orderedSlots();
   for (int i : order) m_slots[size_t(i)].interp->start(false);
+  if (m_settleStartup)
+  {
+    // F7: every state_entry runs first with the chat held, then the chat said in them is delivered in the order said
+    m_settling = true;
+    runQueues();
+    m_settling = false;
+    std::vector<HeldChat> held;
+    held.swap(m_heldChat);
+    for (const HeldChat& c : held)
+    {
+      if (c.to) chatTo(c.from, c.time, c.target, c.channel, c.text);
+      else chat(c.from, c.time, c.kind, c.channel, c.text);
+    }
+    if (!held.empty())
+      m_log.log(0.0, QJsonObject{{"type", "startup"}, {"held_chat", int(held.size())},
+                                 {"note", "startup settle: the chat said in state_entry was delivered after every script's state_entry."}});
+  }
   // an object worn at the start gets attach after its state_entry, as when it is attached in Second Life
   for (int i : order)
   {
@@ -964,6 +991,8 @@ void Sandbox::deliver(const SandboxInput& input)
     return;
   }
   int target = input.object.isEmpty() ? 0 : indexOf(input.object);
+  // a text box answer without an object goes to the object whose text box came last
+  if (input.type == "textbox" && input.object.isEmpty() && m_lastTextBoxObject >= 0) target = m_lastTextBoxObject;
   if (m_objects.empty()) return;
   const bool single = m_slots.size() == 1;
   if (input.type == "http_request")
@@ -989,10 +1018,10 @@ void Sandbox::deliver(const SandboxInput& input)
     return;
   }
 
-  if (input.type == "touch" || input.type == "attach" || input.type == "detach" || input.type == "dialog" || input.type == "changed" ||
+  if (input.type == "touch" || input.type == "attach" || input.type == "detach" || input.type == "dialog" || input.type == "textbox" || input.type == "changed" ||
       input.type == "sit" || input.type == "stand" || input.type == "control" || input.type == "money" || input.type == "email" || input.type == "remote_data" ||
       input.type == "collision" || input.type == "land_collision" || input.type == "moving" || input.type == "at_target" || input.type == "not_at_target" ||
-      input.type == "step" || input.type == "drop")
+      input.type == "step" || input.type == "drop" || input.type == "damage" || input.type == "game_control")
   {
     // a stand input without an object finds the object the avatar sits on
     if (input.type == "stand" && input.object.isEmpty())
@@ -1049,6 +1078,30 @@ void Sandbox::deliver(const SandboxInput& input)
       entry["edges"] = input.edges;
       m_log.log(t, entry);
       for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->controlEvent(key, input.levels, input.edges);
+      return;
+    }
+    if (input.type == "damage")
+    {
+      // group 4: damage hits the object (every script of it that handles on_damage; the first script keeps the health state
+      // for the others); for an attachment the damage hits its wearer
+      entry["id"] = key;
+      entry["damage"] = input.damage;
+      entry["damage_type"] = input.damageType;
+      m_log.log(t, entry);
+      for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->damageEvent(key, name, input.damage, input.damageType);
+      return;
+    }
+    if (input.type == "game_control")
+    {
+      // group 4: only scripts in attachments or seats get game_control (the lsl-definitions); the state is kept for llGetGameControlMode*
+      entry["id"] = key;
+      entry["buttons"] = input.buttons;
+      const bool seated = [&]() { for (const Sitter& s : o.sitters) if (s.key == key) return true; return false; }();
+      const bool worn = o.spec.attached > 0;
+      if (!worn && !seated) entry["note"] = "Not an attachment and nobody sits on it: the lsl-definitions say it gets no game_control; the state is kept.";
+      m_log.log(t, entry);
+      for (int i = 0; i < o.slotCount; ++i)
+        m_slots[size_t(o.firstSlot + i)].interp->gameControlEvent(key, input.mode, input.buttons, input.axes, worn || seated);
       return;
     }
     if (input.type == "drop")
@@ -1376,14 +1429,18 @@ void Sandbox::deliver(const SandboxInput& input)
       for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->attachEvent(NULL_KEY);
       return;
     }
-    // dialog: the avatar presses a button; the button text is said on the dialog's channel
-    if (o.dialog.isEmpty())
+    // dialog: the avatar presses a button; the button text is said on the dialog's channel.
+    // textbox: the avatar types text into the object's newest llTextBox; it is said on that channel
+    const bool answersTextBox = input.type == "textbox";
+    const QJsonObject& shown = answersTextBox ? o.textBox : o.dialog;
+    if (shown.isEmpty())
     {
-      entry["error"] = "The object has not shown a dialog, so there is no button to press.";
+      entry["error"] = answersTextBox ? "The object has not shown a text box (llTextBox), so there is nothing to answer."
+                                      : "The object has not shown a dialog, so there is no button to press.";
       m_log.log(t, entry);
       return;
     }
-    const int channel = o.dialog.value("channel").toInt();
+    const int channel = shown.value("channel").toInt();
     const QString button = World::clip(input.text);
     entry["channel"] = channel;
     entry["text"] = button;
@@ -1425,6 +1482,11 @@ void Sandbox::deliver(const SandboxInput& input)
 
 void Sandbox::chat(int from, double time, const QString& kind, int channel, const QString& text)
 {
+  if (m_settling)
+  {
+    m_heldChat.push_back(HeldChat{from, time, kind, QString(), channel, text, false});
+    return;
+  }
   const double range = kind == "whisper" ? WHISPER_RANGE : (kind == "say" ? SAY_RANGE : (kind == "shout" ? SHOUT_RANGE : -1.0));
   const Slot& speakerSlot = m_slots[size_t(from)];
   const Object& speaker = m_objects[size_t(speakerSlot.object)];
@@ -1445,11 +1507,20 @@ void Sandbox::chat(int from, double time, const QString& kind, int channel, cons
 
 void Sandbox::chatTo(int from, double time, const QString& target, int channel, const QString& text)
 {
+  if (m_settling)
+  {
+    m_heldChat.push_back(HeldChat{from, time, QString(), target, channel, text, true});
+    return;
+  }
   const Slot& speakerSlot = m_slots[size_t(from)];
   const Object& speaker = m_objects[size_t(speakerSlot.object)];
   for (Slot& slot : m_slots)
   {
-    if (slot.object == speakerSlot.object || m_objects[size_t(slot.object)].spec.key != target) continue;
+    // F2 of the Script Lab test report: every prim of an object shares the object's key in the sandbox, so
+    // llRegionSayTo to that key reaches the other prims of the speaker's object too (never the speaking prim);
+    // not yet compared with Second Life, where each prim has its own key
+    if (m_objects[size_t(slot.object)].spec.key != target) continue;
+    if (slot.object == speakerSlot.object && slot.link == speakerSlot.link) continue;
     slot.interp->syncTo(time);
     slot.interp->receive(channel, speaker.name, speaker.spec.key, text, speakerSlot.interp->id());
   }
@@ -1531,7 +1602,12 @@ void Sandbox::dialog(int from, double time, const QString& avatar, const QString
     for (const QString& b : buttons) list.append(b);
   o.dialog = QJsonObject{{"t", std::round(time * 1000.0) / 1000.0}, {"object", o.spec.name}, {"to", avatar},
                          {"message", World::clip(message)}, {"buttons", list}, {"channel", channel}};
-  if (textBox) o.dialog["text_box"] = true;
+  if (textBox)
+  {
+    o.dialog["text_box"] = true;
+    o.textBox = o.dialog;
+    m_lastTextBoxObject = m_slots[size_t(from)].object;
+  }
   m_lastDialog = o.dialog;
 }
 
@@ -1707,6 +1783,7 @@ bool Sandbox::applyLoads()
       slot.interp.reset();
       slot.script = load.script;
       slot.interp.reset(new Interpreter(*slot.script, *slot.world, o.limits));
+      slot.interp->setRandomSeed(randomSeed(at));
       slot.world->attach(slot.interp.get());
     }
     else
@@ -1729,6 +1806,7 @@ bool Sandbox::applyLoads()
       added.world.reset(new ObjectWorld(*this, at, m_rlv));
       added.world->forwardLog(&m_log, m_tag ? o.spec.name : QString(), o.tagScripts ? load.name : QString());
       added.interp.reset(new Interpreter(*added.script, *added.world, o.limits));
+      added.interp->setRandomSeed(randomSeed(at));
       added.world->attach(added.interp.get());
       o.inventory.remove(load.name);   // an item of that name (a script without code) is replaced
       InventoryItem script;

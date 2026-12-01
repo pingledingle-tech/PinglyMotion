@@ -249,23 +249,17 @@ class Mare(unittest.TestCase):
         self.page = read(bm.target_path(bm.MARE))
 
     def test_same_letters_as_the_landing_page(self):
-        # the landing page (docs/index.html) has these mare texts; the manual makes the same letters
+        # the front page's optional mare button (docs/index.html) makes the same letters and keeps the same words readable
         landing = read(os.path.join(DOCS, "index.html"))
-        for plain, english in (("Download the early preview", True), ("What it does.", True), ("Release notes and all files", True),
-                               ("Skip to content", True), ("Try the clickable mockup", True)):
-            mare = re.sub(r"<[^>]+>", "", bm.mare_text(plain, english))
-            self.assertIn(mare, re.sub(r"<[^>]+>", "", landing), plain)
-
-    def test_other_languages_use_the_same_letters_too(self):
-        landing = read(os.path.join(DOCS, "index.html"))
-        stripped = re.sub(r"<[^>]+>", "", landing)
-        for plain in ("Gå til innholdet", "Przejdź do treści", "Zum Inhalt springen", "Naar de inhoud"):
-            self.assertIn(re.sub(r"<[^>]+>", "", bm.mare_text(plain, False)), stripped, plain)
+        m = re.search(r'A="([a-z]{26})",B=Array\.from\("([^"]+)"\)', landing)
+        self.assertIsNotNone(m)
+        self.assertEqual(dict(zip(m.group(1), m.group(2))), bm.MARE_LETTERS)
+        self.assertEqual(re.sub(r"<[^>]+>", "", bm.mare_text("Gå til innholdet", False)), "ᶢᵄ ᶵᶦᶪ ᶦᶯᶯʱᵓᶪᶞᵋᶵ")
 
     def test_readable_words_are_the_landing_page_words(self):
         landing = read(os.path.join(DOCS, "index.html"))
-        used = {w.lower() for w in re.findall(r'<span class="aud">(.*?)</span>', landing)}
-        self.assertTrue(used <= bm.MARE_READABLE, used - bm.MARE_READABLE)
+        used = set(re.findall(r"(\w+):1", re.search(r"var READ=\{([^}]*)\}", landing).group(1)))
+        self.assertEqual(used, bm.MARE_READABLE)
         self.assertIn('<span class="aud">to</span>', bm.mare_text("how to start"))
         self.assertNotIn('class="aud"', bm.mare_text("hello world"))
 
@@ -325,9 +319,10 @@ class Builder(unittest.TestCase):
         self.assertIn("&amp;", out)
 
     def test_language_names(self):
-        self.assertEqual(bm.LANGS, ["en", "no", "de", "pl", "nl"])  # the five site languages, as the homepage has them
-        home = read(os.path.join(DOCS, "home.html"))
-        self.assertEqual(re.findall(r'<article id="(\w+)"', home), bm.LANGS)
+        # the manual's languages: every language of the download page except Japanese (no Japanese manual yet)
+        self.assertEqual(bm.LANGS, ["en", "no", "de", "pl", "nl"])
+        download = read(os.path.join(DOCS, "download.html"))
+        self.assertEqual(re.findall(r'<article id="(\w+)"', download), bm.LANGS + ["ja"])
 
     def test_file_names(self):
         self.assertEqual(bm.html_name("en"), "manual.html")

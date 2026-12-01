@@ -52,3 +52,11 @@ Scriptet er kjørt i PinglyMotions Script Lab (en sandkasse, ikke Second Life): 
 Derfor må du kjøre den i Second Life. Svarene dine er det som mangler.
 
 Scriptet er skrevet for PinglyMotion og er GPL versjon 2 eller senere, som resten av prosjektet.
+
+# Test av kommandoer i Kokua (WP-08)
+
+Mål: finne ut hvilke av 25 RLV-kommandoer Kokua virkelig kjenner. Scriptet `kokua_commands_test.lsl` spør viewer om fem spørsmål og skriver `RESULTAT`-linjer i lokal chat. Tar 1 minutt.
+
+1. Lag en boks, lag et nytt script i den og lim inn hele `kokua_commands_test.lsl`. Lagre.
+2. Ta boksen på som HUD (eller la den ligge) og trykk på den.
+3. Kopier alle `RESULTAT`-linjer til jobb-chatten. «No answer» betyr at viewer ikke kjenner kommandoen.

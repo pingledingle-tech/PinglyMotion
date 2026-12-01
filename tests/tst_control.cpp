@@ -18,6 +18,10 @@
 #include <QEventLoop>
 #include <QJsonDocument>
 #include <QTcpSocket>
+#include <QNetworkInterface>
+#include <QSet>
+#include <QDirIterator>
+#include <QHostAddress>
 #include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QSettings>
@@ -49,6 +53,8 @@
 #include "constants.h"
 #include "camera.h"
 #include "controlapi.h"
+#include "scriptlab/lsl/expect.h"
+#include "applog.h"
 #include "aiassistant.h"
 #include "controlindicator.h"
 #include "controlserver.h"
@@ -203,6 +209,7 @@ class ControlTest : public QObject
     void saveWritesBvh();
     void saveFailureIsReported();
     void filesStayInWorkFolder();
+    void stateHidesTheHomeFolder();
     void saveFileMakesNewNamesFirst();
     void unusualNamesAreRefusedByText();
     void openFileAcceptsDingle();
@@ -299,6 +306,8 @@ class ControlTest : public QObject
     void serverClosesConnectionsWithoutKeyQuickly();
     void serverRefusesLargeHeaders();
     void serverListensOnLoopbackOnly();
+    void serverIsNotReachableOnOtherAddresses();
+    void everyStartMakesANewKeyAndStopRemovesIt();
     void connectionFileHasAddressAndKey();
     void connectionFileReplacesStaleFile();
     void connectionFileFailureStopsTheServer();
@@ -317,6 +326,11 @@ class ControlTest : public QObject
     void scriptLabLiveCommands();
     void aiReadFolders();
     void saveScript();
+    void lslRunFiles();
+    void smallerRunAnswers();
+    void expectInRunAndWatch();
+    // last on purpose: it watches a folder, and a watched folder on Windows can hold a file for a moment
+    void labWatchWritesNothing();
 
   private:
     QJsonObject run(const char* text) { return m_api->execute(json(text)); }
@@ -844,6 +858,17 @@ void ControlTest::saveFailureIsReported()
 
 // issue #8: remote control may only read and write inside the work folder,
 // and never replaces a file other than the open one
+// the state answer never holds the user's home folder (and with it the account name)
+void ControlTest::stateHidesTheHomeFolder()
+{
+  const QString work = QDir::homePath() + "/PinglyMotion-state-test";
+  m_api->setWorkFolder(work);
+  const QString folder = run(R"({"command":"state"})")["folder"].toString();
+  QCOMPARE(folder, QDir::toNativeSeparators(QStringLiteral("<home>/PinglyMotion-state-test")));
+  QVERIFY(!folder.contains(QDir::homePath(), Qt::CaseInsensitive));
+  QVERIFY(!folder.contains(QDir::toNativeSeparators(QDir::homePath()), Qt::CaseInsensitive));
+}
+
 void ControlTest::filesStayInWorkFolder()
 {
   QTemporaryDir root;
@@ -856,7 +881,7 @@ void ControlTest::filesStayInWorkFolder()
   QJsonObject answer = run(R"({"command":"save_file","path":"pose.bvh"})");
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   QVERIFY(QFileInfo(work + "/pose.bvh").isFile());
-  QCOMPARE(run(R"({"command":"state"})")["folder"].toString(), QDir::toNativeSeparators(work));
+  QCOMPARE(run(R"({"command":"state"})")["folder"].toString(), AppLog::scrubPersonalData(QDir::toNativeSeparators(work), QDir::homePath()));
 
   // saving again to the open file is fine
   QVERIFY(run(R"({"command":"save_file"})")["ok"].toBool());
@@ -1487,6 +1512,16 @@ void ControlTest::serverRefusesWebPages()
 {
   // a web page in a browser always sends Origin; even with the right key it is refused
   QCOMPARE(statusOf(post(R"({"command":"state"})", "Origin: https://example.com\r\n")), 403);
+  // simple requests (an image, a link, a form) may come without Origin, but browsers
+  // add Sec-Fetch-* headers to them; each one alone is refused, any spelling
+  QCOMPARE(statusOf(post(R"({"command":"state"})", "Sec-Fetch-Site: cross-site\r\n")), 403);
+  QCOMPARE(statusOf(post(R"({"command":"state"})", "Sec-Fetch-Mode: no-cors\r\n")), 403);
+  QCOMPARE(statusOf(post(R"({"command":"state"})", "sec-fetch-dest: image\r\n")), 403);
+  // also before the key: the hello answer is not given to a web page
+  const QByteArray hostLine = "Host: 127.0.0.1:" + QByteArray::number(m_server->port()) + "\r\n";
+  QCOMPARE(statusOf(exchange("GET /api/hello?nonce=" + QByteArray(32, 'a') + " HTTP/1.1\r\n" + hostLine + "Sec-Fetch-Site: same-site\r\n\r\n")), 403);
+  // a normal client without these headers still works
+  QCOMPARE(statusOf(post(R"({"command":"state"})")), 200);
 }
 
 void ControlTest::serverRefusesWrongHost()
@@ -1718,6 +1753,60 @@ void ControlTest::serverListensOnLoopbackOnly()
   QTcpSocket probe;
   QVERIFY(m_server->token().length() >= 64);
   QVERIFY(m_server->running());
+}
+
+static QJsonObject readJson(const QString& path);
+
+// the socket itself is bound to 127.0.0.1: no other address of this PC (a network card, IPv6)
+// reaches it, only the loopback address does
+void ControlTest::serverIsNotReachableOnOtherAddresses()
+{
+  const quint16 port = m_server->port();
+  {
+    QTcpSocket loopback;
+    loopback.connectToHost(QHostAddress(QHostAddress::LocalHost), port);
+    QVERIFY(loopback.waitForConnected(3000));
+  }
+  {
+    QTcpSocket ipv6;
+    ipv6.connectToHost(QHostAddress(QHostAddress::LocalHostIPv6), port);
+    QVERIFY(!ipv6.waitForConnected(1500));
+  }
+  int others = 0;
+  for (const QHostAddress& address : QNetworkInterface::allAddresses())
+  {
+    if (address.isLoopback() || address.protocol() != QAbstractSocket::IPv4Protocol) continue;
+    ++others;
+    QTcpSocket socket;
+    socket.connectToHost(address, port);
+    QVERIFY2(!socket.waitForConnected(1500), qPrintable("reachable on " + address.toString()));
+  }
+  if (others == 0) qInfo("this machine has only the loopback address: only IPv6 and loopback were tried");
+}
+
+// a new secret key every time it is turned on; turning it off stops the server and deletes the key file
+void ControlTest::everyStartMakesANewKeyAndStopRemovesIt()
+{
+  QStringList keys;
+  for (int round = 0; round < 3; ++round)
+  {
+    m_server->stop();
+    QVERIFY(m_server->start(0).ok());
+    keys << m_server->token();
+    QCOMPARE(readJson(m_controlFile)["token"].toString(), m_server->token());
+  }
+  QCOMPARE(QSet<QString>(keys.begin(), keys.end()).size(), 3);
+  for (const QString& key : keys) QVERIFY(key.length() >= 64);
+
+  // what the "off" button does (PinglyMotionWindow::setRemoteControl(false))
+  const quint16 port = m_server->port();
+  m_server->removeConnectionFile();
+  m_server->stop();
+  QVERIFY(!m_server->running());
+  QVERIFY(!QFile::exists(m_controlFile));
+  QTcpSocket socket;
+  socket.connectToHost(QHostAddress(QHostAddress::LocalHost), port);
+  QVERIFY(!socket.waitForConnected(1500));
 }
 
 static QJsonObject readJson(const QString& path)
@@ -3934,18 +4023,29 @@ void ControlTest::aiReadFolders()
   // scripts somewhere else: the clear answer, and nothing is watched there
   answer = watch(other.path());
   QCOMPARE(answer["ok"].toBool(), false);
-  QCOMPARE(answer["error"].toString(), refused);
+  QVERIFY2(answer["error"].toString().startsWith(refused), qPrintable(answer["error"].toString()));
   QCOMPARE(m_api->lab().folder(), QFileInfo(work.filePath("scripts/hud")).canonicalFilePath());
-  QCOMPARE(watch(other.filePath("mine"))["error"].toString(), refused);
+  // F8 of the Script Lab test report: the answer also shows the path compared, how, and how many folders are on the
+  // list (never the folders themselves: no command reads the list)
+  QCOMPARE(answer["error"].toString(), refused + " Compared: \"" + QDir::cleanPath(other.path()) + "\" with the 1 folder on the list " +
+           "(the PinglyMotion folder and the ones the user added; \\ read as /, \"..\" resolved, links followed, " +
+#ifdef Q_OS_WIN
+           "letter case ignored" +
+#else
+           "letter case counts" +
+#endif
+           QString("). A folder added in the AI Assistant window counts at once; while that window is open, commands such as lab_watch get the answer that a dialog is open."));
+  QVERIFY(!answer["error"].toString().contains(QDir::cleanPath(work.path())));
+  QVERIFY2(watch(other.filePath("mine"))["error"].toString().startsWith(refused), qPrintable(watch(other.filePath("mine"))["error"].toString()));
   // ".." out of the folder, and a folder whose name only starts the same
-  QCOMPARE(watch(work.path() + "/scripts/../../" + QFileInfo(other.path()).fileName())["error"].toString(), refused);
+  QVERIFY2(watch(work.path() + "/scripts/../../" + QFileInfo(other.path()).fileName())["error"].toString().startsWith(refused), qPrintable(watch(work.path() + "/scripts/../../" + QFileInfo(other.path()).fileName())["error"].toString()));
   QVERIFY(QDir().mkpath(work.path() + "-more"));
-  QCOMPARE(watch(work.path() + "-more")["error"].toString(), refused);
+  QVERIFY2(watch(work.path() + "-more")["error"].toString().startsWith(refused), qPrintable(watch(work.path() + "-more")["error"].toString()));
   QDir(work.path() + "-more").removeRecursively();
 #ifndef Q_OS_WIN
   // a link inside the allowed folder that leads out of it
   QVERIFY(QFile::link(other.path(), work.filePath("out")));
-  QCOMPARE(watch(work.filePath("out"))["error"].toString(), refused);
+  QVERIFY2(watch(work.filePath("out"))["error"].toString().startsWith(refused), qPrintable(watch(work.filePath("out"))["error"].toString()));
 #endif
 
   // the AI cannot change the list: no command for it, unknown options and commands are refused
@@ -3959,7 +4059,7 @@ void ControlTest::aiReadFolders()
   for (const char* name : {"add_folder", "allow_folder", "set_read_folders", "settings", "set_setting"})
     QVERIFY(!m_api->execute(QJsonObject{{"command", name}, {"path", other.path()}, {"folders", QJsonArray{other.path()}}})["ok"].toBool());
   QCOMPARE(m_api->aiReadFolders(), QStringList());
-  QCOMPARE(watch(other.path())["error"].toString(), refused);
+  QVERIFY2(watch(other.path())["error"].toString().startsWith(refused), qPrintable(watch(other.path())["error"].toString()));
 
   // the user added the folder in the window: now it can be read, with its subfolders
   m_api->setAiReadFolders({other.path()});
@@ -3967,7 +4067,7 @@ void ControlTest::aiReadFolders()
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   // and taken off again
   m_api->setAiReadFolders({});
-  QCOMPARE(watch(other.path())["error"].toString(), refused);
+  QVERIFY2(watch(other.path())["error"].toString().startsWith(refused), qPrintable(watch(other.path())["error"].toString()));
   // relative and network paths keep their own answers
   QCOMPARE(watch("relative/folder")["error"].toString(), QString("lab_watch: Give the whole path of the folder, not a relative one."));
   QCOMPARE(watch("//host/share")["error"].toString(), QString("lab_watch: Network folders cannot be watched. Use a folder on this computer."));
@@ -4132,6 +4232,228 @@ void ControlTest::saveScript()
 
 // Script Lab Live (issue 292): lab_watch, lab_result and lab_unwatch on a temporary folder;
 // the folder is only read and the animation never changes
+// every file and folder under a path as "relative path|size|SHA-1|modified|permissions", sorted
+static QStringList folderSnapshot(const QString& root)
+{
+  QStringList lines;
+  QDirIterator it(root, QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System, QDirIterator::Subdirectories);
+  while (it.hasNext())
+  {
+    it.next();
+    const QFileInfo info = it.fileInfo();
+    QByteArray hash;
+    if (info.isFile())
+    {
+      QFile file(info.filePath());
+      if (file.open(QIODevice::ReadOnly)) hash = QCryptographicHash::hash(file.readAll(), QCryptographicHash::Sha1).toHex();
+    }
+    lines << QDir(root).relativeFilePath(info.filePath()) + "|" + QString::number(info.size()) + "|" + QString::fromLatin1(hash) + "|"
+             + QString::number(info.lastModified().toMSecsSinceEpoch()) + "|" + QString::number(int(info.permissions()));
+  }
+  lines.sort();
+  return lines;
+}
+
+// the Script Lab watch only reads: after watching, rescanning, running and reading the result,
+// the folder holds the same files, byte for byte, with the same times (no file made, changed or removed)
+// F3 of the Script Lab test report: lsl_run reads "file" from the folders lab_watch may read, so a world of
+// several objects is built from the files on disk instead of pasted text
+void ControlTest::lslRunFiles()
+{
+  QTemporaryDir work, other;
+  QVERIFY(work.isValid() && other.isValid());
+  const auto stopWatching = qScopeGuard([this] { m_api->lab().unwatch(); });
+  m_api->setWorkFolder(work.path());
+  m_api->setAiReadFolders({});
+  auto write = [](const QString& path, const QByteArray& text)
+  {
+    QDir().mkpath(QFileInfo(path).path());
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(text);
+  };
+  write(work.filePath("hud/Hud.lsl"), "default { state_entry() { llListen(5, \"\", NULL_KEY, \"\"); llRegionSay(5, \"ping\"); }\n"
+                                      "  listen(integer c, string n, key id, string m) { llOwnerSay(\"hud heard \" + m); } }\n");
+  write(work.filePath("server/Server.lsl"), "default { state_entry() { llListen(5, \"\", NULL_KEY, \"\"); }\n"
+                                            "  listen(integer c, string n, key id, string m) { llOwnerSay(\"server heard \" + m); llRegionSayTo(id, 5, \"pong\"); } }\n");
+  write(other.filePath("Other.lsl"), "default { state_entry() { llOwnerSay(\"other\"); } }\n");
+  auto runWith = [this](const QJsonObject& extra)
+  {
+    QJsonObject request{{"command", "lsl_run"}, {"seconds", 2}};
+    for (auto it = extra.begin(); it != extra.end(); ++it) request[it.key()] = it.value();
+    return m_api->execute(request);
+  };
+  auto said = [](const QJsonObject& answer)
+  {
+    QStringList out;
+    for (const QJsonValue& v : answer["log"].toArray())
+      if (v.toObject()["type"].toString() == "owner_say") out << v.toObject()["object"].toString() + ": " + v.toObject()["text"].toString();
+    return out;
+  };
+
+  // whole paths; the object's name defaults to the file name; the server starts first so it hears the ping
+  QJsonObject answer = runWith(QJsonObject{{"objects", QJsonArray{QJsonObject{{"file", work.filePath("server/Server.lsl")}},
+                                                                  QJsonObject{{"name", "HUD"}, {"file", work.filePath("hud/Hud.lsl")}}}}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(said(answer), QStringList({"Server: server heard ping", "HUD: hud heard pong"}));
+  // relative to the watched folder, also in scripts[]
+  QVERIFY2(m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", work.path()}})["ok"].toBool(), "lab_watch");
+  answer = runWith(QJsonObject{{"objects", QJsonArray{QJsonObject{{"name", "Server"}, {"scripts", QJsonArray{QJsonObject{{"file", "server/Server.lsl"}, {"link", 1}}}}},
+                                                     QJsonObject{{"name", "HUD"}, {"file", "hud/Hud.lsl"}}}}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(said(answer), QStringList({"Server: server heard ping", "HUD: hud heard pong"}));
+  // the top level takes file too
+  answer = runWith(QJsonObject{{"file", "server/Server.lsl"}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+
+  // refused: a folder not on the list, ".." out of it, not .lsl, both file and source, a missing file
+  const QString refused = ControlApi::notAllowedMessage();
+  answer = runWith(QJsonObject{{"objects", QJsonArray{QJsonObject{{"file", other.filePath("Other.lsl")}}}}});
+  QCOMPARE(answer["ok"].toBool(), false);
+  QVERIFY2(answer["error"].toString().startsWith("lsl_run: objects 1: " + other.filePath("Other.lsl") + ": " + refused), qPrintable(answer["error"].toString()));
+  QVERIFY(runWith(QJsonObject{{"file", "../" + QFileInfo(other.path()).fileName() + "/Other.lsl"}})["error"].toString().contains(refused));
+  QCOMPARE(runWith(QJsonObject{{"file", "server/Server.txt"}})["error"].toString(), QString("lsl_run: server/Server.txt: only .lsl files can be read."));
+  QCOMPARE(runWith(QJsonObject{{"file", "hud/Hud.lsl"}, {"source", "default{}"}})["error"].toString(), QString("lsl_run: give either \"file\" or \"source\", not both."));
+  QCOMPARE(runWith(QJsonObject{{"file", "hud/None.lsl"}})["error"].toString(), QString("lsl_run: hud/None.lsl: there is no such file, or it cannot be read."));
+  // the user added the other folder: now it can be read
+  m_api->setAiReadFolders({other.path()});
+  answer = runWith(QJsonObject{{"file", other.filePath("Other.lsl")}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  m_api->setAiReadFolders({});
+  // without a watched folder a relative path has nothing to be relative to
+  m_api->lab().unwatch();
+  QCOMPARE(runWith(QJsonObject{{"file", "hud/Hud.lsl"}})["error"].toString(),
+           QString("lsl_run: hud/Hud.lsl: a relative path needs a watched folder (lab_watch). Give the whole path instead."));
+}
+
+// F6 of the Script Lab test report: rlv and log_types make the run answers small enough to read
+void ControlTest::smallerRunAnswers()
+{
+  const QString source = "default { state_entry() { llListen(1, \"\", NULL_KEY, \"\"); llOwnerSay(\"hello\"); llSetTimerEvent(1); }\n"
+                         "  timer() { llSetTimerEvent(0); llOwnerSay(\"tick\"); } }";
+  auto runWith = [this, &source](const QJsonObject& extra)
+  {
+    QJsonObject request{{"command", "lsl_run"}, {"seconds", 2}, {"source", source}};
+    for (auto it = extra.begin(); it != extra.end(); ++it) request[it.key()] = it.value();
+    return m_api->execute(request);
+  };
+  // the default stays the same: the whole rlv block and every log entry
+  QJsonObject whole = runWith(QJsonObject());
+  QVERIFY2(whole["ok"].toBool(), qPrintable(whole["error"].toString()));
+  QVERIFY(whole["rlv"].toObject().contains("state"));
+  QVERIFY(!whole.contains("log_left_out"));
+  // rlv false, and "used" without any RLV line
+  QVERIFY(!runWith(QJsonObject{{"rlv", false}}).contains("rlv"));
+  QVERIFY(!runWith(QJsonObject{{"rlv", "used"}}).contains("rlv"));
+  QVERIFY(runWith(QJsonObject{{"rlv", true}})["rlv"].toObject().contains("state"));
+  // "used" keeps it when a script sent an RLV line
+  QJsonObject request{{"command", "lsl_run"}, {"seconds", 1}, {"rlv", "used"}, {"source", "default { state_entry() { llOwnerSay(\"@detach=n\"); } }"}};
+  QVERIFY(m_api->execute(request)["rlv"].toObject().contains("state"));
+  // log_types: only those entries, and how many were left out
+  QJsonObject small = runWith(QJsonObject{{"log_types", QJsonArray{"owner_say"}}, {"rlv", false}});
+  QVERIFY2(small["ok"].toBool(), qPrintable(small["error"].toString()));
+  QCOMPARE(small["log"].toArray().size(), 2);
+  for (const QJsonValue& e : small["log"].toArray()) QCOMPARE(e.toObject()["type"].toString(), QString("owner_say"));
+  QCOMPARE(small["log_left_out"].toInt(), whole["log"].toArray().size() - 2);
+  QVERIFY(QJsonDocument(small).toJson(QJsonDocument::Compact).size() * 4 < QJsonDocument(whole).toJson(QJsonDocument::Compact).size());
+  // lsl_event takes them too
+  QJsonObject event = m_api->execute(QJsonObject{{"command", "lsl_event"}, {"type", "chat"}, {"channel", 1}, {"text", "x"}, {"seconds", 1},
+                                                  {"rlv", false}, {"log_types", QJsonArray{"listen"}}});
+  QVERIFY2(event["ok"].toBool(), qPrintable(event["error"].toString()));
+  QVERIFY(!event.contains("rlv"));
+  for (const QJsonValue& e : event["log"].toArray()) QCOMPARE(e.toObject()["type"].toString(), QString("listen"));
+  // wrong values are refused with a clear answer
+  QCOMPARE(runWith(QJsonObject{{"rlv", "some"}})["error"].toString(),
+           QString("lsl_run: \"rlv\" must be true (the whole rlv block, the default), false (left out) or \"used\" (only when a script sent an RLV line or something is held)."));
+  QVERIFY(runWith(QJsonObject{{"log_types", QJsonArray()}})["error"].toString().startsWith("lsl_run: \"log_types\" must be a list of 1 to 64"));
+  QVERIFY(runWith(QJsonObject{{"log_types", QJsonArray{1}}})["error"].toString().startsWith("lsl_run: \"log_types\" must hold"));
+  // lab_result takes them: the run answers inside it are filtered
+  QJsonObject result = m_api->execute(QJsonObject{{"command", "lab_result"}, {"rlv", false}, {"log_types", QJsonArray{"owner_say"}}});
+  QVERIFY2(result["ok"].toBool(), qPrintable(result["error"].toString()));
+}
+
+// F9 of the Script Lab test report: lsl_run and lab_watch check expectations, as pinglyscript's test files do
+void ControlTest::expectInRunAndWatch()
+{
+  const QString source = "default { state_entry() { llOwnerSay(\"Ready\"); llDialog(llGetOwner(), \"Menu\", [\"Lock\", \"Unlock\"], -9); } }";
+  QJsonObject answer = m_api->execute(QJsonObject{{"command", "lsl_run"}, {"seconds", 1}, {"source", source},
+      {"expect", QJsonArray{QJsonObject{{"said", "ready"}}, QJsonObject{{"dialog_buttons", QJsonArray{"Lock", "Unlock"}}}, QJsonObject{{"said", "Locked"}}}}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["expects_total"].toInt(), 3);
+  QCOMPARE(answer["expects_passed"].toInt(), 2);
+  const QJsonArray results = answer["expects"].toArray();
+  QVERIFY(results[0].toObject()["ok"].toBool());
+  QVERIFY(results[1].toObject()["ok"].toBool());
+  QCOMPARE(results[2].toObject()["ok"].toBool(), false);
+  QCOMPARE(results[2].toObject()["why"].toString(), QString("no chat line containing \"Locked\""));
+  // checked before log_types makes the answer smaller
+  answer = m_api->execute(QJsonObject{{"command", "lsl_run"}, {"seconds", 1}, {"source", source}, {"log_types", QJsonArray{"error"}},
+                                       {"expect", QJsonArray{QJsonObject{{"said", "Ready"}}}}});
+  QCOMPARE(answer["expects_passed"].toInt(), 1);
+  QCOMPARE(answer["log"].toArray().size(), 0);
+  // a wrong expectation is refused before the run
+  QCOMPARE(m_api->execute(QJsonObject{{"command", "lsl_run"}, {"source", source}, {"expect", QJsonArray{QJsonObject{{"sayd", "x"}}}}})["error"].toString(),
+           "lsl_run: expect 1: unknown key \"sayd\". Keys: " + lsl::Expect::keys().join(", ") + ".");
+  QVERIFY(!m_api->execute(QJsonObject{{"command", "lsl_run"}, {"source", source}, {"expect", "said"}})["ok"].toBool());
+
+  // lab_watch keeps them and checks every lab_watch and lab_result answer
+  QTemporaryDir work;
+  QVERIFY(work.isValid());
+  const auto stopWatching = qScopeGuard([this] { m_api->lab().unwatch(); });
+  m_api->setWorkFolder(work.path());
+  {
+    QFile f(work.filePath("Menu.lsl"));
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(source.toUtf8());
+  }
+  answer = m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", work.path()}, {"seconds", 1},
+                                       {"expect", QJsonArray{QJsonObject{{"said", "Ready"}}, QJsonObject{{"no_errors", true}}}}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["expects_passed"].toInt(), 2);
+  answer = m_api->execute(QJsonObject{{"command", "lab_result"}});
+  QCOMPARE(answer["expects_total"].toInt(), 2);
+  QCOMPARE(answer["expects_passed"].toInt(), 2);
+  // lab_watch without expect, and lab_unwatch, clear them
+  m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", work.path()}});
+  QVERIFY(!m_api->execute(QJsonObject{{"command", "lab_result"}}).contains("expects"));
+  QVERIFY(m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", work.path()}, {"expect", QJsonArray{QJsonObject{{"nope", 1}}}}})["error"].toString()
+            .startsWith("lab_watch: expect 1: unknown key \"nope\"."));
+}
+
+void ControlTest::labWatchWritesNothing()
+{
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  const auto stopWatching = qScopeGuard([this] { m_api->lab().unwatch(); });
+  m_api->setAiReadFolders({QDir::tempPath()});
+  QVERIFY(QDir(dir.path()).mkpath("notecards/sub"));
+  const QList<QPair<QString, QByteArray>> files = {
+    {"collar.lsl", "default { state_entry() { llOwnerSay(\"hi\"); } }"},
+    {"broken.lsl", "default { state_entry() { llOwnerSay(1); } }"},
+    {"notecards/config.txt", "name=test\n"},
+    {".hidden.lsl", "default { state_entry() { } }"},
+  };
+  for (const auto& entry : files)
+  {
+    QFile file(dir.filePath(entry.first));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(entry.second);
+  }
+  const QStringList before = folderSnapshot(dir.path());
+  QCOMPARE(before.size(), 6);   // 4 files, 2 folders
+
+  QJsonObject answer = m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", dir.path()}, {"seconds", 1}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  m_api->lab().rescan();
+  QTRY_VERIFY_WITH_TIMEOUT(run(R"({"command":"lab_result"})")["runs"].toInt() >= 1, 10000);
+  m_api->execute(QJsonObject{{"command", "lab_result"}, {"file", "broken.lsl"}});
+  m_api->execute(QJsonObject{{"command", "lab_result"}, {"file", "collar.lsl"}});
+  m_api->lab().rescan();
+  QVERIFY(run(R"({"command":"lab_unwatch"})")["ok"].toBool());
+
+  QCOMPARE(folderSnapshot(dir.path()), before);
+}
+
 void ControlTest::scriptLabLiveCommands()
 {
   const int frames = m_animation->getNumberOfFrames();
@@ -4153,7 +4475,7 @@ void ControlTest::scriptLabLiveCommands()
   QCOMPARE(run(R"({"command":"lab_watch","path":"relative/folder"})")["error"].toString(),
            QString("lab_watch: Give the whole path of the folder, not a relative one."));
   QCOMPARE(run(R"({"command":"lab_watch","path":"/x","fast":true})")["error"].toString(),
-           QString("lab_watch: unknown option \"fast\". Options: path, seconds, inputs, keep_rlv, linkset, script_memory, avatars, transfers, order, seed, permissions, replies, relay."));
+           QString("lab_watch: unknown option \"fast\". Options: path, seconds, inputs, keep_rlv, linkset, script_memory, avatars, transfers, order, seed, permissions, replies, relay, startup."));
   QCOMPARE(m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", dir.path()}, {"permissions", QJsonObject()}})["error"].toString(),
            QString("lab_watch: \"permissions\" must be a list of the owner's answers to llRequestPermissions, each {\"result\", \"delay\"}."));
   QCOMPARE(m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", dir.path()}, {"seconds", 5000}})["error"].toString(),
@@ -4421,6 +4743,7 @@ void ControlTest::serverRefusesChangesWhileADialogIsOpen()
   bool sawDialog = false;
   QByteArray pose, open, fresh, state;
   QDialog dialog;
+  dialog.setWindowTitle("Settings test");
   QTimer::singleShot(0, &dialog, [&]()
   {
     sawDialog = ControlServer::dialogOpen();
@@ -4442,6 +4765,9 @@ void ControlTest::serverRefusesChangesWhileADialogIsOpen()
   QCOMPARE(busy["busy"].toString(), QString("dialog"));
   QCOMPARE(busy["retry_after"].toInt(), 2);
   QVERIFY(busy["error"].toString().startsWith("A dialog is open in PinglyMotion. Close it and try again."));
+  // F8: the answer names the open window
+  QCOMPARE(busy["open_dialog"].toString(), QString("Settings test"));
+  QVERIFY2(busy["error"].toString().endsWith(" The open window is \"Settings test\"."), qPrintable(busy["error"].toString()));
   QCOMPARE(statusOf(open), 503);
   QCOMPARE(statusOf(fresh), 503);
 

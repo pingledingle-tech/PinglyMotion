@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""tools/firestorm/compare_lsl_chat.py and tools/firestorm/lsl_questions.lsl (WP-08, part 5): the question script
+compiles and answers in the sandbox, the comparison tells SAME, DIFFERENT, ONLY-SL, ONLY-BOX, KNOWN and STALE
+apart, and refuses private-looking text.
+Usage: test_lslref.py <path of pinglyscript>
+Licensed under the GNU General Public License version 2 or later."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOOL = os.path.abspath(sys.argv[1])
+SCRIPT = os.path.join(ROOT, "tools", "firestorm", "lsl_questions.lsl")
+COMPARE = os.path.join(ROOT, "tools", "firestorm", "compare_lsl_chat.py")
+env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+problems = []
+
+
+def want(cond, text):
+    if not cond:
+        problems.append(text)
+
+
+def compare_full(chat_lines, *extra, name="chat.txt"):
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, name)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("\n".join(chat_lines) + "\n")
+        p = subprocess.run([sys.executable, COMPARE, path, "--pinglyscript", TOOL, *extra], capture_output=True, text=True, timeout=300, env=env)
+        saved = None
+        if "--save" in extra:
+            saved = open(extra[extra.index("--save") + 1], encoding="utf-8").read()
+    return p.returncode, p.stdout.replace("\r\n", "\n").splitlines(), saved
+
+
+def compare(chat_lines, *extra):
+    code, out, _ = compare_full(chat_lines, *extra)
+    return code, out
+
+
+# the script compiles without findings and answers in the sandbox
+p = subprocess.run([TOOL, "check", SCRIPT], capture_output=True, text=True, env=env)
+want(p.returncode == 0 and "0 errors, 0 warnings" in p.stdout, "lsl_questions.lsl must check clean:\n" + p.stdout)
+with tempfile.TemporaryDirectory() as tmp:
+    test = os.path.join(tmp, "touch.json")
+    json.dump({"seconds": 60, "inputs": [{"at": 1, "type": "touch"}]}, open(test, "w"))
+    p = subprocess.run([TOOL, "run", SCRIPT, "--test", test, "--json"], capture_output=True, text=True, env=env)
+log = json.loads(p.stdout)["answer"]["log"]
+said = [e["text"] for e in log if e.get("type") == "owner_say"]
+want("LSLREF|#|done" in said, "the question script must end with LSLREF|#|done in the sandbox")
+want(len([s for s in said if s.startswith("LSLREF|")]) >= 40, "the question script must ask at least 40 questions")
+want(all(len(s) <= 1024 for s in said if s.startswith("LSLREF|long_1022")), "long_1022 must fit")
+chat = ["[12:00]  Test box: " + s for s in said]
+
+# every answer the same: exit 0
+code, out = compare(chat)
+want(code == 0 and out[-1].startswith("RESULT: ") and " 0 DIFFERENT, 0 ONLY-SL, 0 ONLY-BOX, 0 KNOWN, 0 STALE" in out[-1], "all the same must pass (exit %d):\n%s" % (code, "\n".join(out)))
+want("SAME float_0.1 = 0.100000" in out, "float_0.1 must be listed as SAME:\n" + "\n".join(out))
+want(any(l.startswith("SAME long_1024 = received ") for l in out), "long answers are the length received:\n" + "\n".join(out))
+
+# a different answer, a missing one, an extra one
+edited = [l.replace("LSLREF|wait_dialog|0.000000", "LSLREF|wait_dialog|1.0") for l in chat if "LSLREF|md5|" not in l]
+edited.append("[12:01]  Test box: LSLREF|only_in_sl|42")
+code, out = compare(edited)
+want(code == 1, "a difference must fail, exit %d" % code)
+want("DIFFERENT wait_dialog: Second Life says '1.0', the sandbox says '0.000000'" in out, "DIFFERENT line:\n" + "\n".join(out))
+want(any(l.startswith("ONLY-BOX md5:") for l in out), "ONLY-BOX line:\n" + "\n".join(out))
+want("ONLY-SL only_in_sl: Second Life says '42', the sandbox gave no answer" in out, "ONLY-SL line:\n" + "\n".join(out))
+
+# the known list covers a difference, and a stale line fails
+with tempfile.TemporaryDirectory() as tmp:
+    known = os.path.join(tmp, "known.txt")
+    open(known, "w").write("# c\nwait_dialog deliberate the sandbox does not model forced delays\nmd5 unresolved not asked in the copy\nonly_in_sl unresolved test\n")
+    code, out = compare(edited, "--known", known)
+    want(code == 0, "known differences must pass, exit %d:\n%s" % (code, "\n".join(out)))
+    want(any(l.startswith("KNOWN wait_dialog (deliberate: the sandbox does not model forced delays)") for l in out), "KNOWN line:\n" + "\n".join(out))
+    code, out = compare(chat, "--known", known)
+    want(code == 1 and any(l.startswith("STALE wait_dialog") for l in out), "a stale known line must fail:\n" + "\n".join(out))
+    open(known, "w").write("wait_dialog maybe no good state\n")
+    code, out = compare(chat, "--known", known)
+    want(code == 1 and out[0].startswith("FAIL ") and "<fixed|deliberate|unresolved>" in out[0], "a bad known line must fail:\n" + "\n".join(out))
+
+    # --save writes a recorded file that can be compared again
+    saved = os.path.join(tmp, "rec.lslref")
+    code, out, text = compare_full(chat, "--save", saved, "--viewer", "Test viewer 1", "--date", "2026-11-30")
+    want(code == 0 and text and text.startswith("# Recorded answers of Second Life") and "# viewer: Test viewer 1\n# date: 2026-11-30\n# source: recorded\n" in text and "float_0.1|0.100000\n" in text, "save:\n" + str(text))
+    p = subprocess.run([sys.executable, COMPARE, saved, "--pinglyscript", TOOL], capture_output=True, text=True, timeout=300, env=env)
+    want(p.returncode == 0, "the saved file must compare as the same:\n" + p.stdout)
+
+# nothing private is written
+for bad in ("LSLREF|x|mail me at someone" + "@" + "example.org", "LSLREF|x|see https://example.org/page", "LSLREF|x|a2e76fcd-9360-4f6d-a924-000000000001"):
+    code, out = compare(chat + ["[12:02]  Test box: " + bad])
+    want(code == 1 and out[0].startswith("FAIL ") and "looks like an e-mail address, a web address or a key" in out[0], "private-looking text must be refused: %r\n%s" % (bad, "\n".join(out)))
+code, out = compare(["nothing here"])
+want(code == 1 and out[0] == "FAIL No LSLREF line in the input.", "an input without answers must fail:\n" + "\n".join(out))
+
+if problems:
+    print("\n\n".join(problems))
+    sys.exit(1)
+print("lslref: ok")

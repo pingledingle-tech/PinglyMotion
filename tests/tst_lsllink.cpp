@@ -36,6 +36,9 @@ class LslLinkTest : public QObject
     void queueOf64DropsTheRest();
     void stackHeapCollision();
     void primDoesNotHearItself();
+    void regionSayToOwnObjectReachesOtherPrims();
+    void scriptsGetTheirOwnRandomNumbers();
+    void settleStartupDeliversStateEntryChat();
     void endlessLoopBetweenScripts();
     void linksetDataStore();
     void linksetDataInScripts();
@@ -241,6 +244,62 @@ void LslLinkTest::primDoesNotHearItself()
   QVERIFY2(r["ok"].toBool(), qPrintable(r["error"].toString()));
   // the talker's own prim does not hear it; the other prim of the same object does
   QCOMPARE(lines(r["log"].toArray(), {"owner_say"}), QStringList({"0 other owner_say other heard hello from pair"}));
+}
+
+void LslLinkTest::regionSayToOwnObjectReachesOtherPrims()
+{
+  // F2 of the Script Lab test report: the prims share the object's key in the sandbox, so llRegionSayTo to the key
+  // the server prim heard as the sender reaches the other prims of the object, never the speaking prim
+  // (not yet compared with Second Life)
+  RlvState rlv;
+  const QString client = "default { state_entry() { llListen(-5, \"\", NULL_KEY, \"\"); llRegionSay(-5, \"WHO\"); }"
+                         " listen(integer c, string n, key id, string m) { if (m != \"WHO\") llOwnerSay(\"client heard \" + m); } }";
+  const QString server = "default { state_entry() { llListen(-5, \"\", NULL_KEY, \"\"); }"
+                         " listen(integer c, string n, key id, string m) { if (m == \"WHO\") llRegionSayTo(id, -5, \"HERE\"); else llOwnerSay(\"server heard \" + m); } }";
+  const QJsonObject o{{"name", "hud"}, {"prims", 2}, {"scripts", QJsonArray{script("Server", server, 2), script("Client", client, 1)}}};
+  const QJsonObject r = run({o}, 1, rlv);
+  QVERIFY2(r["ok"].toBool(), qPrintable(r["error"].toString()));
+  QCOMPARE(lines(r["log"].toArray(), {"owner_say"}), QStringList({"0 Client owner_say client heard HERE"}));
+}
+
+void LslLinkTest::scriptsGetTheirOwnRandomNumbers()
+{
+  // F5 of the Script Lab test report: two scripts of one object that pick a channel with llFrand get different
+  // channels; the first script keeps the numbers a single script always had, and a run gives the same numbers again
+  RlvState rlv;
+  const QString pick = "default { state_entry() { llOwnerSay((string)(-100000 - (integer)llFrand(900000000.0))); } }";
+  const QJsonObject o{{"name", "hud"}, {"scripts", QJsonArray{script("AdminCore", pick), script("AdminTypes", pick)}}};
+  const QJsonObject r = run({o}, 1, rlv);
+  QVERIFY2(r["ok"].toBool(), qPrintable(r["error"].toString()));
+  const QStringList said = lines(r["log"].toArray(), {"owner_say"});
+  QCOMPARE(said.size(), 2);
+  QVERIFY2(said[0].section(' ', 3) != said[1].section(' ', 3), qPrintable(said.join(" | ")));
+  const QJsonObject alone = run({QJsonObject{{"name", "hud"}, {"scripts", QJsonArray{script("AdminCore", pick)}}}}, 1, rlv);
+  QCOMPARE(lines(alone["log"].toArray(), {"owner_say"}).value(0), said[0]);
+  QCOMPARE(lines(run({o}, 1, rlv)["log"].toArray(), {"owner_say"}), said);
+}
+
+void LslLinkTest::settleStartupDeliversStateEntryChat()
+{
+  // F7 of the Script Lab test report: the HUD asks in its state_entry before the server's listen is open
+  RlvState rlv;
+  const QString hud = "default { state_entry() { llListen(-7, \"\", NULL_KEY, \"\"); llRegionSay(-7, \"WHO_SERVER\"); }"
+                      " listen(integer c, string n, key id, string m) { llOwnerSay(\"hud heard \" + m); } }";
+  const QString server = "default { state_entry() { llListen(-7, \"\", NULL_KEY, \"\"); }"
+                         " listen(integer c, string n, key id, string m) { if (m == \"WHO_SERVER\") llRegionSayTo(id, -7, \"SERVER_HERE\"); } }";
+  const QJsonArray objects{QJsonObject{{"name", "HUD"}, {"source", hud}}, QJsonObject{{"name", "Server"}, {"source", server}}};
+  // the default: lost, as the report saw it
+  QJsonObject r = Control::run(QJsonObject{{"command", "lsl_run"}, {"objects", objects}, {"seconds", 1}}, &rlv);
+  QVERIFY2(r["ok"].toBool(), qPrintable(r["error"].toString()));
+  QCOMPARE(lines(r["log"].toArray(), {"owner_say"}), QStringList());
+  // settle: every state_entry first, then the held chat
+  r = Control::run(QJsonObject{{"command", "lsl_run"}, {"objects", objects}, {"seconds", 1}, {"startup", "settle"}}, &rlv);
+  QVERIFY2(r["ok"].toBool(), qPrintable(r["error"].toString()));
+  QCOMPARE(lines(r["log"].toArray(), {"owner_say"}), QStringList({"0  owner_say hud heard SERVER_HERE"}));
+  QCOMPARE(lines(r["log"].toArray(), {"startup"}).size(), 1);
+  r = Control::run(QJsonObject{{"command", "lsl_run"}, {"objects", objects}, {"startup", "later"}}, &rlv);
+  QVERIFY(!r["ok"].toBool());
+  QVERIFY2(r["error"].toString().startsWith("\"startup\" must be \"ordered\""), qPrintable(r["error"].toString()));
 }
 
 void LslLinkTest::endlessLoopBetweenScripts()
@@ -452,14 +511,14 @@ void LslLinkTest::touchGoesToThePrim()
 void LslLinkTest::notSupportedYetIsClear()
 {
   // known to the checker (a warning), and the run stops there with "not supported yet"
-  const QString source = "default { state_entry() { llLinksetDataWriteProtected(\"a\", \"b\", \"pass\"); } }";
+  const QString source = "default { state_entry() { llNavigateTo(<1.0, 2.0, 3.0>, []); } }";
   const QJsonObject check = Control::check(QJsonObject{{"command", "lsl_check"}, {"source", source}});
   QCOMPARE(check["valid"].toBool(), true);
   QCOMPARE(check["warnings"].toArray().size(), 1);
   RlvState rlv;
   const QJsonObject r = run({QJsonObject{{"name", "p"}, {"scripts", QJsonArray{script("s", source)}}}}, 1, rlv);
   QCOMPARE(lines(r["log"].toArray(), {"unsupported"}),
-           QStringList({"0 s unsupported llLinksetDataWriteProtected is not supported yet in the Script Lab sandbox, so the script was stopped here."}));
+           QStringList({"0 s unsupported llNavigateTo is not supported yet in the Script Lab sandbox, so the script was stopped here."}));
   // the new events are raised now, so lsl_check does not warn about them
   const QJsonObject events = Control::check(QJsonObject{{"command", "lsl_check"}, {"source",
     "default { link_message(integer s, integer n, string m, key id) { } linkset_data(integer a, string n, string v) { } }"}});

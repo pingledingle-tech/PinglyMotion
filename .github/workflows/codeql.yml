@@ -1,5 +1,5 @@
 name: CodeQL
-# Pull requests: the program's C++ code, the Python tools and the workflows.
+# Pull requests: the program's C++ code, the Python tools, the JavaScript (the MCP bridge) and the workflows.
 # The nightly run and releases also analyse the C++ test code (the test
 # programs compile the same sources again, once per test program).
 on:
@@ -45,6 +45,9 @@ jobs:
             build-mode: none
           - language: actions
             build-mode: none
+          # the MCP bridge (tools/mcp/*.js) and the website script; needs no build
+          - language: javascript-typescript
+            build-mode: none
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,6 +76,7 @@ jobs:
             echo "$result"
             # C++: when the program may have changed; Python: when a .py file changed;
             # workflows: when a workflow or action file changed
+            # JavaScript: whenever something other than text changed (it is quick, nothing is built)
             case "$LANGUAGE" in cpp) key=code ;; python) key=python ;; actions) key=actions ;; *) key=analyze ;; esac
             value=$(echo "$result" | sed -n "s/^$key=//p")
             if [ "$value" = "false" ]; then echo "code=false" >> "$GITHUB_OUTPUT"; else echo "code=true" >> "$GITHUB_OUTPUT"; fi

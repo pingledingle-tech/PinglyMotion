@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""The command-line tool pinglyscript (docs/SCRIPT_CLI.md): exact answers and exit codes for check, run
+(with test files and expectations), rlv and scenario, on the small files in tests/pinglyscript/.
+Usage: test_pinglyscript.py <path of pinglyscript>
+Licensed under the GNU General Public License version 2 or later."""
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOOL = os.path.abspath(sys.argv[1])
+HERE = os.path.join(ROOT, "tests", "pinglyscript")
+env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+problems = []
+SIMULATION = "Simulation: a sandbox with a simulated clock, not Second Life. Test the final script in Second Life too."
+
+
+def run(*args, stdin=None, cwd=HERE):
+    p = subprocess.run([TOOL, *args], capture_output=True, text=True, timeout=120, env=env, cwd=cwd, input=stdin)
+    return p.returncode, p.stdout.replace("\r\n", "\n")
+
+
+def findings(out):
+    """the lines that are not the run's log (LOG, END, RLV held, the simulation note)"""
+    return [l for l in out.splitlines() if not l.startswith(("LOG ", "END ", "RLV held: ")) and l != SIMULATION]
+
+
+def expect(name, args, code, lines, stdin=None, cwd=HERE):
+    got_code, out = run(*args, stdin=stdin, cwd=cwd)
+    got = findings(out)
+    if got_code != code or got != lines:
+        problems.append("%s: exit %d (wanted %d)\n  got:\n    %s\n  wanted:\n    %s"
+                        % (name, got_code, code, "\n    ".join(got), "\n    ".join(lines)))
+    return out
+
+
+# ---- check ----
+expect("check", ["check", "hud.lsl", "bad.lsl"], 1, [
+    "hud.lsl:6:17: warning unused-local: The local variable unused is never used.",
+    "bad.lsl:6:21: error compile: Cannot set the integer x to a string.",
+    "bad.lsl:7:9: error compile: There is no function named llFoo.",
+    "RESULT check: FAIL (2 errors, 1 warning in 2 files) [syntax-checked]",
+])
+expect("check warnings pass", ["check", "hud.lsl"], 0, [
+    "hud.lsl:6:17: warning unused-local: The local variable unused is never used.",
+    "RESULT check: PASS (0 errors, 1 warning in 1 file) [syntax-checked]",
+])
+expect("check --strict", ["check", "--strict", "hud.lsl"], 1, [
+    "hud.lsl:6:17: warning unused-local: The local variable unused is never used.",
+    "RESULT check: FAIL (0 errors, 1 warning in 1 file) [syntax-checked]",
+])
+expect("check stdin", ["check", "-"], 0, ["RESULT check: PASS (0 errors, 0 warnings in 1 file) [syntax-checked]"],
+       stdin='default { state_entry() { llOwnerSay("hi"); } }\n')
+expect("check missing file", ["check", "missing.lsl"], 1, [
+    "missing.lsl: error file: There is no such file, or it cannot be read.",
+    "RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]",
+])
+code, out = run("check", "--json", "hud.lsl", "bad.lsl")
+data = json.loads(out)
+if code != 1 or data["passed"] or data["errors"] != 2 or data["warnings"] != 1 or data["files"][0]["states"] != ["default", "free"] \
+        or data["files"][1]["findings"][0] != {"file": "bad.lsl", "line": 6, "column": 21, "severity": "error", "code": "compile",
+                                               "message": "Cannot set the integer x to a string."}:
+    problems.append("check --json: wrong answer (exit %d):\n%s" % (code, out))
+
+# ---- rlv ----
+expect("rlv rlva", ["rlv", "lines.txt"], 1, [
+    "lines.txt:3:2: error rlv-unknown: @detachh=n: unknown behaviour \"detachh\"",
+    "lines.txt:4:4: warning rlv-option: @sendim:notauuid=n: \"notauuid\" is not a key or a distance. Use a key, or metres such as 20 or 5;20.",
+    "lines.txt:5:1: error rlv-syntax: RLV text must start with \"@\"",
+    "RESULT rlv (rlva): FAIL (2 errors, 1 warning in 1 file) [source-checked]",
+])
+expect("rlv plain rlv", ["rlv", "--mode", "rlv", "lines.txt"], 1, [
+    "lines.txt:3:2: error rlv-unknown: @detachh=n: unknown behaviour \"detachh\"",
+    "lines.txt:4:22: error rlv-param: @fly does not take =force",
+    "lines.txt:5:1: error rlv-syntax: RLV text must start with \"@\"",
+    "RESULT rlv (rlv): FAIL (3 errors, 0 warnings in 1 file) [source-checked]",
+])
+expect("rlv in a script", ["rlv", "rlvbad.lsl"], 1, [
+    "rlvbad.lsl:5:20: error rlv-unknown: @sendimm=n: sendimm is not an RLV command. Did you mean sendim?",
+    "rlvbad.lsl:6:20: error rlv-syntax: @fly=maybe: maybe is not valid. Use n, y or force.",
+    "RESULT rlv (rlva): FAIL (2 errors, 0 warnings in 1 file) [source-checked]",
+])
+expect("rlv good script", ["rlv", "hud.lsl"], 0, ["RESULT rlv (rlva): PASS (0 errors, 0 warnings in 1 file) [source-checked]"])
+expect("rlv stdin", ["rlv", "-"], 0, ["RESULT rlv (rlva): PASS (0 errors, 0 warnings in 1 file) [source-checked]"], stdin="@detach=n\n@clear\n")
+code, out = run("rlv", "--json", "lines.txt")
+data = json.loads(out)
+if code != 1 or data["mode"] != "rlva" or data["lines"] != 5 or data["commands"] != 6 or [f["code"] for f in data["findings"]] != ["rlv-unknown", "rlv-option", "rlv-syntax"]:
+    problems.append("rlv --json: wrong answer (exit %d):\n%s" % (code, out))
+
+# ---- run ----
+out = expect("run with every expect key", ["run", "hud.lsl", "--test", "hud.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"Ready\"}",
+    "EXPECT ok expect 2 {\"exact\":true,\"said\":\"Free now\"}",
+    "EXPECT ok expect 3 {\"not_said\":\"error\"}",
+    "EXPECT ok expect 4 {\"log\":{\"buttons\":[\"Lock\"],\"type\":\"dialog\"}}",
+    "EXPECT ok expect 5 {\"dialog_buttons\":[\"Lock\",\"Unlock\"]}",
+    "EXPECT ok expect 6 {\"linkset_data\":{\"mode\":\"locked\"}}",
+    "EXPECT ok expect 7 {\"state\":\"free\"}",
+    "EXPECT ok expect 8 {\"no_restriction\":\"detach\"}",
+    "EXPECT ok expect 9 {\"listens\":0}",
+    "EXPECT ok expect 10 {\"no_errors\":true}",
+    "RESULT run: PASS (10 of 10 expectations met, 0 errors) [simulated]",
+])
+for line in [SIMULATION, "LOG t=0.000 owner_say text=\"Ready\"", "LOG t=2.000 state name=\"free\"",
+             "END time=5.000 stopped=false state=free timer=0 listens=0"]:
+    if line not in out.splitlines():
+        problems.append("run: no line %r in:\n%s" % (line, out))
+expect("run with failing expectations", ["run", "hud.lsl", "--test", "hud_fail.json"], 1, [
+    "EXPECT ok expect 1 {\"said\":\"Ready\"}",
+    "EXPECT ok expect 2 {\"restriction\":\"detach\"}",
+    "hud_fail.json: error expect-failed: expect 3 {\"state\":\"free\"}: the state is \"default\", not \"free\".",
+    "hud_fail.json: error expect-failed: expect 4 {\"said\":\"Goodbye\"}: no chat line containing \"Goodbye\".",
+    "hud_fail.json: error test-file: expect 5 {\"colour\":\"red\"}: unknown key \"colour\". Keys: said, not_said, exact, log, no_log, "
+    "state, stopped, timer, listens, restriction, no_restriction, linkset_data, object, dialog_buttons, no_errors, note.",
+    "RESULT run: FAIL (2 of 5 expectations met, 3 errors) [simulated]",
+])
+expect("run two objects from files", ["run", "--test", "pair.json"], 0, [
+    "EXPECT ok expect 1 {\"log\":{\"object\":\"cuffs\",\"text\":\"locked\",\"type\":\"owner_say\"}}",
+    "EXPECT ok expect 2 {\"restriction\":\"detach\"}",
+    "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
+])
+expect("run a script that does not compile", ["run", "bad.lsl"], 1, [
+    "bad.lsl:6:21: error compile: Cannot set the integer x to a string.",
+    "bad.lsl:7:9: error compile: There is no function named llFoo.",
+    "RESULT run: FAIL (0 of 0 expectations met, 2 errors) [syntax-checked]",
+])
+# Which limit is hit first (list length or real time) depends on how fast the machine is
+# (slower under the sanitizers), so only the code and the result line are checked.
+code, out = run("run", "loop.lsl", "--seconds", "1")
+if code != 1 or " error runtime-limit: " not in out or "RESULT run: FAIL (0 of 0 expectations met, 1 error) [simulated]" not in out:
+    problems.append("run a script that breaks a limit: exit %d\n%s" % (code, out[:1000]))
+# a misspelt field in no_log would match nothing and pass for nothing: it is an error instead
+code, out = run("run", "hud.lsl", "--test", "typo_nolog.json")
+if code != 1 or 'error test-file' not in out or 'names the field "buttns"' not in out:
+    problems.append("no_log with a misspelt field must fail: exit %d\n%s" % (code, out[:1000]))
+expect("run a broken test file", ["run", "hud.lsl", "--test", "broken.json"], 1, [
+    "broken.json:6:1: error test-file: Not valid JSON: unterminated array.",
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+])
+code, out = run("run", "--json", "hud.lsl", "--test", "hud.json")
+data = json.loads(out)
+if code != 0 or not data["passed"] or data["expects"] != 10 or data["expects_passed"] != 10 or "not Second Life" not in data["simulation"] \
+        or data["answer"]["state"] != "free":
+    problems.append("run --json: wrong answer (exit %d):\n%s" % (code, out[:2000]))
+
+# ---- scenario (the same .rlvtest files as pinglymotion_rlvtest) ----
+# the tool joins a folder and its files with "/" on every system, so the folder is given with "/" too
+FAILING = "tests/rlvtest/failing"
+code, out = run("scenario", os.path.join(ROOT, "scenarios"), cwd=ROOT)
+if code != 0 or not out.rstrip("\n").splitlines()[-1].startswith("RESULT scenario: PASS") or SIMULATION not in out:
+    problems.append("scenario scenarios/: must pass (exit %d):\n%s" % (code, out))
+expect("scenario failing", ["scenario", FAILING], 1, [
+    "FAIL " + FAILING + "/no_expect.rlvtest",
+    "FAIL " + FAILING + "/unknown_fact.rlvtest",
+    "FAIL " + FAILING + "/wrong_state.rlvtest",
+    FAILING + "/no_expect.rlvtest" + ": error scenario-empty: The scenario has no expect line, so it tests nothing.",
+    FAILING + "/unknown_fact.rlvtest" + ":3:1: error scenario-file: Line 3: \"blocked:nonsense\" is not an action "
+    "that can be blocked. Some actions: sendim, recvim, sendchat, recvchat, sendchannel, tplm, tploc, tplure ...",
+    FAILING + "/wrong_state.rlvtest" + ":4:1: error expect-failed: Line 4: expected blocked:sendim not to be true, "
+    "but Send instant messages is blocked.",
+    FAILING + "/wrong_state.rlvtest" + ":5:1: error expect-failed: Line 5: expected blocked:sendim with \"allowed\", "
+    "but Send instant messages is blocked.",
+    "RESULT scenario: FAIL (0 of 3 scenarios passed) [simulated]",
+], cwd=ROOT)
+
+# ---- the command line itself ----
+expect("no such command", ["bogus"], 2, [
+    "usage error: unknown command \"bogus\". Commands: check, run, rlv, scenario, capabilities, help.",
+    "Run \"pinglyscript help\" for the commands.",
+])
+expect("unknown option", ["check", "--nope", "x.lsl"], 2, [
+    "usage error: Unknown option --nope for this command. Options: --json, --strict.",
+    "Run \"pinglyscript help\" for the commands.",
+])
+expect("seconds out of range", ["run", "hud.lsl", "--seconds", "99999"], 2, [
+    "usage error: --seconds must be a number from 0 to 3600 (simulated seconds).",
+    "Run \"pinglyscript help\" for the commands.",
+])
+code, out = run("capabilities", "--json")
+data = json.loads(out)
+fn = data["lsl_functions"]
+if code != 0 or data["tool"] != "pinglyscript" or data["live_verified"] or data["slua"] or "not Second Life" not in data["simulation"] \
+        or fn["total"] != fn["run_in_sandbox"] + fn["not_yet"] or fn["run_in_sandbox"] < 400 or "runtime-unsupported" not in data["codes"] \
+        or "said" not in data["expect_keys"] or "note" in data["expect_keys"] or data["levels"] != ["syntax-checked", "source-checked", "simulated"]:
+    problems.append("capabilities --json: wrong answer (exit %d):\n%s" % (code, out))
+
+code, out = run("help")
+if code != 0 or "SIMULATION" not in out or "NOT\nSecond Life" not in out:
+    problems.append("help must say clearly that the sandbox is a simulation, not Second Life:\n" + out)
+
+# a console tool: it loads QtCore and nothing of Qt's window parts (F1 of the Script Lab test report: the .exe
+# stopped with "Qt6Gui.dll was not found"). objdump lists NEEDED (Linux) or "DLL Name" (Windows); skipped without it.
+try:
+    dump = subprocess.run(["objdump", "-p", TOOL], capture_output=True, text=True, timeout=60).stdout
+except (OSError, subprocess.SubprocessError):
+    dump = ""
+if dump:
+    loaded = [l.split()[-1] for l in dump.splitlines() if l.strip().startswith(("NEEDED", "DLL Name:"))]
+    window_parts = [n for n in loaded if any(q in n for q in ("Qt6Gui", "Qt6Widgets", "Qt6OpenGL", "Qt6Network"))]
+    if not any("Qt6Core" in n for n in loaded) or window_parts:
+        problems.append("pinglyscript must load QtCore only, not: %s (all: %s)" % (", ".join(window_parts), ", ".join(loaded)))
+
+if problems:
+    print("\n\n".join(problems))
+    sys.exit(1)
+print("pinglyscript: all checks passed")

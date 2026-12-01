@@ -56,6 +56,35 @@ const struct { const char* name; Fn fn; } SUPPORTED[] =
   {"llListFindListNext", Fn::ListFindListNext}, {"llSetAgentRot", Fn::SetAgentRot},
   // job 23: newer functions of Second Life's lsl-definitions
   {"llChar", Fn::Char}, {"llOrd", Fn::Ord}, {"llHash", Fn::Hash}, {"llSHA256String", Fn::SHA256String},
+  {"llLinear2sRGB", Fn::Linear2sRGB}, {"llsRGB2Linear", Fn::SRGB2Linear}, {"llGetNotecardLineSync", Fn::GetNotecardLineSync},
+  {"llFindNotecardTextSync", Fn::FindNotecardTextSync}, {"llFindNotecardTextCount", Fn::FindNotecardTextCount},
+  {"llLinksetDataWriteProtected", Fn::LinksetDataWriteProtected}, {"llLinksetDataReadProtected", Fn::LinksetDataReadProtected},
+  {"llLinksetDataDeleteProtected", Fn::LinksetDataDeleteProtected}, {"llLinksetDataCountFound", Fn::LinksetDataCountFound},
+  {"llLinkPlaySound", Fn::LinkPlaySound}, {"llLinkStopSound", Fn::LinkStopSound}, {"llLinkAdjustSoundVolume", Fn::LinkAdjustSoundVolume},
+  {"llLinkSetSoundQueueing", Fn::LinkSetSoundQueueing}, {"llLinkSetSoundRadius", Fn::LinkSetSoundRadius},
+  {"llSetRenderMaterial", Fn::SetRenderMaterial}, {"llSetLinkRenderMaterial", Fn::SetLinkRenderMaterial},
+  {"llGetRenderMaterial", Fn::GetRenderMaterial}, {"llIsLinkGLTFMaterial", Fn::IsLinkGLTFMaterial},
+  {"llGetEnvironment", Fn::GetEnvironment}, {"llSetEnvironment", Fn::SetEnvironment}, {"llReplaceEnvironment", Fn::ReplaceEnvironment},
+  {"llSetAgentEnvironment", Fn::SetAgentEnvironment}, {"llReplaceAgentEnvironment", Fn::ReplaceAgentEnvironment},
+  {"llGetDayLength", Fn::GetDayLength}, {"llGetDayOffset", Fn::GetDayOffset}, {"llGetRegionDayLength", Fn::GetRegionDayLength},
+  {"llGetRegionDayOffset", Fn::GetRegionDayOffset}, {"llGetSunRotation", Fn::GetSunRotation}, {"llGetMoonRotation", Fn::GetMoonRotation},
+  {"llGetMoonDirection", Fn::GetMoonDirection}, {"llGetRegionSunRotation", Fn::GetRegionSunRotation},
+  {"llGetRegionMoonRotation", Fn::GetRegionMoonRotation}, {"llGetRegionSunDirection", Fn::GetRegionSunDirection},
+  {"llGetRegionMoonDirection", Fn::GetRegionMoonDirection}, {"llGetRegionTimeOfDay", Fn::GetRegionTimeOfDay},
+  {"llSetGroundTexture", Fn::SetGroundTexture},
+  {"llGetLinkSitFlags", Fn::GetLinkSitFlags}, {"llSetLinkSitFlags", Fn::SetLinkSitFlags}, {"llSitOnLink", Fn::SitOnLink},
+  {"llMapBeacon", Fn::MapBeacon}, {"llOpenFloater", Fn::OpenFloater}, {"llWorldPosToHUD", Fn::WorldPosToHUD},
+  {"llGetVisualParams", Fn::GetVisualParams}, {"llTargetedEmail", Fn::TargetedEmail}, {"llSetParcelForSale", Fn::SetParcelForSale},
+  {"llGetAttachedListFiltered", Fn::GetAttachedListFiltered}, {"llClearExperience", Fn::ClearExperience},
+  {"llClearExperiencePermissions", Fn::ClearExperiencePermissions}, {"llGetExperienceList", Fn::GetExperienceList},
+  {"llSetExperienceKey", Fn::SetExperienceKey}, {"llGetInventoryAcquireTime", Fn::GetInventoryAcquireTime},
+  {"llGiveAgentInventory", Fn::GiveAgentInventory}, {"llTransferOwnership", Fn::TransferOwnership},
+  {"llGetObjectLinkKey", Fn::GetObjectLinkKey}, {"llRezObjectWithParams", Fn::RezObjectWithParams}, {"llDerezObject", Fn::DerezObject},
+  {"llDetectedRezzer", Fn::DetectedRezzer}, {"llSignRSA", Fn::SignRSA}, {"llVerifyRSA", Fn::VerifyRSA},
+  {"llDamage", Fn::Damage}, {"llAdjustDamage", Fn::AdjustDamage}, {"llDetectedDamage", Fn::DetectedDamage}, {"llGetHealth", Fn::GetHealth},
+  {"llGetGameControlMode", Fn::GetGameControlMode}, {"llGetGameControlModeAxes", Fn::GetGameControlModeAxes},
+  {"llGetGameControlModeButtons", Fn::GetGameControlModeButtons},
+  {"llRemoteLoadScript", Fn::RecordOnly},
   {"llComputeHash", Fn::ComputeHash}, {"llHMAC", Fn::HMAC}, {"llList2ListSlice", Fn::List2ListSlice},
   {"llListFindStrided", Fn::ListFindStrided}, {"llName2Key", Fn::Name2Key}, {"llRequestUserKey", Fn::RequestUserKey},
   {"llIsFriend", Fn::IsFriend}, {"llGetStartString", Fn::GetStartString},
@@ -474,6 +503,7 @@ Value Interpreter::callBuiltin(const QString& name, std::vector<Value>& a)
   result = callBuiltinStrings(fn, name, a, handled); if (handled) return result;
   result = callBuiltinMath(fn, name, a, handled); if (handled) return result;
   result = callBuiltinPrims(fn, name, a, handled); if (handled) return result;
+  result = callBuiltinGap(fn, name, a, handled); if (handled) return result;
   failAt("unsupported", name + " is not supported yet in the Script Lab sandbox, so the script was stopped here.");
 }
 

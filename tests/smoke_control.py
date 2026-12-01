@@ -12,6 +12,8 @@ import base64
 import hashlib
 import json
 import os
+import shutil
+import socket
 import stat
 import subprocess
 import sys
@@ -102,6 +104,26 @@ def main(only_scriptlab=False):
     check("unknown method is an error", "error" in offline.send("no/such/method"))
     offline.close()
 
+    # started without --control the program has no control server at all: no key file, nothing
+    # listens on the default port (the AI Assistant is off until the user turns it on or uses --control)
+    plain_work = tempfile.mkdtemp(prefix="pinglymotion-nocontrol-")
+    plain_file = os.path.join(plain_work, "control.json")
+    plain_env = dict(env, PINGLYMOTION_CONTROL_FILE=plain_file, PINGLYMOTION_CONTROL_FOLDER=plain_work)
+    plain = subprocess.Popen([app_path], env=plain_env, cwd=os.path.join(ROOT, "bin"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        time.sleep(8)
+        check("the program without --control is running", plain.poll() is None, plain.poll())
+        check("without --control there is no key file", not os.path.exists(plain_file), os.listdir(plain_work))
+        try:
+            socket.create_connection(("127.0.0.1", 17700), timeout=2).close()
+            listening = True
+        except OSError:
+            listening = False
+        check("without --control nothing listens on the control port", not listening)
+    finally:
+        plain.kill()
+        plain.wait(timeout=15)
+
     # a file left behind by a crash, readable by everyone: replaced at start (issue #144)
     with open(control_file, "w") as stale:
         stale.write('{"url": "http://127.0.0.1:1", "token": "stale", "pid": 1}')
@@ -132,6 +154,23 @@ def main(only_scriptlab=False):
         check("only the owner can read the key file", sys.platform.startswith("win") or (os.stat(control_file).st_mode & 0o077) == 0)
         check("listens on 127.0.0.1", info["url"].startswith("http://127.0.0.1:"), info["url"])
 
+        # the window title says so while the AI Assistant is on
+        if shutil.which("xdotool"):
+            titles = ""
+            for _ in range(20):
+                found = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "PinglyMotion"], capture_output=True, text=True, timeout=20)
+                names = []
+                for window in found.stdout.split():
+                    named = subprocess.run(["xdotool", "getwindowname", window], capture_output=True, text=True, timeout=20)
+                    names.append(named.stdout.strip())
+                titles = " | ".join(names)
+                if "AI Assistant on" in titles:
+                    break
+                time.sleep(0.5)
+            check("the window title says AI Assistant on", "AI Assistant on" in titles, titles)
+        else:
+            print("SKIP  the window title check needs xdotool")
+
         # plain HTTP, as any other program would
         def http(path, body=None, headers=None):
             request = urllib.request.Request(info["url"] + path, data=None if body is None else json.dumps(body).encode(), headers=headers or {})
@@ -144,6 +183,7 @@ def main(only_scriptlab=False):
         key = {"Authorization": "Bearer " + info["token"]}
         check("HTTP without key is refused", http("/api", {"command": "state"})[0] == 401)
         check("HTTP with a web page's Origin is refused", http("/api", {"command": "state"}, dict(key, Origin="https://example.com"))[0] == 403)
+        check("HTTP with a browser's Sec-Fetch header is refused", http("/api", {"command": "state"}, dict(key, **{"Sec-Fetch-Site": "cross-site"}))[0] == 403)
         status, answer = http("/api", {"command": "state"}, key)
         check("HTTP with key works", status == 200 and answer["ok"] and answer["frames"] > 0, answer)
         status, answer = http("/api/heartbeat", {}, dict(key, **{"X-PinglyMotion-Client": "smoke test"}))

@@ -9,14 +9,25 @@ name: Release
 # workflow, type the version) on a commit that already has that tag: with
 # publish off it only builds and checks and needs no tag.
 #
+# The release is only made from a commit that is on main (checked first, in the version job).
+# The publish job uses the environment "release": with Required reviewers set on it by the
+# project owner, publishing waits for the owner's approval.
+#
 # Every release first runs the full checks: the Build workflow (Linux tests,
 # Windows build, sanitizers), CodeQL including the test code, and 10 minutes
 # of fuzzing per target. The release is only published when all of them pass.
 #
 # Versions: 0.3.0 is a normal release. 0.3.0-beta.1 is a beta: it is
-# published as a pre-release, which the update check in the program ignores.
-# CMakeLists.txt, src/pinglymotion.rc and bin/NEWS hold the version without the
-# -beta part (0.3.0).
+# published as a pre-release, which the update check in the program finds too
+# (it reads the list of releases). CMakeLists.txt, src/pinglymotion.rc and
+# bin/NEWS hold the version without the -beta part (0.3.0); the builds get the
+# full version with -DPINGLYMOTION_RELEASE_VERSION, so a beta knows its number.
+#
+# Signed updates (WP-03, docs/RELEASE_SIGNING.md): the sign job writes
+# update-manifest.txt (version, file names, sizes, SHA-256) and signs it with the
+# Ed25519 key in the secret UPDATE_SIGNING_KEY. Without that secret it skips the
+# signing with a warning: the release is still published, but the program only
+# links to it and never installs it by itself.
 #
 # The build jobs only read the repository. Each writes a SHA256 checksum and
 # a signed build provenance attestation for its file. The publish job is the
@@ -71,6 +82,19 @@ jobs:
           grep -q "^Version $BASE\$" bin/NEWS || { echo "bin/NEWS has no entry for version $BASE"; exit 1; }
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
           if [ "$VERSION" != "$BASE" ]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+      # a release is only built from a commit that is on main (and so passed the pull request checks)
+      - name: The commit is on main
+        if: github.event_name == 'push' || inputs.publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)
+          # "identical": this is the tip of main; "behind": main has moved on and contains this commit
+          case "$status" in
+            identical|behind) echo "The commit is on main ($status).";;
+            *) echo "The commit $GITHUB_SHA is not on main (compare says: $status). Releases are only made from main."; exit 1;;
+          esac
       # fail now, not after 40 minutes of builds, when the tag cannot be used
       - name: The tag exists and points at this commit
         if: github.event_name == 'workflow_dispatch' && inputs.publish
@@ -109,7 +133,7 @@ jobs:
         shell: bash
         run: |
           export PATH="$IQTA_TOOLS/mingw1310_64/bin:$PATH"
-          cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=${{ github.run_number }} -DUPDATE_CHANNEL=2
+          cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=${{ github.run_number }} -DUPDATE_CHANNEL=2 -DPINGLYMOTION_RELEASE_VERSION="${TAG#v}"
           cmake --build build -j 4
       - name: Package
         shell: bash
@@ -118,6 +142,8 @@ jobs:
           DIR="PinglyMotion-${TAG}-windows"
           mkdir -p "$DIR"
           cp build/src/PinglyMotion.exe "$DIR/"
+          # the command-line tool for scripts, next to the program (docs/SCRIPT_CLI.md); it uses the same Qt DLLs
+          cp build/src/pinglyscript.exe "$DIR/"
           cp -r bin/data "$DIR/data"
           cp bin/NEWS LICENSE "$DIR/"
           # the same examples/ and library/ folders as the zip of every pull request (build.yml)
@@ -172,7 +198,7 @@ jobs:
           arch: linux_gcc_64
       - name: Build
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=${{ github.run_number }} -DUPDATE_CHANNEL=2
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=${{ github.run_number }} -DUPDATE_CHANNEL=2 -DPINGLYMOTION_RELEASE_VERSION="${TAG#v}"
           cmake --build build -j 4
       - name: Download AppImage tools
         run: |
@@ -246,6 +272,64 @@ jobs:
             SHA256SUMS-linux
           retention-days: 7
 
+  # the signed update manifest; runs no build step and only reads the built files
+  sign:
+    needs: [version, windows, linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: built
+      - name: Write the update manifest
+        run: |
+          python3 tools/ci/make_update_manifest.py --version "${TAG#v}" \
+            --windows "built/PinglyMotion-${TAG}-windows.zip" \
+            --linux "built/PinglyMotion-${TAG}-linux-x86_64.AppImage" > update-manifest.txt
+          cat update-manifest.txt
+      - name: Sign the update manifest
+        env:
+          SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "::warning::The secret UPDATE_SIGNING_KEY is not set, so this release is not signed. It is published, but PinglyMotion will only link to it and never install it by itself. Steps: docs/RELEASE_SIGNING.md"
+            exit 0
+          fi
+          umask 077
+          KEY="$RUNNER_TEMP/update-key.pem"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$KEY"
+          openssl pkeyutl -sign -inkey "$KEY" -rawin -in update-manifest.txt -out update-manifest.sig.bin
+          # the key must be the one built into the program (src/updatekey.h)
+          PUBLIC=$(openssl pkey -in "$KEY" -pubout -outform DER | tail -c 32 | od -An -tx1 | tr -d ' \n')
+          rm -f "$KEY"
+          BUILT_IN=$(sed -n 's/^#define PINGLYMOTION_UPDATE_PUBLIC_KEY_HEX "\([0-9a-fA-F]*\)"$/\1/p' src/updatekey.h | tr 'A-F' 'a-f')
+          if [ "$BUILT_IN" != "$PUBLIC" ]; then
+            echo "::error::The signing key does not match the public key in src/updatekey.h (it says '$BUILT_IN'). Put the public key into src/updatekey.h first: docs/RELEASE_SIGNING.md, step 5."
+            exit 1
+          fi
+          base64 -w0 update-manifest.sig.bin > update-manifest.txt.sig
+          echo >> update-manifest.txt.sig
+          rm -f update-manifest.sig.bin
+          echo "Signed with the public key $PUBLIC"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: hashFiles('update-manifest.txt.sig') != ''
+        with:
+          name: release-signed
+          path: |
+            update-manifest.txt
+            update-manifest.txt.sig
+          retention-days: 7
+
   # the full checks; publish waits for them
   checks-build:
     uses: ./.github/workflows/build.yml
@@ -262,10 +346,14 @@ jobs:
       contents: read
 
   publish:
-    needs: [version, windows, linux, checks-build, checks-codeql, checks-fuzz]
+    needs: [version, windows, linux, sign, checks-build, checks-codeql, checks-fuzz]
     if: github.event_name == 'push' || inputs.publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The environment "release" is made by GitHub the first time. If the project owner adds
+    # "Required reviewers" to it (Settings > Environments > release), nothing is published
+    # until the owner says yes. Without that setting this line changes nothing.
+    environment: release
     permissions:
       contents: write   # create the release
     env:
@@ -285,6 +373,9 @@ jobs:
         run: |
           FLAGS=""
           if [ "$PRERELEASE" = "true" ]; then FLAGS="--prerelease"; fi
+          # the signed update manifest, when the sign job made one
+          SIGNED=""
+          if [ -f update-manifest.txt.sig ]; then SIGNED="update-manifest.txt update-manifest.txt.sig"; fi
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag $FLAGS \
-            "PinglyMotion-${TAG}-windows.zip" PinglyMotion.mcpb "PinglyMotion-${TAG}-linux-x86_64.AppImage" SHA256SUMS \
+            "PinglyMotion-${TAG}-windows.zip" PinglyMotion.mcpb "PinglyMotion-${TAG}-linux-x86_64.AppImage" SHA256SUMS $SIGNED \
             --title "PinglyMotion ${TAG#v}" --generate-notes

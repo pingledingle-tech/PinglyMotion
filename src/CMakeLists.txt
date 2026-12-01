@@ -16,10 +16,6 @@ SET (PINGLYMOTION_CORE_SRC animation.cpp
               pmmesh.cpp
               jointgroups.cpp
               propfile.cpp
-              scriptlab/rlvbehaviours.cpp
-              scriptlab/rlvcommand.cpp
-              scriptlab/rlvstate.cpp
-              scriptlab/rlvreference.cpp
               settings.cpp
               textsize.cpp
               translation.cpp
@@ -33,30 +29,42 @@ ADD_LIBRARY (pinglymotion_monocypher STATIC ${CMAKE_SOURCE_DIR}/thirdparty/monoc
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_monocypher PUBLIC ${CMAKE_SOURCE_DIR}/thirdparty/monocypher)
 ADD_LIBRARY (pinglymotion_core STATIC ${PINGLYMOTION_CORE_SRC})
 TARGET_LINK_LIBRARIES (pinglymotion_core PUBLIC ${PINGLYMOTION_QT_LIBS} pinglymotion_monocypher)
-# Script Lab Live (issue 292): the folder watch behind lab_watch and the panel
-TARGET_SOURCES (pinglymotion_core PRIVATE scriptlab/labwatcher.cpp)
-# Script Lab lane 1, job B: the folder is the object (one linkset per folder)
-TARGET_SOURCES (pinglymotion_core PRIVATE scriptlab/labfolder.cpp scriptlab/labtint.cpp scriptlab/labprimprops.cpp scriptlab/labrecipe.cpp scriptlab/labweight.cpp scriptlab/labimprove.cpp)
-# Script Lab job A4: the channel map (who talks to whom in a run)
-TARGET_SOURCES (pinglymotion_core PRIVATE scriptlab/labchannelmap.cpp scriptlab/labchains.cpp)
-TARGET_SOURCES (pinglymotion_core PRIVATE scriptlab/labrestrictionchoice.cpp)
-# Script Lab lane 1, job F2: the editor's suggestion engine and help texts (QtCore only)
-TARGET_SOURCES (pinglymotion_core PRIVATE scriptlab/labsuggest.cpp scriptlab/rlvsuggest.cpp)
-# Script Lab step 7 (issue 293): what a run does to the avatar, and the preview the 3D view draws
-TARGET_SOURCES (pinglymotion_core PRIVATE scriptlab/labeffects.cpp scriptlab/effectspreview.cpp)
+# The Script Lab core that needs only QtCore: the RLV table, the LSL interpreter and sandbox, the folder
+# watch and the converter. Its own static library with its own moc file, so that pinglyscript links
+# against QtCore alone (no Qt6Gui.dll on Windows) and the program and the tests get it through the core.
+# Keep Gui, Widgets and Network out of these files and their headers: tests/test_pinglyscript.py checks
+# the libraries pinglyscript loads.
+ADD_LIBRARY (pinglymotion_script STATIC
+             scriptlab/rlvbehaviours.cpp scriptlab/rlvcommand.cpp scriptlab/rlvstate.cpp scriptlab/rlvreference.cpp
+             # Script Lab Live (issue 292): the folder watch behind lab_watch and the panel
+             scriptlab/labwatcher.cpp
+             # Script Lab lane 1, job B: the folder is the object (one linkset per folder)
+             scriptlab/labfolder.cpp scriptlab/labtint.cpp scriptlab/labrecipe.cpp scriptlab/labweight.cpp scriptlab/labimprove.cpp
+             # Script Lab job A4: the channel map (who talks to whom in a run)
+             scriptlab/labchannelmap.cpp scriptlab/labchains.cpp
+             scriptlab/labrestrictionchoice.cpp
+             # Script Lab lane 1, job F2: the editor's suggestion engine and help texts
+             scriptlab/labsuggest.cpp scriptlab/rlvsuggest.cpp
+             # Script Lab step 7 (issue 293): what a run does to the avatar
+             scriptlab/labeffects.cpp
+             # the LSL interpreter (issue 289); the control commands lsl_check and lsl_run
+             scriptlab/lsl/ast.cpp scriptlab/lsl/lexer.cpp scriptlab/lsl/parser.cpp scriptlab/lsl/lint.cpp
+             scriptlab/lsl/builtins.cpp scriptlab/lsl/interp.cpp scriptlab/lsl/world.cpp scriptlab/lsl/rlvworld.cpp scriptlab/lsl/control.cpp
+             scriptlab/lsl/sandbox.cpp scriptlab/lsl/session.cpp scriptlab/lsl/relay.cpp
+             scriptlab/lsl/builtins_comm.cpp scriptlab/lsl/builtins_region.cpp scriptlab/lsl/builtins_physics.cpp scriptlab/lsl/builtins_media.cpp scriptlab/lsl/builtins_object.cpp scriptlab/lsl/builtins_gap.cpp scriptlab/lsl/rsa.cpp
+             scriptlab/lsl/builtins_lists.cpp scriptlab/lsl/builtins_strings.cpp scriptlab/lsl/builtins_math.cpp scriptlab/lsl/builtins_prims.cpp
+             # the expectations of a script test (pinglyscript test files, the expect option of lsl_run and lab_watch)
+             scriptlab/lsl/expect.cpp
+             # Script Lab lane 1, job G: the LSL-to-SLua converter, level 1 "LSL style" (docs/SLUA_RULES.md)
+             scriptlab/lsl/luair.cpp scriptlab/lsl/luaprinter.cpp scriptlab/lsl/sluadata.cpp
+             scriptlab/lsl/slualevel1.cpp scriptlab/lsl/lsl2slua.cpp)
+TARGET_LINK_LIBRARIES (pinglymotion_script PUBLIC Qt6::Core)
+TARGET_LINK_LIBRARIES (pinglymotion_core PUBLIC pinglymotion_script)
+# Script Lab parts that need more than QtCore (the 3D view's camera, the panel's prim properties)
+TARGET_SOURCES (pinglymotion_core PRIVATE scriptlab/labprimprops.cpp scriptlab/effectspreview.cpp)
 # Script Lab job 7b: the RLV camera limits the 3D view can keep to (uses only the CameraConstraint struct of camera.h)
 TARGET_SOURCES (pinglymotion_core PRIVATE scriptlab/cameraoverride.cpp scriptlab/environmentoverride.cpp
                 scriptlab/viewmodesoverride.cpp)
-
-# Script Lab: the LSL interpreter (issue 289), QtCore only; the control commands lsl_check and lsl_run
-TARGET_SOURCES (pinglymotion_core PRIVATE scriptlab/lsl/ast.cpp scriptlab/lsl/lexer.cpp scriptlab/lsl/parser.cpp scriptlab/lsl/lint.cpp
-                scriptlab/lsl/builtins.cpp scriptlab/lsl/interp.cpp scriptlab/lsl/world.cpp scriptlab/lsl/rlvworld.cpp scriptlab/lsl/control.cpp
-                scriptlab/lsl/sandbox.cpp scriptlab/lsl/session.cpp scriptlab/lsl/relay.cpp
-                scriptlab/lsl/builtins_comm.cpp scriptlab/lsl/builtins_region.cpp scriptlab/lsl/builtins_physics.cpp scriptlab/lsl/builtins_media.cpp scriptlab/lsl/builtins_object.cpp
-                scriptlab/lsl/builtins_lists.cpp scriptlab/lsl/builtins_strings.cpp scriptlab/lsl/builtins_math.cpp scriptlab/lsl/builtins_prims.cpp)
-# Script Lab lane 1, job G: the LSL-to-SLua converter, level 1 "LSL style" (QtCore only; docs/SLUA_RULES.md)
-TARGET_SOURCES (pinglymotion_core PRIVATE scriptlab/lsl/luair.cpp scriptlab/lsl/luaprinter.cpp scriptlab/lsl/sluadata.cpp
-                scriptlab/lsl/slualevel1.cpp scriptlab/lsl/lsl2slua.cpp)
 
 # Files that several automatic tests need besides the core: built once as a second static library
 # (before this, each test compiled its own copy: about 170 repeated compiles, most of the
@@ -240,3 +248,15 @@ SET_TARGET_PROPERTIES (pinglymotion PROPERTIES OUTPUT_NAME PinglyMotion)
 
 # Install pinglymotion
 INSTALL (TARGETS pinglymotion DESTINATION ${INSTALL_BIN})
+
+# pinglyscript: the command-line tool without a window that checks and runs LSL scripts and RLV lines
+# with the Script Lab core above (docs/SCRIPT_CLI.md). QtCore only; not for the web build.
+IF (NOT PINGLYMOTION_WEB)
+  # a console program on Windows too (the program above is a window program in Release), so its answers reach the terminal
+  ADD_EXECUTABLE (pinglyscript cli/pinglyscript.cpp)
+  SET_TARGET_PROPERTIES (pinglyscript PROPERTIES WIN32_EXECUTABLE FALSE)
+  TARGET_COMPILE_DEFINITIONS (pinglyscript PRIVATE PINGLYSCRIPT_VERSION="${PROJECT_VERSION}")
+  TARGET_INCLUDE_DIRECTORIES (pinglyscript PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/scriptlab)
+  # only the QtCore part (F1 of the Script Lab test report: the .exe asked for Qt6Gui.dll)
+  TARGET_LINK_LIBRARIES (pinglyscript pinglymotion_script Qt6::Core)
+ENDIF ()

@@ -1243,7 +1243,9 @@ bool Parser::eventIsRaised(const QString& name)
                                          // step 18: raised by the rotation targets of llRotTarget after a "step" input
                                          "at_rot_target", "not_at_rot_target",
                                          // step 19: raised by llRequestExperiencePermissions
-                                         "experience_permissions", "experience_permissions_denied"};
+                                         "experience_permissions", "experience_permissions_denied",
+                                         // WP-08 group 4: raised by the damage and game_control inputs (and llDamage)
+                                         "on_damage", "final_damage", "on_death", "game_control"};
   return raised.contains(name);
 }
 
