@@ -1,0 +1,365 @@
+name: Latest test build
+
+# Keeps three test downloads at fixed links, always from the newest main:
+#
+#   https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip
+#   https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-linux-x86_64.AppImage
+#   https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz
+#
+# They live in the GitHub release with the tag "latest". That release is a pre-release, is never
+# marked as GitHub's "Latest release", and is NOT signed. The program's update check ignores it:
+# it only reads releases whose tag is a version number (v0.3.0, v0.3.0-beta.1), and "latest" is not
+# one (src/releaseinfo.cpp, test "test build tag latest" in tests/tst_bento.cpp). These builds are
+# the development channel (no UPDATE_CHANNEL), so their settings are kept apart from a real release.
+#
+# Each download is only built again when a file that goes into it changed since the commit it was
+# last built from (tools/ci/latest_changes.py). That commit is in latest-<kind>.txt next to it in the
+# release, with the file's SHA-256. A build that fails keeps the old file, and the next run tries again.
+# No tests run here: every change reached main through a pull request that passed the Build workflow.
+#
+# The tag "latest" is not a v* tag, so the ruleset "Protect release tags" does not cover it and the
+# Actions token may move it. Real releases stay with release.yml (signed, approved by the owner).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      rebuild_all:
+        description: 'Build all three again, even when nothing changed'
+        type: boolean
+        default: false
+
+# one run at a time; a newer push waits instead of cancelling a build that is half done
+concurrency:
+  group: latest-test-build
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: '6.12.0'
+  # tools for the AppImage, the same pinned releases and SHA-256 as release.yml
+  LINUXDEPLOY_URL: https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20251107-1/linuxdeploy-x86_64.AppImage
+  LINUXDEPLOY_SHA256: c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d
+  LINUXDEPLOY_QT_URL: https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/1-alpha-20250213-1/linuxdeploy-plugin-qt-x86_64.AppImage
+  LINUXDEPLOY_QT_SHA256: 15106be885c1c48a021198e7e1e9a48ce9d02a86dd0a1848f00bdbf3c1c92724
+
+jobs:
+  # which of the three must be built again
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      windows: ${{ steps.plan.outputs.windows }}
+      linux: ${{ steps.plan.outputs.linux }}
+      cli: ${{ steps.plan.outputs.cli }}
+    steps:
+      - name: Only from main
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          [ "$REF" = "refs/heads/main" ] || { echo "The latest test build is only made from main (this run is on $REF)."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: What changed since each download was built
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REBUILD_ALL: ${{ inputs.rebuild_all }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/state"
+          # a missing release or file means: build it
+          gh release download latest --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/state" --pattern 'latest-*.txt' || echo "No earlier latest build found."
+          for kind in windows linux cli; do
+            build=true
+            reason="no earlier build"
+            built=$(sed -n 's/^commit \([0-9a-f]\{40\}\)$/\1/p' "$RUNNER_TEMP/state/latest-$kind.txt" 2>/dev/null | head -1 || true)
+            if [ "$REBUILD_ALL" = "true" ]; then
+              reason="rebuild_all was chosen"
+            elif [ -n "$built" ] && git merge-base --is-ancestor "$built" HEAD 2>/dev/null; then
+              # any error in the diff or the script builds it: never a silent skip
+              if result=$(git diff --name-only "$built" HEAD | python3 tools/ci/latest_changes.py "$kind"); then
+                build="$result"
+                reason="files changed since $built: $build"
+              else
+                reason="could not decide"
+              fi
+            elif [ -n "$built" ]; then
+              reason="$built is not in main's history"
+            fi
+            echo "$kind=$build" >> "$GITHUB_OUTPUT"
+            echo "$kind: build=$build ($reason)"
+            echo "- $kind: build=$build ($reason)" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+  windows:
+    needs: plan
+    if: needs.plan.outputs.windows == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      CCACHE_DIR: C:\ccache
+      CCACHE_COMPILERCHECK: content
+      CCACHE_MAXSIZE: 500M
+    steps:
+      - name: No line-end conversion on checkout
+        shell: bash
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7'  # Qt 6.12 repo layout; switch back to a PyPI release when one supports it
+          version: ${{ env.QT_VERSION }}
+          arch: win64_mingw
+          tools: 'tools_mingw1310'
+          cache: true
+      - name: Install ccache
+        # the same pinned release and SHA-256 as build.yml
+        shell: bash
+        env:
+          CCACHE_VERSION: '4.10.2'
+          CCACHE_SHA256: '6252f081876a9a9f700fae13a5aec5d0d486b28261d7f1f72ac11c7ad9df4da9'
+        run: |
+          name="ccache-$CCACHE_VERSION-windows-x86_64"
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/ccache.zip" "https://github.com/ccache/ccache/releases/download/v$CCACHE_VERSION/$name.zip"
+          echo "$CCACHE_SHA256  $RUNNER_TEMP/ccache.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/ccache.zip" -d "$RUNNER_TEMP"
+          mkdir -p /c/ccache-bin
+          cp "$RUNNER_TEMP/$name/ccache.exe" /c/ccache-bin/
+          echo 'C:\ccache-bin' >> "$GITHUB_PATH"
+      - name: Restore compiler output (ccache)
+        # only reads main's cache (build.yml saves it); this workflow never saves one
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: C:\ccache
+          key: ccache-windows-${{ hashFiles('**/CMakeLists.txt') }}-${{ github.sha }}
+          restore-keys: |
+            ccache-windows-${{ hashFiles('**/CMakeLists.txt') }}-
+            ccache-windows-
+      - name: Build the program and pinglyscript
+        shell: bash
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          export PATH="$IQTA_TOOLS/mingw1310_64/bin:$PATH"
+          # the same options as the Windows job in build.yml (so main's ccache hits), but only the two programs, no tests
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_BUILD_TYPE=Release "-DBUILD_NUMBER=$BUILD_NUMBER" "-DPINGLYMOTION_BUILD_SOURCE=latest" "-DPINGLYMOTION_COMMIT=$GITHUB_SHA" -DPINGLYMOTION_TESTS=ON -DPINGLYMOTION_LUA=ON
+          cmake --build build --target pinglymotion pinglyscript
+          ccache --show-stats
+      - name: Package
+        shell: bash
+        run: |
+          export PATH="$IQTA_TOOLS/mingw1310_64/bin:$PATH"
+          DIR="PinglyMotion-latest-windows"
+          mkdir -p "$DIR"
+          cp build/src/PinglyMotion.exe build/src/pinglyscript.exe "$DIR/"
+          cp -r bin/data "$DIR/data"
+          cp bin/NEWS LICENSE "$DIR/"
+          bash tools/ci/package_examples.sh "$DIR"
+          bash tools/ci/package_mcp.sh "$DIR"
+          "$QT_ROOT_DIR/bin/windeployqt.exe" --release --no-translations "$DIR/PinglyMotion.exe"
+          cp "$IQTA_TOOLS"/mingw1310_64/bin/{libgcc_s_seh-1,libstdc++-6,libwinpthread-1}.dll "$DIR/"
+          printf 'Test build from main, commit %s. Not signed, not a release: https://github.com/%s/releases\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" > "$DIR/TEST-BUILD.txt"
+          "$DIR/pinglyscript.exe" help | head -3
+          7z a "$DIR.zip" "$DIR" > /dev/null
+          { echo "commit $GITHUB_SHA"; echo "built $(date -u +%Y-%m-%dT%H:%MZ)"; sha256sum "$DIR.zip"; } > latest-windows.txt
+          cat latest-windows.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: latest-windows
+          path: |
+            PinglyMotion-latest-windows.zip
+            latest-windows.txt
+          retention-days: 3
+
+  linux:
+    needs: plan
+    if: needs.plan.outputs.linux == 'true'
+    # the oldest supported Ubuntu, as in release.yml, so the AppImage runs on older systems too
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgl1-mesa-dev libxkbcommon-x11-0 libxcb-cursor0 \
+            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
+            libfuse2 imagemagick xvfb
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7'  # Qt 6.12 repo layout; switch back to a PyPI release when one supports it
+          version: ${{ env.QT_VERSION }}
+          arch: linux_gcc_64
+      - name: Build
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DBUILD_NUMBER=$BUILD_NUMBER" "-DPINGLYMOTION_BUILD_SOURCE=latest" "-DPINGLYMOTION_COMMIT=$GITHUB_SHA"
+          cmake --build build --target pinglymotion
+      - name: Download AppImage tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          curl -fsSL -o linuxdeploy-x86_64.AppImage "$LINUXDEPLOY_URL"
+          curl -fsSL -o linuxdeploy-plugin-qt-x86_64.AppImage "$LINUXDEPLOY_QT_URL"
+          echo "$LINUXDEPLOY_SHA256  linuxdeploy-x86_64.AppImage" | sha256sum --check
+          echo "$LINUXDEPLOY_QT_SHA256  linuxdeploy-plugin-qt-x86_64.AppImage" | sha256sum --check
+          chmod +x *.AppImage
+      - name: Package
+        run: |
+          # the same AppImage as release.yml, under a fixed name
+          APPDIR="$RUNNER_TEMP/AppDir"
+          mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons/hicolor/256x256/apps"
+          cp build/src/PinglyMotion "$APPDIR/usr/bin/"
+          cp -r bin/data "$APPDIR/usr/bin/data"
+          cp bin/NEWS LICENSE "$APPDIR/usr/bin/"
+          bash tools/ci/package_examples.sh "$APPDIR/usr/bin"
+          convert "src/icons/pinglymotion.ico[0]" -filter point -resize 256x256 \
+            "$APPDIR/usr/share/icons/hicolor/256x256/apps/pinglymotion.png"
+          cat > "$APPDIR/usr/share/applications/pinglymotion.desktop" <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=PinglyMotion
+          Comment=Animation editor for Second Life
+          Exec=PinglyMotion %f
+          Icon=pinglymotion
+          Categories=Graphics;3DGraphics;
+          MimeType=application/x-bvh;
+          Terminal=false
+          EOF
+          sed -i 's/^ *//' "$APPDIR/usr/share/applications/pinglymotion.desktop"
+          export QMAKE="$QT_ROOT_DIR/bin/qmake"
+          export LD_LIBRARY_PATH="$QT_ROOT_DIR/lib:${LD_LIBRARY_PATH:-}"
+          export OUTPUT="PinglyMotion-latest-linux-x86_64.AppImage"
+          "$RUNNER_TEMP/tools/linuxdeploy-x86_64.AppImage" --appdir "$APPDIR" \
+            --desktop-file "$APPDIR/usr/share/applications/pinglymotion.desktop" \
+            --icon-file "$APPDIR/usr/share/icons/hicolor/256x256/apps/pinglymotion.png" \
+            --plugin qt --output appimage
+          ls -la "$OUTPUT"
+      - name: Starts and stays up
+        run: |
+          chmod +x PinglyMotion-latest-linux-x86_64.AppImage
+          cd "$RUNNER_TEMP"
+          set +e
+          QT_QPA_PLATFORM=xcb timeout 10 xvfb-run -a "$GITHUB_WORKSPACE/PinglyMotion-latest-linux-x86_64.AppImage" > run.log 2>&1
+          CODE=$?
+          set -e
+          tail -20 run.log
+          [ $CODE -eq 124 ] || { echo "The AppImage stopped with exit code $CODE"; exit 1; }
+      - name: Record the commit
+        run: |
+          { echo "commit $GITHUB_SHA"; echo "built $(date -u +%Y-%m-%dT%H:%MZ)"; sha256sum PinglyMotion-latest-linux-x86_64.AppImage; } > latest-linux.txt
+          cat latest-linux.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: latest-linux
+          path: |
+            PinglyMotion-latest-linux-x86_64.AppImage
+            latest-linux.txt
+          retention-days: 3
+
+  cli:
+    needs: plan
+    if: needs.plan.outputs.cli == 'true'
+    # the same system and Qt as the pinglyscript-linux file of build.yml
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Qt 6
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-l10n-tools libqt6opengl6-dev libgl-dev
+      - name: Build pinglyscript
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=0 "-DPINGLYMOTION_BUILD_SOURCE=latest" "-DPINGLYMOTION_COMMIT=$GITHUB_SHA"
+          cmake --build build --target pinglyscript
+      - name: Package
+        run: |
+          bash tools/ci/package_pinglyscript_linux.sh build/src/pinglyscript dist-cli
+          printf 'Test build from main, commit %s. Not signed, not a release.\n' "$GITHUB_SHA" > dist-cli/pinglyscript-linux/TEST-BUILD.txt
+          env -i PATH=/usr/bin:/bin dist-cli/pinglyscript-linux/pinglyscript help | head -3
+          tar -C dist-cli -czf pinglyscript-latest-linux.tar.gz pinglyscript-linux
+          { echo "commit $GITHUB_SHA"; echo "built $(date -u +%Y-%m-%dT%H:%MZ)"; sha256sum pinglyscript-latest-linux.tar.gz; } > latest-cli.txt
+          cat latest-cli.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: latest-cli
+          path: |
+            pinglyscript-latest-linux.tar.gz
+            latest-cli.txt
+          retention-days: 3
+
+  # the only job that writes: puts the new files into the "latest" release; runs no build step
+  publish:
+    needs: [plan, windows, linux, cli]
+    if: always() && needs.plan.result == 'success' && (needs.windows.result == 'success' || needs.linux.result == 'success' || needs.cli.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write   # create the "latest" release, replace its files, move its tag
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: latest-*
+          merge-multiple: true
+          path: new
+      - name: Check the checksums
+        run: |
+          cd new
+          ls -la
+          for f in latest-*.txt; do grep -E '^[0-9a-f]{64}  ' "$f" | sha256sum --check; done
+      - name: Create the release the first time
+        run: |
+          if gh release view latest --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then exit 0; fi
+          echo "Test builds. Being filled in." > notes.md
+          gh release create latest --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Test build (latest, not signed)" --notes-file notes.md
+      - name: Replace the new files
+        run: gh release upload latest --repo "$GITHUB_REPOSITORY" --clobber new/*
+      - name: Move the tag to this commit
+        # "latest" is not a v* tag; the ruleset for release tags does not cover it
+        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/latest" -f sha="$GITHUB_SHA" -F force=true > /dev/null
+      - name: Release text and pre-release mark
+        run: |
+          mkdir -p all
+          gh release download latest --repo "$GITHUB_REPOSITORY" --dir all --pattern 'latest-*.txt'
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/latest"
+          line() {
+            # $1 kind, $2 file name, $3 what it is
+            if [ -f "all/latest-$1.txt" ]; then
+              commit=$(sed -n 's/^commit //p' "all/latest-$1.txt" | head -1)
+              built=$(sed -n 's/^built //p' "all/latest-$1.txt" | head -1)
+              echo "| $3 | [$2]($base/$2) | ${commit:0:7} | $built |"
+            else
+              echo "| $3 | not built yet | | |"
+            fi
+          }
+          {
+            echo "**Test build. Not signed and not a release.** It is rebuilt from \`main\` by .github/workflows/latest.yml,"
+            echo "each file only when something that goes into it changed. The program's update check never offers it."
+            echo "Real, signed releases are the ones named v0.x.y."
+            echo
+            echo "| What | Download (fixed link) | Commit | Built (UTC) |"
+            echo "|---|---|---|---|"
+            line windows PinglyMotion-latest-windows.zip "Windows program (with pinglyscript.exe)"
+            line linux PinglyMotion-latest-linux-x86_64.AppImage "Linux program"
+            line cli pinglyscript-latest-linux.tar.gz "pinglyscript for Linux"
+            echo
+            echo "The SHA-256 of each file is in latest-<kind>.txt next to it."
+          } > notes.md
+          cat notes.md
+          gh release edit latest --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --notes-file notes.md \
+            --title "Test build (latest, not signed)"

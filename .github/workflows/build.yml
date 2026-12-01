@@ -327,6 +327,8 @@ jobs:
           python3 tools/check_test_locks.py
       - name: CI path filter decides which jobs run
         run: python3 tests/test_ci_changes.py
+      - name: The latest test build rebuilds only what changed
+        run: python3 tests/test_latest_changes.py
       - name: Release update manifest and its signing step (WP-03)
         run: python3 tests/test_update_manifest_tool.py
       - name: Auto-merge decides only on green required checks
