@@ -320,7 +320,8 @@ jobs:
         run: |
           cd new
           ls -la
-          for f in latest-*.txt; do grep -E '^[0-9a-f]{64}  ' "$f" | sha256sum --check; done
+          # sha256sum on Windows (Git Bash) marks the file as binary: "<hash> *<name>"; both forms are valid
+          for f in latest-*.txt; do grep -E '^[0-9a-f]{64} [ *]' "$f" | tr -d '\r' | sha256sum --check; done
       - name: Create the release the first time
         run: |
           if gh release view latest --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then exit 0; fi
