@@ -51,6 +51,7 @@
  "lab_h": "Script Lab: wypróbuj swój LSL na własnym komputerze",
  "lab_p": "Włóż skrypty do folderu. Za każdym razem, gdy zapisujesz, uruchamiają się od nowa, a efekty widać obok awatara. Linie RLV można wpisać ręcznie, a mapa pokazuje, który skrypt rozmawia z którym.",
  "lab_note": "Żaden sim nie został podpalony. Skrypt, który działa tutaj, może mimo to zachowywać się inaczej w Second Life, i na odwrót. Mówimy to, żebyś nie musiał(a) sprawdzać tego na własnej skórze.",
+ "lab_cli": "Wolisz terminal? pinglyscript sprawdza twoje skrypty bez okna, także dla pomocników AI.",
  "shot2_alt": "Script Lab: karta kroku dla pierwszego przykładu, obserwowany folder, tekst skryptu i czerwone pudełko obok awatara w widoku 3D.",
  "shot2_cap": "Pierwszy przykład zmienia kolor pudełka na czerwony. Małe kroki.",
  "help_eyebrow": "Opcjonalne",

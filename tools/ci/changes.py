@@ -90,6 +90,7 @@ WEBSITE_READ_FILES = {
     "docs/index.html",
     "docs/download.html",
     "docs/privacy.html",
+    "docs/pinglyscript.html",
     "docs/site.css",
     "docs/site.js",
 }

@@ -61,6 +61,8 @@ h3{font-size:var(--title);font-weight:600;line-height:1.35;margin:var(--xl) 0 va
 p{margin:0 0 var(--m)}
 code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.92em;background:var(--surface-raised);
   padding:0 var(--xs);border-radius:var(--r-small);overflow-wrap:anywhere}
+pre{background:var(--surface-raised);border-radius:var(--r-small);padding:var(--s) var(--m);margin:0 0 var(--m);overflow-x:auto;max-width:100%}
+pre code{padding:0;background:none;overflow-wrap:normal;white-space:pre}
 .note{color:var(--text-muted)}
 
 /* ---- Page frame (download, privacy, the manual) ---- */

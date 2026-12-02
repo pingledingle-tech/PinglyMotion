@@ -1,6 +1,6 @@
 name: Pages
 
-# Publishes docs/index.html (and index.<language>.html) and its pages (download, privacy, home; shared site.css and site.js) (and the hidden UX mockup in docs/mockup/) to GitHub Pages with a live status section built
+# Publishes docs/index.html (and index.<language>.html) and its pages (download, privacy, pinglyscript, home; shared site.css and site.js) (and the hidden UX mockup in docs/mockup/) to GitHub Pages with a live status section built
 # from GitHub's own data (tools/site/build_status.py), and a build section with the build numbers of tools/build_stats.py. Runs on changes to the
 # page and every night, so the status stays current without anyone editing it.
 on:
@@ -11,6 +11,7 @@ on:
       - docs/home.html
       - docs/download.html
       - docs/privacy.html
+      - docs/pinglyscript.html
       - docs/manual*.html
       - docs/manual/**
       - docs/PinglyMotion-Manual*.pdf
