@@ -6,6 +6,9 @@ name: Latest test build
 #   https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-linux-x86_64.AppImage
 #   https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz
 #
+# pinglyscript is there a second time with its full version and build date in the name
+# (pinglyscript-0.3.0-beta.3-12-e92f9e2-2026-12-02-linux-x86_64.tar.gz; only the newest is kept).
+#
 # They live in the GitHub release with the tag "latest". That release is a pre-release, is never
 # marked as GitHub's "Latest release", and is NOT signed. The program's update check ignores it:
 # it only reads releases whose tag is a version number (v0.3.0, v0.3.0-beta.1), and "latest" is not
@@ -277,6 +280,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # the release tags, so the full version says how many commits after the newest release this is
+          fetch-depth: 0
+          filter: blob:none
       - name: Install build tools
         run: |
           sudo apt-get update
@@ -294,18 +300,26 @@ jobs:
         run: |
           export LD_LIBRARY_PATH="$QT_ROOT_DIR/lib:${LD_LIBRARY_PATH:-}"
           bash tools/ci/package_pinglyscript_linux.sh build/src/pinglyscript dist-cli
-          # the newest C library version the packed files ask for (Ubuntu 22.04 has 2.35)
-          objdump -T dist-cli/pinglyscript-linux/pinglyscript.bin dist-cli/pinglyscript-linux/lib/* | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
           printf 'Test build from main, commit %s. Not signed, not a release.\n' "$GITHUB_SHA" > dist-cli/pinglyscript-linux/TEST-BUILD.txt
-          env -i PATH=/usr/bin:/bin dist-cli/pinglyscript-linux/pinglyscript help | head -3
+          # no file asks for a C library newer than 2.35, and it starts in plain Ubuntu 22.04 and 24.04 containers
+          bash tools/ci/check_pinglyscript_linux.sh dist-cli/pinglyscript-linux 2.35 --need-docker
           tar -C dist-cli -czf pinglyscript-latest-linux.tar.gz pinglyscript-linux
-          { echo "commit $GITHUB_SHA"; echo "built $(date -u +%Y-%m-%dT%H:%MZ)"; sha256sum pinglyscript-latest-linux.tar.gz; } > latest-cli.txt
+          # the same file once more, with the full version and the build date in its name (docs/SCRIPT_CLI.md)
+          name=$(bash tools/ci/pack_pinglyscript_file.sh dist-cli/pinglyscript-linux .)
+          {
+            echo "commit $GITHUB_SHA"
+            echo "built $(date -u +%Y-%m-%dT%H:%MZ)"
+            echo "version $(head -1 dist-cli/pinglyscript-linux/VERSION.txt | sed 's/^pinglyscript //')"
+            echo "file $name"
+            sha256sum pinglyscript-latest-linux.tar.gz "$name"
+          } > latest-cli.txt
           cat latest-cli.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: latest-cli
           path: |
             pinglyscript-latest-linux.tar.gz
+            pinglyscript-*-linux-x86_64.tar.gz
             latest-cli.txt
           retention-days: 3
 
@@ -338,7 +352,18 @@ jobs:
           gh release create latest --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "Test build (latest, not signed)" --notes-file notes.md
       - name: Replace the new files
-        run: gh release upload latest --repo "$GITHUB_REPOSITORY" --clobber new/*
+        run: |
+          gh release upload latest --repo "$GITHUB_REPOSITORY" --clobber new/*
+          # keep only the newest dated pinglyscript file (pinglyscript-<version>-<date>-linux-x86_64.tar.gz)
+          if [ -f new/latest-cli.txt ]; then
+            keep=$(sed -n 's/^file //p' new/latest-cli.txt | head -1)
+            gh release view latest --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' \
+              | grep -E '^pinglyscript-[0-9][0-9a-z.-]*-[0-9]{4}-[0-9]{2}-[0-9]{2}-linux-x86_64\.tar\.gz$' \
+              | { grep -vxF "$keep" || true; } | while read -r old; do
+                  echo "removing the older file $old"
+                  gh release delete-asset latest "$old" --repo "$GITHUB_REPOSITORY" --yes
+                done
+          fi
       - name: Move the tag to this commit
         # "latest" is not a v* tag; the ruleset for release tags does not cover it
         run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/latest" -f sha="$GITHUB_SHA" -F force=true > /dev/null
@@ -367,8 +392,14 @@ jobs:
             line windows PinglyMotion-latest-windows.zip "Windows program (with pinglyscript.exe)"
             line linux PinglyMotion-latest-linux-x86_64.AppImage "Linux program"
             line cli pinglyscript-latest-linux.tar.gz "pinglyscript for Linux"
+            if [ -f all/latest-cli.txt ]; then
+              dated=$(sed -n 's/^file //p' all/latest-cli.txt | head -1)
+              version=$(sed -n 's/^version //p' all/latest-cli.txt | head -1)
+              [ -n "$dated" ] && echo "| pinglyscript for Linux, $version (the same file, version and date in the name) | [$dated]($base/$dated) | | |"
+            fi
             echo
             echo "The SHA-256 of each file is in latest-<kind>.txt next to it."
+            echo "Where github.com downloads are blocked (as in a Claude session), tools/get_pinglyscript.sh fetches pinglyscript through api.github.com."
           } > notes.md
           cat notes.md
           gh release edit latest --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --notes-file notes.md \

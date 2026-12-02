@@ -20,7 +20,44 @@ cmake --build /tmp/build --target pinglyscript
 
 ## Linux
 
-Every pull-request run of `build.yml` also makes the artifact `pinglyscript-linux`: a folder with the program, its libraries and a start script, `./pinglyscript help`. It needs no window and no installed Qt, only the C library of the machine. For an AI that works on Linux (the Windows `.exe` does not run there). It is not in the release yet.
+The packed Linux tool is a folder with the program, its libraries, a start script and `VERSION.txt`: run `./pinglyscript help`. It needs no window and no installed Qt, only the C library of the machine: **glibc 2.35 or newer** (Ubuntu 22.04 and later, so also Ubuntu 24.04 with glibc 2.39 as in Claude sessions). It is built on Ubuntu 22.04 for that reason; built on a newer Ubuntu it asked for glibc 2.43 and did not start on 24.04. Every build checks it with `tools/ci/check_pinglyscript_linux.sh`: no file asks for a C library newer than 2.35, and it starts and runs a script inside plain Ubuntu 22.04 and 24.04 containers. The Windows `.exe` does not run on Linux.
+
+Where to get it, newest first:
+
+| Where | What | Name |
+|---|---|---|
+| `tools/get_pinglyscript.sh` | Downloads the newest test build from `main` (or `--release` for the newest release), checks the SHA-256 and unpacks it. It asks GitHub's API (`api.github.com`), so it works where `github.com/.../releases/download` answers 403, as in a Claude session. `--keep <folder>` also keeps the `.tar.gz`. | folder `pinglyscript-linux/` |
+| Release `latest` (test build, not signed) | Rebuilt from `main` when the tool changed (`latest.yml`). The same file twice: a fixed name, and one with the version and build date in the name. Only the newest dated file is kept. | `pinglyscript-latest-linux.tar.gz`, `pinglyscript-0.3.0-beta.3-12-e92f9e2-2026-12-02-linux-x86_64.tar.gz` |
+| A release (`v0.x.y`) | From the next release on, next to the zip and the AppImage, in `SHA256SUMS` and with a signed build record. | `pinglyscript-v0.3.0-beta.4-linux-x86_64.tar.gz` |
+| `build.yml` artifacts | Every pull-request run: `pinglyscript-linux` (the folder) and `pinglyscript-linux-file` (the dated `.tar.gz` and its `.sha256`). Needs a GitHub login to download. | as in `latest` |
+
+In a Claude session, from the root of a clone of this repository (or with the script copied from it):
+
+```
+bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
+/tmp/pinglyscript-linux/pinglyscript --version
+```
+
+To keep a working copy in another repository (for example under `tests/bin/`), run `bash tools/get_pinglyscript.sh --keep tests/bin`, commit the dated `.tar.gz` and unpack it there with `tar -xzf`. Its name says which build it is.
+
+## Which version is this?
+
+`pinglyscript --version` (also `pinglyscript version` and `-V`) prints two lines; `--json` gives the same as JSON, and `pinglyscript capabilities` starts with the same two lines:
+
+```
+pinglyscript 0.3.0-beta.3-12-e92f9e2
+Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.
+```
+
+The first line is the **full version**, the same string in the file names and, for a release, in the tag:
+
+| Full version | Means |
+|---|---|
+| `0.3.0-beta.3` | The release with the tag `v0.3.0-beta.3`. |
+| `0.3.0-beta.3-12-e92f9e2` | Built from commit `e92f9e2`, 12 commits after the release `v0.3.0-beta.3`: newer than beta.3, not a release. |
+| `0.3.0-dev-e92f9e2` | Built from commit `e92f9e2` where git had no release tags (a shallow clone or a source zip): look the commit up to see how new it is. |
+
+The second line gives the commit, the build time in UTC and where it was built (`main`, `latest`, `PR #12`, a branch, or `dev` for a build on your own PC). A test result from this tool should name the full version, so anyone can tell which build it came from. The rule lives in `CMakeLists.txt` (`PINGLYMOTION_FULL_VERSION`); the release workflow stops when the tag and the tool's version do not agree.
 
 ## Commands
 
@@ -31,7 +68,8 @@ Every pull-request run of `build.yml` also makes the artifact `pinglyscript-linu
 | `pinglyscript run --test <test.json> ...` | The same with several objects, given in the test file. |
 | `pinglyscript rlv <file> ... [--mode rlva\|rlv] [--strict] [--json]` | Checks RLV lines: a text file with one `@` line per line (`#` and `//` lines are skipped), or the `llOwnerSay("@...")` text of a `.lsl` script. |
 | `pinglyscript scenario <file.rlvtest\|folder> ... [--objects <folder>] [--mode rlva\|rlv] [--json]` | Runs `.rlvtest` scenarios, as `pinglymotion_rlvtest` does ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Tests with pass or fail"). |
-| `pinglyscript capabilities [--json]` | What this build can do: version, commands, codes, lint ids, expect keys, the levels, and how many LSL functions run in the sandbox. |
+| `pinglyscript capabilities [--json]` | What this build can do: version (with commit and build time), commands, codes, lint ids, expect keys, the levels, and how many LSL functions run in the sandbox. |
+| `pinglyscript version [--json]` (also `--version`, `-V`) | Which build this is: the full version, the commit, the build time and where it was built (see "Which version is this?"). |
 | `pinglyscript help` | The short help, which also says that the sandbox is a simulation. |
 
 The file name `-` reads standard input (`check`, `run`, `rlv`). `--mode` picks the RLV dialect: `rlva` (RLVa as in Firestorm, the default) or `rlv` (the RLV specification and Kokua). `--strict` makes warnings fail too.
@@ -126,7 +164,7 @@ Two objects from files (`tests/pinglyscript/pair.json`): `pinglyscript run --tes
 
 ## In the download
 
-The Windows zip of every pull request and of every release holds `pinglyscript.exe` next to `PinglyMotion.exe` (it uses the same Qt files, so it runs from that folder; the release's SHA-256 sums and signature cover the whole zip). It is a console program that loads only `Qt6Core.dll` and the three MinGW files `libgcc_s_seh-1.dll`, `libstdc++-6.dll` and `libwinpthread-1.dll`, no window parts of Qt (`tests/test_pinglyscript.py` checks this). To run it from another folder, copy these four files next to it; without them Windows stops it with a message such as "Qt6Core.dll was not found" before the tool itself can say anything. The AppImage has only the program: build the tool from source on Linux (see Build above). Run `pinglyscript capabilities --json` to see the version and what this build can do.
+The Windows zip of every pull request and of every release holds `pinglyscript.exe` next to `PinglyMotion.exe` (it uses the same Qt files, so it runs from that folder; the release's SHA-256 sums and signature cover the whole zip). It is a console program that loads only `Qt6Core.dll` and the three MinGW files `libgcc_s_seh-1.dll`, `libstdc++-6.dll` and `libwinpthread-1.dll`, no window parts of Qt (`tests/test_pinglyscript.py` checks this). To run it from another folder, copy these four files next to it; without them Windows stops it with a message such as "Qt6Core.dll was not found" before the tool itself can say anything. The AppImage has only the program: for Linux use the packed tool (see Linux above). Run `pinglyscript --version` to see which build it is, and `pinglyscript capabilities --json` for what it can do.
 
 ## In VS Code
 

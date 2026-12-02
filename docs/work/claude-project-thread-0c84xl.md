@@ -1,14 +1,17 @@
 Branch: claude/project-thread-0c84xl
-Status: active
-Pull request: pending
+Status: done
+Pull request: #658
 Files:
 - CMakeLists.txt
 - src/CMakeLists.txt
 - src/cli/pinglyscript.cpp
-- src/cli/pinglyscript_version.h.in
+- src/buildinfo.h.in
 - tests/test_pinglyscript.py
-- tests/test_pinglyscript_version.py
+- tests/test_latest_changes.py
 - tools/ci/package_pinglyscript_linux.sh
+- tools/ci/check_pinglyscript_linux.sh
+- tools/ci/pack_pinglyscript_file.sh
+- tools/ci/latest_changes.py
 - tools/get_pinglyscript.sh
 - .github/workflows/build.yml
 - .github/workflows/latest.yml

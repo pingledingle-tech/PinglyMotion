@@ -95,6 +95,32 @@ ENDIF ()
 IF (NOT "${PINGLYMOTION_RELEASE_VERSION}" MATCHES "^([0-9]+\\.[0-9]+\\.[0-9]+(-beta\\.[0-9]+)?)?$")
   MESSAGE (FATAL_ERROR "PINGLYMOTION_RELEASE_VERSION must look like 0.3.0 or 0.3.0-beta.2, not ${PINGLYMOTION_RELEASE_VERSION}")
 ENDIF ()
+# The full version that names one build, the same in pinglyscript --version, in file names and in the tag
+# (docs/SCRIPT_CLI.md, "Which version is this?"): a release build is its release version ("0.3.0-beta.3");
+# every other build is the newest release tag before it, how many commits came after that tag, and the
+# commit ("0.3.0-beta.3-12-e92f9e2": 12 commits after beta.3). Without tags in the clone (a shallow clone
+# or a source zip) it is the plain version with "dev" and the commit ("0.3.0-dev-e92f9e2").
+IF (NOT DEFINED PINGLYMOTION_FULL_VERSION OR "${PINGLYMOTION_FULL_VERSION}" STREQUAL "")
+  IF (NOT "${PINGLYMOTION_RELEASE_VERSION}" STREQUAL "")
+    SET (PINGLYMOTION_FULL_VERSION "${PINGLYMOTION_RELEASE_VERSION}")
+  ELSE ()
+    SET (PINGLYMOTION_DESCRIBE "")
+    EXECUTE_PROCESS (COMMAND git describe --tags --long --abbrev=7 --match "v[0-9]*.[0-9]*.[0-9]*" HEAD
+                     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+                     OUTPUT_VARIABLE PINGLYMOTION_DESCRIBE
+                     ERROR_QUIET)
+    STRING (STRIP "${PINGLYMOTION_DESCRIBE}" PINGLYMOTION_DESCRIBE)
+    IF ("${PINGLYMOTION_DESCRIBE}" MATCHES "^v([0-9]+\\.[0-9]+\\.[0-9]+(-beta\\.[0-9]+)?)-([0-9]+)-g[0-9a-f]+$")
+      SET (PINGLYMOTION_FULL_VERSION "${CMAKE_MATCH_1}-${CMAKE_MATCH_3}-${PINGLYMOTION_COMMIT}")
+    ELSE ()
+      SET (PINGLYMOTION_FULL_VERSION "${PROJECT_VERSION}-dev-${PINGLYMOTION_COMMIT}")
+    ENDIF ()
+  ENDIF ()
+ENDIF ()
+IF (NOT "${PINGLYMOTION_FULL_VERSION}" MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+[-.0-9a-z]*$")
+  MESSAGE (FATAL_ERROR "PINGLYMOTION_FULL_VERSION must look like 0.3.0-beta.3 or 0.3.0-beta.3-12-e92f9e2, not ${PINGLYMOTION_FULL_VERSION}")
+ENDIF ()
+MESSAGE (STATUS "Full version: ${PINGLYMOTION_FULL_VERSION}")
 CONFIGURE_FILE (${CMAKE_SOURCE_DIR}/src/buildinfo.h.in ${CMAKE_BINARY_DIR}/generated/buildinfo.h @ONLY)
 INCLUDE_DIRECTORIES (${CMAKE_BINARY_DIR}/generated)
 

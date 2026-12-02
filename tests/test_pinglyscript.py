@@ -5,6 +5,7 @@ Usage: test_pinglyscript.py <path of pinglyscript>
 Licensed under the GNU General Public License version 2 or later."""
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -166,7 +167,7 @@ expect("scenario failing", ["scenario", FAILING], 1, [
 
 # ---- the command line itself ----
 expect("no such command", ["bogus"], 2, [
-    "usage error: unknown command \"bogus\". Commands: check, run, rlv, scenario, capabilities, help.",
+    "usage error: unknown command \"bogus\". Commands: check, run, rlv, scenario, capabilities, version, help.",
     "Run \"pinglyscript help\" for the commands.",
 ])
 expect("unknown option", ["check", "--nope", "x.lsl"], 2, [
@@ -184,6 +185,38 @@ if code != 0 or data["tool"] != "pinglyscript" or data["live_verified"] or data[
         or fn["total"] != fn["run_in_sandbox"] + fn["not_yet"] or fn["run_in_sandbox"] < 400 or "runtime-unsupported" not in data["codes"] \
         or "said" not in data["expect_keys"] or "note" in data["expect_keys"] or data["levels"] != ["syntax-checked", "source-checked", "simulated"]:
     problems.append("capabilities --json: wrong answer (exit %d):\n%s" % (code, out))
+
+# ---- version: one full version string with commit and build time (docs/SCRIPT_CLI.md, "Which version is this?") ----
+# a release "0.3.0-beta.3", a later build "0.3.0-beta.3-12-e92f9e2", without tags "0.3.0-dev-e92f9e2"
+VERSION = re.compile(r"^pinglyscript (\d+\.\d+\.\d+(?:-beta\.\d+)?(?:-\d+-[0-9a-f]{7}|-dev-(?:[0-9a-f]{7}|unknown))?)$")
+STAMP = re.compile(r"^Commit: ([0-9a-f]{7}|unknown)\. Built: \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC\. From: .+\.$")
+code, out = run("--version")
+lines = out.splitlines()
+if code != 0 or len(lines) != 2 or not VERSION.match(lines[0]) or not STAMP.match(lines[1]):
+    problems.append("--version: wanted 'pinglyscript <full version>' and 'Commit: ... Built: ... From: ...' (exit %d):\n%s" % (code, out))
+else:
+    full = VERSION.match(lines[0]).group(1)
+    commit = STAMP.match(lines[1]).group(1)
+    tail = re.search(r"-(?:\d+|dev)-([0-9a-f]{7}|unknown)$", full)
+    if tail and tail.group(1) != commit:
+        problems.append("--version: the commit at the end of %s is not the commit %s" % (full, commit))
+    for alias in (["version"], ["-V"]):
+        if run(*alias) != (0, out):
+            problems.append("%s must print the same as --version" % alias[0])
+    code, vj = run("version", "--json")
+    vj = json.loads(vj)
+    if code != 0 or vj.get("version") != full or vj.get("commit") != commit or vj.get("tool") != "pinglyscript" \
+            or not vj.get("built", "").endswith(" UTC") or not vj.get("build_source"):
+        problems.append("version --json: wrong answer:\n%s" % vj)
+    code, cap = run("capabilities")
+    if cap.splitlines()[:2] != lines:
+        problems.append("capabilities must start with the same two lines as --version:\n%s" % cap)
+    if data.get("version") != full or data.get("commit") != commit or "version" not in data.get("commands", []):
+        problems.append("capabilities --json must carry the same version and commit as --version and list the version command")
+expect("version takes no file", ["version", "x.lsl"], 2, [
+    "usage error: version takes no file.",
+    "Run \"pinglyscript help\" for the commands.",
+])
 
 code, out = run("help")
 if code != 0 or "SIMULATION" not in out or "NOT\nSecond Life" not in out:

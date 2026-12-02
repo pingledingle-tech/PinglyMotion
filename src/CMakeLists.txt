@@ -255,7 +255,7 @@ IF (NOT PINGLYMOTION_WEB)
   # a console program on Windows too (the program above is a window program in Release), so its answers reach the terminal
   ADD_EXECUTABLE (pinglyscript cli/pinglyscript.cpp)
   SET_TARGET_PROPERTIES (pinglyscript PROPERTIES WIN32_EXECUTABLE FALSE)
-  TARGET_COMPILE_DEFINITIONS (pinglyscript PRIVATE PINGLYSCRIPT_VERSION="${PROJECT_VERSION}")
+  # its version, commit and build time come from the generated header buildinfo.h (PINGLYMOTION_FULL_VERSION)
   TARGET_INCLUDE_DIRECTORIES (pinglyscript PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/scriptlab)
   # only the QtCore part (F1 of the Script Lab test report: the .exe asked for Qt6Gui.dll)
   TARGET_LINK_LIBRARIES (pinglyscript pinglymotion_script Qt6::Core)

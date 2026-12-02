@@ -6,8 +6,10 @@
 #define PINGLYMOTION_COMMIT "@PINGLYMOTION_COMMIT@"
 // the release version with its -beta part, or empty (CMakeLists.txt, PINGLYMOTION_RELEASE_VERSION)
 #define PINGLYMOTION_RELEASE_VERSION "@PINGLYMOTION_RELEASE_VERSION@"
+// the full version that names this build (CMakeLists.txt, PINGLYMOTION_FULL_VERSION), shown by pinglyscript --version
+#define PINGLYMOTION_FULL_VERSION "@PINGLYMOTION_FULL_VERSION@"
 
-// Only constants.cpp includes this header, so a new build number or time rebuilds that one file.
+// Only constants.cpp and src/cli/pinglyscript.cpp include this header, so a new build number or time rebuilds only those two.
 // A -D on the command line still wins.
 #ifndef BUILD_TIMESTAMP_Z
 #define BUILD_TIMESTAMP_Z "@BUILD_TIMESTAMP_Z@"

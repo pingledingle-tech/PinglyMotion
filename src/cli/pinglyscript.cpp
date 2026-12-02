@@ -32,6 +32,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "buildinfo.h"
 #include "scriptlab/labfolder.h"
 #include "scriptlab/labrecipe.h"
 #include "scriptlab/lsl/builtins.h"
@@ -199,6 +200,26 @@ namespace
       else o.files << a;
     }
     return o;
+  }
+
+  // ---- version: which build this is, one string everywhere (docs/SCRIPT_CLI.md, "Which version is this?") ----
+
+  QJsonObject versionInfo()
+  {
+    return QJsonObject{
+      {"tool", "pinglyscript"},
+      {"version", QStringLiteral(PINGLYMOTION_FULL_VERSION)},
+      {"commit", QStringLiteral(PINGLYMOTION_COMMIT)},
+      {"built", QStringLiteral(BUILD_TIMESTAMP_Z)},
+      {"build_source", QStringLiteral(PINGLYMOTION_BUILD_SOURCE)},
+    };
+  }
+
+  QString versionLines()
+  {
+    const QJsonObject v = versionInfo();
+    return QStringLiteral("pinglyscript %1\nCommit: %2. Built: %3. From: %4.")
+      .arg(v.value("version").toString(), v.value("commit").toString(), v.value("built").toString(), v.value("build_source").toString());
   }
 
   int usageError(const QString& message)
@@ -727,11 +748,9 @@ namespace
                                "scenario-empty", "scenario-not-run", "step-skipped", "file", "run"};
     QStringList keys = lsl::Expect::keys();
     keys.removeAll(QStringLiteral("note"));
-    const QJsonObject answer{
-      {"tool", "pinglyscript"},
-      {"version", QStringLiteral(PINGLYSCRIPT_VERSION)},
+    QJsonObject answer{
       {"simulation", QString::fromLatin1(SIMULATION_NOTE)},
-      {"commands", QJsonArray{"check", "run", "rlv", "scenario", "capabilities", "help"}},
+      {"commands", QJsonArray{"check", "run", "rlv", "scenario", "capabilities", "version", "help"}},
       {"codes", QJsonArray::fromStringList(codes)},
       {"lint_ids", QJsonArray::fromStringList(lsl::Lint::ids())},
       {"expect_keys", QJsonArray::fromStringList(keys)},
@@ -742,10 +761,12 @@ namespace
       {"lsl_events", lsl::Builtins::eventCount()},
       {"slua", false},
     };
+    const QJsonObject version = versionInfo();
+    for (auto it = version.begin(); it != version.end(); ++it) answer.insert(it.key(), it.value());
     if (o.json) printJson(answer);
     else
     {
-      print(QStringLiteral("pinglyscript %1").arg(answer.value("version").toString()));
+      print(versionLines());
       print(QString::fromLatin1(SIMULATION_NOTE));
       print(QStringLiteral("LSL functions: %1 of %2 run in the sandbox; the others stop a run with runtime-unsupported.").arg(running).arg(total));
       print(QStringLiteral("Levels: %1 (check), %2 (rlv), %3 (run, scenario). Nothing is verified in Second Life yet.").arg(LEVEL_SYNTAX, LEVEL_SOURCE, LEVEL_SIMULATED));
@@ -753,6 +774,16 @@ namespace
       print(QStringLiteral("Expect keys: ") + keys.join(QStringLiteral(", ")) + QStringLiteral("."));
       print(QStringLiteral("SLua: not run."));
     }
+    return 0;
+  }
+
+  int commandVersion(const QStringList& args)
+  {
+    const Options o = readOptions(args, {"--json"});
+    if (!o.error.isEmpty()) return usageError(o.error);
+    if (!o.files.isEmpty()) return usageError(QStringLiteral("version takes no file."));
+    if (o.json) printJson(versionInfo());
+    else print(versionLines());
     return 0;
   }
 
@@ -781,6 +812,8 @@ namespace
       "      Runs .rlvtest scenarios against a script folder (docs/SCRIPT_LAB.md).\n"
       "  pinglyscript capabilities [--json]\n"
       "      What this build can do: version, codes, expect keys, how many LSL functions run.\n"
+      "  pinglyscript version [--json]     (also --version)\n"
+      "      Which build this is: the full version, the commit, the build time and where it was built.\n"
       "  pinglyscript help\n"
       "\n"
       "A file name \"-\" reads standard input (check, run, rlv).\n"
@@ -812,5 +845,6 @@ int main(int argc, char** argv)
   if (command == QLatin1String("rlv")) return commandRlv(args);
   if (command == QLatin1String("scenario")) return commandScenario(args);
   if (command == QLatin1String("capabilities")) return commandCapabilities(args);
-  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, capabilities, help.").arg(command.left(40)));
+  if (command == QLatin1String("version") || command == QLatin1String("--version") || command == QLatin1String("-V")) return commandVersion(args);
+  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, capabilities, version, help.").arg(command.left(40)));
 }

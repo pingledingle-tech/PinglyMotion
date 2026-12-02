@@ -31,6 +31,8 @@ class WhichKind(unittest.TestCase):
 
     def test_cli_only(self):
         self.assertEqual(self.kinds(["tools/ci/package_pinglyscript_linux.sh"]), {"cli"})
+        self.assertEqual(self.kinds(["tools/ci/check_pinglyscript_linux.sh"]), {"cli"})
+        self.assertEqual(self.kinds(["tools/ci/pack_pinglyscript_file.sh"]), {"cli"})
 
     def test_cli_source_builds_both_programs_too(self):
         # pinglyscript.exe is packed in the Windows zip, and src/ is the program's code

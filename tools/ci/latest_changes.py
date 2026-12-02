@@ -63,7 +63,10 @@ PREFIXES = {
         "src/constants.h",
         "src/versionnumber.h",
         "src/versionnumber.cpp",
+        "src/buildinfo.h.in",
         "tools/ci/package_pinglyscript_linux.sh",
+        "tools/ci/check_pinglyscript_linux.sh",
+        "tools/ci/pack_pinglyscript_file.sh",
     ),
 }
 
