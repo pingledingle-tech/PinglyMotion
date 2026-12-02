@@ -64,6 +64,7 @@ PAGES_PATHS = (
     "docs/home.html",
     "docs/download.html",
     "docs/privacy.html",
+    "docs/pinglyscript.html",
     "docs/manual*.html",
     "docs/manual/**",
     "docs/PinglyMotion-Manual*.pdf",

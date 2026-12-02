@@ -32,7 +32,7 @@ MAX_BUILD_PAGES = 5  # pages of 100 Build runs
 MANUAL_LANGS = ["en", "no", "de", "pl", "nl"]
 MANUAL_FILES = ["manual.html" if c == "en" else "manual.%s.html" % c for c in MANUAL_LANGS] + ["manual.mare.html"] \
     + ["PinglyMotion-Manual.pdf" if c == "en" else "PinglyMotion-Manual.%s.pdf" % c for c in MANUAL_LANGS]
-EXTRA_FILES = ["download.html", "privacy.html", "home.html"] + MANUAL_FILES + ["site.css", "site.js"]
+EXTRA_FILES = ["download.html", "privacy.html", "pinglyscript.html", "home.html"] + MANUAL_FILES + ["site.css", "site.js"]
 # the front page in every language (tools/site/build_front.py); each gets the build section
 FRONT_LANGS = ["en", "no", "de", "pl", "nl", "ja"]
 FRONT_PAGES = ["index.html" if c == "en" else "index.%s.html" % c for c in FRONT_LANGS]

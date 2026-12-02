@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>PinglyMotion — pinglyscript</title>
+<meta name="description" content="pinglyscript checks and tries Second Life scripts on your own PC, without a window. Free, for Windows and Linux.">
+<script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#en">Skip to content</a>
+
+<div class="wrap">
+<div class="top">
+  <nav aria-label="Language / Språk / Sprache / Język / Taal / 言語">
+  <ul class="langs">
+    <li><a href="#en" hreflang="en" lang="en" aria-label="English" aria-current="true">EN</a></li>
+    <li><a href="#no" hreflang="nb" lang="nb" aria-label="Norsk">NO</a></li>
+    <li><a href="#de" hreflang="de" lang="de" aria-label="Deutsch">DE</a></li>
+    <li><a href="#pl" hreflang="pl" lang="pl" aria-label="Polski">PL</a></li>
+    <li><a href="#nl" hreflang="nl" lang="nl" aria-label="Nederlands">NL</a></li>
+    <li><a href="#ja" hreflang="ja" lang="ja" aria-label="日本語">JA</a></li>
+  </ul>
+  </nav>
+  <div class="themes" role="group" aria-labelledby="theme-label">
+    <span class="themes-label" id="theme-label">Theme</span>
+    <ul>
+      <li><button type="button" data-theme-choice="light" aria-pressed="false">Light</button></li>
+      <li><button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button></li>
+    </ul>
+  </div>
+</div>
+<header class="hero">
+  <h1>pinglyscript</h1>
+</header>
+
+<main>
+<article id="en" lang="en">
+<nav class="site" aria-label="Site"><ul><li><a href="index.html">Home</a></li><li><a href="download.html#en">Download</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Report a bug</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Suggestions</a></li></ul></nav>
+<section aria-labelledby="en-what">
+  <h2 id="en-what">pinglyscript: check your Second Life scripts on your own PC</h2>
+  <p>pinglyscript is a small, free program without a window. You give it an LSL script, and it tells you about mistakes before you take the script into Second Life. It can also run the script in a pretend world on your PC and check that it does what you expect.</p>
+  <p>It is the engine of PinglyMotion’s Script Lab, packed as a command you type in a terminal. Same checks, no window.</p>
+</section>
+<section aria-labelledby="en-who">
+  <h2 id="en-who">Who is it for?</h2>
+  <ul class="list">
+    <li><b>Scripters</b> who want a quick check without logging in, for example from VS Code.</li>
+    <li><b>People who let an AI write scripts.</b> An AI assistant can run pinglyscript itself and fix its own mistakes before it hands you the script.</li>
+    <li><b>Anyone who keeps scripts in a folder or on GitHub</b> and wants every script checked the same way each time.</li>
+  </ul>
+</section>
+<section aria-labelledby="en-does">
+  <h2 id="en-does">What it does</h2>
+  <ul class="list">
+    <li><b>check</b>: reads the script as Second Life does and lists errors and likely mistakes, with the line number. Nothing runs.</li>
+    <li><b>rlv</b>: checks the RLV commands a script sends (for RLV viewers such as Firestorm).</li>
+    <li><b>run</b>: runs the script in a sandbox for a few pretend seconds. A small test file says what a person does (chat, touch, a menu button) and what must be true afterwards.</li>
+  </ul>
+</section>
+<section aria-labelledby="en-not">
+  <h2 id="en-not">What it cannot do</h2>
+  <aside class="status" aria-label="Limits"><p><b>The sandbox is a simulation, not Second Life.</b> It has a pretend clock and a pretend world. A script that passes here can still behave differently in Second Life, so always test the final script there. About 514 of Second Life’s 526 LSL functions run in the sandbox; the others stop the run with a clear message. It does not run SLua. We are hobbyists: there is no certificate and no promise that every answer is right.</p></aside>
+</section>
+<section aria-labelledby="en-dl">
+  <h2 id="en-dl">Download</h2>
+  <p>pinglyscript is not in a numbered release yet, so for now take the test build from <code>main</code>. Test builds are not signed. The SHA-256 of each file is next to it on the <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">test build page</a>.</p>
+  <h3>Windows (64-bit)</h3>
+  <p><a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Download for Windows (zip)</a></p>
+  <p>Unpack the whole zip to a folder, for example <code>C:\PinglyMotion</code>. <code>pinglyscript.exe</code> is next to <code>PinglyMotion.exe</code> and needs the files beside it. Open PowerShell in that folder and type <code>.\pinglyscript.exe --version</code>.</p>
+  <h3>Linux (x86_64)</h3>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz">Download for Linux (tar.gz)</a></p>
+  <p>Needs Ubuntu 22.04 or newer, or another Linux with glibc 2.35 or newer. No window and no extra libraries are needed.</p>
+  <pre><code>tar -xzf pinglyscript-latest-linux.tar.gz
+cd pinglyscript-linux
+./pinglyscript --version</code></pre>
+</section>
+<section aria-labelledby="en-use">
+  <h2 id="en-use">How to use it</h2>
+  <p>Write the script to a file, then:</p>
+  <pre><code>pinglyscript check hud.lsl
+pinglyscript rlv hud.lsl
+pinglyscript run hud.lsl --test hud.json</code></pre>
+  <p>Each finding is one line with the file, the line, the column and a short code. The last line says <code>PASS</code> or <code>FAIL</code>. Fix every <code>error</code> and read the warnings. The full guide, with test files, is in <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SCRIPT_CLI.md">SCRIPT_CLI.md</a> (English).</p>
+  <h3>In VS Code</h3>
+  <p>Ready tasks show every finding in VS Code’s Problems panel, on the right line: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">set-up in VSCODE.md</a> (English).</p>
+  <h3>In a Claude session</h3>
+  <p>In a Claude session on the web, downloads from the GitHub release page are blocked. A small script fetches pinglyscript another way (through GitHub’s API), checks its SHA-256 and unpacks it. In a copy of the PinglyMotion repository:</p>
+  <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
+/tmp/pinglyscript-linux/pinglyscript --version</code></pre>
+  <p>The script is <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. With <code>--keep tests/bin</code> it also keeps the downloaded file, with its version and date in the name, to copy into another repository.</p>
+</section>
+<section aria-labelledby="en-ver">
+  <h2 id="en-ver">Which version do I have?</h2>
+  <p>Type <code>pinglyscript --version</code>. You get two lines:</p>
+  <pre><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
+Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
+  <ul class="list">
+    <li><code>0.3.0-beta.3</code> alone means the release beta.3.</li>
+    <li><code>0.3.0-beta.3-12-e92f9e2</code> means 12 changes after beta.3, built from the code version <code>e92f9e2</code>. It is newer than beta.3, and it is a test build.</li>
+    <li>The second line says when and where it was built.</li>
+  </ul>
+  <p>The same version is in the file name of each download. When you report a problem, please copy both lines.</p>
+</section>
+<section aria-labelledby="en-safe">
+  <h2 id="en-safe">Safe to try?</h2>
+  <ul class="list">
+    <li>It never goes on the internet. It reads only the files you name and writes nothing.</li>
+    <li>Scripts run in the sandbox only, never in Second Life and never on your avatar.</li>
+    <li>It is free software under the GNU General Public License, version 2 or later.</li>
+  </ul>
+</section>
+
+<footer>
+<p>PinglyMotion is an independent project. It is not made, endorsed or supported by Linden Research, Inc. (Linden Lab). Second Life and Linden Lab are trademarks of Linden Research, Inc. Firestorm, Visual Studio Code, Claude and other names belong to their owners.</p>
+<nav aria-label="Site"><ul class="foot"><li><a href="download.html#en">Download</a></li><li><a href="privacy.html#en">Privacy</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Report a bug</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Suggestions</a></li></ul></nav>
+</footer>
+</article>
+<article id="no" lang="nb">
+<nav class="site" aria-label="Nettsted"><ul><li><a href="index.no.html">Hjem</a></li><li><a href="download.html#no">Last ned</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Meld en feil</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Forslag</a></li></ul></nav>
+<section aria-labelledby="no-what">
+  <h2 id="no-what">pinglyscript: sjekk Second Life-skriptene dine på din egen PC</h2>
+  <p>pinglyscript er et lite, gratis program uten vindu. Du gir det et LSL-skript, og det forteller deg om feil før du tar skriptet med inn i Second Life. Det kan også kjøre skriptet i en liksomverden på PC-en din og sjekke at det gjør det du venter.</p>
+  <p>Det er motoren i Script Lab i PinglyMotion, pakket som en kommando du skriver i en terminal. Samme sjekker, uten vindu.</p>
+</section>
+<section aria-labelledby="no-who">
+  <h2 id="no-who">Hvem er det for?</h2>
+  <ul class="list">
+    <li><b>Skriptere</b> som vil ha en rask sjekk uten å logge inn, for eksempel fra VS Code.</li>
+    <li><b>Folk som lar en KI skrive skript.</b> En KI-assistent kan kjøre pinglyscript selv og rette sine egne feil før den gir deg skriptet.</li>
+    <li><b>Alle som har skript i en mappe eller på GitHub</b> og vil ha hvert skript sjekket på samme måte hver gang.</li>
+  </ul>
+</section>
+<section aria-labelledby="no-does">
+  <h2 id="no-does">Hva det gjør</h2>
+  <ul class="list">
+    <li><b>check</b>: leser skriptet slik Second Life gjør, og lister feil og sannsynlige feil med linjenummer. Ingenting kjøres.</li>
+    <li><b>rlv</b>: sjekker RLV-kommandoene et skript sender (for RLV-viewere som Firestorm).</li>
+    <li><b>run</b>: kjører skriptet i en sandkasse i noen liksomsekunder. En liten testfil sier hva en person gjør (chat, berøring, en menyknapp) og hva som må stemme etterpå.</li>
+  </ul>
+</section>
+<section aria-labelledby="no-not">
+  <h2 id="no-not">Hva det ikke kan</h2>
+  <aside class="status" aria-label="Grenser"><p><b>Sandkassen er en simulering, ikke Second Life.</b> Den har en liksomklokke og en liksomverden. Et skript som består her, kan likevel oppføre seg annerledes i Second Life, så test alltid det ferdige skriptet der. Omtrent 514 av Second Lifes 526 LSL-funksjoner kjører i sandkassen; de andre stopper kjøringen med en tydelig melding. Det kjører ikke SLua. Vi er hobbyfolk: det finnes ikke noe sertifikat og ingen garanti for at hvert svar er riktig.</p></aside>
+</section>
+<section aria-labelledby="no-dl">
+  <h2 id="no-dl">Last ned</h2>
+  <p>pinglyscript er ikke i en nummerert utgivelse ennå, så foreløpig tar du testbygget fra <code>main</code>. Testbygg er ikke signert. SHA-256 for hver fil ligger ved siden av den på <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">siden for testbygget</a>.</p>
+  <h3>Windows (64-bit)</h3>
+  <p><a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Last ned for Windows (zip)</a></p>
+  <p>Pakk ut hele zip-filen i en mappe, for eksempel <code>C:\PinglyMotion</code>. <code>pinglyscript.exe</code> ligger ved siden av <code>PinglyMotion.exe</code> og trenger filene rundt seg. Åpne PowerShell i mappen og skriv <code>.\pinglyscript.exe --version</code>.</p>
+  <h3>Linux (x86_64)</h3>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz">Last ned for Linux (tar.gz)</a></p>
+  <p>Krever Ubuntu 22.04 eller nyere, eller en annen Linux med glibc 2.35 eller nyere. Ingen vindu og ingen ekstra biblioteker trengs.</p>
+  <pre><code>tar -xzf pinglyscript-latest-linux.tar.gz
+cd pinglyscript-linux
+./pinglyscript --version</code></pre>
+</section>
+<section aria-labelledby="no-use">
+  <h2 id="no-use">Slik bruker du det</h2>
+  <p>Lagre skriptet i en fil, og kjør:</p>
+  <pre><code>pinglyscript check hud.lsl
+pinglyscript rlv hud.lsl
+pinglyscript run hud.lsl --test hud.json</code></pre>
+  <p>Hvert funn er én linje med fil, linje, kolonne og en kort kode. Siste linje sier <code>PASS</code> eller <code>FAIL</code>. Rett alle <code>error</code> og les varslene. Hele veiledningen, med testfiler, står i <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SCRIPT_CLI.md">SCRIPT_CLI.md</a> (engelsk).</p>
+  <h3>I VS Code</h3>
+  <p>Ferdige oppgaver viser hvert funn i VS Codes Problems-panel, på riktig linje: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">oppsett i VSCODE.md</a> (engelsk).</p>
+  <h3>I en Claude-økt</h3>
+  <p>I en Claude-økt på nettet er nedlasting fra GitHubs utgivelsesside sperret. Et lite skript henter pinglyscript på en annen måte (gjennom GitHubs API), sjekker SHA-256 og pakker det ut. I en kopi av PinglyMotion-repoet:</p>
+  <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
+/tmp/pinglyscript-linux/pinglyscript --version</code></pre>
+  <p>Skriptet er <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Med <code>--keep tests/bin</code> beholder det også den nedlastede filen, med versjon og dato i navnet, så du kan kopiere den inn i et annet repo.</p>
+</section>
+<section aria-labelledby="no-ver">
+  <h2 id="no-ver">Hvilken versjon har jeg?</h2>
+  <p>Skriv <code>pinglyscript --version</code>. Du får to linjer:</p>
+  <pre><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
+Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
+  <ul class="list">
+    <li><code>0.3.0-beta.3</code> alene betyr utgivelsen beta.3.</li>
+    <li><code>0.3.0-beta.3-12-e92f9e2</code> betyr 12 endringer etter beta.3, bygget fra kodeversjonen <code>e92f9e2</code>. Den er nyere enn beta.3, og den er et testbygg.</li>
+    <li>Den andre linjen sier når og hvor den ble bygget.</li>
+  </ul>
+  <p>Samme versjon står i filnavnet til hver nedlasting. Når du melder et problem, kopier gjerne begge linjene.</p>
+</section>
+<section aria-labelledby="no-safe">
+  <h2 id="no-safe">Trygt å prøve?</h2>
+  <ul class="list">
+    <li>Det går aldri på internett. Det leser bare filene du nevner, og skriver ingenting.</li>
+    <li>Skript kjører bare i sandkassen, aldri i Second Life og aldri på avataren din.</li>
+    <li>Det er fri programvare under GNU General Public License, versjon 2 eller senere.</li>
+  </ul>
+</section>
+
+<footer>
+<p>PinglyMotion er et uavhengig prosjekt. Det er ikke laget, anbefalt eller støttet av Linden Research, Inc. (Linden Lab). Second Life og Linden Lab er varemerker for Linden Research, Inc. Firestorm, Visual Studio Code, Claude og andre navn tilhører sine eiere.</p>
+<nav aria-label="Nettsted"><ul class="foot"><li><a href="download.html#no">Last ned</a></li><li><a href="privacy.html#no">Personvern</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Meld en feil</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Forslag</a></li></ul></nav>
+</footer>
+</article>
+<article id="de" lang="de">
+<p class="draft-note" role="note">Diese Seite ist ein erster Entwurf, mit Hilfe von KI aus dem Englischen übersetzt. Eine Muttersprachlerin oder ein Muttersprachler hat sie noch nicht geprüft. Wenn dir ein Fehler auffällt, <a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">sag uns bitte Bescheid</a>.</p>
+<nav class="site" aria-label="Website"><ul><li><a href="index.de.html">Start</a></li><li><a href="download.html#de">Download</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fehler melden</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Vorschläge</a></li></ul></nav>
+<section aria-labelledby="de-what">
+  <h2 id="de-what">pinglyscript: prüfe deine Second-Life-Scripts auf deinem eigenen PC</h2>
+  <p>pinglyscript ist ein kleines, kostenloses Programm ohne Fenster. Du gibst ihm ein LSL-Script, und es zeigt dir Fehler, bevor du das Script nach Second Life bringst. Es kann das Script auch in einer Spielwelt auf deinem PC laufen lassen und prüfen, ob es tut, was du erwartest.</p>
+  <p>Es ist der Motor des Script Lab in PinglyMotion, verpackt als Befehl für das Terminal. Dieselben Prüfungen, ohne Fenster.</p>
+</section>
+<section aria-labelledby="de-who">
+  <h2 id="de-who">Für wen ist es?</h2>
+  <ul class="list">
+    <li><b>Scripter</b>, die schnell prüfen wollen, ohne sich einzuloggen, zum Beispiel aus VS Code.</li>
+    <li><b>Leute, die eine KI Scripts schreiben lassen.</b> Ein KI-Assistent kann pinglyscript selbst ausführen und seine Fehler beheben, bevor er dir das Script gibt.</li>
+    <li><b>Alle, die Scripts in einem Ordner oder auf GitHub haben</b> und jedes Script jedes Mal gleich prüfen wollen.</li>
+  </ul>
+</section>
+<section aria-labelledby="de-does">
+  <h2 id="de-does">Was es tut</h2>
+  <ul class="list">
+    <li><b>check</b>: liest das Script wie Second Life und listet Fehler und wahrscheinliche Fehler mit Zeilennummer. Nichts läuft.</li>
+    <li><b>rlv</b>: prüft die RLV-Befehle, die ein Script sendet (für RLV-Viewer wie Firestorm).</li>
+    <li><b>run</b>: lässt das Script einige simulierte Sekunden in einer Sandbox laufen. Eine kleine Testdatei sagt, was eine Person tut (Chat, Berühren, ein Menüknopf) und was danach stimmen muss.</li>
+  </ul>
+</section>
+<section aria-labelledby="de-not">
+  <h2 id="de-not">Was es nicht kann</h2>
+  <aside class="status" aria-label="Grenzen"><p><b>Die Sandbox ist eine Simulation, nicht Second Life.</b> Sie hat eine simulierte Uhr und eine simulierte Welt. Ein Script, das hier besteht, kann sich in Second Life trotzdem anders verhalten, also teste das fertige Script immer dort. Etwa 514 der 526 LSL-Funktionen von Second Life laufen in der Sandbox; die anderen beenden den Lauf mit einer klaren Meldung. SLua läuft nicht. Wir sind Hobbyleute: Es gibt kein Zertifikat und kein Versprechen, dass jede Antwort stimmt.</p></aside>
+</section>
+<section aria-labelledby="de-dl">
+  <h2 id="de-dl">Download</h2>
+  <p>pinglyscript ist noch in keiner nummerierten Version enthalten, darum nimm vorerst den Testbuild von <code>main</code>. Testbuilds sind nicht signiert. Die SHA-256 jeder Datei steht daneben auf der <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">Seite des Testbuilds</a>.</p>
+  <h3>Windows (64-Bit)</h3>
+  <p><a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Für Windows herunterladen (zip)</a></p>
+  <p>Entpacke die ganze Zip-Datei in einen Ordner, zum Beispiel <code>C:\PinglyMotion</code>. <code>pinglyscript.exe</code> liegt neben <code>PinglyMotion.exe</code> und braucht die Dateien daneben. Öffne PowerShell in diesem Ordner und tippe <code>.\pinglyscript.exe --version</code>.</p>
+  <h3>Linux (x86_64)</h3>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz">Für Linux herunterladen (tar.gz)</a></p>
+  <p>Braucht Ubuntu 22.04 oder neuer, oder ein anderes Linux mit glibc 2.35 oder neuer. Kein Fenster und keine zusätzlichen Bibliotheken nötig.</p>
+  <pre><code>tar -xzf pinglyscript-latest-linux.tar.gz
+cd pinglyscript-linux
+./pinglyscript --version</code></pre>
+</section>
+<section aria-labelledby="de-use">
+  <h2 id="de-use">So benutzt du es</h2>
+  <p>Speichere das Script in einer Datei und tippe:</p>
+  <pre><code>pinglyscript check hud.lsl
+pinglyscript rlv hud.lsl
+pinglyscript run hud.lsl --test hud.json</code></pre>
+  <p>Jeder Fund ist eine Zeile mit Datei, Zeile, Spalte und einem kurzen Code. Die letzte Zeile sagt <code>PASS</code> oder <code>FAIL</code>. Behebe jeden <code>error</code> und lies die Warnungen. Die ganze Anleitung mit Testdateien steht in <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SCRIPT_CLI.md">SCRIPT_CLI.md</a> (Englisch).</p>
+  <h3>In VS Code</h3>
+  <p>Fertige Aufgaben zeigen jeden Fund im Problems-Fenster von VS Code, auf der richtigen Zeile: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">Einrichtung in VSCODE.md</a> (Englisch).</p>
+  <h3>In einer Claude-Sitzung</h3>
+  <p>In einer Claude-Sitzung im Web sind Downloads von der GitHub-Release-Seite gesperrt. Ein kleines Script holt pinglyscript auf anderem Weg (über die GitHub-API), prüft die SHA-256 und entpackt es. In einer Kopie des PinglyMotion-Repositorys:</p>
+  <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
+/tmp/pinglyscript-linux/pinglyscript --version</code></pre>
+  <p>Das Script ist <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Mit <code>--keep tests/bin</code> behält es auch die heruntergeladene Datei, mit Version und Datum im Namen, zum Kopieren in ein anderes Repository.</p>
+</section>
+<section aria-labelledby="de-ver">
+  <h2 id="de-ver">Welche Version habe ich?</h2>
+  <p>Tippe <code>pinglyscript --version</code>. Du bekommst zwei Zeilen:</p>
+  <pre><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
+Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
+  <ul class="list">
+    <li><code>0.3.0-beta.3</code> allein bedeutet die Version beta.3.</li>
+    <li><code>0.3.0-beta.3-12-e92f9e2</code> bedeutet 12 Änderungen nach beta.3, gebaut aus dem Codestand <code>e92f9e2</code>. Er ist neuer als beta.3 und ein Testbuild.</li>
+    <li>Die zweite Zeile sagt, wann und wo er gebaut wurde.</li>
+  </ul>
+  <p>Dieselbe Version steht im Dateinamen jedes Downloads. Wenn du ein Problem meldest, kopiere bitte beide Zeilen.</p>
+</section>
+<section aria-labelledby="de-safe">
+  <h2 id="de-safe">Sicher zum Ausprobieren?</h2>
+  <ul class="list">
+    <li>Es geht nie ins Internet. Es liest nur die Dateien, die du nennst, und schreibt nichts.</li>
+    <li>Scripts laufen nur in der Sandbox, nie in Second Life und nie an deinem Avatar.</li>
+    <li>Es ist freie Software unter der GNU General Public License, Version 2 oder später.</li>
+  </ul>
+</section>
+
+<footer>
+<p>PinglyMotion ist ein unabhängiges Projekt. Es wird nicht von Linden Research, Inc. (Linden Lab) hergestellt, empfohlen oder unterstützt. Second Life und Linden Lab sind Marken von Linden Research, Inc. Firestorm, Visual Studio Code, Claude und andere Namen gehören ihren Inhabern.</p>
+<nav aria-label="Website"><ul class="foot"><li><a href="download.html#de">Download</a></li><li><a href="privacy.html#de">Datenschutz</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fehler melden</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Vorschläge</a></li></ul></nav>
+</footer>
+</article>
+<article id="pl" lang="pl">
+<p class="draft-note" role="note">Ta strona to pierwszy szkic, przetłumaczony z angielskiego z pomocą AI. Nie sprawdził jej jeszcze rodzimy użytkownik języka. Jeśli zauważysz błąd, <a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">daj nam znać</a>.</p>
+<nav class="site" aria-label="Strona"><ul><li><a href="index.pl.html">Start</a></li><li><a href="download.html#pl">Pobierz</a></li><li><a href="mockup/">Makieta</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Zgłoś błąd</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Propozycje</a></li></ul></nav>
+<section aria-labelledby="pl-what">
+  <h2 id="pl-what">pinglyscript: sprawdzaj skrypty Second Life na swoim komputerze</h2>
+  <p>pinglyscript to mały, darmowy program bez okna. Dajesz mu skrypt LSL, a on pokazuje błędy, zanim zabierzesz skrypt do Second Life. Może też uruchomić skrypt w udawanym świecie na twoim komputerze i sprawdzić, czy robi to, czego oczekujesz.</p>
+  <p>To silnik Script Lab z PinglyMotion, zapakowany jako polecenie do terminala. Te same sprawdzenia, bez okna.</p>
+</section>
+<section aria-labelledby="pl-who">
+  <h2 id="pl-who">Dla kogo to jest?</h2>
+  <ul class="list">
+    <li><b>Dla skrypterów</b>, którzy chcą szybko sprawdzić skrypt bez logowania, na przykład z VS Code.</li>
+    <li><b>Dla osób, które pozwalają AI pisać skrypty.</b> Asystent AI może sam uruchomić pinglyscript i poprawić swoje błędy, zanim da ci skrypt.</li>
+    <li><b>Dla każdego, kto trzyma skrypty w folderze lub na GitHubie</b> i chce sprawdzać każdy skrypt za każdym razem tak samo.</li>
+  </ul>
+</section>
+<section aria-labelledby="pl-does">
+  <h2 id="pl-does">Co robi</h2>
+  <ul class="list">
+    <li><b>check</b>: czyta skrypt tak jak Second Life i wypisuje błędy oraz prawdopodobne pomyłki z numerem linii. Nic nie jest uruchamiane.</li>
+    <li><b>rlv</b>: sprawdza polecenia RLV, które wysyła skrypt (dla przeglądarek RLV, takich jak Firestorm).</li>
+    <li><b>run</b>: uruchamia skrypt w piaskownicy przez kilka udawanych sekund. Mały plik testowy mówi, co robi osoba (czat, dotyk, przycisk menu) i co musi być prawdą potem.</li>
+  </ul>
+</section>
+<section aria-labelledby="pl-not">
+  <h2 id="pl-not">Czego nie potrafi</h2>
+  <aside class="status" aria-label="Ograniczenia"><p><b>Piaskownica to symulacja, nie Second Life.</b> Ma udawany zegar i udawany świat. Skrypt, który tu przechodzi, może w Second Life zachowywać się inaczej, więc zawsze testuj gotowy skrypt tam. Około 514 z 526 funkcji LSL Second Life działa w piaskownicy; pozostałe zatrzymują przebieg z jasnym komunikatem. Nie uruchamia SLua. Jesteśmy hobbystami: nie ma certyfikatu ani obietnicy, że każda odpowiedź jest poprawna.</p></aside>
+</section>
+<section aria-labelledby="pl-dl">
+  <h2 id="pl-dl">Pobierz</h2>
+  <p>pinglyscript nie ma jeszcze numerowanego wydania, więc na razie pobierz wersję testową z <code>main</code>. Wersje testowe nie są podpisane. SHA-256 każdego pliku jest obok niego na <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">stronie wersji testowej</a>.</p>
+  <h3>Windows (64-bit)</h3>
+  <p><a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Pobierz dla Windows (zip)</a></p>
+  <p>Rozpakuj cały plik zip do folderu, na przykład <code>C:\PinglyMotion</code>. <code>pinglyscript.exe</code> leży obok <code>PinglyMotion.exe</code> i potrzebuje plików obok siebie. Otwórz PowerShell w tym folderze i wpisz <code>.\pinglyscript.exe --version</code>.</p>
+  <h3>Linux (x86_64)</h3>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz">Pobierz dla Linuksa (tar.gz)</a></p>
+  <p>Wymaga Ubuntu 22.04 lub nowszego albo innego Linuksa z glibc 2.35 lub nowszym. Nie potrzeba okna ani dodatkowych bibliotek.</p>
+  <pre><code>tar -xzf pinglyscript-latest-linux.tar.gz
+cd pinglyscript-linux
+./pinglyscript --version</code></pre>
+</section>
+<section aria-labelledby="pl-use">
+  <h2 id="pl-use">Jak go używać</h2>
+  <p>Zapisz skrypt w pliku i wpisz:</p>
+  <pre><code>pinglyscript check hud.lsl
+pinglyscript rlv hud.lsl
+pinglyscript run hud.lsl --test hud.json</code></pre>
+  <p>Każde znalezisko to jedna linia z plikiem, linią, kolumną i krótkim kodem. Ostatnia linia mówi <code>PASS</code> albo <code>FAIL</code>. Popraw każdy <code>error</code> i przeczytaj ostrzeżenia. Pełny przewodnik z plikami testowymi jest w <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SCRIPT_CLI.md">SCRIPT_CLI.md</a> (po angielsku).</p>
+  <h3>W VS Code</h3>
+  <p>Gotowe zadania pokazują każde znalezisko w panelu Problems w VS Code, na właściwej linii: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">konfiguracja w VSCODE.md</a> (po angielsku).</p>
+  <h3>W sesji Claude</h3>
+  <p>W sesji Claude w przeglądarce pobieranie ze strony wydań GitHuba jest zablokowane. Mały skrypt pobiera pinglyscript inną drogą (przez API GitHuba), sprawdza SHA-256 i go rozpakowuje. W kopii repozytorium PinglyMotion:</p>
+  <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
+/tmp/pinglyscript-linux/pinglyscript --version</code></pre>
+  <p>Skrypt to <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Z <code>--keep tests/bin</code> zachowuje też pobrany plik, z wersją i datą w nazwie, do skopiowania do innego repozytorium.</p>
+</section>
+<section aria-labelledby="pl-ver">
+  <h2 id="pl-ver">Którą wersję mam?</h2>
+  <p>Wpisz <code>pinglyscript --version</code>. Dostaniesz dwie linie:</p>
+  <pre><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
+Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
+  <ul class="list">
+    <li>Samo <code>0.3.0-beta.3</code> oznacza wydanie beta.3.</li>
+    <li><code>0.3.0-beta.3-12-e92f9e2</code> oznacza 12 zmian po beta.3, zbudowane z wersji kodu <code>e92f9e2</code>. Jest nowsze niż beta.3 i jest wersją testową.</li>
+    <li>Druga linia mówi, kiedy i gdzie zostało zbudowane.</li>
+  </ul>
+  <p>Ta sama wersja jest w nazwie każdego pobranego pliku. Zgłaszając problem, skopiuj obie linie.</p>
+</section>
+<section aria-labelledby="pl-safe">
+  <h2 id="pl-safe">Czy można bezpiecznie spróbować?</h2>
+  <ul class="list">
+    <li>Nigdy nie łączy się z internetem. Czyta tylko pliki, które wskażesz, i niczego nie zapisuje.</li>
+    <li>Skrypty działają tylko w piaskownicy, nigdy w Second Life i nigdy na twoim awatarze.</li>
+    <li>To wolne oprogramowanie na licencji GNU General Public License, wersja 2 lub późniejsza.</li>
+  </ul>
+</section>
+
+<footer>
+<p>PinglyMotion to niezależny projekt. Nie jest tworzony, popierany ani wspierany przez Linden Research, Inc. (Linden Lab). Second Life i Linden Lab są znakami towarowymi Linden Research, Inc. Firestorm, Visual Studio Code, Claude i inne nazwy należą do ich właścicieli.</p>
+<nav aria-label="Strona"><ul class="foot"><li><a href="download.html#pl">Pobierz</a></li><li><a href="privacy.html#pl">Prywatność</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Zgłoś błąd</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Propozycje</a></li></ul></nav>
+</footer>
+</article>
+<article id="nl" lang="nl">
+<p class="draft-note" role="note">Deze pagina is een eerste versie, met hulp van AI uit het Engels vertaald. Een moedertaalspreker heeft haar nog niet nagekeken. Zie je een fout, <a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">laat het ons weten</a>.</p>
+<nav class="site" aria-label="Website"><ul><li><a href="index.nl.html">Home</a></li><li><a href="download.html#nl">Download</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fout melden</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Suggesties</a></li></ul></nav>
+<section aria-labelledby="nl-what">
+  <h2 id="nl-what">pinglyscript: controleer je Second Life-scripts op je eigen pc</h2>
+  <p>pinglyscript is een klein, gratis programma zonder venster. Je geeft het een LSL-script, en het vertelt je welke fouten erin zitten voordat je het script naar Second Life brengt. Het kan het script ook draaien in een nepwereld op je pc en controleren of het doet wat je verwacht.</p>
+  <p>Het is de motor van Script Lab in PinglyMotion, verpakt als een opdracht voor de terminal. Dezelfde controles, zonder venster.</p>
+</section>
+<section aria-labelledby="nl-who">
+  <h2 id="nl-who">Voor wie is het?</h2>
+  <ul class="list">
+    <li><b>Scripters</b> die snel willen controleren zonder in te loggen, bijvoorbeeld vanuit VS Code.</li>
+    <li><b>Mensen die een AI scripts laten schrijven.</b> Een AI-assistent kan pinglyscript zelf draaien en zijn eigen fouten herstellen voordat hij je het script geeft.</li>
+    <li><b>Iedereen die scripts in een map of op GitHub bewaart</b> en elk script elke keer op dezelfde manier wil controleren.</li>
+  </ul>
+</section>
+<section aria-labelledby="nl-does">
+  <h2 id="nl-does">Wat het doet</h2>
+  <ul class="list">
+    <li><b>check</b>: leest het script zoals Second Life dat doet en noemt fouten en waarschijnlijke vergissingen, met het regelnummer. Er draait niets.</li>
+    <li><b>rlv</b>: controleert de RLV-opdrachten die een script stuurt (voor RLV-viewers zoals Firestorm).</li>
+    <li><b>run</b>: draait het script een paar nepseconden in een zandbak. Een klein testbestand zegt wat iemand doet (chat, aanraken, een menuknop) en wat er daarna moet kloppen.</li>
+  </ul>
+</section>
+<section aria-labelledby="nl-not">
+  <h2 id="nl-not">Wat het niet kan</h2>
+  <aside class="status" aria-label="Grenzen"><p><b>De zandbak is een simulatie, geen Second Life.</b> Hij heeft een nepklok en een nepwereld. Een script dat hier slaagt, kan zich in Second Life toch anders gedragen, dus test het uiteindelijke script altijd daar. Ongeveer 514 van de 526 LSL-functies van Second Life draaien in de zandbak; de andere stoppen de run met een duidelijke melding. SLua draait niet. We zijn hobbyisten: er is geen certificaat en geen belofte dat elk antwoord klopt.</p></aside>
+</section>
+<section aria-labelledby="nl-dl">
+  <h2 id="nl-dl">Download</h2>
+  <p>pinglyscript zit nog niet in een genummerde release, dus neem voorlopig de testbuild van <code>main</code>. Testbuilds zijn niet ondertekend. De SHA-256 van elk bestand staat ernaast op de <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">pagina van de testbuild</a>.</p>
+  <h3>Windows (64-bit)</h3>
+  <p><a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Downloaden voor Windows (zip)</a></p>
+  <p>Pak de hele zip uit in een map, bijvoorbeeld <code>C:\PinglyMotion</code>. <code>pinglyscript.exe</code> staat naast <code>PinglyMotion.exe</code> en heeft de bestanden ernaast nodig. Open PowerShell in die map en typ <code>.\pinglyscript.exe --version</code>.</p>
+  <h3>Linux (x86_64)</h3>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz">Downloaden voor Linux (tar.gz)</a></p>
+  <p>Heeft Ubuntu 22.04 of nieuwer nodig, of een andere Linux met glibc 2.35 of nieuwer. Geen venster en geen extra bibliotheken nodig.</p>
+  <pre><code>tar -xzf pinglyscript-latest-linux.tar.gz
+cd pinglyscript-linux
+./pinglyscript --version</code></pre>
+</section>
+<section aria-labelledby="nl-use">
+  <h2 id="nl-use">Zo gebruik je het</h2>
+  <p>Sla het script op in een bestand en typ:</p>
+  <pre><code>pinglyscript check hud.lsl
+pinglyscript rlv hud.lsl
+pinglyscript run hud.lsl --test hud.json</code></pre>
+  <p>Elke vondst is één regel met het bestand, de regel, de kolom en een korte code. De laatste regel zegt <code>PASS</code> of <code>FAIL</code>. Herstel elke <code>error</code> en lees de waarschuwingen. De volledige handleiding, met testbestanden, staat in <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SCRIPT_CLI.md">SCRIPT_CLI.md</a> (Engels).</p>
+  <h3>In VS Code</h3>
+  <p>Kant-en-klare taken tonen elke vondst in het Problems-paneel van VS Code, op de juiste regel: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">instellen in VSCODE.md</a> (Engels).</p>
+  <h3>In een Claude-sessie</h3>
+  <p>In een Claude-sessie op het web zijn downloads van de GitHub-releasepagina geblokkeerd. Een klein script haalt pinglyscript op een andere manier op (via de API van GitHub), controleert de SHA-256 en pakt het uit. In een kopie van de PinglyMotion-repository:</p>
+  <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
+/tmp/pinglyscript-linux/pinglyscript --version</code></pre>
+  <p>Het script is <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Met <code>--keep tests/bin</code> bewaart het ook het gedownloade bestand, met versie en datum in de naam, om naar een andere repository te kopiëren.</p>
+</section>
+<section aria-labelledby="nl-ver">
+  <h2 id="nl-ver">Welke versie heb ik?</h2>
+  <p>Typ <code>pinglyscript --version</code>. Je krijgt twee regels:</p>
+  <pre><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
+Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
+  <ul class="list">
+    <li>Alleen <code>0.3.0-beta.3</code> betekent de release beta.3.</li>
+    <li><code>0.3.0-beta.3-12-e92f9e2</code> betekent 12 wijzigingen na beta.3, gebouwd uit codeversie <code>e92f9e2</code>. Hij is nieuwer dan beta.3, en het is een testbuild.</li>
+    <li>De tweede regel zegt wanneer en waar hij gebouwd is.</li>
+  </ul>
+  <p>Dezelfde versie staat in de bestandsnaam van elke download. Kopieer beide regels als je een probleem meldt.</p>
+</section>
+<section aria-labelledby="nl-safe">
+  <h2 id="nl-safe">Veilig om te proberen?</h2>
+  <ul class="list">
+    <li>Het gaat nooit het internet op. Het leest alleen de bestanden die je noemt en schrijft niets.</li>
+    <li>Scripts draaien alleen in de zandbak, nooit in Second Life en nooit op je avatar.</li>
+    <li>Het is vrije software onder de GNU General Public License, versie 2 of later.</li>
+  </ul>
+</section>
+
+<footer>
+<p>PinglyMotion is een onafhankelijk project. Het is niet gemaakt, aanbevolen of ondersteund door Linden Research, Inc. (Linden Lab). Second Life en Linden Lab zijn handelsmerken van Linden Research, Inc. Firestorm, Visual Studio Code, Claude en andere namen zijn van hun eigenaars.</p>
+<nav aria-label="Website"><ul class="foot"><li><a href="download.html#nl">Download</a></li><li><a href="privacy.html#nl">Privacy</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fout melden</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Suggesties</a></li></ul></nav>
+</footer>
+</article>
+<article id="ja" lang="ja">
+<p class="draft-note" role="note">このページは英語からAIの助けを借りて翻訳した最初の下書きです。日本語を母語とする人による確認はまだ済んでいません。誤りに気づいたら、<a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">ぜひお知らせください</a>。</p>
+<nav class="site" aria-label="サイト"><ul><li><a href="index.ja.html">ホーム</a></li><li><a href="download.html#ja">ダウンロード</a></li><li><a href="mockup/">モックアップ</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">バグを報告</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">提案</a></li></ul></nav>
+<section aria-labelledby="ja-what">
+  <h2 id="ja-what">pinglyscript：Second Lifeのスクリプトを自分のPCでチェック</h2>
+  <p>pinglyscriptは、ウィンドウのない小さな無料プログラムです。LSLスクリプトを渡すと、Second Lifeに持ち込む前に間違いを教えてくれます。PC上の仮の世界でスクリプトを動かし、期待どおりに動くかを確かめることもできます。</p>
+  <p>PinglyMotionのScript Labのエンジンを、ターミナルで入力するコマンドにしたものです。同じチェックを、ウィンドウなしで行います。</p>
+</section>
+<section aria-labelledby="ja-who">
+  <h2 id="ja-who">だれのためのツール？</h2>
+  <ul class="list">
+    <li><b>スクリプトを書く人</b>：ログインせずにすぐチェックしたいとき。たとえばVS Codeから。</li>
+    <li><b>AIにスクリプトを書かせる人</b>：AIアシスタントが自分でpinglyscriptを実行し、スクリプトを渡す前に自分の間違いを直せます。</li>
+    <li><b>スクリプトをフォルダーやGitHubで管理している人</b>：毎回すべてのスクリプトを同じ方法でチェックできます。</li>
+  </ul>
+</section>
+<section aria-labelledby="ja-does">
+  <h2 id="ja-does">できること</h2>
+  <ul class="list">
+    <li><b>check</b>：Second Lifeと同じようにスクリプトを読み、エラーとありがちな間違いを行番号つきで示します。何も実行しません。</li>
+    <li><b>rlv</b>：スクリプトが送るRLVコマンドをチェックします（FirestormなどのRLV対応ビューアー向け）。</li>
+    <li><b>run</b>：スクリプトをサンドボックスで仮の数秒間動かします。小さなテストファイルに、人がすること（チャット、タッチ、メニューのボタン）と、その後に成り立つべきことを書きます。</li>
+  </ul>
+</section>
+<section aria-labelledby="ja-not">
+  <h2 id="ja-not">できないこと</h2>
+  <aside class="status" aria-label="制限"><p><b>サンドボックスはシミュレーションで、Second Lifeではありません。</b>仮の時計と仮の世界で動きます。ここで合格したスクリプトでも、Second Lifeでは違う動きをすることがあるので、完成したスクリプトは必ずSecond Lifeでも試してください。Second LifeのLSL関数526個のうち、約514個がサンドボックスで動きます。残りは分かりやすいメッセージで実行を止めます。SLuaは実行しません。私たちは趣味で作っています。認証はなく、すべての答えが正しいという約束もできません。</p></aside>
+</section>
+<section aria-labelledby="ja-dl">
+  <h2 id="ja-dl">ダウンロード</h2>
+  <p>pinglyscriptはまだ番号つきのリリースに入っていないので、今は<code>main</code>のテストビルドを使ってください。テストビルドには署名がありません。各ファイルのSHA-256は<a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">テストビルドのページ</a>でファイルの隣にあります。</p>
+  <h3>Windows（64ビット）</h3>
+  <p><a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Windows用をダウンロード（zip）</a></p>
+  <p>zipファイル全体をフォルダーに展開します（たとえば<code>C:\PinglyMotion</code>）。<code>pinglyscript.exe</code>は<code>PinglyMotion.exe</code>の隣にあり、周りのファイルが必要です。そのフォルダーでPowerShellを開き、<code>.\pinglyscript.exe --version</code>と入力します。</p>
+  <h3>Linux（x86_64）</h3>
+  <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz">Linux用をダウンロード（tar.gz）</a></p>
+  <p>Ubuntu 22.04以降、またはglibc 2.35以降のLinuxが必要です。ウィンドウも追加のライブラリもいりません。</p>
+  <pre><code>tar -xzf pinglyscript-latest-linux.tar.gz
+cd pinglyscript-linux
+./pinglyscript --version</code></pre>
+</section>
+<section aria-labelledby="ja-use">
+  <h2 id="ja-use">使い方</h2>
+  <p>スクリプトをファイルに保存して、次のように入力します：</p>
+  <pre><code>pinglyscript check hud.lsl
+pinglyscript rlv hud.lsl
+pinglyscript run hud.lsl --test hud.json</code></pre>
+  <p>見つかったことは、ファイル、行、列、短いコードを含む1行で示されます。最後の行は<code>PASS</code>か<code>FAIL</code>です。<code>error</code>はすべて直し、警告も読んでください。テストファイルを含む詳しい説明は<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SCRIPT_CLI.md">SCRIPT_CLI.md</a>（英語）にあります。</p>
+  <h3>VS Codeで</h3>
+  <p>用意されたタスクで、見つかったことがVS CodeのProblemsパネルの正しい行に表示されます：<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">VSCODE.mdの設定方法</a>（英語）。</p>
+  <h3>Claudeのセッションで</h3>
+  <p>Web上のClaudeのセッションでは、GitHubのリリースページからのダウンロードがブロックされます。小さなスクリプトが別の方法（GitHubのAPI経由）でpinglyscriptを取得し、SHA-256を確認して展開します。PinglyMotionリポジトリのコピーで：</p>
+  <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
+/tmp/pinglyscript-linux/pinglyscript --version</code></pre>
+  <p>スクリプトは<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>です。<code>--keep tests/bin</code>をつけると、ダウンロードしたファイルも名前にバージョンと日付をつけて残すので、別のリポジトリにコピーできます。</p>
+</section>
+<section aria-labelledby="ja-ver">
+  <h2 id="ja-ver">どのバージョン？</h2>
+  <p><code>pinglyscript --version</code>と入力すると、2行が表示されます：</p>
+  <pre><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
+Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
+  <ul class="list">
+    <li><code>0.3.0-beta.3</code>だけなら、リリースbeta.3です。</li>
+    <li><code>0.3.0-beta.3-12-e92f9e2</code>は、beta.3の後の12個の変更を含み、コードのバージョン<code>e92f9e2</code>からビルドしたものです。beta.3より新しいテストビルドです。</li>
+    <li>2行目は、いつどこでビルドしたかを示します。</li>
+  </ul>
+  <p>同じバージョンが各ダウンロードのファイル名にも入っています。問題を報告するときは、2行ともコピーしてください。</p>
+</section>
+<section aria-labelledby="ja-safe">
+  <h2 id="ja-safe">試しても安全？</h2>
+  <ul class="list">
+    <li>インターネットには一切つながりません。指定したファイルだけを読み、何も書き込みません。</li>
+    <li>スクリプトはサンドボックスの中だけで動き、Second Lifeやあなたのアバターでは動きません。</li>
+    <li>GNU General Public License バージョン2以降のフリーソフトウェアです。</li>
+  </ul>
+</section>
+
+<footer>
+<p>PinglyMotionは独立したプロジェクトです。Linden Research, Inc.（Linden Lab）が制作、推奨、サポートしているものではありません。Second LifeとLinden LabはLinden Research, Inc.の商標です。Firestorm、Visual Studio Code、Claudeなどの名称は、それぞれの所有者に帰属します。</p>
+<nav aria-label="サイト"><ul class="foot"><li><a href="download.html#ja">ダウンロード</a></li><li><a href="privacy.html#ja">プライバシー</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">バグを報告</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">提案</a></li></ul></nav>
+</footer>
+</article>
+</main>
+</div>
+<script type="application/json" id="i18n">{"en": {"lang": "en", "title": "PinglyMotion — pinglyscript", "desc": "pinglyscript checks and tries Second Life scripts on your own PC, without a window. Free, for Windows and Linux.", "skip": "Skip to content", "theme": "Theme", "light": "Light", "dark": "Dark"}, "no": {"lang": "nb", "title": "PinglyMotion — pinglyscript", "desc": "pinglyscript sjekker og prøver Second Life-skript på din egen PC, uten vindu. Gratis, for Windows og Linux.", "skip": "Gå til innholdet", "theme": "Tema", "light": "Lys", "dark": "Mørk"}, "de": {"lang": "de", "title": "PinglyMotion — pinglyscript", "desc": "pinglyscript prüft und testet Second-Life-Scripts auf deinem eigenen PC, ohne Fenster. Kostenlos, für Windows und Linux.", "skip": "Zum Inhalt springen", "theme": "Farbschema", "light": "Hell", "dark": "Dunkel"}, "pl": {"lang": "pl", "title": "PinglyMotion — pinglyscript", "desc": "pinglyscript sprawdza i testuje skrypty Second Life na twoim komputerze, bez okna. Za darmo, dla Windows i Linuksa.", "skip": "Przejdź do treści", "theme": "Motyw", "light": "Jasny", "dark": "Ciemny"}, "nl": {"lang": "nl", "title": "PinglyMotion — pinglyscript", "desc": "pinglyscript controleert en test Second Life-scripts op je eigen pc, zonder venster. Gratis, voor Windows en Linux.", "skip": "Naar de inhoud", "theme": "Thema", "light": "Licht", "dark": "Donker"}, "ja": {"lang": "ja", "title": "PinglyMotion — pinglyscript", "desc": "pinglyscriptは、Second Lifeのスクリプトを自分のPCでウィンドウなしでチェックし、試せるツールです。無料、WindowsとLinux用。", "skip": "本文へ移動", "theme": "テーマ", "light": "ライト", "dark": "ダーク"}}</script>
+<script src="site.js"></script>
+</body>
+</html>
