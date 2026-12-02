@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ksvr6f
 Status: active
-Pull request: pending
+Pull request: #660
 Files:
 - .github/workflows/strip-ai-lines.yml
 - .github/workflows/privacy.yml
