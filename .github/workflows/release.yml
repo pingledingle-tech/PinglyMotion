@@ -1,6 +1,6 @@
 name: Release
 
-# Builds the Windows zip and the Linux AppImage and publishes them as a
+# Builds the Windows zip, the Linux AppImage and pinglyscript for Linux (tar.gz) and publishes them as a
 # GitHub release. The program's update check looks at these releases.
 # The release tag is made by a person, never by this workflow: the ruleset
 # "Protect release tags" does not let the Actions token create a v* tag.
@@ -260,15 +260,28 @@ jobs:
           set -e
           tail -20 run.log
           [ $CODE -eq 124 ] || { echo "The AppImage stopped with exit code $CODE"; exit 1; }
+      - name: Pack pinglyscript for Linux (docs/SCRIPT_CLI.md)
+        # the command-line tool with its libraries, checked to start on Ubuntu 22.04 and 24.04; its file name
+        # comes from the version the tool prints, so the tag, the file name and pinglyscript --version agree
+        run: |
+          export LD_LIBRARY_PATH="$QT_ROOT_DIR/lib:${LD_LIBRARY_PATH:-}"
+          bash tools/ci/package_pinglyscript_linux.sh build/src/pinglyscript dist-cli
+          bash tools/ci/check_pinglyscript_linux.sh dist-cli/pinglyscript-linux 2.35 --need-docker
+          name=$(bash tools/ci/pack_pinglyscript_file.sh dist-cli/pinglyscript-linux . --release)
+          [ "$name" = "pinglyscript-${TAG}-linux-x86_64.tar.gz" ] || { echo "pinglyscript made $name, but the tag is $TAG: the version strings do not agree"; exit 1; }
+          sha256sum "$name" >> SHA256SUMS-linux && cat SHA256SUMS-linux
       - name: Build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: PinglyMotion-${{ env.TAG }}-linux-x86_64.AppImage
+          subject-path: |
+            PinglyMotion-${{ env.TAG }}-linux-x86_64.AppImage
+            pinglyscript-${{ env.TAG }}-linux-x86_64.tar.gz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-linux
           path: |
             PinglyMotion-${{ env.TAG }}-linux-x86_64.AppImage
+            pinglyscript-${{ env.TAG }}-linux-x86_64.tar.gz
             SHA256SUMS-linux
           retention-days: 7
 
@@ -377,5 +390,5 @@ jobs:
           SIGNED=""
           if [ -f update-manifest.txt.sig ]; then SIGNED="update-manifest.txt update-manifest.txt.sig"; fi
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag $FLAGS \
-            "PinglyMotion-${TAG}-windows.zip" PinglyMotion.mcpb "PinglyMotion-${TAG}-linux-x86_64.AppImage" SHA256SUMS $SIGNED \
+            "PinglyMotion-${TAG}-windows.zip" PinglyMotion.mcpb "PinglyMotion-${TAG}-linux-x86_64.AppImage" "pinglyscript-${TAG}-linux-x86_64.tar.gz" SHA256SUMS $SIGNED \
             --title "PinglyMotion ${TAG#v}" --generate-notes

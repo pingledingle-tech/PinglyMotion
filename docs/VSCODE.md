@@ -6,12 +6,14 @@ The extension is only the editor link. pinglyscript does the checking. The sandb
 
 ## 1. Get pinglyscript
 
-No release has it yet (beta.3 is older than the tool; the next release zip will hold `pinglyscript.exe`). Until then take the newest build of `main`:
+No release has it yet (beta.3 is older than the tool; the next release will hold `pinglyscript.exe` in the zip and `pinglyscript-v<version>-linux-x86_64.tar.gz` for Linux). Until then take the test build of `main`, no GitHub login needed:
 
-1. Open the newest successful run of the workflow **Build** on `main`: <https://github.com/pingledingle-tech/PinglyMotion/actions/workflows/build.yml?query=branch%3Amain+is%3Asuccess>
-2. At the bottom, under **Artifacts** (you must be signed in to GitHub):
-   - Windows: `PinglyMotion-windows` (a zip; `pinglyscript.exe` is in it, next to `PinglyMotion.exe`).
-   - Linux: `pinglyscript-linux` (a folder; start it with `./pinglyscript`).
+- Windows: <https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip> (`pinglyscript.exe` is in it, next to `PinglyMotion.exe`).
+- Linux (x86_64, glibc 2.35 or newer, so Ubuntu 22.04 and later): <https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz>. Unpack it with `tar -xzf pinglyscript-latest-linux.tar.gz`; you get the folder `pinglyscript-linux`, start it with `./pinglyscript`. Or, in a clone of this repository, `bash tools/get_pinglyscript.sh` downloads, checks and unpacks it in one step (this also works in a Claude session, where the link above answers 403).
+
+These test builds are not signed and not a release. The SHA-256 of each file is in `latest-windows.txt` and `latest-cli.txt` next to it. The newest build of a pull request is also under **Artifacts** of its **Build** run (signed in to GitHub): `PinglyMotion-windows` and `pinglyscript-linux`.
+
+Check which build you have: `pinglyscript --version` prints the full version, the commit and the build date ([SCRIPT_CLI.md](SCRIPT_CLI.md), "Which version is this?").
 
 **Windows:** `pinglyscript.exe` needs four files in the same folder, or Windows stops it with a message such as "Qt6Core.dll was not found": `Qt6Core.dll`, `libgcc_s_seh-1.dll`, `libstdc++-6.dll` and `libwinpthread-1.dll`. All four are in the zip. The easiest way is to unpack the whole zip to a folder, for example `C:\PinglyMotion`, and use that folder.
 
@@ -22,7 +24,7 @@ Put the folder that holds `pinglyscript.exe` on the PATH, then close and reopen 
 - Windows: Start menu > "Edit environment variables for your account" > `Path` > New > the folder, for example `C:\PinglyMotion`.
 - Linux: add the `pinglyscript-linux` folder to `PATH` in your shell profile.
 
-Check it in VS Code's terminal: `pinglyscript help` prints the help.
+Check it in VS Code's terminal: `pinglyscript --version` prints the version, `pinglyscript help` the help.
 
 ## 3. Add the tasks
 
