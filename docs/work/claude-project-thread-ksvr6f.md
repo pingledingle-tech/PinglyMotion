@@ -7,6 +7,7 @@ Files:
 - tools/strip_ai_lines.py
 - tests/test_strip_ai_lines.py
 - CLAUDE.md
+- tools/prepush.py
 
 ## What
 

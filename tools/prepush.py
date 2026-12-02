@@ -39,6 +39,8 @@ def checks(base, head):
         ("Claude Desktop extension (.mcpb)", [PY, "tests/test_mcpb.py"], True),
         ("checker tests", [PY, "tests/test_check_privacy.py"], True),
         ("checker tests (old name)", [PY, "tests/test_check_old_name.py"], True),
+        ("AI line cleaning tests", [PY, "tests/test_strip_ai_lines.py"], True),
+        ("no AI tool lines in commit messages", [PY, "tools/strip_ai_lines.py", "--check-commits", base, head], True),
         ("checker tests (shared library)", [PY, "tests/test_check_shared_lib.py"], True),
         ("checker tests (test locks)", [PY, "tests/test_check_test_locks.py"], True),
         ("work board tests", [PY, "tests/test_work.py"], True),
