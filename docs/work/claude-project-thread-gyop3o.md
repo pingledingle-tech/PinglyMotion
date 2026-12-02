@@ -1,5 +1,5 @@
 Branch: claude/project-thread-gyop3o
-Status: active
+Status: done
 Pull request: #661
 Files:
 - tools/get_pinglyscript.sh
