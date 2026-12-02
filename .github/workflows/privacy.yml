@@ -30,6 +30,17 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: python3 tools/check_privacy.py "$BASE" "$HEAD"
+      # a squash merge copies commit messages into main: no AI tool attribution
+      # lines or claude.ai session links there (tools/strip_ai_lines.py)
+      - name: Tests for the AI line cleaning
+        if: ${{ !cancelled() }}
+        run: python3 tests/test_strip_ai_lines.py
+      - name: No AI tool attribution lines or claude.ai links in commit messages
+        if: ${{ !cancelled() && github.event.pull_request.state == 'open' }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 tools/strip_ai_lines.py --check-commits "$BASE" "$HEAD"
       # the title and description are read from the event file, never passed
       # through the command line or env, so they do not appear in the log
       - name: No personal data in the pull request title or description
