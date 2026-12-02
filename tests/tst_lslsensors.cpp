@@ -41,6 +41,7 @@ class LslSensorsTest : public QObject
     void repeatEndsWithAStateChangeOrARateOfZero();
     void objectsAreFoundToo();
     void detectedData();
+    void touchHasTheAvatarsPlace();
     void atMostSixteenResults();
     void avatarsAreChecked();
     void checkerHasNoWarnings();
@@ -251,6 +252,46 @@ void LslSensorsTest::detectedData()
   const QJsonObject t = Control::run(QJsonObject{{"command", "lsl_run"}, {"source", "default { touch_start(integer n) { llOwnerSay(llDetectedName(0) + \" \" + (string)llDetectedType(0) + \" \" + llDetectedName(1)); } }"},
                                                  {"inputs", QJsonArray{QJsonObject{{"at", 1}, {"type", "touch"}}}}, {"seconds", 2}});
   QCOMPARE(said(t), QStringList({"Owner 1 "}));
+}
+
+void LslSensorsTest::touchHasTheAvatarsPlace()
+{
+  // issue 649: in Second Life llDetectedPos in a touch event is where the touching avatar stands, so a station that
+  // checks the distance to the toucher works in the sandbox too
+  const QString source = R"lsl(
+    default {
+      touch_start(integer n) {
+        llOwnerSay(llDetectedName(0) + " " + (string)llDetectedPos(0) + " " + (string)llDetectedVel(0) + " " + (string)llDetectedRot(0));
+        if (llVecDist(llGetPos(), llDetectedPos(0)) > 2.5) llOwnerSay("Move closer"); else llOwnerSay("Close enough");
+      }
+      touch_end(integer n) { llOwnerSay("end " + (string)llDetectedPos(0)); }
+    }
+  )lsl";
+  // the owner stands at <128, 128, 20>; the script's object at <128, 128, 20> too in a plain run
+  const QJsonObject owner = Control::run(QJsonObject{{"command", "lsl_run"}, {"source", source},
+                                                     {"inputs", QJsonArray{QJsonObject{{"at", 1}, {"type", "touch"}}}}, {"seconds", 2}});
+  QCOMPARE(said(owner), QStringList({"Owner <128.00000, 128.00000, 20.00000> <0.00000, 0.00000, 0.00000> <0.00000, 0.00000, 0.00000, 1.00000>",
+                                     "Close enough", "end <128.00000, 128.00000, 20.00000>"}));
+  // an avatar of the "avatars" list touches with its own place, speed and turn; a far one is told to move closer
+  const QString ann = "a2e76fcd-9360-4f6d-a924-0000000000a1";
+  const QString bob = "a2e76fcd-9360-4f6d-a924-0000000000b2";
+  const QJsonArray list{QJsonObject{{"name", "Ann"}, {"key", ann}, {"position", QJsonArray{129, 128, 20}}, {"velocity", QJsonArray{1, 0, 0}},
+                                    {"rotation", QJsonArray{0, 0, 0.6, 0.8}}},
+                        QJsonObject{{"name", "Bob"}, {"key", bob}, {"position", QJsonArray{138, 128, 20}}}};
+  const QJsonObject two = Control::run(QJsonObject{{"command", "lsl_run"}, {"source", source}, {"avatars", list}, {"seconds", 3},
+                                                   {"inputs", QJsonArray{QJsonObject{{"at", 1}, {"type", "touch"}, {"id", ann}},
+                                                                         QJsonObject{{"at", 2}, {"type", "touch"}, {"id", bob}}}}});
+  QCOMPARE(said(two), QStringList({"Ann <129.00000, 128.00000, 20.00000> <1.00000, 0.00000, 0.00000> <0.00000, 0.00000, 0.60000, 0.80000>",
+                                   "Close enough", "end <129.00000, 128.00000, 20.00000>",
+                                   "Bob <138.00000, 128.00000, 20.00000> <0.00000, 0.00000, 0.00000> <0.00000, 0.00000, 0.00000, 1.00000>",
+                                   "Move closer", "end <138.00000, 128.00000, 20.00000>"}));
+  // the repro of the issue: an object at <129, 128, 20> in a sandbox world, touched by the owner
+  const QJsonObject world = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 2}, {"objects", QJsonArray{
+      QJsonObject{{"name", "station"}, {"position", QJsonArray{129, 128, 20}},
+                  {"source", "default { touch_start(integer n) { llOwnerSay((string)llDetectedPos(0) + \" \" + (string)llGetPos()); } }"}}}},
+      {"inputs", QJsonArray{QJsonObject{{"at", 1}, {"type", "touch"}, {"object", "station"}}}}});
+  QVERIFY2(world["ok"].toBool(), qPrintable(world["error"].toString()));
+  QCOMPARE(said(world), QStringList({"<128.00000, 128.00000, 20.00000> <129.00000, 128.00000, 20.00000>"}));
 }
 
 void LslSensorsTest::atMostSixteenResults()

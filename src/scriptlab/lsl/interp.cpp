@@ -461,7 +461,7 @@ void Interpreter::dispatch(const Event& event)
   m_detected = event.detected;
   if (m_detected.empty() && !event.detectedKey.isEmpty())
   {
-    Detected d;   // a touch: the toucher (its position is not simulated)
+    Detected d;   // an event with only a detected key (touch() fills in the toucher's place itself)
     d.key = d.owner = event.detectedKey;
     d.name = event.detectedName;
     m_detected.push_back(d);
@@ -562,11 +562,19 @@ void Interpreter::receive(int channel, const QString& name, const QString& id, c
 
 void Interpreter::touch(const QString& id, const QString& name, int link, TouchPhase phase)
 {
-  Detected d;   // the toucher (its position is not simulated) and the prim touched
+  Detected d;   // the toucher and the prim touched
   d.key = d.owner = id;
   d.name = name;
   d.link = link;
   d.touch = true;
+  // issue 649: llDetectedPos, llDetectedRot and llDetectedVel are the touching avatar's, as in Second Life (the
+  // owner stands at <128, 128, 20>; an avatar of the "avatars" list has its own values); anyone else stays at zero
+  ObjectDetails who;
+  if (m_world.details(id, who) && who.avatar)
+  {
+    for (int k = 0; k < 3; ++k) { d.position[k] = who.position[k]; d.velocity[k] = who.velocity[k]; }
+    for (int k = 0; k < 4; ++k) d.rotation[k] = who.rotation[k];
+  }
   // one toucher at a time, so num_detected is 1
   switch (phase)
   {

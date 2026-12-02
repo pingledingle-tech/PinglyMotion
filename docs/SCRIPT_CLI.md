@@ -26,7 +26,7 @@ Where to get it, newest first:
 
 | Where | What | Name |
 |---|---|---|
-| `tools/get_pinglyscript.sh` | Downloads the newest test build from `main` (or `--release` for the newest release), checks the SHA-256 and unpacks it. It asks GitHub's API (`api.github.com`), so it works where `github.com/.../releases/download` answers 403, as in a Claude session. `--keep <folder>` also keeps the `.tar.gz`. | folder `pinglyscript-linux/` |
+| `tools/get_pinglyscript.sh` | Downloads the newest test build from `main` (or `--release` for the newest release), checks the SHA-256 and unpacks it. It asks GitHub's API (`api.github.com`) first and takes the direct download (`github.com/.../releases/download`) when the API fails, so it works where either one answers 403 (both happen in Claude sessions). `--way api` or `--way direct` uses only one; `--tag <tag>` names a release when the release list is blocked. `--keep <folder>` also keeps the `.tar.gz`. | folder `pinglyscript-linux/` |
 | Release `latest` (test build, not signed) | Rebuilt from `main` when the tool changed (`latest.yml`). The same file twice: a fixed name, and one with the version and build date in the name. Only the newest dated file is kept. | `pinglyscript-latest-linux.tar.gz`, `pinglyscript-0.3.0-beta.3-12-e92f9e2-2026-12-02-linux-x86_64.tar.gz` |
 | A release (`v0.x.y`) | From the next release on, next to the zip and the AppImage, in `SHA256SUMS` and with a signed build record. | `pinglyscript-v0.3.0-beta.4-linux-x86_64.tar.gz` |
 | `build.yml` artifacts | Every pull-request run: `pinglyscript-linux` (the folder) and `pinglyscript-linux-file` (the dated `.tar.gz` and its `.sha256`). Needs a GitHub login to download. | as in `latest` |

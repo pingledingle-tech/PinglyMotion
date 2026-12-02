@@ -40,6 +40,7 @@ class LslInterpTest : public QObject
     void parseString2List();
     void stringFunctions();
     void conversions();
+    void unsetVariablesStartEmpty();
     void integerMathWraps();
     void divisionByZeroStops();
     void vectorsAndRotations();
@@ -93,6 +94,25 @@ QStringList LslInterpTest::said(const QJsonObject& answer, const QString& type)
 QJsonObject LslInterpTest::last(const QJsonObject& answer)
 {
   return answer["log"].toArray().last().toObject();
+}
+
+void LslInterpTest::unsetVariablesStartEmpty()
+{
+  // issue 652: a variable declared without a value starts empty, a key too: "" and not NULL_KEY (both are false in an
+  // if). The LSL wiki says it only for a string (LSL 101/Variable Initialization); the key is believed to match
+  // Second Life but is not checked there yet.
+  const QJsonObject a = run(R"lsl(
+    key g; string s; integer i; float f; vector v; rotation r; list l;
+    default { state_entry() {
+      key k;
+      llOwnerSay((string)(g == NULL_KEY) + (string)(g == "") + "[" + (string)g + "]" + (string)(k == NULL_KEY) + (string)(k == "") + "[" + (string)k + "]");
+      if (g) llOwnerSay("unset key is true"); else llOwnerSay("unset key is false");
+      llOwnerSay("[" + s + "] " + (string)i + " " + (string)f + " " + (string)v + " " + (string)r + " " + (string)llGetListLength(l));
+    } }
+  )lsl");
+  QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
+  QCOMPARE(said(a), QStringList({"01[]01[]", "unset key is false",
+                                 "[] 0 0.000000 <0.00000, 0.00000, 0.00000> <0.00000, 0.00000, 0.00000, 1.00000> 0"}));
 }
 
 void LslInterpTest::helloWorld()
