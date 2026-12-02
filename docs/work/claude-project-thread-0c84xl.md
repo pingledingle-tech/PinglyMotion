@@ -1,6 +1,6 @@
 Branch: claude/project-thread-0c84xl
 Status: active
-Pull request: pending
+Pull request: #659
 Files:
 - docs/pinglyscript.html
 - docs/site.css
