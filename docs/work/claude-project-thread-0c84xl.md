@@ -1,29 +1,21 @@
 Branch: claude/project-thread-0c84xl
-Status: done
-Pull request: #658
+Status: active
+Pull request: pending
 Files:
-- CMakeLists.txt
-- src/CMakeLists.txt
-- src/cli/pinglyscript.cpp
-- src/buildinfo.h.in
-- tests/test_pinglyscript.py
-- tests/test_latest_changes.py
-- tools/ci/package_pinglyscript_linux.sh
-- tools/ci/check_pinglyscript_linux.sh
-- tools/ci/pack_pinglyscript_file.sh
-- tools/ci/latest_changes.py
-- tools/get_pinglyscript.sh
-- .github/workflows/build.yml
-- .github/workflows/latest.yml
-- .github/workflows/release.yml
-- docs/SCRIPT_CLI.md
-- docs/VSCODE.md
-- docs/packages/WP-08-script-test-cli.md
-- docs/STATUS.md
-- CLAUDE.md
+- docs/pinglyscript.html
+- docs/site.css
+- docs/site/front.html
+- docs/site/*.json
+- docs/index*.html
+- tools/site/build_status.py
+- tools/ci/changes.py
+- tools/ci/auto_merge.py
+- .github/workflows/pages.yml
+- tests/test_site_pinglyscript.py
+- tests/test_site_front_i18n.py
 
 ## What
 
-pinglyscript for Linux runs on older systems (glibc 2.35, so Claude sessions on Ubuntu 24.04 can use it), one full version
-string with commit and build date (`pinglyscript --version`, `capabilities`, file names), a dated download file and a download
-script that does not need the release download page. Technical part; the website page follows in its own draft pull request.
+A website page that explains pinglyscript in plain words (what it is, who it is for, download, use in VS Code and in a
+Claude session, which version), in six languages, linked from the front page. The project owner reads all website text
+first: this pull request stays a draft until the owner approves it.
