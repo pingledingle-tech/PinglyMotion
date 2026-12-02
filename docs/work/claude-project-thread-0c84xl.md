@@ -1,5 +1,5 @@
 Branch: claude/project-thread-0c84xl
-Status: active
+Status: done
 Pull request: #659
 Files:
 - docs/pinglyscript.html
