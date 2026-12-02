@@ -16,6 +16,11 @@ A pull request is squash-merged only when ALL of these hold:
 - every required status check of the rules on main (read from the API at run
   time; nothing is merged when they cannot be read) has a completed run on the
   pull request's current head commit with the conclusion success or skipped;
+- a check in MUST_RUN was not skipped when the pull request's files need it
+  (tools/ci/changes.py decides, as in Build and CodeQL). "skipped" is only right
+  for a text-only change: a run that started while the pull request was still a
+  draft skips the builds too, and must never count as passed (pull request 661
+  was merged that way on 2 Dec 2026 before Windows and the sanitizers had run);
 - no other check run or commit status on that commit is failing, cancelled or
   still running. Only the newest run of each check name counts, so a run that
   was cancelled and then re-run does not block.
@@ -43,6 +48,9 @@ import os
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import changes  # noqa: E402  (tools/ci/changes.py: which jobs a change needs)
+
 LABEL = "auto-merge"
 BASE_BRANCH = "main"
 WRITE_PERMISSIONS = {"admin", "maintain", "write"}
@@ -57,6 +65,18 @@ WORKFLOW_DIR = ".github/workflows/"
 
 # check runs that belong to this workflow itself and are ignored
 OWN_CHECKS = {"auto-merge"}
+
+# checks that may only be "skipped" when the change does not need them: the
+# check name and the key of changes.classify() that says the change needs it.
+# Build skips linux, windows, asan-ubsan and website, and CodeQL skips analyze,
+# while a pull request is a draft; a text-only change skips them on purpose.
+MUST_RUN = {
+    "linux": "code",
+    "windows": "code",
+    "asan-ubsan": "code",
+    "website": "site",
+    "analyze": "analyze",
+}
 
 # keep in step with the push paths of .github/workflows/pages.yml
 PAGES_PATHS = (
@@ -133,6 +153,13 @@ def decide(pr, repo, required, check_runs, statuses, labeler, labeler_permission
             return "wait", f"required check {name} is {run.get('status')}"
         if run.get("conclusion") not in OK_CONCLUSIONS:
             return "skip", f"required check {name} ended with {run.get('conclusion')}"
+
+    needed = changes.classify(list(files))
+    for name, key in MUST_RUN.items():
+        run = newest.get(name)
+        if run is not None and needed[key] and run.get("conclusion") == "skipped":
+            return "skip", (f"check {name} was skipped although the change needs it "
+                            f"(a run from while it was a draft?): push again or re-run the workflow")
 
     for name, run in sorted(newest.items()):
         if run.get("status") != "completed":

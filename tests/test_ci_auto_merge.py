@@ -92,9 +92,11 @@ class Decide(unittest.TestCase):
         runs = all_green() + [run("linux", status="in_progress", run_id=99)]
         self.assertEqual(decide(runs=runs), "wait")
 
-    def test_skipped_required_check_counts_as_passed(self):
+    def test_skipped_required_check_counts_as_passed_for_text_only(self):
+        # a skipped build counts as passed only when the change does not need it
         runs = replace(all_green(), "windows", conclusion="skipped")
-        self.assertEqual(decide(runs=runs), "merge")
+        self.assertEqual(decide(runs=runs, files=["docs/DEV.md"]), "merge")
+        self.assertEqual(decide(runs=runs), "skip")
 
     def test_draft_does_not_merge(self):
         self.assertEqual(decide(pr(draft=True)), "skip")
@@ -135,6 +137,49 @@ class Decide(unittest.TestCase):
     def test_own_check_is_ignored(self):
         runs = all_green() + [run("auto-merge", status="in_progress", run_id=50)]
         self.assertEqual(decide(runs=runs), "merge")
+
+    # pull request 661 (2 Dec 2026): its last push was made while it was a draft, so the
+    # builds were skipped; the label then merged it before Windows and the sanitizers ran
+    def test_skipped_build_with_program_change_does_not_merge(self):
+        for name in ("linux", "windows", "asan-ubsan"):
+            runs = replace(all_green(), name, conclusion="skipped")
+            self.assertEqual(decide(runs=runs, files=["src/main.cpp"]), "skip", name)
+
+    def test_skipped_builds_of_the_pr_661_kind_do_not_merge(self):
+        runs = all_green()
+        for name in ("linux", "windows", "asan-ubsan"):
+            runs = replace(runs, name, conclusion="skipped")
+        files = ["tools/get_pinglyscript.sh", "src/scriptlab/lsl/interp.cpp", "CLAUDE.md"]
+        self.assertEqual(decide(runs=runs, files=files), "skip")
+
+    def test_skipped_builds_with_text_only_change_merges(self):
+        runs = all_green()
+        for name in ("linux", "windows", "asan-ubsan"):
+            runs = replace(runs, name, conclusion="skipped")
+        self.assertEqual(decide(runs=runs, files=["docs/ROADMAP.md", "README.md"]), "merge")
+
+    def test_skipped_analyze_with_non_text_change_does_not_merge(self):
+        runs = replace(all_green(), "analyze", conclusion="skipped")
+        self.assertEqual(decide(runs=runs, files=["tools/work.py"]), "skip")
+        self.assertEqual(decide(runs=runs, files=["docs/ROADMAP.md"]), "merge")
+
+    def test_skipped_website_with_website_change_does_not_merge(self):
+        runs = all_green()
+        for name in ("linux", "windows", "asan-ubsan"):
+            runs = replace(runs, name, conclusion="skipped")
+        self.assertEqual(decide(runs=runs, files=["tools/site/build.py"]), "skip")
+        runs = replace(runs, "website", conclusion="success")
+        self.assertEqual(decide(runs=runs, files=["tools/site/build.py"]), "merge")
+
+    def test_newer_full_run_after_a_skipped_one_merges(self):
+        runs = replace(all_green(), "windows", conclusion="skipped") + [run("windows", run_id=99)]
+        self.assertEqual(decide(runs=runs, files=["src/main.cpp"]), "merge")
+
+    def test_skip_reason_names_the_check(self):
+        runs = replace(all_green(), "windows", conclusion="skipped")
+        action, reason = am.decide(pr(), REPO, REQUIRED, runs, [], "writer", "write", ["src/main.cpp"])
+        self.assertEqual(action, "skip")
+        self.assertIn("windows", reason)
 
 
 class Helpers(unittest.TestCase):

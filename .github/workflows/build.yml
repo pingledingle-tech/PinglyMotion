@@ -43,6 +43,9 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read   # the draft state of the pull request now (below)
     outputs:
       code: ${{ steps.diff.outputs.code }}
       site: ${{ steps.diff.outputs.site }}
@@ -57,9 +60,19 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          DRAFT: ${{ github.event.pull_request.draft }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$EVENT" != "pull_request" ]; then printf 'code=true\nsite=true\n' >> "$GITHUB_OUTPUT"; exit 0; fi
+          # The draft state is read now, not taken from the event: a push made while the pull
+          # request was a draft can start its run after it was marked ready, and that run then
+          # skipped the builds although the pull request was ready (pull request 661, 2 Dec 2026).
+          # If the state cannot be read, the pull request counts as ready: never a silent skip.
+          if ! DRAFT=$(gh api "repos/$REPO/pulls/$NUMBER" --jq .draft); then
+            echo "Could not read the draft state: building."
+            DRAFT=false
+          fi
           if [ "$DRAFT" = "true" ]; then printf 'code=false\nsite=false\n' >> "$GITHUB_OUTPUT"; echo "Draft pull request: skipped until it is marked ready."; exit 0; fi
           # any error here (git or the script) means the full build, never a silent skip
           if files=$(git diff --name-only "$BASE...$HEAD") && result=$(printf '%s\n' "$files" | python3 tools/ci/changes.py); then
