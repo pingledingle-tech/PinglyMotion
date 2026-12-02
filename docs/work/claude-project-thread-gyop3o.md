@@ -1,6 +1,6 @@
 Branch: claude/project-thread-gyop3o
 Status: active
-Pull request: pending
+Pull request: #661
 Files:
 - tools/get_pinglyscript.sh
 - tests/test_get_pinglyscript.py
