@@ -21,10 +21,12 @@ if ! docker info > /dev/null 2>&1; then
 fi
 WANT=$(head -1 "$DIR/VERSION.txt")
 for image in ubuntu:22.04 ubuntu:24.04; do
-  got=$(docker run --rm -v "$DIR:/p:ro" "$image" /p/pinglyscript --version 2>&1 | head -1)
+  # no "| head" or "| grep -q" here: with pipefail, the early close of the pipe would fail the script (SIGPIPE)
+  all=$(docker run --rm -v "$DIR:/p:ro" "$image" /p/pinglyscript --version 2>&1)
+  got="${all%%$'\n'*}"
   [ "$got" = "$WANT" ] || { echo "$image: --version said '$got', wanted '$WANT'" >&2; exit 1; }
   out=$(printf 'default { state_entry() { llOwnerSay("ready"); } }\n' | docker run --rm -i -v "$DIR:/p:ro" "$image" /p/pinglyscript run - --seconds 1 2>&1)
-  echo "$out" | grep -q 'ready' || { echo "$image: the test script did not run:" >&2; echo "$out" >&2; exit 1; }
-  if echo "$out" | grep -qi 'locale'; then echo "$image: a locale warning was printed:" >&2; echo "$out" >&2; exit 1; fi
+  grep -q 'owner_say text="ready"' <<< "$out" || { echo "$image: the test script did not run:" >&2; echo "$out" >&2; exit 1; }
+  if grep -qi 'locale' <<< "$out"; then echo "$image: a locale warning was printed:" >&2; echo "$out" >&2; exit 1; fi
   echo "$image: starts, says '$got' and runs a script"
 done
