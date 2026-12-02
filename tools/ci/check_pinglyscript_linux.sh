@@ -21,6 +21,8 @@ if ! docker info > /dev/null 2>&1; then
 fi
 WANT=$(head -1 "$DIR/VERSION.txt")
 for image in ubuntu:22.04 ubuntu:24.04; do
+  # pulled first, so Docker's own "Unable to find image ... locally" lines do not mix into the answers below
+  docker pull -q "$image" > /dev/null
   # no "| head" or "| grep -q" here: with pipefail, the early close of the pipe would fail the script (SIGPIPE)
   all=$(docker run --rm -v "$DIR:/p:ro" "$image" /p/pinglyscript --version 2>&1)
   got="${all%%$'\n'*}"
