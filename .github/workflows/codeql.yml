@@ -35,6 +35,11 @@ jobs:
     permissions:
       contents: read
       security-events: write
+      pull-requests: read   # the draft state of the pull request now (below)
+    # "draft=true" makes the analyze job below skip instead of reporting a pass
+    # for an analysis that did not run
+    outputs:
+      draft: ${{ steps.diff.outputs.draft }}
     strategy:
       fail-fast: false
       matrix:
@@ -66,11 +71,19 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          DRAFT: ${{ github.event.pull_request.draft }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
           LANGUAGE: ${{ matrix.language }}
         run: |
           if [ "$EVENT" != "pull_request" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if [ "$DRAFT" = "true" ]; then echo "code=false" >> "$GITHUB_OUTPUT"; echo "Draft pull request: analysed when it is marked ready."; exit 0; fi
+          # read now, not from the event (a run can start after the pull request was marked
+          # ready; see the same step in build.yml); unreadable counts as ready
+          if ! DRAFT=$(gh api "repos/$REPO/pulls/$NUMBER" --jq .draft); then
+            echo "Could not read the draft state: analysing."
+            DRAFT=false
+          fi
+          if [ "$DRAFT" = "true" ]; then printf 'code=false\ndraft=true\n' >> "$GITHUB_OUTPUT"; echo "Draft pull request: analysed when it is marked ready."; exit 0; fi
           # any error here (git or the script) means the analysis runs, never a silent skip
           if files=$(git diff --name-only "$BASE...$HEAD") && result=$(printf '%s\n' "$files" | python3 tools/ci/changes.py); then
             echo "$result"
@@ -175,11 +188,15 @@ jobs:
 
   # The matrix above reports as "codeql (<language>, <build-mode>)" per combination,
   # so a branch ruleset cannot require it directly. This job reports under one
-  # fixed name, "analyze", that the ruleset requires instead. It is skipped
-  # automatically when the matrix is skipped (private repository), and fails if
-  # any matrix combination failed.
+  # fixed name, "analyze", that the ruleset requires instead. It is skipped when
+  # the matrix is skipped (private repository) and for a draft (nothing was
+  # analysed, so it must not report a pass; tools/ci/auto_merge.py never merges
+  # with it skipped unless the change is text only). It fails if any matrix
+  # combination failed: without the "if" below a failed matrix
+  # would skip this job, and a skipped required check counts as passed.
   analyze:
     needs: codeql
+    if: ${{ !cancelled() && needs.codeql.result != 'skipped' && needs.codeql.outputs.draft != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
