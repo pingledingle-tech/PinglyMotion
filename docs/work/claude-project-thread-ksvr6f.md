@@ -1,5 +1,5 @@
 Branch: claude/project-thread-ksvr6f
-Status: active
+Status: done
 Pull request: #660
 Files:
 - .github/workflows/strip-ai-lines.yml
