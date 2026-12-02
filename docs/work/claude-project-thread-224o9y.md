@@ -1,5 +1,5 @@
 Branch: claude/project-thread-224o9y
-Status: active
+Status: done
 Pull request: #662
 Files:
 - .github/workflows/build.yml
