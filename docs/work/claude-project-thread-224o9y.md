@@ -1,6 +1,6 @@
 Branch: claude/project-thread-224o9y
 Status: active
-Pull request: pending
+Pull request: #662
 Files:
 - .github/workflows/build.yml
 - .github/workflows/codeql.yml
