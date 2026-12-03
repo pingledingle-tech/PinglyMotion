@@ -1,6 +1,6 @@
 Branch: claude/project-thread-tz1ngv
-Status: active
-Pull request: pending
+Status: done
+Pull request: #663
 Files:
 - src/scriptlab/lsl/interp.*
 - src/scriptlab/lsl/sandbox.*
