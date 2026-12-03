@@ -126,7 +126,7 @@ static const QSet<QString>& logFields()
   "dest", "die", "email", "email_check", "email_sent", "enabled", "error", "event", "event_dropped", "face",
   "folder", "forward", "found", "frames", "fullbright", "function", "get", "give_inventory", "give_inventory_list",
   "give_money", "given", "glow", "granted", "handle", "headers", "hold", "http_request", "http_server_response",
-  "id", "idata", "input", "instant_message", "inventory", "item", "items", "keyframed", "kind", "land_edit", "left",
+  "id", "idata", "input", "instant_message", "inventory", "item", "items", "key", "keyframed", "kind", "land_edit", "left",
   "limit", "linden_dollars", "line", "link", "linked", "linkset_data", "listen", "loaded", "loop", "mask",
   "material", "message", "message_linked", "method", "mimetype", "missing", "mode", "money", "name", "name_exists",
   "names", "new", "no_media", "no_reply", "no_source", "none", "not_found", "not_owner", "note", "notecard", "num",

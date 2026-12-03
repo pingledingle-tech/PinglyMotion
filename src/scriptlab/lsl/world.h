@@ -16,6 +16,7 @@
 #define LSL_WORLD_H
 
 #include <deque>
+#include <memory>
 #include <vector>
 
 #include <QJsonArray>
@@ -27,6 +28,8 @@
 
 namespace lsl
 {
+
+struct ObjectContents;   // WP-09: what an object item holds (sandbox.h)
 
 // Linkset Data (step 9a): name and value pairs that belong to the object, not to a script, so they
 // survive a script reset and every script in the object sees the same pairs. Rules from the Second
@@ -229,6 +232,10 @@ struct InventoryItem
   QString description;
   // steps 13 to 15: a landmark's place, as an offset from the region's origin (llRequestInventoryData)
   float landmark[3] = {0.0f, 0.0f, 0.0f};
+  // WP-09 parts 1 and 2: an object item with scripts (given in a test file; the Sandbox defines ObjectContents), and an
+  // object that was taken back into this inventory with its state (a place in the Sandbox's object list, -1: none)
+  std::shared_ptr<const ObjectContents> contents;
+  int storedObject = -1;
 };
 
 class Inventory
@@ -361,6 +368,7 @@ struct ObjectDetails
   float textColor[3] = {1.0f, 1.0f, 1.0f};
   float textAlpha = 1.0f;
   QString sitRoot;                  // an avatar sitting on an object: that object's key
+  QString rezzer;                   // WP-09: the object that rezzed this one (empty: rezzed by the owner, OBJECT_REZZER_KEY gives the owner)
   float height = 0.0f;              // gap list 2, step 3: an avatar's height in metres (llGetAgentSize)
   float boundMin[3] = {0.0f, 0.0f, 0.0f};   // an object: the corners of the box round all its prims, relative to the root
   float boundMax[3] = {0.0f, 0.0f, 0.0f};   // prim's position, along the region's axes (llGetBoundingBox)
@@ -600,6 +608,23 @@ class World
     virtual void setScale(const float s[3]) { for (int i = 0; i < 3; ++i) m_scale[i] = s[i]; }
     virtual int numberOfPrims() const { return 1; }
     virtual int startParameter() const { return 0; }
+    // WP-09: llGetStartString, the REZ_PARAM_STRING the object was rezzed with ("" when rezzed without one)
+    virtual QString startString() const { return QString(); }
+    // WP-09 part 1: llRezObject, llRezAtRoot and llRezObjectWithParams of an object item with scripts (contents) or with a
+    // stored object: the Sandbox makes it a live object (after the scripts of this round have run) and sets key to the new
+    // object's key. False when the world does not: problem is "not_simulated" (a plain World, or an item without scripts:
+    // the old rez that only logs) or why the sandbox could not (a limit of the sandbox).
+    // The item may leave the inventory (a no-copy item): the caller must not use it afterwards.
+    virtual bool rezObject(double time, const InventoryItem& item, const float pos[3], int param, const QString& startString,
+                           QString& key, QString& problem)
+    {
+      Q_UNUSED(time); Q_UNUSED(item); Q_UNUSED(pos); Q_UNUSED(param); Q_UNUSED(startString); Q_UNUSED(key);
+      problem = "not_simulated";
+      return false;
+    }
+    // WP-09: llDerezObject of a live object this object rezzed: flag 0 (DEREZ_DIE) deletes it, 2 (DEREZ_TO_INVENTORY) puts it
+    // back into this object's inventory with its state. False when the sandbox has no such live object (only logged then).
+    virtual bool derezObject(double time, const QString& key, int flag) { Q_UNUSED(time); Q_UNUSED(key); Q_UNUSED(flag); return false; }
 
     // where the object is (llGetPos) and its attachment point (llGetAttached, 0 = not attached)
     virtual void position(float out[3]) const { for (int i = 0; i < 3; ++i) out[i] = m_position[i]; }

@@ -71,6 +71,14 @@ class ObjectWorld : public RlvWorld
       Sandbox::Slot& slot = m_sandbox.m_slots[size_t(m_slot)];
       if (slot.ownStartParameter) slot.startParameter = 0;
     }
+    // WP-09
+    QString startString() const override { return state().startString; }
+    bool rezObject(double time, const InventoryItem& item, const float pos[3], int param, const QString& startString, QString& key,
+                   QString& problem) override
+    {
+      return m_sandbox.rezObject(m_slot, time, item, pos, param, startString, key, problem);
+    }
+    bool derezObject(double time, const QString& key, int flag) override { return m_sandbox.derezObject(m_slot, time, key, flag); }
     // a script added before this one moves it in the Sandbox's list
     void setSlot(int slot) { m_slot = slot; }
     int slot() const { return m_slot; }
@@ -318,7 +326,7 @@ class SandboxAvatar : public RlvState::Avatar
     {
       for (const Sandbox::Object& o : m_sandbox.m_objects)
       {
-        if (o.dead) continue;
+        if (o.gone()) continue;
         for (const Sandbox::Sitter& sitter : o.sitters)
           if (sitter.key == QLatin1String(Sandbox::OWNER_KEY))
             // the prim sat on: the root has the object's key, a child prim the key llGetLinkKey gives it
@@ -332,7 +340,7 @@ class SandboxAvatar : public RlvState::Avatar
       for (const Sandbox::Object& o : m_sandbox.m_objects)
       {
         const QString owner = o.spec.ownerKey.isEmpty() ? QString(Sandbox::OWNER_KEY) : o.spec.ownerKey;
-        if (!o.dead && owner == QLatin1String(Sandbox::OWNER_KEY) && o.spec.attached > 0) points.insert(o.spec.attached);
+        if (!o.gone() && owner == QLatin1String(Sandbox::OWNER_KEY) && o.spec.attached > 0) points.insert(o.spec.attached);
       }
       return points;
     }
@@ -409,7 +417,14 @@ QString Sandbox::add(const ObjectSpec& spec, const std::vector<ScriptEntry>& scr
     for (const ScriptEntry& entry : scripts)
       if (item.name == entry.name) return "The inventory item \"" + item.name + "\" has the name of a script of the object; the scripts are in the inventory already.";
   if (s.key == OWNER_KEY || s.key == NULL_KEY) return "An object cannot have the owner's key or NULL_KEY.";
+  createObject(s, scripts, limits, tagScripts);
+  return QString();
+}
 
+int Sandbox::createObject(const ObjectSpec& s, const std::vector<ScriptEntry>& scripts, const Limits& limits, bool tagScripts)
+{
+  // an object rezzed while the world runs always names itself in the log (a single-script run logs untagged until then)
+  const bool tagObject = m_tag || m_started;
   Object o;
   o.spec = s;
   o.name = s.name;
@@ -440,12 +455,12 @@ QString Sandbox::add(const ObjectSpec& spec, const std::vector<ScriptEntry>& scr
     Slot& added = m_slots.back();
     const int index = int(m_slots.size()) - 1;
     added.world.reset(new ObjectWorld(*this, index, m_rlv));
-    added.world->forwardLog(&m_log, m_tag ? s.name : QString(), tagScripts ? entry.name : QString());
+    added.world->forwardLog(&m_log, tagObject ? s.name : QString(), tagScripts ? entry.name : QString());
     added.interp.reset(new Interpreter(*added.script, *added.world, limits));
     added.interp->setRandomSeed(randomSeed(index));
     added.world->attach(added.interp.get());
   }
-  return QString();
+  return objectIndex;
 }
 
 // F5 of the Script Lab test report: every script gets its own llFrand sequence, so two scripts of one object
@@ -535,7 +550,7 @@ bool Sandbox::createLink(int from, double time, const QString& targetKey, bool p
   }
   int target = -1;
   for (size_t i = 0; i < m_objects.size(); ++i)
-    if (m_objects[i].spec.key == targetKey && !m_objects[i].dead) target = int(i);
+    if (m_objects[i].spec.key == targetKey && !m_objects[i].gone()) target = int(i);
   if (target < 0)
   {
     entry(false, "The target is not a prim of the sandbox's region.", "llCreateLink: the target must be a prim in this region.");
@@ -835,6 +850,7 @@ void Sandbox::runQueues()
       Slot& slot = m_slots[size_t(i)];
       if (slot.interp->hasQueued()) slot.interp->runQueue();
     }
+    if (applyRezzes()) again = true;   // before applyLoads, which can move the slots a pending rez names
     if (applyLoads()) again = true;
     for (Slot& slot : m_slots)
     {
@@ -964,7 +980,7 @@ void Sandbox::touchPhase(const SandboxInput& input, double t)
   const int index = indexOf(input.object);
   if (index < 0) return;
   const Object& o = m_objects[size_t(index)];
-  if (o.dead) return;
+  if (o.gone()) return;
   QString name, key;
   avatar(input, name, key);
   // several avatars touching in the same frame come in one event: num_detected is their count, the first is the input's own
@@ -1049,6 +1065,16 @@ void Sandbox::deliver(const SandboxInput& input)
     relayInput(input, single ? m_slots[0].interp->now() : m_now);
     return;
   }
+  if (input.type == "take")
+  {
+    deliverTake(input);
+    return;
+  }
+  if (input.type == "rez")
+  {
+    deliverRez(input);
+    return;
+  }
   if (input.type == "presence")
   {
     m_log.log(m_now, QJsonObject{{"type", "avatar"}, {"avatar", input.id}, {"name", input.name}, {"online", input.kind == "login"},
@@ -1081,6 +1107,12 @@ void Sandbox::deliver(const SandboxInput& input)
     for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->syncTo(m_now);
     const double t = single ? m_slots[0].interp->now() : m_now;
     if (m_tag) entry["object"] = o.spec.name;
+    if (o.taken)
+    {
+      entry["error"] = "The object is in an inventory (taken); rez it first.";
+      m_log.log(t, entry);
+      return;
+    }
     if (o.dead)
     {
       entry["error"] = "The object was deleted with llDie.";
@@ -1604,7 +1636,7 @@ void Sandbox::relaySend(double time, const QVector<RlvRelay::Message>& messages)
     for (Slot& slot : m_slots)
     {
       const Object& o = m_objects[size_t(slot.object)];
-      if (o.dead || o.spec.key != m.to) continue;
+      if (o.gone() || o.spec.key != m.to) continue;
       slot.interp->syncTo(time);
       if (m.viewer) slot.interp->receive(m.channel, OWNER_NAME, OWNER_KEY, m.text);
       else slot.interp->receive(m.channel, RlvRelay::NAME, RlvRelay::KEY, m.text);
@@ -1629,7 +1661,7 @@ void Sandbox::relayInput(const SandboxInput& input, double time)
     {
       float p[3];
       where(int(i), p);
-      if (!m_objects[i].dead && distance(p, AVATAR_POSITION) <= SHOUT_RANGE) reachable << m_objects[i].spec.key;
+      if (!m_objects[i].gone() && distance(p, AVATAR_POSITION) <= SHOUT_RANGE) reachable << m_objects[i].spec.key;
     }
     messages = m_relay->ping(reachable, entry);
   }
@@ -1713,7 +1745,7 @@ QString Sandbox::giveInventory(int, double time, const QString& to, const Invent
 {
   for (Object& o : m_objects)
   {
-    if (o.spec.key != to || o.dead) continue;
+    if (o.spec.key != to || o.gone()) continue;
     // an object: the item goes into its inventory (a name it already has is refused: Second Life would rename)
     if (!o.inventory.add(item, o.spec.key)) return "name_exists";
     for (int i = 0; i < o.slotCount; ++i)
@@ -1735,7 +1767,7 @@ QString Sandbox::giveInventoryList(int, double time, const QString& to, const st
   refused.clear();
   for (Object& o : m_objects)
   {
-    if (o.spec.key != to || o.dead) continue;
+    if (o.spec.key != to || o.gone()) continue;
     // an object: no folder is made (Second Life wiki); each item it does not have yet goes into its inventory
     int added = 0;
     for (const InventoryItem& item : items)
@@ -1764,7 +1796,7 @@ QString Sandbox::remoteLoadScript(int from, double time, const QString& target, 
   const Object& source = m_objects[size_t(caller.object)];
   int index = -1;
   for (size_t i = 0; i < m_objects.size(); ++i)
-    if (m_objects[i].spec.key == target && !m_objects[i].dead) index = int(i);
+    if (m_objects[i].spec.key == target && !m_objects[i].gone()) index = int(i);
   if (index < 0) return "unknown_target";
   const Object& o = m_objects[size_t(index)];
   const QString sourceOwner = source.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : source.spec.ownerKey;
@@ -1814,7 +1846,7 @@ bool Sandbox::applyLoads()
   for (const PendingLoad& load : loads)
   {
     Object& o = m_objects[size_t(load.object)];
-    if (o.dead) continue;
+    if (o.gone()) continue;
     int at = -1;
     for (int i = 0; i < o.slotCount; ++i)
       if (m_slots[size_t(o.firstSlot + i)].name == load.name) at = o.firstSlot + i;
@@ -2146,7 +2178,7 @@ std::vector<Detected> Sandbox::sense(int from, const QString& name, const QStrin
   for (size_t i = 0; i < m_objects.size(); ++i)
   {
     Object& o = m_objects[i];
-    if (&o == &self || o.dead) continue;
+    if (&o == &self || o.gone()) continue;
     Detected d;
     d.key = o.spec.key;
     d.name = o.name;
@@ -2205,7 +2237,7 @@ QStringList Sandbox::attachedKeys(const QString& avatar) const
   for (const Object& o : m_objects)
   {
     const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
-    if (o.dead || owner != avatar || o.spec.attached <= 0) continue;
+    if (o.gone() || owner != avatar || o.spec.attached <= 0) continue;
     if (o.spec.attached >= 31 && o.spec.attached <= 38) continue;   // HUDs are never listed
     out << o.spec.key;
   }
@@ -2224,7 +2256,7 @@ QString Sandbox::nameOf(const QString& key, int from) const
       if (sitter.key == key) return sitter.name;
   for (const Object& o : m_objects)
   {
-    if (o.spec.key == key) return o.dead ? QString() : o.name;
+    if (o.spec.key == key) return o.gone() ? QString() : o.name;
     if (!o.spec.ownerKey.isEmpty() && o.spec.ownerKey == key && !o.spec.ownerName.isEmpty()) return o.spec.ownerName;
   }
   return QString();
@@ -2233,7 +2265,7 @@ QString Sandbox::nameOf(const QString& key, int from) const
 QString Sandbox::ownerOf(const QString& key) const
 {
   for (const Object& o : m_objects)
-    if (o.spec.key == key && !o.dead) return o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+    if (o.spec.key == key && !o.gone()) return o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
   return QString();
 }
 
@@ -2241,16 +2273,21 @@ QString Sandbox::ownerOf(const QString& key) const
 
 void Sandbox::die(int from, double time)
 {
-  Object& o = m_objects[size_t(m_slots[size_t(from)].object)];
+  killObject(m_slots[size_t(from)].object, time, from, "Another script of the object called llDie, so the object was deleted.");
+}
+
+void Sandbox::killObject(int index, double time, int except, const QString& message)
+{
+  Object& o = m_objects[size_t(index)];
   o.dead = true;
-  releaseObjectUrls(m_slots[size_t(from)].object);
+  releaseObjectUrls(index);
   o.sitters.clear();   // the avatars sitting on it stand up (no changed event: no script of the object is left)
   for (int i = 0; i < o.slotCount; ++i)
   {
     const int slot = o.firstSlot + i;
-    if (slot == from) continue;
+    if (slot == except) continue;
     m_slots[size_t(slot)].interp->syncTo(time);
-    m_slots[size_t(slot)].interp->halt("die", "Another script of the object called llDie, so the object was deleted.");
+    m_slots[size_t(slot)].interp->halt("die", message);
   }
 }
 
@@ -2275,11 +2312,12 @@ bool Sandbox::details(int from, const QString& key, ObjectDetails& out) const
   for (size_t i = 0; i < m_objects.size(); ++i)
   {
     const Object& o = m_objects[i];
-    if (o.spec.key != key || o.dead) continue;
+    if (o.spec.key != key || o.gone()) continue;
     Object& w = const_cast<Object&>(o);   // PrimStore makes its prims on first use
     out.name = o.name;
     out.description = o.description;
     out.owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+    out.rezzer = o.rezzer;
     where(int(i), out.position);
     for (int k = 0; k < 3; ++k) out.scale[k] = o.spec.scale[k];
     const PrimState& root = w.prims.prim(1, o.spec.prims);
@@ -2319,7 +2357,7 @@ bool Sandbox::details(int from, const QString& key, ObjectDetails& out) const
     for (const Object& o : m_objects)
     {
       const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
-      if (o.dead || o.spec.attached <= 0 || owner != key) continue;
+      if (o.gone() || o.spec.attached <= 0 || owner != key) continue;
       ++out.attached;
       out.totalScripts += o.slotCount;
       for (int k = 0; k < o.slotCount; ++k)
@@ -2350,7 +2388,7 @@ QStringList Sandbox::objectKeys() const
 {
   QStringList out;
   for (const Object& o : m_objects)
-    if (!o.dead) out << o.spec.key;
+    if (!o.gone()) out << o.spec.key;
   return out;
 }
 
@@ -2446,7 +2484,8 @@ QJsonArray Sandbox::objectsJson() const
                       {"open_listens", listens}, {"timer", first.interp->timerInterval()},
                       {"steps", steps}};
     if (stopped) entry["stop_reason"] = reasons.join(" ");
-    if (o.dead) entry["deleted"] = true;   // gap list 2, step 2: llDie
+    if (o.dead) entry["deleted"] = true;
+    else if (o.taken) entry["taken"] = true;   // WP-09: in an inventory   // gap list 2, step 2: llDie
     else if (!o.tagScripts && !first.interp->stopped() && !first.interp->running()) entry["running"] = false;   // llSetScriptState
     entry["restrictions"] = QJsonArray::fromStringList(m_rlv.objects().value(o.spec.key));
     if (!o.sitters.empty())
@@ -2578,6 +2617,290 @@ void Sandbox::deliverHttp(const SandboxInput& input)
   }
   entry["request"] = request.id;
   m_log.log(t, entry);
+}
+
+// ---------------------------------------------------------------- rez, take and rez again (WP-09 parts 1 and 2)
+
+QString Sandbox::newObjectKey()
+{
+  while (true)
+  {
+    const QString key = QString("c0ffee00-0000-4000-9000-%1").arg(++m_rezCounter, 12, 10, QChar('0'));
+    bool used = false;
+    for (const Object& o : m_objects)
+      if (o.spec.key == key) used = true;
+    for (const PendingRez& r : m_rezzes)
+      if (r.key == key) used = true;
+    if (!used) return key;
+  }
+}
+
+QString Sandbox::newHandle(const QString& itemName) const
+{
+  auto taken = [this](const QString& name) {
+    for (const Object& o : m_objects)
+      if (o.spec.name == name) return true;
+    return false;
+  };
+  if (!taken(itemName)) return itemName;
+  for (int n = 2;; ++n)
+  {
+    const QString name = itemName + " " + QString::number(n);
+    if (!taken(name)) return name;
+  }
+}
+
+bool Sandbox::rezObject(int from, double time, const InventoryItem& item, const float pos[3], int param, const QString& startString,
+                        QString& key, QString& problem)
+{
+  if (!item.contents && item.storedObject < 0)
+  {
+    problem = "not_simulated";   // an item without scripts: only the rez entry, as before
+    return false;
+  }
+  const int rezzer = m_slots[size_t(from)].object;
+  if (item.storedObject < 0)
+  {
+    int scripts = int(m_slots.size()) + int(item.contents->scripts.size());
+    int objects = int(m_objects.size()) + 1;
+    for (const PendingRez& r : m_rezzes)
+      if (r.item.storedObject < 0)
+      {
+        ++objects;
+        scripts += int(r.item.contents->scripts.size());
+      }
+    if (objects > MAX_WORLD_OBJECTS || scripts > MAX_WORLD_SCRIPTS)
+    {
+      problem = QString("The sandbox holds at most %1 objects and %2 scripts in all, the deleted and taken ones too; Second Life would "
+                        "have rezzed it.").arg(MAX_WORLD_OBJECTS).arg(MAX_WORLD_SCRIPTS);
+      return false;
+    }
+  }
+  else if (item.storedObject >= int(m_objects.size()) || !m_objects[size_t(item.storedObject)].taken)
+  {
+    problem = "The object this item held is gone.";
+    return false;
+  }
+  PendingRez r;
+  r.from = rezzer;   // the object's place: places in m_objects never move
+  r.slot = from;
+  r.time = time;
+  r.item = item;
+  r.key = newObjectKey();
+  for (int k = 0; k < 3; ++k) r.position[k] = pos[k];
+  r.param = param;
+  r.startString = startString;
+  key = r.key;
+  m_rezzes.push_back(r);
+  // a no-copy item, and an object taken back (the sandbox cannot copy a script's state: part 3 of WP-09 is not built),
+  // leaves the inventory; the rezzer's scripts get changed with CHANGED_INVENTORY
+  if (item.storedObject >= 0 || !item.contents->copy)
+  {
+    const QString name = item.name;   // item lives in that inventory: copy the name before removing it
+    m_objects[size_t(rezzer)].inventory.remove(name);
+    inventoryChanged(from, time);
+  }
+  return true;
+}
+
+bool Sandbox::applyRezzes()
+{
+  if (m_rezzes.empty()) return false;
+  const std::vector<PendingRez> rezzes = std::move(m_rezzes);
+  m_rezzes.clear();
+  for (const PendingRez& r : rezzes)
+  {
+    const Object& rezzer = m_objects[size_t(r.from)];
+    const QString rezzerKey = rezzer.spec.key, rezzerHandle = rezzer.spec.name;
+    if (r.item.storedObject >= 0)
+    {
+      m_objects[size_t(r.item.storedObject)].name = r.item.name;   // a rezzed object has its item's name ("Carrot 1")
+      reviveObject(r.item.storedObject, r.time, r.key, r.position, r.param, r.startString, rezzerKey, rezzerHandle);
+      m_slots[size_t(r.slot)].interp->objectRezEvent(r.key);
+      continue;
+    }
+    const ObjectContents& c = *r.item.contents;
+    ObjectSpec spec;
+    spec.name = newHandle(r.item.name);
+    spec.key = r.key;
+    spec.ownerKey = rezzer.spec.ownerKey;   // an object rezzed by an object belongs to that object's owner
+    spec.ownerName = rezzer.spec.ownerName;
+    for (int k = 0; k < 3; ++k) spec.position[k] = r.position[k];
+    spec.prims = c.prims;
+    spec.description = c.description.isEmpty() ? r.item.description : c.description;
+    spec.startParameter = r.param;
+    const Limits limits = rezzer.limits;
+    const int index = createObject(spec, c.scripts, limits, true);
+    Object& o = m_objects[size_t(index)];
+    o.name = r.item.name;   // llGetObjectName: the item's name; spec.name is only the handle in logs and inputs
+    o.rezzer = rezzerKey;
+    o.startString = r.startString;
+    for (const QPair<QString, QString>& pair : c.linksetData) o.data.write(pair.first, pair.second);
+    if (!m_log.logFull())
+      m_log.log(r.time, QJsonObject{{"type", "rezzed"}, {"object", spec.name}, {"key", r.key}, {"item", World::clip(r.item.name)},
+                                    {"by", rezzerHandle}, {"param", r.param}, {"scripts", int(c.scripts.size())},
+                                    {"state", c.stateEntry ? "new" : "ran_before"}});
+    for (int i = 0; i < o.slotCount; ++i)
+    {
+      Slot& slot = m_slots[size_t(o.firstSlot + i)];
+      slot.interp->syncTo(r.time);
+      if (c.stateEntry) slot.interp->start(false);   // made now: state_entry, then on_rez
+      else slot.interp->startRezzed();               // ran before it was taken: on_rez only
+    }
+    // the rezzer hears object_rez once the object is there (Second Life raises it after the object is made)
+    m_slots[size_t(r.slot)].interp->syncTo(r.time);
+    m_slots[size_t(r.slot)].interp->objectRezEvent(r.key);
+  }
+  return true;
+}
+
+bool Sandbox::derezObject(int from, double time, const QString& key, int flag)
+{
+  const int rezzer = m_slots[size_t(from)].object;
+  int index = -1;
+  for (size_t i = 0; i < m_objects.size(); ++i)
+    if (m_objects[i].spec.key == key && !m_objects[i].gone() && m_objects[i].rezzer == m_objects[size_t(rezzer)].spec.key) index = int(i);
+  if (index < 0) return false;
+  if (flag == 0)
+  {
+    killObject(index, time, -1, "The object that rezzed it deleted it with llDerezObject (DEREZ_DIE).");
+    return true;
+  }
+  if (flag != 2) return false;
+  const Object& o = m_objects[size_t(index)];
+  if (o.linkedTo >= 0 || !o.linkChildren.empty()) return false;   // linked objects are not taken in the sandbox
+  takeObject(index, time, rezzer, m_objects[size_t(rezzer)].spec.name);
+  return true;
+}
+
+void Sandbox::takeObject(int index, double time, int into, const QString& by)
+{
+  Object& o = m_objects[size_t(index)];
+  o.taken = true;
+  releaseObjectUrls(index);   // Second Life frees an object's URLs when it leaves the region
+  o.sitters.clear();
+  for (int i = 0; i < o.slotCount; ++i)
+  {
+    Interpreter& in = *m_slots[size_t(o.firstSlot + i)].interp;
+    in.syncTo(time);
+    in.setAway(true);
+  }
+  Inventory& target = into < 0 ? m_ownerInventory : m_objects[size_t(into)].inventory;
+  // a name the inventory has already gets a number, as Second Life does ("Box 1", "Box 2")
+  QString name = o.name.isEmpty() ? QString("Object") : o.name;
+  for (int n = 1; target.find(name); ++n) name = (o.name.isEmpty() ? QString("Object") : o.name) + " " + QString::number(n);
+  InventoryItem item;
+  item.name = name;
+  item.type = 6;
+  item.description = o.description;
+  item.storedObject = index;
+  const bool added = target.add(item, into < 0 ? QString(OWNER_KEY) : m_objects[size_t(into)].spec.key);
+  QJsonObject entry{{"type", "take"}, {"object", o.spec.name}, {"key", o.spec.key}, {"item", World::clip(name)}, {"to", into < 0 ? QString("owner") : by}};
+  if (!added)
+  {
+    // the inventory is full (Inventory::MAX_ITEMS): the object is lost
+    o.taken = false;
+    killObject(index, time, -1, "The inventory it was taken into is full, so the object was lost.");
+    entry["error"] = QString("The inventory holds at most %1 items; the object was lost.").arg(Inventory::MAX_ITEMS);
+  }
+  if (!m_log.logFull()) m_log.log(time, entry);
+  if (added && into >= 0)
+  {
+    Object& holder = m_objects[size_t(into)];
+    for (int i = 0; i < holder.slotCount; ++i)
+    {
+      Slot& slot = m_slots[size_t(holder.firstSlot + i)];
+      slot.interp->syncTo(time);
+      slot.interp->changedEvent(1);   // CHANGED_INVENTORY
+    }
+  }
+}
+
+void Sandbox::reviveObject(int index, double time, const QString& key, const float pos[3], int param, const QString& startString,
+                           const QString& rezzer, const QString& by)
+{
+  Object& o = m_objects[size_t(index)];
+  o.taken = false;
+  o.spec.key = key;   // Second Life gives a rezzed object a new key every time
+  for (int k = 0; k < 3; ++k)
+  {
+    o.spec.position[k] = pos[k];
+    o.velocity[k] = 0.0f;
+  }
+  o.spec.startParameter = param;
+  o.startString = startString;
+  o.rezzer = rezzer;
+  o.moving = false;
+  if (!m_log.logFull())
+    m_log.log(time, QJsonObject{{"type", "rezzed"}, {"object", o.spec.name}, {"key", key}, {"item", World::clip(o.name)}, {"by", by},
+                                {"param", param}, {"scripts", o.slotCount}, {"state", "kept"}});
+  for (int i = 0; i < o.slotCount; ++i)
+  {
+    Slot& slot = m_slots[size_t(o.firstSlot + i)];
+    slot.ownStartParameter = false;   // llGetStartParameter gives the new rez's parameter to every script
+    slot.interp->setAway(false, time);
+  }
+}
+
+void Sandbox::deliverTake(const SandboxInput& input)
+{
+  QString name, key;
+  avatar(input, name, key);
+  const int target = input.object.isEmpty() ? 0 : indexOf(input.object);
+  QJsonObject entry{{"type", "input"}, {"input", "take"}, {"name", name}};
+  if (target < 0)
+  {
+    entry["error"] = "There is no object named \"" + World::clip(input.object) + "\".";
+    m_log.log(m_now, entry);
+    return;
+  }
+  Object& o = m_objects[size_t(target)];
+  entry["object"] = o.spec.name;
+  const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+  QString problem;
+  if (o.dead) problem = "The object was deleted.";
+  else if (o.taken) problem = "The object is in an inventory already.";
+  else if (o.spec.attached > 0) problem = "The object is worn; a detach input takes a worn object off.";
+  else if (o.linkedTo >= 0 || !o.linkChildren.empty()) problem = "The object is linked to another; the sandbox takes only objects that are not linked.";
+  else if (key != owner) problem = "Only the object's owner can take it in the sandbox.";
+  if (!problem.isEmpty())
+  {
+    entry["error"] = problem;
+    m_log.log(m_now, entry);
+    return;
+  }
+  m_log.log(m_now, entry);
+  takeObject(target, m_now, -1, QString());
+}
+
+void Sandbox::deliverRez(const SandboxInput& input)
+{
+  QString name, key;
+  avatar(input, name, key);
+  QJsonObject entry{{"type", "input"}, {"input", "rez"}, {"name", name}, {"item", World::clip(input.item)}};
+  const InventoryItem* item = m_ownerInventory.find(input.item);
+  QString problem;
+  if (key != OWNER_KEY) problem = "Only the owner has an inventory in the sandbox.";
+  else if (!item) problem = "The owner's inventory has no item named \"" + World::clip(input.item) + "\" (only objects the owner took are there).";
+  else if (item->storedObject < 0 || item->storedObject >= int(m_objects.size()) || !m_objects[size_t(item->storedObject)].taken)
+    problem = "The object this item held is gone.";
+  if (!problem.isEmpty())
+  {
+    entry["error"] = problem;
+    m_log.log(m_now, entry);
+    return;
+  }
+  const int index = item->storedObject;
+  Object& o = m_objects[size_t(index)];
+  entry["object"] = o.spec.name;
+  m_log.log(m_now, entry);
+  float pos[3];
+  for (int k = 0; k < 3; ++k) pos[k] = input.hasPosition ? input.position[k] : o.spec.position[k];
+  // the item leaves the owner's inventory (the sandbox cannot copy a script's state; copy is part 3 of WP-09); the object
+  // gets the item's name
+  o.name = item->name;
+  m_ownerInventory.remove(input.item);
+  reviveObject(index, m_now, newObjectKey(), pos, 0, QString(), QString(), "owner");
 }
 
 } // namespace lsl

@@ -423,6 +423,25 @@ namespace
       o["source"] = text;
       return QString();
     };
+    // WP-09: the scripts of an object item ("inventory" entries with "scripts") can be files too
+    auto loadItems = [&](QJsonArray& items, const QString& where) -> QString {
+      for (int k = 0; k < items.size(); ++k)
+      {
+        QJsonObject item = items.at(k).toObject();
+        if (!item.contains("scripts")) continue;
+        QJsonArray scripts = item.value("scripts").toArray();
+        for (int j = 0; j < scripts.size(); ++j)
+        {
+          QJsonObject s = scripts.at(j).toObject();
+          const QString problem = load(s);
+          if (!problem.isEmpty()) return QStringLiteral("%1inventory %2, scripts %3: %4").arg(where).arg(k + 1).arg(j + 1).arg(problem);
+          scripts[j] = s;
+        }
+        item["scripts"] = scripts;
+        items[k] = item;
+      }
+      return QString();
+    };
     for (int i = 0; i < objects.size(); ++i)
     {
       QJsonObject o = objects.at(i).toObject();
@@ -440,9 +459,23 @@ namespace
         }
         o["scripts"] = scripts;
       }
+      if (o.contains("inventory"))
+      {
+        QJsonArray items = o.value("inventory").toArray();
+        problem = loadItems(items, QStringLiteral("objects %1, ").arg(i + 1));
+        if (!problem.isEmpty()) return problem;
+        o["inventory"] = items;
+      }
       objects[i] = o;
     }
-    request["objects"] = objects;
+    if (request.contains("objects")) request["objects"] = objects;
+    if (request.contains("inventory"))
+    {
+      QJsonArray items = request.value("inventory").toArray();
+      const QString problem = loadItems(items, QString());
+      if (!problem.isEmpty()) return problem;
+      request["inventory"] = items;
+    }
     return QString();
   }
 
@@ -516,9 +549,10 @@ namespace
           findings.push_back({testName, 0, 0, "error", "test-file", QStringLiteral("The test file cannot give \"%1\"; the script comes from the command line or \"objects\".").arg(key)});
           return finish(QJsonObject(), 0, false);
         }
-      if (request.contains("objects"))
+      if (request.contains("objects") && !o.files.isEmpty())
+        return usageError(QStringLiteral("give either a .lsl file or a test file with \"objects\", not both."));
+      if (request.contains("objects") || request.contains("inventory"))
       {
-        if (!o.files.isEmpty()) return usageError(QStringLiteral("give either a .lsl file or a test file with \"objects\", not both."));
         const QString fileProblem = loadObjectFiles(request, QFileInfo(o.test == QLatin1String("-") ? QStringLiteral(".") : o.test).dir());
         if (!fileProblem.isEmpty())
         {
@@ -526,7 +560,7 @@ namespace
           return finish(QJsonObject(), 0, false);
         }
       }
-      else if (o.files.isEmpty()) return usageError(QStringLiteral("the test file has no \"objects\", so give the .lsl file to run."));
+      if (!request.contains("objects") && o.files.isEmpty()) return usageError(QStringLiteral("the test file has no \"objects\", so give the .lsl file to run."));
     }
 
     QString scriptName;

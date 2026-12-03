@@ -114,12 +114,24 @@ struct ScriptEntry
   std::shared_ptr<const Script> script;
 };
 
+// WP-09 parts 1 and 2: what an object item in an inventory holds (the inventory entry of a test file with "scripts").
+// Rezzed, it becomes a live object with these scripts and this Linkset Data.
+struct ObjectContents
+{
+  std::vector<ScriptEntry> scripts;
+  QList<QPair<QString, QString>> linksetData;   // name, value, in the order given
+  int prims = 1;
+  QString description;
+  bool copy = true;               // false: the item leaves the inventory when it is rezzed (no-copy)
+  bool stateEntry = false;        // true: the scripts start fresh when rezzed (state_entry, then on_rez), as if made at that moment
+};
+
 // an event from outside at a simulated time
 struct SandboxInput
 {
   double at = 0.0;
   QString type = "chat";          // chat, touch, dialog, attach, detach, changed, sit, stand, control, money, http_request, email, remote_data,
-                                   // collision, land_collision, moving, at_target, not_at_target, step, drop, experience
+                                   // collision, land_collision, moving, at_target, not_at_target, step, drop, experience, take, rez
   QString object;                 // the object touched, attached, detached or whose dialog is answered (empty: the first)
   QString kind = "say";           // chat: say, whisper or shout (the range from the avatar)
   int channel = 0;
@@ -171,6 +183,10 @@ struct SandboxInput
   // (name and id: the avatar, empty: the owner). The owner may always; anyone else only after llAllowInventoryDrop(TRUE).
   QString item;
   int itemType = 7;
+  // WP-09 part 2: "take" (the owner takes the object into the owner's inventory) and "rez" (the owner rezzes the item named
+  // "item" from that inventory again, at "position" when given, else where it was taken)
+  bool hasPosition = false;
+  float position[3] = {0.0f, 0.0f, 0.0f};
   // step 19: experience. "kind" (stored in kind) is allow or deny (the avatar in id answers the experience's question and is
   // remembered, as the wiki says), set or delete (the store is changed from outside: storeKey, and storeValue for set)
   QString storeKey;
@@ -187,6 +203,10 @@ class Sandbox
 {
   public:
     static constexpr int MAX_OBJECTS = 16;
+    // WP-09: objects rezzed while the world runs come on top of the given ones, up to these limits for the whole world (the
+    // deleted and the taken objects count too); a sandbox limit, not Second Life's
+    static constexpr int MAX_WORLD_OBJECTS = 64;
+    static constexpr int MAX_WORLD_SCRIPTS = 128;
     static constexpr int MAX_SCRIPTS_PER_OBJECT = 32;
     static constexpr int MAX_SCRIPTS = 64;          // all objects together
     static constexpr int MAX_PRIMS = 256;           // as a Second Life linkset
@@ -314,6 +334,8 @@ class Sandbox
     const LinksetData& linksetData(int index) const { return m_objects[size_t(index)].data; }
     // step 9b-4: the simulated inventory of an object now (its items and scripts; the Script Lab panel shows it)
     const Inventory& inventory(int index) const { return m_objects[size_t(index)].inventory; }
+    // WP-09 part 2: the owner's inventory: the objects the owner took (each item holds its object with its state)
+    const Inventory& ownerInventory() const { return m_ownerInventory; }
     RlvState& rlv() { return m_rlv; }
 
   private:
@@ -341,6 +363,12 @@ class Sandbox
       QString description;         // the description now (llSetObjectDesc)
       bool tagScripts = false;     // given with "scripts": log entries name the script
       bool dead = false;           // gap list 2, step 2: deleted with llDie (its scripts stopped; nothing finds it any more)
+      // WP-09: in an inventory (taken by the owner or derezzed into an object): its scripts keep their state but run nothing,
+      // and nothing in the world finds it until it is rezzed again
+      bool taken = false;
+      bool gone() const { return dead || taken; }
+      QString rezzer;              // WP-09: the key of the object that rezzed it last (empty: given in the request or rezzed by the owner)
+      QString startString;         // WP-09: llGetStartString (REZ_PARAM_STRING of llRezObjectWithParams)
       std::deque<Email> mail;      // gap list 2, step 4: the object's mailbox (email inputs; llGetNextEmail)
       // second gap list, step 6, part 3: llGetVel and the simple motion model; llApplyImpulse changes velocity
       // at once, "step" inputs advance it by gravity/buoyancy. llSetBuoyancy clamped to 0 (full gravity) .. 1
@@ -391,6 +419,38 @@ class Sandbox
     };
 
     QString add(const ObjectSpec& spec, const std::vector<ScriptEntry>& scripts, const Limits& limits, bool tagScripts);
+    // makes the object and its scripts (checked already); answers its place in m_objects
+    int createObject(const ObjectSpec& spec, const std::vector<ScriptEntry>& scripts, const Limits& limits, bool tagScripts);
+
+    // WP-09 parts 1 and 2: an object a script rezzes from an item of its object's inventory (llRezObject and friends). It is
+    // made after the scripts of the round have run (applyRezzes), because a new object adds scripts to m_slots.
+    struct PendingRez
+    {
+      int from = 0;                // the rezzing object's place in m_objects
+      int slot = 0;                // the rezzing script (object_rez goes to it); rezzes are made before llRemoteLoadScriptPin moves slots
+      double time = 0.0;
+      InventoryItem item;
+      QString key;
+      float position[3] = {0.0f, 0.0f, 0.0f};
+      int param = 0;
+      QString startString;
+    };
+    bool rezObject(int from, double time, const InventoryItem& item, const float pos[3], int param, const QString& startString,
+                   QString& key, QString& problem);
+    bool applyRezzes();
+    bool derezObject(int from, double time, const QString& key, int flag);
+    // a key no object has (rezzed objects get a new one every time)
+    QString newObjectKey();
+    // a handle (spec.name, the name in logs and inputs) no other object has, made from the item's name
+    QString newHandle(const QString& itemName) const;
+    // the object goes into an inventory: into the owner's (into < 0) or into the object at that place; logs a take entry
+    void takeObject(int index, double time, int into, const QString& by);
+    // a taken object comes back into the world with a new key (on_rez in every script)
+    void reviveObject(int index, double time, const QString& key, const float pos[3], int param, const QString& startString,
+                      const QString& rezzer, const QString& by);
+    // the take and rez inputs
+    void deliverTake(const SandboxInput& input);
+    void deliverRez(const SandboxInput& input);
 
     // called by the scripts' worlds; from is a slot
     void chat(int from, double time, const QString& kind, int channel, const QString& text);
@@ -424,6 +484,8 @@ class Sandbox
     // gap list 2, step 2: llDie (the object is gone and its other scripts stop), another script of the same prim by
     // name (a slot, or -1), and what llGetObjectDetails knows about a key
     void die(int from, double time);
+    // deletes the object at that place: its scripts stop (all but the slot except, which stops by itself)
+    void killObject(int index, double time, int except, const QString& message);
     int scriptInPrim(int from, const QString& name) const;
     bool details(int from, const QString& key, ObjectDetails& out) const;
     // gap list 2, step 3: the avatars in the region (llGetAgentList): the owner unless listed, the listed avatars in
@@ -499,6 +561,9 @@ class Sandbox
     struct HeldChat { int from; double time; QString kind; QString target; int channel; QString text; bool to; };
     std::vector<HeldChat> m_heldChat;   // the object whose text box came last: the textbox input's default
     std::vector<PendingLoad> m_loads;
+    std::vector<PendingRez> m_rezzes;   // WP-09
+    Inventory m_ownerInventory;         // WP-09 part 2
+    int m_rezCounter = 0;
     RunOrder m_orderMode = RunOrder::Fixed;
     quint32 m_orderSeed = 0;
     std::vector<int> m_order;

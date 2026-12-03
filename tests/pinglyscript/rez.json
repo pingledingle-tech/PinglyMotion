@@ -1,0 +1,30 @@
+{
+  "seconds": 8,
+  "objects": [
+    {"name": "Station", "file": "rez_station.lsl",
+     "inventory": [
+       {"name": "Carrot", "type": "object", "scripts": [{"name": "Carrot", "file": "rez_carrot.lsl"}],
+        "linkset_data": {"kind": "carrot"}}
+     ]}
+  ],
+  "inputs": [
+    {"at": 1, "type": "touch", "object": "Station"},
+    {"at": 2, "type": "chat", "channel": 8, "text": "home"},
+    {"at": 3, "type": "chat", "channel": 7, "text": "again"},
+    {"at": 4, "type": "take", "object": "Carrot"},
+    {"at": 5, "type": "rez", "item": "Carrot 1", "position": [130, 128, 20]},
+    {"at": 6, "type": "chat", "channel": 8, "text": "die"}
+  ],
+  "expect": [
+    {"said": "carrot SN-101 kind carrot rez 1 param 101"},
+    {"said": "derez 1"},
+    {"said": "items 2"},
+    {"said": "carrot SN-101 kind carrot rez 2 param 5"},
+    {"said": "carrot SN-101 kind carrot rez 3 param 0"},
+    {"log": {"type": "take", "object": "Carrot", "item": "Carrot 1", "to": "Station"}},
+    {"log": {"type": "take", "object": "Carrot", "to": "owner"}},
+    {"log": {"type": "rezzed", "object": "Carrot", "state": "kept", "by": "owner"}},
+    {"log": {"type": "die", "object": "Carrot"}},
+    {"no_errors": true}
+  ]
+}

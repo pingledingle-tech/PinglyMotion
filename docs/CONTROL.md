@@ -849,7 +849,9 @@ Every log entry has `t` (simulated seconds) and `type`:
 | `dataserver_request` | `llGetNotecardLine`, `llGetNumberOfNotecardLines` or `llRequestInventoryData` (item, no notecard) found the item; the `dataserver` event follows (step 9b-4) | `function`, `notecard`, `line` (not for the line count), `query` (the key the call returned) |
 | `land_edit` | `llModifyLand` (steps 13 to 15) | `action`, `brush`, `name`, `size_m`, `position`, `result` (`ok`, `bad_value` or `not_owner`) |
 | `object_animation` | `llStartObjectAnimation` or `llStopObjectAnimation` changed the list (steps 13 to 15) | `op` (`start`, `stop`), `animation` |
-| `rez` | `llRezObject` or `llRezAtRoot` (step 9b-4) | `item`, `position`, `velocity`, `rotation`, `param`, `at_root`, `result` (`ok` or `too_far`), `object` (the new object's key, with `ok`) |
+| `rez` | `llRezObject` or `llRezAtRoot` (step 9b-4) | `item`, `position`, `velocity`, `rotation`, `param`, `at_root`, `result` (`ok`, `too_far` or, WP-09, `sandbox_limit` with `note`), `object` (the new object's key, with `ok`) |
+| `rezzed` | WP-09: an object item with scripts became a live object, or a taken object came back | `object` (its handle), `key`, `item`, `by` (the rezzing object or `owner`), `param`, `scripts`, `state` (`ran_before`, `new` or `kept`) |
+| `take` | WP-09: the `take` input, or `llDerezObject` with `DEREZ_TO_INVENTORY` | `object`, `key` (the key it had), `item` (its name in the inventory), `to` (`owner` or the rezzer), and `error` when the inventory was full |
 | `sensor_set` | `llSensorRepeat` started a repeating scan (step 9b-7) | `name`, `id`, `sense` (the type mask), `range`, `arc`, `rate` |
 | `sensor_remove` | `llSensorRemove`, or a rate of 0 or less, ended the repeat (only when one was running) | |
 | `sensor` | a scan ran (`llSensor` or a repeat), and the `sensor` or `no_sensor` event follows | `found` (how many), `names` |
@@ -1309,9 +1311,49 @@ are in the inventory too, as type `script` (an item may not have a script's name
   `Couldn't find notecard <name>` and `NULL_KEY`, and no event. The queue holds 64 events, so asking for more than 64 lines at once drops the rest (`event_dropped`), as Second Life does.
 - `llRezObject(name, position, velocity, rotation, param)` and `llRezAtRoot` need an item of type `object` (else a `debug` line `Couldn't find object '<name>'`) and a position
   within 10 m of the rezzing object (exactly 10 m is fine; farther gives a `rez` entry with `result: too_far` and nothing else). On success the entry has the new object's key and
-  the rezzing script gets `object_rez(key)`. The rezzed object is only a key: it does not run, has no `on_rez` and does not appear in the world (a copy-permission item stays in the
-  inventory). The sandbox does not check the other limits of Second Life (the region's object limit, the rez throttle, no-copy items disappearing).
+  the rezzing script gets `object_rez(key)`. An item without `scripts` stays as before: the rezzed object is only a key, it does not run, has no `on_rez` and does not appear in
+  the world. An item with `scripts` becomes a live object (WP-09, next section). The sandbox does not check the other limits of Second Life (the region's object limit, the rez throttle).
 - Not done: `llGetNotecardLineSync` and `llGetInventoryAcquireTime`. Giving a list, loading a script into another object and inventory drop: the next section.
+
+#### Objects that are rezzed, taken and rezzed again (WP-09 parts 1 and 2)
+
+An `inventory` item of type `object` can hold scripts. Then it becomes a live object when a script rezzes it, and the owner can take it and rez it
+again. Every answer here is `simulated`; nothing was compared with Second Life yet.
+
+- **The item.** `{"name": "Carrot", "type": "object", "scripts": [{"name": "Carrot", "source": "..."}], "linkset_data": {"kind": "carrot"}}`. `scripts`
+  holds 1 to 32 scripts (`name`, `source` and optional `link`; in a pinglyscript test file `file` instead of `source`), at most 32 in the object items of one
+  inventory, all compiled before the run starts (a script that does not compile stops the request). Optional: `linkset_data` (names and text values, at
+  most 131072 bytes), `prims` (default the highest `link`), `description`, `copy` (default true; false: the item leaves the inventory when it is
+  rezzed, and the rezzer's scripts get `changed` with `CHANGED_INVENTORY`) and `state_entry` (default false, see below). These fields are refused on any
+  other item.
+- **Rez.** `llRezObject`, `llRezAtRoot` and `llRezObjectWithParams` of such an item make a new object after the scripts of that moment have run: a new key
+  (`c0ffee00-0000-4000-9000-...`, numbered in the run), the rezzer's owner, the item's name (`llGetObjectName`), its description and Linkset Data, at the
+  rez position. Its scripts count as scripts that ran before the item was taken: they enter the default state **without** `state_entry` and get
+  `on_rez(start_param)`. The sandbox does not know what they did before, so their globals have their starting values and they have no listens and no
+  timer; a script that needs set-up does it in `on_rez` (or calls `llResetScript` there, as many Second Life scripts do). With `"state_entry": true` the
+  scripts start as if made at that moment: `state_entry`, then `on_rez`. `llGetStartParameter` gives the start parameter, `llGetStartString` the
+  `REZ_PARAM_STRING`, `llGetObjectDetails(key, [OBJECT_REZZER_KEY])` and `llDetectedRezzer` the rezzing object. The rezzing script gets `object_rez(key)`
+  once the object exists, so a sensor in `object_rez` finds it. The log has a `rezzed` entry (`object`: the new object's handle, `key`, `item`, `by`: the
+  rezzing object or `owner`, `param`, `scripts`, `state`: `ran_before`, `new` or `kept`). The handle is the name in logs, inputs and the answer's
+  `objects`: the item's name, or the name with a number (`Carrot 2`) while another object has it; an input may name such a handle.
+- **Die.** `llDie` deletes a rezzed object as any other. `llDerezObject(key, DEREZ_DIE)` from the object that rezzed it deletes it too (its scripts stop).
+- **Take.** An input `{"type": "take", "object": "Carrot"}`: the owner takes the object into the owner's inventory. Only the owner, only an object that is
+  not worn (a worn one is taken off with `detach`) and not linked. The object keeps its Linkset Data and the whole state of its scripts (globals, state,
+  listens, timer, waiting events), frees its URLs, and its sitters stand up. While taken its scripts run nothing and hear nothing, sensors and
+  `llGetObjectDetails` do not find it, and inputs to it are refused. A `take` entry is logged (`object`, `key`, `item`, `to`: `owner`); the answer's
+  `objects` entry has `taken: true`. The item gets the object's name, with a number when the inventory has that name already (`Carrot 1`).
+- **Rez again.** An input `{"type": "rez", "item": "Carrot", "position": [130, 128, 20]}` (position optional: where it was taken): the owner rezzes the item
+  from the owner's inventory. The object comes back with a new key and the item's name, and every script gets `on_rez(0)` (a person rezzed it) with its
+  state as it was; a timer that fell due while it was taken fires once, then keeps its interval. Only objects the owner took are in the owner's inventory.
+- **Back into the rezzer.** `llDerezObject(key, DEREZ_TO_INVENTORY)` from the object that rezzed it puts the object, with its state, into the rezzer's
+  inventory as an `object` item (with a number when the name is taken, `Carrot 1`); the rezzer's scripts get `changed` with `CHANGED_INVENTORY` and a
+  `take` entry is logged with `to`: the rezzer. Rezzing that item again brings the same object back with a new key and its state.
+- **Where the sandbox differs from Second Life** (written down, not guessed): rezzing an item that holds a taken object takes it out of the inventory, as
+  for a no-copy item, because the sandbox cannot copy a script's state (copy is part 3 of WP-09, parked); Second Life keeps a copy-permission item. The
+  RLV restrictions of a taken object stay with its old key (a real viewer drops them when the object is gone). Nested items inside an object item, the
+  rotation and velocity of the rez, temporary objects and the region's object limit are not simulated. The sandbox holds at most 64 objects and 128
+  scripts in all, the deleted and taken ones too; past that a rez gives `result: sandbox_limit` with a `note` (Second Life would have rezzed it).
+  Giving an object to another avatar and a real owner change are part 4 of WP-09 (parked).
 
 #### Several objects: giving, remote script load and inventory drop (Script Lab gap list)
 
@@ -1439,7 +1481,7 @@ sandbox chooses, and [SCRIPT_LAB.md](SCRIPT_LAB.md) lists those doubts.
   objects) and the avatars (the owner, the `avatars` of the request, sitters). An unknown key gives an empty list.
   Entries of `params` that are not integers are skipped; each unknown flag gives `OBJECT_UNKNOWN_DETAIL` (-1); the flags 50 to 56 give canned values, see "Leftover reads and media". For an object: name, description,
   position, rotation (the root's), velocity and omega zero, owner, group (the sandbox group), creator and rezzer (the
-  owner), running and total script counts, script memory 65536 per running script, script and character time 0.0,
+  owner; WP-09: the rezzing object for an object a script rezzed), running and total script counts, script memory 65536 per running script, script and character time 0.0,
   prim equivalence and prim count the prims, server, streaming and physics cost 1.0 per prim (canned), root (its own
   key), attachment point, pathfinding type `OPT_LEGACY_LINKSET` (`OPT_OTHER` when worn), physics and phantom (from
   `llSetStatus`; 0 when worn), temp on rez, render weight 0, hover height 0.0, body shape -1.0, last owner `NULL_KEY`,

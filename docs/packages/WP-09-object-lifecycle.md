@@ -1,22 +1,36 @@
 ID: WP-09
 Title: Object Lifecycle in the Sandbox (rez, take, copy, give)
-Status: parked
-Owner-approved: no
+Status: running
+Owner-approved: yes
 Priority: 9
-Reason: Proposed by Pingle on 1 Dec 2026 after testing Worker-tool-for-SL and its item ideas: the sandbox can run every function, but an object cannot live on after it is rezzed, taken, copied or given. Waits for the project owner. Parked by the project owner on 1 Dec 2026 («Lagre wp  9 til senere med rapporten du har»); not started until the owner says start.
+Reason: Parts 1 and 2 (rez and die; take and rez again) were approved by the project owner on 3 Dec 2026 20:11 Oslo («ta del 1 og 2»), after a new estimate the same evening (about 3 to 5 pull requests, 6 to 10 hours, a guess). Parts 3 (copy) and 4 (give and owner change) and the Second Life question script stay parked. Proposed by Pingle on 1 Dec 2026; parked by the owner on 1 Dec 2026 («Lagre wp  9 til senere med rapporten du har»).
 
 Estimate (size per task, risks, what is missing for RLV simulation; read from the code on 1 Dec 2026, guesses marked as guesses): [notes/WP-09-estimat.md](notes/WP-09-estimat.md).
 
-## Tasks
+## Tasks approved on 3 Dec 2026 (parts 1 and 2)
 
-- [ ] 1. A rezzed object runs. `llRezObject`, `llRezAtRoot` and `llRezObjectWithParams` make a new object in the world from the inventory item: its scripts, Linkset Data, name, description and permissions. Its scripts get `on_rez(start_param)` and not `state_entry` (as in Second Life for a script that already ran). `llGetStartString` gives `REZ_PARAM_STRING`. `llDetectedRezzer` and `llGetObjectDetails(OBJECT_REZZER_KEY)` name the rezzer. The new object has a new key.
-- [ ] 2. An object item can carry contents. In a test file an `inventory` entry of type `object` can give `scripts` (files), `linkset_data` and `perms` (`next_owner`: copy, modify, transfer), and `creator`. Without them an item stays as today (a name only).
-- [ ] 3. New inputs for what a person does: `take` (the object goes to the owner's inventory and stops; it keeps its Linkset Data and the state of its scripts), `rez` (from the owner's or an avatar's inventory, at a position: new key, `on_rez`), `copy` (shift-drag: only with copy permission; both objects keep the same Linkset Data), `give` (to an avatar of `avatars`: the item lands in that avatar's inventory).
-- [ ] 4. A real owner change. `give` followed by `rez` by the receiver, `llGiveInventory` of an object to an avatar, and `llTransferOwnership` change the owner: `llGetOwner`, `llGetOwnerKey` and `llDetectedOwner` follow, every script gets `changed(CHANGED_OWNER)`, the next-owner permissions apply, and a no-copy item leaves the giver's inventory. Today `llTransferOwnership` is recorded only (known gap in LSL_GAP_FUNCTIONS.md).
-- [ ] 5. `llDerezObject` with `DEREZ_TO_INVENTORY` puts the object back into the rezzer's inventory as an item with its contents; `llDie` and `DEREZ_DIE` remove it. A dead object finds nothing and is found by nothing (as today).
-- [ ] 6. New expectations: `owner` (an object's owner at the end), `inventory` (an avatar or object holds an item, how many), `linkset_data` for a rezzed object by its name. New log entries: `take`, `rez` (from a person), `copy`, `give`, `owner_change`.
-- [ ] 7. Tests in `tests/test_pinglyscript.py` and a scenario in `tests/pinglyscript/` for each part, written for Second Life behaviour first. Every answer labelled `simulated`; nothing is called live-verified.
-- [ ] 8. A short question script for Second Life (as `tools/firestorm/lsl_questions.lsl`): rez, take, rez again, copy, reset and give a box with a Linkset Data value, and report the values in chat, so the sandbox can be compared with one real run.
+Part 1, rez and die:
+
+- [ ] 1a. An object item can carry contents. In a test file an `inventory` entry of type `object` can give `scripts` (each with `name` and `source`, or `file` in a pinglyscript test file, and `link`), `linkset_data`, `prims`, `description`, `copy` (false: the item leaves the inventory when it is rezzed) and `state_entry`. Without `scripts` an item stays as before (a name only).
+- [ ] 1b. A rezzed object runs. `llRezObject`, `llRezAtRoot` and `llRezObjectWithParams` of an item with scripts make a new object in the world: a new key, the rezzer's owner, the item's Linkset Data, name and description. Its scripts get `on_rez(start_param)` without `state_entry` (as in Second Life for a script that already ran). `llGetStartParameter`, `llGetStartString` (`REZ_PARAM_STRING`), `llGetObjectDetails(OBJECT_REZZER_KEY)` and `llDetectedRezzer` answer for it.
+- [ ] 1c. It can delete itself. `llDie` in a rezzed object removes it (as for every object before), and `llDerezObject` with `DEREZ_DIE` from the rezzer removes it too.
+
+Part 2, take and rez again:
+
+- [ ] 2a. A `take` input (the owner takes the object): it goes to the owner's inventory, its scripts stop running, and it keeps its Linkset Data and the state of its scripts (globals, state, listens, timer).
+- [ ] 2b. A `rez` input (the owner rezzes it again from the inventory): a new key, `on_rez(0)`, the same Linkset Data and script state.
+- [ ] 2c. `llDerezObject` with `DEREZ_TO_INVENTORY` puts a rezzed object back into the rezzer's inventory with its state; rezzing that item again brings the same object back with a new key.
+- [ ] 3. Tests in `tests/tst_lslrez.cpp` and a scenario in `tests/pinglyscript/`, written for Second Life behaviour first; every script checked with pinglyscript. Docs say plainly where the sandbox differs from Second Life. Every answer is `simulated`; nothing is called live-verified.
+
+## Still parked (not approved)
+
+- Part 3, copy (shift-drag with copy permission, both objects keep the same Linkset Data).
+- Part 4, give and a real owner change (`give` input, `llGiveInventory` of an object to an avatar, `llTransferOwnership`, `changed(CHANGED_OWNER)`, next-owner permissions, new expectations `owner` and `inventory`).
+- The short question script for Second Life (rez, take, rez again, copy, reset and give a box and report the values), so the sandbox can be compared with one real run.
+
+## The first plan (1 Dec 2026, kept for reference)
+
+1. A rezzed object runs (now 1b). 2. An object item can carry contents (now 1a). 3. Inputs take, rez, copy, give (take and rez are 2a and 2b; copy and give are parked). 4. A real owner change (parked). 5. `llDerezObject` and `llDie` (now 1c and 2c). 6. New expectations and log entries (the `take` and `rezzed` log entries come with parts 1 and 2; `owner` and `inventory` are parked with part 4). 7. Tests (now 3). 8. The question script (parked).
 
 ## Background
 

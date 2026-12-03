@@ -24,7 +24,7 @@ Status words (six, each with a short reason, the project owner, 24 Nov 2026, 23:
 | 10 | Signed updates: the program installs a new version only when it is signed with the project's own key | done, merged; release `v0.3.0-beta.3` (29 Nov 2026) is the first signed one, the in-program update can be tried from the release after it | [RELEASE_SIGNING.md](RELEASE_SIGNING.md), [packages/WP-03-audit-release-cleanup.md](packages/WP-03-audit-release-cleanup.md) |
 | 11 | Simple Blender meshes as props, in the program and in the Script Lab (parts A1 and B1) | done, merged on 3 Dec 2026; meshes that bend with the skeleton (A2) and scripts that see a prim as a mesh (B2) are not approved | [packages/WP-10-mesh-props.md](packages/WP-10-mesh-props.md) |
 | 12 | Custom 10-pose AO and HUD project (WP-04) | waiting, the script tasks and the crawl are built; the rest waits for the project owner's verdict on a pose in Second Life | [packages/WP-04-pingle-ao.md](packages/WP-04-pingle-ao.md) |
-| 13 | Object lifecycle in the sandbox (rez, take, copy, give; WP-09) | parked by the project owner on 1 Dec 2026, not started | [packages/WP-09-object-lifecycle.md](packages/WP-09-object-lifecycle.md) |
+| 13 | Object lifecycle in the sandbox (rez, take, copy, give; WP-09) | running: parts 1 and 2 (rez and die, take and rez again) started by the project owner on 3 Dec 2026; copy and give stay parked | [packages/WP-09-object-lifecycle.md](packages/WP-09-object-lifecycle.md) |
 
 ## Script Lab: folder, editor, converter
 

@@ -124,9 +124,9 @@ Value Interpreter::callBuiltinStrings(Fn fn, const QString& name, std::vector<Va
       return Value::string(QString::fromLatin1(QMessageAuthenticationCode::hash(message, utf8(a[0].s), *it).toBase64()));
     }
     case Fn::GetStartString:
-      // the string of llRezObjectWithParams (REZ_PARAM_STRING), which the sandbox does not run: an object here is always
-      // rezzed without one, so "" (what the definitions give for an object rezzed by an avatar)
-      return Value::string(QString());
+      // WP-09: the string of llRezObjectWithParams (REZ_PARAM_STRING) for an object the sandbox rezzed; "" for every other
+      // object (what the definitions give for an object rezzed by an avatar)
+      return Value::string(m_world.startString());
 
     // -------------------------------------------- JSON (second round of pure functions)
     case Fn::JsonGetValue:

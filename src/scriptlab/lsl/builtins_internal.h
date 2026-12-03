@@ -2064,7 +2064,7 @@ inline Value objectDetail(const ObjectDetails& d, int flag, const QString& made)
     case 29: return Value::vector(0.0f, 0.0f, 0.0f);                                 // OBJECT_OMEGA
     case 30: return Value::integer(av ? 0 : d.prims);                                // OBJECT_PRIM_COUNT
     case 31: return Value::integer(av ? 0 : d.inventoryItems);                       // OBJECT_TOTAL_INVENTORY_COUNT
-    case 32: return Value::key(av ? NULL_KEY : d.owner);                             // OBJECT_REZZER_KEY: the owner rezzed it
+    case 32: return Value::key(av ? NULL_KEY : (d.rezzer.isEmpty() ? d.owner : d.rezzer));   // OBJECT_REZZER_KEY: the rezzing object, else the owner
     case 33: return Value::string(QString());                                        // OBJECT_GROUP_TAG
     case 34: return Value::integer(0);                                               // OBJECT_TEMP_ATTACHED
     case 35: return Value::integer(av ? qMax(0, 38 - d.attached) : 0);               // OBJECT_ATTACHED_SLOTS_AVAILABLE (38 slots)

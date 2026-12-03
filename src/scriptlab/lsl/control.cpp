@@ -327,6 +327,8 @@ namespace
     return QString();
   }
 
+  bool readNumbers(const QJsonValue& v, int count, double low, double high, float* out);
+
   // one input of lsl_run or the event of lsl_event; empty when fine
   QString readInput(const QJsonObject& o, const QStringList& known, const QString& where, SandboxInput& in)
   {
@@ -343,11 +345,11 @@ namespace
     in.type = o.value("type").toString("chat");
     static const QStringList types = {"chat", "touch", "dialog", "textbox", "attach", "detach", "changed", "sit", "stand", "control", "money", "http_request", "email", "remote_data",
                                        "collision", "land_collision", "moving", "at_target", "not_at_target", "step", "drop", "experience",
-                                       "relay_release", "relay_ping", "damage", "game_control", "time_jump"};
+                                       "relay_release", "relay_ping", "damage", "game_control", "time_jump", "take", "rez"};
     if (!types.contains(in.type))
       return where + "\"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", "
                       "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", "
-                      "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\" or \"time_jump\".";
+                      "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\" or \"rez\".";
     if (o.contains("channel") && !wholeNumber(o.value("channel"), -2147483648.0, 2147483647.0, in.channel))
       return where + "\"channel\" must be a whole number.";
     for (const char* field : {"name", "id", "text", "object", "kind", "button"})
@@ -472,8 +474,23 @@ namespace
     }
     else if (in.type == "step") return where + "a step input needs \"dt\": the seconds the motion model advances.";
     // several-objects job: an avatar drops an item into the object ("item": its name, "item_type": its type, default notecard)
-    for (const char* field : {"item", "item_type"})
-      if (o.contains(field) && in.type != "drop") return where + "\"" + field + "\" is only for drop.";
+    if (o.contains("item_type") && in.type != "drop") return where + "\"item_type\" is only for drop.";
+    if (o.contains("item") && in.type != "drop" && in.type != "rez") return where + "\"item\" is only for drop and rez.";
+    // WP-09 part 2: the owner rezzes an object item from the owner's inventory again ("item"), at "position" when given
+    if (o.contains("position") && in.type != "rez") return where + "\"position\" is only for rez.";
+    if (in.type == "rez")
+    {
+      if (!o.value("item").isString() || !validName(o.value("item").toString()))
+        return where + "a rez input needs \"item\": the name of an object in the owner's inventory (an object the owner took), text of 1 to 63 characters.";
+      in.item = o.value("item").toString();
+      if (o.contains("object")) return where + "a rez input names the item with \"item\", not \"object\".";
+      if (o.contains("position"))
+      {
+        if (!readNumbers(o.value("position"), 3, 0.0, 4096.0, in.position) || in.position[0] > 256.0f || in.position[1] > 256.0f)
+          return where + "\"position\" must be [x, y, z] in region metres (x and y 0 to 256, z 0 to 4096).";
+        in.hasPosition = true;
+      }
+    }
     if (in.type == "drop")
     {
       if (!o.value("item").isString() || !validName(o.value("item").toString()))
@@ -549,6 +566,96 @@ namespace
     return QString();
   }
 
+  // WP-09: the characters of the scripts inside object items of one lsl_run (all inventories together); run() sets it to 0
+  thread_local qint64 t_itemScriptChars = 0;
+  static constexpr int MAX_ITEM_SCRIPTS = 32;    // scripts inside object items, one inventory together
+
+  // WP-09 parts 1 and 2: the contents of an object item ("scripts", "linkset_data", "prims", "description", "copy",
+  // "state_entry"); every script is compiled here, so a run never starts with a rezzable item that cannot run
+  QString readContents(const QJsonObject& e, const QString& at, int& itemScripts, std::shared_ptr<const ObjectContents>& out)
+  {
+    std::shared_ptr<ObjectContents> c(new ObjectContents);
+    const QJsonValue list = e.value("scripts");
+    if (!list.isArray() || list.toArray().isEmpty() || list.toArray().size() > Sandbox::MAX_SCRIPTS_PER_OBJECT)
+      return at + QString("\"scripts\" must hold 1 to %1 scripts, each {\"name\", \"source\", \"link\" (optional)}.").arg(Sandbox::MAX_SCRIPTS_PER_OBJECT);
+    int highest = 1;
+    const QJsonArray scripts = list.toArray();
+    for (int j = 0; j < scripts.size(); ++j)
+    {
+      const QString sat = at + QString("script %1: ").arg(j + 1);
+      if (!scripts[j].isObject()) return sat + "must be an object with name and source.";
+      const QJsonObject se = scripts[j].toObject();
+      static const QStringList fields = {"name", "source", "link"};
+      for (auto it = se.begin(); it != se.end(); ++it)
+        if (!fields.contains(it.key())) return sat + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + fields.join(", ") + ".";
+      if (!se.value("name").isString() || !validName(se.value("name").toString()))
+        return sat + "\"name\" must be text of 1 to 63 characters (the script's name, as llGetScriptName gives it).";
+      if (!se.value("source").isString()) return sat + "missing \"source\": the script as text.";
+      const QString source = se.value("source").toString();
+      if (source.size() > Lexer::MAX_SOURCE_CHARS) return sat + QString("\"source\" is too long (at most %1 characters).").arg(Lexer::MAX_SOURCE_CHARS);
+      t_itemScriptChars += source.size();
+      if (t_itemScriptChars > MAX_TOTAL_SOURCE_CHARS)
+        return at + QString("the scripts inside object items are too long together (at most %1 characters).").arg(MAX_TOTAL_SOURCE_CHARS);
+      if (++itemScripts > MAX_ITEM_SCRIPTS) return at + QString("the object items of one inventory hold at most %1 scripts together.").arg(MAX_ITEM_SCRIPTS);
+      ScriptEntry entry;
+      entry.name = se.value("name").toString();
+      if (se.contains("link") && !wholeNumber(se.value("link"), 1, Sandbox::MAX_PRIMS, entry.link))
+        return sat + QString("\"link\" must be a whole number from 1 to %1 (the prim the script is in; 1 is the root).").arg(Sandbox::MAX_PRIMS);
+      for (const ScriptEntry& other : c->scripts)
+        if (other.name == entry.name) return sat + "two scripts are named \"" + clip(entry.name, 63) + "\"; each script of an object needs its own name.";
+      Parser::Result parsed = Parser::parse(source);
+      if (!parsed.ok())
+      {
+        const Diagnostic& d = parsed.errors.front();
+        return sat + QString("the script does not compile (line %1, column %2: %3), so nothing was run.").arg(d.line).arg(d.column).arg(d.message);
+      }
+      entry.script = std::shared_ptr<const Script>(std::move(parsed.script));
+      highest = qMax(highest, entry.link);
+      c->scripts.push_back(entry);
+    }
+    c->prims = highest;
+    if (e.contains("prims") && !wholeNumber(e.value("prims"), highest, Sandbox::MAX_PRIMS, c->prims))
+      return at + QString("\"prims\" must be a whole number from %1 (the highest link of its scripts) to %2.").arg(highest).arg(Sandbox::MAX_PRIMS);
+    if (e.contains("linkset_data"))
+    {
+      if (!e.value("linkset_data").isObject()) return at + "\"linkset_data\" must be an object of names and text values.";
+      const QJsonObject pairs = e.value("linkset_data").toObject();
+      LinksetData check;
+      for (auto it = pairs.begin(); it != pairs.end(); ++it)
+      {
+        if (!it.value().isString()) return at + "\"linkset_data\": the value of \"" + clip(it.key(), 40) + "\" must be text.";
+        if (it.key().isEmpty() || check.write(it.key(), it.value().toString()) == LinksetData::EMemory)
+          return at + QString("\"linkset_data\" needs names that are not empty and at most %1 bytes in all.").arg(LinksetData::MAX_BYTES);
+        c->linksetData.append(qMakePair(it.key(), it.value().toString()));
+      }
+    }
+    for (const char* field : {"copy", "state_entry"})
+      if (e.contains(field) && !e.value(field).isBool()) return at + "\"" + field + "\" must be true or false.";
+    c->copy = e.value("copy").toBool(true);
+    c->stateEntry = e.value("state_entry").toBool(false);
+    out = c;
+    return QString();
+  }
+
+  // WP-09: a name a rezzed object can have in logs and inputs: the name of an object item with scripts, or that name with a
+  // number after it ("Carrot 2" for the second carrot while the first is still there)
+  bool rezzable(const std::vector<ObjectSpec>& specs, const QString& name)
+  {
+    for (const ObjectSpec& spec : specs)
+      for (const InventoryItem& item : spec.inventory)
+      {
+        if (!item.contents) continue;
+        if (name == item.name) return true;
+        if (name.startsWith(item.name + " "))
+        {
+          bool number = false;
+          const int n = name.mid(item.name.size() + 1).toInt(&number);
+          if (number && n >= 2) return true;
+        }
+      }
+    return false;
+  }
+
   // step 9b-4: "inventory" of an object: [{name, type, key, lines}]; empty when fine
   QString readInventory(const QJsonValue& v, const QString& where, std::vector<InventoryItem>& out)
   {
@@ -561,12 +668,14 @@ namespace
     const QJsonArray list = v.toArray();
     if (list.size() > MAX_GIVEN) return where + QString("\"inventory\" holds at most %1 items (an object holds %2 with its scripts).").arg(MAX_GIVEN).arg(Inventory::MAX_ITEMS);
     qint64 chars = 0;
+    int itemScripts = 0;
     for (int i = 0; i < list.size(); ++i)
     {
       const QString at = where + QString("inventory item %1: ").arg(i + 1);
       if (!list[i].isObject()) return shape;
       const QJsonObject e = list[i].toObject();
-      static const QStringList fields = {"name", "type", "key", "lines", "creator", "description", "position"};
+      static const QStringList fields = {"name", "type", "key", "lines", "creator", "description", "position", "scripts", "linkset_data", "prims", "copy",
+                                         "state_entry"};
       for (auto it = e.begin(); it != e.end(); ++it)
         if (!fields.contains(it.key())) return at + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + fields.join(", ") + ".";
       InventoryItem item;
@@ -606,6 +715,15 @@ namespace
           if (!n.isDouble() || !std::isfinite(n.toDouble()) || std::fabs(n.toDouble()) > 1.0e7) return at + "\"position\" must be a list of three numbers (x, y, z).";
           item.landmark[k] = float(n.toDouble());
         }
+      }
+      // WP-09 parts 1 and 2: an object item with scripts can be rezzed as a live object
+      for (const char* field : {"scripts", "linkset_data", "prims", "copy", "state_entry"})
+        if (e.contains(field) && (item.type != 6 || !e.contains("scripts")))
+          return at + "\"" + field + "\" is only for an object item with \"scripts\" (type object).";
+      if (e.contains("scripts"))
+      {
+        const QString problem = readContents(e, at, itemScripts, item.contents);
+        if (!problem.isEmpty()) return problem;
       }
       if (e.contains("lines"))
       {
@@ -1256,6 +1374,7 @@ namespace
 
 QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
 {
+  t_itemScriptChars = 0;
   for (auto it = request.begin(); it != request.end(); ++it)
   {
     static const QStringList known = {"command", "source", "objects", "seconds", "inputs", "keep_rlv",
@@ -1445,7 +1564,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     const QJsonArray list = request.value("inputs").toArray();
     if (list.size() > MAX_INPUTS) return fail(QString("At most %1 inputs.").arg(MAX_INPUTS));
     static const QStringList known = {"at", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "change", "levels", "edges",
-                                       "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip"};
+                                       "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip"};
     for (int i = 0; i < list.size(); ++i)
     {
       const QString where = QString("Input %1: ").arg(i + 1);
@@ -1456,6 +1575,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
       const ObjectSpec* touched = in.object.isEmpty() ? &specs.front() : nullptr;
       for (const ObjectSpec& spec : specs)
         if (spec.name == in.object) touched = &spec;
+      if (!touched && rezzable(specs, in.object)) { inputs.push_back(in); continue; }   // WP-09: an object rezzed while it runs
       if (!touched) return fail(where + "there is no object named \"" + clip(in.object, 63) + "\".");
       if (in.link > touched->prims)
         return fail(where + QString("the object \"%1\" has %2 prim(s); there is no link %3.").arg(clip(touched->name, 63)).arg(touched->prims).arg(in.link));
@@ -1589,7 +1709,7 @@ QJsonObject event(const QJsonObject& request, Session* session)
 {
   Sandbox* sandbox = session ? session->sandbox() : nullptr;
   static const QStringList known = {"command", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "change", "levels", "edges",
-                                    "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip"};
+                                    "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip"};
   SandboxInput in;
   const QString problem = readInput(request, known, QString(), in);
   if (!problem.isEmpty())

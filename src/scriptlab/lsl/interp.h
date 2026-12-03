@@ -92,6 +92,15 @@ class Interpreter
     // Several-objects job: a script put into the object by llRemoteLoadScriptPin. Enters the default state with state_entry
     // waiting (no on_rez: the object was not rezzed); not running, the script waits with state_entry until it is set running.
     void startLoaded(bool running);
+    // WP-09 part 1: a script of an object rezzed from an object item. It counts as a script that ran before the item was
+    // taken: it enters the default state without state_entry and gets on_rez(start parameter). The sandbox does not know
+    // what such a script did before, so its globals have their starting values and it has no listens or timer.
+    void startRezzed();
+    // WP-09 part 2: the object is in an inventory (taken, or derezzed into an object): the script keeps its variables,
+    // state, listens, timer and waiting events but runs nothing, and new events are dropped. Back in the world (rezzed
+    // again at time t) it gets on_rez(start parameter); a timer that fell due while away fires once.
+    void setAway(bool away, double t = 0.0);
+    bool away() const { return m_away; }
     // runs events until the simulated clock reaches the given time, or nothing is left to do
     void runUntil(double seconds);
     // chat or touch at a simulated time (sorted in; an input in the past is taken at once)
@@ -115,7 +124,7 @@ class Interpreter
     // runs the waiting events
     void runQueue() { processQueue(); }
     // events are waiting
-    bool hasQueued() const { return !m_stopped && m_running && !m_queue.empty(); }
+    bool hasQueued() const { return !m_stopped && m_running && !m_away && !m_queue.empty(); }
     // stops the script when the real time limit is over; true when stopped
     bool checkRealTime();
     // a fresh real-time, step and event budget for the next command (lsl_event)
@@ -131,6 +140,8 @@ class Interpreter
     void touch(const std::vector<std::pair<QString, QString>>& touchers, int link, TouchPhase phase);
     // queues attach (with the key, NULL_KEY on detach)
     void attachEvent(const QString& id);
+    // WP-09: queues object_rez(id) once the object this script rezzed exists in the sandbox
+    void objectRezEvent(const QString& id);
     // Step 9a: queues link_message (sender's link number, num, str, id) and linkset_data (action, name, value)
     void linkMessage(int sender, int num, const QString& str, const QString& id, quint64 from = 0);
     void linksetDataEvent(int action, const QString& name, const QString& value);
@@ -391,6 +402,7 @@ class Interpreter
     bool m_stopped = false;
     QString m_stopReason;
     bool m_running = true;           // llSetScriptState (gap list 2, step 2)
+    bool m_away = false;             // WP-09: the object is in an inventory (setAway)
     bool m_dieRequested = false;     // llDie: once the script has stopped, the world deletes the object
 
     Value m_returnValue;

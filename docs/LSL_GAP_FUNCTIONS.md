@@ -63,7 +63,7 @@ the function records what it was asked and answers the most common case.
 | `llClearExperience`, `llClearExperiencePermissions`, `llGetExperienceList`, `llSetExperienceKey` | experience state kept in the sandbox | simulated |
 | `llGetInventoryAcquireTime` | a fixed time for each item | simulated |
 | `llGiveAgentInventory`, `llTransferOwnership` | recorded only; ownership does not change | simulated (known gap) |
-| `llGetObjectLinkKey`, `llRezObjectWithParams`, `llDerezObject`, `llDetectedRezzer` | rez parameters are applied in the order given; a rezzed object knows its rezzer | simulated |
+| `llGetObjectLinkKey`, `llRezObjectWithParams`, `llDerezObject`, `llDetectedRezzer` | rez parameters are applied in the order given; a rezzed object knows its rezzer. WP-09: an item with scripts becomes a live object (new key, `on_rez`, `llGetStartString`); `DEREZ_DIE` deletes it and `DEREZ_TO_INVENTORY` puts it back into the rezzer with its state ([CONTROL.md](CONTROL.md), "Objects that are rezzed, taken and rezzed again") | simulated |
 | `llSignRSA`, `llVerifyRSA` | real RSA (own big-integer code, PKCS#1 v1.5); algorithms sha1, sha224, sha256, sha384, sha512; PKCS#8 and PKCS#1 keys; a 512-bit key gives 88 characters for sha1/sha256 and an empty string for longer digests | rezless measured. The test keys are throwaway keys made for the tests |
 
 ## Group 4: damage, health, game controller (7)
