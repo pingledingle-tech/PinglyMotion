@@ -1,5 +1,5 @@
 Branch: claude/project-thread-pbola8
-Status: active
+Status: done
 Pull request: #679
 Files:
 - src/animlayer.*
