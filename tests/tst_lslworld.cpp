@@ -103,7 +103,7 @@ void LslWorldTest::twoObjectsTalkOnAChannel()
   const QString cuff = "default { state_entry() { llListen(5, \"hud\", NULL_KEY, \"\"); }"
                        " listen(integer c, string n, key id, string m) { if (m == \"lock\") { llOwnerSay(\"@detach=n\"); llSay(5, \"locked\"); } } }";
   // every state_entry runs in list order, so the cuff listens before the hud speaks
-  const QJsonObject a = run({object("cuff", cuff), object("hud", hud)}, 2, rlv);
+  const QJsonObject a = run({object("cuff", cuff, {{"attached", 5}}), object("hud", hud)}, 2, rlv);
   QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
   QCOMPARE(lines(a, {"say", "event", "owner_say"}),
            QStringList({"0 cuff event state_entry", "0 hud event state_entry", "0 hud say lock",
@@ -240,9 +240,9 @@ void LslWorldTest::attachAndDetach()
 void LslWorldTest::sameRestrictionTwoObjectsClearOnlyOwn()
 {
   RlvState rlv;
-  const QJsonObject a = run({object("collar", "default { state_entry() { llOwnerSay(\"@detach=n\"); } }"),
+  const QJsonObject a = run({object("collar", "default { state_entry() { llOwnerSay(\"@detach=n\"); } }", {{"attached", 39}}),
                              object("cuffs", "default { state_entry() { llOwnerSay(\"@detach=n\"); llSetTimerEvent(1.0); }"
-                                             " timer() { llSetTimerEvent(0); llOwnerSay(\"@clear\"); } }")},
+                                             " timer() { llSetTimerEvent(0); llOwnerSay(\"@clear\"); } }", {{"attached", 5}})},
                             2, rlv);
   QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
   QCOMPARE(rlv.count("detach", QString()), 1);

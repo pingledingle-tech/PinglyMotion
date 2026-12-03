@@ -70,9 +70,10 @@ namespace LabRecipe
 
   struct Step
   {
-    enum class Kind { Touch, Menu, Send, Wait, Say, Skip };
+    enum class Kind { Touch, Menu, Send, Wait, Say, Skip, Relay };
     Kind kind = Kind::Touch;
-    QString text;              // the prim (touch), the button text (menu), the RLV line (send), the chat line (say)
+    QString text;              // the prim (touch), the button text (menu), the RLV line (send), the chat line (say),
+                               // "release" or "ping" (relay)
     QString object;            // send: the object the line comes from ("panel" unless "object" said else)
     double seconds = 0.0;      // wait, skip
     int channel = 0;           // say
@@ -94,6 +95,10 @@ namespace LabRecipe
 
   struct Recipe
   {
+    // "relay auto", "relay deny" or "relay ask accept decline ...": the avatar wears the built-in RLV relay for the
+    // whole replay (the lsl_run option "relay"); empty: no relay
+    QString relayMode;
+    QStringList relayAnswers;  // mode ask: the avatar's answers, in order
     QVector<Step> steps;
     QVector<Expect> expects;   // in file order
   };

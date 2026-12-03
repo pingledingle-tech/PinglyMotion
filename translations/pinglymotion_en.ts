@@ -8530,10 +8530,6 @@ Try a BVH file for a person with arms and legs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Line %1: unknown word &quot;%2&quot;. Use touch, menu, send, say, expect, object, wait or skip.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>You say &quot;%1&quot; on channel %2.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8936,6 +8932,34 @@ Mesh hands ignore it and follow the finger joints.</source>
     </message>
     <message>
         <source>No mesh file was given.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: &quot;relay %2&quot; needs a &quot;relay auto&quot;, &quot;relay ask&quot; or &quot;relay deny&quot; line before it and nothing after it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: use &quot;relay auto&quot;, &quot;relay deny&quot;, &quot;relay ask accept decline ...&quot;, &quot;relay release&quot; or &quot;relay ping&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: the recipe already has a relay line; only one is allowed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: the relay line comes before the first step.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: unknown word &quot;%2&quot;. Use touch, menu, send, say, expect, object, wait, skip or relay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The relay checks that its objects are still there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You free yourself from the relay&apos;s menu.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

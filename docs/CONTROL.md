@@ -271,7 +271,7 @@ RLV 3.4.3; it is never identical to Second Life.
   shared with LSL").
   `restrictions` is the number now held. A line that does not start with `@`, is too long, has too many commands or
   a bad object id fails as a whole and changes nothing.
-- `rlv_state` returns `mode` (`rlv` or `rlva`), `rlv_version` (`3.4.3`), `objects` (object id to its restrictions, such as `detach` or
+- `rlv_state` returns `mode` (`rlv` or `rlva`), `rlv_version` (`3.4.3` in RLVa mode, `2.9.35.0` in plain RLV mode, as Kokua), `objects` (object id to its restrictions, such as `detach` or
   `sendim:<uuid>`), `restrictions` (each with `object`, `behaviour` and `option`), `counts` (how many objects hold
   each restriction), `actions` (each with `id`, `label` and `allowed`), `blocked` (the ids of the blocked actions) and
   `behaviours` (the names known in this mode), `rlva_only` (the names that only RLVa has; unknown in plain RLV mode)
@@ -1226,7 +1226,33 @@ as before.
   sends no reply to a force command. A late or lost RLV reply is marked in the log line too: `(comes after 2.5 s)` or
   `(lost: the script never hears it)`.
 
+#### RLV restrictions stop the avatar's inputs, and the worn rule (3 December 2026)
+
+A restriction held in the sandbox now stops the matching input of the owner (the avatar who wears the RLV viewer):
+chat (`@sendchat`, `@sendchannel`, `@sendchannel_sec`, `@redirchat`, `@rediremote`, `@chatshout`, `@chatnormal`,
+`@chatwhisper`), `touch` (`@interact`, `@touchfar`, `@touchall`, `@touchthis`, `@touchworld`, `@touchhud`,
+`@touchattach`, `@touchattachself`, `@touchattachother`, with `@touchme` as an exception), `sit` (`@sit`, `@sittp`),
+`stand` (`@unsit`), `attach` (`@addattach`, `@detach:<point>`) and `detach` (`@detach`, `@detach:<point>`,
+`@remattach`). The input's log entry then has `blocked` (plain words: the command, the object key that holds it,
+and what did not happen) and nothing reaches a script; a changed chat line has `changed`, `sent_on` (the channels of
+`@redirchat`/`@rediremote`) or `sent_as` (the new volume). Inputs of other avatars are never stopped. In a world of
+several objects (`objects`), an object without `attached` is rezzed: its `=n`/`=add` and `=force` commands fail with
+`The object is not worn: ...` and its `rlv_command` entry has `"worn": false`; questions, `=y` and `@clear` still run.
+A world of one object counts it as worn. An object with another `owner` never reaches the viewer (an `rlv_command`
+entry with `error`). The rules, and what is left open: [SCRIPT_LAB.md](SCRIPT_LAB.md), "RLV restrictions that stop
+the avatar, and the worn rule".
+
 #### The built-in RLV relay (job 23)
+
+`lsl_run` takes `rlv_folders` (optional, Kokua findings of 3 December 2026): the #RLV shared folder, as
+`{"folders": [{"name": "PinglyTest", "items": [...], "folders": [...]}]}` (the root may have `items` too). An item is
+`{"name": "ting", "point": "right hand", "worn": false, "object": "<object name or key>"}`; `point` is an attachment
+point name or a number from 1 to 55 (default 1), `object` an object of the run (a name becomes its key). At most 256
+folders, 512 items, 16 levels, names of 1 to 63 characters without `/`, `,` or `|`. Without it the folder of the RLV
+state is emptied (kept with `keep_rlv`). `@getinv`, `@getinvworn`, `@findfolder(s)` and `@getpath(new)` answer from it
+and the folder force commands (`@attach`, `@attachall`, `@detach:<folder>`, `@detachall`, `@detachme`, `attachthis` ...)
+change what is worn ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Kokua findings in the sandbox"). With `objects`, the answer's
+`warnings` holds one entry with `code` `rlv-rezzed` for each rezzed object that sent RLV lines.
 
 `lsl_run` takes `relay` (optional): `true` puts a simulated RLV relay on the owner, `false` or no option puts none
 (as before). `{"mode": "auto"}` is the same as `true`; `{"mode": "deny"}` refuses every object; `{"mode": "ask",
@@ -1853,7 +1879,7 @@ in `open_dialog` and at the end of `error`.
 - `lab_watch {path, seconds, inputs, keep_rlv}` watches the folder `path` (the whole path; a relative path,
   a file, a missing folder or a network folder is refused). Watching another folder stops the one before.
   `seconds`, `inputs` and `keep_rlv` are given to every run, as in `lsl_run`, and are checked the same way; so are
-  `avatars`, `transfers`, `order`, `seed`, `permissions`, `replies` (Anafin HUD test) and `relay` (job 23), also with `linkset: true`:
+  `avatars`, `transfers`, `order`, `seed`, `permissions`, `replies` (Anafin HUD test), `relay` (job 23) and `rlv_folders` (Kokua findings), also with `linkset: true`:
   `llOwnerSay("@...")` goes to the sandbox's RLV state (the one `rlv_state` and the panel show), which is
   emptied before each run unless `keep_rlv` is `true`. The
   newest script in the folder is run once at once. The answer has `folder` (the path without links),

@@ -645,7 +645,8 @@ namespace
     for (const QJsonValue& v : answer.value("warnings").toArray())
     {
       const QJsonObject w = v.toObject();
-      findings.push_back({w.contains("object") ? testName : scriptName, w.value("line").toInt(), w.value("column").toInt(), "warning", "not-simulated", w.value("message").toString()});
+      findings.push_back({w.contains("object") ? testName : scriptName, w.value("line").toInt(), w.value("column").toInt(), "warning",
+                          w.contains("code") ? w.value("code").toString() : QStringLiteral("not-simulated"), w.value("message").toString()});
     }
     for (const QJsonValue& v : answer.value("memory_warnings").toArray())
     {

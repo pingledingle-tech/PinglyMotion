@@ -10,6 +10,8 @@
 
 #include "rlvstate.h"
 
+#include <cmath>
+
 #include "rlvbehaviours.h"
 #include "utf8cut.h"
 
@@ -20,11 +22,11 @@ namespace
 
   const QString NULL_KEY = QStringLiteral("00000000-0000-0000-0000-000000000000");
 
-  // @getattach from the worn points: one digit per point of Rlv::attachmentPoints() (index = the LSL point number,
+  // @getattach from the worn points: one digit per point of the mode's list (index = the LSL point number,
   // 0 is "none" and never worn), or for a point name as option its one digit, empty for a name that is none of them
-  QString attachAnswer(const QSet<int>& worn, const QString& option)
+  QString attachAnswer(const QSet<int>& worn, const QString& option, Rlv::Mode mode)
   {
-    const QStringList& names = Rlv::attachmentPoints();
+    const QStringList& names = Rlv::attachmentPoints(mode);
     if (!option.isEmpty())
     {
       const int index = names.indexOf(option);
@@ -35,6 +37,128 @@ namespace
     for (int i = 1; i < names.size(); i++)
       if (worn.contains(i)) text[i] = QLatin1Char('1');
     return text;
+  }
+
+  using Folder = RlvState::SharedFolder;
+  using Item = RlvState::SharedItem;
+
+  bool hidden(const Folder& f) { return f.name.startsWith(QLatin1Char('.')); }
+
+  // the folder at a path below #RLV ("" is #RLV itself); parts are compared without regard to case, as the
+  // viewers do; nullptr when there is none
+  template <typename F>
+  F* findPath(F& root, const QString& path)
+  {
+    F* at = &root;
+    for (const QString& part : path.split(QLatin1Char('/'), Qt::SkipEmptyParts))
+    {
+      F* next = nullptr;
+      for (auto& child : at->folders)
+        if (child.name.compare(part.trimmed(), Qt::CaseInsensitive) == 0) { next = &child; break; }
+      if (!next) return nullptr;
+      at = next;
+    }
+    return at;
+  }
+
+  // counts the items and the worn items of a folder, with its sub-folders when deep
+  void countItems(const Folder& f, bool deep, int& items, int& worn)
+  {
+    for (const Item& i : f.items) { ++items; if (i.worn) ++worn; }
+    if (deep)
+      for (const Folder& c : f.folders) countItems(c, true, items, worn);
+  }
+
+  // one digit of @getinvworn: 0 no items, 1 none worn, 2 some worn, 3 all worn
+  QChar wornDigit(int items, int worn)
+  {
+    if (items == 0) return QLatin1Char('0');
+    if (worn == 0) return QLatin1Char('1');
+    return worn == items ? QLatin1Char('3') : QLatin1Char('2');
+  }
+
+  // the two digits of a folder: its own items, then the items of all its sub-folders (as Kokua answered:
+  // "|03,Sub|30" for a folder whose only item, worn, is in Sub)
+  QString wornCode(const Folder& f)
+  {
+    int own = 0, ownWorn = 0, sub = 0, subWorn = 0;
+    countItems(f, false, own, ownWorn);
+    for (const Folder& c : f.folders) countItems(c, true, sub, subWorn);
+    return QString(wornDigit(own, ownWorn)) + wornDigit(sub, subWorn);
+  }
+
+  // every visible folder below root whose name contains all parts (case-insensitive), depth first, as paths
+  void findFolders(const Folder& f, const QString& path, const QStringList& parts, bool first, QStringList& out)
+  {
+    for (const Folder& c : f.folders)
+    {
+      if (hidden(c)) continue;
+      const QString here = path.isEmpty() ? c.name : path + QLatin1Char('/') + c.name;
+      bool match = true;
+      for (const QString& part : parts)
+        if (!c.name.contains(part, Qt::CaseInsensitive)) { match = false; break; }
+      if (match)
+      {
+        out << here;
+        if (first) return;
+      }
+      findFolders(c, here, parts, first, out);
+      if (first && !out.isEmpty()) return;
+    }
+  }
+
+  // the paths of the folders that hold an item for which pick() is true, depth first
+  template <typename P>
+  void pathsOf(const Folder& f, const QString& path, P pick, QStringList& out)
+  {
+    for (const Item& i : f.items)
+      if (pick(i)) { if (!out.contains(path)) out << path; break; }
+    for (const Folder& c : f.folders) pathsOf(c, path.isEmpty() ? c.name : path + QLatin1Char('/') + c.name, pick, out);
+  }
+
+  // every item of a folder (and its sub-folders when deep), for force commands
+  void itemsOf(Folder& f, bool deep, std::vector<Item*>& out)
+  {
+    for (Item& i : f.items) out.push_back(&i);
+    if (deep)
+      for (Folder& c : f.folders) itemsOf(c, true, out);
+  }
+
+  void allItems(Folder& f, std::vector<Item*>& out) { itemsOf(f, true, out); }
+
+  // the folder that holds an item for which pick() is true
+  template <typename P>
+  Folder* folderOf(Folder& f, P pick)
+  {
+    for (const Item& i : f.items)
+      if (pick(i)) return &f;
+    for (Folder& c : f.folders)
+      if (Folder* found = folderOf(c, pick)) return found;
+    return nullptr;
+  }
+
+  // checks a folder before it is taken; counts folders and items
+  QString checkFolder(const Folder& f, int depth, int& folders, int& items)
+  {
+    if (depth > RlvState::MAX_SHARED_DEPTH) return QString("folders go more than %1 levels deep").arg(RlvState::MAX_SHARED_DEPTH);
+    for (const Item& i : f.items)
+    {
+      if (++items > RlvState::MAX_SHARED_ITEMS) return QString("more than %1 items").arg(RlvState::MAX_SHARED_ITEMS);
+      if (i.name.isEmpty() || i.name.length() > RlvState::MAX_SHARED_NAME_LENGTH)
+        return QString("an item name must be 1 to %1 characters").arg(RlvState::MAX_SHARED_NAME_LENGTH);
+      if (i.point < 1 || i.point > 55) return QString("item \"%1\": the point must be an attachment point from 1 to 55").arg(i.name);
+      if (!i.object.isEmpty() && !RlvState::validObjectId(i.object)) return QString("item \"%1\": the object is not a valid object id").arg(i.name);
+    }
+    for (const Folder& c : f.folders)
+    {
+      if (++folders > RlvState::MAX_SHARED_FOLDERS) return QString("more than %1 folders").arg(RlvState::MAX_SHARED_FOLDERS);
+      if (c.name.isEmpty() || c.name.length() > RlvState::MAX_SHARED_NAME_LENGTH || c.name.contains(QLatin1Char('/')) ||
+          c.name.contains(QLatin1Char(',')) || c.name.contains(QLatin1Char('|')) || c.name.trimmed() != c.name)
+        return QString("a folder name must be 1 to %1 characters, without \"/\", \",\", \"|\" or spaces at the ends").arg(RlvState::MAX_SHARED_NAME_LENGTH);
+      const QString problem = checkFolder(c, depth + 1, folders, items);
+      if (!problem.isEmpty()) return problem;
+    }
+    return QString();
   }
 }
 
@@ -56,7 +180,11 @@ bool RlvState::validObjectId(const QString& id)
   return true;
 }
 
-RlvState::ApplyResult RlvState::apply(const QString& objectId, const QString& text)
+const char* const RlvState::NOT_WORN =
+  "The object is not worn: only a worn object sets RLV restrictions or forces something. A rezzed object (furniture, a trap) "
+  "talks to a worn relay instead (lsl_run option \"relay\").";
+
+RlvState::ApplyResult RlvState::apply(const QString& objectId, const QString& text, bool worn)
 {
   ApplyResult result;
   if (!validObjectId(objectId))
@@ -73,7 +201,20 @@ RlvState::ApplyResult RlvState::apply(const QString& objectId, const QString& te
 
   bool anyChange = false;
   for (const Rlv::Command& command : parsed.commands)
+  {
+    // the owner's rule (3 December 2026): only a worn object controls RLV; a rezzed one needs a relay. Questions,
+    // lifting (=y) and @clear still go through: Kokua answered questions from a box on the ground (test 1).
+    if (!worn && (command.type == Rlv::ParamType::Add || command.type == Rlv::ParamType::Force) && Rlv::checkCommand(command, m_mode).isEmpty())
+    {
+      Outcome refused;
+      refused.command = command;
+      refused.result = Rlv::Result::Failed;
+      refused.reason = NOT_WORN;
+      result.outcomes << refused;
+      continue;
+    }
     result.outcomes << run(objectId, command, result.replies, anyChange);
+  }
   if (anyChange) emit changed();
   return result;
 }
@@ -206,6 +347,8 @@ RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& com
 
     case Rlv::ParamType::Force:
     {
+      // the #RLV folder: @attach, @detach on a folder, @detachme ... are carried out on its items
+      if (folderForce(objectId, command, outcome, anyChange)) return outcome;
       outcome.result = Rlv::Result::Retained;
       outcome.reason = QStringLiteral("accepted; force commands are not carried out in the sandbox");
       const Rlv::Behaviour* behaviour = Rlv::findBehaviour(command.behaviour, m_mode);
@@ -236,9 +379,9 @@ RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& com
     {
       Reply reply;
       reply.channel = command.channel;
-      if (command.behaviour == QLatin1String("version")) reply.text = Rlv::versionText(true);
-      else if (command.behaviour == QLatin1String("versionnew")) reply.text = Rlv::versionText(false);
-      else if (command.behaviour == QLatin1String("versionnum")) reply.text = Rlv::versionNumber();
+      if (command.behaviour == QLatin1String("version")) reply.text = Rlv::versionText(true, m_mode);
+      else if (command.behaviour == QLatin1String("versionnew")) reply.text = Rlv::versionText(false, m_mode);
+      else if (command.behaviour == QLatin1String("versionnum")) reply.text = Rlv::versionNumber(m_mode);
       else if (command.behaviour == QLatin1String("getstatus")) reply.text = status(objectId, command.option, false);
       else if (command.behaviour == QLatin1String("getstatusall")) reply.text = status(objectId, command.option, true);
       else if (command.behaviour == QLatin1String("getcommand"))
@@ -248,8 +391,25 @@ RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& com
           if (command.option.isEmpty() || name.contains(command.option)) reply.text += QStringLiteral("/") + name;
       }
       else if (command.behaviour == QLatin1String("getheightoffset")) reply.text = QStringLiteral("0");
-      else if (command.behaviour == QLatin1String("versionnumbl")) reply.text = Rlv::versionNumber() + QStringLiteral(",");
-      else if (command.behaviour == QLatin1String("getcam_zoommin")) reply.text = QStringLiteral("1");
+      // the sandbox blacklists nothing, so the number stands alone, as Kokua answered ("2093500", no comma)
+      else if (command.behaviour == QLatin1String("versionnumbl")) reply.text = Rlv::versionNumber(m_mode);
+      // the zoom limits held now, written as Kokua writes them: 2.000000, or +-1000000.000000 without a limit
+      else if (command.behaviour == QLatin1String("getcam_zoommin")) reply.text = QString::number(zoomLimit(false), 'f', 6);
+      else if (command.behaviour == QLatin1String("getcam_zoommax")) reply.text = QString::number(zoomLimit(true), 'f', 6);
+      else if (command.behaviour == QLatin1String("getcam_zoom"))
+      {
+        // no camera: zoom 1 (Kokua answered 1.000189 from its real camera), kept inside the limits
+        double zoom = 1.0;
+        const double max = zoomLimit(true);
+        const double min = zoomLimit(false);
+        if (zoom > max) zoom = max;
+        if (zoom < min) zoom = min;
+        reply.text = QString::number(zoom, 'f', 6);
+      }
+      else if (command.behaviour == QLatin1String("getinv") || command.behaviour == QLatin1String("getinvworn") ||
+               command.behaviour == QLatin1String("findfolder") || command.behaviour == QLatin1String("findfolders") ||
+               command.behaviour == QLatin1String("getpath") || command.behaviour == QLatin1String("getpathnew"))
+        reply.text = folderAnswer(objectId, command);
       else if (command.behaviour == QLatin1String("getsitid"))
       {
         // what the sandbox's avatar sits on; standing, or without a sandbox, the null key
@@ -257,10 +417,8 @@ RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& com
         reply.text = sitId.isEmpty() ? NULL_KEY : sitId;
       }
       else if (command.behaviour == QLatin1String("getgroup")) reply.text = QStringLiteral("none");
-      else if (command.behaviour == QLatin1String("getoutfit")) reply.text = Rlv::wornString(Rlv::clothingLayers(), command.option);
-      else if (command.behaviour == QLatin1String("getattach"))
-        reply.text = m_avatar ? attachAnswer(m_avatar->attachmentPoints(), command.option)
-                              : Rlv::wornString(Rlv::attachmentPoints(), command.option);
+      else if (command.behaviour == QLatin1String("getoutfit")) reply.text = Rlv::wornString(Rlv::clothingLayers(m_mode), command.option);
+      else if (command.behaviour == QLatin1String("getattach")) reply.text = attachAnswer(wornPoints(), command.option, m_mode);
       else if (command.behaviour.startsWith(QLatin1String("getdebug_")))
         reply.text = m_recorded.value(QStringLiteral("setdebug_") + command.behaviour.mid(9));
       else if (command.behaviour.startsWith(QLatin1String("getenv_")))
@@ -359,6 +517,216 @@ QString RlvState::status(const QString& objectId, const QString& option, bool al
     }
   }
   return text;
+}
+
+double RlvState::zoomLimit(bool max) const
+{
+  // the most limiting value of every object that holds one: the smallest camzoommax, the largest camzoommin
+  const QString name = max ? QStringLiteral("camzoommax") : QStringLiteral("camzoommin");
+  bool any = false;
+  double limit = 0.0;
+  for (auto it = m_objects.constBegin(); it != m_objects.constEnd(); ++it)
+    for (const Entry& entry : it.value())
+    {
+      if (Rlv::canonicalName(entry.behaviour) != name) continue;
+      bool ok = false;
+      const double value = entry.option.toDouble(&ok);
+      if (!ok || !std::isfinite(value)) continue;
+      if (!any || (max ? value < limit : value > limit)) limit = value;
+      any = true;
+    }
+  if (!any) return max ? 1000000.0 : -1000000.0;
+  return limit;
+}
+
+QSet<int> RlvState::wornPoints() const
+{
+  QSet<int> points = m_avatar ? m_avatar->attachmentPoints() : QSet<int>();
+  if (m_hasShared)
+  {
+    std::vector<Item*> items;
+    allItems(const_cast<Folder&>(m_shared), items);
+    for (const Item* i : items)
+      if (i->worn) points.insert(i->point);
+  }
+  return points;
+}
+
+QString RlvState::folderAnswer(const QString& objectId, const Rlv::Command& command) const
+{
+  if (!m_hasShared) return QString();
+  const QString& b = command.behaviour;
+  if (b == QLatin1String("getinv") || b == QLatin1String("getinvworn"))
+  {
+    const Folder* folder = findPath(m_shared, command.option);
+    if (!folder) return QString();
+    const bool worn = b == QLatin1String("getinvworn");
+    // @getinv: "Sub1,Sub2"; @getinvworn: "|<folder's own code>,Sub1|<code>,Sub2|<code>"
+    QStringList parts;
+    if (worn) parts << QStringLiteral("|") + wornCode(*folder);
+    for (const Folder& c : folder->folders)
+      if (!hidden(c)) parts << (worn ? c.name + QStringLiteral("|") + wornCode(c) : c.name);
+    return parts.join(QLatin1Char(','));
+  }
+  if (b == QLatin1String("findfolder") || b == QLatin1String("findfolders"))
+  {
+    // option: part1&&part2 ...; @findfolders may end with ";<separator>" (a comma by default)
+    QString criteria = command.option;
+    QString separator = QStringLiteral(",");
+    if (b == QLatin1String("findfolders"))
+    {
+      const int semicolon = criteria.indexOf(QLatin1Char(';'));
+      if (semicolon >= 0)
+      {
+        if (semicolon + 1 < criteria.size()) separator = criteria.mid(semicolon + 1);
+        criteria = criteria.left(semicolon);
+      }
+    }
+    const QStringList parts = criteria.split(QStringLiteral("&&"), Qt::SkipEmptyParts);
+    if (parts.isEmpty()) return QString();
+    QStringList found;
+    findFolders(m_shared, QString(), parts, b == QLatin1String("findfolder"), found);
+    return found.join(separator);
+  }
+  // @getpath / @getpathnew: the folder of this object, or of what is worn on the point named as option
+  QStringList found;
+  const QString& option = command.option;
+  if (option.isEmpty())
+    pathsOf(m_shared, QString(), [&](const Item& i) { return i.object == objectId; }, found);
+  else
+  {
+    const int point = Rlv::attachmentPoints(Rlv::Mode::Rlv).indexOf(option.toLower());
+    if (point > 0) pathsOf(m_shared, QString(), [&](const Item& i) { return i.worn && i.point == point; }, found);
+  }
+  if (b == QLatin1String("getpath")) return found.value(0);
+  return found.join(QLatin1Char(','));
+}
+
+bool RlvState::folderForce(const QString& objectId, const Rlv::Command& command, Outcome& outcome, bool& anyChange)
+{
+  const QString& b = command.behaviour;
+  const QString& option = command.option;
+  const int pointNumber = Rlv::attachmentPoints(Rlv::Mode::Rlv).indexOf(option.toLower());
+  const bool optionIsPoint = !option.isEmpty() && pointNumber > 0;
+
+  // which command: wear or take off, a folder alone or with its sub-folders, replace what is on the same point
+  bool wear = true, deep = false, replace = true, thisFolder = false, me = false, byPoint = false;
+  if (b == QLatin1String("attach") || b == QLatin1String("attachoverorreplace")) {}
+  else if (b == QLatin1String("attachover")) replace = false;
+  else if (b == QLatin1String("attachall") || b == QLatin1String("attachalloverorreplace")) deep = true;
+  else if (b == QLatin1String("attachallover")) { deep = true; replace = false; }
+  else if (b == QLatin1String("detachall")) { wear = false; deep = true; }
+  else if (b == QLatin1String("detach"))
+  {
+    // @detach=force takes off this object, @detach:<point>=force what is on the point, @detach:<folder>=force the folder
+    wear = false;
+    if (option.isEmpty()) me = true;
+    else if (optionIsPoint) byPoint = true;
+  }
+  else if (b == QLatin1String("detachme")) { wear = false; me = true; }
+  else if (b == QLatin1String("attachthis") || b == QLatin1String("attachthisoverorreplace")) thisFolder = true;
+  else if (b == QLatin1String("attachthisover")) { thisFolder = true; replace = false; }
+  else if (b == QLatin1String("attachallthis") || b == QLatin1String("attachallthisoverorreplace")) { thisFolder = true; deep = true; }
+  else if (b == QLatin1String("attachallthisover")) { thisFolder = true; deep = true; replace = false; }
+  else if (b == QLatin1String("detachthis")) { thisFolder = true; wear = false; }
+  else if (b == QLatin1String("detachallthis")) { thisFolder = true; wear = false; deep = true; }
+  else return false;
+
+  // without a #RLV folder (rlv_folders) the command is retained as before: accepted, not carried out
+  if (!m_hasShared) return false;
+  outcome.result = Rlv::Result::Retained;
+
+  std::vector<Item*> items;
+  QString where;
+  if (me)
+  {
+    std::vector<Item*> all;
+    allItems(m_shared, all);
+    for (Item* i : all)
+      if (!i->object.isEmpty() && i->object == objectId) items.push_back(i);
+    where = QStringLiteral("this object");
+  }
+  else if (byPoint)
+  {
+    std::vector<Item*> all;
+    allItems(m_shared, all);
+    for (Item* i : all)
+      if (i->point == pointNumber) items.push_back(i);
+    where = QStringLiteral("point ") + option;
+  }
+  else
+  {
+    Folder* folder = nullptr;
+    if (thisFolder && option.isEmpty())
+    {
+      folder = folderOf(m_shared, [&](const Item& i) { return !i.object.isEmpty() && i.object == objectId; });
+      where = QStringLiteral("the folder of this object");
+    }
+    else if (thisFolder && optionIsPoint)
+    {
+      folder = folderOf(m_shared, [&](const Item& i) { return i.worn && i.point == pointNumber; });
+      where = QStringLiteral("the folder of what is worn on ") + option;
+    }
+    else
+    {
+      folder = findPath(m_shared, option);
+      if (option.isEmpty()) folder = nullptr;   // a force on #RLV itself is not a folder command
+      where = QStringLiteral("#RLV/") + option;
+    }
+    if (!folder)
+    {
+      outcome.reason = QStringLiteral("accepted; no shared folder ") + where + QStringLiteral(", so nothing changed");
+      return true;
+    }
+    itemsOf(*folder, deep, items);
+    if (items.empty() && !deep && !folder->folders.empty())
+    {
+      outcome.result = Rlv::Result::Success;
+      outcome.reason = QStringLiteral("carried out: ") + where + QStringLiteral(" has no items of its own, only sub-folders; ") +
+                       (wear ? QStringLiteral("@attachall") : QStringLiteral("@detachall")) + QStringLiteral(" takes those too (as in Kokua)");
+      return true;
+    }
+  }
+
+  int changedItems = 0;
+  for (Item* item : items)
+  {
+    if (item->worn == wear) continue;
+    if (wear && replace)
+    {
+      // what else is worn on the same point comes off
+      std::vector<Item*> all;
+      allItems(m_shared, all);
+      for (Item* other : all)
+        if (other != item && other->worn && other->point == item->point) { other->worn = false; ++changedItems; }
+    }
+    item->worn = wear;
+    ++changedItems;
+  }
+  if (changedItems > 0) anyChange = true;
+  outcome.result = Rlv::Result::Success;
+  outcome.reason = QString("carried out on the #RLV folder: %1 item(s) %2 (%3)").arg(changedItems).arg(wear ? "worn" : "taken off", where);
+  return true;
+}
+
+QString RlvState::setSharedFolders(const SharedFolder& root)
+{
+  int folders = 0, items = 0;
+  const QString problem = checkFolder(root, 0, folders, items);
+  if (!problem.isEmpty()) return QStringLiteral("#RLV folder: ") + problem;
+  m_shared = root;
+  m_shared.name = QStringLiteral("#RLV");
+  m_hasShared = true;
+  emit changed();
+  return QString();
+}
+
+void RlvState::clearSharedFolders()
+{
+  if (!m_hasShared) return;
+  m_shared = SharedFolder();
+  m_hasShared = false;
+  emit changed();
 }
 
 void RlvState::removeEntry(const QString& objectId, int index)
