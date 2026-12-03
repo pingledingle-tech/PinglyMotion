@@ -35,6 +35,10 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 - [ ] **A motion from a sentence (F1):** Make one motion with the Kimodo helper (`docs/TEXT_TO_MOTION_GUIDE.md`), for example "walk forward slowly" for 4 seconds. Then ask your AI in PinglyMotion to import it with `import_motion`, kept in one place and with the end matching the start. Does the walk look natural on the figure, and do the feet stay calm?
 
+## Private animations (optional)
+
+- [ ] **Three private test animations (BQ):** The files and the steps are on your private test page only. Watch each one on your avatar in Second Life and say better or worse than what you have, with one sentence about what looks wrong.
+
 ## WP-04 (the new Pingle AO in Second Life, optional)
 
 - [ ] **Hover slider and Save:** Make the AO as `examples/ao/README.md` says, wear it, choose Kne, press Hover and move it with `+1` and `-1`. Does the avatar move at once? Press Save, choose Lay, then Kne again. Does Kne come back at the saved height?
