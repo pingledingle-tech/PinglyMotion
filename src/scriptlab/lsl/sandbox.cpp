@@ -423,6 +423,9 @@ QString Sandbox::add(const ObjectSpec& spec, const std::vector<ScriptEntry>& scr
     for (const ScriptEntry& entry : scripts)
       if (item.name == entry.name) return "The inventory item \"" + item.name + "\" has the name of a script of the object; the scripts are in the inventory already.";
   if (s.key == OWNER_KEY || s.key == NULL_KEY) return "An object cannot have the owner's key or NULL_KEY.";
+  for (const ObjectSpec::Mesh& mesh : s.meshes)
+    if (mesh.link < 1 || mesh.link > s.prims || mesh.faces < 1 || mesh.faces > PrimState::MAX_FACES)
+      return QString("A mesh prim is in link 1 to %1 and has 1 to %2 faces.").arg(s.prims).arg(PrimState::MAX_FACES);
   createObject(s, scripts, limits, tagScripts);
   return QString();
 }
@@ -447,8 +450,6 @@ int Sandbox::createObject(const ObjectSpec& s, const std::vector<ScriptEntry>& s
   }
   for (const ObjectSpec::Mesh& mesh : s.meshes)
   {
-    if (mesh.link < 1 || mesh.link > s.prims || mesh.faces < 1 || mesh.faces > PrimState::MAX_FACES)
-      return QString("A mesh prim is in link 1 to %1 and has 1 to %2 faces.").arg(s.prims).arg(PrimState::MAX_FACES);
     PrimState& p = o.prims.prim(mesh.link, s.prims);
     p.mesh = true;
     p.faceCount = mesh.faces;
