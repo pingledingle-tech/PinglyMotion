@@ -86,13 +86,18 @@ void UpdateCheckResults::setHasSuccessfulUpdateCheck(bool hasSuccessfulUpdateChe
 
 
 UpdateChecker::UpdateChecker(QObject* parent, QWidget* parentWidget) :
+  // next to the program, not in the current folder (AppImage, shortcuts)
+  UpdateChecker(parent, parentWidget, ReleaseInfo::apiUrl(), QCoreApplication::applicationDirPath() + "/NEWS")
+{
+}
+
+UpdateChecker::UpdateChecker(QObject* parent, QWidget* parentWidget, const QString& url, const QString& newsFilePath) :
   QObject(parent),
   m_networkAccessManager(new QNetworkAccessManager),
   m_parentWidget(parentWidget),
   m_news(""),
-  m_url(ReleaseInfo::apiUrl()),
-  // next to the program, not in the current folder (AppImage, shortcuts)
-  m_newsFilePath(QCoreApplication::applicationDirPath() + "/NEWS")
+  m_url(url),
+  m_newsFilePath(newsFilePath)
 {
   UpdaterSettings::readSettings();
   readNews();

@@ -115,6 +115,8 @@ ADD_SUBDIRECTORY (animexport)
 # the .anim reader (#22), not used by the program yet
 ADD_SUBDIRECTORY (animimport)
 ADD_SUBDIRECTORY (aboutdialog)
+# the update check against a web server on 127.0.0.1 (docs/SECURITY_PRIVACY.md, section 1)
+ADD_SUBDIRECTORY (updatecheck)
 
 # the local error log (#239)
 ADD_SUBDIRECTORY (applog)
