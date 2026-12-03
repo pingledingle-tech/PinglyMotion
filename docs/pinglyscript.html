@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<title>PinglyMotion — pinglyscript</title>
-<meta name="description" content="pinglyscript checks and tries Second Life scripts on your own PC, without a window. Free, for Windows and Linux.">
+<title>PinglyMotion — Pingly LSL/RLV Script Checker</title>
+<meta name="description" content="Pingly LSL/RLV Script Checker checks and tries Second Life scripts on your own PC, without a window. Free, for Windows and Linux.">
 <script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}})();</script>
 <link rel="stylesheet" href="site.css">
 </head>
@@ -34,22 +34,22 @@
   </div>
 </div>
 <header class="hero">
-  <h1>pinglyscript</h1>
+  <h1>Pingly LSL/RLV Script Checker</h1>
 </header>
 
 <main>
 <article id="en" lang="en">
 <nav class="site" aria-label="Site"><ul><li><a href="index.html">Home</a></li><li><a href="download.html#en">Download</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Report a bug</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Suggestions</a></li></ul></nav>
 <section aria-labelledby="en-what">
-  <h2 id="en-what">pinglyscript: check your Second Life scripts on your own PC</h2>
-  <p>pinglyscript is a small, free program without a window. You give it an LSL script, and it tells you about mistakes before you take the script into Second Life. It can also run the script in a pretend world on your PC and check that it does what you expect.</p>
-  <p>It is the engine of PinglyMotion’s Script Lab, packed as a command you type in a terminal. Same checks, no window.</p>
+  <h2 id="en-what">Pingly LSL/RLV Script Checker: check your Second Life scripts on your own PC</h2>
+  <p>Pingly LSL/RLV Script Checker is a small, free program without a window. You give it an LSL script, and it tells you about mistakes before you take the script into Second Life. It can also run the script in a pretend world on your PC and check that it does what you expect.</p>
+  <p>It is the engine of PinglyMotion’s Script Lab, packed as a command you type in a terminal. Same checks, no window. The command is called <code>pinglyscript</code>.</p>
 </section>
 <section aria-labelledby="en-who">
   <h2 id="en-who">Who is it for?</h2>
   <ul class="list">
     <li><b>Scripters</b> who want a quick check without logging in, for example from VS Code.</li>
-    <li><b>People who let an AI write scripts.</b> An AI assistant can run pinglyscript itself and fix its own mistakes before it hands you the script.</li>
+    <li><b>People who let an AI write scripts.</b> An AI assistant can run Pingly LSL/RLV Script Checker itself and fix its own mistakes before it hands you the script.</li>
     <li><b>Anyone who keeps scripts in a folder or on GitHub</b> and wants every script checked the same way each time.</li>
   </ul>
 </section>
@@ -67,7 +67,7 @@
 </section>
 <section aria-labelledby="en-dl">
   <h2 id="en-dl">Download</h2>
-  <p>pinglyscript is not in a numbered release yet, so for now take the test build from <code>main</code>. Test builds are not signed. The SHA-256 of each file is next to it on the <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">test build page</a>.</p>
+  <p>Pingly LSL/RLV Script Checker is not in a numbered release yet, so for now take the test build from <code>main</code>. Test builds are not signed. The SHA-256 of each file is next to it on the <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">test build page</a>.</p>
   <h3>Windows (64-bit)</h3>
   <p><a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Download for Windows (zip)</a></p>
   <p>Unpack the whole zip to a folder, for example <code>C:\PinglyMotion</code>. <code>pinglyscript.exe</code> is next to <code>PinglyMotion.exe</code> and needs the files beside it. Open PowerShell in that folder and type <code>.\pinglyscript.exe --version</code>.</p>
@@ -88,7 +88,7 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
   <h3>In VS Code</h3>
   <p>Ready tasks show every finding in VS Code’s Problems panel, on the right line: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">set-up in VSCODE.md</a> (English).</p>
   <h3>In a Claude session</h3>
-  <p>In a Claude session on the web, downloads from the GitHub release page are blocked. A small script fetches pinglyscript another way (through GitHub’s API), checks its SHA-256 and unpacks it. In a copy of the PinglyMotion repository:</p>
+  <p>In a Claude session on the web, downloads from the GitHub release page are blocked. A small script fetches Pingly LSL/RLV Script Checker another way (through GitHub’s API), checks its SHA-256 and unpacks it. In a copy of the PinglyMotion repository:</p>
   <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>The script is <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. With <code>--keep tests/bin</code> it also keeps the downloaded file, with its version and date in the name, to copy into another repository.</p>
@@ -122,15 +122,15 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 <article id="no" lang="nb">
 <nav class="site" aria-label="Nettsted"><ul><li><a href="index.no.html">Hjem</a></li><li><a href="download.html#no">Last ned</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Meld en feil</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Forslag</a></li></ul></nav>
 <section aria-labelledby="no-what">
-  <h2 id="no-what">pinglyscript: sjekk Second Life-skriptene dine på din egen PC</h2>
-  <p>pinglyscript er et lite, gratis program uten vindu. Du gir det et LSL-skript, og det forteller deg om feil før du tar skriptet med inn i Second Life. Det kan også kjøre skriptet i en liksomverden på PC-en din og sjekke at det gjør det du venter.</p>
-  <p>Det er motoren i Script Lab i PinglyMotion, pakket som en kommando du skriver i en terminal. Samme sjekker, uten vindu.</p>
+  <h2 id="no-what">Pingly LSL/RLV Script Checker: sjekk Second Life-skriptene dine på din egen PC</h2>
+  <p>Pingly LSL/RLV Script Checker er et lite, gratis program uten vindu. Du gir det et LSL-skript, og det forteller deg om feil før du tar skriptet med inn i Second Life. Det kan også kjøre skriptet i en liksomverden på PC-en din og sjekke at det gjør det du venter.</p>
+  <p>Det er motoren i Script Lab i PinglyMotion, pakket som en kommando du skriver i en terminal. Samme sjekker, uten vindu. Kommandoen heter <code>pinglyscript</code>.</p>
 </section>
 <section aria-labelledby="no-who">
   <h2 id="no-who">Hvem er det for?</h2>
   <ul class="list">
     <li><b>Skriptere</b> som vil ha en rask sjekk uten å logge inn, for eksempel fra VS Code.</li>
-    <li><b>Folk som lar en KI skrive skript.</b> En KI-assistent kan kjøre pinglyscript selv og rette sine egne feil før den gir deg skriptet.</li>
+    <li><b>Folk som lar en KI skrive skript.</b> En KI-assistent kan kjøre Pingly LSL/RLV Script Checker selv og rette sine egne feil før den gir deg skriptet.</li>
     <li><b>Alle som har skript i en mappe eller på GitHub</b> og vil ha hvert skript sjekket på samme måte hver gang.</li>
   </ul>
 </section>
@@ -148,7 +148,7 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 </section>
 <section aria-labelledby="no-dl">
   <h2 id="no-dl">Last ned</h2>
-  <p>pinglyscript er ikke i en nummerert utgivelse ennå, så foreløpig tar du testbygget fra <code>main</code>. Testbygg er ikke signert. SHA-256 for hver fil ligger ved siden av den på <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">siden for testbygget</a>.</p>
+  <p>Pingly LSL/RLV Script Checker er ikke i en nummerert utgivelse ennå, så foreløpig tar du testbygget fra <code>main</code>. Testbygg er ikke signert. SHA-256 for hver fil ligger ved siden av den på <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">siden for testbygget</a>.</p>
   <h3>Windows (64-bit)</h3>
   <p><a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Last ned for Windows (zip)</a></p>
   <p>Pakk ut hele zip-filen i en mappe, for eksempel <code>C:\PinglyMotion</code>. <code>pinglyscript.exe</code> ligger ved siden av <code>PinglyMotion.exe</code> og trenger filene rundt seg. Åpne PowerShell i mappen og skriv <code>.\pinglyscript.exe --version</code>.</p>
@@ -169,7 +169,7 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
   <h3>I VS Code</h3>
   <p>Ferdige oppgaver viser hvert funn i VS Codes Problems-panel, på riktig linje: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">oppsett i VSCODE.md</a> (engelsk).</p>
   <h3>I en Claude-økt</h3>
-  <p>I en Claude-økt på nettet er nedlasting fra GitHubs utgivelsesside sperret. Et lite skript henter pinglyscript på en annen måte (gjennom GitHubs API), sjekker SHA-256 og pakker det ut. I en kopi av PinglyMotion-repoet:</p>
+  <p>I en Claude-økt på nettet er nedlasting fra GitHubs utgivelsesside sperret. Et lite skript henter Pingly LSL/RLV Script Checker på en annen måte (gjennom GitHubs API), sjekker SHA-256 og pakker det ut. I en kopi av PinglyMotion-repoet:</p>
   <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>Skriptet er <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Med <code>--keep tests/bin</code> beholder det også den nedlastede filen, med versjon og dato i navnet, så du kan kopiere den inn i et annet repo.</p>
@@ -204,15 +204,15 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 <p class="draft-note" role="note">Diese Seite ist ein erster Entwurf, mit Hilfe von KI aus dem Englischen übersetzt. Eine Muttersprachlerin oder ein Muttersprachler hat sie noch nicht geprüft. Wenn dir ein Fehler auffällt, <a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">sag uns bitte Bescheid</a>.</p>
 <nav class="site" aria-label="Website"><ul><li><a href="index.de.html">Start</a></li><li><a href="download.html#de">Download</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fehler melden</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Vorschläge</a></li></ul></nav>
 <section aria-labelledby="de-what">
-  <h2 id="de-what">pinglyscript: prüfe deine Second-Life-Scripts auf deinem eigenen PC</h2>
-  <p>pinglyscript ist ein kleines, kostenloses Programm ohne Fenster. Du gibst ihm ein LSL-Script, und es zeigt dir Fehler, bevor du das Script nach Second Life bringst. Es kann das Script auch in einer Spielwelt auf deinem PC laufen lassen und prüfen, ob es tut, was du erwartest.</p>
-  <p>Es ist der Motor des Script Lab in PinglyMotion, verpackt als Befehl für das Terminal. Dieselben Prüfungen, ohne Fenster.</p>
+  <h2 id="de-what">Pingly LSL/RLV Script Checker: prüfe deine Second-Life-Scripts auf deinem eigenen PC</h2>
+  <p>Pingly LSL/RLV Script Checker ist ein kleines, kostenloses Programm ohne Fenster. Du gibst ihm ein LSL-Script, und es zeigt dir Fehler, bevor du das Script nach Second Life bringst. Es kann das Script auch in einer Spielwelt auf deinem PC laufen lassen und prüfen, ob es tut, was du erwartest.</p>
+  <p>Es ist der Motor des Script Lab in PinglyMotion, verpackt als Befehl für das Terminal. Dieselben Prüfungen, ohne Fenster. Der Befehl heißt <code>pinglyscript</code>.</p>
 </section>
 <section aria-labelledby="de-who">
   <h2 id="de-who">Für wen ist es?</h2>
   <ul class="list">
     <li><b>Scripter</b>, die schnell prüfen wollen, ohne sich einzuloggen, zum Beispiel aus VS Code.</li>
-    <li><b>Leute, die eine KI Scripts schreiben lassen.</b> Ein KI-Assistent kann pinglyscript selbst ausführen und seine Fehler beheben, bevor er dir das Script gibt.</li>
+    <li><b>Leute, die eine KI Scripts schreiben lassen.</b> Ein KI-Assistent kann Pingly LSL/RLV Script Checker selbst ausführen und seine Fehler beheben, bevor er dir das Script gibt.</li>
     <li><b>Alle, die Scripts in einem Ordner oder auf GitHub haben</b> und jedes Script jedes Mal gleich prüfen wollen.</li>
   </ul>
 </section>
@@ -230,7 +230,7 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 </section>
 <section aria-labelledby="de-dl">
   <h2 id="de-dl">Download</h2>
-  <p>pinglyscript ist noch in keiner nummerierten Version enthalten, darum nimm vorerst den Testbuild von <code>main</code>. Testbuilds sind nicht signiert. Die SHA-256 jeder Datei steht daneben auf der <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">Seite des Testbuilds</a>.</p>
+  <p>Pingly LSL/RLV Script Checker ist noch in keiner nummerierten Version enthalten, darum nimm vorerst den Testbuild von <code>main</code>. Testbuilds sind nicht signiert. Die SHA-256 jeder Datei steht daneben auf der <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">Seite des Testbuilds</a>.</p>
   <h3>Windows (64-Bit)</h3>
   <p><a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Für Windows herunterladen (zip)</a></p>
   <p>Entpacke die ganze Zip-Datei in einen Ordner, zum Beispiel <code>C:\PinglyMotion</code>. <code>pinglyscript.exe</code> liegt neben <code>PinglyMotion.exe</code> und braucht die Dateien daneben. Öffne PowerShell in diesem Ordner und tippe <code>.\pinglyscript.exe --version</code>.</p>
@@ -251,7 +251,7 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
   <h3>In VS Code</h3>
   <p>Fertige Aufgaben zeigen jeden Fund im Problems-Fenster von VS Code, auf der richtigen Zeile: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">Einrichtung in VSCODE.md</a> (Englisch).</p>
   <h3>In einer Claude-Sitzung</h3>
-  <p>In einer Claude-Sitzung im Web sind Downloads von der GitHub-Release-Seite gesperrt. Ein kleines Script holt pinglyscript auf anderem Weg (über die GitHub-API), prüft die SHA-256 und entpackt es. In einer Kopie des PinglyMotion-Repositorys:</p>
+  <p>In einer Claude-Sitzung im Web sind Downloads von der GitHub-Release-Seite gesperrt. Ein kleines Script holt Pingly LSL/RLV Script Checker auf anderem Weg (über die GitHub-API), prüft die SHA-256 und entpackt es. In einer Kopie des PinglyMotion-Repositorys:</p>
   <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>Das Script ist <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Mit <code>--keep tests/bin</code> behält es auch die heruntergeladene Datei, mit Version und Datum im Namen, zum Kopieren in ein anderes Repository.</p>
@@ -286,15 +286,15 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 <p class="draft-note" role="note">Ta strona to pierwszy szkic, przetłumaczony z angielskiego z pomocą AI. Nie sprawdził jej jeszcze rodzimy użytkownik języka. Jeśli zauważysz błąd, <a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">daj nam znać</a>.</p>
 <nav class="site" aria-label="Strona"><ul><li><a href="index.pl.html">Start</a></li><li><a href="download.html#pl">Pobierz</a></li><li><a href="mockup/">Makieta</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Zgłoś błąd</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Propozycje</a></li></ul></nav>
 <section aria-labelledby="pl-what">
-  <h2 id="pl-what">pinglyscript: sprawdzaj skrypty Second Life na swoim komputerze</h2>
-  <p>pinglyscript to mały, darmowy program bez okna. Dajesz mu skrypt LSL, a on pokazuje błędy, zanim zabierzesz skrypt do Second Life. Może też uruchomić skrypt w udawanym świecie na twoim komputerze i sprawdzić, czy robi to, czego oczekujesz.</p>
-  <p>To silnik Script Lab z PinglyMotion, zapakowany jako polecenie do terminala. Te same sprawdzenia, bez okna.</p>
+  <h2 id="pl-what">Pingly LSL/RLV Script Checker: sprawdzaj skrypty Second Life na swoim komputerze</h2>
+  <p>Pingly LSL/RLV Script Checker to mały, darmowy program bez okna. Dajesz mu skrypt LSL, a on pokazuje błędy, zanim zabierzesz skrypt do Second Life. Może też uruchomić skrypt w udawanym świecie na twoim komputerze i sprawdzić, czy robi to, czego oczekujesz.</p>
+  <p>To silnik Script Lab z PinglyMotion, zapakowany jako polecenie do terminala. Te same sprawdzenia, bez okna. Polecenie nazywa się <code>pinglyscript</code>.</p>
 </section>
 <section aria-labelledby="pl-who">
   <h2 id="pl-who">Dla kogo to jest?</h2>
   <ul class="list">
     <li><b>Dla skrypterów</b>, którzy chcą szybko sprawdzić skrypt bez logowania, na przykład z VS Code.</li>
-    <li><b>Dla osób, które pozwalają AI pisać skrypty.</b> Asystent AI może sam uruchomić pinglyscript i poprawić swoje błędy, zanim da ci skrypt.</li>
+    <li><b>Dla osób, które pozwalają AI pisać skrypty.</b> Asystent AI może sam uruchomić Pingly LSL/RLV Script Checker i poprawić swoje błędy, zanim da ci skrypt.</li>
     <li><b>Dla każdego, kto trzyma skrypty w folderze lub na GitHubie</b> i chce sprawdzać każdy skrypt za każdym razem tak samo.</li>
   </ul>
 </section>
@@ -312,7 +312,7 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 </section>
 <section aria-labelledby="pl-dl">
   <h2 id="pl-dl">Pobierz</h2>
-  <p>pinglyscript nie ma jeszcze numerowanego wydania, więc na razie pobierz wersję testową z <code>main</code>. Wersje testowe nie są podpisane. SHA-256 każdego pliku jest obok niego na <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">stronie wersji testowej</a>.</p>
+  <p>Pingly LSL/RLV Script Checker nie ma jeszcze numerowanego wydania, więc na razie pobierz wersję testową z <code>main</code>. Wersje testowe nie są podpisane. SHA-256 każdego pliku jest obok niego na <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">stronie wersji testowej</a>.</p>
   <h3>Windows (64-bit)</h3>
   <p><a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Pobierz dla Windows (zip)</a></p>
   <p>Rozpakuj cały plik zip do folderu, na przykład <code>C:\PinglyMotion</code>. <code>pinglyscript.exe</code> leży obok <code>PinglyMotion.exe</code> i potrzebuje plików obok siebie. Otwórz PowerShell w tym folderze i wpisz <code>.\pinglyscript.exe --version</code>.</p>
@@ -333,7 +333,7 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
   <h3>W VS Code</h3>
   <p>Gotowe zadania pokazują każde znalezisko w panelu Problems w VS Code, na właściwej linii: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">konfiguracja w VSCODE.md</a> (po angielsku).</p>
   <h3>W sesji Claude</h3>
-  <p>W sesji Claude w przeglądarce pobieranie ze strony wydań GitHuba jest zablokowane. Mały skrypt pobiera pinglyscript inną drogą (przez API GitHuba), sprawdza SHA-256 i go rozpakowuje. W kopii repozytorium PinglyMotion:</p>
+  <p>W sesji Claude w przeglądarce pobieranie ze strony wydań GitHuba jest zablokowane. Mały skrypt pobiera Pingly LSL/RLV Script Checker inną drogą (przez API GitHuba), sprawdza SHA-256 i go rozpakowuje. W kopii repozytorium PinglyMotion:</p>
   <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>Skrypt to <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Z <code>--keep tests/bin</code> zachowuje też pobrany plik, z wersją i datą w nazwie, do skopiowania do innego repozytorium.</p>
@@ -368,15 +368,15 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 <p class="draft-note" role="note">Deze pagina is een eerste versie, met hulp van AI uit het Engels vertaald. Een moedertaalspreker heeft haar nog niet nagekeken. Zie je een fout, <a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">laat het ons weten</a>.</p>
 <nav class="site" aria-label="Website"><ul><li><a href="index.nl.html">Home</a></li><li><a href="download.html#nl">Download</a></li><li><a href="mockup/">Mockup</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fout melden</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Suggesties</a></li></ul></nav>
 <section aria-labelledby="nl-what">
-  <h2 id="nl-what">pinglyscript: controleer je Second Life-scripts op je eigen pc</h2>
-  <p>pinglyscript is een klein, gratis programma zonder venster. Je geeft het een LSL-script, en het vertelt je welke fouten erin zitten voordat je het script naar Second Life brengt. Het kan het script ook draaien in een nepwereld op je pc en controleren of het doet wat je verwacht.</p>
-  <p>Het is de motor van Script Lab in PinglyMotion, verpakt als een opdracht voor de terminal. Dezelfde controles, zonder venster.</p>
+  <h2 id="nl-what">Pingly LSL/RLV Script Checker: controleer je Second Life-scripts op je eigen pc</h2>
+  <p>Pingly LSL/RLV Script Checker is een klein, gratis programma zonder venster. Je geeft het een LSL-script, en het vertelt je welke fouten erin zitten voordat je het script naar Second Life brengt. Het kan het script ook draaien in een nepwereld op je pc en controleren of het doet wat je verwacht.</p>
+  <p>Het is de motor van Script Lab in PinglyMotion, verpakt als een opdracht voor de terminal. Dezelfde controles, zonder venster. De opdracht heet <code>pinglyscript</code>.</p>
 </section>
 <section aria-labelledby="nl-who">
   <h2 id="nl-who">Voor wie is het?</h2>
   <ul class="list">
     <li><b>Scripters</b> die snel willen controleren zonder in te loggen, bijvoorbeeld vanuit VS Code.</li>
-    <li><b>Mensen die een AI scripts laten schrijven.</b> Een AI-assistent kan pinglyscript zelf draaien en zijn eigen fouten herstellen voordat hij je het script geeft.</li>
+    <li><b>Mensen die een AI scripts laten schrijven.</b> Een AI-assistent kan Pingly LSL/RLV Script Checker zelf draaien en zijn eigen fouten herstellen voordat hij je het script geeft.</li>
     <li><b>Iedereen die scripts in een map of op GitHub bewaart</b> en elk script elke keer op dezelfde manier wil controleren.</li>
   </ul>
 </section>
@@ -394,7 +394,7 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 </section>
 <section aria-labelledby="nl-dl">
   <h2 id="nl-dl">Download</h2>
-  <p>pinglyscript zit nog niet in een genummerde release, dus neem voorlopig de testbuild van <code>main</code>. Testbuilds zijn niet ondertekend. De SHA-256 van elk bestand staat ernaast op de <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">pagina van de testbuild</a>.</p>
+  <p>Pingly LSL/RLV Script Checker zit nog niet in een genummerde release, dus neem voorlopig de testbuild van <code>main</code>. Testbuilds zijn niet ondertekend. De SHA-256 van elk bestand staat ernaast op de <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">pagina van de testbuild</a>.</p>
   <h3>Windows (64-bit)</h3>
   <p><a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Downloaden voor Windows (zip)</a></p>
   <p>Pak de hele zip uit in een map, bijvoorbeeld <code>C:\PinglyMotion</code>. <code>pinglyscript.exe</code> staat naast <code>PinglyMotion.exe</code> en heeft de bestanden ernaast nodig. Open PowerShell in die map en typ <code>.\pinglyscript.exe --version</code>.</p>
@@ -415,7 +415,7 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
   <h3>In VS Code</h3>
   <p>Kant-en-klare taken tonen elke vondst in het Problems-paneel van VS Code, op de juiste regel: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">instellen in VSCODE.md</a> (Engels).</p>
   <h3>In een Claude-sessie</h3>
-  <p>In een Claude-sessie op het web zijn downloads van de GitHub-releasepagina geblokkeerd. Een klein script haalt pinglyscript op een andere manier op (via de API van GitHub), controleert de SHA-256 en pakt het uit. In een kopie van de PinglyMotion-repository:</p>
+  <p>In een Claude-sessie op het web zijn downloads van de GitHub-releasepagina geblokkeerd. Een klein script haalt Pingly LSL/RLV Script Checker op een andere manier op (via de API van GitHub), controleert de SHA-256 en pakt het uit. In een kopie van de PinglyMotion-repository:</p>
   <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>Het script is <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Met <code>--keep tests/bin</code> bewaart het ook het gedownloade bestand, met versie en datum in de naam, om naar een andere repository te kopiëren.</p>
@@ -450,15 +450,15 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 <p class="draft-note" role="note">このページは英語からAIの助けを借りて翻訳した最初の下書きです。日本語を母語とする人による確認はまだ済んでいません。誤りに気づいたら、<a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">ぜひお知らせください</a>。</p>
 <nav class="site" aria-label="サイト"><ul><li><a href="index.ja.html">ホーム</a></li><li><a href="download.html#ja">ダウンロード</a></li><li><a href="mockup/">モックアップ</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">バグを報告</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">提案</a></li></ul></nav>
 <section aria-labelledby="ja-what">
-  <h2 id="ja-what">pinglyscript：Second Lifeのスクリプトを自分のPCでチェック</h2>
-  <p>pinglyscriptは、ウィンドウのない小さな無料プログラムです。LSLスクリプトを渡すと、Second Lifeに持ち込む前に間違いを教えてくれます。PC上の仮の世界でスクリプトを動かし、期待どおりに動くかを確かめることもできます。</p>
-  <p>PinglyMotionのScript Labのエンジンを、ターミナルで入力するコマンドにしたものです。同じチェックを、ウィンドウなしで行います。</p>
+  <h2 id="ja-what">Pingly LSL/RLV Script Checker：Second Lifeのスクリプトを自分のPCでチェック</h2>
+  <p>Pingly LSL/RLV Script Checkerは、ウィンドウのない小さな無料プログラムです。LSLスクリプトを渡すと、Second Lifeに持ち込む前に間違いを教えてくれます。PC上の仮の世界でスクリプトを動かし、期待どおりに動くかを確かめることもできます。</p>
+  <p>PinglyMotionのScript Labのエンジンを、ターミナルで入力するコマンドにしたものです。同じチェックを、ウィンドウなしで行います。コマンド名は <code>pinglyscript</code> です。</p>
 </section>
 <section aria-labelledby="ja-who">
   <h2 id="ja-who">だれのためのツール？</h2>
   <ul class="list">
     <li><b>スクリプトを書く人</b>：ログインせずにすぐチェックしたいとき。たとえばVS Codeから。</li>
-    <li><b>AIにスクリプトを書かせる人</b>：AIアシスタントが自分でpinglyscriptを実行し、スクリプトを渡す前に自分の間違いを直せます。</li>
+    <li><b>AIにスクリプトを書かせる人</b>：AIアシスタントが自分でPingly LSL/RLV Script Checkerを実行し、スクリプトを渡す前に自分の間違いを直せます。</li>
     <li><b>スクリプトをフォルダーやGitHubで管理している人</b>：毎回すべてのスクリプトを同じ方法でチェックできます。</li>
   </ul>
 </section>
@@ -476,7 +476,7 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 </section>
 <section aria-labelledby="ja-dl">
   <h2 id="ja-dl">ダウンロード</h2>
-  <p>pinglyscriptはまだ番号つきのリリースに入っていないので、今は<code>main</code>のテストビルドを使ってください。テストビルドには署名がありません。各ファイルのSHA-256は<a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">テストビルドのページ</a>でファイルの隣にあります。</p>
+  <p>Pingly LSL/RLV Script Checkerはまだ番号つきのリリースに入っていないので、今は<code>main</code>のテストビルドを使ってください。テストビルドには署名がありません。各ファイルのSHA-256は<a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/latest">テストビルドのページ</a>でファイルの隣にあります。</p>
   <h3>Windows（64ビット）</h3>
   <p><a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Windows用をダウンロード（zip）</a></p>
   <p>zipファイル全体をフォルダーに展開します（たとえば<code>C:\PinglyMotion</code>）。<code>pinglyscript.exe</code>は<code>PinglyMotion.exe</code>の隣にあり、周りのファイルが必要です。そのフォルダーでPowerShellを開き、<code>.\pinglyscript.exe --version</code>と入力します。</p>
@@ -530,7 +530,7 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 </article>
 </main>
 </div>
-<script type="application/json" id="i18n">{"en": {"lang": "en", "title": "PinglyMotion — pinglyscript", "desc": "pinglyscript checks and tries Second Life scripts on your own PC, without a window. Free, for Windows and Linux.", "skip": "Skip to content", "theme": "Theme", "light": "Light", "dark": "Dark"}, "no": {"lang": "nb", "title": "PinglyMotion — pinglyscript", "desc": "pinglyscript sjekker og prøver Second Life-skript på din egen PC, uten vindu. Gratis, for Windows og Linux.", "skip": "Gå til innholdet", "theme": "Tema", "light": "Lys", "dark": "Mørk"}, "de": {"lang": "de", "title": "PinglyMotion — pinglyscript", "desc": "pinglyscript prüft und testet Second-Life-Scripts auf deinem eigenen PC, ohne Fenster. Kostenlos, für Windows und Linux.", "skip": "Zum Inhalt springen", "theme": "Farbschema", "light": "Hell", "dark": "Dunkel"}, "pl": {"lang": "pl", "title": "PinglyMotion — pinglyscript", "desc": "pinglyscript sprawdza i testuje skrypty Second Life na twoim komputerze, bez okna. Za darmo, dla Windows i Linuksa.", "skip": "Przejdź do treści", "theme": "Motyw", "light": "Jasny", "dark": "Ciemny"}, "nl": {"lang": "nl", "title": "PinglyMotion — pinglyscript", "desc": "pinglyscript controleert en test Second Life-scripts op je eigen pc, zonder venster. Gratis, voor Windows en Linux.", "skip": "Naar de inhoud", "theme": "Thema", "light": "Licht", "dark": "Donker"}, "ja": {"lang": "ja", "title": "PinglyMotion — pinglyscript", "desc": "pinglyscriptは、Second Lifeのスクリプトを自分のPCでウィンドウなしでチェックし、試せるツールです。無料、WindowsとLinux用。", "skip": "本文へ移動", "theme": "テーマ", "light": "ライト", "dark": "ダーク"}}</script>
+<script type="application/json" id="i18n">{"en": {"lang": "en", "title": "PinglyMotion — Pingly LSL/RLV Script Checker", "desc": "Pingly LSL/RLV Script Checker checks and tries Second Life scripts on your own PC, without a window. Free, for Windows and Linux.", "skip": "Skip to content", "theme": "Theme", "light": "Light", "dark": "Dark"}, "no": {"lang": "nb", "title": "PinglyMotion — Pingly LSL/RLV Script Checker", "desc": "Pingly LSL/RLV Script Checker sjekker og prøver Second Life-skript på din egen PC, uten vindu. Gratis, for Windows og Linux.", "skip": "Gå til innholdet", "theme": "Tema", "light": "Lys", "dark": "Mørk"}, "de": {"lang": "de", "title": "PinglyMotion — Pingly LSL/RLV Script Checker", "desc": "Pingly LSL/RLV Script Checker prüft und testet Second-Life-Scripts auf deinem eigenen PC, ohne Fenster. Kostenlos, für Windows und Linux.", "skip": "Zum Inhalt springen", "theme": "Farbschema", "light": "Hell", "dark": "Dunkel"}, "pl": {"lang": "pl", "title": "PinglyMotion — Pingly LSL/RLV Script Checker", "desc": "Pingly LSL/RLV Script Checker sprawdza i testuje skrypty Second Life na twoim komputerze, bez okna. Za darmo, dla Windows i Linuksa.", "skip": "Przejdź do treści", "theme": "Motyw", "light": "Jasny", "dark": "Ciemny"}, "nl": {"lang": "nl", "title": "PinglyMotion — Pingly LSL/RLV Script Checker", "desc": "Pingly LSL/RLV Script Checker controleert en test Second Life-scripts op je eigen pc, zonder venster. Gratis, voor Windows en Linux.", "skip": "Naar de inhoud", "theme": "Thema", "light": "Licht", "dark": "Donker"}, "ja": {"lang": "ja", "title": "PinglyMotion — Pingly LSL/RLV Script Checker", "desc": "Pingly LSL/RLV Script Checkerは、Second Lifeのスクリプトを自分のPCでウィンドウなしでチェックし、試せるツールです。無料、WindowsとLinux用。", "skip": "本文へ移動", "theme": "テーマ", "light": "ライト", "dark": "ダーク"}}</script>
 <script src="site.js"></script>
 </body>
 </html>

@@ -54,9 +54,9 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 | [DECISIONS.md](DECISIONS.md) | Decision log with reasons and what was turned down | developer, AI session | reference |
 | [MIGRATION.md](MIGRATION.md) | The move to this repository, and old issue numbers mapped to new ones | developer, AI session | reference |
 | [SCRIPT_LAB.md](SCRIPT_LAB.md) | What the Script Lab (RLV and LSL sandbox) does today, with limits | user, developer, AI client | current guidance |
-| [SCRIPT_CLI.md](SCRIPT_CLI.md) | `pinglyscript`: check and run LSL scripts and RLV lines from the command line, where to get it for Linux and Windows, how to read the answers | user, AI session, AI client | current guidance |
+| [SCRIPT_CLI.md](SCRIPT_CLI.md) | Pingly LSL/RLV Script Checker (`pinglyscript`): check and run LSL scripts and RLV lines from the command line, where to get it for Linux and Windows, how to read the answers | user, AI session, AI client | current guidance |
 | [VSCODE.md](VSCODE.md) | Check and run scripts with `pinglyscript` from VS Code: the tasks and the Problems panel | user, AI session | current guidance |
-| [pinglyscript.html](pinglyscript.html) | Website page that explains `pinglyscript` and where to download it | user | current |
+| [pinglyscript.html](pinglyscript.html) | Website page that explains the Pingly LSL/RLV Script Checker and where to download it | user | current |
 | [LSL_DEFINITION_CHECK.md](LSL_DEFINITION_CHECK.md) | Generated list: which functions and constants of Linden Lab's LSL definitions the sandbox knows | developer, AI session | current (generated) |
 | [LSL_GAP_FUNCTIONS.md](LSL_GAP_FUNCTIONS.md) | Which LSL functions the sandbox runs, which it does not, and why | developer, AI session | current guidance |
 | [SLUA_RULES.md](SLUA_RULES.md) | The rules of the LSL to SLua converter | developer | reference |

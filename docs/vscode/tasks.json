@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "pinglyscript: check this file",
+      "label": "Script Checker: check this file",
       "type": "shell",
       "command": "pinglyscript",
       "args": [
@@ -34,7 +34,7 @@
       }
     },
     {
-      "label": "pinglyscript: check this file (strict, warnings fail too)",
+      "label": "Script Checker: check this file (strict, warnings fail too)",
       "type": "shell",
       "command": "pinglyscript",
       "args": [
@@ -64,7 +64,7 @@
       }
     },
     {
-      "label": "pinglyscript: check RLV lines in this file",
+      "label": "Script Checker: check RLV lines in this file",
       "type": "shell",
       "command": "pinglyscript",
       "args": [
@@ -93,7 +93,7 @@
       }
     },
     {
-      "label": "pinglyscript: run this file with its test (NAME.pinglytest.json)",
+      "label": "Script Checker: run this file with its test (NAME.pinglytest.json)",
       "type": "shell",
       "command": "pinglyscript",
       "args": [
@@ -123,7 +123,7 @@
       }
     },
     {
-      "label": "pinglyscript: run this file without a test file (10 simulated seconds)",
+      "label": "Script Checker: run this file without a test file (10 simulated seconds)",
       "type": "shell",
       "command": "pinglyscript",
       "args": [

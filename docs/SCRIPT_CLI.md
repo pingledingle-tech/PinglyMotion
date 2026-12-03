@@ -1,6 +1,6 @@
-# pinglyscript: check and run Second Life scripts from the command line
+# Pingly LSL/RLV Script Checker: check and run Second Life scripts from the command line
 
-`pinglyscript` is a small program without a window. It checks LSL scripts, runs one script (or a few objects) in the Script Lab sandbox with a test file, checks RLV lines, and runs `.rlvtest` scenarios. It is made for AI tools and scripts: every answer is plain text with file, line, column and a fixed code, or JSON with `--json`.
+Pingly LSL/RLV Script Checker is a small program without a window. The command you type, the file names and the download names are still `pinglyscript` (the name was changed on 3 December 2026; the old command keeps working). It checks LSL scripts, runs one script (or a few objects) in the Script Lab sandbox with a test file, checks RLV lines, and runs `.rlvtest` scenarios. It is made for AI tools and scripts: every answer is plain text with file, line, column and a fixed code, or JSON with `--json`.
 
 It uses the same code as the Script Lab in the program (`src/scriptlab/`): the LSL parser and lint behind `lsl_check` and `lsl_lint`, the interpreter and sandbox behind `lsl_run`, the RLV parser and table, and the `.rlvtest` recipes. There is no second interpreter, so the program, the control commands and this tool give the same answers. Source: `src/cli/pinglyscript.cpp`. Tests: `tests/test_pinglyscript.py` (ctest `pinglyscript`) with the files in `tests/pinglyscript/`.
 
