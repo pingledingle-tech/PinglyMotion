@@ -9,6 +9,8 @@
 
 #include "importoptions.h"
 
+#include "footlock.h"
+
 #include <QCoreApplication>
 #include <QSettings>
 
@@ -17,7 +19,7 @@ namespace ImportOptions
   bool CleanupOptions::operator==(const CleanupOptions& other) const
   {
     return resample==other.resample && startPose==other.startPose && inPlace==other.inPlace &&
-           loopSeam==other.loopSeam && smooth==other.smooth;
+           loopSeam==other.loopSeam && smooth==other.smooth && footLock==other.footLock;
   }
 
   static QString tr(const char* text)
@@ -49,6 +51,10 @@ namespace ImportOptions
        tr("Smooth out the shake"),
        tr("Light smoothing for video capture. Fast small movements get softer."),
        &CleanupOptions::smooth},
+      {QStringLiteral("foot_lock"),
+       tr("Keep the feet on the floor"),
+       tr("A foot that stands on the floor stays put. Stops sliding feet."),
+       &CleanupOptions::footLock},
     };
     return list;
   }
@@ -63,8 +69,13 @@ namespace ImportOptions
     {
       {options.resample,[](const AnimFile::Animation& a){ return MotionCleanup::resample(a); }},
       {options.smooth,[](const AnimFile::Animation& a){ return MotionCleanup::smooth(a); }},
+      {options.footLock,[](const AnimFile::Animation& a)
+        {
+          FootLock::Options lock;
+          lock.limits=FootLock::programLimits();
+          return FootLock::lockFeet(a,lock);
+        }},
       {options.inPlace,[](const AnimFile::Animation& a){ return MotionCleanup::inPlace(a); }},
-      // foot lock goes here
       {options.loopSeam,[](const AnimFile::Animation& a){ return MotionCleanup::blendLoopSeam(a); }},
       {options.startPose,[](const AnimFile::Animation& a){ return MotionCleanup::insertStartPose(a); }},
     };

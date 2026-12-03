@@ -78,8 +78,9 @@ If a joint is matched wrongly, change it in the list in step 4. More about the l
 - **Keep it in one place** (off at first). Takes away the walk forward. The sway of the hips stays.
 - **Make the end match the start** (off at first). Helps a loop run without a jump. The last frames change a little.
 - **Smooth out the shake** (off at first). Light smoothing for video capture. Fast small movements get softer.
+- **Keep the feet on the floor** (off at first). A foot that stands on the floor stays put. Stops sliding feet.
 
-The first two are on because they never change how the movement looks. The other three change the movement, so you choose them yourself. Keeping the feet from sliding is not a choice yet.
+The first two are on because they never change how the movement looks. The other four change the movement, so you choose them yourself. An animation that is already open gets the same foot lock from **Edit > Keep the feet still**; Undo takes it back.
 
 ## Limits
 

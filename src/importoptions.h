@@ -7,11 +7,11 @@
  * labels and tips, and how they are remembered between imports. It has no
  * window, so all of it can be tested.
  *
- * Foot lock (planted feet that do not slide) is built as a function by
- * another job. When it exists, add ONE bool `footLock` to CleanupOptions
- * (default off), one line in apply() between inPlace and blendLoopSeam, one
- * entry in rows(), and its key in load() and save(). The dialog builds its
- * check boxes from rows(), so it needs no other change.
+ * Foot lock (planted feet that do not slide, src/footlock.*, WP-12) is one
+ * of the choices. It runs after smoothing and before "Keep it in one place",
+ * the order of src/footlock.h and of the control command import_motion, with
+ * the joint limits of the program (FootLock::programLimits()). The dialog
+ * builds its check boxes from rows(), so it needs no change of its own.
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -35,9 +35,9 @@ namespace ImportOptions
   // Defaults: resample and start pose ON. Second Life plays 30 frames a
   // second, and it compares every frame with frame 1, so these two never
   // change how the motion looks and make it work in Second Life. The other
-  // three change the motion itself (the walk stays in one place, the end is
-  // bent towards the start, small movements are blurred), so they are OFF
-  // until the user chooses them.
+  // four change the motion itself (the walk stays in one place, the end is
+  // bent towards the start, small movements are blurred, planted feet are
+  // held still), so they are OFF until the user chooses them.
   struct CleanupOptions
   {
     bool resample=true;      // to 30 frames a second
@@ -45,7 +45,7 @@ namespace ImportOptions
     bool inPlace=false;      // remove the forward travel of the hip
     bool loopSeam=false;     // ease the end into the first frame
     bool smooth=false;       // light smoothing against shake
-    // footLock goes here (see the top of this file)
+    bool footLock=false;     // planted feet do not slide (src/footlock.h)
 
     bool operator==(const CleanupOptions& other) const;
     bool operator!=(const CleanupOptions& other) const { return !(*this==other); }
@@ -64,7 +64,7 @@ namespace ImportOptions
   const QList<Row>& rows();
 
   // run the chosen steps on a finished animation in the suggested order:
-  // resample, smooth, in place, loop seam, start pose. With nothing chosen
+  // resample, smooth, foot lock, in place, loop seam, start pose. With nothing chosen
   // the animation is returned unchanged. On the first step that fails the
   // result holds an error that says what to do, never half a result.
   MotionCleanup::Result apply(const AnimFile::Animation& anim,const CleanupOptions& options);

@@ -320,6 +320,8 @@ class PinglyMotionWindow : public QMainWindow
     // UX phase 3b: the copied stretch, mirrored (Edit > Paste mirrored, Ctrl+Shift+V)
     void pasteMirroredFromMenu();
     void pasteClip(bool mirrored);
+    // WP-12: foot lock on the open animation (Edit > Keep the feet still, src/footlockopen.h)
+    void keepFeetStillFromMenu();
 
     void setJointLimits(bool on);
     void setLoop(bool on);
@@ -471,6 +473,23 @@ class PinglyMotionWindow : public QMainWindow
     QHash<const Animation*,int> m_figurePlace;
     int m_announcedFigure=-1;
     void setupFigures();
+    // Layered animations (WP-11, src/pinglymotionwindowlayer.cpp): File > Preview on top of a
+    // dance... and Stop the dance preview. The dance is read into an animation of its own that
+    // is not in the scene and not in the timeline; the 3D view draws the active animation on
+    // top of it (AnimationView::setDanceBase). It stops when that animation goes away.
+    void setupDancePreview();
+    void previewOnDance();
+    // puts the dance in file under the active animation; empty when it worked, else why not
+    QString startDancePreview(const QString& file);
+    // takes the dance away; with say the status line says so
+    void stopDancePreview(bool say);
+    // the two menu items: greyed with the reason when they cannot be used now (charter P6)
+    void updateDanceActions();
+    QAction* m_dancePreviewAction=nullptr;
+    QAction* m_danceStopAction=nullptr;
+    Animation* m_dance=nullptr;
+    QString m_danceName;
+    QMetaObject::Connection m_danceLayerGone;
     void refreshJointPanel();
     // why the sliders cannot be used now ("Stop playing first."), or empty
     QString jointBlockedReason() const;
@@ -661,6 +680,7 @@ class PinglyMotionWindow : public QMainWindow
     void undoRestored(Animation* anim);
     QAction* m_setKeyAction = nullptr;
     QAction* m_pasteMirroredAction = nullptr;
+    QAction* m_keepFeetStillAction = nullptr;
     QAction* m_lightThemeAction = nullptr;
     QAction* m_expertModeAction = nullptr;
     // UX job U2: the view settings in the View menu (src/viewmenuspec.h). Body, Joint groups

@@ -23,6 +23,7 @@
 #include "animfile.h"
 
 class QCheckBox;
+class QLabel;
 class QComboBox;
 class QDoubleSpinBox;
 class QSpinBox;
@@ -38,6 +39,7 @@ namespace AnimExportUi
     double slowFinish=0.3;
     bool loop=false;
     int handPose=1;            // 0 to 13
+    bool layer=false;          // only the joints that move, for on top of a dance (WP-11)
   };
 
   // the playing time of the animation: frame 0 is a reference frame and is not played
@@ -74,10 +76,20 @@ class AnimExportDialog : public QDialog
   Q_OBJECT
 
   public:
-    explicit AnimExportDialog(double seconds,QWidget* parent=nullptr);
+    // movingJoints: the Second Life names of the joints the animation moves
+    // (AnimExport::movingJoints), shown when Only the joints this animation moves is on;
+    // layer: that box starts ticked (a dance plays under the animation)
+    explicit AnimExportDialog(double seconds,QWidget* parent=nullptr,
+                              const QStringList& movingJoints=QStringList(),bool layer=false);
     AnimExportUi::Settings settings() const;
 
   private:
+    // the layer box changed: the note follows it, and a priority under the suggested one goes up
+    void layerChanged(bool on);
+    void updateLayerNote();
+    QStringList m_movingJoints;
+    QCheckBox* layerBox;
+    QLabel* layerNote;
     QSpinBox* priority;
     QSpinBox* fingerPriority;
     QDoubleSpinBox* slowStart;

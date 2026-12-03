@@ -52,6 +52,9 @@ namespace MenuSpec
   inline constexpr const char* undoWait = QT_TRANSLATE_NOOP("MenuSpec", "Finish the change you are making first.");
   inline constexpr Item editSetKey = {"editSetKeyAction", QT_TRANSLATE_NOOP("MenuSpec", "Set key"), "K", ""};
   inline constexpr Item editPasteMirrored = {"editPasteMirroredAction", QT_TRANSLATE_NOOP("MenuSpec", "Paste mirrored"), "Ctrl+Shift+V", ""};
+  // WP-12: foot lock on the open animation (src/footlockopen.h); greyed with openFirst or
+  // setKeyStopPlaying from the state of the window
+  inline constexpr Item editKeepFeetStill = {"editKeepFeetStillAction", QT_TRANSLATE_NOOP("MenuSpec", "Keep the feet still"), "", ""};
 
   // why a control cannot be used right now (design charter P6), not tied to one item
   inline constexpr const char* openFirst = QT_TRANSLATE_NOOP("MenuSpec", "Open an animation first.");
@@ -101,7 +104,7 @@ namespace MenuSpec
 
   inline constexpr const Item* all[] = {
     &fileNew, &fileExport, &fileClose,
-    &editUndo, &editRedo, &editSetKey, &editPasteMirrored,
+    &editUndo, &editRedo, &editSetKey, &editPasteMirrored, &editKeepFeetStill,
     &viewFront, &viewSide, &viewTop, &viewHome,
     &viewScriptLab, &viewLibrary, &viewHidePanels, &viewResetLayout, &viewNextArea,
     &viewLightTheme, &viewExpertMode, &viewTextSize, &viewTextSmaller, &viewTextReset, &viewSetup,
