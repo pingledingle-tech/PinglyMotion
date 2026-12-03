@@ -1,6 +1,6 @@
 Branch: claude/project-thread-wv0glp
-Status: active
-Pull request: pending
+Status: done
+Pull request: #665
 Files:
 - src/scriptlab/lsl/control.*
 - src/scriptlab/lsl/sandbox.*
