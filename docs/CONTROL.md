@@ -100,7 +100,7 @@ Commands that only read still run:
 | `lsl_check`, `lsl_lint` | runs | check script text, change nothing |
 | `get_pose`, `describe_pose` | `503` | `frame` moves the current frame |
 | `screenshot` | `503` | draws the 3D view and may move the frame |
-| `set_pose`, `set_position`, `delete_key`, `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `set_figure`, `set_camera` | `503` | change the animation or the window |
+| `set_pose`, `set_position`, `delete_key`, `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `set_figure`, `set_camera`, `dance_preview` | `503` | change the animation or the window |
 | `new_animation`, `open_file`, `load_reference`, `import_motion`, `load_motion_script`, `save_file`, `export_anim` | `503` | replace, change or write the animation |
 | `rlv_command`, `rlv_reset`, `lsl_run`, `lsl_event`, `lab_watch`, `lab_unwatch`, `lab_replay`, `save_script` | `503` | change the Script Lab state or write a script |
 | any other name | `503` | only what is known to be safe runs |
@@ -122,7 +122,7 @@ Commands: `state`, `joints`, `get_pose`, `set_pose`, `set_position`, `delete_key
 `save_file`, `screenshot`, `set_figure`, `set_camera`, `describe_pose`, `describe_motion`, `describe_body`,
 `joint_positions`, `compare`, `avatar_profile`, `measure_clearance`, `check_balance`, `suggest_hover`,
 `motion_script`, `load_motion_script`, `check_animation`,
-`export_anim`, `find_reference`, `load_reference`, `import_motion`, `rlv_command`, `rlv_state`, `rlv_reset`, `lsl_check`, `lsl_lint`, `lsl_run`,
+`export_anim`, `dance_preview`, `find_reference`, `load_reference`, `import_motion`, `rlv_command`, `rlv_state`, `rlv_reset`, `lsl_check`, `lsl_lint`, `lsl_run`,
 `lab_watch`, `lab_unwatch`, `lab_result`, `lab_replay`, `save_script`. `screenshot` has options for several views, frames and labels (below).
 
 ### Files
@@ -718,6 +718,7 @@ changes the animation. Parameters:
 | `ease_in` | 0.3 | slow start in seconds, 0 to 60 |
 | `ease_out` | 0.3 | slow finish in seconds, 0 to 60 |
 | `hand_pose` | `Relaxed` | one of the 14 names of the export dialog (any case): `Fingers spread`, `Relaxed`, `Pointing`, `Fist`, `Relaxed, left hand only`, `Pointing, left hand only`, `Fist, left hand only`, `Relaxed, right hand only`, `Pointing, right hand only`, `Fist, right hand only`, `Salute, right hand`, `Typing`, `Peace sign, right hand`, `Flat hand, right hand`. It only works on the classic hands of the Second Life body; mesh hands ignore it and follow the finger joints |
+| `layer` | false | true: a layer for on top of a dance (see `dance_preview`): only the joints that move away from frame 1 are written, the hip too only when it moves, so the dance keeps every other joint in Second Life; the priority is then 5 unless `priority` is given. The answer has `layer` |
 
 It runs `check_animation` first. On an error (longer than 60 s, nothing moves, the hip too far away)
 nothing is written: the answer has `ok: false`, the reasons in `error` and the whole check in `check`.
@@ -727,6 +728,26 @@ Otherwise the answer has `file`, `bytes`, `seconds`, the options used (`priority
 `joints_written`, `joints_left_out` (joints that never move; the writer leaves them out, as Second
 Life's own importer does) and `warnings` (the check's warnings, then the writer's, for example keys
 thinned out to stay under Second Life's 250 000 bytes).
+
+### dance_preview
+
+Layered animations (WP-11): `dance_preview` plays a dance (or any animation) under the open animation in
+the 3D view, as Second Life plays two animations together when the open one has the higher priority.
+Every joint the open animation moves away from frame 1 comes from it; every other joint, and the hip
+position when the open animation does not move it, comes from the dance. The dance plays along with the
+open animation's frames and starts again from its first played frame when it is shorter. It is the same
+as File > Preview on top of a dance... in the program.
+
+| Parameter | Meaning |
+|---|---|
+| `path` | the dance: a `.dingle`, `.bvh`, `.avm` or Second Life `.anim` file in the PinglyMotion folder |
+| `off` | `true` stops the preview |
+
+Give exactly one of the two. The dance is not opened, not in the timeline and never changed; the open
+animation is not changed either. The preview stops by itself when the open animation is closed or
+replaced. The answer has `dance` (the file name, or `null` when off), `layer_joints` (the joints the
+open animation moves, the ones it puts on top) and `hip_position` (true when it moves the hip position
+too). Then `screenshot` shows the result, and `export_anim` with `layer: true` writes the layer.
 
 ### screenshot with views, frames and labels
 

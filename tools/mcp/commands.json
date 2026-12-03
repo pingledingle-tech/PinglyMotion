@@ -666,7 +666,7 @@
             ]
         },
         {
-            "description": "Exports the animation as a Second Life .anim file in the PinglyMotion folder (see 'folder' in state), the file the user uploads in Second Life. Runs check_animation first and refuses when it finds an error (Second Life would refuse the file or lose part of it); its warnings come back in the answer. Options as in File > Export for Second Life (.anim): priority, finger_priority (the 30 finger joints; without it they get priority), loop (between the loop points), slow start and finish in seconds, and the hand pose by name (it only works on the classic hands; mesh hands follow the finger joints). joint_priority gives single joints their own priority, by name, before finger_priority and priority. Will not replace an existing file. The answer gives the file, its size, the joints written and left out, and the warnings. Never changes the animation.",
+            "description": "Exports the animation as a Second Life .anim file in the PinglyMotion folder (see 'folder' in state), the file the user uploads in Second Life. Runs check_animation first and refuses when it finds an error (Second Life would refuse the file or lose part of it); its warnings come back in the answer. Options as in File > Export for Second Life (.anim): layer (true: only the joints that move away from frame 1, the hip too only when it moves, for a small motion on top of a dance; see dance_preview; the priority then defaults to 5, above most dances), priority, finger_priority (the 30 finger joints; without it they get priority), loop (between the loop points), slow start and finish in seconds, and the hand pose by name (it only works on the classic hands; mesh hands follow the finger joints). joint_priority gives single joints their own priority, by name, before finger_priority and priority. Will not replace an existing file. The answer gives the file, its size, the joints written and left out, and the warnings. Never changes the animation.",
             "name": "export_anim",
             "parameters": {
                 "ease_in": {
@@ -680,6 +680,10 @@
                 "hand_pose": {
                     "description": "One of the 14 hand pose names, default Relaxed",
                     "type": "string"
+                },
+                "layer": {
+                    "description": "Only the joints that move, for on top of a dance; priority defaults to 5; default false",
+                    "type": "boolean"
                 },
                 "loop": {
                     "description": "Repeat between the loop points, default false",
@@ -696,6 +700,22 @@
             },
             "required": [
                 "path"
+            ]
+        },
+        {
+            "description": "Layered animations: plays a dance (or any animation) under the open animation in the 3D view, as Second Life plays two animations together when the open one has the higher priority. Every joint the open animation moves away from frame 1 comes from it, every other joint from the dance (and the hip position too when the open animation does not move it); the dance plays along with the open animation's frames and starts again from its first frame when it is shorter. So you make a small motion (for example only the hips, a head turn or a wave) on top of a dance without making the dance again, then export it with export_anim and layer true. path: a .dingle, .bvh, .avm or .anim file in the PinglyMotion folder (see 'folder' in state); off true stops the preview. Changes only what the 3D view and screenshot show: the dance is not opened, and the open animation is not changed. The preview stops when the open animation is closed or replaced. The answer: dance (the file name, or null when off), layer_joints (the joints the open animation moves, the ones it would put on top) and hip_position (true when it moves the hip position too).",
+            "name": "dance_preview",
+            "parameters": {
+                "off": {
+                    "description": "true stops the preview",
+                    "type": "boolean"
+                },
+                "path": {
+                    "description": "The dance: a .dingle, .bvh, .avm or .anim file in the PinglyMotion folder",
+                    "type": "string"
+                }
+            },
+            "required": [
             ]
         },
         {
