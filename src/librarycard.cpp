@@ -404,8 +404,6 @@ QJsonObject LibraryCard::make(Animation* animation, const QString& source)
     limits << "CMU motion capture: a key on every frame; free to use with credit, but no formal licence text (UNCERTAIN); floor clips are mostly transitions.";
   else if (source == "mesh2motion")
     limits << "Mesh2Motion (CC0): the figure does not walk away from its spot, and the quality varies.";
-  else if (source == "quaternius")
-    limits << "Quaternius Universal Animation Library (CC0): the figure stays near its spot.";
 
   card["steps"] = QJsonArray::fromStringList(steps);
   card["poses"] = QJsonArray::fromStringList(poseLines);

@@ -65,7 +65,7 @@ Hver side husker sin egen oppsetting av paneler. 3D-visningen er felles. En rekv
 
 Andre deler:
 
-- **Library** inneholder 576 ferdige bevegelser. Du kan starte med en av dem.
+- **Library** inneholder 531 ferdige bevegelser. Du kan starte med en av dem.
 - **Rekvisitter** er enkle former du kan plassere i scenen.
 - Mappen **examples** ved siden av programmet inneholder filer du kan åpne og følge med på sammen med denne veiledningen.
 - **AI Assistant** er en bryter nederst til høyre. Den er av ved hver oppstart.
@@ -122,7 +122,7 @@ Datoene er fra prosjektets dokumenter per 25. november 2026.
 | Lagre som `.dingle`, åpne `.dingle`, `.bvh`, `.avm` | Built | Gamle `.avm`-filer åpnes og lagres som `.dingle`. |
 | Eksport til Second Life (`.anim`) | Built | Eksport, opplasting og avspilling av en testanimasjon er prøvd i Second Life. |
 | Importere `.anim`, BVH fra et annet skjelett, glTF | Built | Fotlås (hindrer at føttene glir) er **not built**. |
-| Bibliotek med 576 bevegelser | Built | Bevegelsene kommer fra åpne kilder. Lisensene vises i panelet. |
+| Bibliotek med 531 bevegelser | Built | Bevegelsene kommer fra åpne kilder. Lisensene vises i panelet. |
 | Rekvisitter (boks, kule, kjegle, ring, mesh-fil) | Built | Enkle former, eller formen til en mesh fra Blender (.glb, .gltf, .obj). En rekvisitt kan ikke gis nytt navn ennå. |
 | To figurer i én scene (Expert-modus) | Built | Bare i Expert-modus. |
 | Ansiktsledd | Partly built | Ansiktsleddene er satt på vent. Fanen Face finnes, men ansiktet er ikke et satsingsområde. |
@@ -559,7 +559,7 @@ En **rekvisitt** (prop) er en enkel 3D-form i scenen. Den står for et objekt. E
 
 ## Kapittel 8: Biblioteket
 
-Biblioteket inneholder 576 ferdige bevegelser. Bruk en som start.
+Biblioteket inneholder 531 ferdige bevegelser. Bruk en som start.
 
 ![Library-panelet: en søkeboks, typer bevegelser, listen over klipp, og en forhåndsvisning med lengde, skjelett, kilde og lisens.](manual/img/library-panel.png)
 

@@ -43,15 +43,15 @@ A clip that is not bundled has `download` instead of `file`: `{"url": ..., "sha2
 
 ## Bundled content (November 2026)
 
-576 clips, about 38 MB (about 15 MB packed in a zip), 11.3 s at most:
+531 clips, about 37 MB (about 15 MB packed in a zip), 11.3 s at most:
 
 - `library/cmu/`: 299 clips from the CMU Graphics Lab Motion Capture Database, converted with `tools/cmu_to_sl.py`.
 - `library/mesh2motion/`: 233 CC0 clips from Mesh2Motion, converted with `glb2sl_bvh`: every animation of the source except `rest-pose.glb`, a single rest pose.
-- `library/quaternius/`: 45 CC0 clips from the Universal Animation Library by Quaternius (free standard tier), converted with `glb2sl_bvh`: every animation except `A_TPose`, the rest pose. Mesh2Motion's clips of the same names are retimed copies of these; both are kept, and the source field tells them apart.
+- Removed on 3 December 2026: 45 Quaternius clips, because Quaternius now uses a licence that does not allow passing on the assets themselves (see `CREDITS.md`). The Mesh2Motion clips that carry Quaternius names stay.
 
-Batches: the first 55 (3.8 MB) have reviewed tags; the second batch (51 clips, about 3.0 MB, 21 November 2026) and the third (470 clips, WP-02 part E, 29 November 2026: the rest of Mesh2Motion, Quaternius, and CMU floor and transition clips, crawling and creeping, and funny clips) have `tags_reviewed: false`. Third-batch CMU trials are cut to their first 10 s (floor, crawling and creeping) or 6 s (funny clips); the cut is in each clip's `origin`. Not bundled: the clips already in `tests/motions/` (they stay there).
+Batches: the first 55 (3.8 MB) have reviewed tags; the second batch (51 clips, about 3.0 MB, 21 November 2026) and the third (470 clips, WP-02 part E, 29 November 2026: the rest of Mesh2Motion and Quaternius, and CMU floor and transition clips, crawling and creeping, and funny clips) have `tags_reviewed: false`. Third-batch CMU trials are cut to their first 10 s (floor, crawling and creeping) or 6 s (funny clips); the cut is in each clip's `origin`. Not bundled: the clips already in `tests/motions/` (they stay there).
 
-Limits: no source has fingers; CMU has no formal licence text (UNCERTAIN, see `docs/REFERENCE_LIBRARY_PLAN.md`); the CMU floor clips are mostly transitions, not poses that can be held; Mesh2Motion and Quaternius clips stay in place unless the name says "moving" (their `-rm` files); the quality of the CC0 game clips varies.
+Limits: no source has fingers; CMU has no formal licence text (UNCERTAIN, see `docs/REFERENCE_LIBRARY_PLAN.md`); the CMU floor clips are mostly transitions, not poses that can be held; Mesh2Motion clips stay in place unless the name says "moving" (their `-rm` files); the quality of the CC0 game clips varies.
 
 ## Text cards (`library/cards.json`, WP-02 task E1)
 
@@ -84,10 +84,10 @@ cd bin && ../build/tests/librarycards/pinglymotion_library_cards ../library
 
 ```
 cmake --build build --target glb2sl_bvh
-python3 tools/build_reference_index.py --cmu <cmu-mocap>/data --m2m <mesh2motion-app>/static/assets/human/animations --quaternius <gltf-universal-animation-library>/glTF/AnimationLibrary_Godot_Standard.gltf --glb2sl build/tests/gltfimport/glb2sl_bvh
+python3 tools/build_reference_index.py --cmu <cmu-mocap>/data --m2m <mesh2motion-app>/static/assets/human/animations --glb2sl build/tests/gltfimport/glb2sl_bvh
 ```
 
-`tools/fetch_reference.py --source mesh2motion --source quaternius` downloads the two CC0 sources; the CMU trials are in the same download (`--source cmu`, large). A clip file that is already in `library/` is kept as it is; `--rebuild` converts every clip again (the converters have changed a little since the first batches, so this changes old clips and their text cards). The lists of the third batch are in `tools/reference_library_more.py`. Source commits are in `tools/build_reference_index.py` and in each source's `origin` field.
+`tools/fetch_reference.py --source mesh2motion` downloads the Mesh2Motion clips (CC0); the CMU trials are in the same download (`--source cmu`, large). A clip file that is already in `library/` is kept as it is; `--rebuild` converts every clip again (the converters have changed a little since the first batches, so this changes old clips and their text cards). The lists of the third batch are in `tools/reference_library_more.py`. Source commits are in `tools/build_reference_index.py` and in each source's `origin` field.
 
 ## The download folder
 
@@ -100,10 +100,8 @@ PinglyMotion-reference/
   cmu/ATTRIBUTION.txt              licence and credit of the source
   cmu/source-docs/...              the source's own readme and licence files
   mesh2motion/<clip>.glb
-  quaternius/AnimationLibrary_Godot_Standard.gltf  (+ .bin next to it)
   sl/cmu/<subject>/<trial>.bvh     converted to the Second Life skeleton (convert_reference.py)
   sl/mesh2motion/<clip>.bvh
-  sl/quaternius/AnimationLibrary_Godot_Standard/<animation>.bvh   one file per animation
   sl/<source>/ATTRIBUTION.txt      copied from the source folder
 ```
 
@@ -118,7 +116,7 @@ PinglyMotion-reference/
 | `tags`, `tags_reviewed` | Tag words (from the bundled `tag_vocabulary`) and `false` until the project owner has reviewed them. Downloaded clips mostly have no tags; the converter tags the Quaternius animations from a fixed table in the tool. |
 | `source`, `licence`, `credit` | Source name, licence text and credit line, copied from `tools/reference_manifest.json`. Never empty. |
 | `format` | `bvh`, `glb` or `gltf`. |
-| `skeleton` | `sl-classic` for clips PinglyMotion can open; otherwise the original skeleton (`cmu-bvh`, `mesh2motion-humanoid`, `quaternius-rigify`), which `find_reference` lists as not loadable. |
+| `skeleton` | `sl-classic` for clips PinglyMotion can open; otherwise the original skeleton (`cmu-bvh`, `mesh2motion-humanoid`), which `find_reference` lists as not loadable. |
 | `path` | The file, relative to the folder; never absolute, never `..`. |
 | `sha256`, `size` | Of that file. `load_reference` refuses a file that does not match, and opens the clip from the same bytes it checked. The download folder is user-writable like the index, so this finds damage, not tampering: downloaded clips are trusted like any file the user opens. |
 | `length_s`, `fps` | Length in seconds (`(frames - 1) / fps`) and frame rate; `null` for originals. |
@@ -132,14 +130,14 @@ The two tools keep out of each other's entries: `fetch_reference.py` replaces on
 ### Converting
 
 ```
-python3 tools/fetch_reference.py --source quaternius          # or cmu, mesh2motion; no --source = all
+python3 tools/fetch_reference.py --source mesh2motion          # or cmu; no --source = all
 cmake --build build --target glb2sl_bvh                        # needed for glTF/GLB sources
 python3 tools/convert_reference.py --glb2sl build/tests/gltfimport/glb2sl_bvh
 ```
 
 - CMU BVH: `tools/cmu_to_sl.py` (in the same process), 30 fps, cut at 60 seconds (`--max-seconds`), the Second Life limit.
-- Mesh2Motion GLB and Quaternius glTF: `glb2sl_bvh` (the program's own glTF reader and retargeting). A `.gltf` is first packed into a GLB with its `.bin` (only a `.bin` in the same folder is read; web addresses, other paths and image files are refused). A file with several animations gives one BVH each; a T-pose animation is left out.
+- Mesh2Motion GLB and other glTF files: `glb2sl_bvh` (the program's own glTF reader and retargeting). A `.gltf` is first packed into a GLB with its `.bin` (only a `.bin` in the same folder is read; web addresses, other paths and image files are refused). A file with several animations gives one BVH each; a T-pose animation is left out.
 - Every result is checked (the 19 classic joints in order, frame 0, frame values, length) before it is listed. A clip that fails is reported and left out; the run goes on and ends with exit code 2.
 - `--source` limits the run to one source, `--limit N` to the first N downloaded files (a quick try).
 
-The full CMU set (2548 trials) takes a while in pure Python; the Quaternius file (45 animations) and the Mesh2Motion clips take seconds. The converted clips are reference material: proportions and rest poses differ from Second Life's, so feet may slide; check a clip in PinglyMotion before building on it.
+The full CMU set (2548 trials) takes a while in pure Python; the Mesh2Motion clips take seconds. The converted clips are reference material: proportions and rest poses differ from Second Life's, so feet may slide; check a clip in PinglyMotion before building on it.

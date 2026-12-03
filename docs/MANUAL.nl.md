@@ -65,7 +65,7 @@ Elke kant onthoudt zijn eigen indeling. De 3D-weergave wordt gedeeld. Een prop (
 
 Andere onderdelen:
 
-- De **Library** bevat 576 kant-en-klare bewegingen. Je kunt met een ervan beginnen.
+- De **Library** bevat 531 kant-en-klare bewegingen. Je kunt met een ervan beginnen.
 - **Props** zijn eenvoudige vormen die je in de scène kunt plaatsen.
 - De map **examples** naast het programma bevat bestanden die je kunt openen en samen met deze handleiding kunt volgen.
 - De **AI Assistant** is een schakelaar rechtsonder. Hij staat bij elke start uit.
@@ -122,7 +122,7 @@ De data komen uit de projectdocumenten van 25 november 2026.
 | Opslaan als `.dingle`, `.dingle`, `.bvh`, `.avm` openen | Built | Oude `.avm`-bestanden gaan open en worden als `.dingle` opgeslagen. |
 | Export voor Second Life (`.anim`) | Built | Export, upload en afspelen van een testanimatie zijn in Second Life geprobeerd. |
 | `.anim` importeren, BVH van een ander skelet, glTF | Built | Voetvergrendeling (voorkomen dat voeten glijden) is **not built**. |
-| Bibliotheek met 576 bewegingen | Built | De bewegingen komen uit open bronnen. Hun licenties staan in het paneel. |
+| Bibliotheek met 531 bewegingen | Built | De bewegingen komen uit open bronnen. Hun licenties staan in het paneel. |
 | Props (doos, bol, kegel, torus, meshbestand) | Built | Eenvoudige vormen, of de vorm van een mesh uit Blender (.glb, .gltf, .obj). Een prop kan nog niet worden hernoemd. |
 | Twee figuren in één scène (Expert-modus) | Built | Alleen in de Expert-modus. |
 | Gezichtsgewrichten | Partly built | De gezichtsgewrichten zijn geparkeerd. Het tabblad Face bestaat, maar het gezicht is geen aandachtspunt. |
@@ -559,7 +559,7 @@ Een **prop** is een eenvoudige 3D-vorm in de scène. Hij staat voor een object. 
 
 ## Hoofdstuk 8: De bibliotheek
 
-De bibliotheek bevat 576 kant-en-klare bewegingen. Gebruik er een als begin.
+De bibliotheek bevat 531 kant-en-klare bewegingen. Gebruik er een als begin.
 
 ![Het paneel Library: een zoekvak, soorten beweging, de lijst met clips en een voorbeeld met lengte, skelet, bron en licentie.](manual/img/library-panel.png)
 

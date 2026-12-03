@@ -3,7 +3,7 @@
 
 - Plain English first. The joke "mare" script is a small optional button, off at start; it uses the same letters and
   readable words as the mare manual (tools/site/build_manual.py) and keeps the plain text for screen readers.
-- The owner-approved content: Made for Second Life, three steps, Script Lab, the optional helpers (576 clips, the Aurora
+- The owner-approved content: Made for Second Life, three steps, Script Lab, the optional helpers (531 clips, the Aurora
   preview as an experiment with our own fork, not approved by the Aurora team, the AI helper local and off at start),
   "Afraid to download? Fair.", a short roadmap, the Pingle story ("a friend", no name), thanks (QAvimator and friends in
   Second Life, no names), "Standards and checks" without certificate claims, and the build status section.
@@ -65,7 +65,7 @@ class FrontPage(unittest.TestCase):
 
     def test_owner_content(self):
         for needle in ("Made for Second Life", "A free tool to make Second Life animations and to try your LSL scripts safely on your own PC",
-                       "Three steps", "Script Lab", "576 ready-made moves", "our own test version (a fork) of the Aurora viewer",
+                       "Three steps", "Script Lab", "531 ready-made moves", "our own test version (a fork) of the Aurora viewer",
                        "It is not an official Aurora feature and has not been approved by the Aurora team",
                        "off every time the program starts", "Afraid to download? Fair.", "Where is this going?",
                        "Who is Pingle?", "A friend", "Made with AI help, checked by Pingle.", "No AI was harmed.",

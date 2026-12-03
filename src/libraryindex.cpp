@@ -15,7 +15,7 @@
 
 namespace
 {
-  // the index is small (about 400 kB for 576 clips); a much larger file is not ours
+  // the index is small (about 400 kB for 531 clips); a much larger file is not ours
   const qint64 MaxIndexBytes = 8 * 1024 * 1024;
 
   QStringList words(const QString& text)
@@ -137,14 +137,13 @@ QString LibraryIndex::fromText(const LibraryClip& clip)
 {
   if (clip.source == QLatin1String("cmu")) return LibrarySpec::tr(LibrarySpec::cmuFrom);
   if (clip.source == QLatin1String("mesh2motion")) return LibrarySpec::tr(LibrarySpec::m2mFrom);
-  if (clip.source == QLatin1String("quaternius")) return LibrarySpec::tr(LibrarySpec::quaterniusFrom);
   return clip.sourceName;
 }
 
 QString LibraryIndex::licenceText(const LibraryClip& clip)
 {
   if (clip.source == QLatin1String("cmu")) return LibrarySpec::tr(LibrarySpec::cmuLicence);
-  if (clip.source == QLatin1String("mesh2motion") || clip.source == QLatin1String("quaternius"))
+  if (clip.source == QLatin1String("mesh2motion"))
     return LibrarySpec::tr(LibrarySpec::m2mLicence);
   return clip.licence;
 }

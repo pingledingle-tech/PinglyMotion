@@ -57,7 +57,7 @@
  "help_eyebrow": "Optional",
  "help_h": "Kleine Helfer, alle optional",
  "help_intro": "Das Programm funktioniert auch ohne sie. Optional heißt optional.",
- "hl1_h": "576 fertige Bewegungen",
+ "hl1_h": "531 fertige Bewegungen",
  "hl1_p": "Nimm eine Bewegung aus der Bibliothek und ändere sie, statt mit einer leeren Pose anzufangen. Woher jeder Clip kommt und welche Lizenz er hat, steht in den Credits.",
  "hl2_h": "Live-Vorschau in Aurora: ein Experiment",
  "hl2_p": "Sieh deine Pose auf deinem eigenen Avatar, ohne hochzuladen. Nur du siehst sie. Das funktioniert mit unserer eigenen Testversion (einem Fork) des Aurora-Viewers. Es ist keine offizielle Aurora-Funktion und wurde nicht vom Aurora-Team genehmigt.",

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Download the reference motion sets for the reference library (issue 19).
 
-Fetches the full CMU BVH set, the Mesh2Motion clips and the Quaternius
-Universal Animation Library (standard) (the CC0 sets of
+Fetches the full CMU BVH set and the Mesh2Motion clips (the sets of
 docs/REFERENCE_LIBRARY_PLAN.md) into a folder on your machine. Nothing is
 stored in the repository. Never fetched: Mixamo, LAFAN1, AMASS, Linden
 animations, Marketplace content (licences do not allow it).
@@ -517,7 +516,7 @@ def compute_hashes(manifest, out, policy=None, token=None):
 # ---------------------------------------------------------------- main
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Download the reference motion sets (CMU BVH, Mesh2Motion, Quaternius).")
+    ap = argparse.ArgumentParser(description="Download the reference motion sets (CMU BVH, Mesh2Motion).")
     ap.add_argument("--dest", default=DEFAULT_DEST, help="target folder (default: %(default)s)")
     ap.add_argument("--manifest", default=DEFAULT_MANIFEST)
     ap.add_argument("--source", action="append", help="only this source id (repeatable)")

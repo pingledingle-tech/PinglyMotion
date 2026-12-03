@@ -65,7 +65,7 @@ Każda strona pamięta własny układ. Widok 3D jest wspólny. Rekwizyt (prosty 
 
 Inne części:
 
-- **Library** zawiera 576 gotowych ruchów. Możesz zacząć od jednego z nich.
+- **Library** zawiera 531 gotowych ruchów. Możesz zacząć od jednego z nich.
 - **Rekwizyty** to proste kształty, które możesz umieścić w scenie.
 - Folder **examples** obok programu zawiera pliki, które możesz otworzyć i śledzić razem z tym podręcznikiem.
 - **AI Assistant** to przełącznik w prawym dolnym rogu. Przy każdym uruchomieniu jest wyłączony.
@@ -122,7 +122,7 @@ Daty pochodzą z dokumentów projektu z 25 listopada 2026.
 | Zapis jako `.dingle`, otwieranie `.dingle`, `.bvh`, `.avm` | Built | Stare pliki `.avm` się otwierają i są zapisywane jako `.dingle`. |
 | Eksport dla Second Life (`.anim`) | Built | Eksport, wgranie i odtwarzanie animacji testowej wypróbowano w Second Life. |
 | Import `.anim`, BVH z innego szkieletu, glTF | Built | Blokada stóp (żeby stopy się nie ślizgały) jest **not built**. |
-| Biblioteka 576 ruchów | Built | Ruchy pochodzą z otwartych źródeł. Ich licencje są pokazane w panelu. |
+| Biblioteka 531 ruchów | Built | Ruchy pochodzą z otwartych źródeł. Ich licencje są pokazane w panelu. |
 | Rekwizyty (pudełko, kula, stożek, torus, plik mesh) | Built | Proste kształty albo kształt mesha z Blendera (.glb, .gltf, .obj). Rekwizytu nie można jeszcze przemianować. |
 | Dwie postacie w jednej scenie (tryb Expert) | Built | Tylko w trybie Expert. |
 | Stawy twarzy | Partly built | Stawy twarzy są odłożone. Karta Face istnieje, ale twarz nie jest priorytetem. |
@@ -559,7 +559,7 @@ Przy włączonym **Click and bend** (B) kliknięcie postaci wybiera staw, a prze
 
 ## Rozdział 8: Biblioteka
 
-Biblioteka zawiera 576 gotowych ruchów. Użyj jednego jako początku.
+Biblioteka zawiera 531 gotowych ruchów. Użyj jednego jako początku.
 
 ![Panel Library: pole wyszukiwania, rodzaje ruchów, lista klipów i podgląd z długością, szkieletem, źródłem i licencją.](manual/img/library-panel.png)
 

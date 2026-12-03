@@ -56,7 +56,7 @@
  "help_eyebrow": "Optional",
  "help_h": "Small helpers, all optional",
  "help_intro": "The program works fine without any of them. Optional means optional.",
- "hl1_h": "576 ready-made moves",
+ "hl1_h": "531 ready-made moves",
  "hl1_p": "Pick a move from the library and change it, instead of starting from a blank pose. Where each clip comes from, and its licence, is listed in the credits.",
  "hl2_h": "Live preview in Aurora: an experiment",
  "hl2_p": "See your pose on your own avatar without uploading. Only you see it. It works with our own test version (a fork) of the Aurora viewer. It is not an official Aurora feature and has not been approved by the Aurora team.",
