@@ -40,7 +40,8 @@ Files:
 - tools/make_example_meshes.py
 - docs/TEACHING.md
 - docs/work/claude-project-thread-gjztej.md
-- docs/MANUAL.md
+- docs/MANUAL*.md
+- docs/manual*.html
 - docs/DINGLE_FORMAT.md
 - docs/SCRIPT_LAB.md
 - docs/BLENDER.md
