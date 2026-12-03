@@ -92,6 +92,18 @@ class Fixtures(unittest.TestCase):
         self.assertIn("WP-02", problems[1])
 
 
+class WithApp(unittest.TestCase):
+    def test_program_change_without_overview_warns(self):
+        self.assertEqual(len(check_docs.check_with_app(["src/main.cpp", "tests/x.cpp"])), 1)
+
+    def test_program_change_with_package_is_fine(self):
+        self.assertEqual(check_docs.check_with_app(["src/main.cpp", "docs/packages/WP-02-x.md"]), [])
+        self.assertEqual(check_docs.check_with_app(["library/index.json", "docs/STATUS.md"]), [])
+
+    def test_text_only_change_is_fine(self):
+        self.assertEqual(check_docs.check_with_app(["docs/DEV.md"]), [])
+
+
 class RealRepository(unittest.TestCase):
     def test_the_overview_documents_match_the_facts(self):
         self.assertEqual(check_docs.all_problems(), [])

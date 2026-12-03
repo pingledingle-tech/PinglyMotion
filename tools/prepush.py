@@ -34,6 +34,7 @@ def checks(base, head):
         ("tests that share a user file have their lock", [PY, "tools/check_test_locks.py"], True),
         # a warning in the Work board workflow as well: two jobs on the same file is something to look at
         ("work board: no overlapping job (warning only)", [PY, "tools/work.py", "check", "--mine"], False),
+        ("overviews change with the program (warning only)", [PY, "tools/site/check_docs.py", "--with-app", base, head], False),
         ("CI path filter", [PY, "tests/test_ci_changes.py"], True),
         ("auto-merge rules", [PY, "tests/test_ci_auto_merge.py"], True),
         ("Claude Desktop extension (.mcpb)", [PY, "tests/test_mcpb.py"], True),
