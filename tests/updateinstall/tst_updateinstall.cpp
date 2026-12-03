@@ -95,6 +95,8 @@ namespace
       QMap<QByteArray, QByteArray> files;
       // a body longer than its file, to test the size limit
       QByteArray extra;
+      // every request as it arrived
+      QList<QByteArray> requests;
 
       TinyServer() { listen(QHostAddress::LocalHost); }
       QString base() const { return QString("http://127.0.0.1:%1").arg(serverPort()); }
@@ -107,6 +109,7 @@ namespace
         connect(socket, &QTcpSocket::readyRead, socket, [this, socket]()
         {
           const QByteArray request = socket->readAll();
+          requests << request;
           const QByteArray path = request.split(' ').value(1).mid(1);
           QByteArray answer;
           if (files.contains(path))
@@ -387,6 +390,13 @@ void UpdateInstallTest::downloadCheckAndInstall()
   QVERIFY(ready.wait(10000) || !failed.isEmpty());
   QVERIFY2(failed.isEmpty(), failed.isEmpty() ? "" : qPrintable(failed.first().first().toString()));
   QCOMPARE(ready.first().first().toString(), QString("0.9.0"));
+  // the downloads do not tell the language of the computer: "*" (any language) for everyone
+  QVERIFY(!server.requests.isEmpty());
+  for (const QByteArray& request : server.requests)
+  {
+    const QByteArray lower = request.toLower();
+    QVERIFY2(lower.contains("\r\naccept-language: *\r\n"), request.constData());
+  }
   // nothing is replaced before the program closes
   QCOMPARE(readFile(dir.filePath("PinglyMotion.AppImage")), QByteArray("old program"));
   QCOMPARE(readFile(dir.filePath("cache/PinglyMotion-new.AppImage")), NEW_PROGRAM);

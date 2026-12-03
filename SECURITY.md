@@ -48,7 +48,9 @@ In scope:
 - the live link to the Aurora viewer, including its mutual authentication
 - the optional Kimodo text-to-motion helper in `tools/kimodo/` (its README
   says which versions are pinned and how)
-- the update check (it only reads the newest release from GitHub)
+- the update check and the signed update: the program reads the newest
+  releases from GitHub, and only after you press "Update now" downloads one
+  and checks its Ed25519 signature, size and SHA-256 before it replaces anything
 - the GitHub Actions workflows, the combined test build script and the
   release packages
 
@@ -72,12 +74,18 @@ workflow from a given commit.
 On Windows, `Get-FileHash PinglyMotion-vX.Y.Z-windows.zip` shows the SHA-256
 to compare with the one in `SHA256SUMS`.
 
+Releases made with the signing key (from 0.3.0-beta.3) also have
+`update-manifest.txt` and its Ed25519 signature `update-manifest.txt.sig`. The
+program checks these by itself before it installs an update; how they are made
+is in [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md).
+
 ## What is proven
 
 [docs/SECURITY_PRIVACY.md](docs/SECURITY_PRIVACY.md) says in plain words what the program sends
 over the internet, what a connected AI can see and do, and how it is protected.
-Each claim is marked tested (with the test's name) or not tested, and the page
-lists the honest limits.
+Each claim is marked tested (with the test's name), tested by a source check
+(a test that reads the code without starting the program, with its name) or not
+tested, and the page lists the honest limits.
 
 ## Known issues
 

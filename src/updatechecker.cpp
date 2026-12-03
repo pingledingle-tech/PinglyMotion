@@ -175,6 +175,8 @@ void UpdateChecker::checkUpdates()
   request.setHeader(QNetworkRequest::UserAgentHeader,
                     ReleaseInfo::userAgent(Constants::versionNumberString()));
   request.setRawHeader("Accept", "application/vnd.github+json");
+  // Qt would otherwise add the language of the computer; "*" (any language) is the same for everyone
+  request.setRawHeader("Accept-Language", "*");
   QNetworkReply* reply = m_networkAccessManager->get(request);
   // the release information is a few KB; a far larger answer is stopped (issue 252)
   connect(reply, &QNetworkReply::downloadProgress, reply, [reply](qint64 received, qint64)

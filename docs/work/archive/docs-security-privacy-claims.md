@@ -1,5 +1,5 @@
 Branch: docs/security-privacy-claims
-Status: active
+Status: done
 Pull request: #625
 Files:
 - docs/SECURITY_PRIVACY.md
