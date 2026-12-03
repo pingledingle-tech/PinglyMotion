@@ -1,4 +1,4 @@
-# Beta Test Checklist (`v0.3.0-beta.2` / Next Build)
+# Beta Test Checklist (`v0.3.0-beta.3` / Next Build)
 
 Short, disposable checklist for features that need human eyes in the Windows build. Archive this file under `docs/testing/archive/` when a beta cycle is completed.
 

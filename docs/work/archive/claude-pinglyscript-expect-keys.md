@@ -1,6 +1,6 @@
 Branch: claude/pinglyscript-expect-keys
 Status: done
-Pull request: pending
+Pull request: #632
 Files:
 - src/cli/pinglyscript.cpp
 - tests/test_pinglyscript.py

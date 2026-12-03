@@ -27,7 +27,7 @@ WEBSITE_342 = [
 
 class Classify(unittest.TestCase):
     def test_docs_only_skips_everything(self):
-        self.assertEqual(c.classify(["README.md", "docs/DEV.md", "docs/ROADMAP.md", "LICENSE"]),
+        self.assertEqual(c.classify(["docs/DECISIONS.md", "docs/DEV.md", "docs/DESIGN_CHARTER.md", "LICENSE"]),
                          {"code": False, "analyze": False, "site": False,
                           "python": False, "actions": False})
 
@@ -50,7 +50,7 @@ class Classify(unittest.TestCase):
         self.assertTrue(c.classify([".github/workflows/build.yml"])["code"])
 
     def test_mixed_source_and_docs_runs_the_full_build(self):
-        self.assertTrue(c.classify(["src/x.cpp", "docs/DEV.md", "README.md"])["code"])
+        self.assertTrue(c.classify(["src/x.cpp", "docs/DEV.md", "docs/DECISIONS.md"])["code"])
 
     def test_site_page_tests_are_website(self):
         for path in ["tests/test_site_mockup_link.py", "tests/test_site_download.py"]:
@@ -234,12 +234,21 @@ class TestReadFiles(unittest.TestCase):
 
     def test_prose_no_test_reads_stays_text_only(self):
         read = files_read_by_tests()
-        for rel in ["docs/DEV.md", "docs/ROADMAP.md", "docs/DESIGN_CHARTER.md", "docs/work/job-x.md",
-                    "docs/work/archive/job-y.md", "docs/DECISIONS.md", "docs/PRODUCT.md"]:
+        for rel in ["docs/DEV.md", "docs/DESIGN_CHARTER.md", "docs/DECISIONS.md", "docs/work/job-x.md",
+                    "docs/work/archive/job-y.md"]:
             self.assertNotIn(rel, read, rel)
             self.assertEqual(c.kind(rel), "text", rel)
             self.assertEqual(c.classify([rel]), {"code": False, "analyze": False, "site": False,
                                                  "python": False, "actions": False})
+
+    def test_the_overview_texts_run_the_docs_check(self):
+        # tools/site/check_docs.py reads these, so a change runs the website job (not the builds)
+        for rel in ["README.md", "docs/STATUS.md", "docs/ROADMAP.md", "docs/PRODUCT.md", "docs/IDEAS.md",
+                    "docs/packages/WP-01-x.md", "docs/packages/PARKED.md",
+                    "docs/testing/next-beta.md"]:
+            self.assertEqual(c.kind(rel), "website" if rel != "docs/README.md" else "program", rel)
+            self.assertTrue(c.classify([rel])["site"], rel)
+            self.assertFalse(c.classify([rel])["code"], rel)
 
     def test_pages_workflow_runs_the_website_job(self):
         self.assertEqual(c.kind(".github/workflows/pages.yml"), "website")
@@ -311,7 +320,7 @@ class CodeQLLanguages(unittest.TestCase):
         self.assertFalse(out["actions"])
 
     def test_text_only_runs_neither(self):
-        out = c.classify(["docs/DEV.md", "README.md"])
+        out = c.classify(["docs/DEV.md", "docs/DECISIONS.md"])
         self.assertFalse(out["python"])
         self.assertFalse(out["actions"])
 

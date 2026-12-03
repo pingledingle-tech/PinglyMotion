@@ -195,6 +195,14 @@ class ArchiveTests(unittest.TestCase):
         j.source = "local " + work.job_file_name(branch)
         return j
 
+    def test_archive_name_keeps_old_files(self):
+        import tempfile
+        jobs = [self.named("a/taken", "#7"), self.named("a/free", "#8")]
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "a-taken.md"), "w").close()
+            self.assertEqual(work.archive_name("a-taken.md", d, jobs), "a-taken-pr7.md")
+            self.assertEqual(work.archive_name("a-free.md", d, jobs), "a-free.md")
+
     def test_archive_plan(self):
         jobs = [self.named("a/merged", "#1"), self.named("a/open", "#2"), self.named("a/closed", "#3"),
                 self.named("a/pending", "pending"), self.named("a/unknown", "#99"),

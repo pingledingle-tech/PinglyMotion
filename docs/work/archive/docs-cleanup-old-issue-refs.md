@@ -1,6 +1,6 @@
 Branch: docs/cleanup-old-issue-refs
 Status: done
-Pull request: pending
+Pull request: #534
 Files:
 - .github/workflows/work-board.yml
 - docs/DEV.md

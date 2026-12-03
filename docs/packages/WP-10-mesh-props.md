@@ -1,9 +1,9 @@
 ID: WP-10
 Title: Simple Blender Meshes as Props (in the program and in Script Lab)
-Status: running
+Status: done
 Owner-approved: yes
 Priority: 10
-Reason: The project owner asked on 2 Dec 2026 whether meshes can come in and answered «Begge» (both: into the program and into the Script Lab sandbox); on 3 Dec 2026 11:22 Oslo the owner approved parts A1 and B1 («Kjør A1 og B1, rene enkle blender mesh som kan legges inn»). Meshes that bend with the skeleton (A2) and scripts that see a prim as a mesh (B2) are not approved.
+Reason: The project owner asked on 2 Dec 2026 whether meshes can come in and answered «Begge» (both: into the program and into the Script Lab sandbox); on 3 Dec 2026 11:22 Oslo the owner approved parts A1 and B1 («Kjør A1 og B1, rene enkle blender mesh som kan legges inn»). A1 and B1 are merged. Meshes that bend with the skeleton (A2) and scripts that see a prim as a mesh (B2) are not approved and are not started.
 
 ## Tasks
 

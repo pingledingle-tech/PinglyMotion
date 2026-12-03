@@ -442,6 +442,20 @@ def archive_plan(jobs, states):
     return moves, skipped
 
 
+def archive_name(name, archive_dir, jobs):
+    """The file name to use in the archive: the same name, or with the pull request number added when
+    a job from an earlier round already used that name (branch names such as claude/project-thread-x
+    come back)."""
+    if not os.path.exists(os.path.join(archive_dir, name)):
+        return name
+    stem, ext = os.path.splitext(name)
+    number = None
+    for job in jobs:
+        if job.source.split(" ", 1)[-1] == name:
+            number = pr_number(job.pull_request)
+    return "%s-pr%s%s" % (stem, number if number is not None else "x", ext)
+
+
 def cmd_archive(dry_run):
     jobs = local_jobs()
     done = [j for j in jobs if j.status == "done"]
@@ -475,8 +489,9 @@ def cmd_archive(dry_run):
         if dry_run:
             print("would move %s/%s to %s/" % (WORK_DIR, name, ARCHIVE_DIR))
         else:
-            git("mv", "%s/%s" % (WORK_DIR, name), "%s/%s" % (ARCHIVE_DIR, name))
-            print("moved %s/%s to %s/" % (WORK_DIR, name, ARCHIVE_DIR))
+            target = archive_name(name, ARCHIVE_DIR, jobs)
+            git("mv", "%s/%s" % (WORK_DIR, name), "%s/%s" % (ARCHIVE_DIR, target))
+            print("moved %s/%s to %s/%s" % (WORK_DIR, name, ARCHIVE_DIR, target))
     if not moves:
         print("Nothing to archive.")
     return 0
@@ -857,7 +872,7 @@ def render_status(packages, open_pulls=None, open_tests=0):
             lines.append("- **#%s** (%s) — %s (`%s`)" % (
                 pr.get("number", "?"), kind, pr.get("title", ""), (pr.get("head") or {}).get("ref", "?")))
     elif open_pulls is None:
-        lines.append("- *(offline render — run without `--no-remote` to include open PRs)*")
+        lines.append("- *Not listed in this file, because the list would be out of date at once. The live list is `gh pr list`; running work is the open pull requests.*")
     else:
         lines.append("- None running right now.")
     lines += [
@@ -889,7 +904,9 @@ def cmd_render_status(write, no_remote):
     packages = load_packages()
     open_tests = count_open_tests()
     open_pulls = None
-    if not no_remote:
+    # The file in the repository never lists open pull requests: the list would be out of date as
+    # soon as the next pull request merges. `gh pr list` is the live list.
+    if not no_remote and not write:
         try:
             slug = repo_slug()
             open_pulls = gh_lines("repos/%s/pulls?state=open&per_page=100" % slug,

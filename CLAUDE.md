@@ -8,7 +8,7 @@ Technical commands and build tricks live in `docs/DEV.md`. Design authority live
 
 - **Running now:** open pull requests on GitHub (`gh pr list`) and their latest comments.
 - **Work packages (replaces issue #74):** `docs/packages/WP-*.md` (scope, owner approval, and checklist) and `docs/packages/PARKED.md`.
-- **1-page overview:** `docs/STATUS.md` — generated from `docs/packages/` and open PRs via `python3 tools/work.py render-status --write`. Never edit `docs/STATUS.md` by hand.
+- **1-page overview:** `docs/STATUS.md` — generated from `docs/packages/` via `python3 tools/work.py render-status --write` (open PRs are not in the file; use `gh pr list`). Never edit `docs/STATUS.md` by hand; `python3 tools/site/check_docs.py` fails when it, the clip counts in README/PRODUCT or the document index in `docs/README.md` have drifted.
 - **Owner beta testing (replaces issue #47):** `docs/testing/next-beta.md` holds the short repo-side checklist for the current beta cycle (archived under `docs/testing/archive/` after testing). All owner tests are optional and block nothing. Sessions with access to the owner's private interactive test page keep it in sync with `docs/testing/next-beta.md` for ticking and notes.
 - **Done:** the final report comment on each merged pull request and checked `[x]` items in `docs/packages/`.
 

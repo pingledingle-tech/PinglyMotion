@@ -156,12 +156,12 @@ class Decide(unittest.TestCase):
         runs = all_green()
         for name in ("linux", "windows", "asan-ubsan"):
             runs = replace(runs, name, conclusion="skipped")
-        self.assertEqual(decide(runs=runs, files=["docs/ROADMAP.md", "README.md"]), "merge")
+        self.assertEqual(decide(runs=runs, files=["docs/DEV.md", "docs/DECISIONS.md"]), "merge")
 
     def test_skipped_analyze_with_non_text_change_does_not_merge(self):
         runs = replace(all_green(), "analyze", conclusion="skipped")
         self.assertEqual(decide(runs=runs, files=["tools/work.py"]), "skip")
-        self.assertEqual(decide(runs=runs, files=["docs/ROADMAP.md"]), "merge")
+        self.assertEqual(decide(runs=runs, files=["docs/DEV.md"]), "merge")
 
     def test_skipped_website_with_website_change_does_not_merge(self):
         runs = all_green()

@@ -1,6 +1,6 @@
 Branch: claude/pinglyscript-linux
 Status: done
-Pull request: pending
+Pull request: #639
 Files:
 - tools/ci/package_pinglyscript_linux.sh
 - .github/workflows/build.yml

@@ -1,6 +1,6 @@
 Branch: claude/project-thread-v3ksmc
 Status: done
-Pull request: pending
+Pull request: #637
 Files:
 - src/scriptlab/lsl/**
 - src/CMakeLists.txt
