@@ -1,0 +1,28 @@
+{
+  "seconds": 2,
+  "objects": [
+    {"name": "Kokua tester", "file": "kokua_folders.lsl", "attached": 6}
+  ],
+  "rlv_folders": {
+    "folders": [
+      {"name": "PinglyTest", "folders": [
+        {"name": "Sub", "items": [{"name": "ting", "point": "right hand"}]}
+      ]}
+    ]
+  },
+  "expect": [
+    {"said": "1 getinv -> [PinglyTest]", "exact": true},
+    {"said": "2 getinv:PinglyTest -> [Sub]", "exact": true},
+    {"said": "3 getinvworn -> [|01,PinglyTest|01]", "exact": true},
+    {"said": "4 getinvworn:PinglyTest -> [|01,Sub|10]", "exact": true},
+    {"said": "5 findfolder:PinglyTest -> [PinglyTest]", "exact": true},
+    {"said": "6 findfolder:Sub -> [PinglyTest/Sub]", "exact": true},
+    {"said": "7 getpath -> []", "exact": true},
+    {"said": "9 getinvworn:PinglyTest -> [|01,Sub|10]", "exact": true},
+    {"said": "11 getinvworn -> [|03,PinglyTest|03]", "exact": true},
+    {"said": "12 getinvworn:PinglyTest -> [|03,Sub|30]", "exact": true},
+    {"said": "14 getinvworn:PinglyTest -> [|01,Sub|10]", "exact": true},
+    {"said": "done", "exact": true},
+    {"no_errors": true}
+  ]
+}

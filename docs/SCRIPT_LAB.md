@@ -433,7 +433,7 @@ A deliberately small slice, not a physics engine: one more `inputs` type and two
 - An avatar of `avatars` can be offline (`online: false`) or log in and out at a simulated time (`login`, `logout`). An offline avatar is not in the region (not in `llGetAgentList`, the sensors, `llGetAgentInfo`, `llKey2Name`), but `llRequestAgentData` still answers it with `DATA_ONLINE` `"0"`. An offline owner is not asked for permissions.
 - `lsl_run` takes `replies`: `{rlv, dataserver}`, each one answer `{result, delay}` for every reply or a list in call order; `result` `ok` or `none` (the reply never comes). So a script's timeout for an RLV viewer that answers `@versionnew` slowly or not at all, or for a lost notecard line, can be tried.
 - A force command that is accepted but not carried out (result `retained`) says so in the panel's log line: "force command @detach:hat=force was accepted but is not carried out in the Script Lab sandbox". Nothing is said to the script, as with a real RLV viewer.
-- `lab_watch` (also with `linkset: true`) takes `avatars`, `transfers`, `order`, `seed`, `permissions`, `replies` and, since job 23, `relay`.
+- `lab_watch` (also with `linkset: true`) takes `avatars`, `transfers`, `order`, `seed`, `permissions`, `replies`, since job 23 `relay` and, since the Kokua findings, `rlv_folders`.
 - Details: [CONTROL.md](CONTROL.md), "Answers that are slow, refused or lost". Tests: `tests/tst_lslanswers.cpp`, the log lines in `tests/scriptlabplayer/tst_scriptlabplayer.cpp`, the `lab_watch` options in `tests/tst_control.cpp` and `tests/tst_labfolder.cpp`.
 
 ## What exists now (second gap list, step 4): money, web server and mail stubs
@@ -804,7 +804,7 @@ run the test and fix the table where it fails.
 
 - The mode is RLVa at start. In RLVa mode an `RLV only` behaviour (`camdrawmin`, `camdrawmax`, `camdrawalphamin`,
   `camdrawalphamax`, `camdrawcolor`, `defaultwear`, `denypermission`, `versionnumbl`, `getblacklist`, `getcam_zoommin`,
-  `setrot`) answers as unknown, like any name the table does not have (it is also left out of `getcommand` there).
+  `getcam_zoommax`, `getcam_zoom`, `setrot`) answers as unknown, like any name the table does not have (it is also left out of `getcommand` there).
   Plain RLV mode (the Kokua check) works the other way round: an `RLVa only` behaviour answers as unknown and an
   RLVa-only parameter type answers "does not take". `rlv_state` lists `rlva_only`; the `RLV only` names are the ones
   in `behaviours` of plain mode that are missing in RLVa mode. Switching the mode removes every restriction and
@@ -850,9 +850,10 @@ run the test and fix the table where it fails.
   negative number, a decimal or text as channel are refused. A full `@clear` removes the notification too, so it hears
   nothing about the rest. In the sandbox a notification only tells about changes made by the object that holds it (a
   limit of the sandbox: answers go to the object that ran the line). One line makes at most 256 answers.
-- Outfits and attachments (marked `RLV` unless stated). The sandbox has no avatar and no inventory, so a `=force`
-  command is accepted and answered `retained` (it is not carried out and nothing is held): `detachme`, `remattach`,
-  `remoutfit`, the shared-folder commands `attach`, `attachover`, `attachoverorreplace`, `attachall`, `attachallover`,
+- Outfits and attachments (marked `RLV` unless stated). `remattach` and `remoutfit` by force are accepted and
+  answered `retained` (not carried out, nothing held). Since the Kokua findings (below) `detachme` and the shared-folder
+  commands are carried out on the #RLV folder of the run when it has one (`rlv_folders`), and stay `retained` with the
+  reason when it has none: the shared-folder commands `attach`, `attachover`, `attachoverorreplace`, `attachall`, `attachallover`,
   `attachalloverorreplace`, `detachall`, and the "this" family `attachthis`, `attachthisover`,
   `attachthisoverorreplace`, `attachallthis`, `attachallthisover`, `attachallthisoverorreplace`, `detachthis`,
   `detachallthis`. Restrictions (with an option they are an exception or a limited form and block nothing):
@@ -899,9 +900,9 @@ run the test and fix the table where it fails.
   `RLVa only`). `camdraw*`, `setsphere`, `setoverlay` and `setoverlay_touch` are held as restrictions (`n`/`y`); the
   `setsphere_<name>` values, `setoverlay_alpha`, `_texture`, `_tint` and `_tween` take only `=force`, as in RLVa
   (retained, the value is recorded). They block nothing; the real view never changes.
-- Three more questions (`RLV only`): `versionnumbl` answers `3040300,` (the version number, a comma, then the
-  blacklist, which is empty), `getblacklist` answers empty, and `getcam_zoommin` always answers `1` (the sandbox has
-  no camera).
+- More questions (`RLV only`): `versionnumbl` answers the version number alone (no comma: the blacklist is empty,
+  as Kokua answered), `getblacklist` answers empty, and the zoom questions follow the held limits (below, "Kokua
+  findings").
 - Effects outside the sandbox (camera, sky and water, debug settings, view modes) are only recorded as state and
   shown in the log ("recorded only"); the real program never changes, except the camera limits the user lets limit
   the 3D view with the "Show camera limits in 3D view" box (above, "Camera limits in the 3D view") and the sky and
@@ -1160,6 +1161,51 @@ Built 26 November 2026 (the quality plan, approved by the project owner on 26 No
 - **The runner** `pinglymotion_rlvtest [folder or files ...]` (built with the tests; the default folder is `scenarios`) runs every `*.rlvtest` file of a folder in name order and prints `PASS <name> (<n> expectations)` or `FAIL <name>` with one line for each broken expect. Exit code 0 when all pass, 1 when any fails, cannot be read, does not run, has no `expect` line, or when no file was found. A scenario runs against the folder next to it with the same name (`scenarios/cuffs_lock.rlvtest` and `scenarios/cuffs_lock/`, read as the folder model), otherwise against an object with one part, `Root`, and a script that does nothing (enough for files that only send RLV lines and expect). The `rlvscenarios` test runs it on `scenarios/` in CI. What it checks is a sandbox result, never a Second Life result.
 - **The command-line tool** `pinglyscript scenario <folder or files>` runs the same files with the same code and also checks single scripts, runs one script with a JSON test file and checks RLV lines, all without a window ([SCRIPT_CLI.md](SCRIPT_CLI.md)).
 - **Not built:** recording a typed llTextBox answer from the panel's own menu or the Send input buttons (they talk to the world of `lsl_run`, not the watched folder), held touches and prim places in the facts. The player that steps through the replay is built (job B3, "The player" below). Nothing here was tested in Second Life.
+
+### Kokua findings in the sandbox (3 December 2026)
+
+The project owner ran RLV test scripts in Kokua 26.4.0 (RLV 2.9.35.0) on 3 December 2026 and approved putting every
+finding into the sandbox the same evening («Ja, alt skal inn, og det skal inn i beta», 19:50). The code is in
+`src/scriptlab/rlvstate.*` and `src/scriptlab/rlvbehaviours.*`, so Script Lab and `pinglyscript` give the same answers.
+The answers Kokua gave are fixtures: `reference/rlv/kokua_2026-12-03.rlvref` (recorded, `mode rlv`), the tests
+`kokua*` and `folder*` in `tests/tst_rlvstate.cpp`, and `tests/pinglyscript/kokua_folders.json`.
+
+- **Plain RLV mode answers as Kokua.** `@versionnum` and `@versionnumbl` answer `2093500` (no comma when nothing is
+  blacklisted); `@version` answers `RestrainedLife viewer v2.09.35.00 (26.4.0)` and `@versionnew` the same with
+  `RestrainedLove`. `rlv_state` gives `rlv_version` `2.9.35.0` in this mode. RLVa mode keeps `3.4.3`.
+- **Zoom.** `@getcam_zoommax` answers the smallest `camzoommax` held, `@getcam_zoommin` the largest `camzoommin`, written
+  with six decimals (`2.000000`, `0.500000`); without a limit `1000000.000000` and `-1000000.000000`, as unrestricted
+  Kokua. `@getcam_zoom` answers `1.000000` kept inside the limits (the sandbox has no camera; Kokua answered its real
+  camera's `1.000189`, listed in `reference/rlv/known.txt`). `getcam_zoom` and `getcam_zoommax` are not on the RLV wiki
+  page; they are in the table because Kokua answers them (`tests/tst_rlvsources.cpp` lists them as measured).
+- **Unknown in Kokua.** `@getcommand` and `@getheightoffset` are `RLVa only`, so plain mode gives no answer ("fails
+  command" in Kokua).
+- **Lists.** In plain mode `@getoutfit` has 17 digits (`universal` added) and `@getattach` 56 (point 0, then LSL points
+  1 to 55), the lengths Kokua answered. RLVa mode keeps 16 and 41.
+- **The #RLV folder.** A run can give the shared folder with the `lsl_run` option `rlv_folders`
+  ([CONTROL.md](CONTROL.md)): folders with `name`, `items` and `folders`; an item has `name`, `point` (a name such as
+  `"right hand"` or a number 1 to 55; default 1, chest), `worn` (default false) and `object` (the name or key of an
+  object of the run that this item is, for `@getpath` and `@detachme`). The questions answer from it as Kokua did:
+  `@getinv[:path]` lists the sub-folders with commas, `@getinvworn[:path]` answers `|<two digits>` for the folder, then
+  `,<sub-folder>|<two digits>` for each (first digit: the folder's own items, second: all items in its sub-folders;
+  0 no items, 1 none worn, 2 some worn, 3 all worn), `@findfolder:<part>[&&<part>]` the first matching path without
+  `#RLV/` (`PinglyTest/Sub`), `@findfolders` all of them, `@getpath` and `@getpathnew` the folder of the asking object
+  or of what is worn on a point, empty when it is not in #RLV. Folder names are compared without regard to case (not
+  checked in a viewer); a folder whose name starts with `.` is hidden from the lists, as in RLV.
+- **Folder force commands are carried out.** `@attach:<path>=force` wears the items right in the folder (not its
+  sub-folders: Kokua did nothing for `@attach:PinglyTest`, and the log says to use `@attachall`), `@attachall` wears the
+  sub-folders too, `@attachover` and `@attachallover` add without replacing, `@detach:<path>=force` and `@detachall`
+  take off, `@detach:<point>=force` takes off what is on the point, `@detachme` the asking object's item, and the
+  `attachthis`/`detachthis` family the folder of the asking object (or of the path or point given). Replacing takes
+  off what else is worn on the same point. The result is `success` with what changed; without a folder, or for a path
+  that is not there, it stays `retained` with the reason. `@getattach` counts the worn items. Not modelled yet:
+  restrictions that block wearing (`@addattach`, `@remattach`, `@attachthis=n` ...), `@sit` by force, clothing layers.
+- **RLV objects are worn.** The project owner's rule: an RLV object is worn; an object on the ground that should
+  control an avatar needs a relay. A run with `objects` gives the warning `rlv-rezzed` (pinglyscript) once for each
+  rezzed object that sent RLV lines; the lines still run, because Kokua answered questions from a box on the ground in
+  the first test. A single `source` has no `attached` and stands in for a worn object, so it gets no warning.
+- **@getgroup** keeps answering `none`: the sandbox has no group, and a real group name is never written in a test or
+  a reference file (the recorded file uses `any`).
 
 ### Reference answers from Second Life (package B)
 
