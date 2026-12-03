@@ -1188,6 +1188,17 @@ namespace
 
   // step 19: where the experience and the estate stand now ("experience" only when one is set up, "estate" only when one was given or
   // llManageEstateAccess changed a list), so an answer without them is the same as before
+  // "memory": the report of every script (peak code plus values against its limit); "memory_warnings": the ones near the limit
+  void addMemoryAnswer(QJsonObject& answer, const Sandbox& sandbox)
+  {
+    const QJsonArray report = sandbox.memoryReport();
+    QJsonArray warnings;
+    for (const QJsonValue& v : report)
+      if (v.toObject().contains("memory_warning")) warnings.append(v);
+    answer["memory"] = report;
+    answer["memory_warnings"] = warnings;
+  }
+
   void addExperienceAnswer(QJsonObject& answer, const Sandbox& sandbox)
   {
     const ExperienceState& x = sandbox.experience();
@@ -1506,6 +1517,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     answer["time"] = rounded(sandbox->now());
   }
   answer["objects"] = sandbox->objectsJson();
+  addMemoryAnswer(answer, *sandbox);
   if (!sandbox->lastDialog().isEmpty()) answer["dialog"] = sandbox->lastDialog();
   answer["warnings"] = warnings;
   addExperienceAnswer(answer, *sandbox);
@@ -1570,6 +1582,7 @@ QJsonObject event(const QJsonObject& request, Session* session)
                      {"stopped", sandbox->allStopped()}, {"time", rounded(sandbox->now())}, {"objects", sandbox->objectsJson()}};
   if (!sandbox->lastDialog().isEmpty()) answer["dialog"] = sandbox->lastDialog();
   addExperienceAnswer(answer, *sandbox);
+  addMemoryAnswer(answer, *sandbox);
   answer["rlv"] = rlvAnswer(*sandbox, sandbox->rlv());
   if (sandbox->relay()) answer["relay"] = sandbox->relay()->toJson();
   answer["note"] = "A sandbox with a simulated clock, not Second Life: test the final script in Second Life too.";

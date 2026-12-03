@@ -2327,6 +2327,40 @@ QStringList Sandbox::agents(int from) const
 
 // ---------------------------------------------------------------- the answer
 
+namespace
+{
+  // the peak fields of one script: shared by the objects of the answer and the memory report, so every view says the same
+  QJsonObject memoryPeakFields(const Interpreter& in)
+  {
+    const qint64 limit = qMax(1, in.memoryLimit());
+    const qint64 peak = in.memoryPeakEstimate();
+    const int percent = int(std::lround(100.0 * double(peak) / double(limit)));
+    QJsonObject f{{"memory_peak", double(peak)}, {"memory_peak_values", double(in.memoryPeak())}, {"memory_percent", percent}};
+    if (percent >= Limits::MEMORY_WARN_PERCENT)
+      f["memory_warning"] = QString("about %1 of %2 bytes (%3 percent) at its highest: close to the limit, so a little more in Second Life (the code size is a rough estimate, about 30 percent off) can stop it with a Stack-Heap Collision")
+                              .arg(peak).arg(limit).arg(percent);
+    return f;
+  }
+}
+
+QJsonArray Sandbox::memoryReport() const
+{
+  QJsonArray out;
+  for (size_t i = 0; i < m_slots.size(); ++i)
+  {
+    const Slot& slot = m_slots[i];
+    if (!slot.interp) continue;
+    const Interpreter& in = *slot.interp;
+    QJsonObject e = memoryPeakFields(in);
+    e["object"] = m_objects[size_t(slot.object)].spec.name;
+    e["script"] = slot.name;
+    e["limit"] = in.memoryLimit();
+    e["code"] = double(in.codeBytes());
+    out.append(e);
+  }
+  return out;
+}
+
 QJsonArray Sandbox::objectsJson() const
 {
   static const int MAX_PAIRS_SHOWN = 200;
@@ -2355,6 +2389,8 @@ QJsonArray Sandbox::objectsJson() const
                     {"steps", double(in.steps())}, {"memory", double(in.memoryBytes())}, {"memory_limit", in.memoryLimit()}, {"memory_code", double(in.codeBytes())}, {"memory_estimate", double(in.memoryEstimate())},
                     {"messages", QJsonObject{{"sent", double(in.messageCounts().sent)}, {"received", double(in.messageCounts().received)},
                                              {"unused", double(in.messageCounts().unused)}, {"ignored", double(in.messageCounts().ignored)}}}};
+      const QJsonObject peakFields = memoryPeakFields(in);
+      for (auto it = peakFields.begin(); it != peakFields.end(); ++it) s[it.key()] = it.value();
       if (in.stopped()) s["stop_reason"] = in.stopReason();
       else if (!in.running()) s["running"] = false;   // llSetScriptState
       scripts.append(s);

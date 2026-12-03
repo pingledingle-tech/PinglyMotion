@@ -1,0 +1,8 @@
+{
+  "seconds": 2,
+  "expect": [
+    {"max_memory": 50000},
+    {"no_memory_warning": true},
+    {"max_memory": 0}
+  ]
+}

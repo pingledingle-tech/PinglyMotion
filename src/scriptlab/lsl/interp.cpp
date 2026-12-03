@@ -125,6 +125,7 @@ void Interpreter::step(int line, int column)
 {
   m_line = line;
   m_column = column;
+  notePeak();
   if (m_profiling && m_memory > m_spPeak) m_spPeak = m_memory;
   if (++m_steps > m_limits.maxSteps)
     failAt("limit", QString("The script ran more than %1 steps and was stopped (an endless loop?).").arg(m_limits.maxSteps));
@@ -224,6 +225,7 @@ Interpreter::Var* Interpreter::find(const QString& name)
 void Interpreter::declare(const QString& name, Type type, const Value& value)
 {
   m_memory += value.bytes();
+  notePeak();
   if (m_memory > memoryCap())
     failMemory("The script used more memory than allowed and was stopped (Stack-Heap Collision in Second Life).");
   Var var{name, type, value};
@@ -235,6 +237,7 @@ void Interpreter::assign(Var& var, const Value& value)
 {
   if (!m_globals.empty() && &var >= m_globals.data() && &var < m_globals.data() + m_globals.size()) m_globalWritten = true;
   m_memory += value.bytes() - var.value.bytes();
+  notePeak();
   var.value = value;
   if (m_memory > memoryCap())
     failMemory("The script used more memory than allowed and was stopped (Stack-Heap Collision in Second Life).");
@@ -431,6 +434,7 @@ void Interpreter::dispatch(const Event& event)
   {
     qint64 incoming = 0;
     for (const Value& v : event.args) incoming += v.bytes();
+    if (m_memory + incoming > m_memoryPeak) m_memoryPeak = m_memory + incoming;   // the message was in memory when it arrived
     if (m_memory + incoming > memoryCap())
     {
       m_line = handler->line;
@@ -1159,6 +1163,7 @@ Value Interpreter::evalInner(const Expr& e)
         if (rhs.type == Type::List) list.insert(list.end(), rhs.list.begin(), rhs.list.end());
         else list.push_back(listElement(rhs));
         m_memory += var->value.bytes() - before;
+        notePeak();
         if (m_memory > memoryCap())
           failMemory("The script used more memory than allowed and was stopped (Stack-Heap Collision in Second Life).");
         return discard ? Value() : var->value;
@@ -1169,6 +1174,7 @@ Value Interpreter::evalInner(const Expr& e)
           failAt("limit", QString("A string grew longer than %1 characters; the script was stopped.").arg(m_limits.maxStringChars));
         var->value.s += rhs.s;
         m_memory += 2 * qint64(rhs.s.size());
+        notePeak();
         if (m_memory > memoryCap())
           failMemory("The script used more memory than allowed and was stopped (Stack-Heap Collision in Second Life).");
         return discard ? Value() : var->value;

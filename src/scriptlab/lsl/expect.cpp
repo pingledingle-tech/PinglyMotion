@@ -109,7 +109,7 @@ static QJsonObject linksetData(const QJsonObject& answer, const QString& object)
 const QStringList& Expect::keys()
 {
   static const QStringList keys = {"said", "not_said", "exact", "log", "no_log", "state", "stopped", "timer", "listens",
-                                   "restriction", "no_restriction", "linkset_data", "object", "dialog_buttons", "no_errors", "note"};
+                                   "restriction", "no_restriction", "linkset_data", "object", "dialog_buttons", "no_errors", "max_memory", "no_memory_warning", "note"};
   return keys;
 }
 
@@ -213,6 +213,27 @@ QString Expect::check(const QJsonObject& e, const QJsonObject& answer, QString& 
       if (entry.contains("message") && (kind == QLatin1String("error") || kind == QLatin1String("limit"))) stoppedBadly = true;
     }
     if (e.value("no_errors").toBool(true) && stoppedBadly) failed << QStringLiteral("the script stopped with an error");
+  }
+  if (e.contains("max_memory"))
+  {
+    any = true;
+    const QJsonValue v = e.value("max_memory");
+    if (!v.isDouble() || v.toDouble() < 1 || v.toDouble() != std::floor(v.toDouble()))
+    { problem = "\"max_memory\" must be a whole number of bytes, for example 52000."; return QString(); }
+    // the estimated code plus the most the values used at any time, of every script (a rough estimate, as Script Lab's memory report)
+    for (const QJsonValue& m : answer.value("memory").toArray())
+    {
+      const QJsonObject mo = m.toObject();
+      if (mo.value("memory_peak").toDouble() > v.toDouble())
+        failed << QStringLiteral("%1 reached about %2 bytes of memory, more than %3").arg(mo.value("script").toString()).arg(qint64(mo.value("memory_peak").toDouble())).arg(qint64(v.toDouble()));
+    }
+  }
+  if (e.contains("no_memory_warning"))
+  {
+    any = true;
+    if (e.value("no_memory_warning").toBool(true))
+      for (const QJsonValue& m : answer.value("memory_warnings").toArray())
+        failed << QStringLiteral("%1 came close to its memory limit (%2)").arg(m.toObject().value("script").toString(), m.toObject().value("memory_warning").toString());
   }
   if (e.contains("state"))
   {

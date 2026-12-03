@@ -64,6 +64,7 @@ struct Limits
   // A rough estimate of the code a script takes in Second Life: this many bytes for each token of the source. Measured on
   // eight big scripts in Second Life it is within about 30 percent (docs/SCRIPT_LAB.md, "Memory estimate").
   static constexpr int CODE_BYTES_PER_TOKEN = 9;
+  static constexpr int MEMORY_WARN_PERCENT = 80;    // the memory report warns when code and peak values reach this share of the limit
   static constexpr int SCRIPT_MEMORY_MAX = 65536;   // llSetMemoryLimit: the most a Mono script may ask for
 };
 
@@ -214,6 +215,9 @@ class Interpreter
     qint64 codeBytes() const { return qint64(m_script.tokens) * Limits::CODE_BYTES_PER_TOKEN; }
     // code and values together, the number to hold against Second Life's 64 KB
     qint64 memoryEstimate() const { return codeBytes() + m_memory; }
+    // the most the values used at any time of the run (kept over resets), and with the code the number to hold against the limit
+    qint64 memoryPeak() const { return m_memoryPeak; }
+    qint64 memoryPeakEstimate() const { return codeBytes() + m_memoryPeak; }
     int openListens() const;
     double timerInterval() const { return m_timerInterval; }
     // llGetMemoryLimit: 65536 unless llSetMemoryLimit set less (the memory Second Life keeps for the script)
@@ -371,6 +375,8 @@ class Interpreter
     int m_callDepth = 0;
     int m_evalDepth = 0;
     qint64 m_memory = 0;
+    qint64 m_memoryPeak = 0;   // the highest m_memory (and the largest message that arrived on top of it) of the run
+    void notePeak() { if (m_memory > m_memoryPeak) m_memoryPeak = m_memory; }
     int m_events = 0;
     quint32 m_random = 12345u;
     int m_keyCounter = 0;

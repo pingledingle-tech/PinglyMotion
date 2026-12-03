@@ -44,6 +44,13 @@ namespace LabWeight
     qint64 code = -1;      // a rough estimate of the code's size (lsl::Interpreter::codeBytes); -1 when not known (not kept in result files)
     // code and values together, the number to hold against the limit; -1 when the code is not known
     qint64 estimate() const { return code < 0 ? -1 : code + used; }
+    // the estimated code plus the most the values used at any time of the run (lsl::Interpreter::memoryPeakEstimate), the number
+    // the memory report holds against the limit; -1 when not known (not kept in result files)
+    qint64 peak = -1;
+    // the share of the limit the peak reaches, in percent (rounded); -1 when not known
+    int peakPercent() const { return peak < 0 || limit <= 0 ? -1 : int((100 * peak + limit / 2) / limit); }
+    // peak at or over lsl::Limits::MEMORY_WARN_PERCENT of the limit
+    bool nearLimit() const { return peakPercent() >= 80; }
     qint64 sent = 0, received = 0, unused = 0, ignored = 0;
     bool stopped = false;
     bool operator==(const Script& other) const;
@@ -56,6 +63,7 @@ namespace LabWeight
     int count() const { return scripts.size(); }
     qint64 reserved() const;       // the sum of the limits
     int limited() const;           // scripts with a limit below SCRIPT_MEMORY
+    QStringList nearLimit() const; // the names of the scripts whose peak comes close to their limit
     qint64 sent() const;
     qint64 received() const;
     qint64 unused() const;
