@@ -102,6 +102,83 @@
       ]
     },
     {
+      "about": "team_station.lsl: three avatars touch at once (num_detected 3), pick Work and Rest, a team bonus while two work",
+      "name": "example_team_station",
+      "steps": [
+        {
+          "expect": {
+            "log": [
+              {"name":"default","t":0,"type":"state"},
+              {"name":"state_entry","t":0,"type":"event"},
+              {"channel":-4711,"handle":1,"id":"00000000-0000-0000-0000-000000000000","message":"","name":"","t":0,"type":"listen"},
+              {"input":"touch","name":"Ada Resident","t":1,"touchers":"Ada Resident, Bo Resident, Cy Resident","type":"input"},
+              {"args":["3"],"name":"touch_start","t":1,"type":"event"},
+              {
+                "buttons": ["Work","Rest"],
+                "channel": -4711,
+                "message": "Station: work or rest?",
+                "t": 1,
+                "to": "aaaaaaaa-0000-0000-0000-000000000001",
+                "type": "dialog"
+              },
+              {
+                "buttons": ["Work","Rest"],
+                "channel": -4711,
+                "message": "Station: work or rest?",
+                "t": 1,
+                "to": "bbbbbbbb-0000-0000-0000-000000000002",
+                "type": "dialog"
+              },
+              {
+                "buttons": ["Work","Rest"],
+                "channel": -4711,
+                "message": "Station: work or rest?",
+                "t": 1,
+                "to": "cccccccc-0000-0000-0000-000000000003",
+                "type": "dialog"
+              },
+              {"channel":-4711,"input":"dialog","name":"Ada Resident","t":2,"text":"Work","type":"input"},
+              {"args":["-4711","Ada Resident","aaaaaaaa-0000-0000-0000-000000000001","Work"],"name":"listen","t":2,"type":"event"},
+              {"channel":0,"t":2,"text":"Ada Resident works: 1 points (1 active)","type":"say"},
+              {"channel":-4711,"input":"dialog","name":"Bo Resident","t":3,"text":"Work","type":"input"},
+              {"args":["-4711","Bo Resident","bbbbbbbb-0000-0000-0000-000000000002","Work"],"name":"listen","t":3,"type":"event"},
+              {"channel":0,"t":3,"text":"Bo Resident works: 2 points (2 active)","type":"say"},
+              {"channel":-4711,"input":"dialog","name":"Ada Resident","t":4,"text":"Rest","type":"input"},
+              {"args":["-4711","Ada Resident","aaaaaaaa-0000-0000-0000-000000000001","Rest"],"name":"listen","t":4,"type":"event"},
+              {"channel":0,"t":4,"text":"Ada Resident rests (1 active)","type":"say"},
+              {"channel":-4711,"input":"dialog","name":"Cy Resident","t":5,"text":"Work","type":"input"},
+              {"args":["-4711","Cy Resident","cccccccc-0000-0000-0000-000000000003","Work"],"name":"listen","t":5,"type":"event"},
+              {"channel":0,"t":5,"text":"Cy Resident works: 2 points (2 active)","type":"say"}
+            ],
+            "ok": true
+          },
+          "request": {
+            "avatars": [
+              {"key":"aaaaaaaa-0000-0000-0000-000000000001","name":"Ada Resident"},
+              {"key":"bbbbbbbb-0000-0000-0000-000000000002","name":"Bo Resident"},
+              {"key":"cccccccc-0000-0000-0000-000000000003","name":"Cy Resident"}
+            ],
+            "command": "lsl_run",
+            "inputs": [
+              {
+                "at": 1,
+                "id": "aaaaaaaa-0000-0000-0000-000000000001",
+                "name": "Ada Resident",
+                "type": "touch",
+                "with": [{"id":"bbbbbbbb-0000-0000-0000-000000000002"},{"id":"cccccccc-0000-0000-0000-000000000003"}]
+              },
+              {"at":2,"button":"Work","channel":-4711,"id":"aaaaaaaa-0000-0000-0000-000000000001","name":"Ada Resident","type":"dialog"},
+              {"at":3,"button":"Work","channel":-4711,"id":"bbbbbbbb-0000-0000-0000-000000000002","name":"Bo Resident","type":"dialog"},
+              {"at":4,"button":"Rest","channel":-4711,"id":"aaaaaaaa-0000-0000-0000-000000000001","name":"Ada Resident","type":"dialog"},
+              {"at":5,"button":"Work","channel":-4711,"id":"cccccccc-0000-0000-0000-000000000003","name":"Cy Resident","type":"dialog"}
+            ],
+            "seconds": 6,
+            "source_file": "team_station.lsl"
+          }
+        }
+      ]
+    },
+    {
       "about": "anim_wave.lsl: waves after one second, a touch through lsl_event stops it",
       "name": "example_anim_wave",
       "steps": [
@@ -2104,7 +2181,14 @@
           "request": {"command":"lsl_run","seconds":1,"source":"default { state_entry() { list l = [1]; while (TRUE) l += l; } }"}
         },
         {
-          "expect": {"ok":true},
+          "expect": {
+            "log": [
+              {"name":"default","t":0,"type":"state"},
+              {"name":"state_entry","t":0,"type":"event"},
+              {"channel":1,"handle":1,"id":"00000000-0000-0000-0000-000000000000","message":"","name":"","t":0,"type":"listen"}
+            ],
+            "ok": true
+          },
           "request": {
             "command": "lsl_run",
             "seconds": 1,

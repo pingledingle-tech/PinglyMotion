@@ -132,6 +132,8 @@ struct SandboxInput
   int levels = 0;                 // control (step 9b-6): the CONTROL_* flags held now
   int edges = 0;                  // control: the CONTROL_* flags that changed
   double hold = 0.0;              // touch (gap list 2, step 1): seconds the touch is held (0: a click)
+  // touch: more avatars touching in the same event (name, key); with the first one (name/id) num_detected is their count
+  std::vector<std::pair<QString, QString>> alsoTouching;
   // gap list 2, step 4: money (the L$ paid; link: the prim paid), http_request (a request from outside to a URL a script
   // got: the full URL with any path and query, empty: the newest URL of the object; method, body, headers with
   // lower-case names) and email (sender address, subject, body as the message)
@@ -208,6 +210,8 @@ class Sandbox
     // once per minimum event delay while the mouse button is held); a touch is held at most MAX_TOUCH_HOLD seconds
     static constexpr double TOUCH_REPEAT = 0.1;
     static constexpr double MAX_TOUCH_HOLD = 60.0;
+    // avatars that touch in one event (num_detected; Second Life's own event queue is short too)
+    static constexpr int MAX_TOUCHERS = 8;
     static const char* const OWNER_KEY;
     static const char* const OWNER_NAME;
     static const char* const NULL_KEY;
@@ -444,6 +448,7 @@ class Sandbox
 
     void deliver(const SandboxInput& input);
     // gap list 2, step 1: one phase of a touch to the scripts that get it, and the next phase scheduled as an input
+    QString toucherName(const std::pair<QString, QString>& other) const;
     void touchPhase(const SandboxInput& input, double t);
     void schedule(const SandboxInput& input);
     void runQueues();

@@ -209,7 +209,7 @@ void ScriptLabWholeTest::scenarios()
 void ScriptLabWholeTest::everyExampleIsUsed()
 {
   const QStringList examples = QDir(examplesFolder()).entryList({"*.lsl"}, QDir::Files, QDir::Name);
-  QCOMPARE(examples.size(), 8);
+  QCOMPARE(examples.size(), 9);
   for (const QString& name : examples)
     QVERIFY2(m_used.contains(name), qPrintable(name + " is not used by any scenario in tests/data/scriptlab/scenarios.json"));
 }

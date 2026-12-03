@@ -430,6 +430,29 @@ namespace
       if (!o.value("hold").isDouble() || !std::isfinite(in.hold) || in.hold < 0.0 || in.hold > Sandbox::MAX_TOUCH_HOLD)
         return where + QString("\"hold\" must be a number of seconds from 0 to %1 (how long the touch is held; 0 is a click).").arg(Sandbox::MAX_TOUCH_HOLD);
     }
+    // several avatars touching at once: "with" lists the other avatars (name and/or id) that touch in the same event
+    if (o.contains("with"))
+    {
+      if (in.type != "touch") return where + "\"with\" is only for touch (other avatars touching in the same event).";
+      if (!o.value("with").isArray()) return where + "\"with\" must be a list of avatars, each an object with \"name\" and/or \"id\".";
+      const QJsonArray others = o.value("with").toArray();
+      if (others.size() > Sandbox::MAX_TOUCHERS - 1)
+        return where + QString("\"with\" can name at most %1 more avatars (%2 touch together at most).").arg(Sandbox::MAX_TOUCHERS - 1).arg(Sandbox::MAX_TOUCHERS);
+      for (const QJsonValue& v : others)
+      {
+        if (!v.isObject()) return where + "each avatar in \"with\" must be an object with \"name\" and/or \"id\".";
+        const QJsonObject a = v.toObject();
+        for (const QString& field : a.keys())
+          if (field != "name" && field != "id") return where + "an avatar in \"with\" has only \"name\" and \"id\".";
+        QString aname = a.value("name").toString(), akey = a.value("id").toString();
+        if ((a.contains("name") && !a.value("name").isString()) || (a.contains("id") && !a.value("id").isString()))
+          return where + "\"name\" and \"id\" of an avatar in \"with\" must be text.";
+        if (a.contains("id") && !validKey(akey))
+          return where + "\"id\" of an avatar in \"with\" must be a key: 1 to 36 letters, digits or \"-\".";
+        if (akey.isEmpty()) return where + "each avatar in \"with\" needs an \"id\" (its key); \"name\" is optional.";
+        in.alsoTouching.emplace_back(akey, World::clip(aname));
+      }
+    }
     // second gap list, step 6, part 3: the simple motion model's own step
     if (o.contains("dt"))
     {
@@ -1412,7 +1435,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     if (!request.value("inputs").isArray()) return fail("\"inputs\" must be a list of objects.");
     const QJsonArray list = request.value("inputs").toArray();
     if (list.size() > MAX_INPUTS) return fail(QString("At most %1 inputs.").arg(MAX_INPUTS));
-    static const QStringList known = {"at", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "change", "levels", "edges",
+    static const QStringList known = {"at", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "change", "levels", "edges",
                                        "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "key", "value", "damage", "damage_type", "mode", "buttons", "axes"};
     for (int i = 0; i < list.size(); ++i)
     {
@@ -1539,7 +1562,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
 QJsonObject event(const QJsonObject& request, Session* session)
 {
   Sandbox* sandbox = session ? session->sandbox() : nullptr;
-  static const QStringList known = {"command", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "change", "levels", "edges",
+  static const QStringList known = {"command", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "change", "levels", "edges",
                                     "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "key", "value", "damage", "damage_type", "mode", "buttons", "axes"};
   SandboxInput in;
   const QString problem = readInput(request, known, QString(), in);

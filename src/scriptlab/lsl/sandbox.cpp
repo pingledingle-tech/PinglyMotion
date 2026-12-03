@@ -929,6 +929,15 @@ void Sandbox::schedule(const SandboxInput& input)
   m_inputs.insert(it, input);
 }
 
+// the name of an extra toucher: the one given, else the name of the avatar of the avatars list with that key, else the key
+QString Sandbox::toucherName(const std::pair<QString, QString>& other) const
+{
+  if (!other.second.isEmpty()) return other.second;
+  for (const AvatarSpec& a : m_avatars)
+    if (a.key == other.first) return a.name;
+  return other.first;
+}
+
 void Sandbox::touchPhase(const SandboxInput& input, double t)
 {
   // Second Life: touch_start, then touch while the mouse button is held (also once for a click), then touch_end.
@@ -941,6 +950,13 @@ void Sandbox::touchPhase(const SandboxInput& input, double t)
   if (o.dead) return;
   QString name, key;
   avatar(input, name, key);
+  // several avatars touching in the same frame come in one event: num_detected is their count, the first is the input's own
+  std::vector<std::pair<QString, QString>> touchers{{key, name}};
+  for (const auto& other : input.alsoTouching)
+  {
+    // the name of an avatar of the avatars list when the input gives none (else its key stands in)
+    touchers.emplace_back(other.first, toucherName(other));
+  }
   std::vector<int> hit;
   for (int i = 0; i < o.slotCount; ++i)
   {
@@ -956,9 +972,9 @@ void Sandbox::touchPhase(const SandboxInput& input, double t)
   {
     Interpreter& interp = *m_slots[size_t(i)].interp;
     interp.syncTo(t);
-    if (input.phase == 0) interp.touch(key, name, link, Interpreter::TouchPhase::Start);
-    if (input.phase <= 1) interp.touch(key, name, link, Interpreter::TouchPhase::Held);
-    if (input.phase == 2 || (input.phase == 0 && input.hold <= 0.0)) interp.touch(key, name, link, Interpreter::TouchPhase::End);
+    if (input.phase == 0) interp.touch(touchers, link, Interpreter::TouchPhase::Start);
+    if (input.phase <= 1) interp.touch(touchers, link, Interpreter::TouchPhase::Held);
+    if (input.phase == 2 || (input.phase == 0 && input.hold <= 0.0)) interp.touch(touchers, link, Interpreter::TouchPhase::End);
   }
   if (input.phase == 2 || (input.phase == 0 && input.hold <= 0.0)) return;
   // the next phase: another touch while still held, else touch_end when the touch is let go
@@ -1062,6 +1078,12 @@ void Sandbox::deliver(const SandboxInput& input)
         return;
       }
       if (input.hold > 0.0) entry["hold"] = input.hold;
+      if (!input.alsoTouching.empty())
+      {
+        QStringList names{name};
+        for (const auto& other : input.alsoTouching) names << toucherName(other);
+        entry["touchers"] = names.join(", ");
+      }
       m_log.log(t, entry);
       SandboxInput first = input;
       first.object = o.spec.name;

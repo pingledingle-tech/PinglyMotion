@@ -1360,7 +1360,7 @@ No forced delay is simulated (Second Life sleeps 3 seconds in `llGiveInventoryLi
 
 - A touch input (`inputs` of `lsl_run` and `lab_watch`, or `lsl_event` with `type` touch) raises the three touch events of
   Second Life in order: `touch_start` when the avatar presses the mouse button, `touch` while it is held, and `touch_end`
-  when it is let go (Second Life wiki, `touch`, `touch_start`, `touch_end`). `num_detected` is 1: one avatar touches at a time.
+  when it is let go (Second Life wiki, `touch`, `touch_start`, `touch_end`). `num_detected` is 1 unless the input has `with`.
 - `hold` (seconds, 0 to 60, default 0) is how long the touch is held. A touch at `t` gives `touch_start` and `touch` at `t`,
   then `touch` at `t + 0.1`, `t + 0.2`, ... while that is before `t + hold`, and `touch_end` at `t + hold`. So a click
   (`hold` 0) gives `touch_start`, `touch` and `touch_end` at the same time. Second Life raises `touch` about once per
@@ -1374,7 +1374,8 @@ No forced delay is simulated (Second Life sleeps 3 seconds in `llGiveInventoryLi
 - A touch held past the end of `lsl_run` (or of `lsl_event` with `seconds`) goes on in the next `lsl_event`. `lsl_event`
   with `hold` and without `seconds` runs on at least until the touch is let go.
 - `{"command": "lsl_event", "type": "touch", "hold": 1.5}` holds the touch 1.5 seconds: `touch_start`, 15 `touch` events and `touch_end`.
-- Not done: where on the face a click lands (the touch data is canned, see "Leftover reads and media"), several avatars touching at once, and the Live
+- **Several avatars at once:** `with` (touch only) lists more avatars that touch in the same event, each `{"id": <key>, "name": <optional>}`, at most 7 (8 touch together). The input's own `name`/`id` is the first one, `llDetectedKey(0)`. `touch_start`, `touch` and `touch_end` then get `num_detected` equal to the count and `llDetectedName/Key/Owner/Pos(i)` for each. A name left out is the name of the avatar of the `avatars` list with that key, else the key. They all hold for the same `hold`. For avatars that touch at different times or hold for different times, send separate touch inputs: they work as before (one avatar per event) and may overlap. Dialog buttons from each avatar are separate `dialog` inputs with that avatar's `name` and `id`. Example: `examples/scriptlab/team_station.lsl` with `team_station.pinglytest.json`. Tests: `tests/tst_lsltouch.cpp` and the scenario `example_team_station`.
+- Not done: where on the face a click lands (the touch data is canned, see "Leftover reads and media"), and the Live
   page's Touch button holding a touch (it sends a click).
 
 #### Reads and state of the object itself (Script Lab, second gap list, step 2)

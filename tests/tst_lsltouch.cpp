@@ -50,6 +50,9 @@ class LslTouchTest : public QObject
     void heldTouchRepeats();
     void releaseOnARepeat();
     void anotherToucher();
+    void severalTouchersAtOnce();
+    void severalAvatarsSeparately();
+    void refusesBadWith();
     void onlyHandledEvents();
     void touchGoesToThePrimWithAnyTouchHandler();
     void touchEventsInLslEvent();
@@ -138,6 +141,51 @@ void LslTouchTest::anotherToucher()
   const QJsonObject r = runSource(ALL_PHASES, QJsonArray{QJsonObject{{"at", 1}, {"type", "touch"}, {"name", "Guest Resident"}, {"id", GUEST}, {"hold", 0.1}}});
   const QString who = QString("Guest Resident %1 %1 0").arg(GUEST);
   QCOMPARE(events(r), QStringList({"1 start 1 " + who, "1 touch 1 " + who, "1.1 end 1 " + who}));
+}
+
+void LslTouchTest::severalTouchersAtOnce()
+{
+  // "with" names more avatars in the same event: num_detected is the count, llDetected*(i) the i-th toucher
+  const char* const ALL = R"lsl(
+    default
+    {
+      touch_start(integer n)
+      {
+        integer i;
+        for (i = 0; i < n; ++i) llOwnerSay("start " + (string)n + " " + (string)i + " " + llDetectedName(i) + " " + (string)llDetectedKey(i));
+      }
+      touch_end(integer n) { llOwnerSay("end " + (string)n + " " + llDetectedName(n - 1)); }
+    }
+  )lsl";
+  const char* const SECOND = "22222222-2222-3333-4444-555555555555";
+  const QJsonObject r = runSource(ALL, QJsonArray{QJsonObject{{"at", 1}, {"type", "touch"}, {"name", "Guest Resident"}, {"id", GUEST}, {"hold", 0.5},
+                                                              {"with", QJsonArray{QJsonObject{{"id", SECOND}, {"name", "Second Resident"}}, QJsonObject{{"id", OWNER}}}}}});
+  QCOMPARE(events(r), QStringList({QString("1 start 3 0 Guest Resident %1").arg(GUEST), QString("1 start 3 1 Second Resident %1").arg(SECOND),
+                                   QString("1 start 3 2 %1 %1").arg(OWNER), QString("1.5 end 3 %1").arg(OWNER)}));
+}
+
+void LslTouchTest::severalAvatarsSeparately()
+{
+  // three avatars touch at the same moment as separate inputs and hold for different times: each one gets its own events
+  const char* const SECOND = "22222222-2222-3333-4444-555555555555";
+  const QJsonObject r = runSource(ALL_PHASES, QJsonArray{QJsonObject{{"at", 1}, {"type", "touch"}, {"name", "Guest Resident"}, {"id", GUEST}, {"hold", 0.2}},
+                                                         QJsonObject{{"at", 1}, {"type", "touch"}, {"name", "Second Resident"}, {"id", SECOND}, {"hold", 0.1}}});
+  const QStringList got = events(r, "event");
+  QVERIFY(got.contains("1 touch_start"));
+  QVERIFY(got.contains("1.1 touch_end"));
+  QVERIFY(got.contains("1.2 touch_end"));
+  QCOMPARE(got.count("1 touch_start"), 2);
+}
+
+void LslTouchTest::refusesBadWith()
+{
+  auto error = [](const QJsonObject& input) { return runSource(ALL_PHASES, QJsonArray{input})["error"].toString(); };
+  QCOMPARE(error(QJsonObject{{"type", "chat"}, {"with", QJsonArray()}}), QString("Input 1: \"with\" is only for touch (other avatars touching in the same event)."));
+  QCOMPARE(error(QJsonObject{{"type", "touch"}, {"with", 5}}), QString("Input 1: \"with\" must be a list of avatars, each an object with \"name\" and/or \"id\"."));
+  QVERIFY(error(QJsonObject{{"type", "touch"}, {"with", QJsonArray{QJsonObject{{"name", "No Key"}}}}}).contains("needs an \"id\""));
+  QJsonArray many;
+  for (int i = 0; i < 8; ++i) many.append(QJsonObject{{"id", QString("k%1").arg(i)}});
+  QVERIFY(error(QJsonObject{{"type", "touch"}, {"with", many}}).contains("at most 7 more"));
 }
 
 void LslTouchTest::onlyHandledEvents()
