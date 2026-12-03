@@ -1,6 +1,6 @@
 Branch: claude/project-thread-gte45c
-Status: active
-Pull request: pending
+Status: done
+Pull request: #673
 Files:
 - library/**
 - src/libraryindex.*
