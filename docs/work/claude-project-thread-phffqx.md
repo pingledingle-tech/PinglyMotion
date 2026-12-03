@@ -1,6 +1,6 @@
 Branch: claude/project-thread-phffqx
-Status: active
-Pull request: pending
+Status: done
+Pull request: #685
 Files:
 - docs/BLENDER.md
 - docs/CONTROL.md
