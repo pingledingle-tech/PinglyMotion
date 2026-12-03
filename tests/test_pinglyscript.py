@@ -143,6 +143,13 @@ expect("run two objects from files", ["run", "--test", "pair.json"], 0, [
     "EXPECT ok expect 2 {\"restriction\":\"detach\"}",
     "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
 ])
+expect("run with a time jump", ["run", "daily_quota.lsl", "--test", "daily_quota.json"], 0, [
+    "EXPECT ok expect 1 {\"exact\":true,\"said\":\"Use 3 of 3\"}",
+    "EXPECT ok expect 2 {\"exact\":true,\"said\":\"Quota used up\"}",
+    "EXPECT ok expect 3 {\"log\":{\"skipped\":86400,\"type\":\"time_jump\"}}",
+    "EXPECT ok expect 4 {\"no_errors\":true}",
+    "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
+])
 expect("run a script that does not compile", ["run", "bad.lsl"], 1, [
     "bad.lsl:6:21: error compile: Cannot set the integer x to a string.",
     "bad.lsl:7:9: error compile: There is no function named llFoo.",

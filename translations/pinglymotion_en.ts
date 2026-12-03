@@ -7654,6 +7654,10 @@ Try a BVH file for a person with arms and legs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Line %1: &quot;skip&quot; needs a time from 1 second to 100 days. Examples: skip 3600, skip 90m, skip 12h, skip 1d</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The recipe has more than %1 steps.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7671,6 +7675,10 @@ Try a BVH file for a person with arms and legs.</source>
     </message>
     <message>
         <source>Wait %1 seconds.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skip ahead %1 seconds at once.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8374,7 +8382,7 @@ Try a BVH file for a person with arms and legs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Line %1: unknown word &quot;%2&quot;. Use touch, menu, send, say, expect, object or wait.</source>
+        <source>Line %1: unknown word &quot;%2&quot;. Use touch, menu, send, say, expect, object, wait or skip.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

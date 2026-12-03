@@ -337,17 +337,17 @@ namespace
     {
       if (!o.value("at").isDouble()) return where + "\"at\" must be a number of seconds.";
       in.at = o.value("at").toDouble();
-      if (!std::isfinite(in.at) || in.at < 0 || in.at > MAX_SECONDS) return where + QString("\"at\" must be between 0 and %1.").arg(MAX_SECONDS);
+      if (!std::isfinite(in.at) || in.at < 0 || in.at > MAX_SECONDS + MAX_TOTAL_SKIP) return where + QString("\"at\" must be between 0 and %1 (more than %2 only with time_jump inputs before it).").arg(MAX_SECONDS + MAX_TOTAL_SKIP).arg(MAX_SECONDS);
     }
     if (o.contains("type") && !o.value("type").isString()) return where + "\"type\" must be text.";
     in.type = o.value("type").toString("chat");
     static const QStringList types = {"chat", "touch", "dialog", "textbox", "attach", "detach", "changed", "sit", "stand", "control", "money", "http_request", "email", "remote_data",
                                        "collision", "land_collision", "moving", "at_target", "not_at_target", "step", "drop", "experience",
-                                       "relay_release", "relay_ping", "damage", "game_control"};
+                                       "relay_release", "relay_ping", "damage", "game_control", "time_jump"};
     if (!types.contains(in.type))
       return where + "\"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", "
                       "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", "
-                      "\"relay_release\", \"relay_ping\", \"damage\" or \"game_control\".";
+                      "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\" or \"time_jump\".";
     if (o.contains("channel") && !wholeNumber(o.value("channel"), -2147483648.0, 2147483647.0, in.channel))
       return where + "\"channel\" must be a whole number.";
     for (const char* field : {"name", "id", "text", "object", "kind", "button"})
@@ -453,6 +453,15 @@ namespace
         in.alsoTouching.emplace_back(akey, World::clip(aname));
       }
     }
+    // Pingle-Works wish 5: a jump of the whole clock
+    if (o.contains("skip"))
+    {
+      if (in.type != "time_jump") return where + "\"skip\" is only for time_jump (the seconds the clock moves forward at once).";
+      in.skip = o.value("skip").toDouble(-1.0);
+      if (!o.value("skip").isDouble() || !std::isfinite(in.skip) || in.skip < 0.001 || in.skip > MAX_TOTAL_SKIP)
+        return where + QString("\"skip\" must be a number of seconds from 0.001 to %1 (100 days).").arg(MAX_TOTAL_SKIP, 0, 'f', 0);
+    }
+    else if (in.type == "time_jump") return where + "a time_jump input needs \"skip\": the seconds the clock moves forward at once (for a day: 86400).";
     // second gap list, step 6, part 3: the simple motion model's own step
     if (o.contains("dt"))
     {
@@ -1284,7 +1293,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   {
     if (!request.value("seconds").isDouble()) return fail("\"seconds\" must be a number.");
     seconds = request.value("seconds").toDouble();
-    if (!std::isfinite(seconds) || seconds < 0 || seconds > MAX_SECONDS)
+    if (!std::isfinite(seconds) || seconds < 0 || seconds > MAX_SECONDS + MAX_TOTAL_SKIP)
       return fail(QString("\"seconds\" must be between 0 and %1 (simulated seconds).").arg(MAX_SECONDS));
   }
 
@@ -1436,7 +1445,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     const QJsonArray list = request.value("inputs").toArray();
     if (list.size() > MAX_INPUTS) return fail(QString("At most %1 inputs.").arg(MAX_INPUTS));
     static const QStringList known = {"at", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "change", "levels", "edges",
-                                       "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "key", "value", "damage", "damage_type", "mode", "buttons", "axes"};
+                                       "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip"};
     for (int i = 0; i < list.size(); ++i)
     {
       const QString where = QString("Input %1: ").arg(i + 1);
@@ -1453,6 +1462,23 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
       inputs.push_back(in);
     }
   }
+  // time_jump inputs (Pingle-Works wish 5): the clock may run past 3600 seconds by the seconds they skip
+  double totalSkip = 0.0;
+  for (const SandboxInput& in : inputs)
+    if (in.type == "time_jump") totalSkip += in.skip;
+  if (totalSkip > MAX_TOTAL_SKIP)
+    return fail(QString("All time_jump inputs together can skip at most %1 seconds (100 days).").arg(MAX_TOTAL_SKIP, 0, 'f', 0));
+  if (seconds > MAX_SECONDS + totalSkip)
+  {
+    if (totalSkip == 0.0) return fail(QString("\"seconds\" must be between 0 and %1 (simulated seconds).").arg(MAX_SECONDS));
+    return fail(QString("\"seconds\" must be between 0 and %1 (simulated seconds; %2 with the time_jump inputs of this run).").arg(MAX_SECONDS).arg(MAX_SECONDS + totalSkip, 0, 'f', 0));
+  }
+  for (size_t i = 0; i < inputs.size(); ++i)
+    if (inputs[i].at > MAX_SECONDS + totalSkip)
+    {
+      if (totalSkip == 0.0) return fail(QString("Input %1: \"at\" must be between 0 and %2.").arg(i + 1).arg(MAX_SECONDS));
+      return fail(QString("Input %1: \"at\" must be between 0 and %2 (%3 with the time_jump inputs of this run).").arg(i + 1).arg(MAX_SECONDS).arg(MAX_SECONDS + totalSkip, 0, 'f', 0));
+    }
 
   // compile every script first: nothing runs unless all compile
   std::vector<std::vector<ScriptEntry>> scripts;
@@ -1563,7 +1589,7 @@ QJsonObject event(const QJsonObject& request, Session* session)
 {
   Sandbox* sandbox = session ? session->sandbox() : nullptr;
   static const QStringList known = {"command", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "change", "levels", "edges",
-                                    "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "key", "value", "damage", "damage_type", "mode", "buttons", "axes"};
+                                    "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip"};
   SandboxInput in;
   const QString problem = readInput(request, known, QString(), in);
   if (!problem.isEmpty())
@@ -1575,7 +1601,7 @@ QJsonObject event(const QJsonObject& request, Session* session)
   }
   if (!request.contains("type"))
     return fail("Missing \"type\": chat, touch, dialog, attach, detach, changed, sit, stand, control, money, http_request, email, remote_data, collision, land_collision, "
-                "moving, at_target, not_at_target, step, drop, experience, relay_release, relay_ping, damage or game_control.");
+                "moving, at_target, not_at_target, step, drop, experience, relay_release, relay_ping, damage, game_control or time_jump.");
   double seconds = DEFAULT_EVENT_SECONDS;
   if (request.contains("seconds"))
   {

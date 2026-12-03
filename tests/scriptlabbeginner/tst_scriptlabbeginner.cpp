@@ -1170,7 +1170,7 @@ void TestScriptLabBeginner::recordAndReplay()
   QCOMPARE(readFile(top + "/recipe.rlvtest"),
            QString("# PinglyMotion recipe: what you did, one step per line.\n"
                    "# The program replays it after every save of a script.\n"
-                   "# Steps: touch <part>, menu <button>, send <RLV line>, wait <seconds>.\n"
+                   "# Steps: touch <part>, menu <button>, send <RLV line>, wait <seconds>, skip <time>.\n"
                    "# \"object <name>\" says who sends the next RLV lines. Lines with # are notes.\n"
                    "touch Collar\n"
                    "menu Lock\n"
@@ -1228,7 +1228,7 @@ void TestScriptLabBeginner::recordAndReplay()
   QVERIFY(writeFile(top + "/recipe.rlvtest", "dance\n"));
   QVERIFY(!panel.replayNow());
   QCOMPARE(panel.recipeStatus()->text(),
-           QString("Error: The recipe has a mistake. Line 1: unknown word \"dance\". Use touch, menu, send, say, expect, object or wait."));
+           QString("Error: The recipe has a mistake. Line 1: unknown word \"dance\". Use touch, menu, send, say, expect, object, wait or skip."));
   QCOMPARE(panel.recipeStatus()->palette().color(QPalette::WindowText), ScriptLabPanel::dangerColour(true));
 
   // no recipe file: Replay now is greyed with its reason

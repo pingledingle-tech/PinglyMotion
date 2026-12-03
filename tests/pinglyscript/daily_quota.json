@@ -1,0 +1,18 @@
+{
+  "note": "Four touches, one day later one more: the quota starts again",
+  "seconds": 86410,
+  "inputs": [
+    {"at": 1, "type": "touch"},
+    {"at": 2, "type": "touch"},
+    {"at": 3, "type": "touch"},
+    {"at": 4, "type": "touch"},
+    {"at": 5, "type": "time_jump", "skip": 86400},
+    {"at": 86406, "type": "touch"}
+  ],
+  "expect": [
+    {"said": "Use 3 of 3", "exact": true},
+    {"said": "Quota used up", "exact": true},
+    {"log": {"type": "time_jump", "skipped": 86400}},
+    {"no_errors": true}
+  ]
+}

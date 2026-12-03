@@ -912,6 +912,24 @@ void Interpreter::advanceTo(double t)
   }
 }
 
+void Interpreter::skipTo(double t)
+{
+  if (m_stopped) return;
+  syncTo(t);
+  if (!m_running) return;
+  queueDueLater();
+  if (m_timerInterval > 0.0 && m_nextTimer <= m_now)
+  {
+    m_nextTimer = m_now + m_timerInterval;
+    queueEvent(Event{"timer", {}, QString(), QString()});
+  }
+  if (m_sensorActive && m_sensorNext <= m_now)
+  {
+    m_sensorNext = m_now + m_sensorRate;
+    sense(m_sensorName, m_sensorId, m_sensorType, m_sensorRange, m_sensorArc);
+  }
+}
+
 void Interpreter::sense(const QString& name, const QString& id, int type, double range, double arc)
 {
   const std::vector<Detected> found = m_world.sense(name, id, type, range, arc);

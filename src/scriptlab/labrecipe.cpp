@@ -160,6 +160,27 @@ LabRecipe::Result LabRecipe::parse(const QString& text)
       step.kind = Step::Kind::Wait;
       step.seconds = std::round(seconds * 1000.0) / 1000.0;
     }
+    else if (word == QLatin1String("skip"))
+    {
+      // the clock jumps ahead at once: "skip 3600", "skip 90m", "skip 12h" or "skip 1d" (seconds, minutes, hours, days)
+      QString amount = rest;
+      double factor = 1.0;
+      if (!amount.isEmpty())
+      {
+        const QChar unit = amount.back().toLower();
+        if (unit == 's' || unit == 'm' || unit == 'h' || unit == 'd')
+        {
+          factor = unit == 'm' ? 60.0 : (unit == 'h' ? 3600.0 : (unit == 'd' ? 86400.0 : 1.0));
+          amount.chop(1);
+        }
+      }
+      bool ok = false;
+      const double seconds = amount.trimmed().toDouble(&ok) * factor;
+      if (!ok || !std::isfinite(seconds) || seconds < 1.0 || seconds > MAX_SKIP_SECONDS)
+        return {std::nullopt, QObject::tr("Line %1: \"skip\" needs a time from 1 second to 100 days. Examples: skip 3600, skip 90m, skip 12h, skip 1d").arg(n)};
+      step.kind = Step::Kind::Skip;
+      step.seconds = std::round(seconds * 1000.0) / 1000.0;
+    }
     else if (word == QLatin1String("say"))
     {
       const int gap = rest.indexOf(QRegularExpression(QStringLiteral("\\s")));
@@ -208,7 +229,7 @@ LabRecipe::Result LabRecipe::parse(const QString& text)
       continue;
     }
     else
-      return {std::nullopt, QObject::tr("Line %1: unknown word \"%2\". Use touch, menu, send, say, expect, object or wait.").arg(n).arg(clipped(word, 20))};
+      return {std::nullopt, QObject::tr("Line %1: unknown word \"%2\". Use touch, menu, send, say, expect, object, wait or skip.").arg(n).arg(clipped(word, 20))};
     if (recipe.steps.size() == MAX_STEPS)
       return {std::nullopt, QObject::tr("The recipe has more than %1 steps.").arg(MAX_STEPS)};
     recipe.steps.append(step);
@@ -224,6 +245,7 @@ QString LabRecipe::stepLine(const Step& step)
     case Step::Kind::Menu: return QStringLiteral("menu ") + step.text;
     case Step::Kind::Send: return QStringLiteral("send ") + step.text;
     case Step::Kind::Wait: return QStringLiteral("wait ") + number(step.seconds);
+    case Step::Kind::Skip: return QStringLiteral("skip ") + number(step.seconds);
     case Step::Kind::Say: return QStringLiteral("say %1 ").arg(step.channel) + step.text;
   }
   return QString();
@@ -243,6 +265,7 @@ QString LabRecipe::stepWords(const Step& step)
     case Step::Kind::Menu: return QObject::tr("Press \"%1\" in the menu.").arg(step.text);
     case Step::Kind::Send: return QObject::tr("%1 sends %2.").arg(step.object, step.text);
     case Step::Kind::Wait: return QObject::tr("Wait %1 seconds.").arg(number(step.seconds));
+    case Step::Kind::Skip: return QObject::tr("Skip ahead %1 seconds at once.").arg(number(step.seconds));
     case Step::Kind::Say: return QObject::tr("You say \"%1\" on channel %2.").arg(step.text).arg(step.channel);
   }
   return QString();
@@ -252,7 +275,7 @@ QString LabRecipe::write(const Recipe& recipe)
 {
   QString out = QStringLiteral("# PinglyMotion recipe: what you did, one step per line.\n"
                                "# The program replays it after every save of a script.\n"
-                               "# Steps: touch <part>, menu <button>, send <RLV line>, wait <seconds>.\n"
+                               "# Steps: touch <part>, menu <button>, send <RLV line>, wait <seconds>, skip <time>.\n"
                                "# \"object <name>\" says who sends the next RLV lines. Lines with # are notes.\n");
   QString object = QStringLiteral("panel");
   auto expectsAfter = [&](int steps)
@@ -501,6 +524,8 @@ LabRecipe::Replay LabRecipe::replay(const LabFolder::Linkset& linkset, const QJs
         if (linkset.prims.size() > 1) request["link"] = link;
       }
     }
+    else if (step.kind == Step::Kind::Skip)
+      request = QJsonObject{{"command", "lsl_event"}, {"type", "time_jump"}, {"skip", step.seconds}, {"seconds", 1}};
     else if (step.kind == Step::Kind::Say)
       request = QJsonObject{{"command", "lsl_event"}, {"type", "chat"}, {"kind", "say"}, {"channel", step.channel}, {"text", step.text}};
     else if (step.kind == Step::Kind::Menu)

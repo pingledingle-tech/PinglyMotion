@@ -60,6 +60,7 @@ namespace LabRecipe
   static constexpr qint64 MAX_FILE_BYTES = 65536;
   static constexpr int MAX_TEXT_CHARS = 512;         // a menu answer (llTextBox takes up to 512)
   static constexpr double MAX_WAIT_SECONDS = 60.0;
+  static constexpr double MAX_SKIP_SECONDS = 8640000.0;   // "skip": 100 days
   static constexpr int MAX_FACTS = 400;
   static constexpr int MAX_SAID_CHARS = 80;
 
@@ -69,11 +70,11 @@ namespace LabRecipe
 
   struct Step
   {
-    enum class Kind { Touch, Menu, Send, Wait, Say };
+    enum class Kind { Touch, Menu, Send, Wait, Say, Skip };
     Kind kind = Kind::Touch;
     QString text;              // the prim (touch), the button text (menu), the RLV line (send), the chat line (say)
     QString object;            // send: the object the line comes from ("panel" unless "object" said else)
-    double seconds = 0.0;      // wait
+    double seconds = 0.0;      // wait, skip
     int channel = 0;           // say
     int line = 0;              // the line in the file, from 1 (0 when made in the program)
     bool operator==(const Step& other) const;

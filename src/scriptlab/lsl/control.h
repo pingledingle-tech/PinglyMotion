@@ -25,6 +25,8 @@ namespace Control
   static constexpr int MAX_INPUTS = 200;
   static constexpr int MAX_SECONDS = 3600;
   static constexpr int DEFAULT_SECONDS = 10;
+  // "time_jump" inputs (Pingle-Works wish 5): all skips of one lsl_run together at most this many seconds (100 days)
+  static constexpr double MAX_TOTAL_SKIP = 8640000.0;
   static constexpr int MIN_SCRIPT_MEMORY = 1024;   // lowest "script_memory" (bytes)
   static constexpr int DEFAULT_EVENT_SECONDS = 1;
   // all scripts of one lsl_run together (each one also at most Lexer::MAX_SOURCE_CHARS)
