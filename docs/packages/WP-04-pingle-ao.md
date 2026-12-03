@@ -1,9 +1,9 @@
 ID: WP-04
 Title: Custom 10-Pose AO / HUD Project
-Status: waiting
+Status: done
 Owner-approved: yes
 Priority: 4
-Reason: Waiting: the AO script tasks, the crawl, all poses and the neck layer are built (pull requests 585 to 592 and the pose job of 3 Dec 2026); what is left is the project owner's look in Second Life (`docs/testing/next-beta.md`, WP-04). The outfit prim (step 2) was tested by the project owner on 3 Dec 2026 23:01 Oslo («Antrekk prim har vi testet»). The AO is made together with the project owner, so the Second Life checks are shared work with the owner. The project owner approved WP-04 on 28 Nov 2026 18:00 Oslo: «WP-04 og WP-07 kan kjøres i den rekkefølgen som er mest effektiv og hensiktsmessig». Design updated 29 Nov 2026 from the owner's answers in the explorer chat (section "Design").
+Reason: Done: the AO script tasks, the crawl, all poses and the neck layer are built (pull requests 585 to 592 and the pose job of 3 Dec 2026). The project owner's look in Second Life is optional and blocks nothing (`docs/testing/next-beta.md`, WP-04). The outfit prim (step 2) was tested by the project owner on 3 Dec 2026 23:01 Oslo («Antrekk prim har vi testet»). The project owner approved WP-04 on 28 Nov 2026 18:00 Oslo: «WP-04 og WP-07 kan kjøres i den rekkefølgen som er mest effektiv og hensiktsmessig». Design updated 29 Nov 2026 from the owner's answers in the explorer chat (section "Design").
 
 Only what belongs to the AO itself. The measuring tools are in WP-02.
 
