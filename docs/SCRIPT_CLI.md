@@ -124,7 +124,7 @@ A function the sandbox does not run (none today, but a newer Linden Lab list may
 
 ## Test files for `run`
 
-A test file is one JSON object. It takes every option of the control command `lsl_run` ([CONTROL.md](CONTROL.md)) except `source`: `seconds`, `inputs` (chat, touches, dialog answers, text box answers with `textbox`, attach, sit ...), `avatars`, `http`, `permissions`, `relay`, `rlv_folders` (the #RLV folder, [SCRIPT_LAB.md](SCRIPT_LAB.md), "Kokua findings in the sandbox"), `objects` and so on. In `objects` (and in `scripts` inside an object, and in `scripts` of an `object` item in an `inventory`) an entry can give `file`, a `.lsl` file next to the test file, instead of `source`. `note` is free text and is ignored.
+A test file is one JSON object. It takes every option of the control command `lsl_run` ([CONTROL.md](CONTROL.md)) except `source`: `seconds`, `inputs` (chat, touches, dialog answers, text box answers with `textbox`, attach, sit ...), `avatars`, `http`, `permissions`, `relay`, `rlv_folders` (the #RLV folder, [SCRIPT_LAB.md](SCRIPT_LAB.md), "Kokua findings in the sandbox"), `objects` and so on. In `objects` (and in `scripts` inside an object, and in `scripts` of an `object` item in an `inventory`) an entry can give `file`, a `.lsl` file next to the test file, instead of `source`. `note` is free text and is ignored. `log_types` (WP-14) is a list of log entry types, for example `["owner_say", "dialog"]`: the `LOG` lines (and the `log` of the `--json` answer) then hold only those entries, with one line `LOG (N entries of other types left out by log_types)`. It only shortens what is printed: the expectations and the `runtime-*` findings still read the whole log, so a short log can never hide an error or break an expectation.
 
 `expect` is a list of expectations, checked once at the end of the run. Each is an object with one or more of these keys (all must be met):
 
@@ -138,7 +138,7 @@ A test file is one JSON object. It takes every option of the control command `ls
 | `stopped` | `true` or `false`: the script has stopped. |
 | `timer` | The timer interval at the end (one script only). |
 | `listens` | The number of open listens at the end (one script only). |
-| `restriction`, `no_restriction` | The RLV restriction (for example `detach` or `sendim:<key>`) is, or is not, held at the end. |
+| `restriction`, `no_restriction` | The RLV restriction (for example `detach` or `sendim:<key>`) is, or is not, held at the end. With `"avatar": "Bob"` (the name or key of an avatar with `"rlv": true`) it is that avatar's own viewer that is looked at; without `avatar` it is the owner's. An avatar that wears no viewer in the run is a `test-file` error. |
 | `linkset_data` | The object's linkset data has these keys and values. `object` names the object (default the first). |
 | `dialog_buttons` | The buttons of the last `llDialog`, in order. |
 | `no_errors` | `true`: no script stopped with a run-time error or a limit. |
@@ -167,6 +167,15 @@ Example (`tests/pinglyscript/hud.json`):
 Two objects from files (`tests/pinglyscript/pair.json`): `pinglyscript run --test pair.json`.
 
 Rez, take and rez again (WP-09 parts 1 and 2, `tests/pinglyscript/rez.json`): a station holds an `object` item with a script file and Linkset Data, rezzes it with a serial number, takes it back with `llDerezObject`, and the owner takes it with a `take` input and rezzes it again with a `rez` input. The serial and the script's count survive every step; the key is new each time. Inputs and the `rezzed` and `take` log entries: [CONTROL.md](CONTROL.md), "Objects that are rezzed, taken and rezzed again". It is a simulation: copy and give are not built, and nothing here was compared with Second Life.
+
+Four wishes from the Worker tool tests (WP-14, `tests/pinglyscript/wp14_*.json`):
+
+- Several avatars with RLV (`wp14_two_viewers.json`): an avatar of `avatars` with `"rlv": true` (or `"rlv"`, `"rlva"` for the dialect) wears its own RLV viewer. The objects it owns (`owner` with its key, `attached` for worn) send their `@` lines to that viewer, so two users with locked HUDs can be tested at the same time. Its chat, touches, sitting and wearing (inputs with its `id`) are checked against its own restrictions; the owner's stay alone. The answer has `rlv_avatars`, and `restriction` / `no_restriction` take `avatar`. An object owned by an avatar without a viewer still sends its lines nowhere, as before.
+- Linkset Data from the start (`wp14_linkset_start.json`): an `objects` entry can give `"linkset_data": {"Primary Owner": "...", "approved": "..."}`; the script reads it in `state_entry` without a helper script and no `linkset_data` event is raised.
+- A script that sits without running (`wp14_dormant.json`): `"running": false` on a script (of an object, of an object item, or on a one-script object) starts it as a script that is not running, as after `llSetScriptState(name, FALSE)`: no `state_entry`, no events, until another script of the same prim calls `llSetScriptState(name, TRUE)`. This tests an update box that lies still.
+- `log_types` in a test file (`wp14_log_types.json`, above).
+
+It is a simulation: nothing here was compared with Second Life, and the owner's relay and `rlv_folders` stay with the owner's viewer only.
 
 ## In the download
 

@@ -906,7 +906,29 @@ never the run:
   in `log`, and `log_left_out` counts the others. A `text_box` is a `dialog` entry with `text_box` true.
 
 For `lab_watch` and `lab_result` they apply to every run answer inside the answer (`result`, `folder_result` and the
-results per script). `rlv_state` still gives the whole state.
+results per script). `rlv_state` still gives the whole state. The `pinglyscript` test files take `log_types` too (WP-14),
+but there it only shortens what is printed: its expectations read the whole log
+([SCRIPT_CLI.md](SCRIPT_CLI.md), "Test files for `run`").
+
+#### Avatars with their own RLV viewer, ready Linkset Data and scripts that do not run (WP-14)
+
+- An `avatars` entry can give `rlv`: `true` (the avatar wears an RLV viewer in the owner's dialect), `"rlv"` or `"rlva"`.
+  The sandbox then keeps a second RLV state for it. An object whose `owner` is that avatar's `key` sends its `@` lines to
+  that viewer (a worn object holds restrictions; a rezzed one gets `NOT_WORN`, as for the owner). The inputs of that
+  avatar (its `id`) are checked against its restrictions: `chat` (`@sendchat`, `@chatshout` and so on), `touch`
+  (`@touchall` and friends), `sit` and `stand`, and `attach` and `detach` of its objects. The owner's restrictions never
+  apply to it and its restrictions never apply to the owner. The answer has `rlv_avatars`: `[{name, key, mode, lines,
+  refused, state}]` with `state` in the shape of `rlv.state`; the `restrictions` of each object in `objects` come from
+  its owner's viewer. The owner is not given `rlv` (it has the run's own state); the built-in `relay` and `rlv_folders`
+  belong to the owner only. An object owned by an avatar without `rlv` still sends its lines nowhere (the `rlv_command`
+  entry says so). `expect` takes `avatar` with `restriction` and `no_restriction`.
+- An `objects` entry can give `linkset_data`, an object of names and text values: the object starts with that Linkset
+  Data (the same 131072-byte limit as `llLinksetDataWrite`). It is written before any script runs, so no `linkset_data`
+  event is raised.
+- A script of an object's `scripts`, of an object item's `scripts` and a one-script object (`source`) can give
+  `running`: `false`. The script sits in the object without running: its default state is entered, `state_entry` waits and
+  new events are dropped until another script of the same prim calls `llSetScriptState(name, TRUE)` (or the same call
+  from `llRemoteLoadScriptPin`'s `running`). `running` is `false` in the object's `scripts` list of the answer meanwhile.
 
 #### Several objects and lsl_event (Script Lab step 5, issue 291)
 

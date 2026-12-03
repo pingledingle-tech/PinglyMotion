@@ -82,9 +82,26 @@ static bool said(const QJsonArray& log, const QString& text, bool exact)
   return false;
 }
 
-static bool holds(const QJsonObject& answer, const QString& wanted)
+// avatar empty: the owner's viewer. Else the viewer of the avatar of that name or key (answer "rlv_avatars"); found false when
+// no avatar of the run wears a viewer by that name
+static bool holds(const QJsonObject& answer, const QString& wanted, const QString& avatar, bool& found)
 {
-  const QJsonArray list = answer.value("rlv").toObject().value("state").toObject().value("restrictions").toArray();
+  QJsonArray list = answer.value("rlv").toObject().value("state").toObject().value("restrictions").toArray();
+  found = true;
+  if (!avatar.isEmpty())
+  {
+    found = false;
+    list = QJsonArray();
+    for (const QJsonValue& a : answer.value("rlv_avatars").toArray())
+    {
+      const QJsonObject o = a.toObject();
+      if (o.value("name").toString() == avatar || o.value("key").toString() == avatar)
+      {
+        found = true;
+        list = o.value("state").toObject().value("restrictions").toArray();
+      }
+    }
+  }
   for (const QJsonValue& v : list)
   {
     const QJsonObject r = v.toObject();
@@ -109,7 +126,7 @@ static QJsonObject linksetData(const QJsonObject& answer, const QString& object)
 const QStringList& Expect::keys()
 {
   static const QStringList keys = {"said", "not_said", "exact", "log", "no_log", "state", "stopped", "timer", "listens",
-                                   "restriction", "no_restriction", "linkset_data", "object", "dialog_buttons", "no_errors", "max_memory", "no_memory_warning", "note"};
+                                   "restriction", "no_restriction", "avatar", "linkset_data", "object", "dialog_buttons", "no_errors", "max_memory", "no_memory_warning", "note"};
   return keys;
 }
 
@@ -260,15 +277,35 @@ QString Expect::check(const QJsonObject& e, const QJsonObject& answer, QString& 
     if (!answer.contains("open_listens")) { problem = "\"listens\" only works with one script (not with \"objects\")."; return QString(); }
     if (!matches(answer.value("open_listens"), e.value("listens"))) failed << QStringLiteral("%1 listens are open").arg(compact(answer.value("open_listens")));
   }
-  if (e.contains("restriction"))
+  if (e.contains("avatar") && !e.contains("restriction") && !e.contains("no_restriction"))
   {
-    any = true;
-    if (!holds(answer, e.value("restriction").toString())) failed << QStringLiteral("the RLV restriction %1 is not held at the end").arg(e.value("restriction").toString());
+    problem = QStringLiteral("\"avatar\" goes with \"restriction\" or \"no_restriction\": whose RLV viewer to look at.");
+    return QString();
   }
-  if (e.contains("no_restriction"))
+  if (e.contains("restriction") || e.contains("no_restriction"))
   {
-    any = true;
-    if (holds(answer, e.value("no_restriction").toString())) failed << QStringLiteral("the RLV restriction %1 is still held at the end").arg(e.value("no_restriction").toString());
+    const QString avatar = e.value("avatar").toString();
+    if (e.contains("avatar") && (!e.value("avatar").isString() || avatar.isEmpty()))
+    {
+      problem = QStringLiteral("\"avatar\" must be the name or key of an avatar of the run that has \"rlv\": true.");
+      return QString();
+    }
+    const QString whose = avatar.isEmpty() ? QString() : QStringLiteral(" of %1").arg(avatar);
+    bool found = true;
+    if (e.contains("restriction"))
+    {
+      any = true;
+      const bool yes = holds(answer, e.value("restriction").toString(), avatar, found);
+      if (!found) { problem = QStringLiteral("no avatar \"%1\" wears an RLV viewer in this run (give it \"rlv\": true in \"avatars\").").arg(avatar); return QString(); }
+      if (!yes) failed << QStringLiteral("the RLV restriction %1 is not held%2 at the end").arg(e.value("restriction").toString(), whose);
+    }
+    if (e.contains("no_restriction"))
+    {
+      any = true;
+      const bool yes = holds(answer, e.value("no_restriction").toString(), avatar, found);
+      if (!found) { problem = QStringLiteral("no avatar \"%1\" wears an RLV viewer in this run (give it \"rlv\": true in \"avatars\").").arg(avatar); return QString(); }
+      if (yes) failed << QStringLiteral("the RLV restriction %1 is still held%2 at the end").arg(e.value("no_restriction").toString(), whose);
+    }
   }
   if (e.contains("linkset_data"))
   {
