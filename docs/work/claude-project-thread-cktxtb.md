@@ -1,6 +1,6 @@
 Branch: claude/project-thread-cktxtb
-Status: active
-Pull request: pending
+Status: done
+Pull request: #686
 Files:
 - docs/packages/WP-13-aurora-two-way.md
 - docs/packages/PARKED.md
