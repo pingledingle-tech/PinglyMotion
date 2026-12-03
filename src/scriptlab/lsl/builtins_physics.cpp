@@ -30,12 +30,14 @@ Value Interpreter::callBuiltinPhysics(Fn fn, const QString& name, std::vector<Va
       if (a[0].i < m_memory || a[0].i > Limits::SCRIPT_MEMORY_MAX) return Value::integer(0);
       m_memoryLimit = a[0].i;
       return Value::integer(1);
-    case Fn::GetNumberOfSides: return Value::integer(PrimState::FACES);   // every simulated prim is a box with six faces
+    case Fn::GetNumberOfSides: return Value::integer(primOf(m_world, qMax(1, m_world.linkNumber())).faceCount);   // six for a box, the materials of a mesh
     case Fn::GetLinkNumberOfSides:
     {
-      // six for a link number the object has (0 and 1 for a single prim) and for LINK_THIS; 0 for any other number
+      // the prim's faces (six for a box, the materials of a mesh) for a link number the object has (0 and 1 for a single
+      // prim) and for LINK_THIS; 0 for any other number
       const int link = a[0].i, count = qMax(1, m_world.numberOfPrims());
-      return Value::integer(link == -4 || (link >= 0 && link <= count) ? PrimState::FACES : 0);
+      if (link == -4) return Value::integer(primOf(m_world, qMax(1, m_world.linkNumber())).faceCount);
+      return Value::integer(link >= 0 && link <= count ? primOf(m_world, qMax(1, link)).faceCount : 0);
     }
     case Fn::GetObjectPrimCount:
     {
@@ -102,7 +104,7 @@ Value Interpreter::callBuiltinPhysics(Fn fn, const QString& name, std::vector<Va
       PrimState& p = primOf(m_world, qMax(1, m_world.linkNumber()));
       const bool rotate = name == "llRotateTexture";
       const int face = a[rotate ? 1 : 2].i;
-      for (int f : facesOf(face))
+      for (int f : facesOf(p, face))
       {
         if (rotate) p.faces[f].rotation = a[0].f[0];
         else if (name == "llOffsetTexture") { p.faces[f].offsets[0] = a[0].f[0]; p.faces[f].offsets[1] = a[1].f[0]; }
@@ -117,8 +119,8 @@ Value Interpreter::callBuiltinPhysics(Fn fn, const QString& name, std::vector<Va
     {
       // ALL_SIDES gives face 0 (the wiki, for llGetTextureOffset); a face the prim lacks gives zero (<0,0,0>, 0.0)
       const int face = a[0].i == ALL_SIDES ? 0 : a[0].i;
-      const bool real = face >= 0 && face < PrimState::FACES;
       const PrimState& p = primOf(m_world, qMax(1, m_world.linkNumber()));
+      const bool real = face >= 0 && face < p.faceCount;
       if (fn == Fn::GetTextureRot) return Value::number(real ? p.faces[face].rotation : 0.0f);
       const float* v = fn == Fn::GetTextureOffset ? p.faces[real ? face : 0].offsets : p.faces[real ? face : 0].repeats;
       return real ? Value::vector(v[0], v[1], 0.0f) : Value::vector(0.0f, 0.0f, 0.0f);

@@ -77,6 +77,9 @@ class TestLabPrimProps : public QObject
     void meshFileInPrimFolder();
     void meshFileOfRootOnly();
     void secondMeshIsNoted();
+    // WP-10 B2: the faces scripts see on a mesh prim
+    void meshFacesCounted();
+    void meshFacesInRequest();
 };
 
 // a folder of four prims: each gets a prop named like the prim, with the shape and joint of the table
@@ -347,6 +350,62 @@ void TestLabPrimProps::secondMeshIsNoted()
   for (const QJsonValue& n : linkset.value("notes").toArray())
     noted = noted || n.toObject().value("message").toString().contains(QStringLiteral("second mesh file"));
   QVERIFY(noted);
+}
+
+// WP-10 B2: one face per material (.gltf/.glb: of the triangle parts, a part without one is one more face;
+// .obj: the usemtl names), at least 1 and at most 8
+void TestLabPrimProps::meshFacesCounted()
+{
+  QString note;
+  QCOMPARE(LabFolder::meshFaces("v 0 0 0\nusemtl red\nf 1 1 1\nusemtl  blue \nusemtl red\nusemtlx\n", &note), 2);
+  QVERIFY(note.isEmpty());
+  QCOMPARE(LabFolder::meshFaces("v 0 0 0\n", &note), 1);
+  const QByteArray gltf = R"({"meshes":[{"primitives":[{"material":0},{"material":1},{"material":0}]},
+                                        {"primitives":[{},{"mode":1,"material":5}]}]})";
+  QCOMPARE(LabFolder::meshFaces(gltf, &note), 3);
+  QVERIFY(note.isEmpty());
+  // the same JSON inside a .glb
+  QByteArray glb("glTF");
+  auto word = [&](quint32 v) { for (int i = 0; i < 4; ++i) glb.append(char((v >> (8 * i)) & 0xFF)); };
+  word(2); word(quint32(20 + gltf.size())); word(quint32(gltf.size())); word(0x4E4F534Au);
+  glb.append(gltf);
+  QCOMPARE(LabFolder::meshFaces(glb, &note), 3);
+  QVERIFY(note.isEmpty());
+  // more than eight materials: eight, and a note says so
+  QByteArray many = "{\"meshes\":[{\"primitives\":[";
+  for (int i = 0; i < 10; ++i) many += QByteArray(i ? "," : "") + "{\"material\":" + QByteArray::number(i) + "}";
+  many += "]}]}";
+  QCOMPARE(LabFolder::meshFaces(many, &note), 8);
+  QVERIFY(note.contains(QStringLiteral("10 materials")));
+  // broken files: one face, and a note
+  for (const QByteArray& bad : {QByteArray("glTF"), QByteArray("{not json"), glb.left(30)})
+  {
+    note.clear();
+    QCOMPARE(LabFolder::meshFaces(bad, &note), 1);
+    QVERIFY(!note.isEmpty());
+  }
+}
+
+// the run request names the mesh prims and their faces, so the scripts see them
+void TestLabPrimProps::meshFacesInRequest()
+{
+  QTemporaryDir dir;
+  const QString top = dir.filePath("Set");
+  QVERIFY(writeFile(top + "/Lid/lid.lsl", "default { state_entry() { llOwnerSay((string)llGetNumberOfSides()); } }"));
+  QVERIFY(writeFile(top + "/Lid/lid.obj", "v 0 0 0\nusemtl a\nusemtl b\nusemtl c\n"));
+  const LabFolder::Linkset ls = LabFolder::open(top);
+  QVERIFY(ls.ok());
+  QCOMPARE(int(ls.prims.size()), 2);
+  QCOMPARE(ls.prims[0].meshFaces, 0);
+  QCOMPARE(ls.prims[1].meshFaces, 3);
+  const QJsonObject object = LabFolder::request(ls).value("objects").toArray()[0].toObject();
+  QCOMPARE(object.value("meshes").toArray(), QJsonArray({QJsonObject{{"link", 2}, {"faces", 3}}}));
+  const QJsonObject answer = LabFolder::run(ls);
+  QVERIFY(answer.value("ok").toBool());
+  QStringList said;
+  for (const QJsonValue& v : answer.value("result").toObject().value("log").toArray())
+    if (v.toObject().value("type").toString() == "owner_say") said << v.toObject().value("text").toString();
+  QCOMPARE(said, QStringList({"3"}));
 }
 
 QTEST_GUILESS_MAIN(TestLabPrimProps)

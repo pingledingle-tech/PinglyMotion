@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Write the example meshes in examples/meshes/ (WP-10 A1).
+"""Write the example meshes in examples/meshes/ (WP-10 A1 and A2).
 
 The program reads simple meshes as props: .glb, .gltf (data inside the file)
 and .obj, as Blender exports them. These examples are made by this script
 (not by Blender), in the same form a Blender export has: metres, Y up, the
 front facing +Z (Blender's -Y), quads in the .obj, one mesh with normals and
 corner numbers in the .glb. The stool is the same shape in both files.
+
+sleeve.glb (WP-10 A2) is a mesh that bends with the skeleton: a sleeve round
+the left arm, bound to a piece of the Second Life skeleton (mPelvis to
+mWristLeft, and the right collar and shoulder) with joints and weights, as an
+export from Blender with a Second Life rig (Avastar, Bento Buddy) has them.
+The joint places come from bin/data/skin_joints.txt.
 
 Usage: python3 tools/make_example_meshes.py [folder]   (default examples/meshes)
 
@@ -110,11 +116,116 @@ def write_glb(path):
         f.write("\n")
 
 
+INCH = 39.3700787          # BVH units (inches) per metre
+PELVIS_HEIGHT = 1.067015   # the pelvis above the feet, metres (src/avatarskin.cpp)
+SLEEVE_JOINTS = ["mPelvis", "mTorso", "mChest", "mCollarLeft", "mShoulderLeft", "mElbowLeft", "mWristLeft",
+                 "mCollarRight", "mShoulderRight"]
+SLEEVE_PARENTS = [-1, 0, 1, 2, 3, 4, 5, 2, 7]
+
+
+def skeleton_places(path):
+    """SL name -> place in metres on the glTF axes (x left, y up, z front, feet at 0)."""
+    places = {}
+    with open(path) as f:
+        for line in f:
+            fields = line.split()
+            if len(fields) != 7 or fields[0].startswith("#"):
+                continue
+            x, y, z = (float(v) / INCH for v in fields[4:7])
+            places[fields[1]] = (x, y + PELVIS_HEIGHT, z)
+    return places
+
+
+def write_sleeve(path, joints_file):
+    import math
+    places = skeleton_places(joints_file)
+    world = [places[name] for name in SLEEVE_JOINTS]
+    shoulder, elbow, wrist = world[4], world[5], world[6]
+    # a tube along the arm (the arm points along +x): rings from the shoulder to the wrist
+    sides, rings, radius = 12, 9, 0.055
+    x0, x1 = shoulder[0], wrist[0]
+    positions, normals, joints, weights, indices = [], [], [], [], []
+    for r in range(rings):
+        x = x0 + (x1 - x0) * r / (rings - 1)
+        # the upper arm follows the shoulder, the forearm the elbow, blended round the elbow
+        t = min(1.0, max(0.0, (x - (elbow[0] - 0.06)) / 0.12))
+        for k in range(sides):
+            a = 2 * math.pi * k / sides
+            ny, nz = math.cos(a), math.sin(a)
+            positions += [x, shoulder[1] + radius * ny, shoulder[2] + radius * nz]
+            normals += [0.0, ny, nz]
+            joints += [4, 5, 0, 0]
+            weights += [1.0 - t, t, 0.0, 0.0]
+    for r in range(rings - 1):
+        for k in range(sides):
+            a, b = r * sides + k, r * sides + (k + 1) % sides
+            c, d = a + sides, b + sides
+            indices += [a, c, b, b, c, d]
+    count = len(positions) // 3
+    nodes = []
+    for i, name in enumerate(SLEEVE_JOINTS):
+        parent = SLEEVE_PARENTS[i]
+        offset = [world[i][c] - (world[parent][c] if parent >= 0 else 0.0) for c in range(3)]
+        node = {"name": name, "translation": offset}
+        children = [j for j, p in enumerate(SLEEVE_PARENTS) if p == i]
+        if children:
+            node["children"] = children
+        nodes.append(node)
+    nodes.append({"name": "Sleeve", "mesh": 0, "skin": 0})
+    # inverse bind matrices: the joints are not turned, so each is a move back from the joint (column by column)
+    ibm = []
+    for p in world:
+        ibm += [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -p[0], -p[1], -p[2], 1]
+    blobs = [struct.pack("<%df" % len(positions), *positions), struct.pack("<%df" % len(normals), *normals),
+             struct.pack("<%dB" % len(joints), *joints), struct.pack("<%df" % len(weights), *weights),
+             struct.pack("<%dH" % len(indices), *indices), struct.pack("<%df" % len(ibm), *ibm)]
+    views, binary = [], b""
+    for blob in blobs:
+        while len(binary) % 4:
+            binary += b"\0"
+        views.append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(blob)})
+        binary += blob
+    while len(binary) % 4:
+        binary += b"\0"
+    low = [min(positions[i::3]) for i in range(3)]
+    high = [max(positions[i::3]) for i in range(3)]
+    doc = {
+        "asset": {"version": "2.0", "generator": "PinglyMotion tools/make_example_meshes.py"},
+        "scene": 0,
+        "scenes": [{"name": "Scene", "nodes": [0, len(SLEEVE_JOINTS)]}],
+        "nodes": nodes,
+        "skins": [{"name": "Armature", "joints": list(range(len(SLEEVE_JOINTS))), "inverseBindMatrices": 5,
+                   "skeleton": 0}],
+        "meshes": [{"name": "Sleeve", "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "JOINTS_0": 2,
+                                                                    "WEIGHTS_0": 3}, "indices": 4}]}],
+        "accessors": [
+            {"bufferView": 0, "componentType": 5126, "count": count, "type": "VEC3", "min": low, "max": high},
+            {"bufferView": 1, "componentType": 5126, "count": count, "type": "VEC3"},
+            {"bufferView": 2, "componentType": 5121, "count": count, "type": "VEC4"},
+            {"bufferView": 3, "componentType": 5126, "count": count, "type": "VEC4"},
+            {"bufferView": 4, "componentType": 5123, "count": len(indices), "type": "SCALAR"},
+            {"bufferView": 5, "componentType": 5126, "count": len(world), "type": "MAT4"},
+        ],
+        "bufferViews": views,
+        "buffers": [{"byteLength": len(binary)}],
+    }
+    text = json.dumps(doc, separators=(",", ":")).encode()
+    while len(text) % 4:
+        text += b" "
+    total = 12 + 8 + len(text) + 8 + len(binary)
+    with open(path, "wb") as f:
+        f.write(struct.pack("<III", 0x46546C67, 2, total))
+        f.write(struct.pack("<II", len(text), 0x4E4F534A) + text)
+        f.write(struct.pack("<II", len(binary), 0x004E4942) + binary)
+
+
 def main():
     folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "examples", "meshes")
     os.makedirs(folder, exist_ok=True)
     write_obj(os.path.join(folder, "stool.obj"))
     write_glb(os.path.join(folder, "stool.glb"))
+    write_sleeve(os.path.join(folder, "sleeve.glb"),
+                 os.path.join(os.path.dirname(__file__), "..", "bin", "data", "skin_joints.txt"))
 
 
 if __name__ == "__main__":

@@ -674,7 +674,7 @@ PinglyMotionWindow::PinglyMotionWindow() :
   m_scriptLab->connectControl(m_controlApi.data());
   m_scriptLab->connectView(ui->animationView);
   {
-    ScriptLabController::Meshes meshes{cubeMesh,sphereMesh,coneMesh,torusMesh,{}};
+    ScriptLabController::Meshes meshes{cubeMesh,sphereMesh,coneMesh,torusMesh,{},{}};
     // WP-10 B1: a prim's mesh file, read once (the same meshes as the props of the Animate side)
     meshes.meshFile=[this](const QString& file,QVector3D& sizeMetres)
     {
@@ -689,6 +689,8 @@ PinglyMotionWindow::PinglyMotionWindow() :
       sizeMetres=loaded.sizeMetres;
       return loaded.mesh;
     };
+    // WP-10 A2: a prim's mesh bound to the skeleton is worn by the figure
+    meshes.meshBends=[this](const QString& file) { return meshCanBend(file); };
     ScriptLabController::WindowHooks hooks;
     hooks.jointNames=[this]() { return ui->animationView->partNames(); };
     hooks.propAdded=[this](const Prop* prop) { ui->propNameCombo->addItem(prop->name()); };

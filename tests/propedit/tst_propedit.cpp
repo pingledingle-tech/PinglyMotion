@@ -25,6 +25,7 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <QCheckBox>
 #include <QtTest>
 
 #include <QAction>
@@ -180,6 +181,8 @@ class TestPropEdit : public QObject
     void panelShapeChoice();
     void panelMeshChoice();
     void windowWiresMeshProps();
+    void panelWornSwitch();
+    void windowWiresWornMeshes();
     void panelEmptyCard();
 
     void cardTitleAndChoices();
@@ -757,10 +760,80 @@ void TestPropEdit::windowWiresMeshProps()
   // the file dialog offers the mesh files, a refused file says why (charter P6), the change is one Undo step
   QVERIFY(props.contains(QStringLiteral("MeshFile::fileFilter()")));
   QVERIFY(props.contains(QStringLiteral("SelectedPropSpec::tr(SelectedPropSpec::meshRefused)")));
-  QVERIFY(props.contains(QStringLiteral("m_undo->recordStep([this,id,oldType,oldFile]()")));
+  QVERIFY(props.contains(QStringLiteral("m_undo->recordStep([this,id,oldType,oldFile,oldWorn]()")));
   // the button is in the designer file with its plain-word text, and gets a name and a tip
   QVERIFY(source("pinglymotionwindow.ui").contains(QStringLiteral("<widget class=\"QPushButton\" name=\"newMeshPropButton\">")));
   QVERIFY(source("panelcontent.h").contains(QStringLiteral("name(ui->newMeshPropButton,")));
+}
+
+// WP-10 A2: Bends with the skeleton shows only for a mesh prop whose file can bend; while it is on,
+// Place, Turn and Size are switched off with a line that says why; switching it sends wornChosen
+void TestPropEdit::panelWornSwitch()
+{
+  SelectedPropPanel panel;
+  panel.showProp(QStringLiteral("sleeve"), SelectedPropSpec::meshType, unitProp());
+  QCheckBox* worn = panel.wornSwitchBox();
+  QVERIFY(worn);
+  QLabel* note = panel.findChild<QLabel*>(QStringLiteral("propWornNote"));
+  QVERIFY(note);
+  QVERIFY(worn->isHidden());
+  QVERIFY(!panel.wornShown());
+  // a file that can bend, not worn yet
+  panel.setWorn(true, false);
+  QVERIFY(panel.wornShown());
+  QCOMPARE(worn->text(), QStringLiteral("Bends with the skeleton"));
+  QCOMPARE(worn->accessibleName(), QStringLiteral("Bends with the skeleton"));
+  QCOMPARE(worn->toolTip(), QStringLiteral("Worn by the figure like rigged clothes in Second Life: it bends with the joints."));
+  QVERIFY(!worn->isChecked());
+  QVERIFY(note->isHidden());
+  QVERIFY(panel.placeField(0)->isEnabled());
+  // the user switches it on
+  QSignalSpy chosen(&panel, &SelectedPropPanel::wornChosen);
+  worn->click();
+  QCOMPARE(chosen.count(), 1);
+  QCOMPARE(chosen.last().at(0).toBool(), true);
+  QVERIFY(!note->isHidden());
+  QCOMPARE(note->text(), QStringLiteral("Place, Turn and Size are not used while it bends with the skeleton."));
+  for (int axis = 0; axis < 3; axis++)
+  {
+    QVERIFY(!panel.placeField(axis)->isEnabled());
+    QVERIFY(!panel.turnField(axis)->isEnabled());
+    QVERIFY(!panel.sizeField(axis)->isEnabled());
+  }
+  // the window sets it (Undo, another prop): no signal
+  panel.setWorn(true, false);
+  QCOMPARE(chosen.count(), 1);
+  QVERIFY(panel.sizeField(2)->isEnabled());
+  // a file that cannot bend: no switch, fields on even if the prop is marked worn
+  panel.setWorn(false, true);
+  QVERIFY(!panel.wornShown());
+  QVERIFY(panel.placeField(1)->isEnabled());
+  // another shape hides it
+  panel.setWorn(true, true);
+  panel.shapeButton(0)->click();
+  QVERIFY(!panel.wornShown());
+  QVERIFY(panel.turnField(0)->isEnabled());
+  // keyboard: Space switches it
+  panel.showProp(QStringLiteral("sleeve"), SelectedPropSpec::meshType, unitProp());
+  panel.setWorn(true, false);
+  worn->setFocus();
+  QTest::keyClick(worn, Qt::Key_Space);
+  QCOMPARE(chosen.count(), 2);
+  QVERIFY(worn->isChecked());
+}
+
+void TestPropEdit::windowWiresWornMeshes()
+{
+  const QString props = source("pinglymotionwindowprops.cpp");
+  QVERIFY(props.contains(QStringLiteral("connect(m_selectedProp,&SelectedPropPanel::wornChosen")));
+  // switching is one Undo step, a new mesh bound to the skeleton is worn at once, the page shows the switch
+  QVERIFY(props.contains(QStringLiteral("m_undo->recordStep([this,id,worn]() { applyPropWorn(id,!worn); }")));
+  QVERIFY(props.contains(QStringLiteral("prop->setWorn(true);")));
+  QVERIFY(props.contains(QStringLiteral("m_selectedProp->setWorn(prop->propType()==Prop::MeshShape && meshCanBend(prop->meshFile()),prop->worn());")));
+  // the view draws a worn prop bent with the figure and not standing still
+  const QString view = source("animationview.cpp");
+  QVERIFY(view.contains(QStringLiteral("if(wornSkin(prop)) return;")));
+  QVERIFY(view.contains(QStringLiteral("drawWornMeshes();")));
 }
 
 void TestPropEdit::panelEmptyCard()
@@ -968,6 +1041,10 @@ void TestPropEdit::textsAreTheMockupWords()
   QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::meshFileMissing), registerText(QStringLiteral("PROPED-32")).value(0));
   QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::chooseMeshTitle), registerText(QStringLiteral("PROPED-33")).value(0));
   QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::meshRefused), registerText(QStringLiteral("PROPED-34")).value(0));
+  // WP-10 A2: meshes that bend with the skeleton
+  QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::wornSwitch), registerText(QStringLiteral("PROPED-35")).value(0));
+  QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::wornTip), registerText(QStringLiteral("PROPED-36")).value(0));
+  QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::wornNote), registerText(QStringLiteral("PROPED-37")).value(0));
   // the designer file's button text is the register's word
   QVERIFY(source("pinglymotionwindow.ui").contains(QStringLiteral("<string>%1</string>").arg(registerText(QStringLiteral("PROPED-27")).value(0))));
   // the program fills in the names
@@ -1204,7 +1281,9 @@ void TestPropEdit::blinkIsWiredInTheView()
   QVERIFY(view.contains(QStringLiteral("if(!m_blink.running(m_blinkClock.elapsed()))")));
   // the prop takes the colour in place of its state's colour
   const QString prop = source("prop.cpp");
-  QVERIFY(prop.contains(QStringLiteral("if(flash.isValid())\n    SceneState::setColor(flash.redF(), flash.greenF(), flash.blueF(), alpha);")));
+  // (Prop::stateColour, which the worn meshes of WP-10 A2 use too)
+  QVERIFY(prop.contains(QStringLiteral("if(flash.isValid()) return flash;")));
+  QVERIFY(prop.contains(QStringLiteral("const QColor colour=stateColour(state,flash);")));
 }
 
 QTEST_MAIN(TestPropEdit)

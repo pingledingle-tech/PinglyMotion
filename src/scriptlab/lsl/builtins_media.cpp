@@ -43,7 +43,7 @@ Value Interpreter::callBuiltinMedia(Fn fn, const QString& name, std::vector<Valu
           note(QJsonObject{{"op", "get"}, {"params", recordArgs(a[2].list)}, {"result", "link_set"}});
           return Value::makeList(out);
         }
-        int code = prims.empty() ? STATUS_NOT_FOUND : (face >= 0 && face < PrimState::FACES ? STATUS_OK : STATUS_BOUNDS_ERROR);
+        int code = prims.empty() ? STATUS_NOT_FOUND : (face >= 0 && face < primOf(m_world, prims[0]).faceCount ? STATUS_OK : STATUS_BOUNDS_ERROR);
         const MediaState media = code == STATUS_OK ? primOf(m_world, prims[0]).faces[face].media : MediaState();
         if (code == STATUS_OK && media.present)
           for (const Value& id : a[2].list)
@@ -56,15 +56,16 @@ Value Interpreter::callBuiltinMedia(Fn fn, const QString& name, std::vector<Valu
         note(QJsonObject{{"op", "get"}, {"params", recordArgs(a[2].list)}, {"result", code != STATUS_OK ? status(code) : QJsonValue(media.present ? "ok" : "no_media")}});
         return Value::makeList(out);
       }
-      const std::vector<int> faces = facesOf(face);
-      int code = prims.empty() ? STATUS_NOT_FOUND : (faces.empty() ? STATUS_BOUNDS_ERROR : STATUS_OK);
+      // the faces each prim has (a mesh prim can have fewer or more than six); a face the first prim lacks is a bounds error
+      auto facesIn = [&](int prim) { return facesOf(primOf(m_world, prim), face); };
+      int code = prims.empty() ? STATUS_NOT_FOUND : (facesIn(prims[0]).empty() ? STATUS_BOUNDS_ERROR : STATUS_OK);
       if (set && code == STATUS_OK) code = checkMediaRules(a[2].list);
       if (code == STATUS_OK)
       {
         // all or nothing: a whitelist that refuses the address on any face changes no face
         std::vector<MediaState> next;
         for (int prim : prims)
-          for (int f : faces)
+          for (int f : facesIn(prim))
           {
             MediaState m = set ? primOf(m_world, prim).faces[f].media : MediaState();
             if (set)
@@ -79,7 +80,7 @@ Value Interpreter::callBuiltinMedia(Fn fn, const QString& name, std::vector<Valu
         {
           size_t k = 0;
           for (int prim : prims)
-            for (int f : faces) primOf(m_world, prim).faces[f].media = next[k++];
+            for (int f : facesIn(prim)) primOf(m_world, prim).faces[f].media = next[k++];
         }
       }
       QJsonObject e{{"op", set ? "set" : "clear"}, {"result", status(code)}, {"note", set ? "Simulated: nothing is fetched or played." : "Simulated: no media was ever loaded."}};
@@ -125,7 +126,7 @@ Value Interpreter::callBuiltinMedia(Fn fn, const QString& name, std::vector<Valu
     {
       const int link = qMax(1, m_world.linkNumber());
       const int face = a[0].i;
-      const bool faceOk = face >= 0 && face < PrimState::FACES;
+      const bool faceOk = face >= 0 && face < primOf(m_world, link).faceCount;
       auto note = [&](QJsonObject e) { if (!m_world.logFull()) { e["type"] = "prim_media"; e["link"] = shownLink(m_world, link); e["face"] = face; m_world.log(m_now, e); } };
       auto status = [&](int code) { return QJsonValue(mediaStatusName(code)); };
       if (fn == Fn::ClearPrimMedia)

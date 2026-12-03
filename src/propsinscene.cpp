@@ -31,6 +31,7 @@ QList<PropRecord> PropsInScene::recordsOf(const PropManager& props)
     }
     record.attachment=int(prop->isAttached());
     record.meshFile=prop->meshFile();
+    record.worn=prop->worn();
     records << record;
   }
   return records;
@@ -43,7 +44,11 @@ Prop* PropsInScene::addRecord(PropManager& props, const PropRecord& record, cons
                            record.scale[0], record.scale[1], record.scale[2],
                            record.rotation[0], record.rotation[1], record.rotation[2],
                            record.name);
-  if(prop && record.type==PropFile::MESH_TYPE) prop->setMeshFile(record.meshFile);
+  if(prop && record.type==PropFile::MESH_TYPE)
+  {
+    prop->setMeshFile(record.meshFile);
+    prop->setWorn(record.worn);
+  }
   return prop;
 }
 

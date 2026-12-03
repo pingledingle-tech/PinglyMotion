@@ -1204,7 +1204,7 @@ namespace
   QString readObject(const QJsonObject& o, const QString& where, ObjectSpec& spec, std::vector<ScriptSource>& scripts)
   {
     static const QStringList known = {"name", "source", "scripts", "prims", "key", "owner", "owner_name", "position", "attached",
-                                       "description", "scale", "start_parameter", "inventory"};
+                                       "description", "scale", "start_parameter", "inventory", "meshes"};
     for (auto it = o.begin(); it != o.end(); ++it)
       if (!known.contains(it.key())) return where + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + known.join(", ") + ".";
     if (!o.value("name").isString() || !validName(o.value("name").toString()))
@@ -1281,6 +1281,26 @@ namespace
     }
     if (o.contains("attached") && !wholeNumber(o.value("attached"), 0, Sandbox::MAX_ATTACH_POINT, spec.attached))
       return where + QString("\"attached\" must be an attachment point from 1 to %1, or 0 (not attached).").arg(Sandbox::MAX_ATTACH_POINT);
+    if (o.contains("meshes"))
+    {
+      // WP-10 B2: [{"link": 1, "faces": 3}, ...], the prims that are meshes and their faces (one per material)
+      const QString help = QString("\"meshes\" must be a list of {\"link\": 1 to %1, \"faces\": 1 to %2}, one for each prim that is a mesh.")
+                             .arg(spec.prims).arg(PrimState::MAX_FACES);
+      if (!o.value("meshes").isArray() || o.value("meshes").toArray().size() > spec.prims) return where + help;
+      for (const QJsonValue& v : o.value("meshes").toArray())
+      {
+        if (!v.isObject()) return where + help;
+        const QJsonObject e = v.toObject();
+        for (auto it = e.begin(); it != e.end(); ++it)
+          if (it.key() != "link" && it.key() != "faces") return where + help;
+        ObjectSpec::Mesh mesh;
+        if (!wholeNumber(e.value("link"), 1, spec.prims, mesh.link) || !wholeNumber(e.value("faces"), 1, PrimState::MAX_FACES, mesh.faces))
+          return where + help;
+        for (const ObjectSpec::Mesh& other : spec.meshes)
+          if (other.link == mesh.link) return where + QString("\"meshes\" names link %1 twice.").arg(mesh.link);
+        spec.meshes.push_back(mesh);
+      }
+    }
     return readObjectState(o, where, spec);
   }
 

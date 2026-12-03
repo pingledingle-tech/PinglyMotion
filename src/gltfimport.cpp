@@ -24,6 +24,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <vector>
 
 namespace
@@ -305,12 +306,16 @@ namespace
 
     ReadResult run();
     MeshResult runMesh();
+    RiggedResult runRigged();
 
   private:
     // the steps both run() and runMesh() take: size, GLB chunks, JSON, asset, buffers
     bool prepare(QJsonObject& root);
     bool readIndices(int index,int vertexCount,std::vector<quint32>& out);
-    bool readMeshes(const QJsonObject& root,const Document& doc,MeshData& out);
+    // rigged set: only skinned meshes, with their joints and weights (readRiggedMesh)
+    bool readMeshes(const QJsonObject& root,const Document& doc,MeshData& out,RiggedMeshData* rigged=nullptr);
+    // JOINTS_0: whole numbers (unsigned byte or short, not normalised), four per corner, each below jointCount
+    bool readJoints(int index,int vertexCount,int jointCount,std::vector<quint16>& out);
     bool fail(const QString& message)
     {
       if(m_error.isEmpty()) m_error=message;
@@ -1031,6 +1036,82 @@ namespace
     return result;
   }
 
+  RiggedResult Reader::runRigged()
+  {
+    RiggedResult result;
+    auto failed=[&]() { result.error=m_error.isEmpty() ? QObject::tr("The file cannot be read.") : m_error; return result; };
+
+    QJsonObject root;
+    if(!prepare(root)) return failed();
+    Document doc;
+    if(!readNodes(root,doc) || !readSkins(root,doc)) return failed();
+    if(doc.skins.isEmpty())
+    {
+      m_error=QObject::tr("The file has no skeleton weights, so it cannot bend with the skeleton. "
+                          "In Blender, give the mesh an Armature modifier with the Second Life skeleton and export again.");
+      return failed();
+    }
+    MeshData unused;
+    RiggedMeshData rigged;
+    if(!readMeshes(root,doc,unused,&rigged)) return failed();
+    result.mesh=std::move(rigged);
+    return result;
+  }
+
+  bool Reader::readJoints(int i,int vertexCount,int jointCount,std::vector<quint16>& out)
+  {
+    if(i<0 || i>=m_accessors.size()) return fail(QObject::tr("A list of numbers (accessor) does not exist."));
+    const QJsonObject o=m_accessors.at(i).toObject();
+    const QString what=QObject::tr("Accessor %1").arg(i);
+    if(o.contains(QLatin1String("sparse")))
+      return fail(QObject::tr("The file uses sparse lists of numbers, which are not supported."));
+    if(!o.contains(QLatin1String("bufferView"))) return fail(what+QObject::tr(" has no data."));
+    int viewIndex=0;
+    if(!index(o.value(QLatin1String("bufferView")),m_views.size(),what+QObject::tr(": the buffer view"),viewIndex)) return false;
+    View v;
+    if(!view(viewIndex,v)) return false;
+    if(o.value(QLatin1String("type")).toString()!=QLatin1String("VEC4"))
+      return fail(what+QObject::tr(" has the wrong type (%1).").arg(shown(o.value(QLatin1String("type")).toString())));
+    if(o.value(QLatin1String("normalized")).toBool(false))
+      return fail(what+QObject::tr(" has a number type that is not allowed here."));
+    qint64 componentType=0;
+    if(!integer(o.value(QLatin1String("componentType")),99999,what+QObject::tr(": the number type"),componentType)) return false;
+    int size=0;
+    switch(int(componentType))
+    {
+      case TYPE_UNSIGNED_BYTE: size=1; break;
+      case TYPE_UNSIGNED_SHORT: size=2; break;
+      default: return fail(what+QObject::tr(" has a number type that is not allowed here."));
+    }
+    qint64 n=0;
+    if(!integer(o.value(QLatin1String("count")),MAX_KEYS,what+QObject::tr(": the count"),n)) return false;
+    if(n!=vertexCount) return fail(what+QObject::tr(" has not one set of joints per corner."));
+    qint64 offset=0;
+    if(o.contains(QLatin1String("byteOffset")) &&
+       !integer(o.value(QLatin1String("byteOffset")),MAX_FILE_BYTES,what+QObject::tr(": the offset"),offset)) return false;
+    const qint64 element=4*size;
+    const qint64 stride=v.stride ? v.stride : element;
+    if(stride<element) return fail(what+QObject::tr(" overlaps itself (the stride is too small)."));
+    if(n<1 || offset+(n-1)*stride+element>v.length) return fail(what+QObject::tr(" ends outside its buffer view."));
+    const qint64 floats=n*4;
+    if(m_floats+floats>MAX_DECODED_FLOATS)
+      return fail(QObject::tr("The mesh data is too big (more than %1 numbers).").arg(MAX_DECODED_FLOATS));
+    m_floats+=floats;
+    out.resize(static_cast<size_t>(floats));
+    const uchar* base=reinterpret_cast<const uchar*>(v.data+offset);
+    for(qint64 e=0;e<n;e++)
+    {
+      const uchar* p=base+e*stride;
+      for(int c=0;c<4;c++)
+      {
+        const quint32 value=size==1 ? p[c] : qFromLittleEndian<quint16>(p+c*2);
+        if(value>=quint32(jointCount)) return fail(what+QObject::tr(" names a joint that the skin does not have."));
+        out[static_cast<size_t>(e*4+c)]=quint16(value);
+      }
+    }
+    return true;
+  }
+
   // the corner numbers of a primitive: whole numbers (not normalised), each below vertexCount
   bool Reader::readIndices(int i,int vertexCount,std::vector<quint32>& out)
   {
@@ -1081,7 +1162,7 @@ namespace
     return true;
   }
 
-  bool Reader::readMeshes(const QJsonObject& root,const Document& doc,MeshData& out)
+  bool Reader::readMeshes(const QJsonObject& root,const Document& doc,MeshData& out,RiggedMeshData* rigged)
   {
     QJsonArray meshes;
     if(!array(root,"meshes",MAX_MESHES,QObject::tr("meshes"),meshes)) return false;
@@ -1138,11 +1219,28 @@ namespace
     }
 
     qint64 triangles=0;
-    bool skinned=false,skippedModes=false,shapeKeys=false;
+    bool skinned=false,skippedModes=false,shapeKeys=false,staticLeftOut=false,moreJoints=false,noWeight=false;
+    // rigged: the joints of every skin in the list of all joints (rigged->jointNodes)
+    QHash<int,int> jointIndex;   // node -> index into jointNodes
+    QVector<QVector<int>> skinJoints(doc.skins.size());
     for(const Placed& p : placed)
     {
       const QJsonObject nodeObject=nodeList.at(p.node).toObject();
       if(!nodeObject.contains(QLatin1String("mesh"))) continue;
+      const int skinIndex=doc.nodes[p.node].skin;
+      if(rigged && skinIndex<0) { staticLeftOut=true; continue; }
+      if(rigged && skinJoints[skinIndex].isEmpty())
+      {
+        for(int node : doc.skins[skinIndex].joints)
+        {
+          if(!jointIndex.contains(node))
+          {
+            jointIndex.insert(node,rigged->jointNodes.size());
+            rigged->jointNodes << node;
+          }
+          skinJoints[skinIndex] << jointIndex.value(node);
+        }
+      }
       int meshIndex=0;
       if(!index(nodeObject.value(QLatin1String("mesh")),meshes.size(),QObject::tr("The mesh of node %1").arg(p.node),meshIndex)) return false;
       const QJsonObject mesh=meshes.at(meshIndex).toObject();
@@ -1184,6 +1282,21 @@ namespace
           if(!index(attributes.value(QLatin1String("NORMAL")),m_accessors.size(),what+QObject::tr(": the normals"),accessor)) return false;
           if(!readAccessor(accessor,{QStringLiteral("VEC3")},true,1,MAX_KEYS,normals,normalCount,components)) return false;
           if(normalCount!=count) return fail(what+QObject::tr(" has not one normal per corner."));
+        }
+        // rigged: four joints and weights per corner
+        std::vector<quint16> cornerJoints;
+        std::vector<float> cornerWeights;
+        if(rigged)
+        {
+          if(!attributes.contains(QLatin1String("JOINTS_0")) || !attributes.contains(QLatin1String("WEIGHTS_0")))
+            return fail(what+QObject::tr(" has no joint weights (JOINTS_0 and WEIGHTS_0)."));
+          if(attributes.contains(QLatin1String("JOINTS_1"))) moreJoints=true;
+          if(!index(attributes.value(QLatin1String("JOINTS_0")),m_accessors.size(),what+QObject::tr(": the joints"),accessor)) return false;
+          if(!readJoints(accessor,count,skinJoints[skinIndex].size(),cornerJoints)) return false;
+          int weightCount=0;
+          if(!index(attributes.value(QLatin1String("WEIGHTS_0")),m_accessors.size(),what+QObject::tr(": the weights"),accessor)) return false;
+          if(!readAccessor(accessor,{QStringLiteral("VEC4")},true,1,MAX_KEYS,cornerWeights,weightCount,components)) return false;
+          if(weightCount!=count) return fail(what+QObject::tr(" has not one set of weights per corner."));
         }
         std::vector<quint32> corners;
         if(primitive.contains(QLatin1String("indices")))
@@ -1249,11 +1362,84 @@ namespace
           {
             QVector3D n=normals.empty() ? face : normal[c].normalized();
             if(!finite(n) || n.isNull()) n=face.isNull() ? QVector3D(0,1,0) : face;
-            out.positions.insert(out.positions.end(),{corner[c].x(),corner[c].y(),corner[c].z()});
-            out.normals.insert(out.normals.end(),{n.x(),n.y(),n.z()});
+            if(!rigged)
+            {
+              out.positions.insert(out.positions.end(),{corner[c].x(),corner[c].y(),corner[c].z()});
+              out.normals.insert(out.normals.end(),{n.x(),n.y(),n.z()});
+              continue;
+            }
+            rigged->positions.insert(rigged->positions.end(),{corner[c].x(),corner[c].y(),corner[c].z()});
+            rigged->normals.insert(rigged->normals.end(),{n.x(),n.y(),n.z()});
+            const size_t v=size_t(list[t+size_t(c)])*4;
+            float sum=0.0f;
+            for(int k=0;k<4;k++)
+            {
+              const float w=cornerWeights[v+size_t(k)];
+              if(w>0.0f) sum+=w;
+            }
+            for(int k=0;k<4;k++)
+            {
+              const float w=cornerWeights[v+size_t(k)];
+              rigged->joints.push_back(quint16(skinJoints[skinIndex][cornerJoints[v+size_t(k)]]));
+              // the weights are made to add up to 1; a corner without any weight follows its first joint
+              rigged->weights.push_back(sum>0.0f ? (w>0.0f ? w/sum : 0.0f) : (k==0 ? 1.0f : 0.0f));
+            }
+            if(!(sum>0.0f)) noWeight=true;
           }
         }
       }
+    }
+    if(rigged)
+    {
+      if(rigged->positions.empty())
+        return fail(staticLeftOut ? QObject::tr("No mesh in the file is bound to a skeleton, so nothing can bend with it.")
+                                  : QObject::tr("The file has no triangles to show."));
+      // where each joint is in the bind pose: from its bind matrix, else from the node tree
+      std::vector<QMatrix4x4> nodeWorld(size_t(doc.nodes.size()));
+      std::vector<char> done(size_t(doc.nodes.size()),0);
+      std::function<const QMatrix4x4&(int)> worldOf=[&](int i) -> const QMatrix4x4&
+      {
+        if(!done[size_t(i)])
+        {
+          const Node& n=doc.nodes[i];
+          const QMatrix4x4 local=trs(n.translation,n.rotation,n.scale);
+          nodeWorld[size_t(i)]=n.parent>=0 ? worldOf(n.parent)*local : local;
+          done[size_t(i)]=1;
+        }
+        return nodeWorld[size_t(i)];
+      };
+      rigged->jointBindPositions.fill(QVector3D(),rigged->jointNodes.size());
+      QVector<bool> found(rigged->jointNodes.size(),false);
+      for(const Skin& skin : doc.skins)
+      {
+        for(int j=0;j<skin.joints.size();j++)
+        {
+          const int g=jointIndex.value(skin.joints[j],-1);
+          if(g<0 || found[g]) continue;
+          QVector3D at;
+          bool invertible=false;
+          if(!skin.inverseBind.empty())
+          {
+            const QMatrix4x4 bind=skin.inverseBind[size_t(j)].inverted(&invertible);
+            if(invertible) at=bind.map(QVector3D());
+          }
+          if(!invertible) at=worldOf(skin.joints[j]).map(QVector3D());
+          if(!finite(at)) at=QVector3D();
+          rigged->jointBindPositions[g]=at;
+          found[g]=true;
+        }
+      }
+      for(const Node& n : doc.nodes)
+      {
+        rigged->nodeNames << n.name;
+        rigged->nodeParents << n.parent;
+      }
+      if(staticLeftOut) addNote(rigged->notes,QObject::tr("A mesh that is not bound to the skeleton was left out."));
+      if(moreJoints) addNote(rigged->notes,QObject::tr("Corners that follow more than four joints follow only the first four."));
+      if(noWeight) addNote(rigged->notes,QObject::tr("Some corners had no weight and follow their first joint."));
+      if(skippedModes) addNote(rigged->notes,QObject::tr("Points and lines were skipped; only surfaces are shown."));
+      if(shapeKeys) addNote(rigged->notes,QObject::tr("Shape keys were skipped; the base shape is shown."));
+      return true;
     }
     if(triangles==0) return fail(QObject::tr("The file has no triangles to show."));
     if(skinned) addNote(out.notes,QObject::tr("A mesh is made to bend with a skeleton; it is shown standing still, in the pose it was made in."));
@@ -1413,6 +1599,12 @@ MeshResult readMesh(const QByteArray& data)
 {
   Reader reader(data);
   return reader.runMesh();
+}
+
+RiggedResult readRiggedMesh(const QByteArray& data)
+{
+  Reader reader(data);
+  return reader.runRigged();
 }
 
 SourceResult toSource(const Document& doc,const Options& options)

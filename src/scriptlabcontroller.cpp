@@ -151,7 +151,11 @@ bool ScriptLabController::addExampleProp(const LabExample::Prop& p)
                                     p.rotation.x(),p.rotation.y(),p.rotation.z(),p.name);
   if(!prop) return false;
   if(type==Prop::MeshShape)
-    if(Prop* added=m_scene->getPropById(prop->id())) added->setMeshFile(p.meshFile);
+    if(Prop* added=m_scene->getPropById(prop->id()))
+    {
+      added->setMeshFile(p.meshFile);
+      added->setWorn(m_meshes.meshBends && m_meshes.meshBends(p.meshFile));
+    }
   if(m_hooks.propAdded) m_hooks.propAdded(prop);
   if(m_hooks.redraw) m_hooks.redraw();
   return prop->name()==p.name;

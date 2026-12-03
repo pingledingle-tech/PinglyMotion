@@ -45,6 +45,7 @@ namespace
       QCOMPARE(a[k].name, b[k].name);
       QCOMPARE(a[k].type, b[k].type);
       QCOMPARE(a[k].attachment, b[k].attachment);
+      QCOMPARE(a[k].worn, b[k].worn);
       for (int i = 0; i < 3; i++)
       {
         QCOMPARE(a[k].position[i], b[k].position[i]);
@@ -78,6 +79,8 @@ private slots:
   void meshPropSavedWithRelativePath();
   void meshPathHelpers();
   void meshPropInOldPropFileIsABox();
+  // WP-10 A2: a mesh prop that bends with the skeleton
+  void wornMeshPropIsKept();
 };
 
 void TestPropsInFile::recordsKeepEverything()
@@ -313,6 +316,7 @@ void TestPropsInFile::badPropsListsAreRefused_data()
   QTest::newRow("mesh file of another kind") << QByteArray("[{\"type\":\"mesh\",\"mesh\":\"chair.dae\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]");
   QTest::newRow("mesh file with a control character") << QByteArray("[{\"type\":\"mesh\",\"mesh\":\"a\\nb.glb\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]");
   QTest::newRow("mesh file too long") << (QByteArray("[{\"type\":\"mesh\",\"mesh\":\"") + QByteArray(1100, 'a') + ".glb\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]");
+  QTest::newRow("worn is not true or false") << QByteArray("[{\"type\":\"mesh\",\"mesh\":\"a.glb\",\"worn\":1,\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]");
   QTest::newRow("attachment past the limit") << QByteArray("[{\"type\":\"box\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0],\"attachment\":10001}]");
   QTest::newRow("attachment not whole") << QByteArray("[{\"type\":\"box\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0],\"attachment\":1.5}]");
   QTest::newRow("name is a number") << QByteArray("[{\"name\":4,\"type\":\"box\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]");
@@ -448,5 +452,57 @@ void TestPropsInFile::meshPropInOldPropFileIsABox()
   QVERIFY(read.props->at(0).meshFile.isEmpty());
 }
 
+// a worn mesh prop keeps "worn" through Save and Open; a mesh that is not worn and the other
+// shapes write no "worn", so their files stay as before; "worn" on another shape is not used
+void TestPropsInFile::wornMeshPropIsKept()
+{
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  PropManager props(1);
+  Prop* sleeve = props.addProp(Prop::MeshShape, {}, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, QStringLiteral("sleeve"));
+  sleeve->setMeshFile(dir.filePath(QStringLiteral("sleeve.glb")));
+  sleeve->setWorn(true);
+  Prop* stool = props.addProp(Prop::MeshShape, {}, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, QStringLiteral("stool"));
+  stool->setMeshFile(dir.filePath(QStringLiteral("stool.glb")));
+  props.addProp(Prop::Box, {}, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, QString());
+
+  BVH bvh;
+  Animation anim(&bvh);
+  anim.setNumberOfFrames(5);
+  const QString file = dir.filePath(QStringLiteral("scene.dingle"));
+  anim.setProps(PropsInScene::withStoredMeshPaths(PropsInScene::recordsOf(props), file));
+  QVERIFY(anim.props()[0].worn);
+  QVERIFY(!anim.props()[1].worn);
+  const Animation::SaveResult saved = anim.saveBVH(file);
+  QVERIFY2(saved.ok(), qPrintable(saved.error));
+  const QByteArray text = readFile(file);
+  QCOMPARE(text.count("\"worn\": true"), 1);
+  QVERIFY(text.contains("\"attachment\": 0, \"worn\": true}"));
+
+  BVH bvh2;
+  Animation opened(&bvh2, file);
+  QCOMPARE(opened.props().size(), 3);
+  sameRecords(opened.props(), anim.props());
+  PropManager scene(1);
+  for (const PropRecord& record : opened.props()) QVERIFY(PropsInScene::addRecord(scene, record, {}));
+  QVERIFY(scene.at(0)->worn());
+  QVERIFY(!scene.at(1)->worn());
+  QVERIFY(!scene.at(2)->worn());
+
+  // "worn" on a box is read but not used
+  QByteArray boxWorn = text;
+  boxWorn.replace("\"type\": \"mesh\", \"mesh\": \"sleeve.glb\"", "\"type\": \"box\"");
+  const QString other = dir.filePath(QStringLiteral("box.dingle"));
+  QFile out(other);
+  QVERIFY(out.open(QIODevice::WriteOnly));
+  out.write(boxWorn);
+  out.close();
+  BVH bvh3;
+  Animation boxes(&bvh3, other);
+  QCOMPARE(boxes.props().size(), 3);
+  QVERIFY(!boxes.props()[0].worn);
+}
+
 QTEST_MAIN(TestPropsInFile)
 #include "tst_propsinfile.moc"
+

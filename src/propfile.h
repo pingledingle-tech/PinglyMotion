@@ -31,6 +31,8 @@ struct PropRecord
   // to the .dingle file's folder or an absolute one (PropsInScene::resolvedMeshPath). A .prp file has
   // no mesh: write() saves such a prop as a box.
   QString meshFile;
+  // type 4 only (WP-10 A2): the mesh bends with the skeleton (Prop::worn). A .prp file has no room for it.
+  bool worn = false;
 };
 
 namespace PropFile

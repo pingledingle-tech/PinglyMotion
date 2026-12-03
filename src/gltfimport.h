@@ -223,6 +223,48 @@ namespace GltfImport
 
   // read the meshes of a .glb or .gltf file from memory
   MeshResult readMesh(const QByteArray& data);
+
+  // ---------------------------------------------------------------------
+  // A mesh that bends with the skeleton (WP-10 A2: rigged clothes or a
+  // body from Blender). Same safety rules and limits as readMesh(). What is
+  // read: the triangles of every skinned mesh the default scene uses, in the
+  // pose they were bound in, with the first set of joints and weights of each
+  // corner (JOINTS_0, WEIGHTS_0: four joints per corner). A mesh without a
+  // skin is left out (it does not bend), and so are more than four joints per
+  // corner (JOINTS_1); both are listed in the notes.
+  // ---------------------------------------------------------------------
+  constexpr int RIGGED_INFLUENCES=4;
+
+  struct RiggedMeshData
+  {
+    // three corners per triangle, as in MeshData (file units, file axes)
+    std::vector<float> positions;
+    std::vector<float> normals;
+    // RIGGED_INFLUENCES per corner: an index into jointNodes, and its weight
+    // (each corner's weights add up to 1)
+    std::vector<quint16> joints;
+    std::vector<float> weights;
+    QVector<int> jointNodes;               // node index of each joint, each node once
+    // where each joint is in the bind pose (file units, file axes)
+    QVector<QVector3D> jointBindPositions;
+    // the whole node tree, for joints the program does not know (their parents are tried)
+    QStringList nodeNames;
+    QVector<int> nodeParents;
+    QStringList notes;                     // what was skipped, for the user
+
+    int triangleCount() const { return int(positions.size()/9); }
+  };
+
+  struct RiggedResult
+  {
+    std::optional<RiggedMeshData> mesh;
+    QString error;                // why the file cannot be used, for the user
+
+    bool ok() const { return mesh.has_value(); }
+  };
+
+  // read the skinned meshes of a .glb or .gltf file from memory
+  RiggedResult readRiggedMesh(const QByteArray& data);
 }
 
 #endif

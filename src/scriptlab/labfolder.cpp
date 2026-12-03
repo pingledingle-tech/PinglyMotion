@@ -10,6 +10,9 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
+#include <QJsonDocument>
+#include <QSet>
+#include <QtEndian>
 
 #include "lsl/control.h"
 #include "lsl/lexer.h"
@@ -56,6 +59,23 @@ namespace
   {
     return file.endsWith(QLatin1String(".glb"), Qt::CaseInsensitive) || file.endsWith(QLatin1String(".gltf"), Qt::CaseInsensitive)
            || file.endsWith(QLatin1String(".obj"), Qt::CaseInsensitive);
+  }
+
+  // WP-10 B2: the bytes meshFaces() needs (of a .glb only the header and its JSON part), within the budget left
+  QByteArray meshBytes(const QString& path, qint64& budget, QString& note)
+  {
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) { note = "cannot be read, so scripts see 1 face."; return QByteArray(); }
+    const QByteArray head = file.peek(20);
+    qint64 want = file.size();
+    if (head.size() == 20 && head.startsWith("glTF")) want = 20 + qint64(qFromLittleEndian<quint32>(head.constData() + 12));
+    if (want > LabFolder::MESH_MAX_READ_BYTES || want > budget)
+    {
+      note = "is too big to count its materials, so scripts see 1 face.";
+      return QByteArray();
+    }
+    budget -= want;
+    return file.read(want);
   }
 
   bool isNotecard(const QString& file)
@@ -109,7 +129,7 @@ QJsonObject LabFolder::Linkset::toJson() const
     for (const Notecard& n : notecards)
       if (n.link == p.link) notecardList.append(QJsonObject{{"name", n.name}, {"file", n.file}, {"lines", int(n.lines.size())}});
     QJsonObject prim{{"link", p.link}, {"name", p.name}, {"folder", p.folder}, {"scripts", scriptList}, {"notecards", notecardList}};
-    if (!p.mesh.isEmpty()) prim["mesh"] = p.mesh;
+    if (!p.mesh.isEmpty()) { prim["mesh"] = p.mesh; prim["faces"] = p.meshFaces; }
     primList.append(prim);
   }
   QJsonArray problemList;
@@ -172,6 +192,8 @@ LabFolder::Linkset LabFolder::open(const QString& folder)
   QFileInfoList primFolders;
   // WP-10 B1: the first mesh file of a prim's folder (by name, as list() sorts), a later one is noted
   QString topMesh;
+  QHash<QString, int> meshFacesOf;   // WP-10 B2: the faces of each mesh file read
+  qint64 meshBudget = MESH_TOTAL_READ_BYTES;
   auto meshFound = [&](const QFileInfo& info, QString& mesh, const QString& prim, int link)
   {
     const QString target = info.canonicalFilePath();
@@ -180,7 +202,16 @@ LabFolder::Linkset LabFolder::open(const QString& folder)
       ls.notes.push_back({quoted(relative(info)) + " is a link that leads out of the folder, so it was not read.", relative(info), prim, link});
       return;
     }
-    if (mesh.isEmpty()) mesh = relative(info);
+    if (mesh.isEmpty())
+    {
+      mesh = relative(info);
+      // WP-10 B2: the faces scripts see; the prim is found again by its mesh (the root's may come from two folders)
+      QString note;
+      const QByteArray bytes = meshBytes(target, meshBudget, note);
+      const int faces = note.isEmpty() ? meshFaces(bytes, &note) : 1;
+      if (!note.isEmpty()) ls.notes.push_back({quoted(mesh) + " " + note, mesh, prim, link});
+      meshFacesOf[mesh] = faces;
+    }
     else ls.notes.push_back({quoted(relative(info)) + " is a second mesh file; only " + quoted(mesh) + " is shown.", relative(info), prim, link});
   };
   for (const QFileInfo& info : list(canonical))
@@ -353,6 +384,8 @@ LabFolder::Linkset LabFolder::open(const QString& folder)
       ls.problems.push_back({QString("The notecards together have more than %1 characters.").arg(MAX_NOTECARD_TOTAL), QString(), QString(), 0});
     ls.notecards.push_back(card);
   }
+  for (Prim& p : ls.prims)
+    if (!p.mesh.isEmpty()) p.meshFaces = meshFacesOf.value(p.mesh, 1);
   return ls;
 }
 
@@ -408,11 +441,64 @@ int LabFolder::autoSeconds(int scripts)
   return qBound(int(AUTO_BASE_SECONDS), AUTO_BASE_SECONDS + AUTO_PER_SCRIPT_SECONDS * qMax(0, scripts), int(AUTO_MAX_SECONDS));
 }
 
+int LabFolder::meshFaces(const QByteArray& data, QString* note)
+{
+  auto unreadable = [&]() { if (note) *note = "is not a mesh file scripts can read, so they see 1 face."; return 1; };
+  int count = 0;
+  if (data.startsWith("glTF") || data.trimmed().startsWith('{'))
+  {
+    QByteArray json = data;
+    if (data.startsWith("glTF"))
+    {
+      // a .glb: 12 bytes of header, then the JSON part (its length and the type "JSON")
+      if (data.size() < 20) return unreadable();
+      const quint32 length = qFromLittleEndian<quint32>(data.constData() + 12);
+      if (qFromLittleEndian<quint32>(data.constData() + 16) != 0x4E4F534Au || qint64(length) > qint64(data.size()) - 20) return unreadable();
+      json = data.mid(20, int(length));
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(json);
+    if (!doc.isObject()) return unreadable();
+    // one face per material of the triangle parts (mode 4 TRIANGLES, 5 and 6 strips and fans); parts without one share a face
+    QSet<int> materials;
+    bool plain = false;
+    for (const QJsonValue& mesh : doc.object().value("meshes").toArray())
+      for (const QJsonValue& part : mesh.toObject().value("primitives").toArray())
+      {
+        const QJsonObject p = part.toObject();
+        if (p.value("mode").toInt(4) < 4) continue;
+        if (p.value("material").isDouble()) materials.insert(p.value("material").toInt());
+        else plain = true;
+      }
+    count = int(materials.size()) + (plain ? 1 : 0);
+  }
+  else
+  {
+    // a .obj: one face per material name of its usemtl lines
+    QSet<QByteArray> names;
+    for (const QByteArray& raw : data.split('\n'))
+    {
+      const QByteArray line = raw.trimmed();
+      if (line.startsWith("usemtl") && (line.size() == 6 || line.at(6) == ' ' || line.at(6) == '\t')) names.insert(line.mid(6).trimmed());
+    }
+    count = int(names.size());
+  }
+  if (count > MESH_MAX_FACES)
+  {
+    if (note) *note = QString("has %1 materials; a Second Life mesh has at most %2 faces, so scripts see %2.").arg(count).arg(int(MESH_MAX_FACES));
+    return MESH_MAX_FACES;
+  }
+  return qMax(1, count);
+}
+
 QJsonObject LabFolder::request(const Linkset& linkset, const QJsonObject& options)
 {
   QJsonArray scripts;
   for (const Script& s : linkset.scripts) scripts.append(QJsonObject{{"name", s.name}, {"source", s.source}, {"link", s.link}});
   QJsonObject object{{"name", linkset.name}, {"prims", int(linkset.prims.size())}, {"scripts", scripts}};
+  QJsonArray meshes;   // WP-10 B2: the prims scripts see as meshes
+  for (const Prim& p : linkset.prims)
+    if (!p.mesh.isEmpty()) meshes.append(QJsonObject{{"link", p.link}, {"faces", qBound(1, p.meshFaces, int(MESH_MAX_FACES))}});
+  if (!meshes.isEmpty()) object["meshes"] = meshes;
   if (!linkset.notecards.empty())
   {
     QJsonArray inventory;

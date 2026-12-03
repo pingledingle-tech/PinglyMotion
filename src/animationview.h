@@ -46,6 +46,7 @@
 #include <QMatrix4x4>
 #include "avatarskin.h"
 #include "skinrenderer.h"
+#include "wornmeshes.h"
 #include "camera.h"
 #include "prop.h"
 #include "bvh.h"
@@ -179,6 +180,10 @@ class AnimationView : public QOpenGLWidget
     bool propDragActive() const { return m_propDrag.active(); }
     // WP-01 C2: the brief blink of the last clicked prop (src/propedit.h)
     const PropEdit::Blink& propBlink() const { return m_blink; }
+    // WP-10 A2: the meshes that bend with the skeleton (worn mesh props), read once
+    WornMeshes& wornMeshes() const { return m_wornMeshes; }
+    // the bent mesh of a worn prop, or null when the prop is not worn or its file cannot bend
+    QSharedPointer<AvatarSkin> wornSkin(const Prop* prop) const;
     qint64 blinkClock() const { return m_blinkClock.isValid() ? m_blinkClock.elapsed() : 0; }
     // a prop's place, turn and size, and the same put back on it
     static PropEdit::State propState(const Prop* prop);
@@ -307,6 +312,8 @@ class AnimationView : public QOpenGLWidget
     void drawPart(Animation* anim, unsigned int index, int frame, BVHNode *motion,
                   BVHNode *joints, int mode);
     void drawSkin();
+    // WP-10 A2: the worn mesh props on the figure whose joints drawSkin() just found
+    void drawWornMeshes();
     void drawProps();
     void drawProp(const Prop* prop) const;
 
@@ -527,6 +534,7 @@ class AnimationView : public QOpenGLWidget
     QPoint m_ringLastPos;
 
     AvatarSkin m_avatarSkin;
+    mutable WornMeshes m_wornMeshes;
     // draws the body with shaders; when it is not ready the old path is used
     // mutable: the const drawing functions draw through it too
     mutable SkinRenderer m_skinRenderer;

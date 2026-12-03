@@ -78,6 +78,9 @@ struct ObjectSpec
   float scale[3] = {0.5f, 0.5f, 0.5f};   // llGetScale, metres
   int startParameter = 0;         // llGetStartParameter
   std::vector<InventoryItem> inventory;   // step 9b-4: what the object holds besides its scripts (the scripts are in it too)
+  // WP-10 B2: the prims that are meshes (link 1 to prims) and how many faces (materials, 1 to 8) each has
+  struct Mesh { int link = 1; int faces = 1; };
+  std::vector<Mesh> meshes;
 };
 
 // step 9b-7: an avatar the sensors can find, standing where the input says (the owner is always there, at the

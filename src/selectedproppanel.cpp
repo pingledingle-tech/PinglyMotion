@@ -7,6 +7,7 @@
 #include "selectedproppanel.h"
 
 #include <QButtonGroup>
+#include <QCheckBox>
 #include <QDoubleSpinBox>
 #include <QEvent>
 #include <QFrame>
@@ -181,6 +182,7 @@ QWidget* SelectedPropPanel::buildPropPage()
       }
       m_type=type;
       m_meshRow->setVisible(false);
+      setWorn(false,false);
       applyLook();
       emit shapeChosen(type);
     });
@@ -207,11 +209,31 @@ QWidget* SelectedPropPanel::buildPropPage()
   meshLine->addWidget(m_chooseMesh);
   m_meshRow->setVisible(false);
   column->addWidget(m_meshRow);
+  // WP-10 A2: a mesh bound to the skeleton can be worn (only shown when the file can bend, P5)
+  m_worn=new QCheckBox(tr(wornSwitch),page);
+  m_worn->setObjectName(QStringLiteral("propWornSwitch"));
+  m_worn->setToolTip(tr(wornTip));
+  m_worn->setAccessibleName(tr(wornSwitch));
+  m_worn->setAccessibleDescription(tr(wornTip));
+  m_worn->setVisible(false);
+  connect(m_worn,&QCheckBox::toggled,this,[this](bool on)
+  {
+    setWorn(m_wornAvailable,on);
+    emit wornChosen(on);
+  });
+  column->addWidget(m_worn);
+  m_wornNote=new QLabel(tr(wornNote),page);
+  m_wornNote->setObjectName(QStringLiteral("propWornNote"));
+  m_wornNote->setWordWrap(true);
+  m_wornNote->setVisible(false);
+  column->addWidget(m_wornNote);
 
   auto section=[&](const char* title,const char* const rows[3],QDoubleSpinBox** fields,int kind)
   {
     headingLabel(title);
+    m_placeBoxes << m_headings.last();
     QWidget* box=new QWidget(page);
+    m_placeBoxes << box;
     box->setObjectName(QStringLiteral("propAxisBox"));
     QGridLayout* grid=new QGridLayout(box);
     grid->setContentsMargins(0,0,0,0);
@@ -292,7 +314,26 @@ void SelectedPropPanel::setPropType(int propType)
     button->setChecked(button->property("propType").toInt()==propType);
   }
   m_meshRow->setVisible(propType==meshType);
+  if(propType!=meshType) setWorn(false,false);
   applyLook();
+}
+
+void SelectedPropPanel::setWorn(bool available,bool worn)
+{
+  m_wornAvailable=available && m_type==meshType;
+  const bool on=m_wornAvailable && worn;
+  {
+    const QSignalBlocker block(m_worn);
+    m_worn->setChecked(on);
+  }
+  m_worn->setVisible(m_wornAvailable);
+  m_wornNote->setVisible(on);
+  for(QWidget* widget : m_placeBoxes) widget->setEnabled(!on);
+}
+
+bool SelectedPropPanel::wornShown() const
+{
+  return m_worn && !m_worn->isHidden();
 }
 
 void SelectedPropPanel::setMeshFile(const QString& shownName,bool missing)
@@ -360,6 +401,8 @@ void SelectedPropPanel::applyLook()
   for(QLabel* heading : m_headings) heading->setStyleSheet(QStringLiteral("color: %1;").arg(text.name()));
   for(QLabel* label : m_rowLabels) label->setStyleSheet(QStringLiteral("color: %1;").arg(text.name()));
   m_meshFile->setStyleSheet(QStringLiteral("color: %1;").arg(muted.name()));
+  m_wornNote->setStyleSheet(QStringLiteral("color: %1;").arg(muted.name()));
+  m_worn->setStyleSheet(QStringLiteral("color: %1;").arg(text.name()));
   // the axis badges: the axis colour as fill, the letter in on_axis (DESIGN_SYSTEM.md, "Axis colours")
   for(int i=0;i<m_badges.size();i++)
   {

@@ -88,6 +88,8 @@ SET (PINGLYMOTION_SHARED_SRC
               gltfimport.cpp
               meshfile.cpp
               propmeshes.cpp
+              wornmesh.cpp
+              wornmeshes.cpp
               handpose.cpp
               handstab.cpp
               importoptions.cpp

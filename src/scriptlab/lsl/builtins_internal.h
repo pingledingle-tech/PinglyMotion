@@ -1138,11 +1138,12 @@ inline void logPrim(World& w, double now, const QString& op, int link, QJsonObje
 }
 
 // the faces a face number reaches (ALL_SIDES: every face; a number outside the prim's faces: none)
-inline std::vector<int> facesOf(int face)
+inline std::vector<int> facesOf(const PrimState& p, int face)
 {
   std::vector<int> out;
-  if (face == ALL_SIDES) for (int i = 0; i < PrimState::FACES; ++i) out.push_back(i);
-  else if (face >= 0 && face < PrimState::FACES) out.push_back(face);
+  const int count = qBound(1, p.faceCount, PrimState::MAX_FACES);
+  if (face == ALL_SIDES) for (int i = 0; i < count; ++i) out.push_back(i);
+  else if (face >= 0 && face < count) out.push_back(face);
   return out;
 }
 
@@ -1151,7 +1152,7 @@ inline float clamp01(float v) { return !(v > 0.0f) ? 0.0f : (v > 1.0f ? 1.0f : v
 inline void setPrimColor(World& w, double now, int link, int face, const float color[3], bool hasColor, float alpha, bool hasAlpha)
 {
   PrimState& p = primOf(w, link);
-  for (int f : facesOf(face))
+  for (int f : facesOf(p, face))
   {
     if (hasColor) for (int i = 0; i < 3; ++i) p.faces[f].color[i] = clamp01(color[i]);
     if (hasAlpha) p.faces[f].alpha = clamp01(alpha);
@@ -1165,7 +1166,7 @@ inline void setPrimColor(World& w, double now, int link, int face, const float c
 inline void setPrimTexture(World& w, double now, int link, int face, const QString& texture, const float repeats[2], const float offsets[2], float rotation, bool full)
 {
   PrimState& p = primOf(w, link);
-  for (int f : facesOf(face))
+  for (int f : facesOf(p, face))
   {
     p.faces[f].texture = texture;
     if (full)
@@ -2217,7 +2218,7 @@ inline RuleResult applyRules(World& w, double now, const QString& function, cons
         if (!have(i + 1, Type::Integer) || !have(i + 2, Type::Integer)) { bad("PRIM_FULLBRIGHT", "needs face and an integer"); break; }
         for (int link : links)
         {
-          for (int f : facesOf(rules[i + 1].i)) primOf(w, link).faces[f].fullbright = rules[i + 2].i != 0 ? 1 : 0;
+          for (int f : facesOf(primOf(w, link), rules[i + 1].i)) primOf(w, link).faces[f].fullbright = rules[i + 2].i != 0 ? 1 : 0;
           logPrim(w, now, "fullbright", link, QJsonObject{{"face", rules[i + 1].i}, {"value", rules[i + 2].i != 0}});
         }
         used = 3;
@@ -2226,7 +2227,7 @@ inline RuleResult applyRules(World& w, double now, const QString& function, cons
         if (!have(i + 1, Type::Integer) || !have(i + 2, Type::Float)) { bad("PRIM_GLOW", "needs face and a float"); break; }
         for (int link : links)
         {
-          for (int f : facesOf(rules[i + 1].i)) primOf(w, link).faces[f].glow = qBound(0.0f, rules[i + 2].f[0], 1.0f);
+          for (int f : facesOf(primOf(w, link), rules[i + 1].i)) primOf(w, link).faces[f].glow = qBound(0.0f, rules[i + 2].f[0], 1.0f);
           logPrim(w, now, "glow", link, QJsonObject{{"face", rules[i + 1].i}, {"value", rnd5(qBound(0.0f, rules[i + 2].f[0], 1.0f))}});
         }
         used = 3;
@@ -2244,6 +2245,26 @@ inline RuleResult applyRules(World& w, double now, const QString& function, cons
         }
         used = 2;
         break;
+      case PRIM_TYPE:
+      {
+        // WP-10 B2: on a mesh prim Second Life ignores PRIM_TYPE without a word (the wiki); changing the shape of a box
+        // is still not simulated and stops the script below. The values after the type: 6 for a box, cylinder or prism,
+        // 5 for a sphere, 11 for a torus, tube or ring, 2 for a sculpt (map and sculpt type)
+        bool allMesh = !links.empty();
+        for (int link : links) if (!primOf(w, link).mesh) allMesh = false;
+        if (allMesh)
+        {
+          if (!have(i + 1, Type::Integer)) { bad("PRIM_TYPE", "needs a PRIM_TYPE_* integer"); break; }
+          const int type = rules[i + 1].i;
+          const int values = type >= 0 && type <= 2 ? 6 : (type == 3 ? 5 : (type >= 4 && type <= 6 ? 11 : (type == 7 ? 2 : -1)));
+          if (values < 0) { bad("PRIM_TYPE", "the type is not a PRIM_TYPE_* number"); break; }
+          if (i + 2 + size_t(values) > n) { bad("PRIM_TYPE", "the list ends before the values of the shape"); break; }
+          for (int link : links) logPrim(w, now, "type_ignored", link, QJsonObject{{"type", type}, {"note", "A mesh prim keeps its shape."}});
+          used = 2 + size_t(values);
+          break;
+        }
+      }
+      [[fallthrough]];
       default:
       {
         const char* name = ruleName(rule);
@@ -2306,7 +2327,16 @@ inline RuleResult readRules(World& w, const QString& function, const std::vector
         break;
       case PRIM_PHYSICS: out.push_back(Value::integer(p.physics)); break;
       case PRIM_TYPE:
-        // every sandbox prim is a plain box (PRIM_TYPE_BOX 0): the shape of a new box in Second Life, read only (setting
+        if (p.mesh)
+        {
+          // WP-10 B2: a mesh prim is PRIM_TYPE_SCULPT (7) with the sculpt type PRIM_SCULPT_TYPE_MESH (5); the map is the
+          // mesh asset's key, which Second Life gives only to an owner with full permissions (the sandbox has no asset: NULL_KEY)
+          out.push_back(Value::integer(7));
+          out.push_back(Value::key("00000000-0000-0000-0000-000000000000"));
+          out.push_back(Value::integer(5));
+          break;
+        }
+        // every other sandbox prim is a plain box (PRIM_TYPE_BOX 0): the shape of a new box in Second Life, read only (setting
         // PRIM_TYPE is not supported); the order is the wiki's: type, hole shape, cut, hollow, twist, top size, top shear
         out.push_back(Value::integer(0));
         out.push_back(Value::integer(0));
@@ -2320,11 +2350,11 @@ inline RuleResult readRules(World& w, const QString& function, const std::vector
       case PRIM_TEMP_ON_REZ: out.push_back(Value::integer(p.tempOnRez)); break;
       case PRIM_COLOR:
         if (!needFace()) break;
-        for (int f : facesOf(rules[i + 1].i)) { out.push_back(vec(p.faces[f].color)); out.push_back(Value::number(p.faces[f].alpha)); }
+        for (int f : facesOf(p, rules[i + 1].i)) { out.push_back(vec(p.faces[f].color)); out.push_back(Value::number(p.faces[f].alpha)); }
         break;
       case PRIM_TEXTURE:
         if (!needFace()) break;
-        for (int f : facesOf(rules[i + 1].i))
+        for (int f : facesOf(p, rules[i + 1].i))
         {
           out.push_back(Value::string(p.faces[f].texture));
           out.push_back(Value::vector(p.faces[f].repeats[0], p.faces[f].repeats[1], 0.0f));
@@ -2334,11 +2364,11 @@ inline RuleResult readRules(World& w, const QString& function, const std::vector
         break;
       case PRIM_FULLBRIGHT:
         if (!needFace()) break;
-        for (int f : facesOf(rules[i + 1].i)) out.push_back(Value::integer(p.faces[f].fullbright));
+        for (int f : facesOf(p, rules[i + 1].i)) out.push_back(Value::integer(p.faces[f].fullbright));
         break;
       case PRIM_GLOW:
         if (!needFace()) break;
-        for (int f : facesOf(rules[i + 1].i)) out.push_back(Value::number(p.faces[f].glow));
+        for (int f : facesOf(p, rules[i + 1].i)) out.push_back(Value::number(p.faces[f].glow));
         break;
       default:
       {

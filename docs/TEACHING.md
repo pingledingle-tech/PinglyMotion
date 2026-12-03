@@ -500,6 +500,9 @@ Texts drawn in `docs/mockup/index.html` (the project owner, 24 Nov 2026, 11:48: 
 | PROPED-32 | Selected joint panel | The same line when the file cannot be read; the prop is drawn as a box | File: %1 (cannot be read; shown as a box) | draft | WP-10 A1 (approved by the project owner on 3 Dec 2026), proposal |
 | PROPED-33 | Dialog | Title of the file dialog and of the message about a mesh file | Choose a mesh file | draft | WP-10 A1 (approved by the project owner on 3 Dec 2026), proposal |
 | PROPED-34 | 4 What to do next | Message and status line when a mesh file cannot be used; the program puts in the file's name and the reason | %1 cannot be used as a mesh: %2 | draft | WP-10 A1 (approved by the project owner on 3 Dec 2026), proposal |
+| PROPED-35 | Selected joint panel | Switch under the file of a mesh prop whose file is bound to the Second Life skeleton (WP-10 A2): worn by the figure, bent with the joints | Bends with the skeleton | draft | WP-10 A2 (asked for by the project owner on 3 Dec 2026), proposal |
+| PROPED-36 | Selected joint panel | Tooltip of Bends with the skeleton | Worn by the figure like rigged clothes in Second Life: it bends with the joints. | draft | WP-10 A2 (asked for by the project owner on 3 Dec 2026), proposal |
+| PROPED-37 | Selected joint panel | Line under the switch while it is on; Place, Turn and Size are switched off | Place, Turn and Size are not used while it bends with the skeleton. | draft | WP-10 A2 (asked for by the project owner on 3 Dec 2026), proposal |
 | HELPV-03 | Help view | The topics on the left | Start here<br>How to lay out a folder<br>Words<br>Hints | draft | Mockup 2 (pull request 456), proposal |
 | HELPV-04 | Help view | A topic for each example; the program puts in its title | Example: %1 | draft | Mockup 2 (pull request 456), proposal |
 | HELPV-07 | Help view | The small badge on the control Show me points at | Here | draft | Mockup 2 (pull request 456), proposal |
