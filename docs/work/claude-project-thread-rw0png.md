@@ -1,6 +1,6 @@
 Branch: claude/project-thread-rw0png
-Status: active
-Pull request: pending
+Status: done
+Pull request: #689
 Files:
 - examples/ao/**
 - tests/tst_pingleao.cpp
