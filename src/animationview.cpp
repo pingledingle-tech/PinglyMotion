@@ -121,6 +121,7 @@ AnimationView::AnimationView(QWidget* parent, const char* /* name */)
     update();
   });
 
+  m_wornMeshes.setDataPath(Constants::pinglyMotionDataPath());
   const AvatarSkin::Result skinResult=m_avatarSkin.load(Constants::pinglyMotionDataPath());
   if(!skinResult.ok())
     qWarning("AnimationView::AnimationView(): no avatar body: %s",skinResult.error.toLatin1().constData());
@@ -350,8 +351,16 @@ void AnimationView::applyCameraOverride()
   update();
 }
 
+QSharedPointer<AvatarSkin> AnimationView::wornSkin(const Prop* prop) const
+{
+  if(!prop || !prop->worn() || prop->propType()!=Prop::MeshShape || prop->meshFile().isEmpty()) return {};
+  return m_wornMeshes.load(prop->meshFile()).skin;
+}
+
 void AnimationView::drawProp(const Prop* prop) const
 {
+  // a worn mesh is drawn bent with the figure (drawWornMeshes), not here
+  if(wornSkin(prop)) return;
   Prop::State state=Prop::Normal;
   if(propManager()->getSelectedPropId() == prop->id())
     state=Prop::Selected;
@@ -2055,6 +2064,7 @@ void AnimationView::drawSkin()
 
     m_skinRenderer.draw(m_avatarSkin,positions,normals,colors,pickNames,m_colorPicking,
                         SceneState::projection(),currentFog());
+    drawWornMeshes();
     // its shadow is drawn after the floor
     if(!m_colorPicking)
     {
@@ -2065,6 +2075,45 @@ void AnimationView::drawSkin()
       m_shadowCasters << caster;
     }
     return;
+  }
+}
+
+// Worn mesh props (WP-10 A2) on the figure drawSkin() just drew: each bent with the same joint
+// matrices as the body, in the prop's colour. Only the active figure wears them (the other figure
+// of two is drawn plain, 6m). A click on a worn mesh picks the joint under it, as on the body.
+void AnimationView::drawWornMeshes()
+{
+  if(m_otherFigure || !m_skinRenderer.isReady()) return;
+  for(unsigned int index=0;index<(unsigned int) propManager()->count();index++)
+  {
+    const Prop* prop=propManager()->at(index);
+    const QSharedPointer<AvatarSkin> skin=wornSkin(prop);
+    if(!skin) continue;
+
+    QVector<QMatrix4x4> matrices;
+    QVector<unsigned int> pickNames;
+    bool complete=true;
+    for(const QString& name : skin->jointNames())
+    {
+      auto found=m_skinJointStates.constFind(name);
+      if(found==m_skinJointStates.constEnd()) { complete=false; break; }   // skeleton without this joint
+      matrices << found->matrix;
+      pickNames << found->selectName;
+    }
+    if(!complete) continue;
+
+    Prop::State state=Prop::Normal;
+    if(propManager()->getSelectedPropId()==prop->id()) state=Prop::Selected;
+    else if(partHighlighted==prop->id()) state=Prop::Highlighted;
+    const QColor flash=(!isPicking() && m_blink.lit(prop->id(),m_blinkClock.elapsed())) ? ViewColours::propBlink() : QColor();
+    const QColor colour=prop->stateColour(state,flash);
+    const QVector4D tint(colour.redF(),colour.greenF(),colour.blueF(),prop->drawAlpha());
+
+    QVector<QMatrix4x4> positions;
+    QVector<QMatrix3x3> normals;
+    skin->skinMatrices(matrices,&positions,&normals);
+    const QVector<QVector4D> colors(matrices.size(),tint);
+    m_skinRenderer.draw(*skin,positions,normals,colors,pickNames,m_colorPicking,SceneState::projection(),currentFog());
   }
 }
 

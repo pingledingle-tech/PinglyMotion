@@ -70,6 +70,7 @@ class TestScriptLabController : public QObject
     void sceneHooks();
     void tints();
     void meshPropFromPrim();
+  void riggedPrimMeshIsWorn();
     void stepsAction();
     void resetLayout();
 
@@ -238,6 +239,32 @@ void TestScriptLabController::meshPropFromPrim()
   QCOMPARE(other->meshFile(), broken.meshFile);
   QCOMPARE(other->scale(), QVector3D(5, 6, 7));
   QCOMPARE(asked, QStringList({seat.meshFile, broken.meshFile}));
+  // no meshBends hook: nothing is worn
+  QVERIFY(!prop->worn());
+}
+
+// WP-10 A2: a prim's mesh that is bound to the skeleton is worn by the figure; another mesh is not
+void TestScriptLabController::riggedPrimMeshIsWorn()
+{
+  QMainWindow window;
+  ScriptLabController lab(&window);
+  Scene scene(50);
+  const QSharedPointer<Mesh> box(new Mesh(QString(), Mesh::Shape::SPHERE));
+  ScriptLabController::Meshes meshes{box, box, box, box, {}, {}};
+  meshes.meshFile = [&](const QString&, QVector3D& size) { size = QVector3D(0.3f, 0.3f, 0.3f); return box; };
+  meshes.meshBends = [](const QString& file) { return file.endsWith("sleeve.glb"); };
+  lab.connectScene(&scene, meshes, ScriptLabController::WindowHooks());
+  LabExample::Prop sleeve;
+  sleeve.name = "Sleeve";
+  sleeve.shape = "mesh";
+  sleeve.meshFile = "/objects/Shirt/sleeve.glb";
+  QVERIFY(lab.addExampleProp(sleeve));
+  LabExample::Prop stool = sleeve;
+  stool.name = "Stool";
+  stool.meshFile = "/objects/Shirt/stool.glb";
+  QVERIFY(lab.addExampleProp(stool));
+  QVERIFY(scene.getPropByName("Sleeve")->worn());
+  QVERIFY(!scene.getPropByName("Stool")->worn());
 }
 
 // Help > Script Lab steps opens the panel with the steps

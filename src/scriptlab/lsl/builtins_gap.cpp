@@ -397,16 +397,17 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       for (int link : primLinks(m_world, linkForm ? a[0].i : LINK_THIS))
       {
         PrimState& p = primOf(m_world, link);
-        for (int f : facesOf(face)) p.faces[f].renderMaterial = key;
+        for (int f : facesOf(p, face)) p.faces[f].renderMaterial = key;
         logPrim(m_world, m_now, "render_material", link, QJsonObject{{"face", face}, {"material", key.isEmpty() ? NULL_KEY : key}});
       }
       return Value();
     }
     case Fn::GetRenderMaterial:
     {
-      const std::vector<int> faces = facesOf(a[0].i);
+      const PrimState& own = primOf(m_world, qMax(1, m_world.linkNumber()));
+      const std::vector<int> faces = facesOf(own, a[0].i);
       if (faces.empty()) return Value::string(NULL_KEY);
-      const QString key = primOf(m_world, qMax(1, m_world.linkNumber())).faces[faces.front()].renderMaterial;
+      const QString key = own.faces[faces.front()].renderMaterial;
       if (key.isEmpty()) return Value::string(NULL_KEY);
       const InventoryItem* item = itemByKey(m_world, key, 57);
       return Value::string(item ? item->name : key);
@@ -415,7 +416,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     {
       const std::vector<int> links = primLinks(m_world, a[0].i);
       for (int link : links)
-        for (int f : facesOf(a[1].i))
+        for (int f : facesOf(primOf(m_world, link), a[1].i))
           if (!primOf(m_world, link).faces[f].renderMaterial.isEmpty()) return Value::integer(1);
       return Value::integer(0);
     }

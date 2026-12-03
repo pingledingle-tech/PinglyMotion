@@ -59,6 +59,8 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **A mesh prop:** On the Props tab press **Mesh file** and pick `examples/meshes/stool.glb`. A stool stands on the floor next to the figure. Does it look like a stool, at a size that fits the avatar, and is the light on it right from all sides?
 - [ ] **Your own mesh:** Export a simple object from Blender as `.glb` (Apply all transforms, Compression off) and add it the same way. Does it stand the right way up and at the size you made it?
 - [ ] **A mesh in Script Lab:** Put `stool.glb` into a prim's folder of a folder you watch, turn on Show effects in 3D view. Does the prim's prop take the stool's shape?
+- [ ] **A sleeve that bends (A2):** Press **Mesh file** and pick `examples/meshes/sleeve.glb`. A blue sleeve sits on the figure's left arm. Play an animation that moves the left arm (or turn the left forearm): does the sleeve bend at the elbow and stay on the arm without gaps?
+- [ ] **Your own rigged clothes (A2):** Export a rigged top or skirt from Blender (Avastar or Bento Buddy rig) as `.glb` with its armature, Compression off, and add it the same way. Does it sit on the body where it sat in Blender, and does it move with the body?
 
 ## WP-11 (a small motion on top of a dance, optional)
 

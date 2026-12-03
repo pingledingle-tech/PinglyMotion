@@ -1080,7 +1080,7 @@ outside 0 to 5 changes nothing (as in Second Life, silently).
   `llSetLinkAlpha`, `llSetLinkColor`, `llSetLinkTexture`, `llSetPos`, `llSetRot`, `llSetStatus`, `llSetSitText`, and
   `llSetPrimitiveParams`, `llSetLinkPrimitiveParams`, `llSetLinkPrimitiveParamsFast` with the rules `PRIM_LINK_TARGET`, `PRIM_POSITION`, `PRIM_POS_LOCAL`,
   `PRIM_SIZE`, `PRIM_ROTATION`, `PRIM_ROT_LOCAL`, `PRIM_COLOR`, `PRIM_TEXTURE`, `PRIM_TEXT`, `PRIM_NAME`, `PRIM_DESC`, `PRIM_FULLBRIGHT`, `PRIM_GLOW`,
-  `PRIM_PHYSICS`, `PRIM_PHANTOM` and `PRIM_TEMP_ON_REZ`. Any other rule (for example `PRIM_TYPE`, `PRIM_FLEXIBLE`, `PRIM_POINT_LIGHT`) stops the script with
+  `PRIM_PHYSICS`, `PRIM_PHANTOM` and `PRIM_TEMP_ON_REZ` (and `PRIM_TYPE` on a mesh prim, which it skips; see "Mesh prims" below). Any other rule (for example `PRIM_TYPE` on a box, `PRIM_FLEXIBLE`, `PRIM_POINT_LIGHT`) stops the script with
   "... is not supported yet". A malformed rule (a wrong type or a missing value) is a `debug` line on the debug channel; the rules before it are kept and the rest of the list is skipped.
 - **Read:** `llGetColor`, `llGetAlpha` (for `ALL_SIDES` the average of the faces), `llGetTexture`, `llGetPos`, `llGetLocalPos`, `llGetRootPosition`, `llGetRot`,
   `llGetLocalRot`, `llGetRootRotation`, `llGetStatus`, and `llGetPrimitiveParams` / `llGetLinkPrimitiveParams` with `PRIM_NAME`, `PRIM_DESC`, `PRIM_POSITION`,
@@ -1816,6 +1816,14 @@ to choose:
   each 0.001 to 64; default `[0.5, 0.5, 0.5]`; one size for the whole object), `start_parameter` (a whole number, default 0), and (step 9b-4) `inventory`.
   For a single script (`source`) the same three options go at the top of the request; with `objects`, inside each object (at the top they are refused).
   `llGetNumberOfPrims` answers the object's `prims`.
+- Mesh prims (WP-10 B2): `meshes` in an object of `objects` names the prims that are meshes, `[{"link": 2, "faces": 3}]` (link 1 to
+  `prims`, faces 1 to 8: one per material of the mesh, as Second Life makes them; each link once). Such a prim answers
+  `llGetPrimitiveParams([PRIM_TYPE])` with `[PRIM_TYPE_SCULPT, NULL_KEY, PRIM_SCULPT_TYPE_MESH]` (7, the map, 5; Second Life gives the
+  mesh asset's key only to an owner with full permissions, and the sandbox has no asset), `llGetNumberOfSides` and
+  `llGetLinkNumberOfSides` answer its faces, a face number from its faces up reaches nothing, and `PRIM_TYPE` in
+  `llSetPrimitiveParams` is skipped without a word (the wiki: it fails silently on a mesh), with a `prim` entry `type_ignored`;
+  the rules after it still apply. On a box prim `PRIM_TYPE` still stops the script. Script Lab folders send `meshes` by themselves
+  for every prim with a mesh file (`docs/SCRIPT_LAB.md`, "Mesh shape").
 
 What runs: the types `integer`, `float`, `string`, `key`, `vector`, `rotation` and `list`; global variables
 and functions; states with `state_entry` and `state_exit`; `if`, `while`, `do`, `for`, `jump`, `return`;

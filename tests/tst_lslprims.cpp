@@ -46,6 +46,9 @@ class LslPrimsTest : public QObject
     void recordOnlyStubs();
     void checkerHasNoWarnings();
     void constantsMatchSecondLife();
+    // WP-10 B2: a prim that is a mesh
+    void meshPrim();
+    void meshPrimBadField();
 
   private:
     static QJsonObject run(const QString& body, double seconds = 1, const QJsonObject& extra = QJsonObject());
@@ -504,6 +507,71 @@ void LslPrimsTest::constantsMatchSecondLife()
     const BuiltinConstant* c = Builtins::constant(e.first);
     QVERIFY2(c != nullptr, e.first);
     QCOMPARE(c->value.i, e.second);
+  }
+}
+
+
+// WP-10 B2: a mesh prim answers PRIM_TYPE with PRIM_TYPE_SCULPT and PRIM_SCULPT_TYPE_MESH, has the faces of its
+// materials, and ignores a new PRIM_TYPE without a word (the rest of the rules still apply)
+void LslPrimsTest::meshPrim()
+{
+  const QString root = R"lsl(
+    default { state_entry() {
+      llOwnerSay(llList2CSV([llGetLinkNumberOfSides(1), llGetLinkNumberOfSides(2), llGetNumberOfSides()]));
+      llOwnerSay(llList2CSV(llGetLinkPrimitiveParams(2, [PRIM_TYPE])));
+      llSetLinkPrimitiveParams(2, [PRIM_TYPE, PRIM_TYPE_BOX, 0, <0, 1, 0>, 0.0, ZERO_VECTOR, <1, 1, 0>, ZERO_VECTOR,
+                                   PRIM_TEXT, "after", <1, 1, 1>, 1.0]);
+      llOwnerSay(llList2CSV(llGetLinkPrimitiveParams(2, [PRIM_TYPE, PRIM_TEXT])));
+      llSetLinkColor(2, <1, 0, 0>, ALL_SIDES);
+      llOwnerSay((string)llGetListLength(llGetLinkPrimitiveParams(2, [PRIM_COLOR, ALL_SIDES])) + " "
+                 + (string)llGetListLength(llGetLinkPrimitiveParams(2, [PRIM_COLOR, 3])) + " "
+                 + (string)llGetListLength(llGetLinkPrimitiveParams(2, [PRIM_COLOR, 2])));
+    } }
+  )lsl";
+  const QString child = R"lsl(
+    default { state_entry() { llOwnerSay("child " + (string)llGetNumberOfSides()); } }
+  )lsl";
+  const QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 1}, {"objects", QJsonArray{
+    QJsonObject{{"name", "collar"}, {"prims", 2}, {"meshes", QJsonArray{QJsonObject{{"link", 2}, {"faces", 3}}}},
+                {"scripts", QJsonArray{QJsonObject{{"name", "root"}, {"source", root}},
+                                       QJsonObject{{"name", "child"}, {"source", child}, {"link", 2}}}}}}}});
+  QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
+  QStringList got = said(a);
+  QVERIFY(got.removeOne("child 3"));
+  QCOMPARE(got, QStringList({"6, 3, 6",
+                             "7, 00000000-0000-0000-0000-000000000000, 5",
+                             "7, 00000000-0000-0000-0000-000000000000, 5, after, <1.00000, 1.00000, 1.00000>, 1.000000",
+                             "6 0 2"}));
+  QCOMPARE(stops(a), QStringList());
+  QCOMPARE(entries(a, "debug"), QStringList());
+  bool ignored = false;
+  for (const QString& e : entries(a, "prim")) if (e.contains("\"type_ignored\"")) ignored = true;
+  QVERIFY(ignored);
+
+  // a box prim still stops on PRIM_TYPE; a short PRIM_TYPE on a mesh is a bad rule
+  const QJsonObject b = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 1}, {"objects", QJsonArray{
+    QJsonObject{{"name", "m"}, {"meshes", QJsonArray{QJsonObject{{"link", 1}, {"faces", 8}}}},
+                {"source", "default { state_entry() { llOwnerSay((string)llGetNumberOfSides()); "
+                           "llSetPrimitiveParams([PRIM_TYPE, PRIM_TYPE_SCULPT, \"x\"]); } }"}}}}});
+  QCOMPARE(said(b), QStringList({"8"}));
+  QCOMPARE(entries(b, "debug"), QStringList({
+    R"({"channel":2147483647,"object":"m","text":"llSetPrimitiveParams: bad PRIM_TYPE rule at list position 0: the list ends before the values of the shape","type":"debug"})"}));
+}
+
+void LslPrimsTest::meshPrimBadField()
+{
+  const QString source = "default { state_entry() { } }";
+  for (const QJsonValue& meshes : {QJsonValue(QJsonArray{QJsonObject{{"link", 2}, {"faces", 1}}}),
+                                    QJsonValue(QJsonArray{QJsonObject{{"link", 1}, {"faces", 9}}}),
+                                    QJsonValue(QJsonArray{QJsonObject{{"link", 1}}}),
+                                    QJsonValue(QJsonArray{QJsonObject{{"link", 1}, {"faces", 1}, {"map", "x"}}}),
+                                    QJsonValue(QJsonArray{QJsonObject{{"link", 1}, {"faces", 1}}, QJsonObject{{"link", 1}, {"faces", 2}}}),
+                                    QJsonValue("mesh")})
+  {
+    const QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 1}, {"objects", QJsonArray{
+      QJsonObject{{"name", "m"}, {"meshes", meshes}, {"source", source}}}}});
+    QVERIFY(!a["ok"].toBool());
+    QVERIFY2(a["error"].toString().contains("\"meshes\""), qPrintable(a["error"].toString()));
   }
 }
 

@@ -360,9 +360,7 @@ bool SkinRenderer::init()
   m_lineBuffer.reset();
   m_lineIndexBuffer.reset();
   m_lineIndexCount = 0;
-  m_parts.clear();
-  m_restSkin = nullptr;
-  m_restRevision = -1;
+  m_rests.clear();
   m_jointBuffer = 0;
   m_jointTexture = 0;
 
@@ -798,24 +796,32 @@ unsigned int SkinRenderer::decodePickName(const unsigned char* rgba)
   return rgba[0] | (rgba[1] << 8) | (rgba[2] << 16);
 }
 
-void SkinRenderer::releaseRest()
+void SkinRenderer::releaseSet(RestSet& set)
 {
   if (QOpenGLContext::currentContext())
   {
-    for (PartBuffers& part : m_parts)
+    for (PartBuffers& part : set.parts)
     {
       if (part.triangleTexture) m_gl.glDeleteTextures(1, &part.triangleTexture);
       if (part.triangleBuffer) m_gl.glDeleteBuffers(1, &part.triangleBuffer);
     }
   }
-  m_parts.clear();   // the other buffers free themselves in the current context
-  m_restSkin = nullptr;
-  m_restRevision = -1;
+  set.parts.clear();   // the other buffers free themselves in the current context
+  set.revision = -1;
 }
 
-bool SkinRenderer::uploadRest(const AvatarSkin& skin)
+void SkinRenderer::releaseRest()
 {
-  releaseRest();
+  for (auto& entry : m_rests) releaseSet(entry.second);
+  m_rests.clear();
+}
+
+SkinRenderer::RestSet* SkinRenderer::uploadRest(const AvatarSkin& skin)
+{
+  auto found = m_rests.find(&skin);
+  if (found == m_rests.end() && m_rests.size() >= MAX_REST_SETS) releaseRest();
+  RestSet& set = m_rests[&skin];
+  releaseSet(set);
   const int jointCount = skin.jointNames().size();
 
   for (const AvatarSkin::Part& part : skin.parts())
@@ -859,7 +865,7 @@ bool SkinRenderer::uploadRest(const AvatarSkin& skin)
     buffers.ints = std::make_unique<QOpenGLBuffer>(QOpenGLBuffer::VertexBuffer);
     buffers.indices = std::make_unique<QOpenGLBuffer>(QOpenGLBuffer::IndexBuffer);
     if (!buffers.vao->create() || !buffers.floats->create() || !buffers.ints->create() || !buffers.indices->create())
-      return false;
+      return nullptr;
 
     buffers.vao->bind();
     buffers.floats->bind();
@@ -895,7 +901,11 @@ bool SkinRenderer::uploadRest(const AvatarSkin& skin)
       triangles[t] = qBound(0, part.triangleJoint[t], jointCount - 1);
     m_gl.glGenBuffers(1, &buffers.triangleBuffer);
     m_gl.glGenTextures(1, &buffers.triangleTexture);
-    if (!buffers.triangleBuffer || !buffers.triangleTexture) return false;
+    if (!buffers.triangleBuffer || !buffers.triangleTexture)
+    {
+      set.parts.push_back(std::move(buffers));   // freed with the set
+      return nullptr;
+    }
     m_gl.glBindBuffer(GL_TEXTURE_BUFFER, buffers.triangleBuffer);
     m_gl.glBufferData(GL_TEXTURE_BUFFER, triangles.size() * sizeof(qint32), triangles.constData(), GL_STATIC_DRAW);
     m_gl.glBindBuffer(GL_TEXTURE_BUFFER, 0);
@@ -903,12 +913,11 @@ bool SkinRenderer::uploadRest(const AvatarSkin& skin)
 
     buffers.indexCount = part.indices.size();
     buffers.eye = part.eye;
-    m_parts.push_back(std::move(buffers));
+    set.parts.push_back(std::move(buffers));
   }
 
-  m_restSkin = &skin;
-  m_restRevision = skin.restRevision();
-  return true;
+  set.revision = skin.restRevision();
+  return &set;
 }
 
 void SkinRenderer::draw(const AvatarSkin& skin, const QVector<QMatrix4x4>& positions,
@@ -922,11 +931,20 @@ void SkinRenderer::draw(const AvatarSkin& skin, const QVector<QMatrix4x4>& posit
       || jointColors.size() != jointCount || pickNames.size() != jointCount)
     return;
 
-  if (m_restSkin != &skin || m_restRevision != skin.restRevision())
+  RestSet* rest = nullptr;
+  auto found = m_rests.find(&skin);
+  if (found != m_rests.end() && found->second.revision == skin.restRevision()) rest = &found->second;
+  else
   {
-    if (!uploadRest(skin))
+    rest = uploadRest(skin);
+    if (!rest)
     {
-      releaseRest();
+      auto failed = m_rests.find(&skin);
+      if (failed != m_rests.end())
+      {
+        releaseSet(failed->second);
+        m_rests.erase(failed);
+      }
       return;
     }
   }
@@ -987,7 +1005,7 @@ void SkinRenderer::draw(const AvatarSkin& skin, const QVector<QMatrix4x4>& posit
     m_program->setUniformValue("shadowStrength", m_shadowStrength);
   }
   setLookUniforms(m_program.get(), fog);
-  for (PartBuffers& part : m_parts)
+  for (PartBuffers& part : rest->parts)
   {
     m_program->setUniformValue("eye", part.eye);
 #ifndef Q_OS_WASM

@@ -14,6 +14,8 @@
 #include "avatarskin.h"
 #include "pmmesh.h"
 
+#include <atomic>
+
 static const float INCH = 39.3700787f;      // metres to BVH units
 static const float PELVIS_HEIGHT = 1.067015f; // mPelvis above the feet, metres
 
@@ -38,7 +40,7 @@ AvatarSkin::Result AvatarSkin::load(const QString& dataPath, Body body)
   m_body = body;
   m_maleScales.clear();
   m_maleShifts.clear();
-  m_restRevision++;
+  m_restRevision = nextRevision();
 
   const QString jointsError = loadJoints(dataPath + "/skin_joints.txt");
   if (!jointsError.isEmpty()) return {jointsError};
@@ -166,12 +168,62 @@ int AvatarSkin::useJoint(int skeletonJoint)
   return index;
 }
 
+int AvatarSkin::nextRevision()
+{
+  // one counter for every AvatarSkin, so two skins never share a revision (SkinRenderer keeps one
+  // copy per skin and tells them apart by address and revision)
+  static std::atomic<int> counter{0};
+  return ++counter;
+}
+
+AvatarSkin::Result AvatarSkin::loadSkeleton(const QString& dataPath)
+{
+  m_skeleton.clear();
+  m_skeletonBySlName.clear();
+  m_jointNames.clear();
+  m_restPositions.clear();
+  m_usedJoints.clear();
+  m_parts.clear();
+  m_male = false;
+  m_rothShown = false;
+  m_roth = MeshState();
+  m_maleScales.clear();
+  m_maleShifts.clear();
+  m_jointScales.clear();
+  m_restRevision = nextRevision();
+  return {loadJoints(dataPath + "/skin_joints.txt")};
+}
+
+QHash<QString,QString> AvatarSkin::jointNameLookup() const
+{
+  QHash<QString,QString> known;
+  for (const SkinJoint& joint : m_skeleton)
+  {
+    known.insert(joint.slName.toLower(), joint.slName);
+    if (!known.contains(joint.fileName.toLower())) known.insert(joint.fileName.toLower(), joint.slName);
+  }
+  return known;
+}
+
+AvatarSkin::Result AvatarSkin::addMesh(const PMMesh& mesh)
+{
+  if (m_skeleton.isEmpty()) return {QCoreApplication::translate("AvatarSkin", "The skeleton is not loaded.")};
+  const QString error = buildParts(mesh, QCoreApplication::translate("AvatarSkin", "the mesh"));
+  m_jointScales.fill(QVector3D(1, 1, 1), m_jointNames.size());
+  m_restRevision = nextRevision();
+  return {error};
+}
+
 // a Bento mesh body (Max, Ruth2): up to four joints per vertex, straight from the file
 QString AvatarSkin::loadPmm(const QString& fileName)
 {
   const PMMesh::Result read = PMMesh::read(fileName);
   if (!read.ok()) return read.error;
-  const PMMesh& mesh = *read.mesh;
+  return buildParts(*read.mesh, fileName);
+}
+
+QString AvatarSkin::buildParts(const PMMesh& mesh, const QString& fileName)
+{
   static_assert(PMMesh::INFLUENCES == INFLUENCES, "influence counts must match");
 
   QVector<int> used;   // file joint -> index in m_jointNames
@@ -270,7 +322,7 @@ void AvatarSkin::setMale(bool male)
 {
   if (male == m_male) return;
   m_male = male;
-  m_restRevision++;
+  m_restRevision = nextRevision();
   if (m_roth.loaded && male != m_rothShown)
   {
     // the male figure uses the Roth2 mesh, the female one the chosen body

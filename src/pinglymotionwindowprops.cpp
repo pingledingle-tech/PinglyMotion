@@ -264,14 +264,36 @@ bool PinglyMotionWindow::addMeshProp(const QString& fileName)
   Prop* prop=added ? scene->getPropById(added->id()) : nullptr;
   if(!prop) return false;
   prop->setMeshFile(file);
+  // WP-10 A2: a mesh bound to the Second Life skeleton is worn at once (the user can switch it off)
+  QStringList notes=loaded.notes;
+  const WornMeshes::Loaded worn=ui->animationView->wornMeshes().load(file);
+  if(worn.ok())
+  {
+    prop->setWorn(true);
+    notes=worn.notes;
+  }
   onNewProp(prop->name());
   QString said=SelectedPropSpec::tr(SelectedPropSpec::propAdded).arg(prop->name());
-  if(!loaded.notes.isEmpty()) said+=QLatin1Char(' ')+loaded.notes.join(QLatin1Char(' '));
+  if(!notes.isEmpty()) said+=QLatin1Char(' ')+notes.join(QLatin1Char(' '));
   statusBar()->showMessage(said,8000);
   return true;
 }
 
-void PinglyMotionWindow::applyPropShape(unsigned int propId,int propType,const QString& meshFile)
+bool PinglyMotionWindow::meshCanBend(const QString& meshFile) const
+{
+  return !meshFile.isEmpty() && ui->animationView->wornMeshes().load(meshFile).ok();
+}
+
+void PinglyMotionWindow::applyPropWorn(unsigned int propId,bool worn)
+{
+  Prop* prop=scene ? scene->getPropById(propId) : nullptr;
+  if(!prop) return;
+  prop->setWorn(worn);
+  showSelectedProp();
+  ui->animationView->update();
+}
+
+void PinglyMotionWindow::applyPropShape(unsigned int propId,int propType,const QString& meshFile,bool worn)
 {
   Prop* prop=scene ? scene->getPropById(propId) : nullptr;
   if(!prop) return;
@@ -284,6 +306,7 @@ void PinglyMotionWindow::applyPropShape(unsigned int propId,int propType,const Q
   }
   prop->setShape(static_cast<Prop::PropType>(propType),mesh);
   prop->setMeshFile(propType==Prop::MeshShape ? meshFile : QString());
+  prop->setWorn(propType==Prop::MeshShape && worn);
   showSelectedProp();
   ui->animationView->update();
 }
@@ -303,12 +326,16 @@ bool PinglyMotionWindow::setSelectedPropMesh(const QString& fileName)
   const unsigned int id=prop->id();
   const int oldType=int(prop->propType());
   const QString oldFile=prop->meshFile();
+  const bool oldWorn=prop->worn();
   if(oldType==Prop::MeshShape && oldFile==file) return true;
-  // the prop keeps its size, as with the other shapes
-  applyPropShape(id,Prop::MeshShape,file);
-  if(m_undo) m_undo->recordStep([this,id,oldType,oldFile]() { applyPropShape(id,oldType,oldFile); },
-                                [this,id,file]() { applyPropShape(id,Prop::MeshShape,file); });
-  if(!loaded.notes.isEmpty()) statusBar()->showMessage(loaded.notes.join(QLatin1Char(' ')),8000);
+  // the prop keeps its size, as with the other shapes; a mesh bound to the skeleton is worn (WP-10 A2)
+  const WornMeshes::Loaded bent=ui->animationView->wornMeshes().load(file);
+  const bool worn=bent.ok();
+  applyPropShape(id,Prop::MeshShape,file,worn);
+  if(m_undo) m_undo->recordStep([this,id,oldType,oldFile,oldWorn]() { applyPropShape(id,oldType,oldFile,oldWorn); },
+                                [this,id,file,worn]() { applyPropShape(id,Prop::MeshShape,file,worn); });
+  const QStringList notes=worn ? bent.notes : loaded.notes;
+  if(!notes.isEmpty()) statusBar()->showMessage(notes.join(QLatin1Char(' ')),8000);
   return true;
 }
 
@@ -415,9 +442,20 @@ void PinglyMotionWindow::setupPropEditing()
     const unsigned int id=prop->id();
     const int old=int(prop->propType());
     const QString oldFile=prop->meshFile();
+    const bool oldWorn=prop->worn();
     applyPropShape(id,type,QString());
-    if(m_undo) m_undo->recordStep([this,id,old,oldFile]() { applyPropShape(id,old,oldFile); },
+    if(m_undo) m_undo->recordStep([this,id,old,oldFile,oldWorn]() { applyPropShape(id,old,oldFile,oldWorn); },
                                   [this,id,type]() { applyPropShape(id,type,QString()); });
+  });
+  // Bends with the skeleton (WP-10 A2): worn or standing still, one Undo step
+  connect(m_selectedProp,&SelectedPropPanel::wornChosen,this,[this](bool worn)
+  {
+    Prop* prop=scene ? scene->getPropById(scene->propManager()->getSelectedPropId()) : nullptr;
+    if(!prop || prop->worn()==worn) return;
+    const unsigned int id=prop->id();
+    applyPropWorn(id,worn);
+    if(m_undo) m_undo->recordStep([this,id,worn]() { applyPropWorn(id,!worn); },
+                                  [this,id,worn]() { applyPropWorn(id,worn); });
   });
   // the Shape choice Mesh, or Choose file: ask for the file (WP-10 A1)
   connect(m_selectedProp,&SelectedPropPanel::meshFileWanted,this,[this]()
@@ -440,6 +478,7 @@ void PinglyMotionWindow::showSelectedProp()
   m_selectedProp->showProp(prop->name(),int(prop->propType()),AnimationView::propState(prop));
   if(prop->propType()==Prop::MeshShape)
     m_selectedProp->setMeshFile(QFileInfo(prop->meshFile()).fileName(),m_unreadableMeshes.contains(prop->meshFile()));
+  m_selectedProp->setWorn(prop->propType()==Prop::MeshShape && meshCanBend(prop->meshFile()),prop->worn());
 }
 
 void PinglyMotionWindow::applyPropStep(unsigned int propId,const PropEdit::State& state)

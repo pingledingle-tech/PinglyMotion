@@ -308,7 +308,10 @@ class PinglyMotionWindow : public QMainWindow
     // the mesh of one of the four shapes (a box for anything else)
     QSharedPointer<Mesh> meshOfShape(int propType) const;
     // gives a prop a shape (a mesh prop with its file); a mesh file that cannot be read shows a box
-    void applyPropShape(unsigned int propId,int propType,const QString& meshFile);
+    void applyPropShape(unsigned int propId,int propType,const QString& meshFile,bool worn=false);
+    // WP-10 A2: whether a mesh file can bend with the skeleton, and a prop worn or not (an Undo step's work)
+    bool meshCanBend(const QString& meshFile) const;
+    void applyPropWorn(unsigned int propId,bool worn);
     // tells the user that a mesh file cannot be used (a message box, or only m_lastOpenError when quiet)
     void showMeshError(const QString& fileName,const QString& error);
     void fileSaveProps();
