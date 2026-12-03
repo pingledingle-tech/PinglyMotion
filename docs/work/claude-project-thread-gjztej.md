@@ -31,6 +31,7 @@ Files:
 - tests/scriptlabcontroller/**
 - tests/scriptlabbeginner/**
 - tests/tst_labfolder.cpp
+- tests/test_examples.py
 - tests/data/meshes/**
 - fuzz/**
 - examples/meshes/**
