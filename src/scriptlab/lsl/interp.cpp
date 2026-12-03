@@ -562,25 +562,39 @@ void Interpreter::receive(int channel, const QString& name, const QString& id, c
 
 void Interpreter::touch(const QString& id, const QString& name, int link, TouchPhase phase)
 {
-  Detected d;   // the toucher and the prim touched
-  d.key = d.owner = id;
-  d.name = name;
-  d.link = link;
-  d.touch = true;
-  // issue 649: llDetectedPos, llDetectedRot and llDetectedVel are the touching avatar's, as in Second Life (the
-  // owner stands at <128, 128, 20>; an avatar of the "avatars" list has its own values); anyone else stays at zero
-  ObjectDetails who;
-  if (m_world.details(id, who) && who.avatar)
+  touch(std::vector<std::pair<QString, QString>>{{id, name}}, link, phase);
+}
+
+void Interpreter::touch(const std::vector<std::pair<QString, QString>>& touchers, int link, TouchPhase phase)
+{
+  if (touchers.empty()) return;
+  std::vector<Detected> list;   // the touchers and the prim touched
+  for (const auto& who : touchers)
   {
-    for (int k = 0; k < 3; ++k) { d.position[k] = who.position[k]; d.velocity[k] = who.velocity[k]; }
-    for (int k = 0; k < 4; ++k) d.rotation[k] = who.rotation[k];
+    Detected d;
+    d.key = d.owner = who.first;
+    d.name = who.second;
+    d.link = link;
+    d.touch = true;
+    // issue 649: llDetectedPos, llDetectedRot and llDetectedVel are the touching avatar's, as in Second Life (the
+    // owner stands at <128, 128, 20>; an avatar of the "avatars" list has its own values); anyone else stays at zero
+    ObjectDetails details;
+    if (m_world.details(who.first, details) && details.avatar)
+    {
+      for (int k = 0; k < 3; ++k) { d.position[k] = details.position[k]; d.velocity[k] = details.velocity[k]; }
+      for (int k = 0; k < 4; ++k) d.rotation[k] = details.rotation[k];
+    }
+    list.push_back(d);
   }
-  // one toucher at a time, so num_detected is 1
+  // num_detected is the number of avatars that touch in this event (1 unless the input names more)
+  const QString& id = touchers[0].first;
+  const QString& name = touchers[0].second;
+  const std::vector<Value> args{Value::integer(int(touchers.size()))};
   switch (phase)
   {
-    case TouchPhase::Start: queueEvent(Event{"touch_start", {Value::integer(1)}, id, name, {d}}); break;
-    case TouchPhase::Held: queueEvent(Event{"touch", {Value::integer(1)}, id, name, {d}}); break;
-    case TouchPhase::End: queueEvent(Event{"touch_end", {Value::integer(1)}, id, name, {d}}); break;
+    case TouchPhase::Start: queueEvent(Event{"touch_start", args, id, name, list}); break;
+    case TouchPhase::Held: queueEvent(Event{"touch", args, id, name, list}); break;
+    case TouchPhase::End: queueEvent(Event{"touch_end", args, id, name, list}); break;
   }
 }
 

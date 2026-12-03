@@ -535,13 +535,13 @@ A deliberately small slice, not a physics engine: one more `inputs` type and two
 ## What exists now (second gap list, step 1): touch and touch_end
 
 - A touch now raises all three touch events of Second Life: `touch_start`, then `touch` while the touch is held (once
-  for a click, then every 0.1 simulated seconds), then `touch_end` when it is let go. `num_detected` is 1, and
+  for a click, then every 0.1 simulated seconds), then `touch_end` when it is let go. `num_detected` is 1 (or the number of avatars when a touch input has `with`: several avatars touching in the same event, see CONTROL.md, "Touches"), and
   `llDetectedName`, `llDetectedKey`, `llDetectedOwner` and `llDetectedLinkNumber` work in all three.
 - New input option `hold` (seconds, 0 to 60, default 0, a click) for a touch, in the `inputs` of `lsl_run` and
   `lab_watch` and in `lsl_event`. A touch held past the end of a run goes on in the next `lsl_event`. The checker no
   longer warns that `touch` and `touch_end` are never raised: 20 of the 43 events are raised now.
 - A prim with any touch handler keeps its touches; only a prim with none passes them to the root.
-- Choices and what is not done (the touch data `llDetectedTouch*`, several avatars touching at once, holding a touch
+- Choices and what is not done (the touch data `llDetectedTouch*`, holding a touch
   from the Live page): [CONTROL.md](CONTROL.md), "Touches". Tests: `tests/tst_lsltouch.cpp` (exact event times for a
   click, a held touch and a release on a repeat, routing to the prim, `lsl_event`, a state change while held, refused
   values) and the scenario `lsl_touch_phases`.
