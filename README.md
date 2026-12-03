@@ -10,11 +10,13 @@ PinglyMotion is a free, open-source animation editor based on QAvimator. The goa
 
 - **Pose a Bento skeleton:** select and rotate joints including fingers, face, wings and tail, with joint limits and mirroring.
 - **Create and edit animations:** work with keyframes and the timeline; open `.dingle`, BVH and AVM files, save as `.dingle`, and import or export Second Life `.anim` files. You can also import a BVH from another skeleton and glTF animations.
-- **Preview on your avatar:** use the optional [Aurora live link](docs/AURORA_LINK.md) to see poses locally without uploading. It currently requires the specified Aurora fork.
+- **Preview on your avatar:** use the optional [Aurora live link](docs/AURORA_LINK.md) to see poses locally without uploading. The link goes both ways: take a pose you made in Aurora's Poser back as keys, and play the whole animation in Aurora. It currently requires the specified Aurora fork (it is not an Aurora feature).
+- **Layer a small motion on a dance:** preview your animation on top of any dance (File > Preview on top of a dance) and export only the joints you moved, as a layer with a higher priority, so the dance keeps playing underneath in Second Life.
+- **Keep the feet on the floor:** a choice in the import window and Edit > Keep the feet still hold a foot that stands on the floor, one Undo step.
 - **Get optional AI assistance:** use the [local control interface and MCP server](docs/CONTROL.md) to pose joints, inspect screenshots and save animations. Manual editing works without AI.
 - **Browse 531 ready-made motions:** the library has 298 clips from the CMU motion capture database and 233 from Mesh2Motion, each with its licence and credit line, a preview and **Use this**.
 - **Test Second Life scripts without Second Life:** the **Script Lab** is a sandbox inside the program for RLV and LSL scripts (see [Script Lab](docs/SCRIPT_LAB.md)), and the **Pingly LSL/RLV Script Checker** (command `pinglyscript`) checks and runs LSL scripts and RLV lines the same way, for you or for an AI (see [Pingly LSL/RLV Script Checker](docs/SCRIPT_CLI.md)). It is a simulation, not Second Life.
-- **Use props, also from Blender:** add simple shapes or a simple mesh file (`.glb`, `.gltf`, `.obj`) as a prop, in the animation and in the Script Lab.
+- **Use props, also from Blender:** add simple shapes or a mesh file (`.glb`, `.gltf`, `.obj`) as a prop, in the animation and in the Script Lab; a rigged mesh (sleeve, top, skirt) bends with the skeleton.
 - **Update safely:** the program can install a new version itself, but only when the update is signed with the project's own key. Release `v0.3.0-beta.3` is the first signed one (see [signed updates](docs/RELEASE_SIGNING.md)).
 - **Use Windows or Linux:** builds use Qt 6.
 
@@ -122,7 +124,7 @@ In the Aurora viewer, open **Build > LiveMesh** and click **Enable preview**; th
 (the Aurora button in the status bar, or Setup) in PinglyMotion. The pose you make shows on your own avatar at once, visible only to you, with no
 upload. Playing the animation plays it on your avatar too. The link uses Aurora's LiveMesh (the same local link
 as its Blender add-on) with a session key. For now it needs Aurora from the
-[fork](https://github.com/pingledingle-tech/Aurora-Viewer-Fork) (branch `feat/livemesh-pose-29nov`). See
+[fork](https://github.com/pingledingle-tech/Aurora-Viewer-Fork) (branch `feat/livemesh-pose-29nov`; taking a pose back and playing whole animations need the branch `feat/livemesh-pose-read-anim`). See
 [docs/AURORA_LINK.md](docs/AURORA_LINK.md).
 
 ## Credits and licence

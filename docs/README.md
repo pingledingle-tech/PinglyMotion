@@ -86,7 +86,7 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 |---|---|---|---|
 | [../CLAUDE.md](../CLAUDE.md) | See "Start here" | AI session | current guidance |
 | [STATUS.md](STATUS.md) | One-page overview of the work packages, made by `python3 tools/work.py render-status --write`; never edited by hand | AI session, owner | current (generated) |
-| [packages/](packages/) | The work packages `WP-01` to `WP-10` (scope, owner approval, checklist), and [packages/PARKED.md](packages/PARKED.md) for ideas that are set aside and not started | AI session, owner | current guidance |
+| [packages/](packages/) | The work packages `WP-01` to `WP-13` (scope, owner approval, checklist), and [packages/PARKED.md](packages/PARKED.md) for ideas that are set aside and not started | AI session, owner | current guidance |
 | [testing/next-beta.md](testing/next-beta.md) | The owner's short, optional checklist for the next beta test; archived after the test | owner, AI session | current |
 | [RELEASE_SIGNING.md](RELEASE_SIGNING.md) | Signed updates: what is signed, how the program checks it, the key steps | developer, AI session | current guidance |
 | [work/README.md](work/README.md) | Work board: one job file per job, format and the `tools/work.py` script (also holds the job files, `HISTORY.md` and `archive/` of finished jobs) | AI session | current guidance |

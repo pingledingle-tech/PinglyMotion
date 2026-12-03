@@ -25,6 +25,9 @@ Status words (six, each with a short reason, the project owner, 24 Nov 2026, 23:
 | 11 | Blender meshes as props, in the program and in the Script Lab: simple meshes (A1, B1), meshes that bend with the skeleton (A2) and scripts that see a prim as a mesh (B2) | done: A1 and B1 merged on 3 Dec 2026; A2 and B2 approved by the project owner on 3 Dec 2026 21:32 and done with their pull request | [packages/WP-10-mesh-props.md](packages/WP-10-mesh-props.md) |
 | 12 | Custom 10-pose AO and HUD project (WP-04) | waiting, the script tasks and the crawl are built; the rest waits for the project owner's verdict on a pose in Second Life | [packages/WP-04-pingle-ao.md](packages/WP-04-pingle-ao.md) |
 | 13 | Object lifecycle in the sandbox (rez, take, copy, give; WP-09) | done for parts 1 and 2 (rez and die, take and rez again, started by the project owner on 3 Dec 2026); copy and give stay parked | [packages/WP-09-object-lifecycle.md](packages/WP-09-object-lifecycle.md) |
+| 14 | Layered animations: a small motion on top of a dance, previewed together and exported as a layer (WP-11) | done, merged on 3 Dec 2026 (started by the project owner 3 Dec 2026 19:05, «1 og 2 start») | [packages/WP-11-layered-animations.md](packages/WP-11-layered-animations.md) |
+| 15 | Foot lock in the import window and Edit > Keep the feet still (WP-12) | done, merged on 3 Dec 2026 (same start as step 14) | [packages/WP-12-foot-lock.md](packages/WP-12-foot-lock.md) |
+| 16 | Two-way Aurora link: take the pose from Aurora, and play the whole animation in Aurora (WP-13); it needs our own Aurora build, not an Aurora feature | done, merged on 3 Dec 2026 (started by the project owner 3 Dec 2026 19:55, «C, begge kan gi verdi når man tilpasser») | [packages/WP-13-aurora-two-way.md](packages/WP-13-aurora-two-way.md), [AURORA_LINK.md](AURORA_LINK.md) |
 
 ## Script Lab: folder, editor, converter
 
@@ -51,4 +54,4 @@ Decided, time not set (the project owner, 24 Nov 2026, 12:10). New code is web-r
 
 ## Parked, later and not doing
 
-Face (Bento face joints) is parked. A neutral body, Windows code signing (issue 146) and the Aurora track are later and not planned. The reasons and the "not doing" list are in [DECISIONS.md](DECISIONS.md), "Later, parked and not doing".
+Face (Bento face joints) is parked. A neutral body, Windows code signing (issue 146) and proposing the Aurora link to the Aurora team are later and not planned (the link itself, in both directions, is step 16). The reasons and the "not doing" list are in [DECISIONS.md](DECISIONS.md), "Later, parked and not doing".
