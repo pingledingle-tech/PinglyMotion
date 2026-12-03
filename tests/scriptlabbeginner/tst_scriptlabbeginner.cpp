@@ -128,6 +128,7 @@ class TestScriptLabBeginner : public QObject
 
   private slots:
     void initTestCase();
+    void exampleMeshInsideFolder();
     void init();
     void folderNames();
     void makeFolderOnlyAdds();
@@ -1890,6 +1891,25 @@ void TestScriptLabBeginner::openFolderWhileWatching()
   QVERIFY(!LabBeginner::moveExampleToBin(examplesDir() + "/First_colour", dir.path()).isEmpty());
   QVERIFY(QFileInfo(examplesDir() + "/First_colour").isDir());
   QCOMPARE(LabBeginner::moveExampleToBin(dir.path() + "/Nothing", dir.path()), QString("The example folder is not there any more."));
+}
+
+// "mesh" in example.json: a file inside the example's folder; a path that leaves it gives a box
+void TestScriptLabBeginner::exampleMeshInsideFolder()
+{
+  QTemporaryDir dir;
+  const QString top = dir.filePath("Example");
+  QVERIFY(writeFile(top + "/example.json",
+                    "{\"format\":1,\"object\":\"Example\",\"props\":["
+                    "{\"name\":\"Seat\",\"shape\":\"mesh\",\"mesh\":\"meshes/stool.glb\",\"position\":[1,2,3],\"scale\":[0,0,0],\"rotation\":[0,0,0]},"
+                    "{\"name\":\"Out\",\"shape\":\"mesh\",\"mesh\":\"../secret.obj\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]},"
+                    "{\"name\":\"Abs\",\"shape\":\"mesh\",\"mesh\":\"/etc/x.obj\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]}"));
+  const LabExample example = LabBeginner::readExample(top);
+  QCOMPARE(example.props.size(), 3);
+  QCOMPARE(example.props[0].shape, QStringLiteral("mesh"));
+  QCOMPARE(example.props[0].meshFile, QDir(top).absoluteFilePath("meshes/stool.glb"));
+  QCOMPARE(example.props[1].shape, QStringLiteral("box"));
+  QVERIFY(example.props[1].meshFile.isEmpty());
+  QCOMPARE(example.props[2].shape, QStringLiteral("box"));
 }
 
 QTEST_MAIN(TestScriptLabBeginner)

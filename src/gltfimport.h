@@ -9,7 +9,8 @@
  *
  * What is read: the node tree, the skins (joint list, inverse bind matrices)
  * and the rotation and translation channels of the animations (LINEAR, STEP
- * and CUBICSPLINE). What is never read: meshes, pictures, materials, cameras.
+ * and CUBICSPLINE). The animation import never reads meshes, pictures,
+ * materials or cameras; readMesh() (below) reads only the shape of the meshes.
  * Scale and shape key (morph target) animation is ignored and listed in the
  * notes, because Second Life cannot store it.
  *
@@ -188,6 +189,40 @@ namespace GltfImport
   // example bin/data/TPose.bvh)
   Result importAnimation(const QByteArray& data,const AnimFile::Animation& target,
                          const Options& options=Options());
+
+  // ---------------------------------------------------------------------
+  // The shape of the meshes (WP-10 A1: a simple Blender mesh as a prop).
+  // Same safety rules as above: only data inside the file, every limit
+  // checked before memory is used. What is read: the triangles (POSITION,
+  // NORMAL, indices) of every mesh the default scene uses, each placed by its
+  // node's rest transform. Triangle strips and fans become triangles; points
+  // and lines are skipped. A skinned mesh is read in the pose it was bound in
+  // (it does not bend). Pictures, materials, colours, shape keys and Draco
+  // compression are not read (Draco refuses the file with a clear message).
+  // ---------------------------------------------------------------------
+  constexpr int MAX_MESHES=4096;
+  constexpr int MAX_PRIMITIVES=4096;                           // primitives of one mesh
+  constexpr qint64 MAX_MESH_TRIANGLES=500000;                  // all meshes of a file together
+
+  struct MeshData
+  {
+    // three corners per triangle, three numbers per corner: file units
+    // (metres in a Blender export) on the axes of the file (y up)
+    std::vector<float> positions;
+    std::vector<float> normals;   // as many numbers as positions, unit length
+    QStringList notes;            // what was skipped, for the user
+  };
+
+  struct MeshResult
+  {
+    std::optional<MeshData> mesh;
+    QString error;                // why the file cannot be used, for the user
+
+    bool ok() const { return mesh.has_value(); }
+  };
+
+  // read the meshes of a .glb or .gltf file from memory
+  MeshResult readMesh(const QByteArray& data);
 }
 
 #endif

@@ -649,7 +649,7 @@ namespace
     LabFolder::Linkset ls;
     ls.name = name.left(LabFolder::MAX_NAME);
     ls.folder = QStringLiteral("/scenario/") + ls.name;
-    ls.prims.push_back({1, QStringLiteral("Root"), QString()});
+    ls.prims.push_back({1, QStringLiteral("Root"), QString(), QString()});
     ls.scripts.push_back({QStringLiteral("idle"), QStringLiteral("idle.lsl"), 1, QStringLiteral("default { state_entry() { } }")});
     return ls;
   }

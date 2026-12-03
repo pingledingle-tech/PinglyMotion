@@ -59,6 +59,9 @@ class ScriptLabController : public QObject
       QSharedPointer<Mesh> sphere;
       QSharedPointer<Mesh> cone;
       QSharedPointer<Mesh> torus;
+      // WP-10 B1: the mesh of a mesh file and its real size in metres; null when it cannot be read
+      // (the prop then shows a box). Empty: every mesh prop shows a box.
+      std::function<QSharedPointer<Mesh>(const QString& file, QVector3D& sizeMetres)> meshFile;
     };
 
     // what only the window knows or does; an empty hook is skipped
@@ -108,8 +111,10 @@ class ScriptLabController : public QObject
     // it and big again the next time it opens (job UX-B)
     void resetLayout();
 
-  private:
+    // puts one prop of a prim or an example into the scene (the panel's addProp hook); public for the tests
     bool addExampleProp(const LabExample::Prop& p);
+
+  private:
     bool placeProp(const LabExample::Prop& p);
 
     QMainWindow* m_window;

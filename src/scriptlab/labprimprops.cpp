@@ -6,6 +6,7 @@
 
 #include <cmath>
 
+#include <QDir>
 #include <QJsonArray>
 #include <QMap>
 #include <QMatrix3x3>
@@ -107,15 +108,21 @@ QVector3D LabPrimProps::startRootPosition()
 QList<LabPrimProps::Prim> LabPrimProps::primsOf(const QJsonObject& folder)
 {
   QList<Prim> out;
-  for (const QJsonValue& v : folder.value("linkset").toObject().value("prims").toArray())
+  const QJsonObject linkset = folder.value("linkset").toObject();
+  const QString top = linkset.value("folder").toString();
+  for (const QJsonValue& v : linkset.value("prims").toArray())
   {
     const QJsonObject p = v.toObject();
     const QString name = p.value("name").toString();
     if (name.isEmpty()) continue;
+    // WP-10 B1: the prim's mesh file (LabFolder found it inside the top folder)
+    const QString mesh = p.value("mesh").toString();
+    const QString meshFile = mesh.isEmpty() || top.isEmpty() ? QString() : QDir(top).absoluteFilePath(mesh);
     // a root prim that is only the top folder, with nothing in it, is not shown (First colour's root)
-    if (p.value("folder").toString().isEmpty() && p.value("scripts").toArray().isEmpty() && p.value("notecards").toArray().isEmpty())
+    if (p.value("folder").toString().isEmpty() && p.value("scripts").toArray().isEmpty() && p.value("notecards").toArray().isEmpty()
+        && meshFile.isEmpty())
       continue;
-    out << Prim{name, qMax(1, p.value("link").toInt(1))};
+    out << Prim{name, qMax(1, p.value("link").toInt(1)), meshFile};
   }
   return out;
 }
@@ -123,7 +130,7 @@ QList<LabPrimProps::Prim> LabPrimProps::primsOf(const QJsonObject& folder)
 bool LabPrimProps::nameMatches(const QString& primName)
 {
   LabExample::Prop unused;
-  return fromName(Prim{primName, 2}, unused);
+  return fromName(Prim{primName, 2, QString()}, unused);
 }
 
 LabExample::Prop LabPrimProps::propFor(const Prim& prim, const QList<LabExample::Prop>& examples, int index)
@@ -131,9 +138,19 @@ LabExample::Prop LabPrimProps::propFor(const Prim& prim, const QList<LabExample:
   for (const LabExample::Prop& p : examples)
     if (p.name == prim.name) return p;
   LabExample::Prop out;
-  if (fromName(prim, out)) return out;
-  // a small box beside the figure, on the other side from a HUD; the next one 6 units further out
-  return make(prim.name, "box", QString(), {20.0f + 6.0f * float(qMax(0, index)), 45, 0}, {4, 4, 4}, {0, 0, 0});
+  if (!fromName(prim, out))
+  {
+    // a small box beside the figure, on the other side from a HUD; the next one 6 units further out
+    out = make(prim.name, "box", QString(), {20.0f + 6.0f * float(qMax(0, index)), 45, 0}, {4, 4, 4}, {0, 0, 0});
+  }
+  // WP-10 B1: a prim with a mesh file shows the mesh at its own size, where the name put it
+  if (!prim.mesh.isEmpty())
+  {
+    out.shape = QStringLiteral("mesh");
+    out.meshFile = prim.mesh;
+    out.scale = QVector3D(0, 0, 0);
+  }
+  return out;
 }
 
 QList<LabExample::Prop> LabPrimProps::propsFor(const QJsonObject& folder, const QList<LabExample::Prop>& examples)

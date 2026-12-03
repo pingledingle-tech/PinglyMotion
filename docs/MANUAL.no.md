@@ -123,7 +123,7 @@ Datoene er fra prosjektets dokumenter per 25. november 2026.
 | Eksport til Second Life (`.anim`) | Built | Eksport, opplasting og avspilling av en testanimasjon er prøvd i Second Life. |
 | Importere `.anim`, BVH fra et annet skjelett, glTF | Built | Fotlås (hindrer at føttene glir) er **not built**. |
 | Bibliotek med 576 bevegelser | Built | Bevegelsene kommer fra åpne kilder. Lisensene vises i panelet. |
-| Rekvisitter (boks, kule, kjegle, ring) | Built | Det er enkle former. En rekvisitt kan ikke gis nytt navn ennå. |
+| Rekvisitter (boks, kule, kjegle, ring, mesh-fil) | Built | Enkle former, eller formen til en mesh fra Blender (.glb, .gltf, .obj). En rekvisitt kan ikke gis nytt navn ennå. |
 | To figurer i én scene (Expert-modus) | Built | Bare i Expert-modus. |
 | Ansiktsledd | Partly built | Ansiktsleddene er satt på vent. Fanen Face finnes, men ansiktet er ikke et satsingsområde. |
 | Script Lab: RLV-kommandoer | Built | En sandkasse med mer enn 200 RLV-atferder. **Not tested in Second Life.** Den endelige testen er alltid i Second Life. |
@@ -548,6 +548,8 @@ En **rekvisitt** (prop) er en enkel 3D-form i scenen. Den står for et objekt. E
 4. Plasser den med **Place**, **Turn** og **Size** i panelet til høyre, som nå heter **Selected prop**. Der kan du også endre **Shape**: Box, Ring, Cone eller Ball. En liten boks over 3D-visningen, **Edit prop**, har verktøyene **Move**, **Turn** og **Size** for å dra i den.
 5. Velg et ledd i **Attach to**. Rekvisitten beveger seg med leddet.
 6. Knappen med X sletter rekvisitten.
+
+**En mesh fra Blender.** Trykk **Mesh file** på fanen Props og velg en `.glb`-, `.gltf`- eller `.obj`-fil. Rekvisitten får formen og den virkelige størrelsen til meshen, står på gulvet og får navn etter filen. For å gi en rekvisitt du allerede har en mesh-form, trykk **Mesh** under **Shape** og så **Choose file**. Bare formen leses: ingen farger, bilder eller materialer, og en mesh som bøyer seg med et skjelett står stille. En `.gltf` må ha dataene inne i filen (Blender: **glTF Embedded**, eller bruk **glTF Binary (.glb)**). La **Compression** være av. Animasjonsfilen lagrer hvor mesh-filen ligger, ikke selve meshen, så hold de to sammen. Hvis mesh-filen er borte, vises rekvisitten som en boks, og statuslinjen sier fra. Prøv `examples/meshes/stool.glb`.
 
 **File > Save** beholder rekvisittene inne i animasjonsfilen. **File > Open** henter dem tilbake. **File > Open props...** og **Save props...** bruker de eldre `.prp`-filene. Å åpne en `.prp` fjerner de nåværende rekvisittene først.
 

@@ -8,6 +8,7 @@
 
 #include "propmanager.h"
 
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QObject>
@@ -29,6 +30,7 @@ QList<PropRecord> PropsInScene::recordsOf(const PropManager& props)
       record.rotation[i]=prop->rotation()[i];
     }
     record.attachment=int(prop->isAttached());
+    record.meshFile=prop->meshFile();
     records << record;
   }
   return records;
@@ -36,11 +38,34 @@ QList<PropRecord> PropsInScene::recordsOf(const PropManager& props)
 
 Prop* PropsInScene::addRecord(PropManager& props, const PropRecord& record, const QSharedPointer<Mesh>& mesh)
 {
-  return props.addProp(static_cast<Prop::PropType>(record.type), mesh, record.attachment,
-                       record.position[0], record.position[1], record.position[2],
-                       record.scale[0], record.scale[1], record.scale[2],
-                       record.rotation[0], record.rotation[1], record.rotation[2],
-                       record.name);
+  Prop* prop=props.addProp(static_cast<Prop::PropType>(record.type), mesh, record.attachment,
+                           record.position[0], record.position[1], record.position[2],
+                           record.scale[0], record.scale[1], record.scale[2],
+                           record.rotation[0], record.rotation[1], record.rotation[2],
+                           record.name);
+  if(prop && record.type==PropFile::MESH_TYPE) prop->setMeshFile(record.meshFile);
+  return prop;
+}
+
+QString PropsInScene::storedMeshPath(const QString& meshFile, const QString& documentFile)
+{
+  if(meshFile.isEmpty() || documentFile.isEmpty()) return meshFile;
+  const QString relative=QFileInfo(documentFile).absoluteDir().relativeFilePath(QFileInfo(meshFile).absoluteFilePath());
+  // on another drive (Windows) there is no relative path: the absolute one stays
+  return QDir::fromNativeSeparators(QFileInfo(relative).isAbsolute() ? meshFile : relative);
+}
+
+QString PropsInScene::resolvedMeshPath(const QString& storedPath, const QString& documentFile)
+{
+  if(storedPath.isEmpty() || QFileInfo(storedPath).isAbsolute() || documentFile.isEmpty()) return storedPath;
+  return QDir::cleanPath(QFileInfo(documentFile).absoluteDir().absoluteFilePath(storedPath));
+}
+
+QList<PropRecord> PropsInScene::withStoredMeshPaths(QList<PropRecord> records, const QString& documentFile)
+{
+  for(PropRecord& record : records)
+    if(record.type==PropFile::MESH_TYPE) record.meshFile=storedMeshPath(record.meshFile,documentFile);
+  return records;
 }
 
 bool PropsInScene::isPropFileName(const QString& fileName)

@@ -53,3 +53,9 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 ## WP-08 (script questions in Second Life, optional)
 
 - [ ] **LSL questions (WP-08 part 5):** Make a box in Second Life, put a new script in it and paste `tools/firestorm/lsl_questions.lsl`. Touch the box and wait about 5 seconds until nearby chat says `LSLREF|#|done` (one dialog box to you shows up: ignore it). Select the nearby chat text, copy it and give it to your AI. It runs `python3 tools/firestorm/compare_lsl_chat.py <chat file> --pinglyscript <path>` and lists every answer where the sandbox differs from Second Life. About 5 minutes, nothing is sent to anyone, and nothing is blocked until you do it.
+
+## WP-10 (simple Blender meshes as props, optional)
+
+- [ ] **A mesh prop:** On the Props tab press **Mesh file** and pick `examples/meshes/stool.glb`. A stool stands on the floor next to the figure. Does it look like a stool, at a size that fits the avatar, and is the light on it right from all sides?
+- [ ] **Your own mesh:** Export a simple object from Blender as `.glb` (Apply all transforms, Compression off) and add it the same way. Does it stand the right way up and at the size you made it?
+- [ ] **A mesh in Script Lab:** Put `stool.glb` into a prim's folder of a folder you watch, turn on Show effects in 3D view. Does the prim's prop take the stool's shape?

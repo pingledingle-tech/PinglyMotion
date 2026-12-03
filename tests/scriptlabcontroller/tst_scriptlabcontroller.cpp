@@ -69,6 +69,7 @@ class TestScriptLabController : public QObject
     void connectControl();
     void sceneHooks();
     void tints();
+    void meshPropFromPrim();
     void stepsAction();
     void resetLayout();
 
@@ -191,6 +192,52 @@ void TestScriptLabController::tints()
   emit lab.panel()->propTintsChanged();
   QVERIFY(!box->hasTint());
   QCOMPARE(redraws, 1);
+}
+
+// WP-10 B1: a prim's mesh file becomes a mesh prop at the mesh's own size; a file that cannot be read
+// still gives a mesh prop (drawn as a box) that keeps its file
+void TestScriptLabController::meshPropFromPrim()
+{
+  QMainWindow window;
+  ScriptLabController lab(&window);
+  Scene scene(50);
+  const QSharedPointer<Mesh> box(new Mesh(QString(), Mesh::Shape::SPHERE));
+  const QSharedPointer<Mesh> stool(new Mesh(QString(), Mesh::Shape::CONE));
+  ScriptLabController::Meshes meshes{box, box, box, box, {}};
+  QStringList asked;
+  meshes.meshFile = [&](const QString& file, QVector3D& size)
+  {
+    asked << file;
+    if (!file.endsWith("stool.glb")) return QSharedPointer<Mesh>();
+    size = QVector3D(0.4f, 0.45f, 0.4f);
+    return stool;
+  };
+  lab.connectScene(&scene, meshes, ScriptLabController::WindowHooks());
+  LabExample::Prop seat;
+  seat.name = "Seat";
+  seat.shape = "mesh";
+  seat.meshFile = "/objects/Seat/stool.glb";
+  seat.position = QVector3D(1, 2, 3);
+  QVERIFY(lab.addExampleProp(seat));
+  Prop* prop = scene.getPropByName("Seat");
+  QVERIFY(prop);
+  QCOMPARE(prop->propType(), Prop::MeshShape);
+  QCOMPARE(prop->meshFile(), seat.meshFile);
+  QCOMPARE(prop->position(), QVector3D(1, 2, 3));
+  QVERIFY(qAbs(prop->scale().x() - 0.4f * 39.37f) < 1e-3f);
+  QVERIFY(qAbs(prop->scale().y() - 0.45f * 39.37f) < 1e-3f);
+  // a size from the example stays as it is
+  LabExample::Prop broken = seat;
+  broken.name = "Broken";
+  broken.meshFile = "/objects/Broken/broken.obj";
+  broken.scale = QVector3D(5, 6, 7);
+  QVERIFY(lab.addExampleProp(broken));
+  Prop* other = scene.getPropByName("Broken");
+  QVERIFY(other);
+  QCOMPARE(other->propType(), Prop::MeshShape);
+  QCOMPARE(other->meshFile(), broken.meshFile);
+  QCOMPARE(other->scale(), QVector3D(5, 6, 7));
+  QCOMPARE(asked, QStringList({seat.meshFile, broken.meshFile}));
 }
 
 // Help > Script Lab steps opens the panel with the steps

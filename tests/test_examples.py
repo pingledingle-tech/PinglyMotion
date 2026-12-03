@@ -42,7 +42,8 @@ def prop_shapes():
     """The names of Prop::PropType in src/prop.h, as written there (Box, Sphere, ...)."""
     text = read(os.path.join(ROOT, "src", "prop.h"))
     body = re.search(r"typedef enum\s*\{([^}]*)\}\s*PropType;", text).group(1)
-    return [m.group(1) for m in re.finditer(r"(\w+)\s*=\s*\d+", body)]
+    # MeshShape (WP-10) takes its shape from a file, not from a shape button the guide describes
+    return [m.group(1) for m in re.finditer(r"(\w+)\s*=\s*\d+", body) if m.group(1) != "MeshShape"]
 
 
 def joints(skeleton):

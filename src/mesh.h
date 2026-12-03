@@ -28,6 +28,7 @@
 #include <QVector>
 
 #include <functional>
+#include <vector>
 
 class Mesh : public QObject
 {
@@ -45,6 +46,9 @@ class Mesh : public QObject
     };
 
     explicit Mesh(const QString& fileName, const Shape shape);
+    // a shape that is already triangles (a mesh file, src/meshfile.h): three numbers per corner,
+    // three corners per triangle; vertices and normals have the same length
+    Mesh(const std::vector<float>& vertices, const std::vector<float>& normals);
     ~Mesh();
 
     void draw() const;
@@ -74,7 +78,9 @@ class Mesh : public QObject
     void ensureDrawArrays() const;
 
     Shape m_shape;
-    int m_revision = 0;
+    // a number no other mesh used (one counter for all), so a mesh made later at the same
+    // address never looks like the old one to the 3D view's buffer cache (keyed by the address)
+    int m_revision;
     mutable bool m_drawArraysValid = false;
     mutable QVector<float> m_drawVertices;
     mutable QVector<float> m_drawNormals;

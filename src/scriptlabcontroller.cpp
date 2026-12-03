@@ -17,6 +17,7 @@
 #include "propmanager.h"
 #include "scene.h"
 #include "scriptlab/scriptlabpanel.h"
+#include "scriptlab/labprimprops.h"
 
 ScriptLabController::ScriptLabController(QMainWindow* window) :
   QObject(window),
@@ -130,14 +131,27 @@ bool ScriptLabController::addExampleProp(const LabExample::Prop& p)
   if(p.shape==QLatin1String("sphere")) { type=Prop::Sphere; mesh=m_meshes.sphere; }
   else if(p.shape==QLatin1String("cone")) { type=Prop::Cone; mesh=m_meshes.cone; }
   else if(p.shape==QLatin1String("torus")) { type=Prop::Torus; mesh=m_meshes.torus; }
+  // WP-10 B1: a prim's mesh file; a size of 0, 0, 0 is the mesh's own size (metres to inches)
+  QVector3D scale=p.scale;
+  QSharedPointer<Mesh> fileMesh;
+  QVector3D sizeMetres(0.5f,0.5f,0.5f);
+  if(p.shape==QLatin1String("mesh") && !p.meshFile.isEmpty())
+  {
+    type=Prop::MeshShape;
+    if(m_meshes.meshFile) fileMesh=m_meshes.meshFile(p.meshFile,sizeMetres);
+    if(fileMesh) mesh=fileMesh;
+    if(scale.isNull()) scale=sizeMetres*LabPrimProps::UnitsPerMetre;
+  }
   // the joint by name: its place in the Attach to list (0 is not attached)
   const QStringList joints=m_hooks.jointNames ? m_hooks.jointNames() : QStringList();
   const int attach=p.joint.isEmpty() ? 0 : qMax(0,int(joints.indexOf(p.joint)));
   const Prop* prop=m_scene->addProp(type,mesh,attach,
                                     p.position.x(),p.position.y(),p.position.z(),
-                                    p.scale.x(),p.scale.y(),p.scale.z(),
+                                    scale.x(),scale.y(),scale.z(),
                                     p.rotation.x(),p.rotation.y(),p.rotation.z(),p.name);
   if(!prop) return false;
+  if(type==Prop::MeshShape)
+    if(Prop* added=m_scene->getPropById(prop->id())) added->setMeshFile(p.meshFile);
   if(m_hooks.propAdded) m_hooks.propAdded(prop);
   if(m_hooks.redraw) m_hooks.redraw();
   return prop->name()==p.name;

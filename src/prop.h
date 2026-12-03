@@ -38,7 +38,9 @@ class Prop : public QStandardItem
       Box=0,
       Sphere=1,
       Cone=2,
-      Torus=3
+      Torus=3,
+      // the shape of a mesh file (WP-10 A1, src/meshfile.h), fitted into the prop's size like a box
+      MeshShape=4
     } PropType;
 
     typedef enum
@@ -57,6 +59,10 @@ class Prop : public QStandardItem
     void setPropType(PropType propType);
     // another shape with its mesh (the Selected prop panel's Shape choice)
     void setShape(PropType propType, QSharedPointer<Mesh> mesh);
+    // the mesh file of a MeshShape prop (an absolute path; empty for the other shapes). It stays
+    // when the file cannot be read, so saving keeps it; the prop then shows a box.
+    const QString& meshFile() const { return m_meshFile; }
+    void setMeshFile(const QString& file) { m_meshFile = file; }
 
     unsigned int id() const;
     const QString& name() const;
@@ -111,6 +117,7 @@ class Prop : public QStandardItem
     QVector3D m_scale;
 
     unsigned int m_attachmentPoint;
+    QString m_meshFile;
 
     MeshModel m_meshModel;
 

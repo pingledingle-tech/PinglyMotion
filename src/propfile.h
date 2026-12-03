@@ -27,6 +27,10 @@ struct PropRecord
   double scale[3] = {1, 1, 1};
   double rotation[3] = {0, 0, 0};
   int attachment = 0;
+  // type 4 (a mesh, WP-10 A1): the mesh file as it is written in the .dingle file, a path relative
+  // to the .dingle file's folder or an absolute one (PropsInScene::resolvedMeshPath). A .prp file has
+  // no mesh: write() saves such a prop as a box.
+  QString meshFile;
 };
 
 namespace PropFile
@@ -40,6 +44,10 @@ namespace PropFile
   const int MAX_ATTACHMENT = 10000;
   // the longest prop name a .dingle file keeps
   const int MAX_NAME_BYTES = 128;
+  // the longest mesh file path a .dingle file keeps
+  const int MAX_MESH_PATH_BYTES = 1024;
+  // the prop type of a mesh (Prop::MeshShape)
+  const int MESH_TYPE = 4;
 
   // the result of parse(): all props, or none and why the file was refused
   struct Result

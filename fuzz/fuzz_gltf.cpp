@@ -7,6 +7,11 @@
  * a reason, and every accepted result must keep the rules of a parsed
  * animation (Retarget::validate: joint and frame limits, finite numbers).
  *
+ * The same bytes also go through the mesh reader of WP-10 A1 (GltfImport::readMesh
+ * and MeshFile::read, which also takes them as a .obj file): a refused file must give
+ * a reason, an accepted shape must be whole triangles of finite numbers inside the
+ * box -0.5..0.5, with a usable size. The start files mesh_* are meshes.
+ *
  * Licensed under the GNU General Public License version 2 or later.
  */
 
@@ -16,6 +21,7 @@
 
 #include "animfile.h"
 #include "gltfimport.h"
+#include "meshfile.h"
 #include "retarget.h"
 
 static void check(bool ok)
@@ -73,9 +79,37 @@ static void checkSource(const GltfImport::SourceResult& s)
   check(a.frames >= 1 && a.frames <= GltfImport::MAX_FRAMES);
 }
 
+static void checkMesh(const QByteArray& bytes)
+{
+  const GltfImport::MeshResult m = GltfImport::readMesh(bytes);
+  if (m.ok())
+  {
+    check(m.error.isEmpty());
+    check(m.mesh->positions.size() % 9 == 0 && m.mesh->positions.size() == m.mesh->normals.size());
+    check(qint64(m.mesh->positions.size() / 9) <= GltfImport::MAX_MESH_TRIANGLES);
+  }
+  else check(!m.error.isEmpty());
+
+  const MeshFile::Result r = MeshFile::read(bytes);
+  if (!r.ok())
+  {
+    check(!r.error.isEmpty());
+    return;
+  }
+  check(r.error.isEmpty());
+  const MeshFile::Shape& s = *r.shape;
+  check(s.vertices.size() % 9 == 0 && !s.vertices.empty() && s.vertices.size() == s.normals.size());
+  check(s.triangleCount() <= MeshFile::MAX_TRIANGLES);
+  for (float v : s.vertices) check(std::isfinite(v) && v >= -0.5001f && v <= 0.5001f);
+  for (float v : s.normals) check(std::isfinite(v) && std::fabs(v) <= 1.0001f);
+  for (int a = 0; a < 3; a++)
+    check(std::isfinite(s.size[a]) && s.size[a] >= float(MeshFile::MIN_SIZE_METRES) * 0.999f && s.size[a] <= 2.1e6f);
+}
+
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
 {
   const QByteArray bytes(reinterpret_cast<const char*>(data), static_cast<qsizetype>(size));
+  checkMesh(bytes);
   const GltfImport::ReadResult r = GltfImport::read(bytes);
   if (!r.ok())
   {

@@ -123,7 +123,7 @@ Daty pochodzą z dokumentów projektu z 25 listopada 2026.
 | Eksport dla Second Life (`.anim`) | Built | Eksport, wgranie i odtwarzanie animacji testowej wypróbowano w Second Life. |
 | Import `.anim`, BVH z innego szkieletu, glTF | Built | Blokada stóp (żeby stopy się nie ślizgały) jest **not built**. |
 | Biblioteka 576 ruchów | Built | Ruchy pochodzą z otwartych źródeł. Ich licencje są pokazane w panelu. |
-| Rekwizyty (pudełko, kula, stożek, torus) | Built | To proste kształty. Rekwizytu nie można jeszcze przemianować. |
+| Rekwizyty (pudełko, kula, stożek, torus, plik mesh) | Built | Proste kształty albo kształt mesha z Blendera (.glb, .gltf, .obj). Rekwizytu nie można jeszcze przemianować. |
 | Dwie postacie w jednej scenie (tryb Expert) | Built | Tylko w trybie Expert. |
 | Stawy twarzy | Partly built | Stawy twarzy są odłożone. Karta Face istnieje, ale twarz nie jest priorytetem. |
 | Script Lab: polecenia RLV | Built | Piaskownica z ponad 200 zachowaniami RLV. **Not tested in Second Life.** Ostateczny test zawsze odbywa się w Second Life. |
@@ -548,6 +548,8 @@ Przy włączonym **Click and bend** (B) kliknięcie postaci wybiera staw, a prze
 4. Umieść go za pomocą **Place**, **Turn** i **Size** w panelu po prawej, który teraz nazywa się **Selected prop**. Tam możesz też zmienić **Shape**: Box, Ring, Cone albo Ball. Małe okienko nad widokiem 3D, **Edit prop**, ma narzędzia **Move**, **Turn** i **Size** do przeciągania.
 5. Wybierz staw w **Attach to**. Rekwizyt porusza się razem z tym stawem.
 6. Przycisk z X usuwa rekwizyt.
+
+**Mesh z Blendera.** Naciśnij **Mesh file** na karcie Props i wybierz plik `.glb`, `.gltf` albo `.obj`. Rekwizyt dostaje kształt i prawdziwy rozmiar mesha, stoi na podłodze i nosi nazwę pliku. Aby nadać istniejącemu rekwizytowi kształt mesha, naciśnij **Mesh** pod **Shape**, a potem **Choose file**. Czytany jest tylko kształt: bez kolorów, obrazków i materiałów, a mesh, który zgina się ze szkieletem, stoi nieruchomo. Plik `.gltf` musi mieć dane w środku (Blender: **glTF Embedded**, albo użyj **glTF Binary (.glb)**). Zostaw **Compression** wyłączone. Plik animacji zapisuje, gdzie leży plik mesh, a nie sam mesh, więc trzymaj je razem. Gdy pliku mesh brak, rekwizyt jest pokazany jako pudełko, a pasek stanu o tym mówi. Spróbuj `examples/meshes/stool.glb`.
 
 **File > Save** zachowuje rekwizyty w pliku animacji. **File > Open** przywraca je. **File > Open props...** i **Save props...** używają starszych plików `.prp`. Otwarcie pliku `.prp` najpierw usuwa bieżące rekwizyty.
 

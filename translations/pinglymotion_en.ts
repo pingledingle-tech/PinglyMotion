@@ -5415,6 +5415,18 @@ Pick a smaller file, then try again.</source>
         <source>Watch a whole folder of scripts in Script Lab. Its sub-folders are the parts of one object.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Mesh file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New prop from a mesh file (.glb, .gltf or .obj, for example from Blender)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A mesh file cannot be read, so its prop shows a box: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PropDelete</name>
@@ -8610,6 +8622,186 @@ Mesh hands ignore it and follow the finger joints.</source>
         <source>%1 scripts</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The mesh file of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is a mesh but names no mesh file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mesh file of %1 must be a .glb, .gltf or .obj file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mesh data is too big (more than %1 numbers).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> names a corner that does not exist.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>meshes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file has no mesh.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>scenes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>nodes of the scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A node of the scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Node %1 is in the scene but is not a root node.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Node %1 is in the scene twice.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mesh of node %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>parts of one mesh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part %1 of mesh %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> is not an object.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mesh is compressed with Draco, which is not supported. In Blender, export again with Compression switched off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>: the mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> has no corner positions.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>: the positions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> has a corner too far away.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>: the normals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> has not one normal per corner.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>: the corner list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> has a corner list that is not whole triangles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The meshes have more than %1 triangles. Make them simpler in Blender (for example with the Decimate modifier).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file has no triangles to show.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A mesh is made to bend with a skeleton; it is shown standing still, in the pose it was made in.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Points and lines were skipped; only surfaces are shown.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shape keys were skipped; the base shape is shown.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mesh files (*.glb *.gltf *.obj)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: %2 needs three numbers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file has more than %1 corners.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: a face needs at least three corners.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: a face has more than %2 corners.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: the face uses a corner that does not exist.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: the face uses a normal that does not exist.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mesh has more than %1 triangles. Make it simpler in Blender (for example with the Decimate modifier).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file has no faces to show.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lines the program does not use (for example lines, points or curves) were skipped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mesh has more than %1 triangles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is not an ordinary file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file cannot be opened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No mesh file was given.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RetargetDialog</name>
@@ -10379,6 +10571,42 @@ Error: %2</source>
     </message>
     <message>
         <source>°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mesh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File: %1 (cannot be read; shown as a box)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a .glb, .gltf or .obj file, for example from Blender.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a mesh file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 cannot be used as a mesh: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mesh file</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

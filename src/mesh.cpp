@@ -25,6 +25,8 @@
 #endif
 
 #include <QFile>
+
+#include <atomic>
 #include <QtMath>
 #include <QStringList>
 #include <QVector>
@@ -34,6 +36,17 @@
 
 std::function<bool(const Mesh&)> Mesh::s_drawHook;
 
+namespace
+{
+  // one counter for all meshes: a revision number is never used by two meshes (see m_revision
+  // in mesh.h); atomic integers wrap around without undefined behaviour
+  int nextRevision()
+  {
+    static std::atomic<int> next{1};
+    return next.fetch_add(1);
+  }
+}
+
 void Mesh::setDrawHook(std::function<bool(const Mesh&)> hook)
 {
   s_drawHook = std::move(hook);
@@ -42,6 +55,7 @@ void Mesh::setDrawHook(std::function<bool(const Mesh&)> hook)
 Mesh::Mesh(const QString& fileName, const Shape shape) :
   QObject(nullptr),
   m_shape(shape),
+  m_revision(nextRevision()),
   m_vertices(),
   m_normals(),
   m_triangleVertexIndices(),
@@ -53,6 +67,20 @@ Mesh::Mesh(const QString& fileName, const Shape shape) :
     makeCone(16, 16);
   else
     readFromFile(fileName);
+}
+
+Mesh::Mesh(const std::vector<float>& vertices, const std::vector<float>& normals) :
+  QObject(nullptr),
+  m_shape(Shape::CUSTOM),
+  m_revision(nextRevision())
+{
+  const size_t count = std::min(vertices.size(), normals.size()) / 3;
+  m_vertices.reserve(qsizetype(count * 3));
+  m_normals.reserve(qsizetype(count * 3));
+  m_triangleVertexIndices.reserve(qsizetype(count));
+  m_triangleNormalIndices.reserve(qsizetype(count));
+  for (size_t i = 0; i < count * 3; i += 3)
+    addVertex(vertices[i], vertices[i + 1], vertices[i + 2], normals[i], normals[i + 1], normals[i + 2]);
 }
 
 Mesh::~Mesh()
@@ -67,7 +95,7 @@ void Mesh::addVertex(float x, float y, float z, float nx, float ny, float nz)
   m_triangleVertexIndices << index;
   m_triangleNormalIndices << index;
   m_drawArraysValid = false;
-  m_revision++;
+  m_revision = nextRevision();
 }
 
 void Mesh::ensureDrawArrays() const
@@ -176,7 +204,7 @@ void Mesh::draw() const
 bool Mesh::readFromFile(const QString& fileName)
 {
   m_drawArraysValid = false;
-  m_revision++;
+  m_revision = nextRevision();
   m_vertices.clear();
   m_normals.clear();
   m_triangleVertexIndices.clear();

@@ -55,6 +55,7 @@ namespace LabPrimProps
   {
     QString name;
     int link = 1;
+    QString mesh;   // WP-10 B1: the prim's mesh file, absolute ("" for none)
   };
   // the prims of a folder run (LabWatcher::folderResult(), LabFolder::run()), link 1 first; also when
   // the folder did not run, as long as it could be read. A root prim that is only the top folder and
@@ -62,6 +63,8 @@ namespace LabPrimProps
   QList<Prim> primsOf(const QJsonObject& folder);
 
   // The prop for a prim: the example's prop of the same name, else one from the words in its name.
+  // A prim with a mesh file (WP-10 B1) gets the shape "mesh" with that file and the size 0, 0, 0 (the
+  // mesh's own size), at the place its name gives (or beside the figure).
   // index counts the prims that got no example prop and no word match, so their boxes stand in a row.
   LabExample::Prop propFor(const Prim& prim, const QList<LabExample::Prop>& examples, int index = 0);
   // propFor() for every prim of the folder run, in link order

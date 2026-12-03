@@ -69,7 +69,8 @@ QByteArray PropFile::write(const QList<PropRecord>& props)
   for (const PropRecord& prop : props)
   {
     QStringList values;
-    values << QString::number(prop.type);
+    // a .prp file knows four shapes: a mesh is saved as a box
+    values << QString::number(prop.type == MESH_TYPE ? 0 : prop.type);
     const double* numbers[9] = {&prop.position[0], &prop.position[1], &prop.position[2],
                                 &prop.scale[0], &prop.scale[1], &prop.scale[2],
                                 &prop.rotation[0], &prop.rotation[1], &prop.rotation[2]};

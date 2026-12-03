@@ -123,7 +123,7 @@ De data komen uit de projectdocumenten van 25 november 2026.
 | Export voor Second Life (`.anim`) | Built | Export, upload en afspelen van een testanimatie zijn in Second Life geprobeerd. |
 | `.anim` importeren, BVH van een ander skelet, glTF | Built | Voetvergrendeling (voorkomen dat voeten glijden) is **not built**. |
 | Bibliotheek met 576 bewegingen | Built | De bewegingen komen uit open bronnen. Hun licenties staan in het paneel. |
-| Props (doos, bol, kegel, torus) | Built | Het zijn eenvoudige vormen. Een prop kan nog niet worden hernoemd. |
+| Props (doos, bol, kegel, torus, meshbestand) | Built | Eenvoudige vormen, of de vorm van een mesh uit Blender (.glb, .gltf, .obj). Een prop kan nog niet worden hernoemd. |
 | Twee figuren in één scène (Expert-modus) | Built | Alleen in de Expert-modus. |
 | Gezichtsgewrichten | Partly built | De gezichtsgewrichten zijn geparkeerd. Het tabblad Face bestaat, maar het gezicht is geen aandachtspunt. |
 | Script Lab: RLV-opdrachten | Built | Een zandbak met meer dan 200 RLV-gedragingen. **Not tested in Second Life.** De laatste test is altijd in Second Life. |
@@ -548,6 +548,8 @@ Een **prop** is een eenvoudige 3D-vorm in de scène. Hij staat voor een object. 
 4. Plaats hem met **Place**, **Turn** en **Size** in het paneel rechts, dat nu **Selected prop** heet. Daar kun je ook de **Shape** veranderen: Box, Ring, Cone of Ball. Een klein vak boven de 3D-weergave, **Edit prop**, heeft de gereedschappen **Move**, **Turn** en **Size** om hem te slepen.
 5. Kies een gewricht bij **Attach to**. De prop beweegt met dat gewricht mee.
 6. De knop met het kruisje verwijdert de prop.
+
+**Een mesh uit Blender.** Druk op **Mesh file** op het tabblad Props en kies een `.glb`-, `.gltf`- of `.obj`-bestand. De prop krijgt de vorm en de echte grootte van de mesh, staat op de vloer en krijgt de naam van het bestand. Om een bestaande prop een meshvorm te geven, druk op **Mesh** onder **Shape** en dan op **Choose file**. Alleen de vorm wordt gelezen: geen kleuren, afbeeldingen of materialen, en een mesh die met een skelet buigt, staat stil. Een `.gltf` moet zijn gegevens in het bestand hebben (Blender: **glTF Embedded**, of gebruik **glTF Binary (.glb)**). Laat **Compression** uit. Het animatiebestand slaat op waar het meshbestand staat, niet de mesh zelf, dus houd ze bij elkaar. Ontbreekt het meshbestand, dan wordt de prop als doos getoond en zegt de statusregel het. Probeer `examples/meshes/stool.glb`.
 
 **File > Save** bewaart de props in het animatiebestand. **File > Open** haalt ze terug. **File > Open props...** en **Save props...** gebruiken de oudere `.prp`-bestanden. Een `.prp` openen verwijdert eerst de huidige props.
 

@@ -398,7 +398,7 @@ bool PinglyMotionWindow::fileSave()
   if(!avmFile.isEmpty() && !checkFileOverwrite(QFileInfo(currentFile))) return false;
   if(!stillSameDocument(watch,fileBefore)) return false;
 
-  storePropsInAnimation();
+  storePropsInAnimation(currentFile);
   const Animation::SaveResult saved=scene->getAnimation()->saveBVH(currentFile);
   if(!saved.ok())
   {
@@ -450,7 +450,7 @@ bool PinglyMotionWindow::fileSaveAs()
   if(!stillSameDocument(watch,fileBefore)) return false;
 
   const QString oldFile=m_avmOrigin.value(currentFile,currentFile);
-  storePropsInAnimation();
+  storePropsInAnimation(file);
   const Animation::SaveResult saved=scene->getAnimation()->saveBVH(file);
   if(!saved.ok())
   {
@@ -826,18 +826,28 @@ bool PinglyMotionWindow::loadPropFile(const QString& fileName)
   return true;
 }
 
-void PinglyMotionWindow::showProps(const QList<PropRecord>& records)
+void PinglyMotionWindow::showProps(const QList<PropRecord>& records,const QString& documentFile)
 {
   emit clearProps();
-  for(const PropRecord& record : records)
+  QStringList unreadable;
+  for(PropRecord record : records)
   {
-    QSharedPointer<Mesh> mesh;
-    switch(static_cast<Prop::PropType>(record.type))
+    QSharedPointer<Mesh> mesh=meshOfShape(record.type);
+    // a mesh prop (WP-10 A1): its file next to the document; a file that cannot be read shows a box
+    if(record.type==PropFile::MESH_TYPE)
     {
-      case Prop::PropType::Box:    mesh=cubeMesh;   break;
-      case Prop::PropType::Sphere: mesh=sphereMesh; break;
-      case Prop::PropType::Cone:   mesh=coneMesh;   break;
-      case Prop::PropType::Torus:  mesh=torusMesh;  break;
+      record.meshFile=PropsInScene::resolvedMeshPath(record.meshFile,documentFile);
+      const PropMeshes::Loaded loaded=m_propMeshes.load(record.meshFile);
+      if(loaded.ok())
+      {
+        mesh=loaded.mesh;
+        m_unreadableMeshes.remove(record.meshFile);
+      }
+      else
+      {
+        m_unreadableMeshes.insert(record.meshFile);
+        unreadable << QFileInfo(record.meshFile).fileName()+": "+loaded.error;
+      }
     }
 
     const Prop* prop=PropsInScene::addRecord(*scene->propManager(),record,mesh);
@@ -849,17 +859,21 @@ void PinglyMotionWindow::showProps(const QList<PropRecord>& records)
       selectProp();
     }
   }
+  // charter P6: say which mesh could not be read; the prop stays (as a box) and keeps its file
+  if(!unreadable.isEmpty())
+    statusBar()->showMessage(tr("A mesh file cannot be read, so its prop shows a box: %1").arg(unreadable.join(QStringLiteral("; "))),15000);
 }
 
 void PinglyMotionWindow::showPropsOfOpenedFile()
 {
   const Animation* anim=scene->getAnimation();
-  if(anim && !anim->props().isEmpty()) showProps(anim->props());
+  if(anim && !anim->props().isEmpty()) showProps(anim->props(),currentFile);
 }
 
-void PinglyMotionWindow::storePropsInAnimation()
+void PinglyMotionWindow::storePropsInAnimation(const QString& documentFile)
 {
-  if(Animation* anim=scene->getAnimation()) anim->setProps(PropsInScene::recordsOf(*scene->propManager()));
+  if(Animation* anim=scene->getAnimation())
+    anim->setProps(PropsInScene::withStoredMeshPaths(PropsInScene::recordsOf(*scene->propManager()),documentFile));
 }
 
 // Menu Action: File / Save Props...

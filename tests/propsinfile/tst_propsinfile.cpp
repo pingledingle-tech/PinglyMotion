@@ -4,6 +4,7 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -73,6 +74,10 @@ private slots:
   void badPropsListsAreRefused();
   void tooManyProps();
   void fileOpenKnowsPropFiles();
+  // WP-10 A1: mesh props
+  void meshPropSavedWithRelativePath();
+  void meshPathHelpers();
+  void meshPropInOldPropFileIsABox();
 };
 
 void TestPropsInFile::recordsKeepEverything()
@@ -303,6 +308,11 @@ void TestPropsInFile::badPropsListsAreRefused_data()
   QTest::newRow("text in a number") << QByteArray("[{\"type\":\"box\",\"position\":[0,\"x\",0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]");
   QTest::newRow("too large") << QByteArray("[{\"type\":\"box\",\"position\":[0,2e6,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]");
   QTest::newRow("attachment below 0") << QByteArray("[{\"type\":\"box\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0],\"attachment\":-1}]");
+  QTest::newRow("mesh without a file") << QByteArray("[{\"type\":\"mesh\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]");
+  QTest::newRow("mesh file is a number") << QByteArray("[{\"type\":\"mesh\",\"mesh\":5,\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]");
+  QTest::newRow("mesh file of another kind") << QByteArray("[{\"type\":\"mesh\",\"mesh\":\"chair.dae\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]");
+  QTest::newRow("mesh file with a control character") << QByteArray("[{\"type\":\"mesh\",\"mesh\":\"a\\nb.glb\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]");
+  QTest::newRow("mesh file too long") << (QByteArray("[{\"type\":\"mesh\",\"mesh\":\"") + QByteArray(1100, 'a') + ".glb\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]");
   QTest::newRow("attachment past the limit") << QByteArray("[{\"type\":\"box\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0],\"attachment\":10001}]");
   QTest::newRow("attachment not whole") << QByteArray("[{\"type\":\"box\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0],\"attachment\":1.5}]");
   QTest::newRow("name is a number") << QByteArray("[{\"name\":4,\"type\":\"box\",\"position\":[0,0,0],\"scale\":[1,1,1],\"rotation\":[0,0,0]}]");
@@ -347,12 +357,95 @@ void TestPropsInFile::fileOpenKnowsPropFiles()
   QVERIFY(window.open(QIODevice::ReadOnly));
   const QString source = QString::fromUtf8(window.readAll());
   QVERIFY(source.contains(QStringLiteral("if(!file.isEmpty() && PropsInScene::isPropFileName(file))")));
-  QCOMPARE(source.count(QStringLiteral("storePropsInAnimation();")), 2);
+  // Save and Save As pass the file being written, so a mesh prop's path is relative to it (WP-10 A1)
+  QCOMPARE(source.count(QStringLiteral("storePropsInAnimation(currentFile);")), 1);
+  QCOMPARE(source.count(QStringLiteral("storePropsInAnimation(file);")), 1);
+  QVERIFY(source.contains(QStringLiteral("showProps(anim->props(),currentFile);")));
   QCOMPARE(source.count(QStringLiteral("showPropsOfOpenedFile();")), 2);
   const QString mainSource = WindowSource::read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/pinglymotionwindow.cpp"));
   QVERIFY(!mainSource.isEmpty());
   QVERIFY(mainSource.contains(QStringLiteral("(*.dingle *.avm *.bvh *.prp)")));
-  QVERIFY(mainSource.contains(QStringLiteral("w->storePropsInAnimation();")));
+  QVERIFY(mainSource.contains(QStringLiteral("w->storePropsInAnimation(path);")));
+}
+
+// a mesh prop is saved with its file relative to the .dingle file, and opens again with the same file
+void TestPropsInFile::meshPropSavedWithRelativePath()
+{
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  const QString mesh = dir.filePath(QStringLiteral("meshes/stool.glb"));
+  PropManager props(1);
+  Prop* stool = props.addProp(Prop::MeshShape, {}, 0, 1, 2, 3, 15.7, 17.7, 15.7, 0, 45, 0, QStringLiteral("stool"));
+  QVERIFY(stool);
+  QCOMPARE(stool->name(), QStringLiteral("stool"));
+  stool->setMeshFile(mesh);
+  // a second prop of the same file gets the next name of that file
+  Prop* again = props.addProp(Prop::MeshShape, {}, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, QStringLiteral("stool"));
+  QCOMPARE(again->name(), QStringLiteral("stool 0"));
+  again->setMeshFile(mesh);
+
+  BVH bvh;
+  Animation anim(&bvh);
+  anim.setNumberOfFrames(5);
+  const QString file = dir.filePath(QStringLiteral("scene.dingle"));
+  anim.setProps(PropsInScene::withStoredMeshPaths(PropsInScene::recordsOf(props), file));
+  QCOMPARE(anim.props()[0].meshFile, QStringLiteral("meshes/stool.glb"));
+  const Animation::SaveResult saved = anim.saveBVH(file);
+  QVERIFY2(saved.ok(), qPrintable(saved.error));
+  const QByteArray text = readFile(file);
+  QVERIFY(text.contains("\"type\": \"mesh\", \"mesh\": \"meshes/stool.glb\""));
+
+  BVH bvh2;
+  Animation opened(&bvh2, file);
+  QCOMPARE(opened.props().size(), 2);
+  QCOMPARE(opened.props()[0].type, PropFile::MESH_TYPE);
+  QCOMPARE(opened.props()[0].meshFile, QStringLiteral("meshes/stool.glb"));
+  sameRecords(opened.props(), anim.props());
+  PropManager scene(1);
+  for (PropRecord record : opened.props())
+  {
+    record.meshFile = PropsInScene::resolvedMeshPath(record.meshFile, file);
+    QVERIFY(PropsInScene::addRecord(scene, record, {}));
+  }
+  QCOMPARE(scene.at(0)->propType(), Prop::MeshShape);
+  QCOMPARE(scene.at(0)->meshFile(), QDir::cleanPath(mesh));
+  QCOMPARE(scene.at(0)->rotation(), QVector3D(0, 45, 0));
+  // an older program skips the unknown shape "mesh" and says so (the rule for new shapes)
+  QVERIFY(text.contains("\"type\": \"mesh\""));
+}
+
+void TestPropsInFile::meshPathHelpers()
+{
+  QTemporaryDir dir;
+  const QString doc = dir.filePath(QStringLiteral("anims/walk.dingle"));
+  // next to the file, below it and above it
+  QCOMPARE(PropsInScene::storedMeshPath(dir.filePath("anims/chair.glb"), doc), QStringLiteral("chair.glb"));
+  QCOMPARE(PropsInScene::storedMeshPath(dir.filePath("anims/m/chair.obj"), doc), QStringLiteral("m/chair.obj"));
+  QCOMPARE(PropsInScene::storedMeshPath(dir.filePath("meshes/chair.gltf"), doc), QStringLiteral("../meshes/chair.gltf"));
+  QCOMPARE(PropsInScene::resolvedMeshPath(QStringLiteral("../meshes/chair.gltf"), doc), QDir::cleanPath(dir.filePath("meshes/chair.gltf")));
+  QCOMPARE(PropsInScene::resolvedMeshPath(QStringLiteral("chair.glb"), doc), QDir::cleanPath(dir.filePath("anims/chair.glb")));
+  // no document yet: the path stays as it is; an absolute path stays absolute
+  QCOMPARE(PropsInScene::storedMeshPath(dir.filePath("chair.glb"), QString()), dir.filePath("chair.glb"));
+  QCOMPARE(PropsInScene::resolvedMeshPath(dir.filePath("chair.glb"), doc), dir.filePath("chair.glb"));
+  QCOMPARE(PropsInScene::resolvedMeshPath(QStringLiteral("chair.glb"), QString()), QStringLiteral("chair.glb"));
+  QCOMPARE(PropsInScene::storedMeshPath(QString(), doc), QString());
+  // only mesh props are changed
+  PropRecord box;
+  box.meshFile = QStringLiteral("not used");
+  QCOMPARE(PropsInScene::withStoredMeshPaths({box}, doc)[0].meshFile, QStringLiteral("not used"));
+}
+
+// the old .prp file knows four shapes: a mesh prop is written as a box
+void TestPropsInFile::meshPropInOldPropFileIsABox()
+{
+  PropRecord mesh;
+  mesh.type = PropFile::MESH_TYPE;
+  mesh.meshFile = QStringLiteral("chair.glb");
+  const PropFile::Result read = PropFile::parse(PropFile::write({mesh}));
+  QVERIFY2(read.ok(), qPrintable(read.error));
+  QCOMPARE(read.props->size(), 1);
+  QCOMPARE(read.props->at(0).type, 0);
+  QVERIFY(read.props->at(0).meshFile.isEmpty());
 }
 
 QTEST_MAIN(TestPropsInFile)

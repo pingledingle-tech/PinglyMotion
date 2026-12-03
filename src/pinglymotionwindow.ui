@@ -528,6 +528,8 @@
        </attribute>
        <layout class="QGridLayout">
         <item row="0" column="0" colspan="3">
+         <layout class="QVBoxLayout">
+          <item>
          <layout class="QHBoxLayout">
           <item>
            <widget class="QPushButton" name="newBoxPropButton">
@@ -570,6 +572,15 @@
             <property name="icon">
              <iconset resource="icons.qrc">
               <normaloff>:/icons/icons/torus.png</normaloff>:/icons/icons/torus.png</iconset>
+            </property>
+           </widget>
+          </item>
+         </layout>
+          </item>
+          <item>
+           <widget class="QPushButton" name="newMeshPropButton">
+            <property name="text">
+             <string>Mesh file</string>
             </property>
            </widget>
           </item>

@@ -123,7 +123,7 @@ Die Daten stammen aus den Projektdokumenten vom 25. November 2026.
 | Export für Second Life (`.anim`) | Built | Export, Upload und Wiedergabe einer Testanimation wurden in Second Life ausprobiert. |
 | `.anim` importieren, BVH von einem anderen Skelett, glTF | Built | Fußsperre (verhindert, dass die Füße rutschen) ist **not built**. |
 | Bibliothek mit 576 Bewegungen | Built | Die Bewegungen stammen aus offenen Quellen. Ihre Lizenzen werden im Bereich angezeigt. |
-| Requisiten (Quader, Kugel, Kegel, Torus) | Built | Es sind einfache Formen. Eine Requisite lässt sich noch nicht umbenennen. |
+| Requisiten (Quader, Kugel, Kegel, Torus, Mesh-Datei) | Built | Einfache Formen oder die Form eines Meshes aus Blender (.glb, .gltf, .obj). Eine Requisite lässt sich noch nicht umbenennen. |
 | Zwei Figuren in einer Szene (Expert-Modus) | Built | Nur im Expert-Modus. |
 | Gesichtsgelenke | Partly built | Die Gesichtsgelenke sind zurückgestellt. Der Reiter Face existiert, aber das Gesicht ist kein Schwerpunkt. |
 | Script Lab: RLV-Befehle | Built | Eine Sandbox mit mehr als 200 RLV-Verhaltensweisen. **Not tested in Second Life.** Der letzte Test findet immer in Second Life statt. |
@@ -548,6 +548,8 @@ Eine **Requisite** (Prop) ist eine einfache 3D-Form in der Szene. Sie steht für
 4. Platziere sie mit **Place**, **Turn** und **Size** im Bereich rechts, der jetzt **Selected prop** heißt. Dort kannst du auch die **Shape** ändern: Box, Ring, Cone oder Ball. Ein kleines Fenster über der 3D-Ansicht, **Edit prop**, hat die Werkzeuge **Move**, **Turn** und **Size** zum Ziehen.
 5. Wähle ein Gelenk bei **Attach to**. Die Requisite bewegt sich mit diesem Gelenk.
 6. Die Schaltfläche mit dem X löscht die Requisite.
+
+**Ein Mesh aus Blender.** Drücke **Mesh file** im Reiter Props und wähle eine `.glb`-, `.gltf`- oder `.obj`-Datei. Die Requisite bekommt die Form und die echte Größe des Meshes, steht auf dem Boden und wird nach der Datei benannt. Um einer vorhandenen Requisite eine Mesh-Form zu geben, drücke **Mesh** unter **Shape** und dann **Choose file**. Nur die Form wird gelesen: keine Farben, Bilder oder Materialien, und ein Mesh, das sich mit einem Skelett biegt, steht still. Eine `.gltf` muss ihre Daten in der Datei haben (Blender: **glTF Embedded**, oder nimm **glTF Binary (.glb)**). Lass **Compression** aus. Die Animationsdatei speichert, wo die Mesh-Datei liegt, nicht das Mesh selbst, also halte beide zusammen. Fehlt die Mesh-Datei, wird die Requisite als Quader gezeigt, und die Statuszeile sagt es. Probiere `examples/meshes/stool.glb`.
 
 **File > Save** bewahrt die Requisiten in der Animationsdatei. **File > Open** holt sie zurück. **File > Open props...** und **Save props...** benutzen die älteren `.prp`-Dateien. Beim Öffnen einer `.prp` werden zuerst die aktuellen Requisiten entfernt.
 
