@@ -70,12 +70,6 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release -DPINGLYMOTION_WEB=ON "-DQT_HOST_PATH=$RUNNER_TEMP/Qt/$QT_VERSION/gcc_64" \
             -DBUILD_NUMBER=${{ github.run_number }} "-DPINGLYMOTION_BUILD_SOURCE=web ${GITHUB_REF_NAME}"
 
-      - name: Build
-        run: |
-          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
-          cmake --build build-web --target pinglymotion 2>&1 | tee build-web.log
-          ls -la build-web/src
-
       - name: Build the web 3D trial (one avatar, one animation; WP-05 part 1)
         id: trialbuild
         continue-on-error: true
@@ -83,6 +77,12 @@ jobs:
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
           cmake --build build-web --target pinglymotion_web3d 2>&1 | tee build-web3d.log
           ls -la build-web/src/PinglyMotionWeb3D.*
+
+      - name: Build
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          cmake --build build-web --target pinglymotion 2>&1 | tee build-web.log
+          ls -la build-web/src
 
       - name: Start in headless Chromium
         id: smoke
