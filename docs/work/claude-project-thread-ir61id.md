@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ir61id
 Status: active
-Pull request: pending
+Pull request: #682
 Files:
 - src/scriptlab/rlvstate.*
 - src/scriptlab/rlvbehaviours.*
