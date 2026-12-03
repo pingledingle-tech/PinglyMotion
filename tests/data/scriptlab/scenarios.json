@@ -290,7 +290,7 @@
         {
           "expect": {
             "log.6": {
-              "args": ["2222","Owner","a2e76fcd-9360-4f6d-a924-000000000001","RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)"],
+              "args": ["2222","Owner","a2e76fcd-9360-4f6d-a924-000000000001","RestrainedLife viewer v2.09.35.00 (26.4.0)"],
               "name": "listen",
               "t": 0,
               "type": "event"
@@ -2233,7 +2233,7 @@
         },
         {
           "expect": {
-            "error": "Unknown option \"colour\". Options: source, objects, seconds, inputs, keep_rlv, description, scale, start_parameter, inventory, avatars, http, region, experience, estate, transfers, order, seed, script_memory, permissions, replies, relay, startup.",
+            "error": "Unknown option \"colour\". Options: source, objects, seconds, inputs, keep_rlv, description, scale, start_parameter, inventory, avatars, http, region, experience, estate, transfers, order, seed, script_memory, permissions, replies, relay, startup, rlv_folders.",
             "ok": false
           },
           "request": {"colour":1,"command":"lsl_run","source":"default { }"}

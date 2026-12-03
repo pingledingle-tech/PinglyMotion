@@ -531,7 +531,7 @@ Map build(const QJsonArray& log, const QJsonArray& objects, const QVector<Prim>&
       add(a, e, type, e.value("url").toString());
       continue;
     }
-    if (type == QLatin1String("input") && !e.contains("error"))
+    if (type == QLatin1String("input") && !e.contains("error") && !e.contains("blocked"))
     {
       const QString input = e.value("input").toString();
       const int you = input == QLatin1String("http_request") ? -1 : box(BoxKind::You, QObject::tr("You"));

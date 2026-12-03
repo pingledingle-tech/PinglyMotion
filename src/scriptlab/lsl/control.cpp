@@ -725,6 +725,74 @@ namespace
     return QString();
   }
 
+  // Kokua findings (3 Dec 2026): "rlv_folders" of lsl_run, the #RLV folder: {"folders": [{"name": "PinglyTest",
+  // "items": [{"name": "ting", "point": "right hand" or 6, "worn": false, "object": "<object name or key>"}],
+  // "folders": [...]}]}. The root may have "items" too. Empty when fine.
+  QString readSharedFolder(const QJsonObject& o, RlvState::SharedFolder& out, int depth, bool root)
+  {
+    if (depth > RlvState::MAX_SHARED_DEPTH) return QString("\"rlv_folders\": folders go more than %1 levels deep.").arg(RlvState::MAX_SHARED_DEPTH);
+    for (auto it = o.begin(); it != o.end(); ++it)
+      if (it.key() != "folders" && it.key() != "items" && (root || it.key() != "name"))
+        return "\"rlv_folders\": unknown field \"" + clip(it.key(), 40) + "\". Fields: " + (root ? "folders, items." : "name, folders, items.");
+    if (!root)
+    {
+      if (!o.value("name").isString()) return "\"rlv_folders\": every folder needs a \"name\" (text).";
+      out.name = o.value("name").toString();
+    }
+    if (o.contains("items"))
+    {
+      if (!o.value("items").isArray()) return "\"rlv_folders\": \"items\" must be a list.";
+      const QJsonArray items = o.value("items").toArray();
+      if (items.size() > RlvState::MAX_SHARED_ITEMS) return QString("\"rlv_folders\": at most %1 items.").arg(RlvState::MAX_SHARED_ITEMS);
+      for (const QJsonValue& v : items)
+      {
+        const QJsonObject io = v.toObject();
+        if (!v.isObject() || !io.value("name").isString()) return "\"rlv_folders\": every item needs a \"name\" (text).";
+        for (auto it = io.begin(); it != io.end(); ++it)
+          if (it.key() != "name" && it.key() != "point" && it.key() != "worn" && it.key() != "object")
+            return "\"rlv_folders\": unknown item field \"" + clip(it.key(), 40) + "\". Fields: name, point, worn, object.";
+        RlvState::SharedItem item;
+        item.name = io.value("name").toString();
+        if (io.contains("point"))
+        {
+          const QJsonValue pv = io.value("point");
+          const int index = pv.isString() ? Rlv::attachmentPoints(Rlv::Mode::Rlv).indexOf(pv.toString().toLower()) : -1;
+          if (pv.isString() && index > 0) item.point = index;
+          else if (pv.isDouble() && pv.toDouble() == std::floor(pv.toDouble()) && pv.toDouble() >= 1 && pv.toDouble() <= 55) item.point = pv.toInt();
+          else return "\"rlv_folders\": item \"" + clip(item.name, 40) + "\": \"point\" must be an attachment point name (such as \"right hand\") or a number from 1 to 55.";
+        }
+        if (io.contains("worn") && !io.value("worn").isBool()) return "\"rlv_folders\": \"worn\" must be true or false.";
+        item.worn = io.value("worn").toBool(false);
+        if (io.contains("object") && !io.value("object").isString()) return "\"rlv_folders\": \"object\" must be the name or key of an object of the run.";
+        item.object = io.value("object").toString();
+        out.items.push_back(item);
+      }
+    }
+    if (o.contains("folders"))
+    {
+      if (!o.value("folders").isArray()) return "\"rlv_folders\": \"folders\" must be a list.";
+      const QJsonArray folders = o.value("folders").toArray();
+      if (folders.size() > RlvState::MAX_SHARED_FOLDERS) return QString("\"rlv_folders\": at most %1 folders.").arg(RlvState::MAX_SHARED_FOLDERS);
+      for (const QJsonValue& v : folders)
+      {
+        if (!v.isObject()) return "\"rlv_folders\": every folder must be an object with \"name\".";
+        RlvState::SharedFolder child;
+        const QString problem = readSharedFolder(v.toObject(), child, depth + 1, false);
+        if (!problem.isEmpty()) return problem;
+        out.folders.push_back(child);
+      }
+    }
+    return QString();
+  }
+
+  // an item's "object" may be an object name of the run: it becomes that object's key (the id the RLV state knows)
+  void resolveItemObjects(RlvState::SharedFolder& f, const QMap<QString, QString>& keyByName)
+  {
+    for (RlvState::SharedItem& item : f.items)
+      if (keyByName.contains(item.object)) item.object = keyByName.value(item.object);
+    for (RlvState::SharedFolder& c : f.folders) resolveItemObjects(c, keyByName);
+  }
+
   // job 23: "relay" of lsl_run: true, false, or {"mode": "auto"|"ask"|"deny", "answers": ["accept"|"decline", ...]}; empty when fine
   QString readRelay(const QJsonValue& v, bool& on, RlvRelay::Settings& out)
   {
@@ -1260,7 +1328,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   {
     static const QStringList known = {"command", "source", "objects", "seconds", "inputs", "keep_rlv",
                                        "description", "scale", "start_parameter", "inventory", "avatars", "http", "region", "experience", "estate", "transfers",
-                                       "order", "seed", "script_memory", "permissions", "replies", "relay", "startup"};
+                                       "order", "seed", "script_memory", "permissions", "replies", "relay", "startup", "rlv_folders"};
     if (!known.contains(it.key()))
       return fail("Unknown option \"" + clip(it.key(), 40) + "\". Options: " + known.mid(1).join(", ") + ".");
   }
@@ -1438,6 +1506,17 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     if (!problem.isEmpty()) return fail(problem);
   }
 
+  // Kokua findings: the #RLV folder of the run
+  RlvState::SharedFolder sharedRoot;
+  const bool hasShared = request.contains("rlv_folders");
+  if (hasShared)
+  {
+    if (!request.value("rlv_folders").isObject())
+      return fail("\"rlv_folders\" must be the #RLV folder: {\"folders\": [{\"name\": ..., \"items\": [...], \"folders\": [...]}]}.");
+    const QString problem = readSharedFolder(request.value("rlv_folders").toObject(), sharedRoot, 0, true);
+    if (!problem.isEmpty()) return fail(problem);
+  }
+
   std::vector<SandboxInput> inputs;
   if (request.contains("inputs"))
   {
@@ -1533,6 +1612,19 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     const QString problem = sandbox->addAvatar(avatars[i]);
     if (!problem.isEmpty()) return fail(QString("Avatar %1: ").arg(i + 1) + problem);
   }
+  if (hasShared)
+  {
+    QMap<QString, QString> keyByName;
+    for (const QJsonValue& v : sandbox->objectsJson())
+    {
+      const QJsonObject o = v.toObject();
+      if (!keyByName.contains(o.value("name").toString())) keyByName.insert(o.value("name").toString(), o.value("key").toString());
+    }
+    resolveItemObjects(sharedRoot, keyByName);
+    const QString problem = state.setSharedFolders(sharedRoot);
+    if (!problem.isEmpty()) return fail(problem);
+  }
+  else if (!keepRlv) state.clearSharedFolders();
   sandbox->setHttpReplies(http);
   sandbox->setTransfers(transfers);
   sandbox->setAnswers(AnswerKind::Permission, permissions);
@@ -1568,6 +1660,27 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   answer["objects"] = sandbox->objectsJson();
   addMemoryAnswer(answer, *sandbox);
   if (!sandbox->lastDialog().isEmpty()) answer["dialog"] = sandbox->lastDialog();
+  // The project owner's rule (3 Dec 2026): an RLV object is worn; an object on the ground that should control an avatar
+  // needs a relay. The sandbox still runs its lines (Kokua answered questions from a box on the ground in the first
+  // test) and warns once per rezzed object. Only with "objects": a single "source" has no "attached" and stands in for a
+  // worn object.
+  if (several)
+  {
+    QSet<QString> sent;
+    for (const QJsonValue& v : sandbox->log())
+      if (v.toObject().value("type").toString() == QLatin1String("rlv_command")) sent.insert(v.toObject().value("object").toString());
+    for (const QJsonValue& v : answer.value("objects").toArray())
+    {
+      const QJsonObject o = v.toObject();
+      // the log names the object by its name when the run has several objects, else by its key
+      if (o.value("attached").toInt() > 0 || (!sent.contains(o.value("key").toString()) && !sent.contains(o.value("name").toString()))) continue;
+      QJsonObject w{{"code", "rlv-rezzed"},
+                    {"message", "Object \"" + o.value("name").toString() + "\" sent RLV commands while rezzed, not worn. Wear RLV objects (\"attached\" in the object); "
+                                "an object on the ground that should control an avatar needs a relay."}};
+      if (several) w["object"] = o.value("name").toString();
+      warnings.append(w);
+    }
+  }
   answer["warnings"] = warnings;
   addExperienceAnswer(answer, *sandbox);
   // only when the request gave "order", so an answer without it is the same as before

@@ -433,7 +433,7 @@ A deliberately small slice, not a physics engine: one more `inputs` type and two
 - An avatar of `avatars` can be offline (`online: false`) or log in and out at a simulated time (`login`, `logout`). An offline avatar is not in the region (not in `llGetAgentList`, the sensors, `llGetAgentInfo`, `llKey2Name`), but `llRequestAgentData` still answers it with `DATA_ONLINE` `"0"`. An offline owner is not asked for permissions.
 - `lsl_run` takes `replies`: `{rlv, dataserver}`, each one answer `{result, delay}` for every reply or a list in call order; `result` `ok` or `none` (the reply never comes). So a script's timeout for an RLV viewer that answers `@versionnew` slowly or not at all, or for a lost notecard line, can be tried.
 - A force command that is accepted but not carried out (result `retained`) says so in the panel's log line: "force command @detach:hat=force was accepted but is not carried out in the Script Lab sandbox". Nothing is said to the script, as with a real RLV viewer.
-- `lab_watch` (also with `linkset: true`) takes `avatars`, `transfers`, `order`, `seed`, `permissions`, `replies` and, since job 23, `relay`.
+- `lab_watch` (also with `linkset: true`) takes `avatars`, `transfers`, `order`, `seed`, `permissions`, `replies`, since job 23 `relay` and, since the Kokua findings, `rlv_folders`.
 - Details: [CONTROL.md](CONTROL.md), "Answers that are slow, refused or lost". Tests: `tests/tst_lslanswers.cpp`, the log lines in `tests/scriptlabplayer/tst_scriptlabplayer.cpp`, the `lab_watch` options in `tests/tst_control.cpp` and `tests/tst_labfolder.cpp`.
 
 ## What exists now (second gap list, step 4): money, web server and mail stubs
@@ -773,12 +773,47 @@ reachability check) test the rest. Every reply, the option and its limits: [CONT
 RLV relay (job 23)". Before job 23 the only way was to put a relay script (for example OpenCollar's) on a worn
 object; that still works.
 
+## RLV restrictions that stop the avatar, and the worn rule (3 December 2026)
+
+Asked for by the project owner on 3 December 2026 («start 1, 2. du har nok data til relay»). Until then a restriction
+was only recorded: `@sendchat=n` was held, but the avatar's chat still reached every object. Now the sandbox asks
+the held restrictions (`src/scriptlab/rlvgate.*`) before it carries out an input of the avatar who wears the RLV
+viewer (the owner); inputs of other avatars are never stopped. A blocked input gets `"blocked"` in its log entry
+with the restriction, the object that holds it and what did not happen; a changed one gets `"changed"`.
+
+| Input | Stopped or changed by |
+|---|---|
+| chat on channel 0 | `@sendchat` (an emote, `/me ...`, still goes through), `@redirchat:<ch>` (sent on that channel instead, `sent_on`), `@rediremote:<ch>` (an emote is sent there), `@chatshout` (a shout becomes normal chat), `@chatnormal` (normal chat becomes a whisper), `@chatwhisper` (a whisper becomes normal chat); the new volume is `sent_as` and sets the range |
+| chat on another channel | `@sendchannel` (exceptions `@sendchannel:<ch>` of any object), `@sendchannel_sec` (only its own object's exceptions count) |
+| touch | `@interact`, `@touchfar` / `@fartouch` (1.5 m, or the option; not for the avatar's own HUD), `@touchall`, `@touchthis:<key>`, `@touchworld` (rezzed objects; `@touchworld:<key>` is an exception), `@touchhud`, `@touchattachself`, `@touchattach` and `@touchattachother` (another avatar's attachments); `@touchme` of the touched object lets it be touched through all of them except `@interact` and `@touchfar` |
+| sit | `@sit`, `@sittp` (1.5 m, or the option) |
+| stand | `@unsit` |
+| attach | `@addattach` (or `@addattach:<point>`), `@detach:<point>` (the point is locked) |
+| detach | `@detach` of the object itself (it is locked), `@detach:<point>`, `@remattach` (or `@remattach:<point>`) |
+
+**The worn rule** (the project owner, 3 December 2026: an RLV object must be worn; a rezzed object cannot control
+RLV and needs a relay). In a world of several objects (`lsl_run` with `objects`), an object without `attached`
+is rezzed: its restrictions and force commands fail with the reason "The object is not worn ..." and the
+`rlv_command` entry says `"worn": false`. Questions (`@versionnum=2222`), lifting (`=y`) and `@clear` still go
+through, because Kokua answered questions from a box on the ground (the owner's Kokua test 1). A world of one object
+(a plain `source`, or one folder) counts that object as worn: it is the collar, HUD or folder under test. An object
+owned by another avatar (`owner`) never reaches this viewer: its `llOwnerSay` goes to its own owner, and the log says
+so. A rezzed trap or piece of furniture restricts through the built-in relay (below); those restrictions stop the
+avatar in the same way.
+
+**Not measured, and left open on purpose:** none of these rules has been run against a viewer by us; they follow the
+RLV specification and the behaviour table's own texts. The specification does not say how an emote is shortened under
+`@sendchat` without `@emote` (the sandbox sends it whole), whether `@touchme` passes `@touchfar` or `@interact`
+(the sandbox says no), whether `@interact` also stops sitting (the sandbox lets the avatar sit), and the sources
+differ on `@sendchannel_except` (the sandbox does not use it to block). `@recvchat`, `@recvim` and the other
+"receive" restrictions change nothing yet: the sandbox has no avatar that reads chat.
+
 ## HUD workflow (what works today)
 
 A script-driven HUD is developed in two parts that the sandbox treats differently.
 
 1. **One script at a time, live.** Keep the HUD script in the folder that Script Lab watches (Live page, or `lab_watch`). Each save checks and runs it again; the Live page and `lab_result` show errors with line and column, the log (what it said, its dialogs, listens and timers) and the RLV state at the end. The `inputs` option of `lab_watch` gives every run the chat lines and touches to test with; each run starts fresh. Claude edits the file with its own file tools and reads `lab_result`.
-2. **HUD and the thing it controls together.** For a HUD that talks to cuffs or a collar on a channel, send both scripts in one `lsl_run` with `objects` (the HUD as worn, the other object rezzed). Then `lsl_event` sends a touch or a dialog button to that world and runs it on, and `rlv_state` or the panel's Objects part shows who holds which restriction. Example: `examples/scriptlab/hud_cuffs_hud.lsl` with `hud_cuffs_cuffs.lsl`. The folder watch runs each `.lsl` file on its own, so it does not do this part.
+2. **HUD and the thing it controls together.** For a HUD that talks to cuffs or a collar on a channel, send both scripts in one `lsl_run` with `objects` (both worn, each with `attached`; a rezzed object cannot set restrictions, see "RLV restrictions that stop the avatar, and the worn rule"). Then `lsl_event` sends a touch or a dialog button to that world and runs it on, and `rlv_state` or the panel's Objects part shows who holds which restriction. Example: `examples/scriptlab/hud_cuffs_hud.lsl` with `hud_cuffs_cuffs.lsl`. The folder watch runs each `.lsl` file on its own, so it does not do this part.
 3. **A HUD of several scripts.** When the HUD itself has several scripts (for example a menu script and a main script that talk with `llMessageLinked`, or settings kept in Linkset Data), give that object `scripts` instead of `source` in `lsl_run` (step 9a, above); each log line names the script.
 
 What it checks: that the buttons (touch, dialog buttons, chat on a channel) cause the right messages and RLV commands. What it does not do: show how the HUD looks (textures, layout, buttons on screen are not previewed), or reproduce Second Life exactly. The texture is uploaded in Second Life by the project owner, and the final test is in Second Life. The Live page has buttons for sending a touch, a chat line and a dialog answer (below, "Input buttons"); the same inputs also go through `inputs`, `lsl_run` and `lsl_event`.
@@ -804,7 +839,7 @@ run the test and fix the table where it fails.
 
 - The mode is RLVa at start. In RLVa mode an `RLV only` behaviour (`camdrawmin`, `camdrawmax`, `camdrawalphamin`,
   `camdrawalphamax`, `camdrawcolor`, `defaultwear`, `denypermission`, `versionnumbl`, `getblacklist`, `getcam_zoommin`,
-  `setrot`) answers as unknown, like any name the table does not have (it is also left out of `getcommand` there).
+  `getcam_zoommax`, `getcam_zoom`, `setrot`) answers as unknown, like any name the table does not have (it is also left out of `getcommand` there).
   Plain RLV mode (the Kokua check) works the other way round: an `RLVa only` behaviour answers as unknown and an
   RLVa-only parameter type answers "does not take". `rlv_state` lists `rlva_only`; the `RLV only` names are the ones
   in `behaviours` of plain mode that are missing in RLVa mode. Switching the mode removes every restriction and
@@ -850,9 +885,10 @@ run the test and fix the table where it fails.
   negative number, a decimal or text as channel are refused. A full `@clear` removes the notification too, so it hears
   nothing about the rest. In the sandbox a notification only tells about changes made by the object that holds it (a
   limit of the sandbox: answers go to the object that ran the line). One line makes at most 256 answers.
-- Outfits and attachments (marked `RLV` unless stated). The sandbox has no avatar and no inventory, so a `=force`
-  command is accepted and answered `retained` (it is not carried out and nothing is held): `detachme`, `remattach`,
-  `remoutfit`, the shared-folder commands `attach`, `attachover`, `attachoverorreplace`, `attachall`, `attachallover`,
+- Outfits and attachments (marked `RLV` unless stated). `remattach` and `remoutfit` by force are accepted and
+  answered `retained` (not carried out, nothing held). Since the Kokua findings (below) `detachme` and the shared-folder
+  commands are carried out on the #RLV folder of the run when it has one (`rlv_folders`), and stay `retained` with the
+  reason when it has none: the shared-folder commands `attach`, `attachover`, `attachoverorreplace`, `attachall`, `attachallover`,
   `attachalloverorreplace`, `detachall`, and the "this" family `attachthis`, `attachthisover`,
   `attachthisoverorreplace`, `attachallthis`, `attachallthisover`, `attachallthisoverorreplace`, `detachthis`,
   `detachallthis`. Restrictions (with an option they are an exception or a limited form and block nothing):
@@ -899,9 +935,9 @@ run the test and fix the table where it fails.
   `RLVa only`). `camdraw*`, `setsphere`, `setoverlay` and `setoverlay_touch` are held as restrictions (`n`/`y`); the
   `setsphere_<name>` values, `setoverlay_alpha`, `_texture`, `_tint` and `_tween` take only `=force`, as in RLVa
   (retained, the value is recorded). They block nothing; the real view never changes.
-- Three more questions (`RLV only`): `versionnumbl` answers `3040300,` (the version number, a comma, then the
-  blacklist, which is empty), `getblacklist` answers empty, and `getcam_zoommin` always answers `1` (the sandbox has
-  no camera).
+- More questions (`RLV only`): `versionnumbl` answers the version number alone (no comma: the blacklist is empty,
+  as Kokua answered), `getblacklist` answers empty, and the zoom questions follow the held limits (below, "Kokua
+  findings").
 - Effects outside the sandbox (camera, sky and water, debug settings, view modes) are only recorded as state and
   shown in the log ("recorded only"); the real program never changes, except the camera limits the user lets limit
   the 3D view with the "Show camera limits in 3D view" box (above, "Camera limits in the 3D view") and the sky and
@@ -1141,7 +1177,7 @@ Built in the same pull request (the project owner, 23 November 2026, 23:50: «b�
 Built 24 November 2026, pull request 450 (plan "Script Lab: see and understand", approved by the project owner on 24 November 2026, 00:08: «Ta opp det jeg gjør»). Code: `src/scriptlab/labrecipe.*` (QtCore: the file format, the replay, the facts and the comparison), the recording and replay part of `src/scriptlab/labwatcher.*`, `ScriptLabPanel::setRecording`, `replayNow` and `refreshRecipe` in `src/scriptlab/scriptlabpanel*.*`, the control command `lab_replay` in `src/controlapi.cpp` ([CONTROL.md](CONTROL.md), "Record and replay"). Tests: `tests/tst_labrecipe.cpp` (format, recording, replay, the exact comparison), `tests/scriptlabbeginner/tst_scriptlabbeginner.cpp` (`recordAndReplay`: the button and the line), `tests/tst_control.cpp` (`lab_replay`). Fuzz target: `fuzz_recipe`.
 
 - **Record what I do.** While a folder is watched as one object, a button **Record what I do** stands on the **Player** tab (job UX-B; it stood under **Show effects in 3D view** on the Live page before). Pressed, it says **Stop recording** and has the same on look as the effects button. While it is on, every click on a prop (a touch, job A1), every press on a button of the menu box (job A2) and every RLV line typed in Command or made by an Allowed / Blocked choice is one step. The line under the button counts the steps ("Recording. Click props and menu buttons. Steps so far: 3."), and says "Turn on Show effects in 3D view to click props." while the effects are off.
-- **The recipe** is `recipe.rlvtest` at the top of the object folder: plain text, one step per line, `#` lines are notes. `touch Collar`, `menu Lock`, `send @sendim=n` (from the object of the last `object <name>` line, `panel` at first), `say -77 Lock` (the avatar's own chat line on a channel, package A) `wait 2` and `skip 1d` (the clock jumps ahead at once: seconds, or a number with `m`, `h` or `d`; 1 second to 100 days; see "Time jump" under "Time is never real"); and test lines, `expect` (package A, "Tests with pass or fail" below). It holds no personal data: part names, button texts and RLV lines only. The file is written at each step; the first step replaces an older recipe, so starting and stopping without a step keeps it. The format is the scenario format proposed in [RLV_TOOLS_REPO.md](RLV_TOOLS_REPO.md) (`#`, `object`, `send`, `expect`), with `touch`, `menu`, `say`, `wait` and `skip` added, so there is one format, not two. It is neither a script nor a notecard, so the folder model does not read it.
+- **The recipe** is `recipe.rlvtest` at the top of the object folder: plain text, one step per line, `#` lines are notes. `touch Collar`, `menu Lock`, `send @sendim=n` (from the object of the last `object <name>` line, `panel` at first), `say -77 Lock` (the avatar's own chat line on a channel, package A), `relay auto` (or `relay deny`, or `relay ask accept decline ...`: the avatar wears the built-in relay for the whole replay; one such line, before the first step), `relay release` and `relay ping` (the relay inputs of the same names), `wait 2` and `skip 1d` (the clock jumps ahead at once: seconds, or a number with `m`, `h` or `d`; 1 second to 100 days; see "Time jump" under "Time is never real"); and test lines, `expect` (package A, "Tests with pass or fail" below). It holds no personal data: part names, button texts and RLV lines only. The file is written at each step; the first step replaces an older recipe, so starting and stopping without a step keeps it. The format is the scenario format proposed in [RLV_TOOLS_REPO.md](RLV_TOOLS_REPO.md) (`#`, `object`, `send`, `expect`), with `touch`, `menu`, `say`, `wait` and `skip` added, so there is one format, not two. It is neither a script nor a notecard, so the folder model does not read it.
 - **Replay.** Stopping replays the new steps once. After that, every save of a script (every folder run) replays the recipe: the whole folder from the start in a world of its own, with an RLV state of its own (the panel's restrictions, the event log and the props are not touched), then each step one simulated second after the one before, as a click does. A step that cannot be done (no part of that name, no menu open, an RLV line refused) is skipped and named. The sandbox is deterministic, so the same scripts and recipe give the same answer every time.
 - **What is true at the end** (the facts): an object that holds `@detach` is locked ("Cuffs is locked."), every action that is blocked ("Send instant messages is blocked."), the colour of each prim a script coloured, by its nearest plain name ("Cuff is red."), the last line each prim said to the owner or on channel 0 ("Root is saying "Ready."."), a menu that is still open, and every script stopped.
 - **What changed since last time.** The facts are compared with those kept from the replay before, one sentence per change: "Before: Cuffs was locked. Now: it is not locked." When the object does not run, one sentence says so instead of a list. The facts and the changes are kept in `recipe.rlvresult` next to the recipe, which is the "before" of the next replay.
@@ -1160,6 +1196,51 @@ Built 26 November 2026 (the quality plan, approved by the project owner on 26 No
 - **The runner** `pinglymotion_rlvtest [folder or files ...]` (built with the tests; the default folder is `scenarios`) runs every `*.rlvtest` file of a folder in name order and prints `PASS <name> (<n> expectations)` or `FAIL <name>` with one line for each broken expect. Exit code 0 when all pass, 1 when any fails, cannot be read, does not run, has no `expect` line, or when no file was found. A scenario runs against the folder next to it with the same name (`scenarios/cuffs_lock.rlvtest` and `scenarios/cuffs_lock/`, read as the folder model), otherwise against an object with one part, `Root`, and a script that does nothing (enough for files that only send RLV lines and expect). The `rlvscenarios` test runs it on `scenarios/` in CI. What it checks is a sandbox result, never a Second Life result.
 - **The command-line tool** `pinglyscript scenario <folder or files>` runs the same files with the same code and also checks single scripts, runs one script with a JSON test file and checks RLV lines, all without a window ([SCRIPT_CLI.md](SCRIPT_CLI.md)).
 - **Not built:** recording a typed llTextBox answer from the panel's own menu or the Send input buttons (they talk to the world of `lsl_run`, not the watched folder), held touches and prim places in the facts. The player that steps through the replay is built (job B3, "The player" below). Nothing here was tested in Second Life.
+
+### Kokua findings in the sandbox (3 December 2026)
+
+The project owner ran RLV test scripts in Kokua 26.4.0 (RLV 2.9.35.0) on 3 December 2026 and approved putting every
+finding into the sandbox the same evening («Ja, alt skal inn, og det skal inn i beta», 19:50). The code is in
+`src/scriptlab/rlvstate.*` and `src/scriptlab/rlvbehaviours.*`, so Script Lab and `pinglyscript` give the same answers.
+The answers Kokua gave are fixtures: `reference/rlv/kokua_2026-12-03.rlvref` (recorded, `mode rlv`), the tests
+`kokua*` and `folder*` in `tests/tst_rlvstate.cpp`, and `tests/pinglyscript/kokua_folders.json`.
+
+- **Plain RLV mode answers as Kokua.** `@versionnum` and `@versionnumbl` answer `2093500` (no comma when nothing is
+  blacklisted); `@version` answers `RestrainedLife viewer v2.09.35.00 (26.4.0)` and `@versionnew` the same with
+  `RestrainedLove`. `rlv_state` gives `rlv_version` `2.9.35.0` in this mode. RLVa mode keeps `3.4.3`.
+- **Zoom.** `@getcam_zoommax` answers the smallest `camzoommax` held, `@getcam_zoommin` the largest `camzoommin`, written
+  with six decimals (`2.000000`, `0.500000`); without a limit `1000000.000000` and `-1000000.000000`, as unrestricted
+  Kokua. `@getcam_zoom` answers `1.000000` kept inside the limits (the sandbox has no camera; Kokua answered its real
+  camera's `1.000189`, listed in `reference/rlv/known.txt`). `getcam_zoom` and `getcam_zoommax` are not on the RLV wiki
+  page; they are in the table because Kokua answers them (`tests/tst_rlvsources.cpp` lists them as measured).
+- **Unknown in Kokua.** `@getcommand` and `@getheightoffset` are `RLVa only`, so plain mode gives no answer ("fails
+  command" in Kokua).
+- **Lists.** In plain mode `@getoutfit` has 17 digits (`universal` added) and `@getattach` 56 (point 0, then LSL points
+  1 to 55), the lengths Kokua answered. RLVa mode keeps 16 and 41.
+- **The #RLV folder.** A run can give the shared folder with the `lsl_run` option `rlv_folders`
+  ([CONTROL.md](CONTROL.md)): folders with `name`, `items` and `folders`; an item has `name`, `point` (a name such as
+  `"right hand"` or a number 1 to 55; default 1, chest), `worn` (default false) and `object` (the name or key of an
+  object of the run that this item is, for `@getpath` and `@detachme`). The questions answer from it as Kokua did:
+  `@getinv[:path]` lists the sub-folders with commas, `@getinvworn[:path]` answers `|<two digits>` for the folder, then
+  `,<sub-folder>|<two digits>` for each (first digit: the folder's own items, second: all items in its sub-folders;
+  0 no items, 1 none worn, 2 some worn, 3 all worn), `@findfolder:<part>[&&<part>]` the first matching path without
+  `#RLV/` (`PinglyTest/Sub`), `@findfolders` all of them, `@getpath` and `@getpathnew` the folder of the asking object
+  or of what is worn on a point, empty when it is not in #RLV. Folder names are compared without regard to case (not
+  checked in a viewer); a folder whose name starts with `.` is hidden from the lists, as in RLV.
+- **Folder force commands are carried out.** `@attach:<path>=force` wears the items right in the folder (not its
+  sub-folders: Kokua did nothing for `@attach:PinglyTest`, and the log says to use `@attachall`), `@attachall` wears the
+  sub-folders too, `@attachover` and `@attachallover` add without replacing, `@detach:<path>=force` and `@detachall`
+  take off, `@detach:<point>=force` takes off what is on the point, `@detachme` the asking object's item, and the
+  `attachthis`/`detachthis` family the folder of the asking object (or of the path or point given). Replacing takes
+  off what else is worn on the same point. The result is `success` with what changed; without a folder, or for a path
+  that is not there, it stays `retained` with the reason. `@getattach` counts the worn items. Not modelled yet:
+  restrictions that block wearing (`@addattach`, `@remattach`, `@attachthis=n` ...), `@sit` by force, clothing layers.
+- **RLV objects are worn.** The project owner's rule: an RLV object is worn; an object on the ground that should
+  control an avatar needs a relay. A run with `objects` gives the warning `rlv-rezzed` (pinglyscript) once for each
+  rezzed object that sent RLV lines; the lines still run, because Kokua answered questions from a box on the ground in
+  the first test. A single `source` has no `attached` and stands in for a worn object, so it gets no warning.
+- **@getgroup** keeps answering `none`: the sandbox has no group, and a real group name is never written in a test or
+  a reference file (the recorded file uses `any`).
 
 ### Reference answers from Second Life (package B)
 
@@ -1181,7 +1262,7 @@ Built 26 November 2026 (the quality plan, approved by the project owner on 26 No
 - **The workflow** runs on a pull request or push that changes the template, the reference answers, the scenarios or the runners (on the template's own examples), by hand, and from another repository (`workflow_call` with `engine_ref`, a commit of this repository, and `folder`). Steps: `scenarios/` against `scripts/` (the first broken expectation fails the run), `examples/passing/` (must pass), `examples/failing/` (each file must fail; one that passes fails the run), and `reference/` when it has `.rlvref` files. A failing example lives outside `scenarios/` and `examples/passing/`, as `tests/rlvtest/failing/` does.
 - **The template** `rlv-tools-template/`: `scripts/` (one folder per product, `cuffs_lock/` as a working example), `scenarios/` (one `.rlvtest` per product, same name), `examples/passing/` and `examples/failing/`, `template/` (an empty script, an empty scenario and `scenarios.yml`, the workflow file to copy), and a README with the rules: no real account, no money, no personal data, text from outside is data. It is a folder in this repository; no new repository was made. A project of the owner's own starts as a copy of it and calls the shared workflow, pinned to a commit.
 - **`--objects <folder>`**: `pinglymotion_rlvtest --objects scripts scenarios` runs `scenarios/<name>.rlvtest` against `scripts/<name>/` when that folder exists (otherwise as before: the folder next to the scenario, or an object that does nothing).
-- **Updated by job 26 (26 November 2026, the project owner, 20:38: «jeg mener for testing av rlv verktøy og script på github»).** The template got two more products with scenarios: `cuff_set` (the cuff set of `examples/scriptlab/cuffs/`: lock, chain, hang, release, free all, 27 exact expectations) and `relay_trap` (a trap in `Root` and a small relay in the part `Relay`: the relay says yes and the restrictions come back, the avatar frees herself with `say -78 release`, the avatar refuses with `say -78 refuse` and nothing is held). The workflow writes a job summary (`GITHUB_STEP_SUMMARY`): one block per step with the runner's lines, and a line that says if anything broke; it runs also after a failure. The template README explains the relay, refusing, and how to read a run, in short sentences. **Limit, found while building it:** the built-in relay (`"relay": true`, [CONTROL.md](CONTROL.md)) cannot be used in a `.rlvtest` file today, because `LabRecipe::replay` passes on only `seconds` and `inputs` and the runner passes no options. That is why `relay_trap` has its own relay part. Also, chat inside one object is heard by every part but `llRegionSayTo` between two parts of the same object is not delivered (it is between objects, as in Second Life), so the small relay answers with `llSay`. A follow-up job in `src/` could add a `relay` line to the scenario format.
+- **Updated by job 26 (26 November 2026, the project owner, 20:38: «jeg mener for testing av rlv verktøy og script på github»).** The template got two more products with scenarios: `cuff_set` (the cuff set of `examples/scriptlab/cuffs/`: lock, chain, hang, release, free all, 27 exact expectations) and `relay_trap` (a trap in `Root` and a small relay in the part `Relay`: the relay says yes and the restrictions come back, the avatar frees herself with `say -78 release`, the avatar refuses with `say -78 refuse` and nothing is held). The workflow writes a job summary (`GITHUB_STEP_SUMMARY`): one block per step with the runner's lines, and a line that says if anything broke; it runs also after a failure. The template README explains the relay, refusing, and how to read a run, in short sentences. **Limit, found while building it:** the built-in relay (`"relay": true`, [CONTROL.md](CONTROL.md)) cannot be used in a `.rlvtest` file today, because `LabRecipe::replay` passes on only `seconds` and `inputs` and the runner passes no options. That is why `relay_trap` has its own relay part. Also, chat inside one object is heard by every part but `llRegionSayTo` between two parts of the same object is not delivered (it is between objects, as in Second Life), so the small relay answers with `llSay`. A follow-up job in `src/` could add a `relay` line to the scenario format. **Done on 3 December 2026:** a scenario can wear the built-in relay with a `relay auto` (or `deny`, or `ask ...`) line, and `relay release` and `relay ping` are steps ("Record and replay" above).
 - **Not built:** a new repository, anything in the owner's private projects, a downloadable build of the runner (the workflow builds it each time; a ccache makes later runs shorter), and scenarios for real products.
 
 ## The player (job B3)

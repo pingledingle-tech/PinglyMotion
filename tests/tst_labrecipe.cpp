@@ -132,6 +132,7 @@ class TestLabRecipe : public QObject
     void expectRefusals();
     void sayStep();
     void skipStep();
+    void relayLine();
     void expectPassesAndFails();
     void expectAtTheStartAndNot();
     void expectThroughTheWatcher();
@@ -172,7 +173,7 @@ void TestLabRecipe::parseAndWrite()
 
 void TestLabRecipe::parseRefusals()
 {
-  QCOMPARE(LabRecipe::parse("touch Lid\njump high\n").error, QString("Line 2: unknown word \"jump\". Use touch, menu, send, say, expect, object, wait or skip."));
+  QCOMPARE(LabRecipe::parse("touch Lid\njump high\n").error, QString("Line 2: unknown word \"jump\". Use touch, menu, send, say, expect, object, wait, skip or relay."));
   QCOMPARE(LabRecipe::parse("touch").error, QString("Line 1: \"touch\" needs the name of a part, at most 63 characters."));
   QCOMPARE(LabRecipe::parse("touch " + QString(64, 'x')).error, QString("Line 1: \"touch\" needs the name of a part, at most 63 characters."));
   QCOMPARE(LabRecipe::parse("menu").error, QString("Line 1: \"menu\" needs the button's text, at most 512 characters."));
@@ -392,7 +393,7 @@ void TestLabRecipe::noRecipe()
   QVERIFY(writeFile(object + "/recipe.rlvtest", "# only notes\n"));
   QCOMPARE(w.replayRecipe().error, QString("The recipe has no steps. Record what you do first."));
   QVERIFY(writeFile(object + "/recipe.rlvtest", "dance\n"));
-  QCOMPARE(w.replayRecipe().error, QString("The recipe has a mistake. Line 1: unknown word \"dance\". Use touch, menu, send, say, expect, object, wait or skip."));
+  QCOMPARE(w.replayRecipe().error, QString("The recipe has a mistake. Line 1: unknown word \"dance\". Use touch, menu, send, say, expect, object, wait, skip or relay."));
   // a save with a broken recipe still runs the folder, and keeps no replay
   w.runScript("Cuff/cuff.lsl");
   QVERIFY(w.lastReplay().isEmpty());
@@ -923,6 +924,52 @@ void TestLabRecipe::factTextsAreLocked()
   for (const LabRecipe::Fact& f : stopped.facts)
     if (f.key == "stopped") stoppedState = f.state;
   QCOMPARE(stoppedState, QString("stopped"));
+}
+
+void TestLabRecipe::relayLine()
+{
+  // "relay auto|deny|ask ..." wears the built-in relay for the replay; "relay release" and "relay ping" are steps
+  const LabRecipe::Result r = LabRecipe::parse("relay ask accept decline\ntouch Root\nrelay release\nrelay ping\n");
+  QVERIFY2(r.ok(), qPrintable(r.error));
+  QCOMPARE(r.value->relayMode, QString("ask"));
+  QCOMPARE(r.value->relayAnswers, QStringList({"accept", "decline"}));
+  QCOMPARE(r.value->steps.size(), 3);
+  QCOMPARE(int(r.value->steps[1].kind), int(LabRecipe::Step::Kind::Relay));
+  QCOMPARE(LabRecipe::stepLine(r.value->steps[1]), QString("relay release"));
+  QCOMPARE(LabRecipe::stepWords(r.value->steps[2]), QString("The relay checks that its objects are still there."));
+  // written back and read again: the same recipe
+  const LabRecipe::Result again = LabRecipe::parse(LabRecipe::write(*r.value));
+  QVERIFY(again.ok());
+  QCOMPARE(again.value->relayMode, QString("ask"));
+  QCOMPARE(again.value->relayAnswers, r.value->relayAnswers);
+  QCOMPARE(again.value->steps, r.value->steps);
+  // refused lines
+  QCOMPARE(LabRecipe::parse("relay maybe").error,
+           QString("Line 1: use \"relay auto\", \"relay deny\", \"relay ask accept decline ...\", \"relay release\" or \"relay ping\"."));
+  QCOMPARE(LabRecipe::parse("relay auto accept").error,
+           QString("Line 1: use \"relay auto\", \"relay deny\", \"relay ask accept decline ...\", \"relay release\" or \"relay ping\"."));
+  QCOMPARE(LabRecipe::parse("relay release").error,
+           QString("Line 1: \"relay release\" needs a \"relay auto\", \"relay ask\" or \"relay deny\" line before it and nothing after it."));
+  QCOMPARE(LabRecipe::parse("relay auto\nrelay deny").error, QString("Line 2: the recipe already has a relay line; only one is allowed."));
+  QCOMPARE(LabRecipe::parse("touch Root\nrelay auto").error, QString("Line 2: the relay line comes before the first step."));
+
+  // a replay: a trap (one object, so it counts as worn) talks to the relay; the avatar frees herself
+  QTemporaryDir dir;
+  const QString object = dir.filePath("Trap");
+  QDir().mkpath(object + "/Root");
+  writeFile(object + "/Root/trap.lsl",
+            "default { touch_start(integer n) { llSay(-1812221819, \"trap,\" + (string)llGetOwner() + \",@fly=n|@sendchat=n\"); } }\n");
+  const LabRecipe::Result recipe = LabRecipe::parse("relay auto\ntouch Root\nwait 1\nexpect blocked:fly\nexpect blocked:sendchat\n"
+                                                    "relay release\nexpect not blocked:fly\n");
+  QVERIFY2(recipe.ok(), qPrintable(recipe.error));
+  const LabRecipe::Replay replay = LabRecipe::replay(LabFolder::open(object), QJsonObject(), *recipe.value, Rlv::Mode::Rlva);
+  QVERIFY(replay.ran);
+  QCOMPARE(replay.done, 3);
+  QVERIFY2(replay.passed(), qPrintable(failureTexts(replay).join('\n')));
+  // the relay refuses: nothing is held
+  const LabRecipe::Result denied = LabRecipe::parse("relay deny\ntouch Root\nwait 1\nexpect not blocked:fly\n");
+  const LabRecipe::Replay refused = LabRecipe::replay(LabFolder::open(object), QJsonObject(), *denied.value, Rlv::Mode::Rlva);
+  QVERIFY2(refused.passed(), qPrintable(refused.error + failureTexts(refused).join(QStringLiteral("\n"))));
 }
 
 QTEST_GUILESS_MAIN(TestLabRecipe)

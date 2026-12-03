@@ -4578,7 +4578,7 @@ void ControlTest::scriptLabLiveCommands()
   QCOMPARE(run(R"({"command":"lab_watch","path":"relative/folder"})")["error"].toString(),
            QString("lab_watch: Give the whole path of the folder, not a relative one."));
   QCOMPARE(run(R"({"command":"lab_watch","path":"/x","fast":true})")["error"].toString(),
-           QString("lab_watch: unknown option \"fast\". Options: path, seconds, inputs, keep_rlv, linkset, script_memory, avatars, transfers, order, seed, permissions, replies, relay, startup."));
+           QString("lab_watch: unknown option \"fast\". Options: path, seconds, inputs, keep_rlv, linkset, script_memory, avatars, transfers, order, seed, permissions, replies, relay, startup, rlv_folders."));
   QCOMPARE(m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", dir.path()}, {"permissions", QJsonObject()}})["error"].toString(),
            QString("lab_watch: \"permissions\" must be a list of the owner's answers to llRequestPermissions, each {\"result\", \"delay\"}."));
   QCOMPARE(m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", dir.path()}, {"seconds", 5000}})["error"].toString(),
@@ -4802,7 +4802,7 @@ void ControlTest::scriptLabLslRlv()
   // Script Lab step 5 (issue 291): several objects, then lsl_event touches one; its RLV line shows in rlv_state
   answer = api.execute(QJsonObject{{"command", "lsl_run"}, {"seconds", 1},
                                    {"objects", QJsonArray{QJsonObject{{"name", "hud"}, {"source", "default { touch_start(integer n) { llSay(5, \"lock\"); } }"}},
-                                                          QJsonObject{{"name", "cuffs"}, {"source", "default { state_entry() { llListen(5, \"\", NULL_KEY, \"lock\"); } listen(integer c, string n, key id, string m) { llOwnerSay(\"@detach=n\"); } }"}}}}});
+                                                          QJsonObject{{"name", "cuffs"}, {"attached", 5}, {"source", "default { state_entry() { llListen(5, \"\", NULL_KEY, \"lock\"); } listen(integer c, string n, key id, string m) { llOwnerSay(\"@detach=n\"); } }"}}}}});
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   answer = api.execute(QJsonObject{{"command", "lsl_event"}, {"type", "touch"}, {"object", "hud"}});
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));

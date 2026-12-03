@@ -14,6 +14,7 @@
 
 #include "rlvworld.h"
 #include "sandbox.h"
+#include "scriptlab/rlvgate.h"
 #include "scriptlab/rlvstate.h"
 
 namespace lsl
@@ -189,6 +190,10 @@ class ObjectWorld : public RlvWorld
     bool allowDrop() const override { return state().allowDrop; }
     void setAllowDrop(bool allow) override { state().allowDrop = allow; }
     int attachPoint() const override { return spec().attached; }
+    // the owner's rule: only a worn object controls RLV. A world of one object counts it as worn (a collar, a HUD or
+    // a folder tested on its own); in a world of several objects an object without "attached" is rezzed.
+    bool rlvOwned() const override { return ownerKey() == QLatin1String(Sandbox::OWNER_KEY); }
+    bool rlvWorn() const override { return spec().attached > 0 || m_sandbox.m_objects.size() < 2; }
     QString nameOf(const QString& key) const override { return m_sandbox.nameOf(key, m_slot); }
     QString ownerOf(const QString& key) const override { return m_sandbox.ownerOf(key); }
     // gap list 2, step 2
@@ -1101,6 +1106,14 @@ void Sandbox::deliver(const SandboxInput& input)
         return;
       }
       if (input.hold > 0.0) entry["hold"] = input.hold;
+      // the RLV restrictions of the avatar who wears the viewer can stop the touch
+      const QString blocked = rlvBlocksTouch(key, target);
+      if (!blocked.isEmpty())
+      {
+        entry["blocked"] = blocked;
+        m_log.log(t, entry);
+        return;
+      }
       if (!input.alsoTouching.empty())
       {
         QStringList names{name};
@@ -1179,6 +1192,18 @@ void Sandbox::deliver(const SandboxInput& input)
         m_log.log(t, entry);
         return;
       }
+      if (key == QLatin1String(OWNER_KEY))
+      {
+        float p[3];
+        where(target, p);
+        const RlvGate::Verdict v = RlvGate::sit(m_rlv, distance(p, AVATAR_POSITION));
+        if (!v.allowed)
+        {
+          entry["blocked"] = v.reason;
+          m_log.log(t, entry);
+          return;
+        }
+      }
       Sitter sitter;
       sitter.key = key;
       sitter.name = name;
@@ -1206,6 +1231,16 @@ void Sandbox::deliver(const SandboxInput& input)
         return;
       }
       if (input.name.isEmpty()) entry["name"] = o.sitters[found].name;   // the avatar's name from when it sat down
+      if (key == QLatin1String(OWNER_KEY))
+      {
+        const RlvGate::Verdict v = RlvGate::stand(m_rlv);
+        if (!v.allowed)
+        {
+          entry["blocked"] = v.reason;
+          m_log.log(t, entry);
+          return;
+        }
+      }
       o.sitters.erase(o.sitters.begin() + std::ptrdiff_t(found));
       m_log.log(t, entry);
       for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->changedEvent(0x20);
@@ -1470,6 +1505,16 @@ void Sandbox::deliver(const SandboxInput& input)
       point = qBound(1, point, MAX_ATTACH_POINT);
       entry["point"] = point;
       const bool already = o.spec.attached > 0;
+      if (!already && (o.spec.ownerKey.isEmpty() || o.spec.ownerKey == QLatin1String(OWNER_KEY)))
+      {
+        const RlvGate::Verdict v = RlvGate::attach(m_rlv, point);
+        if (!v.allowed)
+        {
+          entry["blocked"] = v.reason;
+          m_log.log(t, entry);
+          return;
+        }
+      }
       o.spec.attached = point;
       if (already) entry["note"] = "The object was already attached; only its point changed.";
       m_log.log(t, entry);
@@ -1485,6 +1530,16 @@ void Sandbox::deliver(const SandboxInput& input)
         entry["error"] = "The object is not attached.";
         m_log.log(t, entry);
         return;
+      }
+      if (wornByOwner(o))
+      {
+        const RlvGate::Verdict v = RlvGate::detach(m_rlv, o.spec.key, o.spec.attached);
+        if (!v.allowed)
+        {
+          entry["blocked"] = v.reason;
+          m_log.log(t, entry);
+          return;
+        }
       }
       // it is dropped where the avatar stands
       o.spec.attached = 0;
@@ -1523,10 +1578,34 @@ void Sandbox::deliver(const SandboxInput& input)
   }
 
   // chat from an avatar, heard by the objects in range of the avatar
-  const double range = input.kind == "whisper" ? WHISPER_RANGE : (input.kind == "shout" ? SHOUT_RANGE : SAY_RANGE);
   const QString text = World::clip(input.text);
   QJsonObject entry{{"type", "input"}, {"input", "chat"}, {"channel", input.channel}, {"name", name}, {"text", text}};
   if (input.kind != "say") entry["kind"] = input.kind;
+  // the RLV restrictions of the avatar who wears the viewer can block the line, send it on another channel or
+  // change its volume
+  QString kind = input.kind;
+  QVector<int> channels{input.channel};
+  if (key == QLatin1String(OWNER_KEY))
+  {
+    const RlvGate::ChatVerdict v = RlvGate::chat(m_rlv, input.channel, input.kind, text);
+    if (!v.allowed)
+    {
+      entry["blocked"] = v.reason;
+      m_log.log(m_now, entry);
+      return;
+    }
+    if (!v.reason.isEmpty()) entry["changed"] = v.reason;
+    kind = v.kind;
+    if (!v.redirected.isEmpty())
+    {
+      channels = v.redirected;
+      QJsonArray list;
+      for (int c : channels) list << c;
+      entry["sent_on"] = list;
+    }
+    if (kind != input.kind) entry["sent_as"] = kind;
+  }
+  const double range = kind == "whisper" ? WHISPER_RANGE : (kind == "shout" ? SHOUT_RANGE : SAY_RANGE);
   double t = m_now;
   std::vector<size_t> hearers;
   for (size_t i = 0; i < m_slots.size(); ++i)
@@ -1539,7 +1618,29 @@ void Sandbox::deliver(const SandboxInput& input)
     hearers.push_back(i);
   }
   m_log.log(t, entry);
-  for (size_t i : hearers) m_slots[i].interp->receive(input.channel, name, key, text);
+  for (int channel : channels)
+    for (size_t i : hearers) m_slots[i].interp->receive(channel, name, key, text);
+}
+
+bool Sandbox::wornByOwner(const Object& o) const
+{
+  return o.spec.attached > 0 && (o.spec.ownerKey.isEmpty() || o.spec.ownerKey == QLatin1String(OWNER_KEY));
+}
+
+QString Sandbox::rlvBlocksTouch(const QString& toucher, int target) const
+{
+  if (toucher != QLatin1String(OWNER_KEY)) return QString();
+  const Object& o = m_objects[size_t(target)];
+  RlvGate::TouchTarget tt;
+  tt.key = o.spec.key;
+  tt.attachPoint = o.spec.attached;
+  tt.wearer = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+  tt.wornBySelf = wornByOwner(o);
+  float p[3];
+  where(target, p);
+  tt.distance = tt.wornBySelf ? 0.0 : distance(p, AVATAR_POSITION);
+  const RlvGate::Verdict v = RlvGate::touch(m_rlv, tt);
+  return v.allowed ? QString() : v.reason;
 }
 
 // ---------------------------------------------------------------- what scripts do

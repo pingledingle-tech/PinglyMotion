@@ -755,7 +755,8 @@ void TestRlvTable::folderQuestionsAnswerEmpty()
     QCOMPARE(r.replies[0].channel, 8);
     QCOMPARE(r.replies[0].text, QString());
   }
-  QVERIFY(Rlv::findBehaviour(name)->description.contains("no inventory"));
+  // without a #RLV folder (rlv_folders) the answers are empty; the description says where they come from
+  QVERIFY(Rlv::findBehaviour(name)->description.contains("#RLV folder of the run"));
 }
 
 void TestRlvTable::debugAndEnvFamilies()
@@ -939,9 +940,10 @@ void TestRlvTable::versionWithBlacklist()
   QCOMPARE(r.outcomes.value(0).result, Rlv::Result::Success);
   QCOMPARE(r.replies.size(), 1);
   QCOMPARE(r.replies[0].channel, 1234);
-  QCOMPARE(r.replies[0].text, QString("3040300,"));
-  // the plain version number is unchanged
-  QCOMPARE(state.apply("obj", "@versionnum=1234").replies.value(0).text, QString("3040300"));
+  // Kokua (3 Dec 2026): no blacklist, so the number alone without a comma
+  QCOMPARE(r.replies[0].text, QString("2093500"));
+  // the plain version number is Kokua's too
+  QCOMPARE(state.apply("obj", "@versionnum=1234").replies.value(0).text, QString("2093500"));
 }
 
 void TestRlvTable::blacklistAndZoomAnswers()
@@ -956,17 +958,17 @@ void TestRlvTable::blacklistAndZoomAnswers()
   r = state.apply("obj", "@getcam_zoommin=77");
   QCOMPARE(r.replies.size(), 1);
   QCOMPARE(r.replies[0].channel, 77);
-  QCOMPARE(r.replies[0].text, QString("1"));
-  // the camera limit that was set does not change the sandbox answer
+  QCOMPARE(r.replies[0].text, QString("-1000000.000000"));   // as unrestricted Kokua
+  // the camera limit that was set is the answer (Kokua test 2)
   one(state, "@camzoommin:3=n");
-  QCOMPARE(state.apply("obj", "@getcam_zoommin=77").replies.value(0).text, QString("1"));
+  QCOMPARE(state.apply("obj", "@getcam_zoommin=77").replies.value(0).text, QString("3.000000"));
 }
 
 void TestRlvTable::rlvOnlyNamesInRlvaMode_data()
 {
   QTest::addColumn<QString>("line");
   for (const QString line : {"@camdrawmin:5=n", "@camdrawmax:5=n", "@camdrawalphamin:1=n", "@camdrawalphamax:1=n",
-                             "@camdrawcolor:1/0/0=n", "@versionnumbl=5", "@getblacklist=5", "@getcam_zoommin=5",
+                             "@camdrawcolor:1/0/0=n", "@versionnumbl=5", "@getblacklist=5", "@getcam_zoommin=5", "@getcam_zoommax=5", "@getcam_zoom=5",
                              "@defaultwear=n", "@denypermission=n", "@setrot:1=force"})
     QTest::newRow(qPrintable(line)) << line;
 }
@@ -1004,8 +1006,9 @@ void TestRlvTable::tableHasNoDuplicatesAndIsMarked()
     if (b.dialect == Rlv::Dialect::RlvOnly) names << b.name;
   names.sort();
   QCOMPARE(names, QStringList({"camdrawalphamax", "camdrawalphamin", "camdrawcolor", "camdrawmax", "camdrawmin",
-                               "defaultwear", "denypermission", "getblacklist", "getcam_zoommin", "setrot", "versionnumbl"}));
-  QCOMPARE(rlvOnly, 11);
+                               "defaultwear", "denypermission", "getblacklist", "getcam_zoom", "getcam_zoommax", "getcam_zoommin",
+                               "setrot", "versionnumbl"}));
+  QCOMPARE(rlvOnly, 13);
 }
 
 QTEST_GUILESS_MAIN(TestRlvTable)

@@ -207,7 +207,7 @@ void TestRlvSuggest::allNamesRightAfterAt()
 {
   RlvEngine e;
   const QStringList all = e.names(Head + "llOwnerSay(\"@");
-  QCOMPARE(all.size(), 219 + 4 + 1);   // the table, the four families and clear
+  QCOMPARE(all.size(), 221 + 4 + 1);   // the table, the four families and clear
   QCOMPARE(all.first(), QString("acceptpermission"));
   QVERIFY(all.contains("clear"));
   QVERIFY(all.contains("setenv_<setting>"));
@@ -223,7 +223,7 @@ void TestRlvSuggest::namesAfterComma()
   RlvEngine e;
   QCOMPARE(e.names(Head + "llOwnerSay(\"@detach=n,sendc"),
            (QStringList{"sendchannel", "sendchannel_except", "sendchannel_except_sec", "sendchannel_sec", "sendchat"}));
-  QCOMPARE(e.names(Head + "llOwnerSay(\"@detach=n,").size(), 224);
+  QCOMPARE(e.names(Head + "llOwnerSay(\"@detach=n,").size(), 226);
 }
 
 void TestRlvSuggest::formsAfterEquals()
@@ -378,7 +378,7 @@ void TestRlvSuggest::comesUpAfterAt()
   QTest::keyClicks(s.edit(), "llOwnerSay(\"@");
   QCOMPARE(line5(s), QString("        llOwnerSay(\"@\""));   // the quote was closed for us
   QVERIFY(s.edit()->suggestionsVisible());
-  QCOMPARE(s.edit()->suggestionNames().size(), 224);
+  QCOMPARE(s.edit()->suggestionNames().size(), 226);
   QVERIFY(!s.edit()->inSuggestionList());
   QTest::keyClicks(s.edit(), "det");
   QCOMPARE(s.edit()->suggestionNames(),
@@ -528,7 +528,7 @@ void TestRlvSuggest::onlyWithCtrlSpace()
   QVERIFY(!s.edit()->suggestionsVisible());
   QTest::keyClick(s.edit(), Qt::Key_Space, Qt::ControlModifier);
   QVERIFY(s.edit()->suggestionsVisible());
-  QCOMPARE(s.edit()->suggestionNames().size(), 224);
+  QCOMPARE(s.edit()->suggestionNames().size(), 226);
   QTest::keyClicks(s.edit(), "detach");
   QCOMPARE(s.edit()->suggestionNames().first(), QString("detach"));
 }
