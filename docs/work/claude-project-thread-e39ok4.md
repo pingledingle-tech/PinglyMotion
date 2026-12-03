@@ -18,6 +18,7 @@ Files:
 - rlv-tools-template/**
 - docs/SCRIPT_LAB.md
 - docs/CONTROL.md
+- docs/DECISIONS.md
 - docs/packages/WP-08-script-test-cli.md
 - docs/packages/PARKED.md
 - docs/STATUS.md
