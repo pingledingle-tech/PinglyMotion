@@ -37,7 +37,7 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 ## Private animations (optional)
 
-- [ ] **Three private test animations (BQ):** The files and the steps are on your private test page only. Watch each one on your avatar in Second Life and say better or worse than what you have, with one sentence about what looks wrong.
+- [x] **Three private test animations (BQ):** Approved by the project owner on the private test page, 3 Dec 2026; the notes stay private. The files and the steps are on your private test page only. Watch each one on your avatar in Second Life and say better or worse than what you have, with one sentence about what looks wrong.
 
 ## WP-04 (the new Pingle AO in Second Life, optional)
 
