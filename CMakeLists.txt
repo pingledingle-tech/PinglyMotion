@@ -31,6 +31,10 @@ ENDIF ()
 IF (PINGLYMOTION_WEB AND PINGLYMOTION_TESTS)
   MESSAGE (FATAL_ERROR "PINGLYMOTION_WEB=ON builds only the program: leave PINGLYMOTION_TESTS off")
 ENDIF ()
+# The web 3D trial (WP-05 part 1, docs/DEV.md "The web 3D trial"): a small program of its own that
+# draws one avatar and one animation with the program's renderer. Built with PINGLYMOTION_WEB; on the
+# desktop only with this option (off by default), to try it there.
+OPTION (PINGLYMOTION_WEB3D_TRIAL "Also build the web 3D trial program on the desktop" OFF)
 IF (PINGLYMOTION_WEB)
   # the LSL interpreter and parser throw and catch C++ exceptions; Emscripten's default would end the program.
   # JavaScript-based exceptions (-fexceptions), not -fwasm-exceptions: Qt's WebAssembly libraries use the
