@@ -447,7 +447,7 @@ void LslWorldTest::eventNeedsAWorld()
            QString("\"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", "
                    "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", " "\"relay_release\", \"relay_ping\", \"damage\" or \"game_control\"."));
   QCOMPARE(Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "touch"}, {"at", 1}}, &session)["error"].toString(),
-           QString("Unknown option \"at\". Fields: type, object, channel, kind, name, id, text, button, point, link, hold, change, levels, edges, amount, url, method, body, headers, "
+           QString("Unknown option \"at\". Fields: type, object, channel, kind, name, id, text, button, point, link, hold, with, change, levels, edges, amount, url, method, body, headers, "
                    "address, subject, idata, channel_key, seconds, phase, pos, tnum, targetpos, ourpos, dt, item, item_type, key, value, damage, damage_type, mode, buttons, axes."));
   RlvState rlv;
   run({object("a", "default { touch_start(integer n) { } }")}, 1, rlv, &session);

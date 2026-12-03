@@ -26,3 +26,4 @@ Reason: The project owner approved parts 1 and 2 on 30 Nov 2026 («1 og 2, bygg 
 The plan was written on 30 Nov 2026 after a review of the existing code (Drive notes `FUNN_skripttest_motor.md` and `PLAN_skripttest_cli.md`). The LSL interpreter (447 of 526 functions run), the RLV core and the `.rlvtest` format already existed, so each part is a thin layer on top. Rough estimate: 2 to 3 hours of work for parts 1 to 4, 3 to 4 hours from start to merged because of the checks.
 
 Not in this package: running SLua, a remote MCP server on the internet.
+- [x] 8. Several avatars at one object (wish 3 from the Pingle-Works test, 2 Dec 2026): a touch input has `with` (more avatars touching in the same event, `num_detected` is their count) and the example `examples/scriptlab/team_station.lsl` with a test file; built in the Script Lab sandbox, so the program, the control commands and `pinglyscript` all have it

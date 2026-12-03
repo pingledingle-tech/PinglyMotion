@@ -123,6 +123,8 @@ class Interpreter
     // link: llDetectedLinkNumber (0 in a single prim)
     enum class TouchPhase { Start, Held, End };
     void touch(const QString& id, const QString& name, int link = 0, TouchPhase phase = TouchPhase::Start);
+    // several avatars in one event: (key, name) pairs, the first one is llDetected*(0); num_detected is their count
+    void touch(const std::vector<std::pair<QString, QString>>& touchers, int link, TouchPhase phase);
     // queues attach (with the key, NULL_KEY on detach)
     void attachEvent(const QString& id);
     // Step 9a: queues link_message (sender's link number, num, str, id) and linkset_data (action, name, value)

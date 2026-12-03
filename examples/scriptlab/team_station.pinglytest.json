@@ -1,0 +1,23 @@
+{
+  "seconds": 6,
+  "avatars": [
+    {"name": "Ada Resident", "key": "aaaaaaaa-0000-0000-0000-000000000001"},
+    {"name": "Bo Resident", "key": "bbbbbbbb-0000-0000-0000-000000000002"},
+    {"name": "Cy Resident", "key": "cccccccc-0000-0000-0000-000000000003"}
+  ],
+  "inputs": [
+    {"at": 1, "type": "touch", "name": "Ada Resident", "id": "aaaaaaaa-0000-0000-0000-000000000001",
+     "with": [{"id": "bbbbbbbb-0000-0000-0000-000000000002"}, {"id": "cccccccc-0000-0000-0000-000000000003"}]},
+    {"at": 2, "type": "dialog", "channel": -4711, "button": "Work", "name": "Ada Resident", "id": "aaaaaaaa-0000-0000-0000-000000000001"},
+    {"at": 3, "type": "dialog", "channel": -4711, "button": "Work", "name": "Bo Resident", "id": "bbbbbbbb-0000-0000-0000-000000000002"},
+    {"at": 4, "type": "dialog", "channel": -4711, "button": "Rest", "name": "Ada Resident", "id": "aaaaaaaa-0000-0000-0000-000000000001"},
+    {"at": 5, "type": "dialog", "channel": -4711, "button": "Work", "name": "Cy Resident", "id": "cccccccc-0000-0000-0000-000000000003"}
+  ],
+  "expect": [
+    {"said": "Ada Resident works: 1 points (1 active)", "exact": true},
+    {"said": "Bo Resident works: 2 points (2 active)", "exact": true},
+    {"said": "Ada Resident rests (1 active)", "exact": true},
+    {"said": "Cy Resident works: 2 points (2 active)", "exact": true},
+    {"no_errors": true}
+  ]
+}
