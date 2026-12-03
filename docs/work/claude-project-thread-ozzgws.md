@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ozzgws
-Status: active
-Pull request: pending
+Status: done
+Pull request: #678
 Files:
 - docs/packages/WP-12-foot-lock.md
 - docs/packages/PARKED.md
