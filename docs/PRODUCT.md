@@ -57,7 +57,7 @@ Start with a manual pose or animation; in the future also investigate AI-generat
 
 - **Journey:** Connect PinglyMotion to Aurora, adjust a pose or frame and see the avatar locally in the viewer.
 - **Value:** Judge fit on the actual avatar before uploading.
-- **Status and limit:** Works today, see [AURORA_LINK.md](AURORA_LINK.md). The pose is sent as quaternions per joint when Aurora supports it (old #95), otherwise as BVH (old #78). The preview is local only: nothing is uploaded and others do not see it. It needs Aurora built from the fork until the change is proposed upstream. Synchronised playback and avatar shape are future ideas.
+- **Status and limit:** Works today, see [AURORA_LINK.md](AURORA_LINK.md). The pose is sent as quaternions per joint when Aurora supports it (old #95), otherwise as BVH (old #78). The preview is local only: nothing is uploaded and others do not see it. It needs Aurora built from the fork until the change is proposed upstream. Since 3 Dec 2026 a pose can also be taken back from Aurora (Edit > Take the pose from Aurora) and the whole animation plays in Aurora (WP-13); both need the fork's branch `feat/livemesh-pose-read-anim`. Avatar shape is a future idea.
 - **Pass when:** changing a joint in PinglyMotion shows the same pose on the avatar in Aurora, without an upload. Done (old #78, old #95, [#23](https://github.com/pingledingle-tech/PinglyMotion/issues/23), [#64](https://github.com/pingledingle-tech/PinglyMotion/issues/64)); synchronised playback has no issue yet.
 
 ### 5. Ask an AI to help with a pose
@@ -98,7 +98,7 @@ Start with a manual pose or animation; in the future also investigate AI-generat
 | --- | --- | --- |
 | Posing | Grouped body/face/hand joints, hand presets, finer adjustment, visibility, mirroring and whole-pose controls. | [#14](https://github.com/pingledingle-tech/PinglyMotion/issues/14), old #59 joint limits |
 | Timeline and motion | Keyframes, transport, zoom, interpolation, easing, looping and reusable sequences. | [#11](https://github.com/pingledingle-tech/PinglyMotion/issues/11) |
-| Aurora | Live preview with quaternion poses; playback synchronisation, avatar shape and an upstream proposal to Aurora later. | [AURORA_LINK.md](AURORA_LINK.md), old #78, old #95 |
+| Aurora | Live preview with quaternion poses; pose back from Aurora and whole-animation playback in Aurora (WP-13, our fork only); avatar shape and an upstream proposal to Aurora later. | [AURORA_LINK.md](AURORA_LINK.md), old #78, old #95 |
 | AI and openness | Improve the existing local API and MCP. Avoid tying the editor to a single assistant. Easy setup and client status are built: the AI Assistant button and Connect an AI (Claude, ChatGPT, Other). | [CONTROL.md](CONTROL.md), [#7](https://github.com/pingledingle-tech/PinglyMotion/issues/7) |
 | Files and SL export | Preserve existing BVH/AVM work, replace the parser and data model with regression and fuzz tests, a new working format `.dingle` ([#26](https://github.com/pingledingle-tech/PinglyMotion/issues/26)), then native .anim export. | [#9](https://github.com/pingledingle-tech/PinglyMotion/issues/9), [#10](https://github.com/pingledingle-tech/PinglyMotion/issues/10), [#26](https://github.com/pingledingle-tech/PinglyMotion/issues/26) |
 | Import and retargeting | Explore glTF, Blender, an own rigged avatar and an SL Bento bridge. | [#12](https://github.com/pingledingle-tech/PinglyMotion/issues/12), [#13](https://github.com/pingledingle-tech/PinglyMotion/issues/13) |

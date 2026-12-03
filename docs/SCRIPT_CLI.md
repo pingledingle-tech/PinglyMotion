@@ -4,7 +4,7 @@ Pingly LSL/RLV Script Checker is a small program without a window. The command y
 
 It uses the same code as the Script Lab in the program (`src/scriptlab/`): the LSL parser and lint behind `lsl_check` and `lsl_lint`, the interpreter and sandbox behind `lsl_run`, the RLV parser and table, and the `.rlvtest` recipes. There is no second interpreter, so the program, the control commands and this tool give the same answers. Source: `src/cli/pinglyscript.cpp`. Tests: `tests/test_pinglyscript.py` (ctest `pinglyscript`) with the files in `tests/pinglyscript/`.
 
-**The sandbox is a simulation, not Second Life.** `run` and `scenario` use a simulated clock and a simulated world. About 450 of Second Life's 526 LSL functions run; the others stop the script with `runtime-unsupported`. A script that passes here can still behave differently in Second Life. Test the final script there too.
+**The sandbox is a simulation, not Second Life.** `run` and `scenario` use a simulated clock and a simulated world. All 529 functions of Linden Lab's own `lsl-definitions` run, as simulated answers (the Second Life wiki and what rezless measured, not Second Life itself); a function a future list adds stops the script with `runtime-unsupported`. A script that passes here can still behave differently in Second Life. Test the final script there too.
 
 Work package: [WP-08](packages/WP-08-script-test-cli.md) (approved by the project owner on 30 November 2026). Not part of it: running SLua.
 
@@ -120,7 +120,7 @@ Every answer says how far it can be trusted, as its level:
 
 To get the first real answers there is a question script for Second Life, `tools/firestorm/lsl_questions.lsl`, and `tools/firestorm/compare_lsl_chat.py`, which compares the chat it makes with the sandbox ([tools/firestorm/README.md](../tools/firestorm/README.md)); until it has been run in Second Life and the differences are listed in `reference/lsl/known.txt`, nothing is live-verified.
 
-A function the sandbox does not run yet is reported as `runtime-unsupported` (a warning, the sandbox's gap). No answer is called live-verified yet: no LSL or RLV answer of this tool has been compared with real Second Life (WP-08, part 5). `capabilities --json` says so with `"live_verified": false`.
+A function the sandbox does not run (none today, but a newer Linden Lab list may add some) is reported as `runtime-unsupported` (a warning, the sandbox's gap). No answer is called live-verified yet: no LSL or RLV answer of this tool has been compared with real Second Life (WP-08, part 5). `capabilities --json` says so with `"live_verified": false`.
 
 ## Test files for `run`
 
