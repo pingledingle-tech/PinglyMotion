@@ -27,6 +27,7 @@ Files:
 - docs/REFERENCE_LIBRARY_SCHEMA.md
 - docs/CONTROL.md
 - docs/packages/WP-02-ai-scriptlab-tools.md
+- docs/STATUS.md
 - docs/work/claude-project-thread-gte45c.md
 
 ## What
