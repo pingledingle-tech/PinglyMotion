@@ -24,7 +24,7 @@ SET (PINGLYMOTION_LOCK_user_settings
      aiassistant applog bodysetting camerahabits control documentsafety guidance helpermode
      keyboardfocus mainpanels menutexts oldmenus paneldocks propedit scene scriptlabdesign
      selectedjoint setupdialog sliderscale statusbar timelineclip timelineview transportbar
-     twofigures undo usersettings viewtimeline viewtools windowrules workmode)
+     twofigures undo updatecheck usersettings viewtimeline viewtools windowrules workmode)
 SET (PINGLYMOTION_LOCK_control_file control documentsafety setupdialog)
 SET (PINGLYMOTION_LOCK_aurora_tokens auroralink dialogfit keyboardfocus setupdialog)
 SET (PINGLYMOTION_LOCK_skeleton_maps retargetdialog retargetmapping retargetxra)

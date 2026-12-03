@@ -57,6 +57,8 @@ class UpdateChecker : public QObject
   public:
     UpdateChecker(QObject* parent = nullptr,
                   QWidget* parentWidget = nullptr);
+    // for the tests only: ask another address (a server on 127.0.0.1) and read another NEWS file
+    UpdateChecker(QObject* parent, QWidget* parentWidget, const QString& url, const QString& newsFilePath);
     ~UpdateChecker();
 
     void onStartup();

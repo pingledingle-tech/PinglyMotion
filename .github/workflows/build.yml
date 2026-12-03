@@ -338,6 +338,8 @@ jobs:
         run: |
           python3 tests/test_check_test_locks.py
           python3 tools/check_test_locks.py
+      - name: Source checks for the security and privacy page (docs/SECURITY_PRIVACY.md)
+        run: python3 tests/test_security_claims.py
       - name: CI path filter decides which jobs run
         run: python3 tests/test_ci_changes.py
       - name: The latest test build rebuilds only what changed

@@ -1,11 +1,12 @@
 Branch: claude/project-thread-zqcikf
-Status: active
-Pull request: pending
+Status: done
+Pull request: #670
 Files:
 - src/updatechecker.*
 - tests/updatecheck/**
 - tests/CMakeLists.txt
 - tests/test_security_claims.py
+- cmake/test_locks.cmake
 - .github/workflows/build.yml
 - tools/ci/changes.py
 - docs/SECURITY_PRIVACY.md
