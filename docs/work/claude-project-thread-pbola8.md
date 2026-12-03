@@ -1,6 +1,6 @@
 Branch: claude/project-thread-pbola8
 Status: active
-Pull request: pending
+Pull request: #679
 Files:
 - src/animlayer.*
 - src/pinglymotionwindowlayer.cpp
