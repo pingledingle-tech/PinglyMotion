@@ -140,6 +140,8 @@ ADD_SUBDIRECTORY (motionimport)
 
 # the animation changing while a dialog is open (src/documentwatch.h, src/dialogguard.h)
 ADD_SUBDIRECTORY (documentsafety)
+# simple mesh files as props (WP-10 A1)
+ADD_SUBDIRECTORY (meshfile)
 
 # play button logic (src/playback.h): play to the end several times in a row
 ADD_EXECUTABLE (pinglymotion_playback_tests tst_playback.cpp)

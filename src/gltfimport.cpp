@@ -252,6 +252,7 @@ namespace
   constexpr int TYPE_UNSIGNED_BYTE=5121;
   constexpr int TYPE_SHORT=5122;
   constexpr int TYPE_UNSIGNED_SHORT=5123;
+  constexpr int TYPE_UNSIGNED_INT=5125;
   constexpr int TYPE_FLOAT=5126;
 
   // a text from the file, safe to show in a message
@@ -265,6 +266,10 @@ namespace
     }
     return s;
   }
+
+  // defined further down, with the sampling
+  QMatrix4x4 trs(const QVector3D& t,const QQuaternion& r,const QVector3D& s);
+  bool finite(const QVector3D& v);
 
   void addNote(QStringList& notes,const QString& note)
   {
@@ -299,8 +304,13 @@ namespace
     explicit Reader(const QByteArray& data) : m_data(data) {}
 
     ReadResult run();
+    MeshResult runMesh();
 
   private:
+    // the steps both run() and runMesh() take: size, GLB chunks, JSON, asset, buffers
+    bool prepare(QJsonObject& root);
+    bool readIndices(int index,int vertexCount,std::vector<quint32>& out);
+    bool readMeshes(const QJsonObject& root,const Document& doc,MeshData& out);
     bool fail(const QString& message)
     {
       if(m_error.isEmpty()) m_error=message;
@@ -963,47 +973,293 @@ namespace
     return true;
   }
 
-  ReadResult Reader::run()
+  bool Reader::prepare(QJsonObject& root)
   {
-    ReadResult result;
-    auto failed=[&]() { result.error=m_error.isEmpty() ? QObject::tr("The file cannot be read.") : m_error; return result; };
-
-    if(m_data.isEmpty()) { fail(QObject::tr("The file is empty.")); return failed(); }
+    if(m_data.isEmpty()) return fail(QObject::tr("The file is empty."));
     if(m_data.size()>MAX_FILE_BYTES)
-    {
-      fail(QObject::tr("The file is larger than %1 MB.").arg(MAX_FILE_BYTES/(1024*1024)));
-      return failed();
-    }
+      return fail(QObject::tr("The file is larger than %1 MB.").arg(MAX_FILE_BYTES/(1024*1024)));
 
     QByteArray json;
     m_glb=m_data.size()>=4 && le32(m_data.constData())==GLB_MAGIC;
     if(m_glb)
     {
-      if(!splitGlb(json)) return failed();
+      if(!splitGlb(json)) return false;
     }
     else
     {
-      if(m_data.size()>MAX_JSON_BYTES) { fail(QObject::tr("The JSON part of the file is too big.")); return failed(); }
+      if(m_data.size()>MAX_JSON_BYTES) return fail(QObject::tr("The JSON part of the file is too big."));
       json=m_data;
       if(json.startsWith("\xEF\xBB\xBF")) json.remove(0,3);
     }
-    if(!checkJsonDepth(json)) return failed();
+    if(!checkJsonDepth(json)) return false;
     QJsonParseError error;
     const QJsonDocument parsed=QJsonDocument::fromJson(json,&error);
     if(error.error!=QJsonParseError::NoError || !parsed.isObject())
-    {
-      fail(QObject::tr("This is not a glTF file (the JSON part cannot be read)."));
-      return failed();
-    }
-    const QJsonObject root=parsed.object();
-    if(!readAsset(root) || !readBuffers(root)) return failed();
-    if(!array(root,"bufferViews",MAX_BUFFER_VIEWS,QObject::tr("buffer views"),m_views)) return failed();
-    if(!array(root,"accessors",MAX_ACCESSORS,QObject::tr("accessors"),m_accessors)) return failed();
+      return fail(QObject::tr("This is not a glTF file (the JSON part cannot be read)."));
+    root=parsed.object();
+    if(!readAsset(root) || !readBuffers(root)) return false;
+    if(!array(root,"bufferViews",MAX_BUFFER_VIEWS,QObject::tr("buffer views"),m_views)) return false;
+    if(!array(root,"accessors",MAX_ACCESSORS,QObject::tr("accessors"),m_accessors)) return false;
+    return true;
+  }
 
+  ReadResult Reader::run()
+  {
+    ReadResult result;
+    auto failed=[&]() { result.error=m_error.isEmpty() ? QObject::tr("The file cannot be read.") : m_error; return result; };
+
+    QJsonObject root;
+    if(!prepare(root)) return failed();
     Document doc;
     if(!readNodes(root,doc) || !readSkins(root,doc) || !readAnimations(root,doc)) return failed();
     result.document=std::move(doc);
     return result;
+  }
+
+  MeshResult Reader::runMesh()
+  {
+    MeshResult result;
+    auto failed=[&]() { result.error=m_error.isEmpty() ? QObject::tr("The file cannot be read.") : m_error; return result; };
+
+    QJsonObject root;
+    if(!prepare(root)) return failed();
+    Document doc;
+    if(!readNodes(root,doc) || !readSkins(root,doc)) return failed();
+    MeshData mesh;
+    if(!readMeshes(root,doc,mesh)) return failed();
+    result.mesh=std::move(mesh);
+    return result;
+  }
+
+  // the corner numbers of a primitive: whole numbers (not normalised), each below vertexCount
+  bool Reader::readIndices(int i,int vertexCount,std::vector<quint32>& out)
+  {
+    if(i<0 || i>=m_accessors.size()) return fail(QObject::tr("A list of numbers (accessor) does not exist."));
+    const QJsonObject o=m_accessors.at(i).toObject();
+    const QString what=QObject::tr("Accessor %1").arg(i);
+    if(o.contains(QLatin1String("sparse")))
+      return fail(QObject::tr("The file uses sparse lists of numbers, which are not supported."));
+    if(!o.contains(QLatin1String("bufferView"))) return fail(what+QObject::tr(" has no data."));
+    int viewIndex=0;
+    if(!index(o.value(QLatin1String("bufferView")),m_views.size(),what+QObject::tr(": the buffer view"),viewIndex)) return false;
+    View v;
+    if(!view(viewIndex,v)) return false;
+    if(o.value(QLatin1String("type")).toString()!=QLatin1String("SCALAR"))
+      return fail(what+QObject::tr(" has the wrong type (%1).").arg(shown(o.value(QLatin1String("type")).toString())));
+    qint64 componentType=0;
+    if(!integer(o.value(QLatin1String("componentType")),99999,what+QObject::tr(": the number type"),componentType)) return false;
+    int size=0;
+    switch(int(componentType))
+    {
+      case TYPE_UNSIGNED_BYTE: size=1; break;
+      case TYPE_UNSIGNED_SHORT: size=2; break;
+      case TYPE_UNSIGNED_INT: size=4; break;
+      default: return fail(what+QObject::tr(" has a number type that is not allowed here."));
+    }
+    qint64 n=0;
+    if(!integer(o.value(QLatin1String("count")),MAX_MESH_TRIANGLES*3,what+QObject::tr(": the count"),n)) return false;
+    qint64 offset=0;
+    if(o.contains(QLatin1String("byteOffset")) &&
+       !integer(o.value(QLatin1String("byteOffset")),MAX_FILE_BYTES,what+QObject::tr(": the offset"),offset)) return false;
+    // indices are tightly packed (a stride is only allowed for vertex data)
+    if(n<1 || offset+n*size>v.length) return fail(what+QObject::tr(" ends outside its buffer view."));
+    const qint64 floats=n;
+    if(m_floats+floats>MAX_DECODED_FLOATS)
+      return fail(QObject::tr("The mesh data is too big (more than %1 numbers).").arg(MAX_DECODED_FLOATS));
+    m_floats+=floats;
+    out.resize(static_cast<size_t>(n));
+    const uchar* base=reinterpret_cast<const uchar*>(v.data+offset);
+    for(qint64 e=0;e<n;e++)
+    {
+      quint32 value=0;
+      if(size==1) value=base[e];
+      else if(size==2) value=qFromLittleEndian<quint16>(base+e*2);
+      else value=qFromLittleEndian<quint32>(base+e*4);
+      if(value>=quint32(vertexCount)) return fail(what+QObject::tr(" names a corner that does not exist."));
+      out[static_cast<size_t>(e)]=value;
+    }
+    return true;
+  }
+
+  bool Reader::readMeshes(const QJsonObject& root,const Document& doc,MeshData& out)
+  {
+    QJsonArray meshes;
+    if(!array(root,"meshes",MAX_MESHES,QObject::tr("meshes"),meshes)) return false;
+    if(meshes.isEmpty()) return fail(QObject::tr("The file has no mesh."));
+    QJsonArray nodeList;
+    if(!array(root,"nodes",MAX_NODES,QObject::tr("nodes"),nodeList)) return false;
+
+    // the nodes of the scene that is shown: "scene", else the first scene, else every root node
+    QVector<int> roots;
+    QJsonArray scenes;
+    if(!array(root,"scenes",MAX_NODES,QObject::tr("scenes"),scenes)) return false;
+    if(!scenes.isEmpty())
+    {
+      int sceneIndex=0;
+      if(root.contains(QLatin1String("scene")) &&
+         !index(root.value(QLatin1String("scene")),scenes.size(),QObject::tr("The scene"),sceneIndex)) return false;
+      QJsonArray sceneNodes;
+      if(!array(scenes.at(sceneIndex).toObject(),"nodes",MAX_NODES,QObject::tr("nodes of the scene"),sceneNodes)) return false;
+      for(const QJsonValue& value : sceneNodes)
+      {
+        int node=0;
+        if(!index(value,doc.nodes.size(),QObject::tr("A node of the scene"),node)) return false;
+        if(doc.nodes[node].parent>=0) return fail(QObject::tr("Node %1 is in the scene but is not a root node.").arg(node));
+        if(roots.contains(node)) return fail(QObject::tr("Node %1 is in the scene twice.").arg(node));
+        roots << node;
+      }
+    }
+    else
+    {
+      for(int i=0;i<doc.nodes.size();i++)
+        if(doc.nodes[i].parent<0) roots << i;
+    }
+
+    // every node of the scene with its place in the scene (parents before children)
+    struct Placed { int node; QMatrix4x4 world; };
+    std::vector<Placed> placed;
+    std::vector<Placed> stack;
+    for(int r=roots.size()-1;r>=0;r--)
+    {
+      const Node& n=doc.nodes[roots[r]];
+      stack.push_back({roots[r],trs(n.translation,n.rotation,n.scale)});
+    }
+    while(!stack.empty())
+    {
+      const Placed p=stack.back();
+      stack.pop_back();
+      placed.push_back(p);
+      const Node& n=doc.nodes[p.node];
+      for(int c=n.children.size()-1;c>=0;c--)
+      {
+        const Node& child=doc.nodes[n.children[c]];
+        stack.push_back({n.children[c],p.world*trs(child.translation,child.rotation,child.scale)});
+      }
+    }
+
+    qint64 triangles=0;
+    bool skinned=false,skippedModes=false,shapeKeys=false;
+    for(const Placed& p : placed)
+    {
+      const QJsonObject nodeObject=nodeList.at(p.node).toObject();
+      if(!nodeObject.contains(QLatin1String("mesh"))) continue;
+      int meshIndex=0;
+      if(!index(nodeObject.value(QLatin1String("mesh")),meshes.size(),QObject::tr("The mesh of node %1").arg(p.node),meshIndex)) return false;
+      const QJsonObject mesh=meshes.at(meshIndex).toObject();
+      QJsonArray primitives;
+      if(!array(mesh,"primitives",MAX_PRIMITIVES,QObject::tr("parts of one mesh"),primitives)) return false;
+
+      // a skinned mesh is stored in the pose it was bound in; its node's own place is not used (glTF rule)
+      QMatrix4x4 world=p.world;
+      if(doc.nodes[p.node].skin>=0) { world=QMatrix4x4(); skinned=true; }
+      const QMatrix3x3 normalMatrix=world.normalMatrix();
+
+      for(int k=0;k<primitives.size();k++)
+      {
+        const QString what=QObject::tr("Part %1 of mesh %2").arg(k).arg(meshIndex);
+        if(!primitives.at(k).isObject()) return fail(what+QObject::tr(" is not an object."));
+        const QJsonObject primitive=primitives.at(k).toObject();
+        const QJsonObject extensions=primitive.value(QLatin1String("extensions")).toObject();
+        if(extensions.contains(QLatin1String("KHR_draco_mesh_compression")))
+          return fail(QObject::tr("The mesh is compressed with Draco, which is not supported. "
+                                  "In Blender, export again with Compression switched off."));
+        qint64 mode=4;
+        if(primitive.contains(QLatin1String("mode")) &&
+           !integer(primitive.value(QLatin1String("mode")),6,what+QObject::tr(": the mode"),mode)) return false;
+        if(mode<4) { skippedModes=true; continue; }   // points and lines have no surface
+        if(primitive.contains(QLatin1String("targets"))) shapeKeys=true;
+
+        const QJsonObject attributes=primitive.value(QLatin1String("attributes")).toObject();
+        if(!attributes.contains(QLatin1String("POSITION"))) return fail(what+QObject::tr(" has no corner positions."));
+        int accessor=0,count=0,components=0;
+        std::vector<float> positions;
+        if(!index(attributes.value(QLatin1String("POSITION")),m_accessors.size(),what+QObject::tr(": the positions"),accessor)) return false;
+        if(!readAccessor(accessor,{QStringLiteral("VEC3")},false,1,MAX_KEYS,positions,count,components)) return false;
+        for(float f : positions)
+          if(std::fabs(f)>MAX_COORDINATE) return fail(what+QObject::tr(" has a corner too far away."));
+        std::vector<float> normals;
+        if(attributes.contains(QLatin1String("NORMAL")))
+        {
+          int normalCount=0;
+          if(!index(attributes.value(QLatin1String("NORMAL")),m_accessors.size(),what+QObject::tr(": the normals"),accessor)) return false;
+          if(!readAccessor(accessor,{QStringLiteral("VEC3")},true,1,MAX_KEYS,normals,normalCount,components)) return false;
+          if(normalCount!=count) return fail(what+QObject::tr(" has not one normal per corner."));
+        }
+        std::vector<quint32> corners;
+        if(primitive.contains(QLatin1String("indices")))
+        {
+          if(!index(primitive.value(QLatin1String("indices")),m_accessors.size(),what+QObject::tr(": the corner list"),accessor)) return false;
+          if(!readIndices(accessor,count,corners)) return false;
+        }
+        else
+        {
+          corners.resize(static_cast<size_t>(count));
+          for(int c=0;c<count;c++) corners[static_cast<size_t>(c)]=quint32(c);
+        }
+
+        // the triangles of this part as corner numbers
+        std::vector<quint32> list;
+        const size_t m=corners.size();
+        if(mode==4)
+        {
+          if(m%3) return fail(what+QObject::tr(" has a corner list that is not whole triangles."));
+          list=std::move(corners);
+        }
+        else if(m>=3)
+        {
+          list.reserve((m-2)*3);
+          for(size_t c=2;c<m;c++)
+          {
+            if(mode==5)   // strip: every other triangle turns the other way
+            {
+              if(c%2==0) { list.push_back(corners[c-2]); list.push_back(corners[c-1]); }
+              else { list.push_back(corners[c-1]); list.push_back(corners[c-2]); }
+            }
+            else { list.push_back(corners[0]); list.push_back(corners[c-1]); }   // fan
+            list.push_back(corners[c]);
+          }
+        }
+        const qint64 add=qint64(list.size()/3);
+        if(triangles+add>MAX_MESH_TRIANGLES)
+          return fail(QObject::tr("The meshes have more than %1 triangles. Make them simpler in Blender "
+                                  "(for example with the Decimate modifier).").arg(MAX_MESH_TRIANGLES));
+        triangles+=add;
+
+        for(size_t t=0;t+2<list.size();t+=3)
+        {
+          QVector3D corner[3],normal[3];
+          for(int c=0;c<3;c++)
+          {
+            const size_t v=size_t(list[t+size_t(c)])*3;
+            corner[c]=world.map(QVector3D(positions[v],positions[v+1],positions[v+2]));
+            if(!normals.empty())
+            {
+              const QVector3D n(normals[v],normals[v+1],normals[v+2]);
+              normal[c]=QVector3D(normalMatrix(0,0)*n.x()+normalMatrix(0,1)*n.y()+normalMatrix(0,2)*n.z(),
+                                  normalMatrix(1,0)*n.x()+normalMatrix(1,1)*n.y()+normalMatrix(1,2)*n.z(),
+                                  normalMatrix(2,0)*n.x()+normalMatrix(2,1)*n.y()+normalMatrix(2,2)*n.z());
+            }
+          }
+          for(int c=0;c<3;c++)
+            if(!finite(corner[c]) || std::fabs(corner[c].x())>MAX_COORDINATE || std::fabs(corner[c].y())>MAX_COORDINATE ||
+               std::fabs(corner[c].z())>MAX_COORDINATE)
+              return fail(what+QObject::tr(" has a corner too far away."));
+          const QVector3D face=QVector3D::crossProduct(corner[1]-corner[0],corner[2]-corner[0]).normalized();
+          for(int c=0;c<3;c++)
+          {
+            QVector3D n=normals.empty() ? face : normal[c].normalized();
+            if(!finite(n) || n.isNull()) n=face.isNull() ? QVector3D(0,1,0) : face;
+            out.positions.insert(out.positions.end(),{corner[c].x(),corner[c].y(),corner[c].z()});
+            out.normals.insert(out.normals.end(),{n.x(),n.y(),n.z()});
+          }
+        }
+      }
+    }
+    if(triangles==0) return fail(QObject::tr("The file has no triangles to show."));
+    if(skinned) addNote(out.notes,QObject::tr("A mesh is made to bend with a skeleton; it is shown standing still, in the pose it was made in."));
+    if(skippedModes) addNote(out.notes,QObject::tr("Points and lines were skipped; only surfaces are shown."));
+    if(shapeKeys) addNote(out.notes,QObject::tr("Shape keys were skipped; the base shape is shown."));
+    return true;
   }
 
   // ---------------------------------------------------------------------
@@ -1151,6 +1407,12 @@ ReadResult read(const QByteArray& data)
 {
   Reader reader(data);
   return reader.run();
+}
+
+MeshResult readMesh(const QByteArray& data)
+{
+  Reader reader(data);
+  return reader.runMesh();
 }
 
 SourceResult toSource(const Document& doc,const Options& options)
