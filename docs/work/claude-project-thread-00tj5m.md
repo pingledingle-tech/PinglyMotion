@@ -1,6 +1,6 @@
 Branch: claude/project-thread-00tj5m
-Status: active
-Pull request: pending
+Status: done
+Pull request: #669
 Files:
 - docs/testing/next-beta.md
 
