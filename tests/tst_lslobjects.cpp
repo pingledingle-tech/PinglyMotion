@@ -407,7 +407,7 @@ void LslObjectsTest::dropInputErrors()
   QVERIFY2(a["error"].toString().contains("a drop input needs \"item\""), qPrintable(a["error"].toString()));
   a = run(objects, QJsonArray{QJsonObject{{"type", "touch"}, {"item", "x"}}});
   QVERIFY(!a["ok"].toBool());
-  QVERIFY2(a["error"].toString().contains("\"item\" is only for drop."), qPrintable(a["error"].toString()));
+  QVERIFY2(a["error"].toString().contains("\"item\" is only for drop and rez."), qPrintable(a["error"].toString()));
   a = run(objects, QJsonArray{QJsonObject{{"type", "drop"}, {"item", "x"}, {"item_type", "car"}}});
   QVERIFY(!a["ok"].toBool());
   QVERIFY2(a["error"].toString().contains("\"item_type\" must be one of"), qPrintable(a["error"].toString()));
