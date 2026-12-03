@@ -913,12 +913,26 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
         if (!m_world.logFull()) m_world.log(m_now, entry);
         return Value::key(NULL_KEY);
       }
-      const QString id = nextKey();
-      m_world.gap().rezzed.insert(id, item->name);
+      // WP-09 part 1: an item with scripts (or an object taken back) becomes a live object (see llRezObject)
+      const QString itemName = item->name;
+      QString id, problem;
+      const bool live = m_world.rezObject(m_now, *item, pos, startParam, startString, id, problem);
+      if (!live)
+      {
+        if (problem != "not_simulated")
+        {
+          entry["result"] = "sandbox_limit";
+          entry["note"] = problem;
+          if (!m_world.logFull()) m_world.log(m_now, entry);
+          return Value::key(NULL_KEY);
+        }
+        id = nextKey();
+      }
+      m_world.gap().rezzed.insert(id, itemName);
       entry["result"] = "ok";
       entry["object"] = id;
       if (!m_world.logFull()) m_world.log(m_now, entry);
-      queueEvent(Event{"object_rez", {Value::key(id)}, QString(), QString()});
+      if (!live) queueEvent(Event{"object_rez", {Value::key(id)}, QString(), QString()});   // a live object: the sandbox queues it once the object exists
       return Value::key(id);
     }
     case Fn::DerezObject:
@@ -928,13 +942,20 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       if (a[1].i < 0 || a[1].i > 2 || !g.rezzed.contains(a[0].s)) return Value::integer(0);
       const QString item = g.rezzed.take(a[0].s);
       if (a[1].i != 1)   // MAKE_TEMP leaves the object in place
+      {
         m_world.log(m_now, QJsonObject{{"type", "rez"}, {"op", a[1].i == 0 ? "derez" : "derez_to_inventory"}, {"object", a[0].s}, {"item", World::clip(item)}});
+        // WP-09: a live object of the sandbox is deleted, or goes back into this object's inventory with its state
+        m_world.derezObject(m_now, a[0].s, a[1].i);
+      }
       else g.rezzed.insert(a[0].s, item);
       return Value::integer(1);
     }
     case Fn::DetectedRezzer:
     {
       if (a[0].i < 0 || a[0].i >= qint32(m_detected.size())) return Value::key(NULL_KEY);
+      // WP-09: a live object of the sandbox knows its rezzer
+      ObjectDetails d;
+      if (m_world.details(m_detected[size_t(a[0].i)].key, d) && !d.avatar && !d.rezzer.isEmpty()) return Value::key(d.rezzer);
       return Value::key(m_world.gap().rezzed.contains(m_detected[size_t(a[0].i)].key) ? m_world.objectKey() : NULL_KEY);
     }
 

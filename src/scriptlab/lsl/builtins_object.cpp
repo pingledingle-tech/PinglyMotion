@@ -396,12 +396,27 @@ Value Interpreter::callBuiltinObject(Fn fn, const QString& name, std::vector<Val
         if (!m_world.logFull()) m_world.log(m_now, entry);
         return Value();
       }
-      const QString id = nextKey();
-      m_world.gap().rezzed.insert(id, item->name);
+      // WP-09 part 1: an item with scripts (or an object taken back) becomes a live object in the sandbox; the item may
+      // leave the inventory then (no-copy), so its name is kept first
+      const QString itemName = item->name;
+      QString id, problem;
+      const bool live = m_world.rezObject(m_now, *item, a[1].f, a[4].i, QString(), id, problem);
+      if (!live)
+      {
+        if (problem != "not_simulated")
+        {
+          entry["result"] = "sandbox_limit";
+          entry["note"] = problem;
+          if (!m_world.logFull()) m_world.log(m_now, entry);
+          return Value();
+        }
+        id = nextKey();
+      }
+      m_world.gap().rezzed.insert(id, itemName);
       entry["result"] = "ok";
       entry["object"] = id;
       if (!m_world.logFull()) m_world.log(m_now, entry);
-      queueEvent(Event{"object_rez", {Value::key(id)}, QString(), QString()});
+      if (!live) queueEvent(Event{"object_rez", {Value::key(id)}, QString(), QString()});   // a live object: the sandbox queues it once the object exists
       return Value();
     }
 

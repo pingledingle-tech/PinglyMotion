@@ -330,6 +330,37 @@ void Interpreter::startLoaded(bool running)
   if (!running) m_running = false;
 }
 
+void Interpreter::startRezzed()
+{
+  if (m_started) return;
+  m_started = true;
+  if (m_script.states.empty()) { m_stopped = true; m_stopReason = "The script has no states."; return; }
+  try
+  {
+    initGlobals();
+    if (m_limits.slMemory > 0 && memoryEstimate() > m_limits.slMemory) failMemory(QString());
+  }
+  catch (const Stop& stop)
+  {
+    stopWith(stop);
+    return;
+  }
+  m_world.log(m_now, QJsonObject{{"type", "state"}, {"name", currentState()}});
+  m_state = 0;   // the default state, entered long ago: no state_entry
+  queueEvent(Event{"on_rez", {Value::integer(m_world.startParameter())}, QString(), QString()});
+}
+
+void Interpreter::setAway(bool away, double t)
+{
+  if (m_away == away) return;
+  m_away = away;
+  if (away || m_stopped) return;
+  // rezzed again: the clock moves to the rez time, a timer or sensor that fell due while away fires once and counts its
+  // interval from now (as after a time jump), then on_rez
+  skipTo(t);
+  queueEvent(Event{"on_rez", {Value::integer(m_world.startParameter())}, QString(), QString()});
+}
+
 void Interpreter::resetScript()
 {
   m_world.scriptReset();
@@ -380,7 +411,7 @@ void Interpreter::resetScript()
 
 void Interpreter::queueEvent(const Event& event)
 {
-  if (m_stopped || !m_running || m_state < 0 || m_state >= int(m_script.states.size())) return;
+  if (m_stopped || !m_running || m_away || m_state < 0 || m_state >= int(m_script.states.size())) return;
   const State& state = m_script.states[size_t(m_state)];
   bool handled = false;
   for (const EventHandler& h : state.events) if (h.name == event.name) handled = true;
@@ -398,7 +429,7 @@ void Interpreter::queueEvent(const Event& event)
 
 void Interpreter::processQueue()
 {
-  while (!m_queue.empty() && !m_stopped && m_running)
+  while (!m_queue.empty() && !m_stopped && m_running && !m_away)
   {
     const Event event = m_queue.front();
     m_queue.pop_front();
@@ -607,6 +638,11 @@ void Interpreter::attachEvent(const QString& id)
   queueEvent(Event{"attach", {Value::key(id)}, QString(), QString()});
 }
 
+void Interpreter::objectRezEvent(const QString& id)
+{
+  queueEvent(Event{"object_rez", {Value::key(id)}, QString(), QString()});
+}
+
 void Interpreter::linkMessage(int sender, int num, const QString& str, const QString& id, quint64 from)
 {
   queueEvent(Event{"link_message", {Value::integer(sender), Value::integer(num), Value::string(str), Value::key(id)}, QString(), QString(), {}, from});
@@ -810,7 +846,7 @@ void Interpreter::controlEvent(const QString& id, int levels, int edges)
 
 bool Interpreter::handles(const QString& event) const
 {
-  if (m_stopped || !m_running || m_state < 0 || m_state >= int(m_script.states.size())) return false;
+  if (m_stopped || !m_running || m_away || m_state < 0 || m_state >= int(m_script.states.size())) return false;
   for (const EventHandler& h : m_script.states[size_t(m_state)].events)
     if (h.name == event) return true;
   return false;
@@ -818,7 +854,7 @@ bool Interpreter::handles(const QString& event) const
 
 double Interpreter::nextWake() const
 {
-  if (m_stopped || !m_running) return std::numeric_limits<double>::infinity();
+  if (m_stopped || !m_running || m_away) return std::numeric_limits<double>::infinity();
   double next = m_timerInterval > 0.0 ? m_nextTimer : std::numeric_limits<double>::infinity();
   if (m_sensorActive) next = qMin(next, m_sensorNext);
   if (!m_later.empty()) next = qMin(next, m_later.front().at);
@@ -901,7 +937,7 @@ void Interpreter::syncTo(double t)
 
 void Interpreter::advanceTo(double t)
 {
-  if (m_stopped) return;
+  if (m_stopped || m_away) return;
   syncTo(t);
   if (!m_running) return;
   queueDueLater();
@@ -919,7 +955,7 @@ void Interpreter::advanceTo(double t)
 
 void Interpreter::skipTo(double t)
 {
-  if (m_stopped) return;
+  if (m_stopped || m_away) return;
   syncTo(t);
   if (!m_running) return;
   queueDueLater();

@@ -124,7 +124,7 @@ A function the sandbox does not run yet is reported as `runtime-unsupported` (a 
 
 ## Test files for `run`
 
-A test file is one JSON object. It takes every option of the control command `lsl_run` ([CONTROL.md](CONTROL.md)) except `source`: `seconds`, `inputs` (chat, touches, dialog answers, text box answers with `textbox`, attach, sit ...), `avatars`, `http`, `permissions`, `relay`, `rlv_folders` (the #RLV folder, [SCRIPT_LAB.md](SCRIPT_LAB.md), "Kokua findings in the sandbox"), `objects` and so on. In `objects` (and in `scripts` inside an object) an entry can give `file`, a `.lsl` file next to the test file, instead of `source`. `note` is free text and is ignored.
+A test file is one JSON object. It takes every option of the control command `lsl_run` ([CONTROL.md](CONTROL.md)) except `source`: `seconds`, `inputs` (chat, touches, dialog answers, text box answers with `textbox`, attach, sit ...), `avatars`, `http`, `permissions`, `relay`, `rlv_folders` (the #RLV folder, [SCRIPT_LAB.md](SCRIPT_LAB.md), "Kokua findings in the sandbox"), `objects` and so on. In `objects` (and in `scripts` inside an object, and in `scripts` of an `object` item in an `inventory`) an entry can give `file`, a `.lsl` file next to the test file, instead of `source`. `note` is free text and is ignored.
 
 `expect` is a list of expectations, checked once at the end of the run. Each is an object with one or more of these keys (all must be met):
 
@@ -165,6 +165,8 @@ Example (`tests/pinglyscript/hud.json`):
 ```
 
 Two objects from files (`tests/pinglyscript/pair.json`): `pinglyscript run --test pair.json`.
+
+Rez, take and rez again (WP-09 parts 1 and 2, `tests/pinglyscript/rez.json`): a station holds an `object` item with a script file and Linkset Data, rezzes it with a serial number, takes it back with `llDerezObject`, and the owner takes it with a `take` input and rezzes it again with a `rez` input. The serial and the script's count survive every step; the key is new each time. Inputs and the `rezzed` and `take` log entries: [CONTROL.md](CONTROL.md), "Objects that are rezzed, taken and rezzed again". It is a simulation: copy and give are not built, and nothing here was compared with Second Life.
 
 ## In the download
 

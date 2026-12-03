@@ -143,6 +143,19 @@ expect("run two objects from files", ["run", "--test", "pair.json"], 0, [
     "EXPECT ok expect 2 {\"restriction\":\"detach\"}",
     "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
 ])
+expect("run: rez, take and rez again (WP-09)", ["run", "--test", "rez.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"carrot SN-101 kind carrot rez 1 param 101\"}",
+    "EXPECT ok expect 2 {\"said\":\"derez 1\"}",
+    "EXPECT ok expect 3 {\"said\":\"items 2\"}",
+    "EXPECT ok expect 4 {\"said\":\"carrot SN-101 kind carrot rez 2 param 5\"}",
+    "EXPECT ok expect 5 {\"said\":\"carrot SN-101 kind carrot rez 3 param 0\"}",
+    "EXPECT ok expect 6 {\"log\":{\"item\":\"Carrot 1\",\"object\":\"Carrot\",\"to\":\"Station\",\"type\":\"take\"}}",
+    "EXPECT ok expect 7 {\"log\":{\"object\":\"Carrot\",\"to\":\"owner\",\"type\":\"take\"}}",
+    "EXPECT ok expect 8 {\"log\":{\"by\":\"owner\",\"object\":\"Carrot\",\"state\":\"kept\",\"type\":\"rezzed\"}}",
+    "EXPECT ok expect 9 {\"log\":{\"object\":\"Carrot\",\"type\":\"die\"}}",
+    "EXPECT ok expect 10 {\"no_errors\":true}",
+    "RESULT run: PASS (10 of 10 expectations met, 0 errors) [simulated]",
+])
 expect("run the Kokua folder fixture", ["run", "--test", "kokua_folders.json"], 0, [
     "EXPECT ok expect 1 {\"exact\":true,\"said\":\"1 getinv -> [PinglyTest]\"}",
     "EXPECT ok expect 2 {\"exact\":true,\"said\":\"2 getinv:PinglyTest -> [Sub]\"}",
