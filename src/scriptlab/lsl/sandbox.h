@@ -466,6 +466,10 @@ class Sandbox
     void relayHears(int from, double time, const QString& kind, const QString& text, bool targeted);
     // job 23: lines of the relay (or of the viewer, as the owner) to the controller objects
     void relaySend(double time, const QVector<RlvRelay::Message>& messages);
+    // true when the object is worn by the avatar who wears the RLV viewer (the owner)
+    bool wornByOwner(const Object& o) const;
+    // why the owner's RLV restrictions stop the owner touching the object, or empty (any other avatar: empty)
+    QString rlvBlocksTouch(const QString& toucher, int target) const;
     // job 23: the relay_release and relay_ping inputs
     void relayInput(const SandboxInput& input, double time);
     static double distance(const float a[3], const float b[3]);

@@ -99,8 +99,11 @@ class RlvState : public QObject
     // (a UUID or a plain name such as "collar").
     static bool validObjectId(const QString& id);
 
-    // Runs one owner-say line from an object, e.g. "@detach=n,sendim=n".
-    ApplyResult apply(const QString& objectId, const QString& text);
+    // Runs one owner-say line from an object, e.g. "@detach=n,sendim=n". worn false: the object is rezzed, not
+    // worn, so its restrictions and force commands fail with NOT_WORN (the owner's rule: only a worn object
+    // controls RLV); questions, =y and @clear still run.
+    ApplyResult apply(const QString& objectId, const QString& text, bool worn = true);
+    static const char* const NOT_WORN;
 
     // true while any object holds the behaviour without an option (or with exactly this option)
     bool has(const QString& behaviour, const QString& option = QString()) const;

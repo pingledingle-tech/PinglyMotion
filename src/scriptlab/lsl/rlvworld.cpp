@@ -27,6 +27,13 @@ void RlvWorld::ownerSay(double time, const QString& text)
   }
 
   const QString line = clip(text);
+  if (!rlvOwned())
+  {
+    // llOwnerSay goes to the object's own owner; the RLV viewer here never sees the line
+    log(time, QJsonObject{{"type", "rlv_command"}, {"object", objectKey()}, {"text", line},
+                          {"error", "The object belongs to another avatar: llOwnerSay goes to its owner, so this avatar's RLV viewer never gets the line."}});
+    return;
+  }
   if (m_lines >= MAX_RLV_LINES)
   {
     if (m_refused++ == 0)
@@ -36,7 +43,8 @@ void RlvWorld::ownerSay(double time, const QString& text)
   }
   ++m_lines;
 
-  const RlvState::ApplyResult result = m_rlv.apply(objectKey(), line);
+  const bool worn = rlvWorn();
+  const RlvState::ApplyResult result = m_rlv.apply(objectKey(), line, worn);
   QJsonObject entry{{"type", "rlv_command"}, {"object", objectKey()}, {"text", line}};
   if (!result.ok())
   {
@@ -71,6 +79,7 @@ void RlvWorld::ownerSay(double time, const QString& text)
   entry["results"] = results;
   entry["replies"] = replies;
   entry["restrictions"] = int(m_rlv.restrictions().size());
+  if (!worn) entry["worn"] = false;
   log(time, entry);
 
   // the viewer answers as the owner; the script hears it as a listen event

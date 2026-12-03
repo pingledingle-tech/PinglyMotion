@@ -35,7 +35,7 @@ TARGET_LINK_LIBRARIES (pinglymotion_core PUBLIC ${PINGLYMOTION_QT_LIBS} pinglymo
 # Keep Gui, Widgets and Network out of these files and their headers: tests/test_pinglyscript.py checks
 # the libraries pinglyscript loads.
 ADD_LIBRARY (pinglymotion_script STATIC
-             scriptlab/rlvbehaviours.cpp scriptlab/rlvcommand.cpp scriptlab/rlvstate.cpp scriptlab/rlvreference.cpp
+             scriptlab/rlvbehaviours.cpp scriptlab/rlvcommand.cpp scriptlab/rlvstate.cpp scriptlab/rlvreference.cpp scriptlab/rlvgate.cpp
              # Script Lab Live (issue 292): the folder watch behind lab_watch and the panel
              scriptlab/labwatcher.cpp
              # Script Lab lane 1, job B: the folder is the object (one linkset per folder)
