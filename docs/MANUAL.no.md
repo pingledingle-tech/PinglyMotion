@@ -121,7 +121,7 @@ Datoene er fra prosjektets dokumenter per 25. november 2026.
 | Sette ledd i positur, nøkler, tidslinje, avspilling, angre | Built | Kapittel 3 til 5. |
 | Lagre som `.dingle`, åpne `.dingle`, `.bvh`, `.avm` | Built | Gamle `.avm`-filer åpnes og lagres som `.dingle`. |
 | Eksport til Second Life (`.anim`) | Built | Eksport, opplasting og avspilling av en testanimasjon er prøvd i Second Life. |
-| Importere `.anim`, BVH fra et annet skjelett, glTF | Built | Fotlås (hindrer at føttene glir) er **not built**. |
+| Importere `.anim`, BVH fra et annet skjelett, glTF | Built | Fotlås (en fot som står på gulvet, blir stående) er et valg i importvinduet og **Edit > Keep the feet still**. **Not tested in Second Life.** |
 | Bibliotek med 531 bevegelser | Built | Bevegelsene kommer fra åpne kilder. Lisensene vises i panelet. |
 | Rekvisitter (boks, kule, kjegle, ring, mesh-fil) | Built | Enkle former, eller formen til en mesh fra Blender (.glb, .gltf, .obj). En rekvisitt kan ikke gis nytt navn ennå. |
 | To figurer i én scene (Expert-modus) | Built | Bare i Expert-modus. |
@@ -598,7 +598,7 @@ Hvis panelet sier **No library found**, mangler mappen `library` ved siden av pr
 
 - **New animation** (Ctrl+N), **Open...** (Ctrl+O), **Save** (Ctrl+S), **Save as...** (Ctrl+A).
 - **Import Second Life .anim...** åpner en `.anim` som en ny, ulagret animasjon. En liste **What could not be imported** sier hva som ble utelatt.
-- **Import BVH from another skeleton...** viser hvilke ledd som ble koblet og hvilke som ble utelatt. Kryss av **My file starts in a T-pose or A-pose** hvis første ramme er en stående positur. Trykk **Open the animation**. En kobling du lager, kan lagres i en liten `.jointmap`-fil.
+- **Import BVH from another skeleton...** viser hvilke ledd som ble koblet og hvilke som ble utelatt. Kryss av **My file starts in a T-pose or A-pose** hvis første ramme er en stående positur. Under **Clean up the movement** hindrer **Keep the feet on the floor** at en fot som står, glir. Trykk **Open the animation**. En kobling du lager, kan lagres i en liten `.jointmap`-fil.
 - **Import glTF animation...** åpner `.glb` eller `.gltf`. Hvis filen har mer enn én animasjon, velg de du vil ha.
 - **Export BVH** lager en `.bvh`-fil.
 - **Export for Second Life (.anim)...** (Ctrl+Shift+E).
@@ -956,6 +956,7 @@ Se [Kapittel 9](#kapittel-9-filer-og-formater).
 | Set key | K | Lagre posituren nå som en nøkkel. |
 | Paste mirrored | Ctrl+Shift+V | Lim inn med venstre og høyre byttet om. |
 | Cut, Copy, Paste | Ctrl+X, C, V | På det merkede strekket i tidslinjen. |
+| Keep the feet still | | En fot som står på gulvet, blir stående, i hele animasjonen. Bare beina endres. Undo tar det tilbake. |
 | Lock the first frame | | På som standard. Holder den første posituren trygg. |
 
 ### View

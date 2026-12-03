@@ -4,7 +4,7 @@
  *
  * Every choice applied alone must give exactly what the function of
  * src/motioncleanup.* gives, not applied it must give the animation back
- * unchanged, all 32 combinations must equal the chain in the documented
+ * unchanged, all 64 combinations must equal the chain in the documented
  * order, and the choices must come back from the settings file as saved.
  *
  * This program is free software; you can redistribute it and/or
@@ -14,6 +14,7 @@
  */
 
 #include "animfile.h"
+#include "footlock.h"
 #include "importoptions.h"
 #include "motioncleanup.h"
 
@@ -52,7 +53,7 @@ namespace
   CleanupOptions none()
   {
     CleanupOptions o;
-    o.resample=o.startPose=o.inPlace=o.loopSeam=o.smooth=false;
+    o.resample=o.startPose=o.inPlace=o.loopSeam=o.smooth=o.footLock=false;
     return o;
   }
 
@@ -64,8 +65,19 @@ namespace
     o.inPlace=bits&4;
     o.loopSeam=bits&8;
     o.startPose=bits&16;
+    o.footLock=bits&32;
     return o;
   }
+
+  // the foot lock as the import window runs it: with the program's joint limits
+  MotionCleanup::Result lock(const Animation& a)
+  {
+    FootLock::Options o;
+    o.limits=FootLock::programLimits();
+    return FootLock::lockFeet(a,o);
+  }
+
+  constexpr int ALL=63;   // every choice on
 
   Animation take(const MotionCleanup::Result& r)
   {
@@ -88,6 +100,7 @@ class TestImportOptions : public QObject
       QVERIFY(!o.inPlace);
       QVERIFY(!o.loopSeam);
       QVERIFY(!o.smooth);
+      QVERIFY(!o.footLock);
     }
 
     void nothingChosenGivesTheSameAnimation()
@@ -109,6 +122,7 @@ class TestImportOptions : public QObject
       o=none(); o.inPlace=true;   cases.append({"inPlace",o,take(MotionCleanup::inPlace(a))});
       o=none(); o.loopSeam=true;  cases.append({"loopSeam",o,take(MotionCleanup::blendLoopSeam(a))});
       o=none(); o.smooth=true;    cases.append({"smooth",o,take(MotionCleanup::smooth(a))});
+      o=none(); o.footLock=true;  cases.append({"footLock",o,take(lock(a))});
       for(const Case& c : cases)
       {
         const MotionCleanup::Result r=ImportOptions::apply(a,c.options);
@@ -137,12 +151,13 @@ class TestImportOptions : public QObject
     void everyCombinationEqualsTheChainInOrder()
     {
       const Animation a=clip();
-      for(int bits=0;bits<32;bits++)
+      for(int bits=0;bits<=ALL;bits++)
       {
         const CleanupOptions o=fromBits(bits);
         Animation expected=a;
         if(o.resample)  expected=take(MotionCleanup::resample(expected));
         if(o.smooth)    expected=take(MotionCleanup::smooth(expected));
+        if(o.footLock)  expected=take(lock(expected));
         if(o.inPlace)   expected=take(MotionCleanup::inPlace(expected));
         if(o.loopSeam)  expected=take(MotionCleanup::blendLoopSeam(expected));
         if(o.startPose) expected=take(MotionCleanup::insertStartPose(expected));
@@ -156,7 +171,7 @@ class TestImportOptions : public QObject
     {
       const Animation a=clip();
       const Animation copy=a;
-      ImportOptions::apply(a,fromBits(31));
+      ImportOptions::apply(a,fromBits(ALL));
       QVERIFY(same(a,copy));
     }
 
@@ -174,7 +189,7 @@ class TestImportOptions : public QObject
 
     void rowsAreOneToOneWithTheOptions()
     {
-      QCOMPARE(ImportOptions::rows().size(),5);
+      QCOMPARE(ImportOptions::rows().size(),6);
       QSet<QString> keys;
       for(const ImportOptions::Row& row : ImportOptions::rows())
       {
@@ -187,10 +202,32 @@ class TestImportOptions : public QObject
         o.*row.field=true;
         QCOMPARE(o==none(),false);
       }
-      // the five fields are five different rows
+      // the six fields are six different rows
       CleanupOptions all=none();
       for(const ImportOptions::Row& row : ImportOptions::rows()) all.*row.field=true;
-      QVERIFY(all==fromBits(31));
+      QVERIFY(all==fromBits(ALL));
+    }
+
+    void footLockRowHasItsKeyAndWords()
+    {
+      const ImportOptions::Row& row=ImportOptions::rows().last();
+      QCOMPARE(row.key,QStringLiteral("foot_lock"));
+      QCOMPARE(row.label,QStringLiteral("Keep the feet on the floor"));
+      QCOMPARE(row.tip,QStringLiteral("A foot that stands on the floor stays put. Stops sliding feet."));
+      QVERIFY(row.field==&CleanupOptions::footLock);
+    }
+
+    void footLockHoldsThePlantedFeetOfTheWalk()
+    {
+      // the walk has planted feet, so the choice changes it (how well the feet are held: tests/footlock)
+      const Animation a=clip();
+      CleanupOptions o=none();
+      o.footLock=true;
+      const Animation out=take(ImportOptions::apply(a,o));
+      const FootLock::Contacts c=FootLock::findContacts(a);
+      QVERIFY(c.ok());
+      QVERIFY(!c.left.isEmpty() || !c.right.isEmpty());
+      QVERIFY(out.values!=a.values);
     }
 
     void tipsFollowTheVoiceGuide()
@@ -215,7 +252,7 @@ class TestImportOptions : public QObject
     {
       QTemporaryDir dir;
       const QString path=dir.filePath("b.ini");
-      for(int bits=0;bits<32;bits++)
+      for(int bits=0;bits<=ALL;bits++)
       {
         {
           QSettings settings(path,QSettings::IniFormat);

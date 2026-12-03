@@ -121,7 +121,7 @@ De data komen uit de projectdocumenten van 25 november 2026.
 | Gewrichten poseren, keys, tijdlijn, afspelen, ongedaan maken | Built | Hoofdstuk 3 tot 5. |
 | Opslaan als `.dingle`, `.dingle`, `.bvh`, `.avm` openen | Built | Oude `.avm`-bestanden gaan open en worden als `.dingle` opgeslagen. |
 | Export voor Second Life (`.anim`) | Built | Export, upload en afspelen van een testanimatie zijn in Second Life geprobeerd. |
-| `.anim` importeren, BVH van een ander skelet, glTF | Built | Voetvergrendeling (voorkomen dat voeten glijden) is **not built**. |
+| `.anim` importeren, BVH van een ander skelet, glTF | Built | Voetvergrendeling (een voet die op de vloer staat, blijft staan) is een keuze in het importvenster en **Edit > Keep the feet still**. **Not tested in Second Life.** |
 | Bibliotheek met 531 bewegingen | Built | De bewegingen komen uit open bronnen. Hun licenties staan in het paneel. |
 | Props (doos, bol, kegel, torus, meshbestand) | Built | Eenvoudige vormen, of de vorm van een mesh uit Blender (.glb, .gltf, .obj). Een prop kan nog niet worden hernoemd. |
 | Twee figuren in één scène (Expert-modus) | Built | Alleen in de Expert-modus. |
@@ -598,7 +598,7 @@ Zegt het paneel **No library found**, dan ontbreekt de map `library` naast het p
 
 - **New animation** (Ctrl+N), **Open...** (Ctrl+O), **Save** (Ctrl+S), **Save as...** (Ctrl+A).
 - **Import Second Life .anim...** opent een `.anim` als een nieuwe, niet-opgeslagen animatie. Een lijst **What could not be imported** zegt wat is weggelaten.
-- **Import BVH from another skeleton...** toont welke gewrichten zijn gekoppeld en welke zijn weggelaten. Vink **My file starts in a T-pose or A-pose** aan als het eerste frame een staande pose is. Druk op **Open the animation**. Een koppeling die je maakt, kan in een klein `.jointmap`-bestand worden bewaard.
+- **Import BVH from another skeleton...** toont welke gewrichten zijn gekoppeld en welke zijn weggelaten. Vink **My file starts in a T-pose or A-pose** aan als het eerste frame een staande pose is. Onder **Clean up the movement** voorkomt **Keep the feet on the floor** dat een staande voet glijdt. Druk op **Open the animation**. Een koppeling die je maakt, kan in een klein `.jointmap`-bestand worden bewaard.
 - **Import glTF animation...** opent `.glb` of `.gltf`. Heeft het bestand meer dan één animatie, kies dan de gewenste.
 - **Export BVH** maakt een `.bvh`-bestand.
 - **Export for Second Life (.anim)...** (Ctrl+Shift+E).
@@ -956,6 +956,7 @@ Zie [Hoofdstuk 9](#hoofdstuk-9-bestanden-en-formaten).
 | Set key | K | De pose nu als key opslaan. |
 | Paste mirrored | Ctrl+Shift+V | Plakken met links en rechts verwisseld. |
 | Cut, Copy, Paste | Ctrl+X, C, V | Op het geselecteerde stuk van de tijdlijn. |
+| Keep the feet still | | Een voet die op de vloer staat, blijft staan, in de hele animatie. Alleen de benen veranderen. Undo draait het terug. |
 | Lock the first frame | | Standaard aan. Houdt de eerste pose veilig. |
 
 ### View

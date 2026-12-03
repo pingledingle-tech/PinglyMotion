@@ -573,7 +573,7 @@ void PinglyMotionWindow::buildMenus()
   ui->menuHelp->addAction(ui->helpAboutAction);
 }
 
-// UX phase 1b: Edit as in the mockup: Undo, Redo, Set key, Paste mirrored. Undo and Redo work
+// UX phase 1b: Edit as in the mockup: Undo, Redo, Set key, Paste mirrored, and since WP-12 Keep the feet still. Undo and Redo work
 // since job B1 (buildUndo(), src/pinglymotionwindowundo.cpp); Set key presses the key button. Cut,
 // Copy and Paste (the timeline's selected stretch, UX phase 3b) stay below them: the mockup has no
 // such items yet.
@@ -591,6 +591,8 @@ void PinglyMotionWindow::buildEditMenu()
   connect(m_setKeyAction,&QAction::triggered,this,&PinglyMotionWindow::setKeyFromMenu);
   m_pasteMirroredAction=specAction(this,editPasteMirrored,false);
   connect(m_pasteMirroredAction,&QAction::triggered,this,&PinglyMotionWindow::pasteMirroredFromMenu);
+  m_keepFeetStillAction=specAction(this,editKeepFeetStill,false);
+  connect(m_keepFeetStillAction,&QAction::triggered,this,&PinglyMotionWindow::keepFeetStillFromMenu);
 
   ui->menuEdit->addAction(m_undoAction);
   ui->menuEdit->addAction(m_redoAction);
@@ -601,6 +603,9 @@ void PinglyMotionWindow::buildEditMenu()
   ui->menuEdit->addAction(ui->editCutAction);
   ui->menuEdit->addAction(ui->editCopyAction);
   ui->menuEdit->addAction(ui->editPasteAction);
+  // WP-12: the whole animation, so in a group of its own
+  ui->menuEdit->addSeparator();
+  ui->menuEdit->addAction(m_keepFeetStillAction);
   // Lock the first frame was in Options (gone): it stays as a choice, next to Set key's reasons
   ui->menuEdit->addSeparator();
   ui->menuEdit->addAction(ui->optionsProtectFirstFrameAction);
@@ -682,6 +687,10 @@ void PinglyMotionWindow::updateEditActions()
   grey(ui->editCutAction,copyWhy);
   grey(ui->editPasteAction,pasteWhy);
   if(m_pasteMirroredAction) grey(m_pasteMirroredAction,pasteWhy);
+  // Keep the feet still changes the whole animation: it needs one, and not playing
+  if(m_keepFeetStillAction)
+    grey(m_keepFeetStillAction,m_empty ? QCoreApplication::translate("MenuSpec",MenuSpec::openFirst)
+                                       : (playing ? QCoreApplication::translate("MenuSpec",MenuSpec::setKeyStopPlaying) : QString()));
   if(m_panels && m_panels->pasteMirrored) grey(m_panels->pasteMirrored,pasteWhy);
 }
 

@@ -320,6 +320,8 @@ class PinglyMotionWindow : public QMainWindow
     // UX phase 3b: the copied stretch, mirrored (Edit > Paste mirrored, Ctrl+Shift+V)
     void pasteMirroredFromMenu();
     void pasteClip(bool mirrored);
+    // WP-12: foot lock on the open animation (Edit > Keep the feet still, src/footlockopen.h)
+    void keepFeetStillFromMenu();
 
     void setJointLimits(bool on);
     void setLoop(bool on);
@@ -661,6 +663,7 @@ class PinglyMotionWindow : public QMainWindow
     void undoRestored(Animation* anim);
     QAction* m_setKeyAction = nullptr;
     QAction* m_pasteMirroredAction = nullptr;
+    QAction* m_keepFeetStillAction = nullptr;
     QAction* m_lightThemeAction = nullptr;
     QAction* m_expertModeAction = nullptr;
     // UX job U2: the view settings in the View menu (src/viewmenuspec.h). Body, Joint groups

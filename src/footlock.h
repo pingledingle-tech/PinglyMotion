@@ -35,6 +35,9 @@
  *
  * Suggested place in an import: after MotionCleanup::resample() and
  * smooth(), before inPlace() (a walk in place has feet that slide by design).
+ * The import window (src/importoptions.*) and the control command
+ * import_motion use it there; Edit > Keep the feet still runs it on the open
+ * animation (src/footlockopen.*).
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -77,6 +80,10 @@ namespace FootLock
   // the text of a limits file (bin/data/SL.lim: name, weight, then three
   // times axis, minimum, maximum); lines that do not fit are skipped
   LimitTable parseLimits(const QByteArray& text);
+
+  // the limits of the program (bin/data/SL.lim, Constants::limitsFilePath()),
+  // read once; empty when the file is missing or bigger than 1 MB
+  const LimitTable& programLimits();
 
   struct Options
   {
