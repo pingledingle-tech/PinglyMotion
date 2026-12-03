@@ -12,6 +12,13 @@
  * a reason, an accepted shape must be whole triangles of finite numbers inside the
  * box -0.5..0.5, with a usable size. The start files mesh_* are meshes.
  *
+ * And through the reader of meshes that bend with the skeleton (WP-10 A2:
+ * GltfImport::readRiggedMesh, then WornMesh::fromRigged with a few Second Life
+ * joint names): an accepted mesh must have four joints and weights per corner,
+ * every joint inside its list and weights that add up to 1; the converted mesh
+ * must have parts of at most 65535 corners, every index and joint inside its list.
+ * The start file mesh_rigged_sleeve.glb is examples/meshes/sleeve.glb.
+ *
  * Licensed under the GNU General Public License version 2 or later.
  */
 
@@ -22,6 +29,7 @@
 #include "animfile.h"
 #include "gltfimport.h"
 #include "meshfile.h"
+#include "wornmesh.h"
 #include "retarget.h"
 
 static void check(bool ok)
@@ -106,10 +114,69 @@ static void checkMesh(const QByteArray& bytes)
     check(std::isfinite(s.size[a]) && s.size[a] >= float(MeshFile::MIN_SIZE_METRES) * 0.999f && s.size[a] <= 2.1e6f);
 }
 
+static void checkRigged(const QByteArray& bytes)
+{
+  const GltfImport::RiggedResult r = GltfImport::readRiggedMesh(bytes);
+  if (!r.ok())
+  {
+    check(!r.error.isEmpty());
+    return;
+  }
+  check(r.error.isEmpty());
+  const GltfImport::RiggedMeshData& m = *r.mesh;
+  const size_t corners = m.positions.size() / 3;
+  check(m.positions.size() % 9 == 0 && corners > 0 && m.normals.size() == m.positions.size());
+  check(qint64(corners / 3) <= GltfImport::MAX_MESH_TRIANGLES);
+  check(m.joints.size() == corners * 4 && m.weights.size() == corners * 4);
+  check(m.jointBindPositions.size() == m.jointNodes.size() && !m.jointNodes.isEmpty());
+  check(m.nodeNames.size() == m.nodeParents.size());
+  for (int node : m.jointNodes) check(node >= 0 && node < m.nodeNames.size());
+  for (quint16 j : m.joints) check(j < m.jointNodes.size());
+  for (size_t c = 0; c < corners; c++)
+  {
+    float sum = 0.0f;
+    for (int k = 0; k < 4; k++)
+    {
+      const float w = m.weights[c * 4 + size_t(k)];
+      check(std::isfinite(w) && w >= 0.0f && w <= 1.0001f);
+      sum += w;
+    }
+    check(std::fabs(sum - 1.0f) < 1e-3f);
+  }
+
+  static const QHash<QString, QString> known = {
+    {"mpelvis", "mPelvis"}, {"hip", "mPelvis"}, {"mtorso", "mTorso"}, {"mchest", "mChest"},
+    {"mshoulderleft", "mShoulderLeft"}, {"melbowleft", "mElbowLeft"}, {"mwristleft", "mWristLeft"},
+    {"mshoulderright", "mShoulderRight"}, {"mhipleft", "mHipLeft"}, {"mhipright", "mHipRight"},
+    {"mcollarleft", "mCollarLeft"}, {"mcollarright", "mCollarRight"}};
+  const WornMesh::Result w = WornMesh::fromRigged(m, known);
+  if (!w.ok())
+  {
+    check(!w.error.isEmpty());
+    return;
+  }
+  check(w.quarterTurns >= 0 && w.quarterTurns <= 3);
+  int total = 0;
+  for (const PMMesh::Part& part : w.mesh->parts)
+  {
+    const int n = part.vertices.size();
+    check(n > 0 && n <= WornMesh::MAX_PART_VERTICES && n % 3 == 0);
+    check(part.normals.size() == n && part.indices.size() == n);
+    check(part.joints.size() == n * PMMesh::INFLUENCES && part.weights.size() == n * PMMesh::INFLUENCES);
+    for (quint16 i : part.indices) check(int(i) < n);
+    for (quint8 j : part.joints) check(int(j) < w.mesh->joints.size());
+    for (const QVector3D& v : part.vertices) check(std::isfinite(v.x()) && std::isfinite(v.y()) && std::isfinite(v.z()));
+    total += n;
+  }
+  check(size_t(total) == corners);
+  for (const QString& name : w.mesh->joints) check(known.values().contains(name));
+}
+
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
 {
   const QByteArray bytes(reinterpret_cast<const char*>(data), static_cast<qsizetype>(size));
   checkMesh(bytes);
+  checkRigged(bytes);
   const GltfImport::ReadResult r = GltfImport::read(bytes);
   if (!r.ok())
   {

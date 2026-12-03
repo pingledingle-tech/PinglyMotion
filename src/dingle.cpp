@@ -359,7 +359,7 @@ namespace
       const QString what=QObject::tr("Prop %1").arg(i+1);
       if(!list[i].isObject()) return fail(QObject::tr("%1 must be an object.").arg(what));
       const QJsonObject object=list[i].toObject();
-      known(object,{"name","type","position","scale","rotation","attachment","mesh"});
+      known(object,{"name","type","position","scale","rotation","attachment","mesh","worn"});
 
       PropRecord prop;
       if(object.contains("name") && !readString(object.value("name"),QObject::tr("The name of %1").arg(what),PropFile::MAX_NAME_BYTES,prop.name))
@@ -402,6 +402,12 @@ namespace
       if(object.contains("attachment") &&
          !wholeNumber(object.value("attachment"),0,PropFile::MAX_ATTACHMENT,QObject::tr("The attachment of %1").arg(what),prop.attachment))
         return false;
+      // WP-10 A2: a mesh prop that bends with the skeleton
+      if(object.contains("worn"))
+      {
+        if(!object.value("worn").isBool()) return fail(QObject::tr("\"worn\" of %1 must be true or false.").arg(what));
+        prop.worn=type==PropFile::MESH_TYPE && object.value("worn").toBool();
+      }
       props.append(prop);
     }
     return true;
@@ -979,7 +985,10 @@ QByteArray write(const Animation& anim,const QJsonObject& extensions,const QStri
         }
         out+="]";
       }
-      out+=", \"attachment\": "+QByteArray::number(std::clamp(prop.attachment,0,PropFile::MAX_ATTACHMENT))+"}";
+      out+=", \"attachment\": "+QByteArray::number(std::clamp(prop.attachment,0,PropFile::MAX_ATTACHMENT));
+      // WP-10 A2: only written when it is on, so files without worn meshes stay as before
+      if(mesh && prop.worn) out+=", \"worn\": true";
+      out+="}";
       out+=(i+1<count) ? ",\n" : "\n";
     }
     out+="  ],\n";

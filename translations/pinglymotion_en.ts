@@ -634,6 +634,14 @@ Green: live, the pose shows on your avatar</source>
         <source>Could not open %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The skeleton is not loaded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the mesh</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>BVH</name>
@@ -8962,6 +8970,109 @@ Mesh hands ignore it and follow the finger joints.</source>
         <source>You free yourself from the relay&apos;s menu.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>&quot;worn&quot; of %1 must be true or false.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file has no skeleton weights, so it cannot bend with the skeleton. In Blender, give the mesh an Armature modifier with the Second Life skeleton and export again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> has not one set of joints per corner.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> names a joint that the skin does not have.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> has no joint weights (JOINTS_0 and WEIGHTS_0).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>: the joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>: the weights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> has not one set of weights per corner.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No mesh in the file is bound to a skeleton, so nothing can bend with it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A mesh that is not bound to the skeleton was left out.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corners that follow more than four joints follow only the first four.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Some corners had no weight and follow their first joint.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mesh data is not complete.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The skeleton in this file does not use Second Life joint names (mPelvis, mTorso, mShoulderLeft ...). Rig the mesh in Blender to the Second Life skeleton (for example with Avastar or Bento Buddy) and export again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n joint(s) with names the program does not know follow the nearest known joint above them.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The mesh faced another way and was turned to face the front.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mesh was moved to fit the figure&apos;s pelvis.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The skeleton has too many joints.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mesh %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mesh has a corner that is not a number.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Some corners follow no known joint and follow the pelvis.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An .obj file has no skeleton weights. Export the mesh from Blender as .glb.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file does not exist.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is too big (more than %1 MB).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file cannot be opened: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RetargetDialog</name>
@@ -10767,6 +10878,18 @@ Error: %2</source>
     </message>
     <message>
         <source>Mesh file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bends with the skeleton</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Worn by the figure like rigged clothes in Second Life: it bends with the joints.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place, Turn and Size are not used while it bends with the skeleton.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

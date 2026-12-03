@@ -82,7 +82,8 @@ class LinksetData
 };
 
 // Step 9b-3: simulated state of the prims of an object. Nothing here is drawn; scripts read it back and every
-// change is recorded in the event log (type "prim"). A prim is a box with FACES faces.
+// change is recorded in the event log (type "prim"). A prim is a box with FACES faces; a mesh prim (WP-10 B2) has
+// faceCount faces, one per material of its mesh file, at most MAX_FACES.
 // Gap list 2, step 5: the media of one face (llSetPrimMediaParams and friends). Record only: nothing is ever fetched
 // or played. "present" is false until a script sets media on the face; llClearPrimMedia makes it false again.
 struct MediaState
@@ -115,6 +116,7 @@ struct FaceState
 struct PrimState
 {
   static constexpr int FACES = 6;
+  static constexpr int MAX_FACES = 8;   // the most faces (materials) a Second Life mesh can have
   QString name = "Object";          // a child prim's name; the root prim's is the object's name
   QString description;              // a child prim's description; the root's is the object's
   float position[3] = {0.0f, 0.0f, 0.0f};   // local to the root (for the root: the offset of an attachment)
@@ -129,7 +131,10 @@ struct PrimState
   float sitRotation[4] = {0.0f, 0.0f, 0.0f, 1.0f};
   int physics = 0, phantom = 0, tempOnRez = 0;
   int sitFlags = 2;                 // llSetLinkSitFlags: SIT_FLAG_ALLOW_UNSIT is on in a new prim (rezless measured 2); bit 1 comes from the sit target
-  FaceState faces[FACES];
+  // WP-10 B2: a mesh prim answers PRIM_TYPE with PRIM_TYPE_SCULPT and PRIM_SCULPT_TYPE_MESH; setting PRIM_TYPE on it does nothing
+  bool mesh = false;
+  int faceCount = FACES;            // the faces the prim has: 6 for a box, 1 to MAX_FACES for a mesh
+  FaceState faces[MAX_FACES];
 };
 
 class PrimStore

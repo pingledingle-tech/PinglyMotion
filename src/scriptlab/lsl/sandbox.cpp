@@ -430,6 +430,14 @@ QString Sandbox::add(const ObjectSpec& spec, const std::vector<ScriptEntry>& scr
     script.type = 10;
     o.inventory.add(script, s.key);   // a script with the name of a listed item is not added twice
   }
+  for (const ObjectSpec::Mesh& mesh : s.meshes)
+  {
+    if (mesh.link < 1 || mesh.link > s.prims || mesh.faces < 1 || mesh.faces > PrimState::MAX_FACES)
+      return QString("A mesh prim is in link 1 to %1 and has 1 to %2 faces.").arg(s.prims).arg(PrimState::MAX_FACES);
+    PrimState& p = o.prims.prim(mesh.link, s.prims);
+    p.mesh = true;
+    p.faceCount = mesh.faces;
+  }
   o.ownPrims = s.prims;
   o.firstSlot = int(m_slots.size());
   o.slotCount = int(scripts.size());

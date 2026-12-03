@@ -26,6 +26,8 @@
 #include <QVector>
 #include <QVector3D>
 
+class PMMesh;
+
 class AvatarSkin
 {
   public:
@@ -74,6 +76,15 @@ class AvatarSkin
 
     // reads skin_joints.txt and the body's mesh files from the data folder
     Result load(const QString& dataPath, Body body = RuthBody);
+    // WP-10 A2: a mesh that bends with the skeleton (rigged clothes or a body
+    // from a .glb file, src/wornmeshes.h) in place of a body. loadSkeleton()
+    // empties the skin and reads skin_joints.txt from the data folder;
+    // jointNameLookup() then maps lower case joint names (SL names and BVH
+    // names) to SL names; addMesh() adds the mesh's parts (joints by SL name).
+    // The male shape and skeleton are not used.
+    Result loadSkeleton(const QString& dataPath);
+    QHash<QString,QString> jointNameLookup() const;
+    Result addMesh(const PMMesh& mesh);
     Body body() const { return m_body; }
     bool isLoaded() const { return !m_parts.isEmpty(); }
 
@@ -144,6 +155,8 @@ class AvatarSkin
 
     QString loadJoints(const QString& fileName);   // error text, empty when it worked
     QString loadPmm(const QString& fileName);      // error text, empty when it worked
+    QString buildParts(const PMMesh& mesh, const QString& fileName);   // error text, empty when it worked
+    static int nextRevision();
     int useJoint(int skeletonJoint);
 
     QVector<SkinJoint> m_skeleton;          // whole skeleton, SL order

@@ -3308,6 +3308,9 @@ const M2T = {
   "PROPED-32": ["File: %1 (cannot be read; shown as a box)", "Selected joint panel", "The same line when the file cannot be read; the prop is drawn as a box"],
   "PROPED-33": ["Choose a mesh file", "Dialog", "Title of the file dialog and of the message about a mesh file"],
   "PROPED-34": ["%1 cannot be used as a mesh: %2", "4 What to do next", "Message and status line when a mesh file cannot be used; the program puts in the file's name and the reason"],
+  "PROPED-35": ["Bends with the skeleton", "Selected joint panel", "Switch under the file of a mesh prop whose file is bound to the Second Life skeleton (WP-10 A2): worn by the figure, bent with the joints"],
+  "PROPED-36": ["Worn by the figure like rigged clothes in Second Life: it bends with the joints.", "Selected joint panel", "Tooltip of Bends with the skeleton"],
+  "PROPED-37": ["Place, Turn and Size are not used while it bends with the skeleton.", "Selected joint panel", "Line under the switch while it is on; Place, Turn and Size are switched off"],
   "HELPV-03": ["Start here<br>How to lay out a folder<br>Words<br>Hints", "Help view", "The topics on the left"],
   "HELPV-04": ["Example: %1", "Help view", "A topic for each example; the program puts in its title"],
   "HELPV-07": ["Here", "Help view", "The small badge on the control Show me points at"],
@@ -3743,10 +3746,10 @@ function m2PropPanel() {
   if (!M2.on || !M2.propMode) return false;
   const b = $("#selBody"), p = m2Props().find(x => x.n === M2.propSel);
   if (!p) { b.innerHTML = `<div class="emptycard"><h3>${icon("shapes", "i20")}${T("PROPED-13")}</h3><p>${T("PROPED-19")}</p></div>`; fillIcons(b); return true; }
-  const num = (k, i, v, unit) => `<label class="axrow" style="grid-template-columns:20px 1fr 90px"><span class="ax ${"xyz"[i]}">${"XYZ"[i]}</span><span class="what">${k}</span><span class="numwrap"><input class="num" type="number" step="${unit === "°" ? 5 : 0.01}" value="${unit === "°" ? Math.round(v) : v.toFixed(2)}" data-m2num="${unit}:${i}" aria-label="${k}">${unit}</span></label>`;
+  const num = (k, i, v, unit) => `<label class="axrow" style="grid-template-columns:20px 1fr 90px"><span class="ax ${"xyz"[i]}">${"XYZ"[i]}</span><span class="what">${k}</span><span class="numwrap"><input class="num" type="number" step="${unit === "°" ? 5 : 0.01}" value="${unit === "°" ? Math.round(v) : v.toFixed(2)}" data-m2num="${unit}:${i}" aria-label="${k}"${p.worn ? " disabled" : ""}>${unit}</span></label>`;
   const shapes = ["box", "ring", "cone", "ball", "mesh"];
   b.innerHTML = `<div class="jhead"><div class="jname">${esc(p.n)}</div><div class="row tight"><span class="chip" style="--c:var(--area_other)"><span class="sw"></span>${T("PROPED-13")}</span></div></div>
-    <section><h3 class="sech" id="m2shL">${T("PROPED-23")}</h3><div class="m2seg" role="radiogroup" aria-labelledby="m2shL">${shapes.map((s, i) => `<button class="btn compact" role="radio" aria-checked="${p.shape === s}" data-m2shape="${s}"${s === "mesh" ? ` title="${T("PROPED-28")}"` : ""}>${icon("check").replace('class="i ', 'class="i tk ')}${i < 4 ? TL("PROPED-11")[i] : T("PROPED-29")}</button>`).join("")}</div>${p.shape === "mesh" ? `<div class="row tight" style="margin-top:4px"><span class="muted" style="flex:1">${T("PROPED-31", "stool.glb")}</span><button class="btn compact" title="${T("PROPED-28")}">${T("PROPED-30")}</button></div>` : ""}</section>
+    <section><h3 class="sech" id="m2shL">${T("PROPED-23")}</h3><div class="m2seg" role="radiogroup" aria-labelledby="m2shL">${shapes.map((s, i) => `<button class="btn compact" role="radio" aria-checked="${p.shape === s}" data-m2shape="${s}"${s === "mesh" ? ` title="${T("PROPED-28")}"` : ""}>${icon("check").replace('class="i ', 'class="i tk ')}${i < 4 ? TL("PROPED-11")[i] : T("PROPED-29")}</button>`).join("")}</div>${p.shape === "mesh" ? `<div class="row tight" style="margin-top:4px"><span class="muted" style="flex:1">${T("PROPED-31", p.rig ? "sleeve.glb" : "stool.glb")}</span><button class="btn compact" title="${T("PROPED-28")}">${T("PROPED-30")}</button></div>` : ""}${p.shape === "mesh" && p.rig ? `<div style="margin-top:4px"><button class="switch" role="switch" aria-checked="${!!p.worn}" data-m2worn="1" title="${T("PROPED-36")}"><span class="track"></span>${T("PROPED-35")}</button>${p.worn ? `<p class="muted" style="margin:4px 0 0">${T("PROPED-37")}</p>` : ""}</div>` : ""}</section>
     <section><h3 class="sech">${T("PROPED-14")}</h3><div class="axwrap">${["Left or right", "Up or down", "Forward or back"].map((k, i) => num(k, i, p.p[i], "m")).join("")}</div></section>
     <section><h3 class="sech">Turn</h3><div class="axwrap">${["Tilt forward or back", "Turn left or right", "Lean to the side"].map((k, i) => num(k, i, p.r[i], "°")).join("")}</div></section>
     <section><h3 class="sech">${T("PROPED-15")}</h3><div class="axwrap">${TL("PROPED-16").map((k, i) => num(k, i, p.s[i], "m")).join("")}</div></section>`;
@@ -3892,9 +3895,13 @@ document.addEventListener("click", e => {
   const sm = t.closest("[data-m2show]"); if (sm) { m2ShowMe(sm.dataset.m2show); return; }
   const mn = t.closest("[data-m2menu]"); if (mn) { const w = mn.dataset.m2menu; m2CloseMenu(); if (w !== "ignore") { m2Step("menu", w); feedback(w === "Lock all" ? "All 8 pieces are locked." : "All 8 pieces are free."); } renderAll(); $("#view").focus(); return; }
   const ed = t.closest("[data-m2edit]"); if (ed) { M2.editMode = ed.dataset.m2edit; m2Save(); renderScene(); m2RenderEdit(); updateHintbar(); const f = $(`[data-m2edit="${M2.editMode}"]`); if (f) f.focus(); return; }
+  // WP-10 A2: Bends with the skeleton on a mesh prop bound to the skeleton (Place, Turn and Size are then off)
+  const wn = t.closest("[data-m2worn]"); if (wn) { const p = m2Props().find(x => x.n === M2.propSel); if (p) { p.worn = !p.worn; m2Save(); renderAll(); } return; }
   const sh = t.closest("[data-m2shape]"); if (sh) { const p = m2Props().find(x => x.n === M2.propSel); if (p) { p.shape = sh.dataset.m2shape; if (p.shape === "ring" && !p.rad) p.rad = 0.08; m2Save(); renderAll(); } return; }
   const ad = t.closest("[data-m2add]"); if (ad) { M2.props = m2Props(); const k = ad.dataset.m2add, n = (k === "box" ? "Box " : k === "ring" ? "Ring " : k === "cone" ? "Cone " : k === "mesh" ? "stool " : "Ball ") + M2.props.filter(p => p.shape === k).length;
-    M2.props.push({ n, shape: k, p: [0.5, 1.0 + 0.1 * M2.props.length % 0.6, 0], s: [0.14, 0.14, 0.14], r: [0, 0, 0], rad: 0.08 }); M2.propSel = n; m2Save(); renderAll(); feedback(T("PROPED-26", n)); return; }
+    // WP-10 A2: every second mesh file in the mockup is a sleeve bound to the skeleton, worn at once
+    const rig = k === "mesh" && M2.props.filter(p => p.shape === "mesh").length % 2 === 1;
+    M2.props.push({ n: rig ? n.replace("stool", "sleeve") : n, shape: k, p: [0.5, 1.0 + 0.1 * M2.props.length % 0.6, 0], s: [0.14, 0.14, 0.14], r: [0, 0, 0], rad: 0.08, rig, worn: rig }); M2.propSel = M2.props[M2.props.length - 1].n; m2Save(); renderAll(); feedback(T("PROPED-26", M2.propSel)); return; }
   const dd = t.closest("[data-m2do]"); if (dd) { if (blocked(dd)) { say((dd.dataset.name || "") + ": " + dd.dataset.why, "reason"); return; } m2Do(dd.dataset.m2do, dd.dataset.page || dd.dataset.arg); return; }
   const ls = t.closest("[data-m2lesson]"); if (ls) { if (blocked(ls)) { say((ls.dataset.name || "") + ": " + ls.dataset.why, "reason"); return; } const k = ls.dataset.m2lesson; if (k === "stop" || k === "back") { helper.lesson = null; showCard(); } else startLesson(k); return; }
 });

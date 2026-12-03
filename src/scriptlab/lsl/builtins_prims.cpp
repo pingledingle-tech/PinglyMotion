@@ -54,8 +54,8 @@ Value Interpreter::callBuiltinPrims(Fn fn, const QString& name, std::vector<Valu
     case Fn::GetAlpha:
     case Fn::GetTexture:
     {
-      const std::vector<int> faces = facesOf(a[0].i);
       const PrimState& p = primOf(m_world, qMax(1, m_world.linkNumber()));
+      const std::vector<int> faces = facesOf(p, a[0].i);
       // face -1 (ALL_SIDES): the average over the faces, as the wiki says for llGetColor and llGetAlpha; a face the prim lacks gives the defaults
       if (fn == Fn::GetTexture) return Value::string(faces.empty() ? QString() : p.faces[faces.front()].texture);
       float sum[4] = {0.0f, 0.0f, 0.0f, 0.0f};
