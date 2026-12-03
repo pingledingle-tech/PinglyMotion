@@ -47,6 +47,8 @@ class Parser
 
     // the events the sandbox raises (others are accepted but never called)
     static bool eventIsRaised(const QString& name);
+    // FOR TESTS ONLY: makes an event that is raised look "never raised" again (see tests/lslhidenav.h)
+    static void hideRaisedEventForTest(const QString& name);
 };
 
 } // namespace lsl

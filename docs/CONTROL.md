@@ -100,7 +100,7 @@ Commands that only read still run:
 | `lsl_check`, `lsl_lint` | runs | check script text, change nothing |
 | `get_pose`, `describe_pose` | `503` | `frame` moves the current frame |
 | `screenshot` | `503` | draws the 3D view and may move the frame |
-| `set_pose`, `set_position`, `delete_key`, `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `set_figure`, `set_camera` | `503` | change the animation or the window |
+| `set_pose`, `set_position`, `delete_key`, `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `set_figure`, `set_camera`, `dance_preview` | `503` | change the animation or the window |
 | `new_animation`, `open_file`, `load_reference`, `import_motion`, `load_motion_script`, `save_file`, `export_anim` | `503` | replace, change or write the animation |
 | `rlv_command`, `rlv_reset`, `lsl_run`, `lsl_event`, `lab_watch`, `lab_unwatch`, `lab_replay`, `save_script` | `503` | change the Script Lab state or write a script |
 | any other name | `503` | only what is known to be safe runs |
@@ -122,7 +122,7 @@ Commands: `state`, `joints`, `get_pose`, `set_pose`, `set_position`, `delete_key
 `save_file`, `screenshot`, `set_figure`, `set_camera`, `describe_pose`, `describe_motion`, `describe_body`,
 `joint_positions`, `compare`, `avatar_profile`, `measure_clearance`, `check_balance`, `suggest_hover`,
 `motion_script`, `load_motion_script`, `check_animation`,
-`export_anim`, `find_reference`, `load_reference`, `import_motion`, `rlv_command`, `rlv_state`, `rlv_reset`, `lsl_check`, `lsl_lint`, `lsl_run`,
+`export_anim`, `dance_preview`, `find_reference`, `load_reference`, `import_motion`, `rlv_command`, `rlv_state`, `rlv_reset`, `lsl_check`, `lsl_lint`, `lsl_run`,
 `lab_watch`, `lab_unwatch`, `lab_result`, `lab_replay`, `save_script`. `screenshot` has options for several views, frames and labels (below).
 
 ### Files
@@ -271,7 +271,7 @@ RLV 3.4.3; it is never identical to Second Life.
   shared with LSL").
   `restrictions` is the number now held. A line that does not start with `@`, is too long, has too many commands or
   a bad object id fails as a whole and changes nothing.
-- `rlv_state` returns `mode` (`rlv` or `rlva`), `rlv_version` (`3.4.3`), `objects` (object id to its restrictions, such as `detach` or
+- `rlv_state` returns `mode` (`rlv` or `rlva`), `rlv_version` (`3.4.3` in RLVa mode, `2.9.35.0` in plain RLV mode, as Kokua), `objects` (object id to its restrictions, such as `detach` or
   `sendim:<uuid>`), `restrictions` (each with `object`, `behaviour` and `option`), `counts` (how many objects hold
   each restriction), `actions` (each with `id`, `label` and `allowed`), `blocked` (the ids of the blocked actions) and
   `behaviours` (the names known in this mode), `rlva_only` (the names that only RLVa has; unknown in plain RLV mode)
@@ -718,6 +718,7 @@ changes the animation. Parameters:
 | `ease_in` | 0.3 | slow start in seconds, 0 to 60 |
 | `ease_out` | 0.3 | slow finish in seconds, 0 to 60 |
 | `hand_pose` | `Relaxed` | one of the 14 names of the export dialog (any case): `Fingers spread`, `Relaxed`, `Pointing`, `Fist`, `Relaxed, left hand only`, `Pointing, left hand only`, `Fist, left hand only`, `Relaxed, right hand only`, `Pointing, right hand only`, `Fist, right hand only`, `Salute, right hand`, `Typing`, `Peace sign, right hand`, `Flat hand, right hand`. It only works on the classic hands of the Second Life body; mesh hands ignore it and follow the finger joints |
+| `layer` | false | true: a layer for on top of a dance (see `dance_preview`): only the joints that move away from frame 1 are written, the hip too only when it moves, so the dance keeps every other joint in Second Life; the priority is then 5 unless `priority` is given. The answer has `layer` |
 
 It runs `check_animation` first. On an error (longer than 60 s, nothing moves, the hip too far away)
 nothing is written: the answer has `ok: false`, the reasons in `error` and the whole check in `check`.
@@ -727,6 +728,26 @@ Otherwise the answer has `file`, `bytes`, `seconds`, the options used (`priority
 `joints_written`, `joints_left_out` (joints that never move; the writer leaves them out, as Second
 Life's own importer does) and `warnings` (the check's warnings, then the writer's, for example keys
 thinned out to stay under Second Life's 250 000 bytes).
+
+### dance_preview
+
+Layered animations (WP-11): `dance_preview` plays a dance (or any animation) under the open animation in
+the 3D view, as Second Life plays two animations together when the open one has the higher priority.
+Every joint the open animation moves away from frame 1 comes from it; every other joint, and the hip
+position when the open animation does not move it, comes from the dance. The dance plays along with the
+open animation's frames and starts again from its first played frame when it is shorter. It is the same
+as File > Preview on top of a dance... in the program.
+
+| Parameter | Meaning |
+|---|---|
+| `path` | the dance: a `.dingle`, `.bvh`, `.avm` or Second Life `.anim` file in the PinglyMotion folder |
+| `off` | `true` stops the preview |
+
+Give exactly one of the two. The dance is not opened, not in the timeline and never changed; the open
+animation is not changed either. The preview stops by itself when the open animation is closed or
+replaced. The answer has `dance` (the file name, or `null` when off), `layer_joints` (the joints the
+open animation moves, the ones it puts on top) and `hip_position` (true when it moves the hip position
+too). Then `screenshot` shows the result, and `export_anim` with `layer: true` writes the layer.
 
 ### screenshot with views, frames and labels
 
@@ -1057,7 +1078,7 @@ outside 0 to 5 changes nothing (as in Second Life, silently).
   `llSetLinkAlpha`, `llSetLinkColor`, `llSetLinkTexture`, `llSetPos`, `llSetRot`, `llSetStatus`, `llSetSitText`, and
   `llSetPrimitiveParams`, `llSetLinkPrimitiveParams`, `llSetLinkPrimitiveParamsFast` with the rules `PRIM_LINK_TARGET`, `PRIM_POSITION`, `PRIM_POS_LOCAL`,
   `PRIM_SIZE`, `PRIM_ROTATION`, `PRIM_ROT_LOCAL`, `PRIM_COLOR`, `PRIM_TEXTURE`, `PRIM_TEXT`, `PRIM_NAME`, `PRIM_DESC`, `PRIM_FULLBRIGHT`, `PRIM_GLOW`,
-  `PRIM_PHYSICS`, `PRIM_PHANTOM` and `PRIM_TEMP_ON_REZ`. Any other rule (for example `PRIM_TYPE`, `PRIM_FLEXIBLE`, `PRIM_POINT_LIGHT`) stops the script with
+  `PRIM_PHYSICS`, `PRIM_PHANTOM` and `PRIM_TEMP_ON_REZ` (and `PRIM_TYPE` on a mesh prim, which it skips; see "Mesh prims" below). Any other rule (for example `PRIM_TYPE` on a box, `PRIM_FLEXIBLE`, `PRIM_POINT_LIGHT`) stops the script with
   "... is not supported yet". A malformed rule (a wrong type or a missing value) is a `debug` line on the debug channel; the rules before it are kept and the rest of the list is skipped.
 - **Read:** `llGetColor`, `llGetAlpha` (for `ALL_SIDES` the average of the faces), `llGetTexture`, `llGetPos`, `llGetLocalPos`, `llGetRootPosition`, `llGetRot`,
   `llGetLocalRot`, `llGetRootRotation`, `llGetStatus`, and `llGetPrimitiveParams` / `llGetLinkPrimitiveParams` with `PRIM_NAME`, `PRIM_DESC`, `PRIM_POSITION`,
@@ -1203,7 +1224,33 @@ as before.
   sends no reply to a force command. A late or lost RLV reply is marked in the log line too: `(comes after 2.5 s)` or
   `(lost: the script never hears it)`.
 
+#### RLV restrictions stop the avatar's inputs, and the worn rule (3 December 2026)
+
+A restriction held in the sandbox now stops the matching input of the owner (the avatar who wears the RLV viewer):
+chat (`@sendchat`, `@sendchannel`, `@sendchannel_sec`, `@redirchat`, `@rediremote`, `@chatshout`, `@chatnormal`,
+`@chatwhisper`), `touch` (`@interact`, `@touchfar`, `@touchall`, `@touchthis`, `@touchworld`, `@touchhud`,
+`@touchattach`, `@touchattachself`, `@touchattachother`, with `@touchme` as an exception), `sit` (`@sit`, `@sittp`),
+`stand` (`@unsit`), `attach` (`@addattach`, `@detach:<point>`) and `detach` (`@detach`, `@detach:<point>`,
+`@remattach`). The input's log entry then has `blocked` (plain words: the command, the object key that holds it,
+and what did not happen) and nothing reaches a script; a changed chat line has `changed`, `sent_on` (the channels of
+`@redirchat`/`@rediremote`) or `sent_as` (the new volume). Inputs of other avatars are never stopped. In a world of
+several objects (`objects`), an object without `attached` is rezzed: its `=n`/`=add` and `=force` commands fail with
+`The object is not worn: ...` and its `rlv_command` entry has `"worn": false`; questions, `=y` and `@clear` still run.
+A world of one object counts it as worn. An object with another `owner` never reaches the viewer (an `rlv_command`
+entry with `error`). The rules, and what is left open: [SCRIPT_LAB.md](SCRIPT_LAB.md), "RLV restrictions that stop
+the avatar, and the worn rule".
+
 #### The built-in RLV relay (job 23)
+
+`lsl_run` takes `rlv_folders` (optional, Kokua findings of 3 December 2026): the #RLV shared folder, as
+`{"folders": [{"name": "PinglyTest", "items": [...], "folders": [...]}]}` (the root may have `items` too). An item is
+`{"name": "ting", "point": "right hand", "worn": false, "object": "<object name or key>"}`; `point` is an attachment
+point name or a number from 1 to 55 (default 1), `object` an object of the run (a name becomes its key). At most 256
+folders, 512 items, 16 levels, names of 1 to 63 characters without `/`, `,` or `|`. Without it the folder of the RLV
+state is emptied (kept with `keep_rlv`). `@getinv`, `@getinvworn`, `@findfolder(s)` and `@getpath(new)` answer from it
+and the folder force commands (`@attach`, `@attachall`, `@detach:<folder>`, `@detachall`, `@detachme`, `attachthis` ...)
+change what is worn ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Kokua findings in the sandbox"). With `objects`, the answer's
+`warnings` holds one entry with `code` `rlv-rezzed` for each rezzed object that sent RLV lines.
 
 `lsl_run` takes `relay` (optional): `true` puts a simulated RLV relay on the owner, `false` or no option puts none
 (as before). `{"mode": "auto"}` is the same as `true`; `{"mode": "deny"}` refuses every object; `{"mode": "ask",
@@ -1441,7 +1488,7 @@ sandbox chooses, and [SCRIPT_LAB.md](SCRIPT_LAB.md) lists those doubts.
   position, rotation (the root's), velocity and omega zero, owner, group (the sandbox group), creator and rezzer (the
   owner), running and total script counts, script memory 65536 per running script, script and character time 0.0,
   prim equivalence and prim count the prims, server, streaming and physics cost 1.0 per prim (canned), root (its own
-  key), attachment point, pathfinding type `OPT_LEGACY_LINKSET` (`OPT_OTHER` when worn), physics and phantom (from
+  key), attachment point, pathfinding type `OPT_LEGACY_LINKSET` (`OPT_OTHER` when worn, `OPT_CHARACTER` after `llCreateCharacter`), physics and phantom (from
   `llSetStatus`; 0 when worn), temp on rez, render weight 0, hover height 0.0, body shape -1.0, last owner `NULL_KEY`,
   click action 0, inventory count (the scripts too), group tag `""`, temp attached 0, attached slots 0, creation and
   rez time the start of the run (`2026-01-01T00:00:00.000000Z` unless `region` gives another `unix_start`), select count 0, sit count, animated count 0, animated slots 0, account level
@@ -1608,6 +1655,7 @@ Canned-answer and small state functions; nothing changes on screen. Where the Se
 - **Sides:** `llGetNumberOfSides()` is 6 and `llGetLinkNumberOfSides(link)` is 6 for a link number the object has (0 and 1 for a single prim) and for `LINK_THIS`, else 0: every simulated prim is a box.
 - **Other objects:** `llGetObjectPrimCount(id)` is the prim count of the object with that key (avatars sitting on it are not counted), 0 for an avatar or an unknown key. `llGetObjectMass(id)` is the object's mass, worked out as `llGetMass` does (the two agree for the own object), 50.0 for an avatar (canned: the sandbox has no avatar body) and 0.0 for an unknown key. `llGetBoundingBox(id)` is `[min, max]`: the smallest box along the region's axes round all prims (each a box turned by its rotation; a child's place and rotation are turned by the root's), relative to the root prim's position; for an avatar the sandbox's avatar box (0.45 by 0.6 by the height) round the avatar's position; `[]` for an unknown key.
 - **`llTarget(position, range)`** gives a handle: 1 for the first, then 2, 3 and so on (the wiki does not say where handles start); every script has its own targets and handles, and a script reset clears them. At most 64 targets are kept per script (the oldest goes). **`llTargetRemove(handle)`** removes it (an unknown handle does nothing). A target stays until it is removed, as in Second Life.
+- **Pathfinding characters and `path_update` (WP-08, last 15 functions):** after `llCreateCharacter` the object is a simulated pathfinding character, and the `step` input moves it with the character model instead of gravity: in a straight line at `min(CHARACTER_DESIRED_SPEED, CHARACTER_MAX_SPEED)` metres a second (6 and 20 by default), for `llNavigateTo`, `llPatrolPoints`, `llWanderWithin`, `llPursue`, `llEvade` and `llFleeFrom`, on flat ground with no obstacles and no navmesh. The `step` entry then also has `character` (the mode) and, when events were raised, `path_update` (the type numbers); every script of the object gets `path_update(type, [])` after the entry is logged, and `llGetVel` answers the character's speed. Nothing moves without a `step`. A pathfinding call writes a `pathfinding` entry (`function`, `note`), the three god-mode functions a `god_mode` entry (they do nothing: the owner has no god bit), a bad option list a `debug` line. Everything here is simulated and the guesses are listed in [LSL_GAP_FUNCTIONS.md](LSL_GAP_FUNCTIONS.md), groups 5 and 6. Tests: `tests/tst_lslpathfinding.cpp`.
 - **`at_target` and `not_at_target` from targets:** the `step` input is the only thing that moves an object in the sandbox, so after each `step` of an object (not a worn one) every script's targets are checked against the new position: each target within `range` metres queues `at_target(handle, targetpos, ourpos)`, and when the script has targets but none is reached `not_at_target()` is queued once. `llSetPos` and the other ways a position changes raise nothing. The manual `at_target` and `not_at_target` inputs work as before.
 - **Region:** `llGetRegionTimeDilation()` is 1.0, `llGetRegionFPS()` is 45.0, `llGetSimulatorHostname()` is `sim-sandbox.invalid` (a name that never resolves), and `llGetRegionAgentCount()` is the number of agents in the world, as `llGetAgentList(AGENT_LIST_REGION)` lists them: the owner plus every other avatar of the `avatars` option (an avatar given with the owner's key is the owner). The canned values are fields of `RegionSettings` (C++ only; no `lsl_run` option sets them yet).
 - Not done: enforcing the memory limit, a physics-based mass for avatars, the forced delays.
@@ -1726,6 +1774,14 @@ to choose:
   each 0.001 to 64; default `[0.5, 0.5, 0.5]`; one size for the whole object), `start_parameter` (a whole number, default 0), and (step 9b-4) `inventory`.
   For a single script (`source`) the same three options go at the top of the request; with `objects`, inside each object (at the top they are refused).
   `llGetNumberOfPrims` answers the object's `prims`.
+- Mesh prims (WP-10 B2): `meshes` in an object of `objects` names the prims that are meshes, `[{"link": 2, "faces": 3}]` (link 1 to
+  `prims`, faces 1 to 8: one per material of the mesh, as Second Life makes them; each link once). Such a prim answers
+  `llGetPrimitiveParams([PRIM_TYPE])` with `[PRIM_TYPE_SCULPT, NULL_KEY, PRIM_SCULPT_TYPE_MESH]` (7, the map, 5; Second Life gives the
+  mesh asset's key only to an owner with full permissions, and the sandbox has no asset), `llGetNumberOfSides` and
+  `llGetLinkNumberOfSides` answer its faces, a face number from its faces up reaches nothing, and `PRIM_TYPE` in
+  `llSetPrimitiveParams` is skipped without a word (the wiki: it fails silently on a mesh), with a `prim` entry `type_ignored`;
+  the rules after it still apply. On a box prim `PRIM_TYPE` still stops the script. Script Lab folders send `meshes` by themselves
+  for every prim with a mesh file (`docs/SCRIPT_LAB.md`, "Mesh shape").
 
 What runs: the types `integer`, `float`, `string`, `key`, `vector`, `rotation` and `list`; global variables
 and functions; states with `state_entry` and `state_exit`; `if`, `while`, `do`, `for`, `jump`, `return`;
@@ -1790,7 +1846,7 @@ in `open_dialog` and at the end of `error`.
 - `lab_watch {path, seconds, inputs, keep_rlv}` watches the folder `path` (the whole path; a relative path,
   a file, a missing folder or a network folder is refused). Watching another folder stops the one before.
   `seconds`, `inputs` and `keep_rlv` are given to every run, as in `lsl_run`, and are checked the same way; so are
-  `avatars`, `transfers`, `order`, `seed`, `permissions`, `replies` (Anafin HUD test) and `relay` (job 23), also with `linkset: true`:
+  `avatars`, `transfers`, `order`, `seed`, `permissions`, `replies` (Anafin HUD test), `relay` (job 23) and `rlv_folders` (Kokua findings), also with `linkset: true`:
   `llOwnerSay("@...")` goes to the sandbox's RLV state (the one `rlv_state` and the panel show), which is
   emptied before each run unless `keep_rlv` is `true`. The
   newest script in the folder is run once at once. The answer has `folder` (the path without links),

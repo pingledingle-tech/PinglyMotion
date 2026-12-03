@@ -308,7 +308,10 @@ class PinglyMotionWindow : public QMainWindow
     // the mesh of one of the four shapes (a box for anything else)
     QSharedPointer<Mesh> meshOfShape(int propType) const;
     // gives a prop a shape (a mesh prop with its file); a mesh file that cannot be read shows a box
-    void applyPropShape(unsigned int propId,int propType,const QString& meshFile);
+    void applyPropShape(unsigned int propId,int propType,const QString& meshFile,bool worn=false);
+    // WP-10 A2: whether a mesh file can bend with the skeleton, and a prop worn or not (an Undo step's work)
+    bool meshCanBend(const QString& meshFile) const;
+    void applyPropWorn(unsigned int propId,bool worn);
     // tells the user that a mesh file cannot be used (a message box, or only m_lastOpenError when quiet)
     void showMeshError(const QString& fileName,const QString& error);
     void fileSaveProps();
@@ -479,6 +482,23 @@ class PinglyMotionWindow : public QMainWindow
     QHash<const Animation*,int> m_figurePlace;
     int m_announcedFigure=-1;
     void setupFigures();
+    // Layered animations (WP-11, src/pinglymotionwindowlayer.cpp): File > Preview on top of a
+    // dance... and Stop the dance preview. The dance is read into an animation of its own that
+    // is not in the scene and not in the timeline; the 3D view draws the active animation on
+    // top of it (AnimationView::setDanceBase). It stops when that animation goes away.
+    void setupDancePreview();
+    void previewOnDance();
+    // puts the dance in file under the active animation; empty when it worked, else why not
+    QString startDancePreview(const QString& file);
+    // takes the dance away; with say the status line says so
+    void stopDancePreview(bool say);
+    // the two menu items: greyed with the reason when they cannot be used now (charter P6)
+    void updateDanceActions();
+    QAction* m_dancePreviewAction=nullptr;
+    QAction* m_danceStopAction=nullptr;
+    Animation* m_dance=nullptr;
+    QString m_danceName;
+    QMetaObject::Connection m_danceLayerGone;
     void refreshJointPanel();
     // why the sliders cannot be used now ("Stop playing first."), or empty
     QString jointBlockedReason() const;

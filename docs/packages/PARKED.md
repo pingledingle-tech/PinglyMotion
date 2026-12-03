@@ -9,7 +9,7 @@ Not started and not in a work package. Do not start anything here unless the pro
 - Project homepage text polish, issue #147 (carried over)
 - Separate RLV tools repository, issue #294 (carried over)
 - Bento face joints support (owner, 23 Nov 2026, confirmed 28 Nov 2026)
-- `relay` line in `.rlvtest` + `llRegionSayTo` between prims in sandbox (carried over)
+- `llRegionSayTo` between prims in sandbox (carried over; the `relay` line in `.rlvtest` was built on 3 Dec 2026, WP-08 task 11)
 - Video-to-animation, issue #17 (owner, 28 Nov 2026)
 - Shared pose library from users, issue #20 (owner, 28 Nov 2026). The "Teach the AI" form itself is done: `.github/ISSUE_TEMPLATE/teach_the_ai.yml`
 - "Connect another AI", issue #414 (carried over)
@@ -23,7 +23,6 @@ Also moved out on 28 Nov 2026: reference library expansion, issue #19 (now WP-02
 
 Set aside, not started, no owner decision yet ("carried over" from [IDEAS.md](../IDEAS.md) on 3 Dec 2026, ordered by how much a person who makes animations or objects for Second Life gains). The order is a suggestion, not a delivery commitment; the project owner decides.
 
-1. **Layered animations** (small motion on top of a dance, for example only the hips). Gain: you add a head turn, a hand wave or a hip sway to a dance you already have, instead of making the whole dance again. Second Life already blends animations per joint by priority.
 4. **Two figures anchored together** (a hand locked to the other figure, solved by IK). Gain: couple, hug and dance poses fit even when the two bodies have different shapes. Large job.
 5. **LSL templates for furniture and poseballs.** Gain: an exported animation becomes a working sit or pose object without writing the script; the Script Lab and `pinglyscript` can check the template.
 6. **Joints on and off** (choose per joint whether the pose or the running animation controls it). Gain: while previewing in Aurora you work on one arm and leave the rest of the animation alone.

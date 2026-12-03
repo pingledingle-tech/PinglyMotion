@@ -63,6 +63,12 @@ class Prop : public QStandardItem
     // when the file cannot be read, so saving keeps it; the prop then shows a box.
     const QString& meshFile() const { return m_meshFile; }
     void setMeshFile(const QString& file) { m_meshFile = file; }
+    // WP-10 A2: a MeshShape prop whose file is bound to the Second Life skeleton can be worn: the
+    // view then draws it bent with the figure (src/wornmeshes.h), and its place, turn, size and
+    // joint are not used while it is worn (as with rigged mesh in Second Life). It stays set when
+    // the file cannot bend; the prop then shows standing still.
+    bool worn() const { return m_worn; }
+    void setWorn(bool worn) { m_worn = worn; }
 
     unsigned int id() const;
     const QString& name() const;
@@ -103,6 +109,8 @@ class Prop : public QStandardItem
     // the colour and alpha the prop is drawn with in the Normal state
     QColor drawColour() const;
     float drawAlpha() const;
+    // the colour draw() uses for a state (and the blink colour, when valid)
+    QColor stateColour(State state, const QColor& flash = QColor()) const;
 
     void attach(unsigned int where);
 
@@ -118,6 +126,7 @@ class Prop : public QStandardItem
 
     unsigned int m_attachmentPoint;
     QString m_meshFile;
+    bool m_worn = false;
 
     MeshModel m_meshModel;
 

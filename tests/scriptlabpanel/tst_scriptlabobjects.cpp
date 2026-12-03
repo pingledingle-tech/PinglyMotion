@@ -113,7 +113,7 @@ void TestScriptLabObjects::runShowsObjectsAndDialog()
 
   QJsonObject run{{"command", "lsl_run"}, {"seconds", 2},
                   {"objects", QJsonArray{QJsonObject{{"name", "hud"}, {"source", Hud}, {"attached", 35}},
-                                         QJsonObject{{"name", "cuffs"}, {"source", Cuffs}, {"position", QJsonArray{130.5, 128, 21}}}}},
+                                         QJsonObject{{"name", "cuffs"}, {"source", Cuffs}, {"attached", 5}}}},
                   {"inputs", QJsonArray{QJsonObject{{"at", 1}, {"type", "touch"}, {"object", "hud"}},
                                         QJsonObject{{"at", 1.5}, {"type", "dialog"}, {"object", "hud"}, {"button", "Lock"}}}}};
   const QJsonObject answer = api.execute(run);
@@ -122,7 +122,7 @@ void TestScriptLabObjects::runShowsObjectsAndDialog()
   ScriptLabObjectsView* view = panel.objectsView();
   QVERIFY(!view->isHidden());
   QCOMPARE(rows(*view), QStringList({"hud|Worn (point 35)|Running|None",
-                                     "cuffs|<130.5, 128, 21>|Running|detach"}));
+                                     "cuffs|Worn (point 5)|Running|detach"}));
   QCOMPARE(view->dialogText()->text(), QString("From hud: Lock the cuffs?\nButtons: Lock, Unlock (channel -7001)"));
   // the restriction is in the panel's restriction list too, held by the cuffs' key
   QCOMPARE(panel.restrictionList()->topLevelItemCount(), 1);

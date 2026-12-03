@@ -483,6 +483,88 @@ Hand animations from a body or a HUD win when their number is higher.</source>
     </message>
 </context>
 <context>
+    <name>AnimLayer</name>
+    <message>
+        <source>Preview on top of a dance...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop the dance preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows your animation alone again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No dance is playing under your animation. Use Preview on top of a dance first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the dance to play under your animation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Animations (*.dingle *.bvh *.avm *.anim)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playing on top of %1. Your animation moves: %2. The dance moves the rest.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playing on top of %1. Your animation moves no joint yet, so you see only the dance. Set keys on the joints you want to change.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The dance preview is off. Your animation plays alone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The dance could not be read.
+%1
+Pick another file, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only the joints this animation moves (a layer)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Writes %1: %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This animation moves no joint yet, so there is nothing to write.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plays your animation on top of another one, as in Second Life. The joints you move come from it, the rest from the dance.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For a small motion on top of a dance. The file holds only the joints you changed.
+The dance keeps every other joint. Give it a higher priority than the dance.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Priority %1 beats most dances, which use 3 or 4.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Priority %1 may lose to the dance. Most dances use 3 or 4. Choose 5 or 6.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AnimationView</name>
     <message>
         <source>OpenGL 3.3 needed</source>
@@ -572,6 +654,14 @@ Green: live, the pose shows on your avatar</source>
     <name>AvatarSkin</name>
     <message>
         <source>Could not open %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The skeleton is not loaded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the mesh</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5500,6 +5590,22 @@ Pick a smaller file, then try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>This file is too big for an animation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The skeleton of the program could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file has no animation in it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hip position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Asking Aurora for the pose...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8470,10 +8576,6 @@ Try a BVH file for a person with arms and legs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Line %1: unknown word &quot;%2&quot;. Use touch, menu, send, say, expect, object, wait or skip.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>You say &quot;%1&quot; on channel %2.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8876,6 +8978,137 @@ Mesh hands ignore it and follow the finger joints.</source>
     </message>
     <message>
         <source>No mesh file was given.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: &quot;relay %2&quot; needs a &quot;relay auto&quot;, &quot;relay ask&quot; or &quot;relay deny&quot; line before it and nothing after it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: use &quot;relay auto&quot;, &quot;relay deny&quot;, &quot;relay ask accept decline ...&quot;, &quot;relay release&quot; or &quot;relay ping&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: the recipe already has a relay line; only one is allowed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: the relay line comes before the first step.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: unknown word &quot;%2&quot;. Use touch, menu, send, say, expect, object, wait, skip or relay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The relay checks that its objects are still there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You free yourself from the relay&apos;s menu.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;worn&quot; of %1 must be true or false.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file has no skeleton weights, so it cannot bend with the skeleton. In Blender, give the mesh an Armature modifier with the Second Life skeleton and export again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> has not one set of joints per corner.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> names a joint that the skin does not have.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> has no joint weights (JOINTS_0 and WEIGHTS_0).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>: the joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>: the weights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> has not one set of weights per corner.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No mesh in the file is bound to a skeleton, so nothing can bend with it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A mesh that is not bound to the skeleton was left out.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corners that follow more than four joints follow only the first four.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Some corners had no weight and follow their first joint.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mesh data is not complete.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The skeleton in this file does not use Second Life joint names (mPelvis, mTorso, mShoulderLeft ...). Rig the mesh in Blender to the Second Life skeleton (for example with Avastar or Bento Buddy) and export again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n joint(s) with names the program does not know follow the nearest known joint above them.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The mesh faced another way and was turned to face the front.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mesh was moved to fit the figure&apos;s pelvis.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The skeleton has too many joints.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mesh %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mesh has a corner that is not a number.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Some corners follow no known joint and follow the pelvis.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An .obj file has no skeleton weights. Export the mesh from Blender as .glb.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file does not exist.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is too big (more than %1 MB).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file cannot be opened: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10683,6 +10916,18 @@ Error: %2</source>
     </message>
     <message>
         <source>Mesh file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bends with the skeleton</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Worn by the figure like rigged clothes in Second Life: it bends with the joints.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place, Turn and Size are not used while it bends with the skeleton.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

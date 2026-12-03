@@ -7,7 +7,9 @@
  * PROPED-13 and PROPED-19); with a prop picked its name, the Shape choice
  * (Box, Ring, Cone, Ball, PROPED-23 and PROPED-11, and Mesh, PROPED-29: the
  * shape of a mesh file, WP-10 A1; a mesh prop also shows its file and
- * Choose file, PROPED-30 and PROPED-31), and number fields for
+ * Choose file, PROPED-30 and PROPED-31, and, when the file is bound to the
+ * Second Life skeleton, the switch Bends with the skeleton, PROPED-35 to
+ * PROPED-37, WP-10 A2), and number fields for
  * Place (metres), Turn (degrees) and Size (Width, Height, Depth in metres;
  * PROPED-14 to PROPED-16), each row with its axis badge (X red, Y green,
  * Z blue, the letter always shown).
@@ -29,6 +31,7 @@
 #include "propedit.h"
 
 class QButtonGroup;
+class QCheckBox;
 class QDoubleSpinBox;
 class QGridLayout;
 class QLabel;
@@ -59,6 +62,10 @@ namespace SelectedPropSpec
   constexpr const char* chooseMeshTip=QT_TRANSLATE_NOOP("SelectedPropPanel","Pick a .glb, .gltf or .obj file, for example from Blender.");  // PROPED-28
   constexpr const char* chooseMeshTitle=QT_TRANSLATE_NOOP("SelectedPropPanel","Choose a mesh file");        // PROPED-33
   constexpr const char* meshRefused=QT_TRANSLATE_NOOP("SelectedPropPanel","%1 cannot be used as a mesh: %2");  // PROPED-34
+  // WP-10 A2: a mesh prop whose file is bound to the Second Life skeleton can be worn
+  constexpr const char* wornSwitch=QT_TRANSLATE_NOOP("SelectedPropPanel","Bends with the skeleton");        // PROPED-35
+  constexpr const char* wornTip=QT_TRANSLATE_NOOP("SelectedPropPanel","Worn by the figure like rigged clothes in Second Life: it bends with the joints.");  // PROPED-36
+  constexpr const char* wornNote=QT_TRANSLATE_NOOP("SelectedPropPanel","Place, Turn and Size are not used while it bends with the skeleton.");  // PROPED-37
   constexpr const char* propAdded=QT_TRANSLATE_NOOP("SelectedPropPanel","%1 added.");                       // PROPED-26
   // the button next to the four shape buttons of the Props tab that adds a mesh prop
   constexpr const char* newMeshProp=QT_TRANSLATE_NOOP("SelectedPropPanel","Mesh file");                       // PROPED-27
@@ -106,6 +113,11 @@ class SelectedPropPanel : public QWidget
     void setMeshFile(const QString& shownName,bool missing);
     QString meshFileText() const;
     QPushButton* chooseMeshButton() const { return m_chooseMesh; }
+    // WP-10 A2: Bends with the skeleton, shown for a mesh prop whose file can bend (available);
+    // while worn, Place, Turn and Size are switched off with a line that says why (no wornChosen)
+    void setWorn(bool available,bool worn);
+    QCheckBox* wornSwitchBox() const { return m_worn; }
+    bool wornShown() const;
 
     QDoubleSpinBox* placeField(int axis) const { return m_place[axis]; }
     QDoubleSpinBox* turnField(int axis) const { return m_turn[axis]; }
@@ -123,6 +135,8 @@ class SelectedPropPanel : public QWidget
     // the user asked for a mesh file: the Mesh shape or Choose file (the window asks for the file;
     // the shape stays as it is until a file was chosen and read)
     void meshFileWanted();
+    // the user switched Bends with the skeleton (WP-10 A2)
+    void wornChosen(bool worn);
 
   protected:
     void changeEvent(QEvent* event) override;
@@ -145,6 +159,10 @@ class SelectedPropPanel : public QWidget
     QWidget* m_meshRow=nullptr;
     QLabel* m_meshFile=nullptr;
     QPushButton* m_chooseMesh=nullptr;
+    QCheckBox* m_worn=nullptr;
+    QLabel* m_wornNote=nullptr;
+    QList<QWidget*> m_placeBoxes;   // the Place, Turn and Size headings and fields
+    bool m_wornAvailable=false;
     QButtonGroup* m_shapeGroup=nullptr;
     QDoubleSpinBox* m_place[3]={nullptr,nullptr,nullptr};
     QDoubleSpinBox* m_turn[3]={nullptr,nullptr,nullptr};

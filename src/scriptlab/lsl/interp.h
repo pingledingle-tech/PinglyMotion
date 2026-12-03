@@ -188,6 +188,8 @@ class Interpreter
     void atTargetEvent(int tnum, const float targetpos[3], const float ourpos[3]);
     // queues not_at_target()
     void notAtTargetEvent();
+    // WP-08: queues path_update(type, []) for a pathfinding character (the Sandbox calls it after its "step" moved the character)
+    void pathUpdateEvent(int type);
     // third gap list run, step 2: the object is at ourpos now (the Sandbox calls this after its motion model moved it). For
     // every target of llTarget within its range at_target(handle, targetpos, ourpos) is queued; with targets but none reached
     // not_at_target() is queued once. A target stays until llTargetRemove (Second Life too); no target: nothing happens.

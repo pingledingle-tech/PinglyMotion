@@ -14,6 +14,8 @@
 #include <QJsonArray>
 #include <QTest>
 
+#include "lslhidenav.h"
+
 #include "scriptlab/lsl/builtins.h"
 #include "scriptlab/lsl/control.h"
 
@@ -79,8 +81,8 @@ void LslNewFunctionsTest::allLiveFunctionsAreKnown()
     QVERIFY2(f != nullptr, name);
     QVERIFY2(f->supported, name);
   }
-  // known, still not run (pathfinding): the checker accepts them
-  for (const char* name : {"llNavigateTo", "llWanderWithin"})
+  // known, shown as not run in this file by lslhidenav.h (it runs since WP-08): the checker accepts it
+  for (const char* name : {"llNavigateTo"})
   {
     const BuiltinFunction* f = Builtins::function(name);
     QVERIFY2(f != nullptr, name);

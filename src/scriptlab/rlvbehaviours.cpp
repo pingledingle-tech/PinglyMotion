@@ -18,16 +18,35 @@
 
 namespace Rlv
 {
-  QString versionText(bool legacy)
+  const char* const KOKUA_VIEWER_VERSION = "26.4.0";
+
+  QString versionText(bool legacy, Mode mode)
   {
-    return QString("%1 viewer v%2.%3.%4 (PinglyMotion Script Lab)")
-        .arg(legacy ? QStringLiteral("RestrainedLife") : QStringLiteral("RestrainedLove"))
-        .arg(VERSION_MAJOR).arg(VERSION_MINOR).arg(VERSION_PATCH);
+    const QString name = legacy ? QStringLiteral("RestrainedLife") : QStringLiteral("RestrainedLove");
+    if (mode == Mode::Rlv)
+      // Kokua writes each part with two digits after the first: v2.09.35.00
+      return QString("%1 viewer v%2.%3.%4.%5 (%6)")
+          .arg(name)
+          .arg(KOKUA_RLV_MAJOR)
+          .arg(KOKUA_RLV_MINOR, 2, 10, QLatin1Char('0'))
+          .arg(KOKUA_RLV_PATCH, 2, 10, QLatin1Char('0'))
+          .arg(KOKUA_RLV_BUILD, 2, 10, QLatin1Char('0'))
+          .arg(QLatin1String(KOKUA_VIEWER_VERSION));
+    return QString("%1 viewer v%2.%3.%4 (PinglyMotion Script Lab)").arg(name).arg(VERSION_MAJOR).arg(VERSION_MINOR).arg(VERSION_PATCH);
   }
 
-  QString versionNumber()
+  QString versionNumber(Mode mode)
   {
+    if (mode == Mode::Rlv)
+      return QString::number(KOKUA_RLV_MAJOR * 1000000 + KOKUA_RLV_MINOR * 10000 + KOKUA_RLV_PATCH * 100 + KOKUA_RLV_BUILD);
     return QString::number(VERSION_MAJOR * 1000000 + VERSION_MINOR * 10000 + VERSION_PATCH * 100);
+  }
+
+  QString versionDotted(Mode mode)
+  {
+    if (mode == Mode::Rlv)
+      return QString("%1.%2.%3.%4").arg(KOKUA_RLV_MAJOR).arg(KOKUA_RLV_MINOR).arg(KOKUA_RLV_PATCH).arg(KOKUA_RLV_BUILD);
+    return QString("%1.%2.%3").arg(VERSION_MAJOR).arg(VERSION_MINOR).arg(VERSION_PATCH);
   }
 
   const QVector<Action>& actions()
@@ -253,11 +272,11 @@ namespace Rlv
       {"getgroup", AllowReply, OptionUse::None, {}, {}, "Answers the name of the active group; the sandbox answers none", Dialect::Rlv, Group::Reply},
       {"getoutfit", AllowReply, OptionUse::Optional, {}, {}, "Answers 0 or 1 for each clothing layer worn (option: one layer name for a single digit); the sandbox wears nothing and answers zeros", Dialect::Rlv, Group::Reply},
       {"getattach", AllowReply, OptionUse::Optional, {}, {}, "Answers 0 or 1 for each attachment point (option: one point name for a single digit); the sandbox wears nothing and answers zeros", Dialect::Rlv, Group::Reply},
-      {"getinv", AllowReply, OptionUse::Optional, {}, {}, "Answers the sub-folders of a shared folder (option: folder path); the sandbox has no inventory and answers empty", Dialect::Rlv, Group::Reply},
-      {"getinvworn", AllowReply, OptionUse::Optional, {}, {}, "Answers what is worn from a shared folder (option: folder path); the sandbox has no inventory and answers empty", Dialect::Rlv, Group::Reply},
-      {"findfolder", AllowReply, OptionUse::Optional, {}, {}, "Answers the path of the first shared folder whose name contains the option; the sandbox has no inventory and answers empty", Dialect::Rlv, Group::Reply},
-      {"getpath", AllowReply, OptionUse::Optional, {}, {}, "Answers the folder path of the object or of an attachment point (option: point or layer); the sandbox has no inventory and answers empty", Dialect::Rlv, Group::Reply},
-      {"getpathnew", AllowReply, OptionUse::Optional, {}, {}, "Answers the folder paths of the object, an attachment point or a layer (option); the sandbox has no inventory and answers empty", Dialect::Rlv, Group::Reply},
+      {"getinv", AllowReply, OptionUse::Optional, {}, {}, "Answers the sub-folders of a shared folder, separated by commas (option: folder path); the sandbox answers from the #RLV folder of the run (rlv_folders), empty without one", Dialect::Rlv, Group::Reply},
+      {"getinvworn", AllowReply, OptionUse::Optional, {}, {}, "Answers what is worn from a shared folder and each sub-folder as |<two digits> (option: folder path); the sandbox answers from the #RLV folder of the run (rlv_folders)", Dialect::Rlv, Group::Reply},
+      {"findfolder", AllowReply, OptionUse::Optional, {}, {}, "Answers the path (without #RLV/) of the first shared folder whose name contains the option; the sandbox answers from the #RLV folder of the run (rlv_folders)", Dialect::Rlv, Group::Reply},
+      {"getpath", AllowReply, OptionUse::Optional, {}, {}, "Answers the folder path of the object or of an attachment point (option: point or layer); the sandbox answers from the #RLV folder of the run, empty when the object is not in it", Dialect::Rlv, Group::Reply},
+      {"getpathnew", AllowReply, OptionUse::Optional, {}, {}, "Answers the folder paths of the object, an attachment point or a layer (option); the sandbox answers from the #RLV folder of the run, empty when the object is not in it", Dialect::Rlv, Group::Reply},
       // ---- more camera, sphere and overlay effects: recorded as state, nothing real changes ----
       {"camdrawmin", AllowAddRemove, OptionUse::Required, {}, {}, "Distance in front of the camera where the draw distance fade starts (option: metres)", Dialect::RlvOnly, Group::Camera, true, "recorded only: the real view does not change"},
       {"camdrawmax", AllowAddRemove, OptionUse::Required, {}, {}, "Distance where everything is hidden (option: metres)", Dialect::RlvOnly, Group::Camera, true, "recorded only: the real view does not change"},
@@ -282,9 +301,12 @@ namespace Rlv
       {"setoverlay_tween", AllowForce, OptionUse::Optional, {}, {}, "Seconds the overlay takes to change (option: seconds)", Dialect::RlvaOnly, Group::Camera, true, "recorded only: the real view does not change"},
       {"setoverlay_touch", AllowAddRemove, OptionUse::None, {}, {}, "Touches go through the overlay to the world", Dialect::RlvaOnly, Group::Camera, true, "recorded only: the real view does not change"},
       // ---- questions: the sandbox answers fixed values ----
-      {"versionnumbl", AllowReply, OptionUse::None, {}, {}, "Answers the version number, a comma, then the list of blacklisted behaviours; the sandbox blacklists nothing, so the list is empty (in the RLV wiki, not in RLVa)", Dialect::RlvOnly, Group::Reply},
+      {"versionnumbl", AllowReply, OptionUse::None, {}, {}, "Answers the version number, then a comma and the blacklisted behaviours when there are any; the sandbox blacklists nothing, so it answers the number alone, as Kokua (in the RLV wiki, not in RLVa)", Dialect::RlvOnly, Group::Reply},
       {"getblacklist", AllowReply, OptionUse::Optional, {}, {}, "Answers the blacklisted behaviours (option: part of a name); the sandbox blacklists nothing and answers empty (in the RLV wiki, not in RLVa)", Dialect::RlvOnly, Group::Reply},
-      {"getcam_zoommin", AllowReply, OptionUse::None, {}, {}, "Answers the smallest zoom multiplier now allowed; the sandbox has no camera and always answers 1 (in the RLV wiki, not in RLVa)", Dialect::RlvOnly, Group::Reply},
+      {"getcam_zoommin", AllowReply, OptionUse::None, {}, {}, "Answers the smallest zoom multiplier now allowed: the largest camzoommin held, or -1000000.000000 without one, as Kokua (in the RLV wiki, not in RLVa)", Dialect::RlvOnly, Group::Reply},
+      // not on the RLV wiki page, but Kokua 26.4.0 answers them (measured 3 Dec 2026; tests/tst_rlvsources.cpp lists them)
+      {"getcam_zoommax", AllowReply, OptionUse::None, {}, {}, "Answers the largest zoom multiplier now allowed: the smallest camzoommax held, or 1000000.000000 without one, as Kokua (measured in Kokua, not in RLVa)", Dialect::RlvOnly, Group::Reply},
+      {"getcam_zoom", AllowReply, OptionUse::None, {}, {}, "Answers the camera's zoom multiplier now; the sandbox has no camera and answers 1.000000 kept inside the zoom limits (measured in Kokua, not in RLVa)", Dialect::RlvOnly, Group::Reply},
       // ---- old camera names: the same state as the new name; getstatus shows the name that was used ----
       {"camdistmax", AllowAddRemove, OptionUse::Required, {V::Number}, {}, "Old name of setcam_avdistmax: maximum camera distance from the avatar (option: metres)", Dialect::Rlv, Group::Camera, true, "recorded only: the real camera does not change", "setcam_avdistmax"},
       {"camdistmin", AllowAddRemove, OptionUse::Required, {V::Number}, {}, "Old name of setcam_avdistmin: minimum camera distance from the avatar (option: metres)", Dialect::Rlv, Group::Camera, true, "recorded only: the real camera does not change", "setcam_avdistmin"},
@@ -324,7 +346,7 @@ namespace Rlv
       {"setcam_fov", AllowForce, OptionUse::Optional, {V::Unchecked, V::Number}, {}, "Forces the vertical field of view (option: angle)", Dialect::Rlv, Group::Camera, true, "recorded only: the real camera does not change"},
       {"setcam_mode", AllowForce, OptionUse::Optional, {V::Unchecked, V::CameraMode}, {}, "Switches the camera mode, e.g. mouselook or thirdview (option: mode)", Dialect::RlvaOnly, Group::Camera, true, "recorded only: the real camera does not change"},
       // questions answered on a channel
-      {"findfolders", AllowReply, OptionUse::Optional, {}, {}, "Lists every shared folder whose name contains the option", Dialect::Rlv, Group::Reply, false, "the sandbox has no inventory: answers empty"},
+      {"findfolders", AllowReply, OptionUse::Optional, {}, {}, "Lists every shared folder whose name contains the option", Dialect::Rlv, Group::Reply, false, "answers from the #RLV folder of the run (rlv_folders)"},
       {"getcommand", AllowReply, OptionUse::Optional, {}, {}, "Lists the behaviours this viewer knows whose name contains the option", Dialect::RlvaOnly, Group::Reply},
       {"getheightoffset", AllowReply, OptionUse::None, {}, {}, "Answers the avatar height offset", Dialect::RlvaOnly, Group::Reply, false, "the sandbox has no avatar: answers 0"},
       {"getaddattachnames", AllowReply, OptionUse::Optional, {}, {}, "Lists the attachment points where something can be added", Dialect::RlvaOnly, Group::Reply, false, "the sandbox has no avatar: answers empty"},
@@ -378,6 +400,25 @@ namespace Rlv
                                      "l forearm", "right hip", "r upper leg", "r lower leg", "left hip", "l upper leg",
                                      "l lower leg", "stomach", "left pec", "right pec", "center 2", "top right", "top",
                                      "top left", "center", "bottom left", "bottom", "bottom right", "neck", "root"};
+    return list;
+  }
+
+  const QStringList& clothingLayers(Mode mode)
+  {
+    if (mode == Mode::Rlva) return clothingLayers();
+    static const QStringList list = QStringList(clothingLayers()) << QStringLiteral("universal");
+    return list;
+  }
+
+  const QStringList& attachmentPoints(Mode mode)
+  {
+    if (mode == Mode::Rlva) return attachmentPoints();
+    static const QStringList list = QStringList(attachmentPoints())
+        << QStringLiteral("left ring finger") << QStringLiteral("right ring finger") << QStringLiteral("tail base")
+        << QStringLiteral("tail tip") << QStringLiteral("left wing") << QStringLiteral("right wing") << QStringLiteral("jaw")
+        << QStringLiteral("alt left ear") << QStringLiteral("alt right ear") << QStringLiteral("alt left eye")
+        << QStringLiteral("alt right eye") << QStringLiteral("tongue") << QStringLiteral("groin")
+        << QStringLiteral("left hind foot") << QStringLiteral("right hind foot");
     return list;
   }
 

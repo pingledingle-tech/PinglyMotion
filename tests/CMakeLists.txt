@@ -111,6 +111,8 @@ ADD_SUBDIRECTORY (limbpull)
 
 # the .anim writer (#10), not used by the program yet
 ADD_SUBDIRECTORY (animexport)
+# layered animations: a small motion on top of a dance (WP-11)
+ADD_SUBDIRECTORY (animlayer)
 
 # the .anim reader (#22), not used by the program yet
 ADD_SUBDIRECTORY (animimport)
@@ -146,6 +148,7 @@ ADD_SUBDIRECTORY (motionimport)
 ADD_SUBDIRECTORY (documentsafety)
 # simple mesh files as props (WP-10 A1)
 ADD_SUBDIRECTORY (meshfile)
+ADD_SUBDIRECTORY (wornmesh)
 
 # play button logic (src/playback.h): play to the end several times in a row
 ADD_EXECUTABLE (pinglymotion_playback_tests tst_playback.cpp)
@@ -231,7 +234,7 @@ IF (Python3_Interpreter_FOUND)
 ENDIF ()
 
 # Script Lab: the LSL interpreter (issue 289): lexer, parser and checker, running scripts
-FOREACH (LSL_TEST lsllexer lslparser lslinterp lslrlv lslworld lsllink lslpure lslevents lslprims lslinventory lslsitting lslcontrols lslsensors lslstubs lslhttp lslmovement lslcollision lslmotion lslland lslimprove labweight lslorder lslanswers lslnewfunctions lslgap lslrelay pingleao lsltimejump)
+FOREACH (LSL_TEST lsllexer lslparser lslinterp lslrlv lslworld lsllink lslpure lslevents lslprims lslinventory lslsitting lslcontrols lslsensors lslstubs lslhttp lslmovement lslcollision lslmotion lslland lslimprove labweight lslorder lslanswers lslnewfunctions lslgap lslpathfinding lslrelay lslrlvgate pingleao lsltimejump)
   ADD_EXECUTABLE (pinglymotion_${LSL_TEST}_tests tst_${LSL_TEST}.cpp)
   TARGET_INCLUDE_DIRECTORIES (pinglymotion_${LSL_TEST}_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
   TARGET_COMPILE_DEFINITIONS (pinglymotion_${LSL_TEST}_tests PRIVATE PINGLYMOTION_EXAMPLES="${CMAKE_SOURCE_DIR}/examples")

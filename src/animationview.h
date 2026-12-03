@@ -39,12 +39,14 @@
 
 #include <QHash>
 #include <QList>
+#include <QSet>
 #include <QRect>
 #include <memory>
 #include <QElapsedTimer>
 #include <QMatrix4x4>
 #include "avatarskin.h"
 #include "skinrenderer.h"
+#include "wornmeshes.h"
 #include "camera.h"
 #include "prop.h"
 #include "bvh.h"
@@ -157,6 +159,14 @@ class AnimationView : public QOpenGLWidget
     // figure that is not active is drawn in text_disabled with no joint dots and no rings
     void setFigureOffset(const Animation* anim, float x);
     float figureOffset(const Animation* anim) const;
+    // Layered animations (WP-11, src/animlayer.h): the figure of layer is drawn on top of dance,
+    // as Second Life plays the two together: every joint layer moves comes from layer, every
+    // other joint (and the hip position, when layer does not move it) from dance, which plays
+    // along with layer's frames. Neither is owned; (nullptr, nullptr) turns it off. The window
+    // turns it off before either animation goes away.
+    void setDanceBase(const Animation* layer, Animation* dance);
+    const Animation* danceLayer() const { return m_layerAnim; }
+    Animation* dance() const { return m_dance; }
     // Editing a picked prop as in Second Life (Mockup 2, src/propedit.h): the mode chosen on the
     // "Edit prop" card (Ctrl gives Turn and Ctrl+Shift gives Size on top of it), the card, and the
     // handles as they are on the screen now (for the tests and the control commands)
@@ -170,6 +180,10 @@ class AnimationView : public QOpenGLWidget
     bool propDragActive() const { return m_propDrag.active(); }
     // WP-01 C2: the brief blink of the last clicked prop (src/propedit.h)
     const PropEdit::Blink& propBlink() const { return m_blink; }
+    // WP-10 A2: the meshes that bend with the skeleton (worn mesh props), read once
+    WornMeshes& wornMeshes() const { return m_wornMeshes; }
+    // the bent mesh of a worn prop, or null when the prop is not worn or its file cannot bend
+    QSharedPointer<AvatarSkin> wornSkin(const Prop* prop) const;
     qint64 blinkClock() const { return m_blinkClock.isValid() ? m_blinkClock.elapsed() : 0; }
     // a prop's place, turn and size, and the same put back on it
     static PropEdit::State propState(const Prop* prop);
@@ -298,6 +312,8 @@ class AnimationView : public QOpenGLWidget
     void drawPart(Animation* anim, unsigned int index, int frame, BVHNode *motion,
                   BVHNode *joints, int mode);
     void drawSkin();
+    // WP-10 A2: the worn mesh props on the figure whose joints drawSkin() just found
+    void drawWornMeshes();
     void drawProps();
     void drawProp(const Prop* prop) const;
 
@@ -439,6 +455,14 @@ class AnimationView : public QOpenGLWidget
     QHash<const Animation*,float> m_figureOffsets;
     std::function<bool(int)> m_figureGuard;
     bool m_otherFigure=false;
+    // layered animations (WP-11): the layer, the dance under it and its joints by name; while
+    // drawFigure draws the layer: the dance's frame and the joints the layer moves
+    const Animation* m_layerAnim=nullptr;
+    Animation* m_dance=nullptr;
+    QHash<QString,BVHNode*> m_danceNodes;
+    bool m_drawDance=false;
+    int m_danceFrame=0;
+    QSet<const BVHNode*> m_layerMoved;
     QHash<int,QVector3D> m_figureTops;
 
     enum class OpenGlIds
@@ -510,6 +534,7 @@ class AnimationView : public QOpenGLWidget
     QPoint m_ringLastPos;
 
     AvatarSkin m_avatarSkin;
+    mutable WornMeshes m_wornMeshes;
     // draws the body with shaders; when it is not ready the old path is used
     // mutable: the const drawing functions draw through it too
     mutable SkinRenderer m_skinRenderer;

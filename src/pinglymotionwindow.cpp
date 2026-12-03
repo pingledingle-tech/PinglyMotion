@@ -238,6 +238,21 @@ class WindowControlHost : public ControlHost
       return {};
     }
 
+    ControlResult setDancePreview(const QString& path) override
+    {
+      if (path.isEmpty())
+      {
+        w->stopDancePreview(false);
+        return {};
+      }
+      return {w->startDancePreview(path)};
+    }
+
+    QString dancePreview() override
+    {
+      return w->m_danceName;
+    }
+
     void setPlaying(bool on) override
     {
       // the same as clicking Start or Stop under the timeline
@@ -659,7 +674,7 @@ PinglyMotionWindow::PinglyMotionWindow() :
   m_scriptLab->connectControl(m_controlApi.data());
   m_scriptLab->connectView(ui->animationView);
   {
-    ScriptLabController::Meshes meshes{cubeMesh,sphereMesh,coneMesh,torusMesh,{}};
+    ScriptLabController::Meshes meshes{cubeMesh,sphereMesh,coneMesh,torusMesh,{},{}};
     // WP-10 B1: a prim's mesh file, read once (the same meshes as the props of the Animate side)
     meshes.meshFile=[this](const QString& file,QVector3D& sizeMetres)
     {
@@ -674,6 +689,8 @@ PinglyMotionWindow::PinglyMotionWindow() :
       sizeMetres=loaded.sizeMetres;
       return loaded.mesh;
     };
+    // WP-10 A2: a prim's mesh bound to the skeleton is worn by the figure
+    meshes.meshBends=[this](const QString& file) { return meshCanBend(file); };
     ScriptLabController::WindowHooks hooks;
     hooks.jointNames=[this]() { return ui->animationView->partNames(); };
     hooks.propAdded=[this](const Prop* prop) { ui->propNameCombo->addItem(prop->name()); };
@@ -719,6 +736,8 @@ PinglyMotionWindow::PinglyMotionWindow() :
   buildMenus();
   buildEditMenu();
   buildTopBar();
+  // File > Preview on top of a dance... (WP-11, src/pinglymotionwindowlayer.cpp)
+  setupDancePreview();
 
   // the AI Assistant button: off, waiting, who is connected (issues #43 and #7); always off at start
   m_controlIndicator=new ControlIndicator(this);
@@ -889,6 +908,7 @@ void PinglyMotionWindow::updateWindowTitle()
 
 PinglyMotionWindow::~PinglyMotionWindow()
 {
+  stopDancePreview(false);
   fileExit();
 }
 

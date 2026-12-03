@@ -67,7 +67,7 @@ namespace
   {
     return QJsonObject{{"command", "lsl_run"}, {"seconds", 1},
                        {"objects", QJsonArray{QJsonObject{{"name", "hud"}, {"source", Hud}, {"attached", 35}},
-                                              QJsonObject{{"name", "cuffs"}, {"source", Cuffs}}}}};
+                                              QJsonObject{{"name", "cuffs"}, {"source", Cuffs}, {"attached", 5}}}}};
   }
 
   QString ownerKey(ControlApi& api)

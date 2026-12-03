@@ -25,6 +25,8 @@
 #include <QString>
 #include <QStringList>
 
+#include "pathfinding.h"
+
 namespace lsl
 {
 
@@ -80,7 +82,8 @@ class LinksetData
 };
 
 // Step 9b-3: simulated state of the prims of an object. Nothing here is drawn; scripts read it back and every
-// change is recorded in the event log (type "prim"). A prim is a box with FACES faces.
+// change is recorded in the event log (type "prim"). A prim is a box with FACES faces; a mesh prim (WP-10 B2) has
+// faceCount faces, one per material of its mesh file, at most MAX_FACES.
 // Gap list 2, step 5: the media of one face (llSetPrimMediaParams and friends). Record only: nothing is ever fetched
 // or played. "present" is false until a script sets media on the face; llClearPrimMedia makes it false again.
 struct MediaState
@@ -113,6 +116,7 @@ struct FaceState
 struct PrimState
 {
   static constexpr int FACES = 6;
+  static constexpr int MAX_FACES = 8;   // the most faces (materials) a Second Life mesh can have
   QString name = "Object";          // a child prim's name; the root prim's is the object's name
   QString description;              // a child prim's description; the root's is the object's
   float position[3] = {0.0f, 0.0f, 0.0f};   // local to the root (for the root: the offset of an attachment)
@@ -127,7 +131,10 @@ struct PrimState
   float sitRotation[4] = {0.0f, 0.0f, 0.0f, 1.0f};
   int physics = 0, phantom = 0, tempOnRez = 0;
   int sitFlags = 2;                 // llSetLinkSitFlags: SIT_FLAG_ALLOW_UNSIT is on in a new prim (rezless measured 2); bit 1 comes from the sit target
-  FaceState faces[FACES];
+  // WP-10 B2: a mesh prim answers PRIM_TYPE with PRIM_TYPE_SCULPT and PRIM_SCULPT_TYPE_MESH; setting PRIM_TYPE on it does nothing
+  bool mesh = false;
+  int faceCount = FACES;            // the faces the prim has: 6 for a box, 1 to MAX_FACES for a mesh
+  FaceState faces[MAX_FACES];
 };
 
 class PrimStore
@@ -364,6 +371,7 @@ struct ObjectDetails
   float height = 0.0f;              // gap list 2, step 3: an avatar's height in metres (llGetAgentSize)
   float boundMin[3] = {0.0f, 0.0f, 0.0f};   // an object: the corners of the box round all its prims, relative to the root
   float boundMax[3] = {0.0f, 0.0f, 0.0f};   // prim's position, along the region's axes (llGetBoundingBox)
+  bool character = false;           // an object that llCreateCharacter made a pathfinding character (OBJECT_PATHFINDING_TYPE)
 };
 
 // Gap list 2, step 3: the region every object of the sandbox stands in, with canned settings, so every run gives the
@@ -632,6 +640,8 @@ class World
     // the simulated prims of the object (step 9b-3)
     virtual PrimStore& primStore() { return m_prims; }
     virtual GapState& gap() { return m_gap; }
+    // WP-08: the pathfinding character of the object (llCreateCharacter and the functions that move it)
+    virtual CharacterState& character() { return m_character; }
     // a text box (llTextBox, or llDialog with the button "!!llTextBox!!"): the avatar answers by chat on the channel
     static bool isTextBox(const QStringList& buttons) { return !buttons.isEmpty() && buttons.first() == "!!llTextBox!!"; }
     // an effect the sandbox does not play (particles, sounds, URLs): one log entry with the function and its arguments
@@ -819,6 +829,7 @@ class World
     float m_scale[3] = {0.5f, 0.5f, 0.5f};
     PrimStore m_prims;
     GapState m_gap;
+    CharacterState m_character;
     Inventory m_inventory;
     std::vector<HttpReply> m_httpReplies;
     std::vector<TransferPlan> m_transfers;

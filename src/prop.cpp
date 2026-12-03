@@ -193,17 +193,8 @@ void Prop::draw(State state, const QColor& flash) const
   // the 3D view blends already; turned on here only if it was off, and back off after
   const bool blendOn=alpha<1.0f && !glIsEnabled(GL_BLEND);
   if(blendOn) glEnable(GL_BLEND);
-  if(flash.isValid())
-    SceneState::setColor(flash.redF(), flash.greenF(), flash.blueF(), alpha);
-  else if(state==Normal)
-  {
-    const QColor colour=drawColour();
-    SceneState::setColor(colour.redF(), colour.greenF(), colour.blueF(), alpha);
-  }
-  else if(state==Highlighted)
-    SceneState::setColor(0.4, 0.5, 0.3, alpha);
-  else
-    SceneState::setColor(0.6, 0.3, 0.3, alpha);
+  const QColor colour=stateColour(state,flash);
+  SceneState::setColor(colour.redF(), colour.greenF(), colour.blueF(), alpha);
 
   // each prop type has its own base sizes and positions; a mesh is fitted into the box -0.5..0.5
   // like the cube (src/meshfile.h), so it draws like a box
@@ -256,6 +247,14 @@ QColor Prop::drawColour() const
 float Prop::drawAlpha() const
 {
   return m_hasTint ? m_tintAlpha : 1.0f;
+}
+
+QColor Prop::stateColour(State state, const QColor& flash) const
+{
+  if(flash.isValid()) return flash;
+  if(state==Normal) return drawColour();
+  if(state==Highlighted) return QColor::fromRgbF(0.4f, 0.5f, 0.3f);
+  return QColor::fromRgbF(0.6f, 0.3f, 0.3f);
 }
 
 void Prop::attach(unsigned int where)

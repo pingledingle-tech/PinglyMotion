@@ -128,7 +128,17 @@ class SkinRenderer
       int revision = -1;
     };
 
-    bool uploadRest(const AvatarSkin& skin);
+    // the rest pose of one skin on the graphics card (the body, or a worn mesh, WP-10 A2)
+    struct RestSet
+    {
+      std::vector<PartBuffers> parts;
+      int revision = -1;
+    };
+    // at most this many skins are kept; when one more comes, the others are freed
+    static constexpr size_t MAX_REST_SETS = 16;
+
+    RestSet* uploadRest(const AvatarSkin& skin);
+    void releaseSet(RestSet& set);
     void releaseRest();
     void setLookUniforms(QOpenGLShaderProgram* program, const Fog& fog) const;
     void drawLines(const QVector<QVector3D>& positions, const QVector<QVector3D>& normals,
@@ -160,9 +170,8 @@ class SkinRenderer
     std::unique_ptr<QOpenGLBuffer> m_lineIndexBuffer;   // six indices per line
     int m_lineIndexCount = 0;                            // indices in m_lineIndexBuffer
     QVector<float> m_lineData;
-    std::vector<PartBuffers> m_parts;
-    const AvatarSkin* m_restSkin = nullptr;
-    int m_restRevision = -1;
+    // one per skin that is drawn, by its address; AvatarSkin::restRevision() tells when it changed
+    std::map<const AvatarSkin*, RestSet> m_rests;
     // joint matrices and colours, read by the shader as a buffer texture
     GLuint m_jointBuffer = 0;
     GLuint m_jointTexture = 0;

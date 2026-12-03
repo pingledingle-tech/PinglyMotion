@@ -54,6 +54,7 @@
 #include "scene.h"
 #include "floor.h"
 #include "skeletonwalk.h"
+#include "animlayer.h"
 #include "jointrings.h"
 #include "viewprojection.h"
 #include "timelinerows.h"
@@ -120,6 +121,7 @@ AnimationView::AnimationView(QWidget* parent, const char* /* name */)
     update();
   });
 
+  m_wornMeshes.setDataPath(Constants::pinglyMotionDataPath());
   const AvatarSkin::Result skinResult=m_avatarSkin.load(Constants::pinglyMotionDataPath());
   if(!skinResult.ok())
     qWarning("AnimationView::AnimationView(): no avatar body: %s",skinResult.error.toLatin1().constData());
@@ -349,8 +351,16 @@ void AnimationView::applyCameraOverride()
   update();
 }
 
+QSharedPointer<AvatarSkin> AnimationView::wornSkin(const Prop* prop) const
+{
+  if(!prop || !prop->worn() || prop->propType()!=Prop::MeshShape || prop->meshFile().isEmpty()) return {};
+  return m_wornMeshes.load(prop->meshFile()).skin;
+}
+
 void AnimationView::drawProp(const Prop* prop) const
 {
+  // a worn mesh is drawn bent with the figure (drawWornMeshes), not here
+  if(wornSkin(prop)) return;
   Prop::State state=Prop::Normal;
   if(propManager()->getSelectedPropId() == prop->id())
     state=Prop::Selected;
@@ -1699,6 +1709,18 @@ void AnimationView::drawFigure(Animation* anim,unsigned int index)
     // text_disabled with no joint dots, and every figure stands at its own place
     m_otherFigure=index!=EffectFigureIndex && m_scene->getCountOfAnimations()>1 && anim!=m_scene->getAnimation();
 
+    // layered animations (WP-11): the joints this figure does not move come from the dance
+    m_drawDance=m_dance && anim==m_layerAnim && index!=EffectFigureIndex;
+    m_layerMoved.clear();
+    if(m_drawDance)
+    {
+      m_danceFrame=AnimLayer::danceFrame(anim->getFrame(),anim->frameTime(),m_dance->getNumberOfFrames(),m_dance->frameTime());
+      QList<BVHNode*> nodes;
+      SkeletonWalk::collect(anim->getMotion(),nodes);
+      for(BVHNode* node : nodes)
+        if(AnimLayer::moves(node)) m_layerMoved.insert(node);
+    }
+
     // save current drawing matrix
     SceneState::pushMatrix();
     SceneState::translate(m_figureOffsets.value(anim,0.0f),0,0);
@@ -1708,11 +1730,18 @@ void AnimationView::drawFigure(Animation* anim,unsigned int index)
     SceneState::scale(scale,scale,scale);
 
     QVector3D position = anim->getPosition();
+    float lift = anim->standingLift();
+    // a layer that does not move the hip position takes the dance's (WP-11)
+    if(m_drawDance && !AnimLayer::moves(anim->getNode(0),true) && m_dance->getNode(0))
+    {
+      position = m_dance->getNode(0)->frameData(m_danceFrame).position();
+      lift = m_dance->standingLift();
+    }
     SceneState::translate(position.x(), position.y(), position.z());
 
     // the feet on the floor, for every animation in this one place: frame 1's hip at
     // standing height, as Second Life plays it (Animation::standingLift)
-    SceneState::translate(0, anim->standingLift(), 0);
+    SceneState::translate(0, lift, 0);
 
     // male or female decides the skeleton too, so set it before walking it
     m_avatarSkin.setMale(anim->getFigureType()==Animation::FIGURE_MALE);
@@ -1819,6 +1848,12 @@ void AnimationView::drawPart(Animation* anim,unsigned int currentAnimationIndex,
     // a pull shows its turns before it is released
     const auto previewed=m_pullPreview.constFind(motion);
     QVector3D rotation = previewed!=m_pullPreview.constEnd() ? previewed.value() : motion->frameData(frame).rotation();
+    // a joint the layer does not move plays the dance under it (WP-11)
+    if(m_drawDance && previewed==m_pullPreview.constEnd() && !m_layerMoved.contains(motion))
+    {
+      const BVHNode* danceJoint=m_danceNodes.value(motion->name());
+      if(danceJoint) rotation=danceJoint->frameData(m_danceFrame).rotation();
+    }
     for(int i=0;i<motion->numChannels;i++)
     {
 /*
@@ -2029,6 +2064,7 @@ void AnimationView::drawSkin()
 
     m_skinRenderer.draw(m_avatarSkin,positions,normals,colors,pickNames,m_colorPicking,
                         SceneState::projection(),currentFog());
+    drawWornMeshes();
     // its shadow is drawn after the floor
     if(!m_colorPicking)
     {
@@ -2039,6 +2075,45 @@ void AnimationView::drawSkin()
       m_shadowCasters << caster;
     }
     return;
+  }
+}
+
+// Worn mesh props (WP-10 A2) on the figure drawSkin() just drew: each bent with the same joint
+// matrices as the body, in the prop's colour. Only the active figure wears them (the other figure
+// of two is drawn plain, 6m). A click on a worn mesh picks the joint under it, as on the body.
+void AnimationView::drawWornMeshes()
+{
+  if(m_otherFigure || !m_skinRenderer.isReady()) return;
+  for(unsigned int index=0;index<(unsigned int) propManager()->count();index++)
+  {
+    const Prop* prop=propManager()->at(index);
+    const QSharedPointer<AvatarSkin> skin=wornSkin(prop);
+    if(!skin) continue;
+
+    QVector<QMatrix4x4> matrices;
+    QVector<unsigned int> pickNames;
+    bool complete=true;
+    for(const QString& name : skin->jointNames())
+    {
+      auto found=m_skinJointStates.constFind(name);
+      if(found==m_skinJointStates.constEnd()) { complete=false; break; }   // skeleton without this joint
+      matrices << found->matrix;
+      pickNames << found->selectName;
+    }
+    if(!complete) continue;
+
+    Prop::State state=Prop::Normal;
+    if(propManager()->getSelectedPropId()==prop->id()) state=Prop::Selected;
+    else if(partHighlighted==prop->id()) state=Prop::Highlighted;
+    const QColor flash=(!isPicking() && m_blink.lit(prop->id(),m_blinkClock.elapsed())) ? ViewColours::propBlink() : QColor();
+    const QColor colour=prop->stateColour(state,flash);
+    const QVector4D tint(colour.redF(),colour.greenF(),colour.blueF(),prop->drawAlpha());
+
+    QVector<QMatrix4x4> positions;
+    QVector<QMatrix3x3> normals;
+    skin->skinMatrices(matrices,&positions,&normals);
+    const QVector<QVector4D> colors(matrices.size(),tint);
+    m_skinRenderer.draw(*skin,positions,normals,colors,pickNames,m_colorPicking,SceneState::projection(),currentFog());
   }
 }
 
@@ -2655,6 +2730,22 @@ void AnimationView::setFigureOffset(const Animation* anim,float x)
 float AnimationView::figureOffset(const Animation* anim) const
 {
   return m_figureOffsets.value(anim,0.0f);
+}
+
+void AnimationView::setDanceBase(const Animation* layer,Animation* dance)
+{
+  m_layerAnim=dance ? layer : nullptr;
+  m_dance=layer ? dance : nullptr;
+  m_danceNodes.clear();
+  m_drawDance=false;
+  m_layerMoved.clear();
+  if(m_dance)
+  {
+    QList<BVHNode*> nodes;
+    SkeletonWalk::collect(m_dance->getMotion(),nodes);
+    for(BVHNode* node : nodes) m_danceNodes.insert(node->name(),node);
+  }
+  update();
 }
 
 bool AnimationView::figureTagPoint(int index,QPoint* point) const

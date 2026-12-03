@@ -23,6 +23,7 @@
 #include <algorithm>
 
 #include "animexportdialog.h"
+#include "animlayer.h"
 #include "dialogfit.h"
 
 namespace AnimExportUi
@@ -83,6 +84,7 @@ namespace AnimExportUi
     options.easeOut=std::max(settings.slowFinish,0.0);
     options.handPose=std::min(std::max(settings.handPose,0),AnimExport::MAX_HAND_POSE);
     options.loop=settings.loop;
+    options.layer=settings.layer;
     if(settings.loop)
     {
       // frame 0 is the reference frame, so the first played frame is frame 1 at time 0
@@ -116,8 +118,9 @@ namespace AnimExportUi
   }
 }
 
-AnimExportDialog::AnimExportDialog(double seconds,QWidget* parent)
-  : QDialog(parent)
+AnimExportDialog::AnimExportDialog(double seconds,QWidget* parent,const QStringList& movingJoints,bool layer)
+  : QDialog(parent),
+    m_movingJoints(movingJoints)
 {
   setWindowTitle(tr("Export as Second Life .anim"));
 
@@ -177,6 +180,22 @@ AnimExportDialog::AnimExportDialog(double seconds,QWidget* parent)
   handNote->setPalette(notePalette);
   form->addRow(QString(),handNote);
 
+  // a layer for on top of a dance (WP-11): only the joints this animation moves
+  layerBox=new QCheckBox(AnimLayer::tr(AnimLayer::exportBox),this);
+  layerBox->setObjectName(QStringLiteral("layerBox"));
+  layerBox->setToolTip(AnimLayer::tr(AnimLayer::exportBoxTip));
+  form->addRow(QString(),layerBox);
+
+  layerNote=new QLabel(this);
+  layerNote->setObjectName(QStringLiteral("layerNote"));
+  layerNote->setWordWrap(true);
+  layerNote->setPalette(notePalette);
+  form->addRow(QString(),layerNote);
+  layerNote->setVisible(false);
+  connect(layerBox,&QCheckBox::toggled,this,&AnimExportDialog::layerChanged);
+  connect(priority,qOverload<int>(&QSpinBox::valueChanged),this,&AnimExportDialog::updateLayerNote);
+  layerBox->setChecked(layer);
+
   QDialogButtonBox* buttons=new QDialogButtonBox(QDialogButtonBox::Cancel,this);
   QPushButton* ok=buttons->addButton(tr("Choose file..."),QDialogButtonBox::AcceptRole);
   ok->setDefault(true);
@@ -194,5 +213,18 @@ AnimExportUi::Settings AnimExportDialog::settings() const
   result.slowFinish=slowFinish->value();
   result.loop=loop->isChecked();
   result.handPose=handPose->currentIndex();
+  result.layer=layerBox->isChecked();
   return result;
+}
+
+void AnimExportDialog::layerChanged(bool on)
+{
+  if(on && priority->value()<AnimLayer::layerPriority) priority->setValue(AnimLayer::layerPriority);
+  updateLayerNote();
+  layerNote->setVisible(on);
+}
+
+void AnimExportDialog::updateLayerNote()
+{
+  layerNote->setText(AnimLayer::exportNoteText(m_movingJoints,priority->value()));
 }

@@ -78,6 +78,9 @@ struct ObjectSpec
   float scale[3] = {0.5f, 0.5f, 0.5f};   // llGetScale, metres
   int startParameter = 0;         // llGetStartParameter
   std::vector<InventoryItem> inventory;   // step 9b-4: what the object holds besides its scripts (the scripts are in it too)
+  // WP-10 B2: the prims that are meshes (link 1 to prims) and how many faces (materials, 1 to 8) each has
+  struct Mesh { int link = 1; int faces = 1; };
+  std::vector<Mesh> meshes;
 };
 
 // step 9b-7: an avatar the sensors can find, standing where the input says (the owner is always there, at the
@@ -350,6 +353,7 @@ class Sandbox
       float force[3] = {0.0f, 0.0f, 0.0f};   // third gap list run, step 6: llSetForce record
       float damage = 0.0f;                   // step 7: llSetDamage
       KeyframedMotion keyframes;             // step 8: llSetKeyframedMotion
+      CharacterState character;              // WP-08: llCreateCharacter and the pathfinding functions (pathfinding.h)
       PhysicsState physics;                  // step 18: llGetAccel and the other physics reads
       // step 9: llCreateLink. A linked object stays in the list; linkedTo is its root's place (-1: not a child) and the
       // root's linkChildren lists the objects linked to it, the newest first (each joins at link 2). ownPrims is what the
@@ -466,6 +470,10 @@ class Sandbox
     void relayHears(int from, double time, const QString& kind, const QString& text, bool targeted);
     // job 23: lines of the relay (or of the viewer, as the owner) to the controller objects
     void relaySend(double time, const QVector<RlvRelay::Message>& messages);
+    // true when the object is worn by the avatar who wears the RLV viewer (the owner)
+    bool wornByOwner(const Object& o) const;
+    // why the owner's RLV restrictions stop the owner touching the object, or empty (any other avatar: empty)
+    QString rlvBlocksTouch(const QString& toucher, int target) const;
     // job 23: the relay_release and relay_ping inputs
     void relayInput(const SandboxInput& input, double time);
     static double distance(const float a[3], const float b[3]);

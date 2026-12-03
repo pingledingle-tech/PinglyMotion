@@ -74,8 +74,10 @@ namespace LabFolder
     QString name;        // the folder's name; the root prim without a "Root" folder has the object's name
     QString folder;      // relative to the top folder: "" for the top folder itself
     // WP-10 B1: the prim's mesh file (.glb, .gltf or .obj in its folder, the first by name), relative
-    // to the top folder with "/", or "" for none. Only shown in the 3D view; scripts do not see it.
+    // to the top folder with "/", or "" for none. Shown in the 3D view.
     QString mesh;
+    // WP-10 B2: the faces scripts see on the mesh prim (llGetNumberOfSides): one per material, 1 to 8; 0 without a mesh
+    int meshFaces = 0;
   };
 
   struct Script
@@ -133,6 +135,14 @@ namespace LabFolder
   // errors, warnings}], "errors":[...], "warnings":[...]}: every error and warning has file, script, prim,
   // link, line, column and message.
   QJsonObject check(const Linkset& linkset);
+
+  // WP-10 B2: the faces of a mesh file as Second Life gives them to a mesh prim: one per material (.glb/.gltf:
+  // the materials of its triangle parts, a part without one counts as one more; .obj: the usemtl names), at least
+  // 1 and at most MESH_MAX_FACES. note says what was cut or could not be read (the answer is then 1 or 8).
+  static constexpr int MESH_MAX_FACES = 8;
+  static constexpr qint64 MESH_MAX_READ_BYTES = 16 * 1024 * 1024;    // of one mesh file (of a .glb: its JSON part)
+  static constexpr qint64 MESH_TOTAL_READ_BYTES = 64 * 1024 * 1024;  // of all mesh files of a folder together
+  int meshFaces(const QByteArray& data, QString* note = nullptr);
 
   // The lsl_run request that runs the linkset as one object (options: seconds, inputs, keep_rlv).
   QJsonObject request(const Linkset& linkset, const QJsonObject& options = QJsonObject());

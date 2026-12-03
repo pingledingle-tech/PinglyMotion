@@ -16,6 +16,7 @@ ask()
 {
     if (gIndex >= llGetListLength(gQueries))
     {
+        llSetTimerEvent(0.0);
         llOwnerSay("RESULTAT done");
         llListenRemove(gHandle);
         return;
