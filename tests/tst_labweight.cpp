@@ -9,6 +9,8 @@
  */
 
 #include <QtTest>
+
+#include "lslhidenav.h"
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>

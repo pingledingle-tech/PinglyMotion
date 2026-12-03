@@ -51,7 +51,7 @@ ADD_LIBRARY (pinglymotion_script STATIC
              scriptlab/lsl/ast.cpp scriptlab/lsl/lexer.cpp scriptlab/lsl/parser.cpp scriptlab/lsl/lint.cpp
              scriptlab/lsl/builtins.cpp scriptlab/lsl/interp.cpp scriptlab/lsl/world.cpp scriptlab/lsl/rlvworld.cpp scriptlab/lsl/control.cpp
              scriptlab/lsl/sandbox.cpp scriptlab/lsl/session.cpp scriptlab/lsl/relay.cpp
-             scriptlab/lsl/builtins_comm.cpp scriptlab/lsl/builtins_region.cpp scriptlab/lsl/builtins_physics.cpp scriptlab/lsl/builtins_media.cpp scriptlab/lsl/builtins_object.cpp scriptlab/lsl/builtins_gap.cpp scriptlab/lsl/rsa.cpp
+             scriptlab/lsl/builtins_comm.cpp scriptlab/lsl/builtins_region.cpp scriptlab/lsl/builtins_physics.cpp scriptlab/lsl/builtins_media.cpp scriptlab/lsl/builtins_object.cpp scriptlab/lsl/builtins_gap.cpp scriptlab/lsl/pathfinding.cpp scriptlab/lsl/rsa.cpp
              scriptlab/lsl/builtins_lists.cpp scriptlab/lsl/builtins_strings.cpp scriptlab/lsl/builtins_math.cpp scriptlab/lsl/builtins_prims.cpp
              # the expectations of a script test (pinglyscript test files, the expect option of lsl_run and lab_watch)
              scriptlab/lsl/expect.cpp

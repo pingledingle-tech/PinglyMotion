@@ -335,7 +335,7 @@ a script run through the control commands), the one the Objects part shows.
 - `llRotTarget(rotation, error)` and `llRotTargetRemove(handle)` work like `llTarget`: handles 1, 2, 3, ...; after each `step` input `at_rot_target(handle, targetrot, ourrot)` is raised for every target whose angle to the object's rotation is within `error`, and `not_at_rot_target()` once when there are targets and none is reached. The checker no longer warns that these two events are never raised.
 - `llBreakLink(link)` (needs `PERMISSION_CHANGE_LINKS`, like `llBreakAllLinks`) separates the object that `llCreateLink` joined and that holds that link number; any other number logs a note.
 - Reads: `llDetectedGrab` (always `ZERO_VECTOR`), `llEdgeOfWorld` (always TRUE: the region has no neighbour), `llGroundSlope`, `llGroundContour` (`ZERO_VECTOR`) and `llGroundNormal` (`<0,0,1>`) for the flat ground, `llGetRegionFlags` (`REGION_FLAG_ALLOW_DIRECT_TELEPORT`), `llWind` (`ZERO_VECTOR`), `llScriptDanger` and `llGetSPMaxMemory` (0: the profiler is not supported).
-- The pathfinding functions are still not supported (step 19 added the experience, key-value, `llGetSimStats`, `llScriptProfiler` and `llManageEstateAccess` functions).
+- (Later: the 12 pathfinding functions run too, since 3 Dec 2026, simulated on flat open ground; see [LSL_GAP_FUNCTIONS.md](LSL_GAP_FUNCTIONS.md), groups 5 and 6.) Step 19 added the experience, key-value, `llGetSimStats`, `llScriptProfiler` and `llManageEstateAccess` functions).
 - Details and the places where the sandbox guesses: [CONTROL.md](CONTROL.md), "Physics reads, rotation targets and ground reads". Tests: `tests/tst_lslsteps18.cpp`.
 
 ## What exists now (third gap-list run, steps 16 and 17): obsolete functions and remote data

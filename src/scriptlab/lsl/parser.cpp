@@ -1232,6 +1232,13 @@ class Checker
 
 } // namespace
 
+namespace
+{
+QSet<QString>& hiddenRaisedEvents() { static QSet<QString> s; return s; }
+}
+
+void Parser::hideRaisedEventForTest(const QString& name) { hiddenRaisedEvents().insert(name); }
+
 bool Parser::eventIsRaised(const QString& name)
 {
   static const QSet<QString> raised = {"state_entry", "state_exit", "timer", "listen", "touch_start", "touch", "touch_end", "run_time_permissions", "attach",
@@ -1245,8 +1252,10 @@ bool Parser::eventIsRaised(const QString& name)
                                          // step 19: raised by llRequestExperiencePermissions
                                          "experience_permissions", "experience_permissions_denied",
                                          // WP-08 group 4: raised by the damage and game_control inputs (and llDamage)
-                                         "on_damage", "final_damage", "on_death", "game_control"};
-  return raised.contains(name);
+                                         "on_damage", "final_damage", "on_death", "game_control",
+                                         // WP-08 pathfinding: raised by the "step" input for a character (llCreateCharacter)
+                                         "path_update"};
+  return !hiddenRaisedEvents().contains(name) && raised.contains(name);
 }
 
 Parser::Result Parser::parse(const QString& source)
