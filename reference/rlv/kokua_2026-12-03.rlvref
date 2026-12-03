@@ -1,0 +1,95 @@
+# Reference answers RECORDED IN SECOND LIFE in Kokua 26.4.0 (RLV 2.9.35.0), 3 December 2026.
+#
+# The project owner ran the test scripts in Kokua with RLV on (the first in a box on the ground, the
+# others worn) and read the answers from local chat. The scripts were checked with pinglyscript first.
+# The sandbox answers these in plain RLV mode ("mode rlv"). Where Kokua answered from the real avatar
+# or camera, the case uses "any" or is listed in known.txt. The name of the active group is never
+# written here (@getgroup is "any"). The #RLV folder cases (tests 5 and 6) need a folder, which this file
+# format cannot give: they are fixtures in tests/tst_rlvstate.cpp and tests/pinglyscript/kokua_folders.json.
+# Format and rules: src/scriptlab/rlvreference.h.
+viewer Kokua 26.4.0 (RLV 2.9.35)
+date 2026-12-03
+source recorded
+
+case kokua_version_number
+mode rlv
+send @versionnum=2224
+answer 2224 2093500
+
+case kokua_version_texts
+mode rlv
+send @version=2222
+answer 2222 RestrainedLife viewer v2.09.35.00 (26.4.0)
+send @versionnew=2223
+answer 2223 RestrainedLove viewer v2.09.35.00 (26.4.0)
+
+case kokua_versionnumbl_no_comma
+mode rlv
+send @versionnumbl=2225
+answer 2225 2093500
+
+case kokua_zoom_limits_unrestricted
+mode rlv
+send @getcam_zoommax=2222
+answer 2222 1000000.000000
+send @getcam_zoommin=2223
+answer 2223 -1000000.000000
+
+case kokua_zoom_now
+mode rlv
+send @getcam_zoom=2222
+answer 2222 1.000189
+
+case kokua_zoom_limits_follow_restrictions
+mode rlv
+send @camzoommax:2=n
+send @camzoommin:0.5=n
+send @getcam_zoommax=2222
+answer 2222 2.000000
+send @getcam_zoommin=2223
+answer 2223 0.500000
+send @getstatus=2224
+answer 2224 /camzoommax:2/camzoommin:0.5
+send @getstatus:camzoommax=2225
+answer 2225 /camzoommax:2
+send @clear
+send @getcam_zoommax=2226
+answer 2226 1000000.000000
+
+case kokua_getcommand_unknown
+mode rlv
+send @getcommand:setsphere=2222
+silent
+
+case kokua_getheightoffset_unknown
+mode rlv
+send @getheightoffset=2222
+silent
+
+case kokua_empty_answers
+mode rlv
+send @getinv=2222
+answer 2222 
+send @getpath=2223
+answer 2223 
+send @getstatusall=2224
+answer 2224 
+send @getblacklist=2225
+answer 2225 
+
+case kokua_not_sitting
+mode rlv
+send @getsitid=2222
+answer 2222 00000000-0000-0000-0000-000000000000
+
+case kokua_group_answered
+mode rlv
+send @getgroup=2222
+any 2222
+
+case kokua_outfit_and_attach_lengths
+mode rlv
+send @getoutfit=2222
+any 2222
+send @getattach=2223
+any 2223

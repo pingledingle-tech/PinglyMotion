@@ -131,6 +131,13 @@ void TestRlvSources::initTestCase()
   QVERIFY2(error.isEmpty(), qPrintable(error));
   for (auto it = wiki.constBegin(); it != wiki.constEnd(); ++it)
     if (!it.value().notes.contains(QStringLiteral("unofficial"))) m_wiki.insert(it.key(), it.value());
+  // Measured in Kokua 26.4.0 on 3 Dec 2026 (reference/rlv/kokua_2026-12-03.rlvref): questions the plain RLV viewer
+  // answers although the wiki page does not list them. They count as RLV wiki names.
+  for (const QString name : {"getcam_zoom", "getcam_zoommax"})
+  {
+    QVERIFY2(!wiki.contains(QString(name)), "the wiki lists it now: take it off the measured list");
+    m_wiki.insert(QString(name), SourceRow{Rlv::AllowReply, {QStringLiteral("measured in Kokua")}});
+  }
   // the files are not empty or cut short
   QVERIFY(m_rlva.size() > 150);
   QVERIFY(m_wiki.size() > 150);

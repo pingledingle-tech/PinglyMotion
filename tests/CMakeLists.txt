@@ -111,6 +111,8 @@ ADD_SUBDIRECTORY (limbpull)
 
 # the .anim writer (#10), not used by the program yet
 ADD_SUBDIRECTORY (animexport)
+# layered animations: a small motion on top of a dance (WP-11)
+ADD_SUBDIRECTORY (animlayer)
 
 # the .anim reader (#22), not used by the program yet
 ADD_SUBDIRECTORY (animimport)

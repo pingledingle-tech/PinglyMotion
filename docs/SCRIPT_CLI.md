@@ -92,6 +92,7 @@ Codes:
 |---|---|
 | `compile` | The script does not compile (as in Second Life). Error. |
 | `not-simulated` | Valid LSL that the sandbox does not run yet (a function or an event). Warning. |
+| `rlv-rezzed` | An object of the test file sent RLV lines while rezzed (no `attached`). RLV objects are worn; an object on the ground needs a relay. The lines still run. Warning. |
 | a lint id | Valid LSL that is most likely a mistake: `unused-local`, `unused-param`, `unused-global`, `unused-function`, `shadowed`, `unreachable`, `assign-in-condition`, `empty-body`, `self-assign`, `list-compare`, `divide-by-zero`, `deprecated`. Warning. |
 | `rlv-syntax`, `rlv-unknown`, `rlv-param` | An RLV line that is badly formed, a behaviour the viewer does not know, a parameter or option the behaviour does not take. Error. |
 | `rlv-option` | An option value that does not fit (RLVa mode only), for example a word where a key belongs. Warning. |
@@ -123,7 +124,7 @@ A function the sandbox does not run yet is reported as `runtime-unsupported` (a 
 
 ## Test files for `run`
 
-A test file is one JSON object. It takes every option of the control command `lsl_run` ([CONTROL.md](CONTROL.md)) except `source`: `seconds`, `inputs` (chat, touches, dialog answers, text box answers with `textbox`, attach, sit ...), `avatars`, `http`, `permissions`, `relay`, `objects` and so on. In `objects` (and in `scripts` inside an object) an entry can give `file`, a `.lsl` file next to the test file, instead of `source`. `note` is free text and is ignored.
+A test file is one JSON object. It takes every option of the control command `lsl_run` ([CONTROL.md](CONTROL.md)) except `source`: `seconds`, `inputs` (chat, touches, dialog answers, text box answers with `textbox`, attach, sit ...), `avatars`, `http`, `permissions`, `relay`, `rlv_folders` (the #RLV folder, [SCRIPT_LAB.md](SCRIPT_LAB.md), "Kokua findings in the sandbox"), `objects` and so on. In `objects` (and in `scripts` inside an object) an entry can give `file`, a `.lsl` file next to the test file, instead of `source`. `note` is free text and is ignored.
 
 `expect` is a list of expectations, checked once at the end of the run. Each is an object with one or more of these keys (all must be met):
 

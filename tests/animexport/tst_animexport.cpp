@@ -168,6 +168,7 @@ private slots:
   void fingerPriorityPerJoint();
   void pelvisRelativeToFrameZeroAndInches();
   void staticJointsAreLeftOut();
+  void layerLeavesOutAStillRoot();
   void timeAndOneFrame();
   void limitsAndErrors();
   void nameMapping();
@@ -385,6 +386,51 @@ void TestAnimExport::staticJointsAreLeftOut()
   r=AnimExport::write(a,o);
   ra=readAnim(r.bytes,&good);
   QCOMPARE(int(ra.joints.size()),3);
+}
+
+// a layer for on top of a dance (WP-11): only the joints that move, the root too only when it moves
+void TestAnimExport::layerLeavesOutAStillRoot()
+{
+  JointDef hip; hip.name="hip"; hip.channels=POS_ROT;
+  JointDef still; still.name="lHand"; still.channels=ROT_ZXY; still.parent=0;
+  JointDef moving; moving.name="chest"; moving.channels=ROT_ZXY; moving.parent=0;
+  hip.frames={{0,0,0,0,0,0},{0,0,0,0,0,0},{0,0,0,0,0,0}};
+  still.frames={{5,5,5},{5,5,5},{5,5,5}};
+  moving.frames={{0,0,0},{0,0,0},{30,0,0}};
+  const AnimFile::Animation a=makeAnimation({hip,still,moving},3,1.0);
+  QCOMPARE(AnimExport::movingJoints(a),QStringList{QStringLiteral("mChest")});
+
+  AnimExport::Options o; o.layer=true; o.basePriority=5;
+  AnimExport::Result r=AnimExport::write(a,o);
+  QVERIFY2(r.ok(),qPrintable(r.error));
+  bool good=false;
+  ReadAnim ra=readAnim(r.bytes,&good);
+  QVERIFY(good);
+  QCOMPARE(int(ra.joints.size()),1);                         // only the chest, no pelvis
+  QCOMPARE(ra.joints[0].name,QString("mChest"));
+  QCOMPARE(ra.joints[0].priority,5);
+  QCOMPARE(ra.basePriority,5);
+
+  // a hip that sways is kept, with its turn
+  JointDef swaying=hip; swaying.frames={{0,0,0,0,0,0},{0,0,0,0,0,0},{0,0,0,10,0,0}};
+  const AnimFile::Animation b=makeAnimation({swaying,still,moving},3,1.0);
+  QCOMPARE(AnimExport::movingJoints(b),(QStringList{QStringLiteral("mPelvis"),QStringLiteral("mChest")}));
+  r=AnimExport::write(b,o);
+  QVERIFY(r.ok());
+  ra=readAnim(r.bytes,&good);
+  QCOMPARE(int(ra.joints.size()),2);
+  QCOMPARE(ra.joints[0].name,QString("mPelvis"));
+
+  // a hip that only moves (no turn) counts as moving too
+  JointDef stepping=hip; stepping.frames={{0,0,0,0,0,0},{0,0,0,0,0,0},{2,0,0,0,0,0}};
+  QCOMPARE(AnimExport::movingJoints(makeAnimation({stepping,still},3,1.0)),QStringList{QStringLiteral("mPelvis")});
+
+  // nothing moves: a layer has nothing to write, a normal export keeps the root
+  const AnimFile::Animation c=makeAnimation({hip,still},3,1.0);
+  QVERIFY(AnimExport::movingJoints(c).isEmpty());
+  QVERIFY(!AnimExport::write(c,o).ok());
+  QVERIFY(AnimExport::write(c).ok());
+  QVERIFY(AnimExport::movingJoints(AnimFile::Animation()).isEmpty());
 }
 
 void TestAnimExport::timeAndOneFrame()

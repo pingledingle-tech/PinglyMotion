@@ -221,7 +221,7 @@ void TestRlva::plainBehavioursWorkInBothModes()
     QCOMPARE(one(state, "@sendim=n").result, Rlv::Result::Success);
     QVERIFY(state.has("fly"));
     QCOMPARE(state.actions().value("fly"), false);
-    QCOMPARE(state.apply("obj", "@version=2222").replies.value(0).text, Rlv::versionText(true));
+    QCOMPARE(state.apply("obj", "@version=2222").replies.value(0).text, Rlv::versionText(true, mode));
     // the camera and sky behaviours of plain RLV are known in both modes
     QCOMPARE(one(state, "@setenv=n").result, Rlv::Result::Success);
     QCOMPARE(one(state, "@setcam_unlock=n").result, Rlv::Result::Success);

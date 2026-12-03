@@ -143,6 +143,26 @@ expect("run two objects from files", ["run", "--test", "pair.json"], 0, [
     "EXPECT ok expect 2 {\"restriction\":\"detach\"}",
     "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
 ])
+expect("run the Kokua folder fixture", ["run", "--test", "kokua_folders.json"], 0, [
+    "EXPECT ok expect 1 {\"exact\":true,\"said\":\"1 getinv -> [PinglyTest]\"}",
+    "EXPECT ok expect 2 {\"exact\":true,\"said\":\"2 getinv:PinglyTest -> [Sub]\"}",
+    "EXPECT ok expect 3 {\"exact\":true,\"said\":\"3 getinvworn -> [|01,PinglyTest|01]\"}",
+    "EXPECT ok expect 4 {\"exact\":true,\"said\":\"4 getinvworn:PinglyTest -> [|01,Sub|10]\"}",
+    "EXPECT ok expect 5 {\"exact\":true,\"said\":\"5 findfolder:PinglyTest -> [PinglyTest]\"}",
+    "EXPECT ok expect 6 {\"exact\":true,\"said\":\"6 findfolder:Sub -> [PinglyTest/Sub]\"}",
+    "EXPECT ok expect 7 {\"exact\":true,\"said\":\"7 getpath -> []\"}",
+    "EXPECT ok expect 8 {\"exact\":true,\"said\":\"9 getinvworn:PinglyTest -> [|01,Sub|10]\"}",
+    "EXPECT ok expect 9 {\"exact\":true,\"said\":\"11 getinvworn -> [|03,PinglyTest|03]\"}",
+    "EXPECT ok expect 10 {\"exact\":true,\"said\":\"12 getinvworn:PinglyTest -> [|03,Sub|30]\"}",
+    "EXPECT ok expect 11 {\"exact\":true,\"said\":\"14 getinvworn:PinglyTest -> [|01,Sub|10]\"}",
+    "EXPECT ok expect 12 {\"exact\":true,\"said\":\"done\"}",
+    "EXPECT ok expect 13 {\"no_errors\":true}",
+    "RESULT run: PASS (13 of 13 expectations met, 0 errors) [simulated]",
+])
+# the same object rezzed: the run still works, with one warning that RLV objects are worn
+code, out = run("run", "--json", "--test", "kokua_folders_rezzed.json")
+if code != 0 or "rlv-rezzed" not in out:
+    problems.append("run a rezzed RLV object: wanted exit 0 and an rlv-rezzed warning (exit %d):\n%s" % (code, out[:2000]))
 expect("run with a time jump", ["run", "daily_quota.lsl", "--test", "daily_quota.json"], 0, [
     "EXPECT ok expect 1 {\"exact\":true,\"said\":\"Use 3 of 3\"}",
     "EXPECT ok expect 2 {\"exact\":true,\"said\":\"Quota used up\"}",

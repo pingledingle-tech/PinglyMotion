@@ -98,7 +98,7 @@ QJsonObject RlvWorld::stateJson(const RlvState& rlv)
 {
   QJsonObject answer;
   answer["mode"] = Rlv::modeName(rlv.mode());
-  answer["rlv_version"] = QString("%1.%2.%3").arg(Rlv::VERSION_MAJOR).arg(Rlv::VERSION_MINOR).arg(Rlv::VERSION_PATCH);
+  answer["rlv_version"] = Rlv::versionDotted(rlv.mode());
 
   QJsonObject objects;
   const QMap<QString, QStringList> map = rlv.objects();

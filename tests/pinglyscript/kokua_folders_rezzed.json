@@ -1,0 +1,34 @@
+{
+  "seconds": 2,
+  "objects": [
+    {
+      "name": "Kokua tester",
+      "file": "kokua_folders.lsl",
+      "attached": 0
+    }
+  ],
+  "rlv_folders": {
+    "folders": [
+      {
+        "name": "PinglyTest",
+        "folders": [
+          {
+            "name": "Sub",
+            "items": [
+              {
+                "name": "ting",
+                "point": "right hand"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "expect": [
+    {
+      "said": "done",
+      "exact": true
+    }
+  ]
+}

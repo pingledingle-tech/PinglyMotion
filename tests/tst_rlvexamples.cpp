@@ -39,7 +39,7 @@ void TestRlvExamples::everyCommandHasOneRow()
   QStringList got;
   for (const Rlv::Help& row : Rlv::helpRows()) got << row.name;
   QCOMPARE(got, expected);
-  QCOMPARE(got.size(), 223);
+  QCOMPARE(got.size(), 225);
 }
 
 void TestRlvExamples::examplesAreValid()

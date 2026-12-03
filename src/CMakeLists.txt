@@ -74,6 +74,7 @@ SET (PINGLYMOTION_SHARED_SRC
               aiconnectdialog.cpp
               animcheck.cpp
               animexport.cpp
+              animlayer.cpp
               animexportdialog.cpp
               animimport.cpp
               camera.cpp
@@ -180,6 +181,7 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               pinglymotionwindowprops.cpp
               pinglymotionwindowplayback.cpp
               pinglymotionwindowundo.cpp
+              pinglymotionwindowlayer.cpp
               pinglymotionwindowfootlock.cpp
               scriptlabcontroller.cpp
               scriptlabcontrollerview.cpp
