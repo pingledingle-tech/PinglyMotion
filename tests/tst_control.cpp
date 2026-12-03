@@ -276,6 +276,8 @@ class ControlTest : public QObject
     void checkAnimationFindsFingerProblems();
     void describeMotionFollowsTheFingers();
     void exportAnimGivesFingersTheirOwnPriority();
+    void exportAnimAsALayer();
+    void dancePreviewCommand();
     void checkAnimationOfFiles();
     void exportAnimWritesTheJump();
     void exportAnimMatchesTheExporter();
@@ -3074,6 +3076,107 @@ void ControlTest::exportAnimGivesFingersTheirOwnPriority()
   QCOMPARE(call(R"({"command":"export_anim","path":"a.anim","joint_priority":{"lShldr":"high"}})")["error"].toString(),
            QString("\"joint_priority\": the priority of lShldr must be a whole number from 0 to 6."));
   QVERIFY(!QFileInfo::exists(dir.filePath("a.anim")));
+}
+
+// WP-11: layer true writes only the joints that move, with priority 5 unless one is given
+void ControlTest::exportAnimAsALayer()
+{
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  FakeHost host(m_animation);
+  ControlApi api(&host);
+  api.setWorkFolder(dir.path());
+  auto call = [&api](const QString& json) { return api.execute(QJsonDocument::fromJson(json.toUtf8()).object()); };
+  QCOMPARE(call(R"({"command":"export_anim","path":"a.anim","layer":"yes"})")["error"].toString(),
+           QString("\"layer\" must be true or false."));
+  QVERIFY(call(R"({"command":"set_pose","frame":10,"joints":{"abdomen":[0,0,12],"head":[0,20,0]}})")["ok"].toBool());
+
+  QJsonObject answer = call(R"({"command":"export_anim","path":"sway.anim","layer":true})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["layer"].toBool(), true);
+  QCOMPARE(answer["priority"].toInt(), 5);
+  QCOMPARE(answer["joints_written"].toInt(), 2);
+  const AnimImport::Result read = AnimImport::parse(readAll(dir.filePath("sway.anim")));
+  QVERIFY2(read.ok(), qPrintable(read.error));
+  QStringList names;
+  for (const AnimImport::Joint& joint : read.motion->joints) names << joint.name;
+  QCOMPARE(names, (QStringList{"mTorso", "mHead"}));                       // no mPelvis
+  QCOMPARE(read.motion->basePriority, 5);
+
+  // a priority that is given wins; without layer the pelvis is written as before
+  answer = call(R"({"command":"export_anim","path":"sway6.anim","layer":true,"priority":6})");
+  QCOMPARE(answer["priority"].toInt(), 6);
+  answer = call(R"({"command":"export_anim","path":"whole.anim"})");
+  QCOMPARE(answer["layer"].toBool(), false);
+  QCOMPARE(answer["priority"].toInt(), 2);
+  QCOMPARE(answer["joints_written"].toInt(), 3);
+}
+
+// WP-11: dance_preview asks the host to put a dance under the animation, inside the work folder only
+void ControlTest::dancePreviewCommand()
+{
+  class DanceHost : public FakeHost
+  {
+    public:
+      using FakeHost::FakeHost;
+      ControlResult setDancePreview(const QString& path) override
+      {
+        if (path.endsWith("broken.bvh")) return {"The file is broken."};
+        dance = path.isEmpty() ? QString() : QFileInfo(path).fileName();
+        asked << path;
+        return {};
+      }
+      QString dancePreview() override { return dance; }
+      QString dance;
+      QStringList asked;
+  };
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  for (const char* name : {"salsa.bvh", "salsa.anim", "broken.bvh", "salsa.txt"})
+  {
+    QFile file(dir.filePath(name));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("x");
+  }
+  DanceHost host(m_animation);
+  ControlApi api(&host);
+  api.setWorkFolder(dir.path());
+  auto call = [&api](const QString& json) { return api.execute(QJsonDocument::fromJson(json.toUtf8()).object()); };
+
+  QCOMPARE(call(R"({"command":"dance_preview"})")["error"].toString(), QString("Give either \"path\" (the dance) or \"off\": true."));
+  QCOMPARE(call(R"({"command":"dance_preview","path":"salsa.bvh","off":true})")["error"].toString(),
+           QString("Give either \"path\" (the dance) or \"off\": true."));
+  QCOMPARE(call(R"({"command":"dance_preview","off":false})")["error"].toString(), QString("\"off\" must be true."));
+  QCOMPARE(call(R"({"command":"dance_preview","path":"salsa.txt"})")["error"].toString(),
+           QString("Only .dingle, .bvh, .avm and .anim files can be a dance."));
+  QVERIFY(!call(R"({"command":"dance_preview","path":"../salsa.bvh"})")["ok"].toBool());
+  QVERIFY(!call(R"({"command":"dance_preview","path":"missing.bvh"})")["ok"].toBool());
+  QCOMPARE(call(R"({"command":"dance_preview","path":"broken.bvh"})")["error"].toString(), QString("The file is broken."));
+  QVERIFY(host.asked.isEmpty());
+
+  QJsonObject answer = call(R"({"command":"dance_preview","path":"salsa.bvh"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["dance"].toString(), QString("salsa.bvh"));
+  QCOMPARE(answer["layer_joints"].toArray(), QJsonArray());
+  QCOMPARE(answer["hip_position"].toBool(), false);
+  QCOMPARE(host.asked.last(), QDir(dir.path()).filePath("salsa.bvh"));
+
+  QVERIFY(call(R"({"command":"set_pose","frame":5,"joints":{"hip":[0,0,9]}})")["ok"].toBool());
+  answer = call(R"({"command":"dance_preview","path":"salsa.anim"})");
+  QCOMPARE(answer["dance"].toString(), QString("salsa.anim"));
+  QCOMPARE(answer["layer_joints"].toArray(), QJsonArray{"hip"});
+
+  answer = call(R"({"command":"dance_preview","off":true})");
+  QVERIFY(answer["ok"].toBool());
+  QVERIFY(answer["dance"].isNull());
+  QCOMPARE(host.asked.last(), QString());
+
+  // the plain host has no 3D view
+  FakeHost plain(m_animation);
+  ControlApi plainApi(&plain);
+  plainApi.setWorkFolder(dir.path());
+  QCOMPARE(plainApi.execute(QJsonObject{{"command", "dance_preview"}, {"off", true}})["error"].toString(),
+           QString("The dance preview needs the PinglyMotion window."));
 }
 
 void ControlTest::exportAnimWritesTheJump()
