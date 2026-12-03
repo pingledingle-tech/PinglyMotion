@@ -1,6 +1,6 @@
 Branch: claude/project-thread-e39ok4
-Status: active
-Pull request: pending
+Status: done
+Pull request: #683
 Files:
 - src/scriptlab/rlvgate.*
 - src/scriptlab/rlvstate.*
