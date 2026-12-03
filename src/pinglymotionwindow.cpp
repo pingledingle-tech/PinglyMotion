@@ -238,6 +238,21 @@ class WindowControlHost : public ControlHost
       return {};
     }
 
+    ControlResult setDancePreview(const QString& path) override
+    {
+      if (path.isEmpty())
+      {
+        w->stopDancePreview(false);
+        return {};
+      }
+      return {w->startDancePreview(path)};
+    }
+
+    QString dancePreview() override
+    {
+      return w->m_danceName;
+    }
+
     void setPlaying(bool on) override
     {
       // the same as clicking Start or Stop under the timeline
@@ -719,6 +734,8 @@ PinglyMotionWindow::PinglyMotionWindow() :
   buildMenus();
   buildEditMenu();
   buildTopBar();
+  // File > Preview on top of a dance... (WP-11, src/pinglymotionwindowlayer.cpp)
+  setupDancePreview();
 
   // the AI Assistant button: off, waiting, who is connected (issues #43 and #7); always off at start
   m_controlIndicator=new ControlIndicator(this);
@@ -875,6 +892,7 @@ void PinglyMotionWindow::updateWindowTitle()
 
 PinglyMotionWindow::~PinglyMotionWindow()
 {
+  stopDancePreview(false);
   fileExit();
 }
 

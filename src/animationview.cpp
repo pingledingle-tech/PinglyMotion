@@ -54,6 +54,7 @@
 #include "scene.h"
 #include "floor.h"
 #include "skeletonwalk.h"
+#include "animlayer.h"
 #include "jointrings.h"
 #include "viewprojection.h"
 #include "timelinerows.h"
@@ -1699,6 +1700,18 @@ void AnimationView::drawFigure(Animation* anim,unsigned int index)
     // text_disabled with no joint dots, and every figure stands at its own place
     m_otherFigure=index!=EffectFigureIndex && m_scene->getCountOfAnimations()>1 && anim!=m_scene->getAnimation();
 
+    // layered animations (WP-11): the joints this figure does not move come from the dance
+    m_drawDance=m_dance && anim==m_layerAnim && index!=EffectFigureIndex;
+    m_layerMoved.clear();
+    if(m_drawDance)
+    {
+      m_danceFrame=AnimLayer::danceFrame(anim->getFrame(),anim->frameTime(),m_dance->getNumberOfFrames(),m_dance->frameTime());
+      QList<BVHNode*> nodes;
+      SkeletonWalk::collect(anim->getMotion(),nodes);
+      for(BVHNode* node : nodes)
+        if(AnimLayer::moves(node)) m_layerMoved.insert(node);
+    }
+
     // save current drawing matrix
     SceneState::pushMatrix();
     SceneState::translate(m_figureOffsets.value(anim,0.0f),0,0);
@@ -1708,11 +1721,18 @@ void AnimationView::drawFigure(Animation* anim,unsigned int index)
     SceneState::scale(scale,scale,scale);
 
     QVector3D position = anim->getPosition();
+    float lift = anim->standingLift();
+    // a layer that does not move the hip position takes the dance's (WP-11)
+    if(m_drawDance && !AnimLayer::moves(anim->getNode(0),true) && m_dance->getNode(0))
+    {
+      position = m_dance->getNode(0)->frameData(m_danceFrame).position();
+      lift = m_dance->standingLift();
+    }
     SceneState::translate(position.x(), position.y(), position.z());
 
     // the feet on the floor, for every animation in this one place: frame 1's hip at
     // standing height, as Second Life plays it (Animation::standingLift)
-    SceneState::translate(0, anim->standingLift(), 0);
+    SceneState::translate(0, lift, 0);
 
     // male or female decides the skeleton too, so set it before walking it
     m_avatarSkin.setMale(anim->getFigureType()==Animation::FIGURE_MALE);
@@ -1819,6 +1839,12 @@ void AnimationView::drawPart(Animation* anim,unsigned int currentAnimationIndex,
     // a pull shows its turns before it is released
     const auto previewed=m_pullPreview.constFind(motion);
     QVector3D rotation = previewed!=m_pullPreview.constEnd() ? previewed.value() : motion->frameData(frame).rotation();
+    // a joint the layer does not move plays the dance under it (WP-11)
+    if(m_drawDance && previewed==m_pullPreview.constEnd() && !m_layerMoved.contains(motion))
+    {
+      const BVHNode* danceJoint=m_danceNodes.value(motion->name());
+      if(danceJoint) rotation=danceJoint->frameData(m_danceFrame).rotation();
+    }
     for(int i=0;i<motion->numChannels;i++)
     {
 /*
@@ -2655,6 +2681,22 @@ void AnimationView::setFigureOffset(const Animation* anim,float x)
 float AnimationView::figureOffset(const Animation* anim) const
 {
   return m_figureOffsets.value(anim,0.0f);
+}
+
+void AnimationView::setDanceBase(const Animation* layer,Animation* dance)
+{
+  m_layerAnim=dance ? layer : nullptr;
+  m_dance=layer ? dance : nullptr;
+  m_danceNodes.clear();
+  m_drawDance=false;
+  m_layerMoved.clear();
+  if(m_dance)
+  {
+    QList<BVHNode*> nodes;
+    SkeletonWalk::collect(m_dance->getMotion(),nodes);
+    for(BVHNode* node : nodes) m_danceNodes.insert(node->name(),node);
+  }
+  update();
 }
 
 bool AnimationView::figureTagPoint(int index,QPoint* point) const

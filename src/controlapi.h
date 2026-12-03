@@ -81,6 +81,12 @@ class ControlHost
     virtual void setCameraFocus(float height, float angle, float distance, const QVector3D& target);
     // loop points as frame numbers (first frame is 1), already checked by the command
     virtual void setLoopPoints(int loopIn, int loopOut);
+    // layered animations (WP-11): plays the dance in path (a file already checked to be in the
+    // work folder) under the open animation in the 3D view; an empty path stops it. The default
+    // refuses (there is no 3D view).
+    virtual ControlResult setDancePreview(const QString& path);
+    // the file name of the dance under the open animation, empty when none
+    virtual QString dancePreview();
 };
 
 class ControlApi
@@ -221,6 +227,7 @@ class ControlApi
     QJsonObject loadMotionScript(const QJsonObject&);
     QJsonObject checkAnimation(const QJsonObject&);
     QJsonObject exportAnim(const QJsonObject&);
+    QJsonObject dancePreview(const QJsonObject&);
     QJsonObject findReference(const QJsonObject&);
     QJsonObject loadReference(const QJsonObject&);
     // WP-02 task F1 (src/controlapiimport.cpp): a BVH from an outside tool onto the Second Life skeleton

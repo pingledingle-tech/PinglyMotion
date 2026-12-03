@@ -5,6 +5,7 @@
  */
 
 #include <QFormLayout>
+#include <QCheckBox>
 #include <QLabel>
 #include <QSpinBox>
 #include <QtTest>
@@ -12,6 +13,7 @@
 #include "animexport.h"
 #include "animexportdialog.h"
 #include "animfile.h"
+#include "animlayer.h"
 #include "theme.h"
 #include "uirender.h"
 
@@ -157,6 +159,59 @@ class TestAnimExportDialog : public QObject
       QCOMPARE(note->palette().color(QPalette::WindowText),dialog.palette().color(QPalette::PlaceholderText));
     }
 
+    // a layer for on top of a dance (WP-11): the box, its note and what it does to the priority
+    void layerBoxWritesOnlyTheMovingJoints()
+    {
+      const QStringList joints={QStringLiteral("mPelvis"),QStringLiteral("mTorso")};
+      AnimExportDialog dialog(4.0,nullptr,joints);
+      QCheckBox* box=dialog.findChild<QCheckBox*>("layerBox");
+      QVERIFY(box);
+      QCOMPARE(box->text(),QString("Only the joints this animation moves (a layer)"));
+      QCOMPARE(box->toolTip(),QString("For a small motion on top of a dance. The file holds only the joints you changed.\n"
+                                      "The dance keeps every other joint. Give it a higher priority than the dance."));
+      QVERIFY(box->focusPolicy() & Qt::TabFocus);
+      QVERIFY(!box->isChecked());
+      QLabel* note=dialog.findChild<QLabel*>("layerNote");
+      QVERIFY(note);
+      QVERIFY(note->isHidden());
+      QVERIFY(!dialog.settings().layer);
+      QCOMPARE(dialog.settings().priority,2);
+
+      QSpinBox* priority=nullptr;
+      for(QSpinBox* spin : dialog.findChildren<QSpinBox*>())
+        if(spin->specialValueText().isEmpty()) priority=spin;
+      QVERIFY(priority);
+
+      box->setChecked(true);
+      QVERIFY(dialog.settings().layer);
+      QCOMPARE(dialog.settings().priority,5);                      // raised above most dances
+      QVERIFY(!note->isHidden());
+      QCOMPARE(note->text(),QString("Writes 2 joints: mPelvis, mTorso.\nPriority 5 beats most dances, which use 3 or 4."));
+      QCOMPARE(note->palette().color(QPalette::WindowText),dialog.palette().color(QPalette::PlaceholderText));
+      priority->setValue(3);
+      QCOMPARE(note->text(),QString("Writes 2 joints: mPelvis, mTorso.\nPriority 3 may lose to the dance. Most dances use 3 or 4. Choose 5 or 6."));
+      box->setChecked(false);
+      QVERIFY(note->isHidden());
+      QCOMPARE(dialog.settings().priority,3);                      // unticking leaves the priority
+      priority->setValue(6);
+      box->setChecked(true);
+      QCOMPARE(dialog.settings().priority,6);                      // a higher one is kept
+
+      // with a dance under the animation the box starts ticked
+      AnimExportDialog withDance(4.0,nullptr,{QStringLiteral("mHead")},true);
+      QVERIFY(withDance.settings().layer);
+      QCOMPARE(withDance.settings().priority,5);
+      QCOMPARE(withDance.findChild<QLabel*>("layerNote")->text(),
+               QString("Writes 1 joint: mHead.\nPriority 5 beats most dances, which use 3 or 4."));
+      AnimExportDialog nothing(4.0,nullptr,QStringList(),true);
+      QCOMPARE(nothing.findChild<QLabel*>("layerNote")->text(),QString("This animation moves no joint yet, so there is nothing to write."));
+
+      AnimExportUi::Settings settings;
+      QVERIFY(!AnimExportUi::toOptions(settings,0.1,0,0).layer);
+      settings.layer=true;
+      QVERIFY(AnimExportUi::toOptions(settings,0.1,0,0).layer);
+    }
+
     void handPoseNamesCoverTheFormat()
     {
       QCOMPARE(AnimExportUi::handPoseNames().size(),AnimExport::MAX_HAND_POSE+1);
@@ -189,6 +244,16 @@ class TestAnimExportDialog : public QObject
         QVERIFY(note);
         QCOMPARE(note->palette().color(QPalette::WindowText).name(),Theme::color(Theme::Token::TextMuted,v.dark).name());
         QVERIFY2(note->isVisible() && note->height()>=note->fontMetrics().height()*2,qPrintable(v.name()));
+
+        // with the layer box ticked its two-line note shows and nothing is clipped either (WP-11)
+        AnimExportDialog layered(4.0,nullptr,{QStringLiteral("mPelvis"),QStringLiteral("mTorso"),QStringLiteral("mChest")},true);
+        UiRender::save(UiRender::render(&layered),QStringLiteral("animexportdialog-layer"),v);
+        const QStringList layerProblems=UiRender::clipping(&layered);
+        QVERIFY2(layerProblems.isEmpty(),qPrintable(v.name()+": "+layerProblems.join("; ")));
+        QLabel* layerNote=layered.findChild<QLabel*>("layerNote");
+        QVERIFY(layerNote);
+        QCOMPARE(layerNote->palette().color(QPalette::WindowText).name(),Theme::color(Theme::Token::TextMuted,v.dark).name());
+        QVERIFY2(layerNote->isVisible() && layerNote->height()>=layerNote->fontMetrics().height()*2,qPrintable(v.name()));
       }
     }
 
