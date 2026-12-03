@@ -1,5 +1,5 @@
 Branch: claude/project-thread-zqcikf
-Status: active
+Status: done
 Pull request: #672
 Files:
 - docs/SECURITY_PRIVACY.md
