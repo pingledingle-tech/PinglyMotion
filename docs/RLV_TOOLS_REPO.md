@@ -4,7 +4,7 @@ Status: **description only** (Script Lab step 8, issue 294). The repository does
 
 ## Why a separate repository
 
-The scripts the project owner writes with Claude Code (a HUD, restraints, helpers) are his own work and have their own history and licence. They do not belong in PinglyMotion's repository, which holds the program. PinglyMotion only reads such a repository as a folder on disk (the Live page's watch, or `lab_watch`, [CONTROL.md](CONTROL.md)).
+The scripts the project owner writes with Claude Code (a HUD, restraints, helpers) are the owner's own work and have their own history and licence. They do not belong in PinglyMotion's repository, which holds the program. PinglyMotion only reads such a repository as a folder on disk (the Live page's watch, or `lab_watch`, [CONTROL.md](CONTROL.md)).
 
 ## What exists in PinglyMotion today, and what does not
 

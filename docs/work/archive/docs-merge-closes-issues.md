@@ -10,4 +10,4 @@ Files:
 
 Rule change: every merge also closes the issue behind it and updates the
 owner test list (#47) and the jobs list (#74). Sessions never invent tasks for
-the project owner, and never ask him to test or approve the same thing twice.
+the project owner, and never ask the owner to test or approve the same thing twice.

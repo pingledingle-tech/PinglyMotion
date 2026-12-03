@@ -1466,7 +1466,7 @@ void TestScriptLabBeginner::chainLines()
   QVERIFY(panel.chains().isEmpty());
 }
 
-// UX small fixes (the project owner, 24 Nov 2026: pressing Show Live scripts did nothing he could see,
+// UX small fixes (the project owner, 24 Nov 2026: pressing Show Live scripts did nothing the owner could see,
 // because the steps card sits on that page): the step brings the tab to the front, scrolls its page to
 // the top, puts a short frame round the tab and round the top of the page, and gives the tab the keys
 void TestScriptLabBeginner::showLiveScriptsShowsSomething()
