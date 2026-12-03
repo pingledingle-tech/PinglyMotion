@@ -846,9 +846,9 @@ void TestLabEditor::starterHelp()
   QVERIFY(editor.codeEdit()->isHidden());
   QVERIFY(editor.saveButton()->isHidden());
   QCOMPARE(editor.exampleFiles(), (QStringList{"anim_wave.lsl", "hello.lsl", "hud_cuffs_cuffs.lsl", "hud_cuffs_hud.lsl", "listen_animate.lsl",
-                                               "rlv_lock.lsl", "rlv_status.lsl", "states_timer.lsl"}));
+                                               "rlv_lock.lsl", "rlv_status.lsl", "states_timer.lsl", "team_station.lsl"}));
   emit editor.exampleMenu()->aboutToShow();
-  QCOMPARE(editor.exampleMenu()->actions().size(), 8);
+  QCOMPARE(editor.exampleMenu()->actions().size(), 9);
   QCOMPARE(editor.exampleMenu()->actions().at(5)->text(), QString("rlv_lock.lsl"));
   QVERIFY(!editor.rlvCard()->isHidden());
   QCOMPARE(editor.rlvCardTitle()->text(), QString("What is an RLV line?"));
