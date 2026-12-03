@@ -2130,7 +2130,7 @@
       ]
     },
     {
-      "about": "a script that does not compile, an unknown function, a function not supported yet, an endless loop, bad lsl_event input",
+      "about": "a script that does not compile, an unknown function, a pathfinding call without a character (every function runs now, so none is not supported yet), an endless loop, bad lsl_event input",
       "name": "errors",
       "steps": [
         {
@@ -2159,16 +2159,14 @@
               {"name":"state_entry","t":0,"type":"event"},
               {"t":0,"text":"before","type":"owner_say"},
               {
-                "column": 49,
-                "line": 1,
-                "message": "llNavigateTo is not supported yet in the Script Lab sandbox, so the script was stopped here.",
+                "function": "llNavigateTo",
+                "note": "Simulated: the object is not a pathfinding character (llCreateCharacter was not called), so nothing happens.",
                 "t": 0,
-                "type": "unsupported"
-              }
+                "type": "pathfinding"
+              },
+              {"t":0,"text":"after","type":"owner_say"}
             ],
-            "ok": true,
-            "stop_reason": "llNavigateTo is not supported yet in the Script Lab sandbox, so the script was stopped here.",
-            "stopped": true
+            "ok": true
           },
           "request": {
             "command": "lsl_run",

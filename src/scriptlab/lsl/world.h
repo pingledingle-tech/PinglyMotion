@@ -26,6 +26,8 @@
 #include <QString>
 #include <QStringList>
 
+#include "pathfinding.h"
+
 namespace lsl
 {
 
@@ -372,6 +374,7 @@ struct ObjectDetails
   float height = 0.0f;              // gap list 2, step 3: an avatar's height in metres (llGetAgentSize)
   float boundMin[3] = {0.0f, 0.0f, 0.0f};   // an object: the corners of the box round all its prims, relative to the root
   float boundMax[3] = {0.0f, 0.0f, 0.0f};   // prim's position, along the region's axes (llGetBoundingBox)
+  bool character = false;           // an object that llCreateCharacter made a pathfinding character (OBJECT_PATHFINDING_TYPE)
 };
 
 // Gap list 2, step 3: the region every object of the sandbox stands in, with canned settings, so every run gives the
@@ -657,6 +660,8 @@ class World
     // the simulated prims of the object (step 9b-3)
     virtual PrimStore& primStore() { return m_prims; }
     virtual GapState& gap() { return m_gap; }
+    // WP-08: the pathfinding character of the object (llCreateCharacter and the functions that move it)
+    virtual CharacterState& character() { return m_character; }
     // a text box (llTextBox, or llDialog with the button "!!llTextBox!!"): the avatar answers by chat on the channel
     static bool isTextBox(const QStringList& buttons) { return !buttons.isEmpty() && buttons.first() == "!!llTextBox!!"; }
     // an effect the sandbox does not play (particles, sounds, URLs): one log entry with the function and its arguments
@@ -844,6 +849,7 @@ class World
     float m_scale[3] = {0.5f, 0.5f, 0.5f};
     PrimStore m_prims;
     GapState m_gap;
+    CharacterState m_character;
     Inventory m_inventory;
     std::vector<HttpReply> m_httpReplies;
     std::vector<TransferPlan> m_transfers;

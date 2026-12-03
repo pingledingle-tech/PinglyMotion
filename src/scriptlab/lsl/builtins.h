@@ -59,6 +59,10 @@ namespace Builtins
   int functionCount();
   int eventCount();
   int constantCount();
+  // FOR TESTS ONLY. Every function of the definitions runs in the sandbox now, so the tests of the "not supported yet" message
+  // (and of the checker's warning for it) make one function look unsupported again: it is taken out of the table of the
+  // functions that run. See tests/lslhidenav.h.
+  void hideFunctionForTest(const QString& name);
 }
 
 } // namespace lsl

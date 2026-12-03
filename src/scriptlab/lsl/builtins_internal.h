@@ -137,7 +137,10 @@ enum class Fn
   SetParcelForSale, GetAttachedListFiltered, ClearExperience, ClearExperiencePermissions, GetExperienceList, SetExperienceKey,
   GetInventoryAcquireTime, GiveAgentInventory, TransferOwnership, GetObjectLinkKey, RezObjectWithParams, DerezObject,
   DetectedRezzer, SignRSA, VerifyRSA,
-  Damage, AdjustDamage, DetectedDamage, GetHealth, GetGameControlMode, GetGameControlModeAxes, GetGameControlModeButtons
+  Damage, AdjustDamage, DetectedDamage, GetHealth, GetGameControlMode, GetGameControlModeAxes, GetGameControlModeButtons,
+  // WP-08, the last 15: pathfinding (simulated character on flat open ground) and the three god-mode functions
+  CreateCharacter, DeleteCharacter, UpdateCharacter, NavigateTo, PatrolPoints, WanderWithin, Pursue, Evade, FleeFrom,
+  ExecCharacterCmd, GetClosestNavPoint, GetStaticPath, GodLikeRezObject, SetInventoryPermMask, SetObjectPermMask
 };
 
 // indices Start..End of a string or list of this length, as LSL counts them: negative counts
@@ -2052,7 +2055,7 @@ inline Value objectDetail(const ObjectDetails& d, int flag, const QString& made)
     case 17: return Value::number(0.0f);                                             // OBJECT_CHARACTER_TIME
     case 18: return Value::key(av && !d.sitRoot.isEmpty() ? d.sitRoot : d.key);      // OBJECT_ROOT
     case 19: return Value::integer(av ? 0 : d.attached);                             // OBJECT_ATTACHED_POINT
-    case 20: return Value::integer(av ? 1 : (d.attached > 0 ? -1 : 0));              // OBJECT_PATHFINDING_TYPE: OPT_AVATAR, OPT_OTHER, OPT_LEGACY_LINKSET
+    case 20: return Value::integer(av ? 1 : (d.character ? 2 : (d.attached > 0 ? -1 : 0)));   // OBJECT_PATHFINDING_TYPE: OPT_AVATAR, OPT_CHARACTER, OPT_OTHER, OPT_LEGACY_LINKSET
     case 21: return Value::integer(av || d.attached > 0 ? 0 : d.physics);            // OBJECT_PHYSICS
     case 22: return Value::integer(av || d.attached > 0 ? 0 : d.phantom);            // OBJECT_PHANTOM
     case 23: return Value::integer(av ? 0 : d.tempOnRez);                            // OBJECT_TEMP_ON_REZ

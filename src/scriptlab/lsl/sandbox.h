@@ -378,6 +378,7 @@ class Sandbox
       float force[3] = {0.0f, 0.0f, 0.0f};   // third gap list run, step 6: llSetForce record
       float damage = 0.0f;                   // step 7: llSetDamage
       KeyframedMotion keyframes;             // step 8: llSetKeyframedMotion
+      CharacterState character;              // WP-08: llCreateCharacter and the pathfinding functions (pathfinding.h)
       PhysicsState physics;                  // step 18: llGetAccel and the other physics reads
       // step 9: llCreateLink. A linked object stays in the list; linkedTo is its root's place (-1: not a child) and the
       // root's linkChildren lists the objects linked to it, the newest first (each joins at link 2). ownPrims is what the

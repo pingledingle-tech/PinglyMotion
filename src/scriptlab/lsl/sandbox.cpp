@@ -131,6 +131,7 @@ class ObjectWorld : public RlvWorld
     float damage() const override { return state().damage; }
     void setDamage(float d) override { state().damage = d; }
     KeyframedMotion& keyframes() override { return state().keyframes; }
+    CharacterState& character() override { return state().character; }
     PhysicsState& physics() override { return state().physics; }
     bool breakLink(double time, int link) override { return m_sandbox.breakLink(m_slot, time, link); }
     bool createLink(double time, const QString& target, bool parent) override { return m_sandbox.createLink(m_slot, time, target, parent); }
@@ -1393,6 +1394,7 @@ void Sandbox::deliver(const SandboxInput& input)
         return;
       }
       float velocityBefore[3] = {o.velocity[0], o.velocity[1], o.velocity[2]};
+      std::vector<int> pathEvents;
       if (o.keyframes.active())
       {
         // third gap list run, step 8: llSetKeyframedMotion moves the object by its frames (linear in place, the turn
@@ -1401,6 +1403,22 @@ void Sandbox::deliver(const SandboxInput& input)
         o.keyframes.advance(input.dt, o.spec.position, rootPrim.rotation, o.velocity);
         entry["keyframed"] = o.keyframes.playing ? "playing" : "paused_or_ended";
         entry["rotation"] = QJsonArray{rnd5(rootPrim.rotation[0]), rnd5(rootPrim.rotation[1]), rnd5(rootPrim.rotation[2]), rnd5(rootPrim.rotation[3])};
+      }
+      else if (o.character.exists)
+      {
+        // WP-08: a pathfinding character (llCreateCharacter) is moved by the character model on flat open ground, not by
+        // gravity; path_update is raised after this step is logged
+        const Pathfinding::Outcome moved = Pathfinding::step(o.character, o.spec.position, input.dt,
+          [this](const QString& key, float p[3]) { ObjectDetails d; if (!details(-1, key, d)) return false; for (int i = 0; i < 3; ++i) p[i] = d.position[i]; return true; });
+        for (int i = 0; i < 3; ++i) o.velocity[i] = moved.velocity[i];
+        if (!moved.note.isEmpty()) entry["character"] = moved.note;
+        if (!moved.events.empty())
+        {
+          QJsonArray raised;
+          for (int type : moved.events) raised.append(type);
+          entry["path_update"] = raised;
+        }
+        pathEvents = moved.events;
       }
       else
       {
@@ -1426,6 +1444,8 @@ void Sandbox::deliver(const SandboxInput& input)
         m_log.log(t, mv);
         for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->movingEvent(!moving);
       }
+      for (int type : pathEvents)
+        for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->pathUpdateEvent(type);
       // third gap list run, step 2: the scripts' llTarget targets are checked against the new position (the events show
       // in the scripts' own log entries, as for a manual at_target input)
       for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->checkTargets(o.spec.position);
@@ -2441,6 +2461,7 @@ bool Sandbox::details(int from, const QString& key, ObjectDetails& out) const
     out.text = root.text;
     for (int k = 0; k < 3; ++k) out.textColor[k] = root.textColor[k];
     out.textAlpha = root.textAlpha;
+    out.character = o.character.exists;
     return true;
   }
   // an avatar: one given for the sensors, someone sitting on an object, or the owner

@@ -734,6 +734,11 @@ void Interpreter::notAtTargetEvent()
   queueEvent(Event{"not_at_target", {}, QString(), QString()});
 }
 
+void Interpreter::pathUpdateEvent(int type)
+{
+  queueEvent(Event{"path_update", {Value::integer(type), Value::makeList({})}, QString(), QString()});
+}
+
 int Interpreter::addTarget(const float pos[3], float range)
 {
   static const size_t MAX_TARGETS = 64;

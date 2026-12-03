@@ -1,8 +1,9 @@
 # LSL functions added by the WP-08 gap job
 
 The sandbox ran 447 of the 529 functions in Linden Lab's `lsl-definitions` (MIT, see [LSL_DEFINITION_CHECK.md](LSL_DEFINITION_CHECK.md)).
-This job adds the 67 that were simply not built yet, in groups, one pull request per group. Pathfinding (12) and
-god-mode functions (3) stay out on purpose.
+This job added the 67 that were simply not built yet, in groups (1 to 4), one pull request per group. The last 15
+(12 pathfinding and 3 god-mode functions) followed in groups 5 and 6 below, on 3 Dec 2026, so every function of the
+definitions runs now. Those 15 are the least certain answers of all: see the first lines of each of the two groups.
 
 **How sure is each answer?** Nothing here has been run in real Second Life by us. Every answer is *simulated*: it follows
 the `lsl-definitions` text and the Second Life wiki. Where the rezless project (MIT, Copyright (c) 2026 Five, see
@@ -81,3 +82,47 @@ the order of the events follows the `lsl-definitions` text. Real Second Life als
 | `llGetGameControlMode`, `llGetGameControlModeButtons`, `llGetGameControlModeAxes` | the state of the last `game_control` input; 0, 0 and six zeros before any | simulated |
 
 Known gaps: damage for a script in another object, respawn after `on_death`, objects dying at health 0, and a damage-disabled parcel.
+
+## Group 5: pathfinding (12), simulated on flat open ground
+
+Second Life builds a navigation mesh (navmesh) from the region's terrain and objects, and a pathfinding character walks on it.
+The sandbox has no navmesh and no obstacles: one flat region (the ground is `llGround`), every point of it is walkable and every
+straight line is free, so a path is the straight line. Nothing here was measured in Second Life, and the real behaviour around
+obstacles, slopes, character size, acceleration and turning cannot be known without the real grid, so the sandbox does not
+pretend to model it. A walk that Second Life would bend around a wall goes straight through it here.
+
+A character moves only in the `step` input of the motion model ([CONTROL.md](CONTROL.md), "A simple motion model"), like every
+other motion in the sandbox: a script that calls `llNavigateTo` and gets no `step` input stays where it is. A step moves the
+character by its speed times `dt` (`min(CHARACTER_DESIRED_SPEED, CHARACTER_MAX_SPEED)`, default 6 m/s) at constant speed; the
+acceleration, deceleration, turning, capsule size and avoidance settings are checked and kept, but do not change the walk. A
+character is not pulled by gravity. The code is `src/scriptlab/lsl/pathfinding.cpp` and `builtins_gap.cpp`; the tests are
+`tests/tst_lslpathfinding.cpp`.
+
+| Function | What the sandbox does | Basis |
+|---|---|---|
+| `llCreateCharacter`, `llUpdateCharacter`, `llDeleteCharacter` | creates, changes and removes the character (`OBJECT_PATHFINDING_TYPE` reads 2, `OPT_CHARACTER`, while it exists); the options are `CHARACTER_*` pairs, a value outside its range is cut to it, `CHARACTER_LENGTH` is at least twice the radius plus 0.1 m; a wrong constant, type or list length writes a `debug` line and changes nothing; `llUpdateCharacter` on a non-character does nothing | ranges, defaults and the length rule from the definitions; cutting a value to its range, the debug line and a second `llCreateCharacter` acting as an update: guesses |
+| `llNavigateTo` | walks in a straight line to the goal; `FORCE_DIRECT_PATH` is kept (a straight line anyway); a goal outside the region gives `path_update(PU_FAILURE_INVALID_GOAL)` at once (the region has no neighbour: `llEdgeOfWorld` is TRUE); `PU_SLOWDOWN_DISTANCE_REACHED` comes when the distance left is at most `speed² / (2 * CHARACTER_MAX_DECEL)`, then `PU_GOAL_REACHED` at the goal | event names from the definitions; the slowdown distance and the rule for invalid goals: guesses |
+| `llPatrolPoints` | needs at least two vectors (else a `debug` line); walks the points in order and starts again at the first; `PATROL_PAUSE_AT_WAYPOINTS` is kept, there is no pause; raises nothing | the loop back to the first point, the missing pause and the missing events: guesses |
+| `llWanderWithin` | walks to a random point of the box `origin ± dist` (inside the region, along x and y; the height stays the origin's), then to the next one; the points come from the sandbox's own number sequence, the same in every run; `WANDER_PAUSE_AT_WAYPOINTS` is kept, no pause; raises nothing | simulated; the choice of points and the missing events: guesses |
+| `llPursue` | walks toward the key's position (an avatar or object of the sandbox) plus `PURSUIT_OFFSET`, and stops at the edge of the `PURSUIT_GOAL_TOLERANCE` circle (default 1 m, a guess; 0.25 to 10 m); `PU_GOAL_REACHED` comes once each time the character arrives; a key the sandbox does not know gives `PU_FAILURE_TARGET_GONE` at once and when it disappears later; `PURSUIT_INTERCEPT` and `PURSUIT_FUZZ_FACTOR` are kept, not used | simulated; the default tolerance and the repeated goal event: guesses |
+| `llEvade` | walks straight away from the key's position (horizontally, inside 1 m of the region's edge); `PU_EVADE_SPOTTED` comes once at the start and `PU_EVADE_HIDDEN` never, because open ground has no corner to hide behind; an unknown key gives `PU_FAILURE_TARGET_GONE`; the option list is ignored | the missing hiding is a consequence of the model; the rest simulated |
+| `llFleeFrom` | walks straight away from the position until the distance is reached, then `PU_GOAL_REACHED`; at the edge of the region before that, `PU_FAILURE_NO_VALID_DESTINATION`; a distance of 0 or less does nothing; the option list is ignored | event choice: guess |
+| `llExecCharacterCmd` | `CHARACTER_CMD_STOP` and `CHARACTER_CMD_SMOOTH_STOP` end the walk (no event); `CHARACTER_CMD_JUMP` needs its height as the first option (else a `debug` line) and is only recorded, the character does not move up | simulated |
+| `llGetClosestNavPoint` | the whole region is the navmesh, so the answer is the point cut into the region and put on the ground, as a one-element list; `[]` when that is farther away than `GCNP_RADIUS` (default 20 m, from the definitions); `GCNP_STATIC` and `CHARACTER_TYPE` are accepted and change nothing | simulated |
+| `llGetStaticPath` | `[start, end, status]`: both points on the ground and `PU_GOAL_REACHED`; a start outside the region gives `[PU_FAILURE_INVALID_START]`, an end outside it `[PU_FAILURE_INVALID_GOAL]`, a bad parameter list `[PU_FAILURE_OTHER]`; the radius is not checked | the trailing status integer follows the definitions (which name the `PU_` codes as this function's result); the failure lists and the straight path: guesses |
+
+A function that needs a character and finds none (no `llCreateCharacter`) does nothing and writes a `pathfinding` log entry that
+says so (a guess: what Second Life does here was not measured). Every pathfinding call writes one `pathfinding` log entry
+that says what the sandbox did, and a `step` that moves a character writes `character` (the mode) and `path_update` (the
+event types raised) into its entry. `path_update(integer type, list reserved)` is raised for every script of the character's
+object, the list is always empty.
+
+## Group 6: god-mode functions (3)
+
+Only an account with the god bit can use these three, and the sandbox owner never has it. Each call writes a `god_mode` log
+entry that says so and does nothing: no object is rezzed, no permission changes. What Second Life itself does when a non-god
+owner calls them (silence, a message or a script error) was not measured, so that part is a guess.
+
+| Function | What the sandbox does | Basis |
+|---|---|---|
+| `llGodLikeRezObject`, `llSetInventoryPermMask`, `llSetObjectPermMask` | nothing, plus a `god_mode` log entry with the arguments | simulated; the definitions say only that the owner must have the god bit |

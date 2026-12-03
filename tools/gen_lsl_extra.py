@@ -11,9 +11,9 @@ kept in tests/data/lsl-definitions/ (use that file as the argument).
 
 BASE_INC (default src/scriptlab/lslbuiltins_data.inc) is the file made from the
 viewer's list. Every function, event and constant that the definitions have and the
-base file lacks goes into the output, in the same macro format. Functions marked
-god-mode are left out (the other entries marked private or deprecated are kept: scripts
-that use them still compile in Second Life, so the checker must know them). Tooltips are left out.
+base file lacks goes into the output, in the same macro format. Entries marked private, deprecated
+or god-mode are kept: scripts that use them still compile in Second Life, so the checker must know
+them (the sandbox runs the three god-mode functions as "the owner is no god", WP-08). Tooltips are left out.
 
 Needs PyYAML (this tool only; nothing in the build uses it). Output is sorted, so a
 rerun with the same inputs gives the same bytes.
@@ -69,7 +69,7 @@ def main():
     lines = []
     for name in sorted(defs["functions"]):
         func = defs["functions"][name]
-        if name in have_f or func.get("god-mode"):
+        if name in have_f:
             continue
         types, names = arguments(func)
         ret = func["return"]

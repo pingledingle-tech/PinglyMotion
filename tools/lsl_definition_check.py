@@ -21,8 +21,10 @@ Three levels, for functions and events (constants have only the first):
 Without options the tool prints a plain list. --markdown FILE writes the same as the report
 docs/LSL_DEFINITION_CHECK.md. --check exits with 1 when a name the sandbox claims to run
 (function or raised event) is not in the definitions, or when the three sources disagree in a
-way that is a mistake (see problems()). The 12 pathfinding functions are known missing: they
-are listed as known and are no problem.
+way that is a mistake (see problems()). The 12 pathfinding functions and the 3 god-mode functions
+run in the sandbox since WP-08 (simulated: a flat region without a navmesh, an owner without the god
+bit); the report lists them separately because their answers are the least certain ones. A function
+that does not run is "known missing" and is no problem while its list is the pathfinding or god-mode one.
 """
 import argparse
 import os
@@ -38,8 +40,8 @@ BUILTINS_CPP = os.path.join(ROOT, "src", "scriptlab", "lsl", "builtins.cpp")
 PARSER_CPP = os.path.join(ROOT, "src", "scriptlab", "lsl", "parser.cpp")
 LSL_SOURCES = os.path.join(ROOT, "src", "scriptlab", "lsl")
 
-# The category the definitions use for Second Life's pathfinding. These functions are known missing
-# (not in the approved list of Script Lab work), so they are named as known, not as a problem.
+# The category the definitions use for Second Life's pathfinding. These functions run in the sandbox since WP-08 as a
+# simulation on flat open ground (src/scriptlab/lsl/pathfinding.h); the report names them apart from the rest.
 KNOWN_MISSING_CATEGORY = "pathfinding"
 
 
@@ -332,9 +334,8 @@ def render(r, markdown=False):
                     "%d are unknown to the signature table." % (n["functions_run"], n["functions_known_only"], n["functions_unknown"])))
     L.append(bullet("Events: %d are raised by the sandbox, %d are known only, %d are unknown." % (n["events_run"], n["events_known_only"], n["events_unknown"])))
     L.append(bullet("Constants: %d of %d are in the signature table, %d are unknown." % (n["constants"] - n["constants_unknown"], n["constants"], n["constants_unknown"])))
-    L.append(bullet("Functions that do not run: %d, of which %d are the known pathfinding functions, %d are left out on purpose (god mode only) "
-                    "and %d are the missing functions to work on." % (n["functions"] - n["functions_run"], n["functions_missing_pathfinding"],
-                                                                      n["god_mode"], len(missing_other_functions(r)))))
+    L.append(bullet("Functions that do not run: %d (the %d pathfinding and %d god-mode functions run since WP-08, simulated; %d other functions are missing)."
+                    % (n["functions"] - n["functions_run"], len(r["pathfinding"]), n["god_mode"], len(missing_other_functions(r)))))
     L.append(h2("Unknown to the signature table (the checker rejects a script that uses them)"))
     for kind in ("functions", "events", "constants"):
         items = r["unknown"][kind]
@@ -343,11 +344,14 @@ def render(r, markdown=False):
             L += [("  " if markdown else "    ") + x for x in wrap(items)]
     L.append(h2("Missing functions (known, not run), without the pathfinding and god-mode functions: %d" % len(missing_other_functions(r))))
     L += wrap(missing_other_functions(r)) if markdown else ["  " + x for x in wrap(missing_other_functions(r))]
-    L.append(h2("Known missing: the %d pathfinding functions" % len(r["pathfinding"])))
+    def state(names):
+        not_run = [x for x in names if x not in r["run_functions"]]
+        return "all run" if not not_run else "%d do not run yet" % len(not_run)
+    L.append(h2("The %d pathfinding functions (%s, simulated on flat open ground, see LSL_GAP_FUNCTIONS.md)" % (len(r["pathfinding"]), state(r["pathfinding"]))))
     L += wrap(r["pathfinding"]) if markdown else ["  " + x for x in wrap(r["pathfinding"])]
-    L.append(h2("Left out on purpose: god-mode functions (%d)" % len(r["god_mode"])))
+    L.append(h2("The %d god-mode functions (%s; the sandbox owner has no god bit, so they do nothing)" % (len(r["god_mode"]), state(r["god_mode"]))))
     L += wrap(r["god_mode"]) if markdown else ["  " + x for x in wrap(r["god_mode"])]
-    L.append(h2("Events the sandbox never raises: %d of %d (path_update belongs to pathfinding: known missing)" % (len(missing_other_events(r)), n["events"])))
+    L.append(h2("Events the sandbox never raises: %d of %d" % (len(missing_other_events(r)), n["events"])))
     L += wrap(missing_other_events(r)) if markdown else ["  " + x for x in wrap(missing_other_events(r))]
     L.append(h2("In the interpreter, not in the definitions"))
     for kind in ("functions", "events", "constants"):

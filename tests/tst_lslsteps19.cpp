@@ -43,6 +43,8 @@
 #include <QJsonDocument>
 #include <QTest>
 
+#include "lslhidenav.h"
+
 #include "scriptlab/lsl/builtins.h"
 #include "scriptlab/lsl/control.h"
 #include "scriptlab/lsl/session.h"
@@ -151,7 +153,6 @@ void LslSteps19Test::supportedNow()
   }
   // pathfinding is not in this step: the example of "not supported yet" in the other tests
   QVERIFY(Builtins::function("llNavigateTo") && !Builtins::function("llNavigateTo")->supported);
-  QVERIFY(Builtins::function("llCreateCharacter") && !Builtins::function("llCreateCharacter")->supported);
 }
 
 // every call in order: the answers of the dataserver event, and the store at the end
