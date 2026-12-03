@@ -23,7 +23,6 @@ Also moved out on 28 Nov 2026: reference library expansion, issue #19 (now WP-02
 
 Set aside, not started, no owner decision yet ("carried over" from [IDEAS.md](../IDEAS.md) on 3 Dec 2026, ordered by how much a person who makes animations or objects for Second Life gains). The order is a suggestion, not a delivery commitment; the project owner decides.
 
-1. **Layered animations** (small motion on top of a dance, for example only the hips). Gain: you add a head turn, a hand wave or a hip sway to a dance you already have, instead of making the whole dance again. Second Life already blends animations per joint by priority.
 2. **Foot lock on import.** Gain: walks, dances and clips from video stop sliding on the floor, so imported motion looks right without hand fixing. Helps every imported motion and the 531 library clips.
 3. **Freeze a pose from the playing avatar in Aurora** (the pose comes back to the editor). Gain: you start from how your own avatar looks in its outfit and shape, and adjust from there instead of from an empty figure. Needs the Aurora fork.
 4. **Two figures anchored together** (a hand locked to the other figure, solved by IK). Gain: couple, hug and dance poses fit even when the two bodies have different shapes. Large job.

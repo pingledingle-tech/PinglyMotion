@@ -471,6 +471,23 @@ class PinglyMotionWindow : public QMainWindow
     QHash<const Animation*,int> m_figurePlace;
     int m_announcedFigure=-1;
     void setupFigures();
+    // Layered animations (WP-11, src/pinglymotionwindowlayer.cpp): File > Preview on top of a
+    // dance... and Stop the dance preview. The dance is read into an animation of its own that
+    // is not in the scene and not in the timeline; the 3D view draws the active animation on
+    // top of it (AnimationView::setDanceBase). It stops when that animation goes away.
+    void setupDancePreview();
+    void previewOnDance();
+    // puts the dance in file under the active animation; empty when it worked, else why not
+    QString startDancePreview(const QString& file);
+    // takes the dance away; with say the status line says so
+    void stopDancePreview(bool say);
+    // the two menu items: greyed with the reason when they cannot be used now (charter P6)
+    void updateDanceActions();
+    QAction* m_dancePreviewAction=nullptr;
+    QAction* m_danceStopAction=nullptr;
+    Animation* m_dance=nullptr;
+    QString m_danceName;
+    QMetaObject::Connection m_danceLayerGone;
     void refreshJointPanel();
     // why the sliders cannot be used now ("Stop playing first."), or empty
     QString jointBlockedReason() const;

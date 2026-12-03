@@ -59,3 +59,8 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **A mesh prop:** On the Props tab press **Mesh file** and pick `examples/meshes/stool.glb`. A stool stands on the floor next to the figure. Does it look like a stool, at a size that fits the avatar, and is the light on it right from all sides?
 - [ ] **Your own mesh:** Export a simple object from Blender as `.glb` (Apply all transforms, Compression off) and add it the same way. Does it stand the right way up and at the size you made it?
 - [ ] **A mesh in Script Lab:** Put `stool.glb` into a prim's folder of a folder you watch, turn on Show effects in 3D view. Does the prim's prop take the stool's shape?
+
+## WP-11 (a small motion on top of a dance, optional)
+
+- [ ] **Preview on top of a dance:** New animation, then turn the head and raise one arm from frame 2 on (leave every other joint alone). File > **Preview on top of a dance...** and pick `library/mesh2motion/m2m_dance-charleston.bvh` from the zip. Press Play. Does the figure dance with your head and arm on top, and does it look like one movement?
+- [ ] **In Second Life:** Export it with **Only the joints this animation moves (a layer)** ticked (priority 5), upload it, start any dance on your avatar and then your layer. Do only the head and the arm change, and does the dance go on underneath?

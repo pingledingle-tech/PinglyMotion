@@ -483,6 +483,88 @@ Hand animations from a body or a HUD win when their number is higher.</source>
     </message>
 </context>
 <context>
+    <name>AnimLayer</name>
+    <message>
+        <source>Preview on top of a dance...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop the dance preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows your animation alone again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No dance is playing under your animation. Use Preview on top of a dance first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the dance to play under your animation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Animations (*.dingle *.bvh *.avm *.anim)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playing on top of %1. Your animation moves: %2. The dance moves the rest.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playing on top of %1. Your animation moves no joint yet, so you see only the dance. Set keys on the joints you want to change.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The dance preview is off. Your animation plays alone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The dance could not be read.
+%1
+Pick another file, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only the joints this animation moves (a layer)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Writes %1: %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This animation moves no joint yet, so there is nothing to write.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plays your animation on top of another one, as in Second Life. The joints you move come from it, the rest from the dance.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For a small motion on top of a dance. The file holds only the joints you changed.
+The dance keeps every other joint. Give it a higher priority than the dance.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Priority %1 beats most dances, which use 3 or 4.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Priority %1 may lose to the dance. Most dances use 3 or 4. Choose 5 or 6.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AnimationView</name>
     <message>
         <source>OpenGL 3.3 needed</source>
@@ -5421,6 +5503,22 @@ Pick a smaller file, then try again.</source>
     </message>
     <message>
         <source>A mesh file cannot be read, so its prop shows a box: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This file is too big for an animation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The skeleton of the program could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file has no animation in it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hip position</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

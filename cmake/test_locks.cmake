@@ -21,7 +21,7 @@
 # locks are left out and the tests must run one at a time (plain ctest, without -j).
 
 SET (PINGLYMOTION_LOCK_user_settings
-     aiassistant applog bodysetting camerahabits control documentsafety guidance helpermode
+     aiassistant animlayer applog bodysetting camerahabits control documentsafety guidance helpermode
      keyboardfocus mainpanels menutexts oldmenus paneldocks propedit scene scriptlabdesign
      selectedjoint setupdialog sliderscale statusbar timelineclip timelineview transportbar
      twofigures undo updatecheck usersettings viewtimeline viewtools windowrules workmode)
