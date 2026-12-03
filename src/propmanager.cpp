@@ -92,6 +92,8 @@ Prop* PropManager::addProp(Prop::PropType type, QSharedPointer<Mesh> mesh,
   else if(type==Prop::Sphere) baseName="Sphere";
   else if(type==Prop::Cone) baseName="Cone";
   else if(type==Prop::Torus) baseName="Torus";
+  // a mesh is named after its file ("stool", then "stool 0", ...)
+  else if(type==Prop::MeshShape) baseName=wantedName.trimmed().isEmpty() ? QStringLiteral("Mesh") : wantedName.trimmed();
 
   // a wanted name (a prim's name, job U3) when no prop has it yet; otherwise "Box 0", "Box 1", ...
   if(!wantedName.trimmed().isEmpty() && !getPropByName(wantedName))

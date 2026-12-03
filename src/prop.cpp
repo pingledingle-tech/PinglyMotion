@@ -205,8 +205,9 @@ void Prop::draw(State state, const QColor& flash) const
   else
     SceneState::setColor(0.6, 0.3, 0.3, alpha);
 
-  // each prop type has its own base sizes and positions
-  if(m_propType == Box)
+  // each prop type has its own base sizes and positions; a mesh is fitted into the box -0.5..0.5
+  // like the cube (src/meshfile.h), so it draws like a box
+  if(m_propType == Box || m_propType == MeshShape)
   {
     SceneState::scale(m_scale.x(), m_scale.y(), m_scale.z());
     m_meshModel.draw();

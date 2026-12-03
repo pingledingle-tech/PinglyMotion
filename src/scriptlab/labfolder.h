@@ -73,6 +73,9 @@ namespace LabFolder
     int link = 1;
     QString name;        // the folder's name; the root prim without a "Root" folder has the object's name
     QString folder;      // relative to the top folder: "" for the top folder itself
+    // WP-10 B1: the prim's mesh file (.glb, .gltf or .obj in its folder, the first by name), relative
+    // to the top folder with "/", or "" for none. Only shown in the 3D view; scripts do not see it.
+    QString mesh;
   };
 
   struct Script

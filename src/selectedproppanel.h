@@ -5,7 +5,9 @@
  * this page instead of the joint's: with no prop picked an empty card
  * ("Selected prop", "Pick a prop in the 3D view or in the list.",
  * PROPED-13 and PROPED-19); with a prop picked its name, the Shape choice
- * (Box, Ring, Cone, Ball, PROPED-23 and PROPED-11), and number fields for
+ * (Box, Ring, Cone, Ball, PROPED-23 and PROPED-11, and Mesh, PROPED-29: the
+ * shape of a mesh file, WP-10 A1; a mesh prop also shows its file and
+ * Choose file..., PROPED-30 and PROPED-31), and number fields for
  * Place (metres), Turn (degrees) and Size (Width, Height, Depth in metres;
  * PROPED-14 to PROPED-16), each row with its axis badge (X red, Y green,
  * Z blue, the letter always shown).
@@ -48,6 +50,18 @@ namespace SelectedPropSpec
   constexpr const char* shapes[4]={QT_TRANSLATE_NOOP("SelectedPropPanel","Box"),QT_TRANSLATE_NOOP("SelectedPropPanel","Ring"),
                                    QT_TRANSLATE_NOOP("SelectedPropPanel","Cone"),QT_TRANSLATE_NOOP("SelectedPropPanel","Ball")};
   constexpr int shapeTypes[4]={0,3,2,1};
+  // the fifth shape: a mesh file (WP-10 A1, Prop::MeshShape)
+  constexpr const char* meshShape=QT_TRANSLATE_NOOP("SelectedPropPanel","Mesh");                            // PROPED-29
+  constexpr int meshType=4;
+  constexpr const char* chooseMeshFile=QT_TRANSLATE_NOOP("SelectedPropPanel","Choose file...");             // PROPED-30
+  constexpr const char* meshFileLine=QT_TRANSLATE_NOOP("SelectedPropPanel","File: %1");                     // PROPED-31
+  constexpr const char* meshFileMissing=QT_TRANSLATE_NOOP("SelectedPropPanel","File: %1 (cannot be read; shown as a box)");  // PROPED-32
+  constexpr const char* chooseMeshTip=QT_TRANSLATE_NOOP("SelectedPropPanel","Pick a .glb, .gltf or .obj file, for example one saved from Blender.");  // PROPED-28
+  constexpr const char* chooseMeshTitle=QT_TRANSLATE_NOOP("SelectedPropPanel","Choose a mesh file");        // PROPED-33
+  constexpr const char* meshRefused=QT_TRANSLATE_NOOP("SelectedPropPanel","%1 cannot be used as a mesh: %2");  // PROPED-34
+  constexpr const char* propAdded=QT_TRANSLATE_NOOP("SelectedPropPanel","%1 added.");                       // PROPED-26
+  // the button next to the four shape buttons of the Props tab that adds a mesh prop
+  constexpr const char* newMeshProp=QT_TRANSLATE_NOOP("SelectedPropPanel","Mesh...");                       // PROPED-27
   constexpr const char* placeRows[3]={QT_TRANSLATE_NOOP("SelectedPropPanel","Left or right"),
                                       QT_TRANSLATE_NOOP("SelectedPropPanel","Up or down"),
                                       QT_TRANSLATE_NOOP("SelectedPropPanel","Forward or back")};
@@ -88,6 +102,10 @@ class SelectedPropPanel : public QWidget
     const PropEdit::State& state() const { return m_state; }
     void setPropType(int propType);
     int propType() const { return m_type; }
+    // a mesh prop's file: the name shown under the shapes, and whether it could not be read
+    void setMeshFile(const QString& shownName,bool missing);
+    QString meshFileText() const;
+    QPushButton* chooseMeshButton() const { return m_chooseMesh; }
 
     QDoubleSpinBox* placeField(int axis) const { return m_place[axis]; }
     QDoubleSpinBox* turnField(int axis) const { return m_turn[axis]; }
@@ -100,8 +118,11 @@ class SelectedPropPanel : public QWidget
   signals:
     // the user changed a field: the state before and after (inches, degrees)
     void stateEdited(const PropEdit::State& before,const PropEdit::State& after);
-    // the user chose another shape (a prop type)
+    // the user chose another shape (a prop type; never the mesh, see meshFileWanted)
     void shapeChosen(int propType);
+    // the user asked for a mesh file: the Mesh shape or Choose file... (the window asks for the file;
+    // the shape stays as it is until a file was chosen and read)
+    void meshFileWanted();
 
   protected:
     void changeEvent(QEvent* event) override;
@@ -120,7 +141,10 @@ class SelectedPropPanel : public QWidget
     QList<QLabel*> m_headings;
     QList<QLabel*> m_badges;
     QList<QLabel*> m_rowLabels;
-    QPushButton* m_shapes[4]={nullptr,nullptr,nullptr,nullptr};
+    QPushButton* m_shapes[5]={nullptr,nullptr,nullptr,nullptr,nullptr};
+    QWidget* m_meshRow=nullptr;
+    QLabel* m_meshFile=nullptr;
+    QPushButton* m_chooseMesh=nullptr;
     QButtonGroup* m_shapeGroup=nullptr;
     QDoubleSpinBox* m_place[3]={nullptr,nullptr,nullptr};
     QDoubleSpinBox* m_turn[3]={nullptr,nullptr,nullptr};

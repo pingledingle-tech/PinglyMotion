@@ -353,13 +353,13 @@ namespace
     if(list.size()>PropFile::MAX_PROPS)
       return fail(QObject::tr("The file has more than %1 props.").arg(PropFile::MAX_PROPS));
 
-    static const char* const typeNames[4]={"box","sphere","cone","torus"};
+    static const char* const typeNames[5]={"box","sphere","cone","torus","mesh"};
     for(int i=0;i<list.size();i++)
     {
       const QString what=QObject::tr("Prop %1").arg(i+1);
       if(!list[i].isObject()) return fail(QObject::tr("%1 must be an object.").arg(what));
       const QJsonObject object=list[i].toObject();
-      known(object,{"name","type","position","scale","rotation","attachment"});
+      known(object,{"name","type","position","scale","rotation","attachment","mesh"});
 
       PropRecord prop;
       if(object.contains("name") && !readString(object.value("name"),QObject::tr("The name of %1").arg(what),PropFile::MAX_NAME_BYTES,prop.name))
@@ -367,11 +367,23 @@ namespace
 
       int type=-1;
       if(object.value("type").isString())
-        for(int t=0;t<4;t++)
+        for(int t=0;t<5;t++)
           if(object.value("type").toString()==QLatin1String(typeNames[t])) type=t;
       if(!object.contains("type") || !object.value("type").isString()) return fail(QObject::tr("%1 has no type.").arg(what));
       if(type<0) { ignored++; continue; }
       prop.type=type;
+      // a mesh prop names its file (WP-10 A1): a .glb, .gltf or .obj path, relative to this file's folder
+      if(type==PropFile::MESH_TYPE)
+      {
+        if(!object.contains("mesh") || !readString(object.value("mesh"),QObject::tr("The mesh file of %1").arg(what),PropFile::MAX_MESH_PATH_BYTES,prop.meshFile))
+          return object.contains("mesh") ? false : fail(QObject::tr("%1 is a mesh but names no mesh file.").arg(what));
+        const QString suffix=prop.meshFile.section(QLatin1Char('.'),-1).toLower();
+        bool control=false;
+        for(const QChar c : prop.meshFile) if(c.unicode()<0x20 || c.unicode()==0x7f) control=true;
+        if(prop.meshFile.trimmed().isEmpty() || control || !prop.meshFile.contains(QLatin1Char('.')) ||
+           (suffix!=QLatin1String("glb") && suffix!=QLatin1String("gltf") && suffix!=QLatin1String("obj")))
+          return fail(QObject::tr("The mesh file of %1 must be a .glb, .gltf or .obj file.").arg(what));
+      }
 
       double* targets[3]={prop.position,prop.scale,prop.rotation};
       const char* const keys[3]={"position","scale","rotation"};
@@ -935,7 +947,7 @@ QByteArray write(const Animation& anim,const QJsonObject& extensions,const QStri
   out+="  \"camera\": null,\n";
   if(!props.isEmpty())
   {
-    static const char* const typeNames[4]={"box","sphere","cone","torus"};
+    static const char* const typeNames[5]={"box","sphere","cone","torus","mesh"};
     out+="  \"props\": [\n";
     const int count=std::min<int>(props.size(),PropFile::MAX_PROPS);
     for(int i=0;i<count;i++)
@@ -945,7 +957,15 @@ QByteArray write(const Animation& anim,const QJsonObject& extensions,const QStri
       while(name.toUtf8().size()>PropFile::MAX_NAME_BYTES) name.chop(1);
       out+="    {\"name\": ";
       text(out,name);
-      out+=", \"type\": \""+QByteArray(typeNames[std::clamp(prop.type,0,3)])+"\"";
+      const bool mesh=prop.type==PropFile::MESH_TYPE && !prop.meshFile.isEmpty();
+      out+=", \"type\": \""+QByteArray(typeNames[mesh ? PropFile::MESH_TYPE : std::clamp(prop.type,0,3)])+"\"";
+      if(mesh)
+      {
+        QString path=prop.meshFile;
+        while(path.toUtf8().size()>PropFile::MAX_MESH_PATH_BYTES) path.chop(1);
+        out+=", \"mesh\": ";
+        text(out,path);
+      }
       const double* groups[3]={prop.position,prop.scale,prop.rotation};
       const char* const keys[3]={"position","scale","rotation"};
       for(int k=0;k<3;k++)

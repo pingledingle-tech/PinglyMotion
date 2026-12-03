@@ -97,6 +97,8 @@
 #include "dialogfit.h"
 #include "panelcontent.h"
 #include "selectedjointpanel.h"
+#include "selectedproppanel.h"
+#include <QFileInfo>
 #include "beginnerview.h"
 #include "panellayout.h"
 #include "panelwindow.h"
@@ -223,7 +225,7 @@ class WindowControlHost : public ControlHost
       if (!animation()) return {"No animation is open."};
       const QFileInfo info(path);
       if (!QDir(info.absolutePath()).exists()) return {"The folder does not exist: " + info.absolutePath()};
-      w->storePropsInAnimation();
+      w->storePropsInAnimation(path);
       const Animation::SaveResult saved = animation()->saveBVH(path);
       if (!saved.ok()) return {saved.error};
       if (path != w->currentFile)
@@ -657,7 +659,21 @@ PinglyMotionWindow::PinglyMotionWindow() :
   m_scriptLab->connectControl(m_controlApi.data());
   m_scriptLab->connectView(ui->animationView);
   {
-    ScriptLabController::Meshes meshes{cubeMesh,sphereMesh,coneMesh,torusMesh};
+    ScriptLabController::Meshes meshes{cubeMesh,sphereMesh,coneMesh,torusMesh,{}};
+    // WP-10 B1: a prim's mesh file, read once (the same meshes as the props of the Animate side)
+    meshes.meshFile=[this](const QString& file,QVector3D& sizeMetres)
+    {
+      const PropMeshes::Loaded loaded=m_propMeshes.load(file);
+      if(!loaded.ok())
+      {
+        m_unreadableMeshes.insert(file);
+        statusBar()->showMessage(SelectedPropSpec::tr(SelectedPropSpec::meshRefused).arg(QFileInfo(file).fileName(),loaded.error),15000);
+        return QSharedPointer<Mesh>();
+      }
+      m_unreadableMeshes.remove(file);
+      sizeMetres=loaded.sizeMetres;
+      return loaded.mesh;
+    };
     ScriptLabController::WindowHooks hooks;
     hooks.jointNames=[this]() { return ui->animationView->partNames(); };
     hooks.propAdded=[this](const Prop* prop) { ui->propNameCombo->addItem(prop->name()); };

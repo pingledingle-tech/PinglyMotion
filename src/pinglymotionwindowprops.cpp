@@ -80,6 +80,8 @@
 #include "propmanager.h"
 #include "panelcontent.h"
 #include "selectedproppanel.h"
+#include "meshfile.h"
+#include "dialogguard.h"
 #include "undohistory.h"
 #include "jointgroups.h"
 #include "jointinfo.h"
@@ -206,6 +208,110 @@ void PinglyMotionWindow::on_newTorusPropButton_clicked()
   emit newProp(Prop::Torus, torusMesh);
 }
 
+// ------------------------------------------------- WP-10 A1: a simple mesh file as a prop
+
+void PinglyMotionWindow::on_newMeshPropButton_clicked()
+{
+  const QString file=chooseMeshFile();
+  if(!file.isEmpty()) addMeshProp(file);
+}
+
+QString PinglyMotionWindow::chooseMeshFile()
+{
+  const DialogGuard open;
+  const QString file=QFileDialog::getOpenFileName(this,SelectedPropSpec::tr(SelectedPropSpec::chooseMeshTitle),
+                                                  StartFolder::forDialogs(UserSettings::lastPath()),MeshFile::fileFilter());
+  if(!file.isEmpty()) UserSettings::setLastPath(QFileInfo(file).path());
+  return file;
+}
+
+QSharedPointer<Mesh> PinglyMotionWindow::meshOfShape(int propType) const
+{
+  switch(propType)
+  {
+    case Prop::Sphere: return sphereMesh;
+    case Prop::Cone:   return coneMesh;
+    case Prop::Torus:  return torusMesh;
+    default:           return cubeMesh;
+  }
+}
+
+void PinglyMotionWindow::showMeshError(const QString& fileName,const QString& error)
+{
+  m_lastOpenError=error;
+  statusBar()->showMessage(SelectedPropSpec::tr(SelectedPropSpec::meshRefused).arg(QFileInfo(fileName).fileName(),error),15000);
+  if(!m_quietDialogs)
+    QMessageBox::warning(this,SelectedPropSpec::tr(SelectedPropSpec::chooseMeshTitle),
+                         SelectedPropSpec::tr(SelectedPropSpec::meshRefused).arg(QFileInfo(fileName).fileName(),error));
+}
+
+bool PinglyMotionWindow::addMeshProp(const QString& fileName)
+{
+  if(!scene) return false;
+  const QString file=QFileInfo(fileName).absoluteFilePath();
+  const PropMeshes::Loaded loaded=m_propMeshes.load(file);
+  if(!loaded.ok())
+  {
+    m_unreadableMeshes.insert(file);
+    showMeshError(file,loaded.error);
+    return false;
+  }
+  m_unreadableMeshes.remove(file);
+  // at its real size, standing on the floor beside the figure, named after its file
+  const QVector3D size=PropMeshes::sizeInches(loaded.sizeMetres);
+  const Prop* added=scene->addProp(Prop::MeshShape,loaded.mesh,0,10+size.x()/2,size.y()/2,10,
+                                   size.x(),size.y(),size.z(),0,0,0,QFileInfo(file).completeBaseName());
+  Prop* prop=added ? scene->getPropById(added->id()) : nullptr;
+  if(!prop) return false;
+  prop->setMeshFile(file);
+  onNewProp(prop->name());
+  QString said=SelectedPropSpec::tr(SelectedPropSpec::propAdded).arg(prop->name());
+  if(!loaded.notes.isEmpty()) said+=QLatin1Char(' ')+loaded.notes.join(QLatin1Char(' '));
+  statusBar()->showMessage(said,8000);
+  return true;
+}
+
+void PinglyMotionWindow::applyPropShape(unsigned int propId,int propType,const QString& meshFile)
+{
+  Prop* prop=scene ? scene->getPropById(propId) : nullptr;
+  if(!prop) return;
+  QSharedPointer<Mesh> mesh=meshOfShape(propType);
+  if(propType==Prop::MeshShape)
+  {
+    const PropMeshes::Loaded loaded=m_propMeshes.load(meshFile);
+    if(loaded.ok()) { mesh=loaded.mesh; m_unreadableMeshes.remove(meshFile); }
+    else m_unreadableMeshes.insert(meshFile);
+  }
+  prop->setShape(static_cast<Prop::PropType>(propType),mesh);
+  prop->setMeshFile(propType==Prop::MeshShape ? meshFile : QString());
+  showSelectedProp();
+  ui->animationView->update();
+}
+
+bool PinglyMotionWindow::setSelectedPropMesh(const QString& fileName)
+{
+  Prop* prop=scene ? scene->getPropById(scene->propManager()->getSelectedPropId()) : nullptr;
+  if(!prop) return false;
+  const QString file=QFileInfo(fileName).absoluteFilePath();
+  const PropMeshes::Loaded loaded=m_propMeshes.load(file);
+  if(!loaded.ok())
+  {
+    m_unreadableMeshes.insert(file);
+    showMeshError(file,loaded.error);
+    return false;
+  }
+  const unsigned int id=prop->id();
+  const int oldType=int(prop->propType());
+  const QString oldFile=prop->meshFile();
+  if(oldType==Prop::MeshShape && oldFile==file) return true;
+  // the prop keeps its size, as with the other shapes
+  applyPropShape(id,Prop::MeshShape,file);
+  if(m_undo) m_undo->recordStep([this,id,oldType,oldFile]() { applyPropShape(id,oldType,oldFile); },
+                                [this,id,file]() { applyPropShape(id,Prop::MeshShape,file); });
+  if(!loaded.notes.isEmpty()) statusBar()->showMessage(loaded.notes.join(QLatin1Char(' ')),8000);
+  return true;
+}
+
 void PinglyMotionWindow::on_propNameCombo_activated(int)
 {
   selectProp();
@@ -301,27 +407,23 @@ void PinglyMotionWindow::setupPropEditing()
     recordPropStep(prop->id(),before,after);
     ui->animationView->update();
   });
-  // the Shape choice: the prop gets the other shape, one Undo step
+  // the Shape choice: the prop gets the other shape, one Undo step (a mesh prop's file comes back with Undo)
   connect(m_selectedProp,&SelectedPropPanel::shapeChosen,this,[this](int type)
   {
     Prop* prop=scene ? scene->getPropById(scene->propManager()->getSelectedPropId()) : nullptr;
     if(!prop) return;
     const unsigned int id=prop->id();
     const int old=int(prop->propType());
-    auto apply=[this,id](int shape)
-    {
-      Prop* p=scene ? scene->getPropById(id) : nullptr;
-      if(!p) return;
-      QSharedPointer<Mesh> mesh=cubeMesh;
-      if(shape==Prop::Sphere) mesh=sphereMesh;
-      else if(shape==Prop::Cone) mesh=coneMesh;
-      else if(shape==Prop::Torus) mesh=torusMesh;
-      p->setShape(static_cast<Prop::PropType>(shape),mesh);
-      showSelectedProp();
-      ui->animationView->update();
-    };
-    apply(type);
-    if(m_undo) m_undo->recordStep([apply,old]() { apply(old); },[apply,type]() { apply(type); });
+    const QString oldFile=prop->meshFile();
+    applyPropShape(id,type,QString());
+    if(m_undo) m_undo->recordStep([this,id,old,oldFile]() { applyPropShape(id,old,oldFile); },
+                                  [this,id,type]() { applyPropShape(id,type,QString()); });
+  });
+  // the Shape choice Mesh, or Choose file...: ask for the file (WP-10 A1)
+  connect(m_selectedProp,&SelectedPropPanel::meshFileWanted,this,[this]()
+  {
+    const QString file=chooseMeshFile();
+    if(!file.isEmpty()) setSelectedPropMesh(file);
   });
   // the page starts with its empty card; the scene does not exist yet here
 }
@@ -336,6 +438,8 @@ void PinglyMotionWindow::showSelectedProp()
     return;
   }
   m_selectedProp->showProp(prop->name(),int(prop->propType()),AnimationView::propState(prop));
+  if(prop->propType()==Prop::MeshShape)
+    m_selectedProp->setMeshFile(QFileInfo(prop->meshFile()).fileName(),m_unreadableMeshes.contains(prop->meshFile()));
 }
 
 void PinglyMotionWindow::applyPropStep(unsigned int propId,const PropEdit::State& state)

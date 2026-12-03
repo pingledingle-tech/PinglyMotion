@@ -59,6 +59,9 @@ class ScriptLabController : public QObject
       QSharedPointer<Mesh> sphere;
       QSharedPointer<Mesh> cone;
       QSharedPointer<Mesh> torus;
+      // WP-10 B1: the mesh of a mesh file and its real size in metres; null when it cannot be read
+      // (the prop then shows a box). Empty: every mesh prop shows a box.
+      std::function<QSharedPointer<Mesh>(const QString& file, QVector3D& sizeMetres)> meshFile;
     };
 
     // what only the window knows or does; an empty hook is skipped

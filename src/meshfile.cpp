@@ -248,6 +248,8 @@ Result readFile(const QString& fileName)
 {
   QFile file(fileName);
   if(!file.exists()) return failed(QObject::tr("The file was not found."));
+  // only an ordinary file: never a device or a pipe that could block or never end
+  if(!QFileInfo(fileName).isFile()) return failed(QObject::tr("This is not an ordinary file."));
   if(!file.open(QIODevice::ReadOnly)) return failed(QObject::tr("The file cannot be opened."));
   if(file.size()>MAX_FILE_BYTES)
     return failed(QObject::tr("The file is larger than %1 MB.").arg(MAX_FILE_BYTES/(1024*1024)));

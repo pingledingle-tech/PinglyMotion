@@ -32,6 +32,15 @@ namespace PropsInScene
   // usual "Box 0", "Box 1", ... The mesh is the one of the record's shape. Returns the new prop.
   Prop* addRecord(PropManager& props, const PropRecord& record, const QSharedPointer<Mesh>& mesh);
 
+  // A mesh prop's file in a .dingle file (WP-10 A1): relative to the folder of the .dingle file, with
+  // "/" (so the animation and its meshes can move together); absolute only when there is no relative
+  // way (another drive). An empty document file keeps the path as it is.
+  QString storedMeshPath(const QString& meshFile, const QString& documentFile);
+  // the other way: a relative path from the file becomes absolute next to the document file
+  QString resolvedMeshPath(const QString& storedPath, const QString& documentFile);
+  // every mesh prop of the records with storedMeshPath()
+  QList<PropRecord> withStoredMeshPaths(QList<PropRecord> records, const QString& documentFile);
+
   // What File > Open does with a .prp file: the records of the file, or why it cannot be read
   struct OpenResult
   {

@@ -117,8 +117,19 @@ LabExample LabBeginner::readExample(const QString& folder)
   for (const QJsonValue& v : root.value("props").toArray())
   {
     const QJsonObject p = v.toObject();
-    example.props << LabExample::Prop{p.value("name").toString(), p.value("shape").toString(), p.value("joint").toString(),
-                                      vector(p.value("position")), vector(p.value("scale")), vector(p.value("rotation"))};
+    LabExample::Prop prop{p.value("name").toString(), p.value("shape").toString(), p.value("joint").toString(),
+                          vector(p.value("position")), vector(p.value("scale")), vector(p.value("rotation")), QString()};
+    // WP-10 B1: a mesh file inside the example's folder (never an absolute path or one that leaves it)
+    const QString mesh = QDir::cleanPath(p.value("mesh").toString());
+    if (prop.shape == QLatin1String("mesh"))
+    {
+      if (mesh.isEmpty() || mesh == QLatin1String(".") || QDir::isAbsolutePath(mesh) || mesh.startsWith(QLatin1String(".."))
+          || mesh.contains(QLatin1Char(':')))
+        prop.shape = QStringLiteral("box");
+      else
+        prop.meshFile = QDir(folder).absoluteFilePath(mesh);
+    }
+    example.props << prop;
   }
   for (const QJsonValue& v : root.value("guide").toArray())
   {

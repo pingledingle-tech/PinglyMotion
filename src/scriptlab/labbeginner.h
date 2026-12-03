@@ -41,11 +41,14 @@ struct LabExample
   struct Prop
   {
     QString name;    // the prim's name, and the prop's
-    QString shape;   // box, sphere, cone or torus
+    QString shape;   // box, sphere, cone, torus or mesh (WP-10 B1)
     QString joint;   // a joint name such as lHand, or empty when not attached
     QVector3D position;
-    QVector3D scale;
+    QVector3D scale;   // for a mesh: 0, 0, 0 means the mesh's own size
     QVector3D rotation;
+    // a mesh prop's file, absolute (WP-10 B1): from the prim's folder, or "mesh" in example.json
+    // (relative to the example's folder and inside it)
+    QString meshFile;
   };
   struct Entry
   {

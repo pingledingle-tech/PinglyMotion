@@ -29,6 +29,7 @@
 #include <QHash>
 #include <QMap>
 #include <QScopedPointer>
+#include <QSet>
 #include <QTimer>
 
 #include "easing.h"
@@ -37,6 +38,7 @@
 #include "panelwindow.h"
 #include "playstate.h"
 #include "prop.h"
+#include "propmeshes.h"
 #include "propedit.h"
 #include "propfile.h"
 #include "timelineclip.h"
@@ -194,6 +196,8 @@ class PinglyMotionWindow : public QMainWindow
     void on_newSpherePropButton_clicked();
     void on_newConePropButton_clicked();
     void on_newTorusPropButton_clicked();
+    // WP-10 A1: a new prop from a mesh file (asks for the file)
+    void on_newMeshPropButton_clicked();
     void on_propNameCombo_activated(int);
     void on_deletePropButton_clicked();
     void on_attachToComboBox_activated(int attachmentPoint);
@@ -287,12 +291,26 @@ class PinglyMotionWindow : public QMainWindow
     // reads a .prp file and puts its props in the scene (File > Load Props, and File > Open of a .prp file);
     // a bad file shows why and leaves the props as they are
     bool loadPropFile(const QString& fileName);
-    // replaces the props of the scene by these
-    void showProps(const QList<PropRecord>& records);
+    // replaces the props of the scene by these; a mesh prop's relative path is found next to documentFile
+    void showProps(const QList<PropRecord>& records,const QString& documentFile=QString());
     // the props of the file just opened go into the scene
     void showPropsOfOpenedFile();
-    // the props of the scene go into the animation, so the next save writes them in the .dingle file
-    void storePropsInAnimation();
+    // the props of the scene go into the animation, so the next save writes them in the .dingle file;
+    // a mesh prop's file is written relative to the folder of documentFile (the file being saved)
+    void storePropsInAnimation(const QString& documentFile);
+    // WP-10 A1, mesh props: asks for a mesh file (empty when cancelled)
+    QString chooseMeshFile();
+    // a new prop with the shape and real size of a mesh file; false (with the reason shown and in
+    // m_lastOpenError) when the file cannot be used
+    bool addMeshProp(const QString& fileName);
+    // the selected prop gets the shape of a mesh file, one Undo step; false when it cannot be used
+    bool setSelectedPropMesh(const QString& fileName);
+    // the mesh of one of the four shapes (a box for anything else)
+    QSharedPointer<Mesh> meshOfShape(int propType) const;
+    // gives a prop a shape (a mesh prop with its file); a mesh file that cannot be read shows a box
+    void applyPropShape(unsigned int propId,int propType,const QString& meshFile);
+    // tells the user that a mesh file cannot be used (a message box, or only m_lastOpenError when quiet)
+    void showMeshError(const QString& fileName,const QString& error);
     void fileSaveProps();
     void fileExit();
 
@@ -592,6 +610,9 @@ class PinglyMotionWindow : public QMainWindow
     QSharedPointer<Mesh> sphereMesh;
     QSharedPointer<Mesh> coneMesh;
     QSharedPointer<Mesh> torusMesh;
+    // the meshes of mesh props, read once per file (WP-10 A1), and the files that could not be read
+    PropMeshes m_propMeshes;
+    QSet<QString> m_unreadableMeshes;
 
     const QString m_animFilter;
     const QString m_dingleFilter;

@@ -151,29 +151,61 @@ QWidget* SelectedPropPanel::buildPropPage()
   shapeRow->setSpacing(0);
   m_shapeGroup=new QButtonGroup(this);
   m_shapeGroup->setExclusive(true);
-  for(int i=0;i<4;i++)
+  for(int i=0;i<5;i++)
   {
-    QPushButton* button=new QPushButton(tr(shapes[i]),page);
+    const char* label=i<4 ? shapes[i] : meshShape;
+    const int buttonType=i<4 ? shapeTypes[i] : meshType;
+    QPushButton* button=new QPushButton(tr(label),page);
     button->setObjectName(QStringLiteral("propShape%1").arg(i));
     button->setCheckable(true);
     button->setAutoDefault(false);
     button->setFocusPolicy(Qt::StrongFocus);
-    button->setAccessibleName(tr(shapes[i]));
+    button->setAccessibleName(tr(label));
     button->setAccessibleDescription(tr(shapeHeading));
-    button->setProperty("propType",shapeTypes[i]);
-    m_shapeGroup->addButton(button,shapeTypes[i]);
+    button->setProperty("propType",buttonType);
+    if(i==4) button->setToolTip(tr(chooseMeshTip));
+    m_shapeGroup->addButton(button,buttonType);
     m_shapes[i]=button;
     shapeRow->addWidget(button,1);
-    connect(button,&QPushButton::clicked,this,[this,i]()
+    connect(button,&QPushButton::clicked,this,[this,buttonType]()
     {
-      const int type=shapeTypes[i];
+      const int type=buttonType;
       if(type==m_type) return;
+      if(type==meshType)
+      {
+        // the shape changes only when a file was chosen and read: show the old choice again
+        m_typeShown=false;
+        setPropType(m_type);
+        emit meshFileWanted();
+        return;
+      }
       m_type=type;
       applyLook();
       emit shapeChosen(type);
     });
   }
   column->addLayout(shapeRow);
+  // a mesh prop: its file and Choose file... (only while the shape is Mesh, charter P5)
+  m_meshRow=new QWidget(page);
+  m_meshRow->setObjectName(QStringLiteral("selectedPropMeshRow"));
+  QHBoxLayout* meshLine=new QHBoxLayout(m_meshRow);
+  meshLine->setContentsMargins(0,0,0,0);
+  meshLine->setSpacing(Theme::Size::spacingS);
+  m_meshFile=new QLabel(m_meshRow);
+  m_meshFile->setObjectName(QStringLiteral("selectedPropMeshFile"));
+  m_meshFile->setWordWrap(true);
+  m_meshFile->setTextInteractionFlags(Qt::TextSelectableByMouse);
+  meshLine->addWidget(m_meshFile,1);
+  m_chooseMesh=new QPushButton(tr(chooseMeshFile),m_meshRow);
+  m_chooseMesh->setObjectName(QStringLiteral("propChooseMeshFile"));
+  m_chooseMesh->setAutoDefault(false);
+  m_chooseMesh->setToolTip(tr(chooseMeshTip));
+  m_chooseMesh->setAccessibleName(tr(chooseMeshFile));
+  m_chooseMesh->setAccessibleDescription(tr(chooseMeshTip));
+  connect(m_chooseMesh,&QPushButton::clicked,this,&SelectedPropPanel::meshFileWanted);
+  meshLine->addWidget(m_chooseMesh);
+  m_meshRow->setVisible(false);
+  column->addWidget(m_meshRow);
 
   auto section=[&](const char* title,const char* const rows[3],QDoubleSpinBox** fields,int kind)
   {
@@ -258,7 +290,18 @@ void SelectedPropPanel::setPropType(int propType)
     const QSignalBlocker block(button);
     button->setChecked(button->property("propType").toInt()==propType);
   }
+  m_meshRow->setVisible(propType==meshType);
   applyLook();
+}
+
+void SelectedPropPanel::setMeshFile(const QString& shownName,bool missing)
+{
+  m_meshFile->setText(tr(missing ? meshFileMissing : meshFileLine).arg(shownName));
+}
+
+QString SelectedPropPanel::meshFileText() const
+{
+  return m_meshFile->text();
 }
 
 QPushButton* SelectedPropPanel::shapeButton(int propType) const
@@ -315,6 +358,7 @@ void SelectedPropPanel::applyLook()
                           .arg(text.name(),Theme::mix(surface,area,0.14).name()));
   for(QLabel* heading : m_headings) heading->setStyleSheet(QStringLiteral("color: %1;").arg(text.name()));
   for(QLabel* label : m_rowLabels) label->setStyleSheet(QStringLiteral("color: %1;").arg(text.name()));
+  m_meshFile->setStyleSheet(QStringLiteral("color: %1;").arg(muted.name()));
   // the axis badges: the axis colour as fill, the letter in on_axis (DESIGN_SYSTEM.md, "Axis colours")
   for(int i=0;i<m_badges.size();i++)
   {
@@ -325,7 +369,7 @@ void SelectedPropPanel::applyLook()
   }
   // the shape choice as one segmented row; the one that is on in selection, bold and with a tick (P10)
   const QString radius=QString::number(Theme::Size::radiusControl);
-  for(int i=0;i<4;i++)
+  for(int i=0;i<5;i++)
   {
     QPushButton* button=m_shapes[i];
     const bool on=button->isChecked();
@@ -336,7 +380,7 @@ void SelectedPropPanel::applyLook()
     button->setIconSize(QSize(icon,icon));
     QString corners=QStringLiteral("border-radius: 0px;");
     if(i==0) corners=QStringLiteral("border-top-left-radius: %1px; border-bottom-left-radius: %1px;").arg(radius);
-    if(i==3) corners=QStringLiteral("border-top-right-radius: %1px; border-bottom-right-radius: %1px;").arg(radius);
+    if(i==4) corners=QStringLiteral("border-top-right-radius: %1px; border-bottom-right-radius: %1px;").arg(radius);
     button->setStyleSheet(QStringLiteral(
       "QPushButton { background: %1; color: %2; border: %3px solid %4; %5 padding: %6px %7px; }"
       "QPushButton:hover { background: %8; }"

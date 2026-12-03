@@ -51,6 +51,13 @@ namespace
 
   bool isScript(const QString& file) { return file.endsWith(QLatin1String(".lsl"), Qt::CaseInsensitive); }
 
+  // WP-10 B1: a mesh file gives its prim's shape in the 3D view
+  bool isMesh(const QString& file)
+  {
+    return file.endsWith(QLatin1String(".glb"), Qt::CaseInsensitive) || file.endsWith(QLatin1String(".gltf"), Qt::CaseInsensitive)
+           || file.endsWith(QLatin1String(".obj"), Qt::CaseInsensitive);
+  }
+
   bool isNotecard(const QString& file)
   {
     return file.endsWith(QLatin1String(".txt"), Qt::CaseInsensitive) || file.endsWith(QLatin1String(".notecard"), Qt::CaseInsensitive);
@@ -101,7 +108,9 @@ QJsonObject LabFolder::Linkset::toJson() const
     QJsonArray notecardList;
     for (const Notecard& n : notecards)
       if (n.link == p.link) notecardList.append(QJsonObject{{"name", n.name}, {"file", n.file}, {"lines", int(n.lines.size())}});
-    primList.append(QJsonObject{{"link", p.link}, {"name", p.name}, {"folder", p.folder}, {"scripts", scriptList}, {"notecards", notecardList}});
+    QJsonObject prim{{"link", p.link}, {"name", p.name}, {"folder", p.folder}, {"scripts", scriptList}, {"notecards", notecardList}};
+    if (!p.mesh.isEmpty()) prim["mesh"] = p.mesh;
+    primList.append(prim);
   }
   QJsonArray problemList;
   for (const Problem& p : problems) problemList.append(p.toJson());
@@ -161,6 +170,19 @@ LabFolder::Linkset LabFolder::open(const QString& folder)
   // the top folder: its files belong to the root prim, its subfolders are prims
   std::vector<Found> files;
   QFileInfoList primFolders;
+  // WP-10 B1: the first mesh file of a prim's folder (by name, as list() sorts), a later one is noted
+  QString topMesh;
+  auto meshFound = [&](const QFileInfo& info, QString& mesh, const QString& prim, int link)
+  {
+    const QString target = info.canonicalFilePath();
+    if (target.isEmpty() || !inside(canonical, target))
+    {
+      ls.notes.push_back({quoted(relative(info)) + " is a link that leads out of the folder, so it was not read.", relative(info), prim, link});
+      return;
+    }
+    if (mesh.isEmpty()) mesh = relative(info);
+    else ls.notes.push_back({quoted(relative(info)) + " is a second mesh file; only " + quoted(mesh) + " is shown.", relative(info), prim, link});
+  };
   for (const QFileInfo& info : list(canonical))
   {
     if (info.isDir())
@@ -173,6 +195,7 @@ LabFolder::Linkset LabFolder::open(const QString& folder)
       primFolders << info;
       continue;
     }
+    if (isMesh(info.fileName())) { meshFound(info, topMesh, QString(), 1); continue; }
     if (!isScript(info.fileName()) && !isNotecard(info.fileName())) continue;
     const QString target = info.canonicalFilePath();
     if (target.isEmpty() || !inside(canonical, target))
@@ -184,7 +207,7 @@ LabFolder::Linkset LabFolder::open(const QString& folder)
   }
 
   // the root prim: a subfolder named "Root" (any case) joins the top folder's own files
-  Prim rootPrim{1, ls.name, QString()};
+  Prim rootPrim{1, ls.name, QString(), topMesh};
   int rootIndex = -1;
   for (int i = 0; i < primFolders.size(); ++i)
     if (primFolders[i].fileName().compare(QLatin1String("root"), Qt::CaseInsensitive) == 0)
@@ -213,7 +236,7 @@ LabFolder::Linkset LabFolder::open(const QString& folder)
         ls.problems.push_back({QString("The object has more than %1 prims (one per subfolder, plus the root); a Second Life linkset has at most %1.").arg(MAX_PRIMS), QString(), QString(), 0});
         break;
       }
-      ls.prims.push_back({link, dir.fileName(), relative(dir)});
+      ls.prims.push_back({link, dir.fileName(), relative(dir), QString()});
       if (!validName(dir.fileName()))
         ls.problems.push_back({QString("A prim's name is its folder's name; it must be 1 to %1 characters. Rename the folder.").arg(MAX_NAME), relative(dir), dir.fileName(), link});
     }
@@ -222,6 +245,13 @@ LabFolder::Linkset LabFolder::open(const QString& folder)
       if (info.isDir())
       {
         ls.notes.push_back({quoted(relative(info)) + " is a folder inside a prim's folder. Prims are not nested, so it was not read.", relative(info), ls.prims.back().name, link});
+        continue;
+      }
+      if (isMesh(info.fileName()))
+      {
+        // the root prim's "Root" folder: its mesh comes after one in the top folder
+        Prim& prim = isRoot ? ls.prims.front() : ls.prims.back();
+        meshFound(info, prim.mesh, prim.name, link);
         continue;
       }
       if (!isScript(info.fileName()) && !isNotecard(info.fileName())) continue;

@@ -86,6 +86,7 @@ SET (PINGLYMOTION_SHARED_SRC
               figures.cpp
               gltfimport.cpp
               meshfile.cpp
+              propmeshes.cpp
               handpose.cpp
               handstab.cpp
               importoptions.cpp
