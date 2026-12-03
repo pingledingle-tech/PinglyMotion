@@ -3348,6 +3348,22 @@ Pick the ones you want.</source>
         <source>?</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Peak</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The most memory the script needed at any time of the run: its code estimate plus the most its values used. A script near its limit is marked and named in the warning above.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2 percent, near the limit)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its memory came close to the limit (%1 percent at its highest).</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>LabPlayer</name>
@@ -8544,6 +8560,46 @@ Try a BVH file for a person with arms and legs.</source>
     <message>
         <source>Only for the classic Second Life hands.
 Mesh hands ignore it and follow the finger joints.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is not a BVH file that can be read (line %1: %2).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is not a BVH file that can be read (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file has no frames of motion.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The skeleton could not be matched to Second Life.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The step %1 failed: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The result is not a valid animation: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2 percent of %3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Memory warning: at its highest, %1 came close to the limit: %2. A little more in Second Life can stop a script with a Stack-Heap Collision. The code size is a rough estimate, about 30 percent off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 script</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 scripts</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

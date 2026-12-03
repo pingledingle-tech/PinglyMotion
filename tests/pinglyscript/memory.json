@@ -1,0 +1,8 @@
+{
+  "seconds": 2,
+  "expect": [
+    {"said": "done"},
+    {"max_memory": 60000},
+    {"no_errors": true}
+  ]
+}

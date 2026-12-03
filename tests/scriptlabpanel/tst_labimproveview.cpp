@@ -36,6 +36,7 @@ class TestLabImproveView : public QObject
     void init();
     void emptyState();
     void watchedSetup();
+    void peakWarning();
     void recordAndPlace();
     void beforeAndAfter();
     void keyboardOrder();
@@ -137,6 +138,10 @@ void TestLabImproveView::watchedSetup()
   // idle2 is 29 tokens of source: 29 * 9 = 261 bytes of code, 0 of values
   QCOMPARE(view->estimateRows().at(2), QString("idle2 | 0.3 KB"));
   QCOMPARE(table->headerItem()->text(6), QString("Estimate"));
+  // Peak: the estimated code plus the most the values used at any time (the messages that arrived count); none near the limit
+  QCOMPARE(table->headerItem()->text(7), QString("Peak"));
+  QCOMPARE(view->peakRows(), QStringList({"hub | 0.3 KB", "idle | 1.2 KB", "idle2 | 0.3 KB", "user | 0.5 KB"}));
+  QVERIFY(!view->weightLines().join(' ').contains("Memory warning"));
   QCOMPARE(table->topLevelItem(0)->toolTip(0), QString("hub, in Root. 6 of its messages were not used by the script that got them."));
   QCOMPARE(view->beforeAfterLines(), QStringList({"Record what the setup does on Player. Every later save replays it and shows the weight before and after."}));
   const QStringList better = view->suggestionLines();
@@ -156,6 +161,29 @@ void TestLabImproveView::watchedSetup()
   QPushButton* record = view->findChild<QPushButton*>("scriptLabImproveRecord");
   QVERIFY(record->isEnabled());
   QCOMPARE(record->toolTip(), QString("Go to Player and record what the setup does today. Every later save replays it and compares."));
+}
+
+void TestLabImproveView::peakWarning()
+{
+  // a script that builds a long list and empties it again: little left at the end, but its peak is close to 64 KB
+  QTemporaryDir dir;
+  const QString top = dir.filePath("Peak");
+  QVERIFY(writeFile(top + "/Root/heavy.lsl", "list big;\ndefault { state_entry() {\n  integer i;\n  for (i = 0; i < 3500; ++i) big += [i];\n  big = [];\n} }\n"));
+  QVERIFY(writeFile(top + "/Root/light.lsl", "integer n;\ndefault { state_entry() { n = 1; } }\n"));
+  RlvState state;
+  LabWatcher watcher;
+  ScriptLabPanel panel;
+  panel.setState(&state);
+  panel.setWatcher(&watcher);
+  QVERIFY(panel.watchFolder(top));
+  LabImproveView* view = panel.improveView();
+  QCOMPARE(view->peakRows(), QStringList({"heavy | 55 KB (86 percent, near the limit)", "light | 0.1 KB"}));
+  const QStringList lines = view->weightLines();
+  QCOMPARE(lines.size(), 3);
+  QVERIFY(lines.last().startsWith("Memory warning: at its highest, 1 script came close to the limit: heavy (86 percent of 64 KB)."));
+  QTreeWidget* table = view->findChild<QTreeWidget*>("scriptLabImproveTable");
+  QVERIFY(table->topLevelItem(0)->toolTip(0).contains("Its memory came close to the limit (86 percent at its highest)."));
+  QVERIFY(!table->topLevelItem(1)->toolTip(0).contains("close to the limit"));
 }
 
 void TestLabImproveView::recordAndPlace()

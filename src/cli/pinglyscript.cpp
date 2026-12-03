@@ -574,6 +574,14 @@ namespace
       if (answer.contains("state")) end += QStringLiteral(" state=%1 timer=%2 listens=%3").arg(answer.value("state").toString(), compact(answer.value("timer")), compact(answer.value("open_listens")));
       if (answer.contains("stop_reason")) end += QStringLiteral(" stop_reason=") + compact(answer.value("stop_reason"));
       print(end);
+      // the sandbox's memory report (Script Lab shows the same numbers): code plus the most the values used, against the limit
+      for (const QJsonValue& v : answer.value("memory").toArray())
+      {
+        const QJsonObject m = v.toObject();
+        print(QStringLiteral("MEMORY %1%2 peak=%3 limit=%4 percent=%5 code=%6 values=%7 (an estimate, about 30 percent off)")
+                .arg(answer.value("objects").toArray().size() > 1 ? m.value("object").toString() + QLatin1Char('/') : QString(), m.value("script").toString(),
+                     compact(m.value("memory_peak")), compact(m.value("limit")), compact(m.value("memory_percent")), compact(m.value("code")), compact(m.value("memory_peak_values"))));
+      }
       const QJsonArray held = answer.value("rlv").toObject().value("state").toObject().value("restrictions").toArray();
       if (!held.isEmpty())
       {
@@ -604,6 +612,12 @@ namespace
     {
       const QJsonObject w = v.toObject();
       findings.push_back({w.contains("object") ? testName : scriptName, w.value("line").toInt(), w.value("column").toInt(), "warning", "not-simulated", w.value("message").toString()});
+    }
+    for (const QJsonValue& v : answer.value("memory_warnings").toArray())
+    {
+      const QJsonObject m = v.toObject();
+      findings.push_back({answer.value("objects").toArray().size() > 1 ? testName : scriptName, 0, 0, "warning", "memory-near-limit",
+                          QStringLiteral("%1: %2.").arg(m.value("script").toString(), m.value("memory_warning").toString())});
     }
     int met = 0;
     for (int i = 0; i < expects.size(); ++i)
@@ -744,7 +758,7 @@ namespace
     const int total = lsl::Builtins::functionCount();
     const int running = lsl::Builtins::supportedFunctions().size();
     const QStringList codes = {"compile", "not-simulated", "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-option", "runtime-error",
-                               "runtime-limit", "runtime-unsupported", "expect-failed", "test-file", "scenario-file",
+                               "runtime-limit", "runtime-unsupported", "memory-near-limit", "expect-failed", "test-file", "scenario-file",
                                "scenario-empty", "scenario-not-run", "step-skipped", "file", "run"};
     QStringList keys = lsl::Expect::keys();
     keys.removeAll(QStringLiteral("note"));
@@ -804,7 +818,8 @@ namespace
       "      The test file is JSON: any lsl_run option (inputs, seconds, avatars, objects with \"file\", ...)\n"
       "      and \"expect\": a list such as [{\"said\":\"Ready\"}, {\"restriction\":\"detach\"}, {\"state\":\"locked\"}].\n"
       "      Expect keys: said, not_said (with exact), log, no_log, state, stopped, timer, listens,\n"
-      "      restriction, no_restriction, linkset_data (with object), dialog_buttons, no_errors.\n"
+      "      restriction, no_restriction, linkset_data (with object), dialog_buttons, no_errors,\n"
+      "      max_memory (bytes: the most memory any script used), no_memory_warning.\n"
       "  pinglyscript rlv <file> ... [--mode rlva|rlv] [--strict] [--json]\n"
       "      Checks RLV lines: a text file with one @ line per line (# and // lines are skipped),\n"
       "      or the llOwnerSay(\"@...\") text of a .lsl script. Mode rlva (Firestorm) is the default.\n"

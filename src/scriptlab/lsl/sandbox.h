@@ -284,6 +284,10 @@ class Sandbox
     bool allStopped() const;
     // the objects as plain data: name, key, owner, where, state, stopped, listens, timer, restrictions
     QJsonArray objectsJson() const;
+    // The memory report: one entry per script that ran (object, script, limit, code, values_peak, peak, percent, warning), where
+    // peak is the estimated code plus the most the values used at any time, held against the script's limit. "warning" is
+    // there when it reaches Limits::MEMORY_WARN_PERCENT of the limit. Script Lab's page and pinglyscript print these.
+    QJsonArray memoryReport() const;
     // the newest dialog shown by any object (empty when none)
     QJsonObject lastDialog() const { return m_lastDialog; }
     // F7: true holds the chat said while the scripts enter their default state and delivers it once every
