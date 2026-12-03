@@ -1,6 +1,6 @@
 Branch: claude/project-thread-h9nkf3
-Status: active
-Pull request: pending
+Status: done
+Pull request: #684
 Files:
 - docs/packages/WP-09-object-lifecycle.md
 - docs/packages/PARKED.md

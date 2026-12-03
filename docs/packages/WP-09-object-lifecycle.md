@@ -1,9 +1,9 @@
 ID: WP-09
 Title: Object Lifecycle in the Sandbox (rez, take, copy, give)
-Status: running
+Status: done
 Owner-approved: yes
 Priority: 9
-Reason: Parts 1 and 2 (rez and die; take and rez again) were approved by the project owner on 3 Dec 2026 20:11 Oslo («ta del 1 og 2»), after a new estimate the same evening (about 3 to 5 pull requests, 6 to 10 hours, a guess). Parts 3 (copy) and 4 (give and owner change) and the Second Life question script stay parked. Proposed by Pingle on 1 Dec 2026; parked by the owner on 1 Dec 2026 («Lagre wp  9 til senere med rapporten du har»).
+Reason: Parts 1 and 2 (rez and die; take and rez again) were approved by the project owner on 3 Dec 2026 20:11 Oslo («ta del 1 og 2»), after a new estimate the same evening (about 3 to 5 pull requests, 6 to 10 hours, a guess); both are built in one pull request. Parts 3 (copy) and 4 (give and owner change) and the Second Life question script stay parked. Proposed by Pingle on 1 Dec 2026; parked by the owner on 1 Dec 2026 («Lagre wp  9 til senere med rapporten du har»).
 
 Estimate (size per task, risks, what is missing for RLV simulation; read from the code on 1 Dec 2026, guesses marked as guesses): [notes/WP-09-estimat.md](notes/WP-09-estimat.md).
 
@@ -11,16 +11,16 @@ Estimate (size per task, risks, what is missing for RLV simulation; read from th
 
 Part 1, rez and die:
 
-- [ ] 1a. An object item can carry contents. In a test file an `inventory` entry of type `object` can give `scripts` (each with `name` and `source`, or `file` in a pinglyscript test file, and `link`), `linkset_data`, `prims`, `description`, `copy` (false: the item leaves the inventory when it is rezzed) and `state_entry`. Without `scripts` an item stays as before (a name only).
-- [ ] 1b. A rezzed object runs. `llRezObject`, `llRezAtRoot` and `llRezObjectWithParams` of an item with scripts make a new object in the world: a new key, the rezzer's owner, the item's Linkset Data, name and description. Its scripts get `on_rez(start_param)` without `state_entry` (as in Second Life for a script that already ran). `llGetStartParameter`, `llGetStartString` (`REZ_PARAM_STRING`), `llGetObjectDetails(OBJECT_REZZER_KEY)` and `llDetectedRezzer` answer for it.
-- [ ] 1c. It can delete itself. `llDie` in a rezzed object removes it (as for every object before), and `llDerezObject` with `DEREZ_DIE` from the rezzer removes it too.
+- [x] 1a. An object item can carry contents. In a test file an `inventory` entry of type `object` can give `scripts` (each with `name` and `source`, or `file` in a pinglyscript test file, and `link`), `linkset_data`, `prims`, `description`, `copy` (false: the item leaves the inventory when it is rezzed) and `state_entry`. Without `scripts` an item stays as before (a name only).
+- [x] 1b. A rezzed object runs. `llRezObject`, `llRezAtRoot` and `llRezObjectWithParams` of an item with scripts make a new object in the world: a new key, the rezzer's owner, the item's Linkset Data, name and description. Its scripts get `on_rez(start_param)` without `state_entry` (as in Second Life for a script that already ran). `llGetStartParameter`, `llGetStartString` (`REZ_PARAM_STRING`), `llGetObjectDetails(OBJECT_REZZER_KEY)` and `llDetectedRezzer` answer for it.
+- [x] 1c. It can delete itself. `llDie` in a rezzed object removes it (as for every object before), and `llDerezObject` with `DEREZ_DIE` from the rezzer removes it too.
 
 Part 2, take and rez again:
 
-- [ ] 2a. A `take` input (the owner takes the object): it goes to the owner's inventory, its scripts stop running, and it keeps its Linkset Data and the state of its scripts (globals, state, listens, timer).
-- [ ] 2b. A `rez` input (the owner rezzes it again from the inventory): a new key, `on_rez(0)`, the same Linkset Data and script state.
-- [ ] 2c. `llDerezObject` with `DEREZ_TO_INVENTORY` puts a rezzed object back into the rezzer's inventory with its state; rezzing that item again brings the same object back with a new key.
-- [ ] 3. Tests in `tests/tst_lslrez.cpp` and a scenario in `tests/pinglyscript/`, written for Second Life behaviour first; every script checked with pinglyscript. Docs say plainly where the sandbox differs from Second Life. Every answer is `simulated`; nothing is called live-verified.
+- [x] 2a. A `take` input (the owner takes the object): it goes to the owner's inventory, its scripts stop running, and it keeps its Linkset Data and the state of its scripts (globals, state, listens, timer).
+- [x] 2b. A `rez` input (the owner rezzes it again from the inventory): a new key, `on_rez(0)`, the same Linkset Data and script state.
+- [x] 2c. `llDerezObject` with `DEREZ_TO_INVENTORY` puts a rezzed object back into the rezzer's inventory with its state; rezzing that item again brings the same object back with a new key.
+- [x] 3. Tests in `tests/tst_lslrez.cpp` and a scenario in `tests/pinglyscript/`, written for Second Life behaviour first; every script checked with pinglyscript. Docs say plainly where the sandbox differs from Second Life. Every answer is `simulated`; nothing is called live-verified.
 
 ## Still parked (not approved)
 
