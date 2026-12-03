@@ -24,7 +24,7 @@ class WhichKind(unittest.TestCase):
         self.assertEqual(self.kinds(["", "  "]), set())
 
     def test_program_code_builds_both_programs(self):
-        self.assertEqual(self.kinds(["src/animationview.cpp"]), {"windows", "linux"})
+        self.assertEqual(self.kinds(["src/animationview.cpp"]), {"windows", "linux", "cli"})
 
     def test_script_lab_core_builds_all(self):
         self.assertEqual(self.kinds(["src/scriptlab/lsl/interp.cpp"]), {"windows", "linux", "cli"})
@@ -42,8 +42,10 @@ class WhichKind(unittest.TestCase):
         self.assertEqual(self.kinds(["tools/mcp/pinglymotion_mcp.js"]), {"windows"})
         self.assertEqual(self.kinds(["docs/ASSISTANT_GUIDE.md"]), {"windows"})
 
-    def test_examples_build_programs_not_cli(self):
-        self.assertEqual(self.kinds(["examples/wave.dingle", "bin/NEWS"]), {"windows", "linux"})
+    def test_cli_follows_every_program_build(self):
+        # the owner, 3 Dec 2026: pinglyscript is updated together with the build
+        self.assertEqual(self.kinds(["examples/wave.dingle", "bin/NEWS"]), {"windows", "linux", "cli"})
+        self.assertEqual(self.kinds(["src/animationview.cpp"]), {"windows", "linux", "cli"})
 
     def test_build_setup_builds_all(self):
         for f in (".github/workflows/latest.yml", "tools/ci/latest_changes.py", "CMakeLists.txt", "cmake/slua.cmake"):
@@ -54,7 +56,7 @@ class WhichKind(unittest.TestCase):
 
     def test_other_tests_folder_is_not_packed(self):
         self.assertEqual(self.kinds(["tests/data/other.bvh"]), set())
-        self.assertEqual(self.kinds(["tests/motions/walk.bvh"]), {"windows", "linux"})
+        self.assertEqual(self.kinds(["tests/motions/walk.bvh"]), {"windows", "linux", "cli"})
 
     def test_listed_files_exist(self):
         for kind, prefixes in lc.PREFIXES.items():
@@ -69,7 +71,8 @@ class CommandLine(unittest.TestCase):
 
     def test_prints_true_or_false(self):
         self.assertEqual(self.run_script(["cli"], "src/scriptlab/labtint.cpp\n").stdout, "true\n")
-        self.assertEqual(self.run_script(["cli"], "src/animationview.cpp\n").stdout, "false\n")
+        self.assertEqual(self.run_script(["cli"], "src/animationview.cpp\n").stdout, "true\n")
+        self.assertEqual(self.run_script(["cli"], "docs/DEV.md\n").stdout, "false\n")
 
     def test_unknown_kind_fails(self):
         r = self.run_script(["mac"], "")

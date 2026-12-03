@@ -1,10 +1,10 @@
-# Check and run Second Life scripts in VS Code with pinglyscript
+# Check and run Second Life scripts in VS Code with the Pingly LSL/RLV Script Checker
 
-You write LSL in VS Code (for example with Linden Lab's extension `lindenlab.sl-vscode-plugin`). With the tasks below, one key press runs [pinglyscript](SCRIPT_CLI.md) on the open file, and every error and warning shows up in VS Code's Problems panel and as a squiggle on the right line.
+You write LSL in VS Code (for example with Linden Lab's extension `lindenlab.sl-vscode-plugin`). With the tasks below, one key press runs the [Pingly LSL/RLV Script Checker](SCRIPT_CLI.md) (command `pinglyscript`) on the open file, and every error and warning shows up in VS Code's Problems panel and as a squiggle on the right line.
 
 The extension is only the editor link. pinglyscript does the checking. The sandbox is a simulation, not Second Life: test the final script in Second Life too.
 
-## 1. Get pinglyscript
+## 1. Get the Pingly LSL/RLV Script Checker (`pinglyscript`)
 
 No release has it yet (beta.3 is older than the tool; the next release will hold `pinglyscript.exe` in the zip and `pinglyscript-v<version>-linux-x86_64.tar.gz` for Linux). Until then take the test build of `main`, no GitHub login needed:
 
@@ -35,7 +35,7 @@ Choose one:
 
 ## 4. Use it
 
-Open a `.lsl` file and press `Ctrl+Shift+B`: **pinglyscript: check this file** runs. Errors (compile errors, as Second Life gives them) and warnings (lint) are listed in the Problems panel (`Ctrl+Shift+M`); click one to jump to the line.
+Open a `.lsl` file and press `Ctrl+Shift+B`: **Script Checker: check this file** runs. Errors (compile errors, as Second Life gives them) and warnings (lint) are listed in the Problems panel (`Ctrl+Shift+M`); click one to jump to the line.
 
 `Ctrl+Shift+P` > **Tasks: Run Task** gives the others:
 

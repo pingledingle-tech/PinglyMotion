@@ -34,7 +34,7 @@ Create an AO using original animations. Explore reusable pose/motion libraries a
 
 ## Testing scripts without Second Life
 
-A sandbox for RLV and LSL scripts inside the program (Script Lab) and the command line tool `pinglyscript` that gives the same answers for people and AI tools. **Status: done for the approved scope** ([SCRIPT_LAB.md](SCRIPT_LAB.md), [SCRIPT_CLI.md](SCRIPT_CLI.md), [WP-08](packages/WP-08-script-test-cli.md)). It is a simulation: objects that live on after they are rezzed, taken or given are a parked package ([WP-09](packages/WP-09-object-lifecycle.md)).
+A sandbox for RLV and LSL scripts inside the program (Script Lab) and the Pingly LSL/RLV Script Checker (command `pinglyscript`), a command line tool that gives the same answers for people and AI tools. **Status: done for the approved scope** ([SCRIPT_LAB.md](SCRIPT_LAB.md), [SCRIPT_CLI.md](SCRIPT_CLI.md), [WP-08](packages/WP-08-script-test-cli.md)). It is a simulation: objects that live on after they are rezzed, taken or given are a parked package ([WP-09](packages/WP-09-object-lifecycle.md)).
 
 ## Props from Blender meshes
 

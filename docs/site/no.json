@@ -51,7 +51,7 @@
  "lab_h": "Script Lab: prøv LSL-en din på din egen PC",
  "lab_p": "Legg skriptene dine i en mappe. Hver gang du lagrer, kjører de på nytt, og virkningen vises ved siden av avataren. RLV-linjer kan skrives inn for hånd, og et kart viser hvilket skript som snakker med hvilket.",
  "lab_note": "Ingen simmer ble satt i brann. Et skript som virker her, kan likevel oppføre seg annerledes i Second Life, og omvendt. Vi sier det, så du slipper å finne det ut selv.",
- "lab_cli": "Liker du terminal bedre? pinglyscript sjekker skriptene dine uten vindu, også for KI-hjelpere.",
+ "lab_cli": "Liker du terminal bedre? Pingly LSL/RLV Script Checker sjekker skriptene dine uten vindu, også for KI-hjelpere.",
  "shot2_alt": "Script Lab: et stegkort for det første eksempelet, en overvåket mappe, skriptteksten og en rød boks ved siden av avataren i 3D-visningen.",
  "shot2_cap": "Det første eksempelet gjør en boks rød. Små steg.",
  "help_eyebrow": "Valgfritt",

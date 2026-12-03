@@ -1,6 +1,6 @@
-# pinglyscript: check and run Second Life scripts from the command line
+# Pingly LSL/RLV Script Checker: check and run Second Life scripts from the command line
 
-`pinglyscript` is a small program without a window. It checks LSL scripts, runs one script (or a few objects) in the Script Lab sandbox with a test file, checks RLV lines, and runs `.rlvtest` scenarios. It is made for AI tools and scripts: every answer is plain text with file, line, column and a fixed code, or JSON with `--json`.
+Pingly LSL/RLV Script Checker is a small program without a window. The command you type, the file names and the download names are still `pinglyscript` (the name was changed on 3 December 2026; the old command keeps working). It checks LSL scripts, runs one script (or a few objects) in the Script Lab sandbox with a test file, checks RLV lines, and runs `.rlvtest` scenarios. It is made for AI tools and scripts: every answer is plain text with file, line, column and a fixed code, or JSON with `--json`.
 
 It uses the same code as the Script Lab in the program (`src/scriptlab/`): the LSL parser and lint behind `lsl_check` and `lsl_lint`, the interpreter and sandbox behind `lsl_run`, the RLV parser and table, and the `.rlvtest` recipes. There is no second interpreter, so the program, the control commands and this tool give the same answers. Source: `src/cli/pinglyscript.cpp`. Tests: `tests/test_pinglyscript.py` (ctest `pinglyscript`) with the files in `tests/pinglyscript/`.
 
@@ -27,7 +27,7 @@ Where to get it, newest first:
 | Where | What | Name |
 |---|---|---|
 | `tools/get_pinglyscript.sh` | Downloads the newest test build from `main` (or `--release` for the newest release), checks the SHA-256 and unpacks it. It asks GitHub's API (`api.github.com`) first and takes the direct download (`github.com/.../releases/download`) when the API fails, so it works where either one answers 403 (both happen in Claude sessions). `--way api` or `--way direct` uses only one; `--tag <tag>` names a release when the release list is blocked. `--keep <folder>` also keeps the `.tar.gz`. | folder `pinglyscript-linux/` |
-| Release `latest` (test build, not signed) | Rebuilt from `main` when the tool changed (`latest.yml`). The same file twice: a fixed name, and one with the version and build date in the name. Only the newest dated file is kept. | `pinglyscript-latest-linux.tar.gz`, `pinglyscript-0.3.0-beta.3-12-e92f9e2-2026-12-02-linux-x86_64.tar.gz` |
+| Release `latest` (test build, not signed) | Rebuilt from `main` with every program build, so it always comes from the same commit as the program (`latest.yml`); release builds make it together with the app (`release.yml`). The same file twice: a fixed name, and one with the version and build date in the name. Only the newest dated file is kept. | `pinglyscript-latest-linux.tar.gz`, `pinglyscript-0.3.0-beta.3-12-e92f9e2-2026-12-02-linux-x86_64.tar.gz` |
 | A release (`v0.x.y`) | From the next release on, next to the zip and the AppImage, in `SHA256SUMS` and with a signed build record. | `pinglyscript-v0.3.0-beta.4-linux-x86_64.tar.gz` |
 | `build.yml` artifacts | Every pull-request run: `pinglyscript-linux` (the folder) and `pinglyscript-linux-file` (the dated `.tar.gz` and its `.sha256`). Needs a GitHub login to download. | as in `latest` |
 

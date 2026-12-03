@@ -1,26 +1,15 @@
 Branch: claude/project-thread-w4xpmf
 Status: done
-Pull request: #674
+Pull request: #676
 Files:
-- CLAUDE.md
-- README.md
-- docs/STATUS.md
-- docs/ROADMAP.md
-- docs/PRODUCT.md
-- docs/IDEAS.md
-- docs/README.md
-- docs/packages/**
-- docs/testing/next-beta.md
-- docs/work/*.md
-- docs/work/archive/**
-- tools/work.py
 - tools/site/check_docs.py
-- tools/ci/changes.py
-- tests/test_work.py
+- tools/prepush.py
 - tests/test_site_docs_current.py
-- tests/test_ci_changes.py
-- tests/test_ci_auto_merge.py
+- docs/DEV.md
+- docs/SCRIPT_CLI.md
+- tools/ci/latest_changes.py
+- tests/test_latest_changes.py
 
 ## What
 
-Text job: corrects the roadmap, status files, README and product text, archives finished job files, and tidies the ideas list (nine unlisted ideas go into PARKED.md, ranked by user value). Adds `tools/site/check_docs.py`, run by `tests/test_site_docs_current.py`, which fails when STATUS.md, the clip counts, the package statuses or the document index drift. STATUS.md no longer lists open pull requests (the list was stale as soon as one merged).
+pinglyscript is built again with every program build in the "latest" channel (it lags no more), the docs say so. Pre-push warning that the overview texts (work packages, STATUS, ROADMAP, PRODUCT, next-beta) are touched when the program (src, library, bin/data) changes, so the overviews are updated together with the app.
