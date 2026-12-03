@@ -145,6 +145,27 @@ namespace
     return false;
   }
 
+  // does joint ji move away from frame 0 on any frame (the test the viewer's BVH importer makes)?
+  bool jointMoves(const AnimFile::Animation& anim,int ji)
+  {
+    const AnimFile::Joint& j=anim.joints[ji];
+    const bool rotates=hasRotationChannels(j);
+    const bool moves=hasPositionChannels(j);
+    const Quat q0=jointRotation(anim,ji,0);
+    double p0[3]; jointPosition(anim,ji,0,p0);
+    for(int f=1;f<anim.frames;f++)
+    {
+      if(rotates && angleBetween(q0,jointRotation(anim,ji,f))>0.001) return true;
+      if(moves)
+      {
+        double p[3]; jointPosition(anim,ji,f,p);
+        const double d2=(p[0]-p0[0])*(p[0]-p0[0])+(p[1]-p0[1])*(p[1]-p0[1])+(p[2]-p0[2])*(p[2]-p0[2]);
+        if(d2>0.001) return true;
+      }
+    }
+    return false;
+  }
+
   // BVH axes (x, y, z) to Second Life axes: x = z, y = x, z = y
   Quat toSecondLifeAxes(const Quat& q)
   {
@@ -356,6 +377,23 @@ bool isFingerJoint(const QString& slName)
   return finger.match(slName).hasMatch();
 }
 
+QStringList movingJoints(const AnimFile::Animation& anim)
+{
+  QStringList out;
+  if(anim.frames<1 || anim.valuesPerFrame<1 ||
+     anim.values.size()<static_cast<size_t>(anim.frames)*static_cast<size_t>(anim.valuesPerFrame))
+    return out;
+  for(int ji=0;ji<anim.joints.size();ji++)
+  {
+    const AnimFile::Joint& j=anim.joints[ji];
+    if(j.kind==AnimFile::JointKind::EndSite) continue;
+    const QString name=slJointName(j.name);
+    if(name=="mRoot" || name=="mScreen" || out.contains(name)) continue;
+    if(jointMoves(anim,ji)) out << name;
+  }
+  return out;
+}
+
 int priorityOf(const QString& slName,const Options& options)
 {
   int priority=options.basePriority;
@@ -441,23 +479,9 @@ Result write(const AnimFile::Animation& anim,const Options& options)
     const bool moves=hasPositionChannels(j);
     if(!rotates && !moves && !isRoot) continue;
 
-    // is there any motion away from frame 0?
-    bool moving=false;
-    {
-      const Quat q0=jointRotation(anim,ji,0);
-      double p0[3]; jointPosition(anim,ji,0,p0);
-      for(int f=1;f<anim.frames && !moving;f++)
-      {
-        if(rotates && angleBetween(q0,jointRotation(anim,ji,f))>0.001) moving=true;
-        if(moves)
-        {
-          double p[3]; jointPosition(anim,ji,f,p);
-          const double d2=(p[0]-p0[0])*(p[0]-p0[0])+(p[1]-p0[1])*(p[1]-p0[1])+(p[2]-p0[2])*(p[2]-p0[2]);
-          if(d2>0.001) moving=true;
-        }
-      }
-    }
-    if(!moving && !isRoot && !options.keepStaticJoints) continue;
+    // is there any motion away from frame 0? A layer leaves out a still root as well
+    const bool moving=jointMoves(anim,ji);
+    if(!moving && !options.keepStaticJoints && (!isRoot || options.layer)) continue;
 
     JointData data;
     data.name=name;

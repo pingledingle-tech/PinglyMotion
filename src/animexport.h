@@ -50,6 +50,9 @@ namespace AnimExport
     // joints that never move away from frame 0 are left out, as the viewer's
     // BVH importer does; the root joint is always kept
     bool keepStaticJoints=false;
+    // a layer for on top of another animation (WP-11): the root joint is left out too when it
+    // does not move, so the file holds only the joints this animation moves
+    bool layer=false;
     int maxBytes=MAX_BYTES;               // keys are thinned out when the file would be bigger
   };
 
@@ -71,6 +74,10 @@ namespace AnimExport
   int priorityOf(const QString& slName,const Options& options);
 
   Result write(const AnimFile::Animation& anim,const Options& options=Options());
+
+  // the Second Life names of the joints that move away from frame 0, in file order: the joints
+  // write() keeps for a layer (Options::layer), without the ones it refuses (mRoot, mScreen)
+  QStringList movingJoints(const AnimFile::Animation& anim);
 
   // the quantising of the viewer (llmath/llquantize.h), exposed for tests
   quint16 floatToU16(float value,float lower,float upper);

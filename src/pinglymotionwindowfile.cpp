@@ -552,7 +552,8 @@ void PinglyMotionWindow::fileExportAnim()
     return;
   }
 
-  AnimExportDialog dialog(AnimExportUi::durationSeconds(model),this);
+  // with a dance under the animation (WP-11) the export starts as a layer: only the joints it moves
+  AnimExportDialog dialog(AnimExportUi::durationSeconds(model),this,AnimExport::movingJoints(model),m_dance!=nullptr);
   if(dialog.exec()!=QDialog::Accepted) return;
   if(!stillSameDocument(watch,fileBefore)) return;
 

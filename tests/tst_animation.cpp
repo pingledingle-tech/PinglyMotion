@@ -232,9 +232,14 @@ void AnimationTest::theViewLiftsEveryFigureInOnePlace()
   QFile file(QStringLiteral("../src/animationview.cpp"));
   QVERIFY(file.open(QIODevice::ReadOnly|QIODevice::Text));
   const QString source=QString::fromUtf8(file.readAll());
-  const QString lift=QStringLiteral("SceneState::translate(0, anim->standingLift(), 0);");
+  // the lift is the figure's own, or the dance's under a layer that does not move the hip (WP-11)
+  const QString lift=QStringLiteral("SceneState::translate(0, lift, 0);");
   QCOMPARE(source.count(lift),1);
-  QCOMPARE(source.count(QStringLiteral("standingLift()")),1);
+  QCOMPARE(source.count(QStringLiteral("float lift = anim->standingLift();")),1);
+  QCOMPARE(source.count(QStringLiteral("lift = m_dance->standingLift();")),1);
+  QCOMPARE(source.count(QStringLiteral("standingLift()")),2);
+  QVERIFY(source.indexOf(QStringLiteral("float lift = anim->standingLift();"))<source.indexOf(lift));
+  QVERIFY(source.indexOf(QStringLiteral("lift = m_dance->standingLift();"))<source.indexOf(lift));
   QVERIFY(source.indexOf(lift)>source.indexOf(QStringLiteral("SceneState::translate(position.x(), position.y(), position.z());")));
   QVERIFY(source.indexOf(lift)<source.indexOf(QStringLiteral("SceneState::translate(0, -1.27f+m_avatarSkin.footDrop(), 0);")));
 }
