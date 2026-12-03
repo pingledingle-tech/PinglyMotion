@@ -1,6 +1,6 @@
 Branch: claude/project-thread-w4xpmf
 Status: done
-Pull request: pending
+Pull request: #676
 Files:
 - tools/site/check_docs.py
 - tools/prepush.py
