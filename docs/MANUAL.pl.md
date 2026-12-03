@@ -121,7 +121,7 @@ Daty pochodzą z dokumentów projektu z 25 listopada 2026.
 | Pozowanie stawów, klucze, oś czasu, odtwarzanie, cofanie | Built | Rozdziały 3 do 5. |
 | Zapis jako `.dingle`, otwieranie `.dingle`, `.bvh`, `.avm` | Built | Stare pliki `.avm` się otwierają i są zapisywane jako `.dingle`. |
 | Eksport dla Second Life (`.anim`) | Built | Eksport, wgranie i odtwarzanie animacji testowej wypróbowano w Second Life. |
-| Import `.anim`, BVH z innego szkieletu, glTF | Built | Blokada stóp (żeby stopy się nie ślizgały) jest **not built**. |
+| Import `.anim`, BVH z innego szkieletu, glTF | Built | Blokada stóp (stopa, która stoi na podłodze, zostaje w miejscu) to opcja w oknie importu i **Edit > Keep the feet still**. **Not tested in Second Life.** |
 | Biblioteka 531 ruchów | Built | Ruchy pochodzą z otwartych źródeł. Ich licencje są pokazane w panelu. |
 | Rekwizyty (pudełko, kula, stożek, torus, plik mesh) | Built | Proste kształty albo kształt mesha z Blendera (.glb, .gltf, .obj). Rekwizytu nie można jeszcze przemianować. |
 | Dwie postacie w jednej scenie (tryb Expert) | Built | Tylko w trybie Expert. |
@@ -598,7 +598,7 @@ Jeśli panel mówi **No library found**, brakuje folderu `library` obok programu
 
 - **New animation** (Ctrl+N), **Open...** (Ctrl+O), **Save** (Ctrl+S), **Save as...** (Ctrl+A).
 - **Import Second Life .anim...** otwiera `.anim` jako nową, niezapisaną animację. Lista **What could not be imported** mówi, co pominięto.
-- **Import BVH from another skeleton...** pokazuje, które stawy dopasowano, a które pominięto. Zaznacz **My file starts in a T-pose or A-pose**, jeśli pierwsza klatka to poza stojąca. Naciśnij **Open the animation**. Dopasowanie, które zrobisz, można zachować w małym pliku `.jointmap`.
+- **Import BVH from another skeleton...** pokazuje, które stawy dopasowano, a które pominięto. Zaznacz **My file starts in a T-pose or A-pose**, jeśli pierwsza klatka to poza stojąca. W **Clean up the movement** opcja **Keep the feet on the floor** nie pozwala stojącej stopie się ślizgać. Naciśnij **Open the animation**. Dopasowanie, które zrobisz, można zachować w małym pliku `.jointmap`.
 - **Import glTF animation...** otwiera `.glb` albo `.gltf`. Jeśli plik ma więcej niż jedną animację, wybierz te, które chcesz.
 - **Export BVH** tworzy plik `.bvh`.
 - **Export for Second Life (.anim)...** (Ctrl+Shift+E).
@@ -956,6 +956,7 @@ Zobacz [Rozdział 9](#rozdział-9-pliki-i-formaty).
 | Set key | K | Zapisz bieżącą pozę jako klucz. |
 | Paste mirrored | Ctrl+Shift+V | Wklej z zamienioną lewą i prawą stroną. |
 | Cut, Copy, Paste | Ctrl+X, C, V | Na zaznaczonym odcinku osi czasu. |
+| Keep the feet still | | Stopa, która stoi na podłodze, zostaje w miejscu, w całej animacji. Zmieniają się tylko nogi. Undo to cofa. |
 | Lock the first frame | | Domyślnie włączone. Chroni pierwszą pozę. |
 
 ### View

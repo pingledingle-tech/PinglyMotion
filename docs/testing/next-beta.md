@@ -64,3 +64,8 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 - [ ] **Preview on top of a dance:** New animation, then turn the head and raise one arm from frame 2 on (leave every other joint alone). File > **Preview on top of a dance...** and pick `library/mesh2motion/m2m_dance-charleston.bvh` from the zip. Press Play. Does the figure dance with your head and arm on top, and does it look like one movement?
 - [ ] **In Second Life:** Export it with **Only the joints this animation moves (a layer)** ticked (priority 5), upload it, start any dance on your avatar and then your layer. Do only the head and the arm change, and does the dance go on underneath?
+
+## WP-12 (foot lock, optional)
+
+- [ ] **Feet that stay put on import:** File > Import BVH from another skeleton, pick a walk or a dance from video, tick **Keep the feet on the floor** and open it. Play it: does a foot that stands on the floor stay put, and do the knees still look natural?
+- [ ] **Keep the feet still on a library clip:** Open a walk from the Library, choose **Edit > Keep the feet still** and play it. Do the feet slide less? Press Ctrl+Z: is the clip back as it was?

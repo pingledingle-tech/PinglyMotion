@@ -46,10 +46,8 @@ void PinglyMotionWindow::setupDancePreview()
   m_danceStopAction->setObjectName(QStringLiteral("fileDanceStopAction"));
   connect(m_danceStopAction,&QAction::triggered,this,[this]() { stopDancePreview(true); });
 
-  // under Add a second figure..., before the line that starts the props
-  const QList<QAction*> items=ui->menuFile->actions();
-  const int add=items.indexOf(ui->fileAddAction);
-  QAction* before=add>=0 && add+1<items.size() ? items.at(add+1) : nullptr;
+  // under Export, above Add a second figure... (the items counted from the bottom stay where they were)
+  QAction* before=ui->fileAddAction;
   ui->menuFile->insertAction(before,m_dancePreviewAction);
   ui->menuFile->insertAction(before,m_danceStopAction);
 

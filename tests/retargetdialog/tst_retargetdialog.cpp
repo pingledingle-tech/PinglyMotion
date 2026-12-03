@@ -587,6 +587,7 @@ class TestRetargetDialog : public QObject
       chosen.inPlace=true;
       chosen.loopSeam=true;
       chosen.smooth=true;
+      chosen.footLock=true;
       QTemporaryDir folder;
       {
         RetargetDialog dialog(w.source,w.target,"wave.bvh",nullptr);

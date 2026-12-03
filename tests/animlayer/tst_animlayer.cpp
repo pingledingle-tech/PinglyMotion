@@ -231,8 +231,9 @@ void TestAnimLayer::theWindowWiresTheMenuAndTheExport()
   const QString setup = body(layer, QStringLiteral("void PinglyMotionWindow::setupDancePreview()"));
   QVERIFY(setup.contains(QStringLiteral("setObjectName(QStringLiteral(\"fileDancePreviewAction\"))")));
   QVERIFY(setup.contains(QStringLiteral("setObjectName(QStringLiteral(\"fileDanceStopAction\"))")));
-  // under Add a second figure..., in this order
-  QVERIFY(setup.contains(QStringLiteral("const int add=items.indexOf(ui->fileAddAction);")));
+  // under Export, above Add a second figure..., in this order (tests/smoke_close.py counts the
+  // File menu's items from the bottom, so nothing new goes below Add a second figure)
+  QVERIFY(setup.contains(QStringLiteral("QAction* before=ui->fileAddAction;")));
   QVERIFY(setup.indexOf(QStringLiteral("insertAction(before,m_dancePreviewAction)")) <
           setup.indexOf(QStringLiteral("insertAction(before,m_danceStopAction)")));
   QVERIFY(setup.contains(QStringLiteral("connect(ui->menuFile,&QMenu::aboutToShow,this,&PinglyMotionWindow::updateDanceActions);")));

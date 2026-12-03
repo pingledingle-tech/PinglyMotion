@@ -1636,6 +1636,36 @@ Red: a request with a wrong key was refused</source>
     </message>
 </context>
 <context>
+    <name>FootLockOpen</name>
+    <message>
+        <source>Open an animation first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The animation is too short. It needs at least three frames.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The feet could not be kept still: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No foot stands still on the floor here, so nothing changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The feet already stand still. Nothing changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>The feet stand still now in %n place(s). Undo takes it back.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>GltfImportDialog</name>
     <message>
         <source>Import glTF animation</source>
@@ -2171,6 +2201,14 @@ Pick the ones you want.</source>
     </message>
     <message>
         <source>Light smoothing for video capture. Fast small movements get softer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the feet on the floor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A foot that stands on the floor stays put. Stops sliding feet.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4577,6 +4615,10 @@ Pick the ones you want.</source>
     </message>
     <message>
         <source>How much you see through the floor. 0% is solid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the feet still</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

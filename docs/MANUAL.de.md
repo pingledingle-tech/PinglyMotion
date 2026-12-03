@@ -121,7 +121,7 @@ Die Daten stammen aus den Projektdokumenten vom 25. November 2026.
 | Gelenke posieren, Keys, Zeitleiste, Wiedergabe, Rückgängig | Built | Kapitel 3 bis 5. |
 | Speichern als `.dingle`, `.dingle`, `.bvh`, `.avm` öffnen | Built | Alte `.avm`-Dateien lassen sich öffnen und werden als `.dingle` gespeichert. |
 | Export für Second Life (`.anim`) | Built | Export, Upload und Wiedergabe einer Testanimation wurden in Second Life ausprobiert. |
-| `.anim` importieren, BVH von einem anderen Skelett, glTF | Built | Fußsperre (verhindert, dass die Füße rutschen) ist **not built**. |
+| `.anim` importieren, BVH von einem anderen Skelett, glTF | Built | Fußsperre (ein Fuß, der auf dem Boden steht, bleibt stehen) ist eine Wahl im Importfenster und **Edit > Keep the feet still**. **Not tested in Second Life.** |
 | Bibliothek mit 531 Bewegungen | Built | Die Bewegungen stammen aus offenen Quellen. Ihre Lizenzen werden im Bereich angezeigt. |
 | Requisiten (Quader, Kugel, Kegel, Torus, Mesh-Datei) | Built | Einfache Formen oder die Form eines Meshes aus Blender (.glb, .gltf, .obj). Eine Requisite lässt sich noch nicht umbenennen. |
 | Zwei Figuren in einer Szene (Expert-Modus) | Built | Nur im Expert-Modus. |
@@ -598,7 +598,7 @@ Sagt der Bereich **No library found**, fehlt der Ordner `library` neben dem Prog
 
 - **New animation** (Ctrl+N), **Open...** (Ctrl+O), **Save** (Ctrl+S), **Save as...** (Ctrl+A).
 - **Import Second Life .anim...** öffnet eine `.anim` als neue, ungespeicherte Animation. Eine Liste **What could not be imported** sagt, was weggelassen wurde.
-- **Import BVH from another skeleton...** zeigt, welche Gelenke zugeordnet und welche weggelassen wurden. Hake **My file starts in a T-pose or A-pose** an, wenn der erste Frame eine Standpose ist. Drücke **Open the animation**. Eine Zuordnung, die du machst, kann in einer kleinen `.jointmap`-Datei aufbewahrt werden.
+- **Import BVH from another skeleton...** zeigt, welche Gelenke zugeordnet und welche weggelassen wurden. Hake **My file starts in a T-pose or A-pose** an, wenn der erste Frame eine Standpose ist. Unter **Clean up the movement** verhindert **Keep the feet on the floor**, dass ein stehender Fuß rutscht. Drücke **Open the animation**. Eine Zuordnung, die du machst, kann in einer kleinen `.jointmap`-Datei aufbewahrt werden.
 - **Import glTF animation...** öffnet `.glb` oder `.gltf`. Hat die Datei mehr als eine Animation, wähle die gewünschten.
 - **Export BVH** erzeugt eine `.bvh`-Datei.
 - **Export for Second Life (.anim)...** (Ctrl+Shift+E).
@@ -956,6 +956,7 @@ Siehe [Kapitel 9](#kapitel-9-dateien-und-formate).
 | Set key | K | Die Pose jetzt als Key speichern. |
 | Paste mirrored | Ctrl+Shift+V | Mit vertauschtem Links und Rechts einfügen. |
 | Cut, Copy, Paste | Ctrl+X, C, V | Auf den gewählten Abschnitt der Zeitleiste. |
+| Keep the feet still | | Ein Fuß, der auf dem Boden steht, bleibt stehen, in der ganzen Animation. Nur die Beine ändern sich. Undo nimmt es zurück. |
 | Lock the first frame | | Standardmäßig an. Hält die erste Pose sicher. |
 
 ### View

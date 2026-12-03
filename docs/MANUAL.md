@@ -119,7 +119,7 @@ Dates are from the project documents of 25 November 2026.
 | Posing joints, keys, timeline, playback, undo | Built | Chapters 3 to 5. |
 | Save as `.dingle`, open `.dingle`, `.bvh`, `.avm` | Built | Old `.avm` files open and are saved as `.dingle`. |
 | Export for Second Life (`.anim`) | Built | Export, upload and playback of a test animation were tried in Second Life. |
-| Import `.anim`, BVH from another skeleton, glTF | Built | Foot lock (keeping feet from sliding) is **not built**. |
+| Import `.anim`, BVH from another skeleton, glTF | Built | Foot lock (feet that stand on the floor stay put) is a choice in the import window and **Edit > Keep the feet still**. **Not tested in Second Life.** |
 | Library of 531 moves | Built | The moves come from open sources. Their licences are shown in the panel. |
 | Props (box, sphere, cone, torus, mesh file) | Built | Simple shapes, or the shape of a mesh from Blender (.glb, .gltf, .obj). A prop cannot be renamed yet. |
 | Two figures in one scene (Expert mode) | Built | Only in Expert mode. |
@@ -596,7 +596,7 @@ If the panel says **No library found**, the folder `library` is missing next to 
 
 - **New animation** (Ctrl+N), **Open...** (Ctrl+O), **Save** (Ctrl+S), **Save as...** (Ctrl+A).
 - **Import Second Life .anim...** opens an `.anim` as a new, unsaved animation. A list **What could not be imported** says what was left out.
-- **Import BVH from another skeleton...** shows which joints were matched and which were left out. Tick **My file starts in a T-pose or A-pose** if the first frame is a standing pose. Press **Open the animation**. A mapping you make can be kept in a small `.jointmap` file.
+- **Import BVH from another skeleton...** shows which joints were matched and which were left out. Tick **My file starts in a T-pose or A-pose** if the first frame is a standing pose. Under **Clean up the movement**, **Keep the feet on the floor** stops a planted foot from sliding. Press **Open the animation**. A mapping you make can be kept in a small `.jointmap` file.
 - **Import glTF animation...** opens `.glb` or `.gltf`. If the file has more than one animation, pick the ones you want.
 - **Export BVH** makes a `.bvh` file.
 - **Export for Second Life (.anim)...** (Ctrl+Shift+E).
@@ -954,6 +954,7 @@ See [Chapter 9](#chapter-9-files-and-formats).
 | Set key | K | Save the pose now as a key. |
 | Paste mirrored | Ctrl+Shift+V | Paste with left and right swapped. |
 | Cut, Copy, Paste | Ctrl+X, C, V | On the selected stretch of the timeline. |
+| Keep the feet still | | A foot that stands on the floor stays put, in the whole animation. Only the legs change. Undo takes it back. |
 | Lock the first frame | | On by default. Keeps the first pose safe. |
 
 ### View

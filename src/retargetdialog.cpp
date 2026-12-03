@@ -210,7 +210,6 @@ RetargetDialog::RetargetDialog(const AnimFile::Animation& source,const AnimFile:
     m_cleanupLayout->addWidget(box);
     m_cleanupBoxes << box;
   }
-  // foot lock: add its check box to m_cleanupLayout here, after "Keep it in one place"
   layout->addWidget(cleanup);
 
   QHBoxLayout* mappingRow=new QHBoxLayout;
