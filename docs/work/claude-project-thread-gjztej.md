@@ -1,6 +1,6 @@
 Branch: claude/project-thread-gjztej
 Status: active
-Pull request: pending
+Pull request: #668
 Files:
 - src/gltfimport.*
 - src/meshfile.*
