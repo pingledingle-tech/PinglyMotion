@@ -138,6 +138,12 @@ QString Animation::poseBvhText(int frameNumber)
   return bvh->bvhPoseText(this,frameNumber);
 }
 
+QString Animation::animationBvhText()
+{
+  if(!frames) return QString();
+  return QString::fromUtf8(AnimFile::write(bvh->snapshot(this,AnimFile::Format::Bvh)));
+}
+
 QJsonObject Animation::poseQuaternions(int frameNumber)
 {
   if(!frames) return QJsonObject();

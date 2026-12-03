@@ -763,13 +763,27 @@ PinglyMotionWindow::PinglyMotionWindow() :
     Animation* anim=scene->getAnimation();
     return anim ? anim->poseQuaternions(anim->getFrame()) : QJsonObject();
   });
+  // WP-13: Start plays the whole animation in Aurora, by Aurora's own clock
+  m_auroraLink->setAnimationSource([this]() -> AuroraLink::WholeAnimation
+  {
+    AuroraLink::WholeAnimation whole;
+    Animation* anim=scene->getAnimation();
+    if(!anim || anim->fps()<=0) return whole;
+    whole.bvh=anim->animationBvhText();
+    // seconds from frame 1, the first frame Second Life plays (frame 0 is the reference)
+    whole.loop=playstate==PLAYSTATE_LOOPING;
+    whole.loopIn=std::max(0,anim->getLoopInPoint()-1)/double(anim->fps());
+    whole.loopOut=std::max(0,anim->getLoopOutPoint()-1)/double(anim->fps());
+    return whole;
+  });
+  connect(m_auroraLink,&AuroraLink::poseReceived,this,&PinglyMotionWindow::poseFromAuroraReceived);
   m_auroraAction=new QAction(tr("Live link to Aurora"),this);
   m_auroraAction->setCheckable(true);
   m_auroraAction->setToolTip(tr("Shows the pose on your avatar in the Aurora viewer while you work. "
                                 "In Aurora, open LiveMesh and click Enable preview."));
   // no menu entry: the Aurora switch in Setup and in the status bar work this action (the old Options menu is gone)
   connect(m_auroraAction,&QAction::toggled,m_auroraLink,[this](bool on){ m_auroraLink->setEnabled(on); updateWindowTitle(); });
-  connect(m_auroraLink,&AuroraLink::connectedChanged,this,[this](bool){ updateWindowTitle(); });
+  connect(m_auroraLink,&AuroraLink::connectedChanged,this,[this](bool){ updateWindowTitle(); updateEditActions(); });
   connect(m_auroraLink,&AuroraLink::errorReceived,this,[this](const QString& message)
   {
     statusBar()->showMessage(tr("Aurora link: %1").arg(message),10000);

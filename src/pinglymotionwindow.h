@@ -325,6 +325,12 @@ class PinglyMotionWindow : public QMainWindow
     void pasteClip(bool mirrored);
     // WP-12: foot lock on the open animation (Edit > Keep the feet still, src/footlockopen.h)
     void keepFeetStillFromMenu();
+    // WP-13: asks Aurora for the pose made in its Poser (src/pinglymotionwindowaurora.cpp)
+    void poseFromAuroraFromMenu();
+    // Aurora's answer: the pose onto this frame, as one step for Undo
+    void poseFromAuroraReceived(const QByteArray& bvh);
+    // Start and Stop follow in Aurora (WP-13): seconds after the first played frame
+    double auroraPlaybackSeconds();
 
     void setJointLimits(bool on);
     void setLoop(bool on);
@@ -684,6 +690,8 @@ class PinglyMotionWindow : public QMainWindow
     QAction* m_setKeyAction = nullptr;
     QAction* m_pasteMirroredAction = nullptr;
     QAction* m_keepFeetStillAction = nullptr;
+    // WP-13: Edit > Take the pose from Aurora
+    QAction* m_poseFromAuroraAction = nullptr;
     QAction* m_lightThemeAction = nullptr;
     QAction* m_expertModeAction = nullptr;
     // UX job U2: the view settings in the View menu (src/viewmenuspec.h). Body, Joint groups

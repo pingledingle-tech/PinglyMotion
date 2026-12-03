@@ -297,6 +297,7 @@ namespace
     {&MenuSpec::editPasteMirrored, "editPasteMirroredAction", "Paste mirrored", "Ctrl+Shift+V", ""},
     // WP-12: foot lock on the open animation; its reasons come from the state of the window
     {&MenuSpec::editKeepFeetStill, "editKeepFeetStillAction", "Keep the feet still", "", ""},
+    {&MenuSpec::editPoseFromAurora, "editPoseFromAuroraAction", "Take the pose from Aurora", "", ""},
     {&MenuSpec::viewFront, "viewFrontAction", "Front", "Numpad 1", ""},
     {&MenuSpec::viewSide, "viewSideAction", "Side", "Numpad 3", ""},
     {&MenuSpec::viewTop, "viewTopAction", "Top", "Numpad 7", ""},
@@ -471,7 +472,8 @@ void TestMenuTexts::phase1aOrder()
 // ---- UX phase 1b ----
 
 // the Edit menu of the mockup: Undo, Redo, a line, Set key, Paste mirrored, then (as in the program)
-// a line, Cut, Copy, Paste, a line, Keep the feet still (WP-12), a line and Lock the first frame
+// a line, Cut, Copy, Paste, a line, Keep the feet still (WP-12), Take the pose from Aurora (WP-13),
+// a line and Lock the first frame
 void TestMenuTexts::phase1bEditMenuMatchesMockup()
 {
   const QString html = readMockup();
@@ -485,20 +487,25 @@ void TestMenuTexts::phase1bEditMenuMatchesMockup()
                              "<span class=\"grow\">Paste mirrored</span><kbd>Ctrl+Shift+V</kbd>", "<hr>",
                              "<span class=\"grow\">Cut</span><kbd>Ctrl+X</kbd>", "<span class=\"grow\">Copy</span><kbd>Ctrl+C</kbd>",
                              "<span class=\"grow\">Paste</span><kbd>Ctrl+V</kbd>", "<hr>",
-                             "<span class=\"grow\">Keep the feet still</span></button>", "<hr>",
+                             "<span class=\"grow\">Keep the feet still</span></button>",
+                             "<span class=\"grow\">Take the pose from Aurora</span></button>", "<hr>",
                              "<span class=\"grow\">Lock the first frame</span>"})
   {
     const int at = menu.indexOf(QLatin1String(marker), last + 1);
     QVERIFY2(at > last, marker);
     last = at;
   }
-  QCOMPARE(menu.count(QStringLiteral("role=\"menuitem\"")), 8);
+  QCOMPARE(menu.count(QStringLiteral("role=\"menuitem\"")), 9);
   QCOMPARE(menu.count(QStringLiteral("role=\"menuitemcheckbox\"")), 1);
   // the greyed-for-now reasons of the mockup's Set key, in the program's shorter words
   QCOMPARE(QString::fromLatin1(MenuSpec::openFirst), QStringLiteral("Open an animation first."));
   QCOMPARE(QString::fromLatin1(MenuSpec::setKeyPickJoint), QStringLiteral("Pick a joint first. Click it on the figure or in the list."));
   QCOMPARE(QString::fromLatin1(MenuSpec::setKeyStopPlaying), QStringLiteral("Stop playing first."));
   QCOMPARE(QString::fromLatin1(MenuSpec::setKeyLocked), QStringLiteral("The first frame is locked. Turn off Lock the first frame to set a key."));
+  // WP-13: Take the pose from Aurora is greyed while the live link is off or Aurora cannot send poses back
+  QCOMPARE(QString::fromLatin1(MenuSpec::auroraLinkOff), QStringLiteral("Turn on the live link to Aurora first."));
+  QCOMPARE(QString::fromLatin1(MenuSpec::auroraNoPoseRead), QStringLiteral("This Aurora build cannot send poses back."));
+  QVERIFY(html.contains(QStringLiteral("Turn on the live link to Aurora first.")));
   QVERIFY(html.contains(QStringLiteral("Stop playing first.")));
   QVERIFY(html.contains(QStringLiteral("Open an animation first.")));
   for (const char* reason : {"Pick a joint first. Click it on the figure or in the list.",
@@ -522,13 +529,15 @@ void TestMenuTexts::phase1bEditMenuInTheWindow()
   QVERIFY(body.contains(QStringLiteral("connect(m_pasteMirroredAction,&QAction::triggered,this,&PinglyMotionWindow::pasteMirroredFromMenu);")));
   QVERIFY(body.contains(QStringLiteral("specAction(this,editKeepFeetStill,false)")));
   QVERIFY(body.contains(QStringLiteral("connect(m_keepFeetStillAction,&QAction::triggered,this,&PinglyMotionWindow::keepFeetStillFromMenu);")));
+  QVERIFY(body.contains(QStringLiteral("specAction(this,editPoseFromAurora,false)")));
+  QVERIFY(body.contains(QStringLiteral("connect(m_poseFromAuroraAction,&QAction::triggered,this,&PinglyMotionWindow::poseFromAuroraFromMenu);")));
   QVERIFY(body.contains(QStringLiteral("keyInView(m_setKeyAction,ui->animationView)")));
   // the order of the menu
   int last = -1;
   for (const char* marker : {"menuEdit->clear()", "addAction(m_undoAction)", "addAction(m_redoAction)", "addSeparator()",
                              "addAction(m_setKeyAction)", "addAction(m_pasteMirroredAction)", "addSeparator()",
                              "addAction(ui->editCutAction)", "addAction(ui->editCopyAction)", "addAction(ui->editPasteAction)",
-                             "addSeparator()", "addAction(m_keepFeetStillAction)"})
+                             "addSeparator()", "addAction(m_keepFeetStillAction)", "addAction(m_poseFromAuroraAction)"})
   {
     const int at = body.indexOf(QLatin1String(marker), last + 1);
     QVERIFY2(at > last, marker);
@@ -546,6 +555,16 @@ void TestMenuTexts::phase1bEditMenuInTheWindow()
   for (const char* marker : {"MenuSpec::openFirst", "MenuSpec::setKeyPickJoint", "MenuSpec::setKeyStopPlaying", "MenuSpec::setKeyLocked"})
   {
     const int at = rows.indexOf(QLatin1String(marker), std::max(last + 1, blocked));
+    QVERIFY2(at > last, marker);
+    last = at;
+  }
+  // WP-13: Take the pose from Aurora is greyed in this order: no animation, playing, first frame
+  // locked, link off, an Aurora that cannot send poses back
+  last = reasons;
+  for (const char* marker : {"m_poseFromAuroraAction)", "MenuSpec::openFirst", "MenuSpec::setKeyStopPlaying", "MenuSpec::setKeyLocked",
+                             "MenuSpec::auroraLinkOff", "MenuSpec::auroraNoPoseRead", "grey(m_poseFromAuroraAction,why)"})
+  {
+    const int at = source.indexOf(QLatin1String(marker), last + 1);
     QVERIFY2(at > last, marker);
     last = at;
   }

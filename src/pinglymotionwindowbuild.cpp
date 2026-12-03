@@ -593,6 +593,8 @@ void PinglyMotionWindow::buildEditMenu()
   connect(m_pasteMirroredAction,&QAction::triggered,this,&PinglyMotionWindow::pasteMirroredFromMenu);
   m_keepFeetStillAction=specAction(this,editKeepFeetStill,false);
   connect(m_keepFeetStillAction,&QAction::triggered,this,&PinglyMotionWindow::keepFeetStillFromMenu);
+  m_poseFromAuroraAction=specAction(this,editPoseFromAurora,false);
+  connect(m_poseFromAuroraAction,&QAction::triggered,this,&PinglyMotionWindow::poseFromAuroraFromMenu);
 
   ui->menuEdit->addAction(m_undoAction);
   ui->menuEdit->addAction(m_redoAction);
@@ -606,6 +608,8 @@ void PinglyMotionWindow::buildEditMenu()
   // WP-12: the whole animation, so in a group of its own
   ui->menuEdit->addSeparator();
   ui->menuEdit->addAction(m_keepFeetStillAction);
+  // WP-13: the pose made in Aurora's Poser, onto this frame
+  ui->menuEdit->addAction(m_poseFromAuroraAction);
   // Lock the first frame was in Options (gone): it stays as a choice, next to Set key's reasons
   ui->menuEdit->addSeparator();
   ui->menuEdit->addAction(ui->optionsProtectFirstFrameAction);
@@ -692,6 +696,17 @@ void PinglyMotionWindow::updateEditActions()
     grey(m_keepFeetStillAction,m_empty ? QCoreApplication::translate("MenuSpec",MenuSpec::openFirst)
                                        : (playing ? QCoreApplication::translate("MenuSpec",MenuSpec::setKeyStopPlaying) : QString()));
   if(m_panels && m_panels->pasteMirrored) grey(m_panels->pasteMirrored,pasteWhy);
+  // Take the pose from Aurora puts keys on this frame, like Set key, and needs the live link
+  if(m_poseFromAuroraAction)
+  {
+    QString why;
+    if(m_empty) why=QCoreApplication::translate("MenuSpec",MenuSpec::openFirst);
+    else if(playing) why=QCoreApplication::translate("MenuSpec",MenuSpec::setKeyStopPlaying);
+    else if(protect) why=QCoreApplication::translate("MenuSpec",MenuSpec::setKeyLocked);
+    else if(!m_auroraLink || !m_auroraLink->connected()) why=QCoreApplication::translate("MenuSpec",MenuSpec::auroraLinkOff);
+    else if(!m_auroraLink->canReadPose()) why=QCoreApplication::translate("MenuSpec",MenuSpec::auroraNoPoseRead);
+    grey(m_poseFromAuroraAction,why);
+  }
 }
 
 // UX phase 1b: the top bar (src/topbar.h) and the empty state (src/emptystate.h)

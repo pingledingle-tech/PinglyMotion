@@ -323,6 +323,8 @@ void PinglyMotionWindow::setPlaystate(PlayState state)
   if(m_transport) m_transport->setPlaystate(state);
   // the notes line shows the task only while stopped (UX phase 3c)
   ui->timelineView->setPlaying(state!=PLAYSTATE_STOPPED);
+  // WP-13: Aurora plays the whole animation from the same place, or stops it
+  if(m_auroraLink) m_auroraLink->setPlayback(state!=PLAYSTATE_STOPPED,auroraPlaybackSeconds());
   updateEditActions();
 }
 

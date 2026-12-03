@@ -9,6 +9,8 @@ uses, and Aurora's own LiveMesh key. At the moment the live poses need Aurora
 built from
 [pingledingle-tech/Aurora-Viewer-Fork](https://github.com/pingledingle-tech/Aurora-Viewer-Fork)
 (branch `feat/livemesh-pose-29nov`, an experiment in our own fork; it is not an official Aurora feature).
+Taking a pose back and playing whole animations (WP-13) need its branch
+`feat/livemesh-pose-read-anim`.
 
 ## Use it
 
@@ -17,7 +19,15 @@ built from
    status bar. The title bar and the status bar say "Waiting for Aurora", then "Aurora live"
    once connected. Aurora's chat says PinglyMotion is connected.
 3. Turn a joint or move the frame slider: your avatar takes the pose.
-   Playing the animation plays it on your avatar.
+4. Press **Start**: Aurora plays the whole animation on your avatar at its
+   real speed, with its loop, from the frame you start at. **Stop** stops it,
+   and the avatar shows the frame you stopped on. (An Aurora without this
+   gets the pose of every frame while PinglyMotion plays, as before.)
+5. Adjust the pose on your own body in Aurora's Poser (for example a hand
+   that went into your outfit), then in PinglyMotion choose
+   **Edit > Take the pose from Aurora**: the pose comes back onto the frame
+   you are on, as keys, and Undo takes it back. Only joints that differ get
+   a key; the Avatar Position follows the hip.
 
 The link is off every time PinglyMotion starts. If Aurora is closed or its
 preview is off, PinglyMotion keeps trying every 2 seconds. The Blender add-on and
@@ -39,6 +49,20 @@ PinglyMotion cannot use LiveMesh at the same time (one client at a time).
 - *The program on the LiveMesh port did not prove that it is Aurora.* /
   *... cannot prove that it is Aurora.* Some other program answered on the
   port, or it does not know the key. PinglyMotion sends no pose to it.
+
+### Why Take the pose from Aurora is greyed
+
+- *Open an animation first.* / *Stop playing first.* / *The first frame is
+  locked...*: the same reasons as Set key.
+- *Turn on the live link to Aurora first.*
+- *This Aurora build cannot send poses back.* Its hello does not list
+  `pose-read`: build the branch named above.
+
+What comes back is what Aurora's Poser would save as BVH: your own changes on
+the rest skeleton. A pose PinglyMotion sent and you then adjusted comes back
+whole. Someone else's animation that played under the Poser never comes back
+(creators' permissions, the same rule as the Poser's Save). The Poser closes
+when Aurora starts playing a whole animation, so take the pose back first.
 
 ## How it works
 
@@ -88,6 +112,22 @@ JSON, `{"ok":true}` or `{"ok":false,"error":"..."}`.
    PinglyMotion's status bar.
 3. A length of 0 is a heartbeat, sent after 3 seconds without a message
    (Aurora closes a link that is quiet for 10 seconds).
+4. When Aurora lists `pose-read` (WP-13): `{"type":"pose-get"}` from
+   Edit > Take the pose from Aurora. Aurora answers
+   `{"ok":true,"bvh":"..."}`: its Poser's BVH export of your avatar (a
+   neutral frame, then the pose twice; Z X Y channels; `hip` and Second Life
+   joint names such as `mTorso`), or `{"ok":false,"error":"..."}` (for
+   example when the Poser is not open). PinglyMotion reads frame 1 against
+   frame 0 (`src/aurorapose.*`).
+5. When Aurora lists `anim` (WP-13): at Start,
+   `{"type":"anim","bvh":"...","loop":true,"loop_in":s,"loop_out":s}` with the
+   whole animation as File > Export writes it (frame 0 is the reference, as
+   in Second Life; seconds count from frame 1), then
+   `{"type":"anim-play","time":s,"playing":true}`. No single poses go while
+   it plays. At Stop, `{"type":"anim-stop"}`, and the pose of the frame goes
+   again. Aurora plays it as a local preview, visible to you only, like the
+   upload window's preview; a whole animation may be up to 16 MiB, and only
+   after `auth`. When PinglyMotion goes away, Aurora stops it.
 
 Aurora's side: `crates/aurora-viewer/src/blender_live/transport.rs`,
 `pose.rs` and `token.rs` in the fork, and its `docs/BLENDER_LIVE.md`
@@ -101,5 +141,6 @@ point PinglyMotion at a test server by hand.
 
 ## Planned
 
-- Play, pause and frame position following each other both ways.
+- Play and pause in Aurora coming back to PinglyMotion (now PinglyMotion
+  leads).
 - Your avatar's shape from Aurora, so the figure in PinglyMotion matches it.

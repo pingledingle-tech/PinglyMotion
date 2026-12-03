@@ -22,6 +22,8 @@
 #include <QStandardPaths>
 #include <QTcpSocket>
 
+#include <algorithm>
+
 // a line longer than this is not a message from Aurora (its hello lists the
 // skeleton and is a few tens of KB)
 static const int MAX_LINE = 4 * 1024 * 1024;
@@ -72,6 +74,82 @@ void AuroraLink::setPoseSource(std::function<QString()> source)
 void AuroraLink::setQuaternionSource(std::function<QJsonObject()> source)
 {
   m_quaternionSource=source;
+}
+
+void AuroraLink::setAnimationSource(std::function<WholeAnimation()> source)
+{
+  m_animSource=source;
+}
+
+bool AuroraLink::canReadPose() const
+{
+  return m_connected && m_canReadPose;
+}
+
+bool AuroraLink::canPlayAnimations() const
+{
+  return m_connected && m_canPlayAnim;
+}
+
+bool AuroraLink::playingInAurora() const
+{
+  return m_connected && m_animActive;
+}
+
+void AuroraLink::requestPose()
+{
+  if(m_state!=State::Ready || !m_canReadPose) return;
+  m_outbox.append({QByteArray(R"({"type":"pose-get"})"),Sent::PoseGet});
+  tick();
+}
+
+QByteArray AuroraLink::animMessage(const WholeAnimation& animation)
+{
+  QJsonObject message;
+  message["type"]="anim";
+  message["bvh"]=animation.bvh;
+  message["loop"]=animation.loop;
+  if(animation.loop)
+  {
+    message["loop_in"]=std::max(0.0,animation.loopIn);
+    message["loop_out"]=std::max(0.0,animation.loopOut);
+  }
+  return QJsonDocument(message).toJson(QJsonDocument::Compact);
+}
+
+QByteArray AuroraLink::animPlayMessage(double seconds,bool playing)
+{
+  QJsonObject message;
+  message["type"]="anim-play";
+  message["time"]=std::max(0.0,seconds);
+  message["playing"]=playing;
+  return QJsonDocument(message).toJson(QJsonDocument::Compact);
+}
+
+void AuroraLink::setPlayback(bool playing,double seconds)
+{
+  if(m_state!=State::Ready || !m_canPlayAnim) return;
+  if(playing)
+  {
+    // the animation goes once when playing starts; editing is off while it plays
+    if(!m_animActive)
+    {
+      const WholeAnimation animation=m_animSource ? m_animSource() : WholeAnimation();
+      if(animation.bvh.isEmpty()) return;
+      m_outbox.append({animMessage(animation),Sent::Other});
+      m_animActive=true;
+    }
+    m_outbox.append({animPlayMessage(seconds,true),Sent::Other});
+  }
+  else
+  {
+    if(!m_animActive) return;
+    m_outbox.append({QByteArray(R"({"type":"anim-stop"})"),Sent::Other});
+    m_animActive=false;
+    // the pose of the moment goes again once the animation has stopped
+    m_lastSent.clear();
+  }
+  tick();
 }
 
 void AuroraLink::setInterval(int ms)
@@ -217,6 +295,9 @@ void AuroraLink::retry()
 void AuroraLink::onConnected()
 {
   m_lastSent.clear();
+  m_outbox.clear();
+  m_animActive=false;
+  m_sent=Sent::Other;
   m_buffer.clear();
   m_waiting=false;
   m_heard=false;
@@ -258,6 +339,20 @@ void AuroraLink::tick()
 {
   if(m_state!=State::Ready || m_waiting) return;
   const qint64 now=QDateTime::currentMSecsSinceEpoch();
+  // a request or the whole animation goes before the next pose
+  if(!m_outbox.isEmpty())
+  {
+    const QPair<QByteArray,Sent> next=m_outbox.takeFirst();
+    sendMessage(next.first);
+    m_sent=next.second;
+    return;
+  }
+  // Aurora plays the whole animation itself: no single poses meanwhile
+  if(m_animActive)
+  {
+    if(now-m_lastMessage>=HEARTBEAT_MS) sendMessage(QByteArray());
+    return;
+  }
   QJsonObject message;
   QString pose;
   if(m_quaternions && m_quaternionSource)
@@ -293,6 +388,7 @@ void AuroraLink::sendMessage(const QByteArray& json)
   m_socket->write(length,4);
   if(!json.isEmpty()) m_socket->write(json);
   m_waiting=true;
+  m_sent=Sent::Other;
   m_lastMessage=QDateTime::currentMSecsSinceEpoch();
 }
 
@@ -341,6 +437,8 @@ void AuroraLink::handleLine(const QByteArray& line)
       return;
     }
     m_quaternions=features.contains(QJsonValue("pose"));
+    m_canReadPose=features.contains(QJsonValue("pose-read"));
+    m_canPlayAnim=features.contains(QJsonValue("anim"));
     const QByteArray key=readKey(tokenFilePath(m_connectPort));
     if(key.isEmpty())
     {
@@ -385,5 +483,17 @@ void AuroraLink::handleLine(const QByteArray& line)
     return;
   }
 
-  if(!ok) emit errorReceived(clipPeerText(message.value("error").toString()));
+  const Sent sent=m_sent;
+  m_sent=Sent::Other;
+  if(!ok)
+  {
+    emit errorReceived(clipPeerText(message.value("error").toString()));
+    return;
+  }
+  if(sent==Sent::PoseGet)
+  {
+    const QString bvh=message.value("bvh").toString();
+    if(bvh.isEmpty()) emit errorReceived(tr("Aurora sent no pose back."));
+    else emit poseReceived(bvh.toUtf8());
+  }
 }
