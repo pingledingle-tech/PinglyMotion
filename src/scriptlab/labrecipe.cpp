@@ -195,6 +195,35 @@ LabRecipe::Result LabRecipe::parse(const QString& text)
       step.channel = int(channel);
       step.text = text;
     }
+    else if (word == QLatin1String("relay"))
+    {
+      // "relay auto|deny|ask [accept|decline ...]" wears the built-in relay; "relay release" and "relay ping" are steps
+      QStringList words = rest.toLower().split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+      const QString what = words.isEmpty() ? QString() : words.takeFirst();
+      if (what == QLatin1String("release") || what == QLatin1String("ping"))
+      {
+        if (!words.isEmpty() || recipe.relayMode.isEmpty())
+          return {std::nullopt, QObject::tr("Line %1: \"relay %2\" needs a \"relay auto\", \"relay ask\" or \"relay deny\" line before it and nothing after it.").arg(n).arg(what)};
+        step.kind = Step::Kind::Relay;
+        step.text = what;
+      }
+      else
+      {
+        const bool known = what == QLatin1String("auto") || what == QLatin1String("deny") || what == QLatin1String("ask");
+        bool answersOk = words.size() <= 64 && (what == QLatin1String("ask") || words.isEmpty());
+        for (const QString& w : words)
+          if (w != QLatin1String("accept") && w != QLatin1String("decline")) answersOk = false;
+        if (!known || !answersOk)
+          return {std::nullopt, QObject::tr("Line %1: use \"relay auto\", \"relay deny\", \"relay ask accept decline ...\", \"relay release\" or \"relay ping\".").arg(n)};
+        if (!recipe.relayMode.isEmpty())
+          return {std::nullopt, QObject::tr("Line %1: the recipe already has a relay line; only one is allowed.").arg(n)};
+        if (!recipe.steps.isEmpty())
+          return {std::nullopt, QObject::tr("Line %1: the relay line comes before the first step.").arg(n)};
+        recipe.relayMode = what;
+        recipe.relayAnswers = words;
+        continue;
+      }
+    }
     else if (word == QLatin1String("expect"))
     {
       Expect expect;
@@ -229,7 +258,7 @@ LabRecipe::Result LabRecipe::parse(const QString& text)
       continue;
     }
     else
-      return {std::nullopt, QObject::tr("Line %1: unknown word \"%2\". Use touch, menu, send, say, expect, object, wait or skip.").arg(n).arg(clipped(word, 20))};
+      return {std::nullopt, QObject::tr("Line %1: unknown word \"%2\". Use touch, menu, send, say, expect, object, wait, skip or relay.").arg(n).arg(clipped(word, 20))};
     if (recipe.steps.size() == MAX_STEPS)
       return {std::nullopt, QObject::tr("The recipe has more than %1 steps.").arg(MAX_STEPS)};
     recipe.steps.append(step);
@@ -247,6 +276,7 @@ QString LabRecipe::stepLine(const Step& step)
     case Step::Kind::Wait: return QStringLiteral("wait ") + number(step.seconds);
     case Step::Kind::Skip: return QStringLiteral("skip ") + number(step.seconds);
     case Step::Kind::Say: return QStringLiteral("say %1 ").arg(step.channel) + step.text;
+    case Step::Kind::Relay: return QStringLiteral("relay ") + step.text;
   }
   return QString();
 }
@@ -267,6 +297,9 @@ QString LabRecipe::stepWords(const Step& step)
     case Step::Kind::Wait: return QObject::tr("Wait %1 seconds.").arg(number(step.seconds));
     case Step::Kind::Skip: return QObject::tr("Skip ahead %1 seconds at once.").arg(number(step.seconds));
     case Step::Kind::Say: return QObject::tr("You say \"%1\" on channel %2.").arg(step.text).arg(step.channel);
+    case Step::Kind::Relay:
+      return step.text == QLatin1String("ping") ? QObject::tr("The relay checks that its objects are still there.")
+                                                : QObject::tr("You free yourself from the relay's menu.");
   }
   return QString();
 }
@@ -278,6 +311,8 @@ QString LabRecipe::write(const Recipe& recipe)
                                "# Steps: touch <part>, menu <button>, send <RLV line>, wait <seconds>, skip <time>.\n"
                                "# \"object <name>\" says who sends the next RLV lines. Lines with # are notes.\n");
   QString object = QStringLiteral("panel");
+  if (!recipe.relayMode.isEmpty())
+    out += QStringLiteral("relay ") + recipe.relayMode + (recipe.relayAnswers.isEmpty() ? QString() : QStringLiteral(" ") + recipe.relayAnswers.join(' ')) + '\n';
   auto expectsAfter = [&](int steps)
   {
     for (const Expect& e : recipe.expects)
@@ -464,6 +499,10 @@ LabRecipe::Replay LabRecipe::replay(const LabFolder::Linkset& linkset, const QJs
   QJsonObject runOptions;
   for (const char* key : {"seconds", "inputs"})
     if (options.contains(key)) runOptions[key] = options.value(key);
+  if (recipe.relayMode == QLatin1String("auto")) runOptions["relay"] = true;
+  else if (recipe.relayMode == QLatin1String("deny")) runOptions["relay"] = QJsonObject{{"mode", "deny"}};
+  else if (!recipe.relayMode.isEmpty())
+    runOptions["relay"] = QJsonObject{{"mode", recipe.relayMode}, {"answers", QJsonArray::fromStringList(recipe.relayAnswers)}};
   const QJsonObject folder = LabFolder::run(linkset, runOptions, &rlv, &session);
   if (!folder.value("ok").toBool() || !session.sandbox())
   {
@@ -526,6 +565,8 @@ LabRecipe::Replay LabRecipe::replay(const LabFolder::Linkset& linkset, const QJs
     }
     else if (step.kind == Step::Kind::Skip)
       request = QJsonObject{{"command", "lsl_event"}, {"type", "time_jump"}, {"skip", step.seconds}, {"seconds", 1}};
+    else if (step.kind == Step::Kind::Relay)
+      request = QJsonObject{{"command", "lsl_event"}, {"type", step.text == QLatin1String("ping") ? "relay_ping" : "relay_release"}, {"seconds", 1}};
     else if (step.kind == Step::Kind::Say)
       request = QJsonObject{{"command", "lsl_event"}, {"type", "chat"}, {"kind", "say"}, {"channel", step.channel}, {"text", step.text}};
     else if (step.kind == Step::Kind::Menu)

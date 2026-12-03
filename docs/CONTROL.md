@@ -1224,6 +1224,22 @@ as before.
   sends no reply to a force command. A late or lost RLV reply is marked in the log line too: `(comes after 2.5 s)` or
   `(lost: the script never hears it)`.
 
+#### RLV restrictions stop the avatar's inputs, and the worn rule (3 December 2026)
+
+A restriction held in the sandbox now stops the matching input of the owner (the avatar who wears the RLV viewer):
+chat (`@sendchat`, `@sendchannel`, `@sendchannel_sec`, `@redirchat`, `@rediremote`, `@chatshout`, `@chatnormal`,
+`@chatwhisper`), `touch` (`@interact`, `@touchfar`, `@touchall`, `@touchthis`, `@touchworld`, `@touchhud`,
+`@touchattach`, `@touchattachself`, `@touchattachother`, with `@touchme` as an exception), `sit` (`@sit`, `@sittp`),
+`stand` (`@unsit`), `attach` (`@addattach`, `@detach:<point>`) and `detach` (`@detach`, `@detach:<point>`,
+`@remattach`). The input's log entry then has `blocked` (plain words: the command, the object key that holds it,
+and what did not happen) and nothing reaches a script; a changed chat line has `changed`, `sent_on` (the channels of
+`@redirchat`/`@rediremote`) or `sent_as` (the new volume). Inputs of other avatars are never stopped. In a world of
+several objects (`objects`), an object without `attached` is rezzed: its `=n`/`=add` and `=force` commands fail with
+`The object is not worn: ...` and its `rlv_command` entry has `"worn": false`; questions, `=y` and `@clear` still run.
+A world of one object counts it as worn. An object with another `owner` never reaches the viewer (an `rlv_command`
+entry with `error`). The rules, and what is left open: [SCRIPT_LAB.md](SCRIPT_LAB.md), "RLV restrictions that stop
+the avatar, and the worn rule".
+
 #### The built-in RLV relay (job 23)
 
 `lsl_run` takes `rlv_folders` (optional, Kokua findings of 3 December 2026): the #RLV shared folder, as
@@ -1472,7 +1488,7 @@ sandbox chooses, and [SCRIPT_LAB.md](SCRIPT_LAB.md) lists those doubts.
   position, rotation (the root's), velocity and omega zero, owner, group (the sandbox group), creator and rezzer (the
   owner), running and total script counts, script memory 65536 per running script, script and character time 0.0,
   prim equivalence and prim count the prims, server, streaming and physics cost 1.0 per prim (canned), root (its own
-  key), attachment point, pathfinding type `OPT_LEGACY_LINKSET` (`OPT_OTHER` when worn), physics and phantom (from
+  key), attachment point, pathfinding type `OPT_LEGACY_LINKSET` (`OPT_OTHER` when worn, `OPT_CHARACTER` after `llCreateCharacter`), physics and phantom (from
   `llSetStatus`; 0 when worn), temp on rez, render weight 0, hover height 0.0, body shape -1.0, last owner `NULL_KEY`,
   click action 0, inventory count (the scripts too), group tag `""`, temp attached 0, attached slots 0, creation and
   rez time the start of the run (`2026-01-01T00:00:00.000000Z` unless `region` gives another `unix_start`), select count 0, sit count, animated count 0, animated slots 0, account level
@@ -1639,6 +1655,7 @@ Canned-answer and small state functions; nothing changes on screen. Where the Se
 - **Sides:** `llGetNumberOfSides()` is 6 and `llGetLinkNumberOfSides(link)` is 6 for a link number the object has (0 and 1 for a single prim) and for `LINK_THIS`, else 0: every simulated prim is a box.
 - **Other objects:** `llGetObjectPrimCount(id)` is the prim count of the object with that key (avatars sitting on it are not counted), 0 for an avatar or an unknown key. `llGetObjectMass(id)` is the object's mass, worked out as `llGetMass` does (the two agree for the own object), 50.0 for an avatar (canned: the sandbox has no avatar body) and 0.0 for an unknown key. `llGetBoundingBox(id)` is `[min, max]`: the smallest box along the region's axes round all prims (each a box turned by its rotation; a child's place and rotation are turned by the root's), relative to the root prim's position; for an avatar the sandbox's avatar box (0.45 by 0.6 by the height) round the avatar's position; `[]` for an unknown key.
 - **`llTarget(position, range)`** gives a handle: 1 for the first, then 2, 3 and so on (the wiki does not say where handles start); every script has its own targets and handles, and a script reset clears them. At most 64 targets are kept per script (the oldest goes). **`llTargetRemove(handle)`** removes it (an unknown handle does nothing). A target stays until it is removed, as in Second Life.
+- **Pathfinding characters and `path_update` (WP-08, last 15 functions):** after `llCreateCharacter` the object is a simulated pathfinding character, and the `step` input moves it with the character model instead of gravity: in a straight line at `min(CHARACTER_DESIRED_SPEED, CHARACTER_MAX_SPEED)` metres a second (6 and 20 by default), for `llNavigateTo`, `llPatrolPoints`, `llWanderWithin`, `llPursue`, `llEvade` and `llFleeFrom`, on flat ground with no obstacles and no navmesh. The `step` entry then also has `character` (the mode) and, when events were raised, `path_update` (the type numbers); every script of the object gets `path_update(type, [])` after the entry is logged, and `llGetVel` answers the character's speed. Nothing moves without a `step`. A pathfinding call writes a `pathfinding` entry (`function`, `note`), the three god-mode functions a `god_mode` entry (they do nothing: the owner has no god bit), a bad option list a `debug` line. Everything here is simulated and the guesses are listed in [LSL_GAP_FUNCTIONS.md](LSL_GAP_FUNCTIONS.md), groups 5 and 6. Tests: `tests/tst_lslpathfinding.cpp`.
 - **`at_target` and `not_at_target` from targets:** the `step` input is the only thing that moves an object in the sandbox, so after each `step` of an object (not a worn one) every script's targets are checked against the new position: each target within `range` metres queues `at_target(handle, targetpos, ourpos)`, and when the script has targets but none is reached `not_at_target()` is queued once. `llSetPos` and the other ways a position changes raise nothing. The manual `at_target` and `not_at_target` inputs work as before.
 - **Region:** `llGetRegionTimeDilation()` is 1.0, `llGetRegionFPS()` is 45.0, `llGetSimulatorHostname()` is `sim-sandbox.invalid` (a name that never resolves), and `llGetRegionAgentCount()` is the number of agents in the world, as `llGetAgentList(AGENT_LIST_REGION)` lists them: the owner plus every other avatar of the `avatars` option (an avatar given with the owner's key is the owner). The canned values are fields of `RegionSettings` (C++ only; no `lsl_run` option sets them yet).
 - Not done: enforcing the memory limit, a physics-based mass for avatars, the forced delays.

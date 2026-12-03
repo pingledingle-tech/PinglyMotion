@@ -35,7 +35,7 @@ TARGET_LINK_LIBRARIES (pinglymotion_core PUBLIC ${PINGLYMOTION_QT_LIBS} pinglymo
 # Keep Gui, Widgets and Network out of these files and their headers: tests/test_pinglyscript.py checks
 # the libraries pinglyscript loads.
 ADD_LIBRARY (pinglymotion_script STATIC
-             scriptlab/rlvbehaviours.cpp scriptlab/rlvcommand.cpp scriptlab/rlvstate.cpp scriptlab/rlvreference.cpp
+             scriptlab/rlvbehaviours.cpp scriptlab/rlvcommand.cpp scriptlab/rlvstate.cpp scriptlab/rlvreference.cpp scriptlab/rlvgate.cpp
              # Script Lab Live (issue 292): the folder watch behind lab_watch and the panel
              scriptlab/labwatcher.cpp
              # Script Lab lane 1, job B: the folder is the object (one linkset per folder)
@@ -51,7 +51,7 @@ ADD_LIBRARY (pinglymotion_script STATIC
              scriptlab/lsl/ast.cpp scriptlab/lsl/lexer.cpp scriptlab/lsl/parser.cpp scriptlab/lsl/lint.cpp
              scriptlab/lsl/builtins.cpp scriptlab/lsl/interp.cpp scriptlab/lsl/world.cpp scriptlab/lsl/rlvworld.cpp scriptlab/lsl/control.cpp
              scriptlab/lsl/sandbox.cpp scriptlab/lsl/session.cpp scriptlab/lsl/relay.cpp
-             scriptlab/lsl/builtins_comm.cpp scriptlab/lsl/builtins_region.cpp scriptlab/lsl/builtins_physics.cpp scriptlab/lsl/builtins_media.cpp scriptlab/lsl/builtins_object.cpp scriptlab/lsl/builtins_gap.cpp scriptlab/lsl/rsa.cpp
+             scriptlab/lsl/builtins_comm.cpp scriptlab/lsl/builtins_region.cpp scriptlab/lsl/builtins_physics.cpp scriptlab/lsl/builtins_media.cpp scriptlab/lsl/builtins_object.cpp scriptlab/lsl/builtins_gap.cpp scriptlab/lsl/pathfinding.cpp scriptlab/lsl/rsa.cpp
              scriptlab/lsl/builtins_lists.cpp scriptlab/lsl/builtins_strings.cpp scriptlab/lsl/builtins_math.cpp scriptlab/lsl/builtins_prims.cpp
              # the expectations of a script test (pinglyscript test files, the expect option of lsl_run and lab_watch)
              scriptlab/lsl/expect.cpp

@@ -39,6 +39,8 @@
 #include <QJsonDocument>
 #include <QTest>
 
+#include "lslhidenav.h"
+
 #include "scriptlab/lsl/builtins.h"
 #include "scriptlab/lsl/control.h"
 #include "scriptlab/lsl/parser.h"

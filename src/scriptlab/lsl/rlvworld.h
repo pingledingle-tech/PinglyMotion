@@ -46,6 +46,12 @@ class RlvWorld : public World
     // The restrictions as the core reports them, same shape as the answer of rlv_state.
     static QJsonObject stateJson(const RlvState& rlv);
 
+  protected:
+    // false when the object belongs to another avatar: its llOwnerSay reaches that owner, never this viewer
+    virtual bool rlvOwned() const { return true; }
+    // false when the object is rezzed, not worn: only a worn object sets restrictions or forces (RlvState::NOT_WORN)
+    virtual bool rlvWorn() const { return true; }
+
   private:
     RlvState& m_rlv;
     Interpreter* m_interpreter = nullptr;

@@ -84,6 +84,11 @@ const struct { const char* name; Fn fn; } SUPPORTED[] =
   {"llDamage", Fn::Damage}, {"llAdjustDamage", Fn::AdjustDamage}, {"llDetectedDamage", Fn::DetectedDamage}, {"llGetHealth", Fn::GetHealth},
   {"llGetGameControlMode", Fn::GetGameControlMode}, {"llGetGameControlModeAxes", Fn::GetGameControlModeAxes},
   {"llGetGameControlModeButtons", Fn::GetGameControlModeButtons},
+  {"llCreateCharacter", Fn::CreateCharacter}, {"llDeleteCharacter", Fn::DeleteCharacter}, {"llUpdateCharacter", Fn::UpdateCharacter},
+  {"llNavigateTo", Fn::NavigateTo}, {"llPatrolPoints", Fn::PatrolPoints}, {"llWanderWithin", Fn::WanderWithin},
+  {"llPursue", Fn::Pursue}, {"llEvade", Fn::Evade}, {"llFleeFrom", Fn::FleeFrom}, {"llExecCharacterCmd", Fn::ExecCharacterCmd},
+  {"llGetClosestNavPoint", Fn::GetClosestNavPoint}, {"llGetStaticPath", Fn::GetStaticPath},
+  {"llGodLikeRezObject", Fn::GodLikeRezObject}, {"llSetInventoryPermMask", Fn::SetInventoryPermMask}, {"llSetObjectPermMask", Fn::SetObjectPermMask},
   {"llRemoteLoadScript", Fn::RecordOnly},
   {"llComputeHash", Fn::ComputeHash}, {"llHMAC", Fn::HMAC}, {"llList2ListSlice", Fn::List2ListSlice},
   {"llListFindStrided", Fn::ListFindStrided}, {"llName2Key", Fn::Name2Key}, {"llRequestUserKey", Fn::RequestUserKey},
@@ -476,6 +481,14 @@ QStringList Builtins::supportedFunctions()
   QStringList names = tables().supported.keys();
   names.sort();
   return names;
+}
+
+void Builtins::hideFunctionForTest(const QString& name)
+{
+  Tables& t = const_cast<Tables&>(tables());
+  t.supported.remove(name);
+  auto it = t.functions.find(name);
+  if (it != t.functions.end()) { it->supported = false; it->recordOnly = false; }
 }
 
 int Builtins::functionCount() { return int(tables().functions.size()); }

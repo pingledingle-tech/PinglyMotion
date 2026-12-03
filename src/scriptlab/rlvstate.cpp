@@ -180,7 +180,11 @@ bool RlvState::validObjectId(const QString& id)
   return true;
 }
 
-RlvState::ApplyResult RlvState::apply(const QString& objectId, const QString& text)
+const char* const RlvState::NOT_WORN =
+  "The object is not worn: only a worn object sets RLV restrictions or forces something. A rezzed object (furniture, a trap) "
+  "talks to a worn relay instead (lsl_run option \"relay\").";
+
+RlvState::ApplyResult RlvState::apply(const QString& objectId, const QString& text, bool worn)
 {
   ApplyResult result;
   if (!validObjectId(objectId))
@@ -197,7 +201,20 @@ RlvState::ApplyResult RlvState::apply(const QString& objectId, const QString& te
 
   bool anyChange = false;
   for (const Rlv::Command& command : parsed.commands)
+  {
+    // the owner's rule (3 December 2026): only a worn object controls RLV; a rezzed one needs a relay. Questions,
+    // lifting (=y) and @clear still go through: Kokua answered questions from a box on the ground (test 1).
+    if (!worn && (command.type == Rlv::ParamType::Add || command.type == Rlv::ParamType::Force) && Rlv::checkCommand(command, m_mode).isEmpty())
+    {
+      Outcome refused;
+      refused.command = command;
+      refused.result = Rlv::Result::Failed;
+      refused.reason = NOT_WORN;
+      result.outcomes << refused;
+      continue;
+    }
     result.outcomes << run(objectId, command, result.replies, anyChange);
+  }
   if (anyChange) emit changed();
   return result;
 }
