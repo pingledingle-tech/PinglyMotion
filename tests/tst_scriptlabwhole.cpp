@@ -16,6 +16,8 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include "lslhidenav.h"
+
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>

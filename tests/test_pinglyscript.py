@@ -150,6 +150,17 @@ expect("run with a time jump", ["run", "daily_quota.lsl", "--test", "daily_quota
     "EXPECT ok expect 4 {\"no_errors\":true}",
     "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
 ])
+expect("check a script with a pathfinding character", ["check", "guard_patrol.lsl"], 0, [
+    "RESULT check: PASS (0 errors, 0 warnings in 1 file) [syntax-checked]",
+])
+expect("run a pathfinding guard", ["run", "guard_patrol.lsl", "--test", "guard_patrol.json"], 0, [
+    "EXPECT ok expect 1 {\"exact\":true,\"said\":\"Guard on patrol\"}",
+    "EXPECT ok expect 2 {\"exact\":true,\"said\":\"Guard coming\"}",
+    "EXPECT ok expect 3 {\"exact\":true,\"said\":\"Halt!\"}",
+    "EXPECT ok expect 4 {\"log\":{\"function\":\"llPursue\",\"type\":\"pathfinding\"}}",
+    "EXPECT ok expect 5 {\"no_errors\":true}",
+    "RESULT run: PASS (5 of 5 expectations met, 0 errors) [simulated]",
+])
 expect("run a script that does not compile", ["run", "bad.lsl"], 1, [
     "bad.lsl:6:21: error compile: Cannot set the integer x to a string.",
     "bad.lsl:7:9: error compile: There is no function named llFoo.",

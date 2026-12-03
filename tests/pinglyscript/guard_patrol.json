@@ -1,0 +1,24 @@
+{
+  "note": "The guard patrols, then a touch sends it to the person; the walk is simulated on flat open ground (no navmesh), one step a second",
+  "seconds": 12,
+  "avatars": [
+    {"name": "Ada Resident", "key": "aaaaaaaa-0000-0000-0000-000000000001", "position": [138, 128, 20]}
+  ],
+  "inputs": [
+    {"at": 1, "type": "step", "dt": 1},
+    {"at": 2, "type": "step", "dt": 1},
+    {"at": 3, "type": "touch", "name": "Ada Resident", "id": "aaaaaaaa-0000-0000-0000-000000000001"},
+    {"at": 4, "type": "step", "dt": 1},
+    {"at": 5, "type": "step", "dt": 1},
+    {"at": 6, "type": "step", "dt": 1},
+    {"at": 7, "type": "step", "dt": 1},
+    {"at": 8, "type": "step", "dt": 1}
+  ],
+  "expect": [
+    {"said": "Guard on patrol", "exact": true},
+    {"said": "Guard coming", "exact": true},
+    {"said": "Halt!", "exact": true},
+    {"log": {"type": "pathfinding", "function": "llPursue"}},
+    {"no_errors": true}
+  ]
+}

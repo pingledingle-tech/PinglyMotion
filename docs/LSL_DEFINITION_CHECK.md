@@ -8,15 +8,14 @@ What the Script Lab interpreter lacks compared with Linden Lab's `lsl-definition
 ## Numbers
 
 - Definitions: 529 functions, 43 events, 1082 constants.
-- Functions: 514 run in the sandbox, 12 are known only (the checker accepts them, a script that calls one stops with "not supported yet"), 3 are unknown to the signature table.
-- Events: 38 are raised by the sandbox, 5 are known only, 0 are unknown.
+- Functions: 529 run in the sandbox, 0 are known only (the checker accepts them, a script that calls one stops with "not supported yet"), 0 are unknown to the signature table.
+- Events: 43 are raised by the sandbox, 0 are known only, 0 are unknown.
 - Constants: 1082 of 1082 are in the signature table, 0 are unknown.
-- Functions that do not run: 15, of which 12 are the known pathfinding functions, 3 are left out on purpose (god mode only) and 0 are the missing functions to work on.
+- Functions that do not run: 0 (the 12 pathfinding and 3 god-mode functions run since WP-08, simulated; 0 other functions are missing).
 
 ## Unknown to the signature table (the checker rejects a script that uses them)
 
-- functions: 3
-  `llGodLikeRezObject`, `llSetInventoryPermMask`, `llSetObjectPermMask`
+- functions: none
 - events: none
 - constants: none
 
@@ -24,17 +23,17 @@ What the Script Lab interpreter lacks compared with Linden Lab's `lsl-definition
 
 none
 
-## Known missing: the 12 pathfinding functions
+## The 12 pathfinding functions (all run, simulated on flat open ground, see LSL_GAP_FUNCTIONS.md)
 
 `llCreateCharacter`, `llDeleteCharacter`, `llEvade`, `llExecCharacterCmd`, `llFleeFrom`, `llGetClosestNavPoint`, `llGetStaticPath`, `llNavigateTo`, `llPatrolPoints`, `llPursue`, `llUpdateCharacter`, `llWanderWithin`
 
-## Left out on purpose: god-mode functions (3)
+## The 3 god-mode functions (all run; the sandbox owner has no god bit, so they do nothing)
 
 `llGodLikeRezObject`, `llSetInventoryPermMask`, `llSetObjectPermMask`
 
-## Events the sandbox never raises: 5 of 43 (path_update belongs to pathfinding: known missing)
+## Events the sandbox never raises: 0 of 43
 
-`final_damage`, `game_control`, `on_damage`, `on_death`, `path_update`
+none
 
 ## In the interpreter, not in the definitions
 

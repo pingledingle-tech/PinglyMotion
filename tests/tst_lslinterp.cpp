@@ -14,6 +14,8 @@
 #include <QJsonArray>
 #include <QTest>
 
+#include "lslhidenav.h"
+
 #include "lslclock.h"
 #include "scriptlab/lsl/control.h"
 #include "scriptlab/lsl/interp.h"
