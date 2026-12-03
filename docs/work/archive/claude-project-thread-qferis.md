@@ -1,6 +1,6 @@
 Branch: claude/project-thread-qferis
 Status: done
-Pull request: pending
+Pull request: #671
 Files:
 - docs/ASSISTANT_GUIDE.md
 - docs/DECISIONS.md

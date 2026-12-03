@@ -6,31 +6,39 @@ The goal is to make Second Life animation approachable and free, including AO st
 
 ## Motion from ordinary video
 
-Explore free, open source tools that estimate motion from ordinary video, so someone could start a dance without a mocap suit. Adapting the motion to Bento, handling missing depth and cleaning up the result need investigation. **Status: idea.**
+Explore free, open source tools that estimate motion from ordinary video, so someone could start a dance without a mocap suit. Adapting the motion to Bento, handling missing depth and cleaning up the result need investigation. Today the way is to record yourself with a free tool and import the BVH ([VIDEO_GUIDE.md](VIDEO_GUIDE.md)); the import window cleans up the result. A built-in video-to-motion is not built. **Status: partly done (import and clean-up work); built-in video-to-motion is parked** ([packages/PARKED.md](packages/PARKED.md)).
 
 ## Mesh2Motion
 
-Investigate [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) as a source of animations and inspiration. Its motion uses a different skeleton, so SL Bento retargeting is needed. Check the licence and provenance of each asset and any code before reuse or distribution. **Status: idea.**
+Investigate [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) as a source of animations and inspiration. Its motion uses a different skeleton, so SL Bento retargeting is needed. Check the licence and provenance of each asset and any code before reuse or distribution. **Status: done.** 233 Mesh2Motion clips (CC0) are in the reference library, with the 298 CMU clips 531 in all, each with its licence and credit line; more clips from the same source can be added the same way ([REFERENCE_LIBRARY_PLAN.md](REFERENCE_LIBRARY_PLAN.md)). Clips from Quaternius were removed on 3 Dec 2026 because Quaternius now publishes them under its own licence, which does not allow passing the assets on (see `CREDITS.md`).
 
 ## A free bridge to Second Life
 
-Explore importing or converting animation from Blender, Maya, Mesh2Motion and other tools, fitting it to the SL Bento skeleton and exporting for Second Life. Skeleton mapping, rest poses and SL upload behaviour must be validated; an import format alone does not solve retargeting. glTF import and Blender workflows are tracked in [#12](https://github.com/pingledingle-tech/PinglyMotion/issues/12) and [#13](https://github.com/pingledingle-tech/PinglyMotion/issues/13). **Status: planned for later.**
+Explore importing or converting animation from Blender, Maya, Mesh2Motion and other tools, fitting it to the SL Bento skeleton and exporting for Second Life. Skeleton mapping, rest poses and SL upload behaviour must be validated; an import format alone does not solve retargeting. glTF import and Blender workflows are tracked in [#12](https://github.com/pingledingle-tech/PinglyMotion/issues/12) and [#13](https://github.com/pingledingle-tech/PinglyMotion/issues/13). **Status: done for glTF and BVH.** glTF/GLB import, BVH import from other skeletons with a joint mapping, `.anim` import and export, and a Blender guide ([BLENDER.md](BLENDER.md)) are built. Other formats (FBX, Maya) are not planned.
 
 ## Preview on an avatar in Aurora
 
-The live link over Aurora's LiveMesh works (old #78, quaternion poses in old #95); see [AURORA_LINK.md](AURORA_LINK.md). It is local to the user and does not upload an animation, and it needs the Aurora fork for now. Further ideas: synchronised playback, bringing avatar shape into PinglyMotion, and proposing the link to the Aurora developers. **Status: preview done; the rest are ideas.**
+The live link over Aurora's LiveMesh works (old #78, quaternion poses in old #95); see [AURORA_LINK.md](AURORA_LINK.md). It is local to the user and does not upload an animation, and it needs the Aurora fork for now. Further ideas: synchronised playback, bringing avatar shape into PinglyMotion, and proposing the link to the Aurora developers. **Status: preview done; the rest are parked ideas** (see the ideas from users' wishes below).
 
 ## Pose and animation workflow
 
-Explore easier body/face/hand posing, hand presets, mirroring, a clearer timeline, interpolation and easing, seamless looping and reusable motion sequences. BPM guides could help with dances. See [#14](https://github.com/pingledingle-tech/PinglyMotion/issues/14) and [#11](https://github.com/pingledingle-tech/PinglyMotion/issues/11). **Status: proposed work.**
+Explore easier body/face/hand posing, hand presets, mirroring, a clearer timeline, interpolation and easing, seamless looping and reusable motion sequences. BPM guides could help with dances. See [#14](https://github.com/pingledingle-tech/PinglyMotion/issues/14) and [#11](https://github.com/pingledingle-tech/PinglyMotion/issues/11). **Status: mostly done.** Hand presets, mirroring, easing per joint, a custom speed curve, looping at import, a clearer timeline and the beginner and expert views are built. BPM guides for dances are a parked idea.
 
 ## AI-assisted creation
 
-Build on the existing [local control interface](CONTROL.md) so an assistant can help create and refine poses and sequences. Explore feedback from joint data and screenshots; more ambitious visual assessment and automatic dance creation need research. Keep manual workflows available. **Status: basic controls exist; extensions are ideas.**
+Build on the existing [local control interface](CONTROL.md) so an assistant can help create and refine poses and sequences. Explore feedback from joint data and screenshots; more ambitious visual assessment and automatic dance creation need research. Keep manual workflows available. **Status: built.** The control interface, the assistant guide, `describe_pose`, `describe_motion`, `check_animation` and animation as a small table are merged ([CONTROL.md](CONTROL.md), [ASSISTANT_GUIDE.md](ASSISTANT_GUIDE.md)). More ambitious visual assessment and automatic dance creation are still ideas.
 
 ## Own AO and creator tools
 
-Create an AO using original animations. Explore reusable pose/motion libraries and simple LSL controller templates for furniture and poseballs. Check rights for any imported assets; creating an animation in PinglyMotion alone does not grant rights to its source material. **Status: ideas.**
+Create an AO using original animations. Explore reusable pose/motion libraries and simple LSL controller templates for furniture and poseballs. Check rights for any imported assets; creating an animation in PinglyMotion alone does not grant rights to its source material. **Status: partly in a work package.** The custom AO and HUD project is [WP-04](packages/WP-04-pingle-ao.md), waiting for the project owner's verdict on a pose in Second Life. LSL templates for furniture are a parked idea.
+
+## Testing scripts without Second Life
+
+A sandbox for RLV and LSL scripts inside the program (Script Lab) and the command line tool `pinglyscript` that gives the same answers for people and AI tools. **Status: done for the approved scope** ([SCRIPT_LAB.md](SCRIPT_LAB.md), [SCRIPT_CLI.md](SCRIPT_CLI.md), [WP-08](packages/WP-08-script-test-cli.md)). It is a simulation: objects that live on after they are rezzed, taken or given are a parked package ([WP-09](packages/WP-09-object-lifecycle.md)).
+
+## Props from Blender meshes
+
+A prop can have the shape of a simple mesh from Blender, in the animation and in the Script Lab sandbox. **Status: done** for meshes that stand still ([WP-10](packages/WP-10-mesh-props.md)). Meshes that bend with the skeleton, and scripts that see a prim as a mesh, are ideas that are not approved.
 
 ## Ideas from viewer users' wishes
 
@@ -42,7 +50,7 @@ Users of Second Life viewers ask for several things in public feature wishes tha
 - **Posing Animesh.** Animesh objects use the same skeleton as avatars, so the live link could drive a selected Animesh object instead of the avatar. Needs a way to choose the target on the viewer side.
 - **Two figures with anchoring.** Couple poses clip when body shapes differ. Idea: show a second figure in the scene and lock a hand or another joint to a joint on the other figure with the IK solver, so the pair fits. A large job.
 
-These wishes also support proposing the live link to the Aurora developers as a general tool link: a key-frame editor with a timeline is asked for there, and the editor already exists here. **Status: ideas.**
+All five are parked, with what a user gains and a ranking by that value, in [packages/PARKED.md](packages/PARKED.md), together with four more from this file: foot lock on import, synchronised playback with Aurora, LSL templates for furniture and BPM help for dances. These wishes also support proposing the live link to the Aurora developers as a general tool link: a key-frame editor with a timeline is asked for there, and the editor already exists here. **Status: ideas.**
 
 ## Keeping ideas useful
 

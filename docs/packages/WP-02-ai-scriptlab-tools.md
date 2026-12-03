@@ -14,7 +14,7 @@ Everything the AI needs to make and check animation itself. Rule: the program ca
 - [x] A1 Expose world positions for all joints on all frames in the control API (former job 29): `joint_positions` command
 - [x] A2 Add `compare` control command to diff two animation versions across all frames and joints, including soft transitions and hip position (former job 30)
 - [x] A3 Fix the library clip SHA-256 mismatch: clips marked loadable are rejected with "The clip's file does not match the library index" (moved from PARKED.md)
-- [ ] A4 Checkpoint: do A1 and A2 alone carry the walk test of 26 Nov without manual measuring? The answer decides how much of Part B is needed (Part B was set aside on 26 Nov by a chat, not by the project owner)
+- [x] A4 Checkpoint: do A1 and A2 alone carry the walk test of 26 Nov without manual measuring? The answer decides how much of Part B is needed (Part B was set aside on 26 Nov by a chat, not by the project owner)
 
 ### Part B — Measuring the body
 

@@ -18,3 +18,17 @@ Not started and not in a work package. Do not start anything here unless the pro
 Moved out on 28 Nov 2026: `measure_clearance`, shape-XML avatar profile reader and the library clip mismatch fix (now WP-02; they were set aside on 26 Nov by a chat when the owner asked for fewer jobs, not by the owner), and AI animation explanations, issue #129 (done: assistant guide, `describe_pose`, `describe_motion`, `check_animation` are merged).
 
 Also moved out on 28 Nov 2026: reference library expansion, issue #19 (now WP-02 Part E), and the Aurora joint limits proposal (dropped by the owner; it was a suggestion from a chat, not the owner's, and the issue number 61 on the old list was wrong).
+
+## Ideas from IDEAS.md that were in no package, ranked by user value (3 Dec 2026)
+
+Set aside, not started, no owner decision yet ("carried over" from [IDEAS.md](../IDEAS.md) on 3 Dec 2026, ordered by how much a person who makes animations or objects for Second Life gains). The order is a suggestion, not a delivery commitment; the project owner decides.
+
+1. **Layered animations** (small motion on top of a dance, for example only the hips). Gain: you add a head turn, a hand wave or a hip sway to a dance you already have, instead of making the whole dance again. Second Life already blends animations per joint by priority.
+2. **Foot lock on import.** Gain: walks, dances and clips from video stop sliding on the floor, so imported motion looks right without hand fixing. Helps every imported motion and the 531 library clips.
+3. **Freeze a pose from the playing avatar in Aurora** (the pose comes back to the editor). Gain: you start from how your own avatar looks in its outfit and shape, and adjust from there instead of from an empty figure. Needs the Aurora fork.
+4. **Two figures anchored together** (a hand locked to the other figure, solved by IK). Gain: couple, hug and dance poses fit even when the two bodies have different shapes. Large job.
+5. **LSL templates for furniture and poseballs.** Gain: an exported animation becomes a working sit or pose object without writing the script; the Script Lab and `pinglyscript` can check the template.
+6. **Joints on and off** (choose per joint whether the pose or the running animation controls it). Gain: while previewing in Aurora you work on one arm and leave the rest of the animation alone.
+7. **BPM help for dances.** Gain: a dance maker places keys on the beat without counting frames by hand.
+8. **Synchronised playback with Aurora.** Gain: the avatar in the viewer plays the timeline with the editor, so you see the whole animation on your avatar and not only single poses. Needs the Aurora side to cooperate.
+9. **Posing Animesh** (the live link drives a selected Animesh object). Gain: people who make Animesh creatures and pets pose them in the editor. Fewer people, and it needs a way to pick the target in the viewer.

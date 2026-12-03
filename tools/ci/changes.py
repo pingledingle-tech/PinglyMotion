@@ -98,6 +98,13 @@ WEBSITE_READ_PATTERNS = re.compile(
     r"^docs/(MANUAL(\.[a-z]+)?\.md|manual(\.[a-z]+)?\.html|PinglyMotion-Manual(\.[a-z]+)?\.pdf|"
     r"manual/.*|index\.[a-z]+\.html|site/.*)$"
 )
+# tools/site/check_docs.py (run by tests/test_site_docs_current.py) reads the overview texts and lists
+# the document folders (a new document is found when one of these changes): STATUS.md, the work packages, README.md, PRODUCT.md, ROADMAP.md, IDEAS.md,
+# and next-beta.md. A change to one of them runs the website job
+# (Python tests, no program build). The job files in docs/work/ stay text-only.
+WEBSITE_READ_DOC_PATTERNS = re.compile(
+    r"^(README\.md|docs/(STATUS|PRODUCT|ROADMAP|IDEAS)\.md|docs/(packages|testing)/[^/]+\.md)$"
+)
 
 # files the CodeQL Actions analysis reads
 ACTIONS_PREFIXES = (
@@ -110,7 +117,7 @@ def kind(path):
     """'text', 'website' or 'program' for one changed path."""
     if path in PROGRAM_READ_FILES or path.startswith(PROGRAM_READ_PREFIXES):
         return "program"
-    if path in WEBSITE_READ_FILES or WEBSITE_READ_PATTERNS.search(path):
+    if path in WEBSITE_READ_FILES or WEBSITE_READ_PATTERNS.search(path) or WEBSITE_READ_DOC_PATTERNS.search(path):
         return "website"
     if TEXT.search(path):
         return "text"

@@ -11,7 +11,7 @@ When documents disagree, use this order:
 3. **Numbering of interface steps** ("UX step N"): [UX_DECISIONS.md, "Build order"](UX_DECISIONS.md#9-build-order).
 4. **Words shown to users:** the glossary in [TEACHING_TEXTS.md](TEACHING_TEXTS.md#glossary-the-words-to-use).
 
-The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md); what a job did is the report comment on its pull request; running work is the open pull requests, the job queue is the jobs list (issue 74) and the owner's tests are the owner test list (issue 47), on GitHub, not in files.
+The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md); what a job did is the report comment on its pull request; running work is the open pull requests, the approved work and what comes next are the work packages in [packages/](packages/) (overview: [STATUS.md](STATUS.md), made by a script, never edited by hand, and kept honest by `tools/site/check_docs.py`), and the owner's tests are in [testing/next-beta.md](testing/next-beta.md).
 
 ## Start here
 
@@ -26,13 +26,13 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 
 | Document | What it is | For | Status |
 |---|---|---|---|
-| [MANUAL.md](MANUAL.md) | The user manual in English: quick start, every part of the program, Script Lab, shortcuts, what is not finished. Also as a web page (`manual.html`) and a PDF (`PinglyMotion-Manual.pdf`), both made by `tools/site/build_manual.py`. It is the source of truth for the structure of the translations `MANUAL.no.md`, `MANUAL.de.md`, `MANUAL.pl.md` and `MANUAL.nl.md` (machine translations, not checked by a native speaker) and of the mare page `manual.mare.html` (made automatically) | user | current guidance |
+| [MANUAL.md](MANUAL.md) | The user manual in English: quick start, every part of the program, Script Lab, shortcuts, what is not finished. Also as a web page (`manual.html`) and a PDF (`PinglyMotion-Manual.pdf`), both made by `tools/site/build_manual.py`. It is the source of truth for the structure of the translations `MANUAL.no.md`, `MANUAL.de.md`, `MANUAL.pl.md` and `MANUAL.nl.md` (machine translations, not checked by a native speaker) and of the mare page `manual.mare.html` (made automatically). The translations also exist as web pages, `manual.<code>.html` (`manual.no.html`, `manual.de.html`, `manual.pl.html`, `manual.nl.html`) | user | current guidance |
 | [FIRST_ANIMATION.md](FIRST_ANIMATION.md) | Make a short arm movement in about ten minutes | user | current guidance |
 | [BLENDER.md](BLENDER.md) | Working with Blender: export BVH and glTF, axes, the Second Life skeleton | user | current guidance |
 | [VIDEO_GUIDE.md](VIDEO_GUIDE.md) | From a video of yourself to a Second Life animation with XR Animator | user | current guidance |
 | [TEXT_TO_MOTION_GUIDE.md](TEXT_TO_MOTION_GUIDE.md) | Make a motion from a sentence with the optional Kimodo helper (not yet tried on a real PC) | user | current guidance |
 | [AURORA_LINK.md](AURORA_LINK.md) | Live link that shows your pose on your avatar in the Aurora viewer | user | current guidance |
-| [index.html](index.html) | The project website's front page in English, with a small optional "mare" joke button; `index.<code>.html` is the same page in Norwegian, German, Polish, Dutch and Japanese. All six are built from [site/front.html](site/front.html) and the texts in `site/<code>.json` by `tools/site/build_front.py` | user | current |
+| [index.html](index.html) | The project website's front page in English, with a small optional "mare" joke button; `index.<code>.html` is the same page in Norwegian, German, Polish, Dutch and Japanese (`index.no.html`, `index.de.html`, `index.pl.html`, `index.nl.html`, `index.ja.html`). All six are built from [site/front.html](site/front.html) and the texts in `site/<code>.json` by `tools/site/build_front.py` | user | current |
 | [home.html](home.html) | Old address of the shorter homepage: sends old links on to the front page in that language | developer | current |
 | [download.html](download.html) | Website page: download (early preview), how we keep it safe, uninstall and system changes (six languages) | user | current |
 | [privacy.html](privacy.html) | Website page: privacy policy (what the program, the helper and the website do with data) | user | current guidance |
@@ -54,6 +54,15 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 | [DECISIONS.md](DECISIONS.md) | Decision log with reasons and what was turned down | developer, AI session | reference |
 | [MIGRATION.md](MIGRATION.md) | The move to this repository, and old issue numbers mapped to new ones | developer, AI session | reference |
 | [SCRIPT_LAB.md](SCRIPT_LAB.md) | What the Script Lab (RLV and LSL sandbox) does today, with limits | user, developer, AI client | current guidance |
+| [SCRIPT_CLI.md](SCRIPT_CLI.md) | `pinglyscript`: check and run LSL scripts and RLV lines from the command line, where to get it for Linux and Windows, how to read the answers | user, AI session, AI client | current guidance |
+| [VSCODE.md](VSCODE.md) | Check and run scripts with `pinglyscript` from VS Code: the tasks and the Problems panel | user, AI session | current guidance |
+| [pinglyscript.html](pinglyscript.html) | Website page that explains `pinglyscript` and where to download it | user | current |
+| [LSL_DEFINITION_CHECK.md](LSL_DEFINITION_CHECK.md) | Generated list: which functions and constants of Linden Lab's LSL definitions the sandbox knows | developer, AI session | current (generated) |
+| [LSL_GAP_FUNCTIONS.md](LSL_GAP_FUNCTIONS.md) | Which LSL functions the sandbox runs, which it does not, and why | developer, AI session | current guidance |
+| [SLUA_RULES.md](SLUA_RULES.md) | The rules of the LSL to SLua converter | developer | reference |
+| [PLAYER_CHECK.md](PLAYER_CHECK.md) | Check of whether a Script Lab run can be rebuilt at any time (the player) | developer | reference (done) |
+| [rezless/rlv-checklist.md](rezless/rlv-checklist.md) | RLV commands checked against the open list of the rezless project (not checked by us) | developer, AI session | reference |
+| [rezless/slua-measurements.md](rezless/slua-measurements.md) | SLua measurements from the rezless project (not run by PinglyMotion) | developer, AI session | reference |
 | [EXAMPLES.md](EXAMPLES.md) | The Script Lab example objects, their beginner guides, and what the program can do now | user, developer, AI session | current guidance (guide texts are drafts) |
 | [RLV_OPTION_TYPES.md](RLV_OPTION_TYPES.md) | What the option of each RLV command must be, how RLVa checks it and what the Script Lab does with a bad value | developer, AI client | current guidance |
 
@@ -76,6 +85,10 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 | Document | What it is | For | Status |
 |---|---|---|---|
 | [../CLAUDE.md](../CLAUDE.md) | See "Start here" | AI session | current guidance |
+| [STATUS.md](STATUS.md) | One-page overview of the work packages, made by `python3 tools/work.py render-status --write`; never edited by hand | AI session, owner | current (generated) |
+| [packages/](packages/) | The work packages `WP-01` to `WP-10` (scope, owner approval, checklist), and [packages/PARKED.md](packages/PARKED.md) for ideas that are set aside and not started | AI session, owner | current guidance |
+| [testing/next-beta.md](testing/next-beta.md) | The owner's short, optional checklist for the next beta test; archived after the test | owner, AI session | current |
+| [RELEASE_SIGNING.md](RELEASE_SIGNING.md) | Signed updates: what is signed, how the program checks it, the key steps | developer, AI session | current guidance |
 | [work/README.md](work/README.md) | Work board: one job file per job, format and the `tools/work.py` script (also holds the job files, `HISTORY.md` and `archive/` of finished jobs) | AI session | current guidance |
 | [WORK.md](WORK.md) | Short pointer to the work board (the old shared table is gone) | AI session | history |
 | [../fuzz/README.md](../fuzz/README.md) | Fuzz targets, corpora and how to run them | developer | reference |
@@ -98,6 +111,7 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 |---|---|---|---|
 | [../SECURITY.md](../SECURITY.md) | Supported versions and how to report a vulnerability | user, developer | current guidance |
 | [SECURITY_AUDIT.md](SECURITY_AUDIT.md) | Security audit of 14 November 2026 with status per finding | developer | history (with status) |
+| [SECURITY_REVIEWS.md](SECURITY_REVIEWS.md) | Which security reviews were done, what was fixed and what is left, in plain words | user, developer | current |
 | [SECURITY_AUDIT_21NOV.md](SECURITY_AUDIT_21NOV.md) | Security audit of 21 November 2026 | developer | history (with status) |
 | [../CREDITS.md](../CREDITS.md) | Projects, data and tools we use or learned from, with licences | user, developer | current guidance |
 
@@ -109,6 +123,7 @@ Reports with sources read on the date they state; prices and licences change.
 |---|---|---|---|
 | [research/TEXT_TO_MOTION.md](research/TEXT_TO_MOTION.md) | Text-to-motion AI and Second Life (issue 18) | developer, AI session | reference |
 | [research/VIDEO_TO_MOTION.md](research/VIDEO_TO_MOTION.md) | Animations from video (issue 17) | developer, AI session | reference |
+| [research/HOVER_AND_POSE_HEIGHT.md](research/HOVER_AND_POSE_HEIGHT.md) | Hover and pose height in Second Life: what was measured and what is known | developer, AI session | reference |
 | [research/LICENCE_PRIVATE_USE.md](research/LICENCE_PRIVATE_USE.md) | Licence check of those tools for private, non-selling use (not legal advice) | developer, AI session | reference |
 
 ## Archive
