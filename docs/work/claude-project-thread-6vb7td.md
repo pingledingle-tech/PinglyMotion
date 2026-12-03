@@ -1,6 +1,6 @@
 Branch: claude/project-thread-6vb7td
-Status: active
-Pull request: pending
+Status: done
+Pull request: #681
 Files:
 - docs/packages/WP-08-script-test-cli.md
 - docs/STATUS.md
