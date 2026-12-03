@@ -131,6 +131,7 @@ struct SandboxInput
   int change = 0;                 // changed (step 9b-2): the CHANGED_* flags, added together
   int levels = 0;                 // control (step 9b-6): the CONTROL_* flags held now
   int edges = 0;                  // control: the CONTROL_* flags that changed
+  double skip = 0.0;              // time_jump: the seconds the simulated clock moves forward at once
   double hold = 0.0;              // touch (gap list 2, step 1): seconds the touch is held (0: a click)
   // touch: more avatars touching in the same event (name, key); with the first one (name/id) num_detected is their count
   std::vector<std::pair<QString, QString>> alsoTouching;
@@ -271,6 +272,11 @@ class Sandbox
     bool addInput(const SandboxInput& input);
     // runs everything due until the simulated clock reaches end (seconds since the start)
     void runUntil(double end);
+    // Pingle-Works wish 5: moves the clock forward by seconds in one jump, without running the time in between. Every clock
+    // (llGetUnixTime, llGetTimestamp, llGetWallclock, llGetTimeOfDay, llGetTime) moves; a timer or sensor that fell due fires once
+    // and then counts its interval from the new time; replies and requests waiting for their time are delivered or time out.
+    // Returns the seconds really skipped (the clock never passes the sandbox's ceiling of 10 million seconds).
+    double skipTime(double seconds);
     // a fresh real-time, step and event budget for every script and an empty log (before lsl_event)
     void newCommand();
 

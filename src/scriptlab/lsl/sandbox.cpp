@@ -895,6 +895,23 @@ void Sandbox::runUntil(double seconds)
   for (const Slot& slot : m_slots) m_now = qMax(m_now, slot.interp->now());
 }
 
+double Sandbox::skipTime(double seconds)
+{
+  if (!m_started) start();
+  double from = m_now;
+  for (const Slot& slot : m_slots) from = qMax(from, slot.interp->now());
+  const double skip = std::isfinite(seconds) ? qBound(0.0, qMin(seconds, MAX_TIME - from), MAX_TIME) : 0.0;
+  const double to = from + skip;
+  QJsonObject entry{{"type", "time_jump"}, {"skipped", skip}, {"from", from}, {"to", to},
+                    {"unix_time", double(m_region.unixStart) + to}};
+  if (skip < seconds) entry["note"] = "The sandbox's clock stops at 10 million seconds, so the jump was shortened.";
+  m_log.log(from, entry);
+  m_now = to;
+  // timers and sensors fire once each, in run order
+  for (int i : orderedSlots()) m_slots[size_t(i)].interp->skipTo(to);
+  return skip;
+}
+
 void Sandbox::avatar(const SandboxInput& input, QString& name, QString& key) const
 {
   name = input.name.isEmpty() ? QString(OWNER_NAME) : input.name;
@@ -997,6 +1014,11 @@ void Sandbox::touchPhase(const SandboxInput& input, double t)
 
 void Sandbox::deliver(const SandboxInput& input)
 {
+  if (input.type == "time_jump")
+  {
+    skipTime(input.skip);
+    return;
+  }
   QString name, key;
   avatar(input, name, key);
   if (input.type == "touch" && input.phase > 0)

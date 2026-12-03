@@ -106,6 +106,9 @@ class Interpreter
     double nextWake() const;
     // moves the script's clock to at least t and queues the timer when it is due
     void advanceTo(double t);
+    // a time jump to t: moves the clock, delivers what waited for a time before t, fires a due timer and sensor once and
+    // lets them count their interval from t (advanceTo would fire a timer again and again for the skipped time)
+    void skipTo(double t);
     // moves the script's clock to at least t, nothing else (a message from another object said at t)
     void syncTo(double t);
     // runs the waiting events

@@ -994,6 +994,17 @@ own listens and timer. At most 64 scripts in all objects together. An entry with
 - A touch (an input or `lsl_event` with `type` touch) can name `link`, the prim touched (default the root): the
   scripts of that prim that handle `touch_start`, `touch` or `touch_end` get it; when none does, the root's scripts
   get it, as Second Life passes touches on. Each script gets only the touch events it has a handler for.
+- Time jump: an input `{"at": 5, "type": "time_jump", "skip": 86400}` (in the `inputs` of `lsl_run`, or `lsl_event` with
+  `type` `time_jump` and `skip`) moves the whole simulated clock forward by `skip` seconds at once (0.001 to 8,640,000, which
+  is 100 days, for all jumps of one run together), so a day-long rule is tested in seconds. `llGetUnixTime`,
+  `llGetTimestamp`, `llGetWallclock`, `llGetTimeOfDay` and `llGetTime` all move. A timer or sensor that fell due in the
+  skipped time fires once (not once per interval) and counts its interval from the new time. Replies waiting for their time
+  (dataserver, HTTP) are delivered, and incoming HTTP requests that waited longer than their time-out are gone. Times in a
+  run (`at`, `seconds`) are on the one clock, skipped time included: after a jump of a day at second 5, the next input is at
+  86406 or later and `seconds` must reach it. The limit of 3600 for `at` and `seconds` grows by the seconds skipped in that
+  run (a run with no jump keeps 3600). The jump writes a `time_jump` log entry (`skipped`, `from`, `to`, `unix_time`). The
+  `login` and `logout` times of `avatars` (0 to 3600) stay as they are. The clock stops at 10 million seconds: a longer jump
+  is cut short and the entry says so in `note`. The Script Lab recipe has the same thing as the step `skip`.
 - Order: Second Life runs scripts at the same time, in no set order. The sandbox runs them one after the other in a
   fixed order (objects in list order, each object's scripts in list order; a script runs every event waiting for it
   before the next script runs), so the same request always gives the same log. A set of scripts that only works in

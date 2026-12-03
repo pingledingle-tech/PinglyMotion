@@ -66,7 +66,7 @@ namespace
   const QString RecipeText =
     "# PinglyMotion recipe: what you did, one step per line.\n"
     "# The program replays it after every save of a script.\n"
-    "# Steps: touch <part>, menu <button>, send <RLV line>, wait <seconds>.\n"
+    "# Steps: touch <part>, menu <button>, send <RLV line>, wait <seconds>, skip <time>.\n"
     "# \"object <name>\" says who sends the next RLV lines. Lines with # are notes.\n"
     "touch Root\n"
     "menu Lock\n"
@@ -131,6 +131,7 @@ class TestLabRecipe : public QObject
     void sayAndExpectParseAndWrite();
     void expectRefusals();
     void sayStep();
+    void skipStep();
     void expectPassesAndFails();
     void expectAtTheStartAndNot();
     void expectThroughTheWatcher();
@@ -153,7 +154,7 @@ void TestLabRecipe::parseAndWrite()
   QCOMPARE(LabRecipe::write(*r.value),
            QString("# PinglyMotion recipe: what you did, one step per line.\n"
                    "# The program replays it after every save of a script.\n"
-                   "# Steps: touch <part>, menu <button>, send <RLV line>, wait <seconds>.\n"
+                   "# Steps: touch <part>, menu <button>, send <RLV line>, wait <seconds>, skip <time>.\n"
                    "# \"object <name>\" says who sends the next RLV lines. Lines with # are notes.\n"
                    "touch Collar\n"
                    "menu Lock all\n"
@@ -171,7 +172,7 @@ void TestLabRecipe::parseAndWrite()
 
 void TestLabRecipe::parseRefusals()
 {
-  QCOMPARE(LabRecipe::parse("touch Lid\njump high\n").error, QString("Line 2: unknown word \"jump\". Use touch, menu, send, say, expect, object or wait."));
+  QCOMPARE(LabRecipe::parse("touch Lid\njump high\n").error, QString("Line 2: unknown word \"jump\". Use touch, menu, send, say, expect, object, wait or skip."));
   QCOMPARE(LabRecipe::parse("touch").error, QString("Line 1: \"touch\" needs the name of a part, at most 63 characters."));
   QCOMPARE(LabRecipe::parse("touch " + QString(64, 'x')).error, QString("Line 1: \"touch\" needs the name of a part, at most 63 characters."));
   QCOMPARE(LabRecipe::parse("menu").error, QString("Line 1: \"menu\" needs the button's text, at most 512 characters."));
@@ -391,7 +392,7 @@ void TestLabRecipe::noRecipe()
   QVERIFY(writeFile(object + "/recipe.rlvtest", "# only notes\n"));
   QCOMPARE(w.replayRecipe().error, QString("The recipe has no steps. Record what you do first."));
   QVERIFY(writeFile(object + "/recipe.rlvtest", "dance\n"));
-  QCOMPARE(w.replayRecipe().error, QString("The recipe has a mistake. Line 1: unknown word \"dance\". Use touch, menu, send, say, expect, object or wait."));
+  QCOMPARE(w.replayRecipe().error, QString("The recipe has a mistake. Line 1: unknown word \"dance\". Use touch, menu, send, say, expect, object, wait or skip."));
   // a save with a broken recipe still runs the folder, and keeps no replay
   w.runScript("Cuff/cuff.lsl");
   QVERIFY(w.lastReplay().isEmpty());
@@ -747,6 +748,36 @@ void TestLabRecipe::sayStep()
   for (const QJsonValue& v : replay.log)
     if (v.toObject().value("type") == "input" && v.toObject().value("channel").toInt() == -77 && v.toObject().value("text") == "Lock") heard = true;
   QVERIFY(heard);
+}
+
+void TestLabRecipe::skipStep()
+{
+  // "skip" moves the clock at once: seconds, minutes, hours or days
+  const LabRecipe::Recipe r = *LabRecipe::parse("skip 3600\nskip 90m\nskip 12H\nskip 1d\nskip 2.5s\n").value;
+  QCOMPARE(r.steps.size(), 5);
+  QCOMPARE(int(r.steps[0].kind), int(LabRecipe::Step::Kind::Skip));
+  QCOMPARE(r.steps[0].seconds, 3600.0);
+  QCOMPARE(r.steps[1].seconds, 5400.0);
+  QCOMPARE(r.steps[2].seconds, 43200.0);
+  QCOMPARE(r.steps[3].seconds, 86400.0);
+  QCOMPARE(r.steps[4].seconds, 2.5);
+  QCOMPARE(LabRecipe::stepLine(r.steps[3]), QString("skip 86400"));
+  QCOMPARE(LabRecipe::stepWords(r.steps[3]), QString("Skip ahead 86400 seconds at once."));
+  const QString needs = "Line 1: \"skip\" needs a time from 1 second to 100 days. Examples: skip 3600, skip 90m, skip 12h, skip 1d";
+  for (const char* bad : {"skip", "skip 0", "skip 0.5", "skip 101d", "skip x", "skip nan", "skip -5", "skip d"})
+    QCOMPARE(LabRecipe::parse(bad).error, needs);
+  QVERIFY(LabRecipe::parse("skip 100d").ok());
+
+  // a replay with a skip: the log shows the jump, and the step counts as done
+  QTemporaryDir dir;
+  const LabRecipe::Replay replay = replayCuffs(dir, "touch Root\nskip 1d\nmenu Lock\nexpect lock:Cuffs\n");
+  QVERIFY(replay.ran);
+  QCOMPARE(replay.done, 3);
+  QVERIFY2(replay.passed(), qPrintable(failureTexts(replay).join('\n')));
+  double skipped = 0.0;
+  for (const QJsonValue& v : replay.log)
+    if (v.toObject().value("type") == "time_jump") skipped = v.toObject().value("skipped").toDouble();
+  QCOMPARE(skipped, 86400.0);
 }
 
 void TestLabRecipe::expectPassesAndFails()
