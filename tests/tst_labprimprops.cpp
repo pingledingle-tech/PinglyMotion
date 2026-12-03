@@ -140,7 +140,7 @@ void TestLabPrimProps::namesToShapes()
     {"HUD", "box", ""}, {"Lamp", "box", ""}};
   for (const Case& c : cases)
   {
-    const LabExample::Prop p = LabPrimProps::propFor({c.name, 2}, {});
+    const LabExample::Prop p = LabPrimProps::propFor({c.name, 2, QString()}, {});
     QCOMPARE(p.name, QString(c.name));
     QCOMPARE(p.shape, QString(c.shape));
     QCOMPARE(p.joint, QString(c.joint));
@@ -227,7 +227,7 @@ void TestLabPrimProps::primitiveParams()
   QCOMPARE(moves.size(), 1);
   QCOMPARE(moves[0].prim, QString("Collar"));
   QVERIFY(!moves[0].hasRotation);
-  const LabExample::Prop base = LabPrimProps::propFor({"Collar", 2}, {});
+  const LabExample::Prop base = LabPrimProps::propFor({"Collar", 2, QString()}, {});
   const LabExample::Prop p = LabPrimProps::moved(base, moves[0]);
   QCOMPARE(p.position, QVector3D(0.0f, 40.87f, 0.0f));
   QCOMPARE(p.scale, QVector3D(5.0f, 5.0f, 3.2f));

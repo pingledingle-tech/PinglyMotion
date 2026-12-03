@@ -32,6 +32,8 @@ Files:
 - tests/scriptlabbeginner/**
 - tests/tst_labfolder.cpp
 - tests/test_examples.py
+- tests/rlvtest/rlvtest.cpp
+- src/cli/pinglyscript.cpp
 - tests/data/meshes/**
 - fuzz/**
 - examples/meshes/**
