@@ -49,6 +49,8 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Restraints before ground sit:** Wear Real Restraint cuffs and choose Kne. Does the AO only sit you down and say so in chat, and does the restraint's own ground sit animation and height play?
 - [ ] **The Kne pose:** Upload `examples/ao/Kne.anim` and `Kne B.anim` from the zip, play each on yourself on the ground. Which one is right, and is it too high or too low (the hover fixes that, not the animation)?
 - [ ] **The crawl walk:** Upload `examples/ao/Crawl walk.anim`, put it in the AO and crawl from Kne. Do the hands and knees look planted while they carry you, or do they slide?
+- [ ] **The other poses (optional):** Upload the `.anim` files in `examples/ao/` (Stand, Bundle, Kneel up, TT Bow, Doggie, Belly, Lay, Crawl, Neck) with exactly those names, put them in the AO and try each. Does each look like what its name says (my reading is in `examples/ao/README.md`), and is it too high or too low (Hover fixes that, not the animation)? Say which ones are wrong.
+- [ ] **The neck layer (optional):** Choose Doggie, Belly or Crawl. Does the head look forward and sway a little? Choose Lay: does the head go back to the pose's own?
 
 ## WP-08 (script questions in Second Life, optional)
 
