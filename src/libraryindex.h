@@ -54,7 +54,6 @@ namespace LibrarySpec
   inline constexpr const char* cmuLicence = QT_TRANSLATE_NOOP("LibraryPanel", "No restrictions on use. No formal licence text.");
   inline constexpr const char* m2mFrom = QT_TRANSLATE_NOOP("LibraryPanel", "Mesh2Motion");
   inline constexpr const char* m2mLicence = QT_TRANSLATE_NOOP("LibraryPanel", "CC0 1.0: free to use for anything.");
-  inline constexpr const char* quaterniusFrom = QT_TRANSLATE_NOOP("LibraryPanel", "Quaternius");
   inline constexpr const char* use = QT_TRANSLATE_NOOP("LibraryPanel", "Use this");
   inline constexpr const char* useTip = QT_TRANSLATE_NOOP("LibraryPanel", "Opens this move as your animation. Save it under your own name.");
   inline constexpr const char* openNowReason = QT_TRANSLATE_NOOP("LibraryPanel", "This move is open now.");
@@ -118,7 +117,7 @@ struct LibraryClip
   QString name;
   QString description;
   QStringList tags;
-  QString source;      // "cmu", "mesh2motion", "quaternius" or another key of "sources"
+  QString source;      // "cmu", "mesh2motion" or another key of "sources"
   QString sourceName;  // the source's name from the index, for an unknown source
   QString licence;     // the clip's licence text from the index, for an unknown source
   QString file;        // relative to the library folder

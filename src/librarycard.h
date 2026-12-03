@@ -37,7 +37,7 @@ class Animation;
 namespace LibraryCard
 {
   // "animation" is an open library clip (frame 0 is the rest pose), "source" the clip's
-  // source id in library/index.json ("cmu", "mesh2motion", "quaternius"; another id gets
+  // source id in library/index.json ("cmu", "mesh2motion"; another id gets
   // only the general limits). Returns {"steps": [...], "poses": [...], "use": "...",
   // "limits": "..."}; the current frame of "animation" is not changed. At least two
   // frames (the rest pose and one played frame) are needed, otherwise the card is empty.

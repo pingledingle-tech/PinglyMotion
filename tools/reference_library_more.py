@@ -187,58 +187,8 @@ M2M_MORE = [
     ('zombie-yell', 'Zombie, yell', 'A zombie roar.', ['emote', 'funny']),
 ]
 
-# Quaternius Universal Animation Library, free standard tier (WP-02 task E3):
-# all 45 animations of AnimationLibrary_Godot_Standard.gltf (A_TPose, the rest
-# pose, is left out). Mesh2Motion's clips of the same names are retimed copies
-# of these; both are kept, the source field tells them apart.
-# animation name in the glTF, name, description, tags
-QUATERNIUS = [
-    ('Crouch_Fwd_Loop', 'Crouch walk forward', 'Walks forward in a low crouch.', ['crouch', 'walk', 'loop']),
-    ('Crouch_Idle_Loop', 'Crouch, idle', 'Crouches low and waits.', ['crouch', 'idle', 'loop']),
-    ('Dance_Loop', 'Dance', 'A simple dance loop.', ['dance', 'loop']),
-    ('Death01', 'Fall dead', 'Is hit and falls to the ground.', ['fall', 'floor', 'transition']),
-    ('Driving_Loop', 'Drive', 'Seated, steering a vehicle.', ['sit', 'loop']),
-    ('Fixing_Kneeling', 'Fix something, kneeling', 'Kneels and works on something low.', ['kneel', 'work']),
-    ('Hit_Chest', 'Hit in the chest', 'Reacts to a blow to the chest.', ['fight']),
-    ('Hit_Head', 'Hit on the head', 'Reacts to a blow to the head.', ['fight']),
-    ('Idle_Loop', 'Stand, idle', 'A standing idle.', ['stand', 'idle', 'loop']),
-    ('Idle_Talking_Loop', 'Stand and talk', 'Standing, talking with gestures.', ['stand', 'talk', 'loop']),
-    ('Idle_Torch_Loop', 'Stand with a torch', 'Stands holding up a torch.', ['stand', 'idle', 'loop']),
-    ('Interact', 'Interact', 'Reaches out to use something in front.', ['gesture', 'work']),
-    ('Jog_Fwd_Loop', 'Jog', 'A jog, on the spot.', ['run', 'loop']),
-    ('Jump_Land', 'Land', 'Lands from a jump.', ['jump', 'transition']),
-    ('Jump_Loop', 'In the air', 'The middle of a jump, in the air.', ['jump', 'loop']),
-    ('Jump_Start', 'Take off', 'Takes off for a jump.', ['jump', 'transition']),
-    ('PickUp_Table', 'Pick up from a table', 'Picks something up from a table.', ['work']),
-    ('Pistol_Aim_Down', 'Pistol, aim down', 'Aims a pistol downwards.', ['weapon']),
-    ('Pistol_Aim_Neutral', 'Pistol, aim ahead', 'Aims a pistol straight ahead.', ['weapon']),
-    ('Pistol_Aim_Up', 'Pistol, aim up', 'Aims a pistol upwards.', ['weapon']),
-    ('Pistol_Idle_Loop', 'Stand with a pistol', 'Stands holding a pistol.', ['stand', 'idle', 'weapon', 'loop']),
-    ('Pistol_Reload', 'Pistol, reload', 'Reloads a pistol.', ['weapon']),
-    ('Pistol_Shoot', 'Pistol, shoot', 'Shoots a pistol.', ['weapon']),
-    ('Punch_Cross', 'Cross punch', 'A cross punch.', ['fight']),
-    ('Punch_Enter', 'Raise the fists', 'Raises the fists into a fighting stance.', ['fight', 'transition']),
-    ('Punch_Jab', 'Jab', 'A quick jab.', ['fight']),
-    ('Push_Loop', 'Push', 'Pushes something heavy, on the spot.', ['work', 'loop']),
-    ('Roll', 'Roll', 'A forward roll on the ground.', ['floor', 'sport']),
-    ('Roll_RM', 'Roll forward', 'A forward roll on the ground, moving forward.', ['floor', 'sport']),
-    ('Sitting_Enter', 'Sit down', 'Lowers into a chair.', ['sit', 'transition']),
-    ('Sitting_Exit', 'Stand up from chair', 'Gets up from a chair.', ['sit', 'transition']),
-    ('Sitting_Idle_Loop', 'Sit, idle', 'Seated, idle.', ['sit', 'idle', 'calm', 'loop']),
-    ('Sitting_Talking_Loop', 'Sit and talk', 'Seated, talking with small gestures.', ['sit', 'talk', 'loop']),
-    ('Spell_Simple_Enter', 'Cast a spell, start', 'Raises the hands to cast a spell.', ['gesture', 'transition']),
-    ('Spell_Simple_Exit', 'Cast a spell, end', 'Lowers the hands after a spell.', ['gesture', 'transition']),
-    ('Spell_Simple_Idle_Loop', 'Cast a spell, hold', 'Holds a spell ready.', ['gesture', 'idle', 'loop']),
-    ('Spell_Simple_Shoot', 'Cast a spell, shoot', 'Shoots a spell forward.', ['gesture']),
-    ('Sprint_Loop', 'Sprint', 'A fast sprint, on the spot.', ['run', 'fast', 'loop']),
-    ('Swim_Fwd_Loop', 'Swim forward', 'Swims forward.', ['swim', 'loop']),
-    ('Swim_Idle_Loop', 'Tread water', 'Treads water.', ['swim', 'idle', 'loop']),
-    ('Sword_Attack', 'Sword attack', 'A sword strike.', ['weapon', 'fight']),
-    ('Sword_Attack_RM', 'Sword attack, moving', 'A sword strike that moves forward.', ['weapon', 'fight']),
-    ('Sword_Idle', 'Stand with a sword', 'Stands holding a sword.', ['stand', 'idle', 'weapon']),
-    ('Walk_Formal_Loop', 'Walk, formal', 'A formal, upright walk, on the spot.', ['walk', 'calm', 'loop']),
-    ('Walk_Loop', 'Walk', 'A plain walk, on the spot.', ['walk', 'loop']),
-]
+# The Quaternius clips were removed on 3 December 2026: its licence (QAL v1.0) does not allow
+# passing on the assets themselves. See CREDITS.md.
 
 # CMU (WP-02 tasks E4, E5 and E6), as listed in docs/packages/WP-02-ai-scriptlab-tools.md:
 # floor and transitions (E4), crawling and creeping (E5), and the funny clips (E6):

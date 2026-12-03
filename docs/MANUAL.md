@@ -63,7 +63,7 @@ Each side remembers its own layout. The 3D view is shared. A prop (a simple 3D s
 
 Other parts:
 
-- The **Library** holds 576 ready-made moves. You can start from one.
+- The **Library** holds 531 ready-made moves. You can start from one.
 - **Props** are simple shapes you can place in the scene.
 - The folder **examples** next to the program holds files you can open and follow along with this manual.
 - The **AI assistant** is a switch at the bottom right. It is off at every start.
@@ -120,7 +120,7 @@ Dates are from the project documents of 25 November 2026.
 | Save as `.dingle`, open `.dingle`, `.bvh`, `.avm` | Built | Old `.avm` files open and are saved as `.dingle`. |
 | Export for Second Life (`.anim`) | Built | Export, upload and playback of a test animation were tried in Second Life. |
 | Import `.anim`, BVH from another skeleton, glTF | Built | Foot lock (keeping feet from sliding) is **not built**. |
-| Library of 576 moves | Built | The moves come from open sources. Their licences are shown in the panel. |
+| Library of 531 moves | Built | The moves come from open sources. Their licences are shown in the panel. |
 | Props (box, sphere, cone, torus, mesh file) | Built | Simple shapes, or the shape of a mesh from Blender (.glb, .gltf, .obj). A prop cannot be renamed yet. |
 | Two figures in one scene (Expert mode) | Built | Only in Expert mode. |
 | Face joints | Partly built | Face joints are parked. The Face tab exists, but the face is not a focus. |
@@ -557,7 +557,7 @@ A **prop** is a simple 3D shape in the scene. It stands in for an object. A prop
 
 ## Chapter 8: The library
 
-The library holds 576 ready-made moves. Use one as a start.
+The library holds 531 ready-made moves. Use one as a start.
 
 ![The Library panel: a search box, kinds of move, the list of clips, and a preview with length, skeleton, source and licence.](manual/img/library-panel.png)
 

@@ -14,7 +14,6 @@ namespace
     "github.com/RuthAndRoth/Ruth2",
     "github.com/RuthAndRoth/Roth2",
     "github.com/Mesh2Motion/mesh2motion-app",
-    "quaternius.com",
     "github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md",
   };
 }
@@ -37,8 +36,6 @@ QString AboutCredits::plainText()
     "Attribution 4.0 License, see data/character/max/LICENSE.txt. "
     "Test motions and reference library: CC0 clips from Mesh2Motion "
     "(github.com/Mesh2Motion/mesh2motion-app), CC0 1.0. Thank you to the Mesh2Motion project. "
-    "Reference library: CC0 clips from the Universal Animation Library by Quaternius "
-    "(quaternius.com), CC0 1.0. Thank you to Quaternius. "
     "Motion capture clips in the reference library and the test motions: "
     "The data used in this project was obtained from mocap.cs.cmu.edu. "
     "The database was created with funding from NSF EIA-0196217. "
@@ -68,7 +65,6 @@ QStringList AboutCredits::requiredEntries()
     "QAvimator and Avimator", "CREDITS.md",
     "github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md",
     "Mesh2Motion", "github.com/Mesh2Motion/mesh2motion-app", "CC0 1.0",
-    "Universal Animation Library by Quaternius", "quaternius.com",
     "CMU Graphics Lab Motion Capture Database", "mocap.cs.cmu.edu", "NSF EIA-0196217",
   };
 }

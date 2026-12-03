@@ -304,13 +304,9 @@ class TestRealManifest(unittest.TestCase):
         for sid, s in m["sources"].items():
             self.assertEqual(s["type"], "github", sid)
             fr.check_url(fr.source_base_url(s) + "x", fr.Policy())
-        self.assertEqual(sorted(m["sources"]), ["cmu", "mesh2motion", "quaternius"])
+        self.assertEqual(sorted(m["sources"]), ["cmu", "mesh2motion"])
         self.assertGreater(len(m["sources"]["cmu"]["files"]), 2000)
         self.assertGreater(len(m["sources"]["mesh2motion"]["files"]), 200)
-        q = m["sources"]["quaternius"]
-        self.assertEqual(q["licence"], "CC0 1.0 Universal")
-        self.assertEqual([f["path"].rsplit(".", 1)[1] for f in q["files"] if not f.get("companion")], ["gltf"])
-        self.assertEqual([f["path"].rsplit(".", 1)[1] for f in q["files"] if f.get("companion")], ["bin"])
         total = sum(f["size"] for s in m["sources"].values() for f in s["files"] + s["docs"])
         self.assertLess(total, fr.Policy().max_total)
         self.assertTrue(all(f["size"] <= fr.Policy().max_file for s in m["sources"].values() for f in s["files"]))

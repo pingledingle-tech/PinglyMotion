@@ -49,7 +49,6 @@ void TstAboutDialog::htmlHasEveryEntryAndLinks()
   QVERIFY(AboutCredits::html().contains("href=\"https://github.com/RuthAndRoth/Ruth2\""));
   QVERIFY(AboutCredits::html().contains("href=\"https://github.com/RuthAndRoth/Roth2\""));
   QVERIFY(AboutCredits::html().contains("href=\"https://github.com/Mesh2Motion/mesh2motion-app\""));
-  QVERIFY(AboutCredits::html().contains("href=\"https://quaternius.com\""));
 }
 
 void TstAboutDialog::browserShowsAllText_data()

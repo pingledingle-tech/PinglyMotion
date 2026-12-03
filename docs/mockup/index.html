@@ -1220,7 +1220,7 @@ Pick the ones you want.</p>
   <h3 id="wnT"><svg class="i i24" data-i="sparkles"></svg>What's new</h3>
   <p class="muted" style="margin:0">In the program this window shows the release notes of the version you have. Some of what came lately:</p>
   <ul style="margin:0;padding-left:var(--xl);display:flex;flex-direction:column;gap:var(--xs)">
-    <li>The Library: 576 ready-made moves to start from.</li>
+    <li>The Library: 531 ready-made moves to start from.</li>
     <li>Script Lab: Player and Improve a setup.</li>
     <li>Two figures in one scene (Expert mode).</li>
     <li>The AI Assistant: optional, on your own PC, off at every start.</li></ul>
@@ -1953,9 +1953,9 @@ function labRun() { // a pretend run of cuffs.lsl after "save"
 function renderLab() { renderLab2(); }
 
 // ---------- Library panel (as built: the program's LibraryPanel) ----------
-// LIB, the 576 clips of library/index.json, comes from library.js (written by tools/site/mockup_library.py).
+// LIB, the 531 clips of library/index.json, comes from library.js (written by tools/site/mockup_library.py).
 const LIB_CATS = [["all", "All"], ["walk", "Walk"], ["dance", "Dance"], ["sit", "Sit"], ["stand", "Stand"], ["gesture", "Gesture"], ["idle", "Idle"], ["wave", "Wave"]];
-const LIB_SOURCE = { cmu: ["CMU motion capture database", "No restrictions on use. No formal licence text."], mesh2motion: ["Mesh2Motion", "CC0 1.0: free to use for anything."], quaternius: ["Quaternius", "CC0 1.0: free to use for anything."] };
+const LIB_SOURCE = { cmu: ["CMU motion capture database", "No restrictions on use. No formal licence text."], mesh2motion: ["Mesh2Motion", "CC0 1.0: free to use for anything."] };
 const START_CLIPS = { stand: "m2m-idle-a", sit: "m2m-sitting-idle", wave: "m2m-dance-simple" }; // the welcome card's three start choices open these clips, as in the program
 let libUi = Object.assign({ open: false, q: "", cat: "all", sel: "m2m-idle-a" }, store.get("lib", {})); libUi.open = false; // the Library is closed at every start
 let libMissing = false, libOpenId = null, libPrev = null; // mockup only: no library folder; the clip that is open now; the running preview
@@ -2617,7 +2617,7 @@ const XL = {
   selected: ["Selected joint", "Turn the picked joint with the sliders. Set key keeps the pose at this frame."],
   timeline: ["Timeline", "Each diamond is a key: a pose at a frame. PinglyMotion moves smoothly from key to key."],
   scriptlab: ["Script Lab", "A safe sandbox for RLV and LSL scripts. Nothing here reaches Second Life."],
-  library: ["Library", "576 ready-made moves from free motion capture collections. Pick one to start from."],
+  library: ["Library", "531 ready-made moves from free motion capture collections. Pick one to start from."],
   ai: ["AI Assistant (optional)", "Lets an AI app on your own PC help with the animation. Off at every start; nothing is sent anywhere by PinglyMotion."],
   aurora: ["Live link to Aurora (an experiment)", "Shows the animation live on your avatar in the Aurora viewer. It needs our own Aurora build with live poses (Aurora-Viewer-Fork); it is not made or approved by the Aurora team."]
 };

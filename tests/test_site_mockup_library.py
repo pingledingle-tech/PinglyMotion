@@ -60,7 +60,7 @@ class MockupLibrary(unittest.TestCase):
         index = json.loads(read("library", "index.json"))
         rows = generator().rows(index)
         self.assertEqual(len(rows), len(index["clips"]))
-        self.assertGreaterEqual(len(rows), 576)
+        self.assertGreaterEqual(len(rows), 531)
         sources = {r[4] for r in rows}
         for source in sources:
             self.assertRegex(self.page, r'LIB_SOURCE = \{[^\n]*\b%s: \[' % source, source)
