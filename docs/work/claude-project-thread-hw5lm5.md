@@ -1,6 +1,6 @@
 Branch: claude/project-thread-hw5lm5
-Status: active
-Pull request: pending
+Status: done
+Pull request: #664
 Files:
 - src/scriptlab/lsl/**
 - tests/tst_lsltouch.cpp
