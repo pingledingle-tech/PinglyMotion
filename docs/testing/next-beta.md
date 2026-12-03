@@ -59,3 +59,8 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **A mesh prop:** On the Props tab press **Mesh file** and pick `examples/meshes/stool.glb`. A stool stands on the floor next to the figure. Does it look like a stool, at a size that fits the avatar, and is the light on it right from all sides?
 - [ ] **Your own mesh:** Export a simple object from Blender as `.glb` (Apply all transforms, Compression off) and add it the same way. Does it stand the right way up and at the size you made it?
 - [ ] **A mesh in Script Lab:** Put `stool.glb` into a prim's folder of a folder you watch, turn on Show effects in 3D view. Does the prim's prop take the stool's shape?
+
+## WP-12 (foot lock, optional)
+
+- [ ] **Feet that stay put on import:** File > Import BVH from another skeleton, pick a walk or a dance from video, tick **Keep the feet on the floor** and open it. Play it: does a foot that stands on the floor stay put, and do the knees still look natural?
+- [ ] **Keep the feet still on a library clip:** Open a walk from the Library, choose **Edit > Keep the feet still** and play it. Do the feet slide less? Press Ctrl+Z: is the clip back as it was?

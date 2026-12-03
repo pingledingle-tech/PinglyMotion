@@ -143,7 +143,7 @@ class RetargetDialog : public QDialog
     ImportOptions::CleanupOptions m_cleanup;
     Retarget::Result m_final;               // m_result with the clean-up applied
     QVector<QCheckBox*> m_cleanupBoxes;     // one per ImportOptions::rows(), same order
-    QVBoxLayout* m_cleanupLayout;           // foot lock gets its box here (docs: top of importoptions.h)
+    QVBoxLayout* m_cleanupLayout;           // one check box per ImportOptions::rows()
 
     QLabel* m_summary;
     QLabel* m_saved;

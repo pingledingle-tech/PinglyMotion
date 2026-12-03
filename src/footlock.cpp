@@ -11,7 +11,10 @@
 
 #include "footlock.h"
 
+#include "constants.h"
 #include "retarget.h"
+
+#include <QFile>
 
 #include <QObject>
 #include <QQuaternion>
@@ -310,6 +313,17 @@ LimitTable parseLimits(const QByteArray& text)
     }
     if(good) table.insert(QString::fromUtf8(p[0]),l);
   }
+  return table;
+}
+
+const LimitTable& programLimits()
+{
+  static const LimitTable table=[]()
+  {
+    QFile file(Constants::limitsFilePath());
+    if(file.size()>1024*1024 || !file.open(QIODevice::ReadOnly)) return LimitTable();
+    return parseLimits(file.readAll());
+  }();
   return table;
 }
 
