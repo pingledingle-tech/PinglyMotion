@@ -35,8 +35,40 @@ class TestRlvState : public QObject
     void utf8Cut();
     void replyCutInUtf8Bytes();
     void avatarAnswers();
+    // Kokua findings, 3 Dec 2026 (fixtures: the answers Kokua 26.4.0 gave)
+    void kokuaVersionAnswers();
+    void kokuaZoomFollowsRestrictions();
+    void kokuaUnknownQuestions();
+    void kokuaListLengths();
+    void kokuaFolderAnswers();
+    void kokuaFolderForce();
+    void folderForceDetails();
+    void folderLimitsAndHidden();
 
   private:
+    // #RLV > PinglyTest > Sub > "ting" (right hand), as in Kokua tests 5b and 6
+    static RlvState::SharedFolder kokuaFolder(bool worn)
+    {
+      RlvState::SharedItem ting;
+      ting.name = "ting";
+      ting.point = 6;
+      ting.worn = worn;
+      RlvState::SharedFolder sub;
+      sub.name = "Sub";
+      sub.items.push_back(ting);
+      RlvState::SharedFolder test;
+      test.name = "PinglyTest";
+      test.folders.push_back(sub);
+      RlvState::SharedFolder root;
+      root.folders.push_back(test);
+      return root;
+    }
+    static QString ask(RlvState& state, const QString& line)
+    {
+      const RlvState::ApplyResult r = state.apply("tester", line);
+      return r.replies.isEmpty() ? QStringLiteral("<silent>") : r.replies.first().text;
+    }
+
     static QList<Rlv::Result> results(const RlvState::ApplyResult& r)
     {
       QList<Rlv::Result> list;
@@ -398,6 +430,249 @@ void TestRlvState::avatarAnswers()
   // taken away: the fixed answers again, and the one set before is returned
   QCOMPARE(state.setAvatar(nullptr), static_cast<const RlvState::Avatar*>(&avatar));
   QCOMPARE(answer("@getattach=1"), QString(41, '0'));
+}
+
+void TestRlvState::kokuaVersionAnswers()
+{
+  RlvState state;
+  state.setMode(Rlv::Mode::Rlv);
+  QCOMPARE(ask(state, "@versionnum=2224"), QString("2093500"));
+  QCOMPARE(ask(state, "@version=2222"), QString("RestrainedLife viewer v2.09.35.00 (26.4.0)"));
+  QCOMPARE(ask(state, "@versionnew=2223"), QString("RestrainedLove viewer v2.09.35.00 (26.4.0)"));
+  // no blacklist: the number alone, no comma
+  QCOMPARE(ask(state, "@versionnumbl=2225"), QString("2093500"));
+  // RLVa mode keeps its own version
+  state.setMode(Rlv::Mode::Rlva);
+  QCOMPARE(ask(state, "@versionnum=2224"), QString("3040300"));
+}
+
+void TestRlvState::kokuaZoomFollowsRestrictions()
+{
+  RlvState state;
+  state.setMode(Rlv::Mode::Rlv);
+  // unrestricted Kokua
+  QCOMPARE(ask(state, "@getcam_zoommax=1"), QString("1000000.000000"));
+  QCOMPARE(ask(state, "@getcam_zoommin=1"), QString("-1000000.000000"));
+  QCOMPARE(ask(state, "@getcam_zoom=1"), QString("1.000000"));
+  // test 2: @camzoommax:2=n and @camzoommin:0.5=n
+  state.apply("tester", "@camzoommax:2=n,camzoommin:0.5=n");
+  QCOMPARE(ask(state, "@getcam_zoommax=1"), QString("2.000000"));
+  QCOMPARE(ask(state, "@getcam_zoommin=1"), QString("0.500000"));
+  QCOMPARE(ask(state, "@getstatus=1"), QString("/camzoommax:2/camzoommin:0.5"));
+  QCOMPARE(ask(state, "@getstatus:camzoommax=1"), QString("/camzoommax:2"));
+  // the most limiting object wins: the smallest max, the largest min
+  state.apply("other", "@camzoommax:1.5=n,camzoommin:0.25=n");
+  QCOMPARE(ask(state, "@getcam_zoommax=1"), QString("1.500000"));
+  QCOMPARE(ask(state, "@getcam_zoommin=1"), QString("0.500000"));
+  // the zoom is kept inside the limits
+  state.apply("third", "@camzoommin:1.2=n");
+  QCOMPARE(ask(state, "@getcam_zoom=1"), QString("1.200000"));
+  state.apply("tester", "@clear");
+  state.apply("other", "@clear");
+  state.apply("third", "@clear");
+  QCOMPARE(ask(state, "@getcam_zoommax=1"), QString("1000000.000000"));
+  // the zoom questions are not RLVa's
+  state.setMode(Rlv::Mode::Rlva);
+  QCOMPARE(ask(state, "@getcam_zoom=1"), QString("<silent>"));
+  QCOMPARE(ask(state, "@getcam_zoommax=1"), QString("<silent>"));
+}
+
+void TestRlvState::kokuaUnknownQuestions()
+{
+  RlvState state;
+  state.setMode(Rlv::Mode::Rlv);
+  for (const QString line : {"@getcommand:setsphere=2222", "@getheightoffset=2222"})
+  {
+    const RlvState::ApplyResult r = state.apply("tester", line);
+    QVERIFY2(r.replies.isEmpty(), qPrintable(line));
+    QCOMPARE(r.outcomes.value(0).result, Rlv::Result::Failed);
+  }
+  // the group name is never a real one: the sandbox has no group
+  QCOMPARE(ask(state, "@getgroup=2222"), QString("none"));
+  QCOMPARE(ask(state, "@getsitid=2222"), QString("00000000-0000-0000-0000-000000000000"));
+  QCOMPARE(ask(state, "@getstatusall=2222"), QString());
+  QCOMPARE(ask(state, "@getinv=2222"), QString());
+  QCOMPARE(ask(state, "@getpath=2222"), QString());
+}
+
+void TestRlvState::kokuaListLengths()
+{
+  RlvState state;
+  state.setMode(Rlv::Mode::Rlv);
+  // Kokua: @getoutfit 17 characters, @getattach 56
+  QCOMPARE(ask(state, "@getoutfit=1").size(), 17);
+  QCOMPARE(ask(state, "@getattach=1").size(), 56);
+  QCOMPARE(ask(state, "@getoutfit:universal=1"), QString("0"));
+  QCOMPARE(ask(state, "@getattach:right hind foot=1"), QString("0"));
+  state.setMode(Rlv::Mode::Rlva);
+  QCOMPARE(ask(state, "@getoutfit=1").size(), 16);
+  QCOMPARE(ask(state, "@getattach=1").size(), 41);
+}
+
+void TestRlvState::kokuaFolderAnswers()
+{
+  for (const Rlv::Mode mode : {Rlv::Mode::Rlv, Rlv::Mode::Rlva})
+  {
+    RlvState state;
+    state.setMode(mode);
+    // test 5: #RLV > PinglyTest > Sub, nothing worn (no items)
+    RlvState::SharedFolder root = kokuaFolder(false);
+    root.folders[0].folders[0].items.clear();
+    QCOMPARE(state.setSharedFolders(root), QString());
+    QCOMPARE(ask(state, "@getinv=1"), QString("PinglyTest"));
+    QCOMPARE(ask(state, "@getinv:PinglyTest=1"), QString("Sub"));
+    QCOMPARE(ask(state, "@getinvworn=1"), QString("|00,PinglyTest|00"));
+    QCOMPARE(ask(state, "@getinvworn:PinglyTest=1"), QString("|00,Sub|00"));
+    QCOMPARE(ask(state, "@findfolder:PinglyTest=1"), QString("PinglyTest"));
+    QCOMPARE(ask(state, "@findfolder:Sub=1"), QString("PinglyTest/Sub"));
+    QCOMPARE(ask(state, "@getpath=1"), QString());
+    QCOMPARE(ask(state, "@getpathnew=1"), QString());
+    QCOMPARE(ask(state, "@getinv:Nowhere=1"), QString());
+    // test 5b: the item worn and not worn
+    QCOMPARE(state.setSharedFolders(kokuaFolder(true)), QString());
+    QCOMPARE(ask(state, "@getinvworn=1"), QString("|03,PinglyTest|03"));
+    QCOMPARE(ask(state, "@getinvworn:PinglyTest=1"), QString("|03,Sub|30"));
+    QCOMPARE(ask(state, "@getinvworn:PinglyTest/Sub=1"), QString("|30"));
+    QCOMPARE(state.setSharedFolders(kokuaFolder(false)), QString());
+    QCOMPARE(ask(state, "@getinvworn:PinglyTest=1"), QString("|01,Sub|10"));
+    QCOMPARE(ask(state, "@getinvworn:PinglyTest/Sub=1"), QString("|10"));
+  }
+}
+
+void TestRlvState::kokuaFolderForce()
+{
+  RlvState state;
+  state.setMode(Rlv::Mode::Rlv);
+  QCOMPARE(state.setSharedFolders(kokuaFolder(false)), QString());
+  // test 6: @attach on the folder above takes no sub-folders, so nothing is worn
+  RlvState::ApplyResult r = state.apply("tester", "@attach:PinglyTest=force");
+  QCOMPARE(r.outcomes.value(0).result, Rlv::Result::Success);
+  QVERIFY2(r.outcomes.value(0).reason.contains("@attachall"), qPrintable(r.outcomes.value(0).reason));
+  QCOMPARE(ask(state, "@getinvworn:PinglyTest=1"), QString("|01,Sub|10"));
+  // @attach on Sub wears it: |10 -> |30
+  QSignalSpy spy(&state, &RlvState::changed);
+  r = state.apply("tester", "@attach:PinglyTest/Sub=force");
+  QCOMPARE(r.outcomes.value(0).result, Rlv::Result::Success);
+  QCOMPARE(spy.count(), 1);
+  QCOMPARE(ask(state, "@getinvworn:PinglyTest=1"), QString("|03,Sub|30"));
+  QCOMPARE(ask(state, "@getattach:right hand=1"), QString("1"));
+  // @detach on Sub takes it off: |30 -> |10
+  r = state.apply("tester", "@detach:PinglyTest/Sub=force");
+  QCOMPARE(r.outcomes.value(0).result, Rlv::Result::Success);
+  QCOMPARE(ask(state, "@getinvworn:PinglyTest=1"), QString("|01,Sub|10"));
+  QCOMPARE(ask(state, "@getattach:right hand=1"), QString("0"));
+  // @attachall on the folder above takes the sub-folders too
+  state.apply("tester", "@attachall:PinglyTest=force");
+  QCOMPARE(ask(state, "@getinvworn=1"), QString("|03,PinglyTest|03"));
+  state.apply("tester", "@detachall:PinglyTest=force");
+  QCOMPARE(ask(state, "@getinvworn=1"), QString("|01,PinglyTest|01"));
+  // folder force commands are not restrictions
+  QVERIFY(state.restrictions().isEmpty());
+}
+
+void TestRlvState::folderForceDetails()
+{
+  RlvState state;
+  // without a #RLV folder nothing is worn, and the reason says why
+  RlvState::ApplyResult r = state.apply("tester", "@attach:PinglyTest=force");
+  QCOMPARE(r.outcomes.value(0).result, Rlv::Result::Retained);
+  QVERIFY2(r.outcomes.value(0).reason.contains("not carried out"), qPrintable(r.outcomes.value(0).reason));
+  // two items on the same point: @attach replaces, @attachover adds
+  RlvState::SharedFolder root;
+  RlvState::SharedFolder a, b;
+  a.name = "A";
+  b.name = "+B";
+  RlvState::SharedItem ia, ib;
+  ia.name = "cuff a";
+  ia.point = 6;
+  ib.name = "cuff b";
+  ib.point = 6;
+  ib.object = "collar";
+  a.items.push_back(ia);
+  b.items.push_back(ib);
+  root.folders.push_back(a);
+  root.folders.push_back(b);
+  QCOMPARE(state.setSharedFolders(root), QString());
+  state.apply("tester", "@attach:a=force");   // names are compared without regard to case
+  QCOMPARE(ask(state, "@getinvworn=1"), QString("|02,A|30,+B|10"));
+  state.apply("tester", "@attachover:+B=force");
+  QCOMPARE(ask(state, "@getinvworn=1"), QString("|03,A|30,+B|30"));
+  state.apply("tester", "@detach:right hand=force");   // a point name: what is worn there comes off
+  QCOMPARE(ask(state, "@getinvworn=1"), QString("|01,A|10,+B|10"));
+  state.apply("tester", "@attach:+B=force");
+  state.apply("tester", "@attach:A=force");   // replaces cuff b on the same point
+  QCOMPARE(ask(state, "@getinvworn=1"), QString("|02,A|30,+B|10"));
+  // @getpath finds the folder of the object that asks; @detachme takes it off
+  state.apply("tester", "@attach:+B=force");
+  QCOMPARE(state.apply("collar", "@getpath=1").replies.value(0).text, QString("+B"));
+  QCOMPARE(ask(state, "@getpath:right hand=1"), QString("+B"));
+  state.apply("collar", "@detachme=force");
+  QCOMPARE(ask(state, "@getinvworn:+B=1"), QString("|10"));
+  // @attachthis without an option: the folder of the object
+  state.apply("collar", "@attachthis=force");
+  QCOMPARE(ask(state, "@getinvworn:+B=1"), QString("|30"));
+  // a folder that is not there changes nothing
+  r = state.apply("tester", "@attach:Missing=force");
+  QCOMPARE(r.outcomes.value(0).result, Rlv::Result::Retained);
+  QVERIFY(r.outcomes.value(0).reason.contains("no shared folder"));
+  // @findfolders lists every match, @findfolder needs every part
+  QCOMPARE(ask(state, "@findfolders:a=1"), QString("A"));
+  QCOMPARE(ask(state, "@findfolder:+&&b=1"), QString("+B"));
+  QCOMPARE(ask(state, "@findfolder:x&&b=1"), QString());
+  // the folder stays across reset() and a mode change, and goes with clearSharedFolders()
+  state.reset();
+  state.setMode(Rlv::Mode::Rlv);
+  QCOMPARE(ask(state, "@getinv=1"), QString("A,+B"));
+  state.clearSharedFolders();
+  QCOMPARE(ask(state, "@getinv=1"), QString());
+}
+
+void TestRlvState::folderLimitsAndHidden()
+{
+  RlvState state;
+  RlvState::SharedFolder root;
+  RlvState::SharedFolder hidden;
+  hidden.name = ".private";
+  RlvState::SharedFolder shown;
+  shown.name = "Shown";
+  root.folders.push_back(hidden);
+  root.folders.push_back(shown);
+  QCOMPARE(state.setSharedFolders(root), QString());
+  QCOMPARE(ask(state, "@getinv=1"), QString("Shown"));
+  QCOMPARE(ask(state, "@getinvworn=1"), QString("|00,Shown|00"));
+  QCOMPARE(ask(state, "@findfolder:private=1"), QString());
+  QCOMPARE(ask(state, "@getinv:.private=1"), QString());   // reached by its path, it has no sub-folders
+  // bad folders are refused and change nothing
+  RlvState::SharedFolder bad;
+  RlvState::SharedFolder slash;
+  slash.name = "a/b";
+  bad.folders.push_back(slash);
+  QVERIFY(!state.setSharedFolders(bad).isEmpty());
+  RlvState::SharedFolder badPoint;
+  RlvState::SharedItem item;
+  item.name = "x";
+  item.point = 56;
+  badPoint.items.push_back(item);
+  QVERIFY(!state.setSharedFolders(badPoint).isEmpty());
+  RlvState::SharedFolder deep;
+  RlvState::SharedFolder* at = &deep;
+  for (int i = 0; i <= RlvState::MAX_SHARED_DEPTH + 1; ++i)
+  {
+    RlvState::SharedFolder child;
+    child.name = QString("d%1").arg(i);
+    at->folders.push_back(child);
+    at = &at->folders.back();
+  }
+  QVERIFY(!state.setSharedFolders(deep).isEmpty());
+  RlvState::SharedFolder many;
+  for (int i = 0; i <= RlvState::MAX_SHARED_FOLDERS; ++i)
+  {
+    RlvState::SharedFolder child;
+    child.name = QString("f%1").arg(i);
+    many.folders.push_back(child);
+  }
+  QVERIFY(!state.setSharedFolders(many).isEmpty());
+  QCOMPARE(ask(state, "@getinv=1"), QString("Shown"));
 }
 
 QTEST_GUILESS_MAIN(TestRlvState)

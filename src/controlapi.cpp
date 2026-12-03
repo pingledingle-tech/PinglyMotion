@@ -2097,7 +2097,7 @@ QJsonObject ControlApi::rlvReset(const QJsonObject& request)
 
 QJsonObject ControlApi::labWatch(const QJsonObject& request)
 {
-  static const QStringList known = {"command", "path", "seconds", "inputs", "keep_rlv", "linkset", "script_memory", "avatars", "transfers", "order", "seed", "permissions", "replies", "relay", "startup"};
+  static const QStringList known = {"command", "path", "seconds", "inputs", "keep_rlv", "linkset", "script_memory", "avatars", "transfers", "order", "seed", "permissions", "replies", "relay", "startup", "rlv_folders"};
   for (auto it = request.begin(); it != request.end(); ++it)
     if (!known.contains(it.key()))
       return fail("lab_watch: unknown option \"" + it.key().left(40) + "\". Options: " + known.mid(1).join(", ") + ".");

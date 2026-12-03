@@ -24,6 +24,8 @@
 #include <QStringList>
 #include <QVector>
 
+#include <vector>
+
 #include "rlvbehaviours.h"
 #include "rlvcommand.h"
 
@@ -88,7 +90,39 @@ class RlvState : public QObject
         virtual QSet<int> attachmentPoints() const = 0;
     };
 
+    // ---- the #RLV folder (shared folders) ----
+    // One wearable item of a shared folder: an attachment worn on a point when it is worn.
+    struct SharedItem
+    {
+      QString name;
+      int point = 1;        // LSL attachment point number (1 chest ... 55), where it goes when worn
+      bool worn = false;
+      QString object;       // the object id (as apply() gets it) this item is, for @getpath and @detachme; may be empty
+    };
+    // One folder: its own items and its sub-folders. A name that starts with "." is hidden, as in RLV:
+    // @getinv, @getinvworn and @findfolder leave it out, a full path still reaches it.
+    struct SharedFolder
+    {
+      QString name;
+      std::vector<SharedItem> items;
+      std::vector<SharedFolder> folders;
+    };
+    // bounds for the folder a run gives
+    static constexpr int MAX_SHARED_FOLDERS = 256;
+    static constexpr int MAX_SHARED_ITEMS = 512;
+    static constexpr int MAX_SHARED_DEPTH = 16;
+    static constexpr int MAX_SHARED_NAME_LENGTH = 63;
+
     explicit RlvState(QObject* parent = nullptr);
+
+    // Sets the #RLV folder (the root's own name is not used; its sub-folders are the top folders). Empty when it
+    // was taken, otherwise why not (too many folders or items, too deep, a bad name, a point out of range) and
+    // nothing changes. The folder stays across reset() and setMode() (it is inventory, not a restriction).
+    QString setSharedFolders(const SharedFolder& root);
+    // forgets the #RLV folder: the questions answer empty again and folder force commands change nothing
+    void clearSharedFolders();
+    bool hasSharedFolders() const { return m_hasShared; }
+    const SharedFolder& sharedFolders() const { return m_shared; }
 
     // Sets the avatar the questions are answered from (nullptr: none, the fixed answers) and returns the one set
     // before, so a caller can put it back. The state does not own it; the caller removes it before it goes away.
@@ -160,6 +194,14 @@ class RlvState : public QObject
     // true and the channel and filter when the option is <channel>[;filter] with a channel from 1
     static bool parseNotifyOption(const QString& option, int& channel, QString& filter);
     QString status(const QString& objectId, const QString& option, bool all) const;
+    // the zoom limits held now (camzoommin, camzoommax), as Kokua answers them
+    double zoomLimit(bool max) const;
+    // answers of the folder questions (@getinv, @getinvworn, @findfolder(s), @getpath(new))
+    QString folderAnswer(const QString& objectId, const Rlv::Command& command) const;
+    // carries out a folder force command; true when it is one (attach*, detach* on a folder, detachme)
+    bool folderForce(const QString& objectId, const Rlv::Command& command, Outcome& outcome, bool& changed);
+    // the points where something is worn: the avatar's (when set) and the worn items of the #RLV folder
+    QSet<int> wornPoints() const;
     void removeEntry(const QString& objectId, int index);
 
     // object id -> its restrictions, in the order they were set; objects without any are removed
@@ -173,6 +215,9 @@ class RlvState : public QObject
     QMap<QString, QString> m_recordedBy;
     // what the avatar sits on and wears, or nullptr (not owned)
     const Avatar* m_avatar = nullptr;
+    // the #RLV folder of the run (empty and m_hasShared false: none)
+    SharedFolder m_shared;
+    bool m_hasShared = false;
 };
 
 #endif

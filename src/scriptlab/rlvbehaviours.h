@@ -128,18 +128,35 @@ namespace Rlv
     int rlvaOnlyParams = 0;
   };
 
-  // The RLV version the sandbox answers with: 3.4.3.
+  // The RLV version the sandbox answers with in RLVa mode: 3.4.3.
   const int VERSION_MAJOR = 3;
   const int VERSION_MINOR = 4;
   const int VERSION_PATCH = 3;
-  QString versionText(bool legacy);   // @version (legacy) and @versionnew
-  QString versionNumber();            // @versionnum: "3040300"
+  // In plain RLV mode the sandbox answers as Kokua 26.4.0 did on 3 Dec 2026 (RLV 2.9.35.0, measured by the
+  // project owner with RLV on; reference/rlv/kokua_2026-12-03.rlvref holds the answers).
+  const int KOKUA_RLV_MAJOR = 2;
+  const int KOKUA_RLV_MINOR = 9;
+  const int KOKUA_RLV_PATCH = 35;
+  const int KOKUA_RLV_BUILD = 0;
+  extern const char* const KOKUA_VIEWER_VERSION;   // "26.4.0", in brackets after the version
+  // @version (legacy) and @versionnew. RLVa mode: "RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)";
+  // plain RLV mode: "RestrainedLife viewer v2.09.35.00 (26.4.0)", letter for letter as Kokua.
+  QString versionText(bool legacy, Mode mode = Mode::Rlva);
+  // @versionnum: "3040300" (RLVa mode) or "2093500" (plain RLV mode, Kokua)
+  QString versionNumber(Mode mode = Mode::Rlva);
+  // the version as dotted numbers: "3.4.3" or "2.9.35.0"
+  QString versionDotted(Mode mode);
 
   const QVector<Behaviour>& behaviours();
   // The clothing layers (as @getoutfit lists them, 16 of them) and the attachment points
   // (@getattach: index 0 is "none", then 40 points).
   const QStringList& clothingLayers();
   const QStringList& attachmentPoints();
+  // The lists as the mode answers them. RLVa mode: the two lists above. Plain RLV mode: as Kokua answered on
+  // 3 Dec 2026, 17 layers (the 16 and "universal") and 56 points (index 0 "none", then LSL points 1 to 55, the
+  // newer ones from left ring finger to right hind foot included).
+  const QStringList& clothingLayers(Mode mode);
+  const QStringList& attachmentPoints(Mode mode);
   // The sandbox wears nothing: one "0" per entry of the list, or a single "0" when the
   // option names an entry of the list; empty when the option names none.
   QString wornString(const QStringList& names, const QString& option);
