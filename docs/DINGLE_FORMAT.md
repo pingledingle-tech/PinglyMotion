@@ -104,12 +104,14 @@ Added with "Props are saved with the animation" (decision of 24 Nov 2026, `DECIS
 | Key | Meaning |
 |---|---|
 | `name` | The prop's name (at most 128 bytes, UTF-8), kept exactly. Optional; without it, or when another prop already has the name, the program gives the usual "Box 0", "Box 1", ... |
-| `type` | `"box"`, `"sphere"`, `"cone"` or `"torus"` (the program's 0 to 3). Required. |
+| `type` | `"box"`, `"sphere"`, `"cone"`, `"torus"` or `"mesh"` (the program's 0 to 4). Required. `"mesh"` was added with WP-10 A1 (3 Dec 2026), without a version bump. |
+| `mesh` | Only for `"type": "mesh"`, and then required: the mesh file, a `.glb`, `.gltf` or `.obj` file (any case), at most 1024 bytes, no control characters. Written relative to the folder of the `.dingle` file with `/` between folders; an absolute path when there is no relative one (another drive on Windows). The file itself is not inside the `.dingle`. A file that is missing or cannot be read opens as a box of the stored size, keeps its path and is saved again unchanged. |
 | `position`, `scale`, `rotation` | Three numbers each, the same values as a `.prp` line (position and scale as the program holds them, turn in degrees), each at most 1,000,000 in size, written with the fewest digits that read back exactly. Required. |
 | `attachment` | Whole number 0 to 10000: the attachment point, as in a `.prp` file; 0 is not attached. Optional (0). |
 
 - **At most 1000 props.** More refuses the file; the writer never writes more.
-- **A `type` this version does not know** (a later version may add shapes) skips that prop and counts as an ignored key, so Save warns once that it will be lost. Any other fault in `props` (not a list, a prop that is not an object, a missing `type`, `position`, `scale` or `rotation`, a value that is not three finite numbers, a number out of range, a name that is too long or not text, a key used twice) refuses the file.
+- **A `type` this version does not know** (a later version may add shapes) skips that prop and counts as an ignored key, so Save warns once that it will be lost. Any other fault in `props` (not a list, a prop that is not an object, a missing `type`, `position`, `scale` or `rotation`, a value that is not three finite numbers, a number out of range, a name that is too long or not text, a key used twice, a mesh prop without `mesh` or with a `mesh` that is not a `.glb`, `.gltf` or `.obj` path) refuses the file. Old programs skip a `"mesh"` prop as an unknown type.
+- **Mesh props.** `scale` is the size the prop shows at, as for the other shapes (the mesh is fitted to a box of size 1 on each axis, like a Second Life mesh prim). The older `.prp` file has no room for a mesh: Save Props... writes a mesh prop as a box.
 - Not kept: a colour or transparency a Script Lab script gave a prop (it follows the running script, not the file).
 - **Old files** have no `props` and open with no props, exactly as before. The writer writes `props` only when the scene has props, so a file without props is byte for byte the same as before.
 - **Old programs** open a file with `props` and skip the key (it counts as an ignored key, so they warn that saving loses it).

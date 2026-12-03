@@ -17,6 +17,9 @@ Files:
 - src/constants.*
 - src/scene.*
 - src/scriptlab/labprimprops.*
+- src/scriptlab/labfolder.*
+- src/scriptlab/labbeginner.*
+- src/propmeshes.*
 - src/scriptlabcontroller*
 - src/CMakeLists.txt
 - tests/meshfile/**
@@ -26,9 +29,14 @@ Files:
 - tests/propedit/**
 - tests/propsinfile/**
 - tests/scriptlabcontroller/**
+- tests/scriptlabbeginner/**
+- tests/tst_labfolder.cpp
 - tests/data/meshes/**
 - fuzz/**
 - examples/meshes/**
+- tools/make_example_meshes.py
+- docs/TEACHING.md
+- docs/work/claude-project-thread-gjztej.md
 - docs/MANUAL.md
 - docs/DINGLE_FORMAT.md
 - docs/SCRIPT_LAB.md

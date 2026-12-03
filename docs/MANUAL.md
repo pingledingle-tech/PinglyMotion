@@ -121,7 +121,7 @@ Dates are from the project documents of 25 November 2026.
 | Export for Second Life (`.anim`) | Built | Export, upload and playback of a test animation were tried in Second Life. |
 | Import `.anim`, BVH from another skeleton, glTF | Built | Foot lock (keeping feet from sliding) is **not built**. |
 | Library of 576 moves | Built | The moves come from open sources. Their licences are shown in the panel. |
-| Props (box, sphere, cone, torus) | Built | They are simple shapes. A prop cannot be renamed yet. |
+| Props (box, sphere, cone, torus, mesh file) | Built | Simple shapes, or the shape of a mesh from Blender (.glb, .gltf, .obj). A prop cannot be renamed yet. |
 | Two figures in one scene (Expert mode) | Built | Only in Expert mode. |
 | Face joints | Partly built | Face joints are parked. The Face tab exists, but the face is not a focus. |
 | Script Lab: RLV commands | Built | A sandbox with more than 200 RLV behaviours. **Not tested in Second Life.** The final test is always in Second Life. |
@@ -546,6 +546,8 @@ A **prop** is a simple 3D shape in the scene. It stands in for an object. A prop
 4. Place it with **Place**, **Turn** and **Size** in the panel on the right, which now says **Selected prop**. There you can also change the **Shape**: Box, Ring, Cone or Ball. A small box over the 3D view, **Edit prop**, has the tools **Move**, **Turn** and **Size** for dragging it.
 5. Pick a joint in **Attach to**. The prop moves with that joint.
 6. The button with the X deletes the prop.
+
+**A mesh from Blender.** Press **Mesh file** on the Props tab and pick a `.glb`, `.gltf` or `.obj` file. The prop gets the shape of the mesh and its real size, stands on the floor and is named after the file. To give an existing prop a mesh shape, press **Mesh** under **Shape** and then **Choose file**. Only the shape is read: no colours, pictures or materials, and a mesh that bends with a skeleton stands still. A `.gltf` must have its data inside the file (Blender: **glTF Embedded**, or use **glTF Binary (.glb)**). Keep **Compression** off. The animation file stores where the mesh file is, not the mesh itself, so keep the two together. If the mesh file is gone, the prop shows as a box and the status line says so. Try `examples/meshes/stool.glb`.
 
 **File > Save** keeps the props inside the animation file. **File > Open** brings them back. **File > Open props...** and **Save props...** use the older `.prp` files. Opening a `.prp` removes the current props first.
 
