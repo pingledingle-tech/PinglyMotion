@@ -1,5 +1,5 @@
 ID: WP-08
-Title: Script Test Command Line (pinglyscript)
+Title: Script Test Command Line (Pingly LSL/RLV Script Checker, command pinglyscript)
 Status: running
 Owner-approved: yes
 Priority: 8
