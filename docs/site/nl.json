@@ -68,7 +68,7 @@
  "dl_lead": "Dit is wat je krijgt, en hoe je het controleert.",
  "dl_win": "Download voor Windows (zip)",
  "dl_linux": "Download voor Linux (AppImage)",
- "dl_version": "Versie 0.3.0-beta.2, een vroege preview.",
+ "dl_version": "Versie %VERSION%, een vroege preview.",
  "dl_notes": "Release-notities en alle bestanden",
  "dl_how": "Welk bestand, hoe installeren, hoe we het veilig houden",
  "dl_f1_b": "Geen installatieprogramma.",

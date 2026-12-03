@@ -24,9 +24,11 @@ ROOT = os.path.join(HERE, "..")
 DOCS = os.path.join(ROOT, "docs")
 LANGS = ["en", "no", "de", "pl", "nl"]
 REPO = "https://github.com/pingledingle-tech/PinglyMotion"
-RELEASE = REPO + "/releases/tag/v0.3.0-beta.2"
-WINDOWS_ZIP = REPO + "/releases/download/v0.3.0-beta.2/PinglyMotion-v0.3.0-beta.2-windows.zip"
-LINUX_APPIMAGE = REPO + "/releases/download/v0.3.0-beta.2/PinglyMotion-v0.3.0-beta.2-linux-x86_64.AppImage"
+with open(os.path.join(DOCS, "site", "release.json"), encoding="utf-8") as _f:
+    VERSION = re.search(r'"version":\s*"([^"]+)"', _f.read()).group(1)  # the offered release (docs/site/release.json)
+RELEASE = REPO + "/releases/tag/v" + VERSION
+WINDOWS_ZIP = REPO + "/releases/download/v%s/PinglyMotion-v%s-windows.zip" % (VERSION, VERSION)
+LINUX_APPIMAGE = REPO + "/releases/download/v%s/PinglyMotion-v%s-linux-x86_64.AppImage" % (VERSION, VERSION)
 SIGNED = "Signed updates are new: we are testing them with beta.3."
 
 
