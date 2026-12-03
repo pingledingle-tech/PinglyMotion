@@ -1,5 +1,5 @@
 Branch: claude/project-thread-gjztej
-Status: active
+Status: done
 Pull request: #668
 Files:
 - src/gltfimport.*
