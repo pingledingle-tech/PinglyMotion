@@ -1,6 +1,6 @@
 Branch: claude/project-thread-4synqz
-Status: active
-Pull request: pending
+Status: done
+Pull request: #675
 Files:
 - docs/site/**
 - docs/index*.html
