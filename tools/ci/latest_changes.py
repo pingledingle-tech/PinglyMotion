@@ -5,7 +5,8 @@ The release with the tag "latest" (.github/workflows/latest.yml) holds three tes
 
   windows  the Windows program (zip, with pinglyscript.exe next to it)
   linux    the Linux program (AppImage)
-  cli      pinglyscript for Linux (tar.gz), the command-line tool without a window
+  cli      pinglyscript for Linux (tar.gz), the command-line tool without a window; built again
+           with every program build, so it is always from the same commit as the program
 
 Each is only built again when a file that goes into it changed. Usage:
 
@@ -53,17 +54,10 @@ PREFIXES = {
         "docs/ASSISTANT_GUIDE.md",
     ),
     "linux": PROGRAM,
-    # pinglyscript is built from src/cli/ and the Script Lab core (QtCore only, src/CMakeLists.txt)
-    # (its generated tables are in src/scriptlab/ too) plus the few headers it shares with the program
-    "cli": ALWAYS + (
-        "src/CMakeLists.txt",
-        "src/cli/",
-        "src/scriptlab/",
-        "src/logging.h",
-        "src/constants.h",
-        "src/versionnumber.h",
-        "src/versionnumber.cpp",
-        "src/buildinfo.h.in",
+    # pinglyscript follows every program build (the owner, 3 Dec 2026: it is updated together with the
+    # build), so its version string, with commit and date, is always the program's. It is cheap, and the
+    # Windows zip carries pinglyscript.exe from the same commit already.
+    "cli": PROGRAM + (
         "tools/ci/package_pinglyscript_linux.sh",
         "tools/ci/check_pinglyscript_linux.sh",
         "tools/ci/pack_pinglyscript_file.sh",

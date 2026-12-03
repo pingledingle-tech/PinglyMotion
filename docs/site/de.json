@@ -51,7 +51,7 @@
  "lab_h": "Script Lab: dein LSL auf dem eigenen PC ausprobieren",
  "lab_p": "Leg deine Scripts in einen Ordner. Jedes Mal, wenn du speicherst, laufen sie neu, und die Wirkung zeigt sich neben dem Avatar. RLV-Zeilen kannst du von Hand eingeben, und eine Karte zeigt, welches Script mit welchem spricht.",
  "lab_note": "Es wurden keine Sims in Brand gesetzt. Ein Script, das hier funktioniert, kann sich in Second Life trotzdem anders verhalten, und umgekehrt. Wir sagen es, damit du es nicht selbst herausfinden musst.",
- "lab_cli": "Lieber im Terminal? pinglyscript prüft deine Scripts ohne Fenster, auch für KI-Helfer.",
+ "lab_cli": "Lieber im Terminal? Pingly LSL/RLV Script Checker prüft deine Scripts ohne Fenster, auch für KI-Helfer.",
  "shot2_alt": "Script Lab: eine Schrittkarte für das erste Beispiel, ein überwachter Ordner, der Scripttext und eine rote Box neben dem Avatar in der 3D-Ansicht.",
  "shot2_cap": "Das erste Beispiel färbt eine Box rot. Kleine Schritte.",
  "help_eyebrow": "Optional",

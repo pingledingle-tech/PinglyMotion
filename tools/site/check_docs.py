@@ -17,6 +17,9 @@ What it checks (offline, standard library only, under a second):
 5. The current overview texts do not send the reader to the old jobs list or the old owner test
    list on GitHub (issues 74 and 47), which the work packages replaced.
 
+`python3 tools/site/check_docs.py --with-app [BASE [HEAD]]` is the pre-push warning: the program
+(src/, library/, bin/data/) changed but no overview text did.
+
 Exit code 1 when something is wrong, with one line per problem and what to run to fix it.
 """
 import glob
@@ -177,12 +180,41 @@ def check_old_lists(root=ROOT, files=None):
     return problems
 
 
+APP_PREFIXES = ("src/", "library/", "bin/data/")
+OVERVIEW_FILES = ("docs/STATUS.md", "docs/ROADMAP.md", "docs/PRODUCT.md", "docs/testing/next-beta.md")
+
+
+def check_with_app(changed):
+    """A warning (not an error) for a change that touches the program but none of the overview texts.
+    changed: the paths a branch changes. Returns [] or one line."""
+    app = [p for p in changed if p.startswith(APP_PREFIXES)]
+    seen = [p for p in changed if p in OVERVIEW_FILES or p.startswith("docs/packages/")]
+    if app and not seen:
+        return ["the program changed (%s%s) but no work package, STATUS, ROADMAP, PRODUCT or next-beta.md did: "
+                "tick the package and run `python3 tools/work.py render-status --write`, or say in the pull "
+                "request why nothing in the overviews changes" % (app[0], " and %d more" % (len(app) - 1) if len(app) > 1 else "")]
+    return []
+
+
+def changed_files(base, head):
+    import subprocess
+    out = subprocess.run(["git", "diff", "--name-only", "%s...%s" % (base, head)], cwd=ROOT,
+                         capture_output=True, text=True)
+    return out.stdout.split() if out.returncode == 0 else []
+
+
 def all_problems(root=ROOT):
     return (check_status(root) + check_packages(root) + check_clip_counts(root)
             + check_index(root) + check_old_lists(root))
 
 
 def main():
+    if "--with-app" in sys.argv:
+        args = [a for a in sys.argv[1:] if not a.startswith("--")]
+        lines = check_with_app(changed_files(args[0] if args else "origin/main", args[1] if len(args) > 1 else "HEAD"))
+        for line in lines:
+            print("docs: " + line)
+        return 1 if lines else 0
     problems = all_problems()
     for line in problems:
         print("docs: " + line)

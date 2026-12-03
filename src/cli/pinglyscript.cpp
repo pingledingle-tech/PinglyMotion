@@ -1,5 +1,5 @@
 /*
- * PinglyMotion - pinglyscript, a command-line tool without a window for LSL scripts and RLV lines
+ * PinglyMotion - Pingly LSL/RLV Script Checker (command pinglyscript), a command-line tool without a window for LSL scripts and RLV lines
  *
  *   pinglyscript check <file.lsl> ...            errors and warnings, without running
  *   pinglyscript run <file.lsl> [--test <t.json>] run one script in the sandbox, with inputs and expectations
@@ -804,7 +804,7 @@ namespace
   int help()
   {
     print(QStringLiteral(
-      "pinglyscript - check and run Second Life scripts without a window (PinglyMotion's Script Lab core)\n"
+      "Pingly LSL/RLV Script Checker (command: pinglyscript) - check and run Second Life scripts without a window (PinglyMotion's Script Lab core)\n"
       "\n"
       "IMPORTANT: \"run\" and \"scenario\" use a sandbox, a SIMULATION with a simulated clock. It is NOT\n"
       "Second Life. A script that passes here can still behave differently in Second Life: test it there too.\n"
