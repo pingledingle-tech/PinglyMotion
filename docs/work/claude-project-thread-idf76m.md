@@ -1,6 +1,6 @@
 Branch: claude/project-thread-idf76m
 Status: active
-Pull request: pending
+Pull request: #688
 Files:
 - src/webtrial/**
 - src/CMakeLists.txt
