@@ -94,7 +94,7 @@ public:
     name(ui->newSpherePropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","New sphere prop"));
     name(ui->newConePropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","New cone prop"));
     name(ui->newTorusPropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","New torus prop"));
-    // WP-10 A1: a prop with the shape of a mesh file (the text "Mesh..." is in the designer file)
+    // WP-10 A1: a prop with the shape of a mesh file (the text "Mesh file" is in the designer file)
     name(ui->newMeshPropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","New prop from a mesh file (.glb, .gltf or .obj, for example from Blender)"));
     name(ui->deletePropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","Delete the selected prop"));
     name(ui->currentFrameSlider,QT_TRANSLATE_NOOP("PinglyMotionWindow","Current frame"));

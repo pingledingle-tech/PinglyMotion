@@ -111,8 +111,10 @@ class ScriptLabController : public QObject
     // it and big again the next time it opens (job UX-B)
     void resetLayout();
 
-  private:
+    // puts one prop of a prim or an example into the scene (the panel's addProp hook); public for the tests
     bool addExampleProp(const LabExample::Prop& p);
+
+  private:
     bool placeProp(const LabExample::Prop& p);
 
     QMainWindow* m_window;

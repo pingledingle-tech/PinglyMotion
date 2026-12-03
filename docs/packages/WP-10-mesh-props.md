@@ -7,7 +7,7 @@ Reason: The project owner asked on 2 Dec 2026 whether meshes can come in and ans
 
 ## Tasks
 
-- [ ] A1. A prop can have the shape of a simple mesh file from Blender (`.glb`, `.gltf` with the data inside the file, or `.obj`): a safe reader with limits, the mesh fitted into the prop's size like a Second Life mesh prim (the prop's Size is the mesh's real size), a **Mesh...** button that adds such a prop, the Shape choice **Mesh** with **Choose file...** in the Selected prop page, saved in the `.dingle` file with a path next to the file, tests and a fuzz target.
+- [ ] A1. A prop can have the shape of a simple mesh file from Blender (`.glb`, `.gltf` with the data inside the file, or `.obj`): a safe reader with limits, the mesh fitted into the prop's size like a Second Life mesh prim (the prop's Size is the mesh's real size), a **Mesh file** button that adds such a prop, the Shape choice **Mesh** with **Choose file** in the Selected prop page, saved in the `.dingle` file with a path next to the file, tests and a fuzz target.
 - [ ] B1. Script Lab shows a prim with its mesh: a `.glb`, `.gltf` or `.obj` file in the prim's folder (or a `mesh` entry for the prop in `example.json`) gives the prim's prop that shape in the 3D view.
 
 ## Limits

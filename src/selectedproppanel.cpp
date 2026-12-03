@@ -180,12 +180,13 @@ QWidget* SelectedPropPanel::buildPropPage()
         return;
       }
       m_type=type;
+      m_meshRow->setVisible(false);
       applyLook();
       emit shapeChosen(type);
     });
   }
   column->addLayout(shapeRow);
-  // a mesh prop: its file and Choose file... (only while the shape is Mesh, charter P5)
+  // a mesh prop: its file and Choose file (only while the shape is Mesh, charter P5)
   m_meshRow=new QWidget(page);
   m_meshRow->setObjectName(QStringLiteral("selectedPropMeshRow"));
   QHBoxLayout* meshLine=new QHBoxLayout(m_meshRow);

@@ -178,6 +178,8 @@ class TestPropEdit : public QObject
     void panelFollowsTheDrags();
     void panelFieldEditGivesExactStates();
     void panelShapeChoice();
+    void panelMeshChoice();
+    void windowWiresMeshProps();
     void panelEmptyCard();
 
     void cardTitleAndChoices();
@@ -702,6 +704,65 @@ void TestPropEdit::panelShapeChoice()
   QCOMPARE(chosen.count(), 1);
 }
 
+// WP-10 A1: the fifth shape Mesh asks for a file and changes nothing by itself; a mesh prop shows its
+// file and Choose file; the other shapes still switch at once
+void TestPropEdit::panelMeshChoice()
+{
+  SelectedPropPanel panel;
+  panel.showProp(QStringLiteral("Box 0"), 0, unitProp());
+  QPushButton* mesh = panel.shapeButton(SelectedPropSpec::meshType);
+  QVERIFY(mesh);
+  QCOMPARE(mesh->text(), QStringLiteral("Mesh"));
+  QCOMPARE(mesh->toolTip(), QStringLiteral("Pick a .glb, .gltf or .obj file, for example from Blender."));
+  QWidget* row = panel.findChild<QWidget*>(QStringLiteral("selectedPropMeshRow"));
+  QVERIFY(row);
+  QVERIFY(row->isHidden());
+  QSignalSpy wanted(&panel, &SelectedPropPanel::meshFileWanted);
+  QSignalSpy chosen(&panel, &SelectedPropPanel::shapeChosen);
+  mesh->click();
+  QCOMPARE(wanted.count(), 1);
+  QCOMPARE(chosen.count(), 0);
+  // still a box until the window has read a file
+  QCOMPARE(panel.propType(), 0);
+  QVERIFY(panel.shapeButton(0)->isChecked());
+  QVERIFY(!mesh->isChecked());
+  QVERIFY(row->isHidden());
+
+  // the window gave the prop a mesh
+  panel.showProp(QStringLiteral("stool"), SelectedPropSpec::meshType, unitProp());
+  panel.setMeshFile(QStringLiteral("stool.glb"), false);
+  QVERIFY(mesh->isChecked());
+  QVERIFY(!row->isHidden());
+  QCOMPARE(panel.meshFileText(), QStringLiteral("File: stool.glb"));
+  QCOMPARE(panel.chooseMeshButton()->text(), QStringLiteral("Choose file"));
+  QCOMPARE(panel.chooseMeshButton()->accessibleName(), QStringLiteral("Choose file"));
+  panel.setMeshFile(QStringLiteral("stool.glb"), true);
+  QCOMPARE(panel.meshFileText(), QStringLiteral("File: stool.glb (cannot be read; shown as a box)"));
+  panel.chooseMeshButton()->click();
+  QCOMPARE(wanted.count(), 2);
+  // Mesh again on a mesh prop is no change; Box switches back at once
+  mesh->click();
+  QCOMPARE(wanted.count(), 2);
+  panel.shapeButton(0)->click();
+  QCOMPARE(chosen.count(), 1);
+  QCOMPARE(chosen.last().at(0).toInt(), 0);
+  QVERIFY(row->isHidden());
+}
+
+void TestPropEdit::windowWiresMeshProps()
+{
+  const QString props = source("pinglymotionwindowprops.cpp");
+  QVERIFY(props.contains(QStringLiteral("connect(m_selectedProp,&SelectedPropPanel::meshFileWanted")));
+  QVERIFY(props.contains(QStringLiteral("void PinglyMotionWindow::on_newMeshPropButton_clicked()")));
+  // the file dialog offers the mesh files, a refused file says why (charter P6), the change is one Undo step
+  QVERIFY(props.contains(QStringLiteral("MeshFile::fileFilter()")));
+  QVERIFY(props.contains(QStringLiteral("SelectedPropSpec::tr(SelectedPropSpec::meshRefused)")));
+  QVERIFY(props.contains(QStringLiteral("m_undo->recordStep([this,id,oldType,oldFile]()")));
+  // the button is in the designer file with its plain-word text, and gets a name and a tip
+  QVERIFY(source("pinglymotionwindow.ui").contains(QStringLiteral("<widget class=\"QPushButton\" name=\"newMeshPropButton\">")));
+  QVERIFY(source("panelcontent.h").contains(QStringLiteral("name(ui->newMeshPropButton,")));
+}
+
 void TestPropEdit::panelEmptyCard()
 {
   SelectedPropPanel panel;
@@ -897,6 +958,18 @@ void TestPropEdit::textsAreTheMockupWords()
   QStringList shapes;
   for (const char* s : SelectedPropSpec::shapes) shapes << SelectedPropSpec::tr(s);
   QCOMPARE(shapes, registerText(QStringLiteral("PROPED-11")));
+  // WP-10 A1: mesh props
+  QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::propAdded), registerText(QStringLiteral("PROPED-26")).value(0));
+  QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::newMeshProp), registerText(QStringLiteral("PROPED-27")).value(0));
+  QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::chooseMeshTip), registerText(QStringLiteral("PROPED-28")).value(0));
+  QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::meshShape), registerText(QStringLiteral("PROPED-29")).value(0));
+  QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::chooseMeshFile), registerText(QStringLiteral("PROPED-30")).value(0));
+  QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::meshFileLine), registerText(QStringLiteral("PROPED-31")).value(0));
+  QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::meshFileMissing), registerText(QStringLiteral("PROPED-32")).value(0));
+  QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::chooseMeshTitle), registerText(QStringLiteral("PROPED-33")).value(0));
+  QCOMPARE(SelectedPropSpec::tr(SelectedPropSpec::meshRefused), registerText(QStringLiteral("PROPED-34")).value(0));
+  // the designer file's button text is the register's word
+  QVERIFY(source("pinglymotionwindow.ui").contains(QStringLiteral("<string>%1</string>").arg(registerText(QStringLiteral("PROPED-27")).value(0))));
   // the program fills in the names
   QCOMPARE(PropEdit::doneText(Mode::Turn, QStringLiteral("Box 0")), QStringLiteral("Box 0 turned. Ctrl+Z undoes it."));
   QCOMPARE(PropEdit::dragText(Mode::Size, QStringLiteral("Box 0"), 2), QStringLiteral("Changing the size of Box 0 along Z."));

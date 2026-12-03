@@ -7,7 +7,7 @@
  * PROPED-13 and PROPED-19); with a prop picked its name, the Shape choice
  * (Box, Ring, Cone, Ball, PROPED-23 and PROPED-11, and Mesh, PROPED-29: the
  * shape of a mesh file, WP-10 A1; a mesh prop also shows its file and
- * Choose file..., PROPED-30 and PROPED-31), and number fields for
+ * Choose file, PROPED-30 and PROPED-31), and number fields for
  * Place (metres), Turn (degrees) and Size (Width, Height, Depth in metres;
  * PROPED-14 to PROPED-16), each row with its axis badge (X red, Y green,
  * Z blue, the letter always shown).
@@ -53,15 +53,15 @@ namespace SelectedPropSpec
   // the fifth shape: a mesh file (WP-10 A1, Prop::MeshShape)
   constexpr const char* meshShape=QT_TRANSLATE_NOOP("SelectedPropPanel","Mesh");                            // PROPED-29
   constexpr int meshType=4;
-  constexpr const char* chooseMeshFile=QT_TRANSLATE_NOOP("SelectedPropPanel","Choose file...");             // PROPED-30
+  constexpr const char* chooseMeshFile=QT_TRANSLATE_NOOP("SelectedPropPanel","Choose file");             // PROPED-30
   constexpr const char* meshFileLine=QT_TRANSLATE_NOOP("SelectedPropPanel","File: %1");                     // PROPED-31
   constexpr const char* meshFileMissing=QT_TRANSLATE_NOOP("SelectedPropPanel","File: %1 (cannot be read; shown as a box)");  // PROPED-32
-  constexpr const char* chooseMeshTip=QT_TRANSLATE_NOOP("SelectedPropPanel","Pick a .glb, .gltf or .obj file, for example one saved from Blender.");  // PROPED-28
+  constexpr const char* chooseMeshTip=QT_TRANSLATE_NOOP("SelectedPropPanel","Pick a .glb, .gltf or .obj file, for example from Blender.");  // PROPED-28
   constexpr const char* chooseMeshTitle=QT_TRANSLATE_NOOP("SelectedPropPanel","Choose a mesh file");        // PROPED-33
   constexpr const char* meshRefused=QT_TRANSLATE_NOOP("SelectedPropPanel","%1 cannot be used as a mesh: %2");  // PROPED-34
   constexpr const char* propAdded=QT_TRANSLATE_NOOP("SelectedPropPanel","%1 added.");                       // PROPED-26
   // the button next to the four shape buttons of the Props tab that adds a mesh prop
-  constexpr const char* newMeshProp=QT_TRANSLATE_NOOP("SelectedPropPanel","Mesh...");                       // PROPED-27
+  constexpr const char* newMeshProp=QT_TRANSLATE_NOOP("SelectedPropPanel","Mesh file");                       // PROPED-27
   constexpr const char* placeRows[3]={QT_TRANSLATE_NOOP("SelectedPropPanel","Left or right"),
                                       QT_TRANSLATE_NOOP("SelectedPropPanel","Up or down"),
                                       QT_TRANSLATE_NOOP("SelectedPropPanel","Forward or back")};
@@ -120,7 +120,7 @@ class SelectedPropPanel : public QWidget
     void stateEdited(const PropEdit::State& before,const PropEdit::State& after);
     // the user chose another shape (a prop type; never the mesh, see meshFileWanted)
     void shapeChosen(int propType);
-    // the user asked for a mesh file: the Mesh shape or Choose file... (the window asks for the file;
+    // the user asked for a mesh file: the Mesh shape or Choose file (the window asks for the file;
     // the shape stays as it is until a file was chosen and read)
     void meshFileWanted();
 

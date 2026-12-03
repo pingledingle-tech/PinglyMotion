@@ -2,7 +2,7 @@
  * PinglyMotion - the meshes of mesh props, read once (WP-10 A1)
  *
  * The window asks for the mesh of a file (an absolute path) whenever a prop
- * gets that shape: from the Mesh... button, the Shape choice Mesh, a .dingle
+ * gets that shape: from the Mesh file button, the Shape choice Mesh, a .dingle
  * file or a Script Lab prim. The file is read with MeshFile::readFile and
  * kept, so ten props of the same chair share one mesh; a file that changed
  * on the disk since (another time or size) is read again.

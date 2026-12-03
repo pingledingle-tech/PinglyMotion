@@ -483,6 +483,14 @@ Texts drawn in `docs/mockup/index.html` (the project owner, 24 Nov 2026, 11:48: 
 | PROPED-24 | 4 What to do next | Status line after Esc during a drag on a prop | Change cancelled. Nothing changed. | draft | Mockup 2 (pull request 456), proposal |
 | PROPED-25 | 3D view | The second line of the label next to the pointer while a prop is dragged | Release: keep it · Esc: cancel | draft | Mockup 2 (pull request 456), proposal |
 | PROPED-26 | 4 What to do next | Status line after a shape button; the program puts in the new prop's name | %1 added. | draft | Mockup 2 (pull request 456), proposal |
+| PROPED-27 | Joints panel | Props: the button after the four shape buttons that adds a prop from a mesh file (WP-10 A1) | Mesh file | draft | WP-10 A1 (approved by the project owner on 3 Dec 2026), proposal |
+| PROPED-28 | Selected joint panel | Tooltip of the Mesh shape and of Choose file | Pick a .glb, .gltf or .obj file, for example from Blender. | draft | WP-10 A1 (approved by the project owner on 3 Dec 2026), proposal |
+| PROPED-29 | Selected joint panel | The fifth shape of a prop: the shape of a mesh file | Mesh | draft | WP-10 A1 (approved by the project owner on 3 Dec 2026), proposal |
+| PROPED-30 | Selected joint panel | Button under the shapes of a mesh prop: pick another mesh file | Choose file | draft | WP-10 A1 (approved by the project owner on 3 Dec 2026), proposal |
+| PROPED-31 | Selected joint panel | Line under the shapes of a mesh prop; the program puts in the file's name | File: %1 | draft | WP-10 A1 (approved by the project owner on 3 Dec 2026), proposal |
+| PROPED-32 | Selected joint panel | The same line when the file cannot be read; the prop is drawn as a box | File: %1 (cannot be read; shown as a box) | draft | WP-10 A1 (approved by the project owner on 3 Dec 2026), proposal |
+| PROPED-33 | Dialog | Title of the file dialog and of the message about a mesh file | Choose a mesh file | draft | WP-10 A1 (approved by the project owner on 3 Dec 2026), proposal |
+| PROPED-34 | 4 What to do next | Message and status line when a mesh file cannot be used; the program puts in the file's name and the reason | %1 cannot be used as a mesh: %2 | draft | WP-10 A1 (approved by the project owner on 3 Dec 2026), proposal |
 | HELPV-03 | Help view | The topics on the left | Start here<br>How to lay out a folder<br>Words<br>Hints | draft | Mockup 2 (pull request 456), proposal |
 | HELPV-04 | Help view | A topic for each example; the program puts in its title | Example: %1 | draft | Mockup 2 (pull request 456), proposal |
 | HELPV-07 | Help view | The small badge on the control Show me points at | Here | draft | Mockup 2 (pull request 456), proposal |

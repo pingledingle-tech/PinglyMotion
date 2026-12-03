@@ -419,7 +419,7 @@ void PinglyMotionWindow::setupPropEditing()
     if(m_undo) m_undo->recordStep([this,id,old,oldFile]() { applyPropShape(id,old,oldFile); },
                                   [this,id,type]() { applyPropShape(id,type,QString()); });
   });
-  // the Shape choice Mesh, or Choose file...: ask for the file (WP-10 A1)
+  // the Shape choice Mesh, or Choose file: ask for the file (WP-10 A1)
   connect(m_selectedProp,&SelectedPropPanel::meshFileWanted,this,[this]()
   {
     const QString file=chooseMeshFile();

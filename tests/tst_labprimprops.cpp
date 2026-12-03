@@ -73,6 +73,10 @@ class TestLabPrimProps : public QObject
     void lastOneWins();
     void notRunNoMoves();
     void angles();
+    // WP-10 B1: a prim's mesh file
+    void meshFileInPrimFolder();
+    void meshFileOfRootOnly();
+    void secondMeshIsNoted();
 };
 
 // a folder of four prims: each gets a prop named like the prim, with the shape and joint of the table
@@ -280,6 +284,69 @@ void TestLabPrimProps::angles()
   }
   QCOMPARE(LabPrimProps::toPropAngles(LabPrimProps::fromPropAngles({10, 20, 30})), QVector3D(10, 20, 30));
   QCOMPARE(LabPrimProps::toScene(QVector3D(1, 2, 3)), QVector3D(2, 3, 1));
+}
+
+// WP-10 B1: a .glb, .gltf or .obj file in a prim's folder gives that prim's prop the mesh, at the
+// mesh's own size (0, 0, 0), where its name puts it; the scripts still run as before
+void TestLabPrimProps::meshFileInPrimFolder()
+{
+  QTemporaryDir dir;
+  const QString top = dir.filePath("Set");
+  QVERIFY(writeFile(top + "/Collar/collar.lsl", Empty));
+  QVERIFY(writeFile(top + "/Collar/collar.glb", "glTF"));
+  QVERIFY(writeFile(top + "/Lid/lid.lsl", Empty));
+  QVERIFY(writeFile(top + "/Lid/Lid.OBJ", "v 0 0 0"));
+  QVERIFY(writeFile(top + "/Door/door.lsl", Empty));
+  const QJsonObject folder = runFolder(top);
+  QVERIFY(folder.value("ok").toBool());
+  const QJsonArray prims = folder.value("linkset").toObject().value("prims").toArray();
+  QCOMPARE(prims.size(), 4);   // the empty root, Collar, Door, Lid
+  QCOMPARE(prims[1].toObject().value("mesh").toString(), QStringLiteral("Collar/collar.glb"));
+  QVERIFY(!prims[2].toObject().contains("mesh"));
+  QCOMPARE(prims[3].toObject().value("mesh").toString(), QStringLiteral("Lid/Lid.OBJ"));
+
+  const QList<LabExample::Prop> props = LabPrimProps::propsFor(folder, {});
+  QCOMPARE(props.size(), 3);
+  // the collar keeps the neck place of its name, with the mesh at its own size
+  compareProp(props[0], prop("Collar", "mesh", "neck", {0, 1.5f, 0}, {0, 0, 0}, {90, 0, 0}));
+  QCOMPARE(QFileInfo(props[0].meshFile).canonicalFilePath(), QFileInfo(top + "/Collar/collar.glb").canonicalFilePath());
+  QVERIFY(props[1].meshFile.isEmpty());
+  QCOMPARE(props[1].shape, QStringLiteral("box"));
+  // a name that says nothing: beside the figure, in the row of plain prims
+  compareProp(props[2], prop("Lid", "mesh", "", {26, 45, 0}, {0, 0, 0}, {0, 0, 0}));
+  QVERIFY(QFileInfo(props[2].meshFile).isAbsolute());
+}
+
+// a mesh file in the top folder belongs to the root prim, which is then shown even without scripts
+void TestLabPrimProps::meshFileOfRootOnly()
+{
+  QTemporaryDir dir;
+  const QString top = dir.filePath("Stool");
+  QVERIFY(writeFile(top + "/stool.gltf", "{}"));
+  QVERIFY(writeFile(top + "/Leg/leg.lsl", Empty));
+  const QJsonObject folder = runFolder(top);
+  const QList<LabPrimProps::Prim> prims = LabPrimProps::primsOf(folder);
+  QCOMPARE(prims.size(), 2);
+  QCOMPARE(prims[0].name, QStringLiteral("Stool"));
+  QCOMPARE(QFileInfo(prims[0].mesh).fileName(), QStringLiteral("stool.gltf"));
+  QVERIFY(prims[1].mesh.isEmpty());
+}
+
+// only the first mesh file (by name) of a prim is shown; the second one is named in the notes
+void TestLabPrimProps::secondMeshIsNoted()
+{
+  QTemporaryDir dir;
+  const QString top = dir.filePath("Set");
+  QVERIFY(writeFile(top + "/Lid/lid.lsl", Empty));
+  QVERIFY(writeFile(top + "/Lid/a.obj", "v 0 0 0"));
+  QVERIFY(writeFile(top + "/Lid/b.glb", "glTF"));
+  const QJsonObject folder = runFolder(top);
+  const QJsonObject linkset = folder.value("linkset").toObject();
+  QCOMPARE(linkset.value("prims").toArray()[1].toObject().value("mesh").toString(), QStringLiteral("Lid/a.obj"));
+  bool noted = false;
+  for (const QJsonValue& n : linkset.value("notes").toArray())
+    noted = noted || n.toObject().value("message").toString().contains(QStringLiteral("second mesh file"));
+  QVERIFY(noted);
 }
 
 QTEST_GUILESS_MAIN(TestLabPrimProps)
