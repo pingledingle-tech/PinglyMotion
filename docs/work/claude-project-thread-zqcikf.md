@@ -4,6 +4,10 @@ Pull request: #672
 Files:
 - docs/SECURITY_PRIVACY.md
 - SECURITY.md
+- src/updatechecker.*
+- src/updateinstaller.*
+- tests/updatecheck/**
+- tests/updateinstall/**
 
 ## What
 

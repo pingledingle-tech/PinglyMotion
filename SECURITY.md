@@ -84,8 +84,8 @@ is in [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md).
 [docs/SECURITY_PRIVACY.md](docs/SECURITY_PRIVACY.md) says in plain words what the program sends
 over the internet, what a connected AI can see and do, and how it is protected.
 Each claim is marked tested (with the test's name), tested by a source check
-(a test that reads the code, with its name) or not tested, and the page lists the
-honest limits.
+(a test that reads the code without starting the program, with its name) or not
+tested, and the page lists the honest limits.
 
 ## Known issues
 

@@ -3,7 +3,7 @@
  *
  * src/updatechecker.* asks a very small web server on 127.0.0.1 instead of GitHub (the test
  * constructor), so nothing goes to the internet. Checked: the request (address, User-Agent,
- * Accept, nothing else of the user's), an answer over 1 MB is ignored, a failed check is tried
+ * Accept, not the computer's language, nothing else of the user's), an answer over 1 MB is ignored, a failed check is tried
  * again at the next start, What's new comes before the check on the first start of a version,
  * no check when the switch is off, and the two update switches are on by default.
  * The settings are written to a temporary folder.
@@ -215,12 +215,14 @@ void UpdateCheckTest::requestSendsOnlyNameVersionAndJson()
   QVERIFY(!headers.contains("authorization"));
   QVERIFY(!headers.contains("referer"));
   QVERIFY(!headers.contains("x-github-api-version"));
+  // not the language of the computer: "*" (any language), the same for everyone
+  QCOMPARE(headers.value("accept-language"), QByteArray("*"));
   // the only other headers are the ones Qt adds to every request: the host, how the answer
-  // may be compressed, the language of the computer (Qt's default) and the connection
+  // may be compressed and the connection
   const QList<QByteArray> allowed = {"host", "user-agent", "accept", "accept-encoding", "accept-language", "connection"};
   for (auto it = headers.cbegin(); it != headers.cend(); ++it)
     QVERIFY2(allowed.contains(it.key()), it.key().constData());
-  qInfo("Headers sent: %s; Accept-Language: %s", headers.keys().join(", ").constData(), headers.value("accept-language").constData());
+  qInfo("Headers sent: %s", headers.keys().join(", ").constData());
 
   // a good answer counts as a successful check
   QVERIFY(UpdaterSettings::lastSuccessfulCheck() != "Never");

@@ -78,6 +78,8 @@ void UpdateInstaller::fetch(const QString& url, Step step)
   QNetworkRequest request{QUrl(url)};
   request.setHeader(QNetworkRequest::UserAgentHeader,
                     QString("PinglyMotion/%1").arg(Constants::versionNumberString()));
+  // Qt would otherwise add the language of the computer; "*" (any language) is the same for everyone
+  request.setRawHeader("Accept-Language", "*");
   // GitHub's release files redirect to its download host; only https to https is followed
   request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
   m_reply = m_network.get(request);
