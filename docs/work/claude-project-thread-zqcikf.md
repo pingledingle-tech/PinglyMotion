@@ -1,6 +1,6 @@
 Branch: claude/project-thread-zqcikf
 Status: active
-Pull request: pending
+Pull request: #672
 Files:
 - docs/SECURITY_PRIVACY.md
 - SECURITY.md
