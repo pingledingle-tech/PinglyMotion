@@ -55,6 +55,11 @@ namespace MenuSpec
   // WP-12: foot lock on the open animation (src/footlockopen.h); greyed with openFirst or
   // setKeyStopPlaying from the state of the window
   inline constexpr Item editKeepFeetStill = {"editKeepFeetStillAction", QT_TRANSLATE_NOOP("MenuSpec", "Keep the feet still"), "", ""};
+  // WP-13: the pose the user made in Aurora's Poser comes back onto this frame (src/aurorapose.h);
+  // greyed with openFirst, setKeyStopPlaying, setKeyLocked or the two Aurora reasons below
+  inline constexpr Item editPoseFromAurora = {"editPoseFromAuroraAction", QT_TRANSLATE_NOOP("MenuSpec", "Take the pose from Aurora"), "", ""};
+  inline constexpr const char* auroraLinkOff = QT_TRANSLATE_NOOP("MenuSpec", "Turn on the live link to Aurora first.");
+  inline constexpr const char* auroraNoPoseRead = QT_TRANSLATE_NOOP("MenuSpec", "This Aurora build cannot send poses back.");
 
   // why a control cannot be used right now (design charter P6), not tied to one item
   inline constexpr const char* openFirst = QT_TRANSLATE_NOOP("MenuSpec", "Open an animation first.");
@@ -104,7 +109,7 @@ namespace MenuSpec
 
   inline constexpr const Item* all[] = {
     &fileNew, &fileExport, &fileClose,
-    &editUndo, &editRedo, &editSetKey, &editPasteMirrored, &editKeepFeetStill,
+    &editUndo, &editRedo, &editSetKey, &editPasteMirrored, &editKeepFeetStill, &editPoseFromAurora,
     &viewFront, &viewSide, &viewTop, &viewHome,
     &viewScriptLab, &viewLibrary, &viewHidePanels, &viewResetLayout, &viewNextArea,
     &viewLightTheme, &viewExpertMode, &viewTextSize, &viewTextSmaller, &viewTextReset, &viewSetup,

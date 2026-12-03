@@ -101,6 +101,7 @@ SET (PINGLYMOTION_SHARED_SRC
               motionimport.cpp
               footlock.cpp
               footlockopen.cpp
+              aurorapose.cpp
               motiondescribe.cpp
               motionscript.cpp
               bodydescribe.cpp
@@ -181,6 +182,7 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               pinglymotionwindowplayback.cpp
               pinglymotionwindowundo.cpp
               pinglymotionwindowfootlock.cpp
+              pinglymotionwindowaurora.cpp
               scriptlabcontroller.cpp
               scriptlabcontrollerview.cpp
               emptystate.cpp

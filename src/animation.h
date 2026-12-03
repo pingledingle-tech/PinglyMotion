@@ -100,6 +100,8 @@ class Animation : public QObject
     SaveResult saveBVH(const QString& bvhFile);
     // the pose of one frame as a small BVH, for the Aurora link
     QString poseBvhText(int frame);
+    // the whole animation as BVH text, as File > Export writes it (the Aurora link's "anim")
+    QString animationBvhText();
     // the same pose as quaternions per joint, for Aurora's "pose" message
     QJsonObject poseQuaternions(int frame);
     int getNumberOfFrames();

@@ -137,6 +137,8 @@ ADD_SUBDIRECTORY (retargetxra)
 ADD_SUBDIRECTORY (motioncleanup)
 ADD_SUBDIRECTORY (motionscript)
 ADD_SUBDIRECTORY (footlock)
+# WP-13: a pose taken back from Aurora (src/aurorapose.*)
+ADD_SUBDIRECTORY (aurorapose)
 # WP-02 task F1: a BVH from an outside text-to-motion tool, retargeted and cleaned up in one call (src/motionimport.*)
 ADD_SUBDIRECTORY (motionimport)
 

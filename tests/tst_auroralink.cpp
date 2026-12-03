@@ -81,6 +81,12 @@ class AuroraLinkTest : public QObject
     void helloWithoutMutualAuthIsRefused();
     void standInWithoutKeyGetsNoPose();
     void wrongProofIsRefused();
+    // WP-13: the pose back from Aurora's Poser, and the whole animation played in Aurora
+    void linkReadsThePoseBack();
+    void poseReadErrorsAreShown();
+    void linkPlaysTheWholeAnimationInAurora();
+    void animationNeedsAuroraThatCanPlayIt();
+    void animationMessagesAreExact();
 
   private:
     // the stand-in LiveMesh: takes the client, checks the greeting "AURPOS1\n",
@@ -814,6 +820,152 @@ void AuroraLinkTest::wrongProofIsRefused()
   reply(QJsonObject{{"ok", true}, {"server_proof", QString::fromLatin1(bad[2])}});
   QTRY_COMPARE(errors.count(), 2);
   QVERIFY(!link.connected());
+}
+
+// what the fork lists since WP-13 (aurora-viewer blender_live/transport.rs, branch feat/livemesh-pose-read-anim)
+static const QJsonArray WP13_FEATURES = {"auth", "auth-mutual", "pose-bvh", "pose", "pose-read", "anim"};
+
+void AuroraLinkTest::linkReadsThePoseBack()
+{
+  AuroraLink link;
+  link.setQuaternionSource([this]() { return m_animation->poseQuaternions(m_animation->getFrame()); });
+  QSignalSpy poses(&link, &AuroraLink::poseReceived);
+  QVERIFY(!link.canReadPose());
+  link.requestPose();  // not connected: nothing happens
+  link.setEnabled(true, m_server->serverPort());
+  QVERIFY(accept(3000, WP13_FEATURES));
+  QCOMPARE(answerAuth()["type"].toString(), QString("auth"));
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose"));
+  reply(QJsonObject{{"ok", true}});
+  QVERIFY(link.canReadPose());
+  QVERIFY(link.canPlayAnimations());
+  link.requestPose();
+  const QJsonObject ask = nextRealMessage();
+  QCOMPARE(ask, (QJsonObject{{"type", "pose-get"}}));
+  reply(QJsonObject{{"ok", true}, {"bvh", "HIERARCHY\nROOT hip"}});
+  QTRY_COMPARE(poses.count(), 1);
+  QCOMPARE(poses.first().first().toByteArray(), QByteArray("HIERARCHY\nROOT hip"));
+}
+
+void AuroraLinkTest::poseReadErrorsAreShown()
+{
+  AuroraLink link;
+  link.setQuaternionSource([this]() { return m_animation->poseQuaternions(m_animation->getFrame()); });
+  QSignalSpy poses(&link, &AuroraLink::poseReceived);
+  QSignalSpy errors(&link, &AuroraLink::errorReceived);
+  link.setEnabled(true, m_server->serverPort());
+  QVERIFY(accept(3000, WP13_FEATURES));
+  answerAuth();
+  nextRealMessage();
+  reply(QJsonObject{{"ok", true}});
+  link.requestPose();
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose-get"));
+  reply(QJsonObject{{"ok", false}, {"error", "Open the Poser on your own avatar in Aurora first."}});
+  QTRY_COMPARE(errors.count(), 1);
+  QCOMPARE(errors.first().first().toString(), QString("Open the Poser on your own avatar in Aurora first."));
+  // an answer without a pose is an error too, never an empty pose
+  link.requestPose();
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose-get"));
+  reply(QJsonObject{{"ok", true}});
+  QTRY_COMPARE(errors.count(), 2);
+  QCOMPARE(poses.count(), 0);
+}
+
+void AuroraLinkTest::linkPlaysTheWholeAnimationInAurora()
+{
+  AuroraLink link;
+  link.setInterval(10);
+  link.setQuaternionSource([this]() { return m_animation->poseQuaternions(m_animation->getFrame()); });
+  link.setAnimationSource([this]()
+  {
+    AuroraLink::WholeAnimation whole;
+    whole.bvh = m_animation->animationBvhText();
+    whole.loop = true;
+    whole.loopIn = 0.0;
+    whole.loopOut = 0.25;
+    return whole;
+  });
+  link.setEnabled(true, m_server->serverPort());
+  QVERIFY(accept(3000, WP13_FEATURES));
+  answerAuth();
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose"));
+  reply(QJsonObject{{"ok", true}});
+
+  link.setPlayback(true, 0.5);
+  QVERIFY(link.playingInAurora());
+  const QJsonObject anim = nextRealMessage();
+  QCOMPARE(anim["type"].toString(), QString("anim"));
+  QVERIFY(anim["bvh"].toString().startsWith("HIERARCHY"));
+  QVERIFY(anim["bvh"].toString().contains("MOTION"));
+  QCOMPARE(anim["bvh"].toString(), m_animation->animationBvhText());
+  QCOMPARE(anim["loop"].toBool(), true);
+  QCOMPARE(anim["loop_out"].toDouble(), 0.25);
+  reply(QJsonObject{{"ok", true}});
+  const QJsonObject play = nextRealMessage();
+  QCOMPARE(play, (QJsonObject{{"type", "anim-play"}, {"time", 0.5}, {"playing", true}}));
+  reply(QJsonObject{{"ok", true}});
+
+  // while Aurora plays it, the editor's frames do not go as single poses
+  m_animation->setFrame(3);
+  const QJsonObject quiet = nextMessage(400);
+  QVERIFY2(quiet.isEmpty() || quiet.contains("heartbeat"), qPrintable(QJsonDocument(quiet).toJson()));
+  if (!quiet.isEmpty()) reply(QJsonObject{{"ok", true}});
+
+  // a second Start (from another place) moves Aurora's clock, the animation is not sent again
+  link.setPlayback(true, 1.0);
+  const QJsonObject again = nextRealMessage();
+  QCOMPARE(again["type"].toString(), QString("anim-play"));
+  QCOMPARE(again["time"].toDouble(), 1.0);
+  reply(QJsonObject{{"ok", true}});
+
+  // Stop: Aurora stops it and the pose of the frame goes again
+  link.setPlayback(false, 0.0);
+  QVERIFY(!link.playingInAurora());
+  QCOMPARE(nextRealMessage(), (QJsonObject{{"type", "anim-stop"}}));
+  reply(QJsonObject{{"ok", true}});
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose"));
+  // a second Stop sends nothing
+  reply(QJsonObject{{"ok", true}});
+  link.setPlayback(false, 0.0);
+  const QJsonObject none = nextMessage(300);
+  QVERIFY(none.isEmpty() || none.contains("heartbeat"));
+}
+
+void AuroraLinkTest::animationNeedsAuroraThatCanPlayIt()
+{
+  AuroraLink link;
+  link.setInterval(10);
+  link.setQuaternionSource([this]() { return m_animation->poseQuaternions(m_animation->getFrame()); });
+  int asked = 0;
+  link.setAnimationSource([&asked]() { asked++; return AuroraLink::WholeAnimation{QString("HIERARCHY"), false, 0.0, 0.0}; });
+  link.setEnabled(true, m_server->serverPort());
+  // an Aurora that only shows poses: Start keeps sending single poses
+  QVERIFY(accept(3000, QJsonArray{"auth", "auth-mutual", "pose-bvh", "pose"}));
+  answerAuth();
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose"));
+  reply(QJsonObject{{"ok", true}});
+  QVERIFY(!link.canPlayAnimations());
+  QVERIFY(!link.canReadPose());
+  link.setPlayback(true, 0.0);
+  QVERIFY(!link.playingInAurora());
+  QCOMPARE(asked, 0);
+  m_animation->setFrame(4);
+  m_animation->setRotation(findNode(m_animation, "lForeArm"), 10, 20, 30);
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose"));
+  link.requestPose();
+  reply(QJsonObject{{"ok", true}});
+  const QJsonObject next = nextMessage(300);
+  QVERIFY(next.isEmpty() || next.contains("heartbeat"));
+}
+
+void AuroraLinkTest::animationMessagesAreExact()
+{
+  QCOMPARE(AuroraLink::animMessage(AuroraLink::WholeAnimation{QString("B"), false, 1.0, 2.0}),
+           QByteArray(R"({"bvh":"B","loop":false,"type":"anim"})"));
+  QCOMPARE(AuroraLink::animMessage(AuroraLink::WholeAnimation{QString("B"), true, -1.0, 2.5}),
+           QByteArray(R"({"bvh":"B","loop":true,"loop_in":0,"loop_out":2.5,"type":"anim"})"));
+  QCOMPARE(AuroraLink::animPlayMessage(-3.0, false), QByteArray(R"({"playing":false,"time":0,"type":"anim-play"})"));
+  QCOMPARE(AuroraLink::animPlayMessage(1.5, true), QByteArray(R"({"playing":true,"time":1.5,"type":"anim-play"})"));
 }
 
 QTEST_MAIN(AuroraLinkTest)

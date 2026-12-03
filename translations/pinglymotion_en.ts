@@ -545,6 +545,28 @@ Green: live, the pose shows on your avatar</source>
         <source>The program on the LiveMesh port did not prove that it is Aurora. The link was closed.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Aurora sent no pose back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AuroraPose</name>
+    <message>
+        <source>Aurora sent a pose PinglyMotion cannot read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The pose from Aurora is the same as this frame. Nothing changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>The pose from Aurora is on this frame: %n joint(s) changed. Undo takes it back.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>AvatarSkin</name>
@@ -4539,6 +4561,18 @@ Pick the ones you want.</source>
         <source>Keep the feet still</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Take the pose from Aurora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn on the live link to Aurora first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This Aurora build cannot send poses back.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PMMesh</name>
@@ -5463,6 +5497,10 @@ Pick a smaller file, then try again.</source>
     </message>
     <message>
         <source>A mesh file cannot be read, so its prop shows a box: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Asking Aurora for the pose...</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

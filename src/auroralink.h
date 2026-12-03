@@ -27,6 +27,13 @@
  *                avatar axes; otherwise
  *   PinglyMotion -> {"type":"pose-bvh","bvh":"HIERARCHY ..."}
  *   PinglyMotion -> length 0 = heartbeat (Aurora closes an idle link after 10 s)
+ *   WP-13, when Aurora lists them (our own fork, docs/AURORA_LINK.md):
+ *   "pose-read": PinglyMotion -> {"type":"pose-get"}
+ *                Aurora    -> {"ok":true,"bvh":"..."}: the pose the user made in
+ *                Aurora's Poser, as the Poser's BVH export writes it
+ *   "anim":      PinglyMotion -> {"type":"anim","bvh":"...","loop":b,"loop_in":s,"loop_out":s}
+ *                the whole animation, played on the avatar by Aurora's own clock;
+ *                then {"type":"anim-play","time":s,"playing":b} and {"type":"anim-stop"}
  *
  * Licensed under the GNU General Public License version 2 or later.
  */
@@ -58,6 +65,36 @@ class AuroraLink : public QObject
     // gives the pose as quaternions ({"rotations":...,"positions":...}); used
     // instead of the BVH when Aurora supports the "pose" message
     void setQuaternionSource(std::function<QJsonObject()> source);
+
+    // the whole animation for Aurora's "anim" (WP-13): BVH text as File >
+    // Export writes it, and the loop in seconds from the first played frame
+    struct WholeAnimation
+    {
+      QString bvh;
+      bool loop=false;
+      double loopIn=0.0;
+      double loopOut=0.0;
+    };
+    void setAnimationSource(std::function<WholeAnimation()> source);
+
+    // what this Aurora can do beyond showing poses (its hello lists them)
+    bool canReadPose() const;
+    bool canPlayAnimations() const;
+
+    // asks Aurora for the pose the user made in its Poser; poseReceived()
+    // or errorReceived() answers. Nothing happens when not connected.
+    void requestPose();
+
+    // PinglyMotion's timeline (WP-13): playing from this many seconds after
+    // the first played frame, or stopped. With "anim", Aurora then plays the
+    // whole animation itself and no single poses are sent until it stops.
+    void setPlayback(bool playing,double seconds);
+    // true while Aurora plays the whole animation
+    bool playingInAurora() const;
+
+    // the messages of the "anim" feature, as sent (for the tests)
+    static QByteArray animMessage(const WholeAnimation& animation);
+    static QByteArray animPlayMessage(double seconds,bool playing);
 
     // on: keeps trying to connect until Aurora answers, and reconnects when it goes away;
     // port is the one to try first (Aurora's preview may use another one, found by its token file)
@@ -98,6 +135,8 @@ class AuroraLink : public QObject
     void connectedChanged(bool connected);
     // something is wrong (shown in the status bar); repeated while it lasts
     void errorReceived(const QString& message);
+    // Aurora's answer to requestPose(): the pose as BVH text
+    void poseReceived(const QByteArray& bvh);
 
   private slots:
     void tick();
@@ -113,6 +152,9 @@ class AuroraLink : public QObject
     void handleLine(const QByteArray& line);
     void fail(const QString& message);
     void setReady(bool ready);
+
+    // what the message waiting for Aurora's answer was
+    enum class Sent { Other, PoseGet };
 
     QTcpSocket* m_socket;
     QTimer m_tick;
@@ -136,6 +178,15 @@ class AuroraLink : public QObject
     qint64 m_lastMessage;
     QString m_lastSent;
     QByteArray m_buffer;
+    // WP-13: Aurora's hello listed "pose-read" / "anim"
+    bool m_canReadPose=false;
+    bool m_canPlayAnim=false;
+    std::function<WholeAnimation()> m_animSource;
+    // messages that go before the next pose, oldest first
+    QList<QPair<QByteArray,Sent>> m_outbox;
+    Sent m_sent=Sent::Other;
+    // the whole animation is loaded and playing in Aurora
+    bool m_animActive=false;
 };
 
 #endif

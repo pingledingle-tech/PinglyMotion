@@ -64,3 +64,8 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 - [ ] **Feet that stay put on import:** File > Import BVH from another skeleton, pick a walk or a dance from video, tick **Keep the feet on the floor** and open it. Play it: does a foot that stands on the floor stay put, and do the knees still look natural?
 - [ ] **Keep the feet still on a library clip:** Open a walk from the Library, choose **Edit > Keep the feet still** and play it. Do the feet slide less? Press Ctrl+Z: is the clip back as it was?
+
+## WP-13 (pose back from Aurora and whole animations in Aurora, optional, needs our Aurora fork build)
+
+- [ ] **Whole animation in Aurora:** Build the fork's branch `feat/livemesh-pose-read-anim`, turn on LiveMesh preview in Aurora and the Aurora link in PinglyMotion. Open a library clip and press Start. Does your avatar play the whole animation smoothly at the same speed as PinglyMotion, and does Stop leave it on the frame you stopped on?
+- [ ] **Pose back from Aurora:** On a stopped frame, let the pose show on your avatar, open Aurora's Poser and move one hand away from your outfit. In PinglyMotion choose **Edit > Take the pose from Aurora**. Does the hand come back the way you set it in Aurora, and does Undo take it back?
