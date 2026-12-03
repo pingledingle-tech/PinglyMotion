@@ -27,6 +27,7 @@ class LabWeightTest : public QObject
   private slots:
     void countsMessagesAndMemory();
     void summaryAndKb();
+    void peakMemoryAndWarning();
     void resultLinesRoundTrip();
     void compareSaysWhatChanged();
     void replayKeepsWeightAndComparesIt();
@@ -87,6 +88,8 @@ static QStringList rows(const LabWeight::Weight& w)
   return out;
 }
 
+static const double PEAK_USER = 525;   // the estimated code, 16 bytes of values and the link message that arrived
+
 void LabWeightTest::countsMessagesAndMemory()
 {
   QTemporaryDir dir;
@@ -107,10 +110,49 @@ void LabWeightTest::countsMessagesAndMemory()
   const QJsonObject json = LabWeight::toJson(w);
   QCOMPARE(json.value("reserved").toDouble(), double(3 * 65536 + 16384));
   QCOMPARE(json.value("rows").toArray().at(3).toObject(),
-           QJsonObject({{"name", "user"}, {"prim", "User"}, {"limit", 16384}, {"used", 16}, {"sent", 0}, {"received", 3},
-                        {"unused", 0}, {"ignored", 0}, {"stopped", false}}));
+           QJsonObject({{"name", "user"}, {"prim", "User"}, {"limit", 16384}, {"used", 16}, {"peak", PEAK_USER}, {"peak_percent", 3},
+                        {"near_limit", false}, {"sent", 0}, {"received", 3}, {"unused", 0}, {"ignored", 0}, {"stopped", false}}));
   // a run that did not happen measures nothing
   QVERIFY(!LabWeight::measure(LabFolder::open(dir.filePath("Setup")), QJsonArray()).valid);
+}
+
+void LabWeightTest::peakMemoryAndWarning()
+{
+  // heavy builds a list of 3500 numbers and empties it again (16 bytes an entry): little is left at the end, but the peak is
+  // 56032 bytes of values plus the estimated code, 86 percent of 64 KB; light never gets near
+  QTemporaryDir dir;
+  const QString top = dir.filePath("Peak");
+  writeFile(top + "/Root/heavy.lsl", "list big;\n"
+                                     "default { state_entry() {\n"
+                                     "  integer i;\n"
+                                     "  for (i = 0; i < 3500; ++i) big += [i];\n"
+                                     "  big = [];\n"
+                                     "} }\n");
+  writeFile(top + "/Root/light.lsl", "integer n;\ndefault { state_entry() { n = 1; } }\n");
+  const LabWeight::Weight w = run(top);
+  QVERIFY(w.valid);
+  QCOMPARE(w.count(), 2);
+  const LabWeight::Script& heavy = w.scripts.at(0);
+  const LabWeight::Script& light = w.scripts.at(1);
+  QCOMPARE(heavy.name, QString("heavy"));
+  QVERIFY2(heavy.used < 100, "the list was emptied, so little is left at the end");
+  QCOMPARE(heavy.peak, heavy.code + 56032);
+  QCOMPARE(heavy.peakPercent(), 86);
+  QVERIFY(heavy.nearLimit());
+  QVERIFY(light.peak > 0 && light.peak < 1024);
+  QVERIFY(!light.nearLimit());
+  QCOMPARE(w.nearLimit(), QStringList({"heavy"}));
+  const QStringList lines = LabWeight::summary(w);
+  QCOMPARE(lines.size(), 3);
+  QCOMPARE(lines.at(2), QString("Memory warning: at its highest, 1 script came close to the limit: heavy (86 percent of 64 KB). "
+                                "A little more in Second Life can stop a script with a Stack-Heap Collision. The code size is a rough estimate, about 30 percent off."));
+  const QJsonObject row = LabWeight::toJson(w).value("rows").toArray().at(0).toObject();
+  QCOMPARE(row.value("peak_percent").toInt(), 86);
+  QCOMPARE(row.value("near_limit").toBool(), true);
+  // no warning line for a setup that stays low
+  QTemporaryDir other;
+  QCOMPARE(LabWeight::summary(run(makeSetup(other))).size(), 3);
+  QVERIFY(LabWeight::summary(run(makeSetup(other))).last().startsWith("Messages:"));
 }
 
 void LabWeightTest::summaryAndKb()

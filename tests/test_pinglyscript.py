@@ -23,8 +23,8 @@ def run(*args, stdin=None, cwd=HERE):
 
 
 def findings(out):
-    """the lines that are not the run's log (LOG, END, RLV held, the simulation note)"""
-    return [l for l in out.splitlines() if not l.startswith(("LOG ", "END ", "RLV held: ")) and l != SIMULATION]
+    """the lines that are not the run's log (LOG, END, MEMORY, RLV held, the simulation note)"""
+    return [l for l in out.splitlines() if not l.startswith(("LOG ", "END ", "MEMORY ", "RLV held: ")) and l != SIMULATION]
 
 
 def expect(name, args, code, lines, stdin=None, cwd=HERE):
@@ -113,8 +113,30 @@ expect("run with failing expectations", ["run", "hud.lsl", "--test", "hud_fail.j
     "hud_fail.json: error expect-failed: expect 3 {\"state\":\"free\"}: the state is \"default\", not \"free\".",
     "hud_fail.json: error expect-failed: expect 4 {\"said\":\"Goodbye\"}: no chat line containing \"Goodbye\".",
     "hud_fail.json: error test-file: expect 5 {\"colour\":\"red\"}: unknown key \"colour\". Keys: said, not_said, exact, log, no_log, "
-    "state, stopped, timer, listens, restriction, no_restriction, linkset_data, object, dialog_buttons, no_errors, note.",
+    "state, stopped, timer, listens, restriction, no_restriction, linkset_data, object, dialog_buttons, no_errors, max_memory, no_memory_warning, note.",
     "RESULT run: FAIL (2 of 5 expectations met, 3 errors) [simulated]",
+])
+# the memory report: the most memory a script used at any time (estimated code plus values), a warning near the limit
+out = expect("run memory report", ["run", "memory.lsl", "--test", "memory.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"done\"}",
+    "EXPECT ok expect 2 {\"max_memory\":60000}",
+    "EXPECT ok expect 3 {\"no_errors\":true}",
+    "memory.lsl: warning memory-near-limit: Script: about 56419 of 65536 bytes (86 percent) at its highest: close to the limit, so a little more "
+    "in Second Life (the code size is a rough estimate, about 30 percent off) can stop it with a Stack-Heap Collision.",
+    "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
+])
+line = "MEMORY Script peak=56419 limit=65536 percent=86 code=387 values=56032 (an estimate, about 30 percent off)"
+if line not in out.splitlines():
+    problems.append("run memory report: no line %r in:\n%s" % (line, out))
+expect("run memory expectations that fail", ["run", "memory.lsl", "--test", "memory_fail.json"], 1, [
+    "memory.lsl: warning memory-near-limit: Script: about 56419 of 65536 bytes (86 percent) at its highest: close to the limit, so a little more "
+    "in Second Life (the code size is a rough estimate, about 30 percent off) can stop it with a Stack-Heap Collision.",
+    "memory_fail.json: error expect-failed: expect 1 {\"max_memory\":50000}: Script reached about 56419 bytes of memory, more than 50000.",
+    "memory_fail.json: error expect-failed: expect 2 {\"no_memory_warning\":true}: Script came close to its memory limit (about 56419 of 65536 bytes "
+    "(86 percent) at its highest: close to the limit, so a little more in Second Life (the code size is a rough estimate, about 30 percent off) "
+    "can stop it with a Stack-Heap Collision).",
+    "memory_fail.json: error test-file: expect 3 {\"max_memory\":0}: \"max_memory\" must be a whole number of bytes, for example 52000.",
+    "RESULT run: FAIL (0 of 3 expectations met, 3 errors) [simulated]",
 ])
 expect("run two objects from files", ["run", "--test", "pair.json"], 0, [
     "EXPECT ok expect 1 {\"log\":{\"object\":\"cuffs\",\"text\":\"locked\",\"type\":\"owner_say\"}}",

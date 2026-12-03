@@ -84,7 +84,7 @@ bad.lsl:7:9: error compile: There is no function named llFoo.
 RESULT check: FAIL (2 errors, 0 warnings in 1 file) [syntax-checked]
 ```
 
-The form is `<file>:<line>:<column>: <error|warning> <code>: <message>`. A finding about the whole file has no line and column (`missing.lsl: error file: ...`). `run` also prints the simulation note first, one `LOG t=<seconds> <type> key=value ...` line per log entry, an `END` line (time, stopped, state, timer, open listens), `RLV held:` with the restrictions held at the end, and `EXPECT ok expect <n> {...}` for each met expectation.
+The form is `<file>:<line>:<column>: <error|warning> <code>: <message>`. A finding about the whole file has no line and column (`missing.lsl: error file: ...`). `run` also prints the simulation note first, one `LOG t=<seconds> <type> key=value ...` line per log entry, an `END` line (time, stopped, state, timer, open listens), one `MEMORY` line per script (`peak=` the estimated code plus the most the values used at any time, `limit=`, `percent=`, `code=`, `values=`: the sandbox's memory report, the same numbers Script Lab shows), `RLV held:` with the restrictions held at the end, and `EXPECT ok expect <n> {...}` for each met expectation.
 
 Codes:
 
@@ -97,6 +97,7 @@ Codes:
 | `rlv-option` | An option value that does not fit (RLVa mode only), for example a word where a key belongs. Warning. |
 | `runtime-error`, `runtime-limit` | The script stopped while running: a run-time error, or a limit (memory, list length, time). Error. |
 | `runtime-unsupported` | The script reached a function the sandbox does not run yet. Warning: a gap of the sandbox, not of the script. |
+| `memory-near-limit` | A script's peak memory (estimated code plus the most its values used at any time) reached 80 percent of its limit (64 KB, or what `llSetMemoryLimit` set). Warning, because the code size is a rough estimate (about 30 percent off): test the script in Second Life too. |
 | `expect-failed` | An expectation of the test file or scenario was not met. Error. |
 | `test-file`, `scenario-file` | The test file or scenario itself is wrong (bad JSON, unknown key). Error. |
 | `scenario-empty`, `scenario-not-run`, `step-skipped` | A scenario without `expect` lines, a scenario whose object did not run, a step that could not be done. |
@@ -140,6 +141,8 @@ A test file is one JSON object. It takes every option of the control command `ls
 | `linkset_data` | The object's linkset data has these keys and values. `object` names the object (default the first). |
 | `dialog_buttons` | The buttons of the last `llDialog`, in order. |
 | `no_errors` | `true`: no script stopped with a run-time error or a limit. |
+| `max_memory` | A whole number of bytes: no script's peak memory (the `MEMORY` line's `peak`, estimated code plus the most its values used at any time) is higher. For example `{"max_memory": 52000}` keeps a growing script under about 51 KB. |
+| `no_memory_warning` | `true`: no script came within 20 percent of its memory limit (no `memory-near-limit` warning). |
 
 Example (`tests/pinglyscript/hud.json`):
 

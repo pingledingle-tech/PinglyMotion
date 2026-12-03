@@ -102,14 +102,15 @@ LabImproveView::LabImproveView(QWidget* parent)
   m_table = new QTreeWidget(this);
   m_table->setObjectName("scriptLabImproveTable");
   m_table->setAccessibleName(tr("Memory and messages per script"));
-  m_table->setColumnCount(7);
-  m_table->setHeaderLabels({tr("Script"), tr("Kept"), tr("Values"), tr("Sent"), tr("Got"), tr("Not used"), tr("Estimate")});
+  m_table->setColumnCount(8);
+  m_table->setHeaderLabels({tr("Script"), tr("Kept"), tr("Values"), tr("Sent"), tr("Got"), tr("Not used"), tr("Estimate"), tr("Peak")});
   m_table->headerItem()->setToolTip(1, tr("The memory Second Life keeps for the script: 64 KB, or the limit it set with llSetMemoryLimit"));
   m_table->headerItem()->setToolTip(2, tr("The memory of the script's values at the end, a rough count. Code is not counted."));
   m_table->headerItem()->setToolTip(3, tr("Link messages and chat the script sent"));
   m_table->headerItem()->setToolTip(4, tr("Link messages and chat the script got and handled"));
   m_table->headerItem()->setToolTip(5, tr("Messages the script got and did nothing with"));
   m_table->headerItem()->setToolTip(6, tr("A rough estimate of the memory the script needs in Second Life: its code (9 bytes for each token of the source) plus its values at the end. Compare it with Kept; it can be about 30 percent off."));
+  m_table->headerItem()->setToolTip(7, tr("The most memory the script needed at any time of the run: its code estimate plus the most its values used. A script near its limit is marked and named in the warning above."));
   m_table->setRootIsDecorated(false);
   m_table->setUniformRowHeights(true);
   m_table->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -227,11 +228,13 @@ void LabImproveView::refresh()
   {
     QTreeWidgetItem* item = new QTreeWidgetItem(m_table, {s.name, LabWeight::kb(s.limit), LabWeight::kb(s.used), QString::number(s.sent),
                                                           QString::number(s.received), QString::number(s.unused),
-                                                          s.estimate() < 0 ? tr("?") : LabWeight::kb(s.estimate())});
-    for (int col = 1; col < 7; ++col) item->setTextAlignment(col, Qt::AlignRight | Qt::AlignVCenter);
+                                                          s.estimate() < 0 ? tr("?") : LabWeight::kb(s.estimate()),
+                                                          s.peak < 0 ? tr("?") : (s.nearLimit() ? tr("%1 (%2 percent, near the limit)").arg(LabWeight::kb(s.peak)).arg(s.peakPercent()) : LabWeight::kb(s.peak))});
+    for (int col = 1; col < 8; ++col) item->setTextAlignment(col, Qt::AlignRight | Qt::AlignVCenter);
     QString tip = tr("%1, in %2.").arg(s.name, s.prim);
     if (s.ignored > 0) tip += QLatin1Char(' ') + tr("%1 of its messages were not used by the script that got them.").arg(s.ignored);
     if (s.stopped) tip += QLatin1Char(' ') + tr("It stopped.");
+    if (s.nearLimit()) tip += QLatin1Char(' ') + tr("Its memory came close to the limit (%1 percent at its highest).").arg(s.peakPercent());
     item->setToolTip(0, tip);
   }
 
@@ -346,6 +349,15 @@ QStringList LabImproveView::estimateRows() const
   if (!m_table->isVisibleTo(this)) return out;
   for (int i = 0; i < m_table->topLevelItemCount(); ++i)
     out << m_table->topLevelItem(i)->text(0) + QStringLiteral(" | ") + m_table->topLevelItem(i)->text(6);
+  return out;
+}
+
+QStringList LabImproveView::peakRows() const
+{
+  QStringList out;
+  if (!m_table->isVisibleTo(this)) return out;
+  for (int i = 0; i < m_table->topLevelItemCount(); ++i)
+    out << m_table->topLevelItem(i)->text(0) + QStringLiteral(" | ") + m_table->topLevelItem(i)->text(7);
   return out;
 }
 

@@ -66,6 +66,7 @@ class LabImproveView : public QWidget
     QStringList beforeAfterLines() const;
     QStringList suggestionLines() const;
     QStringList tableRows() const;       // per script: name, kept, values, sent, got, not used
+    QStringList peakRows() const;        // per script: "name | peak" (code estimate plus the most the values used; marked near the limit)
     QStringList estimateRows() const;    // per script: "name | estimate" (code plus values, rough)
     QStringList runRows() const;
 

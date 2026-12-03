@@ -83,6 +83,7 @@ LabWeight::Weight LabWeight::measure(const LabFolder::Linkset& linkset, const QJ
     s.limit = found.contains("memory_limit") ? qBound<qint64>(0, number(found.value("memory_limit")), SCRIPT_MEMORY) : SCRIPT_MEMORY;
     s.used = qMax<qint64>(0, number(found.value("memory")));
     s.code = found.contains("memory_code") ? qMax<qint64>(0, number(found.value("memory_code"))) : -1;
+    s.peak = found.contains("memory_peak") ? qMax<qint64>(0, number(found.value("memory_peak"))) : -1;
     const QJsonObject m = found.value("messages").toObject();
     s.sent = qMax<qint64>(0, number(m.value("sent")));
     s.received = qMax<qint64>(0, number(m.value("received")));
@@ -123,6 +124,12 @@ QStringList LabWeight::summary(const Weight& weight)
                          : QObject::tr("%1 scripts set a smaller limit with llSetMemoryLimit.").arg(limited));
   out << QObject::tr("Messages: %1 sent, %2 got, %3 not used (the script that got it did nothing with it).")
            .arg(weight.sent()).arg(weight.received()).arg(weight.unused());
+  QStringList near;
+  for (const Script& s : weight.scripts)
+    if (s.nearLimit()) near << QObject::tr("%1 (%2 percent of %3)").arg(s.name).arg(s.peakPercent()).arg(kb(s.limit));
+  if (!near.isEmpty())
+    out << QObject::tr("Memory warning: at its highest, %1 came close to the limit: %2. A little more in Second Life can stop a script with a Stack-Heap Collision. The code size is a rough estimate, about 30 percent off.")
+             .arg(near.size() == 1 ? QObject::tr("1 script") : QObject::tr("%1 scripts").arg(near.size()), near.join(QStringLiteral(", ")));
   return out;
 }
 
@@ -200,11 +207,20 @@ LabWeight::Weight LabWeight::parseLines(const QString& text)
   return out;
 }
 
+QStringList LabWeight::Weight::nearLimit() const
+{
+  QStringList out;
+  for (const Script& s : scripts)
+    if (s.nearLimit()) out << s.name;
+  return out;
+}
+
 QJsonObject LabWeight::toJson(const Weight& weight)
 {
   QJsonArray rows;
   for (const Script& s : weight.scripts)
     rows.append(QJsonObject{{"name", s.name}, {"prim", s.prim}, {"limit", double(s.limit)}, {"used", double(s.used)},
+                            {"peak", double(s.peak)}, {"peak_percent", s.peakPercent()}, {"near_limit", s.nearLimit()},
                             {"sent", double(s.sent)}, {"received", double(s.received)}, {"unused", double(s.unused)},
                             {"ignored", double(s.ignored)}, {"stopped", s.stopped}});
   return QJsonObject{{"valid", weight.valid}, {"scripts", weight.count()}, {"reserved", double(weight.reserved())},

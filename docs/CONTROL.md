@@ -787,7 +787,12 @@ Life: test the final script there too.
   Second Life's limit for a Mono script; a script that calls for less (an old titler with 40000, say) can be tried with
   that number. Without it only the sandbox's own, higher cap (256 KB of values) applies. Every script in the answer's
   `objects` has `memory_code` (the estimate of its code) and `memory_estimate` (code plus values), also without the
-  option. `inputs` (at most 200) are chat or touches at given times:
+  option. The memory report (Script Lab step 20, wish 4 of the Pingle-Works testing): the answer's `memory` has one entry
+  per script (`object`, `script`, `limit`, `code`, `memory_peak`, `memory_peak_values`, `memory_percent`): `memory_peak` is
+  the estimated code plus the most the values used at any time of the run (kept over resets; a link message that arrived
+  counts on top of what was held), `memory_percent` is that against the limit. A script at 80 percent or more also has
+  `memory_warning` (plain words), and `memory_warnings` lists those entries. The same fields are on the scripts of `objects`.
+  The rough code estimate makes the peak about 30 percent uncertain. `lsl_send` answers the same. `inputs` (at most 200) are chat or touches at given times:
   `[{"at":1,"channel":7,"text":"dance"},{"at":2,"type":"touch"}]`; `name` and `id` default to the owner. A touch
   raises `touch_start`, `touch` and `touch_end`; `hold` is how long it is held ("Touches" below).
   A script that does not compile is not run: the answer has `ok: false` and the `errors` of `lsl_check`.
@@ -1776,7 +1781,8 @@ in `open_dialog` and at the end of `error`.
 
 - `expect` (lab_watch, also lsl_run): a list of expectations in the shape of a pinglyscript test file
   ([SCRIPT_CLI.md](SCRIPT_CLI.md), "Test files"): `said`, `not_said`, `exact`, `log`, `no_log`, `state`, `stopped`,
-  `timer`, `listens`, `restriction`, `no_restriction`, `linkset_data`, `object`, `dialog_buttons`, `no_errors`, `note`.
+  `timer`, `listens`, `restriction`, `no_restriction`, `linkset_data`, `object`, `dialog_buttons`, `no_errors`, `max_memory` (a whole number of bytes: no script's `memory_peak` is higher), `no_memory_warning`
+  (`true`: no script has a `memory_warning`), `note`.
   The answer of `lsl_run`, and every `lab_watch` and `lab_result` answer after a `lab_watch` with `expect` (checked
   against the newest run, the whole folder with `linkset: true`), has `expects` (each `{expect, ok, why}`),
   `expects_passed` and `expects_total`, or `expects_note` when there is no run yet. The same code checks pinglyscript's
