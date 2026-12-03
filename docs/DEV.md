@@ -300,3 +300,7 @@ To pin hashes again (new commit or set), edit `sources` in the manifest and run 
 ## Privacy
 
 The privacy rules are in `CLAUDE.md`, "Privacy: no personal data anywhere". `tools/setup_clone.sh` installs a hook that runs `tools/prepush.py` before every push: the privacy check and the other fast checks of the pull request checks (old name, shared test library, CI rules, the .mcpb extension, website tests), side by side in a few seconds; `python3 tools/prepush.py` runs them by hand and `--list` names them. The same checks run on every pull request. Run it by hand with `python3 tools/check_privacy.py origin/main HEAD`.
+
+## Overviews change with the program
+
+`python3 tools/site/check_docs.py` fails when STATUS.md, the clip counts, a package status or the document index in `docs/README.md` do not match the facts (it runs as a website test). `python3 tools/site/check_docs.py --with-app` is a warning in the pre-push hook: the program (`src/`, `library/`, `bin/data/`) changed but no work package, STATUS, ROADMAP, PRODUCT or `next-beta.md` did. Tick the package and run `python3 tools/work.py render-status --write`, or say in the pull request why nothing in the overviews changes.
