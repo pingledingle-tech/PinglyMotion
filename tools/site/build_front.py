@@ -4,7 +4,7 @@
 docs/site/front.html is the page with {{key}} places; docs/site/<code>.json holds the texts of one language.
 The result is docs/index.html (English) and docs/index.<code>.html for the other languages. The pages are
 committed, so GitHub Pages and the tests read plain files; tests/test_site_front_i18n.py checks that they are
-up to date. The texts may hold simple markup (<b>, <strong>, links); they come from this repository only.
+up to date. The release version is in docs/site/release.json ({{version}}, and %VERSION% in the texts). The texts may hold simple markup (<b>, <strong>, links); they come from this repository only.
 
 The build status section (<!--BUILD-->) is filled in later by tools/site/build_status.py, in English.
 The joke "mare" button and script (between <!--MARE--> marks) are only on the English page: the mare letters
@@ -43,9 +43,16 @@ def page_name(code):
     return "index.html" if code == "en" else "index.%s.html" % code
 
 
+def version():
+    """The release the download buttons point to: docs/site/release.json (see tools/site/sync_release.py)."""
+    with open(os.path.join(SITE, "release.json"), encoding="utf-8") as f:
+        return json.load(f)["version"]
+
+
 def texts(code):
     with open(os.path.join(SITE, code + ".json"), encoding="utf-8") as f:
-        return json.load(f)
+        raw = json.load(f)
+    return dict((k, v.replace("%VERSION%", version()) if isinstance(v, str) else v) for k, v in raw.items())
 
 
 def lang_links(current):
@@ -77,6 +84,7 @@ def build(code):
     note = t.get("draft_note", "")
     t.update({
         "lang": lang,
+        "version": version(),
         "code": code,
         "self": page_name(code),
         "langs": lang_links(code),

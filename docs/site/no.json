@@ -68,7 +68,7 @@
  "dl_lead": "Her er hva du får, og hvordan du sjekker det.",
  "dl_win": "Last ned for Windows (zip)",
  "dl_linux": "Last ned for Linux (AppImage)",
- "dl_version": "Versjon 0.3.0-beta.2, en tidlig forhåndsversjon.",
+ "dl_version": "Versjon %VERSION%, en tidlig forhåndsversjon.",
  "dl_notes": "Utgivelsesnotater og alle filer",
  "dl_how": "Hvilken fil, hvordan installere, hvordan vi holder den trygg",
  "dl_f1_b": "Ingen installasjon.",

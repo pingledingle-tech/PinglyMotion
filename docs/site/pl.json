@@ -68,7 +68,7 @@
  "dl_lead": "Oto co dostajesz i jak to sprawdzić.",
  "dl_win": "Pobierz na Windows (zip)",
  "dl_linux": "Pobierz na Linux (AppImage)",
- "dl_version": "Wersja 0.3.0-beta.2, wczesna wersja zapoznawcza.",
+ "dl_version": "Wersja %VERSION%, wczesna wersja zapoznawcza.",
  "dl_notes": "Informacje o wydaniu i wszystkie pliki",
  "dl_how": "Który plik, jak zainstalować, jak dbamy o bezpieczeństwo",
  "dl_f1_b": "Bez instalatora.",

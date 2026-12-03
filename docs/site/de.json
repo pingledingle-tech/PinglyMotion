@@ -68,7 +68,7 @@
  "dl_lead": "Hier steht, was du bekommst und wie du es prüfst.",
  "dl_win": "Für Windows herunterladen (zip)",
  "dl_linux": "Für Linux herunterladen (AppImage)",
- "dl_version": "Version 0.3.0-beta.2, eine frühe Vorabversion.",
+ "dl_version": "Version %VERSION%, eine frühe Vorabversion.",
  "dl_notes": "Release-Notes und alle Dateien",
  "dl_how": "Welche Datei, wie installieren, wie wir sie sicher halten",
  "dl_f1_b": "Kein Installer.",
