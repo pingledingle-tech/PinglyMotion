@@ -1,9 +1,9 @@
 ID: WP-08
 Title: Script Test Command Line (Pingly LSL/RLV Script Checker, command pinglyscript)
-Status: running
+Status: waiting
 Owner-approved: yes
 Priority: 8
-Reason: The project owner approved parts 1 and 2 on 30 Nov 2026 («1 og 2, bygg på det vi har») and the rest of the plan on 30 Nov 2026 16:21 Oslo («Ok kjør på billigst måte»). Comparing LSL with real Second Life and the upkeep part wait for the owner.
+Reason: Waiting for the project owner: everything approved is merged; the open tasks are the run in Firestorm (5b) and the upkeep part (6). The project owner approved parts 1 and 2 on 30 Nov 2026 («1 og 2, bygg på det vi har») and the rest of the plan on 30 Nov 2026 16:21 Oslo («Ok kjør på billigst måte»). Comparing LSL with real Second Life and the upkeep part wait for the owner.
 
 ## Tasks
 
@@ -27,7 +27,7 @@ Reason: The project owner approved parts 1 and 2 on 30 Nov 2026 («1 og 2, bygg 
 
 ## Background
 
-The plan was written on 30 Nov 2026 after a review of the existing code (Drive notes `FUNN_skripttest_motor.md` and `PLAN_skripttest_cli.md`). The LSL interpreter (447 of 526 functions run), the RLV core and the `.rlvtest` format already existed, so each part is a thin layer on top. Rough estimate: 2 to 3 hours of work for parts 1 to 4, 3 to 4 hours from start to merged because of the checks.
+The plan was written on 30 Nov 2026 after a review of the existing code (Drive notes `FUNN_skripttest_motor.md` and `PLAN_skripttest_cli.md`). The LSL interpreter (447 of 529 functions ran then; all 529 run since task 11), the RLV core and the `.rlvtest` format already existed, so each part is a thin layer on top. Rough estimate: 2 to 3 hours of work for parts 1 to 4, 3 to 4 hours from start to merged because of the checks.
 
 Not in this package: running SLua, a remote MCP server on the internet.
 - [x] 9. Time jump (wish 5 from the Pingle-Works test, 2 Dec 2026): an input `{"type":"time_jump","skip":86400}` moves the whole simulated clock forward at once (`llGetUnixTime`, `llGetTime`, timers), and the recipe step `skip 1d` does the same in the Script Lab window; day-long rules are tested in seconds; built in the Script Lab sandbox, so `pinglyscript` has it too (`docs/CONTROL.md`, "Time jump")

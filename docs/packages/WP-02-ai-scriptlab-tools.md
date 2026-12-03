@@ -1,9 +1,9 @@
 ID: WP-02
 Title: AI and Animation Tools
-Status: running
+Status: waiting
 Owner-approved: yes
 Priority: 2
-Reason: The project owner approved WP-02 on 28 Nov 2026 16:46. Part A (A1 to A3) and Part B are merged; the A4 checkpoint is answered in its report. Part C: C1 to C3 in one pull request, C4 to C6 in one pull request, C7 waits for the owner's optional Second Life test; Part D (D1 to D3) in one pull request; Part E: E1 (text cards) merged, E2 to E7 (470 more clips) in one pull request; Part F: F1 (plan and the import_motion bridge) merged; running a text-to-motion model on a rented graphics card is not approved.
+Reason: Waiting for the project owner: all approved parts are merged; open are C7 (an optional hand-pose test in Second Life) and running a text-to-motion model on a rented graphics card (not approved). The project owner approved WP-02 on 28 Nov 2026 16:46. Part A (A1 to A3) and Part B are merged; the A4 checkpoint is answered in its report. Part C: C1 to C3 in one pull request, C4 to C6 in one pull request, C7 waits for the owner's optional Second Life test; Part D (D1 to D3) in one pull request; Part E: E1 (text cards) merged, E2 to E7 (470 more clips) in one pull request; Part F: F1 (plan and the import_motion bridge) merged; running a text-to-motion model on a rented graphics card is not approved.
 
 Everything the AI needs to make and check animation itself. Rule: the program calculates, the AI chooses. Tools live here; the use of the tools (for example the AO) lives in other packages.
 

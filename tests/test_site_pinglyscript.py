@@ -45,7 +45,7 @@ class Page(unittest.TestCase):
         for code in CODES:
             a = article(self.page, code)
             for fact in ("glibc 2.35", "pinglyscript --version", "0.3.0-beta.3-12-e92f9e2", "tools/get_pinglyscript.sh",
-                         "--keep tests/bin", "pinglyscript check hud.lsl", "SLua", "514",
+                         "--keep tests/bin", "pinglyscript check hud.lsl", "SLua", "529",
                          "releases/download/latest/PinglyMotion-latest-windows.zip",
                          "releases/download/latest/pinglyscript-latest-linux.tar.gz",
                          "blob/main/docs/VSCODE.md", "blob/main/docs/SCRIPT_CLI.md"):
