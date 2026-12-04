@@ -1,5 +1,5 @@
 Branch: claude/project-thread-idf76m
-Status: active
+Status: done
 Pull request: #692
 Files:
 - src/glsurfacewidget.*
