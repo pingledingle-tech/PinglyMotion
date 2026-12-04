@@ -7,6 +7,7 @@ Files:
 - src/CMakeLists.txt
 - CMakeLists.txt
 - tests/glsurface/**
+- tools/web/smoke.mjs
 - docs/DEV.md
 - docs/packages/WP-05-web-and-slua.md
 - docs/STATUS.md

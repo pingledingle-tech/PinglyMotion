@@ -74,6 +74,9 @@ note(`started: ${started}, aborted: ${aborted}, page title: ${await page.title()
 if (started && !aborted && openArg) {
   // File > Open (Ctrl+O): the web build opens the browser's own file picker
   try {
+    // the first-start dialog (Make your first animation) is modal: close it first, or Ctrl+O never reaches the window
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(1000);
     await page.mouse.click(800, 500);
     const chooser = page.waitForEvent('filechooser', { timeout: 15000 });
     await page.keyboard.press('Control+O');
