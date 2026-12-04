@@ -1,0 +1,18 @@
+{
+  "note": "A script that sits in an object without running, as in Second Life, until another script sets it running.",
+  "seconds": 5,
+  "objects": [
+    {"name": "Box", "scripts": [
+      {"name": "Updater", "file": "wp14_updater.lsl", "running": false},
+      {"name": "Starter", "file": "wp14_starter.lsl"}
+    ]},
+    {"name": "Quiet box", "scripts": [
+      {"name": "Updater", "file": "wp14_updater.lsl", "running": false}
+    ]}
+  ],
+  "expect": [
+    {"log": {"type": "owner_say", "object": "Box", "text": "updater running"}},
+    {"no_log": {"type": "owner_say", "object": "Quiet box"}},
+    {"no_errors": true}
+  ]
+}
