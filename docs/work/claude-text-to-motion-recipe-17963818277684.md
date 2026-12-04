@@ -1,6 +1,6 @@
-Branch: claude/text-to-motion-17963788954232
-Status: active
-Pull request: #708
+Branch: claude/text-to-motion-recipe-17963818277684
+Status: done
+Pull request: pending
 Files:
 - src/motioncombine.*
 - src/motionsearch.*
