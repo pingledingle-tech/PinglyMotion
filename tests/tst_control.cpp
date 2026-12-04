@@ -162,6 +162,12 @@ class FakeHost : public ControlHost
     QVector3D m_camera = QVector3D(10, 0, 100);
 };
 
+// what an answer shows for a path: the home folder is "<home>" (on a Windows runner the temp folder is under it)
+static QString shown(const QString& path)
+{
+  return AppLog::scrubPersonalData(path, QDir::homePath());
+}
+
 static QJsonObject json(const char* text)
 {
   return QJsonDocument::fromJson(text).object();
@@ -210,6 +216,7 @@ class ControlTest : public QObject
     void saveFailureIsReported();
     void filesStayInWorkFolder();
     void stateHidesTheHomeFolder();
+    void answersNeverHoldTheHomeFolder();
     void saveFileMakesNewNamesFirst();
     void unusualNamesAreRefusedByText();
     void openFileAcceptsDingle();
@@ -872,6 +879,32 @@ void ControlTest::stateHidesTheHomeFolder()
   QCOMPARE(folder, QDir::toNativeSeparators(QStringLiteral("<home>/PinglyMotion-state-test")));
   QVERIFY(!folder.contains(QDir::homePath(), Qt::CaseInsensitive));
   QVERIFY(!folder.contains(QDir::toNativeSeparators(QDir::homePath()), Qt::CaseInsensitive));
+}
+
+// no answer to the AI app holds an absolute path or the home folder: not state, not save_file, not errors
+void ControlTest::answersNeverHoldTheHomeFolder()
+{
+  const QString home = QDir::homePath();
+  const QString work = home + "/PinglyMotion-leak-test";
+  QDir(work).removeRecursively();
+  m_api->setWorkFolder(work);
+  auto clean = [&](const QJsonObject& answer, const char* what)
+  {
+    const QString text = QString::fromUtf8(QJsonDocument(answer).toJson(QJsonDocument::Compact));
+    QVERIFY2(!text.contains(home, Qt::CaseInsensitive), what);
+    QVERIFY2(!text.contains(QDir::toNativeSeparators(home), Qt::CaseInsensitive), what);
+  };
+  const QJsonObject saved = run(R"({"command":"save_file","path":"leak.dingle"})");
+  QVERIFY(saved["ok"].toBool());
+  QCOMPARE(saved["file"].toString().contains('/') || saved["file"].toString().contains('\\'), false);
+  clean(saved, "save_file");
+  const QJsonObject state = run(R"({"command":"state"})");
+  QCOMPARE(state["file"].toString(), QStringLiteral("leak.dingle"));
+  clean(state, "state");
+  clean(run(R"({"command":"open_file","path":"missing.dingle"})"), "open_file error");
+  clean(run(R"({"command":"open_file","path":"../outside.dingle"})"), "path outside error");
+  clean(run(R"({"command":"export_anim","path":"leak.anim"})"), "export_anim");
+  QDir(work).removeRecursively();
 }
 
 void ControlTest::filesStayInWorkFolder()
@@ -3385,7 +3418,7 @@ void ControlTest::exportAnimWritesTheJump()
                                                      {"loop", true}, {"ease_in", 0.5}, {"ease_out", 0.25}, {"hand_pose", "fist"}});
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   const QString file = dir.filePath("jump.anim");
-  QCOMPARE(QFileInfo(answer["file"].toString()).canonicalFilePath(), QFileInfo(file).canonicalFilePath());
+  QCOMPARE(answer["file"].toString(), QStringLiteral("jump.anim"));  // the file name only, no folder
   const QByteArray bytes = readAll(file);
   QCOMPARE(answer["bytes"].toInt(), int(bytes.size()));
   QCOMPARE(answer["priority"].toInt(), 4);
@@ -4318,7 +4351,7 @@ void ControlTest::aiReadFolders()
   QCOMPARE(m_api->lab().folder(), QFileInfo(work.filePath("scripts/hud")).canonicalFilePath());
   // F8 of the Script Lab test report: the answer also shows the path compared, how, and how many folders are on the
   // list (never the folders themselves: no command reads the list)
-  QCOMPARE(answer["error"].toString(), refused + " Compared: \"" + QDir::cleanPath(other.path()) + "\" with the 1 folder on the list " +
+  QCOMPARE(answer["error"].toString(), refused + " Compared: \"" + shown(QDir::cleanPath(other.path())) + "\" with the 1 folder on the list " +
            "(the PinglyMotion folder and the ones the user added; \\ read as /, \"..\" resolved, links followed, " +
 #ifdef Q_OS_WIN
            "letter case ignored" +
@@ -4411,7 +4444,7 @@ void ControlTest::saveScript()
   answer = save("collar.lsl", script);
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   QCOMPARE(answer["file"].toString(), QString("collar.lsl"));
-  QCOMPARE(answer["folder"].toString(), QFileInfo(work.path()).canonicalFilePath());
+  QCOMPARE(answer["folder"].toString(), shown(QFileInfo(work.path()).canonicalFilePath()));
   QCOMPARE(answer["bytes"].toInt(), script.toUtf8().size());
   QCOMPARE(answer["replaced"].toBool(), false);
   QCOMPARE(answer["runs"].toInt(), 0);
@@ -4601,7 +4634,7 @@ void ControlTest::lslRunFiles()
   const QString refused = ControlApi::notAllowedMessage();
   answer = runWith(QJsonObject{{"objects", QJsonArray{QJsonObject{{"file", other.filePath("Other.lsl")}}}}});
   QCOMPARE(answer["ok"].toBool(), false);
-  QVERIFY2(answer["error"].toString().startsWith("lsl_run: objects 1: " + other.filePath("Other.lsl") + ": " + refused), qPrintable(answer["error"].toString()));
+  QVERIFY2(answer["error"].toString().startsWith("lsl_run: objects 1: " + shown(other.filePath("Other.lsl")) + ": " + refused), qPrintable(answer["error"].toString()));
   QVERIFY(runWith(QJsonObject{{"file", "../" + QFileInfo(other.path()).fileName() + "/Other.lsl"}})["error"].toString().contains(refused));
   QCOMPARE(runWith(QJsonObject{{"file", "server/Server.txt"}})["error"].toString(), QString("lsl_run: server/Server.txt: only .lsl files can be read."));
   QCOMPARE(runWith(QJsonObject{{"file", "hud/Hud.lsl"}, {"source", "default{}"}})["error"].toString(), QString("lsl_run: give either \"file\" or \"source\", not both."));
@@ -4776,7 +4809,7 @@ void ControlTest::scriptLabLiveCommands()
   // an empty folder, then a script with an error, then the fixed script
   answer = m_api->execute(QJsonObject{{"command", "lab_watch"}, {"path", dir.path()}, {"seconds", 1}});
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
-  QCOMPARE(answer["folder"].toString(), QFileInfo(dir.path()).canonicalFilePath());
+  QCOMPARE(answer["folder"].toString(), shown(QFileInfo(dir.path()).canonicalFilePath()));
   QCOMPARE(answer["scripts"].toArray().size(), 0);
   QCOMPARE(answer["runs"].toInt(), 0);
   QVERIFY(answer["result"].isNull());
