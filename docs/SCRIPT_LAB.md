@@ -1340,6 +1340,8 @@ Code: `src/scriptlab/lsl/lsl2slua.*` (the entry, `Lsl2Slua::convert()`), `sluale
 
 Six example objects in `examples/objects/`, each one folder in the folder model with props of the same names and a plain-words guide stored as data (`example.json`): First colour, Button HUD, Gear set (the main example: HUD, wrist and ankle cuffs, collar, hood, gag and blindfold), Timed lock, a simple RLV relay and a work system. Everything about them, the guide texts, a recipe of what the program can do now and what a later example button must do: [EXAMPLES.md](EXAMPLES.md). Tests: `tests/tst_examples.cpp`, `tests/test_examples.py`. **Try the example scripts** still watches the loose scripts in `examples/scriptlab/`, one at a time.
 
+Two sit templates in `examples/sit/` (WP-17): `poseball.lsl` (one sitter, the first animation of the object plays, the ball hides) and `furniture.lsl` (one sitter, a menu of every animation in the object). An animation exported from PinglyMotion becomes a sit object without writing a script. Their test files sit, choose and stand in the sandbox; `tests/test_sit_templates.py` runs them in every build. How to use them: [examples/sit/README.md](../examples/sit/README.md).
+
 ## A real, large setup: the OpenCollar collar (queue 1, item 5, part a)
 
 Built 25 November 2026 (technical, nothing changes on screen), part (a) of «improve a finished setup» (jobs list, issue 74, queue 1, item 5; approved by the project owner on 24 November 2026, 22:19, 23:56 and 23:57, and 25 November 2026, 00:03 and 00:09). Parts (b), the weight view, and (c), suggestions and «Can this run here?», follow in their own pull requests.

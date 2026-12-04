@@ -56,6 +56,11 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **The other poses (optional):** Upload the `.anim` files in `examples/ao/` (Stand, Bundle, Kneel up, TT Bow, Doggie, Belly, Lay, Crawl, Neck) with exactly those names, put them in the AO and try each. Does each look like what its name says (my reading is in `examples/ao/README.md`), and is it too high or too low (Hover fixes that, not the animation)? Say which ones are wrong.
 - [ ] **The neck layer (optional):** Choose Doggie, Belly or Crawl. Does the head look forward and sway a little? Choose Lay: does the head go back to the pose's own?
 
+## WP-17 (sit templates in Second Life, optional)
+
+- [ ] **A pose ball from your own animation:** Export an animation with File > Export for Second Life (.anim), upload it, and put it with `examples/sit/poseball.lsl` into a small prim. Click the prim. Do you sit and play the animation, does the ball hide, and does it come back when you stand? Is the avatar too high or too low (change `SIT_OFFSET` at the top of the script)?
+- [ ] **Furniture with a menu:** Put two or more animations and `examples/sit/furniture.lsl` into a chair. Sit, pick another pose from the menu, touch the chair for the menu again and press Stand. Does every step work as the menu says?
+
 ## WP-05 (the program in a browser, optional)
 
 - [ ] **The web trial build:** On GitHub open Actions > Web trial build, run it on `main` and download the artifact `pinglymotion-web` (steps in `docs/DEV.md`, "The web trial build"). Serve the folder (`python3 -m http.server`) and open `PinglyMotion.html` in Chrome. Does the whole window appear, can you turn the figure and click a joint, and does File > Open show your computer's file picker?

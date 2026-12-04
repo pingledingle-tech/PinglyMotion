@@ -1,0 +1,113 @@
+{
+  "note": "Two people on one sofa: two linked prims, the furniture template in each. Ada sits on prim 1 and Bo on prim 2; each gets the first animation and a menu, Bo picks another pose, Ada stands up and only her animation stops.",
+  "seconds": 8,
+  "avatars": [
+    {
+      "name": "Ada Resident",
+      "key": "aaaaaaaa-0000-0000-0000-000000000001"
+    },
+    {
+      "name": "Bo Resident",
+      "key": "bbbbbbbb-0000-0000-0000-000000000002"
+    }
+  ],
+  "objects": [
+    {
+      "name": "Sofa",
+      "prims": 2,
+      "scripts": [
+        {
+          "name": "Seat left",
+          "file": "furniture.lsl",
+          "link": 1
+        },
+        {
+          "name": "Seat right",
+          "file": "furniture.lsl",
+          "link": 2
+        }
+      ],
+      "inventory": [
+        {
+          "name": "Couple A",
+          "type": "animation"
+        },
+        {
+          "name": "Couple B",
+          "type": "animation"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "sit",
+      "object": "Sofa",
+      "link": 1,
+      "name": "Ada Resident",
+      "id": "aaaaaaaa-0000-0000-0000-000000000001"
+    },
+    {
+      "at": 2,
+      "type": "sit",
+      "object": "Sofa",
+      "link": 2,
+      "name": "Bo Resident",
+      "id": "bbbbbbbb-0000-0000-0000-000000000002"
+    },
+    {
+      "at": 4,
+      "type": "dialog",
+      "object": "Sofa",
+      "button": "Couple B",
+      "name": "Bo Resident",
+      "id": "bbbbbbbb-0000-0000-0000-000000000002"
+    },
+    {
+      "at": 6,
+      "type": "stand",
+      "object": "Sofa",
+      "id": "aaaaaaaa-0000-0000-0000-000000000001"
+    }
+  ],
+  "expect": [
+    {
+      "log": {
+        "type": "animation_start",
+        "name": "Couple A",
+        "script": "Seat left"
+      }
+    },
+    {
+      "log": {
+        "type": "animation_start",
+        "name": "Couple A",
+        "script": "Seat right"
+      }
+    },
+    {
+      "log": {
+        "type": "animation_start",
+        "name": "Couple B",
+        "script": "Seat right"
+      }
+    },
+    {
+      "log": {
+        "type": "animation_stop",
+        "name": "Couple A",
+        "script": "Seat left"
+      }
+    },
+    {
+      "no_log": {
+        "type": "animation_stop",
+        "name": "Couple B"
+      }
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "note": "Furniture template: Bo sits, the first animation plays and the menu opens on page 1 of 2; Bo picks one, goes to page 2, picks the long name (cut to 24 characters on its button), then presses Stand: the animation stops and the menu stops listening.",
+  "seconds": 10,
+  "inventory": [
+    {
+      "name": "01 Sit relaxed",
+      "type": "animation"
+    },
+    {
+      "name": "02 Sit legs crossed",
+      "type": "animation"
+    },
+    {
+      "name": "03 Lean back",
+      "type": "animation"
+    },
+    {
+      "name": "04 Read a book",
+      "type": "animation"
+    },
+    {
+      "name": "05 Phone",
+      "type": "animation"
+    },
+    {
+      "name": "06 Sleep",
+      "type": "animation"
+    },
+    {
+      "name": "07 Cuddle pillow",
+      "type": "animation"
+    },
+    {
+      "name": "08 Wave hello",
+      "type": "animation"
+    },
+    {
+      "name": "09 Stretch arms",
+      "type": "animation"
+    },
+    {
+      "name": "10 A very long animation name that is cut",
+      "type": "animation"
+    },
+    {
+      "name": "11 Last one",
+      "type": "animation"
+    },
+    {
+      "name": "Notes",
+      "lines": [
+        "not an animation"
+      ]
+    }
+  ],
+  "avatars": [
+    {
+      "name": "Bo Resident",
+      "key": "bbbbbbbb-0000-0000-0000-000000000002"
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "sit",
+      "name": "Bo Resident",
+      "id": "bbbbbbbb-0000-0000-0000-000000000002"
+    },
+    {
+      "at": 2,
+      "type": "dialog",
+      "button": "04 Read a book",
+      "name": "Bo Resident",
+      "id": "bbbbbbbb-0000-0000-0000-000000000002"
+    },
+    {
+      "at": 3,
+      "type": "dialog",
+      "button": "Next >>",
+      "name": "Bo Resident",
+      "id": "bbbbbbbb-0000-0000-0000-000000000002"
+    },
+    {
+      "at": 4,
+      "type": "dialog",
+      "button": "10 A very long animation",
+      "name": "Bo Resident",
+      "id": "bbbbbbbb-0000-0000-0000-000000000002"
+    },
+    {
+      "at": 5,
+      "type": "dialog",
+      "button": "Stand",
+      "name": "Bo Resident",
+      "id": "bbbbbbbb-0000-0000-0000-000000000002"
+    }
+  ],
+  "expect": [
+    {
+      "said": "Ready: 11 animation(s) to choose from.",
+      "exact": true
+    },
+    {
+      "log": {
+        "type": "animation_start",
+        "name": "01 Sit relaxed"
+      }
+    },
+    {
+      "log": {
+        "type": "dialog",
+        "message": "page 1 of 2"
+      }
+    },
+    {
+      "log": {
+        "type": "animation_start",
+        "name": "04 Read a book"
+      }
+    },
+    {
+      "log": {
+        "type": "animation_stop",
+        "name": "01 Sit relaxed"
+      }
+    },
+    {
+      "log": {
+        "type": "dialog",
+        "buttons": [
+          "<< Back",
+          "Stand",
+          "Next >>",
+          "10 A very long animation",
+          "11 Last one"
+        ]
+      }
+    },
+    {
+      "log": {
+        "type": "animation_start",
+        "name": "10 A very long animation name that is cut"
+      }
+    },
+    {
+      "log": {
+        "type": "unsit",
+        "avatar": "bbbbbbbb-0000-0000-0000-000000000002"
+      }
+    },
+    {
+      "log": {
+        "type": "animation_stop",
+        "name": "10 A very long animation name that is cut"
+      }
+    },
+    {
+      "no_log": {
+        "type": "animation_start",
+        "name": "Notes"
+      }
+    },
+    {
+      "listens": 0
+    },
+    {
+      "timer": 0
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}
