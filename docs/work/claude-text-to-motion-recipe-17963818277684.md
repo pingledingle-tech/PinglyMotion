@@ -1,10 +1,14 @@
-Branch: claude/text-to-motion-17963788954232
-Status: active
-Pull request: #708
+Branch: claude/text-to-motion-recipe-17963818277684
+Status: done
+Pull request: #710
 Files:
 - src/motioncombine.*
 - src/motionsearch.*
 - tests/motionsearch/**
+- tests/texttomotion/**
+- tests/assistant/recipes.py
+- docs/ASSISTANT_GUIDE.md
+- docs/testing/next-beta.md
 - src/controlapicombine.cpp
 - src/controlapi.cpp
 - src/controlapi.h

@@ -95,6 +95,20 @@ EXPECT = {
                  "joints": ["mHipLeft", "mHipRight", "mKneeLeft", "mKneeRight"]},
         "find": {"id": "m2m-walk-relaxed"},
     },
+    "sitwave": {
+        "checks": [
+            {"type": "duration", "seconds": [4.8, 5.0]},
+            # the greeting's right hand rises to the height of the face while the legs keep sitting
+            {"type": "pose_any", "any_of": ["rHand.y@f > head.y@f - 12"]},
+            {"type": "changed", "frame": "mid", "joints": ["lThigh", "rThigh", "lShin", "rShin", "rShldr", "rForeArm"]},
+            {"type": "moves", "joints": ["rShldr", "rForeArm", "rHand"]},
+            NO_ERRORS,
+        ],
+        # motion capture past joint limits; floating: the figure sits on something
+        "warnings": ["floating", "joint_limits"],
+        "anim": {"priority": 4, "loop": True, "ease_in": 0.3, "ease_out": 0.3,
+                 "joints": ["mShoulderRight", "mElbowRight", "mWristRight", "mHipLeft", "mKneeLeft"]},
+    },
 }
 
 
