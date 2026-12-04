@@ -3,7 +3,7 @@ Title: Simple Blender Meshes as Props (in the program and in Script Lab)
 Status: done
 Owner-approved: yes
 Priority: 10
-Reason: The project owner asked on 2 Dec 2026 whether meshes can come in and answered «Begge» (both: into the program and into the Script Lab sandbox); on 3 Dec 2026 11:22 Oslo the owner approved parts A1 and B1 («Kjør A1 og B1, rene enkle blender mesh som kan legges inn»). A1 and B1 are merged. On 3 Dec 2026 21:32 Oslo the owner wrote «Jeg vil gjerne ha mesh til skjelett jeg for eborn»; the job chat read this as the approval of A2 (meshes that bend with the skeleton) and B2 (scripts that see a prim as a mesh). That reading is an interpretation of the owner's words.
+Reason: The project owner asked on 2 Dec 2026 whether meshes can come in and answered «Begge» (both: into the program and into the Script Lab sandbox); on 3 Dec 2026 11:22 Oslo the owner approved parts A1 and B1 («Kjør A1 og B1, rene enkle blender mesh som kan legges inn»). A1 and B1 are merged (3 Dec 2026). On 3 Dec 2026 21:32 Oslo the owner wrote «Jeg vil gjerne ha mesh til skjelett jeg for eborn»; the job chat read this as the approval of A2 (meshes that bend with the skeleton) and B2 (scripts that see a prim as a mesh). That reading is an interpretation of the owner's words. A2 and B2 are merged too (the pull request "Meshes that bend with the skeleton, and scripts that see a mesh prim", 3 Dec 2026), so all four parts are done.
 
 ## Tasks
 
