@@ -141,14 +141,12 @@ point PinglyMotion at a test server by hand.
 
 ## Your own animations from Aurora into your own library
 
-Our Aurora fork (an experiment, not part of Aurora) adds **Save as BVH** to
-an animation in the inventory. It is greyed for every animation you did not
-make yourself or do not hold with copy, modify and transfer, so bought or
-given animations cannot be saved. Use it only for animations you made or
+Aurora can already write your own animations as `.bvh`: its animation
+editor's **Export .bvh** (open your own `.anim` file first) and the Poser's
+**Also .bvh** when you save a pose. Use it only for animations you made or
 may use.
 
-1. In the fork's inventory, right-click your animation, choose **Save as
-   BVH**, and save the file in one folder for your own clips (subfolders are
+1. Save the `.bvh` files in one folder for your own clips (subfolders are
    fine).
 2. Make the text cards for that folder with the program's own card code:
 
