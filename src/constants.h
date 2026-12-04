@@ -50,8 +50,10 @@ class Constants
     // the same from given parts (a build number of "0" or "" is left out)
     static QString composeBuildLabel(const QString& version, bool release, const QString& source,
                                      const QString& commit, const QString& build);
-    // "PinglyMotion <build label> [<file>]", the start of the main window's title
+    // "PinglyMotion <build label> [<file name>]", the start of the main window's title; a path is cut to its file name
     static QString windowTitle(const QString& fileName);
+    // the last part of a path ("/" or "\\"), as the title shows it
+    static QString titleFileName(const QString& path);
     static const QString applicationName();
     static const QString organizationName();
     static const QString organizationDomain();
