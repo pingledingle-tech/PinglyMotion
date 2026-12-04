@@ -77,6 +77,8 @@ PROGRAM_READ_PREFIXES = (
     # the C++ GUI tests read docs/mockup/index.html (a mockup-only merge with the builds
     # skipped once left main red); the website tests read it too, see SITE_ALSO
     "docs/mockup/",
+    # the Script Lab web page (WP-15): its browser test runs with the Script Lab program it loads
+    "docs/scriptlab/",
 )
 # program files that the website tests read as well: they run both the builds and the website job
 SITE_ALSO_PREFIXES = (
