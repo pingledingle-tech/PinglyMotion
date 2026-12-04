@@ -96,6 +96,24 @@ for bad in ("LSLREF|x|mail me at someone" + "@" + "example.org", "LSLREF|x|see h
 code, out = compare(["nothing here"])
 want(code == 1 and out[0] == "FAIL No LSLREF line in the input.", "an input without answers must fail:\n" + "\n".join(out))
 
+# the other question scripts (pathfinding; god mode, protected linkset data, materials, day offset): each checks
+# clean, ends with done in the sandbox, and compares as the same with --script
+for part, least in (("lsl_questions_pathfinding.lsl", 15), ("lsl_questions_misc.lsl", 20)):
+    other = os.path.join(ROOT, "tools", "firestorm", part)
+    p = subprocess.run([TOOL, "check", other], capture_output=True, text=True, env=env)
+    want(p.returncode == 0 and "0 errors, 0 warnings" in p.stdout, part + " must check clean:\n" + p.stdout)
+    with tempfile.TemporaryDirectory() as tmp:
+        test = os.path.join(tmp, "touch.json")
+        json.dump({"seconds": 60, "inputs": [{"at": 1, "type": "touch"}]}, open(test, "w"))
+        p = subprocess.run([TOOL, "run", other, "--test", test, "--json"], capture_output=True, text=True, env=env)
+    said = [e["text"] for e in json.loads(p.stdout)["answer"]["log"] if e.get("type") == "owner_say"]
+    want("LSLREF|#|done" in said, part + " must end with LSLREF|#|done in the sandbox")
+    want(len([s for s in said if s.startswith("LSLREF|")]) >= least, "%s must ask at least %d questions" % (part, least))
+    code, out = compare(["[12:00]  Test box: " + s for s in said], "--script", other)
+    want(code == 0 and " 0 DIFFERENT, 0 ONLY-SL, 0 ONLY-BOX, 0 KNOWN, 0 STALE" in out[-1], "%s must compare as the same (exit %d):\n%s" % (part, code, "\n".join(out)))
+    code, out = compare(["[12:00]  Test box: " + s for s in said])
+    want(code == 1, part + " answers against the first question script must not pass")
+
 if problems:
     print("\n\n".join(problems))
     sys.exit(1)

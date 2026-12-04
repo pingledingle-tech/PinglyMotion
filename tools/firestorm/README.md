@@ -14,6 +14,15 @@ it to be used under the GNU GPL, which PinglyMotion uses.
 
 `compare_lsl_chat.py` takes the copied chat, runs the same script in the PinglyMotion sandbox (`pinglyscript run`) and lists every answer as SAME, DIFFERENT, ONLY-SL or ONLY-BOX. A difference that is understood goes into `reference/lsl/known.txt` as fixed, deliberate or unresolved. `--save reference/lsl/firestorm_<date>.lslref` keeps the recorded answers. The comparison refuses text that looks like an e-mail address, a web address or a key, so look at the chat before it goes into the public repository. The tests are `tests/test_lslref.py`. Until the first run in Second Life, the LSL answers of `pinglyscript` stay `simulated`.
 
+### More question scripts
+
+The same way, with the same `LSLREF|` lines, for the answers the sandbox only guesses (`docs/LSL_GAP_FUNCTIONS.md`):
+
+- `lsl_questions_pathfinding.lsl`: pathfinding (group 5). The box turns itself into a character for about 15 seconds and may walk up to 2 metres; rez it on the ground.
+- `lsl_questions_misc.lsl`: the god-mode functions (group 6), protected linkset data and render materials (group 1), the day offset and ground textures (group 2). It only tries to change the box's own next-owner permission and wipes its own linkset data at the end.
+
+Compare with `compare_lsl_chat.py <chat.txt> --script tools/firestorm/<script> --pinglyscript <path>`. Script errors that Second Life shows in chat (for example "You must call llCreateCharacter before ...") are not `LSLREF|` lines, so the comparison does not read them; keep them with the copied chat.
+
 ## Measurements from the rezless project
 
 `reference/lsl/rezless.cases` holds LSL expressions and the answer the rezless project (MIT licence, <https://github.com/i-doll/rezless>) reports for Second Life; `check_rezless_cases.py` runs them in the sandbox and lists SAME, DIFFERENT, NO-ANSWER, KNOWN or STALE (`reference/lsl/rezless_known.txt` holds the understood differences). These answers are rezless's, not measured by us; the test is `tests/test_rezlesscases.py`. More: `docs/rezless/rlv-checklist.md`, `docs/rezless/slua-measurements.md`.

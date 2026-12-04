@@ -55,6 +55,8 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 ## WP-08 (script questions in Second Life, optional)
 
 - [ ] **LSL questions (WP-08 part 5):** Make a box in Second Life, put a new script in it and paste `tools/firestorm/lsl_questions.lsl`. Touch the box and wait about 5 seconds until nearby chat says `LSLREF|#|done` (one dialog box to you shows up: ignore it). Select the nearby chat text, copy it and give it to your AI. It runs `python3 tools/firestorm/compare_lsl_chat.py <chat file> --pinglyscript <path>` and lists every answer where the sandbox differs from Second Life. About 5 minutes, nothing is sent to anyone, and nothing is blocked until you do it.
+- [ ] **Pathfinding questions:** The same way with `tools/firestorm/lsl_questions_pathfinding.lsl`, in a box standing on the ground. The box may walk up to 2 metres for about 15 seconds. Wait until `LSLREF|#|done` (about 20 seconds) and copy all of nearby chat, error lines too.
+- [ ] **Other questions:** The same way with `tools/firestorm/lsl_questions_misc.lsl` (god-mode functions, protected linkset data, materials, day cycle). Wait until `LSLREF|#|done`, copy nearby chat, then delete the box.
 
 ## WP-10 (simple Blender meshes as props, optional)
 
