@@ -1,18 +1,17 @@
 Branch: claude/project-thread-idf76m
 Status: done
-Pull request: #688
+Pull request: #692
 Files:
-- src/webtrial/**
-- src/pinglymotionwindowfile.cpp
-- src/updateinstaller.cpp
+- src/glsurfacewidget.*
+- src/animationview.*
 - src/CMakeLists.txt
 - CMakeLists.txt
-- .github/workflows/web.yml
-- tools/web/**
+- tests/glsurface/**
+- tools/web/smoke.mjs
 - docs/DEV.md
 - docs/packages/WP-05-web-and-slua.md
 - docs/STATUS.md
 
 ## What
 
-WP-05 part 1 (A-1), approved by the project owner on 4 Dec 2026: the web 3D trial. A small program of its own, built only for the web (or with an option on the desktop), draws one avatar and one animation with the program's renderer, in a QOpenGLWindow and offscreen, so the browser can be tried before the main window changes.
+WP-05 part 2 (A-2), approved by the project owner on 4 Dec 2026: the main window's 3D view in the browser. In the web build the view is a plain widget that draws with its own context offscreen and paints the picture (the way the web 3D trial proved), so the panels and labels over the view keep working.
