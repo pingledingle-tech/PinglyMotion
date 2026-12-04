@@ -2,7 +2,7 @@
 
 Work package: [WP-15](packages/WP-15-script-lab-web.md). A web page where anyone can write, check and try an LSL script in the browser, without installing anything. It runs the same Script Lab code as PinglyMotion and `pinglyscript`, so a script gets the same answers in all three. Everything runs in the visitor's own browser: the script is never sent anywhere.
 
-Status: the bridge (part 1) and the page (parts 2 to 4, `docs/scriptlab/index.html`) are built. The page is not on the homepage yet: publishing is part 5.
+Status: the bridge (part 1) and the page (parts 2 to 4, `docs/scriptlab/index.html`) are built. The Pages workflow (`pages.yml`) builds the program with `scriptlab-web.yml` and publishes the page at `/scriptlab/` of the homepage, linked from the front page and the pinglyscript page; the privacy page says what the page keeps in the browser.
 
 ## How it works
 

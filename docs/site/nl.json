@@ -52,6 +52,7 @@
  "lab_p": "Zet je scripts in een map. Elke keer dat je opslaat, draaien ze opnieuw en verschijnt het effect naast de avatar. RLV-regels kun je met de hand intypen, en een kaart laat zien welk script met welk praat.",
  "lab_note": "Er zijn geen sims in brand gestoken. Een script dat hier werkt, kan zich in Second Life toch anders gedragen, en andersom. We zeggen het, zodat jij het niet zelf hoeft te ontdekken.",
  "lab_cli": "Liever een terminal? Pingly LSL/RLV Script Checker controleert je scripts zonder venster, ook voor AI-helpers.",
+ "lab_web": "Niets installeren? Probeer Script Lab in je browser: LSL schrijven, controleren en uitvoeren op één pagina.",
  "shot2_alt": "Script Lab: een stappenkaart voor het eerste voorbeeld, een bewaakte map, de scripttekst en een rode doos naast de avatar in de 3D-weergave.",
  "shot2_cap": "Het eerste voorbeeld maakt een doos rood. Kleine stapjes.",
  "help_eyebrow": "Optioneel",
