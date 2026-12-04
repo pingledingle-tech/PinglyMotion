@@ -8,7 +8,7 @@ Reason: The project owner approved the plan "text to motion v2" on 4 Dec 2026 09
 ## Tasks
 
 - [x] 1. New control command `combine_motion`: the whole body from one clip (base) and chosen body parts (arms, left_arm, right_arm, hands, head, spine, legs) from another (top); both at 30 frames a second, start poses left out, the length of either clip or a number of seconds, the shorter clip repeats with a soft seam or holds; foot lock, in place, loop seam and start pose. Maths in `src/motioncombine.*`, tests in `tests/motioncombine` and `tests/tst_control.cpp`, fuzzed in `fuzz_retargetbvh` and `fuzz_control`, docs in `docs/CONTROL.md`.
-- [ ] 2. Better search: a sentence is split into parts ("sits" + "waves"), with synonyms in English and Norwegian, and each part gets its best clips; a fixed test set of 20 sentences.
+- [x] 2. Better search: `find_reference` with `sentence` splits a sentence into phrases ("sits" + "waves"), reads them through a word list in English and Norwegian (actions, moods, places, left and right), ranks the clips of each phrase (clear licence first), finds a clip with every action and suggests `load_reference` or `combine_motion`. Maths in `src/motionsearch.*`; the fixed test set of 20 sentences is `tests/motionsearch/sentences.json` (tests in `tests/motionsearch` and `tests/tst_control.cpp`).
 - [ ] 3. A recipe in `docs/ASSISTANT_GUIDE.md`: sentence, search, combine, foot lock, check, two variants; an automatic test that the 20 sentences give drafts that pass `check_animation`.
 
 ## Limits

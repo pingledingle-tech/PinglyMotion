@@ -103,6 +103,7 @@ SET (PINGLYMOTION_SHARED_SRC
               motioncleanup.cpp
               motionimport.cpp
               motioncombine.cpp
+              motionsearch.cpp
               footlock.cpp
               footlockopen.cpp
               aurorapose.cpp

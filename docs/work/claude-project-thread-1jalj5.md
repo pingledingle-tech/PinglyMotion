@@ -3,6 +3,8 @@ Status: active
 Pull request: #704
 Files:
 - src/motioncombine.*
+- src/motionsearch.*
+- tests/motionsearch/**
 - src/controlapicombine.cpp
 - src/controlapi.cpp
 - src/controlapi.h

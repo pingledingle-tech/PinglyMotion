@@ -145,6 +145,8 @@ ADD_SUBDIRECTORY (aurorapose)
 ADD_SUBDIRECTORY (motionimport)
 # text to motion part 1: two clips put together by body part (src/motioncombine.*)
 ADD_SUBDIRECTORY (motioncombine)
+# text to motion part 2: from a sentence to library clips (src/motionsearch.*)
+ADD_SUBDIRECTORY (motionsearch)
 
 # the animation changing while a dialog is open (src/documentwatch.h, src/dialogguard.h)
 ADD_SUBDIRECTORY (documentsafety)
