@@ -16,6 +16,7 @@
 #include <QtMath>
 
 #include "animation.h"
+#include "mathutil.h"
 #include "animexport.h"
 #include "bvhnode.h"
 #include "handaxes.h"
@@ -93,18 +94,10 @@ namespace
 
   // ------------------------------------------------------------ helpers
 
-  // rounding that stays defined for any number a file can hold (qRound
-  // overflows an int on the 1e30 of the edge-case files): huge values are
-  // capped, and anything not finite becomes 0
-  double rounded(double v, double scale)
-  {
-    if (!std::isfinite(v)) return 0.0;
-    v = qBound(-1e12, v, 1e12);
-    return std::round(v * scale) / scale;
-  }
+  using MathUtil::rounded;
   double whole(double v) { return rounded(v, 1.0); }
-  double round1(double v) { return rounded(v, 10.0); }
-  double round2(double v) { return rounded(v, 100.0); }
+  using MathUtil::round1;
+  using MathUtil::round2;
   QString wholeText(double v) { return QString::number(whole(v), 'f', 0); }
 
   // the shortest signed difference between two angles in degrees
@@ -124,13 +117,6 @@ namespace
     out[0] = raw[0];
     for (size_t i = 1; i < raw.size(); i++) out[i] = out[i - 1] + angleDelta(raw[i - 1], raw[i]);
     return out;
-  }
-
-  // the angle in degrees of the one rotation that takes a to b
-  double angleBetween(const QQuaternion& a, const QQuaternion& b)
-  {
-    const double dot = qBound(0.0, double(qAbs(QQuaternion::dotProduct(a, b))), 1.0);
-    return qRadiansToDegrees(2.0 * std::acos(dot));
   }
 
   // an angle in -180 to 180, as get_pose shows it
@@ -339,7 +325,7 @@ namespace
       // Euler angles that swing near gimbal lock do not count as movement
       const std::vector<QQuaternion>& q = s.orientation[name];
       double reach = 0;
-      for (const QQuaternion& v : q) reach = qMax(reach, angleBetween(q.front(), v));
+      for (const QQuaternion& v : q) reach = qMax(reach, MathUtil::angleDegrees(q.front(), v));
       if (reach <= JOINT_MOVES_FROM) { still << name; continue; }
 
       // the main axis: the Euler axis (as set_pose takes it) that spans most
@@ -360,7 +346,7 @@ namespace
       double travel = 0, topSpeed = 0;
       for (int i = 0; i + 1 < s.count; i++)
       {
-        const double step = angleBetween(q[i], q[i + 1]);
+        const double step = MathUtil::angleDegrees(q[i], q[i + 1]);
         const double speed = step / s.frameTime;
         stepSpeed.push_back(speed);
         travel += step;

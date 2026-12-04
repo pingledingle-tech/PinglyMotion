@@ -69,6 +69,10 @@ After changing the control commands: `PINGLYMOTION_UPDATE_COMMANDS=1` and run `p
 
 Every text the user reads is in `tr()`; the English source file is `translations/pinglymotion_en.ts`. After adding or changing a text: `cmake --build /tmp/build --target update_translations` and commit the file. `python3 tools/check_tr.py` lists texts without `tr()`. Everything about adding a language: `docs/TRANSLATION.md`. Needs `qt6-tools-dev qt6-l10n-tools` (`tools/dev_setup.sh` installs them).
 
+## Shared maths helpers
+
+`src/mathutil.h` (header only, test `pinglymotion_mathutil_tests` in `tests/mathutil`) holds the small helpers that many files used to copy: `MathUtil::angleRadians` and `angleDegrees` (the angle of the one rotation that takes one quaternion to another; normalised, sign-free, atan2 so small angles stay exact), `rounded`, `round1`, `round2`, `round3` (not finite gives 0, huge values are capped) and `finite` for a vector. `AnimFile::isPosition` and `isRotation` (in `src/animfile.h`) say what a channel is, and `JointPositions::allJoints` / `SkeletonWalk::collect` list the joints. Use these instead of a local copy in a new file.
+
 ## Reporting errors in code
 
 Parsers, readers and converters return a result struct, not `bool` with an error out-parameter: the value as `std::optional`, a plain `QString error` for the user (empty when it worked), and `bool ok() const`. Examples: `AnimFile::Result`, `Dingle::Result`, `Retarget::Result`, `MotionCleanup::Result`, `PMMesh::Result`, `JointInfo::Result`, `LabBeginner::FolderResult`. A function that answers with a path or a value uses a small struct with that value next to `error` and `ok()`. Model code never shows a message box; the window shows `error`. Older functions with a `QString*` or `QString&` error parameter are converted one file at a time (issue 207); do not add new ones.

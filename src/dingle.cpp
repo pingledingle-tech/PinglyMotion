@@ -837,10 +837,7 @@ namespace
     return all;
   }
 
-  bool isPosition(Channel channel)
-  {
-    return channel==Channel::XPosition || channel==Channel::YPosition || channel==Channel::ZPosition;
-  }
+  using AnimFile::isPosition;
 
   void writeKeyList(QByteArray& out,const Animation& anim,const Joint& joint,int jointIndex,
                     const QVector<Key>& keys,bool position,const char* indent)

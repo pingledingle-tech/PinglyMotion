@@ -11,6 +11,7 @@
 #include <QMatrix4x4>
 
 #include "animation.h"
+#include "mathutil.h"
 #include "bvhnode.h"
 #include "skeletonwalk.h"
 
@@ -20,8 +21,8 @@ namespace
 {
   const double METRES_PER_INCH = 0.0254;
 
-  double round2(double value) { return std::round(value * 100.0) / 100.0; }
-  double round3(double value) { return std::round(value * 1000.0) / 1000.0; }
+  using MathUtil::round2;
+  using MathUtil::round3;
 
   struct Skeleton
   {

@@ -14,6 +14,7 @@
 #include <QVector3D>
 
 #include "animation.h"
+#include "mathutil.h"
 #include "animexport.h"
 #include "bvhnode.h"
 #include "motiondescribe.h"
@@ -68,7 +69,7 @@ namespace
 
   // ------------------------------------------------------------ helpers
 
-  double round1(double v) { return std::round(v * 10.0) / 10.0; }
+  using MathUtil::round1;
 
   QString inches(double v)
   {

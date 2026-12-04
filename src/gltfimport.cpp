@@ -8,6 +8,7 @@
  */
 
 #include "gltfimport.h"
+#include "mathutil.h"
 
 #include <QHash>
 #include <QJsonArray>
@@ -270,7 +271,7 @@ namespace
 
   // defined further down, with the sampling
   QMatrix4x4 trs(const QVector3D& t,const QQuaternion& r,const QVector3D& s);
-  bool finite(const QVector3D& v);
+  using MathUtil::finite;
 
   void addNote(QStringList& notes,const QString& note)
   {
@@ -1517,11 +1518,6 @@ namespace
     m.rotate(r);
     m.scale(s);
     return m;
-  }
-
-  bool finite(const QVector3D& v)
-  {
-    return std::isfinite(v.x()) && std::isfinite(v.y()) && std::isfinite(v.z());
   }
 
   // the turn part of a matrix (columns normalised); false if it has none

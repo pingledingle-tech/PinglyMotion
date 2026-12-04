@@ -15,6 +15,7 @@
  */
 
 #include "animexport.h"
+#include "mathutil.h"
 
 #include <QObject>
 #include <QRegularExpression>
@@ -76,8 +77,7 @@ namespace
   // the angle between two rotations in radians
   double angleBetween(const Quat& a,const Quat& b)
   {
-    const double dot=std::fabs(a.x*b.x+a.y*b.y+a.z*b.z+a.w*b.w);
-    return 2.0*std::acos(std::min(1.0,dot));
+    return MathUtil::angleRadians(a.x,a.y,a.z,a.w,b.x,b.y,b.z,b.w);
   }
 
   struct RotKey { double time; Quat q; };
@@ -91,15 +91,8 @@ namespace
     std::vector<PosKey> pos;
   };
 
-  bool isRotation(AnimFile::Channel c)
-  {
-    return c==AnimFile::Channel::XRotation || c==AnimFile::Channel::YRotation || c==AnimFile::Channel::ZRotation;
-  }
-
-  bool isPosition(AnimFile::Channel c)
-  {
-    return c==AnimFile::Channel::XPosition || c==AnimFile::Channel::YPosition || c==AnimFile::Channel::ZPosition;
-  }
+  using AnimFile::isRotation;
+  using AnimFile::isPosition;
 
   // the rotation channels of a joint in one frame, in BVH axes: the first channel is the leftmost factor
   Quat jointRotation(const AnimFile::Animation& anim,int joint,int frame)

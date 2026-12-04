@@ -5,6 +5,7 @@
  */
 
 #include "wornmesh.h"
+#include "mathutil.h"
 
 #include <QObject>
 #include <QVector3D>
@@ -61,10 +62,7 @@ namespace
     return QVector3D(v.z(),v.x(),v.y());
   }
 
-  bool finite(const QVector3D& v)
-  {
-    return std::isfinite(v.x()) && std::isfinite(v.y()) && std::isfinite(v.z());
-  }
+  using MathUtil::finite;
 }
 
 Result fromRigged(const GltfImport::RiggedMeshData& data,const QHash<QString,QString>& known)

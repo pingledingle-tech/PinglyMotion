@@ -12,6 +12,7 @@
  */
 
 #include "retarget.h"
+#include "mathutil.h"
 #include "rotation.h"
 
 #include <QHash>
@@ -1022,10 +1023,7 @@ namespace
     }
   }
 
-  bool finite(const QVector3D& v)
-  {
-    return std::isfinite(v.x()) && std::isfinite(v.y()) && std::isfinite(v.z());
-  }
+  using MathUtil::finite;
 
   // body axes from the rest pose: left, up and forward (left × up), as matrix columns
   bool bodyBasis(const QVector3D& pelvis,const QVector3D& head,const QVector3D& leftHip,

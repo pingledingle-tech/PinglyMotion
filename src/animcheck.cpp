@@ -14,6 +14,8 @@
 #include <QtMath>
 
 #include "animation.h"
+#include "mathutil.h"
+#include "skeletonwalk.h"
 #include "animexport.h"
 #include "bvhnode.h"
 #include "handaxes.h"
@@ -75,21 +77,10 @@ namespace
 
   // ------------------------------------------------------------ helpers
 
-  double rounded(double v, double scale)
-  {
-    if (!std::isfinite(v)) return 0.0;
-    v = qBound(-1e12, v, 1e12);
-    return std::round(v * scale) / scale;
-  }
-  double round1(double v) { return rounded(v, 10.0); }
-  double round2(double v) { return rounded(v, 100.0); }
+  using MathUtil::rounded;
+  using MathUtil::round1;
+  using MathUtil::round2;
   QString number(double v, int decimals = 1) { return QString::number(rounded(v, std::pow(10.0, decimals)), 'f', decimals); }
-
-  double angleBetween(const QQuaternion& a, const QQuaternion& b)
-  {
-    const double dot = qBound(0.0, double(qAbs(QQuaternion::dotProduct(a, b))), 1.0);
-    return qRadiansToDegrees(2.0 * std::acos(dot));
-  }
 
   QQuaternion orientation(BVHNode* node, const QVector3D& r)
   {
@@ -107,12 +98,6 @@ namespace
     return q.normalized();
   }
 
-  void allJoints(BVHNode* node, QList<BVHNode*>& out)
-  {
-    if (!node) return;
-    if (node->type != BVH_END) out << node;
-    for (int i = 0; i < node->numChildren(); i++) allJoints(node->child(i), out);
-  }
 
   QJsonObject span(int from, int to) { return QJsonObject{{"from", from}, {"to", to}}; }
 
@@ -172,7 +157,7 @@ QJsonObject AnimCheck::check(Animation* animation)
 
   Findings findings;
   QList<BVHNode*> joints;
-  allJoints(animation->getMotion(), joints);
+  SkeletonWalk::collect(animation->getMotion(), joints);
   BVHNode* positionNode = animation->getNode(0);
 
   // ---------------------------------------------------------- length (as AnimExport::write)
@@ -193,7 +178,7 @@ QJsonObject AnimCheck::check(Animation* animation)
     const QQuaternion q0 = orientation(node, node->frameData(0).rotation());
     bool moved = false;
     for (int key : node->keyframeList())
-      if (key > 0 && key <= last && qDegreesToRadians(angleBetween(q0, orientation(node, node->frameData(key).rotation()))) > STATIC_RADIANS)
+      if (key > 0 && key <= last && MathUtil::angleRadians(q0, orientation(node, node->frameData(key).rotation())) > STATIC_RADIANS)
       { moved = true; break; }
     moves[node] = moved;
     anyMoves = anyMoves || moved;
@@ -219,7 +204,7 @@ QJsonObject AnimCheck::check(Animation* animation)
     const bool classic = PoseDescribe::classicJoints().contains(node->name());
     if (!classic) { droppedOther++; continue; }
     dropped << node->name();
-    if (node->name() != "hip" && angleBetween(QQuaternion(), orientation(node, node->frameData(0).rotation())) > POSED_DEGREES)
+    if (node->name() != "hip" && MathUtil::angleDegrees(QQuaternion(), orientation(node, node->frameData(0).rotation())) > POSED_DEGREES)
       heldPosed << node->name();
   }
   if (!heldPosed.isEmpty())
@@ -600,7 +585,7 @@ QJsonObject AnimCheck::check(Animation* animation)
       {
         const std::vector<QQuaternion>& q = s.orientation[name];
         std::vector<double> step;
-        for (int i = 0; i + 1 < s.count; i++) step.push_back(angleBetween(q[i], q[i + 1]));
+        for (int i = 0; i + 1 < s.count; i++) step.push_back(MathUtil::angleDegrees(q[i], q[i + 1]));
         look(name, step, JERK_DEGREES, "degrees");
       }
       {
@@ -626,7 +611,7 @@ QJsonObject AnimCheck::check(Animation* animation)
       {
         if ((s.position["hip"][i + 1] - s.position["hip"][i]).length() / frameTime >= DEAD_START_HIP_SPEED) firstMove = i;
         for (const QString& name : s.joints)
-          if (angleBetween(s.orientation[name][i], s.orientation[name][i + 1]) / frameTime >= DEAD_START_SPEED) { firstMove = i; break; }
+          if (MathUtil::angleDegrees(s.orientation[name][i], s.orientation[name][i + 1]) / frameTime >= DEAD_START_SPEED) { firstMove = i; break; }
       }
       const double still = firstMove < 0 ? 0.0 : (firstMove - played) * frameTime;
       if (firstMove >= 0 && still >= DEAD_START_SECONDS)

@@ -10,6 +10,7 @@
  */
 
 #include "motioncleanup.h"
+#include "mathutil.h"
 
 #include "retarget.h"
 
@@ -27,7 +28,7 @@ namespace MotionCleanup
 {
 namespace
 {
-  bool isRotation(Channel c) { return c==Channel::XRotation || c==Channel::YRotation || c==Channel::ZRotation; }
+  using AnimFile::isRotation;
 
   // the value indices of a joint's rotation channels in file order, when it
   // has exactly three different ones
@@ -133,10 +134,7 @@ QQuaternion turn(const Animation& anim,int joint,int frame)
 
 float angleBetween(const QQuaternion& a,const QQuaternion& b)
 {
-  // the turn from a to b; atan2 stays exact for small angles, where acos does not
-  const QQuaternion r=a.normalized().conjugated()*b.normalized();
-  const double v=std::sqrt(double(r.x())*r.x()+double(r.y())*r.y()+double(r.z())*r.z());
-  return float(2.0*std::atan2(v,std::fabs(double(r.scalar())))*180.0/3.14159265358979323846);
+  return float(MathUtil::angleDegrees(a,b));
 }
 
 Result resample(const Animation& anim,double fps)

@@ -4,6 +4,7 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 #include "handpose.h"
+#include "mathutil.h"
 
 #include <QQuaternion>
 #include <QRegularExpression>
@@ -69,11 +70,6 @@ namespace
     return out;
   }
 
-  double angleBetween(const QQuaternion& a, const QQuaternion& b)
-  {
-    const double dot = std::min(1.0, std::abs(static_cast<double>(QQuaternion::dotProduct(a.normalized(), b.normalized()))));
-    return 2.0 * std::acos(dot);
-  }
 }
 
 namespace HandPose
@@ -240,7 +236,7 @@ namespace HandPose
     {
       double error = 0.0;
       for (int part = 0; part < partCount; ++part)
-        error += angleBetween(now[part], QQuaternion::slerp(QQuaternion(), full[part], percent / 100.0f));
+        error += MathUtil::angleRadians(now[part], QQuaternion::slerp(QQuaternion(), full[part], percent / 100.0f));
       if (error < bestError - 1.0e-9)
       {
         bestError = error;
