@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ak36ea
-Status: active
-Pull request: pending
+Status: done
+Pull request: #713
 Files:
 - tools/library_cards.cpp
 - tests/librarycards/**
