@@ -10,9 +10,9 @@ The page lives on GitHub Pages next to the homepage, with no domain of its own a
 ## Tasks
 
 - [x] 1. The bridge: one JSON entry over `pinglyscript`'s own commands (check, rlv, run with a test file) plus the editor's suggestions, help texts, the LSL names and the example scripts (`src/scriptweb/`), built for the browser (Qt for WebAssembly, target `pinglyscript_web`) by the workflow `scriptlab-web.yml`, with a desktop test (`tests/scriptweb`) and a test in headless Chromium.
-- [ ] 2. The page: an editor (CodeMirror 6, MIT) with LSL colours, Check, Run and RLV check with the answers in a list (click a line to go there), the example scripts, and the sentence that a run is a simulation, not Second Life. Follows `docs/mockup/index.html`, `DESIGN_CHARTER.md` and `DESIGN_SYSTEM.md`, with automatic tests in a browser.
-- [ ] 3. Suggestions and help while writing: the names and RLV commands of the program's suggestion engine, with their plain help sentence; errors and warnings marked in the text as you write.
-- [ ] 4. Keeping and taking the script: the script is kept in the user's own browser (never sent anywhere), downloaded as a `.lsl` file or copied for Second Life; opening a `.lsl` file from disk.
+- [x] 2. The page: an editor (CodeMirror 6, MIT) with LSL colours, Check, Run and RLV check with the answers in a list (click a line to go there), the example scripts, and the sentence that a run is a simulation, not Second Life. Follows `docs/mockup/index.html`, `DESIGN_CHARTER.md` and `DESIGN_SYSTEM.md`, with automatic tests in a browser.
+- [x] 3. Suggestions and help while writing: the names and RLV commands of the program's suggestion engine, with their plain help sentence; errors and warnings marked in the text as you write.
+- [x] 4. Keeping and taking the script: the script is kept in the user's own browser (never sent anywhere), downloaded as a `.lsl` file or copied for Second Life; opening a `.lsl` file from disk.
 - [ ] 5. Publishing: the page at `/scriptlab/` of the homepage, a link from the homepage and the pinglyscript page, credits (CodeMirror, Firestorm RLVa, Linden Lab's LSL definitions, Qt), and a short privacy sentence. Website text about privacy waits for the owner to read it before it is published (draft pull request).
 
 - [x] 6. The whole log in long runs: `log_limit` of `lsl_run` (2000 to 200000), `pinglyscript run` keeps 200000 unless its test file says otherwise, and a cut log says where it stops (`log_limit`, `log_cut_after`).

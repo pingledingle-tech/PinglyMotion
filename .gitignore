@@ -1,1 +1,4 @@
 __pycache__/
+
+# the Script Lab web editor's build tools (WP-15; npm install in tools/web/scriptlab/editor)
+tools/web/scriptlab/editor/node_modules/
