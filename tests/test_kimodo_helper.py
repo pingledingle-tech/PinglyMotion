@@ -332,9 +332,14 @@ class Scripts(unittest.TestCase):
             self.assertIn(text, readme)
 
     def test_nothing_of_kimodo_is_committed(self):
-        allowed = {"README.md", "PinglyMotion-Kimodo.bat", "kimodo_setup.ps1", "kimodo_helper.py"}
+        allowed = {"README.md", "PinglyMotion-Kimodo.bat", "kimodo_setup.ps1", "kimodo_helper.py",
+                   "kimodo_batch.py"}
         names = {n for n in os.listdir(KIMODO) if n != "__pycache__"}
         self.assertEqual(names, allowed)
+
+
+# the batch script's tests run in the same CI step (tests/test_kimodo_batch.py)
+from test_kimodo_batch import DryRunTests, ParseTests  # noqa: E402,F401
 
 
 if __name__ == "__main__":
