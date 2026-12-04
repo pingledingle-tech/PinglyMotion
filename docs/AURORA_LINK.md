@@ -139,6 +139,32 @@ its token file. The environment variable `PINGLYMOTION_AURORA_TOKEN_DIR` sets th
 token folder instead of Aurora's data folder; the tests use it, and it can
 point PinglyMotion at a test server by hand.
 
+## Your own animations from Aurora into your own library
+
+Our Aurora fork (an experiment, not part of Aurora) adds **Save as BVH** to
+an animation in the inventory. It is greyed for every animation you did not
+make yourself or do not hold with copy, modify and transfer, so bought or
+given animations cannot be saved. Use it only for animations you made or
+may use.
+
+1. In the fork's inventory, right-click your animation, choose **Save as
+   BVH**, and save the file in one folder for your own clips (subfolders are
+   fine).
+2. Make the text cards for that folder with the program's own card code:
+
+   ```
+   cd bin
+   pinglymotion_library_cards --own "<your clips folder>"
+   ```
+
+   This writes `index.json` and `cards.json` next to your files. Run it
+   again after adding clips; `--check` only says whether they are up to date.
+3. Start PinglyMotion with `PINGLYMOTION_LIBRARY_FOLDER` set to that folder.
+   `find_reference` and `load_reference` (`docs/CONTROL.md`) then list and
+   open your own clips, each with its card (steps, key poses, use, limits).
+
+The folder stays on your computer. Keep private clips out of the repository.
+
 ## Planned
 
 - Play and pause in Aurora coming back to PinglyMotion (now PinglyMotion
