@@ -1,6 +1,6 @@
 Branch: claude/project-thread-dcan85
 Status: active
-Pull request: pending
+Pull request: #691
 Files:
 - .github/workflows/release.yml
 - tests/test_update_manifest_tool.py
