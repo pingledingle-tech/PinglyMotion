@@ -138,17 +138,10 @@ class Animation : public QObject
     BVHNode* getEndSite(const QString& siteParentName);
     BVHNode* getNode(int jointNumber);
 
-    void cutFrame();
-    void copyFrame();
-    void pasteFrame();
-
     bool dirty() const;
     void setDirty(bool state);
 
-    void nextPlaystate();
     void setPlaystate(PlayState state);
-
-    const FrameData keyframeDataByIndex(int jointNumber,int index);
 
     void setRotation(BVHNode* node,double x,double y,double z);
     QVector3D getRotation(BVHNode* node);
@@ -169,12 +162,9 @@ class Animation : public QObject
     void addKeyFrameAllJoints();
     void addKeyFrame(BVHNode* joint);
     bool isKeyFrame();
-    bool isKeyFrame(const QString& jointName);
     bool isKeyFrame(int jointNumber,int frame);
     void deleteKeyFrameAllJoints();
     void deleteKeyFrame(BVHNode* joint,int frame,bool silent=false); // silent = only send signal to timeline
-    bool toggleKeyFrameAllJoints();
-    bool toggleKeyFrame(BVHNode* node);
 
     void setEaseIn(BVHNode* node,int frameNum,bool state);
     void setEaseOut(BVHNode* node,int frameNum,bool state);

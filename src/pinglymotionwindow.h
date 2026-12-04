@@ -246,8 +246,6 @@ class PinglyMotionWindow : public QMainWindow
     // checks the bytes against the library index first)
     void fileOpenData(const QString& fileName,const QByteArray& data);
     // "add" a new file without clearing the old one(s)
-    void fileAdd();
-    void fileAdd(const QString& fileName);
     bool checkAnimationFile(const QString& fileName,const QByteArray* data=nullptr);
     // false when the animation changed while one of its message boxes was open (src/documentwatch.h)
     bool addAnimationFile(const QString& fileName,const QByteArray* data=nullptr);

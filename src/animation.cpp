@@ -389,10 +389,10 @@ void Animation::applyIK(const QString& name)
 {
   BVHNode* node=bvh->bvhFindNode(frames,name);
 
-  QVector3D rotation = node->frameData(frame).rotation();
-
+  // a skeleton without this joint (no "chest" or "lCollar") has nothing to apply
   if(node)
   {
+    QVector3D rotation = node->frameData(frame).rotation();
     rotation += node->ikRotation;
 
 
@@ -759,18 +759,6 @@ bool Animation::isKeyFrameHelper(BVHNode *joint)
   return false;
 }
 
-bool Animation::isKeyFrame(const QString& jointName)
-{
-  if(jointName.isEmpty())
-     return isKeyFrame();
-  else
-  {
-    BVHNode* node=bvh->bvhFindNode(frames,jointName);
-    return node->isKeyframe(frame);
-  }
-  qCWarning(lcAnimation,"isKeyFrame('%s'): no node found.",jointName.toLatin1().constData());
-}
-
 bool Animation::isKeyFrame()
 {
   if(positionNode->isKeyframe(frame)) return true;
@@ -826,62 +814,6 @@ void Animation::deleteKeyFrameAllJoints()
   if(frame==0) return;
   deleteKeyFrame(getNode(0),frame);
   recursiveDeleteKeyFrame(frames);
-}
-
-bool Animation::toggleKeyFrame(BVHNode* node)
-{
-  if(!node)
-    return toggleKeyFrameAllJoints();
-  else
-  {
-    if (node->isKeyframe(frame))
-    {
-      deleteKeyFrame(node,frame);
-      return false;
-    }
-    else
-    {
-      addKeyFrame(node);
-      return true;
-    }
-  }
-}
-
-// returns TRUE if frame is now a keyframe for entire animation, FALSE if not
-bool Animation::toggleKeyFrameAllJoints()
-{
-  if(frame==0)
-    return true;  // first frame will always stay keyframe
-
-  if(isKeyFrame())
-  {
-    deleteKeyFrameAllJoints();
-    return false;
-  }
-  else
-  {
-    addKeyFrameAllJoints();
-    return true;
-  }
-}
-
-void Animation::cutFrame()
-{
-  // copy frame data into copy buffer
-  copyFrame();
-  // always delete frame from all tracks
-  deleteFrame(0,frame);
-}
-
-void Animation::copyFrame()
-{
-  bvh->bvhGetFrameData(frames,frame);
-}
-
-void Animation::pasteFrame()
-{
-  bvh->bvhSetFrameData(frames,frame);
-  addKeyFrameAllJoints();
 }
 
 void Animation::calcPartMirrors()
@@ -979,12 +911,6 @@ bool Animation::compareFrames(const BVHNode* node,int key1,int key2) const
   if(node) return node->compareFrames(key1,key2);
   qCWarning(lcAnimation,"compareFrames(node): node==0!");
   return false;
-}
-
-const FrameData Animation::keyframeDataByIndex(int jointNumber,int index)
-{
-  BVHNode* joint=getNode(jointNumber);
-  return joint->keyframeDataByIndex(index);
 }
 
 BVHNode* Animation::getNode(int jointNumber)
@@ -1230,10 +1156,6 @@ void Animation::setFigureType(FigureType type)
   // safety check if figure is valid
   if(type>=0 && type<NUM_FIGURES)
     figureType=type;
-}
-
-void Animation::nextPlaystate()
-{
 }
 
 void Animation::setPlaystate(PlayState state)

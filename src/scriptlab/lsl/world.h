@@ -255,7 +255,6 @@ class Inventory
     static QString derivedKey(const QString& seed, const QString& name);
     // INVENTORY_* name to number ("notecard", "object", "INVENTORY_SCRIPT", any case); -2 when unknown
     static int typeFromName(const QString& name);
-    static bool knownType(int type);
     // adds an item: false when the name is empty or taken, or MAX_ITEMS are there. An empty key is made from seed and name.
     bool add(InventoryItem item, const QString& seed);
     bool remove(const QString& name);

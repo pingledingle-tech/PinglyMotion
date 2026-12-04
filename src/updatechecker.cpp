@@ -54,12 +54,6 @@ UpdateCheckResults::UpdateCheckResults() :
 {
 }
 
-UpdateCheckResults::UpdateCheckResults(bool hasUpdates, bool hasSuccessfulUpdateCheck) :
-  m_hasUpdates(hasUpdates),
-  m_hasSuccessfulUpdateCheck(hasSuccessfulUpdateCheck)
-{
-}
-
 UpdateCheckResults::~UpdateCheckResults()
 {
 }

@@ -116,9 +116,6 @@ std::unique_ptr<Stmt> comment(const QString& text);
 std::unique_ptr<Stmt> raw(const QString& text);
 std::unique_ptr<Stmt> blank();
 
-// a deep copy (the layer needs an expression twice, for example v.y in v = vector(e, v.y, v.z))
-std::unique_ptr<Expr> clone(const Expr& e);
-
 // true for Lua's reserved words (and Luau's "continue"), which cannot be names
 bool isKeyword(const QString& word);
 

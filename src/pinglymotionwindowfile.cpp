@@ -291,23 +291,6 @@ void PinglyMotionWindow::fileOpenData(const QString& file,const QByteArray& data
   partChoice();
 }
 
-// Menu action: File / Add New Animation ...
-void PinglyMotionWindow::fileAdd()
-{
-  fileAdd(QString());
-}
-
-void PinglyMotionWindow::fileAdd(const QString& name)
-{
-  QString file=name;
-
-  if(file.isEmpty())
-    file=selectFileToOpen(tr("Select Animation File to Add"));
-
-  if(!file.isEmpty() && checkAnimationFile(file))
-    addAnimationFile(file);
-}
-
 // shows why when the file cannot be opened; the reason is kept for remote control
 bool PinglyMotionWindow::checkAnimationFile(const QString& file,const QByteArray* data)
 {

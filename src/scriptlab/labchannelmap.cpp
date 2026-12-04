@@ -182,13 +182,6 @@ int Map::messages() const
   return n;
 }
 
-int Map::indexOf(BoxKind kind, const QString& name) const
-{
-  for (int i = 0; i < boxes.size(); ++i)
-    if (boxes[i].kind == kind && (name.isNull() || boxes[i].name == name)) return i;
-  return -1;
-}
-
 QJsonObject Map::toJson() const
 {
   QJsonArray boxList;

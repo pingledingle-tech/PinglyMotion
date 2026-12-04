@@ -70,7 +70,6 @@ namespace HandPose
 
   // "mHandIndex2Left" for side Left, index 4 (finger 1, part 1)
   QString jointName(Side side, int index);
-  QStringList jointNames(Side side);
   // the row (0 to 14) of a finger joint and its side; -1 when name is not a finger joint
   int indexOf(const QString& name, Side* side = nullptr);
   Side other(Side side);

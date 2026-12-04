@@ -103,7 +103,6 @@ namespace LabChannelMap
     bool truncated = false;   // more than MAX_ARROWS arrows: the rest are left out
     int unheard() const;      // arrows that reached nobody
     int messages() const;     // all messages, counted
-    int indexOf(BoxKind kind, const QString& name = QString()) const;
     // {"boxes":[{kind, name, object, link, hub}], "arrows":[{kind, from, to, how, channel, text, count, t, error, file, line, column}]}
     QJsonObject toJson() const;
   };

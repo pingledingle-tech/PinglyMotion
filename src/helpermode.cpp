@@ -62,11 +62,6 @@ void HelperHighlight::setTarget(QWidget* target)
   follow();
 }
 
-bool HelperHighlight::shown() const
-{
-  return m_target && isVisible();
-}
-
 QRect HelperHighlight::ringFor(QWidget* target) const
 {
   if (!target) return QRect();

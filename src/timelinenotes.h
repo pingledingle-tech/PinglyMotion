@@ -87,7 +87,6 @@ class NotesLine : public QFrame
     const NotesSpec::Notes& notes() const { return m_notes; }
     // the current frame, the number of frames and whether it plays
     void setFrame(int frame,int frames,bool playing);
-    void setPlaying(bool playing);
     void setAnimationOpen(bool open);
     // Help > Show hints; turning it on shows hidden notes again
     void setHintsOn(bool on);

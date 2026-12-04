@@ -153,12 +153,6 @@ void NotesLine::setFrame(int frame,int frames,bool playing)
   refresh();
 }
 
-void NotesLine::setPlaying(bool playing)
-{
-  m_playing=playing;
-  refresh();
-}
-
 void NotesLine::setAnimationOpen(bool open)
 {
   m_open=open;

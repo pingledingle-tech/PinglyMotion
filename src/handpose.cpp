@@ -93,13 +93,6 @@ namespace HandPose
       .arg(side == Side::Left ? QStringLiteral("Left") : QStringLiteral("Right"));
   }
 
-  QStringList jointNames(Side side)
-  {
-    QStringList names;
-    for (int i = 0; i < jointCount; ++i) names << jointName(side, i);
-    return names;
-  }
-
   int indexOf(const QString& name, Side* side)
   {
     static const QRegularExpression pattern(QStringLiteral("^mHand(Thumb|Index|Middle|Ring|Pinky)([123])(Left|Right)$"));

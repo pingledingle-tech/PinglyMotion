@@ -69,7 +69,6 @@ class ControlIndicator : public StatusPill
     // the AIs that talked in the last CONTACT_TIMEOUT_MS, sorted by name
     QStringList connectedNames() const;
     // friendly name -> time of the last contact in this session
-    QHash<QString, qint64> sessionContacts() const;
 
     // the button's menu (AiAssistant::menuLines): its actions send the signals below
     QMenu* buildMenu(QWidget* parent);

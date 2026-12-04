@@ -349,13 +349,6 @@ int Inventory::typeFromName(const QString& name)
   return -2;
 }
 
-bool Inventory::knownType(int type)
-{
-  for (const TypeName& t : TYPE_NAMES)
-    if (t.number == type) return true;
-  return false;
-}
-
 QString Inventory::derivedKey(const QString& seed, const QString& name)
 {
   // a fixed key from the seed and the name, so runs are repeatable
