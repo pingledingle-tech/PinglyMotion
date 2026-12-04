@@ -52,6 +52,10 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **The other poses (optional):** Upload the `.anim` files in `examples/ao/` (Stand, Bundle, Kneel up, TT Bow, Doggie, Belly, Lay, Crawl, Neck) with exactly those names, put them in the AO and try each. Does each look like what its name says (my reading is in `examples/ao/README.md`), and is it too high or too low (Hover fixes that, not the animation)? Say which ones are wrong.
 - [ ] **The neck layer (optional):** Choose Doggie, Belly or Crawl. Does the head look forward and sway a little? Choose Lay: does the head go back to the pose's own?
 
+## WP-05 (the program in a browser, optional)
+
+- [ ] **The web trial build:** On GitHub open Actions > Web trial build, run it on `main` and download the artifact `pinglymotion-web` (steps in `docs/DEV.md`, "The web trial build"). Serve the folder (`python3 -m http.server`) and open `PinglyMotion.html` in Chrome. Does the whole window appear, can you turn the figure and click a joint, and does File > Open show your computer's file picker?
+
 ## WP-08 (script questions in Second Life, optional)
 
 - [x] **LSL questions (WP-08 part 5):** Done by the project owner in Firestorm on 4 Dec 2026, together with the RLV questions (`tools/firestorm/rlv_questions.lsl`). Every difference found is fixed; the answers are in `reference/lsl/` and `reference/rlv/`.
