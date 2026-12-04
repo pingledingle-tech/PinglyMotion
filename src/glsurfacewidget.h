@@ -14,6 +14,9 @@
 // (docs/DEV.md, "The web 3D trial", way "image"). PINGLYMOTION_GL_IMAGE gives the
 // same widget on the desktop, to try it there.
 
+// Q_OS_WASM comes from Qt's own headers: include one before asking for it
+#include <QtGlobal>
+
 #if defined(Q_OS_WASM) || defined(PINGLYMOTION_GL_IMAGE)
 
 #include <QImage>
