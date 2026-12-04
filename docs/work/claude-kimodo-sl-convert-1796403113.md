@@ -1,6 +1,6 @@
 Branch: claude/kimodo-sl-convert-1796403113
-Status: active
-Pull request: none yet
+Status: done
+Pull request: #718
 Files:
 - tools/motion2sl_bvh.cpp
 - tests/retargetsoma/CMakeLists.txt
