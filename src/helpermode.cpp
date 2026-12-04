@@ -650,6 +650,11 @@ void HelperMode::place()
   int y = area.bottom() + 1 - h - gap;
   x = std::max(margin, std::min(hostRect.width() - w - margin, x));
   y = std::max(margin, std::min(hostRect.height() - h - margin, y));
+  // never above the middle part when it fits below its top: in a low 3D view the panel reaches down
+  // over the timeline instead of up over the top bar, so Export, Script Lab and Library stay in
+  // sight (the 4 Dec review; charter P4, guidance never blocks work)
+  const int top = area.top() + margin;
+  if (y < top && top + h <= hostRect.height() - margin) y = top;
   const QRect geometry(x, y, w, h);
   if (m_panel->geometry() != geometry) m_panel->setGeometry(geometry);
 }
