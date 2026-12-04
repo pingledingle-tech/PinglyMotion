@@ -1,6 +1,6 @@
 Branch: claude/project-thread-1jalj5
 Status: active
-Pull request: pending
+Pull request: #704
 Files:
 - src/motioncombine.*
 - src/controlapicombine.cpp
