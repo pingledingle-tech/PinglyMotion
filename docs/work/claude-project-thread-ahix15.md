@@ -9,6 +9,7 @@ Files:
 - tests/tst_lslanswers.cpp
 - tests/tst_lsllink.cpp
 - tests/tst_lslworld.cpp
+- tests/data/scriptlab/scenarios.json
 - docs/CONTROL.md
 - docs/SCRIPT_CLI.md
 - docs/packages/WP-15-script-lab-web.md
