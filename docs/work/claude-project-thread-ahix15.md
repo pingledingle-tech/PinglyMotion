@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ahix15
-Status: active
-Pull request: (opening)
+Status: done
+Pull request: #705
 Files:
 - src/scriptlab/lsl/**
 - src/cli/pinglyscript.cpp
