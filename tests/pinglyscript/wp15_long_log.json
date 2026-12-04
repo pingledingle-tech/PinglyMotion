@@ -1,0 +1,5 @@
+{
+  "note": "Pingle-Works report after WP-14: a long run keeps its whole log in pinglyscript (no log_limit given).",
+  "seconds": 200,
+  "expect": [{"said": "line 3999"}, {"no_errors": true}]
+}

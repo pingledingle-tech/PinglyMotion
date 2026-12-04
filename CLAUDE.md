@@ -12,6 +12,12 @@ Technical commands and build tricks live in `docs/DEV.md`. Design authority live
 - **Owner beta testing (replaces issue #47):** `docs/testing/next-beta.md` holds the short repo-side checklist for the current beta cycle (archived under `docs/testing/archive/` after testing). All owner tests are optional and block nothing. Sessions with access to the owner's private interactive test page keep it in sync with `docs/testing/next-beta.md` for ticking and notes.
 - **Done:** the final report comment on each merged pull request and checked `[x]` items in `docs/packages/`.
 
+## Wishes
+
+- **Every new wish goes into `docs/packages/WISHES.md` at once**, from the owner or from another AI (name the AI's role, never a person). Where a work package or `PARKED.md` already covers it, link there instead of writing it twice. No wish lives only in a chat.
+- **Every final report checks `WISHES.md`:** say which wishes the job finished or moved, and which it did not, and update their status in the same PR.
+- Private wishes are never written there; at most "private wishes, kept outside the repository".
+
 ## Coordinator, approval, and starting work
 
 1. **One coordinator starts jobs:** Only the chat designated by the project owner as the coordinator (`Jobb-chat`) starts queued jobs by itself, unless the project owner explicitly asks another chat to take a specific task or package. Other chats explore, review, or prepare drafts/plans when asked. When the owner switches the coordinator, the old chat stops starting new jobs immediately.

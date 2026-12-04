@@ -563,10 +563,30 @@ struct GapState
   QMap<QString, GameControl> gameControl;
 };
 
+// Pingle-Works report after WP-14: L$ balances. Off unless lsl_run gives "balance" (the owner's) or an avatar's
+// "balance"; while off, the owner always has enough L$ and nothing is counted (as before). A key without a balance is
+// not counted either: it can always pay, and what it gets is not added up. Only simulated: no real L$ ever moves.
+struct MoneyBook
+{
+  static constexpr qint64 MAX_BALANCE = 1000000000;
+  bool on = false;
+  QMap<QString, qint64> balances;   // avatar key -> L$
+  bool counts(const QString& key) const { return on && balances.contains(key); }
+  // false (nothing moves) when the payer is counted and has less than amount; otherwise moves it
+  bool pay(const QString& from, const QString& to, qint64 amount)
+  {
+    if (counts(from) && balances.value(from) < amount) return false;
+    if (counts(from)) balances[from] -= amount;
+    if (counts(to)) balances[to] = qMin(MAX_BALANCE, balances.value(to) + amount);
+    return true;
+  }
+};
+
 class World
 {
   public:
-    static constexpr int MAX_LOG_ENTRIES = 2000;
+    static constexpr int MAX_LOG_ENTRIES = 2000;      // the log keeps this many entries unless a run asks for more
+    static constexpr int MAX_LOG_LIMIT = 200000;      // the most a run can ask for ("log_limit" of lsl_run)
     // the group every object of the sandbox is set to (llSameGroup, OBJECT_GROUP)
     static const char* const GROUP_KEY;
     // a text in the log (and chat typed by the avatar) is cut to this many UTF-8 bytes, never inside a
@@ -731,6 +751,8 @@ class World
       return TransferPlan();
     }
     void setTransfers(const std::vector<TransferPlan>& plans) { m_transfers = plans; m_transferNext = 0; }
+    // the L$ balances of the run (the Sandbox keeps one book for the whole world)
+    virtual MoneyBook& money() { return m_money; }
     // Anafin HUD test, gaps 4 and 6: the plan for the next answer of a kind ("permissions" and "replies" of lsl_run; the
     // Sandbox keeps one list per kind for the whole world, in call order)
     virtual AnswerPlan nextAnswer(AnswerKind kind) { return m_answers[int(kind)].take(); }
@@ -816,7 +838,7 @@ class World
       m_scriptTag = scriptTag;
     }
 
-    // adds an entry; "t" is set from time. Past MAX_LOG_ENTRIES entries are dropped and truncated() is true,
+    // adds an entry; "t" is set from time. Past logLimit() entries (MAX_LOG_ENTRIES unless set) are dropped and truncated() is true,
     // except a forced entry (why the script stopped), which always comes last.
     void log(double time, QJsonObject entry, bool force = false);
     // true when the log is full, so a new entry would be dropped: marks the log truncated. Callers check it
@@ -829,6 +851,10 @@ class World
     virtual void messageIgnored(quint64 from) { Q_UNUSED(from); }
     const QJsonArray& entries() const { return m_log; }
     bool truncated() const { return m_truncated; }
+    // how many entries the log keeps (Pingle-Works report after WP-14: long runs need the whole log), clamped to
+    // 1 .. MAX_LOG_LIMIT
+    void setLogLimit(int limit) { m_logLimit = qBound(1, limit, MAX_LOG_LIMIT); }
+    int logLimit() const { return m_logLimit; }
     void clear() { m_log = QJsonArray(); m_truncated = false; }
 
     // text cut to MAX_TEXT_BYTES UTF-8 bytes, between whole characters
@@ -841,6 +867,8 @@ class World
   private:
     QJsonArray m_log;
     bool m_truncated = false;
+    int m_logLimit = MAX_LOG_ENTRIES;
+    MoneyBook m_money;
     qint64 m_actions = 0;
     World* m_target = nullptr;
     QString m_tag;

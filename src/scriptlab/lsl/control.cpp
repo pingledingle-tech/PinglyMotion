@@ -772,13 +772,26 @@ namespace
     return true;
   }
 
+  // Pingle-Works report after WP-14: a "balance" (the owner's at the top of lsl_run, or an avatar's): whole L$, 0 or more
+  bool readBalance(const QJsonValue& v, qint64& out, QString& problem)
+  {
+    const double n = v.toDouble(-1.0);
+    if (!v.isDouble() || !std::isfinite(n) || n != std::floor(n) || n < 0 || n > double(MoneyBook::MAX_BALANCE))
+    {
+      problem = QString("\"balance\" must be a whole number of L$ from 0 to %1.").arg(MoneyBook::MAX_BALANCE);
+      return false;
+    }
+    out = qint64(n);
+    return true;
+  }
+
   // step 9b-7: "avatars" of lsl_run: [{name, key, position, velocity, rotation, in_group}]; empty when fine
   QString readAvatars(const QJsonValue& v, std::vector<AvatarSpec>& out)
   {
     if (!v.isArray()) return "\"avatars\" must be a list of avatars, each {\"name\", \"key\", \"position\", \"velocity\", \"rotation\", \"in_group\", \"friend\", \"height\", \"online\", \"login\", \"logout\", \"rlv\"}.";
     const QJsonArray list = v.toArray();
     if (list.size() > Sandbox::MAX_AVATARS) return QString("\"avatars\" holds at most %1 avatars.").arg(Sandbox::MAX_AVATARS);
-    static const QStringList fields = {"name", "key", "position", "velocity", "rotation", "in_group", "friend", "height", "online", "login", "logout", "rlv"};
+    static const QStringList fields = {"name", "key", "position", "velocity", "rotation", "in_group", "friend", "height", "online", "login", "logout", "rlv", "balance"};
     for (int i = 0; i < list.size(); ++i)
     {
       const QString where = QString("Avatar %1: ").arg(i + 1);
@@ -860,6 +873,11 @@ namespace
         if (!a.online && logoutFirst) return where + "an avatar that is offline at the start cannot log out before it logs in.";
       }
       else a.online = !loginFirst;
+      if (o.contains("balance"))
+      {
+        QString problem;
+        if (!readBalance(o.value("balance"), a.balance, problem)) return where + problem;
+      }
       out.push_back(a);
     }
     return QString();
@@ -1340,12 +1358,26 @@ namespace
     int link = 1;
     QString source;
     bool running = true;   // false: the script sits in the object without running until another script sets it running
+    double startDelay = 0.0;   // simulated seconds before the script starts ("start_delay")
   };
+
+  // Pingle-Works report after WP-14: "start_delay" of a script, an object or a one-script run: the simulated seconds
+  // until the script starts, as a script that is loaded into an object (or rezzed with it) starts a moment later in
+  // Second Life. Until then it gets no events (they are dropped, as for a script that does not run yet).
+  QString readStartDelay(const QJsonObject& o, const QString& where, double& out)
+  {
+    if (!o.contains("start_delay")) return QString();
+    const double d = o.value("start_delay").toDouble(std::nan(""));
+    if (!o.value("start_delay").isDouble() || !std::isfinite(d) || d < 0.0 || d > Sandbox::MAX_START_DELAY)
+      return where + QString("\"start_delay\" must be the simulated seconds before the script starts, 0 to %1.").arg(Sandbox::MAX_START_DELAY);
+    out = d;
+    return QString();
+  }
 
   QString readObject(const QJsonObject& o, const QString& where, ObjectSpec& spec, std::vector<ScriptSource>& scripts)
   {
     static const QStringList known = {"name", "source", "scripts", "prims", "key", "owner", "owner_name", "position", "attached",
-                                       "description", "scale", "start_parameter", "inventory", "meshes", "linkset_data", "running"};
+                                       "description", "scale", "start_parameter", "inventory", "meshes", "linkset_data", "running", "start_delay"};
     for (auto it = o.begin(); it != o.end(); ++it)
       if (!known.contains(it.key())) return where + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + known.join(", ") + ".";
     if (!o.value("name").isString() || !validName(o.value("name").toString()))
@@ -1355,6 +1387,8 @@ namespace
       return where + QString("\"prims\" must be a whole number from 1 to %1 (how many prims the object has).").arg(Sandbox::MAX_PRIMS);
     if (o.contains("source") && o.contains("scripts"))
       return where + "give either \"source\" (one script) or \"scripts\" (several scripts), not both.";
+    if (o.contains("start_delay") && o.contains("scripts"))
+      return where + "with \"scripts\", give \"start_delay\" to each script, not to the object.";
     if (o.contains("running") && o.contains("scripts"))
       return where + "\"running\" belongs to \"source\" (one script); with \"scripts\" give it in each script.";
     if (o.contains("linkset_data"))
@@ -1374,12 +1408,14 @@ namespace
         const QString at = where + QString("script %1: ").arg(i + 1);
         if (!list[i].isObject()) return at + "must be an object with name and source.";
         const QJsonObject e = list[i].toObject();
-        static const QStringList fields = {"name", "source", "link", "running"};
+        static const QStringList fields = {"name", "source", "link", "running", "start_delay"};
         for (auto it = e.begin(); it != e.end(); ++it)
           if (!fields.contains(it.key())) return at + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + fields.join(", ") + ".";
         if (e.contains("running") && !e.value("running").isBool()) return at + "\"running\" must be true or false.";
         ScriptSource script;
         script.running = e.value("running").toBool(true);
+        const QString delayProblem = readStartDelay(e, at, script.startDelay);
+        if (!delayProblem.isEmpty()) return delayProblem;
         if (!e.value("name").isString() || !validName(e.value("name").toString()))
           return at + "\"name\" must be text of 1 to 63 characters (the script's name, as llGetScriptName gives it).";
         script.name = e.value("name").toString();
@@ -1405,6 +1441,8 @@ namespace
       if (script.source.size() > Lexer::MAX_SOURCE_CHARS) return where + QString("\"source\" is too long (at most %1 characters).").arg(Lexer::MAX_SOURCE_CHARS);
       if (o.contains("running") && !o.value("running").isBool()) return where + "\"running\" must be true or false.";
       script.running = o.value("running").toBool(true);
+      const QString delayProblem = readStartDelay(o, where, script.startDelay);
+      if (!delayProblem.isEmpty()) return delayProblem;
       scripts.push_back(script);
     }
     for (const char* field : {"key", "owner"})
@@ -1494,6 +1532,31 @@ namespace
   }
 }
 
+// "log_limit" of a request: how many log entries to keep, World::MAX_LOG_ENTRIES unless given; false with a problem
+static bool readLogLimit(const QJsonObject& request, int& limit, QString& problem)
+{
+  if (!request.contains("log_limit")) return true;
+  const QJsonValue v = request.value("log_limit");
+  const double n = v.toDouble();
+  if (!v.isDouble() || !std::isfinite(n) || n != std::floor(n) || n < World::MAX_LOG_ENTRIES || n > World::MAX_LOG_LIMIT)
+  {
+    problem = QString("\"log_limit\" must be a whole number of log entries from %1 (the default) to %2.").arg(World::MAX_LOG_ENTRIES).arg(World::MAX_LOG_LIMIT);
+    return false;
+  }
+  limit = int(n);
+  return true;
+}
+
+// when the log was cut: how many entries it keeps and the simulated time of the last one kept, so a reader knows
+// where the log stops and how to get the rest ("log_limit")
+static void addLogCut(QJsonObject& answer, const Sandbox& sandbox)
+{
+  if (!sandbox.truncated()) return;
+  answer["log_limit"] = sandbox.logLimit();
+  const QJsonArray& log = sandbox.log();
+  if (!log.isEmpty()) answer["log_cut_after"] = log.last().toObject().value("t");
+}
+
 QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
 {
   t_itemScriptChars = 0;
@@ -1501,7 +1564,8 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   {
     static const QStringList known = {"command", "source", "objects", "seconds", "inputs", "keep_rlv",
                                        "description", "scale", "start_parameter", "inventory", "avatars", "http", "region", "experience", "estate", "transfers",
-                                       "order", "seed", "script_memory", "permissions", "replies", "relay", "startup", "rlv_folders"};
+                                       "order", "seed", "script_memory", "permissions", "replies", "relay", "startup", "rlv_folders",
+                                       "log_limit", "balance", "start_delay"};
     if (!known.contains(it.key()))
       return fail("Unknown option \"" + clip(it.key(), 40) + "\". Options: " + known.mid(1).join(", ") + ".");
   }
@@ -1509,7 +1573,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   if (several && request.contains("source"))
     return fail("Give either \"source\" (one script) or \"objects\" (several scripts), not both.");
   if (several)
-    for (const char* field : {"description", "scale", "start_parameter", "inventory"})
+    for (const char* field : {"description", "scale", "start_parameter", "inventory", "start_delay"})
       if (request.contains(field)) return fail(QString("With \"objects\", give \"%1\" inside each object, not at the top.").arg(field));
   if (!several)
   {
@@ -1517,6 +1581,11 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     if (request.value("source").toString().size() > Lexer::MAX_SOURCE_CHARS)
       return fail(QString("\"source\" is too long (at most %1 characters).").arg(Lexer::MAX_SOURCE_CHARS));
   }
+
+  // how many log entries the run keeps (Pingle-Works report after WP-14: a long run lost the end of its log)
+  int logLimit = World::MAX_LOG_ENTRIES;
+  QString logProblem;
+  if (!readLogLimit(request, logLimit, logProblem)) return fail(logProblem);
 
   // run with Second Life's per-script memory limit (code and values together); off unless given
   Limits scriptLimits;
@@ -1613,6 +1682,8 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     specs.push_back(spec);
     ScriptSource script;
     script.source = request.value("source").toString();
+    const QString delayProblem = readStartDelay(request, QString(), script.startDelay);
+    if (!delayProblem.isEmpty()) return fail(delayProblem);
     sources.push_back({script});
     severalScripts.push_back(false);
   }
@@ -1810,12 +1881,33 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   sandbox->setEstate(estate);
   sandbox->setRunOrder(order, seed);
   sandbox->setSettleStartup(settle);
+  sandbox->setLogLimit(logLimit);
+  {
+    // start delays, slot by slot: the objects in order, each object's scripts in order
+    int slot = 0;
+    for (const std::vector<ScriptSource>& list : sources)
+      for (const ScriptSource& source : list) sandbox->setStartDelay(slot++, source.startDelay);
+  }
+  {
+    // the L$ balances: on when the owner's or any avatar's balance is given
+    MoneyBook book;
+    if (request.contains("balance"))
+    {
+      qint64 owner = 0;
+      QString problem;
+      if (!readBalance(request.value("balance"), owner, problem)) return fail(problem);
+      book.balances.insert(Sandbox::OWNER_KEY, owner);
+    }
+    sandbox->setMoney(book);   // adds the avatars' balances (their keys are known once they are added)
+  }
   if (relayOn) sandbox->setRelay(relay);
   for (const SandboxInput& in : inputs) sandbox->addInput(in);
   sandbox->start();
   sandbox->runUntil(seconds);
 
   QJsonObject answer{{"ok", true}, {"log", sandbox->log()}, {"log_truncated", sandbox->truncated()}};
+  addLogCut(answer, *sandbox);
+  if (sandbox->money().on) answer["balances"] = sandbox->balancesJson();
   if (!several)
   {
     const Interpreter& interp = sandbox->interpreter(0);
@@ -1920,6 +2012,8 @@ QJsonObject event(const QJsonObject& request, Session* session)
 
   QJsonObject answer{{"ok", true}, {"log", sandbox->log()}, {"log_truncated", sandbox->truncated()},
                      {"stopped", sandbox->allStopped()}, {"time", rounded(sandbox->now())}, {"objects", sandbox->objectsJson()}};
+  addLogCut(answer, *sandbox);
+  if (sandbox->money().on) answer["balances"] = sandbox->balancesJson();
   if (!sandbox->lastDialog().isEmpty()) answer["dialog"] = sandbox->lastDialog();
   addExperienceAnswer(answer, *sandbox);
   addMemoryAnswer(answer, *sandbox);

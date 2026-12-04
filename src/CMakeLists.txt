@@ -102,6 +102,8 @@ SET (PINGLYMOTION_SHARED_SRC
               mesh.cpp
               motioncleanup.cpp
               motionimport.cpp
+              motioncombine.cpp
+              motionsearch.cpp
               footlock.cpp
               footlockopen.cpp
               aurorapose.cpp
@@ -117,6 +119,7 @@ SET (PINGLYMOTION_SHARED_SRC
               controlapibody.cpp
               controlapihand.cpp
               controlapiimport.cpp
+              controlapicombine.cpp
               handaxes.cpp
               retarget.cpp
               retargetdialog.cpp

@@ -10,10 +10,11 @@ const types = {
   '.data': 'application/octet-stream', '.svg': 'image/svg+xml', '.lsl': 'text/plain; charset=utf-8',
 };
 
-// mounts: { '/': '/path/to/folder', '/extra/': '/other/folder' }; pages: { '/harness.html': '<html>...' }
+// mounts: { '/': '/path/to/folder', '/extra/': '/other/folder' }, or a list of [prefix, folder] pairs when one prefix
+// has several folders (the first that holds the file wins); pages: { '/harness.html': '<html>...' }
 export async function serve(mounts, pages = {}) {
-  const roots = Object.entries(mounts).map(([prefix, dir]) => [prefix, resolve(dir)])
-    .sort((a, b) => b[0].length - a[0].length);
+  const roots = (Array.isArray(mounts) ? mounts : Object.entries(mounts)).map(([prefix, dir]) => [prefix, resolve(dir)])
+    .sort((a, b) => b[0].length - a[0].length); // stable: same-prefix folders keep their order
   const server = createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (pages[path] !== undefined) {
@@ -24,7 +25,7 @@ export async function serve(mounts, pages = {}) {
     for (const [prefix, base] of roots) {
       if (!path.startsWith(prefix)) continue;
       const file = normalize(join(base, path.slice(prefix.length) || 'index.html'));
-      if (file !== base && !file.startsWith(base + sep)) break;
+      if (file !== base && !file.startsWith(base + sep)) continue;
       try {
         const body = await readFile(file.endsWith(sep) ? join(file, 'index.html') : file);
         res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream' });

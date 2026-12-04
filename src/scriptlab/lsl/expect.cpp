@@ -8,6 +8,8 @@
 
 #include <cmath>
 
+#include "sandbox.h"
+
 namespace lsl
 {
 
@@ -126,7 +128,7 @@ static QJsonObject linksetData(const QJsonObject& answer, const QString& object)
 const QStringList& Expect::keys()
 {
   static const QStringList keys = {"said", "not_said", "exact", "log", "no_log", "state", "stopped", "timer", "listens",
-                                   "restriction", "no_restriction", "avatar", "linkset_data", "object", "dialog_buttons", "no_errors", "max_memory", "no_memory_warning", "note"};
+                                   "restriction", "no_restriction", "avatar", "linkset_data", "object", "dialog_buttons", "no_errors", "max_memory", "no_memory_warning", "balance", "note"};
   return keys;
 }
 
@@ -277,10 +279,32 @@ QString Expect::check(const QJsonObject& e, const QJsonObject& answer, QString& 
     if (!answer.contains("open_listens")) { problem = "\"listens\" only works with one script (not with \"objects\")."; return QString(); }
     if (!matches(answer.value("open_listens"), e.value("listens"))) failed << QStringLiteral("%1 listens are open").arg(compact(answer.value("open_listens")));
   }
-  if (e.contains("avatar") && !e.contains("restriction") && !e.contains("no_restriction"))
+  if (e.contains("avatar") && !e.contains("restriction") && !e.contains("no_restriction") && !e.contains("balance"))
   {
-    problem = QStringLiteral("\"avatar\" goes with \"restriction\" or \"no_restriction\": whose RLV viewer to look at.");
+    problem = QStringLiteral("\"avatar\" goes with \"restriction\", \"no_restriction\" (whose RLV viewer to look at) or \"balance\" (whose L$).");
     return QString();
+  }
+  if (e.contains("balance"))
+  {
+    // Pingle-Works report after WP-14: the L$ an avatar has at the end (the owner unless "avatar" names one)
+    any = true;
+    const double want = e.value("balance").toDouble(-1.0);
+    if (!e.value("balance").isDouble() || want < 0 || want != std::floor(want)) { problem = "\"balance\" must be a whole number of L$."; return QString(); }
+    const QString avatar = e.value("avatar").toString();
+    const QJsonArray balances = answer.value("balances").toArray();
+    if (balances.isEmpty()) { problem = "\"balance\" needs balances in the run: give \"balance\" (the owner's L$) or an avatar's \"balance\"."; return QString(); }
+    bool found = false;
+    for (const QJsonValue& v : balances)
+    {
+      const QJsonObject b = v.toObject();
+      const bool hit = avatar.isEmpty() ? b.value("key").toString() == QLatin1String(Sandbox::OWNER_KEY)
+                                        : (b.value("name").toString() == avatar || b.value("key").toString() == avatar);
+      if (!hit) continue;
+      found = true;
+      if (b.value("balance").toDouble() != want)
+        failed << QStringLiteral("%1 has L$%2 at the end").arg(b.value("name").toString(), compact(b.value("balance")));
+    }
+    if (!found) { problem = QStringLiteral("no balance is counted for %1 in this run.").arg(avatar.isEmpty() ? QStringLiteral("the owner") : avatar); return QString(); }
   }
   if (e.contains("restriction") || e.contains("no_restriction"))
   {

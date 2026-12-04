@@ -161,18 +161,25 @@ Value Interpreter::callBuiltinPrims(Fn fn, const QString& name, std::vector<Valu
       // Anafin HUD test: a call that passed these checks is answered as the next entry of "transfers" says (default: ok at once)
       double delay = 0.0;
       bool answer = true;
+      MoneyBook& book = m_world.money();
+      // with balances (the "balance" options of lsl_run) the owner must have the L$
+      if (failure.isEmpty() && book.counts(m_world.ownerKey()) && book.balances.value(m_world.ownerKey()) < a[1].i)
+        failure = "LINDENDOLLAR_INSUFFICIENTFUNDS";
       if (failure.isEmpty())
       {
         const TransferPlan plan = m_world.nextTransfer();
         delay = plan.delay;
         if (plan.result == "none") answer = false;
         else if (plan.result != "ok") failure = plan.result;
+        else book.pay(m_world.ownerKey(), a[0].s, a[1].i);
       }
       if (!m_world.logFull())
       {
+        const char* paid = book.on ? "Simulated L$: the balances changed only when the result is ok (see balances); no real L$ moved."
+                                   : "Simulated: no L$ moved. The sandbox owner always has enough L$.";
         QJsonObject entry{{"type", "linden_dollars"}, {"to", a[0].s}, {"amount", a[1].i}, {"transaction", id},
                           {"result", !answer ? QString("none") : (failure.isEmpty() ? QString("ok") : failure)},
-                          {"note", answer ? "Simulated: no L$ moved. The sandbox owner always has enough L$."
+                          {"note", answer ? paid
                                           : "Simulated: no L$ moved, and no transaction_result comes (the transfers option)."}};
         if (answer && delay > 0.0) entry["delay"] = delay;
         m_world.log(m_now, entry);

@@ -1,0 +1,25 @@
+{
+ "about": "The fixed test set of text to motion, part 2 (src/motionsearch.*): 20 sentences in English and Norwegian. For each: the phrases (role and action), and what the library gives: a whole clip (whole), a combine_motion suggestion (suggest: base clip, top clip, parts), or the best clip of a one-phrase sentence (best); all of them CC0 Mesh2Motion clips. tests/motionsearch reads this file; part 3 (the recipe) makes a draft from every sentence and checks it.",
+ "sentences": [
+  {"sentence": "sitter og vinker", "phrases": [["body", "sit"], ["arms", "wave"]], "suggest": ["m2m-sitting-idle", "m2m-greeting", ["arms"]]},
+  {"sentence": "sits and waves", "phrases": [["body", "sit"], ["arms", "wave"]], "suggest": ["m2m-sitting-idle", "m2m-greeting", ["arms"]]},
+  {"sentence": "walk and wave with the right hand", "phrases": [["body", "walk"], ["arms", "wave"]], "suggest": ["m2m-walk-happy", "m2m-greeting", ["right_arm"]]},
+  {"sentence": "går og vinker med venstre hånd", "phrases": [["body", "walk"], ["arms", "wave"]], "suggest": ["m2m-walk-happy", "m2m-greeting", ["left_arm"]]},
+  {"sentence": "sits on the ground and claps", "phrases": [["body", "sit"], ["arms", "clap"]], "suggest": ["m2m-sit-ground-idle", "m2m-clapping", ["arms"]]},
+  {"sentence": "kneler og ber", "phrases": [["body", "kneel"], ["body", "pray"]], "whole": "m2m-pray"},
+  {"sentence": "stands and nods", "phrases": [["body", "stand"], ["head", "nod"]], "suggest": ["m2m-idle-subtle", "m2m-head-nod", ["head"]]},
+  {"sentence": "står og snakker i telefonen", "phrases": [["body", "stand"], ["arms", "talk"]], "whole": "m2m-idle-talkingphone"},
+  {"sentence": "sits and talks", "phrases": [["body", "sit"], ["arms", "talk"]], "whole": "m2m-sitting-talking"},
+  {"sentence": "sitter og drikker", "phrases": [["body", "sit"], ["arms", "drink"]], "suggest": ["m2m-sitting-idle", "m2m-consume", ["arms"]]},
+  {"sentence": "walks happily while clapping", "phrases": [["body", "walk"], ["arms", "clap"]], "suggest": ["m2m-walk-happy", "m2m-clapping", ["arms"]]},
+  {"sentence": "danser og klapper", "phrases": [["body", "dance"], ["arms", "clap"]], "suggest": ["m2m-dance-arm-pump", "m2m-clapping", ["arms"]]},
+  {"sentence": "kneels and waves", "phrases": [["body", "kneel"], ["arms", "wave"]], "suggest": ["m2m-kneel", "m2m-greeting", ["arms"]]},
+  {"sentence": "sitter på bakken og vinker", "phrases": [["body", "sit"], ["arms", "wave"]], "suggest": ["m2m-sit-ground-idle", "m2m-greeting", ["arms"]]},
+  {"sentence": "kneels and claps", "phrases": [["body", "kneel"], ["arms", "clap"]], "suggest": ["m2m-kneel", "m2m-clapping", ["arms"]]},
+  {"sentence": "står med armene i kors og nikker", "phrases": [["body", "stand"], ["head", "nod"]], "suggest": ["m2m-idle-foldarms", "m2m-head-nod", ["head"]]},
+  {"sentence": "a slow, tired walk", "phrases": [["body", "walk"]], "best": "m2m-walk-cautious"},
+  {"sentence": "vinker", "phrases": [["arms", "wave"]], "best": "m2m-greeting"},
+  {"sentence": "løper fort", "phrases": [["body", "run"]], "best": "m2m-sprint"},
+  {"sentence": "sits and writes", "phrases": [["body", "sit"], ["arms", "write"]], "whole": "m2m-sitting-writing"}
+ ]
+}

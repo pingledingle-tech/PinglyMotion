@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>PinglyMotion — Script Lab in the browser</title>
+<meta name="description" content="Write or paste a Second Life LSL script, check it and run it in a simulated sandbox, all in your own browser.">
+<script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="scriptlab.css">
+</head>
+<body class="lab">
+<a class="skip" href="#lab">Skip to the script</a>
+
+<div class="wrap lab-wrap">
+<div class="top">
+  <nav class="site" aria-label="Site"><ul><li><a href="../index.html">Home</a></li><li><a href="../pinglyscript.html">Script checker</a></li><li><a href="../download.html">Download</a></li></ul></nav>
+  <div class="themes" role="group" aria-labelledby="theme-label">
+    <span class="themes-label" id="theme-label">Theme</span>
+    <ul>
+      <li><button type="button" data-theme-choice="light" aria-pressed="false">Light</button></li>
+      <li><button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button></li>
+    </ul>
+  </div>
+</div>
+
+<main id="lab">
+<header class="lab-head">
+  <h1>Script Lab</h1>
+  <p>Write or paste an LSL script, check it and run it. Everything happens in this browser: your script is not sent anywhere and is saved only here, on this device.</p>
+  <p class="lab-sim" id="sim-note"><strong>Simulation:</strong> a sandbox with a simulated clock, not Second Life. Test the final script in Second Life too.</p>
+</header>
+
+<div class="lab-bar" role="toolbar" aria-label="Script file">
+  <label class="lab-field">Example
+    <select id="example"><option value="">Choose an example…</option></select>
+  </label>
+  <button type="button" class="lab-btn" id="new">New</button>
+  <label class="lab-btn" for="open-file">Open .lsl…</label>
+  <input type="file" id="open-file" accept=".lsl,.txt,text/plain" class="sr">
+  <button type="button" class="lab-btn" id="download">Download .lsl</button>
+  <button type="button" class="lab-btn" id="copy">Copy</button>
+  <label class="lab-field lab-name">Name
+    <input type="text" id="name" value="script.lsl" maxlength="64" spellcheck="false" autocomplete="off">
+  </label>
+</div>
+
+<div class="lab-editor" id="editor" aria-busy="true"><p class="lab-loading" id="loading">Loading Script Lab…</p></div>
+
+<div class="lab-actions">
+  <button type="button" class="btn" id="check" disabled>Check</button>
+  <button type="button" class="btn quiet" id="run" disabled>Run</button>
+  <button type="button" class="lab-btn" id="rlv" disabled>Check RLV lines</button>
+  <label class="lab-field">Simulated seconds
+    <input type="number" id="seconds" value="10" min="1" max="3600" step="1" inputmode="numeric">
+  </label>
+  <label class="lab-field">RLV viewer
+    <select id="mode"><option value="rlva">RLVa (Firestorm)</option><option value="rlv">RLV (Marine)</option></select>
+  </label>
+  <details class="lab-test" id="test-box">
+    <summary>Test file (optional)</summary>
+    <label for="test" class="note">The same JSON as <code>pinglyscript run --test</code>: inputs, avatars, objects and <code>expect</code>.</label>
+    <textarea id="test" rows="6" spellcheck="false" placeholder='{ "expect": [ { "said": "Ready" } ] }'></textarea>
+  </details>
+</div>
+
+<p class="lab-status" id="status" role="status" aria-live="polite"></p>
+
+<section class="lab-out" aria-labelledby="findings-h">
+  <h2 id="findings-h">Findings</h2>
+  <p class="note" id="findings-empty">Press Check or Run to see errors and warnings here.</p>
+  <ol class="lab-findings" id="findings"></ol>
+</section>
+
+<section class="lab-out" aria-labelledby="log-h">
+  <h2 id="log-h">Run log</h2>
+  <p class="note" id="log-info">Press Run to see what the script does, line by line.</p>
+  <dl class="lab-balances" id="balances" hidden></dl>
+  <pre class="lab-log" id="log" tabindex="0" aria-labelledby="log-h" hidden></pre>
+</section>
+
+<p class="note lab-foot">Script Lab is the same code as PinglyMotion's Script Lab and the <a href="../pinglyscript.html">Pingly LSL/RLV Script Checker</a>. Editor: <a href="https://codemirror.net/">CodeMirror</a> (MIT licence).</p>
+</main>
+</div>
+
+<script src="../site.js"></script>
+<script type="module" src="scriptlab.js"></script>
+</body>
+</html>
