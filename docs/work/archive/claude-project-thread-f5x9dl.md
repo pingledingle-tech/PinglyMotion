@@ -1,6 +1,6 @@
 Branch: claude/project-thread-f5x9dl
 Status: done
-Pull request: pending
+Pull request: #690
 Files:
 - src/scriptlab/lsl/**
 - src/cli/pinglyscript.cpp

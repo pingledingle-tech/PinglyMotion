@@ -1,5 +1,5 @@
 Branch: claude/project-thread-dcan85
-Status: active
+Status: done
 Pull request: #691
 Files:
 - .github/workflows/release.yml
