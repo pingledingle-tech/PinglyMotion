@@ -47,8 +47,12 @@ class RlvWorld : public World
     static QJsonObject stateJson(const RlvState& rlv);
 
   protected:
-    // false when the object belongs to another avatar: its llOwnerSay reaches that owner, never this viewer
-    virtual bool rlvOwned() const { return true; }
+    // The RLV state this object's llOwnerSay lines go to: the state of the avatar that owns the object, or null when the
+    // object belongs to an avatar without an RLV viewer (its llOwnerSay reaches that owner, never a viewer here).
+    // A world of its own has the one state it was made with.
+    virtual RlvState* rlvTarget() { return &m_rlv; }
+    // false when the object belongs to an avatar without an RLV viewer
+    bool rlvOwned() { return rlvTarget() != nullptr; }
     // false when the object is rezzed, not worn: only a worn object sets restrictions or forces (RlvState::NOT_WORN)
     virtual bool rlvWorn() const { return true; }
 

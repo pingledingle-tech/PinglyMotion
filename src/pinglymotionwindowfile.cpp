@@ -466,13 +466,14 @@ bool PinglyMotionWindow::fileSaveAs()
   ui->fileExportForSecondLifeAction->setEnabled(true);
 
 #ifdef Q_OS_WASM
-  QFile saved(file);
-  if(!saved.open(QIODevice::ReadOnly))
+  // the browser keeps the file in its memory: hand it to the user as a download
+  QFile written(file);
+  if(!written.open(QIODevice::ReadOnly))
   {
-    QMessageBox::warning(this,tr("Save Animation File"),saved.errorString());
+    QMessageBox::warning(this,tr("Save Animation File"),written.errorString());
     return false;
   }
-  QFileDialog::saveFileContent(saved.readAll(),fileInfo.fileName());
+  QFileDialog::saveFileContent(written.readAll(),fileInfo.fileName());
 #else
   // an old .avm file is replaced: it goes to the recycle bin, now that the new file is saved
   if(DingleSave::replacesOldFile(oldFile,file)) replaceOldAvm(oldFile,file);

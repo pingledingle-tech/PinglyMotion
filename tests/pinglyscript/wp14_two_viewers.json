@@ -1,0 +1,29 @@
+{
+  "note": "Two avatars with locked HUDs at the same time: each wears its own RLV viewer (avatars[].rlv).",
+  "seconds": 6,
+  "objects": [
+    {"name": "Lock A", "file": "wp14_lock_a.lsl", "attached": 1},
+    {"name": "Lock B", "file": "wp14_lock_b.lsl", "attached": 1, "owner": "bob-key", "owner_name": "Bob"},
+    {"name": "Ear", "file": "wp14_ear.lsl", "position": [128, 128, 21]}
+  ],
+  "avatars": [
+    {"name": "Bob", "key": "bob-key", "rlv": true}
+  ],
+  "inputs": [
+    {"at": 1, "type": "chat", "text": "from the owner"},
+    {"at": 2, "type": "chat", "id": "bob-key", "text": "from Bob"},
+    {"at": 3, "type": "touch", "object": "Ear"},
+    {"at": 4, "type": "touch", "object": "Ear", "id": "bob-key"}
+  ],
+  "expect": [
+    {"restriction": "sendchat"},
+    {"no_restriction": "touchall"},
+    {"restriction": "touchall", "avatar": "Bob"},
+    {"no_restriction": "sendchat", "avatar": "bob-key"},
+    {"said": "heard Bob: from Bob"},
+    {"not_said": "from the owner"},
+    {"log": {"type": "input", "input": "touch", "blocked": "touchall"}},
+    {"said": "touched by"},
+    {"no_errors": true}
+  ]
+}

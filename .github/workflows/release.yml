@@ -346,13 +346,17 @@ jobs:
   # the full checks; publish waits for them
   checks-build:
     uses: ./.github/workflows/build.yml
+    # a called workflow gets no more than the caller gives: build.yml's first job reads the draft state
+    # of a pull request (pull-requests: read), and without it here GitHub refuses to start the run
     permissions:
       contents: read
+      pull-requests: read
   checks-codeql:
     uses: ./.github/workflows/codeql.yml
     permissions:
       contents: read
       security-events: write   # upload the CodeQL results
+      pull-requests: read      # codeql.yml reads the draft state of a pull request
   checks-fuzz:
     uses: ./.github/workflows/fuzz.yml
     permissions:
