@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ahix15
 Status: done
-Pull request: (opening)
+Pull request: #711
 Files:
 - .github/workflows/pages.yml
 - docs/site/**
