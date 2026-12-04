@@ -18,6 +18,9 @@ on:
       - docs/site.css
       - docs/site.js
       - docs/mockup/**
+      - docs/scriptlab/**
+      - examples/scriptlab/**
+      - .github/workflows/scriptlab-web.yml
       - tools/site/**
       - tools/build_stats.py
       - .github/workflows/pages.yml
@@ -36,7 +39,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The Script Lab web page's program (pinglyscript.js, .wasm, .data), built and tested from the same code
+  # as the program (docs/SCRIPT_LAB_WEB.md).
+  scriptlab:
+    uses: ./.github/workflows/scriptlab-web.yml
+
   deploy:
+    needs: scriptlab
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -60,6 +69,16 @@ jobs:
       # The manual page needs its screenshots; the page and the PDF are copied by the page builder.
       - name: Add the manual screenshots
         run: cp -r docs/manual _site/manual
+      # Script Lab in the browser (WP-15): the page, its editor and the program built by the job above.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: scriptlab-web
+          path: scriptlab-build
+      - name: Add Script Lab
+        run: |
+          mkdir -p _site/scriptlab
+          cp docs/scriptlab/index.html docs/scriptlab/*.js docs/scriptlab/*.css _site/scriptlab/
+          cp scriptlab-build/scriptlab-web/pinglyscript.js scriptlab-build/scriptlab-web/pinglyscript.wasm scriptlab-build/scriptlab-web/pinglyscript.data _site/scriptlab/
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

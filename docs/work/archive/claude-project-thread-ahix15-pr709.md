@@ -1,16 +1,18 @@
 Branch: claude/project-thread-ahix15
 Status: done
-Pull request: #709
+Pull request: #711
 Files:
-- docs/scriptlab/**
-- tools/web/scriptlab/**
-- .github/workflows/scriptlab-web.yml
-- .gitignore
-- CREDITS.md
+- .github/workflows/pages.yml
+- docs/site/**
+- docs/index*.html
+- docs/privacy.html
+- docs/pinglyscript.html
 - docs/SCRIPT_LAB_WEB.md
 - docs/packages/WP-15-script-lab-web.md
 - docs/STATUS.md
+- docs/packages/WISHES.md
+- tools/ci/auto_merge.py
 
 ## What
 
-WP-15 tasks 2 to 4: the Script Lab web page (`docs/scriptlab/`): CodeMirror editor with LSL colours, the program's suggestions, help and live error marks; Check, Run and Check RLV lines; the whole run log with simulated L$; keeping the script in the browser, Open, Download and Copy; a Playwright page test in the Script Lab web workflow. Not published yet (task 5).
+WP-15 task 5: publish the Script Lab web page at /scriptlab/ of the homepage (Pages builds the program with scriptlab-web.yml), link it from the front page and the pinglyscript page in all six languages, and add a privacy sentence. Draft until the project owner has read the privacy text.
