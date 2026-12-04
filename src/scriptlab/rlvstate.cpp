@@ -44,17 +44,24 @@ namespace
 
   bool hidden(const Folder& f) { return f.name.startsWith(QLatin1Char('.')); }
 
-  // the folder at a path below #RLV ("" is #RLV itself); parts are compared without regard to case, as the
-  // viewers do; nullptr when there is none
+  // the folder at a path below #RLV ("" is #RLV itself), as RLVa's RlvInventory::getSharedFolder walks it: each
+  // part finds a folder with that name (without regard to case), else the first folder not starting with "." whose
+  // name contains the part; nullptr when there is none
   template <typename F>
   F* findPath(F& root, const QString& path)
   {
     F* at = &root;
-    for (const QString& part : path.split(QLatin1Char('/'), Qt::SkipEmptyParts))
+    for (const QString& raw : path.split(QLatin1Char('/'), Qt::SkipEmptyParts))
     {
+      const QString part = raw.trimmed();
       F* next = nullptr;
+      F* partial = nullptr;
       for (auto& child : at->folders)
-        if (child.name.compare(part.trimmed(), Qt::CaseInsensitive) == 0) { next = &child; break; }
+      {
+        if (child.name.compare(part, Qt::CaseInsensitive) == 0) { next = &child; break; }
+        if (!partial && !child.name.startsWith(QLatin1Char('.')) && child.name.contains(part, Qt::CaseInsensitive)) partial = &child;
+      }
+      if (!next) next = partial;
       if (!next) return nullptr;
       at = next;
     }
@@ -87,23 +94,19 @@ namespace
     return QString(wornDigit(own, ownWorn)) + wornDigit(sub, subWorn);
   }
 
-  // every visible folder below root whose name contains all parts (case-insensitive), depth first, as paths
-  void findFolders(const Folder& f, const QString& path, const QStringList& parts, bool first, QStringList& out)
+  // every folder below root whose name contains all parts (case-insensitive), depth first, as paths. As RLVa's
+  // RlvCriteriaCategoryCollector: a folder whose name starts with "." or "~" never matches, but the folders inside
+  // it are still searched.
+  void findFolders(const Folder& f, const QString& path, const QStringList& parts, QStringList& out)
   {
     for (const Folder& c : f.folders)
     {
-      if (hidden(c)) continue;
       const QString here = path.isEmpty() ? c.name : path + QLatin1Char('/') + c.name;
-      bool match = true;
+      bool match = !c.name.isEmpty() && !c.name.startsWith(QLatin1Char('.')) && !c.name.startsWith(QLatin1Char('~'));
       for (const QString& part : parts)
-        if (!c.name.contains(part, Qt::CaseInsensitive)) { match = false; break; }
-      if (match)
-      {
-        out << here;
-        if (first) return;
-      }
-      findFolders(c, here, parts, first, out);
-      if (first && !out.isEmpty()) return;
+        if (match && !c.name.contains(part, Qt::CaseInsensitive)) match = false;
+      if (match) out << here;
+      findFolders(c, here, parts, out);
     }
   }
 
@@ -608,7 +611,8 @@ QString RlvState::folderAnswer(const QString& objectId, const Rlv::Command& comm
     // option: part1&&part2 ...; @findfolders may end with ";<separator>" (a comma by default)
     QString criteria = command.option;
     QString separator = QStringLiteral(",");
-    if (b == QLatin1String("findfolders"))
+    // the RLV specification lets @findfolders end with ";<separator>"; RLVa 2.4.2 does not read it (always a comma)
+    if (b == QLatin1String("findfolders") && m_mode == Rlv::Mode::Rlv)
     {
       const int semicolon = criteria.indexOf(QLatin1Char(';'));
       if (semicolon >= 0)
@@ -620,8 +624,14 @@ QString RlvState::folderAnswer(const QString& objectId, const Rlv::Command& comm
     const QStringList parts = criteria.split(QStringLiteral("&&"), Qt::SkipEmptyParts);
     if (parts.isEmpty()) return QString();
     QStringList found;
-    findFolders(m_shared, QString(), parts, b == QLatin1String("findfolder"), found);
-    return found.join(separator);
+    findFolders(m_shared, QString(), parts, found);
+    if (b == QLatin1String("findfolders")) return found.join(separator);
+    // @findfolder: the deepest match (the most "/"), the first of those (RlvHandler::onFindFolder)
+    QString best;
+    int most = -1;
+    for (const QString& path : found)
+      if (path.count(QLatin1Char('/')) > most) { most = path.count(QLatin1Char('/')); best = path; }
+    return best;
   }
   // @getpath / @getpathnew: the folder of this object, or of what is worn on the point named as option
   QStringList found;

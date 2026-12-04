@@ -92,7 +92,7 @@ Codes:
 |---|---|
 | `compile` | The script does not compile (as in Second Life). Error. |
 | `not-simulated` | Valid LSL that the sandbox does not run yet (a function or an event). Warning. |
-| `rlv-rezzed` | An object of the test file sent RLV lines while rezzed (no `attached`). RLV objects are worn; an object on the ground needs a relay. The lines still run. Warning. |
+| `rlv-rezzed` | An object of the test file sent RLV lines while rezzed (no `attached`). The lines run, as the viewer runs them for the avatar's own object in the same region; a trap or furniture that someone else owns needs a relay the avatar wears. Warning. |
 | a lint id | Valid LSL that is most likely a mistake: `unused-local`, `unused-param`, `unused-global`, `unused-function`, `shadowed`, `unreachable`, `assign-in-condition`, `empty-body`, `self-assign`, `list-compare`, `divide-by-zero`, `deprecated`. Warning. |
 | `rlv-syntax`, `rlv-unknown`, `rlv-param` | An RLV line that is badly formed, a behaviour the viewer does not know, a parameter or option the behaviour does not take. Error. |
 | `rlv-option` | An option value that does not fit (RLVa mode only), for example a word where a key belongs. Warning. |

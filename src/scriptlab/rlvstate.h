@@ -134,8 +134,9 @@ class RlvState : public QObject
     static bool validObjectId(const QString& id);
 
     // Runs one owner-say line from an object, e.g. "@detach=n,sendim=n". worn false: the object is rezzed, not
-    // worn, so its restrictions and force commands fail with NOT_WORN (the owner's rule: only a worn object
-    // controls RLV); questions, =y and @clear still run.
+    // worn, so its restrictions and force commands fail with NOT_WORN; questions, =y and @clear still run. The
+    // sandbox passes true for every object of the owner (RLVa takes rezzed ones too, 4 Dec 2026); false is kept for
+    // callers that model a viewer without that.
     ApplyResult apply(const QString& objectId, const QString& text, bool worn = true);
     static const char* const NOT_WORN;
 

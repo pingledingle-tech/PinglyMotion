@@ -1248,21 +1248,23 @@ as before.
   sends no reply to a force command. A late or lost RLV reply is marked in the log line too: `(comes after 2.5 s)` or
   `(lost: the script never hears it)`.
 
-#### RLV restrictions stop the avatar's inputs, and the worn rule (3 December 2026)
+#### RLV restrictions stop the avatar's inputs, and who controls RLV (3 December 2026, RLVa source 4 December 2026)
 
 A restriction held in the sandbox now stops the matching input of the owner (the avatar who wears the RLV viewer):
-chat (`@sendchat`, `@sendchannel`, `@sendchannel_sec`, `@redirchat`, `@rediremote`, `@chatshout`, `@chatnormal`,
-`@chatwhisper`), `touch` (`@interact`, `@touchfar`, `@touchall`, `@touchthis`, `@touchworld`, `@touchhud`,
-`@touchattach`, `@touchattachself`, `@touchattachother`, with `@touchme` as an exception), `sit` (`@sit`, `@sittp`),
+chat (`@sendchat`, `@sendchannel`, `@sendchannel_sec`, `@sendchannel_except`, `@redirchat`, `@rediremote`,
+`@chatshout`, `@chatnormal`, `@chatwhisper`), `touch` (`@interact`, `@touchfar`, `@touchall`, `@touchthis`,
+`@touchworld`, `@touchhud`, `@touchattach`, `@touchattachself`, `@touchattachother`, with `@touchme` as an
+exception), `sit` (`@interact`, `@sit`, `@sittp`, `@touchfar`; `@unsit` and `@standtp` while seated),
 `stand` (`@unsit`), `attach` (`@addattach`, `@detach:<point>`) and `detach` (`@detach`, `@detach:<point>`,
 `@remattach`). The input's log entry then has `blocked` (plain words: the command, the object key that holds it,
 and what did not happen) and nothing reaches a script; a changed chat line has `changed`, `sent_on` (the channels of
-`@redirchat`/`@rediremote`) or `sent_as` (the new volume). Inputs of other avatars are never stopped. In a world of
-several objects (`objects`), an object without `attached` is rezzed: its `=n`/`=add` and `=force` commands fail with
-`The object is not worn: ...` and its `rlv_command` entry has `"worn": false`; questions, `=y` and `@clear` still run.
-A world of one object counts it as worn. An object with another `owner` never reaches the viewer (an `rlv_command`
-entry with `error`). The rules, and what is left open: [SCRIPT_LAB.md](SCRIPT_LAB.md), "RLV restrictions that stop
-the avatar, and the worn rule".
+`@redirchat`/`@rediremote`), `sent_as` (the new volume) or `sent_text` (what was heard instead: `...` or a shortened
+emote under `@sendchat`, which does not stop the line). Inputs of other avatars are never stopped. In a world of
+several objects (`objects`), an object without `attached` is rezzed: its RLV lines run as RLVa runs them for the
+owner's own rezzed object, its `rlv_command` entry has `"worn": false`, and `warnings` has `rlv-rezzed`. A world of
+one object counts it as worn. An object with another `owner` never reaches the viewer (an `rlv_command` entry with
+`error`); it needs the relay. The rules and where they come from: [SCRIPT_LAB.md](SCRIPT_LAB.md), "RLV restrictions
+that stop the avatar, and who controls RLV".
 
 #### The built-in RLV relay (job 23)
 

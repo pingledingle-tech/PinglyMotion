@@ -53,7 +53,7 @@ class RlvWorld : public World
     virtual RlvState* rlvTarget() { return &m_rlv; }
     // false when the object belongs to an avatar without an RLV viewer
     bool rlvOwned() { return rlvTarget() != nullptr; }
-    // false when the object is rezzed, not worn: only a worn object sets restrictions or forces (RlvState::NOT_WORN)
+    // false when the object is rezzed, not worn: its lines still run (as in RLVa), the log says "worn": false
     virtual bool rlvWorn() const { return true; }
 
   private:
