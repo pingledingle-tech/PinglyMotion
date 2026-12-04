@@ -132,6 +132,8 @@ namespace
      "{\"id\":{\"type\":\"string\",\"description\":\"A clip id from find_reference\"}}", "[\"id\"]"},
     {"import_motion", "Imports a BVH file made by another program, for example a text-to-motion tool the user ran (the Kimodo helper, or a service with the user's own account), onto the Second Life skeleton, and opens it. PinglyMotion never runs such a tool and sends nothing anywhere: you write the motion prompt, the user makes the file, you import and check it. path: a .bvh file in the PinglyMotion folder (see 'folder' in state), or the whole path of one in a folder the user added in the AI Assistant window. The joints are matched with the ready table of a known skeleton (SOMA 77 from Kimodo, SMPL 22 from MoMask and HumanML3D tools) or by their names; fingers and joints that cannot be matched are left out and listed. Clean-up switches, run in this order: resample (to 30 frames a second, default true), smooth (light smoothing against shake, default false), foot_lock (planted feet do not slide, default false), in_place (removes the travel over the ground, keeps the sway; for a walk or dance that must stay in one spot, default false), loop_seam (eases the end into the first frame so a loop has no jump, default false), start_pose (a start pose at frame 1, motion from frame 2, default true). first_frame_is_rest_pose: the file starts in a T-pose or A-pose (default false). The result is saved as a new BVH file in the PinglyMotion folder (save_as, or the source name with _sl, _sl_2 and so on) and opened; no file is ever replaced. Fails if there are unsaved changes; then nothing is written. The answer is the state plus import: the skeleton found, joints matched and left out, source and new frames and fps, the steps done and the file saved. Then check it with check_animation and describe_motion. The licence of the tool that made the file decides whether the animation may be sold.",
      "{\"path\":{\"type\":\"string\",\"description\":\"A .bvh file in the PinglyMotion folder, or the whole path of one in a folder the user added\"},\"save_as\":{\"type\":\"string\",\"description\":\"File name for the result, ending in .bvh; default: the source name with _sl\"},\"first_frame_is_rest_pose\":{\"type\":\"boolean\"},\"resample\":{\"type\":\"boolean\",\"description\":\"Default true\"},\"smooth\":{\"type\":\"boolean\"},\"foot_lock\":{\"type\":\"boolean\"},\"in_place\":{\"type\":\"boolean\"},\"loop_seam\":{\"type\":\"boolean\"},\"start_pose\":{\"type\":\"boolean\",\"description\":\"Default true\"}}", "[\"path\"]"},
+    {"combine_motion", "Puts two clips together by body part, for a sentence that no single clip matches, such as \"sits and waves\": the whole body comes from base (hip, legs and every part not chosen) and the chosen parts from top. base and top: a reference library clip id from find_reference, or a .bvh file name in the PinglyMotion folder; both must be on the Second Life skeleton (use import_motion first for a file from another program). parts: what comes from top, any of arms, left_arm, right_arm, hands, head, spine, legs (default [\"arms\"]); a part is its first joint and every joint below it (fingers belong to the arms and hands), spine is the joints between hip and neck. Joints move by their turns only: the hip's place and height always come from base. Both clips are set to 30 frames a second, and a start pose in frame 1 of a clip is left out. length: base (default), top or longest; or seconds (0.5 to 60). The shorter clip repeats with a soft seam of blend_frames frames (default 8, 0 to 60; shorter: loop, the default) or holds its last pose (shorter: hold). Clean-up switches, run in this order: foot_lock (planted feet do not slide, default false), in_place (removes the travel over the ground, default false), loop_seam (eases the end into the first frame, default false), start_pose (a start pose at frame 1, motion from frame 2, default true). The result is saved as a new BVH file in the PinglyMotion folder (save_as, or combined.bvh, combined_2.bvh and so on) and opened; no file is ever replaced. Fails if there are unsaved changes; then nothing is written. The answer is the state plus combine: the joints taken from top, joints of the chosen parts that top lacks, frames used and how often each clip plays, the steps done, the file saved, and the licence and credit of each clip (keep both credits when you pass the animation on). Then check it with check_animation and describe_motion, and fix what looks wrong with set_pose.",
+     "{\"base\":{\"type\":\"string\",\"description\":\"Clip id or .bvh file in the PinglyMotion folder: the whole body\"},\"top\":{\"type\":\"string\",\"description\":\"Clip id or .bvh file in the PinglyMotion folder: the chosen parts\"},\"parts\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"arms\",\"left_arm\",\"right_arm\",\"hands\",\"head\",\"spine\",\"legs\"]}},\"length\":{\"type\":\"string\",\"enum\":[\"base\",\"top\",\"longest\"]},\"seconds\":{\"type\":\"number\"},\"shorter\":{\"type\":\"string\",\"enum\":[\"loop\",\"hold\"]},\"blend_frames\":{\"type\":\"integer\"},\"foot_lock\":{\"type\":\"boolean\"},\"in_place\":{\"type\":\"boolean\"},\"loop_seam\":{\"type\":\"boolean\"},\"start_pose\":{\"type\":\"boolean\"},\"save_as\":{\"type\":\"string\",\"description\":\"File name ending in .bvh\"}}", "[\"base\",\"top\"]"},
     {"lab_watch", "Script Lab Live: watches a folder of LSL scripts on this computer (for example the repository you edit), read only. path: the whole path of the folder. Only the PinglyMotion folder (see 'folder' in state) and the folders the user added in the AI Assistant window, under \"Folders an AI may read scripts from\", and their subfolders can be watched; any other folder is refused, and only the user can add one. Whenever a .lsl file in it (or in its subfolders, up to 4 levels, hidden folders like .git skipped) is saved, PinglyMotion checks it as lsl_check does and, when it compiles, runs it as lsl_run does, about 0.3 seconds after the last write, and shows the script, its errors with line and column, the event log and the RLV state in the Script Lab panel. Read the outcome with lab_result. seconds, inputs and keep_rlv are given to every run, as in lsl_run, and so are avatars, transfers, order, seed, permissions and replies (also with linkset true); llOwnerSay(\"@...\") goes to the sandbox RLV state that rlv_state and the panel show (emptied before each run unless keep_rlv is true). The newest script is run once at once. Limits: at most 200 scripts of at most 262144 bytes, 5000 entries scanned; links that lead out of the folder are not followed; every run has lsl_run's limits. Watching another folder stops the one before. linkset true: the folder is one object (one linkset): scripts and notecards (.txt or .notecard) right in the folder, and in a subfolder named Root, are in the root prim (link 1); every other subfolder is one child prim (links 2, 3, ... in name order); a script's name is its file name without .lsl. Every saved script or notecard runs the whole folder again as one object, so llMessageLinked and link_message reach the other scripts. All scripts are checked at once; the folder runs only when every script compiles and no limit is broken (at most 32 scripts, 256 prims, 262144 bytes per file and 1048576 bytes in all, paths inside the folder up to 255 characters, names up to 63 characters, every script and notecard name used once); otherwise the result says why, with the file and prim of each problem. Every log entry names its source: prim and file next to script, or prim and source sandbox for an input. Never writes to the folder itself, except recipe.rlvtest and recipe.rlvresult of record and replay (see lab_replay); save_script is the command that saves new scripts there. Never changes the animation. Smaller answers (F6): rlv false leaves the rlv block out, rlv \"used\" keeps it only when a script sent an RLV line or something is held; log_types keeps only the log entries of those types and log_left_out counts the others. expect (F9): a list of expectations as in a pinglyscript test file; every lab_watch and lab_result answer then checks them against the newest run (the whole folder with linkset true) and has expects (each with expect, ok and why), expects_passed and expects_total, or expects_note when there is no run yet; lab_watch without expect clears them.",
      "{\"expect\":{\"type\":\"array\",\"description\":\"Expectations as in a pinglyscript test file, for example [{\\\"said\\\":\\\"Ready\\\"},{\\\"dialog_buttons\\\":[\\\"Lock\\\"]},{\\\"no_errors\\\":true}]\",\"items\":{\"type\":\"object\"}},\"startup\":{\"type\":\"string\",\"enum\":[\"ordered\",\"settle\"],\"description\":\"settle: every state_entry first, then the chat said in them is delivered (default ordered)\"},\"rlv\":{\"description\":\"The rlv block of each run answer: true (whole, the default), false (left out) or \\\"used\\\" (only when a script sent an RLV line or something is held)\"},\"log_types\":{\"type\":\"array\",\"description\":\"Only the log entries of these types, for example [\\\"owner_say\\\",\\\"dialog\\\",\\\"text_box\\\",\\\"error\\\"]; log_left_out counts the others\",\"items\":{\"type\":\"string\"}},\"path\":{\"type\":\"string\",\"description\":\"Whole path of the folder with the .lsl scripts\"},\"seconds\":{\"type\":\"number\",\"description\":\"Simulated seconds for every run, 0 to 3600, default 10\"},\"inputs\":{\"type\":\"array\",\"description\":\"Chat or touches for every run, as in lsl_run, at most 200\",\"items\":{\"type\":\"object\"}},\"avatars\":{\"type\":\"array\",\"description\":\"Avatars the sensors can find, at most 64: {name, key (optional), position [x,y,z], velocity [x,y,z], rotation [x,y,z,s], in_group, friend (for llIsFriend), height, online, login, logout}\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"key\":{\"type\":\"string\"},\"position\":{\"type\":\"array\",\"items\":{\"type\":\"number\"}},\"velocity\":{\"type\":\"array\",\"items\":{\"type\":\"number\"}},\"rotation\":{\"type\":\"array\",\"items\":{\"type\":\"number\"}},\"in_group\":{\"type\":\"boolean\"},\"friend\":{\"type\":\"boolean\"},\"height\":{\"type\":\"number\"},\"online\":{\"type\":\"boolean\",\"description\":\"Online at the start, default true\"},\"login\":{\"type\":\"number\",\"description\":\"Simulated second the avatar logs in, 0 to 3600\"},\"logout\":{\"type\":\"number\",\"description\":\"Simulated second the avatar logs out, 0 to 3600\"}},\"required\":[\"name\"]}},\"transfers\":{\"type\":\"array\",\"description\":\"How llTransferLindenDollars calls are answered, as in lsl_run\",\"items\":{\"type\":\"object\"}},\"order\":{\"type\":\"string\",\"enum\":[\"fixed\",\"reverse\",\"shuffle\"],\"description\":\"The order the scripts run in, as in lsl_run\"},\"seed\":{\"type\":\"integer\",\"description\":\"With order shuffle, as in lsl_run\"},\"permissions\":{\"type\":\"array\",\"description\":\"How the owner answers llRequestPermissions, as in lsl_run\",\"items\":{\"type\":\"object\"}},\"replies\":{\"type\":\"object\",\"description\":\"How the RLV viewer's replies and the dataserver replies come, as in lsl_run\"},\"relay\":{\"description\":\"The built-in RLV relay worn by the owner, as in lsl_run (job 23)\"},\"keep_rlv\":{\"type\":\"boolean\",\"description\":\"Keep the RLV restrictions held before each run (default false)\"},\"linkset\":{\"type\":\"boolean\",\"description\":\"The folder is one object: subfolders are prims and all scripts run together (default false: every script on its own)\"},\"script_memory\":{\"type\":\"integer\",\"description\":\"Run with Second Life's memory limit for each script (code estimate plus values), 1024 to 65536 bytes; a script over it stops with a Stack-Heap Collision message. Default: off\"}}", "[\"path\"]"},
     {"save_script", "Script Lab Live: saves a new LSL script as a .lsl file in the folder that is watched now (lab_watch), so you can build a script, or a whole object of scripts, without the user copying anything. path: the file name, or a path under the watched folder with / between folders (at most 4 folder levels, made when they are missing; with linkset true a subfolder is one prim). text: the whole script, saved exactly as given (UTF-8, line breaks kept). The folder watch then checks and runs it about 0.3 seconds after the write, as when the user saves in an editor: call lab_result until runs goes up. Only works while a folder is watched, and only when that folder is the PinglyMotion folder or a folder the user added in the AI Assistant window (and their subfolders); otherwise nothing is written. Never replaces a file: a file that already exists is refused, except with replace true for a script that save_script itself saved since the program started. Refused: a whole path, \"..\" or \".\", hidden names (starting with a dot), links, the characters \\ : * ? \" < > |, names Windows keeps for itself (CON, NUL, COM1 and the like), any ending but .lsl, a path over 255 characters, a text over 262144 bytes, and more than 100 new files since the program started. Never writes anywhere else and never changes the animation.",
@@ -448,7 +450,7 @@ QJsonObject ControlApi::executeOne(const QJsonObject& request)
     {"check_animation", &ControlApi::checkAnimation}, {"export_anim", &ControlApi::exportAnim},
     {"dance_preview", &ControlApi::dancePreview},
     {"find_reference", &ControlApi::findReference}, {"load_reference", &ControlApi::loadReference},
-    {"import_motion", &ControlApi::importMotion},
+    {"import_motion", &ControlApi::importMotion}, {"combine_motion", &ControlApi::combineMotion},
   };
   // the Script Lab commands work without an open animation
   static const struct { const char* name; Handler handler; } rlvTable[] =
@@ -459,7 +461,7 @@ QJsonObject ControlApi::executeOne(const QJsonObject& request)
   };
 
   const QString command = request.value("command").toString();
-  if (command.isEmpty()) return fail("Missing \"command\". Commands: state, joints, get_pose, set_pose, set_hand, set_position, delete_key, keys, set_loop, set_frame, set_frame_count, set_fps, play, stop, new_animation, open_file, save_file, screenshot, set_figure, set_camera, describe_pose, describe_motion, describe_body, joint_positions, compare, avatar_profile, measure_clearance, check_balance, suggest_hover, motion_script, load_motion_script, check_animation, export_anim, dance_preview, find_reference, load_reference, import_motion, rlv_command, rlv_state, rlv_reset, lsl_check, lsl_lint, lsl_run, lsl_event, lab_watch, lab_unwatch, lab_result, lab_replay, save_script.");
+  if (command.isEmpty()) return fail("Missing \"command\". Commands: state, joints, get_pose, set_pose, set_hand, set_position, delete_key, keys, set_loop, set_frame, set_frame_count, set_fps, play, stop, new_animation, open_file, save_file, screenshot, set_figure, set_camera, describe_pose, describe_motion, describe_body, joint_positions, compare, avatar_profile, measure_clearance, check_balance, suggest_hover, motion_script, load_motion_script, check_animation, export_anim, dance_preview, find_reference, load_reference, import_motion, combine_motion, rlv_command, rlv_state, rlv_reset, lsl_check, lsl_lint, lsl_run, lsl_event, lab_watch, lab_unwatch, lab_result, lab_replay, save_script.");
   for (const auto& entry : rlvTable)
     if (command == QLatin1String(entry.name))
       return (this->*entry.handler)(request);
@@ -478,7 +480,7 @@ QJsonObject ControlApi::executeOne(const QJsonObject& request)
   const bool startsOne = command == QLatin1String("new_animation") || command == QLatin1String("open_file") ||
                          command == QLatin1String("load_motion_script") ||
                          command == QLatin1String("find_reference") || command == QLatin1String("load_reference") ||
-                         command == QLatin1String("import_motion");
+                         command == QLatin1String("import_motion") || command == QLatin1String("combine_motion");
   // compare reads two files when it is given a variant, so it checks for an open animation itself;
   // avatar_profile needs none, and suggest_hover can work from files
   const bool checksItself = command == QLatin1String("compare") || command == QLatin1String("avatar_profile") ||
@@ -2020,37 +2022,32 @@ QJsonObject ControlApi::findReference(const QJsonObject& request)
   return answer;
 }
 
-QJsonObject ControlApi::loadReference(const QJsonObject& request)
+ControlApi::ReferenceData ControlApi::readReferenceClip(const QString& id)
 {
-  static const QStringList known = {"command", "id"};
-  for (const QString& key : request.keys())
-    if (!known.contains(key)) return fail("Unknown option \"" + clip(key, 40) + "\". The only option is id.");
-  if (!request.value("id").isString() || request.value("id").toString().isEmpty()) return fail("Missing \"id\" (an id from find_reference).");
-  const QString id = request.value("id").toString();
-
+  ReferenceData out;
   QList<ReferenceClip> clips;
   readReferenceIndex(m_libraryFolder.isEmpty() ? defaultLibraryFolder() : m_libraryFolder, false, clips, nullptr);
   readReferenceIndex(m_referenceFolder.isEmpty() ? defaultReferenceFolder() : m_referenceFolder, true, clips, nullptr);
   const ReferenceClip* found = nullptr;
   for (const ReferenceClip& c : clips) if (c.id == id) { found = &c; break; }
-  if (!found) return fail("No reference clip with the id \"" + clip(id, 60) + "\". Use find_reference to see the ids.");
+  if (!found) { out.error = "No reference clip with the id \"" + clip(id, 60) + "\". Use find_reference to see the ids."; return out; }
 
   const QString why = notLoadable(*found);
-  if (!why.isEmpty()) return fail("Cannot open " + found->id + ": " + why);
+  if (!why.isEmpty()) { out.error = "Cannot open " + found->id + ": " + why; return out; }
   QString error;
   const QString file = clipFilePath(*found, error);
-  if (file.isEmpty()) return fail(error);
+  if (file.isEmpty()) { out.error = error; return out; }
 
   // the file must be what the index says (size and SHA-256), so a swapped file is never opened.
   // The bytes are read once and the same bytes are parsed, so the file cannot change between the
   // check and the open. The index sits in the same user-writable folder, so this catches damage,
   // not tampering: the library is trusted like any file the user opens.
   QFile input(file);
-  if (input.size() > REFERENCE_MAX_CLIP_BYTES || !input.open(QIODevice::ReadOnly)) return fail("The clip's file could not be read.");
+  if (input.size() > REFERENCE_MAX_CLIP_BYTES || !input.open(QIODevice::ReadOnly)) { out.error = "The clip's file could not be read."; return out; }
   const QByteArray data = input.read(REFERENCE_MAX_CLIP_BYTES + 1);
   const bool readOk = input.error() == QFileDevice::NoError;
   input.close();
-  if (!readOk || data.size() > REFERENCE_MAX_CLIP_BYTES) return fail("The clip's file could not be read.");
+  if (!readOk || data.size() > REFERENCE_MAX_CLIP_BYTES) { out.error = "The clip's file could not be read."; return out; }
   auto matchesIndex = [found](const QByteArray& bytes) {
     const QByteArray sha256 = QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex();
     return !found->sha256.isEmpty() && QString::fromLatin1(sha256) == found->sha256 &&
@@ -2069,15 +2066,37 @@ QJsonObject ControlApi::loadReference(const QJsonObject& request)
     if (matchesIndex(lf)) checked = lf;
   }
   if (!matchesIndex(checked))
-    return fail("The clip's file does not match the library index (changed or damaged), so it was not opened.");
+  {
+    out.error = "The clip's file does not match the library index (changed or damaged), so it was not opened.";
+    return out;
+  }
+
+  out.bytes = checked;
+  out.file = file;
+  out.id = found->id;
+  out.name = clip(found->name, 80);
+  out.licence = clip(found->licence, 200);
+  out.credit = clip(found->credit, 400);
+  const QJsonObject card = cardOf(readCards(found->folder), *found);
+  if (!card.isEmpty()) out.card = LibraryCard::text(card);
+  return out;
+}
+
+QJsonObject ControlApi::loadReference(const QJsonObject& request)
+{
+  static const QStringList known = {"command", "id"};
+  for (const QString& key : request.keys())
+    if (!known.contains(key)) return fail("Unknown option \"" + clip(key, 40) + "\". The only option is id.");
+  if (!request.value("id").isString() || request.value("id").toString().isEmpty()) return fail("Missing \"id\" (an id from find_reference).");
+  const ReferenceData clipData = readReferenceClip(request.value("id").toString());
+  if (!clipData.ok()) return fail(clipData.error);
 
   if (m_host->unsavedChanges()) return fail("There are unsaved changes. Save with save_file first, or ask the user to save or close them in PinglyMotion.");
-  if (const ControlResult opened = m_host->openFileData(file, checked); !opened.ok()) return fail(opened.error);
+  if (const ControlResult opened = m_host->openFileData(clipData.file, clipData.bytes); !opened.ok()) return fail(opened.error);
 
   QJsonObject answer = state(QJsonObject());
-  answer["reference"] = QJsonObject{{"id", found->id}, {"name", clip(found->name, 80)}, {"licence", clip(found->licence, 200)}, {"credit", clip(found->credit, 400)}};
-  const QJsonObject card = cardOf(readCards(found->folder), *found);
-  if (!card.isEmpty()) answer["card"] = LibraryCard::text(card);
+  answer["reference"] = QJsonObject{{"id", clipData.id}, {"name", clipData.name}, {"licence", clipData.licence}, {"credit", clipData.credit}};
+  if (!clipData.card.isEmpty()) answer["card"] = clipData.card;
   answer["note"] = "Opened from the read-only reference library. Edit from frame 2 and save with save_file under a new name; keep the credit if you pass the animation on.";
   return answer;
 }

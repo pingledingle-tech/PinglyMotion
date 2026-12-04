@@ -242,6 +242,42 @@ their own account), and `import_motion` brings it in so the AI can check and fix
 - Licences: the tool that made the file decides whether the animation may be sold. Research-only models and Mixamo
   are not for sold animations (`docs/research/TEXT_TO_MOTION.md`).
 
+### combine_motion: two clips put together by body part (text to motion, part 1)
+
+A sentence such as "sits and waves" seldom has one clip in the library, but often two: one that sits and one that
+waves. `combine_motion` takes the whole body from the `base` clip and the chosen body parts from the `top` clip and
+makes one new animation. It runs on the user's computer, from clips they already have; nothing is sent anywhere.
+
+- `base` and `top` (needed): a reference library clip id from `find_reference` (read and checked against the index
+  like `load_reference`), or a `.bvh` file name in the PinglyMotion folder (by the same rules as `open_file`). Both
+  must be on the Second Life skeleton: library clips are; use `import_motion` first for a file from another program.
+- `parts`: what comes from `top`, a list of `arms`, `left_arm`, `right_arm`, `hands`, `head`, `spine` and `legs`
+  (default `["arms"]`). A part is its first joint and every joint below it: `arms` starts at the collars and holds the
+  fingers, `hands` the wrists and fingers, `head` the neck, head, eyes and face, `legs` the thighs down to the toes.
+  `spine` is only the joints between the hip and the neck. Joints are matched by their Second Life names (`hip` and
+  `lShldr` are `mPelvis` and `mShoulderLeft`), and the turn is moved between the rotation orders of the two files.
+  Joints move by their turns only: the hip's place, height and turn always come from `base`.
+- Both clips are set to 30 frames a second, and a start pose in frame 1 of a clip (every turn zero, as in the library)
+  is left out, so the motion of both starts together.
+- `length`: `base` (default), `top` or `longest`; or `seconds` (0.5 to 60; not both). The shorter clip repeats, with a
+  soft seam over `blend_frames` frames (default 8, 0 to 60) so the repeat has no jump (`shorter`: `loop`, the
+  default), or holds its last pose (`shorter`: `hold`).
+- Clean-up switches (`true` or `false`), run in this order: `foot_lock` (planted feet do not slide, within
+  `bin/data/SL.lim`), `in_place` (removes the travel of the hip over the ground), `loop_seam` (eases the last 8 frames
+  into the first; left out when the result is too short), `start_pose` (a rest pose at frame 1, the motion from
+  frame 2, default true).
+- The result is written as a new BVH file in the PinglyMotion folder and opened like `open_file`: `save_as` (a file
+  name ending in `.bvh`) or `combined.bvh` (`combined_2.bvh` and so on up to `combined_99.bvh`). It never replaces a
+  file. It fails before anything is written when there are unsaved changes or a clip cannot be read or combined.
+- The answer is the `state` plus `combine`: `base` and `top` (`id`, `name`, `licence` and `credit` of a library clip,
+  or `file`), `from_top` (the joints that came from `top`, at most 60), `missing_in_top` (joints of the chosen parts
+  that `top` does not have; they keep `base`), `base_frames_used` and `top_frames_used`, `base_plays` and `top_plays`
+  (how often each clip plays: 2.5 is two and a half times), `start_pose_left_out`, `steps`, `frames`, `fps` and
+  `saved_as`; and a `note`.
+- Then check it with `check_animation` and `describe_motion`: an arm from a standing clip can reach through the legs
+  of a sitting one. Fix it with `set_pose`. Keep the credit of both clips when the animation is passed on; a CMU clip's
+  licence is unclear (`docs/REFERENCE_LIBRARY_PLAN.md`). The maths is in `src/motioncombine.*`.
+
 ### Script Lab: rlv_command, rlv_state and rlv_reset
 
 The first step of the Script Lab (issue 287, [SCRIPT_LAB.md](SCRIPT_LAB.md)): an RLV sandbox. A client sends the

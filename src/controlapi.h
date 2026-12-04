@@ -232,6 +232,18 @@ class ControlApi
     QJsonObject loadReference(const QJsonObject&);
     // WP-02 task F1 (src/controlapiimport.cpp): a BVH from an outside tool onto the Second Life skeleton
     QJsonObject importMotion(const QJsonObject&);
+    // text to motion, part 1 (src/controlapicombine.cpp): two clips put together by body part
+    QJsonObject combineMotion(const QJsonObject&);
+    // a reference library clip by id, its bytes checked against the index (size and SHA-256);
+    // shared by load_reference and combine_motion
+    struct ReferenceData
+    {
+      QByteArray bytes;
+      QString file, id, name, licence, credit, card;
+      QString error;   // empty when it worked
+      bool ok() const { return error.isEmpty(); }
+    };
+    ReferenceData readReferenceClip(const QString& id);
     QJsonObject rlvCommand(const QJsonObject&);
     QJsonObject rlvStateAnswer(const QJsonObject&);
     QJsonObject rlvReset(const QJsonObject&);
