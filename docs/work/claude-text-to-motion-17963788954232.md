@@ -1,8 +1,10 @@
-Branch: claude/project-thread-1jalj5
+Branch: claude/text-to-motion-17963788954232
 Status: active
-Pull request: #704
+Pull request: #708
 Files:
 - src/motioncombine.*
+- src/motionsearch.*
+- tests/motionsearch/**
 - src/controlapicombine.cpp
 - src/controlapi.cpp
 - src/controlapi.h

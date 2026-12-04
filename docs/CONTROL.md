@@ -188,6 +188,21 @@ starting poses and motions on the Second Life skeleton. Start from one instead o
   `card`: a card is a few kilobytes. The card comes from `library/cards.json`, made by
   `tools/library_cards.cpp`, and is left out when it was made from another version of the clip than the index
   lists.
+- `find_reference` with `sentence` (text to motion, part 2; in place of `text`, `tags` and the lengths, at most 200
+  characters): a sentence with one or more actions in English or Norwegian, such as "sits and waves" or "sitter og
+  vinker med høyre hånd". It is split into phrases at "and", "og", "while", "mens", "then", "så" and commas. A small
+  fixed word list (`src/motionsearch.cpp`) reads each phrase: its `action` and `role` (`body`: sit, stand, walk, run,
+  kneel, lie, crouch, crawl, dance, jump and the like; `arms`: wave, clap, talk, drink, write, point and the like;
+  `head`: nod), its `tags` (the action's, then moods such as happy or tired, places such as the ground, speeds),
+  `side` (left or right) and `not_understood` words. Each phrase has `hits`: the loadable clips that have its action,
+  best first, with a `score` (`limit` per phrase, default 5). A clip scores for the phrase's tags and words in its
+  tags, name and description, less for an action or a place the phrase does not ask for and for a transition; at the
+  same score a clip with a clear licence (CC0, CC BY) comes before a CMU clip, whose licence is unclear. `whole`
+  lists clips that have every action of the sentence. `suggestion` is the next step: `load_reference` with the
+  `id` of a whole clip (or of the best clip of a one-action sentence), or `combine_motion` with `base`, `top` and
+  `parts` (`arms`, `left_arm`, `right_arm` or `head`) for one body phrase and one arms or head phrase; it takes the
+  best clip with a clear licence when there is one. A sentence with no action word understood has no suggestion and
+  a `note`. The fixed test set of 20 sentences is `tests/motionsearch/sentences.json`.
 - `load_reference` takes an `id` from `find_reference` and opens the clip like `open_file` (it refuses while there
   are unsaved changes, and nothing changes on any error). It never takes a path: it opens only the file the
   index names, inside the library folder (or the download folder), refuses `..`, absolute paths, backslashes,
