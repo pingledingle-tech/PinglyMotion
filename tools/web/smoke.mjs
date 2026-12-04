@@ -82,15 +82,14 @@ if (started && !aborted && openArg) {
     await page.keyboard.press('Control+O');
     let picker = await chooser;
     if (!picker) {
-      // Ctrl+O did not reach the program: the same through the File menu (New, then Open)
+      // Ctrl+O did not reach the program: the same through the File menu, clicked
       note('Ctrl+O gave no file picker; trying File > Open');
       chooser = page.waitForEvent('filechooser', { timeout: 15000 }).catch(() => null);
       await page.mouse.click(23, 11);
       await page.waitForTimeout(1000);
       await page.screenshot({ path: join(outDir, 'menu-small.jpg'), type: 'jpeg', quality: 40 });
-      await page.keyboard.press('ArrowDown');
-      await page.keyboard.press('ArrowDown');
-      await page.keyboard.press('Enter');
+      // the menu's second line, Open... (keys typed into the page do not reach the open menu)
+      await page.mouse.click(62, 64);
       picker = await chooser;
     }
     if (!picker) throw new Error('no file picker opened');
