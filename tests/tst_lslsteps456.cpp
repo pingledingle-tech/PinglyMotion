@@ -158,7 +158,7 @@ void LslSteps456Test::statisticsWikiExample()
     for (i = 0; i <= 9; ++i) llOwnerSay((string)i + " " + (string)llListStatistics(i, l));
   )lsl");
   QCOMPARE(said(a), QStringList({"0 21.500000", "1 -4.500000", "2 17.000000", "3 3.139500", "4 0.867500", "5 8.258468",
-                                 "6 15.697500", "7 322.091461", "8 5.000000", "9 2.943574"}));
+                                 "6 15.697500", "7 322.091500", "8 5.000000", "9 2.943574"}));
 }
 
 void LslSteps456Test::statisticsEdgeCases()

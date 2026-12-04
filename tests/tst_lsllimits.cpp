@@ -178,9 +178,9 @@ void LslLimitsTest::objectReadsOfOtherObjects()
   const QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 1}, {"objects", objects}});
   QCOMPARE(said(a), QStringList({"Probe: 2 0 0",
                                  "Probe: 21.250000 0.000000 50.000000",
-                                 "Probe: <-1.00000, -0.50000, -0.50000>, <1.00000, 0.50000, 0.50000>",
+                                 "Probe: <-1.000000, -0.500000, -0.500000>, <1.000000, 0.500000, 0.500000>",
                                  "Probe: 0",
-                                 "Probe: <-0.22500, -0.30000, -0.90000>, <0.22500, 0.30000, 0.90000>"}));
+                                 "Probe: <-0.225000, -0.300000, -0.900000>, <0.225000, 0.300000, 0.900000>"}));
 }
 
 // the child is moved to 3 m beside the root (PRIM_POSITION is a region position) with size <1, 1, 1>; the root keeps the default 0.5: x from -0.25 to 3.5
@@ -197,7 +197,7 @@ void LslLimitsTest::boundingBoxOfLinkset()
     }
   )lsl"}}};
   const QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 1}, {"objects", objects}});
-  QCOMPARE(said(a), QStringList({"Two: <-0.25000, -0.50000, -0.50000>, <3.50000, 0.50000, 0.50000>"}));
+  QCOMPARE(said(a), QStringList({"Two: <-0.250000, -0.500000, -0.500000>, <3.500000, 0.500000, 0.500000>"}));
 }
 
 // root <2, 1, 1> turned 90 degrees about z: the box is now 1 wide in x and 2 in y

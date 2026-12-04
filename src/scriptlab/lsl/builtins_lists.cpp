@@ -214,7 +214,10 @@ Value Interpreter::callBuiltinLists(Fn fn, const QString& name, std::vector<Valu
       for (size_t i = 0; i < a[0].list.size(); ++i)
       {
         if (i > 0) out += separator;
-        QString item = toLslString(a[0].list[i]);
+        const Value& entry = a[0].list[i];
+        // llList2CSV writes a vector or rotation with 6 decimals, (string) with 5 (measured in Firestorm, 4 Dec 2026)
+        QString item = fn == Fn::List2CSV && (entry.type == Type::Vector || entry.type == Type::Rotation)
+                           ? vectorToString(entry, 6) : toLslString(entry);
         // llList2CSV keeps the sign of a tiny negative float that rounds to zero; the other list-to-text forms do not (rezless, Aditi)
         if (fn == Fn::List2CSV && a[0].list[i].type == Type::Float && item == "0.000000" && std::signbit(a[0].list[i].f[0])) item = "-0.000000";
         out += item;

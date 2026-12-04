@@ -73,6 +73,9 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
       }
       if (buttons.isEmpty()) buttons << "OK";
       m_world.dialog(m_now, a[0].s, a[1].s, buttons, a[3].i);
+      // the script then sleeps 1 second (the wiki's forced delay; measured in Firestorm on 4 Dec 2026: 1.0 s)
+      m_now = qMin(m_now + 1.0, 1.0e7);
+      m_world.log(m_now, QJsonObject{{"type", "sleep"}, {"seconds", 1.0}, {"forced", "llDialog"}});
       return Value();
     }
     case Fn::GetPos:

@@ -139,12 +139,13 @@ void TestScriptLabInput::touchAndDialog()
   QVERIFY(panel.dialogButtons().isEmpty());
 
   panel.touchButton()->click();
-  QCOMPARE(panel.inputResult()->text(), QString("Sent: Touch on hud (3 log line(s))."));
+  QCOMPARE(panel.inputResult()->text(), QString("Sent: Touch on hud (4 log line(s))."));
   QCOMPARE(lines(panel.inputLog()), QStringList({
     "> Touch on hud",
     "1.000 s  input: input=touch, name=Owner, object=hud",
     "1.000 s  event: touch_start(1)",
-    "1.000 s  dialog: buttons=Lock, Unlock, A&B, channel=-7001, message=Lock the cuffs?, object=hud, to=" + owner}));
+    "1.000 s  dialog: buttons=Lock, Unlock, A&B, channel=-7001, message=Lock the cuffs?, object=hud, to=" + owner,
+    "2.000 s  sleep: forced=llDialog, object=hud, seconds=1"}));   // llDialog sleeps 1 second (Firestorm, 4 Dec 2026)
 
   // the dialog the touch made: its text and one button for each button, & kept (inside Objects, as in the mockup)
   QCOMPARE(panel.inputDialog()->text(), QString("Dialog from hud"));
@@ -158,7 +159,7 @@ void TestScriptLabInput::touchAndDialog()
   panel.dialogButtons().at(0)->click();
   QCOMPARE(panel.inputResult()->text(), QString("Sent: Dialog answer \"Lock\" to hud (5 log line(s))."));
   const QStringList all = lines(panel.inputLog());
-  QCOMPARE(all.mid(4), QStringList({
+  QCOMPARE(all.mid(5), QStringList({
     "> Dialog answer \"Lock\" to hud",
     "2.000 s  input: channel=-7001, input=dialog, name=Owner, object=hud, text=Lock",
     "2.000 s  event: listen(-7001, Owner, " + owner + ", Lock)",
@@ -217,7 +218,7 @@ void TestScriptLabInput::sameLinesAsLslEvent()
   const QJsonObject answer = api.execute(QJsonObject{{"command", "lsl_event"}, {"type", "touch"}, {"object", "hud"}});
   QStringList expected;
   for (const QJsonValue& v : answer["log"].toArray()) expected << ScriptLabPanel::logLine(v.toObject());
-  QCOMPARE(expected.size(), 3);
+  QCOMPARE(expected.size(), 4);
 
   NoAnimationHost host2;
   ControlApi api2(&host2);

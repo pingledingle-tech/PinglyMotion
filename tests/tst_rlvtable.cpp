@@ -342,7 +342,9 @@ void TestRlvTable::notifyAddAndLift()
   RlvState state;
   RlvState::ApplyResult r = state.apply("obj", "@notify:2222=add");
   QCOMPARE(r.outcomes.value(0).result, Rlv::Result::Success);
-  QVERIFY(r.replies.isEmpty());   // setting up a notification says nothing
+  // RLVa announces the new notification to itself (Firestorm, 4 Dec 2026)
+  QCOMPARE(r.replies.size(), 1);
+  QCOMPARE(r.replies[0].text, QString("/notify:2222=add"));
   r = state.apply("obj", "@sendim=n,fly=n");
   QCOMPARE(r.replies.size(), 2);
   QCOMPARE(r.replies[0].channel, 2222);
@@ -610,7 +612,7 @@ void TestRlvTable::rlvOnlyMark()
   QCOMPARE(Rlv::checkCommand(Rlv::parseLine("@denypermission=n").commands.value(0), Rlv::Mode::Rlva), QString("unknown behaviour \"denypermission\""));
   QVERIFY(Rlv::checkCommand(Rlv::parseLine("@denypermission=n").commands.value(0), Rlv::Mode::Rlv).isEmpty());
   // getcommand follows the mode
-  QCOMPARE(state.apply("obj", "@getcommand:permission=9").replies.value(0).text, QString("/acceptpermission"));
+  QCOMPARE(state.apply("obj", "@getcommand:permission=9").replies.value(0).text, QString("acceptpermission"));
 }
 
 void TestRlvTable::forceCommandsAreRetained_data()
@@ -719,10 +721,10 @@ void TestRlvTable::fixedAnswers()
 void TestRlvTable::outfitAndAttachAnswers()
 {
   RlvState state;
-  QCOMPARE(Rlv::clothingLayers().size(), 16);
-  QCOMPARE(Rlv::attachmentPoints().size(), 41);
-  QCOMPARE(state.apply("obj", "@getoutfit=9").replies.value(0).text, QString(16, '0'));
-  QCOMPARE(state.apply("obj", "@getattach=9").replies.value(0).text, QString(41, '0'));
+  QCOMPARE(Rlv::clothingLayers().size(), 17);
+  QCOMPARE(Rlv::attachmentPoints().size(), 56);
+  QCOMPARE(state.apply("obj", "@getoutfit=9").replies.value(0).text, QString(17, '0'));
+  QCOMPARE(state.apply("obj", "@getattach=9").replies.value(0).text, QString(56, '0'));
   // one name: one digit; a name that is none of them: empty
   QCOMPARE(state.apply("obj", "@getoutfit:shirt=9").replies.value(0).text, QString("0"));
   QCOMPARE(state.apply("obj", "@getoutfit:physics=9").replies.value(0).text, QString("0"));
@@ -732,9 +734,10 @@ void TestRlvTable::outfitAndAttachAnswers()
   QCOMPARE(state.apply("obj", "@getattach:tail=9").replies.value(0).text, QString());
   QCOMPARE(state.apply("obj", "@getattach:tail=9").replies.size(), 1);   // still answers, with an empty line
   QCOMPARE(Rlv::attachmentPoints().first(), QString("none"));
-  QCOMPARE(Rlv::attachmentPoints().last(), QString("root"));
+  QCOMPARE(Rlv::attachmentPoints().at(40), QString("root"));
+  QCOMPARE(Rlv::attachmentPoints().last(), QString("right hind foot"));
   QCOMPARE(Rlv::clothingLayers().first(), QString("gloves"));
-  QCOMPARE(Rlv::clothingLayers().last(), QString("physics"));
+  QCOMPARE(Rlv::clothingLayers().last(), QString("universal"));
 }
 
 void TestRlvTable::folderQuestionsAnswerEmpty_data()

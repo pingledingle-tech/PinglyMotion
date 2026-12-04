@@ -1,0 +1,45 @@
+# Recorded answers of Second Life to tools/firestorm/lsl_questions.lsl (WP-08, part 5).
+# viewer: Firestorm (Second Life server, Mono)
+# date: 2026-12-04
+# source: recorded
+# The project owner ran the script in a box on the ground and pasted the chat. The five "long_<n>" answers
+# (where Second Life cuts a long llOwnerSay) are left out: the pasted lines could not be counted exactly.
+# The four differences found (float_big, float_equal, list_csv, wait_dialog) are fixed in the sandbox.
+float_0.1|0.100000
+float_third|0.333333
+float_big|100000000000000000000.000000
+float_small|0.000000
+float_from_text|150.000000
+float_equal|0
+pow|1.414214
+vector_text|<1.00000, 2.50000, -3.00000>
+rotation_text|<0.00000, 0.00000, 0.00000, 1.00000>
+int_add_overflow|-2147483648
+int_sub_overflow|2147483647
+int_mul_overflow|0
+int_from_hex|16
+int_from_junk|12
+int_from_float|3,-3
+int_divide|-3,3
+int_modulo|1,-1
+round|3,-2,4
+floor_ceil|-1,0
+substring_negative|llo
+substring_swapped|helo
+delete_negative|hel
+insert|heXXllo
+index_missing|-1
+length_utf8|3,1
+to_upper|ABC XYZ
+md5|1311656a4fbf190b4e6e29841876fae2
+base64|UGluZ2x5TW90aW9u
+escape|a%20b%2Fc
+list_csv|1, 2.500000, a, <1.000000, 2.000000, 3.000000>
+list_float_text|0.100000
+list_dump|1-2.000000-x
+list_find_missing|-1
+list_insert_negative|1, 2, 9, 3
+list_sort|1, 2, 3
+parse_drops_empty|2,3
+wait_sleep_0.5|0.500000
+wait_dialog|1.000000

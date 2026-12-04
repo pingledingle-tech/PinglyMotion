@@ -9,3 +9,13 @@
 
 intended spec_rlv/outfit_worn_shape The sandbox has no avatar and wears nothing, so it answers 0 where every real avatar answers 1 (a shape is always worn). @getoutfit always gives zeros, and @getattach too outside an LSL run (docs/SCRIPT_LAB.md).
 intended kokua_2026-12-03/kokua_zoom_now The sandbox has no camera: it answers 1.000000 (kept inside the zoom limits) where Kokua answered its real camera's zoom, 1.000189.
+intended firestorm_2026-12-04/version_text The sandbox names itself "PinglyMotion Script Lab" where Firestorm says "RLVa 2.4.2"; the version number v3.4.3 is the same.
+intended firestorm_2026-12-04/outfit_worn_shape The sandbox has no avatar and wears nothing, so it answers 0 where Firestorm's avatar wears a shape (as spec_rlv/outfit_worn_shape).
+intended firestorm_2026-12-04/outfit_all_layers_are_digits Which layers are 1 depends on what the avatar wears; the sandbox now gives the same 17 digits ("universal" included) where it gave 16 before 4 Dec 2026.
+intended firestorm_2026-12-04/attach_all_points_are_digits Which points are 1 depends on what the avatar wears; the sandbox now gives the same 56 digits (points 41 to 55 included) where it gave 41 before 4 Dec 2026.
+fixed firestorm_2026-12-04/notify_add_and_remove RLVa announces a new @notify to itself ("/notify:2222=add"); the sandbox did not before 4 Dec 2026.
+fixed firestorm_2026-12-04/notify_with_filter The same, and the filter is looked for in the whole announced text, option included.
+fixed firestorm_2026-12-04/notify_nothing_happens The same announcement of the new @notify.
+fixed firestorm_2026-12-04/getcommand_part_of_a_name @getcommand answers the names alphabetical, joined with ";" and without a leading "/".
+fixed firestorm_2026-12-04/status_separator_uppercase RLVa lowers only A to Z in a command, so a separator of "ÆØÅ" keeps its capitals.
+fixed firestorm_2026-12-04/status_too_long An option over 255 characters was refused; now the answer comes and is cut at 1023 bytes, as Firestorm cut it.
