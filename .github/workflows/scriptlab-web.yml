@@ -2,7 +2,7 @@ name: Script Lab web
 
 # Script Lab on the web (WP-15, docs/SCRIPT_LAB_WEB.md): builds the page's program (target
 # pinglyscript_web: pinglyscript.js, .wasm and .data, Qt for WebAssembly, QtCore only) and tests it in
-# headless Chromium (tools/web/scriptlab/bridge_test.mjs). Runs on a pull request that changes the
+# headless Chromium (tools/web/scriptlab/bridge_test.mjs), then tests the page itself (page_test.mjs). Runs on a pull request that changes the
 # Script Lab code, the page or this workflow, and by hand. Never a required check. The result is kept
 # as the artifact "scriptlab-web".
 
@@ -93,6 +93,10 @@ jobs:
           cp tools/web/scriptlab/*.mjs "$RUNNER_TEMP/pw/"
           node "$RUNNER_TEMP/pw/bridge_test.mjs" scriptlab-web docs/scriptlab scriptlab-bridge
 
+      - name: Test the page in headless Chromium
+        run: |
+          node "$RUNNER_TEMP/pw/page_test.mjs" scriptlab-web docs scriptlab-page
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -100,6 +104,7 @@ jobs:
           path: |
             scriptlab-web
             scriptlab-bridge
+            scriptlab-page
             build-scriptlab-web.log
           retention-days: 30
 
@@ -110,6 +115,11 @@ jobs:
           if [ -f scriptlab-bridge/summary.txt ]; then
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             cat scriptlab-bridge/summary.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f scriptlab-page/page-test.txt ]; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^(PASS|FAIL)' scriptlab-page/page-test.txt >> "$GITHUB_STEP_SUMMARY" || true
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
           if [ -f scriptlab-bridge/console.log ]; then

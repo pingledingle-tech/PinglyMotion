@@ -10,6 +10,7 @@ Where a licence does not require a credit (CC0, ideas only), we give one anyway.
 |---|---|---|---|
 | QAvimator (by Zi Ree and the QAvimator team), itself a Qt port of Avimator | The origin of this program: the editor, the 3D view and the file handling started as QAvimator | GPL 2 or later | https://bitbucket.org/QAvimator_Team/qavimator |
 | Qt 6 | The program's windows, 3D view widget, networking and tests; Qt for WebAssembly in the web trial build | LGPL 3 / GPL (we use it as a shared library; the web trial build links it statically, under the GPL) | https://www.qt.io |
+| CodeMirror 6 (Marijn Haverbeke and contributors): `@codemirror/state`, `view`, `commands`, `language`, `autocomplete`, `lint`, `search`, and `@lezer/highlight` | The editor of the Script Lab web page (`docs/scriptlab/editor.js`, bundled from `tools/web/scriptlab/editor/`; the versions are in its `package.json`). The licence notices are kept at the end of the bundled file | MIT | https://codemirror.net |
 | Monocypher 4.0.2 (Loup Vaillant, Michael Savage, Fabio Scotoni) | The Ed25519 signature check of signed updates (`src/updateverify.*`); unchanged copies of `monocypher.c`, `monocypher.h`, `monocypher-ed25519.c` and `monocypher-ed25519.h` in `thirdparty/monocypher/` (plain C, builds for Windows, Linux and WebAssembly) | BSD 2-Clause or CC0 1.0 | https://monocypher.org, https://github.com/LoupVaillant/Monocypher |
 | OpenGL | The 3D view | Khronos specifications | https://www.khronos.org/opengl/ |
 | CMake | Build system | BSD 3-Clause | https://cmake.org |
@@ -118,7 +119,8 @@ Only ideas were taken from these papers and projects (no code copied); they were
 | `jurplel/install-qt-action` | Installs Qt in the builds | MIT | https://github.com/jurplel/install-qt-action |
 | aqtinstall (miurahr) | Installs Qt behind `install-qt-action` in the builds, and Qt for WebAssembly in the web trial build (`.github/workflows/web.yml`) | MIT | https://github.com/miurahr/aqtinstall |
 | Emscripten and emsdk | Compile the program to WebAssembly in the web trial build (`.github/workflows/web.yml`, option `PINGLYMOTION_WEB`, off by default); version 5.0.5, the one Qt 6.12 names. Not in the desktop program | MIT / University of Illinois NCSA | https://emscripten.org, https://github.com/emscripten-core/emsdk |
-| Playwright (Microsoft) and its Chromium | Start the web trial build in a headless browser, take a screenshot and read the console (`tools/web/smoke.mjs`); a tool in CI, not shipped | Apache 2.0 (Playwright); BSD 3-Clause and others (Chromium) | https://playwright.dev |
+| Playwright (Microsoft) and its Chromium | Start the web trial build in a headless browser, take a screenshot and read the console (`tools/web/smoke.mjs`), and test the Script Lab web page (`tools/web/scriptlab/`); a tool in CI, not shipped | Apache 2.0 (Playwright); BSD 3-Clause and others (Chromium) | https://playwright.dev |
+| esbuild (Evan Wallace) | Bundles the Script Lab web editor into one file (`tools/web/scriptlab/editor/build.mjs`); a tool, not shipped | MIT | https://esbuild.github.io |
 | Ubuntu packages `qt6-base-dev`, ccache, Xvfb | Linux builds and screenshot tests | LGPL 3 / GPL, GPL 3, X11 | https://packages.ubuntu.com |
 | libFuzzer and the sanitizers (LLVM, GCC) | Fuzzing and the sanitizer build | Apache 2.0 with LLVM exception | https://llvm.org |
 

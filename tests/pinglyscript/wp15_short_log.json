@@ -1,0 +1,7 @@
+{
+  "note": "The same run with the program's default log size: the log is cut after 2000 entries.",
+  "seconds": 200,
+  "log_limit": 2000,
+  "log_types": ["owner_say"],
+  "expect": [{"said": "line 990"}, {"not_said": "line 3999"}]
+}

@@ -188,6 +188,21 @@ starting poses and motions on the Second Life skeleton. Start from one instead o
   `card`: a card is a few kilobytes. The card comes from `library/cards.json`, made by
   `tools/library_cards.cpp`, and is left out when it was made from another version of the clip than the index
   lists.
+- `find_reference` with `sentence` (text to motion, part 2; in place of `text`, `tags` and the lengths, at most 200
+  characters): a sentence with one or more actions in English or Norwegian, such as "sits and waves" or "sitter og
+  vinker med høyre hånd". It is split into phrases at "and", "og", "while", "mens", "then", "så" and commas. A small
+  fixed word list (`src/motionsearch.cpp`) reads each phrase: its `action` and `role` (`body`: sit, stand, walk, run,
+  kneel, lie, crouch, crawl, dance, jump and the like; `arms`: wave, clap, talk, drink, write, point and the like;
+  `head`: nod), its `tags` (the action's, then moods such as happy or tired, places such as the ground, speeds),
+  `side` (left or right) and `not_understood` words. Each phrase has `hits`: the loadable clips that have its action,
+  best first, with a `score` (`limit` per phrase, default 5). A clip scores for the phrase's tags and words in its
+  tags, name and description, less for an action or a place the phrase does not ask for and for a transition; at the
+  same score a clip with a clear licence (CC0, CC BY) comes before a CMU clip, whose licence is unclear. `whole`
+  lists clips that have every action of the sentence. `suggestion` is the next step: `load_reference` with the
+  `id` of a whole clip (or of the best clip of a one-action sentence), or `combine_motion` with `base`, `top` and
+  `parts` (`arms`, `left_arm`, `right_arm` or `head`) for one body phrase and one arms or head phrase; it takes the
+  best clip with a clear licence when there is one. A sentence with no action word understood has no suggestion and
+  a `note`. The fixed test set of 20 sentences is `tests/motionsearch/sentences.json`.
 - `load_reference` takes an `id` from `find_reference` and opens the clip like `open_file` (it refuses while there
   are unsaved changes, and nothing changes on any error). It never takes a path: it opens only the file the
   index names, inside the library folder (or the download folder), refuses `..`, absolute paths, backslashes,
@@ -860,6 +875,14 @@ Life: test the final script there too.
   line. The script runs in the mode the sandbox is in (plain RLV or RLVa, set with `rlv_reset`'s `mode`; a run never changes it). The RLV state is emptied before each run unless `keep_rlv` is `true`; what the script set stays in the
   state after the run, so `rlv_state` shows it. At most 100 `@` lines per run.
 
+**Log size** (WP-15): the log keeps 2000 entries; the `lsl_run` option `log_limit` (2000 to 200000) keeps more for a long run (`pinglyscript run` asks for 200000
+unless its test file gives `log_limit`). When entries were dropped, the answer has `log_truncated` true, `log_limit` and `log_cut_after` (the `t` of the last entry kept).
+
+**Start delay** (WP-15): `start_delay` (simulated seconds, 0 to 60) on a script of `scripts`, on a one-script object of `objects`, or at the top of a one-script run starts
+that script later, as a script loaded into an object starts a moment later in Second Life. Until then it is loaded (its `state` entry is logged at once) but not running, so the
+events meant for it are dropped (a link message sent to it then is lost). A `script_start` entry (`delay`, and `object`/`script` when there are several) marks the start;
+its `state_entry` runs then. With `scripts`, the object itself takes no `start_delay`.
+
 The answer of `lsl_run` has `log` (the event log, plain data), `log_truncated`, `stopped` and
 `stop_reason`, `state` (the state at the end), `time`, `steps`, `open_listens`, `timer`, `warnings` and `rlv`
 (`lines` run, `refused` over the cap, and `state`: the restrictions at the end in the shape of the `rlv_state` answer).
@@ -868,6 +891,7 @@ Every log entry has `t` (simulated seconds) and `type`:
 | type | What happened | Other fields |
 |---|---|---|
 | `state` | the script entered a state | `name` |
+| `script_start` | a script with `start_delay` starts now (WP-15); its `state_entry` follows | `delay`, `object` and `script` when there are several, `note` |
 | `event` | the script handled an event | `name`, `args` (as text) |
 | `owner_say` | `llOwnerSay` | `text` |
 | `say`, `whisper`, `shout`, `region_say` | chat | `channel`, `text` |
@@ -916,7 +940,7 @@ Every log entry has `t` (simulated seconds) and `type`:
 | `unsit` | `llUnSit` took an avatar off the object (step 9b-5; a `stand` input is an `input` entry instead) | `avatar`, `by` (`llUnSit`) |
 | `animation_override` | `llSetAnimationOverride` or `llResetAnimationOverride` succeeded (step 9b-8) | `op` (`set` or `reset`), `state`, `animation` |
 | `http_request` | `llHTTPRequest` passed its checks (step 9b-9; nothing goes on the network) | `method`, `url`, `mimetype`, `body` (when not empty), `headers` (the custom headers as `[name, value]` pairs, when given), `result` (`canned`, `no_reply` or `throttled`), and except for `throttled` `request` (the key the call returned), `status` and `truncated_at` (when the reply body was cut) |
-| `give_money` | `llGiveMoney` (second gap list, step 4; simulated, no L$ ever moves) | `to`, `amount`, `result` (`ok` or the failure tag), `note` |
+| `give_money` | `llGiveMoney` (second gap list, step 4; simulated, no L$ ever moves; with balances the counted balances change, WP-15) | `to`, `amount`, `result` (`ok`, the failure tag, or `LINDENDOLLAR_INSUFFICIENTFUNDS` with balances), `note` |
 | `prim_media` | `llSetPrimMediaParams`, `llGetPrimMediaParams`, `llClearPrimMedia` (second gap list, step 5; record only) | `link`, `face`, `op` (`set`, `get` or `clear`), `params` (the rule list as its elements; not for `clear`), `result` (a `STATUS_*` name for `set` and `clear`; `ok`, `no_media` or a `STATUS_*` name for `get`), `note` (`set` and `clear`) |
 | `email_sent` | `llEmail` (second gap list, step 4; no mail is sent) | `address`, `subject`, `message`, `bytes` (with the header), `result` (`recorded` or `too_long`), `note` |
 | `remote_data` | the remote data functions (steps 17) | `op` (`open`, `close`, `set_region`, `send` or `reply`), `channel`; `open`: `new`; `close`: `result` (`closed` or `not_found`); `send`: `dest`, `idata`, `sdata`, `message`; `reply`: `message`, `sdata`, `idata`, `result` (`sent`, `unknown_message` or `unknown_channel`) |
@@ -1162,6 +1186,12 @@ outside 0 to 5 changes nothing (as in Second Life, silently).
   (the log entry then has `delay`). A reset or a state change does not cancel a delayed answer; a script that does not handle the event when it comes, or has stopped, does not get it. Calls after the list,
   and every call without the option, succeed at once. The list belongs to the world, so a call made in a later `lsl_event` takes the next entry. Example:
   `"transfers": [{"result": "THROTTLED"}, {"delay": 5}]`: the first call fails at once with `THROTTLED`, the second succeeds after 5 simulated seconds, the rest succeed at once.
+  **L$ balances** (WP-15, Pingle-Works report after WP-14): the `lsl_run` option `balance` (whole L$, 0 to 1000000000) is the owner's balance, and `balance` on an
+  entry of `avatars` is that avatar's. Without any balance nothing is counted and the owner always has enough L$ (as before). With balances, `llGiveMoney` and a
+  `llTransferLindenDollars` that passed its checks take the L$ from the object's owner (when counted) and add them to the avatar paid (when counted); too little and
+  nothing moves: `llGiveMoney`'s `give_money` entry has result `LINDENDOLLAR_INSUFFICIENTFUNDS`, and `llTransferLindenDollars` gets `transaction_result` with that tag
+  (without taking an entry of `transfers`). A `money` input takes the L$ from the payer and gives them to the object's owner; a payer with too little gets an `error` in the
+  input entry and no `money` event comes. The answer (of `lsl_run` and `lsl_event`) has `balances`: `[{"name", "key", "balance"}]` for everyone counted. Simulated only.
 - **Recorded only:** `llParticleSystem`, `llLinkParticleSystem`, `llTriggerSound`, `llPlaySound`, `llLoopSound`, `llStopSound`, `llPreloadSound`, `llTargetOmega`, `llLoadURL` do nothing but write a
   `recorded_only` entry with the function and its arguments (a list argument as its length). Nothing is played or opened.
   Job A4: when the rules of `llParticleSystem` or `llLinkParticleSystem` hold `PSYS_SRC_TARGET_KEY` (rule 20), the entry also has

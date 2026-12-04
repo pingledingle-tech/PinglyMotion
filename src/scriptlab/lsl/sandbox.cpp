@@ -171,6 +171,7 @@ class ObjectWorld : public RlvWorld
       return TransferPlan();
     }
     AnswerPlan nextAnswer(AnswerKind kind) override { return m_sandbox.m_answers[int(kind)].take(); }
+    MoneyBook& money() override { return m_sandbox.m_money; }
     bool avatarOnline(const QString& key) const override { return m_sandbox.avatarOnlineAt(key, m_sandbox.timeFor(m_slot)); }
     bool offlineAvatar(const QString& key, QString& name) const override
     {
@@ -782,7 +783,17 @@ void Sandbox::start()
   for (int i : order)
   {
     Slot& slot = m_slots[size_t(i)];
-    if (slot.startRunning) slot.interp->start(false);
+    if (slot.startRunning && slot.startDelay > 0.0)
+    {
+      // start_delay: loaded but not running; its state_entry waits until the script_start input comes
+      slot.interp->startLoaded(false);
+      SandboxInput later;
+      later.type = "script_start";
+      later.at = slot.startDelay;
+      later.slot = i;
+      schedule(later);
+    }
+    else if (slot.startRunning) slot.interp->start(false);
     else slot.interp->startLoaded(false);   // sits in the object without running, as after llSetScriptState(name, FALSE)
   }
   if (m_settleStartup)
@@ -1072,6 +1083,19 @@ void Sandbox::deliver(const SandboxInput& input)
     skipTime(input.skip);
     return;
   }
+  if (input.type == "script_start")
+  {
+    // start_delay: the script starts now (its state_entry runs); a script that was set running earlier is left alone
+    if (input.slot < 0 || input.slot >= int(m_slots.size())) return;
+    Slot& slot = m_slots[size_t(input.slot)];
+    QJsonObject entry{{"type", "script_start"}, {"delay", input.at},
+                      {"note", "start_delay: the script starts now; until now it got no events."}};
+    if (m_tag) entry["object"] = m_objects[size_t(slot.object)].spec.name;
+    if (m_objects[size_t(slot.object)].slotCount > 1) entry["script"] = slot.name;
+    m_log.log(m_now, entry);
+    slot.interp->setRunning(true);
+    return;
+  }
   QString name, key;
   avatar(input, name, key);
   if (input.type == "touch" && input.phase > 0)
@@ -1337,7 +1361,15 @@ void Sandbox::deliver(const SandboxInput& input)
         m_log.log(t, entry);
         return;
       }
-      entry["note"] = "Simulated: no L$ moved.";
+      // with balances (the "balance" options) the payer must have the L$; they go to the object's owner
+      const QString ownerKey = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+      if (!m_money.pay(key, ownerKey, input.amount))
+      {
+        entry["error"] = QString("The avatar has only L$%1, so it cannot pay L$%2.").arg(m_money.balances.value(key)).arg(input.amount);
+        m_log.log(t, entry);
+        return;
+      }
+      entry["note"] = m_money.on ? "Simulated L$: the balances changed (see balances); no real L$ moved." : "Simulated: no L$ moved.";
       m_log.log(t, entry);
       for (int i : hit) m_slots[size_t(i)].interp->moneyEvent(key, input.amount);
       return;
@@ -2642,6 +2674,33 @@ QJsonArray Sandbox::memoryReport() const
     e["code"] = double(in.codeBytes());
     out.append(e);
   }
+  return out;
+}
+
+void Sandbox::setStartDelay(int slot, double seconds)
+{
+  if (m_started || slot < 0 || slot >= int(m_slots.size())) return;
+  m_slots[size_t(slot)].startDelay = qBound(0.0, seconds, MAX_START_DELAY);
+}
+
+void Sandbox::setMoney(const MoneyBook& book)
+{
+  m_money = book;
+  for (const AvatarSpec& a : m_avatars)
+    if (a.balance >= 0) m_money.balances.insert(a.key, a.balance);
+  m_money.on = !m_money.balances.isEmpty();
+}
+
+QJsonArray Sandbox::balancesJson() const
+{
+  QJsonArray out;
+  if (!m_money.on) return out;
+  auto add = [&](const QString& name, const QString& key) {
+    if (m_money.balances.contains(key)) out.append(QJsonObject{{"name", name}, {"key", key}, {"balance", double(m_money.balances.value(key))}});
+  };
+  add(OWNER_NAME, OWNER_KEY);
+  for (const AvatarSpec& a : m_avatars)
+    if (a.key != OWNER_KEY) add(a.name, a.key);
   return out;
 }
 

@@ -1,23 +1,20 @@
 Branch: claude/project-thread-ahix15
 Status: done
-Pull request: #702
+Pull request: #705
 Files:
-- src/cli/pinglyscript.*
-- src/scriptweb/**
-- src/CMakeLists.txt
-- CMakeLists.txt
-- tests/scriptweb/**
-- tools/web/scriptlab/**
-- docs/scriptlab/**
-- tools/ci/changes.py
-- tests/test_ci_changes.py
-- .github/workflows/scriptlab-web.yml
+- src/scriptlab/lsl/**
+- src/cli/pinglyscript.cpp
+- tests/pinglyscript/**
+- tests/test_pinglyscript.py
+- tests/tst_lslanswers.cpp
+- tests/tst_lsllink.cpp
+- tests/tst_lslworld.cpp
+- tests/data/scriptlab/scenarios.json
+- docs/CONTROL.md
+- docs/SCRIPT_CLI.md
 - docs/packages/WP-15-script-lab-web.md
 - docs/STATUS.md
-- docs/README.md
-- docs/DEV.md
-- docs/SCRIPT_LAB_WEB.md
 
 ## What
 
-WP-15 part 1: Script Lab on the web. One JSON entry over pinglyscript's own commands, the editor's suggestions and help, built for the browser (Qt for WebAssembly) with a desktop test and a headless-Chromium test. The page itself comes in the next pull request.
+WP-15 tasks 6 to 8, three gaps in the Script Lab sandbox that the Pingle-Works tests found after WP-14: the whole log in long runs (log_limit), a start delay when a script is loaded (start_delay), and simulated L$ balances (balance, balances, expectation balance). pinglyscript and the web page get them from the same code.

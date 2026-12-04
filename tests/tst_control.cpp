@@ -218,6 +218,7 @@ class ControlTest : public QObject
     void importMotionReadsAUserFolder();
     void combineMotionSitsAndWaves();
     void combineMotionRefusesBadRequests();
+    void findReferenceBySentence();
     void easingIsSetAndRead();
     void unknownEasingMakesNoKey();
     void everyEasingKnownToTheProgramWorks();
@@ -1267,6 +1268,73 @@ void ControlTest::combineMotionRefusesBadRequests()
   QFile kept(work + "/taken.bvh");
   QVERIFY(kept.open(QIODevice::ReadOnly));
   QCOMPARE(kept.readAll(), QByteArray("keep me"));
+}
+
+// text to motion part 2: find_reference with a sentence (src/motionsearch.*) on the real library
+void ControlTest::findReferenceBySentence()
+{
+  QTemporaryDir nothing;
+  m_api->setLibraryFolder(QDir::cleanPath(QString(PINGLYMOTION_TOOLS) + "/../library"));
+  m_api->setReferenceFolder(nothing.path());
+
+  QJsonObject answer = run(R"({"command":"find_reference","sentence":"sitter og vinker med høyre hånd"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  const QJsonArray phrases = answer["phrases"].toArray();
+  QCOMPARE(phrases.size(), 2);
+  QCOMPARE(phrases[0].toObject()["action"].toString(), QString("sit"));
+  QCOMPARE(phrases[0].toObject()["role"].toString(), QString("body"));
+  QCOMPARE(phrases[1].toObject()["role"].toString(), QString("arms"));
+  QCOMPARE(phrases[1].toObject()["side"].toString(), QString("right"));
+  QCOMPARE(phrases[0].toObject()["hits"].toArray().size(), 5);
+  const QJsonObject first = phrases[0].toObject()["hits"].toArray()[0].toObject();
+  QCOMPARE(first["id"].toString(), QString("m2m-sitting-idle"));
+  QVERIFY(first["score"].toInt() > 0);
+  QVERIFY(first["loadable"].toBool());
+  QVERIFY(first.contains("licence") && first.contains("use"));
+  QCOMPARE(answer["whole"].toArray().size(), 0);
+  const QJsonObject suggestion = answer["suggestion"].toObject();
+  QCOMPARE(suggestion["command"].toString(), QString("combine_motion"));
+  QCOMPARE(suggestion["base"].toString(), QString("m2m-sitting-idle"));
+  QCOMPARE(suggestion["top"].toString(), QString("m2m-greeting"));
+  QCOMPARE(suggestion["parts"].toArray(), QJsonArray({"right_arm"}));
+  QVERIFY(answer["note"].toString().contains("clear licence"));
+  QVERIFY(answer["library_clips"].toInt() > 500);
+
+  // a clip with every action: load it; limit per phrase; a card on request
+  answer = run(R"({"command":"find_reference","sentence":"sits and talks","limit":2,"card":true})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["whole"].toArray()[0].toObject()["id"].toString(), QString("m2m-sitting-talking"));
+  QCOMPARE(answer["suggestion"].toObject()["command"].toString(), QString("load_reference"));
+  QCOMPARE(answer["suggestion"].toObject()["id"].toString(), QString("m2m-sitting-talking"));
+  QCOMPARE(answer["phrases"].toArray()[1].toObject()["hits"].toArray().size(), 2);
+  QVERIFY(answer["whole"].toArray()[0].toObject()["card"].toString().startsWith("Steps:"));
+
+  // one action: the best clip; nothing understood: a note, no suggestion
+  answer = run(R"({"command":"find_reference","sentence":"løper fort"})");
+  QCOMPARE(answer["suggestion"].toObject()["id"].toString(), QString("m2m-sprint"));
+  answer = run(R"({"command":"find_reference","sentence":"juggles oranges"})");
+  QVERIFY(answer["ok"].toBool());
+  QVERIFY(!answer.contains("suggestion"));
+  QVERIFY(answer["note"].toString().contains("No action word"));
+  QCOMPARE(answer["phrases"].toArray()[0].toObject()["not_understood"].toArray(), QJsonArray({"juggles", "oranges"}));
+
+  // refused
+  const struct { const char* request; const char* says; } cases[] = {
+    {R"({"command":"find_reference","sentence":"sits","text":"sit"})", "cannot be used with"},
+    {R"({"command":"find_reference","sentence":"sits","tags":["sit"]})", "cannot be used with"},
+    {R"({"command":"find_reference","sentence":"sits","max_seconds":3})", "cannot be used with"},
+    {R"({"command":"find_reference","sentence":7})", "must be text"},
+    {R"({"command":"find_reference","sentence":"   "})", "must be text"},
+    {R"({"command":"find_reference","sentence":"sits","limit":0})", "limit"},
+  };
+  for (const auto& c : cases)
+  {
+    const QJsonObject refused = run(c.request);
+    QVERIFY2(!refused["ok"].toBool(), c.request);
+    QVERIFY2(refused["error"].toString().contains(c.says), qPrintable(QString(c.request) + " -> " + refused["error"].toString()));
+  }
+  const QByteArray tooLong = QString(R"({"command":"find_reference","sentence":"%1"})").arg(QString(201, 'a')).toUtf8();
+  QVERIFY(!run(tooLong.constData())["ok"].toBool());
 }
 
 void ControlTest::importMotionReadsAUserFolder()
@@ -3659,7 +3727,7 @@ void ControlTest::findReferenceRefusesBadOptions()
   QVERIFY(!answer["ok"].toBool());
   QVERIFY(answer["error"].toString().startsWith("Unknown tag \"flying\". Tags: angry, animal, backwards"));
   answer = run(R"({"command":"find_reference","path":"x"})");
-  QCOMPARE(answer["error"].toString(), QString("Unknown option \"path\". Options: text, tags, min_seconds, max_seconds, limit, card."));
+  QCOMPARE(answer["error"].toString(), QString("Unknown option \"path\". Options: text, tags, min_seconds, max_seconds, limit, card, sentence."));
   QVERIFY(!run(R"({"command":"find_reference","card":"yes"})")["ok"].toBool());
 
   m_api->setLibraryFolder(nothing.path() + "/missing");
