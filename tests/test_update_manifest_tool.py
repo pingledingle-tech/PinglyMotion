@@ -100,5 +100,45 @@ class Workflow(unittest.TestCase):
         self.assertTrue(os.path.isdir(os.path.join(ROOT, "fuzz", "corpus", "updatemanifest")))
 
 
+def permission_blocks(text, indent):
+    """Every `permissions:` block at the given indent: {key: level}."""
+    blocks = []
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if line == " " * indent + "permissions:":
+            block = {}
+            for nxt in lines[i + 1:]:
+                m = re.match(r"^ {%d}([a-z-]+):\s*(read|write|none)\b" % (indent + 2), nxt)
+                if not m:
+                    break
+                block[m.group(1)] = m.group(2)
+            blocks.append(block)
+    return blocks
+
+
+def called_jobs(text):
+    """The jobs of release.yml that call a workflow of this repository: {file: granted permissions}."""
+    calls = {}
+    for m in re.finditer(r"^  [a-z-]+:\n    uses: \./(\.github/workflows/[a-z_.-]+\.yml)\n((?:    .*\n)*)", text, re.M):
+        granted = permission_blocks("    permissions:\n" + m.group(2).split("    permissions:\n", 1)[-1], 4)
+        calls[m.group(1)] = granted[0] if granted else {}
+    return calls
+
+
+class CalledWorkflows(unittest.TestCase):
+    # GitHub refuses to start a run (startup_failure, no jobs) when a called workflow's job asks for a
+    # permission the calling job does not give. That stopped the first try of v0.3.0-beta.4.
+    def test_release_gives_every_permission_the_called_jobs_ask_for(self):
+        calls = called_jobs(read(".github/workflows/release.yml"))
+        self.assertEqual(sorted(calls), [".github/workflows/build.yml", ".github/workflows/codeql.yml",
+                                         ".github/workflows/fuzz.yml"])
+        for path, granted in calls.items():
+            for asked in permission_blocks(read(path), 4) + permission_blocks(read(path), 0):
+                for key, level in asked.items():
+                    have = granted.get(key, "none")
+                    ok = level == "none" or have == "write" or (level == "read" and have == "read")
+                    self.assertTrue(ok, "%s asks for %s: %s, release.yml gives %s" % (path, key, level, have))
+
+
 if __name__ == "__main__":
     unittest.main()
