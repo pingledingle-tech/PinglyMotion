@@ -1,6 +1,6 @@
 Branch: claude/project-thread-0h1288
 Status: done
-Pull request: pending
+Pull request: #707
 Files:
 - docs/packages/WISHES.md
 - CLAUDE.md
