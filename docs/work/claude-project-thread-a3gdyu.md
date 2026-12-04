@@ -1,6 +1,6 @@
 Branch: claude/project-thread-a3gdyu
 Status: active
-Pull request: pending
+Pull request: #719
 Files:
 - examples/sit/**
 - tests/test_sit_templates.py
