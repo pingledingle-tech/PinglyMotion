@@ -13,6 +13,7 @@ Not started and not in a work package. Do not start anything here unless the pro
 - Video-to-animation, issue #17 (owner, 28 Nov 2026)
 - Shared pose library from users, issue #20 (owner, 28 Nov 2026). The "Teach the AI" form itself is done: `.github/ISSUE_TEMPLATE/teach_the_ai.yml`
 - "Connect another AI", issue #414 (carried over)
+- Bring the avatar's body shape and outfit from Aurora into PinglyMotion (an idea of the Aurora link, [IDEAS.md](../IDEAS.md); parked, no owner decision to start; recorded on 3 Dec 2026)
 - WP-09 Object Lifecycle in the Sandbox, parts 3 and 4 (copy, give and owner change) and the Second Life question script, kept in [WP-09-object-lifecycle.md](WP-09-object-lifecycle.md) with its estimate in [notes/WP-09-estimat.md](notes/WP-09-estimat.md) (owner, 1 Dec 2026). Parts 1 and 2 (rez and die, take and rez again) were started by the owner on 3 Dec 2026 («ta del 1 og 2»).
 
 Moved out on 28 Nov 2026: `measure_clearance`, shape-XML avatar profile reader and the library clip mismatch fix (now WP-02; they were set aside on 26 Nov by a chat when the owner asked for fewer jobs, not by the owner), and AI animation explanations, issue #129 (done: assistant guide, `describe_pose`, `describe_motion`, `check_animation` are merged).
@@ -29,6 +30,6 @@ Set aside, not started, no owner decision yet ("carried over" from [IDEAS.md](..
 7. **BPM help for dances.** Gain: a dance maker places keys on the beat without counting frames by hand.
 9. **Posing Animesh** (the live link drives a selected Animesh object). Gain: people who make Animesh creatures and pets pose them in the editor. Fewer people, and it needs a way to pick the target in the viewer.
 
-Idea 2, foot lock on import, was started by the owner on 3 Dec 2026 and is now [WP-12](WP-12-foot-lock.md).
+Idea 1 (layered animations) was started by the owner on 3 Dec 2026 and is now [WP-11](WP-11-layered-animations.md). Idea 2, foot lock on import, was started by the owner on 3 Dec 2026 and is now [WP-12](WP-12-foot-lock.md).
 
-Ideas 3 (pose back from Aurora) and 8 (synchronised playback with Aurora) were started by the owner on 3 Dec 2026 and are now [WP-13](WP-13-aurora-two-way.md).
+Ideas 3 (pose back from Aurora) and 8 (synchronised playback with Aurora) were started by the owner on 3 Dec 2026 and are now [WP-13](WP-13-aurora-two-way.md). "Take the pose from the avatar in Aurora" is therefore not parked any more; only bringing the avatar's body and outfit shape into PinglyMotion stays parked (it is not in any package).
