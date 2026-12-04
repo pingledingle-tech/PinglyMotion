@@ -15,14 +15,10 @@
 
 #include "aiassistant.h"
 #include "controlindicator.h"
+#include "theme.h"
 
 namespace
 {
-  // dot colours: grey (off), yellow (waiting), green (connected / live), red (problem)
-  const char* const GREY = "#8a8a8a";
-  const char* const YELLOW = "#d4a017";
-  const char* const GREEN = "#2fa84f";
-  const char* const RED = "#d0342c";
 
   // the clickable coloured dot at the start of an item
   QToolButton* makeDot(QWidget* parent)
@@ -34,20 +30,20 @@ namespace
     return dot;
   }
 
-  void setDotColour(QToolButton* dot, const char* colour)
+  void setDotColour(QToolButton* dot, const QColor& colour)
   {
-    dot->setStyleSheet(QStringLiteral("QToolButton { color: %1; font-size: 14px; padding: 0 2px; border: none; background: transparent; }").arg(colour));
+    dot->setStyleSheet(QStringLiteral("QToolButton { color: %1; font-size: 14px; padding: 0 2px; border: none; background: transparent; }").arg(colour.name()));
   }
 
   // the coloured dot of the AI Assistant button, drawn as an icon so the dot and the words are one button
-  QIcon dotIcon(const char* colour)
+  QIcon dotIcon(const QColor& colour)
   {
     QPixmap pixmap(QSize(24, 24));
     pixmap.fill(Qt::transparent);
     QPainter painter(&pixmap);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setPen(Qt::NoPen);
-    painter.setBrush(QColor(QLatin1String(colour)));
+    painter.setBrush(colour);
     painter.drawEllipse(QRectF(2.0, 2.0, 20.0, 20.0));
     painter.end();
     return QIcon(pixmap);
@@ -60,6 +56,18 @@ namespace
     layout->setSpacing(2);
     return layout;
   }
+}
+
+QColor StatusPill::dotColour(int state)
+{
+  switch (state)
+  {
+    case 1: return Theme::color(Theme::Token::Warning);
+    case 2: return Theme::color(Theme::Token::Success);
+    case 3: return Theme::color(Theme::Token::Danger);
+    default: break;
+  }
+  return Theme::color(Theme::Token::TextMuted);
 }
 
 StatusPill::StatusPill(QWidget* parent) :
@@ -261,11 +269,16 @@ qint64 ControlIndicator::since(qint64 time) const
   return time < 0 ? -1 : QDateTime::currentMSecsSinceEpoch() - time;
 }
 
+void ControlIndicator::changeEvent(QEvent* event)
+{
+  StatusPill::changeEvent(event);
+  if (event->type() == QEvent::PaletteChange) refresh();
+}
+
 void ControlIndicator::refresh()
 {
   const State current = state();
-  static const char* const colours[] = { GREY, YELLOW, GREEN, RED };
-  m_button->setIcon(dotIcon(colours[current]));
+  m_button->setIcon(dotIcon(dotColour(current)));
   m_button->setText(textFor(current, connectedNames()));
   const QString command = m_commandOk || m_command.isEmpty() ? m_command : tr("%1 failed").arg(m_command);
   m_button->setToolTip(tipFor(command, since(m_lastCommandTime)));
@@ -329,10 +342,15 @@ void AuroraIndicator::setStatus(bool enabled, bool connected)
   refresh();
 }
 
+void AuroraIndicator::changeEvent(QEvent* event)
+{
+  StatusPill::changeEvent(event);
+  if (event->type() == QEvent::PaletteChange) refresh();
+}
+
 void AuroraIndicator::refresh()
 {
-  static const char* const colours[] = { GREY, YELLOW, GREEN };
-  setDotColour(m_led, colours[m_state]);
+  setDotColour(m_led, dotColour(m_state));
   m_label->setText(textFor(m_state));
 }
 

@@ -17,6 +17,8 @@
 
 #include <QtTest>
 
+#include <cmath>
+
 #include <QCheckBox>
 #include <QFile>
 #include <QJsonDocument>
@@ -122,6 +124,7 @@ class TestSelectedJoint : public QObject
 
     void nothingToTurnYet();
     void pickAJoint();
+    void emptyHeadingsAreReadable();
     void jointHead();
     void hintLineFollowsHints();
     void sliderStepIsTheNumberInDegrees();
@@ -203,6 +206,30 @@ void TestSelectedJoint::pickAJoint()
   // the large main button of an empty state
   QCOMPARE(panel.pickDemoButton()->minimumHeight(), Theme::Size::controlLarge);
   QCOMPARE(panel.pickDemoButton()->palette().color(QPalette::Button).name(QColor::HexRgb).toUpper(), token("accent", true));
+}
+
+// the headings of the empty pages are in the text colour, readable on the panel in both themes and
+// also while the panel is greyed out (the 4 Dec review; charter P9)
+void TestSelectedJoint::emptyHeadingsAreReadable()
+{
+  const auto luminance = [](const QColor& c)
+  {
+    const auto channel = [](double v) { v /= 255.0; return v <= 0.03928 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * channel(c.red()) + 0.7152 * channel(c.green()) + 0.0722 * channel(c.blue());
+  };
+  for (bool dark : {true, false})
+  {
+    Theme::apply(dark);
+    SelectedJointPanel panel;
+    panel.setEnabled(false);
+    for (QLabel* heading : {panel.pickHeading(), panel.nothingHeading()})
+    {
+      QCOMPARE(heading->styleSheet(), QStringLiteral("color: %1;").arg(Theme::color(Theme::Token::Text).name()));
+      const double a = luminance(Theme::color(Theme::Token::Text)), b = luminance(Theme::color(Theme::Token::Surface));
+      QVERIFY((qMax(a, b) + 0.05) / (qMin(a, b) + 0.05) >= 4.5);
+    }
+  }
+  Theme::apply(true);
 }
 
 void TestSelectedJoint::jointHead()
