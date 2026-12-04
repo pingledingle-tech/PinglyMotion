@@ -1,0 +1,85 @@
+/* Script Lab in the browser (WP-15): the page's own rules on top of ../site.css. Only tokens from site.css and
+   the syntax colours of docs/design_tokens.json ("syntax"); colours are decoration, never the only sign (charter P10):
+   keywords are also semibold, comments italic, an error is a wavy line, an icon by the line number and words in the list. */
+.lab{
+  --kw:#1A56B0;--ty:#7A3AB0;--ev:#9C4A0A;--fn:#0B6E6E;--co:#7A5200;--st:#2E6B12;--nu:#A0306E;--cm:#535963;
+  --danger:#B3261E;--warning:#7A5200;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .lab{--kw:#7FB0FF;--ty:#D0A4F0;--ev:#F4A261;--fn:#5CC8C8;--co:#E5C07B;--st:#A8D88A;--nu:#F0A8D8;--cm:#AEB2BA;--danger:#FF8A80;--warning:#E5C07B}
+}
+:root[data-theme="dark"] .lab{--kw:#7FB0FF;--ty:#D0A4F0;--ev:#F4A261;--fn:#5CC8C8;--co:#E5C07B;--st:#A8D88A;--nu:#F0A8D8;--cm:#AEB2BA;--danger:#FF8A80;--warning:#E5C07B}
+
+.lab-wrap{max-width:72rem}
+.lab .top nav.site ul{margin:0}
+.lab-head h1{font-size:var(--heading);line-height:1.25;margin:0 0 var(--s)}
+.lab-head p{max-width:46rem}
+.lab-sim{border-left:3px solid var(--accent);padding:var(--xs) var(--m);background:var(--surface);border-radius:var(--r-small)}
+
+/* tool rows */
+.lab-bar,.lab-actions{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s) var(--m);margin:var(--l) 0 var(--s)}
+.lab-field{display:inline-flex;flex-direction:column;gap:var(--xs);font-weight:600;color:var(--text-muted);font-size:var(--caption)}
+.lab-field input,.lab-field select,.lab-test textarea{font:inherit;font-size:var(--body);font-weight:400;color:var(--text);
+  background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-control);min-height:var(--h-default);padding:0 var(--s)}
+.lab-field input[type="number"]{width:7em}
+.lab-name input{width:14em;font-family:var(--mono)}
+.lab-btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--h-default);padding:0 var(--m);cursor:pointer;
+  font:inherit;font-weight:500;color:var(--text);background:var(--surface-raised);border:var(--bw) solid var(--border);border-radius:var(--r-control)}
+.lab-btn:hover{background:color-mix(in srgb,var(--text) 8%,var(--surface-raised))}
+.lab-btn:active{background:color-mix(in srgb,var(--text) 16%,var(--surface-raised))}
+#open-file:focus-visible+.lab-btn,.lab-btn:has(+#open-file:focus-visible){outline:2px solid var(--focus-ring);outline-offset:2px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.lab-test{flex:1 1 20rem}
+.lab-test summary{cursor:pointer;min-height:var(--h-default);line-height:var(--h-default);font-weight:600}
+.lab-test textarea{display:block;width:100%;padding:var(--s);font-family:var(--mono);margin-top:var(--xs)}
+
+/* editor */
+.lab-editor{border:var(--bw) solid var(--border);border-radius:var(--r-panel);background:var(--surface);min-height:22rem;overflow:hidden}
+.lab-loading{padding:var(--l);color:var(--text-muted)}
+.lab .cm-editor{height:min(60vh,40rem);min-height:22rem;font-size:var(--body)}
+.lab .cm-editor.cm-focused{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.lab .cm-scroller{font-family:var(--mono);line-height:1.55}
+.lab .cm-content{caret-color:var(--text)}
+.lab .cm-gutters{background:var(--surface-raised);color:var(--text-muted);border-right:var(--bw) solid var(--hairline)}
+.lab .cm-activeLine{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.lab .cm-activeLineGutter{background:color-mix(in srgb,var(--accent) 14%,var(--surface-raised));color:var(--text)}
+.lab .cm-selectionBackground,.lab .cm-focused .cm-selectionBackground{background:color-mix(in srgb,var(--selection) 30%,transparent)!important}
+.lab .cm-cursor{border-left-color:var(--text)}
+.lab .cm-tooltip{background:var(--surface);color:var(--text);border:var(--bw) solid var(--border);border-radius:var(--r-control);box-shadow:var(--shadow)}
+.lab .cm-tooltip-autocomplete ul li[aria-selected]{background:var(--selection);color:var(--on-accent)}
+.lab .cm-help{max-width:28rem;padding:var(--s) var(--m)}
+.lab .cm-help p{margin:var(--xs) 0 0}
+.lab .cm-help-detail{font-family:var(--mono);font-size:var(--caption);color:var(--text-muted)}
+.lab .cm-panels{background:var(--surface-raised);color:var(--text)}
+.lab .cm-panel input,.lab .cm-panel button{font:inherit;color:var(--text);background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-small)}
+.lab .cm-lintRange-error{background-image:none;text-decoration:underline wavy var(--danger);text-underline-offset:3px}
+.lab .cm-lintRange-warning{background-image:none;text-decoration:underline wavy var(--warning);text-underline-offset:3px}
+.tok-keyword{color:var(--kw);font-weight:600}
+.tok-type{color:var(--ty)}
+.tok-event{color:var(--ev)}
+.tok-function{color:var(--fn)}
+.tok-constant{color:var(--co)}
+.tok-string{color:var(--st)}
+.tok-number{color:var(--nu)}
+.tok-comment{color:var(--cm);font-style:italic}
+
+/* results */
+.lab-status{min-height:1.65em;margin:var(--s) 0;font-weight:600}
+.lab-out{margin:var(--xl) 0}
+.lab-findings{margin:0;padding:0;list-style:none;display:grid;gap:var(--xs)}
+.lab-findings button{display:flex;gap:var(--s);align-items:baseline;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--text);
+  background:var(--surface);border:var(--bw) solid var(--hairline);border-radius:var(--r-control);padding:var(--s) var(--m)}
+.lab-findings button:hover{border-color:var(--border)}
+.lab-sev{flex:none;font-weight:700;min-width:5.5em}
+.lab-sev.error{color:var(--danger)}
+.lab-sev.warning{color:var(--warning)}
+.lab-where{flex:none;font-family:var(--mono);color:var(--text-muted)}
+.lab-code{font-family:var(--mono);font-size:var(--caption);color:var(--text-muted)}
+.lab-balances{display:flex;flex-wrap:wrap;gap:var(--xs) var(--l);margin:0 0 var(--s)}
+.lab-balances div{display:flex;gap:var(--s)}
+.lab-balances dt{font-weight:600}
+.lab-balances dd{margin:0;font-family:var(--mono)}
+.lab-log{max-height:32rem;overflow:auto;font-family:var(--mono);font-size:var(--caption);line-height:1.5;white-space:pre;border:var(--bw) solid var(--hairline)}
+.lab-foot{margin-top:var(--x3)}
+@media (max-width:40rem){.lab-name input{width:100%}.lab-name{flex:1 1 100%}}
