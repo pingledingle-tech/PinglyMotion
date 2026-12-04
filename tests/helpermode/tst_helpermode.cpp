@@ -152,6 +152,7 @@ class TestHelperMode : public QObject
     void stepSaysWhenItsControlIsNotOnScreen();
     void otherLessonsGoOnWithTheirActions();
     void panelMovesNothingAndStaysInside();
+    void panelNeverCoversTheTopBar();
     void cardInThePanelIsNeverCut();
     void panelIsDrawnInTheDesignSystemAtEveryTextSize();
     void windowWiringIsInPlace();
@@ -619,6 +620,30 @@ void TestHelperMode::panelMovesNothingAndStaysInside()
   host.helper->refresh();
   QVERIFY(QRect(QPoint(0, 0), host.window.size()).contains(host.panel()->geometry()));
   UserSettings::setTextSizePercent(100);
+}
+
+// a low middle part (the 3D view at first start): the panel reaches down over the timeline, not up
+// over the top bar, so the bar's buttons stay in sight (the 4 Dec review, charter P4)
+void TestHelperMode::panelNeverCoversTheTopBar()
+{
+  Host host;
+  host.middle->setGeometry(156, 70, 400, 120);
+  host.setOn(true);
+  host.open(true);
+  host.helper->refresh();
+  QCoreApplication::processEvents();
+  const QRect panel = host.panel()->geometry();
+  QVERIFY2(panel.height() > host.middle->height(), "the panel must be taller than the middle part for this test");
+  QCOMPARE(panel.top(), host.middle->geometry().top() + Theme::Size::spacingS);
+  QVERIFY(!panel.intersects(host.bar->geometry()));
+  for (QWidget* button : {host.library, host.resetLayout, host.setup, host.scriptSwitch})
+    QVERIFY2(!panel.intersects(button->geometry()), qPrintable(button->objectName()));
+  QVERIFY(QRect(QPoint(0, 0), host.window.size()).contains(panel));
+  // a window too low for that: the whole panel stays inside it, as before
+  host.window.resize(760, 300);
+  host.helper->refresh();
+  QCoreApplication::processEvents();
+  QVERIFY(QRect(QPoint(0, 0), host.window.size()).contains(host.panel()->geometry()));
 }
 
 // the longest hint card fits in the panel, also after the card changed while the panel was shown

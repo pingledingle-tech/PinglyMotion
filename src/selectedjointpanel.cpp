@@ -792,6 +792,10 @@ void SelectedJointPanel::applyLook()
     m_pickIcon->setPixmap(LucideIcons::icon(QStringLiteral("mouse-pointer-2"), accentText, disabled).pixmap(20, 20));
   for (QLabel* label : QList<QLabel*>{m_nothingLine, m_pickLine} + m_pickSteps)
     if (label) label->setStyleSheet(QStringLiteral("color: %1;").arg(muted.name()));
+  // the headings in the text colour, also while the panel is greyed out (the 4 Dec review: "Pick a
+  // joint" was dark blue on dark and hard to read; charter P9)
+  for (QLabel* label : {m_nothingHeading, m_pickHeading})
+    if (label) label->setStyleSheet(QStringLiteral("color: %1;").arg(text.name()));
   if (m_pickDemo)
   {
     m_pickDemo->setIcon(LucideIcons::icon(QStringLiteral("mouse-pointer-2"), Theme::color(Token::OnAccent), disabled));

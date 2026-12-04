@@ -223,18 +223,39 @@ IF (WIN32)
   SET (PINGLYMOTION_SRC ${PINGLYMOTION_SRC} pinglymotion.rc)
 ENDIF (WIN32)
 
+# The main window and everything only it uses, as a static library: the program links it, and so do
+# the tests that build the real window (tests/mainwindow), so they test the window the user gets and
+# not a copy. main.cpp (and the Windows resource file) stay in the program; the icons (icons.qrc) are
+# added by each program that shows the window, because a resource in a static library needs extra code.
+SET (PINGLYMOTION_MAIN_SRC main.cpp)
+SET (PINGLYMOTION_APP_SRC ${PINGLYMOTION_SRC})
+LIST (REMOVE_ITEM PINGLYMOTION_APP_SRC main.cpp pinglymotion.rc)
+IF (WIN32)
+  LIST (APPEND PINGLYMOTION_MAIN_SRC pinglymotion.rc)
+ENDIF (WIN32)
+ADD_LIBRARY (pinglymotion_app STATIC ${PINGLYMOTION_APP_SRC} ${PINGLYMOTION_UI})
+TARGET_LINK_LIBRARIES (pinglymotion_app PUBLIC pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS})
+IF (NOT PINGLYMOTION_WEB)
+  TARGET_LINK_LIBRARIES (pinglymotion_app PUBLIC OpenGL::GL)
+ENDIF ()
+IF (WIN32)
+  TARGET_LINK_LIBRARIES (pinglymotion_app PUBLIC ws2_32)
+ENDIF (WIN32)
+# the generated ui_*.h headers, for the tests that include the window's headers
+TARGET_INCLUDE_DIRECTORIES (pinglymotion_app PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/pinglymotion_app_autogen/include)
+
 # Compile and link (ui files and resources are handled by AUTOUIC/AUTORCC)
 IF (PINGLYMOTION_WEB)
   # web trial build: Qt's own command also writes the page (PinglyMotion.html) and qtloader.js
-  QT_ADD_EXECUTABLE (pinglymotion ${PINGLYMOTION_SRC} ${PINGLYMOTION_UI} ${PINGLYMOTION_RSC})
-  TARGET_LINK_LIBRARIES (pinglymotion PRIVATE pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS})
+  QT_ADD_EXECUTABLE (pinglymotion ${PINGLYMOTION_MAIN_SRC} ${PINGLYMOTION_RSC})
+  TARGET_LINK_LIBRARIES (pinglymotion PRIVATE pinglymotion_app pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS})
   # the data folder (poses, skeletons, body meshes) goes into PinglyMotion.data, read at /data
   TARGET_LINK_OPTIONS (pinglymotion PRIVATE "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/bin/data@/data")
   # dialogs and message boxes wait with exec(): a browser needs Asyncify for that (doc.qt.io, Qt for WebAssembly)
   TARGET_LINK_OPTIONS (pinglymotion PRIVATE -sASYNCIFY -Os)
 ELSE ()
-  ADD_EXECUTABLE (pinglymotion ${PINGLYMOTION_SRC} ${PINGLYMOTION_UI} ${PINGLYMOTION_RSC})
-  TARGET_LINK_LIBRARIES (pinglymotion pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} OpenGL::GL)
+  ADD_EXECUTABLE (pinglymotion ${PINGLYMOTION_MAIN_SRC} ${PINGLYMOTION_RSC})
+  TARGET_LINK_LIBRARIES (pinglymotion pinglymotion_app pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} OpenGL::GL)
 ENDIF ()
 # the control server shuts down a socket's sending side itself (controlserver.cpp, endAfterAnswer)
 IF (WIN32)
@@ -290,4 +311,33 @@ IF (NOT PINGLYMOTION_WEB)
   TARGET_INCLUDE_DIRECTORIES (pinglyscript PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/scriptlab)
   # only the QtCore part (F1 of the Script Lab test report: the .exe asked for Qt6Gui.dll)
   TARGET_LINK_LIBRARIES (pinglyscript pinglymotion_script Qt6::Core)
+ENDIF ()
+
+# Script Lab on the web (WP-15, docs/SCRIPT_LAB_WEB.md): one JSON entry over pinglyscript's own commands
+# (cli/pinglyscript.cpp, without its main) plus the editor's suggestions and help. QtCore only. Built for
+# the web page and for its desktop test (tests/scriptweb); the desktop program does not use it.
+IF (PINGLYMOTION_WEB OR PINGLYMOTION_TESTS)
+  ADD_LIBRARY (pinglyscript_webapi STATIC scriptweb/scriptwebapi.cpp cli/pinglyscript.cpp)
+  TARGET_COMPILE_DEFINITIONS (pinglyscript_webapi PRIVATE PINGLYSCRIPT_NO_MAIN)
+  TARGET_INCLUDE_DIRECTORIES (pinglyscript_webapi PUBLIC ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/scriptweb
+                              PRIVATE ${CMAKE_SOURCE_DIR}/src/scriptlab)
+  TARGET_LINK_LIBRARIES (pinglyscript_webapi PUBLIC pinglymotion_script Qt6::Core)
+ENDIF ()
+IF (PINGLYMOTION_WEB)
+  # the page's program: pinglyscript.js and pinglyscript.wasm, plus pinglyscript.data with the example
+  # scripts at /examples. A plain executable (not QT_ADD_EXECUTABLE): the page is our own, not Qt's.
+  ADD_EXECUTABLE (pinglyscript_web scriptweb/scriptwebmain.cpp)
+  FILE (GLOB PINGLYSCRIPT_WEB_EXAMPLES ${CMAKE_SOURCE_DIR}/examples/scriptlab/*.lsl)
+  FOREACH (EXAMPLE ${PINGLYSCRIPT_WEB_EXAMPLES})
+    GET_FILENAME_COMPONENT (EXAMPLE_NAME ${EXAMPLE} NAME)
+    TARGET_LINK_OPTIONS (pinglyscript_web PRIVATE "SHELL:--preload-file ${EXAMPLE}@/examples/${EXAMPLE_NAME}")
+  ENDFOREACH ()
+  # These settings come after the libraries on the link line (Emscripten keeps the last value of a
+  # setting), so Qt's own loader settings do not replace them: a module the page makes with
+  # createPinglyScript(), and the two C functions it calls. QtCore needs embind (its time zones and settings).
+  TARGET_LINK_LIBRARIES (pinglyscript_web PRIVATE pinglyscript_webapi Qt6::Core
+                         -lembind -Os -sMODULARIZE=1 -sEXPORT_NAME=createPinglyScript -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=0
+                         -sEXPORTED_FUNCTIONS=_main,_pinglyscript_call,_malloc,_free
+                         -sEXPORTED_RUNTIME_METHODS=ccall,UTF8ToString,stringToUTF8,lengthBytesUTF8)
+  SET_TARGET_PROPERTIES (pinglyscript_web PROPERTIES OUTPUT_NAME pinglyscript SUFFIX ".js")
 ENDIF ()

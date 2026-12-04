@@ -25,6 +25,7 @@
 #ifndef PINGLYMOTIONWINDOW_H
 #define PINGLYMOTIONWINDOW_H
 
+#include <QJsonObject>
 #include <QMainWindow>
 #include <QHash>
 #include <QMap>
@@ -110,6 +111,9 @@ class PinglyMotionWindow : public QMainWindow
     void queueAfterShow();
     // Help > Show the welcome card again (UX phase 6a)
     void showWelcomeCard();
+    // tests/mainwindow only: runs one control command on this window, as the AI Assistant does but
+    // without the network, with the test's own work folder. The program never calls it.
+    QJsonObject controlForTests(const QJsonObject& request, const QString& workFolder);
 
   signals:
     void resetCamera();
