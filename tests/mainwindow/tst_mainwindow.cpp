@@ -267,7 +267,11 @@ int main(int argc, char** argv)
   format.setDepthBufferSize(24);
   format.setStencilBufferSize(8);
   QSurfaceFormat::setDefaultFormat(format);
-  QApplication app(argc, argv);
+  // the window opens a file named on the command line (any argument not starting with "--"), and
+  // the test runner adds its own ("-o", the result file): the application only gets the program name,
+  // the test library gets everything
+  static int appArgc = 1;
+  QApplication app(appArgc, argv);
   TestMainWindow test;
   return QTest::qExec(&test, argc, argv);
 }
