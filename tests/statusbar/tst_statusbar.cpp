@@ -11,6 +11,7 @@
 #include <QtTest>
 
 #include "controlindicator.h"
+#include "theme.h"
 #include "constants.h"
 #include "usersettings.h"
 
@@ -26,6 +27,7 @@ class TestStatusBar : public QObject
     void auroraTitleSaysTheSame();
     void auroraWidgetFollowsTheLink();
     void auroraDotAsksToToggle();
+    void dotColoursAreThemeTokens();
 
     void tipsSwitchStartsOn();
     void tipsSwitchClick();
@@ -119,6 +121,28 @@ void TestStatusBar::auroraDotAsksToToggle()
   QCOMPARE(spy.count(), 1);
   // only the window changes the link; the indicator waits for setStatus()
   QCOMPARE(indicator.state(), AuroraIndicator::Off);
+}
+
+// the status dots use the design system's colours in both themes (the 4 Dec review; charter P1, P7)
+void TestStatusBar::dotColoursAreThemeTokens()
+{
+  for (bool dark : {true, false})
+  {
+    Theme::apply(dark);
+    QCOMPARE(StatusPill::dotColour(0), Theme::color(Theme::Token::TextMuted));
+    QCOMPARE(StatusPill::dotColour(1), Theme::color(Theme::Token::Warning));
+    QCOMPARE(StatusPill::dotColour(2), Theme::color(Theme::Token::Success));
+    QCOMPARE(StatusPill::dotColour(3), Theme::color(Theme::Token::Danger));
+    AuroraIndicator indicator;
+    QToolButton* dot = indicator.findChild<QToolButton*>();
+    QVERIFY(dot);
+    QVERIFY2(dot->styleSheet().contains(Theme::color(Theme::Token::TextMuted).name()), qPrintable(dot->styleSheet()));
+    indicator.setStatus(true, false);
+    QVERIFY(dot->styleSheet().contains(Theme::color(Theme::Token::Warning).name()));
+    indicator.setStatus(true, true);
+    QVERIFY(dot->styleSheet().contains(Theme::color(Theme::Token::Success).name()));
+  }
+  Theme::apply(true);
 }
 
 void TestStatusBar::tipsSwitchStartsOn()

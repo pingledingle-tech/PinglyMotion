@@ -143,6 +143,8 @@ ADD_SUBDIRECTORY (footlock)
 ADD_SUBDIRECTORY (aurorapose)
 # WP-02 task F1: a BVH from an outside text-to-motion tool, retargeted and cleaned up in one call (src/motionimport.*)
 ADD_SUBDIRECTORY (motionimport)
+# text to motion part 1: two clips put together by body part (src/motioncombine.*)
+ADD_SUBDIRECTORY (motioncombine)
 
 # the animation changing while a dialog is open (src/documentwatch.h, src/dialogguard.h)
 ADD_SUBDIRECTORY (documentsafety)

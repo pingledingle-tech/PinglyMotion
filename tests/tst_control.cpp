@@ -216,6 +216,8 @@ class ControlTest : public QObject
     void importMotionOpensANewFile();
     void importMotionRefusesBadRequests();
     void importMotionReadsAUserFolder();
+    void combineMotionSitsAndWaves();
+    void combineMotionRefusesBadRequests();
     void easingIsSetAndRead();
     void unknownEasingMakesNoKey();
     void everyEasingKnownToTheProgramWorks();
@@ -1140,6 +1142,124 @@ void ControlTest::importMotionRefusesBadRequests()
   // unsaved changes: nothing is written or opened
   m_animation->setDirty(true);
   QJsonObject answer = run(R"({"command":"import_motion","path":"wave.bvh"})");
+  QVERIFY(!answer["ok"].toBool());
+  QVERIFY(answer["error"].toString().contains("unsaved changes"));
+  QCOMPARE(QDir(work).entryList(QDir::Files), before);
+  QVERIFY(m_host->opened.isEmpty());
+  QFile kept(work + "/taken.bvh");
+  QVERIFY(kept.open(QIODevice::ReadOnly));
+  QCOMPARE(kept.readAll(), QByteArray("keep me"));
+}
+
+// text to motion part 1: two clips put together by body part, saved as a new file and opened
+// (src/controlapicombine.cpp); the clips are CC0 Mesh2Motion clips of the library
+void ControlTest::combineMotionSitsAndWaves()
+{
+  QTemporaryDir root, nothing;
+  QVERIFY(root.isValid() && nothing.isValid());
+  const QString work = root.filePath("work");
+  QVERIFY(QDir().mkpath(work));
+  m_api->setWorkFolder(work);
+  m_api->setLibraryFolder(QDir::cleanPath(QString(PINGLYMOTION_TOOLS) + "/../library"));
+  m_api->setReferenceFolder(nothing.path());
+  m_animation->setDirty(false);
+
+  QJsonObject answer = run(R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","length":"top"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  const QJsonObject combine = answer["combine"].toObject();
+  QCOMPARE(combine["saved_as"].toString(), QString("combined.bvh"));
+  QCOMPARE(combine["base"].toObject()["id"].toString(), QString("m2m-sitting-idle"));
+  QCOMPARE(combine["top"].toObject()["id"].toString(), QString("m2m-greeting"));
+  QCOMPARE(combine["base"].toObject()["licence"].toString(), QString("CC0 1.0"));
+  QVERIFY(combine["top"].toObject()["credit"].toString().contains("Mesh2Motion"));
+  QCOMPARE(combine["from_top"].toArray().size(), 8);
+  QVERIFY(combine["from_top"].toArray().contains("mShoulderRight"));
+  QCOMPARE(combine["missing_in_top"].toArray().size(), 0);
+  QCOMPARE(combine["steps"].toArray(), QJsonArray({"start_pose"}));
+  QCOMPARE(combine["fps"].toInt(), 30);
+  QCOMPARE(combine["frames"].toInt(), combine["top_frames_used"].toInt() + 1);
+  QCOMPARE(combine["top_plays"].toDouble(), 1.0);
+  QVERIFY(combine["base_plays"].toDouble() > 1.0);
+  QVERIFY(combine["start_pose_left_out"].toObject()["base"].toBool());
+  QVERIFY(answer["note"].toString().contains("check_animation"));
+  QCOMPARE(QFileInfo(m_host->opened).fileName(), QString("combined.bvh"));
+  QString error = BVH::checkFile(m_host->opened).error;
+  QVERIFY2(error.isEmpty(), qPrintable(error));
+  BVH bvh;
+  Animation combined(&bvh, m_host->opened);
+  QCOMPARE(combined.getNumberOfFrames(), combine["frames"].toInt());
+
+  // again: a new name; a .bvh file in the work folder as a clip, save_as, parts, seconds and switches
+  answer = run(R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["combine"].toObject()["saved_as"].toString(), QString("combined_2.bvh"));
+  answer = run(R"({"command":"combine_motion","base":"combined.bvh","top":"m2m-head-nod","parts":["head","head"],"seconds":3,"shorter":"hold","blend_frames":0,"start_pose":false,"save_as":"nod.bvh"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["combine"].toObject()["base"].toObject()["file"].toString(), QString("combined.bvh"));
+  QCOMPARE(answer["combine"].toObject()["frames"].toInt(), 90);
+  QCOMPARE(answer["combine"].toObject()["steps"].toArray(), QJsonArray());
+  QVERIFY(answer["combine"].toObject()["from_top"].toArray().contains("mHead"));
+  QVERIFY(!answer["combine"].toObject()["from_top"].toArray().contains("mShoulderLeft"));
+  QVERIFY(QFileInfo::exists(work + "/nod.bvh"));
+}
+
+void ControlTest::combineMotionRefusesBadRequests()
+{
+  QTemporaryDir root, nothing;
+  QVERIFY(root.isValid() && nothing.isValid());
+  const QString work = root.filePath("work");
+  QVERIFY(QDir().mkpath(work));
+  m_api->setWorkFolder(work);
+  m_api->setLibraryFolder(QDir::cleanPath(QString(PINGLYMOTION_TOOLS) + "/../library"));
+  m_api->setReferenceFolder(nothing.path());
+  QVERIFY(QFile::copy(PINGLYMOTION_TEST_SOURCE "/retargetsmpl/smpl22_momask.bvh", work + "/other.bvh"));
+  QFile junk(work + "/junk.bvh");
+  QVERIFY(junk.open(QIODevice::WriteOnly));
+  junk.write("not a bvh file");
+  junk.close();
+  QFile taken(work + "/taken.bvh");
+  QVERIFY(taken.open(QIODevice::WriteOnly));
+  taken.write("keep me");
+  taken.close();
+  m_animation->setDirty(false);
+  const QStringList before = QDir(work).entryList(QDir::Files);
+
+  const struct { const char* request; const char* says; } cases[] = {
+    {R"({"command":"combine_motion"})", "needs \"base\""},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle"})", "needs \"top\""},
+    {R"({"command":"combine_motion","base":7,"top":"m2m-greeting"})", "needs \"base\""},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","speed":2})", "unknown option"},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","parts":["tail"]})", "Unknown body part"},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","parts":[]})", "list of body parts"},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","parts":"arms"})", "list of body parts"},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","length":"short"})", "base, top or longest"},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","length":"top","seconds":2})", "not both"},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","seconds":100})", "\"seconds\""},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","seconds":"2"})", "\"seconds\""},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","shorter":"cut"})", "loop or hold"},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","blend_frames":2.5})", "whole number"},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","blend_frames":61})", "whole number"},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","foot_lock":"yes"})", "true or false"},
+    {R"({"command":"combine_motion","base":"no-such-clip","top":"m2m-greeting"})", "No reference clip"},
+    {R"({"command":"combine_motion","base":"/etc/passwd","top":"m2m-greeting"})", "No reference clip"},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"missing.bvh"})", "No such file"},
+    {R"({"command":"combine_motion","base":"../x.bvh","top":"m2m-greeting"})", "PinglyMotion folder"},
+    {R"({"command":"combine_motion","base":"/etc/x.bvh","top":"m2m-greeting"})", "PinglyMotion folder"},
+    {R"({"command":"combine_motion","base":"junk.bvh","top":"m2m-greeting"})", "not a BVH file"},
+    {R"({"command":"combine_motion","base":"other.bvh","top":"m2m-greeting"})", "not on the Second Life skeleton"},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","save_as":"taken.bvh"})", "already exists"},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","save_as":"x.anim"})", "ending in .bvh"},
+    {R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting","save_as":"../x.bvh"})", "PinglyMotion folder"},
+  };
+  for (const auto& c : cases)
+  {
+    const QJsonObject answer = run(c.request);
+    QVERIFY2(!answer["ok"].toBool(), c.request);
+    QVERIFY2(answer["error"].toString().contains(c.says), qPrintable(QString(c.request) + " -> " + answer["error"].toString()));
+  }
+  // unsaved changes: nothing is written or opened
+  m_animation->setDirty(true);
+  QJsonObject answer = run(R"({"command":"combine_motion","base":"m2m-sitting-idle","top":"m2m-greeting"})");
   QVERIFY(!answer["ok"].toBool());
   QVERIFY(answer["error"].toString().contains("unsaved changes"));
   QCOMPARE(QDir(work).entryList(QDir::Files), before);

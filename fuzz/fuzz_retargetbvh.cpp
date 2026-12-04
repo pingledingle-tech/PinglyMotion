@@ -13,6 +13,11 @@
  * control command import_motion) with every clean-up step switched on:
  * resample, smooth, foot lock, in place, loop seam and start pose.
  *
+ * The file is also put together with the import's result by body part
+ * (MotionCombine::combine, the control command combine_motion; text to
+ * motion part 1), both ways round, with the parts, the length, repeat or hold
+ * and the clean-up steps chosen from the input's size.
+ *
  * Licensed under the GNU General Public License version 2 or later.
  */
 
@@ -21,6 +26,7 @@
 #include <QFile>
 
 #include "animfile.h"
+#include "motioncombine.h"
 #include "motionimport.h"
 #include "retarget.h"
 
@@ -85,6 +91,31 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
     check(Retarget::validate(*imported.animation, true).isEmpty());
     check(imported.steps.size() == 6);
     check(imported.matched + imported.ignored.size() <= imported.sourceJoints);
+
+    // combine_motion: the file (on any skeleton) and the import's result, both ways round
+    MotionCombine::Options combine;
+    combine.parts.clear();
+    for (int p = 0; p < MotionCombine::partNames().size(); p++)
+      if ((size >> p) & 1) combine.parts << static_cast<MotionCombine::Part>(p);
+    if (combine.parts.isEmpty()) combine.parts << MotionCombine::Part::Arms;
+    combine.length = static_cast<MotionCombine::Length>((size >> 2) % 3);
+    combine.shorter = (size & 8) ? MotionCombine::Shorter::Hold : MotionCombine::Shorter::Loop;
+    combine.blendFrames = int(size % 12);
+    combine.seconds = (size & 16) ? 0.5 + double(size % 40) / 4.0 : 0.0;
+    combine.footLock = combine.inPlace = combine.loopSeam = (size & 32) != 0;
+    for (const bool sourceFirst : {false, true})
+    {
+      const MotionCombine::Result c = sourceFirst ? MotionCombine::combine(source, *imported.animation, combine)
+                                                  : MotionCombine::combine(*imported.animation, source, combine);
+      if (!c.ok())
+      {
+        check(!c.error.isEmpty());
+        continue;
+      }
+      check(Retarget::validate(*c.animation, true).isEmpty());
+      check(c.animation->frames >= 1 && c.animation->frames <= AnimFile::MAX_FRAMES);
+      check(!c.fromTop.isEmpty());
+    }
   }
   return 0;
 }

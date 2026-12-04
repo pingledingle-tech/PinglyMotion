@@ -20,6 +20,7 @@
 #ifndef CONTROLINDICATOR_H
 #define CONTROLINDICATOR_H
 
+#include <QColor>
 #include <QHash>
 #include <QString>
 #include <QStringList>
@@ -37,6 +38,10 @@ class StatusPill : public QWidget
 
   public:
     explicit StatusPill(QWidget* parent = nullptr);
+
+    // the colour of a status dot from the theme (charter P1, P7): 0 off (muted text), 1 waiting
+    // (warning), 2 connected or live (success), 3 a problem (danger)
+    static QColor dotColour(int state);
 
   protected:
     void paintEvent(QPaintEvent* event) override;
@@ -84,6 +89,10 @@ class ControlIndicator : public StatusPill
     void turnOffRequested();
     void connectAnotherRequested();
 
+  protected:
+    // the dot follows the theme
+    void changeEvent(QEvent* event) override;
+
   private:
     void refresh();
     qint64 since(qint64 time) const;
@@ -125,6 +134,10 @@ class AuroraIndicator : public StatusPill
 
   signals:
     void toggleRequested();
+
+  protected:
+    // the dot follows the theme
+    void changeEvent(QEvent* event) override;
 
   private:
     void refresh();
