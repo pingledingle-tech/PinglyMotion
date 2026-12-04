@@ -32,6 +32,8 @@
 
 #include "buildinfo.h"
 #include "constants.h"
+
+#include <algorithm>
 #include "textsize.h"
 
 #ifdef BUILD_TIMESTAMP_Z
@@ -96,9 +98,17 @@ const QString Constants::buildLabel()
                            m_buildNumber);
 }
 
+QString Constants::titleFileName(const QString& path)
+{
+  // both separators, so a Windows path is cut the same way on every system
+  const qsizetype cut = std::max(path.lastIndexOf(QLatin1Char('/')), path.lastIndexOf(QLatin1Char('\\')));
+  return path.mid(cut + 1);
+}
+
 QString Constants::windowTitle(const QString& fileName)
 {
-  return QStringLiteral("PinglyMotion ") + buildLabel() + QStringLiteral(" [") + fileName + QStringLiteral("]");
+  // only the file name: a shared screenshot must not show the folders (and with them the user name on the computer)
+  return QStringLiteral("PinglyMotion ") + buildLabel() + QStringLiteral(" [") + titleFileName(fileName) + QStringLiteral("]");
 }
 
 const QString Constants::buildDateTime()

@@ -19,6 +19,7 @@ class TestBuildInfo : public QObject
     void releaseLabelIsTheVersionOnly();
     void missingPartsAreLeftOut();
     void windowTitleHasLabelAndFile();
+    void windowTitleShowsOnlyTheFileName();
     void ciSourceArrivesInTheProgram();
 };
 
@@ -62,6 +63,18 @@ void TestBuildInfo::windowTitleHasLabelAndFile()
 {
   QCOMPARE(Constants::windowTitle("walk.bvh"),
            QStringLiteral("PinglyMotion ") + Constants::buildLabel() + QStringLiteral(" [walk.bvh]"));
+}
+
+// a screenshot of the window must not show the folders, which hold the user name on the computer
+void TestBuildInfo::windowTitleShowsOnlyTheFileName()
+{
+  const QString start = QStringLiteral("PinglyMotion ") + Constants::buildLabel();
+  QCOMPARE(Constants::windowTitle("C:\\Users\\someone\\Documents\\walk.dingle"), start + QStringLiteral(" [walk.dingle]"));
+  QCOMPARE(Constants::windowTitle("C:/Users/someone/Documents/walk.dingle"), start + QStringLiteral(" [walk.dingle]"));
+  QCOMPARE(Constants::windowTitle("/home/someone/anims/sit.bvh"), start + QStringLiteral(" [sit.bvh]"));
+  QCOMPARE(Constants::windowTitle("Untitled"), start + QStringLiteral(" [Untitled]"));
+  QCOMPARE(Constants::windowTitle(QString()), start + QStringLiteral(" []"));
+  QVERIFY(!Constants::windowTitle("/home/someone/a.bvh").contains(QStringLiteral("someone")));
 }
 
 // The Linux check builds with the same source as the Windows zip ("PR #120") and
