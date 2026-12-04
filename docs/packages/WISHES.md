@@ -27,7 +27,7 @@ Source: "owner" is the project owner; an AI is named by its role (for example "P
 | 2026-12-03 | owner | SLua level 2 / runtime | Newer Second Life scripts checked too | Waiting: not approved | [WP-05](WP-05-web-and-slua.md) |
 | 2026-12-03 | owner | Layered animations, foot lock, two-way Aurora link | Small motion on a dance; feet stay put; pose back from Aurora | Done: merged | [WP-11](WP-11-layered-animations.md), [WP-12](WP-12-foot-lock.md), [WP-13](WP-13-aurora-two-way.md) |
 | 2026-12-03 | owner | Two figures anchored together | Couple poses fit different body shapes | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
-| 2026-12-03 | owner | LSL templates for furniture and poseballs | An exported animation becomes a working sit object | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
+| 2026-12-03 | owner | LSL templates for furniture and poseballs | An exported animation becomes a working sit object | Running: owner «A» («Start nå», 4 Dec 20:13) | [WP-17](WP-17-sit-templates.md) |
 | 2026-12-03 | owner | Joints on and off | Work on one arm while the rest plays | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
 | 2026-12-03 | owner | BPM help for dances | Keys on the beat without counting frames | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
 | 2026-12-03 | owner | Posing Animesh | Animesh makers pose creatures in the editor | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
