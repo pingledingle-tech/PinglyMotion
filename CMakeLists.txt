@@ -230,6 +230,8 @@ IF (PINGLYMOTION_TESTS)
   # loading of translation files (docs/TRANSLATION.md)
   ADD_SUBDIRECTORY (tests/translation)
   ADD_SUBDIRECTORY (tests/buildinfo)
+  # Script Lab on the web: the JSON entry of the page (WP-15)
+  ADD_SUBDIRECTORY (tests/scriptweb)
   # the shared maths helpers (src/mathutil.h): angle between rotations, rounding, finite
   ADD_SUBDIRECTORY (tests/mathutil)
   # the real main window and its 3D view (the library pinglymotion_app, src/CMakeLists.txt)
