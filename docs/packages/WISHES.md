@@ -8,14 +8,14 @@ Source: "owner" is the project owner; an AI is named by its role (for example "P
 
 | Date | Source | Wish | What the user gains | Status | Where |
 |---|---|---|---|---|---|
-| 2026-12-04 | Pingle-Works AI | Script Lab log is not cut off in long runs | The whole log of a long test can be read | Next: being put into WP-15 (owner, 4 Dec) | WP-15 |
-| 2026-12-04 | Pingle-Works AI | Script Lab loading delay (a script waits as when it is loaded in Second Life) | Tests catch scripts that break during the delay after rez or attach | Next: being put into WP-15 (owner, 4 Dec) | WP-15 |
-| 2026-12-04 | Pingle-Works AI | L$ balance in Script Lab (money the avatar has) | Shops and payment scripts can be tested with a balance | Next: being put into WP-15 (owner, 4 Dec) | WP-15 |
+| 2026-12-04 | Pingle-Works AI | Script Lab log is not cut off in long runs | The whole log of a long test can be read | Next: owner, 4 Dec; not yet written into a package | [WP-15](WP-15-script-lab-web.md) (planned) |
+| 2026-12-04 | Pingle-Works AI | Script Lab loading delay (a script waits as when it is loaded in Second Life) | Tests catch scripts that break during the delay after rez or attach | Next: owner, 4 Dec; not yet written into a package | [WP-15](WP-15-script-lab-web.md) (planned) |
+| 2026-12-04 | Pingle-Works AI | L$ balance in Script Lab (money the avatar has) | Shops and payment scripts can be tested with a balance | Next: owner, 4 Dec; not yet written into a package | [WP-15](WP-15-script-lab-web.md) (planned) |
 | 2026-12-03 | Pingle-Works AI | Several RLV avatars, Linkset Data from start, scripts that sit still, `log_types` | Two locked users tested at once, smaller logs | Done: merged | [WP-14](WP-14-script-lab-four-wishes.md) |
 | 2026-12-02 | Pingle-Works AI | Touch position, download fallback, empty key value (wishes 1, 2, 7) | Correct touch tests; the checker downloads even when the API refuses | Done: merged | [WP-08](WP-08-script-test-cli.md) |
 | 2026-12-02 | Pingle-Works AI | Memory report per script, several avatars at one object, time jump (wishes 3, 4, 5) | Scripts near 64 KB warned; daily limits tested in seconds | Done: merged | [WP-08](WP-08-script-test-cli.md) tasks 8-10 |
 | 2026-12-02 | Pingle-Works AI | Replace a script in a running object (wish 6) | Test that a script survives another one vanishing for a moment | Waiting: unsure gain, proposed Parked, no owner decision | none yet |
-| 2026-12-04 | owner | Script Lab as its own web page | Anyone checks an LSL script in the browser without installing | Running: owner «1 kjør den» (4 Dec) | [WP-05](WP-05-web-and-slua.md) |
+| 2026-12-04 | owner | Script Lab as its own web page | Anyone checks an LSL script in the browser without installing | Running: owner «1 kjør den» (4 Dec) | [WP-15](WP-15-script-lab-web.md) |
 | 2026-12-04 | owner | Whole program in the browser (open and save still unverified) | Try without installing | Running: A-1 and A-2 merged, rest open | [WP-05](WP-05-web-and-slua.md) |
 | 2026-12-04 | web AI | Animation previews on the homepage | People see what the program does before downloading | Waiting: needs owner's "start" | none yet |
 | 2026-12-04 | web AI | Public library page (the public clips with licence and credit) | Animators browse and download clips without the program | Waiting: needs owner's "start" | none yet |
