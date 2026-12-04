@@ -63,6 +63,14 @@ Kimodo's README suggests Docker for Windows. On a home PC that means Docker Desk
 
 Nothing of Kimodo, its models or its output is committed to this repository or bundled with PinglyMotion.
 
+## Many Kimodo files to Second Life BVH
+
+`kimodo_batch.py` writes BVH files on Kimodo's own SOMA skeleton. To turn a whole folder of them into Second Life BVH files at once (for `library_cards --own`, or to open them without the import dialog), build the tests (`cmake -DPINGLYMOTION_TESTS=ON`) and run the tool `motion2sl_bvh` (source `tools/motion2sl_bvh.cpp`):
+
+    motion2sl_bvh kimodo-folder sl-folder
+
+It uses the same import as File > Import BVH from another skeleton, keeps subfolders and file names, skips files that already exist, and prints one line per file. Optional clean-up: `--smooth`, `--foot-lock`, `--in-place`, `--loop-seam`, `--no-start-pose`. Test: `tests/retargetsoma/tst_motion2sl.cpp`.
+
 ## Key poses from a .dingle as constraints (later)
 
 Kimodo accepts full-body keyframe constraints, but as local rotations of the SOMA skeleton (axis-angle, metres, its own rest pose) in a JSON file. Turning a PinglyMotion `.dingle`'s Second Life key poses into that needs the retargeting in the other direction (Second Life to SOMA), which PinglyMotion does not have yet. Until then `--constraints` passes a file saved from Kimodo's own demo straight through. A `.dingle`-to-constraints export is a later job.
