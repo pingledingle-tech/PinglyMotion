@@ -51,7 +51,6 @@ class HelperHighlight : public QWidget
     void setTarget(QWidget* target);
     QWidget* target() const { return m_target; }
     // the ring is on screen
-    bool shown() const;
     // where the ring is drawn around its control, in the coordinates of the control's window
     QRect ringFor(QWidget* target) const;
     // follow the control again (it moved, changed size, was shown or hidden)

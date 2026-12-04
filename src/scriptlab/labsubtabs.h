@@ -133,7 +133,6 @@ class LabSubTabs : public QWidget
     // a part's Pop out button in its header, and the line with Put back left in its place meanwhile
     QToolButton* partPopButton(const QString& part) const;
     QWidget* partPlaceholder(const QString& part) const;
-    ScriptLabSection* part(const QString& key) const;
 
   signals:
     // the sub-tab in front, the popped groups and parts or a window's place changed

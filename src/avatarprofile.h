@@ -104,7 +104,6 @@ namespace AvatarProfile
     QStringList warnings;
 
     int bone(const QString& name) const { return boneIndex.value(name, -1); }
-    const RigBox* rigBox(int bone) const;
   };
 
   // avatar_skeleton.xml (the default shape); error empty when it worked

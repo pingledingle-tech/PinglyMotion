@@ -279,8 +279,6 @@ class Sandbox
     QString setAnswers(AnswerKind kind, const AnswerPlans& plans);
     // Anafin HUD test, gap 4: whether an avatar is online now (only an avatar of the avatars list can be offline), and the
     // name of a listed avatar that is offline now
-    bool avatarOnline(const QString& key) const;
-    bool offlineAvatar(const QString& key, QString& name) const;
     // Gap list 2, step 3: the region's settings (name, corner, ground, water, day, start time). Before start() only.
     QString setRegion(const RegionSettings& region);
     const RegionSettings& region() const { return m_region; }

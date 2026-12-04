@@ -2216,15 +2216,6 @@ bool Sandbox::avatarOnlineAt(const QString& key, double t) const
   return true;
 }
 
-bool Sandbox::avatarOnline(const QString& key) const { return avatarOnlineAt(key, m_now); }
-
-bool Sandbox::offlineAvatar(const QString& key, QString& name) const
-{
-  for (const AvatarSpec& a : m_avatars)
-    if (a.key == key && !a.onlineAt(m_now)) { name = a.name; return true; }
-  return false;
-}
-
 QString Sandbox::setAnswers(AnswerKind kind, const AnswerPlans& plans)
 {
   if (m_started) return "The world has started already.";

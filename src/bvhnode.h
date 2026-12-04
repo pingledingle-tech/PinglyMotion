@@ -168,7 +168,6 @@ class BVHNode
     QVector3D clampOvershoot(const QVector3D& rotation,const QVector3D& from,const QVector3D& to) const;
 
     int getKeyframeNumberBefore(int frame) const;
-    int getKeyframeNumberAfter(int frame) const;
 
     // mirrors the keyframes inside of this node
     void mirrorKeys();

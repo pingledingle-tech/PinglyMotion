@@ -326,21 +326,6 @@ int BVHNode::getKeyframeNumberBefore(int frame) const
   return frame;
 }
 
-int BVHNode::getKeyframeNumberAfter(int frame) const
-{
-  // get a list of all keyframe numbers
-  QList<int> keys=keyframeList();
-
-  // past the end? return -1
-  if(frame>(int) keys[keyframes.count()-1])
-    return -1;
-
-  // find next key
-  while(++frame && !isKeyframe(frame)) {};
-
-  return frame;
-}
-
 const FrameData BVHNode::keyframeDataByIndex(int index) const
 {
   // get a list of all keyframe numbers

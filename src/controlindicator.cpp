@@ -184,11 +184,6 @@ QStringList ControlIndicator::connectedNames() const
   return names;
 }
 
-QHash<QString, qint64> ControlIndicator::sessionContacts() const
-{
-  return m_contacts;
-}
-
 QMenu* ControlIndicator::buildMenu(QWidget* parent)
 {
   QMenu* menu = new QMenu(parent);

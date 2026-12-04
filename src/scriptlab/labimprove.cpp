@@ -58,12 +58,6 @@ namespace
     return out;
   }
 
-  const LabWeight::Script* rowOf(const LabWeight::Weight& weight, const QString& name)
-  {
-    for (const LabWeight::Script& s : weight.scripts)
-      if (s.name == name) return &s;
-    return nullptr;
-  }
 }
 
 QVector<LabImprove::Suggestion> LabImprove::suggest(const LabFolder::Linkset& linkset, const LabWeight::Weight& weight)

@@ -307,11 +307,6 @@ QWidget* LabSubTabs::partPlaceholder(const QString& part) const
   return m_parts.contains(part) ? m_parts[part].placeholder : nullptr;
 }
 
-ScriptLabSection* LabSubTabs::part(const QString& key) const
-{
-  return m_parts.contains(key) ? m_parts[key].section : nullptr;
-}
-
 int LabSubTabs::rowOf(const QString& key) const
 {
   for (int row = 0; row < m_list->count(); ++row)

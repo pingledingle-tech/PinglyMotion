@@ -225,13 +225,6 @@ QString groupOfBone(const QString& b)
   return "extra";
 }
 
-const RigBox* Profile::rigBox(int index) const
-{
-  for (const RigBox& b : rigBoxes)
-    if (b.bone == index) return &b;
-  return nullptr;
-}
-
 // ------------------------------------------------------------------ reading
 
 QString readSkeleton(const QByteArray& xml, Profile& out)

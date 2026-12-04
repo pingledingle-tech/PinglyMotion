@@ -158,7 +158,6 @@ class AnimationView : public GlSurfaceWidget
     // sideways (scene units; the window keeps it, so removing one never moves the other); the
     // figure that is not active is drawn in text_disabled with no joint dots and no rings
     void setFigureOffset(const Animation* anim, float x);
-    float figureOffset(const Animation* anim) const;
     // Layered animations (WP-11, src/animlayer.h): the figure of layer is drawn on top of dance,
     // as Second Life plays the two together: every joint layer moves comes from layer, every
     // other joint (and the hip position, when layer does not move it) from dance, which plays

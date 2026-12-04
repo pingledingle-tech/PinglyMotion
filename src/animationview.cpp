@@ -2737,11 +2737,6 @@ void AnimationView::setFigureOffset(const Animation* anim,float x)
   update();
 }
 
-float AnimationView::figureOffset(const Animation* anim) const
-{
-  return m_figureOffsets.value(anim,0.0f);
-}
-
 void AnimationView::setDanceBase(const Animation* layer,Animation* dance)
 {
   m_layerAnim=dance ? layer : nullptr;

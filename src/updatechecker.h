@@ -37,7 +37,6 @@ class UpdateCheckResults
 {
   public:
     UpdateCheckResults();
-    UpdateCheckResults(bool hasUpdates, bool hasSuccessfulUpdateCheck);
     ~UpdateCheckResults();
 
     bool hasUpdates();

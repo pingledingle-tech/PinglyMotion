@@ -175,41 +175,6 @@ std::unique_ptr<Stmt> comment(const QString& text) { return makeStmt(StmtKind::C
 std::unique_ptr<Stmt> raw(const QString& text) { return makeStmt(StmtKind::Raw, text); }
 std::unique_ptr<Stmt> blank() { return makeStmt(StmtKind::Blank); }
 
-static Block cloneBlock(const Block& block);
-
-static std::unique_ptr<Stmt> cloneStmt(const Stmt& s)
-{
-  auto c = std::make_unique<Stmt>();
-  c->kind = s.kind;
-  c->text = s.text;
-  c->names = s.names;
-  c->params = s.params;
-  c->isLocal = s.isLocal;
-  for (const auto& t : s.targets) c->targets.push_back(clone(*t));
-  for (const auto& v : s.values) c->values.push_back(clone(*v));
-  for (const auto& b : s.blocks) c->blocks.push_back(cloneBlock(b));
-  return c;
-}
-
-static Block cloneBlock(const Block& block)
-{
-  Block out;
-  for (const auto& s : block) out.push_back(cloneStmt(*s));
-  return out;
-}
-
-std::unique_ptr<Expr> clone(const Expr& e)
-{
-  auto c = std::make_unique<Expr>();
-  c->kind = e.kind;
-  c->text = e.text;
-  c->keys = e.keys;
-  c->params = e.params;
-  for (const auto& a : e.args) c->args.push_back(clone(*a));
-  c->body = cloneBlock(e.body);
-  return c;
-}
-
 bool isKeyword(const QString& word)
 {
   static const QSet<QString> words = {"and", "break", "do", "else", "elseif", "end", "false", "for", "function", "if", "in",

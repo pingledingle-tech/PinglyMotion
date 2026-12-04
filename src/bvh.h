@@ -74,9 +74,6 @@ class BVH
     const QString bvhGetName(BVHNode* node,int index);
     int bvhGetIndex(BVHNode* node,const QString& name);
 
-    void bvhGetFrameData(BVHNode* node,int frame);
-    void bvhSetFrameData(BVHNode* node,int frame);
-
     // opens a .bvh or .avm file with the new parser (src/animfile.*), or a
     // .dingle file with its reader (src/dingle.*); returns NULL with the
     // reason in lastError when the file cannot be opened. With data, those bytes
@@ -144,9 +141,6 @@ class BVH
 
     int nodeCount;
 
-    QList<QVector3D> rotationCopyBuffer;
-    QVector3D positionCopyBuffer;
-
   protected:
     // animRead() and animOpen() read the file with this; the position node stays in lastLoadedPositionNode
     BVHNode* readFile(const QString& file,const QString& limFile,const QByteArray* data);
@@ -179,10 +173,6 @@ class BVH
     const QString bvhGetNameHelper(BVHNode* node,int index);
     int bvhGetIndexHelper(BVHNode* node,const QString& name);
 
-    void bvhGetFrameDataHelper(BVHNode* node,int frame);
-    void bvhSetFrameDataHelper(BVHNode* node,int frame);
-
-    int pasteIndex;
 };
 
 #endif

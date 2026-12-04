@@ -854,56 +854,6 @@ int BVH::bvhGetIndex(BVHNode* node,const QString& name)
   return bvhGetIndexHelper(node,name);
 }
 
-void BVH::bvhGetFrameDataHelper(BVHNode* node,int frame)
-{
-  if(node->type!=BVH_END)
-  {
-    rotationCopyBuffer.append(node->frameData(frame).rotation());
-
-//    rotationCopyBuffer[rotationCopyBuffer.count()-1].bodyPart=node->name(); // not necessary but nice for debugging
-  }
-
-
-  for(int i=0;i<node->numChildren();i++)
-    bvhGetFrameDataHelper(node->child(i),frame);
-}
-
-void BVH::bvhGetFrameData(BVHNode* node,int frame)
-{
-  if(!node) return;
-
-  rotationCopyBuffer.clear();
-  positionCopyBuffer=lastLoadedPositionNode->frameData(frame).position();
-  bvhGetFrameDataHelper(node,frame);
-}
-
-void BVH::bvhSetFrameDataHelper(BVHNode* node,int frame)
-{
-  // if this node is not the end of a joint child structure
-  if(node->type!=BVH_END)
-  {
-    // add the node as key frame
-    node->addKeyframe(frame, QVector3D(), rotationCopyBuffer[pasteIndex]);
-    // increment paste buffer counter
-    pasteIndex++;
-  }
-
-  // traverse down the child list, call this function recursively
-  for(int i=0;i<node->numChildren();i++)
-    bvhSetFrameDataHelper(node->child(i),frame);
-}
-
-void BVH::bvhSetFrameData(BVHNode* node,int frame)
-{
-  if(!node) return;
-
-  // reset paste buffer counter
-  pasteIndex=0;
-  lastLoadedPositionNode->addKeyframe(frame, positionCopyBuffer, QVector3D());
-  // paste all keyframes for all joints
-  bvhSetFrameDataHelper(node,frame);
-}
-
 void BVH::bvhDelete(BVHNode* node)
 {
   if(node)
