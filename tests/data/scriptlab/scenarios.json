@@ -121,28 +121,31 @@
                 "to": "aaaaaaaa-0000-0000-0000-000000000001",
                 "type": "dialog"
               },
+              {"forced":"llDialog","seconds":1,"t":2,"type":"sleep"},
               {
                 "buttons": ["Work","Rest"],
                 "channel": -4711,
                 "message": "Station: work or rest?",
-                "t": 1,
+                "t": 2,
                 "to": "bbbbbbbb-0000-0000-0000-000000000002",
                 "type": "dialog"
               },
+              {"forced":"llDialog","seconds":1,"t":3,"type":"sleep"},
               {
                 "buttons": ["Work","Rest"],
                 "channel": -4711,
                 "message": "Station: work or rest?",
-                "t": 1,
+                "t": 3,
                 "to": "cccccccc-0000-0000-0000-000000000003",
                 "type": "dialog"
               },
-              {"channel":-4711,"input":"dialog","name":"Ada Resident","t":2,"text":"Work","type":"input"},
-              {"args":["-4711","Ada Resident","aaaaaaaa-0000-0000-0000-000000000001","Work"],"name":"listen","t":2,"type":"event"},
-              {"channel":0,"t":2,"text":"Ada Resident works: 1 points (1 active)","type":"say"},
-              {"channel":-4711,"input":"dialog","name":"Bo Resident","t":3,"text":"Work","type":"input"},
-              {"args":["-4711","Bo Resident","bbbbbbbb-0000-0000-0000-000000000002","Work"],"name":"listen","t":3,"type":"event"},
-              {"channel":0,"t":3,"text":"Bo Resident works: 2 points (2 active)","type":"say"},
+              {"forced":"llDialog","seconds":1,"t":4,"type":"sleep"},
+              {"channel":-4711,"input":"dialog","name":"Ada Resident","t":4,"text":"Work","type":"input"},
+              {"args":["-4711","Ada Resident","aaaaaaaa-0000-0000-0000-000000000001","Work"],"name":"listen","t":4,"type":"event"},
+              {"channel":0,"t":4,"text":"Ada Resident works: 1 points (1 active)","type":"say"},
+              {"channel":-4711,"input":"dialog","name":"Bo Resident","t":4,"text":"Work","type":"input"},
+              {"args":["-4711","Bo Resident","bbbbbbbb-0000-0000-0000-000000000002","Work"],"name":"listen","t":4,"type":"event"},
+              {"channel":0,"t":4,"text":"Bo Resident works: 2 points (2 active)","type":"say"},
               {"channel":-4711,"input":"dialog","name":"Ada Resident","t":4,"text":"Rest","type":"input"},
               {"args":["-4711","Ada Resident","aaaaaaaa-0000-0000-0000-000000000001","Rest"],"name":"listen","t":4,"type":"event"},
               {"channel":0,"t":4,"text":"Ada Resident rests (1 active)","type":"say"},
@@ -438,7 +441,8 @@
                 "t": 1,
                 "to": "a2e76fcd-9360-4f6d-a924-000000000001",
                 "type": "dialog"
-              }
+              },
+              {"forced":"llDialog","object":"hud","seconds":1,"t":2,"type":"sleep"}
             ],
             "ok": true
           },
@@ -752,7 +756,7 @@
           "expect": {
             "ok": true,
             "replies": [
-              {"channel":2228,"text":"/detach/detachme/detachall/detachthis/detachallthis/detachthis_except/detachallthis_except"},
+              {"channel":2228,"text":"detach;detachall;detachallthis;detachallthis_except;detachme;detachthis;detachthis_except"},
               {"channel":2229,"text":"00000000-0000-0000-0000-000000000000"},
               {"channel":2230,"text":"none"},
               {"channel":2231,"text":"0"},
@@ -874,7 +878,7 @@
         {
           "expect": {
             "ok": true,
-            "replies": [],
+            "replies": [{"channel":4444,"text":"/notify:4444=add"}],
             "restrictions": 1,
             "results": [{"behaviour":"notify","command":"notify:4444=add","option":"4444","param":"add","result":"success","type":"add"}]
           },
@@ -898,7 +902,7 @@
         {
           "expect": {
             "ok": true,
-            "replies": [],
+            "replies": [{"channel":4444,"text":"/notify:4444;tp=add"},{"channel":4444,"text":"/notify:4444;tp=add"}],
             "restrictions": 3,
             "results": [{"behaviour":"notify","command":"notify:4444;tp=add","option":"4444;tp","param":"add","result":"success","type":"add"}]
           },
@@ -1113,14 +1117,7 @@
           },
           "request": {"command":"rlv_command","object":"collar","text":"@sendchannel:abc=n,recvim:not-a-key=add,setcam_avdistmin:-1=n"}
         },
-        {
-          "expect": {
-            "restrictions": [
-              {"behaviour":"setcam_avdistmin","object":"collar","option":"-1"}
-            ]
-          },
-          "request": {"command":"rlv_state"}
-        }
+        {"expect":{"restrictions":[{"behaviour":"setcam_avdistmin","object":"collar","option":"-1"}]},"request":{"command":"rlv_state"}}
       ]
     },
     {

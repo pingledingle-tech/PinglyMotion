@@ -377,6 +377,13 @@ RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& com
 
     case Rlv::ParamType::Reply:
     {
+      // RLVa refuses the debug channel as reply channel (RlvUtil::isValidReplyChannel in Firestorm's source)
+      if (m_mode == Rlv::Mode::Rlva && command.channel == 2147483647)
+      {
+        outcome.result = Rlv::Result::Failed;
+        outcome.reason = QStringLiteral("RLVa does not answer on the debug channel 2147483647");
+        return outcome;
+      }
       Reply reply;
       reply.channel = command.channel;
       if (command.behaviour == QLatin1String("version")) reply.text = Rlv::versionText(true, m_mode);
@@ -386,9 +393,32 @@ RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& com
       else if (command.behaviour == QLatin1String("getstatusall")) reply.text = status(objectId, command.option, true);
       else if (command.behaviour == QLatin1String("getcommand"))
       {
-        // RLVa: the behaviours this viewer knows whose name contains the option
-        for (const QString& name : Rlv::behaviourNames(m_mode))
-          if (command.option.isEmpty() || name.contains(command.option)) reply.text += QStringLiteral("/") + name;
+        // RLVa: @getcommand[:<part of a name>[;<type>[;<separator>]]], the names alphabetical, joined with ";" unless
+        // another separator is given (measured in Firestorm, RLVa 2.4.2, 4 Dec 2026:
+        // "showhovertext;showhovertextall;showhovertexthud;showhovertextworld"). Type: empty or any, add, force,
+        // reply; another type gives an empty answer, as RLVa answers a failed question.
+        const QStringList parts = command.option.split(QLatin1Char(';'));
+        const QString part = parts.value(0);
+        const QString type = parts.value(1);
+        const QString separator = parts.size() >= 3 ? parts.mid(2).join(QLatin1Char(';')) : QStringLiteral(";");
+        int wanted = 0;
+        bool knownType = true;
+        if (type == QLatin1String("add")) wanted = Rlv::AllowAddRemove;
+        else if (type == QLatin1String("force")) wanted = Rlv::AllowForce;
+        else if (type == QLatin1String("reply")) wanted = Rlv::AllowReply;
+        else if (!type.isEmpty() && type != QLatin1String("any")) knownType = false;
+        QStringList names;
+        if (knownType)
+          for (const QString& name : Rlv::behaviourNames(m_mode))
+          {
+            if (!part.isEmpty() && !name.contains(part)) continue;
+            const Rlv::Behaviour* b = Rlv::findBehaviour(name, m_mode);
+            if (wanted && (!b || !(b->params & wanted))) continue;
+            names << name;
+          }
+        names.sort();
+        names.removeDuplicates();
+        reply.text = names.join(separator);
       }
       else if (command.behaviour == QLatin1String("getheightoffset")) reply.text = QStringLiteral("0");
       // the sandbox blacklists nothing, so the number stands alone, as Kokua answered ("2093500", no comma)
@@ -467,19 +497,24 @@ bool RlvState::parseNotifyOption(const QString& option, int& channel, QString& f
 
 void RlvState::notifyChange(const QString& objectId, const Entry& changed, bool added, QVector<Reply>& replies) const
 {
-  // a change of a notification itself is not announced
-  if (changed.behaviour == QLatin1String("notify") || !m_objects.contains(objectId)) return;
+  // RLVa announces a new @notify too, to itself as well: "/notify:2222=add" (measured in Firestorm, RLVa 2.4.2,
+  // 4 Dec 2026). Plain RLV mode and the removal of a notification stay unannounced (not measured).
+  const bool isNotify = changed.behaviour == QLatin1String("notify");
+  if ((isNotify && !(added && m_mode == Rlv::Mode::Rlva)) || !m_objects.contains(objectId)) return;
+  const QString text = changed.key() + (isNotify ? QStringLiteral("=add") : added ? QStringLiteral("=n") : QStringLiteral("=y"));
   for (const Entry& entry : m_objects.value(objectId))
   {
     if (entry.behaviour != QLatin1String("notify")) continue;
     int channel = 0;
     QString filter;
     if (!parseNotifyOption(entry.option, channel, filter)) continue;
-    if (!filter.isEmpty() && !changed.behaviour.contains(filter)) continue;
+    // the filter is looked for in the whole announced text, option included: "@notify:2222;hud=add" hears its
+    // own "/notify:2222;hud=add" (Firestorm, 4 Dec 2026)
+    if (!filter.isEmpty() && !text.contains(filter)) continue;
     if (replies.size() >= MAX_REPLIES_PER_LINE) return;
     Reply reply;
     reply.channel = channel;
-    reply.text = QStringLiteral("/") + changed.key() + (added ? QStringLiteral("=n") : QStringLiteral("=y"));
+    reply.text = QStringLiteral("/") + text;
     reply.text = cutReply(reply.text);
     replies << reply;
   }

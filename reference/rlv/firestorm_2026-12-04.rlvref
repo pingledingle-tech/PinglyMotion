@@ -1,0 +1,148 @@
+# Reference answers RECORDED IN SECOND LIFE in Firestorm (RLVa 2.4.2, @versionnum 3040300), 4 December 2026.
+#
+# The project owner wore a box with tools/firestorm/rlv_questions.lsl (checked with pinglyscript first) and
+# pasted the chat; tools/firestorm/chat_to_rlvref.py made this file. The active group was set to none first.
+# The answers of the two long cases (status_long_..._lowercase, status_too_long) are rebuilt from the script's
+# separators: the chat said how many characters each had (500 and 520), and the rebuilt answers have exactly
+# those lengths and the same pieces; status_too_long shows that Firestorm cuts an answer at 1023 bytes without
+# splitting a letter. Five differences found here are fixed in the sandbox (known.txt says which); the version
+# text and the outfit and attachment digits differ on purpose (the sandbox is not Firestorm and has no avatar).
+# Format and rules: src/scriptlab/rlvreference.h.
+viewer Firestorm (RLVa 2.4.2)
+date 2026-12-04
+source recorded
+
+case version_text
+send @version=2222
+answer 2222 RestrainedLife viewer v3.4.3 (RLVa 2.4.2)
+send @versionnew=2223
+answer 2223 RestrainedLove viewer v3.4.3 (RLVa 2.4.2)
+send @versionnum=2224
+answer 2224 3040300
+
+case status_one
+send @showhovertextworld=n
+send @getstatus=2222
+answer 2222 /showhovertextworld
+
+case status_two_in_order
+send @showhovertextworld=n
+send @showhovertexthud=n
+send @getstatus=2222
+answer 2222 /showhovertextworld/showhovertexthud
+
+case status_filter
+send @showhovertextworld=n
+send @showhovertexthud=n
+send @getstatus:world=2222
+answer 2222 /showhovertextworld
+
+case status_separator
+send @showhovertextworld=n
+send @showhovertexthud=n
+send @getstatus:;|=2222
+answer 2222 |showhovertextworld|showhovertexthud
+
+case status_norwegian_separator
+send @showhovertextworld=n
+send @showhovertexthud=n
+send @getstatus:;æøå=2222
+answer 2222 æøåshowhovertextworldæøåshowhovertexthud
+
+case clear_with_filter
+send @showhovertextworld=n
+send @showhovertexthud=n
+send @clear=world
+send @getstatus=2222
+answer 2222 /showhovertexthud
+
+case notify_add_and_remove
+send @notify:2222=add
+answer 2222 /notify:2222=add
+send @showhovertextworld=n
+answer 2222 /showhovertextworld=n
+send @showhovertextworld=y
+answer 2222 /showhovertextworld=y
+
+case notify_with_filter
+send @notify:2222;hud=add
+answer 2222 /notify:2222;hud=add
+send @showhovertextworld=n
+silent
+send @showhovertexthud=n
+answer 2222 /showhovertexthud=n
+
+case sitting_nowhere
+send @getsitid=2222
+answer 2222 00000000-0000-0000-0000-000000000000
+
+case outfit_worn_shape
+send @getoutfit:shape=2222
+answer 2222 1
+
+case outfit_all_layers_are_digits
+send @getoutfit=2222
+answer 2222 00001000011111001
+
+case attach_all_points_are_digits
+send @getattach=2222
+answer 2222 00100010001010000000000000000100001000000000010000000000
+
+case status_long_norwegian_under_the_limit_lowercase
+send @showhovertextworld=n
+send @showhovertexthud=n
+send @showhovertextall=n
+send @getstatus:;æøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøå=2222
+answer 2222 æøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåshowhovertextworldæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåshowhovertexthudæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåæøåshowhovertextall
+
+case getgroup_active_group
+send @getgroup=2222
+any 2222
+
+case getinv_unknown_folder
+send @getinv:no_such_folder_pinglymotion=2222
+any 2222
+
+case getinvworn_unknown_folder
+send @getinvworn:no_such_folder_pinglymotion=2222
+any 2222
+
+case getstatus_nothing_held
+send @getstatus=2222
+answer 2222 
+
+case clear_then_status
+send @showhovertextworld=n
+send @clear
+send @getstatus=2222
+answer 2222 
+
+case getoutfit_unknown_layer
+send @getoutfit:no_such_layer=2222
+answer 2222 
+
+case getattach_unknown_point
+send @getattach:no_such_point=2222
+answer 2222 
+
+case getcommand_part_of_a_name
+send @getcommand:hovertext=2222
+answer 2222 showhovertext;showhovertextall;showhovertexthud;showhovertextworld
+
+case notify_nothing_happens
+send @notify:2222=add
+answer 2222 /notify:2222=add
+send @getstatus=2222
+answer 2222 /notify:2222
+
+case status_separator_uppercase
+send @showhovertextworld=n
+send @getstatus:;ÆØÅ=2222
+answer 2222 ÆØÅshowhovertextworld
+
+case status_too_long
+send @showhovertextworld=n
+send @showhovertexthud=n
+send @showhovertextall=n
+send @getstatus:;æøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅ=2222
+answer 2222 æøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅshowhovertextworldæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆØÅæøåÆ

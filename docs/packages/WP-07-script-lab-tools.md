@@ -1,16 +1,16 @@
 ID: WP-07
 Title: Script Lab Tools
-Status: waiting
+Status: done
 Owner-approved: yes
 Priority: 7
-Reason: Waiting for the project owner: all approved parts are merged; the one open task is the optional run in Firestorm (same script as WP-08 5b). The project owner approved WP-07 on 28 Nov 2026 18:00 Oslo: «WP-04 og WP-07 kan kjøres i den rekkefølgen som er mest effektiv og hensiktsmessig». save_script is merged; the reply length in bytes, avatar state and external chains run one pull request at a time; the reference answers for the LSL interpreter wait for the project owner to run a Firestorm script.
+Reason: Done: all approved parts are merged; the Firestorm run (WP-08 5b) was recorded and fixed on 4 Dec 2026. The project owner approved WP-07 on 28 Nov 2026 18:00 Oslo: «WP-04 og WP-07 kan kjøres i den rekkefølgen som er mest effektiv og hensiktsmessig». save_script, the reply length in bytes, avatar state and external chains are merged.
 
 ## Tasks
 
 - [x] Add `save_script` control command to write `.lsl` files inside the watched Script Lab folder (former job 34; pull request 569; new notice line AI-04 approved by the owner 28 Nov 2026 21:21 Oslo)
 - [x] Support chains/leashes attached to an external object outside the watched object (former job 35; drawn to an anchor point in front of the figure, the real place of the outside object is not looked up)
 - [x] Keep avatar state consistent between LSL and RLV (found in the external review of 26 Nov; was in no package; `@getsitid` and `@getattach` follow the sandbox while scripts run; `@getoutfit`, `@getgroup`, `@getinv` and `#RLV` stay for later)
-- [ ] Reference answers from Second Life for the LSL interpreter (the question script and the comparison are built, WP-08 part 5; waiting for the project owner's optional run in Firestorm; the RLV part is done: pull request 524, `.rlvref` files, runner `pinglymotion_rlvref`, Firestorm question script in `tools/firestorm/`)
+- [x] Reference answers from Second Life for the LSL interpreter (recorded by the project owner in Firestorm on 4 Dec 2026, `reference/lsl/firestorm_2026-12-04.lslref`; the four differences are fixed, WP-08 part 5b; the RLV part is done: pull request 524, `.rlvref` files, runner `pinglymotion_rlvref`, Firestorm question script in `tools/firestorm/`)
 - [x] Check `src/scriptlab/rlvstate.cpp` and `World::clip` count reply length in bytes, not characters, and cut without splitting a character (found in the external review; the limit is 1023 bytes in Aurora, still to confirm in Second Life; pull request 573)
 
 ## Background
@@ -33,7 +33,7 @@ The sandbox knows who sits and what is attached, but `rlvstate.cpp` answers with
 
 ### Reference answers for the LSL interpreter
 
-The RLV part (package B of the quality plan) is merged. What is left is the same idea for the LSL interpreter: a Firestorm script the project owner can run (optional, about 5 minutes, one click at a time) whose chat output is turned into reference files, with date and viewer version and credit in `CREDITS.md`, compared against the sandbox; known differences kept in one list with three states (fixed, deliberate, unresolved). No money and no real actions, only questions.
+Done on 4 Dec 2026: the project owner recorded the answers in Firestorm (`reference/lsl/firestorm_2026-12-04.lslref`, WP-08 5b) and the differences were fixed. The idea was for the LSL interpreter: a Firestorm script the project owner can run (optional, about 5 minutes, one click at a time) whose chat output is turned into reference files, with date and viewer version and credit in `CREDITS.md`, compared against the sandbox; known differences kept in one list with three states (fixed, deliberate, unresolved). No money and no real actions, only questions.
 
 ### Other findings from the external review of 26 Nov (not in any task yet)
 

@@ -3,4 +3,10 @@
 #   fixed       the sandbox was wrong and is now right (the line goes when the recorded file is made again)
 #   deliberate  the sandbox differs on purpose (the reason says why)
 #   unresolved  a difference nobody has explained or decided yet
-# Empty until the first recorded run of the question script in Second Life.
+# First recorded run: reference/lsl/firestorm_2026-12-04.lslref (Firestorm, 4 Dec 2026). The four differences it found
+# (float_big, float_equal, list_csv, wait_dialog) are fixed in the sandbox and compare SAME.
+long_1022 unresolved not compared: the owner's pasted chat (Firestorm, 4 Dec 2026) could not be counted exactly, so the lengths were left out of firestorm_2026-12-04.lslref rather than guessed
+long_1023 unresolved not compared, as long_1022
+long_1024 unresolved not compared, as long_1022
+long_1025 unresolved not compared, as long_1022
+long_2000 unresolved not compared, as long_1022

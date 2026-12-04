@@ -357,14 +357,14 @@ void TestRlva::getCommandFollowsTheMode()
   state.setMode(Rlv::Mode::Rlva);
   RlvState::ApplyResult r = state.apply("obj", "@getcommand:setcam_avdist=1234");
   QCOMPARE(r.replies.size(), 1);
-  QVERIFY(r.replies[0].text.startsWith("/setcam_avdist"));
-  QVERIFY(r.replies[0].text.contains("/setcam_avdistmin"));
-  QVERIFY(r.replies[0].text.contains("/setcam_avdistmax"));
+  QVERIFY(r.replies[0].text.startsWith("setcam_avdist;"));
+  QVERIFY(r.replies[0].text.contains(";setcam_avdistmin"));
+  QVERIFY(r.replies[0].text.contains("setcam_avdistmax"));
   r = state.apply("obj", "@getcommand:tprequest=1234");
   // the filter matches anywhere in the name
-  QVERIFY(r.replies[0].text.contains("/tprequest"));
-  QVERIFY(r.replies[0].text.contains("/accepttprequest"));
-  QVERIFY(!r.replies[0].text.contains("/fly"));
+  QVERIFY(r.replies[0].text.contains("tprequest"));
+  QVERIFY(r.replies[0].text.contains("accepttprequest"));
+  QVERIFY(!r.replies[0].text.contains("fly"));
   // plain RLV does not list RLVa-only names; everything else is listed
   state.setMode(Rlv::Mode::Rlv);
   r = state.apply("obj", "@getcommand:tprequest=1234");
@@ -431,7 +431,7 @@ void TestRlva::recordedIsBounded()
   RlvState state;
   state.setMode(Rlv::Mode::Rlva);
   // a long option is cut, and the record never holds more entries than there are behaviours
-  state.apply("obj", "@setcam_fov:1." + QString(Rlv::MAX_OPTION_LENGTH - 2, '0') + "=force");
+  state.apply("obj", "@setcam_fov:1." + QString(253, '0') + "=force");
   QCOMPARE(state.recorded().value("setcam_fov").length(), RlvState::MAX_RECORDED_LENGTH);
   for (int i = 0; i < 200; i++) state.apply("obj", QString("@setcam_fov:%1=force,setcam_mode:%1=force").arg(i));
   QVERIFY(state.recorded().size() <= Rlv::behaviours().size());

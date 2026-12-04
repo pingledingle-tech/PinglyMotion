@@ -54,9 +54,11 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 ## WP-08 (script questions in Second Life, optional)
 
-- [ ] **LSL questions (WP-08 part 5):** Make a box in Second Life, put a new script in it and paste `tools/firestorm/lsl_questions.lsl`. Touch the box and wait about 5 seconds until nearby chat says `LSLREF|#|done` (one dialog box to you shows up: ignore it). Select the nearby chat text, copy it and give it to your AI. It runs `python3 tools/firestorm/compare_lsl_chat.py <chat file> --pinglyscript <path>` and lists every answer where the sandbox differs from Second Life. About 5 minutes, nothing is sent to anyone, and nothing is blocked until you do it.
-- [ ] **Pathfinding questions:** The same way with `tools/firestorm/lsl_questions_pathfinding.lsl`, in a box standing on the ground. The box may walk up to 2 metres for about 15 seconds. Wait until `LSLREF|#|done` (about 20 seconds) and copy all of nearby chat, error lines too.
-- [ ] **Other questions:** The same way with `tools/firestorm/lsl_questions_misc.lsl` (god-mode functions, protected linkset data, materials, day cycle). Wait until `LSLREF|#|done`, copy nearby chat, then delete the box.
+- [x] **LSL questions (WP-08 part 5):** Done by the project owner in Firestorm on 4 Dec 2026, together with the RLV questions (`tools/firestorm/rlv_questions.lsl`). Every difference found is fixed; the answers are in `reference/lsl/` and `reference/rlv/`.
+- [ ] **Long messages (optional, about 2 minutes):** Run `tools/firestorm/lsl_questions.lsl` once more the same way, but paste the nearby chat into Notepad and save it as a text file in your Downloads folder instead of pasting it into the chat. Then your AI can count the long `x` lines exactly (where Second Life cuts a long message).
+- [ ] **Two worn objects (optional, about 3 minutes):** Make two boxes. Put `tools/firestorm/rlv_two_objects.lsl` in the first and `tools/firestorm/rlv_two_objects_helper.lsl` in the second, and wear both. Touch the first and wait until nearby chat says `RLVREF|# done`. Copy the chat from `RLVREF|# start` and give it to your AI (`tools/firestorm/chat_to_rlvref.py` makes a reference file from it). It only hides hover text for a moment and clears it after each question.
+- [ ] **Pathfinding questions:** The same way as the LSL questions, with `tools/firestorm/lsl_questions_pathfinding.lsl`, in a box standing on the ground. The box may walk up to 2 metres for about 15 seconds. Wait until `LSLREF|#|done` (about 20 seconds) and copy all of nearby chat, error lines too.
+- [ ] **Other questions:** The same way as the LSL questions, with `tools/firestorm/lsl_questions_misc.lsl` (god-mode functions, protected linkset data, materials, day cycle). Wait until `LSLREF|#|done`, copy nearby chat, then delete the box.
 
 ## WP-10 (simple Blender meshes as props, optional)
 

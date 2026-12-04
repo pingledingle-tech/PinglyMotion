@@ -61,24 +61,24 @@ want("SAME float_0.1 = 0.100000" in out, "float_0.1 must be listed as SAME:\n" +
 want(any(l.startswith("SAME long_1024 = received ") for l in out), "long answers are the length received:\n" + "\n".join(out))
 
 # a different answer, a missing one, an extra one
-edited = [l.replace("LSLREF|wait_dialog|0.000000", "LSLREF|wait_dialog|1.0") for l in chat if "LSLREF|md5|" not in l]
+edited = [l.replace("LSLREF|wait_sleep_0.5|0.500000", "LSLREF|wait_sleep_0.5|0.6") for l in chat if "LSLREF|md5|" not in l]
 edited.append("[12:01]  Test box: LSLREF|only_in_sl|42")
 code, out = compare(edited)
 want(code == 1, "a difference must fail, exit %d" % code)
-want("DIFFERENT wait_dialog: Second Life says '1.0', the sandbox says '0.000000'" in out, "DIFFERENT line:\n" + "\n".join(out))
+want("DIFFERENT wait_sleep_0.5: Second Life says '0.6', the sandbox says '0.500000'" in out, "DIFFERENT line:\n" + "\n".join(out))
 want(any(l.startswith("ONLY-BOX md5:") for l in out), "ONLY-BOX line:\n" + "\n".join(out))
 want("ONLY-SL only_in_sl: Second Life says '42', the sandbox gave no answer" in out, "ONLY-SL line:\n" + "\n".join(out))
 
 # the known list covers a difference, and a stale line fails
 with tempfile.TemporaryDirectory() as tmp:
     known = os.path.join(tmp, "known.txt")
-    open(known, "w").write("# c\nwait_dialog deliberate the sandbox does not model forced delays\nmd5 unresolved not asked in the copy\nonly_in_sl unresolved test\n")
+    open(known, "w").write("# c\nwait_sleep_0.5 deliberate a test reason\nmd5 unresolved not asked in the copy\nonly_in_sl unresolved test\n")
     code, out = compare(edited, "--known", known)
     want(code == 0, "known differences must pass, exit %d:\n%s" % (code, "\n".join(out)))
-    want(any(l.startswith("KNOWN wait_dialog (deliberate: the sandbox does not model forced delays)") for l in out), "KNOWN line:\n" + "\n".join(out))
+    want(any(l.startswith("KNOWN wait_sleep_0.5 (deliberate: a test reason)") for l in out), "KNOWN line:\n" + "\n".join(out))
     code, out = compare(chat, "--known", known)
-    want(code == 1 and any(l.startswith("STALE wait_dialog") for l in out), "a stale known line must fail:\n" + "\n".join(out))
-    open(known, "w").write("wait_dialog maybe no good state\n")
+    want(code == 1 and any(l.startswith("STALE wait_sleep_0.5") for l in out), "a stale known line must fail:\n" + "\n".join(out))
+    open(known, "w").write("wait_sleep_0.5 maybe no good state\n")
     code, out = compare(chat, "--known", known)
     want(code == 1 and out[0].startswith("FAIL ") and "<fixed|deliberate|unresolved>" in out[0], "a bad known line must fail:\n" + "\n".join(out))
 
@@ -113,6 +113,40 @@ for part, least in (("lsl_questions_pathfinding.lsl", 15), ("lsl_questions_misc.
     want(code == 0 and " 0 DIFFERENT, 0 ONLY-SL, 0 ONLY-BOX, 0 KNOWN, 0 STALE" in out[-1], "%s must compare as the same (exit %d):\n%s" % (part, code, "\n".join(out)))
     code, out = compare(["[12:00]  Test box: " + s for s in said])
     want(code == 1, part + " answers against the first question script must not pass")
+
+# the first recording in Second Life (Firestorm, 4 Dec 2026) compares with no unexplained difference
+recorded = os.path.join(ROOT, "reference", "lsl", "firestorm_2026-12-04.lslref")
+known_real = os.path.join(ROOT, "reference", "lsl", "known.txt")
+p = subprocess.run([sys.executable, COMPARE, recorded, "--pinglyscript", TOOL, "--known", known_real], capture_output=True, text=True, timeout=300, env=env)
+want(p.returncode == 0 and "0 DIFFERENT, 0 ONLY-SL, 0 ONLY-BOX" in p.stdout, "firestorm_2026-12-04.lslref must compare clean:\n" + p.stdout)
+for line in ("SAME float_big = 100000000000000000000.000000", "SAME float_equal = 0", "SAME wait_dialog = 1.000000",
+             "SAME list_csv = 1, 2.500000, a, <1.000000, 2.000000, 3.000000>"):
+    want(line in p.stdout.splitlines(), "the Firestorm answer must be SAME: %s\n%s" % (line, p.stdout))
+
+# the rules behind those fixes, worked out by hand: 7 significant digits, then the decimals; float sums held wide
+# until stored; llList2CSV with 6 decimals for vectors; llDialog sleeps 1 second
+RULES = r"""default { touch_start(integer n) {
+    llOwnerSay("A|" + (string)123456.789);
+    llOwnerSay("B|" + (string)16777217.0);
+    llOwnerSay("C|" + (string)-1.0e20);
+    llOwnerSay("D|" + (string)0.9999999);
+    llOwnerSay("E|" + (string)<123456.789, 0.5, -0.0000001>);
+    float a = 0.1; float b = 0.2; float c = a + b;
+    llOwnerSay("F|" + (string)(a + b == 0.3) + "," + (string)(c == 0.3) + "," + (string)(a + b > 0.3));
+    llOwnerSay("G|" + llList2CSV([ZERO_ROTATION]) + "|" + llDumpList2String([<1.0, 2.0, 3.0>], ";"));
+    float t = llGetTime(); llDialog(llGetOwner(), "x", ["ok"], -5); llOwnerSay("H|" + (string)(llGetTime() - t));
+} }"""
+with tempfile.TemporaryDirectory() as tmp:
+    script = os.path.join(tmp, "rules.lsl")
+    open(script, "w", encoding="utf-8").write(RULES)
+    test = os.path.join(tmp, "touch.json")
+    json.dump({"seconds": 10, "inputs": [{"at": 1, "type": "touch"}]}, open(test, "w"))
+    p = subprocess.run([TOOL, "run", script, "--test", test, "--json"], capture_output=True, text=True, env=env)
+said = [e["text"] for e in json.loads(p.stdout)["answer"]["log"] if e.get("type") == "owner_say"]
+for line in ("A|123456.800000", "B|16777220.000000", "C|-100000000000000000000.000000", "D|1.000000",
+             "E|<123456.80000, 0.50000, 0.00000>", "F|0,1,0", "G|<0.000000, 0.000000, 0.000000, 1.000000>|<1.00000, 2.00000, 3.00000>",
+             "H|1.000000"):
+    want(line in said, "rule answer %s, the sandbox said:\n%s" % (line, "\n".join(said)))
 
 if problems:
     print("\n\n".join(problems))

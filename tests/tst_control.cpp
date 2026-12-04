@@ -4062,7 +4062,7 @@ void ControlTest::rlvaModeSwitch()
   QCOMPARE(results[0].toObject()["result"].toString(), QString("success"));
   QCOMPARE(results[1].toObject()["result"].toString(), QString("retained"));
   QVERIFY(results[1].toObject()["reason"].toString().contains("recorded only"));
-  QCOMPARE(answer["replies"].toArray()[0].toObject()["text"].toString(), QString("/showselfhead"));
+  QCOMPARE(answer["replies"].toArray()[0].toObject()["text"].toString(), QString("showselfhead"));
   answer = run(R"({"command":"rlv_state"})");
   QCOMPARE(answer["mode"].toString(), QString("rlva"));
   QVERIFY(answer["behaviours"].toArray().contains(QJsonValue("showselfhead")));
