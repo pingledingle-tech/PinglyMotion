@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ahix15
 Status: done
-Pull request: (opening)
+Pull request: #709
 Files:
 - docs/scriptlab/**
 - tools/web/scriptlab/**
