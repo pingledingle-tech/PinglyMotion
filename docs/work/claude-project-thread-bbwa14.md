@@ -1,6 +1,6 @@
 Branch: claude/project-thread-bbwa14
-Status: active
-Pull request: pending
+Status: done
+Pull request: #693
 Files:
 - tools/firestorm/lsl_questions_*.lsl
 - tools/firestorm/compare_lsl_chat.py
