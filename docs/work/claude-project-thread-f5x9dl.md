@@ -1,5 +1,5 @@
 Branch: claude/project-thread-f5x9dl
-Status: active
+Status: done
 Pull request: pending
 Files:
 - src/scriptlab/lsl/**
