@@ -8,6 +8,7 @@ Files:
 - CMakeLists.txt
 - tests/scriptweb/**
 - tools/web/scriptlab/**
+- docs/scriptlab/**
 - tools/ci/changes.py
 - tests/test_ci_changes.py
 - .github/workflows/scriptlab-web.yml
