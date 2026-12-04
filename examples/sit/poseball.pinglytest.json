@@ -1,0 +1,74 @@
+{
+  "note": "Pose ball template: Bo sits, the first animation plays, the ball hides; Bo stands, the animation stops and the ball shows again.",
+  "seconds": 6,
+  "inventory": [
+    {
+      "name": "My dance",
+      "type": "animation"
+    },
+    {
+      "name": "Wave",
+      "type": "animation"
+    }
+  ],
+  "avatars": [
+    {
+      "name": "Bo Resident",
+      "key": "bbbbbbbb-0000-0000-0000-000000000002"
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "sit",
+      "name": "Bo Resident",
+      "id": "bbbbbbbb-0000-0000-0000-000000000002"
+    },
+    {
+      "at": 3,
+      "type": "stand",
+      "id": "bbbbbbbb-0000-0000-0000-000000000002"
+    }
+  ],
+  "expect": [
+    {
+      "said": "Ready: sitting plays \"My dance\".",
+      "exact": true
+    },
+    {
+      "log": {
+        "type": "prim",
+        "op": "sit_target",
+        "set": true
+      }
+    },
+    {
+      "log": {
+        "type": "animation_start",
+        "name": "My dance"
+      }
+    },
+    {
+      "no_log": {
+        "type": "animation_start",
+        "name": "Wave"
+      }
+    },
+    {
+      "log": {
+        "type": "prim",
+        "op": "alpha",
+        "alpha": 0
+      }
+    },
+    {
+      "log": {
+        "type": "animation_stop",
+        "name": "My dance"
+      }
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

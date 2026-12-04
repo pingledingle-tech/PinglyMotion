@@ -1,5 +1,5 @@
 Branch: claude/project-thread-a3gdyu
-Status: active
+Status: done
 Pull request: #719
 Files:
 - examples/sit/**
@@ -11,7 +11,7 @@ Files:
 - docs/STATUS.md
 - docs/README.md
 - docs/SCRIPT_LAB.md
-- README.md
+- docs/testing/next-beta.md
 
 ## What
 
