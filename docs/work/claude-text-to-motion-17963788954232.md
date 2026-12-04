@@ -1,6 +1,6 @@
 Branch: claude/text-to-motion-17963788954232
 Status: active
-Pull request: #
+Pull request: #708
 Files:
 - src/motioncombine.*
 - src/motionsearch.*
