@@ -147,6 +147,8 @@ ADD_SUBDIRECTORY (motionimport)
 ADD_SUBDIRECTORY (motioncombine)
 # text to motion part 2: from a sentence to library clips (src/motionsearch.*)
 ADD_SUBDIRECTORY (motionsearch)
+# text to motion part 3: the recipe on 20 sentences gives drafts that pass check_animation
+ADD_SUBDIRECTORY (texttomotion)
 
 # the animation changing while a dialog is open (src/documentwatch.h, src/dialogguard.h)
 ADD_SUBDIRECTORY (documentsafety)

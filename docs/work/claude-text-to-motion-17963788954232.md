@@ -5,6 +5,10 @@ Files:
 - src/motioncombine.*
 - src/motionsearch.*
 - tests/motionsearch/**
+- tests/texttomotion/**
+- tests/assistant/recipes.py
+- docs/ASSISTANT_GUIDE.md
+- docs/testing/next-beta.md
 - src/controlapicombine.cpp
 - src/controlapi.cpp
 - src/controlapi.h
