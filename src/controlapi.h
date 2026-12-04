@@ -178,6 +178,7 @@ class ControlApi
 
   private:
     typedef QJsonObject (ControlApi::*Handler)(const QJsonObject&);
+    QJsonObject executeRaw(const QJsonObject& request);
     QJsonObject executeOne(const QJsonObject& request);
     // F9: checks the expectations against the run answer inside a lab_watch or lab_result answer
     void addLabExpects(QJsonObject& answer) const;

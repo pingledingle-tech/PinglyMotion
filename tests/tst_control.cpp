@@ -210,6 +210,7 @@ class ControlTest : public QObject
     void saveFailureIsReported();
     void filesStayInWorkFolder();
     void stateHidesTheHomeFolder();
+    void answersNeverHoldTheHomeFolder();
     void saveFileMakesNewNamesFirst();
     void unusualNamesAreRefusedByText();
     void openFileAcceptsDingle();
@@ -869,6 +870,32 @@ void ControlTest::stateHidesTheHomeFolder()
   QCOMPARE(folder, QDir::toNativeSeparators(QStringLiteral("<home>/PinglyMotion-state-test")));
   QVERIFY(!folder.contains(QDir::homePath(), Qt::CaseInsensitive));
   QVERIFY(!folder.contains(QDir::toNativeSeparators(QDir::homePath()), Qt::CaseInsensitive));
+}
+
+// no answer to the AI app holds an absolute path or the home folder: not state, not save_file, not errors
+void ControlTest::answersNeverHoldTheHomeFolder()
+{
+  const QString home = QDir::homePath();
+  const QString work = home + "/PinglyMotion-leak-test";
+  QDir(work).removeRecursively();
+  m_api->setWorkFolder(work);
+  auto clean = [&](const QJsonObject& answer, const char* what)
+  {
+    const QString text = QString::fromUtf8(QJsonDocument(answer).toJson(QJsonDocument::Compact));
+    QVERIFY2(!text.contains(home, Qt::CaseInsensitive), what);
+    QVERIFY2(!text.contains(QDir::toNativeSeparators(home), Qt::CaseInsensitive), what);
+  };
+  const QJsonObject saved = run(R"({"command":"save_file","path":"leak.dingle"})");
+  QVERIFY(saved["ok"].toBool());
+  QCOMPARE(saved["file"].toString().contains('/') || saved["file"].toString().contains('\\'), false);
+  clean(saved, "save_file");
+  const QJsonObject state = run(R"({"command":"state"})");
+  QCOMPARE(state["file"].toString(), QStringLiteral("leak.dingle"));
+  clean(state, "state");
+  clean(run(R"({"command":"open_file","path":"missing.dingle"})"), "open_file error");
+  clean(run(R"({"command":"open_file","path":"../outside.dingle"})"), "path outside error");
+  clean(run(R"({"command":"export_anim","path":"leak.anim"})"), "export_anim");
+  QDir(work).removeRecursively();
 }
 
 void ControlTest::filesStayInWorkFolder()
@@ -3197,7 +3224,7 @@ void ControlTest::exportAnimWritesTheJump()
                                                      {"loop", true}, {"ease_in", 0.5}, {"ease_out", 0.25}, {"hand_pose", "fist"}});
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   const QString file = dir.filePath("jump.anim");
-  QCOMPARE(QFileInfo(answer["file"].toString()).canonicalFilePath(), QFileInfo(file).canonicalFilePath());
+  QCOMPARE(answer["file"].toString(), QStringLiteral("jump.anim"));  // the file name only, no folder
   const QByteArray bytes = readAll(file);
   QCOMPARE(answer["bytes"].toInt(), int(bytes.size()));
   QCOMPARE(answer["priority"].toInt(), 4);
