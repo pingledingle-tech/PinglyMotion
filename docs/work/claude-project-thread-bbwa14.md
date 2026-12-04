@@ -15,6 +15,7 @@ Files:
 - src/scriptlab/lsl/world.h
 - src/scriptlab/lsl/sandbox.*
 - tests/tst_lslpathfinding.cpp
+- tests/data/scriptlab/scenarios.json
 
 ## What
 

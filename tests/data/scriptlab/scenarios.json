@@ -2159,10 +2159,10 @@
               {"name":"state_entry","t":0,"type":"event"},
               {"t":0,"text":"before","type":"owner_say"},
               {
-                "function": "llNavigateTo",
-                "note": "Simulated: the object is not a pathfinding character (llCreateCharacter was not called), so nothing happens.",
+                "channel": 2147483647,
                 "t": 0,
-                "type": "pathfinding"
+                "text": "You must call llCreateCharacter before llNavigateTo.",
+                "type": "debug"
               },
               {"t":0,"text":"after","type":"owner_say"}
             ],
