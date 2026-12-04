@@ -1,6 +1,6 @@
 Branch: claude/project-thread-l58nnz
-Status: active
-Pull request: pending
+Status: done
+Pull request: #703
 Files:
 - src/controlindicator.cpp
 - src/controlindicator.h
