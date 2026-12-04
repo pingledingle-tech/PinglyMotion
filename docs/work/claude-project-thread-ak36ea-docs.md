@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ak36ea-docs
 Status: done
-Pull request: pending
+Pull request: #720
 Files:
 - docs/AURORA_LINK.md
 - docs/packages/WISHES.md
