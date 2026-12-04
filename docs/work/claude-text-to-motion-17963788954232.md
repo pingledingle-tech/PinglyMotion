@@ -1,6 +1,6 @@
-Branch: claude/project-thread-1jalj5
+Branch: claude/text-to-motion-17963788954232
 Status: active
-Pull request: #704
+Pull request: #
 Files:
 - src/motioncombine.*
 - src/motionsearch.*
