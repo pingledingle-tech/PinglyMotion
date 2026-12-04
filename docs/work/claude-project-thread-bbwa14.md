@@ -7,6 +7,7 @@ Files:
 - tools/firestorm/README.md
 - tests/test_lslref.py
 - docs/testing/next-beta.md
+- docs/STATUS.md
 
 ## What
 
