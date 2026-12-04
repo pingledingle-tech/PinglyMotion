@@ -362,9 +362,13 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
       else if (!keyIsValid(a[0].s)) result = "INVALID_DESTINATION";
       else if (a[1].i <= 0) result = "INVALID_AMOUNT";
       else if (a[0].s != m_world.ownerKey() && !m_world.ownerOf(a[0].s).isEmpty()) result = "LINDENDOLLAR_ENTITYDOESNOTEXIST";   // an object, not an avatar
+      // with balances (the "balance" options of lsl_run) the owner pays from its own L$; too little and nothing moves
+      MoneyBook& book = m_world.money();
+      if (result == "ok" && !book.pay(m_world.ownerKey(), a[0].s, a[1].i)) result = "LINDENDOLLAR_INSUFFICIENTFUNDS";
       if (!m_world.logFull())
         m_world.log(m_now, QJsonObject{{"type", "give_money"}, {"to", a[0].s}, {"amount", a[1].i}, {"result", result},
-                                       {"note", "Simulated: no L$ moved. The sandbox owner always has enough L$."}});
+                                       {"note", book.on ? "Simulated L$: the balances changed only when the result is ok (see balances); no real L$ moved."
+                                                        : "Simulated: no L$ moved. The sandbox owner always has enough L$."}});
       return Value::integer(0);
     }
     case Fn::Email:

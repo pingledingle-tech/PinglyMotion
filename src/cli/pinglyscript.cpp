@@ -42,6 +42,7 @@
 #include "scriptlab/lsl/lexer.h"
 #include "scriptlab/lsl/lint.h"
 #include "scriptlab/lsl/parser.h"
+#include "scriptlab/lsl/world.h"
 #include "scriptlab/rlvbehaviours.h"
 #include "scriptlab/rlvcommand.h"
 #include "scriptlab/rlvstate.h"
@@ -609,6 +610,8 @@ namespace
       request["source"] = source;
     }
     if (o.seconds >= 0) request["seconds"] = o.seconds;
+    // the whole log, unless the test file asks for less (Pingle-Works report after WP-14: a long run lost its end)
+    if (!request.contains("log_limit")) request["log_limit"] = lsl::World::MAX_LOG_LIMIT;
     request["command"] = QStringLiteral("lsl_run");
 
     RlvState rlv;
@@ -641,7 +644,8 @@ namespace
         print(logLine(v.toObject()));
       }
       if (leftOut > 0) print(QStringLiteral("LOG (%1 entries of other types left out by log_types)").arg(leftOut));
-      if (answer.value("log_truncated").toBool()) print(QStringLiteral("LOG (cut: the log was too long)"));
+      if (answer.value("log_truncated").toBool())
+        print(QStringLiteral("LOG (cut after %1 entries, at t=%2: the log was too long)").arg(compact(answer.value("log_limit")), compact(answer.value("log_cut_after"))));
       QString end = QStringLiteral("END time=%1 stopped=%2").arg(answer.value("time").toDouble(), 0, 'f', 3).arg(compact(answer.value("stopped")));
       if (answer.contains("state")) end += QStringLiteral(" state=%1 timer=%2 listens=%3").arg(answer.value("state").toString(), compact(answer.value("timer")), compact(answer.value("open_listens")));
       if (answer.contains("stop_reason")) end += QStringLiteral(" stop_reason=") + compact(answer.value("stop_reason"));
@@ -654,6 +658,9 @@ namespace
                 .arg(answer.value("objects").toArray().size() > 1 ? m.value("object").toString() + QLatin1Char('/') : QString(), m.value("script").toString(),
                      compact(m.value("memory_peak")), compact(m.value("limit")), compact(m.value("memory_percent")), compact(m.value("code")), compact(m.value("memory_peak_values"))));
       }
+      // the L$ balances when the run counts them ("balance" options; Pingle-Works report after WP-14)
+      for (const QJsonValue& v : answer.value("balances").toArray())
+        print(QStringLiteral("BALANCE %1 L$%2 (simulated)").arg(v.toObject().value("name").toString(), compact(v.toObject().value("balance"))));
       const QJsonArray held = answer.value("rlv").toObject().value("state").toObject().value("restrictions").toArray();
       if (!held.isEmpty())
       {

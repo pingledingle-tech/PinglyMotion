@@ -144,6 +144,7 @@ A test file is one JSON object. It takes every option of the control command `ls
 | `no_errors` | `true`: no script stopped with a run-time error or a limit. |
 | `max_memory` | A whole number of bytes: no script's peak memory (the `MEMORY` line's `peak`, estimated code plus the most its values used at any time) is higher. For example `{"max_memory": 52000}` keeps a growing script under about 51 KB. |
 | `no_memory_warning` | `true`: no script came within 20 percent of its memory limit (no `memory-near-limit` warning). |
+| `balance` | A whole number of L$: the owner has this many at the end (WP-15). With `"avatar": "Bob"` (name or key) it is that avatar's balance. Needs balances in the run (`balance` at the top of the test file, or an avatar's `balance`); without them it is a `test-file` error. |
 
 Example (`tests/pinglyscript/hud.json`):
 
@@ -176,6 +177,12 @@ Four wishes from the Worker tool tests (WP-14, `tests/pinglyscript/wp14_*.json`)
 - `log_types` in a test file (`wp14_log_types.json`, above).
 
 It is a simulation: nothing here was compared with Second Life, and the owner's relay and `rlv_folders` stay with the owner's viewer only.
+
+Three gaps from the Pingle-Works tests after WP-14 (WP-15, `tests/pinglyscript/wp15_*.json`; the project owner asked for them on 4 Dec 2026):
+
+- **The whole log in long runs** (`wp15_long_log.json`): `pinglyscript run` keeps up to 200 000 log entries (the program's Script Lab keeps 2000 unless a run asks for more). A test file can give `log_limit` (2000 to 200000) for a smaller log (`wp15_short_log.json`). When the log is cut anyway, the text answer says `LOG (cut after N entries, at t=T: the log was too long)` and the `--json` answer has `log_truncated`, `log_limit` and `log_cut_after` (the simulated time of the last entry kept).
+- **A script that starts a moment after it is loaded** (`wp15_start_delay.json`): `start_delay` (simulated seconds, 0 to 60) on a script of an object, on a one-script object, or at the top of a test file for the one script. Until then the script is loaded but not running: it gets no events, so a link message sent to it in that time is lost, as in Second Life when one script of an object starts before another. A `script_start` log entry marks the moment it starts and its `state_entry` runs.
+- **L$ balances** (`wp15_balance.json`): `balance` at the top of a test file is the owner's L$, and `balance` on an avatar of `avatars` is that avatar's. With balances, `llGiveMoney` and `llTransferLindenDollars` (with `PERMISSION_DEBIT`) take the L$ from the object's owner and give them to the avatar paid; with too little nothing moves (`give_money` result `LINDENDOLLAR_INSUFFICIENTFUNDS`, and for `llTransferLindenDollars` a `transaction_result` with that tag). A `money` input takes the L$ from the avatar who pays and gives them to the object's owner; an avatar with too little cannot pay (the input entry has `error`, no `money` event). Someone without a given balance is not counted (can always pay, as before). The text answer ends with `BALANCE <name> L$<n> (simulated)` lines, and the `--json` answer has `balances`. No real L$ ever moves.
 
 ## In the download
 

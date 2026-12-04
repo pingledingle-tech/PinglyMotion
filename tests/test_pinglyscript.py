@@ -113,7 +113,7 @@ expect("run with failing expectations", ["run", "hud.lsl", "--test", "hud_fail.j
     "hud_fail.json: error expect-failed: expect 3 {\"state\":\"free\"}: the state is \"default\", not \"free\".",
     "hud_fail.json: error expect-failed: expect 4 {\"said\":\"Goodbye\"}: no chat line containing \"Goodbye\".",
     "hud_fail.json: error test-file: expect 5 {\"colour\":\"red\"}: unknown key \"colour\". Keys: said, not_said, exact, log, no_log, "
-    "state, stopped, timer, listens, restriction, no_restriction, avatar, linkset_data, object, dialog_buttons, no_errors, max_memory, no_memory_warning, note.",
+    "state, stopped, timer, listens, restriction, no_restriction, avatar, linkset_data, object, dialog_buttons, no_errors, max_memory, no_memory_warning, balance, note.",
     "RESULT run: FAIL (2 of 5 expectations met, 3 errors) [simulated]",
 ])
 # the memory report: the most memory a script used at any time (estimated code plus values), a warning near the limit
@@ -191,6 +191,53 @@ code, out = run("run", "--json", "--test", "wp14_log_types.json")
 answer = json.loads(out).get("answer", {})
 if [e.get("type") for e in answer.get("log", [])] != ["owner_say", "owner_say"] or answer.get("log_left_out") != 2:
     problems.append("run --json with log_types: wanted only owner_say entries and log_left_out 2:\n%s" % out[:1500])
+# WP-15 (Pingle-Works report after WP-14): L$ balances, a script that starts late, the whole log in long runs
+expect("run: L$ balances", ["run", "wp15_pay.lsl", "--test", "wp15_balance.json"], 0, [
+    'BALANCE Owner L$35 (simulated)',
+    'BALANCE Bob L$35 (simulated)',
+    'EXPECT ok expect 1 {"log":{"amount":30,"result":"ok","type":"give_money"}}',
+    'EXPECT ok expect 2 {"log":{"amount":50,"result":"LINDENDOLLAR_INSUFFICIENTFUNDS","type":"give_money"}}',
+    'EXPECT ok expect 3 {"said":"Paid 5"}',
+    'EXPECT ok expect 4 {"not_said":"Paid 500"}',
+    'EXPECT ok expect 5 {"balance":35}',
+    'EXPECT ok expect 6 {"avatar":"Bob","balance":35}',
+    "RESULT run: PASS (6 of 6 expectations met, 0 errors) [simulated]",
+])
+expect("run: a script that starts late misses the first message", ["run", "--test", "wp15_start_delay.json"], 0, [
+    'EXPECT ok expect 1 {"log":{"delay":1,"script":"Receiver","type":"script_start"}}',
+    'EXPECT ok expect 2 {"said":"started"}',
+    'EXPECT ok expect 3 {"not_said":"got hello"}',
+    'EXPECT ok expect 4 {"said":"got again"}',
+    "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
+])
+expect("run: a long run keeps its whole log", ["run", "wp15_chatty.lsl", "--test", "wp15_long_log.json"], 0, [
+    'EXPECT ok expect 1 {"said":"line 3999"}',
+    'EXPECT ok expect 2 {"no_errors":true}',
+    "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
+])
+code, out = run("run", "wp15_chatty.lsl", "--test", "wp15_short_log.json")
+if code != 0 or "LOG (cut after 2000 entries, at t=49.95: the log was too long)" not in out:
+    problems.append("run with log_limit 2000: wanted exit 0 and the cut line (exit %d):\n%s" % (code, out[-800:]))
+code, out = run("run", "--json", "wp15_chatty.lsl", "--test", "wp15_short_log.json")
+answer = json.loads(out).get("answer", {})
+if not answer.get("log_truncated") or answer.get("log_limit") != 2000 or answer.get("log_cut_after") != 49.95:
+    problems.append("run --json with log_limit 2000: wanted log_truncated, log_limit 2000 and log_cut_after 49.95:\n%s" % json.dumps({k: answer.get(k) for k in ("log_truncated", "log_limit", "log_cut_after")}))
+expect("run: start_delay out of range", ["run", "--test", "-"], 1, [
+    '<stdin>: error run: Object 1: script 1: "start_delay" must be the simulated seconds before the script starts, 0 to 60.',
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+], stdin='{"objects":[{"name":"A","scripts":[{"name":"S","source":"default{state_entry(){}}","start_delay":99}]}]}')
+expect("run: balance must be whole L$", ["run", "--test", "-"], 1, [
+    '<stdin>: error run: "balance" must be a whole number of L$ from 0 to 1000000000.',
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+], stdin='{"objects":[{"name":"A","source":"default{state_entry(){}}"}],"balance":-5}')
+expect("run: expect balance needs balances", ["run", "--test", "-"], 1, [
+    '<stdin>: error test-file: expect 1 {"balance":5}: "balance" needs balances in the run: give "balance" (the owner\'s L$) or an avatar\'s "balance".',
+    "RESULT run: FAIL (0 of 1 expectations met, 1 error) [simulated]",
+], stdin='{"objects":[{"name":"A","source":"default{state_entry(){}}"}],"expect":[{"balance":5}]}')
+expect("run: log_limit range", ["run", "--test", "-"], 1, [
+    '<stdin>: error run: "log_limit" must be a whole number of log entries from 2000 (the default) to 200000.',
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+], stdin='{"objects":[{"name":"A","source":"default{state_entry(){}}"}],"log_limit":10}')
 SMALL = '"objects":[{"name":"A","source":"default{state_entry(){}}"}]'
 expect("run: avatar rlv must be true, rlv or rlva", ["run", "--test", "-"], 1, [
     '<stdin>: error run: Avatar 1: "rlv" must be true (the avatar wears its own RLV viewer), "rlv" or "rlva" (the viewer\'s dialect), or false.',
@@ -201,7 +248,7 @@ expect("run: expect avatar needs a viewer", ["run", "--test", "-"], 1, [
     "RESULT run: FAIL (0 of 1 expectations met, 1 error) [simulated]",
 ], stdin='{%s,"expect":[{"restriction":"sendchat","avatar":"Nobody"}]}' % SMALL)
 expect("run: expect avatar alone checks nothing", ["run", "--test", "-"], 1, [
-    '<stdin>: error test-file: expect 1 {"avatar":"Bob"}: "avatar" goes with "restriction" or "no_restriction": whose RLV viewer to look at.',
+    '<stdin>: error test-file: expect 1 {"avatar":"Bob"}: "avatar" goes with "restriction", "no_restriction" (whose RLV viewer to look at) or "balance" (whose L$).',
     "RESULT run: FAIL (0 of 1 expectations met, 1 error) [simulated]",
 ], stdin='{%s,"expect":[{"avatar":"Bob"}]}' % SMALL)
 expect("run: running must be true or false", ["run", "--test", "-"], 1, [
