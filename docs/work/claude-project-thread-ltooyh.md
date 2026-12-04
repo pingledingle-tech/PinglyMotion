@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ltooyh
 Status: done
-Pull request: pending
+Pull request: #698
 Files:
 - docs/packages/WP-10-mesh-props.md
 - docs/STATUS.md
