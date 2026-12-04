@@ -8,6 +8,13 @@ Files:
 - tests/test_lslref.py
 - docs/testing/next-beta.md
 - docs/STATUS.md
+- docs/LSL_GAP_FUNCTIONS.md
+- CREDITS.md
+- src/scriptlab/lsl/builtins_gap.cpp
+- src/scriptlab/lsl/pathfinding.h
+- src/scriptlab/lsl/world.h
+- src/scriptlab/lsl/sandbox.*
+- tests/tst_lslpathfinding.cpp
 
 ## What
 

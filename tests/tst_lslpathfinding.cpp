@@ -44,6 +44,8 @@ class LslPathfindingTest : public QObject
     void staticPath();
     void pathfindingType();
     void godModeDoesNothing();
+    void createAgainResetsButKeepsTheSize();
+    void pathUpdateGoesToTheRootPrim();
 
   private:
     static QJsonObject runSource(const QString& source, const QJsonObject& extra = QJsonObject(), double seconds = 1);
@@ -145,9 +147,18 @@ void LslPathfindingTest::notACharacter()
 {
   const QJsonObject a = runSource(script("llNavigateTo(gStart + <4, 0, 0>, []);\n  llPursue(llGetOwner(), []);\n  llExecCharacterCmd(CHARACTER_CMD_STOP, []);"),
                                   QJsonObject{{"inputs", steps(3, 1.0)}});
+  // rezless measured on the beta grid: each call shows the owner "You must call llCreateCharacter before <name>." (llExecCharacterCmd
+  // names itself llExecPathingCmd), the script goes on and no path_update comes
   QCOMPARE(said(a), QStringList());
-  QCOMPARE(entries(a, "pathfinding").size(), 3);
-  QVERIFY(entries(a, "pathfinding")[0].contains("not a pathfinding character"));
+  const QStringList d = entries(a, "debug");
+  QCOMPARE(d.size(), 3);
+  QVERIFY2(d[0].contains("You must call llCreateCharacter before llNavigateTo."), qPrintable(d[0]));
+  QVERIFY2(d[1].contains("You must call llCreateCharacter before llPursue."), qPrintable(d[1]));
+  QVERIFY2(d[2].contains("You must call llCreateCharacter before llExecPathingCmd."), qPrintable(d[2]));
+  // llUpdateCharacter and llDeleteCharacter on no character show nothing
+  const QJsonObject b = runSource(script("llUpdateCharacter([CHARACTER_DESIRED_SPEED, 2.0]);\n  llDeleteCharacter();\n  say(\"on\");"));
+  QCOMPARE(said(b), QStringList({"on"}));
+  QCOMPARE(entries(b, "debug").size(), 0);
 }
 
 void LslPathfindingTest::invalidGoal()
@@ -169,8 +180,9 @@ void LslPathfindingTest::badOptionsChangeNothing()
   const QJsonObject a = runSource(script("llCreateCharacter([CHARACTER_DESIRED_SPEED, \"fast\"]);\n  llNavigateTo(gStart + <4, 0, 0>, []);\n  llPatrolPoints([<1,1,1>], []);"),
                                   QJsonObject{{"inputs", steps(3, 1.0)}});
   QCOMPARE(said(a), QStringList());
-  QCOMPARE(entries(a, "debug").size(), 1);
+  QCOMPARE(entries(a, "debug").size(), 3);   // the bad option, then "You must call llCreateCharacter before ..." twice
   QVERIFY(entries(a, "debug")[0].contains("llCreateCharacter: CHARACTER_DESIRED_SPEED has a value of the wrong type"));
+  QVERIFY(entries(a, "debug")[1].contains("You must call llCreateCharacter before llNavigateTo."));
   // an unknown constant and an odd list
   const QJsonObject b = runSource(script("llCreateCharacter([99, 1.0]);\n  llCreateCharacter([CHARACTER_RADIUS]);"));
   QCOMPARE(entries(b, "debug").size(), 2);
@@ -299,6 +311,40 @@ void LslPathfindingTest::staticPath()
     say(llList2CSV(llGetStaticPath(<10, 10, 25>, <20, 30, 25>, 0.5, [CHARACTER_TYPE])));)lsl";
   QCOMPARE(said(runSource(script(body))),
            QStringList({"<10.00000, 10.00000, 20.00000>, <20.00000, 30.00000, 20.00000>, 1", "2", "3", "1000000"}));
+  // a radius outside 0.125 .. 5 gives an empty list (rezless measured: -1, 0.1 and 6 gave [], 0.125 and 5 an answer)
+  const QString radii = R"lsl(
+    list r = [-1.0, 0.1, 0.125, 5.0, 6.0];
+    integer i;
+    for (i = 0; i < 5; ++i) say((string)llGetListLength(llGetStaticPath(<10, 10, 25>, <20, 30, 25>, llList2Float(r, i), [])));)lsl";
+  QCOMPARE(said(runSource(script(radii))), QStringList({"0", "0", "3", "3", "0"}));
+}
+
+void LslPathfindingTest::createAgainResetsButKeepsTheSize()
+{
+  // rezless measured: a second llCreateCharacter starts from the defaults again (the speed fell back) but keeps radius and length
+  const QString src = script("llCreateCharacter([CHARACTER_DESIRED_SPEED, 1.0, CHARACTER_RADIUS, 0.5, CHARACTER_LENGTH, 2.0]);\n"
+                             "  llCreateCharacter([CHARACTER_MAX_SPEED, 10.0]);\n  llNavigateTo(gStart + <100, 0, 0>, []);\n  llSetTimerEvent(1.5);",
+                             "timer() { llSetTimerEvent(0.0); say((string)llVecDist(llGetPos(), gStart)); }");
+  const QJsonObject a = runSource(src, QJsonObject{{"inputs", steps(1, 1.0, 1.0)}}, 2);
+  // the default desired speed is 6 m/s (below the new maximum of 10), so one step of a second walks 6 m, not 1 m
+  QCOMPARE(said(a), QStringList({"6.000000"}));
+}
+
+void LslPathfindingTest::pathUpdateGoesToTheRootPrim()
+{
+  // rezless measured: only the scripts of the root prim hear path_update, also when a child prim drives the character
+  auto one = [](const QString& name, const QString& source, int link) { return QJsonObject{{"name", name}, {"source", source}, {"link", link}}; };
+  const QString hear = "default { path_update(integer t, list r) { llOwnerSay(llGetScriptName() + \" \" + (string)t); } }";
+  const QString drive = "default { state_entry() { llCreateCharacter([]); llNavigateTo(<900, 128, 20>, []); }\n"
+                        " path_update(integer t, list r) { llOwnerSay(\"child \" + (string)t); } }";
+  const QJsonObject o{{"name", "box"}, {"prims", 2}, {"scripts", QJsonArray{one("root", hear, 1), one("observer", hear, 1), one("child", drive, 2)}}};
+  const QJsonObject r = Control::run(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{o}}, {"seconds", 1}});
+  QVERIFY2(r["ok"].toBool(), qPrintable(QJsonDocument(r).toJson()));
+  QStringList got;
+  for (const QJsonValue& v : r["log"].toArray())
+    if (v.toObject()["type"].toString() == "owner_say") got << v.toObject()["text"].toString();
+  got.sort();
+  QCOMPARE(got, QStringList({"observer 3", "root 3"}));
 }
 
 void LslPathfindingTest::pathfindingType()

@@ -132,6 +132,7 @@ class ObjectWorld : public RlvWorld
     void setDamage(float d) override { state().damage = d; }
     KeyframedMotion& keyframes() override { return state().keyframes; }
     CharacterState& character() override { return state().character; }
+    bool routePathUpdate(int type) override { m_sandbox.pathUpdateToRoot(object(), type); return true; }
     PhysicsState& physics() override { return state().physics; }
     bool breakLink(double time, int link) override { return m_sandbox.breakLink(m_slot, time, link); }
     bool createLink(double time, const QString& target, bool parent) override { return m_sandbox.createLink(m_slot, time, target, parent); }
@@ -516,6 +517,17 @@ int Sandbox::refusedLines() const
   int n = 0;
   for (const Slot& slot : m_slots) n += slot.world->refusedLines();
   return n;
+}
+
+void Sandbox::pathUpdateToRoot(int object, int type)
+{
+  // only the scripts of the root prim hear path_update, whichever prim drives the character (rezless measured on the beta grid)
+  const Object& o = m_objects[size_t(object)];
+  for (int i = 0; i < o.slotCount; ++i)
+  {
+    const int slot = o.firstSlot + i;
+    if (linkNumber(slot) <= 1) m_slots[size_t(slot)].interp->pathUpdateEvent(type);
+  }
 }
 
 int Sandbox::linkNumber(int slot) const
@@ -1453,8 +1465,7 @@ void Sandbox::deliver(const SandboxInput& input)
         m_log.log(t, mv);
         for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->movingEvent(!moving);
       }
-      for (int type : pathEvents)
-        for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->pathUpdateEvent(type);
+      for (int type : pathEvents) pathUpdateToRoot(target, type);
       // third gap list run, step 2: the scripts' llTarget targets are checked against the new position (the events show
       // in the scripts' own log entries, as for a manual at_target input)
       for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->checkTargets(o.spec.position);

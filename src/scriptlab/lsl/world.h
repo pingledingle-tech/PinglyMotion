@@ -667,6 +667,9 @@ class World
     virtual GapState& gap() { return m_gap; }
     // WP-08: the pathfinding character of the object (llCreateCharacter and the functions that move it)
     virtual CharacterState& character() { return m_character; }
+    // WP-08: path_update goes to the scripts in the root prim of the character (rezless measured). The Sandbox routes it and
+    // answers true; the plain World (one script) answers false and the calling script gets the event itself.
+    virtual bool routePathUpdate(int type) { Q_UNUSED(type); return false; }
     // a text box (llTextBox, or llDialog with the button "!!llTextBox!!"): the avatar answers by chat on the channel
     static bool isTextBox(const QStringList& buttons) { return !buttons.isEmpty() && buttons.first() == "!!llTextBox!!"; }
     // an effect the sandbox does not play (particles, sounds, URLs): one log entry with the function and its arguments
