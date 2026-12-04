@@ -891,6 +891,12 @@ void PinglyMotionWindow::showAiConnectDialog()
   dialog.exec();
 }
 
+QJsonObject PinglyMotionWindow::controlForTests(const QJsonObject& request, const QString& workFolder)
+{
+  m_controlApi->setWorkFolder(workFolder);
+  return m_controlApi->execute(request);
+}
+
 // the title says so while other programs can control PinglyMotion
 void PinglyMotionWindow::updateWindowTitle()
 {
