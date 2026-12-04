@@ -78,9 +78,23 @@ if (started && !aborted && openArg) {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(1000);
     await page.mouse.click(800, 500);
-    const chooser = page.waitForEvent('filechooser', { timeout: 15000 });
+    let chooser = page.waitForEvent('filechooser', { timeout: 15000 }).catch(() => null);
     await page.keyboard.press('Control+O');
-    await (await chooser).setFiles(resolve(openArg));
+    let picker = await chooser;
+    if (!picker) {
+      // Ctrl+O did not reach the program: the same through the File menu (New, then Open)
+      note('Ctrl+O gave no file picker; trying File > Open');
+      chooser = page.waitForEvent('filechooser', { timeout: 15000 }).catch(() => null);
+      await page.mouse.click(23, 11);
+      await page.waitForTimeout(1000);
+      await page.screenshot({ path: join(outDir, 'menu-small.jpg'), type: 'jpeg', quality: 40 });
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      picker = await chooser;
+    }
+    if (!picker) throw new Error('no file picker opened');
+    await picker.setFiles(resolve(openArg));
     note(`file picker got ${openArg}`);
     await page.waitForTimeout(8000);
     note(`page title after opening: ${await page.title()}`);
