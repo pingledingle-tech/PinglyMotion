@@ -223,18 +223,39 @@ IF (WIN32)
   SET (PINGLYMOTION_SRC ${PINGLYMOTION_SRC} pinglymotion.rc)
 ENDIF (WIN32)
 
+# The main window and everything only it uses, as a static library: the program links it, and so do
+# the tests that build the real window (tests/mainwindow), so they test the window the user gets and
+# not a copy. main.cpp (and the Windows resource file) stay in the program; the icons (icons.qrc) are
+# added by each program that shows the window, because a resource in a static library needs extra code.
+SET (PINGLYMOTION_MAIN_SRC main.cpp)
+SET (PINGLYMOTION_APP_SRC ${PINGLYMOTION_SRC})
+LIST (REMOVE_ITEM PINGLYMOTION_APP_SRC main.cpp pinglymotion.rc)
+IF (WIN32)
+  LIST (APPEND PINGLYMOTION_MAIN_SRC pinglymotion.rc)
+ENDIF (WIN32)
+ADD_LIBRARY (pinglymotion_app STATIC ${PINGLYMOTION_APP_SRC} ${PINGLYMOTION_UI})
+TARGET_LINK_LIBRARIES (pinglymotion_app PUBLIC pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS})
+IF (NOT PINGLYMOTION_WEB)
+  TARGET_LINK_LIBRARIES (pinglymotion_app PUBLIC OpenGL::GL)
+ENDIF ()
+IF (WIN32)
+  TARGET_LINK_LIBRARIES (pinglymotion_app PUBLIC ws2_32)
+ENDIF (WIN32)
+# the generated ui_*.h headers, for the tests that include the window's headers
+TARGET_INCLUDE_DIRECTORIES (pinglymotion_app PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/pinglymotion_app_autogen/include)
+
 # Compile and link (ui files and resources are handled by AUTOUIC/AUTORCC)
 IF (PINGLYMOTION_WEB)
   # web trial build: Qt's own command also writes the page (PinglyMotion.html) and qtloader.js
-  QT_ADD_EXECUTABLE (pinglymotion ${PINGLYMOTION_SRC} ${PINGLYMOTION_UI} ${PINGLYMOTION_RSC})
-  TARGET_LINK_LIBRARIES (pinglymotion PRIVATE pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS})
+  QT_ADD_EXECUTABLE (pinglymotion ${PINGLYMOTION_MAIN_SRC} ${PINGLYMOTION_RSC})
+  TARGET_LINK_LIBRARIES (pinglymotion PRIVATE pinglymotion_app pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS})
   # the data folder (poses, skeletons, body meshes) goes into PinglyMotion.data, read at /data
   TARGET_LINK_OPTIONS (pinglymotion PRIVATE "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/bin/data@/data")
   # dialogs and message boxes wait with exec(): a browser needs Asyncify for that (doc.qt.io, Qt for WebAssembly)
   TARGET_LINK_OPTIONS (pinglymotion PRIVATE -sASYNCIFY -Os)
 ELSE ()
-  ADD_EXECUTABLE (pinglymotion ${PINGLYMOTION_SRC} ${PINGLYMOTION_UI} ${PINGLYMOTION_RSC})
-  TARGET_LINK_LIBRARIES (pinglymotion pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} OpenGL::GL)
+  ADD_EXECUTABLE (pinglymotion ${PINGLYMOTION_MAIN_SRC} ${PINGLYMOTION_RSC})
+  TARGET_LINK_LIBRARIES (pinglymotion pinglymotion_app pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} OpenGL::GL)
 ENDIF ()
 # the control server shuts down a socket's sending side itself (controlserver.cpp, endAfterAnswer)
 IF (WIN32)

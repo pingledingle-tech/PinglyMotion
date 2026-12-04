@@ -234,6 +234,8 @@ IF (PINGLYMOTION_TESTS)
   ADD_SUBDIRECTORY (tests/scriptweb)
   # the shared maths helpers (src/mathutil.h): angle between rotations, rounding, finite
   ADD_SUBDIRECTORY (tests/mathutil)
+  # the real main window and its 3D view (the library pinglymotion_app, src/CMakeLists.txt)
+  ADD_SUBDIRECTORY (tests/mainwindow)
   # the check of signed updates: signature, checksum, no downgrade (WP-03)
   ADD_SUBDIRECTORY (tests/updateverify)
   # installing a signed update: plan, swap, Windows helper, download, the update window (WP-03)

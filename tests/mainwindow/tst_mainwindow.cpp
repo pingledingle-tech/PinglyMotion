@@ -1,0 +1,279 @@
+/*
+ * PinglyMotion - tests of the real main window and its 3D view.
+ *
+ * The window is built from the library pinglymotion_app, the same code the program links
+ * (src/CMakeLists.txt), so these tests run the window the user gets: the title, the menus,
+ * opening and saving through the window's own file code (the control commands the AI
+ * Assistant uses, without the network), and the camera moves of the mouse in the 3D view.
+ * Before, the tests only built copies of the window or read its source text.
+ *
+ * The window is not shown (no OpenGL on the offscreen platform) and queueAfterShow() is never
+ * called, so the welcome card and the update check stay away; QStandardPaths' test mode keeps the settings and folders out of the user's own.
+ *
+ * Licensed under the GNU General Public License version 2 or later.
+ */
+
+#include <QAction>
+#include <QCursor>
+#include <QMouseEvent>
+#include <QWheelEvent>
+#include <QDir>
+#include <QFile>
+#include <QJsonObject>
+#include <QKeyEvent>
+#include <QMenu>
+#include <QMenuBar>
+#include <QStandardPaths>
+#include <QSurfaceFormat>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <memory>
+
+#include "animationview.h"
+#include "camera.h"
+#include "constants.h"
+#include "pinglymotionwindow.h"
+#include "usersettings.h"
+
+namespace
+{
+  // a mouse drag sent straight to the widget (the window is not shown, so QTest's mouse functions,
+  // which go through the platform window, cannot be used): press, ten moves with the button held,
+  // release; the cursor follows, as the view reads it
+  void drag(QWidget* widget, Qt::MouseButton button, const QPoint& from, const QPoint& to)
+  {
+    auto send = [widget](QEvent::Type type, const QPoint& at, Qt::MouseButton changed, Qt::MouseButtons held)
+    {
+      // the 3D view measures a camera drag with the cursor position on the screen
+      QCursor::setPos(widget->mapToGlobal(at));
+      QMouseEvent event(type, QPointF(at), QPointF(widget->mapToGlobal(at)), changed, held, Qt::NoModifier);
+      QApplication::sendEvent(widget, &event);
+    };
+    send(QEvent::MouseButtonPress, from, button, button);
+    for (int i = 1; i <= 10; i++) send(QEvent::MouseMove, from + (to - from) * i / 10, Qt::NoButton, button);
+    send(QEvent::MouseButtonRelease, to, button, Qt::NoButton);
+  }
+}
+
+class TestMainWindow : public QObject
+{
+  Q_OBJECT
+
+  private slots:
+    void initTestCase();
+    void init();
+    void cleanup();
+
+    void startsWithAnUntitledAnimation();
+    void menusHoldTheirActions();
+    void openedFileShowsOnlyItsNameInTheTitle();
+    void saveAndOpenAgainKeepsTheAnimation();
+    void refusesAPathOutsideTheWorkFolder();
+    void leftDragInEmptySpaceTurnsTheCamera();
+    void rightDragMovesTheCamera();
+    void wheelZoomsTheCamera();
+    void viewKeysTurnTheCamera();
+    void controlCameraMatchesTheView();
+
+  private:
+    QJsonObject run(const QJsonObject& request);
+    AnimationView* view() const;
+
+    QTemporaryDir m_work;
+    std::unique_ptr<PinglyMotionWindow> m_window;
+};
+
+void TestMainWindow::initTestCase()
+{
+  QStandardPaths::setTestModeEnabled(true);
+  QVERIFY(m_work.isValid());
+  // the example the tests open and save, in a work folder of the test's own
+  QVERIFY(QFile::copy(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/examples/jump.dingle"), m_work.filePath("jump.dingle")));
+  UserSettings::readSettings();
+}
+
+void TestMainWindow::init()
+{
+  m_window = std::make_unique<PinglyMotionWindow>();
+  // not shown: the offscreen platform of the tests has no OpenGL, and showing an OpenGL widget
+  // there crashes in Qt. The window's code, menus and the 3D view's mouse handling run all the same;
+  // the view is only given a size, as the layout would
+  m_window->resize(1280, 900);
+  QVERIFY(view());
+  view()->resize(800, 500);
+  view()->setCameraHabit(CameraHabit::PinglyMotion);
+}
+
+void TestMainWindow::cleanup()
+{
+  // a test that changed the animation leaves it unsaved: start the next one from a new window
+  run(QJsonObject{{"command", "new_animation"}, {"discard", true}});
+  m_window.reset();
+}
+
+QJsonObject TestMainWindow::run(const QJsonObject& request)
+{
+  return m_window->controlForTests(request, m_work.path());
+}
+
+AnimationView* TestMainWindow::view() const
+{
+  return m_window->findChild<AnimationView*>();
+}
+
+void TestMainWindow::startsWithAnUntitledAnimation()
+{
+  const QJsonObject state = run(QJsonObject{{"command", "state"}});
+  QVERIFY2(state.value("ok").toBool(), qPrintable(state.value("error").toString()));
+  QCOMPARE(state.value("file").toString(), QString());
+  QVERIFY(state.value("frames").toInt() > 0);
+  const QString title = m_window->windowTitle();
+  QVERIFY2(title.startsWith(QStringLiteral("PinglyMotion ") + Constants::buildLabel() + QStringLiteral(" [")), qPrintable(title));
+  QVERIFY2(!title.contains(QLatin1Char('/')) || title.indexOf(QLatin1Char('/')) > title.indexOf(QLatin1Char(']')), qPrintable(title));
+}
+
+void TestMainWindow::menusHoldTheirActions()
+{
+  const QStringList menus = {"menuFile", "menuEdit", "menuView", "menuHelp"};
+  for (const QString& name : menus)
+    QVERIFY2(m_window->findChild<QMenu*>(name), qPrintable(name));
+  QMenu* file = m_window->findChild<QMenu*>("menuFile");
+  const QStringList inFile = {"fileNewAction", "fileOpenAction", "fileSaveAction", "fileSaveAsAction",
+                              "fileExportForSecondLifeAction"};
+  for (const QString& name : inFile)
+  {
+    QAction* action = m_window->findChild<QAction*>(name);
+    QVERIFY2(action, qPrintable(name));
+    QVERIFY2(file->actions().contains(action), qPrintable(name));
+    QVERIFY2(!action->text().isEmpty(), qPrintable(name));
+  }
+  // with an animation open, New, Open and Save as can be used
+  for (const char* name : {"fileNewAction", "fileOpenAction", "fileSaveAsAction"})
+    QVERIFY2(m_window->findChild<QAction*>(name)->isEnabled(), name);
+}
+
+void TestMainWindow::openedFileShowsOnlyItsNameInTheTitle()
+{
+  const QJsonObject opened = run(QJsonObject{{"command", "open_file"}, {"path", "jump.dingle"}});
+  QVERIFY2(opened.value("ok").toBool(), qPrintable(opened.value("error").toString()));
+  const QJsonObject state = run(QJsonObject{{"command", "state"}});
+  QVERIFY(state.value("file").toString().endsWith(QStringLiteral("jump.dingle")));
+  QVERIFY(state.value("frames").toInt() > 1);
+  const QString title = m_window->windowTitle();
+  QVERIFY2(title.contains(QStringLiteral("[jump.dingle]")), qPrintable(title));
+  // the folder (on a real computer it holds the user name) is not in the title
+  QVERIFY2(!title.contains(QDir::toNativeSeparators(m_work.path())) && !title.contains(m_work.path()), qPrintable(title));
+}
+
+void TestMainWindow::saveAndOpenAgainKeepsTheAnimation()
+{
+  QVERIFY(run(QJsonObject{{"command", "open_file"}, {"path", "jump.dingle"}}).value("ok").toBool());
+  const QJsonObject before = run(QJsonObject{{"command", "state"}});
+  const QJsonObject saved = run(QJsonObject{{"command", "save_file"}, {"path", "copy.dingle"}});
+  QVERIFY2(saved.value("ok").toBool(), qPrintable(saved.value("error").toString()));
+  QVERIFY(QFile::exists(m_work.filePath("copy.dingle")));
+  QVERIFY(m_window->windowTitle().contains(QStringLiteral("[copy.dingle]")));
+
+  QVERIFY(run(QJsonObject{{"command", "new_animation"}}).value("ok").toBool());
+  QVERIFY(run(QJsonObject{{"command", "open_file"}, {"path", "copy.dingle"}}).value("ok").toBool());
+  const QJsonObject after = run(QJsonObject{{"command", "state"}});
+  QCOMPARE(after.value("frames").toInt(), before.value("frames").toInt());
+  QCOMPARE(after.value("fps").toInt(), before.value("fps").toInt());
+  QCOMPARE(after.value("loop_in").toInt(), before.value("loop_in").toInt());
+  QCOMPARE(after.value("loop_out").toInt(), before.value("loop_out").toInt());
+  QCOMPARE(after.value("unsaved_changes").toBool(), false);
+}
+
+void TestMainWindow::refusesAPathOutsideTheWorkFolder()
+{
+  const QJsonObject answer = run(QJsonObject{{"command", "open_file"}, {"path", "../outside.dingle"}});
+  QCOMPARE(answer.value("ok").toBool(), false);
+  QVERIFY(!answer.value("error").toString().isEmpty());
+  // nothing changed: still the untitled animation
+  QCOMPARE(run(QJsonObject{{"command", "state"}}).value("file").toString(), QString());
+}
+
+void TestMainWindow::leftDragInEmptySpaceTurnsTheCamera()
+{
+  AnimationView* v = view();
+  const float before = v->camera()->yRotation();
+  // a corner far from the figure: empty space, so the PinglyMotion habit turns the camera
+  drag(v, Qt::LeftButton, QPoint(20, 20), QPoint(100, 20));
+  QVERIFY2(qAbs(v->camera()->yRotation() - before) > 1.0f,
+           qPrintable(QStringLiteral("%1 -> %2").arg(before).arg(v->camera()->yRotation())));
+}
+
+void TestMainWindow::rightDragMovesTheCamera()
+{
+  AnimationView* v = view();
+  const QVector3D before = v->camera()->pivot();
+  const float turn = v->camera()->yRotation();
+  drag(v, Qt::RightButton, QPoint(40, 40), QPoint(100, 100));
+  QVERIFY2((v->camera()->pivot() - before).length() > 0.001f, "the right drag did not move the camera");
+  // moving does not turn
+  QCOMPARE(v->camera()->yRotation(), turn);
+}
+
+void TestMainWindow::wheelZoomsTheCamera()
+{
+  AnimationView* v = view();
+  const float before = v->camera()->distance();
+  const QPointF at(v->width() / 2.0, v->height() / 2.0);
+  QWheelEvent wheel(at, v->mapToGlobal(at), QPoint(), QPoint(0, 120), Qt::NoButton, Qt::NoModifier,
+                    Qt::NoScrollPhase, false);
+  QApplication::sendEvent(v, &wheel);
+  QVERIFY2(qAbs(v->camera()->distance() - before) > 0.001f,
+           qPrintable(QStringLiteral("%1 -> %2").arg(before).arg(v->camera()->distance())));
+}
+
+void TestMainWindow::viewKeysTurnTheCamera()
+{
+  AnimationView* v = view();
+  auto press = [v](int key, Qt::KeyboardModifiers keys)
+  {
+    QKeyEvent event(QEvent::KeyPress, key, keys);
+    QApplication::sendEvent(v, &event);
+  };
+  // number pad 3: the side view; number pad 0: back home
+  press(Qt::Key_3, Qt::KeypadModifier);
+  const float side = v->camera()->yRotation();
+  press(Qt::Key_0, Qt::KeypadModifier);
+  const float home = v->camera()->yRotation();
+  QVERIFY2(qAbs(side - home) > 45.0f, qPrintable(QStringLiteral("side %1, home %2").arg(side).arg(home)));
+  // the turn from a drag is undone by the home key
+  drag(v, Qt::LeftButton, QPoint(20, 20), QPoint(100, 20));
+  QVERIFY(qAbs(v->camera()->yRotation() - home) > 1.0f);
+  press(Qt::Key_0, Qt::KeypadModifier);
+  QCOMPARE(v->camera()->yRotation(), home);
+}
+
+void TestMainWindow::controlCameraMatchesTheView()
+{
+  // set_camera moves the camera of the real 3D view, and state reads it back
+  const QJsonObject set = run(QJsonObject{{"command", "set_camera"}, {"height", 20}, {"angle", 90}});
+  QVERIFY2(set.value("ok").toBool(), qPrintable(set.value("error").toString()));
+  const QJsonObject camera = run(QJsonObject{{"command", "state"}}).value("camera").toObject();
+  QCOMPARE(camera.value("height").toInt(), 20);
+  QCOMPARE(camera.value("angle").toInt(), 90);
+}
+
+int main(int argc, char** argv)
+{
+  // as main.cpp: the 3D view asks for an OpenGL 3.3 core context
+  QSurfaceFormat format;
+  format.setVersion(3, 3);
+  format.setProfile(QSurfaceFormat::CoreProfile);
+  format.setDepthBufferSize(24);
+  format.setStencilBufferSize(8);
+  QSurfaceFormat::setDefaultFormat(format);
+  // the window opens a file named on the command line (any argument not starting with "--"), and
+  // the test runner adds its own ("-o", the result file): the application only gets the program name,
+  // the test library gets everything
+  static int appArgc = 1;
+  QApplication app(appArgc, argv);
+  TestMainWindow test;
+  return QTest::qExec(&test, argc, argv);
+}
+
+#include "tst_mainwindow.moc"
