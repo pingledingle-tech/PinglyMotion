@@ -7,7 +7,7 @@ Filen er `pingle_ao.lsl` i denne mappen.
 ## Slik lager du den
 
 1. Lag en boks i Second Life. Gi den navnet `Pingle AO`.
-2. Legg animasjonene i boksens innhold (Contents). De må hete akkurat som posene: `Stand`, `Bundle`, `Kne`, `Kneel up`, `TT Bow`, `Doggie`, `Belly`, `Lay`, `Crawl`, og kryp-animasjonen `Crawl walk`.
+2. Legg animasjonene i boksens innhold (Contents). De må hete akkurat som posene: `Stand`, `Bundle`, `Kne`, `Kneel up`, `TT Bow`, `Doggie`, `Belly`, `Lay`, `Crawl`, kryp-animasjonen `Crawl walk` og nakkelaget `Neck`. Hver har en `.anim`-fil i denne mappen (last opp i Second Life med akkurat det navnet) og en `.dingle`-fil å åpne i PinglyMotion.
 3. Lag et nytt script i boksen, slett alt i det og lim inn hele `pingle_ao.lsl`. Trykk Lagre.
 4. Ta boksen på som HUD. Godta spørsmålet om tillatelse.
 5. Trykk på HUD-en for menyen. RLV må være på i viewer.
@@ -20,7 +20,17 @@ Har HUD-en knapper (egne prims), kan en knapp hete som en pose, eller `Hover`. D
 - `.dingle`-filene er de samme posene, til å åpne og endre i PinglyMotion.
 - Startverdien for hover i Kne er -0.3 cm (regnet ut av PinglyMotion med standardkroppen). Juster med **Hover** og **Save**.
 - `Crawl walk.anim` er krypingen, laget i PinglyMotion: på hender og knær, høyre hånd og venstre kne sammen, på stedet (Second Life flytter deg fremover). Last den opp med navnet `Crawl walk` og legg den i AO-en. Prioritet 4, går i loop.
-- De andre posene kommer når Kne er godkjent.
+- Alle posene er laget i PinglyMotion og målt der (gulvkontakt, kropp gjennom kropp, balanse): de ligger på gulvet med startverdi hover nær 0 (PinglyMotions `suggest_hover`, standardkroppen). Prioritet 4, går i loop, 0,3 sekunder myk start og slutt. Ingen er prøvd i Second Life. Posene er min tolkning av navnene, så si fra hva som er feil:
+  - `Stand`: står rolig med en liten pustebevegelse (2 sekunder).
+  - `Bundle`: sitter sammenkrøpet på gulvet med knærne opp og armene rundt dem.
+  - `Kneel up`: står på knærne med rett overkropp og hendene på lårene.
+  - `TT Bow`: sitter på hælene og bukker dypt med armene fram mot gulvet.
+  - `Doggie`: på alle fire med hodet opp og knærne litt fra hverandre.
+  - `Crawl`: på alle fire, rett rygg. Samme høyde som `Crawl walk`, så overgangen mellom dem er jevn.
+  - `Belly`: ligger på magen med hodet løftet og armene fram.
+  - `Lay`: ligger på ryggen med armene langs siden.
+- `Neck` er et lag (prioritet 5, bare nakke og hode, 3 sekunder): AO-en spiller det oppå `Doggie`, `Belly` og `Crawl` så hodet ser framover. Det stopper med alle andre poser og med Reset. Listen heter `NECK_POSES` øverst i scriptet. Det gamle `neck_0` kjenner jeg ikke, så dette er nytt.
+- Start-hover for hver pose står i `BASE` øverst i scriptet. De gamle håndmålte tallene hørte til andre animasjoner og gjelder ikke her. Juster med **Hover** og **Save**.
 
 ## Ground sit
 

@@ -2,7 +2,8 @@
 //
 // Wear it as a HUD. Touch it for the menu (or touch a button prim named like a pose, or "Hover").
 // The pose animations go in the AO's contents, named exactly like the poses: Stand, Bundle, Kne,
-// Kneel up, TT Bow, Doggie, Belly, Lay, Crawl. Reset gives back Second Life's own animations.
+// Kneel up, TT Bow, Doggie, Belly, Lay, Crawl (and Crawl walk, and the neck layer Neck). Reset gives
+// back Second Life's own animations.
 //
 // Hover (RLV @adjustheight, in centimetres) is the owner's own hand value, kept in the AO's linkset data:
 //   hover:base:<pose>       start value per pose (from PinglyMotion; the table BASE below when not set)
@@ -25,6 +26,8 @@
 // Crawl (suggestion for the details): a move key in a ground pose stands up (@unsit=force) and crawls with
 // the animation "Crawl walk" at the Crawl pose's hover; letting go sits down in the pose again
 // (@sitground=force) at the pose's hover. The Crawl pose itself also walks with "Crawl walk".
+// Neck layer (the old HUD's neck_0): the animation "Neck" (priority 5, only neck and head) plays on top of the poses
+// in NECK_POSES, so the head looks forward instead of hanging; it stops with any other pose and with Reset.
 // Hover menu: the buttons move the hover at once (the RLV "slider"); Save keeps it for this pose and
 // outfit; Save outfit keeps the difference for every pose of the outfit; Clear forgets this pose's value.
 //
@@ -34,9 +37,10 @@
 // Licensed under the GNU General Public License version 2 or later.
 
 list POSES = ["Stand", "Bundle", "Kne", "Kneel up", "TT Bow", "Doggie", "Belly", "Lay", "Crawl", "Reset"];
-// start hover per pose in cm, same order as POSES: the old HUD's hand values, found with measuring grids, except
-// Kne: PinglyMotion's suggest_hover for examples/ao/Kne.dingle (kneel, ground sit, default shape; a start value only)
-list BASE = [-1.9, 4.3, -0.3, -21.0, -9.5, -14.5, -7.5, -9.0, -11.0, 0.0];
+// start hover per pose in cm, same order as POSES: PinglyMotion's suggest_hover for each animation in this folder
+// (lowest contact point on the floor, default shape; a start value only, the owner sets the real one with Hover and
+// Save). Not the old HUD's hand values: those belonged to other, bought animations.
+list BASE = [0.0, -0.3, -0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 // the states a standing pose replaces, so nothing jumps when turning
 list STAND_STATES = ["Standing", "Turning Left", "Turning Right"];
 // suggestion (not decided by the owner): the poses that start as ground sit; Setup changes it per pose
@@ -46,6 +50,9 @@ list GROUND_POSES = ["Bundle", "Kne", "Kneel up", "TT Bow", "Doggie", "Belly", "
 string CRAWL_POSE = "Crawl";
 string CRAWL_WALK = "Crawl walk";
 list WALK_STATES = ["Walking", "Running"];
+// the neck layer: its animation and the poses it plays on top of (the head would hang in them without it)
+string NECK_ANIM = "Neck";
+list NECK_POSES = ["Doggie", "Belly", "Crawl"];
 float CRAWL_STOP_DELAY = 0.6;   // suggestion
 integer MOVE_KEYS = 0xF;        // CONTROL_FWD | CONTROL_BACK | CONTROL_LEFT | CONTROL_RIGHT
 // suggestion: no hover while sitting on an object; how often the AO looks whether that changed (seconds)
@@ -72,6 +79,7 @@ integer gCrawling = FALSE;  // TRUE while crawling out of a ground pose
 integer gWalkSet = FALSE;   // TRUE while WALK_STATES are overridden
 integer gStopPending = FALSE;  // TRUE between letting go of the move keys and sitting down again
 integer gHeld = FALSE;      // TRUE while a hover is held back because the avatar sits on an object
+integer gNeck = FALSE;      // TRUE while the neck layer plays
 string gMenu = "";          // the menu open now, for answers that are names: "outfit", "remove", "newoutfit"
 
 say(string text)
@@ -232,6 +240,23 @@ stopCrawl()
     sendHover(hoverFor(gPose));
 }
 
+// the neck layer plays on top of the poses in NECK_POSES and stops with every other pose
+neckLayer(string pose)
+{
+    integer want = llListFindList(NECK_POSES, [pose]) != -1 && llGetInventoryType(NECK_ANIM) == INVENTORY_ANIMATION
+        && (llGetPermissions() & PERMISSION_TRIGGER_ANIMATION) != 0;
+    if (want && !gNeck)
+    {
+        llStartAnimation(NECK_ANIM);
+        gNeck = TRUE;
+    }
+    else if (!want && gNeck)
+    {
+        llStopAnimation(NECK_ANIM);
+        gNeck = FALSE;
+    }
+}
+
 // the name of a worn attachment that looks like a restraint, or ""
 string wornRestraint()
 {
@@ -284,6 +309,7 @@ setPose(string pose)
             llOwnerSay("@sitground=force");
             say("You wear " + restraint + ". The AO only sits you down and leaves the animation and the hover to it.");
             gMode = mode;
+            neckLayer("");
             return;
         }
         if (hasAnimation(pose)) llSetAnimationOverride("Sitting on Ground", pose);
@@ -301,6 +327,7 @@ setPose(string pose)
         if (pose == CRAWL_POSE) crawlWalk(TRUE);
     }
     gMode = mode;
+    neckLayer(pose);
     sendHover(hoverFor(pose));
 }
 
