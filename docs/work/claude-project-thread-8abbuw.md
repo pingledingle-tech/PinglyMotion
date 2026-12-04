@@ -1,6 +1,6 @@
 Branch: claude/project-thread-8abbuw
 Status: done
-Pull request: pending
+Pull request: #696
 Files:
 - docs/packages/**
 - docs/work/**
