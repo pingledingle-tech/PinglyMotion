@@ -1,0 +1,37 @@
+# Wishes
+
+One list of every wish for PinglyMotion, so no wish is forgotten. A wish that already has a work package or a line in [PARKED.md](PARKED.md) is only linked here; its details live there and are not written twice.
+
+Rules (`CLAUDE.md`, "Wishes"): every new wish is written here at once, by the agent that hears it. Every job says in its final report which wishes it finished and which it did not. No wish lives only in a chat. Private wishes stay in the project owner's private notes and are written here only as "private wishes, kept outside the repository".
+
+Source: "owner" is the project owner; an AI is named by its role (for example "Pingle-Works AI", "Antigravity"), never by a person's name. Status uses the six words of the project: Done (merged), Running (open pull request), Next (approved, waits for a slot), Waiting (needs the owner's answer or "start"), Parked (set aside by the owner), Dropped (the owner said no).
+
+| Date | Source | Wish | What the user gains | Status | Where |
+|---|---|---|---|---|---|
+| 2026-12-04 | Pingle-Works AI | Script Lab log is not cut off in long runs | The whole log of a long test can be read | Next: owner, 4 Dec; not yet written into a package | [WP-15](WP-15-script-lab-web.md) (planned) |
+| 2026-12-04 | Pingle-Works AI | Script Lab loading delay (a script waits as when it is loaded in Second Life) | Tests catch scripts that break during the delay after rez or attach | Next: owner, 4 Dec; not yet written into a package | [WP-15](WP-15-script-lab-web.md) (planned) |
+| 2026-12-04 | Pingle-Works AI | L$ balance in Script Lab (money the avatar has) | Shops and payment scripts can be tested with a balance | Next: owner, 4 Dec; not yet written into a package | [WP-15](WP-15-script-lab-web.md) (planned) |
+| 2026-12-03 | Pingle-Works AI | Several RLV avatars, Linkset Data from start, scripts that sit still, `log_types` | Two locked users tested at once, smaller logs | Done: merged | [WP-14](WP-14-script-lab-four-wishes.md) |
+| 2026-12-02 | Pingle-Works AI | Touch position, download fallback, empty key value (wishes 1, 2, 7) | Correct touch tests; the checker downloads even when the API refuses | Done: merged | [WP-08](WP-08-script-test-cli.md) |
+| 2026-12-02 | Pingle-Works AI | Memory report per script, several avatars at one object, time jump (wishes 3, 4, 5) | Scripts near 64 KB warned; daily limits tested in seconds | Done: merged | [WP-08](WP-08-script-test-cli.md) tasks 8-10 |
+| 2026-12-02 | Pingle-Works AI | Replace a script in a running object (wish 6) | Test that a script survives another one vanishing for a moment | Waiting: unsure gain, proposed Parked, no owner decision | none yet |
+| 2026-12-04 | owner | Script Lab as its own web page | Anyone checks an LSL script in the browser without installing | Running: owner «1 kjør den» (4 Dec) | [WP-15](WP-15-script-lab-web.md) |
+| 2026-12-04 | owner | Whole program in the browser (open and save still unverified) | Try without installing | Running: A-1 and A-2 merged, rest open | [WP-05](WP-05-web-and-slua.md) |
+| 2026-12-04 | web AI | Animation previews on the homepage | People see what the program does before downloading | Waiting: needs owner's "start" | none yet |
+| 2026-12-04 | web AI | Public library page (the public clips with licence and credit) | Animators browse and download clips without the program | Waiting: needs owner's "start" | none yet |
+| 2026-12-04 | web AI | Share an animation by link (data inside the link, no server) | Show a draft to a friend without files | Waiting: needs owner's "start"; after the web program works | none yet |
+| 2026-12-04 | web AI | "Try in your browser" points to the real web program, not the mockup | An honest demo instead of a drawing | Waiting: after the web program works | none yet |
+| 2026-12-04 | owner | Text to motion (plan only) | Describe a motion in words and get a first draft | Waiting: plan being written, nothing built | none yet |
+| 2026-12-03 | owner | SLua level 2 / runtime | Newer Second Life scripts checked too | Waiting: not approved | [WP-05](WP-05-web-and-slua.md) |
+| 2026-12-03 | owner | Layered animations, foot lock, two-way Aurora link | Small motion on a dance; feet stay put; pose back from Aurora | Done: merged | [WP-11](WP-11-layered-animations.md), [WP-12](WP-12-foot-lock.md), [WP-13](WP-13-aurora-two-way.md) |
+| 2026-12-03 | owner | Two figures anchored together | Couple poses fit different body shapes | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
+| 2026-12-03 | owner | LSL templates for furniture and poseballs | An exported animation becomes a working sit object | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
+| 2026-12-03 | owner | Joints on and off | Work on one arm while the rest plays | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
+| 2026-12-03 | owner | BPM help for dances | Keys on the beat without counting frames | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
+| 2026-12-03 | owner | Posing Animesh | Animesh makers pose creatures in the editor | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
+| 2026-12-03 | owner | Bring body shape and outfit from Aurora | The figure looks like the user's avatar | Parked: no decision to start | [PARKED.md](PARKED.md) |
+| 2026-12-01 | owner | Copy, give and owner change in the sandbox (WP-09 parts 3, 4) | Vendor and gift scripts tested | Parked: owner, 1 Dec | [WP-09](WP-09-object-lifecycle.md) |
+| 2026-11-28 | owner | Other PARKED lines: easing icon, simpler body, more UI languages, code signing, homepage polish, RLV repository, Bento face, `llRegionSayTo` between prims, video to animation, shared pose library, connect another AI | See each line | Parked | [PARKED.md](PARKED.md) |
+| 2026-11-28 | owner | AI and animation tools (rest), teaching texts, viewer bridge | See the package | Waiting | [WP-02](WP-02-ai-scriptlab-tools.md), [WP-06](WP-06-community-and-ideas.md) |
+| ongoing | owner | Video to motion, Mesh2Motion, free bridge from Blender | Start animations without a mocap suit or paid tools | Parked: ideas only | [IDEAS.md](../IDEAS.md) |
+| - | owner | Private wishes, kept outside the repository | - | - | - |
