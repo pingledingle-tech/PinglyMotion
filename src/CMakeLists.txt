@@ -313,9 +313,9 @@ IF (PINGLYMOTION_WEB)
   ENDFOREACH ()
   # These settings come after the libraries on the link line (Emscripten keeps the last value of a
   # setting), so Qt's own loader settings do not replace them: a module the page makes with
-  # createPinglyScript(), and the two C functions it calls.
+  # createPinglyScript(), and the two C functions it calls. QtCore needs embind (its time zones and settings).
   TARGET_LINK_LIBRARIES (pinglyscript_web PRIVATE pinglyscript_webapi Qt6::Core
-                         -Os -sMODULARIZE=1 -sEXPORT_NAME=createPinglyScript -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=0
+                         -lembind -Os -sMODULARIZE=1 -sEXPORT_NAME=createPinglyScript -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=0
                          -sEXPORTED_FUNCTIONS=_main,_pinglyscript_call,_malloc,_free
                          -sEXPORTED_RUNTIME_METHODS=ccall,UTF8ToString,stringToUTF8,lengthBytesUTF8)
   SET_TARGET_PROPERTIES (pinglyscript_web PROPERTIES OUTPUT_NAME pinglyscript SUFFIX ".js")
