@@ -4,6 +4,7 @@ Pull request: #688
 Files:
 - src/webtrial/**
 - src/pinglymotionwindowfile.cpp
+- src/updateinstaller.cpp
 - src/CMakeLists.txt
 - CMakeLists.txt
 - .github/workflows/web.yml

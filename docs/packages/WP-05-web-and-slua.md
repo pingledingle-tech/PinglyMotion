@@ -7,6 +7,6 @@ Reason: The web part only: the project owner said on 4 Dec 2026 00:17 Oslo «ikk
 
 ## Tasks
 
-- [ ] Web 3D test 1: render one avatar and one animation in a standalone `QOpenGLWindow` behind `PINGLYMOTION_WEB` (the web 3D trial, `docs/DEV.md`)
+- [x] Web 3D test 1: render one avatar and one animation in a standalone `QOpenGLWindow` behind `PINGLYMOTION_WEB` (the web 3D trial, `docs/DEV.md`)
 - [ ] Web 3D test 2 (A-2): the whole window drawn in the browser, open and save working
 - [ ] Decide scope for Script Lab on web and SLua level-2 / runtime integration (SLua not approved)

@@ -81,7 +81,8 @@ jobs:
       - name: Build
         run: |
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
-          cmake --build build-web --target pinglymotion 2>&1 | tee build-web.log
+          # -k 0: keep going after an error, so one run shows every file that does not build for the web
+          cmake --build build-web --target pinglymotion -- -k 0 2>&1 | tee build-web.log
           ls -la build-web/src
 
       - name: Start in headless Chromium

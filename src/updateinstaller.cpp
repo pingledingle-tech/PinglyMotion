@@ -194,6 +194,9 @@ void UpdateInstaller::installPending()
 {
   if (!m_pending) return;
   m_pending = false;
+#ifdef Q_OS_WASM
+  // the web build has no update to install (the browser always loads the newest page) and no QProcess
+#else
   if (m_target.platform == "linux")
   {
     const UpdateVerify::Check check = UpdateInstall::replaceFile(m_download, *m_prepared.file, m_target.path);
@@ -228,4 +231,5 @@ void UpdateInstaller::installPending()
       qCWarning(lcUpdate, "Update not installed: the helper could not be started");
     }
   }
+#endif
 }
