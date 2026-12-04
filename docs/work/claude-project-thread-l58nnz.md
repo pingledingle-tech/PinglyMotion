@@ -1,6 +1,6 @@
 Branch: claude/project-thread-l58nnz
-Status: active
-Pull request: pending
+Status: done
+Pull request: #700
 Files:
 - src/animation.cpp
 - src/animation.h
