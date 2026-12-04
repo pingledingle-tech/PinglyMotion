@@ -1,6 +1,6 @@
 Branch: claude/text-to-motion-recipe-17963818277684
 Status: done
-Pull request: pending
+Pull request: #710
 Files:
 - src/motioncombine.*
 - src/motionsearch.*
