@@ -10,6 +10,8 @@ Files:
 - docs/SCRIPT_LAB_WEB.md
 - docs/packages/WP-15-script-lab-web.md
 - docs/STATUS.md
+- docs/packages/WISHES.md
+- tools/ci/auto_merge.py
 
 ## What
 
