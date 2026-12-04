@@ -1,6 +1,6 @@
 Branch: claude/kimodo-batch-1796398160
-Status: active
-Pull request: pending
+Status: done
+Pull request: #717
 Files:
 - tools/kimodo/kimodo_batch.py
 - tools/kimodo/README.md
