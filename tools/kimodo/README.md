@@ -12,6 +12,7 @@ State (20 November 2026): written and tested without a graphics card (`tests/tes
 |---|---|
 | `PinglyMotion-Kimodo.bat` | Double-click to start. Runs `kimodo_setup.ps1` with all arguments. |
 | `kimodo_setup.ps1` | Gets the `uv` installer (pinned, checked by SHA-256), makes a private Python 3.11, then starts `kimodo_helper.py`. |
+| `kimodo_batch.py` | Makes many motions in one run on a machine where Kimodo is installed (for example a rented Linux machine with a big NVIDIA card): loads the model once, reads a list of `sentence\|seconds` lines and writes one BVH per line, skipping files that already exist so a stopped run goes on. Tests: `tests/test_kimodo_batch.py`. |
 | `kimodo_helper.py` | The helper itself (Python standard library only): `check`, `login`, `install`, `make`, `menu`, `forget-token`, `where`. |
 
 Started with no arguments it walks through everything: check the computer, Meta's licence and your token, install, then asks "Motion:" and "Length in seconds:" again and again. From a command prompt: `PinglyMotion-Kimodo.bat make "wave with the right hand" 4s` (options: `--name`, `--seed`, `--constraints <file saved from Kimodo's own demo>`).
