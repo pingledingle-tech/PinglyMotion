@@ -21,7 +21,7 @@ Source: "owner" is the project owner; an AI is named by its role (for example "P
 | 2026-12-04 | web AI | Public library page (the public clips with licence and credit) | Animators browse and download clips without the program | Waiting: needs owner's "start" | none yet |
 | 2026-12-04 | web AI | Share an animation by link (data inside the link, no server) | Show a draft to a friend without files | Waiting: needs owner's "start"; after the web program works | none yet |
 | 2026-12-04 | web AI | "Try in your browser" points to the real web program, not the mockup | An honest demo instead of a drawing | Waiting: after the web program works | none yet |
-| 2026-12-04 | owner | Text to motion (plan only) | Describe a motion in words and get a first draft | Waiting: plan being written, nothing built | none yet |
+| 2026-12-04 | owner | Text to motion (sentence to a draft from the library) | Describe a motion in words and get a first draft | Done: merged (combine clips, search from a sentence, recipe tested on 20 sentences); Kimodo on a rented machine not approved | [WP-16](WP-16-text-to-motion.md) |
 | 2026-12-03 | owner | SLua level 2 / runtime | Newer Second Life scripts checked too | Waiting: not approved | [WP-05](WP-05-web-and-slua.md) |
 | 2026-12-03 | owner | Layered animations, foot lock, two-way Aurora link | Small motion on a dance; feet stay put; pose back from Aurora | Done: merged | [WP-11](WP-11-layered-animations.md), [WP-12](WP-12-foot-lock.md), [WP-13](WP-13-aurora-two-way.md) |
 | 2026-12-03 | owner | Two figures anchored together | Couple poses fit different body shapes | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
