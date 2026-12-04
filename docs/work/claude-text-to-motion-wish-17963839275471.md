@@ -1,6 +1,6 @@
 Branch: claude/text-to-motion-wish-17963839275471
 Status: done
-Pull request: pending
+Pull request: #714
 Files:
 - docs/packages/WISHES.md
 - docs/work/claude-text-to-motion-wish-17963839275471.md
