@@ -1,0 +1,15 @@
+{
+  "note": "An object starts with ready Linkset Data: the script reads it in state_entry, and no linkset_data event comes.",
+  "seconds": 2,
+  "objects": [
+    {"name": "Updater box", "file": "wp14_owner_check.lsl",
+     "linkset_data": {"Primary Owner": "aaaa-1111", "approved": "[\"box-1\",\"box-2\"]"}}
+  ],
+  "expect": [
+    {"said": "primary aaaa-1111", "exact": true},
+    {"said": "boxes [\"box-1\",\"box-2\"]", "exact": true},
+    {"not_said": "event"},
+    {"linkset_data": {"Primary Owner": "aaaa-1111"}, "object": "Updater box"},
+    {"no_errors": true}
+  ]
+}

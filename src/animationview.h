@@ -32,7 +32,7 @@
 #ifndef ANIMATIONVIEW_H
 #define ANIMATIONVIEW_H
 
-#include <QOpenGLWidget>
+#include "glsurfacewidget.h"
 #include <QMatrix4x4>
 #include <QPointer>
 #include <QVector3D>
@@ -71,7 +71,7 @@ class Scene;
 class QLabel;
 class PropEditCard;
 
-class AnimationView : public QOpenGLWidget
+class AnimationView : public GlSurfaceWidget
 {
   Q_OBJECT
 

@@ -1,0 +1,14 @@
+{
+  "note": "Only owner_say lines are printed; the expectations still read the whole log.",
+  "seconds": 2,
+  "log_types": ["owner_say"],
+  "objects": [
+    {"name": "Updater box", "file": "wp14_owner_check.lsl",
+     "linkset_data": {"Primary Owner": "aaaa-1111", "approved": "none"}}
+  ],
+  "expect": [
+    {"said": "primary aaaa-1111"},
+    {"log": {"type": "state", "name": "default"}},
+    {"no_errors": true}
+  ]
+}

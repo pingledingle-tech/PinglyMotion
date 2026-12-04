@@ -81,6 +81,9 @@ struct ObjectSpec
   // WP-10 B2: the prims that are meshes (link 1 to prims) and how many faces (materials, 1 to 8) each has
   struct Mesh { int link = 1; int faces = 1; };
   std::vector<Mesh> meshes;
+  // Linkset Data the object has from the start (name, value, in the order given): written before any script runs, so no
+  // linkset_data event is raised, as for an object that already held the data when it was rezzed in Second Life
+  QList<QPair<QString, QString>> linksetData;
 };
 
 // step 9b-7: an avatar the sensors can find, standing where the input says (the owner is always there, at the
@@ -101,6 +104,11 @@ struct AvatarSpec
   bool online = true;
   double login = -1.0;
   double logout = -1.0;
+  // Several avatars with RLV: true when this avatar wears its own RLV viewer (its own restrictions, its own #RLV state). The
+  // objects it owns send their "@" lines to it; its chat, touches, sitting and wearing are checked against its restrictions.
+  // rlvMode "" is the owner's dialect, else "rlv" or "rlva". Without this an avatar of the list has no viewer.
+  bool rlv = false;
+  QString rlvMode;
   static constexpr double MAX_PRESENCE_TIME = 3600.0;
   // online at simulated time t
   bool onlineAt(double t) const;
@@ -115,6 +123,7 @@ struct ScriptEntry
   QString name = "Script";        // llGetScriptName; each script of an object has its own name
   int link = 1;                   // the prim it is in: 1 (the root) to the object's prims
   std::shared_ptr<const Script> script;
+  bool running = true;            // false: the script sits in the object without running (llSetScriptState FALSE), until another script sets it running
 };
 
 // WP-09 parts 1 and 2: what an object item in an inventory holds (the inventory entry of a test file with "scripts").
@@ -340,6 +349,11 @@ class Sandbox
     // WP-09 part 2: the owner's inventory: the objects the owner took (each item holds its object with its state)
     const Inventory& ownerInventory() const { return m_ownerInventory; }
     RlvState& rlv() { return m_rlv; }
+    // Several avatars with RLV: the RLV state that avatar's viewer holds (the owner: rlv()); null when it wears none
+    RlvState* rlvFor(const QString& avatarKey) const;
+    // the avatars of the list that wear their own viewer, as the answer shows them: [{name, key, mode, lines, state}]
+    QJsonArray avatarRlvJson() const;
+    bool hasAvatarViewers() const { return !m_viewers.empty(); }
 
   private:
     friend class ObjectWorld;
@@ -409,6 +423,7 @@ class Sandbox
       // several-objects job: the start parameter llRemoteLoadScriptPin gave (until the script resets)
       bool ownStartParameter = false;
       int startParameter = 0;
+      bool startRunning = true;   // false: starts as a script that is not running (ScriptEntry::running)
     };
     // several-objects job: a script llRemoteLoadScriptPin puts into another object. It is added after the scripts have run
     // (runQueues), because adding a script moves the others in m_slots.
@@ -534,15 +549,26 @@ class Sandbox
     void relayHears(int from, double time, const QString& kind, const QString& text, bool targeted);
     // job 23: lines of the relay (or of the viewer, as the owner) to the controller objects
     void relaySend(double time, const QVector<RlvRelay::Message>& messages);
-    // true when the object is worn by the avatar who wears the RLV viewer (the owner)
-    bool wornByOwner(const Object& o) const;
-    // why the owner's RLV restrictions stop the owner touching the object, or empty (any other avatar: empty)
+    // the RLV state of the avatar wearing the object, or null (not worn, or worn by an avatar without a viewer)
+    RlvState* wearerRlv(const Object& o) const;
+    // why the RLV restrictions of the toucher stop it touching the object, or empty (an avatar without a viewer: empty)
     QString rlvBlocksTouch(const QString& toucher, int target) const;
+    // where an avatar stands: the owner at AVATAR_POSITION, a listed avatar at its position
+    void avatarPlace(const QString& key, float out[3]) const;
     // job 23: the relay_release and relay_ping inputs
     void relayInput(const SandboxInput& input, double time);
     static double distance(const float a[3], const float b[3]);
 
     RlvState& m_rlv;
+    // Several avatars with RLV: one viewer (own RlvState) for each avatar of the list that asked for one. The state is
+    // declared last, so it goes first when the viewer is removed (it points at the avatar view).
+    struct Viewer
+    {
+      QString key;
+      std::unique_ptr<SandboxAvatar> view;
+      std::unique_ptr<RlvState> rlv;
+    };
+    std::vector<Viewer> m_viewers;
     // WP-07: what the owner's avatar sits on and wears, for the RLV questions (@getsitid, @getattach); given to
     // m_rlv only while scripts run (start, runUntil), so an rlv_command between runs keeps the fixed answers
     std::unique_ptr<SandboxAvatar> m_avatarView;
