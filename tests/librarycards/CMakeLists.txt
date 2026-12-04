@@ -13,3 +13,8 @@ TARGET_LINK_LIBRARIES (pinglymotion_librarycards_tests pinglymotion_shared pingl
 # run from bin/ so ./data is found, like the program itself
 ADD_TEST (NAME librarycards WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/bin COMMAND pinglymotion_librarycards_tests)
 SET_TESTS_PROPERTIES (librarycards PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+# the user's own clips as a private library (library_cards --own)
+ADD_TEST (NAME librarycards_own WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/bin
+          COMMAND ${CMAKE_COMMAND} -DTOOL=$<TARGET_FILE:pinglymotion_library_cards> -DLIBRARY=${CMAKE_SOURCE_DIR}/library
+                  -DWORK=${CMAKE_BINARY_DIR}/librarycards_own -P ${CMAKE_CURRENT_SOURCE_DIR}/own_library.cmake)
+SET_TESTS_PROPERTIES (librarycards_own PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
