@@ -27,11 +27,12 @@ void RlvWorld::ownerSay(double time, const QString& text)
   }
 
   const QString line = clip(text);
-  if (!rlvOwned())
+  RlvState* target = rlvTarget();
+  if (!target)
   {
     // llOwnerSay goes to the object's own owner; the RLV viewer here never sees the line
     log(time, QJsonObject{{"type", "rlv_command"}, {"object", objectKey()}, {"text", line},
-                          {"error", "The object belongs to another avatar: llOwnerSay goes to its owner, so this avatar's RLV viewer never gets the line."}});
+                          {"error", "The object belongs to another avatar who wears no RLV viewer here: llOwnerSay goes to its owner, so no viewer gets the line (give that avatar \"rlv\": true in \"avatars\" to let it wear one)."}});
     return;
   }
   if (m_lines >= MAX_RLV_LINES)
@@ -45,10 +46,10 @@ void RlvWorld::ownerSay(double time, const QString& text)
 
   // Firestorm's RLVa takes RLV lines from every object the owner owns that says them with llOwnerSay, worn or rezzed
   // (the viewer's chat code; RlvHandler::onGC forgets a rezzed one when it is gone). Objects of other owners never
-  // reach the viewer (rlvOwned above): they need the relay the avatar wears. A rezzed sender is marked "worn": false
+  // reach this viewer (no target above): they need the relay the avatar wears. A rezzed sender is marked "worn": false
   // and pinglyscript warns (rlv-rezzed); the project owner chose this on 4 December 2026.
   const bool worn = rlvWorn();
-  const RlvState::ApplyResult result = m_rlv.apply(objectKey(), line, true);
+  const RlvState::ApplyResult result = target->apply(objectKey(), line, true);
   QJsonObject entry{{"type", "rlv_command"}, {"object", objectKey()}, {"text", line}};
   if (!result.ok())
   {
@@ -82,7 +83,7 @@ void RlvWorld::ownerSay(double time, const QString& text)
   }
   entry["results"] = results;
   entry["replies"] = replies;
-  entry["restrictions"] = int(m_rlv.restrictions().size());
+  entry["restrictions"] = int(target->restrictions().size());
   if (!worn) entry["worn"] = false;
   log(time, entry);
 

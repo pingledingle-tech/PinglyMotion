@@ -200,7 +200,8 @@ class ObjectWorld : public RlvWorld
     int attachPoint() const override { return spec().attached; }
     // worn or rezzed (for the rlv-rezzed warning): a world of one object counts it as worn (a collar, a HUD or a
     // folder tested on its own); in a world of several objects an object without "attached" is rezzed.
-    bool rlvOwned() const override { return ownerKey() == QLatin1String(Sandbox::OWNER_KEY); }
+    // Several avatars with RLV: the owner's restrictions, or the viewer of the avatar that owns the object (null: none)
+    RlvState* rlvTarget() override { return m_sandbox.rlvFor(ownerKey()); }
     bool rlvWorn() const override { return spec().attached > 0 || m_sandbox.m_objects.size() < 2; }
     QString nameOf(const QString& key) const override { return m_sandbox.nameOf(key, m_slot); }
     QString ownerOf(const QString& key) const override { return m_sandbox.ownerOf(key); }
@@ -327,14 +328,15 @@ class ObjectWorld : public RlvWorld
 class SandboxAvatar : public RlvState::Avatar
 {
   public:
-    explicit SandboxAvatar(const Sandbox& sandbox) : m_sandbox(sandbox) {}
+    // key: the avatar that wears the viewer (the owner by default)
+    explicit SandboxAvatar(const Sandbox& sandbox, const QString& key = QString(Sandbox::OWNER_KEY)) : m_sandbox(sandbox), m_key(key) {}
     QString sitId() const override
     {
       for (const Sandbox::Object& o : m_sandbox.m_objects)
       {
         if (o.gone()) continue;
         for (const Sandbox::Sitter& sitter : o.sitters)
-          if (sitter.key == QLatin1String(Sandbox::OWNER_KEY))
+          if (sitter.key == m_key)
             // the prim sat on: the root has the object's key, a child prim the key llGetLinkKey gives it
             return sitter.link <= 1 ? o.spec.key : Inventory::derivedKey(o.spec.key, "link/" + QString::number(sitter.link));
       }
@@ -346,13 +348,14 @@ class SandboxAvatar : public RlvState::Avatar
       for (const Sandbox::Object& o : m_sandbox.m_objects)
       {
         const QString owner = o.spec.ownerKey.isEmpty() ? QString(Sandbox::OWNER_KEY) : o.spec.ownerKey;
-        if (!o.gone() && owner == QLatin1String(Sandbox::OWNER_KEY) && o.spec.attached > 0) points.insert(o.spec.attached);
+        if (!o.gone() && owner == m_key && o.spec.attached > 0) points.insert(o.spec.attached);
       }
       return points;
     }
 
   private:
     const Sandbox& m_sandbox;
+    QString m_key;
 };
 
 namespace
@@ -454,6 +457,7 @@ int Sandbox::createObject(const ObjectSpec& s, const std::vector<ScriptEntry>& s
     p.mesh = true;
     p.faceCount = mesh.faces;
   }
+  for (const QPair<QString, QString>& pair : s.linksetData) o.data.write(pair.first, pair.second);
   o.ownPrims = s.prims;
   o.firstSlot = int(m_slots.size());
   o.slotCount = int(scripts.size());
@@ -466,6 +470,7 @@ int Sandbox::createObject(const ObjectSpec& s, const std::vector<ScriptEntry>& s
     slot.name = entry.name;
     slot.link = entry.link;
     slot.script = entry.script;
+    slot.startRunning = entry.running;
     m_slots.push_back(std::move(slot));
     Slot& added = m_slots.back();
     const int index = int(m_slots.size()) - 1;
@@ -762,7 +767,12 @@ void Sandbox::start()
   const AvatarScope scope(m_rlv, m_avatarView.get());
   // every script enters its default state first; then the events run, in run order (list order unless setRunOrder changed it)
   const std::vector<int> order = orderedSlots();
-  for (int i : order) m_slots[size_t(i)].interp->start(false);
+  for (int i : order)
+  {
+    Slot& slot = m_slots[size_t(i)];
+    if (slot.startRunning) slot.interp->start(false);
+    else slot.interp->startLoaded(false);   // sits in the object without running, as after llSetScriptState(name, FALSE)
+  }
   if (m_settleStartup)
   {
     // F7: every state_entry runs first with the chat held, then the chat said in them is delivered in the order said
@@ -1233,11 +1243,12 @@ void Sandbox::deliver(const SandboxInput& input)
         m_log.log(t, entry);
         return;
       }
-      if (key == QLatin1String(OWNER_KEY))
+      if (RlvState* viewer = rlvFor(key))
       {
-        float p[3];
+        float p[3], at[3];
         where(target, p);
-        const RlvGate::Verdict v = RlvGate::sit(m_rlv, distance(p, AVATAR_POSITION));
+        avatarPlace(key, at);
+        const RlvGate::Verdict v = RlvGate::sit(*viewer, distance(p, at));
         if (!v.allowed)
         {
           entry["blocked"] = v.reason;
@@ -1272,9 +1283,9 @@ void Sandbox::deliver(const SandboxInput& input)
         return;
       }
       if (input.name.isEmpty()) entry["name"] = o.sitters[found].name;   // the avatar's name from when it sat down
-      if (key == QLatin1String(OWNER_KEY))
+      if (RlvState* viewer = rlvFor(key))
       {
-        const RlvGate::Verdict v = RlvGate::stand(m_rlv);
+        const RlvGate::Verdict v = RlvGate::stand(*viewer);
         if (!v.allowed)
         {
           entry["blocked"] = v.reason;
@@ -1546,9 +1557,9 @@ void Sandbox::deliver(const SandboxInput& input)
       point = qBound(1, point, MAX_ATTACH_POINT);
       entry["point"] = point;
       const bool already = o.spec.attached > 0;
-      if (!already && (o.spec.ownerKey.isEmpty() || o.spec.ownerKey == QLatin1String(OWNER_KEY)))
+      if (RlvState* viewer = !already ? rlvFor(o.spec.ownerKey) : nullptr)
       {
-        const RlvGate::Verdict v = RlvGate::attach(m_rlv, point);
+        const RlvGate::Verdict v = RlvGate::attach(*viewer, point);
         if (!v.allowed)
         {
           entry["blocked"] = v.reason;
@@ -1572,9 +1583,9 @@ void Sandbox::deliver(const SandboxInput& input)
         m_log.log(t, entry);
         return;
       }
-      if (wornByOwner(o))
+      if (RlvState* viewer = wearerRlv(o))
       {
-        const RlvGate::Verdict v = RlvGate::detach(m_rlv, o.spec.key, o.spec.attached);
+        const RlvGate::Verdict v = RlvGate::detach(*viewer, o.spec.key, o.spec.attached);
         if (!v.allowed)
         {
           entry["blocked"] = v.reason;
@@ -1627,9 +1638,9 @@ void Sandbox::deliver(const SandboxInput& input)
   QString kind = input.kind;
   QString sent = text;   // what the others hear: "..." or a shortened emote under @sendchat
   QVector<int> channels{input.channel};
-  if (key == QLatin1String(OWNER_KEY))
+  if (RlvState* viewer = rlvFor(key))
   {
-    const RlvGate::ChatVerdict v = RlvGate::chat(m_rlv, input.channel, input.kind, text);
+    const RlvGate::ChatVerdict v = RlvGate::chat(*viewer, input.channel, input.kind, text);
     if (!v.allowed)
     {
       entry["blocked"] = v.reason;
@@ -1669,24 +1680,21 @@ void Sandbox::deliver(const SandboxInput& input)
     for (size_t i : hearers) m_slots[i].interp->receive(channel, name, key, sent);
 }
 
-bool Sandbox::wornByOwner(const Object& o) const
-{
-  return o.spec.attached > 0 && (o.spec.ownerKey.isEmpty() || o.spec.ownerKey == QLatin1String(OWNER_KEY));
-}
-
 QString Sandbox::rlvBlocksTouch(const QString& toucher, int target) const
 {
-  if (toucher != QLatin1String(OWNER_KEY)) return QString();
+  RlvState* viewer = rlvFor(toucher);
+  if (!viewer) return QString();
   const Object& o = m_objects[size_t(target)];
   RlvGate::TouchTarget tt;
   tt.key = o.spec.key;
   tt.attachPoint = o.spec.attached;
   tt.wearer = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
-  tt.wornBySelf = wornByOwner(o);
-  float p[3];
+  tt.wornBySelf = o.spec.attached > 0 && tt.wearer == toucher;
+  float p[3], at[3];
   where(target, p);
-  tt.distance = tt.wornBySelf ? 0.0 : distance(p, AVATAR_POSITION);
-  const RlvGate::Verdict v = RlvGate::touch(m_rlv, tt);
+  avatarPlace(toucher, at);
+  tt.distance = tt.wornBySelf ? 0.0 : distance(p, at);
+  const RlvGate::Verdict v = RlvGate::touch(*viewer, tt);
   return v.allowed ? QString() : v.reason;
 }
 
@@ -2103,8 +2111,63 @@ QString Sandbox::addAvatar(const AvatarSpec& avatar)
   for (const Object& o : m_objects)
     if (o.spec.key == a.key) return "An avatar has the key of an object: " + a.key + ".";
   if (a.key == NULL_KEY) return "An avatar cannot have NULL_KEY.";
+  if (a.key == OWNER_KEY && a.rlv) return "The owner wears the viewer already (the \"rlv\" state of the run); give \"rlv\" to other avatars.";
+  if (a.rlv)
+  {
+    Rlv::Mode mode = m_rlv.mode();
+    if (!a.rlvMode.isEmpty() && !Rlv::parseMode(a.rlvMode, mode)) return "The RLV mode of an avatar is \"rlv\" or \"rlva\".";
+    Viewer viewer;
+    viewer.key = a.key;
+    viewer.view.reset(new SandboxAvatar(*this, a.key));
+    viewer.rlv.reset(new RlvState);
+    viewer.rlv->setMode(mode);
+    viewer.rlv->setAvatar(viewer.view.get());   // the viewer belongs to this sandbox alone, so the view stays set
+    m_viewers.push_back(std::move(viewer));
+  }
   m_avatars.push_back(a);
   return QString();
+}
+
+RlvState* Sandbox::rlvFor(const QString& avatarKey) const
+{
+  if (avatarKey.isEmpty() || avatarKey == QLatin1String(OWNER_KEY)) return &m_rlv;
+  for (const Viewer& v : m_viewers)
+    if (v.key == avatarKey) return v.rlv.get();
+  return nullptr;
+}
+
+void Sandbox::avatarPlace(const QString& key, float out[3]) const
+{
+  for (int k = 0; k < 3; ++k) out[k] = AVATAR_POSITION[k];
+  for (const AvatarSpec& a : m_avatars)
+    if (a.key == key)
+      for (int k = 0; k < 3; ++k) out[k] = a.position[k];
+}
+
+RlvState* Sandbox::wearerRlv(const Object& o) const
+{
+  return o.spec.attached > 0 ? rlvFor(o.spec.ownerKey) : nullptr;
+}
+
+QJsonArray Sandbox::avatarRlvJson() const
+{
+  QJsonArray list;
+  for (const Viewer& v : m_viewers)
+  {
+    QString name;
+    for (const AvatarSpec& a : m_avatars)
+      if (a.key == v.key) name = a.name;
+    int lines = 0, refused = 0;
+    for (const Slot& slot : m_slots)
+      if (slot.world->rlvTarget() == v.rlv.get())
+      {
+        lines += slot.world->rlvLines();
+        refused += slot.world->refusedLines();
+      }
+    list.append(QJsonObject{{"name", name}, {"key", v.key}, {"mode", Rlv::modeName(v.rlv->mode())}, {"lines", lines}, {"refused", refused},
+                            {"state", RlvWorld::stateJson(*v.rlv)}});
+  }
+  return list;
 }
 
 bool Sandbox::avatarVelocity(const QString& key, float out[3]) const
@@ -2624,7 +2687,10 @@ QJsonArray Sandbox::objectsJson() const
     if (o.dead) entry["deleted"] = true;
     else if (o.taken) entry["taken"] = true;   // WP-09: in an inventory   // gap list 2, step 2: llDie
     else if (!o.tagScripts && !first.interp->stopped() && !first.interp->running()) entry["running"] = false;   // llSetScriptState
-    entry["restrictions"] = QJsonArray::fromStringList(m_rlv.objects().value(o.spec.key));
+    {
+      const RlvState* holder = rlvFor(o.spec.ownerKey);
+      entry["restrictions"] = QJsonArray::fromStringList(holder ? holder->objects().value(o.spec.key) : QStringList());
+    }
     if (!o.sitters.empty())
     {
       QJsonArray sitters;   // step 9b-5
@@ -2881,7 +2947,8 @@ bool Sandbox::applyRezzes()
     {
       Slot& slot = m_slots[size_t(o.firstSlot + i)];
       slot.interp->syncTo(r.time);
-      if (c.stateEntry) slot.interp->start(false);   // made now: state_entry, then on_rez
+      if (!slot.startRunning) slot.interp->startLoaded(false);   // a script that does not run: nothing happens until it is set running
+      else if (c.stateEntry) slot.interp->start(false);   // made now: state_entry, then on_rez
       else slot.interp->startRezzed();               // ran before it was taken: on_rez only
     }
     // the rezzer hears object_rez once the object is there (Second Life raises it after the object is made)

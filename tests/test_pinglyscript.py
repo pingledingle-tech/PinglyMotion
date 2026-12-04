@@ -113,7 +113,7 @@ expect("run with failing expectations", ["run", "hud.lsl", "--test", "hud_fail.j
     "hud_fail.json: error expect-failed: expect 3 {\"state\":\"free\"}: the state is \"default\", not \"free\".",
     "hud_fail.json: error expect-failed: expect 4 {\"said\":\"Goodbye\"}: no chat line containing \"Goodbye\".",
     "hud_fail.json: error test-file: expect 5 {\"colour\":\"red\"}: unknown key \"colour\". Keys: said, not_said, exact, log, no_log, "
-    "state, stopped, timer, listens, restriction, no_restriction, linkset_data, object, dialog_buttons, no_errors, max_memory, no_memory_warning, note.",
+    "state, stopped, timer, listens, restriction, no_restriction, avatar, linkset_data, object, dialog_buttons, no_errors, max_memory, no_memory_warning, note.",
     "RESULT run: FAIL (2 of 5 expectations met, 3 errors) [simulated]",
 ])
 # the memory report: the most memory a script used at any time (estimated code plus values), a warning near the limit
@@ -156,6 +156,66 @@ expect("run: rez, take and rez again (WP-09)", ["run", "--test", "rez.json"], 0,
     "EXPECT ok expect 10 {\"no_errors\":true}",
     "RESULT run: PASS (10 of 10 expectations met, 0 errors) [simulated]",
 ])
+# WP-14: two avatars with their own RLV viewers, a script that sits without running, Linkset Data from the start, log_types
+expect("run: two avatars with their own RLV viewers (WP-14)", ["run", "--test", "wp14_two_viewers.json"], 0, [
+    "EXPECT ok expect 1 {\"restriction\":\"sendchat\"}",
+    "EXPECT ok expect 2 {\"no_restriction\":\"touchall\"}",
+    "EXPECT ok expect 3 {\"avatar\":\"Bob\",\"restriction\":\"touchall\"}",
+    "EXPECT ok expect 4 {\"avatar\":\"bob-key\",\"no_restriction\":\"sendchat\"}",
+    "EXPECT ok expect 5 {\"said\":\"heard Bob: from Bob\"}",
+    "EXPECT ok expect 6 {\"not_said\":\"from the owner\"}",
+    "EXPECT ok expect 7 {\"log\":{\"blocked\":\"touchall\",\"input\":\"touch\",\"type\":\"input\"}}",
+    "EXPECT ok expect 8 {\"said\":\"touched by\"}",
+    "EXPECT ok expect 9 {\"no_errors\":true}",
+    "RESULT run: PASS (9 of 9 expectations met, 0 errors) [simulated]",
+])
+expect("run: a script that sits without running (WP-14)", ["run", "--test", "wp14_dormant.json"], 0, [
+    "EXPECT ok expect 1 {\"log\":{\"object\":\"Box\",\"text\":\"updater running\",\"type\":\"owner_say\"}}",
+    "EXPECT ok expect 2 {\"no_log\":{\"object\":\"Quiet box\",\"type\":\"owner_say\"}}",
+    "EXPECT ok expect 3 {\"no_errors\":true}",
+    "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
+])
+expect("run: Linkset Data from the start (WP-14)", ["run", "--test", "wp14_linkset_start.json"], 0, [
+    "EXPECT ok expect 1 {\"exact\":true,\"said\":\"primary aaaa-1111\"}",
+    "EXPECT ok expect 2 {\"exact\":true,\"said\":\"boxes [\\\"box-1\\\",\\\"box-2\\\"]\"}",
+    "EXPECT ok expect 3 {\"not_said\":\"event\"}",
+    "EXPECT ok expect 4 {\"linkset_data\":{\"Primary Owner\":\"aaaa-1111\"},\"object\":\"Updater box\"}",
+    "EXPECT ok expect 5 {\"no_errors\":true}",
+    "RESULT run: PASS (5 of 5 expectations met, 0 errors) [simulated]",
+])
+code, out = run("run", "--test", "wp14_log_types.json")
+logs = [l for l in out.splitlines() if l.startswith("LOG ")]
+if code != 0 or len(logs) != 3 or not logs[2].startswith("LOG (2 entries of other types left out by log_types)") or any("type" in l and "owner_say" not in l for l in logs[:2]):
+    problems.append("run with log_types: wanted exit 0, two owner_say lines and the left-out line (exit %d):\n%s" % (code, "\n".join(logs)))
+code, out = run("run", "--json", "--test", "wp14_log_types.json")
+answer = json.loads(out).get("answer", {})
+if [e.get("type") for e in answer.get("log", [])] != ["owner_say", "owner_say"] or answer.get("log_left_out") != 2:
+    problems.append("run --json with log_types: wanted only owner_say entries and log_left_out 2:\n%s" % out[:1500])
+SMALL = '"objects":[{"name":"A","source":"default{state_entry(){}}"}]'
+expect("run: avatar rlv must be true, rlv or rlva", ["run", "--test", "-"], 1, [
+    '<stdin>: error run: Avatar 1: "rlv" must be true (the avatar wears its own RLV viewer), "rlv" or "rlva" (the viewer\'s dialect), or false.',
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+], stdin='{%s,"avatars":[{"name":"B","rlv":"yes"}]}' % SMALL)
+expect("run: expect avatar needs a viewer", ["run", "--test", "-"], 1, [
+    '<stdin>: error test-file: expect 1 {"avatar":"Nobody","restriction":"sendchat"}: no avatar "Nobody" wears an RLV viewer in this run (give it "rlv": true in "avatars").',
+    "RESULT run: FAIL (0 of 1 expectations met, 1 error) [simulated]",
+], stdin='{%s,"expect":[{"restriction":"sendchat","avatar":"Nobody"}]}' % SMALL)
+expect("run: expect avatar alone checks nothing", ["run", "--test", "-"], 1, [
+    '<stdin>: error test-file: expect 1 {"avatar":"Bob"}: "avatar" goes with "restriction" or "no_restriction": whose RLV viewer to look at.',
+    "RESULT run: FAIL (0 of 1 expectations met, 1 error) [simulated]",
+], stdin='{%s,"expect":[{"avatar":"Bob"}]}' % SMALL)
+expect("run: running must be true or false", ["run", "--test", "-"], 1, [
+    '<stdin>: error run: Object 1: script 1: "running" must be true or false.',
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+], stdin='{"objects":[{"name":"A","scripts":[{"name":"s","source":"default{state_entry(){}}","running":"no"}]}]}')
+expect("run: linkset_data values are text", ["run", "--test", "-"], 1, [
+    '<stdin>: error run: Object 1: "linkset_data": the value of "k" must be text.',
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+], stdin='{"objects":[{"name":"A","source":"default{state_entry(){}}","linkset_data":{"k":1}}]}')
+expect("run: log_types must be a list", ["run", "--test", "-"], 1, [
+    '<stdin>: error test-file: "log_types" must be a list of 1 to 64 log entry types, such as ["owner_say", "dialog", "error"].',
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+], stdin='{%s,"log_types":"owner_say"}' % SMALL)
 expect("run the Kokua folder fixture", ["run", "--test", "kokua_folders.json"], 0, [
     "EXPECT ok expect 1 {\"exact\":true,\"said\":\"1 getinv -> [PinglyTest]\"}",
     "EXPECT ok expect 2 {\"exact\":true,\"said\":\"2 getinv:PinglyTest -> [Sub]\"}",

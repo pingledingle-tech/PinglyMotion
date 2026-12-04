@@ -51,6 +51,11 @@ struct Value
 
 // LSL's conversions, as the Second Life servers (Mono) do them
 QString floatToString(float v);                 // 6 decimals: "1.500000"
+// a float as Second Life's Mono writes it: rounded to 7 significant digits, then with this many decimals
+QString monoFixed(float v, int decimals);
+QString componentToString(float v, int decimals);   // one part of a vector or rotation
+// "<1.00000, 2.00000, 3.00000>": 5 decimals as (string) gives, 6 as llList2CSV gives (measured in Firestorm)
+QString vectorToString(const Value& v, int decimals);
 QString toLslString(const Value& v);            // (string) cast
 qint32 stringToInteger(const QString& s);       // leading decimal or 0x hex number, else 0
 float stringToFloat(const QString& s);          // leading number, else 0

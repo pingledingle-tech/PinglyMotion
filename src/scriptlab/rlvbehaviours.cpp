@@ -388,7 +388,8 @@ namespace Rlv
   const QStringList& clothingLayers()
   {
     static const QStringList list = {"gloves", "jacket", "pants", "shirt", "shoes", "skirt", "socks", "underpants",
-                                     "undershirt", "skin", "eyes", "hair", "shape", "alpha", "tattoo", "physics"};
+                                     "undershirt", "skin", "eyes", "hair", "shape", "alpha", "tattoo", "physics",
+                                     "universal"};
     return list;
   }
 
@@ -399,28 +400,17 @@ namespace Rlv
                                      "left eyeball", "right eyeball", "nose", "r upper arm", "r forearm", "l upper arm",
                                      "l forearm", "right hip", "r upper leg", "r lower leg", "left hip", "l upper leg",
                                      "l lower leg", "stomach", "left pec", "right pec", "center 2", "top right", "top",
-                                     "top left", "center", "bottom left", "bottom", "bottom right", "neck", "root"};
+                                     "top left", "center", "bottom left", "bottom", "bottom right", "neck", "root",
+                                     "left ring finger", "right ring finger", "tail base", "tail tip", "left wing",
+                                     "right wing", "jaw", "alt left ear", "alt right ear", "alt left eye", "alt right eye",
+                                     "tongue", "groin", "left hind foot", "right hind foot"};
     return list;
   }
 
-  const QStringList& clothingLayers(Mode mode)
-  {
-    if (mode == Mode::Rlva) return clothingLayers();
-    static const QStringList list = QStringList(clothingLayers()) << QStringLiteral("universal");
-    return list;
-  }
-
-  const QStringList& attachmentPoints(Mode mode)
-  {
-    if (mode == Mode::Rlva) return attachmentPoints();
-    static const QStringList list = QStringList(attachmentPoints())
-        << QStringLiteral("left ring finger") << QStringLiteral("right ring finger") << QStringLiteral("tail base")
-        << QStringLiteral("tail tip") << QStringLiteral("left wing") << QStringLiteral("right wing") << QStringLiteral("jaw")
-        << QStringLiteral("alt left ear") << QStringLiteral("alt right ear") << QStringLiteral("alt left eye")
-        << QStringLiteral("alt right eye") << QStringLiteral("tongue") << QStringLiteral("groin")
-        << QStringLiteral("left hind foot") << QStringLiteral("right hind foot");
-    return list;
-  }
+  // Both dialects answer the same lists: Kokua (plain RLV, 3 Dec 2026) and Firestorm (RLVa 2.4.2, 4 Dec 2026)
+  // both gave 17 layers and 56 points.
+  const QStringList& clothingLayers(Mode) { return clothingLayers(); }
+  const QStringList& attachmentPoints(Mode) { return attachmentPoints(); }
 
   QString wornString(const QStringList& names, const QString& option)
   {

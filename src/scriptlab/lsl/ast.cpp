@@ -5,6 +5,10 @@
  */
 
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
 #include <limits>
 
 #include <QRegularExpression>
@@ -61,27 +65,71 @@ qint64 Value::bytes() const
   return total;
 }
 
+QString monoFixed(float v, int decimals)
+{
+  // Second Life's Mono writes a float as .NET does: first rounded to 7 significant digits, then written with
+  // the decimals asked for, padded with zeros. Measured in Firestorm on 4 Dec 2026: (string)1.0e20 is
+  // "100000000000000000000.000000" (plain printf gives "100000002004087734272.000000").
+  const double a = std::fabs(double(v));
+  if (a == 0.0) return QString(decimals > 0 ? "0." + QString(decimals, '0') : "0");
+  char buf[40];
+  std::snprintf(buf, sizeof buf, "%.6e", a);   // "d.dddddde+XX": the 7 significant digits
+  std::string digits;
+  digits += buf[0];
+  digits.append(buf + 2, 6);
+  int point = std::atoi(std::strchr(buf, 'e') + 1) + 1;   // digits before the decimal point
+  // round the digit string at the last decimal kept (half away from zero, as .NET does)
+  const int keep = point + decimals;
+  if (keep < 0) digits.clear();
+  else if (keep < int(digits.size()))
+  {
+    const bool up = digits[size_t(keep)] >= '5';
+    digits.resize(size_t(keep));
+    if (up)
+    {
+      int i = keep - 1;
+      for (; i >= 0; --i)
+      {
+        if (digits[size_t(i)] == '9') digits[size_t(i)] = '0';
+        else { ++digits[size_t(i)]; break; }
+      }
+      if (i < 0) { digits.insert(digits.begin(), '1'); ++point; }
+    }
+  }
+  std::string intPart, fracPart;
+  for (int i = 0; i < point; ++i) intPart += i < int(digits.size()) ? digits[size_t(i)] : '0';
+  if (intPart.empty()) intPart = "0";
+  for (int i = 0; i < decimals; ++i)
+  {
+    const int at = point + i;
+    fracPart += (at >= 0 && at < int(digits.size())) ? digits[size_t(at)] : '0';
+  }
+  bool zero = true;
+  for (char c : intPart + fracPart) if (c != '0') zero = false;
+  QString text = QString::fromStdString(decimals > 0 ? intPart + "." + fracPart : intPart);
+  return (v < 0.0f && !zero) ? "-" + text : text;
+}
+
 QString floatToString(float v)
 {
   if (std::isnan(v)) return "NaN";
   if (std::isinf(v)) return v > 0 ? "Infinity" : "-Infinity";
   // Second Life (measured by rezless, Aditi): a real negative zero prints "-0.000000", a tiny negative number that
-  // rounds to zero prints "0.000000". (Qt's own formatter does the opposite, so the zero case is decided here.)
-  const QString text = QString::asprintf("%.6f", double(v));
-  if (text == "0.000000" || text == "-0.000000") return (v == 0.0f && std::signbit(v)) ? "-0.000000" : "0.000000";
+  // rounds to zero prints "0.000000".
+  const QString text = monoFixed(v, 6);
+  if (text == "0.000000") return (v == 0.0f && std::signbit(v)) ? "-0.000000" : "0.000000";
   return text;
+}
+
+QString componentToString(float v, int decimals)
+{
+  if (std::isnan(v)) return "NaN";
+  if (std::isinf(v)) return v > 0 ? "Infinity" : "-Infinity";
+  return monoFixed(v, decimals);   // a tiny negative number shows no minus sign (rezless, Aditi)
 }
 
 namespace
 {
-  QString componentToString(float v)
-  {
-    if (std::isnan(v)) return "NaN";
-    if (std::isinf(v)) return v > 0 ? "Infinity" : "-Infinity";
-    const QString text = QString::asprintf("%.5f", double(v));
-    return text == "-0.00000" ? QString("0.00000") : text;   // a tiny negative number shows no minus sign (rezless, Aditi)
-  }
-
   // skips leading white space; the index of the first other character
   int skipSpace(const QString& s, int i)
   {
@@ -149,6 +197,14 @@ namespace
   }
 }
 
+QString vectorToString(const Value& v, int decimals)
+{
+  QString out = "<";
+  const int count = v.type == Type::Rotation ? 4 : 3;
+  for (int i = 0; i < count; ++i) out += (i ? ", " : "") + componentToString(v.f[i], decimals);
+  return out + ">";
+}
+
 QString toLslString(const Value& v)
 {
   switch (v.type)
@@ -159,10 +215,8 @@ QString toLslString(const Value& v)
     case Type::String:
     case Type::Key: return v.s;
     case Type::Vector:
-      return "<" + componentToString(v.f[0]) + ", " + componentToString(v.f[1]) + ", " + componentToString(v.f[2]) + ">";
     case Type::Rotation:
-      return "<" + componentToString(v.f[0]) + ", " + componentToString(v.f[1]) + ", " + componentToString(v.f[2]) +
-             ", " + componentToString(v.f[3]) + ">";
+      return vectorToString(v, 5);
     case Type::List:
     {
       QString out;

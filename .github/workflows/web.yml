@@ -14,6 +14,7 @@ on:
     paths:
       - '.github/workflows/web.yml'
       - 'tools/web/**'
+      - 'src/webtrial/**'
 
 permissions:
   contents: read
@@ -69,10 +70,19 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release -DPINGLYMOTION_WEB=ON "-DQT_HOST_PATH=$RUNNER_TEMP/Qt/$QT_VERSION/gcc_64" \
             -DBUILD_NUMBER=${{ github.run_number }} "-DPINGLYMOTION_BUILD_SOURCE=web ${GITHUB_REF_NAME}"
 
+      - name: Build the web 3D trial (one avatar, one animation; WP-05 part 1)
+        id: trialbuild
+        continue-on-error: true
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          cmake --build build-web --target pinglymotion_web3d 2>&1 | tee build-web3d.log
+          ls -la build-web/src/PinglyMotionWeb3D.*
+
       - name: Build
         run: |
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
-          cmake --build build-web --target pinglymotion 2>&1 | tee build-web.log
+          # -k 0: keep going after an error, so one run shows every file that does not build for the web
+          cmake --build build-web --target pinglymotion -- -k 0 2>&1 | tee build-web.log
           ls -la build-web/src
 
       - name: Start in headless Chromium
@@ -88,10 +98,26 @@ jobs:
           cp tools/web/smoke.mjs "$RUNNER_TEMP/pw/smoke.mjs"
           node "$RUNNER_TEMP/pw/smoke.mjs" build-web/src web-smoke 90 examples/jump.dingle
 
+      - name: Web 3D trial in headless Chromium
+        id: trial
+        if: always() && steps.trialbuild.outcome == 'success'
+        continue-on-error: true
+        run: |
+          # Playwright is installed by the step above; install it here too when that step stopped early
+          if [ ! -d "$RUNNER_TEMP/pw/node_modules/playwright" ]; then
+            mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+            npm init -y --silent > /dev/null
+            npm install --silent --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+            npx playwright install --with-deps chromium
+            cd "$GITHUB_WORKSPACE"
+          fi
+          cp tools/web/trial3d.mjs "$RUNNER_TEMP/pw/trial3d.mjs"
+          node "$RUNNER_TEMP/pw/trial3d.mjs" build-web/src web-trial3d 90
+
       - name: Screenshots as text (for sessions that cannot download artifacts)
         if: always()
         run: |
-          for f in web-smoke/*-small.jpg; do
+          for f in web-smoke/*-small.jpg web-trial3d/*-small.jpg; do
             [ -f "$f" ] || continue
             echo "BEGIN $f"; base64 -w0 "$f"; echo; echo "END $f"
           done
@@ -104,6 +130,10 @@ jobs:
              build-web/src/PinglyMotion.data build-web/src/qtloader.js web-out/ 2>/dev/null || true
           cp build-web/src/*.svg web-out/ 2>/dev/null || true
           cp -r web-smoke web-out/ 2>/dev/null || true
+          cp build-web/src/PinglyMotionWeb3D.html build-web/src/PinglyMotionWeb3D.js build-web/src/PinglyMotionWeb3D.wasm \
+             build-web/src/PinglyMotionWeb3D.data web-out/ 2>/dev/null || true
+          cp -r web-trial3d web-out/ 2>/dev/null || true
+          cp build-web3d.log web-out/ 2>/dev/null || true
           cp build-web.log web-out/ 2>/dev/null || true
           cat > web-out/README.txt <<'TXT'
           PinglyMotion web trial build. A browser cannot open the page from a file:
@@ -125,6 +155,13 @@ jobs:
         run: |
           echo "## Web trial build" >> "$GITHUB_STEP_SUMMARY"
           echo "Start in headless Chromium: ${{ steps.smoke.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Web 3D trial: build ${{ steps.trialbuild.outcome }}, run ${{ steps.trial.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f web-trial3d/summary.txt ]; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat web-trial3d/summary.txt >> "$GITHUB_STEP_SUMMARY"
+            grep -h 'TRIAL' web-trial3d/*.log | tail -n 20 >> "$GITHUB_STEP_SUMMARY" || true
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ -f web-smoke/console.log ]; then
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             tail -n 60 web-smoke/console.log >> "$GITHUB_STEP_SUMMARY"

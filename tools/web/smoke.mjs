@@ -74,10 +74,26 @@ note(`started: ${started}, aborted: ${aborted}, page title: ${await page.title()
 if (started && !aborted && openArg) {
   // File > Open (Ctrl+O): the web build opens the browser's own file picker
   try {
+    // the first-start dialog (Make your first animation) is modal: close it first, or Ctrl+O never reaches the window
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(1000);
     await page.mouse.click(800, 500);
-    const chooser = page.waitForEvent('filechooser', { timeout: 15000 });
+    let chooser = page.waitForEvent('filechooser', { timeout: 15000 }).catch(() => null);
     await page.keyboard.press('Control+O');
-    await (await chooser).setFiles(resolve(openArg));
+    let picker = await chooser;
+    if (!picker) {
+      // Ctrl+O did not reach the program: the same through the File menu, clicked
+      note('Ctrl+O gave no file picker; trying File > Open');
+      chooser = page.waitForEvent('filechooser', { timeout: 15000 }).catch(() => null);
+      await page.mouse.click(23, 11);
+      await page.waitForTimeout(1000);
+      await page.screenshot({ path: join(outDir, 'menu-small.jpg'), type: 'jpeg', quality: 40 });
+      // the menu's second line, Open... (keys typed into the page do not reach the open menu)
+      await page.mouse.click(62, 64);
+      picker = await chooser;
+    }
+    if (!picker) throw new Error('no file picker opened');
+    await picker.setFiles(resolve(openArg));
     note(`file picker got ${openArg}`);
     await page.waitForTimeout(8000);
     note(`page title after opening: ${await page.title()}`);

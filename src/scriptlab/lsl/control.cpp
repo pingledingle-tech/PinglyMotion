@@ -570,6 +570,22 @@ namespace
   thread_local qint64 t_itemScriptChars = 0;
   static constexpr int MAX_ITEM_SCRIPTS = 32;    // scripts inside object items, one inventory together
 
+  // "linkset_data" of an object or an object item: {"name": "text value", ...}, the Linkset Data it holds from the start
+  QString readLinksetPairs(const QJsonValue& value, const QString& at, QList<QPair<QString, QString>>& out)
+  {
+    if (!value.isObject()) return at + "\"linkset_data\" must be an object of names and text values.";
+    const QJsonObject pairs = value.toObject();
+    LinksetData check;
+    for (auto it = pairs.begin(); it != pairs.end(); ++it)
+    {
+      if (!it.value().isString()) return at + "\"linkset_data\": the value of \"" + clip(it.key(), 40) + "\" must be text.";
+      if (it.key().isEmpty() || check.write(it.key(), it.value().toString()) == LinksetData::EMemory)
+        return at + QString("\"linkset_data\" needs names that are not empty and at most %1 bytes in all.").arg(LinksetData::MAX_BYTES);
+      out.append(qMakePair(it.key(), it.value().toString()));
+    }
+    return QString();
+  }
+
   // WP-09 parts 1 and 2: the contents of an object item ("scripts", "linkset_data", "prims", "description", "copy",
   // "state_entry"); every script is compiled here, so a run never starts with a rezzable item that cannot run
   QString readContents(const QJsonObject& e, const QString& at, int& itemScripts, std::shared_ptr<const ObjectContents>& out)
@@ -585,9 +601,10 @@ namespace
       const QString sat = at + QString("script %1: ").arg(j + 1);
       if (!scripts[j].isObject()) return sat + "must be an object with name and source.";
       const QJsonObject se = scripts[j].toObject();
-      static const QStringList fields = {"name", "source", "link"};
+      static const QStringList fields = {"name", "source", "link", "running"};
       for (auto it = se.begin(); it != se.end(); ++it)
         if (!fields.contains(it.key())) return sat + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + fields.join(", ") + ".";
+      if (se.contains("running") && !se.value("running").isBool()) return sat + "\"running\" must be true or false.";
       if (!se.value("name").isString() || !validName(se.value("name").toString()))
         return sat + "\"name\" must be text of 1 to 63 characters (the script's name, as llGetScriptName gives it).";
       if (!se.value("source").isString()) return sat + "missing \"source\": the script as text.";
@@ -599,6 +616,7 @@ namespace
       if (++itemScripts > MAX_ITEM_SCRIPTS) return at + QString("the object items of one inventory hold at most %1 scripts together.").arg(MAX_ITEM_SCRIPTS);
       ScriptEntry entry;
       entry.name = se.value("name").toString();
+      entry.running = se.value("running").toBool(true);
       if (se.contains("link") && !wholeNumber(se.value("link"), 1, Sandbox::MAX_PRIMS, entry.link))
         return sat + QString("\"link\" must be a whole number from 1 to %1 (the prim the script is in; 1 is the root).").arg(Sandbox::MAX_PRIMS);
       for (const ScriptEntry& other : c->scripts)
@@ -618,16 +636,8 @@ namespace
       return at + QString("\"prims\" must be a whole number from %1 (the highest link of its scripts) to %2.").arg(highest).arg(Sandbox::MAX_PRIMS);
     if (e.contains("linkset_data"))
     {
-      if (!e.value("linkset_data").isObject()) return at + "\"linkset_data\" must be an object of names and text values.";
-      const QJsonObject pairs = e.value("linkset_data").toObject();
-      LinksetData check;
-      for (auto it = pairs.begin(); it != pairs.end(); ++it)
-      {
-        if (!it.value().isString()) return at + "\"linkset_data\": the value of \"" + clip(it.key(), 40) + "\" must be text.";
-        if (it.key().isEmpty() || check.write(it.key(), it.value().toString()) == LinksetData::EMemory)
-          return at + QString("\"linkset_data\" needs names that are not empty and at most %1 bytes in all.").arg(LinksetData::MAX_BYTES);
-        c->linksetData.append(qMakePair(it.key(), it.value().toString()));
-      }
+      const QString problem = readLinksetPairs(e.value("linkset_data"), at, c->linksetData);
+      if (!problem.isEmpty()) return problem;
     }
     for (const char* field : {"copy", "state_entry"})
       if (e.contains(field) && !e.value(field).isBool()) return at + "\"" + field + "\" must be true or false.";
@@ -765,10 +775,10 @@ namespace
   // step 9b-7: "avatars" of lsl_run: [{name, key, position, velocity, rotation, in_group}]; empty when fine
   QString readAvatars(const QJsonValue& v, std::vector<AvatarSpec>& out)
   {
-    if (!v.isArray()) return "\"avatars\" must be a list of avatars, each {\"name\", \"key\", \"position\", \"velocity\", \"rotation\", \"in_group\", \"friend\", \"height\", \"online\", \"login\", \"logout\"}.";
+    if (!v.isArray()) return "\"avatars\" must be a list of avatars, each {\"name\", \"key\", \"position\", \"velocity\", \"rotation\", \"in_group\", \"friend\", \"height\", \"online\", \"login\", \"logout\", \"rlv\"}.";
     const QJsonArray list = v.toArray();
     if (list.size() > Sandbox::MAX_AVATARS) return QString("\"avatars\" holds at most %1 avatars.").arg(Sandbox::MAX_AVATARS);
-    static const QStringList fields = {"name", "key", "position", "velocity", "rotation", "in_group", "friend", "height", "online", "login", "logout"};
+    static const QStringList fields = {"name", "key", "position", "velocity", "rotation", "in_group", "friend", "height", "online", "login", "logout", "rlv"};
     for (int i = 0; i < list.size(); ++i)
     {
       const QString where = QString("Avatar %1: ").arg(i + 1);
@@ -809,6 +819,18 @@ namespace
       {
         if (!o.value("friend").isBool()) return where + "\"friend\" must be true or false (whether the avatar is a friend of the owner, for llIsFriend).";
         a.isFriend = o.value("friend").toBool();
+      }
+      if (o.contains("rlv"))
+      {
+        // Several avatars with RLV: true (the owner's dialect), "rlv" or "rlva" gives the avatar its own RLV viewer
+        const QJsonValue r = o.value("rlv");
+        if (r.isBool()) a.rlv = r.toBool();
+        else if (r.isString() && (r.toString().toLower() == QLatin1String("rlv") || r.toString().toLower() == QLatin1String("rlva")))
+        {
+          a.rlv = true;
+          a.rlvMode = r.toString().toLower();
+        }
+        else return where + "\"rlv\" must be true (the avatar wears its own RLV viewer), \"rlv\" or \"rlva\" (the viewer's dialect), or false.";
       }
       if (o.contains("height"))
       {
@@ -1317,12 +1339,13 @@ namespace
     QString name = "Script";
     int link = 1;
     QString source;
+    bool running = true;   // false: the script sits in the object without running until another script sets it running
   };
 
   QString readObject(const QJsonObject& o, const QString& where, ObjectSpec& spec, std::vector<ScriptSource>& scripts)
   {
     static const QStringList known = {"name", "source", "scripts", "prims", "key", "owner", "owner_name", "position", "attached",
-                                       "description", "scale", "start_parameter", "inventory", "meshes"};
+                                       "description", "scale", "start_parameter", "inventory", "meshes", "linkset_data", "running"};
     for (auto it = o.begin(); it != o.end(); ++it)
       if (!known.contains(it.key())) return where + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + known.join(", ") + ".";
     if (!o.value("name").isString() || !validName(o.value("name").toString()))
@@ -1332,6 +1355,13 @@ namespace
       return where + QString("\"prims\" must be a whole number from 1 to %1 (how many prims the object has).").arg(Sandbox::MAX_PRIMS);
     if (o.contains("source") && o.contains("scripts"))
       return where + "give either \"source\" (one script) or \"scripts\" (several scripts), not both.";
+    if (o.contains("running") && o.contains("scripts"))
+      return where + "\"running\" belongs to \"source\" (one script); with \"scripts\" give it in each script.";
+    if (o.contains("linkset_data"))
+    {
+      const QString problem = readLinksetPairs(o.value("linkset_data"), where, spec.linksetData);
+      if (!problem.isEmpty()) return problem;
+    }
     if (o.contains("scripts"))
     {
       if (!o.value("scripts").isArray()) return where + "\"scripts\" must be a list of scripts, each with name and source.";
@@ -1344,10 +1374,12 @@ namespace
         const QString at = where + QString("script %1: ").arg(i + 1);
         if (!list[i].isObject()) return at + "must be an object with name and source.";
         const QJsonObject e = list[i].toObject();
-        static const QStringList fields = {"name", "source", "link"};
+        static const QStringList fields = {"name", "source", "link", "running"};
         for (auto it = e.begin(); it != e.end(); ++it)
           if (!fields.contains(it.key())) return at + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + fields.join(", ") + ".";
+        if (e.contains("running") && !e.value("running").isBool()) return at + "\"running\" must be true or false.";
         ScriptSource script;
+        script.running = e.value("running").toBool(true);
         if (!e.value("name").isString() || !validName(e.value("name").toString()))
           return at + "\"name\" must be text of 1 to 63 characters (the script's name, as llGetScriptName gives it).";
         script.name = e.value("name").toString();
@@ -1371,6 +1403,8 @@ namespace
       ScriptSource script;
       script.source = o.value("source").toString();
       if (script.source.size() > Lexer::MAX_SOURCE_CHARS) return where + QString("\"source\" is too long (at most %1 characters).").arg(Lexer::MAX_SOURCE_CHARS);
+      if (o.contains("running") && !o.value("running").isBool()) return where + "\"running\" must be true or false.";
+      script.running = o.value("running").toBool(true);
       scripts.push_back(script);
     }
     for (const char* field : {"key", "owner"})
@@ -1731,6 +1765,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
       ScriptEntry entry;
       entry.name = source.name;
       entry.link = source.link;
+      entry.running = source.running;
       entry.script = std::shared_ptr<const Script>(std::move(parsed.script));
       entries.push_back(entry);
     }
@@ -1832,6 +1867,8 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     answer["order"] = used;
   }
   answer["rlv"] = rlvAnswer(*sandbox, state);
+  if (sandbox->hasAvatarViewers()) answer["rlv_avatars"] = sandbox->avatarRlvJson();
+  if (sandbox->hasAvatarViewers()) answer["rlv_avatars"] = sandbox->avatarRlvJson();
   if (sandbox->relay()) answer["relay"] = sandbox->relay()->toJson();
   answer["note"] = "A sandbox with a simulated clock, not Second Life: test the final script in Second Life too.";
   // keep the world for lsl_event (only with the shared RLV state, which outlives it)
@@ -1887,6 +1924,7 @@ QJsonObject event(const QJsonObject& request, Session* session)
   addExperienceAnswer(answer, *sandbox);
   addMemoryAnswer(answer, *sandbox);
   answer["rlv"] = rlvAnswer(*sandbox, sandbox->rlv());
+  if (sandbox->hasAvatarViewers()) answer["rlv_avatars"] = sandbox->avatarRlvJson();
   if (sandbox->relay()) answer["relay"] = sandbox->relay()->toJson();
   answer["note"] = "A sandbox with a simulated clock, not Second Life: test the final script in Second Life too.";
   session->notify();

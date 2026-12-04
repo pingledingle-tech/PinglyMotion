@@ -488,6 +488,7 @@ namespace
 
     QJsonObject request;
     QJsonArray expects;
+    QSet<QString> logTypes;
     const QString testName = o.test.isEmpty() ? QString() : displayName(o.test);
     QVector<Finding> findings;
     auto finish = [&](const QJsonObject& answer, int passedExpects, bool ran) {
@@ -537,6 +538,27 @@ namespace
         return finish(QJsonObject(), 0, false);
       }
       expects = request.take("expect").toArray();
+      // "log_types": the log lines that are printed (and kept in the JSON answer); the expectations and the findings
+      // still read the whole log, so a short log never hides an error or breaks an expectation
+      if (request.contains("log_types"))
+      {
+        const QJsonValue v = request.take("log_types");
+        const QJsonArray list = v.toArray();
+        QString why;
+        if (!v.isArray() || list.isEmpty() || list.size() > 64)
+          why = QStringLiteral("\"log_types\" must be a list of 1 to 64 log entry types, such as [\"owner_say\", \"dialog\", \"error\"].");
+        for (const QJsonValue& t : list)
+        {
+          if (!t.isString() || t.toString().isEmpty() || t.toString().size() > 40)
+            why = QStringLiteral("\"log_types\" must hold log entry types as text, such as \"owner_say\".");
+          else logTypes.insert(t.toString());
+        }
+        if (!why.isEmpty())
+        {
+          findings.push_back({testName, 0, 0, "error", "test-file", why});
+          return finish(QJsonObject(), 0, false);
+        }
+      }
       if (expects.size() > MAX_EXPECTS)
       {
         findings.push_back({testName, 0, 0, "error", "test-file", QStringLiteral("At most %1 expectations.").arg(MAX_EXPECTS)});
@@ -602,7 +624,13 @@ namespace
     if (!o.json)
     {
       print(QString::fromLatin1(SIMULATION_NOTE));
-      for (const QJsonValue& v : log) print(logLine(v.toObject()));
+      int leftOut = 0;
+      for (const QJsonValue& v : log)
+      {
+        if (!logTypes.isEmpty() && !logTypes.contains(v.toObject().value("type").toString())) { ++leftOut; continue; }
+        print(logLine(v.toObject()));
+      }
+      if (leftOut > 0) print(QStringLiteral("LOG (%1 entries of other types left out by log_types)").arg(leftOut));
       if (answer.value("log_truncated").toBool()) print(QStringLiteral("LOG (cut: the log was too long)"));
       QString end = QStringLiteral("END time=%1 stopped=%2").arg(answer.value("time").toDouble(), 0, 'f', 3).arg(compact(answer.value("stopped")));
       if (answer.contains("state")) end += QStringLiteral(" state=%1 timer=%2 listens=%3").arg(answer.value("state").toString(), compact(answer.value("timer")), compact(answer.value("open_listens")));
@@ -673,6 +701,16 @@ namespace
         ++met;
         if (!o.json) print(QStringLiteral("EXPECT ok %1").arg(label));
       }
+    }
+    if (!logTypes.isEmpty())
+    {
+      QJsonObject shown = answer;
+      QJsonArray kept;
+      for (const QJsonValue& v : log)
+        if (logTypes.contains(v.toObject().value("type").toString())) kept.append(v);
+      shown["log"] = kept;
+      shown["log_left_out"] = int(log.size() - kept.size());
+      return finish(shown, met, true);
     }
     return finish(answer, met, true);
   }
@@ -853,8 +891,10 @@ namespace
       "      The test file is JSON: any lsl_run option (inputs, seconds, avatars, objects with \"file\", ...)\n"
       "      and \"expect\": a list such as [{\"said\":\"Ready\"}, {\"restriction\":\"detach\"}, {\"state\":\"locked\"}].\n"
       "      Expect keys: said, not_said (with exact), log, no_log, state, stopped, timer, listens,\n"
-      "      restriction, no_restriction, linkset_data (with object), dialog_buttons, no_errors,\n"
+      "      restriction, no_restriction (with avatar), linkset_data (with object), dialog_buttons, no_errors,\n"
       "      max_memory (bytes: the most memory any script used), no_memory_warning.\n"
+      "      log_types (in the test file): [\"owner_say\", \"dialog\"] prints only the log lines of those types;\n"
+      "      the expectations and the error findings still read the whole log.\n"
       "  pinglyscript rlv <file> ... [--mode rlva|rlv] [--strict] [--json]\n"
       "      Checks RLV lines: a text file with one @ line per line (# and // lines are skipped),\n"
       "      or the llOwnerSay(\"@...\") text of a .lsl script. Mode rlva (Firestorm) is the default.\n"

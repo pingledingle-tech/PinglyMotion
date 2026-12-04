@@ -40,6 +40,7 @@ class TestRlvState : public QObject
     void kokuaZoomFollowsRestrictions();
     void kokuaUnknownQuestions();
     void kokuaListLengths();
+    void firestormAnswers();
     void kokuaFolderAnswers();
     void kokuaFolderForce();
     void folderForceDetails();
@@ -402,35 +403,37 @@ void TestRlvState::avatarAnswers()
   // without an avatar: the fixed answers
   QCOMPARE(state.avatar(), static_cast<const RlvState::Avatar*>(nullptr));
   QCOMPARE(answer("@getsitid=1"), nullKey);
-  QCOMPARE(answer("@getattach=1"), QString(41, '0'));
+  QCOMPARE(answer("@getattach=1"), QString(56, '0'));
   QCOMPARE(answer("@getattach:neck=1"), QString("0"));
 
-  // with one: what it sits on and where something is worn (39 neck, 2 skull, 35 the HUD center, 50 a point the list does not have)
+  // with one: what it sits on and where something is worn (39 neck, 2 skull, 35 the HUD center, 50 alt left eye)
   FakeAvatar avatar;
   avatar.sitOn = "c0ffee00-0000-4000-8000-0000000000aa";
   avatar.points = {39, 2, 35, 50};
   QCOMPARE(state.setAvatar(&avatar), static_cast<const RlvState::Avatar*>(nullptr));
   QCOMPARE(state.avatar(), static_cast<const RlvState::Avatar*>(&avatar));
   QCOMPARE(answer("@getsitid=1"), avatar.sitOn);
-  QString worn(41, '0');
+  QString worn(56, '0');
   worn[2] = '1';
   worn[35] = '1';
   worn[39] = '1';
+  worn[50] = '1';
   QCOMPARE(answer("@getattach=1"), worn);
   QCOMPARE(answer("@getattach:neck=1"), QString("1"));
   QCOMPARE(answer("@getattach:skull=1"), QString("1"));
   QCOMPARE(answer("@getattach:center=1"), QString("1"));
   QCOMPARE(answer("@getattach:chest=1"), QString("0"));
   QCOMPARE(answer("@getattach:none=1"), QString("0"));
+  QCOMPARE(answer("@getattach:alt left eye=1"), QString("1"));
   QCOMPARE(answer("@getattach:tail=1"), QString());
   // standing: the null key again; the outfit stays the fixed answer
   avatar.sitOn.clear();
   QCOMPARE(answer("@getsitid=1"), nullKey);
-  QCOMPARE(answer("@getoutfit=1"), QString(16, '0'));
+  QCOMPARE(answer("@getoutfit=1"), QString(17, '0'));
 
   // taken away: the fixed answers again, and the one set before is returned
   QCOMPARE(state.setAvatar(nullptr), static_cast<const RlvState::Avatar*>(&avatar));
-  QCOMPARE(answer("@getattach=1"), QString(41, '0'));
+  QCOMPARE(answer("@getattach=1"), QString(56, '0'));
 }
 
 void TestRlvState::kokuaVersionAnswers()
@@ -505,9 +508,55 @@ void TestRlvState::kokuaListLengths()
   QCOMPARE(ask(state, "@getattach=1").size(), 56);
   QCOMPARE(ask(state, "@getoutfit:universal=1"), QString("0"));
   QCOMPARE(ask(state, "@getattach:right hind foot=1"), QString("0"));
+  // Firestorm (RLVa 2.4.2, 4 Dec 2026) answered the same lengths
   state.setMode(Rlv::Mode::Rlva);
-  QCOMPARE(ask(state, "@getoutfit=1").size(), 16);
-  QCOMPARE(ask(state, "@getattach=1").size(), 41);
+  QCOMPARE(ask(state, "@getoutfit=1").size(), 17);
+  QCOMPARE(ask(state, "@getattach=1").size(), 56);
+  QCOMPARE(ask(state, "@getattach:right hind foot=1"), QString("0"));
+}
+
+void TestRlvState::firestormAnswers()
+{
+  // what Firestorm (RLVa 2.4.2) answered on 4 Dec 2026, and the rules behind it
+  RlvState state;
+  const auto replies = [&state](const QString& line) {
+    QStringList out;
+    for (const RlvState::Reply& r : state.apply("tester", line).replies) out << QString::number(r.channel) + " " + r.text;
+    return out;
+  };
+  // @getcommand: alphabetical, ";" between, no leading "/"; a type and a separator of its own
+  QCOMPARE(ask(state, "@getcommand:hovertext=1"), QString("showhovertext;showhovertextall;showhovertexthud;showhovertextworld"));
+  QCOMPARE(ask(state, "@getcommand:hovertextw;;|=1"), QString("showhovertextworld"));
+  QCOMPARE(ask(state, "@getcommand:hovertext;add;|=1"), QString("showhovertext|showhovertextall|showhovertexthud|showhovertextworld"));
+  QCOMPARE(ask(state, "@getcommand:hovertext;reply=1"), QString());
+  QCOMPARE(ask(state, "@getcommand:hovertext;nonsense=1"), QString());
+  // a new @notify announces itself, with "=add"; the filter is looked for in the whole text
+  QCOMPARE(replies("@notify:2222=add"), QStringList{"2222 /notify:2222=add"});
+  QCOMPARE(replies("@showhovertextworld=n"), QStringList{"2222 /showhovertextworld=n"});
+  state.apply("tester", "@clear");
+  QCOMPARE(replies("@notify:2222;hud=add"), QStringList{"2222 /notify:2222;hud=add"});
+  QCOMPARE(replies("@showhovertextworld=n"), QStringList());
+  QCOMPARE(replies("@showhovertexthud=n"), QStringList{"2222 /showhovertexthud=n"});
+  state.apply("tester", "@clear");
+  // only A to Z are lowered: capitals beyond ASCII stay in an option
+  state.apply("tester", "@showhovertextworld=n");
+  QCOMPARE(ask(state, "@GETSTATUS:;ÆØÅ=1"), QString("ÆØÅshowhovertextworld"));
+  // a long option is taken, and the answer is cut at 1023 bytes without half a letter
+  const QString separator = QString("æøåÆØÅ").repeated(50);
+  const QString answer = ask(state, "@getstatus:;" + separator + "=1");
+  QCOMPARE(answer, separator + "showhovertextworld");
+  state.apply("tester", "@showhovertexthud=n");
+  state.apply("tester", "@showhovertextall=n");
+  const QString cut = ask(state, "@getstatus:;" + separator + "=1");
+  QCOMPARE(cut.size(), 520);
+  QCOMPARE(cut.toUtf8().size(), 1022);
+  // RLVa gives no answer on the debug channel
+  QCOMPARE(ask(state, "@versionnum=2147483647"), QString("<silent>"));
+  QCOMPARE(ask(state, "@versionnum=2147483646"), QString("3040300"));
+  // the plain RLV mode does not announce a new @notify (Kokua was not asked)
+  RlvState plain;
+  plain.setMode(Rlv::Mode::Rlv);
+  QVERIFY(plain.apply("box", "@notify:2222=add").replies.isEmpty());
 }
 
 void TestRlvState::kokuaFolderAnswers()

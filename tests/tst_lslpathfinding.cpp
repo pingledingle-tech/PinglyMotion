@@ -285,9 +285,9 @@ void LslPathfindingTest::closestNavPoint()
   const QJsonObject a = runSource(script(body));
   // the first: 30 m above the ground is more than the 20 m default radius, so nothing; the second: 44 m off the east edge; the
   // third finds the edge on the ground (the sandbox stays 1 mm inside the region); the fourth is a bad option (debug line, empty list)
-  QCOMPARE(said(a), QStringList({"", "", "<255.99899, 128.00000, 20.00000>", ""}));
+  QCOMPARE(said(a), QStringList({"", "", "<255.999000, 128.000000, 20.000000>", ""}));
   const QJsonObject b = runSource(script("say(llList2CSV(llGetClosestNavPoint(<100, 100, 30>, [])));"));
-  QCOMPARE(said(b), QStringList({"<100.00000, 100.00000, 20.00000>"}));
+  QCOMPARE(said(b), QStringList({"<100.000000, 100.000000, 20.000000>"}));
 }
 
 void LslPathfindingTest::staticPath()
@@ -298,7 +298,7 @@ void LslPathfindingTest::staticPath()
     say(llList2CSV(llGetStaticPath(<10, 10, 25>, <300, 30, 25>, 0.5, [])));
     say(llList2CSV(llGetStaticPath(<10, 10, 25>, <20, 30, 25>, 0.5, [CHARACTER_TYPE])));)lsl";
   QCOMPARE(said(runSource(script(body))),
-           QStringList({"<10.00000, 10.00000, 20.00000>, <20.00000, 30.00000, 20.00000>, 1", "2", "3", "1000000"}));
+           QStringList({"<10.000000, 10.000000, 20.000000>, <20.000000, 30.000000, 20.000000>, 1", "2", "3", "1000000"}));
 }
 
 void LslPathfindingTest::pathfindingType()

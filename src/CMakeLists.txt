@@ -166,6 +166,7 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               animimportconvert.cpp
               animationmanager.cpp
               animationview.cpp
+              glsurfacewidget.cpp
               auroralink.cpp
               floor.cpp
               gltfimportdialog.cpp
@@ -258,6 +259,26 @@ SET_TARGET_PROPERTIES (pinglymotion PROPERTIES OUTPUT_NAME PinglyMotion)
 
 # Install pinglymotion
 INSTALL (TARGETS pinglymotion DESTINATION ${INSTALL_BIN})
+
+# The web 3D trial (WP-05 part 1, docs/DEV.md "The web 3D trial"): one avatar and one animation drawn by
+# SkinRenderer in a QOpenGLWindow or offscreen, so the browser can be tried before the main window changes
+IF (PINGLYMOTION_WEB OR PINGLYMOTION_WEB3D_TRIAL)
+  SET (PINGLYMOTION_TRIAL_SRC webtrial/trialmain.cpp webtrial/trialscene.cpp skinrenderer.cpp)
+  IF (PINGLYMOTION_WEB)
+    QT_ADD_EXECUTABLE (pinglymotion_web3d ${PINGLYMOTION_TRIAL_SRC})
+    TARGET_LINK_LIBRARIES (pinglymotion_web3d PRIVATE pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS})
+    # the data folder at /data (as the program) and the one animation it plays
+    TARGET_LINK_OPTIONS (pinglymotion_web3d PRIVATE "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/bin/data@/data"
+                         "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/examples/wave.dingle@/examples/wave.dingle")
+    TARGET_LINK_OPTIONS (pinglymotion_web3d PRIVATE -Os)
+  ELSE ()
+    ADD_EXECUTABLE (pinglymotion_web3d ${PINGLYMOTION_TRIAL_SRC})
+    TARGET_LINK_LIBRARIES (pinglymotion_web3d pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} OpenGL::GL)
+    TARGET_COMPILE_DEFINITIONS (pinglymotion_web3d PRIVATE PINGLYMOTION_TRIAL_EXAMPLES="${CMAKE_SOURCE_DIR}/examples")
+  ENDIF ()
+  TARGET_INCLUDE_DIRECTORIES (pinglymotion_web3d PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/webtrial)
+  SET_TARGET_PROPERTIES (pinglymotion_web3d PROPERTIES OUTPUT_NAME PinglyMotionWeb3D)
+ENDIF ()
 
 # pinglyscript: the command-line tool without a window that checks and runs LSL scripts and RLV lines
 # with the Script Lab core above (docs/SCRIPT_CLI.md). QtCore only; not for the web build.
