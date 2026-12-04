@@ -526,6 +526,8 @@ class Sandbox
     bool hasAttachments() const;
     QStringList attachedKeys(const QString& avatar) const;
     int linkNumber(int slot) const;
+    // WP-08: raises path_update in the scripts of the object's root prim
+    void pathUpdateToRoot(int object, int type);
     void where(int index, float out[3]) const;
     QString nameOf(const QString& key, int from = -1) const;
     // Anafin HUD test, gap 4: the simulated time now for a script (its own clock runs ahead of the world's while it runs)

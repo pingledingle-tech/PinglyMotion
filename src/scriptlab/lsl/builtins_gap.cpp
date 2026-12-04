@@ -234,6 +234,17 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
   {
     if (!m_world.logFull()) m_world.log(m_now, QJsonObject{{"type", "pathfinding"}, {"function", function}, {"note", "Simulated: " + text + "."}});
   };
+  // a pathfinding call on an object that is no character: Second Life shows the owner this error and the script goes on, with
+  // no path_update (rezless measured on the beta grid; llExecCharacterCmd names itself llExecPathingCmd there)
+  auto noCharacter = [&](const QString& function)
+  {
+    debug("You must call llCreateCharacter before " + function + ".");
+  };
+  // path_update goes to every script in the root prim of the character, whichever prim asked (rezless measured)
+  auto pathUpdate = [&](int type)
+  {
+    if (!m_world.routePathUpdate(type)) pathUpdateEvent(type);
+  };
 
   switch (fn)
   {
@@ -1016,7 +1027,14 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       CharacterState& c = m_world.character();
       const QString fname = fn == Fn::CreateCharacter ? "llCreateCharacter" : "llUpdateCharacter";
       if (fn == Fn::UpdateCharacter && !c.exists) { pathfindingNote(fname, "the object is not a pathfinding character, so nothing changes"); return Value(); }
-      CharacterState t = c.exists ? c : CharacterState();   // a second llCreateCharacter changes the settings (a guess)
+      // llUpdateCharacter changes only the settings it names. A second llCreateCharacter starts again from the defaults but keeps
+      // the character's radius and length (rezless measured: the speed fell back to the default, the size stayed)
+      CharacterState t = c;
+      if (fn == Fn::CreateCharacter)
+      {
+        t = CharacterState();
+        if (c.exists) { t.radius = c.radius; t.length = c.length; }
+      }
       const QString error = Pathfinding::applyCharacterOptions(t, a[0].list);
       if (!error.isEmpty()) { pathfindingDebug(fname + ": " + error); return Value(); }
       t.exists = true;
@@ -1034,16 +1052,16 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     case Fn::NavigateTo:
     {
       CharacterState& c = m_world.character();
-      if (!c.exists) { pathfindingNote("llNavigateTo", "the object is not a pathfinding character (llCreateCharacter was not called), so nothing happens"); return Value(); }
+      if (!c.exists) { noCharacter("llNavigateTo"); return Value(); }
       const QString error = Pathfinding::applyNavigateOptions(c, a[1].list);
       if (!error.isEmpty()) { pathfindingDebug("llNavigateTo: " + error); return Value(); }
       float here[3];
       m_world.position(here);
       const float goal[3] = {a[0].f[0], a[0].f[1], a[0].f[2]};
       c.mode = CharacterState::None;
-      if (!Pathfinding::insideRegion(here)) { pathUpdateEvent(Pathfinding::PU_FAILURE_INVALID_START); return Value(); }
+      if (!Pathfinding::insideRegion(here)) { pathUpdate(Pathfinding::PU_FAILURE_INVALID_START); return Value(); }
       // the sandbox region has no neighbour (llEdgeOfWorld is TRUE), so a goal outside it is no goal
-      if (!Pathfinding::insideRegion(goal)) { pathUpdateEvent(Pathfinding::PU_FAILURE_INVALID_GOAL); return Value(); }
+      if (!Pathfinding::insideRegion(goal)) { pathUpdate(Pathfinding::PU_FAILURE_INVALID_GOAL); return Value(); }
       c.mode = CharacterState::Navigate;
       c.points = {{goal[0], goal[1], goal[2]}};
       c.slowdownSent = false;
@@ -1053,7 +1071,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     case Fn::PatrolPoints:
     {
       CharacterState& c = m_world.character();
-      if (!c.exists) { pathfindingNote("llPatrolPoints", "the object is not a pathfinding character (llCreateCharacter was not called), so nothing happens"); return Value(); }
+      if (!c.exists) { noCharacter("llPatrolPoints"); return Value(); }
       std::vector<std::array<float, 3>> points;
       for (const Value& v : a[0].list)
       {
@@ -1072,7 +1090,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     case Fn::WanderWithin:
     {
       CharacterState& c = m_world.character();
-      if (!c.exists) { pathfindingNote("llWanderWithin", "the object is not a pathfinding character (llCreateCharacter was not called), so nothing happens"); return Value(); }
+      if (!c.exists) { noCharacter("llWanderWithin"); return Value(); }
       const QString error = Pathfinding::applyWanderOptions(c, a[2].list);
       if (!error.isEmpty()) { pathfindingDebug("llWanderWithin: " + error); return Value(); }
       c.mode = CharacterState::Wander;
@@ -1093,14 +1111,14 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     {
       const QString fname = fn == Fn::Pursue ? "llPursue" : "llEvade";
       CharacterState& c = m_world.character();
-      if (!c.exists) { pathfindingNote(fname, "the object is not a pathfinding character (llCreateCharacter was not called), so nothing happens"); return Value(); }
+      if (!c.exists) { noCharacter(fname); return Value(); }
       if (fn == Fn::Pursue)
       {
         const QString error = Pathfinding::applyPursueOptions(c, a[1].list);
         if (!error.isEmpty()) { pathfindingDebug(fname + ": " + error); return Value(); }
       }
       ObjectDetails d;
-      if (!m_world.details(a[0].s, d)) { c.mode = CharacterState::None; pathUpdateEvent(Pathfinding::PU_FAILURE_TARGET_GONE); return Value(); }
+      if (!m_world.details(a[0].s, d)) { c.mode = CharacterState::None; pathUpdate(Pathfinding::PU_FAILURE_TARGET_GONE); return Value(); }
       c.target = a[0].s;
       c.mode = fn == Fn::Pursue ? CharacterState::Pursue : CharacterState::Evade;
       c.reachedSent = false;
@@ -1112,7 +1130,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     case Fn::FleeFrom:
     {
       CharacterState& c = m_world.character();
-      if (!c.exists) { pathfindingNote("llFleeFrom", "the object is not a pathfinding character (llCreateCharacter was not called), so nothing happens"); return Value(); }
+      if (!c.exists) { noCharacter("llFleeFrom"); return Value(); }
       if (!(a[1].f[0] > 0.0f)) return Value();
       c.mode = CharacterState::Flee;
       for (int i = 0; i < 3; ++i) c.from[i] = a[0].f[i];
@@ -1123,7 +1141,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     case Fn::ExecCharacterCmd:
     {
       CharacterState& c = m_world.character();
-      if (!c.exists) { pathfindingNote("llExecCharacterCmd", "the object is not a pathfinding character (llCreateCharacter was not called), so nothing happens"); return Value(); }
+      if (!c.exists) { noCharacter("llExecPathingCmd"); return Value(); }
       if (a[0].i == 0 || a[0].i == 2) { c.mode = CharacterState::None; pathfindingNote("llExecCharacterCmd", "stopped"); }
       else if (a[0].i == 1)
       {
@@ -1151,6 +1169,8 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     case Fn::GetStaticPath:
     {
       // [waypoints..., status]: the lsl-definitions say the answer uses the PU_ codes; the sandbox's navmesh is the flat region
+      // a radius outside 0.125 .. 5 gives an empty list (rezless measured: -1, 0.1 and 6 gave [], 0.125 and 5 an answer)
+      if (!(a[2].f[0] >= 0.125f && a[2].f[0] <= 5.0f)) return Value::makeList({});
       const QString error = Pathfinding::checkStaticPathOptions(a[3].list);
       if (!error.isEmpty()) { pathfindingDebug("llGetStaticPath: " + error); return Value::makeList({Value::integer(Pathfinding::PU_FAILURE_OTHER)}); }
       const float start[3] = {a[0].f[0], a[0].f[1], a[0].f[2]}, end[3] = {a[1].f[0], a[1].f[1], a[1].f[2]};

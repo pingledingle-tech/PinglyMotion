@@ -5,8 +5,9 @@
  * straight line is free, so a "path" is the straight line. A character moves in the Sandbox's "step" input at its
  * desired speed (acceleration, turning and the character's size are kept but not used) and raises path_update.
  *
- * Nothing here was measured in Second Life. Every answer is simulated and says so in docs/LSL_GAP_FUNCTIONS.md; where
- * Second Life's behaviour could not be known without the real grid, that table says "guess".
+ * Nothing here was measured by us in Second Life. A few answers follow measurements of the rezless project (the error without a
+ * character, path_update only in the root prim, a second llCreateCharacter, the llGetStaticPath radius); the rest is simulated.
+ * docs/LSL_GAP_FUNCTIONS.md says which; where Second Life's behaviour could not be known without the real grid, it says "guess".
  *
  * Licensed under the GNU General Public License version 2 or later.
  */
