@@ -1,6 +1,6 @@
 Branch: claude/project-thread-v45kmp
-Status: active
-Pull request: pending
+Status: done
+Pull request: #694
 Files:
 - src/scriptlab/lsl/ast.*
 - src/scriptlab/lsl/interp.*
