@@ -1,0 +1,14 @@
+{
+  "note": "Pingle-Works report after WP-14: a script starts a moment after it is loaded. The receiver starts 1 second late, so it misses the first message.",
+  "objects": [{"name": "Box", "scripts": [
+    {"name": "Sender", "file": "wp15_sender.lsl"},
+    {"name": "Receiver", "file": "wp15_receiver.lsl", "start_delay": 1.0}
+  ]}],
+  "seconds": 3,
+  "expect": [
+    {"log": {"type": "script_start", "script": "Receiver", "delay": 1}},
+    {"said": "started"},
+    {"not_said": "got hello"},
+    {"said": "got again"}
+  ]
+}

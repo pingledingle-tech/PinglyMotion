@@ -469,7 +469,7 @@ void LslLinkTest::refusesBadScripts()
   QCOMPARE(error(QJsonObject{{"name", "a"}, {"prims", 2}, {"scripts", QJsonArray{script("s", ok, 3)}}}),
            QString("Object 1: a script is in link 3, but \"prims\" is 2."));
   QCOMPARE(error(QJsonObject{{"name", "a"}, {"scripts", QJsonArray{QJsonObject{{"name", "s"}, {"source", ok}, {"memory", 1}}}}}),
-           QString("Object 1: script 1: unknown field \"memory\". Fields: name, source, link, running."));
+           QString("Object 1: script 1: unknown field \"memory\". Fields: name, source, link, running, start_delay."));
   QCOMPARE(error(QJsonObject{{"name", "a"}, {"prims", 0}, {"source", ok}}),
            QString("Object 1: \"prims\" must be a whole number from 1 to 256 (how many prims the object has)."));
   const QJsonObject bad = run({QJsonObject{{"name", "a"}, {"scripts", QJsonArray{script("good", ok), script("broken", "default {")}}}}, 1, rlv);

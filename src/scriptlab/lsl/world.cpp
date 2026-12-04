@@ -156,7 +156,7 @@ void World::log(double time, QJsonObject entry, bool force)
     m_target->log(time, entry, force);
     return;
   }
-  if (m_log.size() >= MAX_LOG_ENTRIES && !force)
+  if (m_log.size() >= m_logLimit && !force)
   {
     m_truncated = true;
     return;
@@ -171,7 +171,7 @@ bool World::logFull()
 {
   ++m_actions;
   if (m_target) return m_target->logFull();
-  if (m_log.size() < MAX_LOG_ENTRIES) return false;
+  if (m_log.size() < m_logLimit) return false;
   m_truncated = true;
   return true;
 }

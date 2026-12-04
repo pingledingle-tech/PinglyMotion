@@ -109,6 +109,7 @@ struct AvatarSpec
   // rlvMode "" is the owner's dialect, else "rlv" or "rlva". Without this an avatar of the list has no viewer.
   bool rlv = false;
   QString rlvMode;
+  qint64 balance = -1;            // Pingle-Works report after WP-14: L$ this avatar has ("balance"); -1: not counted
   static constexpr double MAX_PRESENCE_TIME = 3600.0;
   // online at simulated time t
   bool onlineAt(double t) const;
@@ -163,6 +164,7 @@ struct SandboxInput
   // got: the full URL with any path and query, empty: the newest URL of the object; method, body, headers with
   // lower-case names) and email (sender address, subject, body as the message)
   int amount = 0;
+  int slot = -1;                  // script_start (the Sandbox's own input): the script that starts now (start_delay)
   QString url;
   QString method = "GET";
   QString body;
@@ -317,6 +319,19 @@ class Sandbox
     int indexOf(const QString& name) const;
     const QJsonArray& log() const { return m_log.entries(); }
     bool truncated() const { return m_log.truncated(); }
+    // how many log entries the run keeps (World::MAX_LOG_ENTRIES unless "log_limit" asked for more)
+    void setLogLimit(int limit) { m_log.setLogLimit(limit); }
+    // Pingle-Works report after WP-14: the script in this slot starts this many simulated seconds after the run starts,
+    // not at once (before start(); 0 to MAX_START_DELAY). Until then it gets no events, as a script not yet running.
+    static constexpr double MAX_START_DELAY = 60.0;
+    void setStartDelay(int slot, double seconds);
+    // the L$ balances (Pingle-Works report after WP-14): the owner's and the avatars' given in lsl_run; off when none is given
+    // (the avatars' "balance" are added here; on when any balance is counted)
+    void setMoney(const MoneyBook& book);
+    const MoneyBook& money() const { return m_money; }
+    // the balances that are counted, as [{name, key, balance}] (empty when off)
+    QJsonArray balancesJson() const;
+    int logLimit() const { return m_log.logLimit(); }
     bool allStopped() const;
     // the objects as plain data: name, key, owner, where, state, stopped, listens, timer, restrictions
     QJsonArray objectsJson() const;
@@ -422,6 +437,7 @@ class Sandbox
       bool ownStartParameter = false;
       int startParameter = 0;
       bool startRunning = true;   // false: starts as a script that is not running (ScriptEntry::running)
+      double startDelay = 0.0;    // simulated seconds before it starts ("start_delay")
     };
     // several-objects job: a script llRemoteLoadScriptPin puts into another object. It is added after the scripts have run
     // (runQueues), because adding a script moves the others in m_slots.
@@ -578,6 +594,7 @@ class Sandbox
     std::vector<Slot> m_slots;
     std::vector<AvatarSpec> m_avatars;
     std::vector<HttpReply> m_http;
+    MoneyBook m_money;                        // the L$ balances (off unless the run gives "balance")
     std::vector<TransferPlan> m_transfers;   // Anafin HUD test: "transfers" of lsl_run, used in call order by every object
     size_t m_transferNext = 0;
     AnswerPlans m_answers[3];               // Anafin HUD test: "permissions" and "replies" of lsl_run, by AnswerKind

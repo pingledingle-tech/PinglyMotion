@@ -1,0 +1,18 @@
+{
+  "note": "Pingle-Works report after WP-14: L$ balances. The owner has L$60, Bob L$10; the script pays Bob 30 (ok) and 50 (too little), Bob pays 5 (ok) and 500 (too little).",
+  "balance": 60,
+  "avatars": [{"name": "Bob", "balance": 10}],
+  "inputs": [
+    {"type": "money", "at": 1, "id": "a0000000-0000-4000-8000-000000000001", "amount": 5},
+    {"type": "money", "at": 2, "id": "a0000000-0000-4000-8000-000000000001", "amount": 500}
+  ],
+  "seconds": 3,
+  "expect": [
+    {"log": {"type": "give_money", "amount": 30, "result": "ok"}},
+    {"log": {"type": "give_money", "amount": 50, "result": "LINDENDOLLAR_INSUFFICIENTFUNDS"}},
+    {"said": "Paid 5"},
+    {"not_said": "Paid 500"},
+    {"balance": 35},
+    {"balance": 35, "avatar": "Bob"}
+  ]
+}

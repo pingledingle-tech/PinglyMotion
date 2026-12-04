@@ -3,7 +3,7 @@ Title: Script Lab as Its Own Web Page (write, check and run LSL in the browser)
 Status: running
 Owner-approved: yes
 Priority: 15
-Reason: Running: part 1 (the bridge from the Script Lab code to the browser) has an open pull request. The project owner approved the plan "Script Lab as its own product", variant A (a web page only), on 4 Dec 2026 09:12 Oslo: «1 kjør den, sjekk hva som er mulig med å koble til KI også». The second half of that sentence (AI on the page) is exploration only, kept in the owner's private notes; nothing about AI is built in this package. Gain: anyone who writes LSL can write, check and try a script in the browser without installing anything, and nothing leaves their own browser.
+Reason: Running: part 1 (the bridge from the Script Lab code to the browser) has an open pull request. The project owner approved the plan "Script Lab as its own product", variant A (a web page only), on 4 Dec 2026 09:12 Oslo: «1 kjør den, sjekk hva som er mulig med å koble til KI også». The second half of that sentence (AI on the page) is exploration only, kept in the owner's private notes; nothing about AI is built in this package. On 4 Dec 2026 09:23 Oslo the owner added three gaps in the Script Lab sandbox that the Pingle-Works tests found after WP-14 («Kan ikke den jobben ta det», about: the log is cut in long runs, no delay when scripts are loaded, no L$ balance); they are tasks 6 to 8, built in the sandbox so `pinglyscript` and the web page get them from the same code. Gain: anyone who writes LSL can write, check and try a script in the browser without installing anything, and nothing leaves their own browser.
 
 The page lives on GitHub Pages next to the homepage, with no domain of its own and no server. It is built from the same Script Lab code as the program and `pinglyscript` (`src/scriptlab/`, the `pinglymotion_script` library), so nothing is kept twice. Script Lab stays in PinglyMotion as it is.
 
@@ -14,6 +14,10 @@ The page lives on GitHub Pages next to the homepage, with no domain of its own a
 - [ ] 3. Suggestions and help while writing: the names and RLV commands of the program's suggestion engine, with their plain help sentence; errors and warnings marked in the text as you write.
 - [ ] 4. Keeping and taking the script: the script is kept in the user's own browser (never sent anywhere), downloaded as a `.lsl` file or copied for Second Life; opening a `.lsl` file from disk.
 - [ ] 5. Publishing: the page at `/scriptlab/` of the homepage, a link from the homepage and the pinglyscript page, credits (CodeMirror, Firestorm RLVa, Linden Lab's LSL definitions, Qt), and a short privacy sentence. Website text about privacy waits for the owner to read it before it is published (draft pull request).
+
+- [ ] 6. The whole log in long runs: `log_limit` of `lsl_run` (2000 to 200000), `pinglyscript run` keeps 200000 unless its test file says otherwise, and a cut log says where it stops (`log_limit`, `log_cut_after`).
+- [ ] 7. A script starts a moment after it is loaded: `start_delay` on a script, a one-script object or a one-script run; events before the start are dropped; a `script_start` log entry.
+- [ ] 8. L$ balances: `balance` for the owner and for avatars; `llGiveMoney`, `llTransferLindenDollars` and `money` inputs move simulated L$ and fail with too little; `balances` in the answer and the expectation `balance`.
 
 ## Limits
 
