@@ -12,6 +12,7 @@ State (20 November 2026): written and tested without a graphics card (`tests/tes
 |---|---|
 | `PinglyMotion-Kimodo.bat` | Double-click to start. Runs `kimodo_setup.ps1` with all arguments. |
 | `kimodo_setup.ps1` | Gets the `uv` installer (pinned, checked by SHA-256), makes a private Python 3.11, then starts `kimodo_helper.py`. |
+| `kimodo_batch.py` | Makes many motions in one run on a machine where Kimodo is installed (for example a rented Linux machine with a big NVIDIA card): loads the model once, reads a list of `sentence\|seconds` lines and writes one BVH per line, skipping files that already exist so a stopped run goes on. Tests: `tests/test_kimodo_batch.py`. |
 | `kimodo_helper.py` | The helper itself (Python standard library only): `check`, `login`, `install`, `make`, `menu`, `forget-token`, `where`. |
 
 Started with no arguments it walks through everything: check the computer, Meta's licence and your token, install, then asks "Motion:" and "Length in seconds:" again and again. From a command prompt: `PinglyMotion-Kimodo.bat make "wave with the right hand" 4s` (options: `--name`, `--seed`, `--constraints <file saved from Kimodo's own demo>`).
@@ -61,6 +62,14 @@ Kimodo's README suggests Docker for Windows. On a home PC that means Docker Desk
 - **Training data:** Kimodo-SOMA-RP was trained on Bones Rigplay 1 (about 700 hours of optical motion capture), which Kimodo's README calls commercially friendly.
 
 Nothing of Kimodo, its models or its output is committed to this repository or bundled with PinglyMotion.
+
+## Many Kimodo files to Second Life BVH
+
+`kimodo_batch.py` writes BVH files on Kimodo's own SOMA skeleton. To turn a whole folder of them into Second Life BVH files at once (for `library_cards --own`, or to open them without the import dialog), build the tests (`cmake -DPINGLYMOTION_TESTS=ON`) and run the tool `motion2sl_bvh` (source `tools/motion2sl_bvh.cpp`):
+
+    motion2sl_bvh kimodo-folder sl-folder
+
+It uses the same import as File > Import BVH from another skeleton, keeps subfolders and file names, skips files that already exist, and prints one line per file. Optional clean-up: `--smooth`, `--foot-lock`, `--in-place`, `--loop-seam`, `--no-start-pose`. Test: `tests/retargetsoma/tst_motion2sl.cpp`.
 
 ## Key poses from a .dingle as constraints (later)
 

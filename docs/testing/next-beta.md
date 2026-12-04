@@ -35,6 +35,10 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 - [ ] **A motion from a sentence (F1):** Make one motion with the Kimodo helper (`docs/TEXT_TO_MOTION_GUIDE.md`), for example "walk forward slowly" for 4 seconds. Then ask your AI in PinglyMotion to import it with `import_motion`, kept in one place and with the end matching the start. Does the walk look natural on the figure, and do the feet stay calm?
 
+## WP-16 (text to motion on your own PC, optional)
+
+- [ ] **A draft from a sentence:** Ask your AI in PinglyMotion: "make an animation from the sentence: sitter og vinker". It searches the library, puts the legs of a sitting clip together with the arms of a waving clip, and shows you two variants. Play both. Does it look like someone sitting and waving, and is one of them good enough to finish by hand?
+
 ## Private animations (optional)
 
 - [x] **Three private test animations (BQ):** Approved by the project owner on the private test page, 3 Dec 2026; the notes stay private. The files and the steps are on your private test page only. Watch each one on your avatar in Second Life and say better or worse than what you have, with one sentence about what looks wrong.

@@ -296,7 +296,32 @@ QJsonObject ControlApi::fail(const QString& message)
   return answer;
 }
 
+// every string in an answer, so the home folder (and with it the PC account name) never reaches
+// the AI app, whatever the command or its error text holds
+static QJsonValue scrubHome(const QJsonValue& value, const QString& home)
+{
+  if (value.isString()) return AppLog::scrubPersonalData(value.toString(), home);
+  if (value.isArray())
+  {
+    QJsonArray array = value.toArray();
+    for (int i = 0; i < array.size(); ++i) array[i] = scrubHome(array.at(i), home);
+    return array;
+  }
+  if (value.isObject())
+  {
+    QJsonObject object = value.toObject();
+    for (auto it = object.begin(); it != object.end(); ++it) it.value() = scrubHome(it.value(), home);
+    return object;
+  }
+  return value;
+}
+
 QJsonObject ControlApi::execute(const QJsonObject& request)
+{
+  return scrubHome(executeRaw(request), QDir::homePath()).toObject();
+}
+
+QJsonObject ControlApi::executeRaw(const QJsonObject& request)
 {
   const QString command = request.value("command").toString();
   if (command != QLatin1String("lsl_run") && command != QLatin1String("lsl_event") && command != QLatin1String("lab_watch") &&
@@ -671,7 +696,8 @@ QJsonObject ControlApi::state(const QJsonObject&)
 {
   Animation* animation = m_host->animation();
   QJsonObject answer = ok();
-  answer["file"] = m_host->fileName();
+  // the file name only, never the folder it lies in
+  answer["file"] = QFileInfo(m_host->fileName()).fileName();
   answer["frames"] = animation->getNumberOfFrames();
   answer["fps"] = animation->fps();
   answer["frame"] = animation->getFrame() + 1;
@@ -684,7 +710,7 @@ QJsonObject ControlApi::state(const QJsonObject&)
   answer["mirror"] = animation->getMirrored();
   answer["unsaved_changes"] = animation->dirty();
   // the home folder is shown as "<home>", so the user's account name never reaches the AI app
-  answer["folder"] = AppLog::scrubPersonalData(QDir::toNativeSeparators(m_workFolder), QDir::homePath());
+  answer["folder"] = QDir::toNativeSeparators(m_workFolder);
   answer["figure"] = m_host->male() ? "male" : "female";
   const QVector3D camera = m_host->camera();
   answer["camera"] = QJsonObject{{"height", qRound(camera.x())}, {"angle", qRound(camera.y())}, {"distance", qRound(camera.z())}};
@@ -1040,7 +1066,7 @@ QJsonObject ControlApi::saveFile(const QJsonObject& request)
     return fail(saved.error);
   }
   QJsonObject answer = ok();
-  answer["file"] = file;
+  answer["file"] = QFileInfo(file).fileName();
   return answer;
 }
 
@@ -1619,7 +1645,7 @@ QJsonObject ControlApi::exportAnim(const QJsonObject& request)
   }
 
   QJsonObject answer = ok();
-  answer["file"] = file;
+  answer["file"] = QFileInfo(file).fileName();
   answer["bytes"] = int(result.bytes.size());
   answer["seconds"] = qRound(AnimExportUi::durationSeconds(model) * 100.0) / 100.0;
   answer["priority"] = options.basePriority;
