@@ -35,6 +35,12 @@ ENDIF ()
 # draws one avatar and one animation with the program's renderer. Built with PINGLYMOTION_WEB; on the
 # desktop only with this option (off by default), to try it there.
 OPTION (PINGLYMOTION_WEB3D_TRIAL "Also build the web 3D trial program on the desktop" OFF)
+# The 3D view as a plain widget that paints pictures drawn offscreen (src/glsurfacewidget.h), as the
+# web build has it (WP-05 part 2): on the desktop only with this option (off by default), to try it there.
+OPTION (PINGLYMOTION_GL_IMAGE "Draw the 3D view offscreen and paint the picture, as the web build does" OFF)
+IF (PINGLYMOTION_GL_IMAGE)
+  ADD_DEFINITIONS (-DPINGLYMOTION_GL_IMAGE)
+ENDIF ()
 IF (PINGLYMOTION_WEB)
   # the LSL interpreter and parser throw and catch C++ exceptions; Emscripten's default would end the program.
   # JavaScript-based exceptions (-fexceptions), not -fwasm-exceptions: Qt's WebAssembly libraries use the
@@ -258,6 +264,8 @@ IF (PINGLYMOTION_TESTS)
   ADD_SUBDIRECTORY (tests/uxcolours)
   ADD_SUBDIRECTORY (tests/jointrings)
   ADD_SUBDIRECTORY (tests/linedraw)
+  # the widget the web build's 3D view draws on: offscreen pictures, painted (WP-05 part 2)
+  ADD_SUBDIRECTORY (tests/glsurface)
   # editing a picked prop as in Second Life: arrows, rings, size squares, keys, Undo (Mockup 2)
   ADD_SUBDIRECTORY (tests/propedit)
   # slider steps to values and back without losing the decimals (#192)

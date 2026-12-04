@@ -75,7 +75,7 @@
 #include "propeditcard.h"
 
 AnimationView::AnimationView(QWidget* parent, const char* /* name */)
- : QOpenGLWidget(parent),
+ : GlSurfaceWidget(parent),
    m_cubeMeshModel(nullptr),
    m_sphereMeshModel(nullptr),
    m_coneMeshModel(nullptr)
@@ -268,6 +268,10 @@ void AnimationView::drawOverlay()
 
 void AnimationView::drawSphere()
 {
+#ifdef Q_OS_WASM
+  // the sphere needs the depth buffer read back, which WebGL cannot do: not drawn in the web build
+  return;
+#endif
   if(!m_environmentOverride || !m_environmentOverride->sphereActive() || isPicking() || !m_skinRenderer.isReady()) return;
   QOpenGLContext* context=QOpenGLContext::currentContext();
   if(!context) return;
@@ -850,7 +854,13 @@ int AnimationView::pickPartByColor(int x, int y)
   QVector<GLfloat> depths(areaPixels);
   glPixelStorei(GL_PACK_ALIGNMENT,1);
   glReadPixels(left,bottom,areaWidth,areaHeight,GL_RGBA,GL_UNSIGNED_BYTE,colors.data());
+#ifdef Q_OS_WASM
+  // WebGL cannot read the depth buffer: every hit counts as equally near, so what is under the mouse
+  // wins, then a ring, handle or prop, then a Bento ring (the order below without the depth test)
+  depths.fill(0.5f);
+#else
   glReadPixels(left,bottom,areaWidth,areaHeight,GL_DEPTH_COMPONENT,GL_FLOAT,depths.data());
+#endif
 
   glDisable(GL_SCISSOR_TEST);
   glEnable(GL_DITHER);
@@ -1389,7 +1399,7 @@ bool AnimationView::event(QEvent* event)
     event->accept();
     return true;
   }
-  return QOpenGLWidget::event(event);
+  return GlSurfaceWidget::event(event);
 }
 
 void AnimationView::keyPressEvent(QKeyEvent* event)
@@ -1588,7 +1598,7 @@ void AnimationView::keyReleaseEvent(QKeyEvent* event)
 void AnimationView::leaveEvent(QEvent* event)
 {
   setHoverHint(QString());
-  QOpenGLWidget::leaveEvent(event);
+  GlSurfaceWidget::leaveEvent(event);
 }
 
 void AnimationView::setViewTool(ViewTool tool)
@@ -2964,5 +2974,5 @@ void AnimationView::focusOutEvent(QFocusEvent* event)
     propModeChanged();
     update();
   }
-  QOpenGLWidget::focusOutEvent(event);
+  GlSurfaceWidget::focusOutEvent(event);
 }
