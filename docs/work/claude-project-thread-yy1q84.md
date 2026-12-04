@@ -1,12 +1,10 @@
 Branch: claude/project-thread-yy1q84
-Status: active
-Pull request: pending
+Status: done
+Pull request: #715
 Files:
-- tools/kimodo/kimodo_batch.py
-- tools/kimodo/README.md
-- tests/test_kimodo_batch.py
-- tests/test_kimodo_helper.py
+- docs/packages/WISHES.md
+- docs/STATUS.md
 
 ## What
 
-Add a batch script for the optional Kimodo helper that loads the model once and makes one BVH per line of a sentence list, so the owner can make many motions on a rented machine in hours instead of days.
+Update the wish list after the owner said «Ja» to a recipe for Kimodo on a rented machine: the recipe lives in the owner's private notes, and a new wish records the missing batch conversion of Kimodo BVH files.
