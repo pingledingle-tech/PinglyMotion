@@ -74,7 +74,11 @@ namespace Rlv
   Command parseCommand(const QString& input)
   {
     Command command;
-    command.text = input.toLower();
+    // RLVa lowers the whole line byte by byte (LLStringUtil::toLower): only A to Z change, so "ÆØÅ" in an option
+    // stays as it is (measured in Firestorm, RLVa 2.4.2, 4 Dec 2026: @getstatus:;ÆØÅ keeps the capitals)
+    command.text = input;
+    for (QChar& c : command.text)
+      if (c >= QLatin1Char('A') && c <= QLatin1Char('Z')) c = QChar(c.unicode() + 32);
     const QString& text = command.text;
 
     const int equals = text.indexOf(QLatin1Char('='));

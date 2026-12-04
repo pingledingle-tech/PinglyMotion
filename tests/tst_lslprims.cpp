@@ -108,7 +108,7 @@ void LslPrimsTest::textAndReadBack()
     say(llList2CSV(llGetPrimitiveParams([PRIM_TEXT])));
     llSetText("", ZERO_VECTOR, 0.0);
   )lsl");
-  QCOMPARE(said(a), QStringList({"Hello, <1.00000, 0.50000, 0.25000>, 0.750000", "Clamped, <1.00000, 0.00000, 0.50000>, 1.000000"}));
+  QCOMPARE(said(a), QStringList({"Hello, <1.000000, 0.500000, 0.250000>, 0.750000", "Clamped, <1.000000, 0.000000, 0.500000>, 1.000000"}));
   QCOMPARE(entries(a, "prim"), QStringList({
     R"({"alpha":0.75,"color":[1,0.5,0.25],"link":0,"op":"text","text":"Hello","type":"prim"})",
     R"({"alpha":1,"color":[1,0,0.5],"link":0,"op":"text","text":"Clamped","type":"prim"})",
@@ -159,8 +159,8 @@ void LslPrimsTest::primitiveParamsRules()
     say(llGetObjectName() + "|" + llGetObjectDesc() + "|" + (string)llGetScale());
   )lsl");
   QCOMPARE(said(a), QStringList({
-    "<0.00000, 1.00000, 0.00000>, 0.250000, 1, 0.500000, <1.00000, 2.00000, 3.00000>, Nm, Ds, 1",
-    "tex, <2.00000, 3.00000, 0.00000>, <0.50000, 0.25000, 0.00000>, 1.500000",
+    "<0.000000, 1.000000, 0.000000>, 0.250000, 1, 0.500000, <1.000000, 2.000000, 3.000000>, Nm, Ds, 1",
+    "tex, <2.000000, 3.000000, 0.000000>, <0.500000, 0.250000, 0.000000>, 1.500000",
     "Nm|Ds|<1.00000, 2.00000, 3.00000>"}));
   const QStringList log = entries(a, "prim");
   QCOMPARE(log.size(), 8);
@@ -183,7 +183,7 @@ void LslPrimsTest::badRulesAreDebugLines()
     llSetPrimitiveParams([5.5]);
     llSetPrimitiveParams([PRIM_POSITION]);
   )lsl");
-  QCOMPARE(said(a), QStringList({"0.750000, 0.000000, <1.00000, 1.00000, 1.00000>, 1.000000"}));
+  QCOMPARE(said(a), QStringList({"0.750000, 0.000000, <1.000000, 1.000000, 1.000000>, 1.000000"}));
   QCOMPARE(entries(a, "debug"), QStringList({
     R"({"channel":2147483647,"text":"llSetPrimitiveParams: bad PRIM_COLOR rule at list position 3: needs face, color vector and alpha float","type":"debug"})",
     R"({"channel":2147483647,"text":"llSetPrimitiveParams: bad primitive rule at list position 0: a rule starts with a PRIM_* integer","type":"debug"})",
@@ -199,8 +199,8 @@ void LslPrimsTest::integerWhereFloatBelongs()
     say(llList2CSV(llGetPrimitiveParams([PRIM_COLOR, 0, PRIM_GLOW, 1, PRIM_TEXT])));
     say(llList2CSV(llGetPrimitiveParams([PRIM_TYPE])));
   )lsl");
-  QCOMPARE(said(a), QStringList({"<1.00000, 0.00000, 0.00000>, 0.000000, 1.000000, hi, <0.00000, 1.00000, 0.00000>, 1.000000",
-                                 "0, 0, <0.00000, 1.00000, 0.00000>, 0.000000, <0.00000, 0.00000, 0.00000>, <1.00000, 1.00000, 0.00000>, <0.00000, 0.00000, 0.00000>"}));
+  QCOMPARE(said(a), QStringList({"<1.000000, 0.000000, 0.000000>, 0.000000, 1.000000, hi, <0.000000, 1.000000, 0.000000>, 1.000000",
+                                 "0, 0, <0.000000, 1.000000, 0.000000>, 0.000000, <0.000000, 0.000000, 0.000000>, <1.000000, 1.000000, 0.000000>, <0.000000, 0.000000, 0.000000>"}));
   QCOMPARE(entries(a, "debug"), QStringList());
 }
 
@@ -240,9 +240,9 @@ void LslPrimsTest::linkForms()
     QJsonObject{{"name", "box"}, {"prims", 3}, {"source", source}}}}});
   QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
   QCOMPARE(said(a), QStringList({
-    "<1.00000, 0.00000, 0.00000>, 1.000000, <0.00000, 0.00000, 1.00000>, 1.000000",
-    "<0.00000, 0.00000, 1.00000>, 0.500000, three, <0.00000, 1.00000, 0.00000>, 0.500000",
-    "root, <1.00000, 1.00000, 1.00000>, 1.000000, newroot, <1.00000, 1.00000, 1.00000>, 1.000000",
+    "<1.000000, 0.000000, 0.000000>, 1.000000, <0.000000, 0.000000, 1.000000>, 1.000000",
+    "<0.000000, 0.000000, 1.000000>, 0.500000, three, <0.000000, 1.000000, 0.000000>, 0.500000",
+    "root, <1.000000, 1.000000, 1.000000>, 1.000000, newroot, <1.000000, 1.000000, 1.000000>, 1.000000",
     "",
     "",
     "89556747-24cb-43ed-920b-47caed15465f other-tex"}));
@@ -540,7 +540,7 @@ void LslPrimsTest::meshPrim()
   QVERIFY(got.removeOne("child 3"));
   QCOMPARE(got, QStringList({"6, 3, 6",
                              "7, 00000000-0000-0000-0000-000000000000, 5",
-                             "7, 00000000-0000-0000-0000-000000000000, 5, after, <1.00000, 1.00000, 1.00000>, 1.000000",
+                             "7, 00000000-0000-0000-0000-000000000000, 5, after, <1.000000, 1.000000, 1.000000>, 1.000000",
                              "6 0 2"}));
   QCOMPARE(stops(a), QStringList());
   QCOMPARE(entries(a, "debug"), QStringList());

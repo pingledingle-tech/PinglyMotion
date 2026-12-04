@@ -26,7 +26,9 @@ namespace Rlv
   const int MAX_TEXT_LENGTH = 1024;
   const int MAX_COMMANDS_PER_LINE = 64;
   const int MAX_BEHAVIOUR_LENGTH = 64;
-  const int MAX_OPTION_LENGTH = 255;
+  // an option may fill the line: Firestorm (RLVa 2.4.2, 4 Dec 2026) answered @getstatus with a 300-character
+  // separator, cutting the answer at 1023 bytes; the sandbox refused options over 255 characters until then
+  const int MAX_OPTION_LENGTH = MAX_TEXT_LENGTH;
   const int MAX_PARAM_LENGTH = 255;
 
   // What the part after "=" means.

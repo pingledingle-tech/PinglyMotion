@@ -1212,6 +1212,22 @@ Value Interpreter::evalInner(const Expr& e)
     }
     case ExprKind::Binary:
     {
+      if (wideOperands(e))
+      {
+        const QString& op = e.op;
+        if (op == "+" || op == "-" || op == "*" || op == "/") return Value::number(float(wideBinary(e)));
+        // a comparison of floats: both sides as wide as Mono holds them (right side first)
+        const double r = evalWide(*e.args[1]);
+        const double l = evalWide(*e.args[0]);
+        bool result = false;
+        if (op == "==") result = l == r;
+        else if (op == "!=") result = l != r;
+        else if (op == "<") result = l < r;
+        else if (op == "<=") result = l <= r;
+        else if (op == ">") result = l > r;
+        else result = l >= r;
+        return Value::integer(result ? 1 : 0);
+      }
       // LSL evaluates the right side first
       const Value r = eval(*e.args[1]);
       const Value l = eval(*e.args[0]);
@@ -1298,6 +1314,48 @@ Value Interpreter::evalInner(const Expr& e)
       return castValue(eval(*e.args[0]), e.castType);
   }
   return Value();
+}
+
+// Second Life's Mono keeps the result of float arithmetic in double precision on its stack and rounds it to a
+// 32-bit float only when it is stored (a variable, a list, a function's argument). So 0.1 + 0.2 == 0.3 is FALSE
+// there (measured in Firestorm on 4 Dec 2026), while 32-bit floats would make it TRUE. The sandbox follows that
+// for + - * / of numbers and for comparisons of floats; every other use gets the 32-bit value.
+bool Interpreter::wideOperands(const Expr& e) const
+{
+  static const QStringList ops = {"+", "-", "*", "/", "==", "!=", "<", "<=", ">", ">="};
+  if (e.kind != ExprKind::Binary || e.args.size() != 2 || !ops.contains(e.op)) return false;
+  const Type a = e.args[0]->type, b = e.args[1]->type;
+  const bool numbers = (a == Type::Integer || a == Type::Float) && (b == Type::Integer || b == Type::Float);
+  return numbers && (a == Type::Float || b == Type::Float);
+}
+
+double Interpreter::wideBinary(const Expr& e)
+{
+  const double r = evalWide(*e.args[1]);   // LSL evaluates the right side first
+  const double l = evalWide(*e.args[0]);
+  if (e.op == "+") return l + r;
+  if (e.op == "-") return l - r;
+  if (e.op == "*") return l * r;
+  if (float(r) == 0.0f) fail("Math error: division by zero.");
+  return l / r;
+}
+
+double Interpreter::evalWide(const Expr& e)
+{
+  if (wideOperands(e) && (e.op == "+" || e.op == "-" || e.op == "*" || e.op == "/"))
+  {
+    DepthGuard guard(m_evalDepth);
+    step(e.line, e.column);
+    return wideBinary(e);
+  }
+  if (e.kind == ExprKind::Unary && e.op == "-" && e.type == Type::Float && !e.args.empty() && e.args[0]->type == Type::Float)
+  {
+    DepthGuard guard(m_evalDepth);
+    step(e.line, e.column);
+    return -evalWide(*e.args[0]);
+  }
+  const Value v = eval(e);
+  return v.type == Type::Integer ? double(float(v.i)) : double(v.f[0]);
 }
 
 Value Interpreter::binary(const QString& op, const Value& l, const Value& r)

@@ -381,7 +381,7 @@ void LslGapTest::environmentReadsAndSets()
     say((string)llSetEnvironment(<-1, -1, -1>, []));                                           // clears every override
     say(llList2CSV(llGetEnvironment(<-1, -1, 0>, [SKY_STAR_BRIGHTNESS])));
   )lsl");
-  QCOMPARE(got, QStringList({"0.000000, <0.25000, 0.25000, 0.25000>", "1", "0.800000, <0.10000, 0.20000, 0.30000>", "1", "2.000000",
+  QCOMPARE(got, QStringList({"0.000000, <0.250000, 0.250000, 0.250000>", "1", "0.800000, <0.100000, 0.200000, 0.300000>", "1", "2.000000",
                              QString::number(2 + 3 + 7 + 7 + 3), "1", "0.000000"}));
 }
 

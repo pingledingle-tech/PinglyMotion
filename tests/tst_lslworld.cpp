@@ -200,7 +200,8 @@ void LslWorldTest::dialogAnswerReachesListen()
 
   a = Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "dialog"}, {"object", "hud"}, {"button", "Yes"}}, &session);
   QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
-  QCOMPARE(lines(a, {"input", "owner_say"}), QStringList({"1 hud input Yes", "1 hud owner_say answer Yes from Owner"}));
+  // llDialog made the script sleep 1 second after 0.5, so the answer is handled at 1.5
+  QCOMPARE(lines(a, {"input", "owner_say"}), QStringList({"1.5 hud input Yes", "1.5 hud owner_say answer Yes from Owner"}));
 
   // a refused dialog says why on the debug channel, as Second Life does
   RlvState rlv2;
@@ -379,10 +380,10 @@ void LslWorldTest::avatarStateReachesRlv()
                              QJsonObject{{"at", 4.5}, {"type", "detach"}, {"object", "cuff"}}});
   QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
   // point 39 (neck) and 21 (left forearm) worn by the owner; the stranger's object at 2 (skull) is not the owner's
-  QString both(41, '0');
+  QString both(56, '0');
   both[39] = '1';
   both[21] = '1';
-  QString neckOnly(41, '0');
+  QString neckOnly(56, '0');
   neckOnly[39] = '1';
   // the child prim 2 of the chair has the key llGetLinkKey(2) gives in the chair
   const QString prim2 = Inventory::derivedKey("c4a1e000-0000-4000-8000-0000000000c1", "link/2");
@@ -482,7 +483,8 @@ void LslWorldTest::examplesRun()
   QCOMPARE(a["stopped"].toBool(), false);
   QCOMPARE(rlv.objects().value("c0ffee00-0000-4000-8000-000000000003"), QStringList({"detach"}));
   QCOMPARE(a["dialog"].toObject()["buttons"].toArray(), QJsonArray({"Lock", "Unlock"}));
-  QCOMPARE(lines(a, {"owner_say"}), QStringList({"0 cuffs owner_say Cuffs worn.", "1.5 hud owner_say Cuffs: locked"}));
+  // the button at 1.5 waits until the HUD's 1-second llDialog sleep ends at 2
+  QCOMPARE(lines(a, {"owner_say"}), QStringList({"0 cuffs owner_say Cuffs worn.", "2 hud owner_say Cuffs: locked"}));
 }
 
 QTEST_APPLESS_MAIN(LslWorldTest)

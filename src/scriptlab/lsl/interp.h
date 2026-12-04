@@ -435,6 +435,10 @@ class Interpreter
     Value eval(const Expr& e);
     Value evalInner(const Expr& e);
     Value binary(const QString& op, const Value& l, const Value& r);
+    // float sums in double precision until stored, as Second Life's Mono keeps them (see interp.cpp)
+    bool wideOperands(const Expr& e) const;
+    double wideBinary(const Expr& e);
+    double evalWide(const Expr& e);
     Value call(const Expr& e);
     Value callUser(const Function& f, std::vector<Value>& args);
     Value callBuiltin(const QString& name, std::vector<Value>& args);

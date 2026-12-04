@@ -148,13 +148,12 @@ namespace Rlv
   QString versionDotted(Mode mode);
 
   const QVector<Behaviour>& behaviours();
-  // The clothing layers (as @getoutfit lists them, 16 of them) and the attachment points
-  // (@getattach: index 0 is "none", then 40 points).
+  // The clothing layers (as @getoutfit lists them, 17 of them, "universal" last) and the attachment points
+  // (@getattach: index 0 is "none", then LSL points 1 to 55, from chest to right hind foot).
   const QStringList& clothingLayers();
   const QStringList& attachmentPoints();
-  // The lists as the mode answers them. RLVa mode: the two lists above. Plain RLV mode: as Kokua answered on
-  // 3 Dec 2026, 17 layers (the 16 and "universal") and 56 points (index 0 "none", then LSL points 1 to 55, the
-  // newer ones from left ring finger to right hind foot included).
+  // The lists as the mode answers them: the same in both modes. Kokua (plain RLV, 3 Dec 2026) and Firestorm
+  // (RLVa 2.4.2, 4 Dec 2026) both answered 17 layers and 56 points.
   const QStringList& clothingLayers(Mode mode);
   const QStringList& attachmentPoints(Mode mode);
   // The sandbox wears nothing: one "0" per entry of the list, or a single "0" when the

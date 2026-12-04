@@ -910,9 +910,9 @@ run the test and fix the table where it fails.
   `setrot` are force commands, answered `retained` and not carried out. `setrot` is marked `RLV only`.
 - Questions with fixed sandbox answers. The RLV state has no group, clothing or inventory model yet:
   `getsitid` answers the null key (`00000000-0000-0000-0000-000000000000`), `getgroup` answers `none`, `getoutfit`
-  answers 16 zeros (one per clothing layer, gloves to physics; with a layer name as option, one `0`, and empty for a
-  name that is none of them) and `getattach` answers 41 zeros (index 0 is "none", then 40 attachment points from
-  chest to root; one `0` for a point name as option).
+  answers 17 zeros (one per clothing layer, gloves to universal; with a layer name as option, one `0`, and empty for a
+  name that is none of them) and `getattach` answers 56 zeros (index 0 is "none", then LSL points 1 to 55 from chest
+  to right hind foot; one `0` for a point name as option). Both lengths are what Kokua and Firestorm answered.
 - Avatar state shared with LSL (WP-07). While the LSL sandbox runs scripts (`lsl_run`, `lsl_event`, Script Lab Live
   and the folder runs), it tells the RLV state what the owner's avatar sits on and wears (`RlvState::Avatar`, filled
   by `SandboxAvatar` in `src/scriptlab/lsl/sandbox.cpp`), so the RLV side agrees with the LSL side: `getsitid`
@@ -920,7 +920,7 @@ run the test and fix the table where it fails.
   `llGetLinkKey` gives for a child prim), and the null key again after `stand`; `getattach` has a `1` at every point
   where the owner wears a live object (`attached` and the `attach` and `detach` inputs; `llAttachToAvatar` is record only and changes nothing), HUD points
   included, and `getattach:<point>` answers `1` there. Objects owned by someone else do not count. Points 41 to 55
-  (the Bento points) are not in the sandbox's list of 40 and are left out. Between runs, and for `rlv_command` from
+  (the Bento points) count too since 4 Dec 2026. Between runs, and for `rlv_command` from
   a control client, there is no avatar and the fixed answers above stay. `getoutfit`, `getgroup` and the inventory
   questions stay fixed; `#RLV` as a subfolder of the object folder is a later step. Tests: `tests/tst_rlvstate.cpp`
   (`avatarAnswers`) and `tests/tst_lslworld.cpp` (`avatarStateReachesRlv`). `getinv`, `getinvworn`, `findfolder`, `getpath` and
@@ -1219,8 +1219,8 @@ The answers Kokua gave are fixtures: `reference/rlv/kokua_2026-12-03.rlvref` (re
   page; they are in the table because Kokua answers them (`tests/tst_rlvsources.cpp` lists them as measured).
 - **Unknown in Kokua.** `@getcommand` and `@getheightoffset` are `RLVa only`, so plain mode gives no answer ("fails
   command" in Kokua).
-- **Lists.** In plain mode `@getoutfit` has 17 digits (`universal` added) and `@getattach` 56 (point 0, then LSL points
-  1 to 55), the lengths Kokua answered. RLVa mode keeps 16 and 41.
+- **Lists.** `@getoutfit` has 17 digits (`universal` included) and `@getattach` 56 (point 0, then LSL points 1 to 55),
+  the lengths Kokua answered; Firestorm (RLVa 2.4.2) answered the same on 4 Dec 2026, so RLVa mode has them too.
 - **The #RLV folder.** A run can give the shared folder with the `lsl_run` option `rlv_folders`
   ([CONTROL.md](CONTROL.md)): folders with `name`, `items` and `folders`; an item has `name`, `point` (a name such as
   `"right hand"` or a number 1 to 55; default 1, chest), `worn` (default false) and `object` (the name or key of an
@@ -1402,3 +1402,33 @@ Built 28 November 2026 from the project owner's beta.2 test (WP-01, [UX_DECISION
 - **Open folder.** File > Open folder in Script Lab... switches to the Script side and opens the same folder dialog as Watch folder...; Open folder... under the watched folder does the same. The folder is watched as one object.
 - **Not built:** several objects side by side from one folder (each top folder is one object), deleting several props at once, undoing a delete.
 
+## Firestorm findings in the sandbox (4 Dec 2026)
+
+Built 4 December 2026 (technical, nothing changes on screen), WP-08 part 5b: the project owner ran the LSL and RLV
+question scripts in Firestorm (RLVa 2.4.2) and said «start» for the fixes. The answers are kept as
+`reference/lsl/firestorm_2026-12-04.lslref` and `reference/rlv/firestorm_2026-12-04.rlvref`; the tests compare the
+sandbox with them on every change (`tests/test_lslref.py`, `tests/test_rlvref.py`).
+
+- **A float as text.** `(string)` of a float, and every list-to-text form, first rounds to 7 significant digits and then
+  writes 6 decimals (5 in a vector or rotation), padded with zeros, as Second Life's Mono does: `(string)1.0e20` is
+  `100000000000000000000.000000`, `(string)123456.789` is `123456.800000` (rule in `monoFixed`, `src/scriptlab/lsl/ast.cpp`;
+  the second example follows from the rule, only the first was measured).
+- **Float sums.** `+ - * /` of numbers keep double precision until the value is stored (a variable, a list, a
+  function's argument), and comparisons of floats compare those wide values: `0.1 + 0.2 == 0.3` is `FALSE`, as in
+  Second Life, while `float c = 0.1 + 0.2; c == 0.3` is `TRUE` (stored as a 32-bit float). Assignments like `x += 0.1`
+  and `(integer)` casts still use 32-bit values (not measured).
+- **`llList2CSV`** writes a vector or rotation with 6 decimals; `(string)`, `llList2String` and `llDumpList2String` keep 5
+  (only `llList2CSV` was measured).
+- **`llDialog`** makes the script sleep 1 second after the dialog (a `sleep` log entry with `"forced": "llDialog"`). Other
+  forced delays are still not simulated.
+- **RLV.** A new `@notify` announces itself in RLVa mode (`/notify:2222=add`, also to itself); the filter of `@notify` is
+  looked for in the whole announced text, option included. `@getcommand[:<part>[;<type>[;<separator>]]]` answers the names
+  alphabetical, joined with `;` (type `add`, `force`, `reply` or `any`; another type gives an empty answer). Only A to Z are
+  lowered in a command, so `ÆØÅ` in an option stays. Options may be as long as the line (1 024 characters, 255 before);
+  answers are cut at 1 023 bytes without splitting a letter, as Firestorm cut a 300-character separator. In RLVa mode
+  a question on the debug channel 2147483647 gets no answer (`RlvUtil::isValidReplyChannel` in Firestorm's source).
+- **Not compared.** The five `long_<n>` answers (where Second Life cuts `llOwnerSay`): the pasted chat could not be
+  counted exactly, so they are `unresolved` in `reference/lsl/known.txt` until a run with the chat saved as a file.
+- **Next measurement.** `tools/firestorm/rlv_two_objects.lsl` with `rlv_two_objects_helper.lsl` asks what happens with
+  two worn objects (status of all objects, `@clear` of one, the same restriction from both, whether `@notify` hears the
+  other object). Not run in Second Life yet.
