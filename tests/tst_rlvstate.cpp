@@ -44,6 +44,7 @@ class TestRlvState : public QObject
     void kokuaFolderForce();
     void folderForceDetails();
     void folderLimitsAndHidden();
+    void folderNamesAsRlva();
 
   private:
     // #RLV > PinglyTest > Sub > "ting" (right hand), as in Kokua tests 5b and 6
@@ -673,6 +674,41 @@ void TestRlvState::folderLimitsAndHidden()
   }
   QVERIFY(!state.setSharedFolders(many).isEmpty());
   QCOMPARE(ask(state, "@getinv=1"), QString("Shown"));
+}
+
+void TestRlvState::folderNamesAsRlva()
+{
+  // RLVa 2.4.2 (RlvInventory::getSharedFolder, RlvHandler::onFindFolder, RlvCriteriaCategoryCollector)
+  RlvState state;
+  RlvState::SharedFolder root;
+  RlvState::SharedFolder cuffs;
+  cuffs.name = "Pingly Cuffs";
+  RlvState::SharedFolder red;
+  red.name = "Red cuffs";
+  RlvState::SharedItem item;
+  item.name = "cuff";
+  item.point = 6;
+  red.items.push_back(item);
+  cuffs.folders.push_back(red);
+  RlvState::SharedFolder give;
+  give.name = "~cuffs given";
+  RlvState::SharedFolder inside;
+  inside.name = "cuffs inside";
+  give.folders.push_back(inside);
+  root.folders.push_back(cuffs);
+  root.folders.push_back(give);
+  QCOMPARE(state.setSharedFolders(root), QString());
+  // a part of a name finds the folder when no name is the same
+  QCOMPARE(ask(state, "@getinv:pingly=1"), QString("Red cuffs"));
+  state.apply("tester", "@attach:pingly/red=force");
+  QCOMPARE(ask(state, "@getinvworn:Pingly Cuffs=1"), QString("|03,Red cuffs|30"));
+  // @findfolder gives the deepest match; a "~" folder never matches, the folders inside it do
+  QCOMPARE(ask(state, "@findfolder:cuffs=1"), QString("Pingly Cuffs/Red cuffs"));
+  QCOMPARE(ask(state, "@findfolders:cuffs=1"), QString("Pingly Cuffs,Pingly Cuffs/Red cuffs,~cuffs given/cuffs inside"));
+  // RLVa does not read ";<separator>" in @findfolders; plain RLV mode does
+  QCOMPARE(ask(state, "@findfolders:red;|=1"), QString());
+  state.setMode(Rlv::Mode::Rlv);
+  QCOMPARE(ask(state, "@findfolders:cuffs;|=1"), QString("Pingly Cuffs|Pingly Cuffs/Red cuffs|~cuffs given/cuffs inside"));
 }
 
 QTEST_GUILESS_MAIN(TestRlvState)

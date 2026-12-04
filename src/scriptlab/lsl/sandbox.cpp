@@ -198,8 +198,8 @@ class ObjectWorld : public RlvWorld
     bool allowDrop() const override { return state().allowDrop; }
     void setAllowDrop(bool allow) override { state().allowDrop = allow; }
     int attachPoint() const override { return spec().attached; }
-    // the owner's rule: only a worn object controls RLV. A world of one object counts it as worn (a collar, a HUD or
-    // a folder tested on its own); in a world of several objects an object without "attached" is rezzed.
+    // worn or rezzed (for the rlv-rezzed warning): a world of one object counts it as worn (a collar, a HUD or a
+    // folder tested on its own); in a world of several objects an object without "attached" is rezzed.
     bool rlvOwned() const override { return ownerKey() == QLatin1String(Sandbox::OWNER_KEY); }
     bool rlvWorn() const override { return spec().attached > 0 || m_sandbox.m_objects.size() < 2; }
     QString nameOf(const QString& key) const override { return m_sandbox.nameOf(key, m_slot); }
@@ -1625,6 +1625,7 @@ void Sandbox::deliver(const SandboxInput& input)
   // the RLV restrictions of the avatar who wears the viewer can block the line, send it on another channel or
   // change its volume
   QString kind = input.kind;
+  QString sent = text;   // what the others hear: "..." or a shortened emote under @sendchat
   QVector<int> channels{input.channel};
   if (key == QLatin1String(OWNER_KEY))
   {
@@ -1636,6 +1637,11 @@ void Sandbox::deliver(const SandboxInput& input)
       return;
     }
     if (!v.reason.isEmpty()) entry["changed"] = v.reason;
+    if (!v.text.isEmpty())
+    {
+      sent = v.text;
+      entry["sent_text"] = sent;
+    }
     kind = v.kind;
     if (!v.redirected.isEmpty())
     {
@@ -1660,7 +1666,7 @@ void Sandbox::deliver(const SandboxInput& input)
   }
   m_log.log(t, entry);
   for (int channel : channels)
-    for (size_t i : hearers) m_slots[i].interp->receive(channel, name, key, text);
+    for (size_t i : hearers) m_slots[i].interp->receive(channel, name, key, sent);
 }
 
 bool Sandbox::wornByOwner(const Object& o) const

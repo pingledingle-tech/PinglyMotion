@@ -6,6 +6,7 @@
 
 #include "rlvgate.h"
 
+#include <QRegularExpression>
 #include <QStringList>
 
 #include "rlvbehaviours.h"
@@ -99,6 +100,35 @@ bool isEmote(const QString& text)
   return text.startsWith(QLatin1String("/me ")) || text.startsWith(QLatin1String("/me'")) || text == QLatin1String("/me");
 }
 
+QString sendchatFilter(const QString& text, bool emoteHeld, bool& changed)
+{
+  changed = false;
+  if (text.isEmpty()) return text;
+  bool filter = false;
+  QString out = text;
+  if (isEmote(text))
+  {
+    if (text.contains(QRegularExpression(QStringLiteral("[\"()*=^_?~]"))) || text.contains(QLatin1String(" -")) ||
+        text.contains(QLatin1String("- ")) || text.contains(QLatin1String("''")))
+      filter = true;
+    else if (!emoteHeld)
+    {
+      // cut after a dot that comes before character 20, else at 20 characters (whole characters, not bytes)
+      const int dot = text.indexOf(QLatin1Char('.'));
+      const int keep = (dot > 0 && dot < 20) ? dot + 1 : 20;
+      const QVector<uint> chars = text.toUcs4();
+      if (chars.size() > keep) out = QString::fromUcs4(chars.constData(), keep);
+    }
+  }
+  else if (text.startsWith(QLatin1Char('/')))
+    filter = text.toUcs4().size() > 7;   // a short "/" line (a gesture trigger) goes through
+  else
+    filter = !(text.size() >= 4 && text.startsWith(QLatin1String("((")) && text.endsWith(QLatin1String("))")));
+  if (filter) out = QStringLiteral("...");
+  changed = out != text;
+  return out;
+}
+
 ChatVerdict chat(const RlvState& rlv, int channel, const QString& kind, const QString& text)
 {
   ChatVerdict v;
@@ -107,7 +137,9 @@ ChatVerdict chat(const RlvState& rlv, int channel, const QString& kind, const QS
   {
     // @sendchannel=n blocks every channel but 0; @sendchannel:<channel>=n of any object is an exception.
     // @sendchannel_sec=n does the same, but only the exceptions of the object that holds it count.
-    // @sendchannel_except is not used here: its meaning differs between the sources (left open, see the PR).
+    // @sendchannel_except:<channel>=n blocks that channel, but only while @sendchannel_except=n (no channel) is held
+    // too: RLVa counts the form without a channel as the restriction and the channels as its list
+    // (RlvActions::canSendChannel, RlvBehaviourSendChannelHandler).
     const QString ch = QString::number(channel);
     const Held plain = held(rlv, QStringLiteral("sendchannel"));
     if (!plain.plainBy.isEmpty() && !holdsOption(plain, ch))
@@ -130,13 +162,23 @@ ChatVerdict chat(const RlvState& rlv, int channel, const QString& kind, const QS
         return v;
       }
     }
+    const Held except = held(rlv, QStringLiteral("sendchannel_except"));
+    if (!except.plainBy.isEmpty() && holdsOption(except, ch))
+    {
+      v.allowed = false;
+      v.reason = blocked(command("sendchannel_except", ch), holderOf(except, ch), "The chat on channel " + ch + " was not sent.").reason;
+      return v;
+    }
     return v;
   }
 
   // channel 0: an emote may be sent on (@rediremote); other chat may be sent on (@redirchat) or blocked (@sendchat)
   const bool emote = isEmote(text);
   const Held redirect = held(rlv, emote ? QStringLiteral("rediremote") : QStringLiteral("redirchat"));
-  if (!redirect.options.isEmpty())
+  // RLVa redirects plain chat only when @sendchat would change it: "((out of character))" stays on channel 0
+  bool redirectable = true;
+  if (!emote) sendchatFilter(text, true, redirectable);
+  if (!redirect.options.isEmpty() && redirectable)
   {
     QStringList shown;
     for (const QString& o : redirect.options)
@@ -157,111 +199,150 @@ ChatVerdict chat(const RlvState& rlv, int channel, const QString& kind, const QS
     }
   }
   const Held sendchat = held(rlv, QStringLiteral("sendchat"));
-  if (!sendchat.plainBy.isEmpty() && !emote)
+  if (!sendchat.plainBy.isEmpty())
   {
-    v.allowed = false;
-    v.reason = blocked(command("sendchat"), sendchat.plainBy.first(), "The chat was not sent.").reason;
-    return v;
+    // RLVa does not stop the line: it sends what filterChat leaves of it ("..." for plain chat, a shortened emote)
+    bool changed = false;
+    const QString sent = sendchatFilter(text, !held(rlv, QStringLiteral("emote")).plainBy.isEmpty(), changed);
+    if (changed)
+    {
+      v.text = sent;
+      v.reason = "Changed by RLV: " + command("sendchat") + " (held by " + sendchat.plainBy.first() + "). " +
+                 (emote && sent != QLatin1String("...") ? QStringLiteral("The emote was shortened to \"") + sent + "\"."
+                                                        : QStringLiteral("The chat was sent as \"...\"."));
+    }
   }
-  // The specification says an emote still goes through under @sendchat, shortened unless @emote is held; how it
-  // is shortened is not measured, so the sandbox sends it whole.
 
-  // the volume: one change, as the specification lists them
+  // the volume, in RLVa's order (send_chat_from_viewer): @chatnormal makes a shout or normal chat a whisper, else
+  // @chatshout makes a shout normal chat, else @chatwhisper makes a whisper normal chat
   const Held shout = held(rlv, QStringLiteral("chatshout"));
   const Held normal = held(rlv, QStringLiteral("chatnormal"));
   const Held whisper = held(rlv, QStringLiteral("chatwhisper"));
-  if (kind == QLatin1String("shout") && !shout.plainBy.isEmpty())
-  {
-    v.kind = QStringLiteral("say");
-    v.reason = "Changed by RLV: " + command("chatshout") + " (held by " + shout.plainBy.first() + "). The shout became normal chat.";
-  }
-  else if (kind == QLatin1String("say") && !normal.plainBy.isEmpty())
+  QString volume;
+  if ((kind == QLatin1String("shout") || kind == QLatin1String("say")) && !normal.plainBy.isEmpty())
   {
     v.kind = QStringLiteral("whisper");
-    v.reason = "Changed by RLV: " + command("chatnormal") + " (held by " + normal.plainBy.first() + "). The chat became a whisper.";
+    volume = "Changed by RLV: " + command("chatnormal") + " (held by " + normal.plainBy.first() + "). " +
+             (kind == QLatin1String("shout") ? "The shout became a whisper." : "The chat became a whisper.");
+  }
+  else if (kind == QLatin1String("shout") && !shout.plainBy.isEmpty())
+  {
+    v.kind = QStringLiteral("say");
+    volume = "Changed by RLV: " + command("chatshout") + " (held by " + shout.plainBy.first() + "). The shout became normal chat.";
   }
   else if (kind == QLatin1String("whisper") && !whisper.plainBy.isEmpty())
   {
     v.kind = QStringLiteral("say");
-    v.reason = "Changed by RLV: " + command("chatwhisper") + " (held by " + whisper.plainBy.first() + "). The whisper became normal chat.";
+    volume = "Changed by RLV: " + command("chatwhisper") + " (held by " + whisper.plainBy.first() + "). The whisper became normal chat.";
   }
+  if (!volume.isEmpty()) v.reason = v.reason.isEmpty() ? volume : v.reason + " " + volume;
   return v;
 }
 
 Verdict touch(const RlvState& rlv, const TouchTarget& t)
 {
+  // RLVa's RlvActions::canTouch and the viewer's picking (read 4 December 2026):
+  // - @interact stops picking anything in the world, so only the avatar's own HUD can be touched;
+  // - @touchall: world objects and worn objects, never a HUD; @touchthis:<key>: that object;
+  // - a world object: @touchworld (its option is an exception) and @touchfar;
+  // - another avatar's attachment: @touchattach (an exception for the object or the wearer), @touchattachother
+  //   (with an avatar key as option: that avatar's attachments) and @touchfar;
+  // - an own attachment: @touchattach and @touchattachself (@touchattach's exceptions count for both), no @touchfar;
+  // - a HUD: @touchhud;
+  // - @touchme held by the touched object lets it be touched through every block above but @interact.
   const QString what = QStringLiteral("The touch did not happen.");
-  // @touchme of the touched object lets it be touched through the touch blocks below (not through @touchfar or
-  // @interact: the specification does not say, so those still block)
+  const bool hud = t.hud || (t.wornBySelf && t.attachPoint >= 31 && t.attachPoint <= 38);
+
+  const Held interact = held(rlv, QStringLiteral("interact"));
+  if (!interact.plainBy.isEmpty() && !hud) return blocked(command("interact"), interact.plainBy.first(), what);
+
   bool touchMe = false;
   for (const RlvState::Restriction& r : rlv.restrictions())
     if (r.object == t.key && r.behaviour == QLatin1String("touchme")) touchMe = true;
 
-  const Held interact = held(rlv, QStringLiteral("interact"));
-  if (!interact.plainBy.isEmpty()) return blocked(command("interact"), interact.plainBy.first(), what);
+  const Verdict v = [&]() -> Verdict {
+    const Held all = held(rlv, QStringLiteral("touchall"));
+    if (!hud && !all.plainBy.isEmpty()) return blocked(command("touchall"), all.plainBy.first(), what);
+    const Held thisOne = held(rlv, QStringLiteral("touchthis"));
+    if (holdsOption(thisOne, t.key)) return blocked(command("touchthis", t.key), holderOf(thisOne, t.key), what);
 
-  const bool hud = t.wornBySelf && t.attachPoint >= 31 && t.attachPoint <= 38;
-  if (!hud)
-  {
-    const Held far = held(rlv, QStringLiteral("touchfar"));
-    double limit = 0.0;
-    if (reach(far, limit) && t.distance > limit + 1e-9)
+    auto tooFar = [&]() -> Verdict {
+      const Held far = held(rlv, QStringLiteral("touchfar"));
+      double limit = 0.0;
+      if (reach(far, limit) && t.distance > limit + 1e-9)
+      {
+        const QString by = far.plainBy.isEmpty() ? far.optionBy.first() : far.plainBy.first();
+        return blocked(far.plainBy.isEmpty() ? command("touchfar", far.options.first()) : command("touchfar"), by,
+                       QString("The object is %1 m away; at most %2 m is allowed. The touch did not happen.")
+                         .arg(t.distance, 0, 'f', 2).arg(limit, 0, 'f', 2));
+      }
+      return Verdict();
+    };
+
+    if (t.attachPoint <= 0)
     {
-      const QString by = far.plainBy.isEmpty() ? far.optionBy.first() : far.plainBy.first();
-      Verdict v = blocked(far.plainBy.isEmpty() ? command("touchfar", far.options.first()) : command("touchfar"), by,
-                          QString("The object is %1 m away; at most %2 m is allowed. The touch did not happen.")
-                            .arg(t.distance, 0, 'f', 2).arg(limit, 0, 'f', 2));
-      return v;
+      const Held world = held(rlv, QStringLiteral("touchworld"));
+      if (!world.plainBy.isEmpty() && !holdsOption(world, t.key)) return blocked(command("touchworld"), world.plainBy.first(), what);
+      return tooFar();
     }
-  }
-  if (touchMe) return Verdict();
-
-  const Held all = held(rlv, QStringLiteral("touchall"));
-  if (!all.plainBy.isEmpty()) return blocked(command("touchall"), all.plainBy.first(), what);
-  const Held thisOne = held(rlv, QStringLiteral("touchthis"));
-  if (holdsOption(thisOne, t.key)) return blocked(command("touchthis", t.key), holderOf(thisOne, t.key), what);
-
-  if (t.attachPoint <= 0)
-  {
-    const Held world = held(rlv, QStringLiteral("touchworld"));
-    if (!world.plainBy.isEmpty() && !holdsOption(world, t.key)) return blocked(command("touchworld"), world.plainBy.first(), what);
-    return Verdict();
-  }
-  if (hud)
-  {
-    const Held h = held(rlv, QStringLiteral("touchhud"));
-    if (!h.plainBy.isEmpty() && !holdsOption(h, t.key)) return blocked(command("touchhud"), h.plainBy.first(), what);
-    return Verdict();
-  }
-  if (t.wornBySelf)
-  {
-    const Held self = held(rlv, QStringLiteral("touchattachself"));
-    if (!self.plainBy.isEmpty()) return blocked(command("touchattachself"), self.plainBy.first(), what);
-    return Verdict();
-  }
-  // another avatar's attachment (the table: @touchattach blocks the attachments of other avatars)
-  const Held attach = held(rlv, QStringLiteral("touchattach"));
-  if (!attach.plainBy.isEmpty()) return blocked(command("touchattach"), attach.plainBy.first(), what);
-  const Held other = held(rlv, QStringLiteral("touchattachother"));
-  if (!other.plainBy.isEmpty()) return blocked(command("touchattachother"), other.plainBy.first(), what);
-  if (!t.wearer.isEmpty() && holdsOption(other, t.wearer))
-    return blocked(command("touchattachother", t.wearer), holderOf(other, t.wearer), what);
-  return Verdict();
+    if (hud)
+    {
+      const Held h = held(rlv, QStringLiteral("touchhud"));
+      if (!h.plainBy.isEmpty() && !holdsOption(h, t.key)) return blocked(command("touchhud"), h.plainBy.first(), what);
+      return Verdict();
+    }
+    const Held attach = held(rlv, QStringLiteral("touchattach"));
+    if (t.wornBySelf)
+    {
+      const bool excepted = holdsOption(attach, t.key);
+      if (!attach.plainBy.isEmpty() && !excepted) return blocked(command("touchattach"), attach.plainBy.first(), what);
+      const Held self = held(rlv, QStringLiteral("touchattachself"));
+      if (!self.plainBy.isEmpty() && !excepted) return blocked(command("touchattachself"), self.plainBy.first(), what);
+      return Verdict();
+    }
+    const Held other = held(rlv, QStringLiteral("touchattachother"));
+    const bool excepted = holdsOption(attach, t.key) || (!t.wearer.isEmpty() && holdsOption(attach, t.wearer));
+    if (!excepted)
+    {
+      if (!attach.plainBy.isEmpty()) return blocked(command("touchattach"), attach.plainBy.first(), what);
+      if (!other.plainBy.isEmpty()) return blocked(command("touchattachother"), other.plainBy.first(), what);
+    }
+    if (!t.wearer.isEmpty() && holdsOption(other, t.wearer))
+      return blocked(command("touchattachother", t.wearer), holderOf(other, t.wearer), what);
+    return tooFar();
+  }();
+  if (!v.allowed && touchMe) return Verdict();
+  return v;
 }
 
-Verdict sit(const RlvState& rlv, double distance)
+Verdict sit(const RlvState& rlv, double distance, bool sitting)
 {
+  // RLVa's RlvActions::canSit and canInteract for a click on an object (a force sit, @sit:<uuid>=force, is not
+  // stopped by these): @interact stops the click, @sit stops sitting, @unsit and @standtp stop sitting somewhere
+  // else while seated, @sittp and @fartouch limit the distance (the object must be nearer than the limit).
   const QString what = QStringLiteral("The avatar did not sit down.");
+  const Held interact = held(rlv, QStringLiteral("interact"));
+  if (!interact.plainBy.isEmpty()) return blocked(command("interact"), interact.plainBy.first(), what);
   const Held s = held(rlv, QStringLiteral("sit"));
   if (!s.plainBy.isEmpty()) return blocked(command("sit"), s.plainBy.first(), what);
-  const Held tp = held(rlv, QStringLiteral("sittp"));
-  double limit = 0.0;
-  if (reach(tp, limit) && distance > limit + 1e-9)
+  if (sitting)
   {
-    const QString by = tp.plainBy.isEmpty() ? tp.optionBy.first() : tp.plainBy.first();
-    return blocked(tp.plainBy.isEmpty() ? command("sittp", tp.options.first()) : command("sittp"), by,
-                   QString("The object is %1 m away; at most %2 m is allowed. The avatar did not sit down.")
-                     .arg(distance, 0, 'f', 2).arg(limit, 0, 'f', 2));
+    const Held unsit = held(rlv, QStringLiteral("unsit"));
+    if (!unsit.plainBy.isEmpty()) return blocked(command("unsit"), unsit.plainBy.first(), "The avatar stays where it sits.");
+    const Held standtp = held(rlv, QStringLiteral("standtp"));
+    if (!standtp.plainBy.isEmpty()) return blocked(command("standtp"), standtp.plainBy.first(), "The avatar stays where it sits.");
+  }
+  for (const QString& name : {QStringLiteral("sittp"), QStringLiteral("touchfar")})
+  {
+    const Held h = held(rlv, name);
+    double limit = 0.0;
+    if (reach(h, limit) && distance >= limit - 1e-9)
+    {
+      const QString by = h.plainBy.isEmpty() ? h.optionBy.first() : h.plainBy.first();
+      return blocked(h.plainBy.isEmpty() ? command(name, h.options.first()) : command(name), by,
+                     QString("The object is %1 m away; it must be nearer than %2 m. The avatar did not sit down.")
+                       .arg(distance, 0, 'f', 2).arg(limit, 0, 'f', 2));
+    }
   }
   return Verdict();
 }

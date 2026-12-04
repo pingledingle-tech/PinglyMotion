@@ -1800,9 +1800,9 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   answer["objects"] = sandbox->objectsJson();
   addMemoryAnswer(answer, *sandbox);
   if (!sandbox->lastDialog().isEmpty()) answer["dialog"] = sandbox->lastDialog();
-  // The project owner's rule (3 Dec 2026): an RLV object is worn; an object on the ground that should control an avatar
-  // needs a relay. The sandbox still runs its lines (Kokua answered questions from a box on the ground in the first
-  // test) and warns once per rezzed object. Only with "objects": a single "source" has no "attached" and stands in for a
+  // A rezzed object the avatar owns may send RLV (Firestorm's RLVa takes it, and the project owner chose to follow
+  // that on 4 Dec 2026); an object someone else owns needs a relay the avatar wears. The sandbox runs the lines and
+  // warns once per rezzed object. Only with "objects": a single "source" has no "attached" and stands in for a
   // worn object.
   if (several)
   {
@@ -1815,8 +1815,9 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
       // the log names the object by its name when the run has several objects, else by its key
       if (o.value("attached").toInt() > 0 || (!sent.contains(o.value("key").toString()) && !sent.contains(o.value("name").toString()))) continue;
       QJsonObject w{{"code", "rlv-rezzed"},
-                    {"message", "Object \"" + o.value("name").toString() + "\" sent RLV commands while rezzed, not worn. Wear RLV objects (\"attached\" in the object); "
-                                "an object on the ground that should control an avatar needs a relay."}};
+                    {"message", "Object \"" + o.value("name").toString() + "\" sent RLV commands while rezzed, not worn. The viewer takes them only "
+                                "because the avatar owns the object and is in the same region. A trap or furniture that someone else owns cannot "
+                                "reach the viewer: it needs a relay the avatar wears."}};
       if (several) w["object"] = o.value("name").toString();
       warnings.append(w);
     }

@@ -774,7 +774,7 @@ reachability check) test the rest. Every reply, the option and its limits: [CONT
 RLV relay (job 23)". Before job 23 the only way was to put a relay script (for example OpenCollar's) on a worn
 object; that still works.
 
-## RLV restrictions that stop the avatar, and the worn rule (3 December 2026)
+## RLV restrictions that stop the avatar, and who controls RLV (3 December 2026, after RLVa's source 4 December 2026)
 
 Asked for by the project owner on 3 December 2026 («start 1, 2. du har nok data til relay»). Until then a restriction
 was only recorded: `@sendchat=n` was held, but the avatar's chat still reached every object. Now the sandbox asks
@@ -784,37 +784,50 @@ with the restriction, the object that holds it and what did not happen; a change
 
 | Input | Stopped or changed by |
 |---|---|
-| chat on channel 0 | `@sendchat` (an emote, `/me ...`, still goes through), `@redirchat:<ch>` (sent on that channel instead, `sent_on`), `@rediremote:<ch>` (an emote is sent there), `@chatshout` (a shout becomes normal chat), `@chatnormal` (normal chat becomes a whisper), `@chatwhisper` (a whisper becomes normal chat); the new volume is `sent_as` and sets the range |
-| chat on another channel | `@sendchannel` (exceptions `@sendchannel:<ch>` of any object), `@sendchannel_sec` (only its own object's exceptions count) |
-| touch | `@interact`, `@touchfar` / `@fartouch` (1.5 m, or the option; not for the avatar's own HUD), `@touchall`, `@touchthis:<key>`, `@touchworld` (rezzed objects; `@touchworld:<key>` is an exception), `@touchhud`, `@touchattachself`, `@touchattach` and `@touchattachother` (another avatar's attachments); `@touchme` of the touched object lets it be touched through all of them except `@interact` and `@touchfar` |
-| sit | `@sit`, `@sittp` (1.5 m, or the option) |
+| chat on channel 0 | `@sendchat` (the line is not stopped: plain chat goes out as `...`, `((out of character))` and a `/` line of at most 7 characters go out as they are, an emote with one of `" ( ) * = ^ _ ? ~` or ` -`, `- `, `''` becomes `...`, any other emote is cut after a dot before character 20 or at 20 characters unless `@emote` is held; the text heard is `sent_text`), `@redirchat:<ch>` (sent on that channel instead, `sent_on`; not for a line `@sendchat` would leave as it is), `@rediremote:<ch>` (an emote is sent there), `@chatnormal` (a shout or normal chat becomes a whisper), else `@chatshout` (a shout becomes normal chat), else `@chatwhisper` (a whisper becomes normal chat); the new volume is `sent_as` and sets the range |
+| chat on another channel | `@sendchannel` (exceptions `@sendchannel:<ch>` of any object), `@sendchannel_sec` (only its own object's exceptions count), `@sendchannel_except:<ch>` (blocks that channel, only while `@sendchannel_except=n` without a channel is held too) |
+| touch | `@interact` (nothing in the world can be touched; the own HUD can), `@touchall` (world objects and worn objects, never a HUD), `@touchthis:<key>`, `@touchworld` (rezzed objects; `@touchworld:<key>` is an exception) and `@touchfar` / `@fartouch` (1.5 m, or the option) for a world object; `@touchattach` (also the avatar's own attachments) and `@touchattachself` for an own attachment (no distance limit); `@touchattach`, `@touchattachother` (with an avatar key: that avatar's attachments) and `@touchfar` for another avatar's attachment; `@touchhud` for a HUD; `@touchme` held by the touched object lets it be touched through all of them except `@interact` |
+| sit (a click on the object) | `@interact`, `@sit`, `@unsit` and `@standtp` (only while already seated), `@sittp` and `@touchfar` (the object must be nearer than 1.5 m, or the option) |
 | stand | `@unsit` |
 | attach | `@addattach` (or `@addattach:<point>`), `@detach:<point>` (the point is locked) |
 | detach | `@detach` of the object itself (it is locked), `@detach:<point>`, `@remattach` (or `@remattach:<point>`) |
 
-**The worn rule** (the project owner, 3 December 2026: an RLV object must be worn; a rezzed object cannot control
-RLV and needs a relay). In a world of several objects (`lsl_run` with `objects`), an object without `attached`
-is rezzed: its restrictions and force commands fail with the reason "The object is not worn ..." and the
-`rlv_command` entry says `"worn": false`. Questions (`@versionnum=2222`), lifting (`=y`) and `@clear` still go
-through, because Kokua answered questions from a box on the ground (the owner's Kokua test 1). A world of one object
-(a plain `source`, or one folder) counts that object as worn: it is the collar, HUD or folder under test. An object
-owned by another avatar (`owner`) never reaches this viewer: its `llOwnerSay` goes to its own owner, and the log says
-so. A rezzed trap or piece of furniture restricts through the built-in relay (below); those restrictions stop the
-avatar in the same way.
+**Who controls RLV.** The viewer takes RLV lines (`llOwnerSay("@...")`) from every object the avatar owns, worn or
+rezzed; Firestorm's RLVa does this (the viewer's chat code; a rezzed object is forgotten when it is gone), and the
+project owner chose on 4 December 2026 to follow it (on 3 December the sandbox had refused rezzed objects). In a world
+of several objects (`lsl_run` with `objects`) an object without `attached` is rezzed: its lines run, the
+`rlv_command` entry says `"worn": false`, and pinglyscript warns (`rlv-rezzed`), because in Second Life it works
+only for the owner's own object in the same region. A world of one object (a plain `source`, or one folder) counts
+that object as worn. An object owned by another avatar (`owner`) never reaches this viewer: its `llOwnerSay` goes to
+its own owner, and the log says so. Such a trap or piece of furniture needs a **relay**.
 
-**Not measured, and left open on purpose:** none of these rules has been run against a viewer by us; they follow the
-RLV specification and the behaviour table's own texts. The specification does not say how an emote is shortened under
-`@sendchat` without `@emote` (the sandbox sends it whole), whether `@touchme` passes `@touchfar` or `@interact`
-(the sandbox says no), whether `@interact` also stops sitting (the sandbox lets the avatar sit), and the sources
-differ on `@sendchannel_except` (the sandbox does not use it to block). `@recvchat`, `@recvim` and the other
-"receive" restrictions change nothing yet: the sandbox has no avatar that reads chat.
+**What a relay is.** Something the avatar wears (often part of a collar) that listens for RLV requests from objects
+that *other* avatars own, on the relay channel, decides which ones to let in (auto, ask, or refuse; often with lists
+of trusted and banned objects and a safeword) and passes them on to the viewer as its own `llOwnerSay`. It also keeps
+track of which object holds which restriction, so it can lift them when the object is gone or releases the avatar.
+The sandbox has a built-in relay (`"relay"` in `lsl_run`, `relay ...` lines in a `.rlvtest` recipe): ORG core,
+protocol 1.100, with auto, deny and ask; the ORG extension `who` (the relay is told which avatar uses the trap) and
+the other extensions are not built. Read for this text (links only, nothing copied): the
+[RLV relay specification](https://wiki.secondlife.com/wiki/LSL_Protocol/Restrained_Love_Relay/Specification), the
+[Open Relay Group pages](https://wiki.secondlife.com/wiki/LSL_Protocol/Restrained_Love_Open_Relay_Group), and the
+help text of OpenCollar's relay
+([one copy](https://github.com/NorthGlenwalker/OpenCollarUpdater/blob/master/LSL/OpenCollar%20RLV%20Relay%20Help),
+[an older copy](https://github.com/WhiteFire-Sondergaard/OpenToySystem/blob/master/lsl/rlv/OpenCollar%20-%20rlvrelay%20-%20Help)).
+
+**Where the rules come from.** Firestorm's RLVa 2.4.2, read in its public source on 4 December 2026 (LGPL 2.1; no code
+copied): `RlvActions::canTouch`, `canInteract`, `canSit` and `canSendChannel`, `RlvHandler::filterChat`, and the
+viewer's chat and picking code. They are not measured in Second Life. The chat filter follows the viewer's default
+settings (`RestrainedLoveShowEllipsis` and `RestrainedLoveCanOOC` on). Not built: `@touchattach:<key>` exceptions
+(the behaviour table takes no option for it), sitting somewhere else while seated (a `sit` input of a seated avatar is
+refused before RLV is asked), and `@recvchat`, `@recvim` and the other "receive" restrictions, which change nothing
+yet because the sandbox has no avatar that reads chat.
 
 ## HUD workflow (what works today)
 
 A script-driven HUD is developed in two parts that the sandbox treats differently.
 
 1. **One script at a time, live.** Keep the HUD script in the folder that Script Lab watches (Live page, or `lab_watch`). Each save checks and runs it again; the Live page and `lab_result` show errors with line and column, the log (what it said, its dialogs, listens and timers) and the RLV state at the end. The `inputs` option of `lab_watch` gives every run the chat lines and touches to test with; each run starts fresh. Claude edits the file with its own file tools and reads `lab_result`.
-2. **HUD and the thing it controls together.** For a HUD that talks to cuffs or a collar on a channel, send both scripts in one `lsl_run` with `objects` (both worn, each with `attached`; a rezzed object cannot set restrictions, see "RLV restrictions that stop the avatar, and the worn rule"). Then `lsl_event` sends a touch or a dialog button to that world and runs it on, and `rlv_state` or the panel's Objects part shows who holds which restriction. Example: `examples/scriptlab/hud_cuffs_hud.lsl` with `hud_cuffs_cuffs.lsl`. The folder watch runs each `.lsl` file on its own, so it does not do this part.
+2. **HUD and the thing it controls together.** For a HUD that talks to cuffs or a collar on a channel, send both scripts in one `lsl_run` with `objects` (both worn, each with `attached`; a rezzed object of the owner can set restrictions too, with a warning, see "RLV restrictions that stop the avatar, and who controls RLV"). Then `lsl_event` sends a touch or a dialog button to that world and runs it on, and `rlv_state` or the panel's Objects part shows who holds which restriction. Example: `examples/scriptlab/hud_cuffs_hud.lsl` with `hud_cuffs_cuffs.lsl`. The folder watch runs each `.lsl` file on its own, so it does not do this part.
 3. **A HUD of several scripts.** When the HUD itself has several scripts (for example a menu script and a main script that talk with `llMessageLinked`, or settings kept in Linkset Data), give that object `scripts` instead of `source` in `lsl_run` (step 9a, above); each log line names the script.
 
 What it checks: that the buttons (touch, dialog buttons, chat on a channel) cause the right messages and RLV commands. What it does not do: show how the HUD looks (textures, layout, buttons on screen are not previewed), or reproduce Second Life exactly. The texture is uploaded in Second Life by the project owner, and the final test is in Second Life. The Live page has buttons for sending a touch, a chat line and a dialog answer (below, "Input buttons"); the same inputs also go through `inputs`, `lsl_run` and `lsl_event`.
@@ -1228,8 +1241,12 @@ The answers Kokua gave are fixtures: `reference/rlv/kokua_2026-12-03.rlvref` (re
   `,<sub-folder>|<two digits>` for each (first digit: the folder's own items, second: all items in its sub-folders;
   0 no items, 1 none worn, 2 some worn, 3 all worn), `@findfolder:<part>[&&<part>]` the first matching path without
   `#RLV/` (`PinglyTest/Sub`), `@findfolders` all of them, `@getpath` and `@getpathnew` the folder of the asking object
-  or of what is worn on a point, empty when it is not in #RLV. Folder names are compared without regard to case (not
-  checked in a viewer); a folder whose name starts with `.` is hidden from the lists, as in RLV.
+  or of what is worn on a point, empty when it is not in #RLV. As RLVa 2.4.2 does (its source, 4 December 2026): each
+  part of a path finds a folder with that name without regard to case, else the first folder not starting with `.`
+  whose name contains the part (`@attach:pingly/red=force` finds `Pingly Cuffs/Red cuffs`); `@findfolder` gives the
+  deepest match (the most `/`); a folder whose name starts with `.` or `~` never matches `@findfolder(s)`, but the
+  folders inside it can; `@findfolders` always joins with a comma in RLVa mode (the `;<separator>` of the RLV
+  specification works in plain RLV mode). A folder whose name starts with `.` is hidden from the lists, as in RLV.
 - **Folder force commands are carried out.** `@attach:<path>=force` wears the items right in the folder (not its
   sub-folders: Kokua did nothing for `@attach:PinglyTest`, and the log says to use `@attachall`), `@attachall` wears the
   sub-folders too, `@attachover` and `@attachallover` add without replacing, `@detach:<path>=force` and `@detachall`
@@ -1238,10 +1255,10 @@ The answers Kokua gave are fixtures: `reference/rlv/kokua_2026-12-03.rlvref` (re
   off what else is worn on the same point. The result is `success` with what changed; without a folder, or for a path
   that is not there, it stays `retained` with the reason. `@getattach` counts the worn items. Not modelled yet:
   restrictions that block wearing (`@addattach`, `@remattach`, `@attachthis=n` ...), `@sit` by force, clothing layers.
-- **RLV objects are worn.** The project owner's rule: an RLV object is worn; an object on the ground that should
-  control an avatar needs a relay. A run with `objects` gives the warning `rlv-rezzed` (pinglyscript) once for each
-  rezzed object that sent RLV lines; the lines still run, because Kokua answered questions from a box on the ground in
-  the first test. A single `source` has no `attached` and stands in for a worn object, so it gets no warning.
+- **Rezzed RLV objects get a warning.** A run with `objects` gives the warning `rlv-rezzed` (pinglyscript) once for
+  each rezzed object that sent RLV lines; the lines run (Kokua answered questions from a box on the ground in the
+  first test, and RLVa takes restrictions from the owner's rezzed objects too: "Who controls RLV" above). A single
+  `source` has no `attached` and stands in for a worn object, so it gets no warning.
 - **@getgroup** keeps answering `none`: the sandbox has no group, and a real group name is never written in a test or
   a reference file (the recorded file uses `any`).
 

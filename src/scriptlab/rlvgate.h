@@ -6,9 +6,10 @@
  * it happen, and why not. The sandbox asks before it carries out an input of the avatar who wears the RLV
  * viewer; other avatars are never stopped.
  *
- * The rules follow the RLV specification ("Restrained Love viewer v2.9 Specification", the RLV wiki) and the
- * behaviour table's own descriptions (rlvbehaviours.cpp). They are not measured in Second Life; where the
- * specification leaves a case open the comment in rlvgate.cpp says so and the sandbox lets the action happen.
+ * The rules follow Firestorm's RLVa 2.4.2 (read in its public source, 4 December 2026: RlvActions::canTouch,
+ * canInteract, canSit, canSendChannel, RlvHandler::filterChat and the chat code of the viewer; no code copied),
+ * the RLV specification ("Restrained Love viewer v2.9 Specification", the RLV wiki) and the behaviour table's own
+ * descriptions (rlvbehaviours.cpp). They are not measured in Second Life.
  *
  * QtCore only. Licensed under the GNU General Public License version 2 or later.
  */
@@ -40,6 +41,7 @@ namespace RlvGate
     QString reason;            // why it was blocked or changed; empty when nothing happened
     QString kind;              // "say", "whisper" or "shout": the volume after @chatshout, @chatnormal, @chatwhisper
     QVector<int> redirected;   // @redirchat / @rediremote: the channels the line goes to instead of channel 0
+    QString text;              // the line as it is sent: "..." under @sendchat, a shortened emote; empty when unchanged
   };
 
   // The avatar chats: on channel 0 (kind say, whisper or shout) or on another channel.
@@ -52,11 +54,12 @@ namespace RlvGate
     bool wornBySelf = false; // worn by the avatar who touches (else by another avatar)
     QString wearer;          // the key of the avatar who wears it (for @touchattachother:<uuid>)
     double distance = 0.0;   // metres from the avatar
+    bool hud = false;        // worn on one of the avatar's own HUD points (31 to 38)
   };
   Verdict touch(const RlvState& rlv, const TouchTarget& target);
 
-  // The avatar sits on an object this far away.
-  Verdict sit(const RlvState& rlv, double distance);
+  // The avatar clicks an object this far away to sit on it; sitting tells whether it sits somewhere already.
+  Verdict sit(const RlvState& rlv, double distance, bool sitting = false);
   // The avatar stands up.
   Verdict stand(const RlvState& rlv);
   // The avatar wears an object at this attachment point.
@@ -66,6 +69,13 @@ namespace RlvGate
 
   // true when the text is an emote ("/me ..." or "/me's ...")
   bool isEmote(const QString& text);
+
+  // What @sendchat leaves of a line on channel 0, as RLVa's filterChat does with the viewer's default settings
+  // (RestrainedLoveShowEllipsis and RestrainedLoveCanOOC on): "..." for plain chat, the line itself for
+  // "((out of character))" and for a "/" line of at most 7 characters; an emote is "..." when it holds one of
+  // " ( ) * = ^ _ ? ~ or " -", "- ", "''", else, without @emote, it is cut after a dot before character 20 or at
+  // 20 characters. changed is false when the line goes out as it is.
+  QString sendchatFilter(const QString& text, bool emoteHeld, bool& changed);
 }
 
 #endif

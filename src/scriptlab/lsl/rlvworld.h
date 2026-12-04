@@ -49,7 +49,7 @@ class RlvWorld : public World
   protected:
     // false when the object belongs to another avatar: its llOwnerSay reaches that owner, never this viewer
     virtual bool rlvOwned() const { return true; }
-    // false when the object is rezzed, not worn: only a worn object sets restrictions or forces (RlvState::NOT_WORN)
+    // false when the object is rezzed, not worn: its lines still run (as in RLVa), the log says "worn": false
     virtual bool rlvWorn() const { return true; }
 
   private:

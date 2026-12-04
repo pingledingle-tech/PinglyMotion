@@ -43,8 +43,12 @@ void RlvWorld::ownerSay(double time, const QString& text)
   }
   ++m_lines;
 
+  // Firestorm's RLVa takes RLV lines from every object the owner owns that says them with llOwnerSay, worn or rezzed
+  // (the viewer's chat code; RlvHandler::onGC forgets a rezzed one when it is gone). Objects of other owners never
+  // reach the viewer (rlvOwned above): they need the relay the avatar wears. A rezzed sender is marked "worn": false
+  // and pinglyscript warns (rlv-rezzed); the project owner chose this on 4 December 2026.
   const bool worn = rlvWorn();
-  const RlvState::ApplyResult result = m_rlv.apply(objectKey(), line, worn);
+  const RlvState::ApplyResult result = m_rlv.apply(objectKey(), line, true);
   QJsonObject entry{{"type", "rlv_command"}, {"object", objectKey()}, {"text", line}};
   if (!result.ok())
   {
