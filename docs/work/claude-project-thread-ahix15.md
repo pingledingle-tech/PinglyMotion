@@ -1,5 +1,5 @@
 Branch: claude/project-thread-ahix15
-Status: active
+Status: done
 Pull request: #702
 Files:
 - src/cli/pinglyscript.*
