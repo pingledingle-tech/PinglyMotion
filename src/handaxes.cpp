@@ -4,6 +4,7 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 #include "handaxes.h"
+#include "mathutil.h"
 
 #include <QJsonArray>
 #include <QQuaternion>
@@ -75,14 +76,8 @@ namespace
     return axis == 0 ? QVector3D(1, 0, 0) : (axis == 1 ? QVector3D(0, 1, 0) : QVector3D(0, 0, 1));
   }
 
-  double angleBetween(const QQuaternion& a, const QQuaternion& b)
-  {
-    const double dot = std::min(1.0, std::abs(double(QQuaternion::dotProduct(a.normalized(), b.normalized()))));
-    return 2.0 * std::acos(dot) * TO_DEGREES;
-  }
 
-
-  double round1(double v) { return std::round(v * 10.0) / 10.0; }
+  using MathUtil::round1;
 
   // the wrist's world matrix and the world position of a finger's tip
   QVector3D worldTip(Animation* animation, Side side, int finger, const QHash<BVHNode*, QMatrix4x4>& world)
@@ -193,8 +188,8 @@ namespace HandAxes
     const HandPose::Preset* c = closed();
     if (!c || finger < 0 || finger >= fingerCount) return 0.0;
     const HandPose::Hand& hand = c->hand(side);
-    const double middle = angleBetween(QQuaternion(), HandPose::turnOf(hand[finger * partCount + 1]));
-    const double outer = angleBetween(QQuaternion(), HandPose::turnOf(hand[finger * partCount + 2]));
+    const double middle = MathUtil::angleDegrees(QQuaternion(), HandPose::turnOf(hand[finger * partCount + 1]));
+    const double outer = MathUtil::angleDegrees(QQuaternion(), HandPose::turnOf(hand[finger * partCount + 2]));
     if (middle < 1.0 || outer < 1.0) return 0.0;
     return outer / middle;
   }
@@ -368,13 +363,13 @@ namespace HandAxes
     // the nearest preset: the smallest mean turn between the joints; the open hand counts as one
     QString nearest = QStringLiteral("Open");
     double best = 0.0;
-    for (int i = 0; i < HandPose::jointCount; ++i) best += angleBetween(QQuaternion(), HandPose::turnOf(hand[i]));
+    for (int i = 0; i < HandPose::jointCount; ++i) best += MathUtil::angleDegrees(QQuaternion(), HandPose::turnOf(hand[i]));
     best /= HandPose::jointCount;
     for (const HandPose::Preset& preset : presets())
     {
       double mean = 0.0;
       for (int i = 0; i < HandPose::jointCount; ++i)
-        mean += angleBetween(HandPose::turnOf(hand[i]), HandPose::turnOf(preset.hand(side)[i]));
+        mean += MathUtil::angleDegrees(HandPose::turnOf(hand[i]), HandPose::turnOf(preset.hand(side)[i]));
       mean /= HandPose::jointCount;
       if (mean < best - 1.0e-9)
       {

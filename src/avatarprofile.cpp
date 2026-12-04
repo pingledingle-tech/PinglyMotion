@@ -6,6 +6,7 @@
  */
 
 #include "avatarprofile.h"
+#include "mathutil.h"
 
 #include <QFile>
 #include <QFileInfo>
@@ -34,7 +35,7 @@ namespace
   const double MAX_POSITION = 10.0;
   const double MAX_SCALE = 10.0;
 
-  double round1(double v) { return std::round(v * 10.0) / 10.0; }
+  using MathUtil::round1;
 
   // three numbers separated by spaces; false when it is not that or a number is out of range
   bool parseVector(const QStringView text, QVector3D& out, double limit, bool positive)

@@ -52,6 +52,9 @@ namespace AnimFile
   // in the same order as BVHChannelType in bvhnode.h
   enum class Channel : quint8 { XPosition, YPosition, ZPosition, XRotation, YRotation, ZRotation };
 
+  inline bool isPosition(Channel c) { return c==Channel::XPosition || c==Channel::YPosition || c==Channel::ZPosition; }
+  inline bool isRotation(Channel c) { return c==Channel::XRotation || c==Channel::YRotation || c==Channel::ZRotation; }
+
   enum class JointKind : quint8 { Root, Joint, EndSite };
 
   // the order of the rotation channels of a joint (one type for the whole program, see rotation.h)

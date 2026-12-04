@@ -159,12 +159,7 @@ namespace
     return QJsonArray{qRound(v.x() * 100.0) / 100.0, qRound(v.y() * 100.0) / 100.0, qRound(v.z() * 100.0) / 100.0};
   }
 
-  QList<BVHNode*> allJoints(Animation* animation)
-  {
-    QList<BVHNode*> list;
-    SkeletonWalk::collect(animation->getMotion(), list);
-    return list;
-  }
+  using JointPositions::allJoints;
 
   bool readVector(const QJsonValue& value, double out[3])
   {

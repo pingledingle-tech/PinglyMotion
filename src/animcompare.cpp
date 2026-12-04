@@ -16,6 +16,7 @@
 #include <QVector3D>
 
 #include "animation.h"
+#include "mathutil.h"
 #include "animexport.h"
 #include "bvhnode.h"
 #include "easing.h"
@@ -26,9 +27,9 @@
 
 namespace
 {
-  double round1(double value) { return std::round(value * 10.0) / 10.0; }
-  double round2(double value) { return std::round(value * 100.0) / 100.0; }
-  double round3(double value) { return std::round(value * 1000.0) / 1000.0; }
+  using MathUtil::round1;
+  using MathUtil::round2;
+  using MathUtil::round3;
 
   QJsonArray vector(const QVector3D& v)
   {
@@ -51,13 +52,6 @@ namespace
       }
     }
     return q.normalized();
-  }
-
-  // the angle in degrees of the one rotation that takes a to b
-  double angleBetween(const QQuaternion& a, const QQuaternion& b)
-  {
-    const double dot = qBound(0.0, double(qAbs(QQuaternion::dotProduct(a, b))), 1.0);
-    return qRadiansToDegrees(2.0 * std::acos(dot));
   }
 
   BVHNode* byName(Animation* animation, const QString& name)
@@ -201,7 +195,7 @@ QJsonObject compare(Animation* base, Animation* variant, const Options& options)
       const QVector3D d = at(variantWorld, joints[j].second) - at(baseWorld, joints[j].first);
       const double move = d.length();
       moved[j].add(move, frame, d, MOVE_FROM);
-      const double turn = angleBetween(orientation(joints[j].first, frame), orientation(joints[j].second, frame));
+      const double turn = MathUtil::angleDegrees(orientation(joints[j].first, frame), orientation(joints[j].second, frame));
       turned[j].add(turn, frame, QVector3D(), TURN_FROM);
       if (move > byFrame[i] + 1e-9) { byFrame[i] = move; byFrameJoint[i] = joints[j].second->name(); }
       if (move >= MOVE_FROM || turn >= TURN_FROM) frameChanged[i] = true;

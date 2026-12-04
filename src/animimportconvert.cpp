@@ -24,10 +24,7 @@ namespace AnimImportConvert
 {
   namespace
   {
-    bool isRotation(AnimFile::Channel c)
-    {
-      return c==AnimFile::Channel::XRotation || c==AnimFile::Channel::YRotation || c==AnimFile::Channel::ZRotation;
-    }
+    using AnimFile::isRotation;
 
     // the unit quaternion at a time: the first key before the first, the last key after the last
     QQuaternion sampleRotation(const QVector<AnimImport::RotationKey>& keys,double time)

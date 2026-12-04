@@ -43,7 +43,7 @@ namespace
     int foot=-1;
   };
 
-  bool isRotation(Channel c) { return c==Channel::XRotation || c==Channel::YRotation || c==Channel::ZRotation; }
+  using AnimFile::isRotation;
 
   // the value indices of a joint's rotation channels in file order and their
   // axes (0 X, 1 Y, 2 Z), when it has exactly three different ones
