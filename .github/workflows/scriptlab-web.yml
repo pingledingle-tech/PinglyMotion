@@ -1,0 +1,119 @@
+name: Script Lab web
+
+# Script Lab on the web (WP-15, docs/SCRIPT_LAB_WEB.md): builds the page's program (target
+# pinglyscript_web: pinglyscript.js, .wasm and .data, Qt for WebAssembly, QtCore only) and tests it in
+# headless Chromium (tools/web/scriptlab/bridge_test.mjs). Runs on a pull request that changes the
+# Script Lab code, the page or this workflow, and by hand. Never a required check. The result is kept
+# as the artifact "scriptlab-web".
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/scriptlab-web.yml'
+      - 'src/scriptweb/**'
+      - 'src/scriptlab/**'
+      - 'src/cli/pinglyscript.*'
+      - 'tools/web/scriptlab/**'
+      - 'docs/scriptlab/**'
+      - 'examples/scriptlab/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scriptlab-web-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  # the same Qt and Emscripten as the web trial build (web.yml; Qt 6.12 names Emscripten 5.0.5)
+  QT_VERSION: '6.12.0'
+  EMSDK_VERSION: '5.0.5'
+  EMSDK_COMMIT: 'c9ef2c9d6000341d667a32a807ba47ca489d1e1b'
+  AQT_VERSION: '3.3.0'
+  PLAYWRIGHT_VERSION: '1.65.1'
+
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+
+jobs:
+  scriptlab-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Ninja
+        run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build
+
+      - name: Install Qt for WebAssembly (and the desktop Qt its tools need)
+        run: |
+          python3 -m pip install --quiet "aqtinstall==$AQT_VERSION"
+          python3 -m aqt install-qt all_os wasm "$QT_VERSION" wasm_singlethread --autodesktop -O "$RUNNER_TEMP/Qt"
+          chmod +x "$RUNNER_TEMP/Qt/$QT_VERSION"/wasm_singlethread/bin/*
+
+      - name: Install Emscripten
+        run: |
+          git clone --quiet https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          git -C "$RUNNER_TEMP/emsdk" checkout --quiet "$EMSDK_COMMIT"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+
+      - name: Configure
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          "$RUNNER_TEMP/Qt/$QT_VERSION/wasm_singlethread/bin/qt-cmake" -S . -B build-web -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DPINGLYMOTION_WEB=ON "-DQT_HOST_PATH=$RUNNER_TEMP/Qt/$QT_VERSION/gcc_64" \
+            -DBUILD_NUMBER=${{ github.run_number }} "-DPINGLYMOTION_BUILD_SOURCE=scriptlab-web ${GITHUB_REF_NAME}"
+
+      - name: Build the Script Lab web program
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          cmake --build build-web --target pinglyscript_web 2>&1 | tee build-scriptlab-web.log
+          ls -la build-web/src/pinglyscript.*
+
+      - name: Collect
+        run: |
+          mkdir -p scriptlab-web
+          cp build-web/src/pinglyscript.js build-web/src/pinglyscript.wasm build-web/src/pinglyscript.data scriptlab-web/
+
+      - name: Test in headless Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y --silent > /dev/null
+          npm install --silent --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+          cd "$GITHUB_WORKSPACE"
+          # the scripts run from the folder with node_modules, so they find playwright
+          cp tools/web/scriptlab/*.mjs "$RUNNER_TEMP/pw/"
+          node "$RUNNER_TEMP/pw/bridge_test.mjs" scriptlab-web docs/scriptlab scriptlab-bridge
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: scriptlab-web
+          path: |
+            scriptlab-web
+            scriptlab-bridge
+            build-scriptlab-web.log
+          retention-days: 30
+
+      - name: Result
+        if: always()
+        run: |
+          echo "## Script Lab web" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f scriptlab-bridge/summary.txt ]; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat scriptlab-bridge/summary.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f scriptlab-bridge/console.log ]; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 40 scriptlab-bridge/console.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi

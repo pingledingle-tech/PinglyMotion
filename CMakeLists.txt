@@ -230,6 +230,8 @@ IF (PINGLYMOTION_TESTS)
   # loading of translation files (docs/TRANSLATION.md)
   ADD_SUBDIRECTORY (tests/translation)
   ADD_SUBDIRECTORY (tests/buildinfo)
+  # Script Lab on the web: the JSON entry of the page (WP-15)
+  ADD_SUBDIRECTORY (tests/scriptweb)
   # the shared maths helpers (src/mathutil.h): angle between rotations, rounding, finite
   ADD_SUBDIRECTORY (tests/mathutil)
   # the check of signed updates: signature, checksum, no downgrade (WP-03)

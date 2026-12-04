@@ -55,6 +55,7 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 | [MIGRATION.md](MIGRATION.md) | The move to this repository, and old issue numbers mapped to new ones | developer, AI session | reference |
 | [SCRIPT_LAB.md](SCRIPT_LAB.md) | What the Script Lab (RLV and LSL sandbox) does today, with limits | user, developer, AI client | current guidance |
 | [SCRIPT_CLI.md](SCRIPT_CLI.md) | Pingly LSL/RLV Script Checker (`pinglyscript`): check and run LSL scripts and RLV lines from the command line, where to get it for Linux and Windows, how to read the answers | user, AI session, AI client | current guidance |
+| [SCRIPT_LAB_WEB.md](SCRIPT_LAB_WEB.md) | Script Lab as its own web page (WP-15): how the browser runs the same Script Lab code, the page's requests, how it is built and tested | developer, AI session | current guidance |
 | [VSCODE.md](VSCODE.md) | Check and run scripts with `pinglyscript` from VS Code: the tasks and the Problems panel | user, AI session | current guidance |
 | [pinglyscript.html](pinglyscript.html) | Website page that explains the Pingly LSL/RLV Script Checker and where to download it | user | current |
 | [LSL_DEFINITION_CHECK.md](LSL_DEFINITION_CHECK.md) | Generated list: which functions and constants of Linden Lab's LSL definitions the sandbox knows | developer, AI session | current (generated) |

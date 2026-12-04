@@ -33,6 +33,7 @@
 #include <cstdio>
 
 #include "buildinfo.h"
+#include "cli/pinglyscript.h"
 #include "scriptlab/labfolder.h"
 #include "scriptlab/labrecipe.h"
 #include "scriptlab/lsl/builtins.h"
@@ -58,8 +59,17 @@ namespace
   const qint64 MAX_RLV_FILE_BYTES = 1048576;
   const int MAX_EXPECTS = lsl::Expect::MAX;
 
+  // where print writes: standard output, or the text of pinglyscriptRun's caller (the web page, WP-15)
+  QString* outputSink = nullptr;
+
   void print(const QString& text)
   {
+    if (outputSink)
+    {
+      outputSink->append(text);
+      outputSink->append(QLatin1Char('\n'));
+      return;
+    }
     std::fputs(text.toUtf8().constData(), stdout);
     std::fputc('\n', stdout);
   }
@@ -923,10 +933,16 @@ namespace
   }
 }
 
-int main(int argc, char** argv)
+int pinglyscriptRun(const QStringList& arguments, QString* output)
 {
-  QCoreApplication app(argc, argv);
-  QStringList args = app.arguments().mid(1);
+  // the sink is put back on every return, so a caller's text never stays in use after the call
+  struct Sink
+  {
+    QString* before;
+    explicit Sink(QString* to) : before(outputSink) { outputSink = to; }
+    ~Sink() { outputSink = before; }
+  } sink(output);
+  QStringList args = arguments;
   if (args.isEmpty()) { help(); return 2; }
   const QString command = args.takeFirst();
   if (command == QLatin1String("help") || command == QLatin1String("--help") || command == QLatin1String("-h")) return help();
@@ -938,3 +954,11 @@ int main(int argc, char** argv)
   if (command == QLatin1String("version") || command == QLatin1String("--version") || command == QLatin1String("-V")) return commandVersion(args);
   return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, capabilities, version, help.").arg(command.left(40)));
 }
+
+#ifndef PINGLYSCRIPT_NO_MAIN
+int main(int argc, char** argv)
+{
+  QCoreApplication app(argc, argv);
+  return pinglyscriptRun(app.arguments().mid(1));
+}
+#endif
