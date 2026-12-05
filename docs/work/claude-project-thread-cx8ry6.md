@@ -1,6 +1,6 @@
 Branch: claude/project-thread-cx8ry6
 Status: active
-Pull request: pending
+Pull request: #732
 Files:
 - docs/preview/
 - tools/site/build_preview.py
