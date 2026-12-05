@@ -19,6 +19,7 @@
 
 #include <QtTest>
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 
@@ -43,6 +44,14 @@ namespace
   bool same(const QQuaternion& a,const QQuaternion& b)
   {
     return std::fabs(QQuaternion::dotProduct(a.normalized(),b.normalized()))>0.9999f;
+  }
+
+  // how far apart two turns are, in degrees
+  float degreesBetween(const QQuaternion& a,const QQuaternion& b)
+  {
+    // the vector part of the difference is exact near zero, where an arc cosine is not
+    const QQuaternion d=a.normalized().conjugated()*b.normalized();
+    return 2.0f*std::asin(std::min(1.0f,d.vector().length()))*57.2957795f;
   }
 
   BVHNode* find(Animation* anim,const QString& name)
@@ -70,6 +79,21 @@ namespace
     "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n"
     "0 2 0 0 0 0 0 0 0 30 10 20 0 0 0\n"
     "0 2 0 0 0 0 0 0 0 30 10 20 0 0 0\n";
+
+  // the owner's test pose "Armtest" (issue 627) as Aurora's Poser saves it with "Also .bvh",
+  // cut to the hip and the left arm: only the left shoulder and elbow are turned (the
+  // numbers are the ones in the owner's file), every joint has Z X Y channels; the hip
+  // is turned too, so that the root's own order is checked as well
+  const char* ARMTEST_BVH =
+    "HIERARCHY\n"
+    "ROOT hip\n{\n  OFFSET 0 0 0\n  CHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation\n"
+    "  JOINT mShoulderLeft\n  {\n    OFFSET 3.110237 0 0\n    CHANNELS 3 Zrotation Xrotation Yrotation\n"
+    "    JOINT mElbowLeft\n    {\n      OFFSET 9.763780 0 0\n      CHANNELS 3 Zrotation Xrotation Yrotation\n"
+    "      End Site\n      {\n        OFFSET 9 0 0\n      }\n    }\n  }\n}\n"
+    "MOTION\nFrames: 3\nFrame Time: 1.0\n"
+    "0 0 0 0 0 0 0 0 0 0 0 0\n"
+    "0 0 0 12 -25 40 -17.556356 0 0 15.831728 20.094999 -0.718565\n"
+    "0 0 0 12 -25 40 -17.556356 0 0 15.831728 20.094999 -0.718565\n";
 }
 
 class TestAuroraPose : public QObject
@@ -181,6 +205,30 @@ class TestAuroraPose : public QObject
       QCOMPARE(outcome.unknown,0);
       QVERIFY(same(turn(find(&other,"lShldr"),6),shoulderTurn));
       QVERIFY(same(turn(find(&other,"rShin"),6),kneeTurn));
+    }
+
+    // issue 627: a .bvh saved by Aurora's Poser and opened with File > Open gave a different
+    // left arm, because the Z X Y numbers were put on joints with another channel order
+    void openedPoserFileKeepsEveryTurn()
+    {
+      const QByteArray data(ARMTEST_BVH);
+      BVH bvh;
+      Animation opened(&bvh,"Armtest.bvh",&data);
+      BVHNode* shoulder=find(&opened,"lShldr");
+      BVHNode* elbow=find(&opened,"lForeArm");
+      QVERIFY(shoulder && elbow);
+      // the file's turn is R(z) * R(x) * R(y), in the file's channel order
+      const QQuaternion elbowTurn=axis(0,0,1,15.831728f)*axis(1,0,0,20.094999f)*axis(0,1,0,-0.718565f);
+      const QQuaternion hipTurn=axis(0,0,1,12)*axis(1,0,0,-25)*axis(0,1,0,40);
+      for(int frame : {1,2})
+      {
+        QVERIFY2(degreesBetween(turn(shoulder,frame),axis(0,0,1,-17.556356f))<0.05f,"upper arm");
+        const float off=degreesBetween(turn(elbow,frame),elbowTurn);
+        QVERIFY2(off<0.05f,qPrintable(QString("forearm off by %1 degrees").arg(off)));
+        const float hipOff=degreesBetween(turn(opened.getMotion(),frame),hipTurn);
+        QVERIFY2(hipOff<0.05f,qPrintable(QString("hip off by %1 degrees").arg(hipOff)));
+      }
+      QVERIFY(same(turn(elbow,0),QQuaternion()));
     }
 };
 
