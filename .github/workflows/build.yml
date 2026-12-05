@@ -346,6 +346,8 @@ jobs:
         run: python3 tests/test_latest_changes.py
       - name: Release update manifest and its signing step (WP-03)
         run: python3 tests/test_update_manifest_tool.py
+      - name: Windows code signing is prepared but off (docs/WINDOWS_SIGNING.md)
+        run: python3 tests/test_windows_signing.py
       - name: Auto-merge decides only on green required checks
         run: python3 tests/test_ci_auto_merge.py
       - name: The Windows test launcher keeps every test's output

@@ -92,6 +92,8 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 | [packages/](packages/) | The work packages `WP-01` to `WP-13` (scope, owner approval, checklist), [packages/PARKED.md](packages/PARKED.md) for ideas that are set aside and not started, and [packages/WISHES.md](packages/WISHES.md), the one list of every wish | AI session, owner | current guidance |
 | [testing/next-beta.md](testing/next-beta.md) | The owner's short, optional checklist for the next beta test; archived after the test | owner, AI session | current |
 | [RELEASE_SIGNING.md](RELEASE_SIGNING.md) | Signed updates: what is signed, how the program checks it, the key steps | developer, AI session | current guidance |
+| [WINDOWS_SIGNING.md](WINDOWS_SIGNING.md) | Windows code signing through SignPath: prepared and off, what the workflow does, the owner's steps | developer, AI session | current guidance |
+| [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) | Draft code signing policy page for SignPath (not published) | project owner | draft |
 | [work/README.md](work/README.md) | Work board: one job file per job, format and the `tools/work.py` script (also holds the job files, `HISTORY.md` and `archive/` of finished jobs) | AI session | current guidance |
 | [WORK.md](WORK.md) | Short pointer to the work board (the old shared table is gone) | AI session | history |
 | [../fuzz/README.md](../fuzz/README.md) | Fuzz targets, corpora and how to run them | developer | reference |
