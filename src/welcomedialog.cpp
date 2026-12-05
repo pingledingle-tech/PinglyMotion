@@ -19,6 +19,7 @@
 #include "lucideicons.h"
 #include "theme.h"
 #include "usersettings.h"
+#include "textroom.h"
 
 namespace
 {
@@ -116,7 +117,7 @@ WelcomeDialog::WelcomeDialog(QWidget* parent) : QDialog(parent), m_new(nullptr),
     button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     button->setText(QCoreApplication::translate("EmptyState", choice->text) + QLatin1Char('\n')
                     + QCoreApplication::translate("EmptyState", choice->small));
-    button->setMinimumHeight(Theme::Size::controlLarge + Theme::Size::spacingM);
+    TextRoom::minimumHeight(button,Theme::Size::controlLarge + Theme::Size::spacingM);
     const QString fill = (choice->main ? Theme::color(Theme::Token::Accent) : Theme::color(Theme::Token::SurfaceRaised)).name();
     const QString fg = (choice->main ? Theme::color(Theme::Token::OnAccent) : Theme::color(Theme::Token::Text)).name();
     const QString edge = (choice->main ? Theme::color(Theme::Token::Accent) : Theme::color(Theme::Token::Border)).name();

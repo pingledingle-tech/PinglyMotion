@@ -14,6 +14,7 @@
 #include "theme.h"
 
 #include "scriptlabsection.h"
+#include "textroom.h"
 
 void ScriptLabFrame::setLook(const QColor& border, const QColor& fill, int radius, bool dashed)
 {
@@ -59,7 +60,7 @@ ScriptLabSection::ScriptLabSection(const QString& key, const QString& title, boo
   m_header->setChecked(expanded);
   m_header->setFlat(true);
   m_header->setFocusPolicy(Qt::StrongFocus);
-  m_header->setMinimumHeight(Theme::Size::controlCompact);
+  TextRoom::minimumHeight(m_header,Theme::Size::controlCompact);
   m_header->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
   QFont label = m_header->font();
   label.setWeight(QFont::DemiBold);   // the "label" type token

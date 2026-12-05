@@ -20,6 +20,7 @@
 
 #include "lucideicons.h"
 #include "theme.h"
+#include "textroom.h"
 
 namespace
 {
@@ -76,13 +77,13 @@ LabImproveView::LabImproveView(QWidget* parent)
   m_import->setObjectName("scriptLabImproveImport");
   m_import->setAccessibleName(tr("Import a setup"));
   m_import->setToolTip(tr("Pick the folder of a setup you made before. It is watched as one object."));
-  m_import->setMinimumHeight(Theme::Size::controlCompact);
+  TextRoom::minimumHeight(m_import,Theme::Size::controlCompact);
   m_import->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
   buttons->addWidget(m_import);
   m_record = new QPushButton(tr("Record today's behaviour"), this);   // LABTWO-15
   m_record->setObjectName("scriptLabImproveRecord");
   m_record->setAccessibleName(tr("Record today's behaviour"));
-  m_record->setMinimumHeight(Theme::Size::controlCompact);
+  TextRoom::minimumHeight(m_record,Theme::Size::controlCompact);
   m_record->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
   buttons->addWidget(m_record);
   buttons->addStretch(1);

@@ -470,7 +470,10 @@ void PinglyMotionWindow::showLightDialog()
   QDialog* dialog=new QDialog(this);
   dialog->setObjectName("lightDialog");
   dialog->setWindowTitle(tr("Light"));
-  QFormLayout* form=new QFormLayout(dialog);
+  // like every dialog (src/dialogfit.h): the content scrolls when the dialog is small, the
+  // buttons stay in view, and it fits the screen at any text size (WP-29)
+  QFormLayout* form=new QFormLayout;
+  DialogFit::contentLayout(dialog)->addLayout(form);
 
   auto makeSlider=[dialog](int value,const QString& low,const QString& high)
   {
@@ -506,7 +509,7 @@ void PinglyMotionWindow::showLightDialog()
   }
 
   QDialogButtonBox* buttons=new QDialogButtonBox(QDialogButtonBox::Reset | QDialogButtonBox::Close,dialog);
-  form->addRow(buttons);
+  DialogFit::finish(dialog,buttons);
 
   auto apply=[this,b=brightness.first,s=shine.first,w=warmth.first,shadowBox]()
   {

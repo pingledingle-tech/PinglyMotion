@@ -8,6 +8,7 @@ Source: "owner" is the project owner; an AI is named by its role (for example "P
 
 | Date | Source | Wish | What the user gains | Status | Where |
 |---|---|---|---|---|---|
+| 2026-12-05 | owner | Play always in view in the timeline, no text cut at 200 percent, every window follows when dragged at every edge and size | Start can always be reached; nothing is cut at large text or in a small or big window | Done: WP-29 (owner «Ja, men har du rettet tidslijevinduet også?», «SJekk alt», «alle kanter og str», 5 Dec 08:39-08:41) | [WP-29](WP-29-window-sizes.md) |
 | 2026-12-04 | owner | AI help on the Script Lab web page (explain, fix and write scripts) | Beginners get help right on the page; every AI script is checked by Script Lab first | Done: owner «Ta 1, 2 3, 4, 6 8» (5 Dec, item 8); owner read the privacy text and chose «Ja, publiser» (5 Dec 07:13) | [WP-22](WP-22-script-lab-ai-help.md) |
 | 2026-12-04 | Pingle-Works AI | Script Lab log is not cut off in long runs | The whole log of a long test can be read | Done: merged 4 Dec (WP-15 tasks 6 to 8) | [WP-15](WP-15-script-lab-web.md) |
 | 2026-12-04 | Pingle-Works AI | Script Lab loading delay (a script waits as when it is loaded in Second Life) | Tests catch scripts that break during the delay after rez or attach | Done: merged 4 Dec (WP-15 tasks 6 to 8) | [WP-15](WP-15-script-lab-web.md) |

@@ -25,6 +25,7 @@
 #include "scriptlabpanel.h"
 #include "theme.h"
 #include "transportbar.h"
+#include "textroom.h"
 
 namespace
 {
@@ -232,12 +233,12 @@ LabPlayer::LabPlayer(QWidget* parent) :
   buttons->setSpacing(Theme::Size::spacingS);
   m_firstDifference = new QPushButton(tr("Go to first difference"), this);
   m_firstDifference->setObjectName("scriptLabPlayerFirstDifference");
-  m_firstDifference->setMinimumHeight(Theme::Size::controlCompact);
+  TextRoom::minimumHeight(m_firstDifference,Theme::Size::controlCompact);
   m_firstDifference->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
   buttons->addWidget(m_firstDifference);
   m_now = new QPushButton(tr("Show now"), this);
   m_now->setObjectName("scriptLabPlayerNow");
-  m_now->setMinimumHeight(Theme::Size::controlCompact);
+  TextRoom::minimumHeight(m_now,Theme::Size::controlCompact);
   m_now->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
   buttons->addWidget(m_now);
   buttons->addStretch(1);

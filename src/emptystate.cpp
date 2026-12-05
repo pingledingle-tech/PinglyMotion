@@ -12,6 +12,7 @@
 
 #include "lucideicons.h"
 #include "theme.h"
+#include "textroom.h"
 
 namespace
 {
@@ -65,7 +66,7 @@ EmptyState::EmptyState(QWidget* parent) : QWidget(parent)
     button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     button->setObjectName(QLatin1String(choice->id));
     button->setText(tr2(choice->text) + QLatin1Char('\n') + tr2(choice->small));
-    button->setMinimumHeight(Theme::Size::controlLarge + Theme::Size::spacingM);
+    TextRoom::minimumHeight(button,Theme::Size::controlLarge + Theme::Size::spacingM);
     button->setProperty("main", choice->main);
         const QString clip = QLatin1String(choice->clip);
     connect(button, &QToolButton::clicked, this, [this, clip]() { emit startChosen(clip); });
@@ -79,7 +80,7 @@ EmptyState::EmptyState(QWidget* parent) : QWidget(parent)
   m_new->setFocusPolicy(Qt::StrongFocus);
   m_new->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
   m_new->setObjectName(QStringLiteral("startNewButton"));
-  m_new->setMinimumHeight(Theme::Size::controlLarge);
+  TextRoom::minimumHeight(m_new,Theme::Size::controlLarge);
   connect(m_new, &QToolButton::clicked, this, &EmptyState::newChosen);
   column->addWidget(m_new);
 

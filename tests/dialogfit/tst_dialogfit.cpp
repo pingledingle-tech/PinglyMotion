@@ -36,6 +36,7 @@
 #include "easing.h"
 #include "easingtiles.h"
 #include "figures.h"
+#include "figureholddialog.h"
 #include "labguideview.h"
 #include "labhelpview.h"
 #include "welcomedialog.h"
@@ -95,6 +96,7 @@ namespace
       {"curveeditor", []() -> QDialog* { return new CurveEditorDialog(Easing::Bezier()); }},
       {"welcome", []() -> QDialog* { return new WelcomeDialog; }},
       {"addfigure", []() -> QDialog* { return new AddFigureDialog; }},
+      {"figurehold", []() -> QDialog* { return new FigureHoldDialog(40, 3); }},
       {"labhelp", []() -> QDialog* { return new LabHelpView(QStringLiteral(PINGLYMOTION_EXAMPLES_DIR "/objects")); }},
       {"labguide", []() -> QDialog* { return new LabGuideView(QStringLiteral(PINGLYMOTION_EXAMPLES_DIR "/objects")); }},
       {"aiconnect", []() -> QDialog* { return new AiConnectDialog(false); }},
@@ -191,6 +193,48 @@ class TestDialogFit : public QObject
           if (!out.isEmpty()) dialog->grab().save(QDir(out).filePath(QStringLiteral("dialog_%1_%2.png").arg(QLatin1String(maker.name), variant.name())));
         }
       }
+    }
+
+    // WP-29 (the owner, 5 Dec: drag every window at every edge and see that the inside follows):
+    // every dialog, at 100 and 200 percent text, dark and light, dragged at each edge and corner
+    // to the smallest size, half, double and a large size; its content follows (fills the
+    // dialog, nothing sticks out, no control squeezed below what it needs, scrolls where it is
+    // too small) and its buttons stay visible
+    void everyDialogFollowsEveryEdge()
+    {
+      const QRect area(0, 0, 3840, 2100);
+      DialogFit::setAreaForTests(area);
+      QStringList problems;
+      for (const UiRender::Variant& variant : UiRender::variants())
+      {
+        if (variant.percent == 150) continue;
+        UiRender::Scope scope(variant);
+        for (const Maker& maker : makers())
+        {
+          std::unique_ptr<QDialog> dialog(maker.make());
+          dialog->move(800, 400);
+          dialog->show();
+          settle();
+          const QString what = QStringLiteral("%1 %2").arg(QLatin1String(maker.name), variant.name());
+          for (const QString& p : UiRender::edgeDragProblems(dialog.get(), QSize(2400, 1600), []()
+               {
+                 for (int i = 0; i < 3; ++i)
+                 {
+                   QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+                   QCoreApplication::processEvents();
+                 }
+               }))
+            problems << what + ": " + p;
+          // the buttons outside the scroll area are there at the smallest size too
+          dialog->resize(1, 1);
+          settle();
+          const QString why = problem(*dialog, area);
+          if (!why.isEmpty()) problems << what + " at its smallest size: " + why;
+        }
+      }
+      // one line each: a long message is cut short by the test runner
+      for (const QString& p : problems) qWarning("%s", qPrintable(p));
+      QVERIFY2(problems.isEmpty(), qPrintable(QStringLiteral("%1 problems, listed above").arg(problems.size())));
     }
 
     // a tiny screen: the scroll area has to do its work, the buttons stay

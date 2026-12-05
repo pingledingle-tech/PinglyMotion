@@ -27,6 +27,7 @@
 
 #include "lucideicons.h"
 #include "theme.h"
+#include "textroom.h"
 
 namespace
 {
@@ -924,7 +925,7 @@ HandsPanel::HandsPanel(const QVector<HandPose::Preset>& presets, QWidget* parent
     m_sliders[f]->setSingleStep(1);
     m_sliders[f]->setPageStep(10);
     m_sliders[f]->setFocusPolicy(Qt::StrongFocus);
-    m_sliders[f]->setMinimumHeight(Theme::Size::controlCompact);
+    TextRoom::minimumHeight(m_sliders[f],Theme::Size::controlCompact);
     m_sliders[f]->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     const QString name = tr2(HandsSpec::sliderName).arg(tr2(HandsSpec::fingerNames[f]));
     m_sliders[f]->setAccessibleName(name);
@@ -962,7 +963,7 @@ HandsPanel::HandsPanel(const QVector<HandPose::Preset>& presets, QWidget* parent
   m_reset = new QPushButton(this);
   m_reset->setObjectName(QStringLiteral("resetHandButton"));
   m_reset->setAutoDefault(false);
-  m_reset->setMinimumHeight(Theme::Size::controlCompact);
+  TextRoom::minimumHeight(m_reset,Theme::Size::controlCompact);
   resetRow->addWidget(m_reset);
   resetRow->addStretch(1);
   column->addLayout(resetRow);

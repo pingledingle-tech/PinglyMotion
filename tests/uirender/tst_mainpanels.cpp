@@ -103,6 +103,15 @@ namespace
   {
     QStringList problems;
     QScrollArea* scroll = qobject_cast<QScrollArea*>(dock->widget());
+    // the timeline: the scrolling tracks and the controls under them in a box (WP-29)
+    if (!scroll && dock->widget())
+    {
+      scroll = dock->widget()->findChild<QScrollArea*>(QString(), Qt::FindDirectChildrenOnly);
+      for (QWidget* part : dock->widget()->findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly))
+        if (part != scroll && part->isVisible())
+          for (const QString& p : UiRender::clipping(part))
+            problems << dock->objectName() + ": " + p;
+    }
     if (!scroll)
       return {QStringLiteral("%1 has no scroll area").arg(dock->objectName())};
     QWidget* panel = scroll->widget();
@@ -129,6 +138,9 @@ class TestMainPanels : public QObject
     void beginnerViewFitsAtEverySize();
     void panelEdgesAreEasyToGrab();
     void jointsPanelCanBeMadeWider();
+    void floatingPanelsFollowEveryEdge();
+    void playRowIsAlwaysVisible_data();
+    void playRowIsAlwaysVisible();
 };
 
 void TestMainPanels::panelsRearrangeAndNothingIsClipped_data()
@@ -405,6 +417,107 @@ void TestMainPanels::jointsPanelCanBeMadeWider()
     w.window.resizeDocks({w.panels.jointsDock}, {10}, Qt::Horizontal);
     w.settle();
     QVERIFY(scroll->width() >= least);
+  }
+}
+
+
+// WP-29: the Start button and the rest of the playback controls are always in view, in every
+// window size from small to large, at 100, 150 and 200 percent text, with the timeline at the
+// height the program gives it and at the low height of a layout saved by an older version, and
+// after the window is made bigger and smaller again (the owner, 5 Dec: Play fell below the edge).
+void TestMainPanels::playRowIsAlwaysVisible_data()
+{
+  QTest::addColumn<int>("percent");
+  QTest::addColumn<QSize>("size");
+  for (int percent : {100, 150, 200})
+    for (QSize size : {QSize(800, 600), QSize(1024, 768), QSize(1366, 728), QSize(1920, 1040), QSize(2560, 1400), QSize(3840, 2100)})
+      QTest::newRow(qPrintable(QStringLiteral("%1%, %2x%3").arg(percent).arg(size.width()).arg(size.height()))) << percent << size;
+}
+
+void TestMainPanels::playRowIsAlwaysVisible()
+{
+  QFETCH(int, percent);
+  QFETCH(QSize, size);
+  UiRender::Scope scope(UiRender::Variant{false, percent});
+  MainWindow w;
+  const auto arrangeAt = [&w](QSize s)
+  {
+    const PanelLayout::ReflowNeeds needs = w.panels.needs(&w.window);
+    const Reflow next = PanelLayout::chooseReflow(s.width(), needs);
+    w.panels.setTimelineWrapped(PanelLayout::wrapTimeline(next, s.width(), needs));
+    w.reflower.setMode(&w.window, w.docks(), next);
+    w.panels.fit(next);
+    w.window.resize(s);
+    w.window.show();
+    w.settle();
+  };
+  const auto check = [&w](const QString& what)
+  {
+    QDockWidget* dock = w.panels.timelineDock;
+    for (QWidget* control : {static_cast<QWidget*>(w.panels.transport->startButton()), static_cast<QWidget*>(w.panels.setKey),
+                             static_cast<QWidget*>(w.panels.timelineControls)})
+    {
+      QVERIFY2(control->isVisible(), qPrintable(what + ": " + control->objectName() + " is not visible"));
+      const QRect inDock(control->mapTo(dock, QPoint(0, 0)), control->size());
+      QVERIFY2(dock->rect().contains(inDock),
+               qPrintable(QStringLiteral("%1: %2 at %3,%4 %5x%6 is not inside the timeline panel %7x%8").arg(what, control->objectName())
+                              .arg(inDock.x()).arg(inDock.y()).arg(inDock.width()).arg(inDock.height())
+                              .arg(dock->width()).arg(dock->height())));
+      const QRect inWindow(control->mapTo(&w.window, QPoint(0, 0)), control->size());
+      QVERIFY2(w.window.rect().contains(inWindow), qPrintable(what + ": " + control->objectName() + " is outside the window"));
+    }
+    // the controls get the height they ask for: nothing squeezed
+    QVERIFY2(w.panels.timelineControls->height() >= w.panels.timelineControls->minimumSizeHint().height(),
+             qPrintable(what + ": the controls are squeezed"));
+    QStringList problems = panelProblems(dock);
+    // every panel and the window itself follow the window's size (WP-29)
+    for (const QString& p : UiRender::followProblems(&w.window)) problems << QStringLiteral("window: ") + p;
+    for (const QString& p : problems) qWarning("%s: %s", qPrintable(what), qPrintable(p));
+    QVERIFY2(problems.isEmpty(), qPrintable(QStringLiteral("%1: %2 problems, listed above").arg(what).arg(problems.size())));
+  };
+
+  arrangeAt(size);
+  PanelWindow::fitTimelineHeight(&w.window, w.panels.timelineDock);
+  w.settle();
+  check(QStringLiteral("at the fitted height"));
+  // a layout saved by an older version: the timeline much lower than its controls need
+  for (int saved : {40, 150, 250})
+  {
+    w.window.resizeDocks({w.panels.timelineDock}, {saved}, Qt::Vertical);
+    w.settle();
+    check(QStringLiteral("timeline saved %1 high").arg(saved));
+  }
+  // the window made smaller, then bigger again
+  arrangeAt(QSize(std::max(640, size.width() / 2), std::max(480, size.height() / 2)));
+  check(QStringLiteral("window made smaller"));
+  // the controls that never scroll away do not make the window taller than a small screen:
+  // 1366 x 768 with a 40 pixel taskbar and a 40 pixel title bar leaves 688
+  QVERIFY2(w.window.minimumSizeHint().height() <= 688,
+           qPrintable(QStringLiteral("the window cannot get lower than %1").arg(w.window.minimumSizeHint().height())));
+  arrangeAt(size);
+  check(QStringLiteral("window made bigger again"));
+}
+
+// WP-29: each panel popped out as a window of its own, at 100 and 200 percent text, dragged at
+// each edge and corner from its smallest size to a large one: its content follows
+void TestMainPanels::floatingPanelsFollowEveryEdge()
+{
+  for (int percent : {100, 200})
+  {
+    UiRender::Scope scope(UiRender::Variant{true, percent});
+    MainWindow w;
+    w.arrange(1600);
+    for (QDockWidget* dock : w.dockList())
+    {
+      dock->setFloating(true);
+      dock->resize(dock->sizeHint().expandedTo(QSize(400, 300)));
+      dock->show();
+      w.settle();
+      QStringList problems = UiRender::edgeDragProblems(dock, QSize(2400, 1600), [&w]() { w.settle(); });
+      for (const QString& p : problems) qWarning("%d%% %s: %s", percent, qPrintable(dock->objectName()), qPrintable(p));
+      QVERIFY2(problems.isEmpty(), qPrintable(QStringLiteral("%1 at %2%: %3 problems, listed above").arg(dock->objectName()).arg(percent).arg(problems.size())));
+      dock->setFloating(false);
+    }
   }
 }
 
