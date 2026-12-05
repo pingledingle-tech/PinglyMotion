@@ -155,7 +155,7 @@ class TestFigureHoldDialog : public QObject
       QVERIFY(source.contains(QStringLiteral("m_holdHandAction->setToolTip(why);")));
       // run from the menu: refused with the reason, the window, then both places, the limits,
       // one Undo step, the hold and the status line, in that order
-      int last = source.indexOf(QStringLiteral("void PinglyMotionWindow::holdHandFromMenu()"));
+      int last = source.indexOf(QStringLiteral("::holdHandFromMenu()"));
       QVERIFY(last >= 0);
       for (const char* marker : {"if(!UserSettings::expertMode() || !why.isEmpty())", "statusBar()->showMessage(why,5000);",
                                  "FigureHoldDialog dialog(held->getNumberOfFrames(),held->getFrame(),this);",
