@@ -175,9 +175,28 @@ class OwnerRules(unittest.TestCase):
             for bad in ("certified", "zertifiziert", "sertifisert", "certyfikowan", "gecertificeerd", "認証済み", "認定"):
                 self.assertNotIn(bad, w.lower(), (code, bad))
 
-    def test_signed_updates_only_as_a_test(self):
+    def test_roadmap_is_current(self):
+        # the roadmap no longer talks about testing with beta.3 (beta.4 is out), and the share page is linked
         for code in CODES:
-            self.assertIn("beta.3", words(page(code)), code)
+            p = page(code)
+            self.assertNotIn("beta.3", words(p), code)
+            self.assertIn("531", texts(code)["r_now"], code)
+            self.assertIn("Pingly LSL/RLV Script Checker", texts(code)["w9"], code)
+            self.assertEqual(p.count('<a href="share.html">'), 2, code)
+
+    def test_clear_language_word_list(self):
+        # clear language (the project owner, 5 Dec 2026): the main texts avoid short forms; the word list at the
+        # bottom explains them for those who want to know
+        plain = ("lead", "sl_f1", "sl_f2", "sl_f3", "s3_p", "lab_h", "lab_p", "r_now", "r_next", "dl_f1", "dl_f2")
+        for code in CODES:
+            t = texts(code)
+            for key in plain:
+                for short in ("LSL", "RLV", "BVH", ".anim", "Bento", "SLua", "AppImage", "telemetry"):
+                    self.assertNotIn(short, t[key], (code, key, short))
+            p = page(code)
+            self.assertLess(p.index('id="pingle"'), p.index('id="words"'), code)
+            self.assertLess(p.index('id="words"'), p.index("</main>"), code)
+            self.assertEqual(re.findall(r'<li><b>[^<]+</b>', re.search(r'id="words".*?</section>', p, re.S).group(0)).__len__(), 9, code)
 
     def test_no_personal_data(self):
         for code in CODES:
