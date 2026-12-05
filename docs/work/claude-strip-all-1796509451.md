@@ -1,6 +1,6 @@
 Branch: claude/strip-all-1796509451
-Status: active
-Pull request: pending
+Status: done
+Pull request: #770
 Files:
 - .github/workflows/strip-ai-lines.yml
 - tools/strip_ai_lines.py
