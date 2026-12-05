@@ -786,15 +786,11 @@ PinglyMotionWindow::PinglyMotionWindow() :
   {
 #ifdef Q_OS_WASM
     // the web build: a web page cannot open a connection to Aurora on the computer
-    // (docs/DEV.md, "Web-ready code", rule 3): say so and leave the switch off
-    if(on)
-    {
-      statusBar()->showMessage(tr("The live link to Aurora needs the desktop program: a web page cannot connect to Aurora."),10000);
-      const QSignalBlocker quiet(m_auroraAction);
-      m_auroraAction->setChecked(false);
-      updateWindowTitle();
-      return;
-    }
+    // (docs/DEV.md, "Web-ready code", rule 3): every click says so, and the link stays off
+    Q_UNUSED(on);
+    statusBar()->showMessage(tr("The live link to Aurora needs the desktop program: a web page cannot connect to Aurora."),10000);
+    updateWindowTitle();
+    return;
 #endif
     m_auroraLink->setEnabled(on); updateWindowTitle();
   });
@@ -897,8 +893,8 @@ void PinglyMotionWindow::aiAssistantClicked()
 void PinglyMotionWindow::showAiConnectDialog()
 {
 #ifdef Q_OS_WASM
-  // the web build has no AI connection (setRemoteControl says why)
-  setRemoteControl(true);
+  // the web build has no AI connection: the same message as the AI Assistant switch
+  QMessageBox::information(this,tr("AI Assistant"),tr("The AI Assistant needs the desktop program: in a web browser, AI tools cannot connect to PinglyMotion."));
   return;
 #endif
   AiConnectDialog dialog(m_controlServer->running(),this);
