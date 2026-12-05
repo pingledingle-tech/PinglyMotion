@@ -36,6 +36,11 @@ Modes:
       the same for every open pull request and its comments and reviews; with
       --numbers for the pull requests with those numbers instead, open or
       closed (numbers that are issues are skipped)
+  python3 tools/strip_ai_lines.py --sweep --all
+      every pull request and issue text and every comment in the repository,
+      open or closed (reviews are left out: they need one call per pull
+      request); saves are spaced out so GitHub's limit of about 500 changes
+      an hour is never reached, so a large clean-up takes hours
   python3 tools/strip_ai_lines.py --check-commits BASE HEAD
       fails when a commit message in BASE..HEAD holds such a line (used by
       the Privacy check: a squash merge would copy it into main)
@@ -51,6 +56,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -147,9 +153,19 @@ def _request(method, path, body=None):
     req.add_header("User-Agent", "pinglymotion-strip-ai-lines")
     if data is not None:
         req.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        raw = resp.read()
-    return json.loads(raw) if raw else None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = resp.read()
+            return json.loads(raw) if raw else None
+        except urllib.error.HTTPError as error:
+            # 5xx: GitHub had a hiccup (a 502 once stopped a sweep halfway);
+            # 403/429 with Retry-After: a rate limit; both are tried again
+            retry_after = error.headers.get("Retry-After") if error.headers else None
+            again = error.code >= 500 or (error.code in (403, 429) and retry_after)
+            if not again or attempt == 3:
+                raise
+            time.sleep(min(int(retry_after or 0), 300) or 10 * (attempt + 1))
 
 
 def _pages(path):
@@ -297,6 +313,45 @@ def run_sweep(dry_run, numbers=None):
     return 0
 
 
+# a save every 8 seconds is 450 an hour, below GitHub's limit for changes
+ALL_SAVE_PAUSE = 8
+
+
+def run_sweep_all(dry_run, pause=ALL_SAVE_PAUSE):
+    repo = os.environ["GITHUB_REPOSITORY"]
+    r = f"/repos/{repo}"
+    found = []
+    for pr in _pages(f"{r}/pulls?state=all"):
+        if needs_strip(pr.get("body")):
+            n = pr["number"]
+            found.append(Target(f"pull request {n}", f"{r}/pulls/{n}", "PATCH", f"{r}/pulls/{n}"))
+    for issue in _pages(f"{r}/issues?state=all"):
+        if "pull_request" not in issue and needs_strip(issue.get("body")):
+            n = issue["number"]
+            found.append(Target(f"issue {n}", f"{r}/issues/{n}", "PATCH", f"{r}/issues/{n}"))
+    for c in _pages(f"{r}/issues/comments"):
+        if needs_strip(c.get("body")):
+            p = f"{r}/issues/comments/{c['id']}"
+            found.append(Target(f"comment {c['id']}", p, "PATCH", p))
+    for c in _pages(f"{r}/pulls/comments"):
+        if needs_strip(c.get("body")):
+            p = f"{r}/pulls/comments/{c['id']}"
+            found.append(Target(f"review comment {c['id']}", p, "PATCH", p))
+    print(f"{len(found)} text(s) hold such lines")
+    changed = 0
+    for target in found:
+        try:
+            saved = fix(target, dry_run)
+        except urllib.error.HTTPError as error:
+            print(f"::warning::{target.label}: could not save the cleaned text (HTTP {error.code})")
+            continue
+        changed += saved
+        if saved and not dry_run:
+            time.sleep(pause)
+    print(f"{changed} text(s) {'would be ' if dry_run else ''}cleaned")
+    return 0
+
+
 def check_commits(base, head):
     out = subprocess.run(["git", "log", "--format=%H%x00%B%x01", f"{base}..{head}"],
                          capture_output=True, text=True, check=True).stdout
@@ -324,6 +379,8 @@ def main(argv):
         return run_event(args[1], args[2], dry_run)
     if args == ["--sweep"]:
         return run_sweep(dry_run)
+    if args == ["--sweep", "--all"]:
+        return run_sweep_all(dry_run)
     if len(args) == 3 and args[:2] == ["--sweep", "--numbers"]:
         return run_sweep(dry_run, parse_numbers(args[2]))
     if len(args) == 3 and args[0] == "--check-commits":

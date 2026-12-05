@@ -49,6 +49,10 @@ on:
         description: Pull request numbers, e.g. 707-767,770 (empty means every open one)
         type: string
         default: ''
+      all:
+        description: Every pull request, issue and comment, also closed ones (takes hours; numbers is then ignored)
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -65,7 +69,8 @@ jobs:
       (github.event_name != 'pull_request' ||
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # a clean-up of everything spaces its saves out (about 450 an hour)
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && inputs.all && 300 || 5 }}
     permissions:
       contents: read
       pull-requests: write   # pull request texts, review comments and reviews
@@ -87,11 +92,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           NUMBERS: ${{ github.event_name == 'workflow_dispatch' && inputs.numbers || '' }}
+          ALL: ${{ github.event_name == 'workflow_dispatch' && inputs.all }}
         run: |
           args=()
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-            if [ -n "$NUMBERS" ]; then
+            if [ "$ALL" = "true" ]; then
+              python3 tools/strip_ai_lines.py "${args[@]}" --sweep --all
+            elif [ -n "$NUMBERS" ]; then
               python3 tools/strip_ai_lines.py "${args[@]}" --sweep --numbers "$NUMBERS"
             else
               python3 tools/strip_ai_lines.py "${args[@]}" --sweep
