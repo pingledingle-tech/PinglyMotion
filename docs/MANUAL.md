@@ -452,6 +452,19 @@ With no keys, the timeline says **No keys yet** and offers **Set the first key**
 2. **Edit > Copy** (Ctrl+C), **Cut** (Ctrl+X) or **Paste** (Ctrl+V).
 3. **Paste mirrored** (Ctrl+Shift+V, Expert mode) pastes with left and right swapped. A left step becomes a right step.
 
+### Beats for dances
+
+A dance is made to music with a steady tempo, counted in beats per minute (BPM).
+
+1. **Edit > Beat grid...** Tick **Show beats on the timeline** and type the **Beats per minute** of the song, or play the song and press **Tap the beat** with it four times or more.
+2. **Beats in a bar** is 4 for most dance music and 3 for a waltz. **First beat at frame** is 2 at the start (frame 1 is the start pose); move it when the music starts later.
+3. The window says how many frames one beat and one bar are. Press **Use this grid**.
+4. The timeline draws a thin line on each beat and a thicker line where a bar starts.
+5. With **Keys snap to the beat** on, a key you drag lands on the nearest beat. Hold **Alt** to place it freely.
+6. **Edit > Put keys on the beat** moves every key to its nearest beat. When two keys of one joint want the same beat, the nearer one moves and the other stays. Undo takes it back.
+
+The beat grid is saved in the `.dingle` file, not in a BVH file. The program does not listen to the music: the tempo is typed or tapped. **Not tested in Second Life.**
+
 ### Undo and Redo
 
 Ctrl+Z undoes. Ctrl+Shift+Z or Ctrl+Y redoes. Each edit or drag is one step. The history holds up to 100 steps and survives Save.
@@ -962,6 +975,8 @@ See [Chapter 9](#chapter-9-files-and-formats).
 | Cut, Copy, Paste | Ctrl+X, C, V | On the selected stretch of the timeline. |
 | Keep the feet still | | A foot that stands on the floor stays put, in the whole animation. Only the legs change. Undo takes it back. |
 | Hold a hand on the other figure... | | Expert mode, two figures. The active figure's hand follows a joint of the other figure. Only its arm moves. Undo takes it back. |
+| Beat grid... | | The tempo of the music: lines on the beats in the timeline, and keys that snap to them (Chapter 5, "Beats for dances"). |
+| Put keys on the beat | | Every key moves to its nearest beat. Undo takes it back. |
 | Lock the first frame | | On by default. Keeps the first pose safe. |
 
 ### View

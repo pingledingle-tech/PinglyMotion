@@ -22,6 +22,7 @@
 #include <QPaintEvent>
 
 #include "animation.h"
+#include "beatgrid.h"
 #include "logging.h"
 #include "constants.h"
 #include "jointgroups.h"
@@ -383,6 +384,10 @@ void Timeline::drawTrack(int track)
     light=1-light;
   }
 
+  // WP-23: the beat grid, a thin line on each beat and a thicker one where a bar
+  // starts (width as well as colour, design charter P10), under the keys
+  drawBeats(p,y,selected,area);
+
   // if this is a "Site end" marker (end of group of limbs) do nothing more
   if(trackName=="Site")
   {
@@ -502,6 +507,35 @@ void Timeline::drawTrack(int track)
   }
 }
 
+void Timeline::drawBeats(QPainter* p,int y,bool selected,int area)
+{
+  if(!animation) return;
+  const BeatGrid::Grid grid=BeatGrid::of(animation);
+  if(!grid.on()) return;
+  const bool dark=Theme::isDark();
+  const QVector<int> beats=BeatGrid::beatFrames(grid,animation->fps(),numOfFrames);
+  for(int i=0;i<beats.size();i++)
+  {
+    const bool bar=BeatGrid::startsBar(grid,i);
+    const int width=bar ? TimelineLook::barLineWidth() : TimelineLook::beatLineWidth();
+    const int x=beats[i]*Constants::keyWidth()+Constants::keyWidth()/2-width/2;
+    p->fillRect(x,y,width,Constants::lineHeight(),bar ? TimelineLook::barLine(selected,area,dark) : TimelineLook::beatLine(selected,area,dark));
+  }
+}
+
+int Timeline::snapToBeat(int frame,Qt::KeyboardModifiers modifiers) const
+{
+  if(!animation || (modifiers & Qt::AltModifier)) return frame;
+  const BeatGrid::Grid grid=BeatGrid::of(animation);
+  if(!grid.on() || !grid.snap) return frame;
+  return BeatGrid::nearestBeat(grid,animation->fps(),frame,numOfFrames);
+}
+
+void Timeline::beatGridChanged()
+{
+  layoutChanged();
+}
+
 // returns true if frame is inside "dirty" redraw region
 bool Timeline::isDirty(int frame)
 {
@@ -569,6 +603,8 @@ void Timeline::mouseMoveEvent(QMouseEvent* e)
 {
   // calculate new position (in frames)
   int frame = e->position().toPoint().x() / Constants::keyWidth();
+  // WP-23: a dragged key lands on the nearest beat while the beat grid snaps (Alt: freely)
+  if(dragging && !selecting_) frame=snapToBeat(frame,e->modifiers());
 
   // a Shift drag that selects: the far corner follows the pointer, kept inside the rows and frames
   if(selecting_)

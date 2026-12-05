@@ -19,6 +19,11 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Dragging Script Lab (WP-01 AZ2):** Float Script Lab, pop out a tab or a part, then drag the Script Lab window by its title bar. Do the other windows follow it, and does a part window you drag alone stay alone?
 
 
+## WP-23 (BPM help for dances, optional)
+
+- [ ] **Keys on the beat:** Open a dance or `wave.dingle`, choose **Edit > Beat grid...**, play a song you know and press **Tap the beat** with it, then **Use this grid**. Are the beat lines easy to see in both themes without hiding the keys?
+- [ ] **Does it dance on the beat?** Choose **Edit > Put keys on the beat**, export the animation and play it in Second Life (or in Aurora with the live link) with the same song. Do the moves land on the beat?
+
 ## WP-01 Part A (first start and Reset layout)
 
 - [ ] **First start window:** On a fresh start the bottom panel shows every control without a scroll bar, and the 3D view still feels big enough to work in.

@@ -108,6 +108,23 @@ try {
   await page.keyboard.press('Control+Enter');
   check('Ctrl+Enter runs', /^Run finished/.test(await status()), await status());
 
+  // WP-20 part 3: a name that ends in .luau makes Check and Run treat the script as SLua
+  check('the page says SLua works with a .luau name', /\.luau/.test(await page.locator('#slua-note').textContent()));
+  await page.fill('#name', 'door.luau');
+  await page.locator('#name').dispatchEvent('change');
+  check('a .luau name is kept', (await page.inputValue('#name')) === 'door.luau', await page.inputValue('#name'));
+  await setEditor('ll.OwnerSay("hi from SLua")\n');
+  await page.click('#check');
+  check('Check passes an SLua script', /^Check passed/.test(await status()), await status());
+  await page.click('#run');
+  check('Run shows what the SLua script said', (await page.locator('#log').textContent()).includes('hi from SLua'), await status());
+  await setEditor('local x =\nll.OwnerSay("x"');
+  await page.click('#check');
+  check('Check lists an SLua compile error at its line', /Check found problems: 1 error/.test(await status()) && /line 2/.test(await page.locator('#findings').textContent()),
+        await page.locator('#findings').textContent());
+  await page.fill('#name', 'script.lsl');
+  await page.locator('#name').dispatchEvent('change');
+
   // suggestions from the program's own list
   await setEditor('default\n{\n    state_entry()\n    {\n        \n    }\n}\n');
   await page.click('.cm-content');

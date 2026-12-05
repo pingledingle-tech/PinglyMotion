@@ -61,6 +61,11 @@ namespace MenuSpec
   // Expert mode only, greyed with FigureHoldSpec::blocked() from the state of the window
   inline constexpr Item editHoldHand = {"editHoldHandAction", QT_TRANSLATE_NOOP("MenuSpec", "Hold a hand on the other figure..."), "", ""};
   inline constexpr Item editPoseFromAurora = {"editPoseFromAuroraAction", QT_TRANSLATE_NOOP("MenuSpec", "Take the pose from Aurora"), "", ""};
+  // WP-23: BPM help for dances (src/beatgrid.h): the beat grid of the open animation, and
+  // every key moved to its nearest beat; greyed with openFirst, setKeyStopPlaying and
+  // BeatGrid::gridOff from the state of the window
+  inline constexpr Item editBeatGrid = {"editBeatGridAction", QT_TRANSLATE_NOOP("MenuSpec", "Beat grid..."), "", ""};
+  inline constexpr Item editPutOnBeat = {"editPutOnBeatAction", QT_TRANSLATE_NOOP("MenuSpec", "Put keys on the beat"), "", ""};
   inline constexpr const char* auroraLinkOff = QT_TRANSLATE_NOOP("MenuSpec", "Turn on the live link to Aurora first.");
   inline constexpr const char* auroraNoPoseRead = QT_TRANSLATE_NOOP("MenuSpec", "This Aurora build cannot send poses back.");
 
@@ -137,7 +142,7 @@ namespace MenuSpec
 
   inline constexpr const Item* all[] = {
     &fileNew, &fileExport, &fileClose,
-    &editUndo, &editRedo, &editSetKey, &editPasteMirrored, &editKeepFeetStill, &editHoldHand, &editPoseFromAurora,
+    &editUndo, &editRedo, &editSetKey, &editPasteMirrored, &editKeepFeetStill, &editHoldHand, &editPoseFromAurora, &editBeatGrid, &editPutOnBeat,
     &viewFront, &viewSide, &viewTop, &viewHome,
     &viewScriptLab, &viewLibrary, &viewHidePanels, &viewResetLayout, &viewNextArea,
     &viewLightTheme, &viewExpertMode, &viewTextSize, &viewTextSmaller, &viewTextReset, &viewSetup,
