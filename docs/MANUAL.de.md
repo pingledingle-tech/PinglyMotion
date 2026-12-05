@@ -133,7 +133,7 @@ Die Daten stammen aus den Projektdokumenten vom 25. November 2026.
 | Script Lab: Improve a setup | Partly built | Die Speicherwerte schließen den Speicher aus, den der Code selbst belegt. Dafür ist eine Messung in Second Life nötig. |
 | Script Lab: OpenCollar-Beispiel | Built | Ein echtes Halsband mit 23 Scripts läuft in der Sandbox. **Not tested in Second Life.** |
 | Script Lab: Lua (SLua) | **Trial** | Hinter einem Schalter, der beim Start aus ist. Der Editor bekommt eine Sprachauswahl und eine Schaltfläche **Convert to SLua**. Gespeicherte `.luau`- und `.slua`-Dateien werden in der Sandbox geprüft und ausgeführt. Noch keine Lua-Vorschläge. **Not tested in Second Life.** |
-| Webversion (im Browser) | **Trial** | Es gibt nur einen Testbuild. Er läuft noch nicht gut. Plane nicht, ihn zu benutzen. |
+| Webversion (im Browser) | Built | Öffne sie mit **Im Browser ausprobieren** im Menü der Website. Öffnen und Speichern laufen über Hochladen und Herunterladen im Browser. Der Aurora-Link, die Live-Ordner des Script Lab und der KI-Assistent brauchen das Programm auf deinem Computer. |
 | KI-Assistent (lokale Steuerung) | Built | Bei jedem Start aus. Claude: Eine Erweiterung wird mitgeliefert. ChatGPT und andere Werkzeuge: Die Einrichtung ist beschrieben, aber **von uns nicht getestet**. |
 | Aurora-Live-Verbindung | Partly built | Funktioniert unter Windows mit einem speziellen Build (einem Fork) des Aurora-Viewers. Mit dem normalen Aurora funktioniert sie noch nicht. |
 | Übersetzungen | Not built | Das Programm gibt es nur auf Englisch. Die Technik dafür ist vorhanden. |
