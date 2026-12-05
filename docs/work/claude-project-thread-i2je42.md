@@ -1,6 +1,6 @@
 Branch: claude/project-thread-i2je42
 Status: active
-Pull request: pending
+Pull request: #753
 Files:
 - tools/merge_lines.py
 - tools/setup_clone.sh
