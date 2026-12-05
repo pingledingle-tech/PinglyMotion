@@ -35,6 +35,8 @@
 #include <QStringList>
 #include <QVector3D>
 
+#include <memory>
+
 #include "avatarprofile.h"
 
 namespace BodyShape
@@ -57,6 +59,9 @@ namespace BodyShape
     double defaultHeightCm = 0;       // the same for the default shape
     int leftOut = 0;                  // Aurora: worn items whose sliders it left out (no modify rights)
     QStringList warnings;
+    // the whole shape as the measuring commands of the control API use it (WP-26 part 2,
+    // src/controlapibody.cpp); its source names where it came from
+    std::shared_ptr<const AvatarProfile::Profile> profile;
     bool isEmpty() const { return joints.isEmpty(); }
   };
 
@@ -76,6 +81,25 @@ namespace BodyShape
 
   // the status line after a shape was put on the figure
   QString message(const Shape& shape);
+
+  // ---- WP-26 part 2: the shape taken in the window is remembered for the next start ----
+  //
+  // One file on the user's own computer, body_shape.json next to the settings file
+  // (QSettings, IniFormat, UserScope): {"version":1,"source":"aurora"|"file","file":<name
+  // without folders>,"left_out":n,"xml":<the shape XML>}. It never leaves the computer, and
+  // Default body shape deletes it.
+
+  // where the file is
+  QString rememberedPath();
+  // keeps this shape XML for the next start (replacing the one kept before); error empty when it worked
+  QString remember(const QByteArray& xml, Source source, const QString& fileName, int leftOut);
+  // reads the kept shape back; false when none is kept, with error set when one is kept but
+  // cannot be used (the file is then left alone, so a newer version may still read it)
+  bool recall(Shape& out, QString* error = nullptr);
+  // forgets the kept shape (Default body shape)
+  void forget();
+  // the status line at start when the kept shape is put on the figure again
+  QString recalledMessage(const Shape& shape);
 }
 
 #endif

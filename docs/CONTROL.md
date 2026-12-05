@@ -631,10 +631,15 @@ collision volumes of `bin/data/firestorm/avatar_skeleton.xml` (from Firestorm, L
 XML from the PinglyMotion folder, saved in the viewer with Develop > Avatar > Character Tests > Appearance to
 XML: its bone positions and scales and its collision volumes replace the default ones, and its
 `joint_rig_info` boxes (per bone, a box around every mesh point that bone moves, clothes, hair and shoes
-included) give the yellow limit. The shape stays loaded until another `shape` or `reset: true`. Only body
+included) give the yellow limit. The shape stays loaded until another `shape` or `reset: true`. Without a
+`shape` loaded here, the commands use the body shape the window shows (WP-26 part 2): View > Body > Take the
+body shape from Aurora or Open a shape file..., remembered at the next start until View > Body > Default body
+shape; `reset: true` goes back to that one, not to the default. Every answer says which body it measured in
+`body_from`: `avatar_profile` (a shape loaded with this command), `window` (the window's body shape),
+`default`, or for `suggest_hover` with `shapes` the value `shapes`. Only body
 data is read; the archetype's name and every texture and mesh id are ignored. A file over 8 MB, with a DTD
 or entities, or without `linden_genepool` at the top is refused; unreadable numbers and unknown bones are
-skipped and named in `warnings`. The answer: `source`, `sizes` (height, hip-joint, knee and ankle height,
+skipped and named in `warnings`. The answer: `source`, `body_from`, `sizes` (height, hip-joint, knee and ankle height,
 thigh, lower leg, upper arm and forearm length, hip-joint and shoulder distance), `collision_volume_sizes_cm`,
 `feet` (the shoe values of the shape, and how far the mesh reaches below the blue foot: heels show here),
 `rig_boxes`, `yellow_limit`, `warnings` and `notes`. With no animation open it still works.
