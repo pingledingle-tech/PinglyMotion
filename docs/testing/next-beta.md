@@ -64,6 +64,7 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 ## WP-05 (the program in a browser, optional)
 
 - [ ] **The web trial build:** On GitHub open Actions > Web trial build, run it on `main` and download the artifact `pinglymotion-web` (steps in `docs/DEV.md`, "The web trial build"). Serve the folder (`python3 -m http.server`) and open `PinglyMotion.html` in Chrome. Does the whole window appear, can you turn the figure and click a joint, and does File > Open show your computer's file picker?
+- [ ] **Files in the browser (part 3):** In that page open one of your own animations with File > Open, then File > Export for Second Life. Does Chrome ask where to save the .anim, and does the file upload and play in Second Life like one from the Windows program?
 
 ## WP-08 (script questions in Second Life, optional)
 
@@ -91,7 +92,16 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Feet that stay put on import:** File > Import BVH from another skeleton, pick a walk or a dance from video, tick **Keep the feet on the floor** and open it. Play it: does a foot that stands on the floor stay put, and do the knees still look natural?
 - [ ] **Keep the feet still on a library clip:** Open a walk from the Library, choose **Edit > Keep the feet still** and play it. Do the feet slide less? Press Ctrl+Z: is the clip back as it was?
 
+## WP-19 (two figures held together, optional, Expert mode)
+
+- [ ] **A hand on the partner's shoulder:** View > Expert mode, open a dance from the Library, then File > Add a second figure with another dance. Make figure 1 active and turn the arm nearest figure 2 so its hand rests on figure 2's nearest shoulder on the current frame. Then **Edit > Hold a hand on the other figure...**: pick that hand, that shoulder (**Left upper arm** or **Right upper arm**) and **Where the hand is now**, and press **Hold the hand**. Play it: does the hand stay on the shoulder while both dance, and does the arm still look natural?
+- [ ] **Undo:** Press Ctrl+Z. Is the arm back as it was?
+
 ## WP-13 (pose back from Aurora and whole animations in Aurora, optional, needs our Aurora fork build)
 
 - [ ] **Whole animation in Aurora:** Build the fork's branch `feat/livemesh-pose-read-anim`, turn on LiveMesh preview in Aurora and the Aurora link in PinglyMotion. Open a library clip and press Start. Does your avatar play the whole animation smoothly at the same speed as PinglyMotion, and does Stop leave it on the frame you stopped on?
 - [ ] **Pose back from Aurora:** On a stopped frame, let the pose show on your avatar, open Aurora's Poser and move one hand away from your outfit. In PinglyMotion choose **Edit > Take the pose from Aurora**. Does the hand come back the way you set it in Aurora, and does Undo take it back?
+
+## WP-21 (joints on and off in Aurora, optional, needs our own Aurora build)
+
+- [ ] **One arm while a dance plays:** Turn on the live link to Aurora and play a dance or an AO pose on your avatar in Aurora. In PinglyMotion pick the right collar and press **Only this limb** at the bottom of the Selected joint panel, then turn the arm. Does only the right arm follow PinglyMotion while the rest of the body keeps dancing? (If the rest of the body freezes instead, Aurora keeps the last pose for joints that are not sent; say so, and the fix goes into our Aurora fork.)

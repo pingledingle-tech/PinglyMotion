@@ -24,7 +24,7 @@ Status words (six, each with a short reason, the project owner, 24 Nov 2026, 23:
 | 10 | Signed updates: the program installs a new version only when it is signed with the project's own key | done, merged; release `v0.3.0-beta.3` (29 Nov 2026) is the first signed one, the in-program update can be tried from the release after it | [RELEASE_SIGNING.md](RELEASE_SIGNING.md), [packages/WP-03-audit-release-cleanup.md](packages/WP-03-audit-release-cleanup.md) |
 | 11 | Blender meshes as props, in the program and in the Script Lab: simple meshes (A1, B1), meshes that bend with the skeleton (A2) and scripts that see a prim as a mesh (B2) | done: A1 and B1 merged on 3 Dec 2026; A2 and B2 approved by the project owner on 3 Dec 2026 21:32 and done with their pull request | [packages/WP-10-mesh-props.md](packages/WP-10-mesh-props.md) |
 | 12 | Custom 10-pose AO and HUD project (WP-04) | done: the script tasks, the crawl, all poses and the neck layer are merged (pull request 689); the outfit prim was tested by the project owner on 3 Dec 2026; the owner's look in Second Life is optional | [packages/WP-04-pingle-ao.md](packages/WP-04-pingle-ao.md) |
-| 13 | Object lifecycle in the sandbox (rez, take, copy, give; WP-09) | done for parts 1 and 2 (rez and die, take and rez again, started by the project owner on 3 Dec 2026); copy and give stay parked | [packages/WP-09-object-lifecycle.md](packages/WP-09-object-lifecycle.md) |
+| 13 | Object lifecycle in the sandbox (rez, take, copy, give; WP-09) | done (parts 1 and 2 started by the project owner on 3 Dec 2026, parts 3 and 4, copy and give, on 5 Dec 2026); the Second Life question script stays parked | [packages/WP-09-object-lifecycle.md](packages/WP-09-object-lifecycle.md) |
 | 14 | Layered animations: a small motion on top of a dance, previewed together and exported as a layer (WP-11) | done, merged on 3 Dec 2026 (started by the project owner 3 Dec 2026 19:05, «1 og 2 start») | [packages/WP-11-layered-animations.md](packages/WP-11-layered-animations.md) |
 | 15 | Foot lock in the import window and Edit > Keep the feet still (WP-12) | done, merged on 3 Dec 2026 (same start as step 14) | [packages/WP-12-foot-lock.md](packages/WP-12-foot-lock.md) |
 | 16 | Two-way Aurora link: take the pose from Aurora, and play the whole animation in Aurora (WP-13); it needs our own Aurora build, not an Aurora feature | done, merged on 3 Dec 2026 (started by the project owner 3 Dec 2026 19:55, «C, begge kan gi verdi når man tilpasser») | [packages/WP-13-aurora-two-way.md](packages/WP-13-aurora-two-way.md), [AURORA_LINK.md](AURORA_LINK.md) |
@@ -45,7 +45,7 @@ Order of the track (the project owner, 23 Nov 2026). Details in [SCRIPT_LAB.md](
 | R3 and R4. The editor uses the RLV table | done |
 | G. Convert LSL to SLua, level 1 (library; a Convert to SLua button in the editor since 25 Nov) | done |
 | Lua engine trial build (SLua behind the build option `PINGLYMOTION_LUA`; nothing in the program uses it, [DEV.md](DEV.md), "The Lua engine trial build") | done |
-| Convert level 2, Lua in the tool | waiting, the owner chooses after the trial jobs ([DECISIONS.md](DECISIONS.md), "Lua comes last") |
+| Convert level 2, Lua in the tool | running: SLua checked and run in the script checker (WP-20, approved by the project owner on 5 Dec 2026, [packages/WP-20-slua-checker.md](packages/WP-20-slua-checker.md)) |
 
 A change to a parser or the control commands needs a green fuzz run.
 

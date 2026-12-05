@@ -26,6 +26,7 @@
 #define PINGLYMOTIONWINDOW_H
 
 #include <QJsonObject>
+#include <functional>
 #include <QMainWindow>
 #include <QHash>
 #include <QMap>
@@ -114,6 +115,8 @@ class PinglyMotionWindow : public QMainWindow
     // tests/mainwindow only: runs one control command on this window, as the AI Assistant does but
     // without the network, with the test's own work folder. The program never calls it.
     QJsonObject controlForTests(const QJsonObject& request, const QString& workFolder);
+    // WP-21: the joints left out of what goes to Aurora, by their names in the file
+    const QSet<QString>& auroraJointsLeftOut() const { return m_auroraLeftOut; }
 
   signals:
     void resetCamera();
@@ -284,6 +287,14 @@ class PinglyMotionWindow : public QMainWindow
     void fileImportAnim();
     void fileImportBvh();
     void fileImportGltf();
+    // the picked file is read and imported (in the web build an upload, src/webfiles.h)
+    void importAnimFile(const QString& file);
+    void importBvhFile(const QString& file);
+    void importGltfFile(const QString& file);
+#ifdef Q_OS_WASM
+    // the browser's file picker; open() gets the path of the stored upload (src/webfiles.h)
+    void pickWebFile(const QString& title,const QString& filter,const std::function<void(const QString&)>& open);
+#endif
     // the Second Life skeleton of the program (frame 0 is the rest pose), for imports
     bool loadSkeleton(AnimFile::Animation& skeleton,const QString& title);
     // opens an animation that was made from another file (an import) as a new, unsaved animation.
@@ -327,6 +338,9 @@ class PinglyMotionWindow : public QMainWindow
     void pasteClip(bool mirrored);
     // WP-12: foot lock on the open animation (Edit > Keep the feet still, src/footlockopen.h)
     void keepFeetStillFromMenu();
+    // WP-19: Edit > Hold a hand on the other figure... (src/pinglymotionwindowhold.cpp)
+    void holdHandFromMenu();
+    void updateHoldHandAction();
     // WP-13: asks Aurora for the pose made in its Poser (src/pinglymotionwindowaurora.cpp)
     void poseFromAuroraFromMenu();
     // Aurora's answer: the pose onto this frame, as one step for Undo
@@ -502,6 +516,14 @@ class PinglyMotionWindow : public QMainWindow
     QString m_danceName;
     QMetaObject::Connection m_danceLayerGone;
     void refreshJointPanel();
+    // WP-21: joints on and off in Aurora (src/pinglymotionwindowaurora.cpp, src/aurorajoints.h)
+    void refreshAuroraJoints();
+    void setAuroraJointShown(bool shown);
+    void auroraOnlyLimb();
+    void auroraAllJoints();
+    // the joint names of the open animation that can be left out ("position" and the joints)
+    QStringList auroraJointNames() const;
+    QSet<QString> m_auroraLeftOut;
     // why the sliders cannot be used now ("Stop playing first."), or empty
     QString jointBlockedReason() const;
     void resetJointClicked();
@@ -692,6 +714,7 @@ class PinglyMotionWindow : public QMainWindow
     QAction* m_setKeyAction = nullptr;
     QAction* m_pasteMirroredAction = nullptr;
     QAction* m_keepFeetStillAction = nullptr;
+    QAction* m_holdHandAction = nullptr;
     // WP-13: Edit > Take the pose from Aurora
     QAction* m_poseFromAuroraAction = nullptr;
     QAction* m_lightThemeAction = nullptr;

@@ -124,7 +124,7 @@ Die Daten stammen aus den Projektdokumenten vom 25. November 2026.
 | `.anim` importieren, BVH von einem anderen Skelett, glTF | Built | Fußsperre (ein Fuß, der auf dem Boden steht, bleibt stehen) ist eine Wahl im Importfenster und **Edit > Keep the feet still**. **Not tested in Second Life.** |
 | Bibliothek mit 531 Bewegungen | Built | Die Bewegungen stammen aus offenen Quellen. Ihre Lizenzen werden im Bereich angezeigt. |
 | Requisiten (Quader, Kugel, Kegel, Torus, Mesh-Datei) | Built | Einfache Formen oder die Form eines Meshes aus Blender (.glb, .gltf, .obj). Eine Requisite lässt sich noch nicht umbenennen. |
-| Zwei Figuren in einer Szene (Expert-Modus) | Built | Nur im Expert-Modus. |
+| Zwei Figuren in einer Szene (Expert-Modus) | Built | Nur im Expert-Modus. **Edit > Hold a hand on the other figure...** hält die Hand einer Figur an einem Gelenk der anderen. **Not tested in Second Life.** |
 | Gesichtsgelenke | Partly built | Die Gesichtsgelenke sind zurückgestellt. Der Reiter Face existiert, aber das Gesicht ist kein Schwerpunkt. |
 | Script Lab: RLV-Befehle | Built | Eine Sandbox mit mehr als 200 RLV-Verhaltensweisen. **Not tested in Second Life.** Der letzte Test findet immer in Second Life statt. |
 | Script Lab: LSL-Scripts laufen in einer Sandbox | Partly built | Mehr als 280 eingebaute Funktionen, eine simulierte Uhr. Manche Funktionen halten nur fest, worum sie gebeten wurden. Viele tun noch nichts. **Not tested in Second Life.** |
@@ -831,6 +831,8 @@ Aurora ist ein Second-Life-Viewer. PinglyMotion kann deine Pose auf deinem eigen
 3. Die Statusleiste sagt „Waiting for Aurora“, dann „Aurora live“.
 4. Drehe ein Gelenk. Dein Avatar nimmt die Pose an.
 
+**Ein Arm, während der Rest spielt.** Spiele einen Tanz oder eine AO-Pose auf deinem Avatar in Aurora. Wähle ein Gelenk in PinglyMotion. Unten im Panel Selected joint, unter **On your avatar in Aurora**, schaltest du **Show this joint in Aurora** aus. Dann bewegt die Animation in Aurora dieses Gelenk. **Only this limb** behält nur das gewählte Gelenk und die Gelenke darunter. **All joints in Aurora** sendet wieder alle Gelenke.
+
 Die Verbindung ist bei jedem Start aus.
 
 ---
@@ -959,6 +961,7 @@ Siehe [Kapitel 9](#kapitel-9-dateien-und-formate).
 | Paste mirrored | Ctrl+Shift+V | Mit vertauschtem Links und Rechts einfügen. |
 | Cut, Copy, Paste | Ctrl+X, C, V | Auf den gewählten Abschnitt der Zeitleiste. |
 | Keep the feet still | | Ein Fuß, der auf dem Boden steht, bleibt stehen, in der ganzen Animation. Nur die Beine ändern sich. Undo nimmt es zurück. |
+| Hold a hand on the other figure... | | Expert-Modus, zwei Figuren. Die Hand der aktiven Figur folgt einem Gelenk der anderen Figur. Nur ihr Arm bewegt sich. Undo nimmt es zurück. |
 | Lock the first frame | | Standardmäßig an. Hält die erste Pose sicher. |
 
 ### View

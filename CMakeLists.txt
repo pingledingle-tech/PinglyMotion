@@ -179,11 +179,14 @@ INCLUDE_DIRECTORIES (src ${OPENGL_INCLUDE_DIR})
 
 ADD_SUBDIRECTORY (src)
 
-# Lua engine trial build (Linden Lab's SLua): cmake -DPINGLYMOTION_LUA=ON. Off by default, so the
-# normal build is unchanged; nothing in the program uses the engine yet (cmake/slua.cmake).
-OPTION (PINGLYMOTION_LUA "Fetch and build the Lua engine (SLua) and its trial test" OFF)
+# The Lua engine (Linden Lab's SLua): cmake -DPINGLYMOTION_LUA=ON. Off by default (cmake/slua.cmake).
+# With it the Script Lab core checks and runs SLua scripts (WP-20, src/scriptlab/lua/: pinglyscript
+# check and run take .luau files); without it they answer that SLua is not in the build.
+OPTION (PINGLYMOTION_LUA "Fetch and build the Lua engine (SLua): SLua scripts are checked and run" OFF)
 IF (PINGLYMOTION_LUA)
   INCLUDE (${CMAKE_SOURCE_DIR}/cmake/slua.cmake)
+  TARGET_LINK_LIBRARIES (pinglymotion_script PUBLIC Luau.Compiler Luau.VM Luau.Ast)
+  TARGET_COMPILE_DEFINITIONS (pinglymotion_script PRIVATE PINGLYMOTION_HAVE_SLUA "PINGLYMOTION_SLUA_COMMIT=\"${PINGLYMOTION_SLUA_COMMIT}\"")
 ENDIF (PINGLYMOTION_LUA)
 
 # Automatic tests: cmake -DPINGLYMOTION_TESTS=ON, then ctest

@@ -589,14 +589,17 @@ Value Interpreter::callBuiltinObject(Fn fn, const QString& name, std::vector<Val
     }
     case Fn::DetectedLinkNumber:
       return Value::integer(a[0].i >= 0 && a[0].i < qint32(m_detected.size()) ? m_detected[size_t(a[0].i)].link : 0);
-    case Fn::GetObjectPermMask: return Value::integer(permMask(a[0].i));
+    case Fn::GetObjectPermMask: return Value::integer(m_world.objectPerms().mask(a[0].i));
     case Fn::GetInventoryPermMask:
-      if (!m_world.inventory().find(a[0].s))
+    {
+      const InventoryItem* item = m_world.inventory().find(a[0].s);
+      if (!item)
       {
         m_world.log(m_now, QJsonObject{{"type", "debug"}, {"channel", DEBUG_CHANNEL}, {"text", "No item named '" + World::clip(a[0].s) + "'"}});
         return Value::integer(0);
       }
-      return Value::integer(permMask(a[1].i));
+      return Value::integer(item->perms.mask(a[1].i));   // WP-09 parts 3 and 4: the item's own permissions
+    }
     case Fn::GetObjectDetails:
     {
       ObjectDetails d;
@@ -611,7 +614,7 @@ Value Interpreter::callBuiltinObject(Fn fn, const QString& name, std::vector<Val
             // OBJECT_PERMS and OBJECT_PERMS_COMBINED: five integers (base, owner, group, everyone, next owner), the same as
             // llGetObjectPermMask gives for MASK_BASE to MASK_NEXT (the inventory is full permission too, so both are alike);
             // an avatar has none
-            for (int mask : {0, 1, 2, 3, 4}) out.push_back(Value::integer(d.avatar ? 0 : permMask(mask)));
+            for (int mask : {0, 1, 2, 3, 4}) out.push_back(Value::integer(d.avatar ? 0 : d.perms.mask(mask)));
           }
           else out.push_back(objectDetail(d, p.i, made));
         }

@@ -19,6 +19,7 @@
 
 #include "builtins.h"
 #include "interp.h"
+#include "../lua/sluahost.h"
 
 namespace lsl
 {
@@ -96,7 +97,15 @@ Interpreter::Interpreter(const Script& script, World& world, const Limits& limit
   static std::atomic<quint64> lastId{0};
   m_id = ++lastId;
   m_clockStart = WallClock::now();
+  if (script.slua)
+  {
+    m_slua = true;
+    m_lua.reset(new SluaHost(*this, script.slua));
+    m_memoryLimit = SLUA_MEMORY_LIMIT;
+  }
 }
+
+Interpreter::~Interpreter() = default;
 
 QString Interpreter::currentState() const
 {
@@ -271,6 +280,12 @@ void Interpreter::initGlobals()
   m_globals.clear();
   m_frames.clear();
   m_memory = 0;
+  // WP-20: an SLua script gets a fresh Lua state with its code loaded; its main chunk runs as state_entry
+  if (m_lua)
+  {
+    m_lua->reset();
+    return;
+  }
   for (const Global& g : m_script.globals)
   {
     Value v = Value::defaultFor(g.type);
@@ -361,6 +376,47 @@ void Interpreter::setAway(bool away, double t)
   queueEvent(Event{"on_rez", {Value::integer(m_world.startParameter())}, QString(), QString()});
 }
 
+void Interpreter::copyStateFrom(const Interpreter& o)
+{
+  m_started = o.m_started;
+  m_stopped = o.m_stopped;
+  m_stopReason = o.m_stopReason;
+  m_running = o.m_running;
+  m_away = o.m_away;
+  m_globals = o.m_globals;
+  m_state = o.m_state;
+  m_listens = o.m_listens;
+  m_nextListen = o.m_nextListen;
+  m_now = o.m_now;
+  m_timeBase = o.m_timeBase;
+  m_timerInterval = o.m_timerInterval;
+  m_nextTimer = o.m_nextTimer;
+  m_permissions = o.m_permissions;
+  m_permissionKey = o.m_permissionKey;
+  m_targets = o.m_targets;
+  m_nextTarget = o.m_nextTarget;
+  m_rotTargets = o.m_rotTargets;
+  m_nextRotTarget = o.m_nextRotTarget;
+  m_memoryLimit = o.m_memoryLimit;
+  m_controls = o.m_controls;
+  m_controlsAccept = o.m_controlsAccept;
+  m_controlsPassOn = o.m_controlsPassOn;
+  m_overrides = o.m_overrides;
+  m_objectAnims = o.m_objectAnims;
+  m_playing = o.m_playing;
+  m_sensorActive = o.m_sensorActive;
+  m_sensorName = o.m_sensorName;
+  m_sensorId = o.m_sensorId;
+  m_sensorType = o.m_sensorType;
+  m_sensorRange = o.m_sensorRange;
+  m_sensorArc = o.m_sensorArc;
+  m_sensorRate = o.m_sensorRate;
+  m_sensorNext = o.m_sensorNext;
+  m_memory = o.m_memory;
+  m_memoryPeak = o.m_memoryPeak;
+  m_keyCounter = o.m_keyCounter;
+}
+
 void Interpreter::resetScript()
 {
   m_world.scriptReset();
@@ -390,7 +446,7 @@ void Interpreter::resetScript()
   m_controlsAccept = m_controlsPassOn = false;
   m_targets.clear();
   m_rotTargets.clear();
-  m_memoryLimit = Limits::SCRIPT_MEMORY_MAX;
+  m_memoryLimit = m_slua ? SLUA_MEMORY_LIMIT : Limits::SCRIPT_MEMORY_MAX;
   m_experienceAsked.clear();   // the wiki: pending requests are lost on a reset, and the profiler goes back to PROFILE_NONE
   m_profiling = false;
   m_spPeak = 0;
@@ -414,7 +470,9 @@ void Interpreter::queueEvent(const Event& event)
   if (m_stopped || !m_running || m_away || m_state < 0 || m_state >= int(m_script.states.size())) return;
   const State& state = m_script.states[size_t(m_state)];
   bool handled = false;
-  for (const EventHandler& h : state.events) if (h.name == event.name) handled = true;
+  if (m_lua) handled = m_lua->handles(event.name);
+  else
+    for (const EventHandler& h : state.events) if (h.name == event.name) handled = true;
   if (!handled) return;
   if (event.name == "timer")
     for (const Event& e : m_queue) if (e.name == "timer") return;
@@ -453,7 +511,7 @@ void Interpreter::dispatch(const Event& event)
   const State& state = m_script.states[size_t(m_state)];
   const EventHandler* handler = nullptr;
   for (const EventHandler& h : state.events) if (h.name == event.name) handler = &h;
-  if (!handler) return;
+  if (!handler && !(m_lua && m_lua->handles(event.name))) return;
 
   if (++m_events > m_limits.maxEvents)
     failAt("limit", QString("The script handled more than %1 events and was stopped.").arg(m_limits.maxEvents));
@@ -468,14 +526,15 @@ void Interpreter::dispatch(const Event& event)
     if (m_memory + incoming > m_memoryPeak) m_memoryPeak = m_memory + incoming;   // the message was in memory when it arrived
     if (m_memory + incoming > memoryCap())
     {
-      m_line = handler->line;
-      m_column = handler->column;
+      m_line = handler ? handler->line : 0;
+      m_column = handler ? handler->column : 0;
       failAt("error", QString("Stack-Heap Collision: the %1 event brought %2 bytes, more than the script's free memory (%3 of %4 bytes used), so the script crashed, as in Second Life.")
                         .arg(event.name).arg(incoming).arg(m_memory).arg(memoryCap()));
     }
   }
 
-  if (!m_world.logFull())
+  // WP-20: an SLua script's main chunk (where an LSL script has state_entry) is not an event of its own in the log
+  if (!m_world.logFull() && !(m_lua && event.name == "state_entry"))
   {
     QJsonObject entry{{"type", "event"}, {"name", event.name}};
     if (!event.args.empty())
@@ -489,8 +548,9 @@ void Interpreter::dispatch(const Event& event)
 
   m_frames.push_back(Frame());
   m_frames.back().scopes.emplace_back();
-  for (size_t i = 0; i < handler->params.size() && i < event.args.size(); ++i)
-    declare(handler->params[i].name, handler->params[i].type, coerce(event.args[i], handler->params[i].type));
+  if (handler)
+    for (size_t i = 0; i < handler->params.size() && i < event.args.size(); ++i)
+      declare(handler->params[i].name, handler->params[i].type, coerce(event.args[i], handler->params[i].type));
   m_detectedKey = event.detectedKey;
   m_detectedName = event.detectedName;
   m_detected = event.detected;
@@ -508,7 +568,27 @@ void Interpreter::dispatch(const Event& event)
   m_globalWritten = false;
   m_inEvent = true;
   m_damageAdjustable = event.name == "on_damage";
-  const Flow flow = execBlock(*handler->body);
+  Flow flow = Flow::Normal;
+  if (m_lua)
+  {
+    // WP-20: the SLua engine runs the main chunk or the event's handlers; a stop or reset comes out after the Lua call, so the
+    // event's own bookkeeping is undone as for an LSL script that stops
+    m_globalWritten = true;   // what a Lua handler changes is not counted, so a message is never called unused
+    try
+    {
+      m_lua->dispatch(event.name, event.args);
+    }
+    catch (...)
+    {
+      m_inEvent = false;
+      m_damageAdjustable = false;
+      m_detectedKey.clear();
+      m_detectedName.clear();
+      m_detected.clear();
+      throw;
+    }
+  }
+  else flow = execBlock(*handler->body);
   m_inEvent = false;
   if (m_damageAdjustable)
   {
@@ -847,6 +927,7 @@ void Interpreter::controlEvent(const QString& id, int levels, int edges)
 bool Interpreter::handles(const QString& event) const
 {
   if (m_stopped || !m_running || m_away || m_state < 0 || m_state >= int(m_script.states.size())) return false;
+  if (m_lua) return m_lua->handles(event);
   for (const EventHandler& h : m_script.states[size_t(m_state)].events)
     if (h.name == event) return true;
   return false;

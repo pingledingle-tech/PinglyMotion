@@ -386,6 +386,13 @@ const InventoryItem* Inventory::find(const QString& name) const
   return nullptr;
 }
 
+InventoryItem* Inventory::find(const QString& name)
+{
+  for (InventoryItem& i : m_items)
+    if (i.name == name) return &i;
+  return nullptr;
+}
+
 int Inventory::count(int type) const
 {
   if (type == -1) return int(m_items.size());

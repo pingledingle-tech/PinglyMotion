@@ -18,6 +18,7 @@
 #define LSL_INTERP_H
 
 #include <deque>
+#include <memory>
 #include <vector>
 
 #include <QMap>
@@ -31,6 +32,8 @@ namespace lsl
 {
 
 namespace builtin_detail { enum class Fn; }   // the built-in functions that run (builtins_internal.h)
+class SluaHost;      // WP-20: runs an SLua script in this interpreter (src/scriptlab/lua/sluahost.h)
+struct SluaBridge;
 
 // The clock behind the real-time limit (Limits::maxWallMs), in milliseconds; only differences count.
 // The program always uses the machine's steady clock. A test may put its own clock in, so a busy
@@ -83,6 +86,9 @@ class Interpreter
 {
   public:
     Interpreter(const Script& script, World& world, const Limits& limits = Limits());
+    ~Interpreter();
+    // WP-20: the script is SLua (Script::slua), run by Linden Lab's engine through SluaHost instead of the LSL tree
+    bool isSlua() const { return m_slua; }
     // where llFrand's sequence starts (the sandbox gives every script its own, F5)
     void setRandomSeed(quint32 seed) { m_random = seed; }
 
@@ -100,6 +106,10 @@ class Interpreter
     // state, listens, timer and waiting events but runs nothing, and new events are dropped. Back in the world (rezzed
     // again at time t) it gets on_rez(start parameter); a timer that fell due while away fires once.
     void setAway(bool away, double t = 0.0);
+    // WP-09 part 3: this script (of a copy of an object, not started) takes the state of the same script in the original:
+    // globals, state, listens, timer, sensor, targets, permissions and memory. Events waiting in the original are not copied
+    // (the copy starts with an empty queue), nor its URLs, remote data channel or pending requests.
+    void copyStateFrom(const Interpreter& other);
     bool away() const { return m_away; }
     // runs events until the simulated clock reaches the given time, or nothing is left to do
     void runUntil(double seconds);
@@ -254,7 +264,17 @@ class Interpreter
 
   private:
     // the most the values may use: the limit above, or with Limits::slMemory what is left after the code
-    qint64 memoryCap() const { return m_limits.slMemory > 0 ? m_limits.slMemory - codeBytes() : m_limits.maxMemoryBytes; }
+    // WP-20: an SLua script has SLua's own limit (Slua::MEMORY_LIMIT, the code counted in it) when Second Life's limit is on
+    qint64 memoryCap() const
+    {
+      if (m_limits.slMemory > 0 && m_slua) return SLUA_MEMORY_LIMIT;
+      return m_limits.slMemory > 0 ? m_limits.slMemory - codeBytes() : m_limits.maxMemoryBytes;
+    }
+    static constexpr qint64 SLUA_MEMORY_LIMIT = 131072;   // the same as Slua::MEMORY_LIMIT (src/scriptlab/lua/sluascript.h)
+    friend class SluaHost;
+    friend struct SluaBridge;
+    bool m_slua = false;
+    std::unique_ptr<SluaHost> m_lua;
     // stops the script with the memory message (Second Life's wording when Limits::slMemory is on)
     [[noreturn]] void failMemory(const QString& plain) const;
 

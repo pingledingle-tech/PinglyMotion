@@ -124,7 +124,7 @@ De data komen uit de projectdocumenten van 25 november 2026.
 | `.anim` importeren, BVH van een ander skelet, glTF | Built | Voetvergrendeling (een voet die op de vloer staat, blijft staan) is een keuze in het importvenster en **Edit > Keep the feet still**. **Not tested in Second Life.** |
 | Bibliotheek met 531 bewegingen | Built | De bewegingen komen uit open bronnen. Hun licenties staan in het paneel. |
 | Props (doos, bol, kegel, torus, meshbestand) | Built | Eenvoudige vormen, of de vorm van een mesh uit Blender (.glb, .gltf, .obj). Een prop kan nog niet worden hernoemd. |
-| Twee figuren in één scène (Expert-modus) | Built | Alleen in de Expert-modus. |
+| Twee figuren in één scène (Expert-modus) | Built | Alleen in de Expert-modus. **Edit > Hold a hand on the other figure...** houdt de hand van een figuur op een gewricht van de andere. **Not tested in Second Life.** |
 | Gezichtsgewrichten | Partly built | De gezichtsgewrichten zijn geparkeerd. Het tabblad Face bestaat, maar het gezicht is geen aandachtspunt. |
 | Script Lab: RLV-opdrachten | Built | Een zandbak met meer dan 200 RLV-gedragingen. **Not tested in Second Life.** De laatste test is altijd in Second Life. |
 | Script Lab: LSL-scripts draaien in een zandbak | Partly built | Meer dan 280 ingebouwde functies, een gesimuleerde klok. Sommige functies noteren alleen wat er van hen gevraagd is. Veel doen nog niets. **Not tested in Second Life.** |
@@ -831,6 +831,8 @@ Aurora is een Second Life-viewer. PinglyMotion kan je pose op je eigen avatar in
 3. De statusbalk zegt "Waiting for Aurora", daarna "Aurora live".
 4. Draai een gewricht. Je avatar neemt de pose aan.
 
+**Eén arm terwijl de rest speelt.** Speel een dans of een AO-pose op je avatar in Aurora. Kies een gewricht in PinglyMotion. Onderaan het paneel Selected joint, onder **On your avatar in Aurora**, zet je **Show this joint in Aurora** uit. Dan beweegt de animatie in Aurora dat gewricht. **Only this limb** houdt alleen het gekozen gewricht en de gewrichten eronder. **All joints in Aurora** stuurt weer alle gewrichten.
+
 De koppeling staat bij elke start uit.
 
 ---
@@ -959,6 +961,7 @@ Zie [Hoofdstuk 9](#hoofdstuk-9-bestanden-en-formaten).
 | Paste mirrored | Ctrl+Shift+V | Plakken met links en rechts verwisseld. |
 | Cut, Copy, Paste | Ctrl+X, C, V | Op het geselecteerde stuk van de tijdlijn. |
 | Keep the feet still | | Een voet die op de vloer staat, blijft staan, in de hele animatie. Alleen de benen veranderen. Undo draait het terug. |
+| Hold a hand on the other figure... | | Expert-modus, twee figuren. De hand van de actieve figuur volgt een gewricht van de andere figuur. Alleen de arm beweegt. Undo draait het terug. |
 | Lock the first frame | | Standaard aan. Houdt de eerste pose veilig. |
 
 ### View

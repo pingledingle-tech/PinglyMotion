@@ -1,5 +1,5 @@
 Branch: claude/project-thread-oc1x1h
-Status: active
+Status: done
 Pull request: #721
 Files:
 - docs/library.html

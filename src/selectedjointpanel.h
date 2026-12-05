@@ -14,7 +14,11 @@
  *    allowed range under it), the near-limit warning with "Turn limits off",
  *    the "Warn near the joint's limits" switch, Reset joint, Pull with keys,
  *    the drag choice (Pull the limb or Turn only this joint), and under
- *    More options the Turn / Move choice.
+ *    More options the Turn / Move choice; while the live link to Aurora is
+ *    on, the section "On your avatar in Aurora" (WP-21): the switch Show this
+ *    joint in Aurora, Only this limb, All joints in Aurora and a line that
+ *    counts the joints left to the animation in Aurora. It sits at the
+ *    bottom, so nothing above it moves when it comes and goes (charter P12).
  *
  * The panel does not change the animation itself. The sliders and number
  * fields can be the program's own ones from the designer file (the window
@@ -133,6 +137,28 @@ namespace SelectedJointSpec
   inline constexpr const char* moveWhy = QT_TRANSLATE_NOOP("SelectedJointPanel", "Only the pelvis and the Avatar Position can be moved.");
   inline constexpr const char* turnWhy = QT_TRANSLATE_NOOP("SelectedJointPanel", "The Avatar Position can only be moved.");
 
+  // WP-21: joints on and off for the live link to Aurora (the section shows only while the link is on)
+  inline constexpr const char* auroraHeading = QT_TRANSLATE_NOOP("SelectedJointPanel", "On your avatar in Aurora");
+  inline constexpr const char* auroraSwitch = QT_TRANSLATE_NOOP("SelectedJointPanel", "Show this joint in Aurora");
+  inline constexpr const char* auroraSwitchTip = QT_TRANSLATE_NOOP("SelectedJointPanel", "Off: the animation playing on your avatar in Aurora moves it.");
+  inline constexpr const char* auroraOnly = QT_TRANSLATE_NOOP("SelectedJointPanel", "Only this limb");
+  inline constexpr const char* auroraOnlyTip = QT_TRANSLATE_NOOP("SelectedJointPanel", "Shows only this joint and the joints below it. The rest plays on in Aurora.");
+  inline constexpr const char* auroraAll = QT_TRANSLATE_NOOP("SelectedJointPanel", "All joints in Aurora");
+  inline constexpr const char* auroraAllTip = QT_TRANSLATE_NOOP("SelectedJointPanel", "Shows every joint in Aurora again.");
+  inline constexpr const char* auroraAllWhy = QT_TRANSLATE_NOOP("SelectedJointPanel", "Every joint shows in Aurora already.");
+  // the line under the buttons: how many joints the animation in Aurora moves
+  inline constexpr const char* auroraNone = QT_TRANSLATE_NOOP("SelectedJointPanel", "Turn a joint off to let the animation in Aurora move it.");
+  inline constexpr const char* auroraOne = QT_TRANSLATE_NOOP("SelectedJointPanel", "1 joint moves with the animation in Aurora.");
+  inline constexpr const char* auroraMany = QT_TRANSLATE_NOOP("SelectedJointPanel", "%1 joints move with the animation in Aurora.");
+  // the status line after a change (%1: the joint's name)
+  inline constexpr const char* auroraOffDone = QT_TRANSLATE_NOOP("SelectedJointPanel", "%1 now moves with the animation in Aurora.");
+  inline constexpr const char* auroraOnDone = QT_TRANSLATE_NOOP("SelectedJointPanel", "%1 shows in Aurora again.");
+  inline constexpr const char* auroraOnlyDone = QT_TRANSLATE_NOOP("SelectedJointPanel", "Only %1 and the joints below it show in Aurora.");
+  inline constexpr const char* auroraAllDone = QT_TRANSLATE_NOOP("SelectedJointPanel", "Every joint shows in Aurora again.");
+  // the Joints list: the end of a row's tooltip, and the mark after its name
+  inline constexpr const char* auroraListTip = QT_TRANSLATE_NOOP("SelectedJointPanel", "Off in Aurora: the animation there moves it.");
+  inline constexpr const char* auroraListMark = QT_TRANSLATE_NOOP("SelectedJointPanel", "(off in Aurora)");
+
   // closer to an end than this share of the allowed range (in percent) counts as near the limit, as in the mockup
   inline constexpr int nearPercent = 6;
 }
@@ -178,6 +204,19 @@ class SelectedJointPanel : public QWidget
       bool canMove = false;  // the pelvis and the Avatar Position
       bool changed = false;  // different from the first frame: Reset joint works
       bool operator==(const Joint& other) const;
+    };
+
+    // the section "On your avatar in Aurora" (WP-21)
+    struct Aurora
+    {
+      bool on = false;       // the live link is on: the section shows
+      bool shown = true;     // the picked joint goes to Aurora
+      int leftOut = 0;       // how many joints the animation in Aurora moves
+      QString blocked;       // why nothing can change now ("Stop playing first."); empty: it can
+      bool operator==(const Aurora& other) const
+      {
+        return on == other.on && shown == other.shown && leftOut == other.leftOut && blocked == other.blocked;
+      }
     };
 
     explicit SelectedJointPanel(QWidget* parent = nullptr, const Controls* controls = nullptr);
@@ -250,6 +289,18 @@ class SelectedJointPanel : public QWidget
     QList<QLabel*> pickSteps() const { return m_pickSteps; }
     QPushButton* pickDemoButton() const { return m_pickDemo; }
 
+    // the section "On your avatar in Aurora" (WP-21)
+    void setAurora(const Aurora& aurora);
+    const Aurora& aurora() const { return m_aurora; }
+    // the line under its buttons for this many joints left to Aurora
+    static QString auroraCountText(int leftOut);
+    QWidget* auroraSection() const { return m_auroraBox; }
+    QLabel* auroraHeading() const { return m_auroraHeading; }
+    QCheckBox* auroraSwitch() const { return m_auroraSwitch; }
+    QPushButton* auroraOnlyButton() const { return m_auroraOnly; }
+    QPushButton* auroraAllButton() const { return m_auroraAll; }
+    QLabel* auroraCaption() const { return m_auroraCaption; }
+
     // colours and icons again, after the theme changed
     void applyLook();
 
@@ -266,6 +317,10 @@ class SelectedJointPanel : public QWidget
     void pullKeysRequested();
     // the drag choice changed: true for Pull the limb
     void dragChoiceChanged(bool pullLimb);
+    // WP-21: the switch (true: the joint shows in Aurora), Only this limb, All joints in Aurora
+    void auroraJointToggled(bool shown);
+    void auroraOnlyLimbRequested();
+    void auroraAllRequested();
 
   private:
     QWidget* buildNothingPage();
@@ -276,6 +331,7 @@ class SelectedJointPanel : public QWidget
     // the caption under the drag choice, for the choice now
     QString dragCaptionText() const;
     void refreshButtons();
+    void refreshAurora();
     QStringList rangeTextsFor(int axis, Mode mode) const;
     void applyNearLook();
     static void setReason(QWidget* widget, bool enabled, const QString& tip, const QString& why);
@@ -342,6 +398,13 @@ class SelectedJointPanel : public QWidget
     QPushButton* m_turnMode = nullptr;
     QPushButton* m_moveMode = nullptr;
     QButtonGroup* m_modeGroup = nullptr;
+    Aurora m_aurora;
+    QWidget* m_auroraBox = nullptr;
+    QLabel* m_auroraHeading = nullptr;
+    QCheckBox* m_auroraSwitch = nullptr;
+    QPushButton* m_auroraOnly = nullptr;
+    QPushButton* m_auroraAll = nullptr;
+    QLabel* m_auroraCaption = nullptr;
 };
 
 #endif

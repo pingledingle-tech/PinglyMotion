@@ -756,12 +756,12 @@ PinglyMotionWindow::PinglyMotionWindow() :
   m_auroraLink->setPoseSource([this]() -> QString
   {
     Animation* anim=scene->getAnimation();
-    return anim ? anim->poseBvhText(anim->getFrame()) : QString();
+    return anim ? anim->poseBvhText(anim->getFrame(),m_auroraLeftOut) : QString();
   });
   m_auroraLink->setQuaternionSource([this]() -> QJsonObject
   {
     Animation* anim=scene->getAnimation();
-    return anim ? anim->poseQuaternions(anim->getFrame()) : QJsonObject();
+    return anim ? anim->poseQuaternions(anim->getFrame(),m_auroraLeftOut) : QJsonObject();
   });
   // WP-13: Start plays the whole animation in Aurora, by Aurora's own clock
   m_auroraLink->setAnimationSource([this]() -> AuroraLink::WholeAnimation
@@ -769,7 +769,8 @@ PinglyMotionWindow::PinglyMotionWindow() :
     AuroraLink::WholeAnimation whole;
     Animation* anim=scene->getAnimation();
     if(!anim || anim->fps()<=0) return whole;
-    whole.bvh=anim->animationBvhText();
+    // WP-21: joints that are off keep still, so the animation in Aurora moves them
+    whole.bvh=anim->animationBvhText(m_auroraLeftOut);
     // seconds from frame 1, the first frame Second Life plays (frame 0 is the reference)
     whole.loop=playstate==PLAYSTATE_LOOPING;
     whole.loopIn=std::max(0,anim->getLoopInPoint()-1)/double(anim->fps());
@@ -778,11 +779,26 @@ PinglyMotionWindow::PinglyMotionWindow() :
   });
   connect(m_auroraLink,&AuroraLink::poseReceived,this,&PinglyMotionWindow::poseFromAuroraReceived);
   m_auroraAction=new QAction(tr("Live link to Aurora"),this);
+  m_auroraAction->setObjectName(QStringLiteral("auroraLinkAction"));
   m_auroraAction->setCheckable(true);
   m_auroraAction->setToolTip(tr("Shows the pose on your avatar in the Aurora viewer while you work. "
                                 "In Aurora, open LiveMesh and click Enable preview."));
   // no menu entry: the Aurora switch in Setup and in the status bar work this action (the old Options menu is gone)
-  connect(m_auroraAction,&QAction::toggled,m_auroraLink,[this](bool on){ m_auroraLink->setEnabled(on); updateWindowTitle(); });
+  connect(m_auroraAction,&QAction::toggled,m_auroraLink,[this](bool on)
+  {
+#ifdef Q_OS_WASM
+    // the web build: a web page cannot open a connection to Aurora on the computer
+    // (docs/DEV.md, "Web-ready code", rule 3): every click says so, and the link stays off
+    Q_UNUSED(on);
+    statusBar()->showMessage(tr("The live link to Aurora needs the desktop program: a web page cannot connect to Aurora."),10000);
+    updateWindowTitle();
+    return;
+#endif
+    m_auroraLink->setEnabled(on); updateWindowTitle();
+    // WP-21: the section On your avatar in Aurora and the marks in the Joints list follow the link
+    refreshAuroraJoints();
+    fillJointTable();
+  });
   connect(m_auroraLink,&AuroraLink::connectedChanged,this,[this](bool){ updateWindowTitle(); updateEditActions(); });
   connect(m_auroraLink,&AuroraLink::errorReceived,this,[this](const QString& message)
   {
@@ -881,6 +897,11 @@ void PinglyMotionWindow::aiAssistantClicked()
 
 void PinglyMotionWindow::showAiConnectDialog()
 {
+#ifdef Q_OS_WASM
+  // the web build has no AI connection: the same message as the AI Assistant switch
+  QMessageBox::information(this,tr("AI Assistant"),tr("The AI Assistant needs the desktop program: in a web browser, AI tools cannot connect to PinglyMotion."));
+  return;
+#endif
   AiConnectDialog dialog(m_controlServer->running(),this);
   connect(&dialog,&AiConnectDialog::readFoldersChanged,this,[this](const QStringList& folders){ m_controlApi->setAiReadFolders(folders); });
   connect(&dialog,&AiConnectDialog::turnOnRequested,this,[this,&dialog]()

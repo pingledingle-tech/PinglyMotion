@@ -124,7 +124,7 @@ Datoene er fra prosjektets dokumenter per 25. november 2026.
 | Importere `.anim`, BVH fra et annet skjelett, glTF | Built | Fotlås (en fot som står på gulvet, blir stående) er et valg i importvinduet og **Edit > Keep the feet still**. **Not tested in Second Life.** |
 | Bibliotek med 531 bevegelser | Built | Bevegelsene kommer fra åpne kilder. Lisensene vises i panelet. |
 | Rekvisitter (boks, kule, kjegle, ring, mesh-fil) | Built | Enkle former, eller formen til en mesh fra Blender (.glb, .gltf, .obj). En rekvisitt kan ikke gis nytt navn ennå. |
-| To figurer i én scene (Expert-modus) | Built | Bare i Expert-modus. |
+| To figurer i én scene (Expert-modus) | Built | Bare i Expert-modus. **Edit > Hold a hand on the other figure...** holder den ene figurens hånd på et ledd på den andre. **Not tested in Second Life.** |
 | Ansiktsledd | Partly built | Ansiktsleddene er satt på vent. Fanen Face finnes, men ansiktet er ikke et satsingsområde. |
 | Script Lab: RLV-kommandoer | Built | En sandkasse med mer enn 200 RLV-atferder. **Not tested in Second Life.** Den endelige testen er alltid i Second Life. |
 | Script Lab: LSL-skript kjører i en sandkasse | Partly built | Mer enn 280 innebygde funksjoner, en simulert klokke. Noen funksjoner registrerer bare hva de ble bedt om. Mange gjør ingenting ennå. **Not tested in Second Life.** |
@@ -831,6 +831,8 @@ Aurora er en Second Life-viser. PinglyMotion kan vise posituren din på din egen
 3. Statuslinjen sier «Waiting for Aurora», så «Aurora live».
 4. Drei et ledd. Avataren din tar posituren.
 
+**Én arm mens resten spiller.** Spill en dans eller en AO-positur på avataren din i Aurora. Velg et ledd i PinglyMotion. Nederst i panelet Selected joint, under **On your avatar in Aurora**, slår du av **Show this joint in Aurora**. Da beveger animasjonen i Aurora det leddet. **Only this limb** beholder bare det valgte leddet og leddene under det. **All joints in Aurora** sender alle leddene igjen.
+
 Koblingen er av ved hver oppstart.
 
 ---
@@ -959,6 +961,7 @@ Se [Kapittel 9](#kapittel-9-filer-og-formater).
 | Paste mirrored | Ctrl+Shift+V | Lim inn med venstre og høyre byttet om. |
 | Cut, Copy, Paste | Ctrl+X, C, V | På det merkede strekket i tidslinjen. |
 | Keep the feet still | | En fot som står på gulvet, blir stående, i hele animasjonen. Bare beina endres. Undo tar det tilbake. |
+| Hold a hand on the other figure... | | Expert-modus, to figurer. Hånden til den aktive figuren følger et ledd på den andre figuren. Bare armen beveger seg. Undo tar det tilbake. |
 | Lock the first frame | | På som standard. Holder den første posituren trygg. |
 
 ### View

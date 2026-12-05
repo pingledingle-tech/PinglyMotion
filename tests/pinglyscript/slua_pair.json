@@ -1,0 +1,4 @@
+{"seconds": 3,
+ "objects": [{"name": "HUD", "attached": 35, "scripts": [{"name": "hud", "file": "slua_hud.luau"}, {"name": "ping", "file": "slua_ping.lsl"}]}],
+ "inputs": [{"at": 1, "type": "touch", "object": "HUD"}],
+ "expect": [{"said": "got 41 ping id type string"}, {"said": "LSL heard pong 42"}, {"said": "is uuid"}, {"no_restriction": "detach"}, {"no_errors": true}]}

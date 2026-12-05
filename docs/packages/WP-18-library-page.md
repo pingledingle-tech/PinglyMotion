@@ -1,6 +1,6 @@
 ID: WP-18
 Title: Library Page on the Website
-Status: active
+Status: done
 Owner-approved: yes
 Priority: 1
 Reason: Web idea «bibliotek-side med de 531 offentlige klippene». The project owner started it on 5 Dec 2026 01:28 Oslo with «Ta 1, 2 3, 4, 6 8» (item 2 is this page). Gain: anyone can look at the ready-made moves, see each one move, read its licence and download the BVH from the website, without installing the program. Because it changes the website, the pull request stays a draft until the owner has read it.
@@ -11,7 +11,7 @@ Reason: Web idea «bibliotek-side med de 531 offentlige klippene». The project 
 - [x] 2. Only clips whose licence allows passing them on: `tools/site/build_library.py` writes the page's list from `library/index.json` with a fixed list of allowed sources and refuses any other source. The BVH files are copied to the site by `pages.yml`.
 - [x] 3. Automated tests: the list matches `library/index.json`, no other source slips in, every file exists, the page has six languages and the facts it must say; a browser test (`tools/web/library/page_test.mjs`, workflow `site-library.yml`, 31 checks) that searching, filtering, the preview, the download, the languages, the dark theme and a phone-wide window work.
 - [x] 4. A link to the page from the front page (the "531 ready-made moves" card and the links at the bottom, six languages).
-- [ ] 5. The owner reads the page and says it may be published (the pull request stays a draft until then).
+- [x] 5. The owner reads the page and says it may be published: «Ja, publiser» (5 Dec 2026 07:15 Oslo).
 
 ## Licences checked (5 Dec 2026)
 

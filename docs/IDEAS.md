@@ -34,7 +34,7 @@ Create an AO using original animations. Explore reusable pose/motion libraries a
 
 ## Testing scripts without Second Life
 
-A sandbox for RLV and LSL scripts inside the program (Script Lab) and the Pingly LSL/RLV Script Checker (command `pinglyscript`), a command line tool that gives the same answers for people and AI tools. **Status: done for the approved scope** ([SCRIPT_LAB.md](SCRIPT_LAB.md), [SCRIPT_CLI.md](SCRIPT_CLI.md), [WP-08](packages/WP-08-script-test-cli.md)). It is a simulation. Objects that live on after they are rezzed and taken are being built (parts 1 and 2 of [WP-09](packages/WP-09-object-lifecycle.md)); copy and give stay parked.
+A sandbox for RLV and LSL scripts inside the program (Script Lab) and the Pingly LSL/RLV Script Checker (command `pinglyscript`), a command line tool that gives the same answers for people and AI tools. **Status: done for the approved scope** ([SCRIPT_LAB.md](SCRIPT_LAB.md), [SCRIPT_CLI.md](SCRIPT_CLI.md), [WP-08](packages/WP-08-script-test-cli.md)). It is a simulation. Objects live on after they are rezzed and taken, and can be copied and given to another avatar with a real owner change ([WP-09](packages/WP-09-object-lifecycle.md)).
 
 ## Props from Blender meshes
 
@@ -46,11 +46,11 @@ Users of Second Life viewers ask for several things in public feature wishes tha
 
 - **Layered animations (done, [WP-11](packages/WP-11-layered-animations.md)).** People want a small motion (for example only the hips) to play on top of a dance. Second Life blends animations per joint by priority, so this works when the small animation only has keys on the joints it moves. Idea: make such partial animations easy to create, set their priority, and preview two layers together.
 - **Freeze a pose from a playing animation (done, [WP-13](packages/WP-13-aurora-two-way.md)).** Take the pose the avatar has right now in the viewer and continue working on it in the editor. This is the "pose back from Aurora" step of the live link, limited to the user's own avatar.
-- **Joints on and off.** Choose per joint whether the pose controls it or the running animation does. The live link already sends only the joints that are set; a switch per joint in the joint table would be enough on our side.
+- **Joints on and off.** Choose per joint whether the pose controls it or the running animation does. Started by the owner on 5 Dec 2026 as [WP-21](packages/WP-21-joints-on-off.md): a switch in the Selected joint panel while the live link is on.
 - **Posing Animesh.** Animesh objects use the same skeleton as avatars, so the live link could drive a selected Animesh object instead of the avatar. Needs a way to choose the target on the viewer side.
-- **Two figures with anchoring.** Couple poses clip when body shapes differ. Idea: show a second figure in the scene and lock a hand or another joint to a joint on the other figure with the IK solver, so the pair fits. A large job.
+- **Two figures with anchoring.** Couple poses clip when body shapes differ. Idea: show a second figure in the scene and lock a hand or another joint to a joint on the other figure with the IK solver, so the pair fits. A large job. Started by the owner on 5 Dec 2026 as [WP-19](packages/WP-19-two-figures-held.md).
 
-Layered animations ([WP-11](packages/WP-11-layered-animations.md)) and freezing a pose from Aurora (in [WP-13](packages/WP-13-aurora-two-way.md)) are done from the five; foot lock on import ([WP-12](packages/WP-12-foot-lock.md)) and synchronised playback with Aurora (WP-13) came from the same list. Parked, with what a user gains and a ranking by that value, in [packages/PARKED.md](packages/PARKED.md): joints on and off, Animesh posing, two figures with anchoring, LSL templates for furniture and BPM help for dances. These wishes also support proposing the live link to the Aurora developers as a general tool link: a key-frame editor with a timeline is asked for there, and the editor already exists here. **Status: ideas.**
+Layered animations ([WP-11](packages/WP-11-layered-animations.md)) and freezing a pose from Aurora (in [WP-13](packages/WP-13-aurora-two-way.md)) are done from the five; foot lock on import ([WP-12](packages/WP-12-foot-lock.md)) and synchronised playback with Aurora (WP-13) came from the same list. Parked, with what a user gains and a ranking by that value, in [packages/PARKED.md](packages/PARKED.md): Animesh posing and BPM help for dances (LSL templates for furniture became WP-17, two figures with anchoring WP-19, joints on and off WP-21). These wishes also support proposing the live link to the Aurora developers as a general tool link: a key-frame editor with a timeline is asked for there, and the editor already exists here. **Status: ideas.**
 
 ## Keeping ideas useful
 

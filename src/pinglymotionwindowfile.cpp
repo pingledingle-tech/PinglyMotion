@@ -72,6 +72,7 @@
 #include "controlserver.h"
 #include "controlindicator.h"
 #include "auroralink.h"
+#include "webfiles.h"
 #include "sliderscale.h"
 #include <QStatusBar>
 #include "prop.h"
@@ -234,6 +235,23 @@ QString PinglyMotionWindow::selectFileToOpen(const QString& caption)
   return file;
 }
 
+#ifdef Q_OS_WASM
+// web build: the browser's file picker for one of the File menu's features; the picked file is
+// stored in the browser's memory file system and opened by path (src/webfiles.h)
+void PinglyMotionWindow::pickWebFile(const QString& title,const QString& filter,const std::function<void(const QString&)>& open)
+{
+  WebFiles::pickFile(filter,this,[this,title,open](const QString& path,const QString& error)
+  {
+    if(path.isEmpty())
+    {
+      if(!m_quietDialogs) QMessageBox::warning(this,title,error);
+      return;
+    }
+    open(path);
+  });
+}
+#endif
+
 // Menu action: File / Open ...
 void PinglyMotionWindow::fileOpen()
 {
@@ -243,14 +261,11 @@ void PinglyMotionWindow::fileOpen()
 void PinglyMotionWindow::fileOpen(const QString& name)
 {
 #ifdef Q_OS_WASM
-  // web build: the browser's own file picker uploads the file; the bytes open like a dropped file
-  // (docs/DEV.md, "Web-ready code", rule 2)
+  // web build: the browser's own file picker uploads the file into the browser's memory, and it
+  // opens from there like any file (src/webfiles.h; docs/DEV.md, "Web-ready code", rule 2)
   if(name.isEmpty())
   {
-    QFileDialog::getOpenFileContent(m_animFilter,[this](const QString& fileName,const QByteArray& content)
-    {
-      if(!fileName.isEmpty()) fileOpenData(fileName,content);
-    });
+    pickWebFile(tr("Select Animation File to Load"),m_animFilter,[this](const QString& path){ fileOpen(path); });
     return;
   }
 #endif
@@ -407,7 +422,7 @@ bool PinglyMotionWindow::fileSaveAs()
 #ifdef Q_OS_WASM
   // web build: written to the browser's memory file system, then the browser downloads it
   // (end of this function; docs/DEV.md, "Web-ready code", rule 2)
-  QString file=QDir(QDir::tempPath()).filePath(QFileInfo(suggested).fileName());
+  QString file=WebFiles::downloadPath(suggested);
 #else
   QString file;
   {
@@ -450,13 +465,12 @@ bool PinglyMotionWindow::fileSaveAs()
 
 #ifdef Q_OS_WASM
   // the browser keeps the file in its memory: hand it to the user as a download
-  QFile written(file);
-  if(!written.open(QIODevice::ReadOnly))
+  const QString notOffered=WebFiles::offerDownload(file);
+  if(!notOffered.isEmpty())
   {
-    QMessageBox::warning(this,tr("Save Animation File"),written.errorString());
+    QMessageBox::warning(this,tr("Save Animation File"),notOffered);
     return false;
   }
-  QFileDialog::saveFileContent(written.readAll(),fileInfo.fileName());
 #else
   // an old .avm file is replaced: it goes to the recycle bin, now that the new file is saved
   if(DingleSave::replacesOldFile(oldFile,file)) replaceOldAvm(oldFile,file);
@@ -545,16 +559,23 @@ void PinglyMotionWindow::fileExportAnim()
   if(QFileInfo(suggested).isRelative())
     suggested=QDir(UserSettings::lastPath()).filePath(suggested);
   QString file;
+#ifdef Q_OS_WASM
+  // web build: written to the browser's memory, then downloaded (src/webfiles.h)
+  file=WebFiles::downloadPath(AnimExportUi::withAnimEnding(suggested));
+#else
   {
     const DialogGuard open;
     file=QFileDialog::getSaveFileName(this,title,suggested,tr("Second Life animation (*.anim)"),nullptr,QFileDialog::DontConfirmOverwrite);
   }
+#endif
   if(file.isEmpty()) return;
   if(!stillSameDocument(watch,fileBefore)) return;
   file=AnimExportUi::withAnimEnding(file);
   const QFileInfo fileInfo(file);
+#ifndef Q_OS_WASM
   if(!checkFileOverwrite(fileInfo)) return;
   if(!stillSameDocument(watch,fileBefore)) return;
+#endif
 
   const AnimExport::Options options=AnimExportUi::toOptions(dialog.settings(),model.frameTime,loopIn,loopOut);
   const AnimExport::Result result=AnimExport::write(model,options);
@@ -571,7 +592,16 @@ void PinglyMotionWindow::fileExportAnim()
                          tr("The file could not be written: %1").arg(out.errorString())));
     return;
   }
+#ifdef Q_OS_WASM
+  const QString notOffered=WebFiles::offerDownload(file);
+  if(!notOffered.isEmpty())
+  {
+    QMessageBox::warning(this,title,AnimExportUi::explainFailure(notOffered));
+    return;
+  }
+#else
   UserSettings::setLastPath(fileInfo.path());
+#endif
 
   QString message=tr("Saved as:\n%1").arg(fileInfo.fileName());
   if(!result.warnings.isEmpty())
@@ -638,6 +668,11 @@ bool PinglyMotionWindow::openConvertedAnimation(const AnimFile::Animation& anim,
 // Menu Action: File / Import Second Life .anim...
 void PinglyMotionWindow::fileImportAnim()
 {
+#ifdef Q_OS_WASM
+  // web build: the browser's file picker (src/webfiles.h)
+  pickWebFile(tr("Import Second Life .anim"),tr("Second Life animation (*.anim)"),[this](const QString& path){ importAnimFile(path); });
+  return;
+#endif
   const QString title=tr("Import Second Life .anim");
   QString file;
   {
@@ -646,6 +681,13 @@ void PinglyMotionWindow::fileImportAnim()
   }
   if(file.isEmpty()) return;
   UserSettings::setLastPath(QFileInfo(file).path());
+  importAnimFile(file);
+}
+
+// reads and imports the picked file (on the desktop a file of the user, in the web build an upload)
+void PinglyMotionWindow::importAnimFile(const QString& file)
+{
+  const QString title=tr("Import Second Life .anim");
 
   QFile input(file);
   if(!input.open(QIODevice::ReadOnly))
@@ -680,6 +722,11 @@ void PinglyMotionWindow::fileImportAnim()
 // Menu Action: File / Import BVH from another skeleton...
 void PinglyMotionWindow::fileImportBvh()
 {
+#ifdef Q_OS_WASM
+  // web build: the browser's file picker (src/webfiles.h)
+  pickWebFile(tr("Import a BVH from another skeleton"),tr("BVH files (*.bvh)"),[this](const QString& path){ importBvhFile(path); });
+  return;
+#endif
   const QString title=tr("Import a BVH from another skeleton");
   QString file;
   {
@@ -688,6 +735,13 @@ void PinglyMotionWindow::fileImportBvh()
   }
   if(file.isEmpty()) return;
   UserSettings::setLastPath(QFileInfo(file).path());
+  importBvhFile(file);
+}
+
+// reads and imports the picked file (on the desktop a file of the user, in the web build an upload)
+void PinglyMotionWindow::importBvhFile(const QString& file)
+{
+  const QString title=tr("Import a BVH from another skeleton");
 
   QFile input(file);
   if(!input.open(QIODevice::ReadOnly))
@@ -721,6 +775,11 @@ void PinglyMotionWindow::fileImportBvh()
 // Menu Action: File / Import glTF animation...
 void PinglyMotionWindow::fileImportGltf()
 {
+#ifdef Q_OS_WASM
+  // web build: the browser's file picker (src/webfiles.h)
+  pickWebFile(tr("Import glTF animation"),tr("glTF files (*.glb *.gltf)"),[this](const QString& path){ importGltfFile(path); });
+  return;
+#endif
   const QString title=tr("Import glTF animation");
   QString file;
   {
@@ -729,6 +788,13 @@ void PinglyMotionWindow::fileImportGltf()
   }
   if(file.isEmpty()) return;
   UserSettings::setLastPath(QFileInfo(file).path());
+  importGltfFile(file);
+}
+
+// reads and imports the picked file (on the desktop a file of the user, in the web build an upload)
+void PinglyMotionWindow::importGltfFile(const QString& file)
+{
+  const QString title=tr("Import glTF animation");
 
   QFile input(file);
   if(!input.open(QIODevice::ReadOnly))
@@ -781,6 +847,10 @@ void PinglyMotionWindow::fileImportGltf()
 // Menu Action: File / Load Props...
 void PinglyMotionWindow::fileLoadProps()
 {
+#ifdef Q_OS_WASM
+  pickWebFile(tr("Load Props"),m_propFilter,[this](const QString& path){ loadPropFile(path); });
+  return;
+#endif
   QString fileName;
   {
     const DialogGuard open;
@@ -865,6 +935,10 @@ void PinglyMotionWindow::storePropsInAnimation(const QString& documentFile)
 void PinglyMotionWindow::fileSaveProps()
 {
   QString fileName;
+#ifdef Q_OS_WASM
+  // web build: written to the browser's memory, then downloaded (src/webfiles.h)
+  fileName=WebFiles::downloadPath(currentFile.isEmpty() ? QStringLiteral("props.prp") : QFileInfo(currentFile).completeBaseName()+QStringLiteral(".prp"));
+#else
   {
     const DialogGuard open;
    //// For some unknown reason passing "this" locks up the OSX pinglymotion window. Possibly a QT4 bug, needs investigation
@@ -874,6 +948,7 @@ void PinglyMotionWindow::fileSaveProps()
    fileName = QFileDialog::getSaveFileName(this, tr("Save Props"), currentFile, m_propFilter);
 #endif
   }
+#endif
 
   if(!fileName.isEmpty())
   {
@@ -882,15 +957,22 @@ void PinglyMotionWindow::fileSaveProps()
     if(fileInfo.suffix().toLower()!="prp")
       fileName+=".prp";
 
+#ifndef Q_OS_WASM
     // check if file exists
     // Obsolete for Qt 4.x
     if(!checkFileOverwrite(fileInfo)) return;
+#endif
 
     // the whole file in one go (PropFile::write; docs/DEV.md "Web-ready code"), the dialog only names it
     const QList<PropRecord> records=PropsInScene::recordsOf(*scene->propManager());
     QFile file(fileName);
     if(file.open(QIODevice::WriteOnly))
       file.write(PropFile::write(records));
+#ifdef Q_OS_WASM
+    file.close();
+    const QString notOffered=WebFiles::offerDownload(fileName);
+    if(!notOffered.isEmpty()) QMessageBox::warning(this,tr("Save Props"),notOffered);
+#endif
   }
 }
 
@@ -1028,6 +1110,14 @@ void PinglyMotionWindow::addSecondFigure()
       break;
     case AddFigureDialog::Choice::File:
     {
+#ifdef Q_OS_WASM
+      // web build: the browser's file picker (src/webfiles.h)
+      pickWebFile(FigureSpec::tr(FigureSpec::dialogTitle),m_animFilter,[this](const QString& path)
+      {
+        if(checkAnimationFile(path)) addFigureFile(path);
+      });
+      break;
+#endif
       const QString file=selectFileToOpen(FigureSpec::tr(FigureSpec::dialogTitle));
       if(!file.isEmpty() && checkAnimationFile(file)) addFigureFile(file);
       break;

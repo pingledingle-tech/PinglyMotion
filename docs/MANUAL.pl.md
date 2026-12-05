@@ -124,7 +124,7 @@ Daty pochodzą z dokumentów projektu z 25 listopada 2026.
 | Import `.anim`, BVH z innego szkieletu, glTF | Built | Blokada stóp (stopa, która stoi na podłodze, zostaje w miejscu) to opcja w oknie importu i **Edit > Keep the feet still**. **Not tested in Second Life.** |
 | Biblioteka 531 ruchów | Built | Ruchy pochodzą z otwartych źródeł. Ich licencje są pokazane w panelu. |
 | Rekwizyty (pudełko, kula, stożek, torus, plik mesh) | Built | Proste kształty albo kształt mesha z Blendera (.glb, .gltf, .obj). Rekwizytu nie można jeszcze przemianować. |
-| Dwie postacie w jednej scenie (tryb Expert) | Built | Tylko w trybie Expert. |
+| Dwie postacie w jednej scenie (tryb Expert) | Built | Tylko w trybie Expert. **Edit > Hold a hand on the other figure...** trzyma dłoń jednej postaci na stawie drugiej. **Not tested in Second Life.** |
 | Stawy twarzy | Partly built | Stawy twarzy są odłożone. Karta Face istnieje, ale twarz nie jest priorytetem. |
 | Script Lab: polecenia RLV | Built | Piaskownica z ponad 200 zachowaniami RLV. **Not tested in Second Life.** Ostateczny test zawsze odbywa się w Second Life. |
 | Script Lab: skrypty LSL działają w piaskownicy | Partly built | Ponad 280 wbudowanych funkcji, symulowany zegar. Niektóre funkcje tylko zapisują, o co je poproszono. Wiele jeszcze nic nie robi. **Not tested in Second Life.** |
@@ -831,6 +831,8 @@ Aurora to viewer Second Life. PinglyMotion może pokazywać twoją pozę na twoi
 3. Pasek stanu mówi „Waiting for Aurora”, potem „Aurora live”.
 4. Obróć staw. Twój awatar przyjmuje pozę.
 
+**Jedna ręka, gdy reszta gra.** Odtwórz taniec albo pozę AO na swoim awatarze w Aurorze. Wybierz staw w PinglyMotion. Na dole panelu Selected joint, pod **On your avatar in Aurora**, wyłącz **Show this joint in Aurora**. Wtedy animacja w Aurorze porusza tym stawem. **Only this limb** zostawia tylko wybrany staw i stawy pod nim. **All joints in Aurora** znowu wysyła wszystkie stawy.
+
 Połączenie jest wyłączone przy każdym uruchomieniu.
 
 ---
@@ -959,6 +961,7 @@ Zobacz [Rozdział 9](#rozdział-9-pliki-i-formaty).
 | Paste mirrored | Ctrl+Shift+V | Wklej z zamienioną lewą i prawą stroną. |
 | Cut, Copy, Paste | Ctrl+X, C, V | Na zaznaczonym odcinku osi czasu. |
 | Keep the feet still | | Stopa, która stoi na podłodze, zostaje w miejscu, w całej animacji. Zmieniają się tylko nogi. Undo to cofa. |
+| Hold a hand on the other figure... | | Tryb Expert, dwie postacie. Dłoń aktywnej postaci podąża za stawem drugiej postaci. Rusza się tylko ramię. Undo to cofa. |
 | Lock the first frame | | Domyślnie włączone. Chroni pierwszą pozę. |
 
 ### View

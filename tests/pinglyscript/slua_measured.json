@@ -1,0 +1,333 @@
+{
+ "note": "WP-20: what rezless measured on Aditi for these SLua probes (docs/rezless/slua-measurements.md); every line must come out the same in the sandbox",
+ "seconds": 30,
+ "expect": [
+  {
+   "said": "C346 !! invalid argument #1 to 'StringLength' (string expected, got boolean)",
+   "exact": true
+  },
+  {
+   "said": "C347 !! invalid argument #1 to 'StringLength' (string expected, got boolean)",
+   "exact": true
+  },
+  {
+   "said": "C348 !! invalid argument #1 to 'StringLength' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C349 !! invalid argument #1 to 'StringLength' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C350 !! invalid argument #1 to 'StringLength' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C351 !! invalid argument #1 to 'StringLength' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C352 !! invalid argument #1 to 'StringLength' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C353 !! invalid argument #1 to 'StringLength' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C354 number:1",
+   "exact": true
+  },
+  {
+   "said": "C355 number:3",
+   "exact": true
+  },
+  {
+   "said": "C356 number:4",
+   "exact": true
+  },
+  {
+   "said": "C357 number:3",
+   "exact": true
+  },
+  {
+   "said": "C358 number:0",
+   "exact": true
+  },
+  {
+   "said": "C359 number:36",
+   "exact": true
+  },
+  {
+   "said": "C360 !! invalid argument #1 to 'StringLength' (string expected, got vector)",
+   "exact": true
+  },
+  {
+   "said": "C361 !! invalid argument #1 to 'StringLength' (string expected, got quaternion)",
+   "exact": true
+  },
+  {
+   "said": "C362 !! invalid argument #1 to 'StringLength' (string expected, got nil)",
+   "exact": true
+  },
+  {
+   "said": "C363 !! invalid argument #1 to 'StringLength' (string expected, got table)",
+   "exact": true
+  },
+  {
+   "said": "C364 !! invalid argument #1 to 'StringLength' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C365 !! invalid argument #1 to 'StringLength' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C366 !! invalid argument #1 to 'StringLength' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C367 !! invalid argument #1 to 'StringLength' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C368 !! invalid argument #1 to 'StringLength' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C392 !! invalid argument #1 to 'Sleep' (number expected, got boolean)",
+   "exact": true
+  },
+  {
+   "said": "C393 !! invalid argument #1 to 'Sleep' (number expected, got boolean)",
+   "exact": true
+  },
+  {
+   "said": "C394 (nothing)",
+   "exact": true
+  },
+  {
+   "said": "C395 (nothing)",
+   "exact": true
+  },
+  {
+   "said": "C396 (nothing)",
+   "exact": true
+  },
+  {
+   "said": "C397 (nothing)",
+   "exact": true
+  },
+  {
+   "said": "C398 !! invalid argument #1 to 'Sleep' (number expected, got string)",
+   "exact": true
+  },
+  {
+   "said": "C399 !! invalid argument #1 to 'Sleep' (number expected, got string)",
+   "exact": true
+  },
+  {
+   "said": "C400 !! invalid argument #1 to 'Sleep' (number expected, got uuid)",
+   "exact": true
+  },
+  {
+   "said": "C401 !! invalid argument #1 to 'Sleep' (number expected, got vector)",
+   "exact": true
+  },
+  {
+   "said": "C402 !! invalid argument #1 to 'Sleep' (number expected, got quaternion)",
+   "exact": true
+  },
+  {
+   "said": "C403 !! invalid argument #1 to 'Sleep' (number expected, got nil)",
+   "exact": true
+  },
+  {
+   "said": "C404 !! invalid argument #1 to 'Sleep' (number expected, got table)",
+   "exact": true
+  },
+  {
+   "said": "C405 (nothing)",
+   "exact": true
+  },
+  {
+   "said": "C550 string:abc",
+   "exact": true
+  },
+  {
+   "said": "C550 compat string:bcd",
+   "exact": true
+  },
+  {
+   "said": "C551 string:abcdef",
+   "exact": true
+  },
+  {
+   "said": "C551 compat string:bcdef",
+   "exact": true
+  },
+  {
+   "said": "C552 !! passed 0 when a 1-based index was expected",
+   "exact": true
+  },
+  {
+   "said": "C552 compat string:abc",
+   "exact": true
+  },
+  {
+   "said": "C553 string:def",
+   "exact": true
+  },
+  {
+   "said": "C553 compat string:def",
+   "exact": true
+  },
+  {
+   "said": "C554 string:abdef",
+   "exact": true
+  },
+  {
+   "said": "C554 compat string:abcef",
+   "exact": true
+  },
+  {
+   "said": "C555 string:b",
+   "exact": true
+  },
+  {
+   "said": "C555 compat string:c",
+   "exact": true
+  },
+  {
+   "said": "C556 string:",
+   "exact": true
+  },
+  {
+   "said": "C556 compat string:",
+   "exact": true
+  },
+  {
+   "said": "C557 string:ab",
+   "exact": true
+  },
+  {
+   "said": "C557 compat string:abc",
+   "exact": true
+  },
+  {
+   "said": "C558 string:abc",
+   "exact": true
+  },
+  {
+   "said": "C558 compat string:bcd",
+   "exact": true
+  },
+  {
+   "said": "C559 !! invalid argument #2 to 'GetSubString' (number expected, got boolean)",
+   "exact": true
+  },
+  {
+   "said": "C559 compat string:bcd",
+   "exact": true
+  },
+  {
+   "said": "C560 string:bc",
+   "exact": true
+  },
+  {
+   "said": "C560 compat string:cd",
+   "exact": true
+  },
+  {
+   "said": "C561 !! invalid argument #2 to 'GetSubString' (number expected, got nil)",
+   "exact": true
+  },
+  {
+   "said": "C561 compat !! invalid argument #2 to 'GetSubString' (number expected, got nil)",
+   "exact": true
+  },
+  {
+   "said": "C562 !! invalid argument #3 to 'GetSubString' (number expected, got nil)",
+   "exact": true
+  },
+  {
+   "said": "C562 compat !! invalid argument #3 to 'GetSubString' (number expected, got nil)",
+   "exact": true
+  },
+  {
+   "said": "C563 string:abcdef",
+   "exact": true
+  },
+  {
+   "said": "C563 compat string:bcdef",
+   "exact": true
+  },
+  {
+   "said": "C564 string:af",
+   "exact": true
+  },
+  {
+   "said": "C564 compat string:abf",
+   "exact": true
+  },
+  {
+   "said": "C565 string:acdef",
+   "exact": true
+  },
+  {
+   "said": "C565 compat string:abdef",
+   "exact": true
+  },
+  {
+   "said": "C566 !! invalid argument #1 to 'GetSubString' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C566 compat !! invalid argument #1 to 'GetSubString' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C567 !! invalid argument #1 to 'OwnerSay' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C567 compat !! invalid argument #1 to 'OwnerSay' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C568 !! invalid argument #1 to 'GetSubString' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C568 compat !! invalid argument #1 to 'GetSubString' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C569 !! invalid argument #1 to 'OwnerSay' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "C569 compat !! invalid argument #1 to 'OwnerSay' (string expected, got number)",
+   "exact": true
+  },
+  {
+   "said": "B101 number:1",
+   "exact": true
+  },
+  {
+   "said": "B102 nil:nil",
+   "exact": true
+  },
+  {
+   "said": "B111 number:3",
+   "exact": true
+  },
+  {
+   "said": "B112 number:2",
+   "exact": true
+  },
+  {
+   "no_errors": true
+  }
+ ]
+}

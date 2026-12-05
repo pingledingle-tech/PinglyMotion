@@ -29,6 +29,17 @@ Taking a pose back and playing whole animations (WP-13) need its branch
    you are on, as keys, and Undo takes it back. Only joints that differ get
    a key; the Avatar Position follows the hip.
 
+6. Work on one limb while the rest of the body plays (WP-21): play a
+   dance or an AO pose on your avatar in Aurora, pick a joint in
+   PinglyMotion and look under **On your avatar in Aurora** at the bottom
+   of the Selected joint panel (it shows only while the link is on).
+   **Show this joint in Aurora** off leaves that joint to the animation in
+   Aurora; **Only this limb** keeps only the picked joint and the joints
+   below it (pick the collar for the whole arm); **All joints in Aurora**
+   sends every joint again. The Joints list writes "(off in Aurora)" after a
+   joint that is off. The choice lasts until PinglyMotion closes; it is not
+   saved in the file and changes nothing in Save or Export.
+
 The link is off every time PinglyMotion starts. If Aurora is closed or its
 preview is off, PinglyMotion keeps trying every 2 seconds. The Blender add-on and
 PinglyMotion cannot use LiveMesh at the same time (one client at a time).
@@ -129,13 +140,21 @@ JSON, `{"ok":true}` or `{"ok":false,"error":"..."}`.
    upload window's preview; a whole animation may be up to 16 MiB, and only
    after `auth`. When PinglyMotion goes away, Aurora stops it.
 
+6. Joints that are off (WP-21, `src/aurorajoints.*`): the `pose` message
+   leaves out their rotations, and the hip offset (`positions`) when the
+   Avatar Position is off. The `pose-bvh` pose and the whole animation of
+   `anim` must name every joint, so a joint that is off keeps the values of
+   the first frame in every frame: it never changes and counts as not
+   animated, as in Second Life. What Aurora then does with such a joint (let
+   the playing animation move it) is Aurora's part and is not tested here.
+
 Aurora's side: `crates/aurora-viewer/src/blender_live/transport.rs`,
 `pose.rs` and `token.rs` in the fork, and its `docs/BLENDER_LIVE.md`
 ("Wire protocol", "Live poses").
 
-Code: `src/auroralink.*`, `BVH::bvhPoseText` in `src/bvh.cpp`.
+Code: `src/auroralink.*`, `BVH::bvhPoseText` in `src/bvh.cpp`, joints on and off in `src/aurorajoints.*`.
 Tests: `tests/tst_auroralink.cpp`, with a stand-in for Aurora's LiveMesh and
-its token file. The environment variable `PINGLYMOTION_AURORA_TOKEN_DIR` sets the
+its token file; joints on and off in `tests/aurorajoints`, `tests/selectedjoint` and `tests/mainwindow`. The environment variable `PINGLYMOTION_AURORA_TOKEN_DIR` sets the
 token folder instead of Aurora's data folder; the tests use it, and it can
 point PinglyMotion at a test server by hand.
 

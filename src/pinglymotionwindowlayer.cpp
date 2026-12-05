@@ -80,6 +80,16 @@ void PinglyMotionWindow::previewOnDance()
     return;
   }
   const QString title=AnimLayer::tr(AnimLayer::dialogTitle);
+#ifdef Q_OS_WASM
+  // web build: the browser's file picker (src/webfiles.h)
+  pickWebFile(title,AnimLayer::tr(AnimLayer::fileTypes),[this,title](const QString& path)
+  {
+    const QString error=startDancePreview(path);
+    if(!error.isEmpty() && !m_quietDialogs)
+      QMessageBox::warning(this,title,AnimLayer::tr(AnimLayer::notRead).arg(error));
+  });
+  return;
+#endif
   QString file;
   {
     const DialogGuard open;

@@ -377,6 +377,12 @@ void PinglyMotionWindow::fillJointTable()
       item->setToolTip(tip);
       if(r.dimmed)
         item->setForeground(palette().color(QPalette::Disabled,QPalette::Text));
+      // WP-21: a joint left out of what goes to Aurora says so in words (charter P10)
+      if(m_auroraAction && m_auroraAction->isChecked() && m_auroraLeftOut.contains(r.fileName))
+      {
+        item->setText(item->text()+QStringLiteral("  ")+SelectedJointSpec::tr2(SelectedJointSpec::auroraListMark));
+        item->setToolTip(tip+(tip.isEmpty() ? QString() : QStringLiteral("\n"))+SelectedJointSpec::tr2(SelectedJointSpec::auroraListTip));
+      }
     }
     m_jointTable->setItem(row,0,item);
     nodeMapping << r.track;
@@ -567,6 +573,7 @@ void PinglyMotionWindow::refreshJointPanel()
   else
     joint.changed=!qFuzzyCompare(anim->getRotation(currentPart)+QVector3D(1,1,1),currentPart->frameData(0).rotation()+QVector3D(1,1,1));
   m_selectedJoint->showJoint(joint);
+  refreshAuroraJoints();
 }
 
 QString PinglyMotionWindow::jointBlockedReason() const
@@ -1088,6 +1095,11 @@ void PinglyMotionWindow::on_helpWhatsNewAction_triggered()
 // Help > Open log: the local error log (issue 239) in the system's text viewer
 void PinglyMotionWindow::on_helpOpenLogAction_triggered()
 {
+#ifdef Q_OS_WASM
+  // a web page cannot start the computer's text viewer (docs/DEV.md, "Web-ready code", rule 3)
+  statusBar()->showMessage(tr("Opening the log needs the desktop program."), 5000);
+  return;
+#endif
   const QString path = AppLog::filePath();
   if (path.isEmpty() || !QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
     statusBar()->showMessage(tr("The log could not be opened."), 5000);

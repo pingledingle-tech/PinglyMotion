@@ -122,7 +122,7 @@ Dates are from the project documents of 25 November 2026.
 | Import `.anim`, BVH from another skeleton, glTF | Built | Foot lock (feet that stand on the floor stay put) is a choice in the import window and **Edit > Keep the feet still**. **Not tested in Second Life.** |
 | Library of 531 moves | Built | The moves come from open sources. Their licences are shown in the panel. |
 | Props (box, sphere, cone, torus, mesh file) | Built | Simple shapes, or the shape of a mesh from Blender (.glb, .gltf, .obj). A prop cannot be renamed yet. |
-| Two figures in one scene (Expert mode) | Built | Only in Expert mode. |
+| Two figures in one scene (Expert mode) | Built | Only in Expert mode. **Edit > Hold a hand on the other figure...** keeps one figure's hand on a joint of the other. **Not tested in Second Life.** |
 | Face joints | Partly built | Face joints are parked. The Face tab exists, but the face is not a focus. |
 | Script Lab: RLV commands | Built | A sandbox with more than 200 RLV behaviours. **Not tested in Second Life.** The final test is always in Second Life. |
 | Script Lab: LSL scripts run in a sandbox | Partly built | More than 280 built-in functions, a simulated clock. Some functions only record what they were asked. Many do nothing yet. **Not tested in Second Life.** |
@@ -829,6 +829,8 @@ Aurora is a Second Life viewer. PinglyMotion can show your pose on your own avat
 3. The status bar says "Waiting for Aurora", then "Aurora live".
 4. Turn a joint. Your avatar takes the pose.
 
+**One arm while the rest plays.** Play a dance or an AO pose on your avatar in Aurora. Pick a joint in PinglyMotion. At the bottom of the Selected joint panel, under **On your avatar in Aurora**, turn **Show this joint in Aurora** off. Then the animation in Aurora moves that joint. **Only this limb** keeps only the picked joint and the joints below it. **All joints in Aurora** sends every joint again.
+
 The link is off at every start.
 
 ---
@@ -957,6 +959,7 @@ See [Chapter 9](#chapter-9-files-and-formats).
 | Paste mirrored | Ctrl+Shift+V | Paste with left and right swapped. |
 | Cut, Copy, Paste | Ctrl+X, C, V | On the selected stretch of the timeline. |
 | Keep the feet still | | A foot that stands on the floor stays put, in the whole animation. Only the legs change. Undo takes it back. |
+| Hold a hand on the other figure... | | Expert mode, two figures. The active figure's hand follows a joint of the other figure. Only its arm moves. Undo takes it back. |
 | Lock the first frame | | On by default. Keeps the first pose safe. |
 
 ### View
