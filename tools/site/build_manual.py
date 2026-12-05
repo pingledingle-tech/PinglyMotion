@@ -29,6 +29,9 @@ import sys
 import tempfile
 import unicodedata
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_menu  # noqa: E402  the one menu of every page
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "..", "docs"))
 REPO = "https://github.com/pingledingle-tech/PinglyMotion"
@@ -256,7 +259,7 @@ STYLE = """
 .manual h2{margin-top:2.5rem}
 @media print{
   html,body{background:#fff !important;color:#111 !important}
-  .skip,.top,nav.site,.unmare{display:none}
+  .skip,.top,nav.site,.manual-more,.unmare{display:none}
   .manual img{max-height:22cm;width:auto}
   .manual tr,.manual img{break-inside:avoid}
   .manual h2,.manual h3{break-after:avoid}
@@ -386,8 +389,9 @@ def build_html(md, lang="en"):
 <body>
 <a class="skip" href="#manual">%(skip)s</a>
 <div class="wrap">
-<nav class="site" aria-label="%(site)s"><ul><li><a href="index.html#%(code)s">%(home)s</a></li><li><a href="download.html#%(code)s">%(download)s</a></li><li><a href="%(pdf)s">%(pdflabel)s</a></li><li><a href="%(repo)s/issues">%(bug)s</a></li></ul></nav>
+%(menu)s
 <nav class="site" aria-label="%(langs)s">%(langnav)s</nav>
+<p class="manual-more"><a href="%(pdf)s">%(pdflabel)s</a> · <a href="%(repo)s/issues">%(bug)s</a></p>
 <main class="manual" id="manual" lang="%(lang)s">
 <!-- Made by tools/site/build_manual.py from docs/%(source)s. Do not edit by hand. -->
 %(body)s
@@ -398,7 +402,8 @@ def build_html(md, lang="en"):
 """ % {"lang": labels["html"], "code": lang, "title": title, "style": STYLE, "body": body, "repo": REPO,
        "desc": html.escape(labels["desc"], quote=True), "skip": labels["skip"], "site": labels["site"],
        "home": labels["home"], "download": labels["download"], "bug": labels["bug"], "langs": labels["langs"],
-       "pdf": pdf, "pdflabel": labels["pdf"], "langnav": language_nav(lang), "source": os.path.basename(source_path(lang))}
+       "pdf": pdf, "pdflabel": labels["pdf"], "langnav": language_nav(lang),
+       "menu": build_menu.menu(lang, current="manual"), "source": os.path.basename(source_path(lang))}
 
 
 MARE_NOTE = ("This is the mare version of the English manual. A program made it from the English text: "

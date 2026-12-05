@@ -182,7 +182,7 @@ class OwnerRules(unittest.TestCase):
             self.assertNotIn("beta.3", words(p), code)
             self.assertIn("531", texts(code)["r_now"], code)
             self.assertIn("Pingly LSL/RLV Script Checker", texts(code)["w9"], code)
-            self.assertEqual(p.count('<a href="share.html">'), 3, code)
+            self.assertEqual(p.count('<a href="share.html">'), 4, code)  # menu, cards, moves, footer
 
     def test_top_two_buttons_and_proof_line(self):
         # front page job 3: the top leads to the tools first, then to the download, with one line of proof

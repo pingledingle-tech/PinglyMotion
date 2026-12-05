@@ -1,6 +1,6 @@
 Branch: claude/project-thread-j6kiej
 Status: done
-Pull request: pending
+Pull request: #712
 Files:
 - src/controlapi.cpp
 - src/controlapi.h

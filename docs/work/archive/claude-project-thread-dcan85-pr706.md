@@ -1,6 +1,6 @@
 Branch: claude/project-thread-dcan85
 Status: done
-Pull request: pending
+Pull request: #706
 Files:
 - docs/site/release.json
 - docs/download.html

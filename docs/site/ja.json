@@ -3,12 +3,6 @@
  "desc": "Second Lifeのアニメーションを作り、スクリプトを自分のパソコンで安全に試せる無料のプログラムです。無料でオープンソース、WindowsとLinux用。初期のテスト版です。",
  "skip": "本文へ移動",
  "nav_site": "サイト",
- "m_how": "使い方",
- "m_scripts": "Script Lab",
- "m_download": "ダウンロード",
- "m_manual": "マニュアル（英語）",
- "m_roadmap": "今後の予定",
- "m_mockup": "ブラウザで試す",
  "theme": "テーマ",
  "light": "ライト",
  "dark": "ダーク",
@@ -202,5 +196,13 @@
  "t6_link": "スクリプトチェッカーについて読む",
  "story_we": "このページで「私たち」と言うときは、Pingleと、メイドと執事のClaudeのことです。",
  "btn_try": "ブラウザで試す",
- "proof": "531個の無料の動き · スクリプトのテスト · WindowsとLinux · 無料でオープンソース"
+ "proof": "531個の無料の動き · スクリプトのテスト · WindowsとLinux · 無料でオープンソース",
+ "menu_home": "ホーム",
+ "menu_try": "ブラウザで試す",
+ "menu_library": "ライブラリ",
+ "menu_scriptlab": "Script Lab",
+ "menu_checker": "スクリプトチェッカー",
+ "menu_share": "リンクで共有",
+ "menu_download": "ダウンロード",
+ "menu_manual": "マニュアル（英語）"
 }
