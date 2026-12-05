@@ -3,8 +3,8 @@
 > **Measured by the rezless project on Aditi, not by us, and used with thanks.** The probe answers below come from the rezless project
 > (<https://github.com/i-doll/rezless>, MIT licence, Copyright (c) 2026 Five, commit 710d56e, folder `slua-grid`).
 > The project says it ran them on the Second Life beta grid (Aditi, region SLua Tideland, 2026-11-13). We have not
-> checked them in Second Life. The sandbox of PinglyMotion does not run SLua with these rules, and nothing in the
-> program uses this table yet: it is kept for later (WP-08, "Not in this package: running SLua").
+> checked them in Second Life. Since WP-20 the sandbox runs SLua: 81 of these probes (C346 to C368, C392 to C405, C550 to C569,
+> B101, B102, B111 and B112) are asked again in `tests/pinglyscript/slua_measured.luau` and must give the same answers; the others are not compared yet.
 >
 > Each row is one probe: the id, what was asked (the SLua expression, shortened by rezless), and what Second Life
 > answered: `type:value` for a result, `!!` and the text for an error. A key in a probe was replaced by `<test-key>`.

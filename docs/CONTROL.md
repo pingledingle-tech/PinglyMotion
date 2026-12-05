@@ -883,6 +883,12 @@ that script later, as a script loaded into an object starts a moment later in Se
 events meant for it are dropped (a link message sent to it then is lost). A `script_start` entry (`delay`, and `object`/`script` when there are several) marks the start;
 its `state_entry` runs then. With `scripts`, the object itself takes no `start_delay`.
 
+**SLua scripts** (WP-20): `language` (`"lsl"`, the default, or `"slua"`) on a script of `scripts`, on a one-script object of `objects`, on a script of an object item,
+or at the top of a one-script run says that the `source` is SLua (Second Life's Lua). Linden Lab's SLua engine compiles it (a script that does not compile gives the
+compile errors, as for LSL) and it runs in the same sandbox: its top-level code runs where an LSL script runs `state_entry`, and `LLEvents` and `LLTimers` get the
+same events and timer. With `scripts`, the object itself takes no `language`. A build without the engine (`PINGLYMOTION_LUA` off) refuses `"slua"` with a message.
+The rules: [SLUA_RULES.md](SLUA_RULES.md), "Running SLua (WP-20)".
+
 The answer of `lsl_run` has `log` (the event log, plain data), `log_truncated`, `stopped` and
 `stop_reason`, `state` (the state at the end), `time`, `steps`, `open_listens`, `timer`, `warnings` and `rlv`
 (`lines` run, `refused` over the cap, and `state`: the restrictions at the end in the shape of the `rlv_state` answer).

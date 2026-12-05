@@ -7,7 +7,7 @@ Reason: The project owner approved it on 5 Dec 2026 02:05 Oslo («Kjør slua ogs
 
 ## Tasks
 
-- [ ] 1. `pinglyscript check` and `pinglyscript run` for `.luau` and `.slua` files: Linden Lab's own SLua engine (the pinned commit of `cmake/slua.cmake`) compiles the script, a lint finds `ll` functions and event names that do not exist and calls with a wrong number of arguments, and the script runs in the same sandbox as LSL scripts (the same world, test files and expectations). `ll` functions run as the sandbox runs them, with SLua's rules from Linden Lab's definition files (positions from 1, booleans, nil for "not found"); `LLEvents` and `LLTimers` are the engine's own.
+- [x] 1. `pinglyscript check` and `pinglyscript run` for `.luau` and `.slua` files: Linden Lab's own SLua engine (the pinned commit of `cmake/slua.cmake`) compiles the script, a lint finds `ll` functions and event names that do not exist and calls with a wrong number of arguments, and the script runs in the same sandbox as LSL scripts (the same world, test files and expectations). `ll` functions run as the sandbox runs them, with SLua's rules from Linden Lab's definition files (positions from 1, booleans, nil for "not found"); `LLEvents` and `LLTimers` are the engine's own.
 - [ ] 2. Script Lab: with the Lua switch on and SLua chosen, Check and Run use the same code.
 - [ ] 3. Release builds and the Script Lab web page carry SLua too.
 
