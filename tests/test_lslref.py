@@ -122,12 +122,15 @@ p = subprocess.run([TOOL, "check", life], capture_output=True, text=True, env=en
 want(p.returncode == 0 and "0 errors, 0 warnings" in p.stdout, "lsl_questions_lifecycle.lsl must check clean:\n" + p.stdout)
 p = subprocess.run([TOOL, "run", "--test", life_test, "--json"], capture_output=True, text=True, env=env)
 said = [e["text"] for e in json.loads(p.stdout)["answer"]["log"] if e.get("type") == "owner_say"]
-for line in ("LSLREF|rez_avatar_key|new", "LSLREF|rez_avatar_global_touches|1", "LSLREF|touch2_new_key|new",
-             "LSLREF|touch2_same_key|same", "LSLREF|start2_global_touches|0", "LSLREF|start2_lsd_touches|2",
+for line in ("LSLREF|rez_avatar_key|new", "LSLREF|rez_avatar_global_touches|1",
+             "LSLREF|touch2_same_key|same", "LSLREF|start2_global_touches|0", "LSLREF|start2_had_listen|0",
+             "LSLREF|start2_lsd_touches|1", "LSLREF|rez_object_global_touches|1", "LSLREF|rez_object_had_listen|1",
              "LSLREF|rez_object_param|7", "LSLREF|rez_object_start_string|[SN-1]", "LSLREF|object_rez|1",
              "LSLREF|rez_new_owner_key|new", "LSLREF|rez_new_owner_global_touches|1", "LSLREF|rez_new_owner_copy|0",
              "LSLREF|rez_new_owner_transfer|1", "LSLREF|changed_owner|same"):
     want(line in said, "the lifecycle steps must answer %s in the sandbox:\n%s" % (line, "\n".join(said)))
+# the shift-copy restarts the copy's script (the owner's run, 5 Dec 2026): no answer comes from a copy that kept its state
+want(not any(s.startswith("LSLREF|touch2_new_") for s in said), "a copy must restart its script, not keep the old key:\n" + "\n".join(said))
 chat = ["[07:00]  Q box: " + s for s in said if not s.startswith("LSLREF|rez_at_start_")]  # Second Life has no such line
 # the sandbox against itself: only the deliberate lines of the known list apply (the others are Second Life's answers)
 life_known_all = life_known
@@ -136,14 +139,18 @@ with open(life_known, "w", encoding="utf-8") as f:
     f.writelines(l for l in open(life_known_all, encoding="utf-8") if " deliberate " in l)
 code, out = compare(chat, "--test", life_test, "--known", life_known)
 want(code == 0 and " 0 DIFFERENT, 0 ONLY-SL, 0 ONLY-BOX, 6 KNOWN, 0 STALE" in out[-1], "the lifecycle answers must compare as the same (exit %d):\n%s" % (code, "\n".join(out)))
-code, out = compare([c.replace("rez_object_global_touches|0", "rez_object_global_touches|1") for c in chat], "--test", life_test, "--known", life_known)
-want(code == 1 and "DIFFERENT rez_object_global_touches: Second Life says '1', the sandbox says '0'" in out, "a kept global must show as DIFFERENT:\n" + "\n".join(out))
+code, out = compare([c.replace("rez_object_global_touches|1", "rez_object_global_touches|0") for c in chat], "--test", life_test, "--known", life_known)
+want(code == 1 and "DIFFERENT rez_object_global_touches: Second Life says '0', the sandbox says '1'" in out, "a changed global must show as DIFFERENT:\n" + "\n".join(out))
 
 # the first lifecycle recording in Second Life (Firestorm, 5 Dec 2026): only the listed differences
 recorded = os.path.join(ROOT, "reference", "lsl", "firestorm_lifecycle_2026-12-05.lslref")
 p = subprocess.run([sys.executable, COMPARE, recorded, "--pinglyscript", TOOL, "--test", life_test, "--known", life_known_all], capture_output=True, text=True, timeout=300, env=env)
 want(p.returncode == 0 and "0 DIFFERENT, 0 ONLY-SL, 0 ONLY-BOX" in p.stdout, "firestorm_lifecycle_2026-12-05.lslref must compare clean:\n" + p.stdout)
-for line in ("SAME rez_avatar_global_touches = 1", "SAME rez_new_owner_global_touches = 1", "SAME changed_owner = same", "SAME rez_new_owner_copy = 0"):
+want("0 STALE" in p.stdout, "known_lifecycle.txt must have no stale line:\n" + p.stdout)
+# the owner's measured answers the sandbox now gives too: an object rezzed by another object keeps its state
+for line in ("SAME rez_avatar_global_touches = 1", "SAME rez_new_owner_global_touches = 1", "SAME changed_owner = same", "SAME rez_new_owner_copy = 0",
+             "SAME rez_object_param = 7", "SAME rez_object_start_string = [SN-1]", "SAME rez_object_key = new",
+             "SAME rez_object_global_touches = 1", "SAME rez_object_lsd_touches = 1", "SAME rez_object_had_listen = 1", "SAME object_rez = 1"):
     want(line in p.stdout.splitlines(), "the Firestorm answer must be SAME: %s\n%s" % (line, p.stdout))
 
 # the first recording in Second Life (Firestorm, 4 Dec 2026) compares with no unexplained difference
