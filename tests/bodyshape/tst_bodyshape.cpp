@@ -366,6 +366,17 @@ void TestBodyShape::damagedRememberedShapeIsNotUsed()
     QVERIFY(shape.isEmpty() && !shape.profile);
     // left alone, so a newer version may still read it
     QVERIFY(QFile::exists(BodyShape::rememberedPath()));
+    // the bytes on their own (what fuzz_bodyshape feeds) give the same answer
+    QString direct;
+    QVERIFY(!BodyShape::recallFrom(data, shape, &direct));
+    QCOMPARE(direct, error);
+  }
+  // too big is refused before it is read
+  {
+    BodyShape::Shape shape;
+    QString error;
+    QVERIFY(!BodyShape::recallFrom(QByteArray(int(BodyShape::RECALL_LIMIT) + 1, ' '), shape, &error));
+    QCOMPARE(error, QStringLiteral("The body shape kept from last time could not be used: the file is too big."));
   }
   // a file name with folders in it gives only the name
   write(QJsonDocument(QJsonObject{{"version", 1}, {"source", "file"}, {"file", "../../x/y.xml"},
