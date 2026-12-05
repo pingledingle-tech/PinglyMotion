@@ -1,5 +1,5 @@
 Branch: claude/project-thread-gmcvk7
-Status: active
+Status: done
 Pull request: #727
 Files:
 - src/scriptlab/lua/**
