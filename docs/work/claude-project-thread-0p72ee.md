@@ -1,6 +1,6 @@
 Branch: claude/project-thread-0p72ee
-Status: active
-Pull request: pending
+Status: done
+Pull request: #771
 Files:
 - src/handmotion.*
 - src/CMakeLists.txt
@@ -11,6 +11,7 @@ Files:
 - src/pinglymotionwindowjoints.cpp
 - library/cards.json
 - tools/mcp/commands.json
+- fuzz/control.dict
 - tests/CMakeLists.txt
 - tests/handmotion/**
 - tests/handstab/tst_handstab.cpp

@@ -1033,8 +1033,19 @@ HandsPanel::HandsPanel(const QVector<HandPose::Preset>& presets, QWidget* parent
   copyRow->addWidget(m_copy);
   copyRow->addStretch(1);
   column->addLayout(copyRow);
+  // Make the fingers move, on its own row: the whole animation, both hands (src/handmotion.h)
+  QHBoxLayout* livingRow = new QHBoxLayout;
+  livingRow->setContentsMargins(0, 0, 0, 0);
+  m_living = new QPushButton(this);
+  m_living->setObjectName(QStringLiteral("livingHandsButton"));
+  m_living->setAutoDefault(false);
+  TextRoom::minimumHeight(m_living, Theme::Size::controlCompact);
+  livingRow->addWidget(m_living);
+  livingRow->addStretch(1);
+  column->addLayout(livingRow);
   connect(m_reset, &QPushButton::clicked, this, &HandsPanel::resetHand);
   connect(m_copy, &QPushButton::clicked, this, &HandsPanel::copyHand);
+  connect(m_living, &QPushButton::clicked, this, [this]() { if (m_state.open && m_state.wholeBlocked.isEmpty()) emit livingHandsRequested(); });
 
   // the joint grid (Expert mode), under the sliders so switching modes moves nothing (charter P12)
   m_gridSection = new QWidget(this);
@@ -1070,13 +1081,14 @@ HandsPanel::HandsPanel(const QVector<HandPose::Preset>& presets, QWidget* parent
   column->addWidget(m_expertLine);
   column->addStretch(1);
 
-  // the Tab order of the mockup: the poses, the five sliders, Spread, Reset hand, Copy, the grid
+  // the Tab order of the mockup: the poses, the five sliders, Spread, Reset hand, Copy, Make the fingers move, the grid
   setTabOrder(m_tiles, m_sliders[0]);
   for (int f = 1; f < HandPose::fingerCount; ++f) setTabOrder(m_sliders[f - 1], m_sliders[f]);
   setTabOrder(m_sliders[HandPose::fingerCount - 1], m_spread);
   setTabOrder(m_spread, m_reset);
   setTabOrder(m_reset, m_copy);
-  setTabOrder(m_copy, m_grid);
+  setTabOrder(m_copy, m_living);
+  setTabOrder(m_living, m_grid);
 
   applyFonts();
   applyLook();
@@ -1232,6 +1244,15 @@ void HandsPanel::refresh()
   const QString copyWhy = !why.isEmpty() ? why : (differs ? QString() : tr2(HandsSpec::copyWhy));
   setReason(m_copy, copyWhy.isEmpty(), tr2(HandsSpec::copyTip), copyWhy);
 
+  // Make the fingers move: always both hands, the whole animation
+  const QString livingText = tr2(HandsSpec::livingHands);
+  m_living->setText(livingText);
+  m_living->setAccessibleName(livingText);
+  m_living->setProperty("reasonName", livingText);
+  // frame 1 being locked does not matter here: frame 1 keeps its pose
+  const QString livingWhy = !open ? tr2(HandsSpec::openWhy) : m_state.wholeBlocked;
+  setReason(m_living, livingWhy.isEmpty(), tr2(HandsSpec::livingTip), livingWhy);
+
   // the grid (Expert mode)
   m_gridSection->setVisible(m_state.expert);
   m_gridHint->setVisible(m_state.expert && m_state.hints);
@@ -1358,6 +1379,7 @@ void HandsPanel::applyLook()
   styleChip();
   m_reset->setIcon(LucideIcons::icon(QStringLiteral("rotate-ccw"), Theme::color(Token::Text), disabled));
   m_copy->setIcon(LucideIcons::icon(QStringLiteral("flip-horizontal-2"), Theme::color(Token::Text), disabled));
+  m_living->setIcon(LucideIcons::icon(QStringLiteral("sparkles"), Theme::color(Token::Text), disabled));
 
   // the finger sliders in the accent colour, the focus ring on the handle (as the Selected joint panel)
   const QColor border = Theme::color(Token::Border);

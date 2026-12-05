@@ -399,7 +399,7 @@ QJsonObject LibraryCard::make(Animation* animation, const QString& source)
 
   // ---- limits
   QStringList limits;
-  limits << "No finger motion (the clip has the 19 classic joints only).";
+  limits << "No finger motion in the file (the clip has the 19 classic joints only); load_reference and Use this give both hands living finger motion made from the arms (hands: still leaves them at rest).";
   limits << "Proportions differ from the avatar's: check feet and knees in PinglyMotion before building on it.";
   if (source == "cmu")
     limits << "CMU motion capture: a key on every frame; free to use with credit, but no formal licence text (UNCERTAIN); floor clips are mostly transitions.";

@@ -20,6 +20,7 @@
 #include <QDir>
 #include <QFile>
 #include <QJsonObject>
+#include <QJsonDocument>
 #include <QKeyEvent>
 #include <QMenu>
 #include <QMenuBar>
@@ -40,6 +41,7 @@
 #include "camera.h"
 #include "selectedjointpanel.h"
 #include "constants.h"
+#include "handstab.h"
 #include "pinglymotionwindow.h"
 #include "usersettings.h"
 #include "textsize.h"
@@ -87,6 +89,7 @@ class TestMainWindow : public QObject
     void controlCameraMatchesTheView();
     void jointsOnAndOffInAurora();
     void bodyShapeFromAFile();
+    void libraryClipOpensWithLivingHands();
 
     void lightDialogFollowsEveryEdge();
 
@@ -337,6 +340,43 @@ void TestMainWindow::jointsOnAndOffInAurora()
 
 // WP-26: View > Body ends with the body shape items; a shape file gives the figure its
 // proportions, Default body shape takes them away, and each item says why it is greyed
+// living hands (src/handmotion.h): a library clip opened through the window moves its fingers, counts
+// as unchanged, and Undo starts after the hands; the Hands tab's button gives a new animation moving
+// fingers, and Undo takes them back in one step
+void TestMainWindow::libraryClipOpensWithLivingHands()
+{
+  qputenv("PINGLYMOTION_LIBRARY_FOLDER", QByteArray(PINGLYMOTION_SOURCE_DIR "/library"));
+  QJsonObject answer = run(QJsonObject{{"command", "load_reference"}, {"id", "m2m-greeting"}});
+  qunsetenv("PINGLYMOTION_LIBRARY_FOLDER");
+  QVERIFY2(answer.value("ok").toBool(), qPrintable(answer.value("error").toString()));
+  QCOMPARE(answer.value("hands").toObject().value("fingers").toString(), QStringLiteral("living"));
+  QCOMPARE(answer.value("hands").toObject().value("mood").toString(), QStringLiteral("open"));   // a wave
+  QTest::qWait(0);   // the history starts once the code that opened the file is done
+  auto fingerAt = [this](int frame)
+  {
+    const QJsonObject pose = run(QJsonObject{{"command", "get_pose"}, {"frame", frame}});
+    return pose.value("joints").toObject().value("mHandPinky2Right");
+  };
+  QVERIFY(fingerAt(10).isArray());
+  QVERIFY(fingerAt(10) != fingerAt(70));   // the fingers move over time
+  QVERIFY(!m_window->findChild<QAction*>(QStringLiteral("editUndoAction"))->isEnabled());
+
+  // the Hands tab's button on a new animation: fingers move, Undo takes them back
+  run(QJsonObject{{"command", "new_animation"}, {"discard", true}});
+  QTest::qWait(0);
+  QVERIFY(fingerAt(5).isUndefined());
+  HandsPanel* hands = m_window->findChild<HandsPanel*>();
+  QVERIFY(hands);
+  emit hands->livingHandsRequested();
+  QVERIFY(fingerAt(5).isArray());
+  QVERIFY(m_window->statusBar()->currentMessage().startsWith(QStringLiteral("The fingers now move over the whole animation (")));
+  QAction* undo = m_window->findChild<QAction*>(QStringLiteral("editUndoAction"));
+  QVERIFY(undo);
+  QTRY_VERIFY(undo->isEnabled());
+  undo->trigger();
+  QVERIFY(fingerAt(5).isUndefined());
+}
+
 void TestMainWindow::bodyShapeFromAFile()
 {
   QMenu* body = m_window->findChild<QMenu*>(QStringLiteral("viewBodyMenu"));

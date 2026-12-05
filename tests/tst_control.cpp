@@ -44,6 +44,7 @@
 #include "scriptlab/labimprove.h"
 #include "scriptlab/labweight.h"
 #include "animation.h"
+#include "handmotion.h"
 #include "animcompare.h"
 #include "animexport.h"
 #include "animexportdialog.h"
@@ -302,6 +303,7 @@ class ControlTest : public QObject
     void findReferenceSearchesTheLibrary();
     void findReferenceRefusesBadOptions();
     void loadReferenceOpensALibraryClip();
+    void loadReferenceGivesLivingHands();
     void emptyStateStartChoicesOpenTheRightClip();
     void commandsThatStartAnAnimationWorkWithNoneOpen();
     void loadReferenceRefusesChangedAndOutsideFiles();
@@ -3818,6 +3820,45 @@ void ControlTest::loadReferenceOpensALibraryClip()
   answer = run(R"({"command":"load_reference","id":"cmu-07-04"})");
   QVERIFY(!answer["ok"].toBool());
   QVERIFY(answer["error"].toString().startsWith("There are unsaved changes."));
+  QVERIFY(m_host->opened.isEmpty());
+}
+
+// living hands (src/handmotion.h): a library clip opens with finger motion unless hands is "still";
+// the clip still counts as unchanged, and a clip with its own finger motion keeps it
+void ControlTest::loadReferenceGivesLivingHands()
+{
+  QTemporaryDir nothing;
+  const QString library = QDir::cleanPath(QString(PINGLYMOTION_TOOLS) + "/../library");
+  m_api->setLibraryFolder(library);
+  m_api->setReferenceFolder(nothing.path());
+  m_animation->setDirty(false);
+  QVERIFY(!HandMotion::hasFingerMotion(m_animation));
+
+  QJsonObject answer = run(R"({"command":"load_reference","id":"cmu-07-04","hands":"still"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["hands"].toObject(), (QJsonObject{{"fingers", "still"}}));
+  QVERIFY(!HandMotion::hasFingerMotion(m_animation));
+
+  answer = run(R"({"command":"load_reference","id":"cmu-07-04"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  const QJsonObject hands = answer["hands"].toObject();
+  QCOMPARE(hands["fingers"].toString(), QString("living"));
+  QCOMPARE(hands["mood"].toString(), QString("relaxed"));   // walk, slow, calm
+  QCOMPARE(hands["key_frames"].toInt(), int(HandMotion::keyFrames(m_animation->getNumberOfFrames(), m_animation->fps()).size()));
+  QVERIFY(HandMotion::hasFingerMotion(m_animation));
+  QVERIFY(!m_animation->dirty());   // nothing to save yet
+  QVERIFY(answer["card"].toString().contains("give both hands living finger motion"));
+
+  // the fingers now move: a clip with finger motion keeps its own
+  answer = run(R"({"command":"load_reference","id":"m2m-head-nod","hands":"living"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["hands"].toObject(), (QJsonObject{{"fingers", "from the file"}}));
+
+  // a wrong value: refused, nothing opened
+  m_host->opened.clear();
+  answer = run(R"({"command":"load_reference","id":"cmu-07-04","hands":"wiggly"})");
+  QCOMPARE(answer["error"].toString(), QString("\"hands\" must be \"living\" (the default: the fingers move) or \"still\" (the fingers stay at rest)."));
+  QVERIFY(!run(R"({"command":"load_reference","id":"cmu-07-04","hands":true})")["ok"].toBool());
   QVERIFY(m_host->opened.isEmpty());
 }
 
