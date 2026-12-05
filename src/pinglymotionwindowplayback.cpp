@@ -221,6 +221,8 @@ void PinglyMotionWindow::setFPS(int fps)
 
   anim->setFPS(fps);
   calculateLongestRunningTime();
+  // WP-23: the beats are a number of frames apart that depends on the frame rate
+  ui->timelineView->getTimeline()->beatGridChanged();
 }
 
 void PinglyMotionWindow::frameSlider(int position)

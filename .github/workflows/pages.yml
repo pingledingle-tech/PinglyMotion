@@ -27,6 +27,9 @@ on:
       - docs/scriptlab/**
       - examples/scriptlab/**
       - .github/workflows/scriptlab-web.yml
+      - docs/tryweb/**
+      - tools/web/tryweb/**
+      - .github/workflows/web.yml
       - tools/site/**
       - tools/build_stats.py
       - .github/workflows/pages.yml
@@ -50,8 +53,15 @@ jobs:
   scriptlab:
     uses: ./.github/workflows/scriptlab-web.yml
 
+  # PinglyMotion in the browser (WP-05): the web build of the program on our own page (docs/tryweb/,
+  # tools/site/build_tryweb.py), tested in headless Chromium before it is published at /app/.
+  app:
+    uses: ./.github/workflows/web.yml
+
   deploy:
-    needs: scriptlab
+    needs: [scriptlab, app]
+    # the website is published even when the web build failed: /app/ then says it is being rebuilt
+    if: ${{ !cancelled() && needs.scriptlab.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -100,6 +110,22 @@ jobs:
           mkdir -p _site/scriptlab
           cp docs/scriptlab/index.html docs/scriptlab/*.js docs/scriptlab/*.css _site/scriptlab/
           cp scriptlab-build/scriptlab-web/pinglyscript.js scriptlab-build/scriptlab-web/pinglyscript.wasm scriptlab-build/scriptlab-web/pinglyscript.data _site/scriptlab/
+      # PinglyMotion in the browser at /app/: the tested page with the program, or the short note
+      # (docs/tryweb/unavailable.html) when the web build or its browser test failed
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.app.outputs.tryweb == 'success'
+        continue-on-error: true
+        with:
+          name: tryweb-app
+          path: tryweb-build
+      - name: Add PinglyMotion in the browser
+        run: |
+          if [ -f tryweb-build/index.html ] && [ -f tryweb-build/PinglyMotion.wasm ]; then
+            mkdir -p _site/app && cp tryweb-build/* _site/app/
+            echo "PinglyMotion in the browser: the program"
+          else
+            python3 tools/site/build_tryweb.py - _site/app
+          fi
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

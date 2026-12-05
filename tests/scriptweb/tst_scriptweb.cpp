@@ -169,6 +169,12 @@ class TestScriptWeb : public QObject
       QCOMPARE(ScriptWeb::safeName("...hidden"), QStringLiteral("hidden.lsl"));
       QCOMPARE(ScriptWeb::safeName("test"), QStringLiteral("script.lsl"));   // never the name of the test file
       QCOMPARE(ScriptWeb::safeName(QString(200, 'a')).size(), ScriptWeb::MAX_NAME_CHARS);
+      // WP-20 part 3: SLua names keep their ending, so the script is checked and run as SLua
+      QCOMPARE(ScriptWeb::safeName("door.luau"), QStringLiteral("door.luau"));
+      QCOMPARE(ScriptWeb::safeName("Door.SLUA"), QStringLiteral("Door.slua"));
+      QCOMPARE(ScriptWeb::safeName("x.luau"), QStringLiteral("x.luau"));
+      QCOMPARE(ScriptWeb::safeName(QString(200, 'a') + ".luau").size(), ScriptWeb::MAX_NAME_CHARS);
+      QVERIFY(ScriptWeb::safeName(QString(200, 'a') + ".luau").endsWith(".luau"));
     }
 
     void wrongRequests()

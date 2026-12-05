@@ -454,6 +454,19 @@ Bez kluczy oś czasu mówi **No keys yet** i oferuje **Set the first key**.
 2. **Edit > Copy** (Ctrl+C), **Cut** (Ctrl+X) albo **Paste** (Ctrl+V).
 3. **Paste mirrored** (Ctrl+Shift+V, tryb Expert) wkleja z zamienioną lewą i prawą stroną. Lewy krok staje się prawym krokiem.
 
+### Rytm w tańcach
+
+Taniec powstaje do muzyki o stałym tempie, liczonym w uderzeniach na minutę (BPM).
+
+1. **Edit > Beat grid...** Zaznacz **Show beats on the timeline** i wpisz **Beats per minute** piosenki albo odtwórz piosenkę i naciśnij **Tap the beat** w jej rytm cztery razy lub więcej.
+2. **Beats in a bar** to 4 dla większości muzyki tanecznej i 3 dla walca. **First beat at frame** na początku wynosi 2 (klatka 1 to poza startowa); przesuń to, gdy muzyka zaczyna się później.
+3. Okno mówi, ile klatek ma jedno uderzenie i jeden takt. Naciśnij **Use this grid**.
+4. Oś czasu rysuje cienką linię na każdym uderzeniu i grubszą linię tam, gdzie zaczyna się takt.
+5. Gdy **Keys snap to the beat** jest włączone, przeciągany klucz trafia na najbliższe uderzenie. Przytrzymaj **Alt**, aby postawić go swobodnie.
+6. **Edit > Put keys on the beat** przesuwa każdy klucz na najbliższe uderzenie. Gdy dwa klucze jednego stawu chcą na to samo uderzenie, przesuwa się bliższy, a drugi zostaje. Undo to cofa.
+
+Siatka rytmu jest zapisywana w pliku `.dingle`, nie w pliku BVH. Program nie słucha muzyki: tempo się wpisuje albo wystukuje. **Not tested in Second Life.**
+
 ### Cofnij i Ponów
 
 Ctrl+Z cofa. Ctrl+Shift+Z albo Ctrl+Y ponawia. Każda edycja lub przeciągnięcie to jeden krok. Historia mieści do 100 kroków i przetrwa Save.
@@ -962,6 +975,8 @@ Zobacz [Rozdział 9](#rozdział-9-pliki-i-formaty).
 | Cut, Copy, Paste | Ctrl+X, C, V | Na zaznaczonym odcinku osi czasu. |
 | Keep the feet still | | Stopa, która stoi na podłodze, zostaje w miejscu, w całej animacji. Zmieniają się tylko nogi. Undo to cofa. |
 | Hold a hand on the other figure... | | Tryb Expert, dwie postacie. Dłoń aktywnej postaci podąża za stawem drugiej postaci. Rusza się tylko ramię. Undo to cofa. |
+| Beat grid... | | Tempo muzyki: linie na uderzeniach na osi czasu i klucze, które na nie trafiają (rozdział 5, „Rytm w tańcach”). |
+| Put keys on the beat | | Każdy klucz przesuwa się na najbliższe uderzenie. Undo to cofa. |
 | Lock the first frame | | Domyślnie włączone. Chroni pierwszą pozę. |
 
 ### View
