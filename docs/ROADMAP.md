@@ -55,4 +55,4 @@ Decided, time not set (the project owner, 24 Nov 2026, 12:10). New code is web-r
 
 ## Parked, later and not doing
 
-Face (Bento face joints) is parked. A neutral body, Windows code signing (issue 146) and proposing the Aurora link to the Aurora team are later and not planned (the link itself, in both directions, is step 16). The reasons and the "not doing" list are in [DECISIONS.md](DECISIONS.md), "Later, parked and not doing".
+Face (Bento face joints) was started by the project owner on 5 Dec 2026 ([WP-27](packages/WP-27-bento-face.md)). A neutral body, Windows code signing (issue 146) and proposing the Aurora link to the Aurora team are later and not planned (the link itself, in both directions, is step 16). The reasons and the "not doing" list are in [DECISIONS.md](DECISIONS.md), "Later, parked and not doing".

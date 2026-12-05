@@ -1,0 +1,111 @@
+/*
+ * PinglyMotion - ready-made face expressions on the Bento face joints (WP-27)
+ *
+ * The Second Life face joints are levers: each turns around its own point and
+ * the skin on it swings with it. The lip corner bone, for example, runs from
+ * the middle of the mouth to the corner, so a turn around the forward axis
+ * lifts the corner; an eyelid turns around the middle of the eye, so a turn
+ * around the sideways axis closes it. PinglyMotion only turns them, as every
+ * other joint (BVH axes: X is the figure's left, Y up, Z forward; the face
+ * joints' channels are Xrotation Zrotation Yrotation, as the fingers').
+ *
+ * Measured on the program's own Ruth2 v4 skin (tests/facepose):
+ *  - X turns a forward-pointing lever down when positive (lids close, brows
+ *    and the jaw go down), up when negative;
+ *  - Z lifts a lever that points to the figure's left when positive (the left
+ *    lip corner up), so the right corner goes up with a negative Z;
+ *  - Y swings a forward lever to the figure's left when positive (the left
+ *    lip corner out and back; the eyes look to the figure's left).
+ * The other side is the mirror image: the same X, Y and Z turned round (the
+ * rule of Mirror and of the Hands tab), except where the eyes look, which is
+ * the same turn for both eyes.
+ *
+ * The face is split into four parts that can be combined: Mouth, Eyes (the
+ * lids), Brows and Look (where the eyes point). An expression sets every joint
+ * of its parts (the ones it does not name back to 0) and leaves the other
+ * parts alone, so Smile and Eyes closed can stand on the same frame. A mood
+ * (Happy, Sad, ...) sets Mouth, Eyes and Brows at once. The strength (0 to
+ * 100) turns each joint that share of the way along the shortest turn, as the
+ * Hands tab's finger sliders do (HandPose::blend).
+ *
+ * Every angle stays inside the limits of bin/data/SL.lim (the tests check it).
+ *
+ * Licensed under the GNU General Public License version 2 or later.
+ */
+#ifndef FACEPOSE_H
+#define FACEPOSE_H
+
+#include <QHash>
+#include <QList>
+#include <QString>
+#include <QStringList>
+#include <QVector>
+#include <QVector3D>
+
+#include "handpose.h"
+
+class Animation;
+
+namespace FacePose
+{
+  enum class Part { Mouth, Eyes, Brows, Look };
+  inline constexpr int partCount = 4;
+
+  // "mouth", "eyes", "brows", "look"
+  QString partKey(Part part);
+  // every part, in the order above
+  QList<Part> allParts();
+
+  // the joints a part sets, both sides (and the alternative eyes for Look)
+  const QStringList& partJoints(Part part);
+  // the part of a face joint; false when the joint is in no part
+  bool partOf(const QString& joint, Part* part);
+
+  using Write = HandPose::Write;
+  using Writes = HandPose::Writes;
+
+  struct Expression
+  {
+    QString key;          // "smile": the word of set_face
+    QString name;         // "Smile": what a person reads
+    QList<Part> parts;    // the parts it sets
+    // the joints it turns at full strength, both sides; joints of its parts
+    // that are not here go back to 0
+    QHash<QString, QVector3D> angles;
+    bool mood() const { return parts.size() > 1; }
+  };
+
+  // every expression, parts first (mouth, eyes, brows, look), then the moods
+  const QVector<Expression>& expressions();
+  // the index of an expression by its key or name, any case; -1 for none
+  int indexOf(const QString& keyOrName);
+  // the keys, for messages: "smile, big_smile, ..."
+  QStringList keys();
+
+  // the same turn on the other side of the face: Y and Z turned round
+  QVector3D mirrored(const QVector3D& angles);
+  // "mFaceLipCornerLeft" -> "mFaceLipCornerRight" and back; the name itself when it has no side
+  QString otherSide(const QString& joint);
+
+  // the joints of the expression's parts at strength (0 to 100): its own
+  // joints turned that share of the way, the others of its parts 0
+  Writes writes(const Expression& expression, int strength);
+  // every joint of the parts back to 0
+  Writes resetWrites(const QList<Part>& parts);
+
+  // the angles of a frame's face joints (a joint the skeleton lacks reads 0)
+  QHash<QString, QVector3D> read(Animation* animation, int frame);
+
+  // what a part shows: the expression of that part it matches and its strength;
+  // "neutral" when every joint of the part is 0, "own" when it matches none
+  struct Reading
+  {
+    QString key;          // "smile", "neutral" or "own"
+    QString name;         // "Smile", "Neutral" or "Your own"
+    int strength = 0;     // 0 to 100 (0 for neutral and own)
+  };
+  // a joint counts as matching when it is within tolerance degrees
+  Reading readPart(const QHash<QString, QVector3D>& face, Part part, double tolerance = 1.0);
+}
+
+#endif
