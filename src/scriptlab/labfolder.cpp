@@ -18,6 +18,7 @@
 #include "lsl/lexer.h"
 #include "lsl/sandbox.h"
 #include "lsl/world.h"
+#include "lua/sluascript.h"
 #include "labfolder.h"
 
 static_assert(LabFolder::MAX_SCRIPTS == lsl::Sandbox::MAX_SCRIPTS_PER_OBJECT, "one folder is one object of the sandbox");
@@ -156,9 +157,11 @@ QString LabFolder::pathError(const QString& folder, QString* canonical)
   return QString();
 }
 
-LabFolder::Linkset LabFolder::open(const QString& folder)
+LabFolder::Linkset LabFolder::open(const QString& folder, bool slua)
 {
   Linkset ls;
+  // WP-20 part 2: with slua, .luau and .slua files are scripts too
+  const auto scriptFile = [slua](const QString& file) { return isScript(file) || (slua && lsl::Slua::isSluaFileName(file)); };
   QString canonical;
   ls.error = pathError(folder, &canonical);
   if (!ls.error.isEmpty()) return ls;
@@ -227,14 +230,14 @@ LabFolder::Linkset LabFolder::open(const QString& folder)
       continue;
     }
     if (isMesh(info.fileName())) { meshFound(info, topMesh, QString(), 1); continue; }
-    if (!isScript(info.fileName()) && !isNotecard(info.fileName())) continue;
+    if (!scriptFile(info.fileName()) && !isNotecard(info.fileName())) continue;
     const QString target = info.canonicalFilePath();
     if (target.isEmpty() || !inside(canonical, target))
     {
       ls.notes.push_back({quoted(relative(info)) + " is a link that leads out of the folder, so it was not read.", relative(info), QString(), 0});
       continue;
     }
-    files.push_back({info.absoluteFilePath(), relative(info), 1, isScript(info.fileName())});
+    files.push_back({info.absoluteFilePath(), relative(info), 1, scriptFile(info.fileName())});
   }
 
   // the root prim: a subfolder named "Root" (any case) joins the top folder's own files
@@ -285,14 +288,14 @@ LabFolder::Linkset LabFolder::open(const QString& folder)
         meshFound(info, prim.mesh, prim.name, link);
         continue;
       }
-      if (!isScript(info.fileName()) && !isNotecard(info.fileName())) continue;
+      if (!scriptFile(info.fileName()) && !isNotecard(info.fileName())) continue;
       const QString target = info.canonicalFilePath();
       if (target.isEmpty() || !inside(canonical, target))
       {
         ls.notes.push_back({quoted(relative(info)) + " is a link that leads out of the folder, so it was not read.", relative(info), ls.prims.back().name, link});
         continue;
       }
-      files.push_back({info.absoluteFilePath(), relative(info), link, isScript(info.fileName())});
+      files.push_back({info.absoluteFilePath(), relative(info), link, scriptFile(info.fileName())});
     }
   }
   if (ls.truncated)
@@ -359,7 +362,7 @@ LabFolder::Linkset LabFolder::open(const QString& folder)
     const QString text = QString::fromUtf8(bytes);
     if (f.script)
     {
-      ls.scripts.push_back({name, f.relative, f.link, text});
+      ls.scripts.push_back({name, f.relative, f.link, text, slua && lsl::Slua::isSluaFileName(f.relative)});
       continue;
     }
     Notecard card{name, f.relative, f.link, QStringList()};
@@ -398,7 +401,9 @@ QJsonObject LabFolder::check(const Linkset& linkset)
   for (const Script& s : linkset.scripts)
   {
     const QString prim = linkset.primName(s.link);
-    const QJsonObject answer = lsl::Control::check(QJsonObject{{"command", "lsl_check"}, {"source", s.source}});
+    QJsonObject request{{"command", "lsl_check"}, {"source", s.source}};
+    if (s.slua) request["language"] = QStringLiteral("slua");
+    const QJsonObject answer = lsl::Control::check(request);
     auto tagged = [&](const QJsonArray& in, QJsonArray& all)
     {
       QJsonArray out;
@@ -493,7 +498,12 @@ int LabFolder::meshFaces(const QByteArray& data, QString* note)
 QJsonObject LabFolder::request(const Linkset& linkset, const QJsonObject& options)
 {
   QJsonArray scripts;
-  for (const Script& s : linkset.scripts) scripts.append(QJsonObject{{"name", s.name}, {"source", s.source}, {"link", s.link}});
+  for (const Script& s : linkset.scripts)
+  {
+    QJsonObject script{{"name", s.name}, {"source", s.source}, {"link", s.link}};
+    if (s.slua) script["language"] = QStringLiteral("slua");
+    scripts.append(script);
+  }
   QJsonObject object{{"name", linkset.name}, {"prims", int(linkset.prims.size())}, {"scripts", scripts}};
   QJsonArray meshes;   // WP-10 B2: the prims scripts see as meshes
   for (const Prim& p : linkset.prims)
