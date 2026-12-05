@@ -11,6 +11,7 @@
 #include <QApplication>
 #include <QLabel>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QVBoxLayout>
 #include <QtTest>
 
@@ -32,6 +33,7 @@ class TestUiRender : public QObject
     void transportBarTokenColours();
     void transportBarIsNotClipped();
     void clippingIsFound();
+    void followProblemsAreFound();
     void savesPicturesOnlyWhenAsked();
 };
 
@@ -163,4 +165,72 @@ void TestUiRender::savesPicturesOnlyWhenAsked()
 }
 
 QTEST_MAIN(TestUiRender)
+// WP-29: the check that every window's content follows its size finds what it should, and passes a
+// window that follows
+void TestUiRender::followProblemsAreFound()
+{
+  const auto settle = []()
+  {
+    for (int i = 0; i < 3; ++i)
+    {
+      QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+      QCoreApplication::processEvents();
+    }
+  };
+  {
+    // a window that follows: a button in a layout
+    QWidget window;
+    QVBoxLayout* layout = new QVBoxLayout(&window);
+    layout->addWidget(new QPushButton(QStringLiteral("Start")));
+    window.resize(300, 200);
+    window.show();
+    settle();
+    const QStringList problems = UiRender::edgeDragProblems(&window, QSize(1600, 1200), settle);
+    QVERIFY2(problems.isEmpty(), qPrintable(problems.join('\n')));
+  }
+  {
+    // content that keeps its place and size: it does not fill a bigger window
+    QWidget window;
+    QPushButton* fixed = new QPushButton(QStringLiteral("Start"), &window);
+    fixed->setGeometry(10, 10, 120, 40);
+    window.resize(300, 200);
+    window.show();
+    settle();
+    const QStringList problems = UiRender::edgeDragProblems(&window, QSize(1600, 1200), settle);
+    QVERIFY(problems.join('\n').contains(QStringLiteral("does not fill the window")));
+    // and sticks out of a smaller one
+    window.resize(60, 30);
+    settle();
+    QVERIFY(UiRender::followProblems(&window).join('\n').contains(QStringLiteral("sticks out")));
+  }
+  {
+    // a button given a least height below what its text needs is squeezed in a low window
+    QWidget window;
+    QVBoxLayout* layout = new QVBoxLayout(&window);
+    QPushButton* button = new QPushButton(QStringLiteral("Start"));
+    button->setMinimumHeight(4);
+    layout->addWidget(button);
+    window.show();
+    window.resize(300, 1);
+    settle();
+    QVERIFY(UiRender::followProblems(&window).join('\n').contains(QStringLiteral("smaller than it needs")));
+  }
+  {
+    // a scroll area that does not scroll sideways, with content wider than it
+    QWidget window;
+    QVBoxLayout* layout = new QVBoxLayout(&window);
+    QScrollArea* scroll = new QScrollArea;
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->setWidgetResizable(true);
+    QWidget* wide = new QWidget;
+    wide->setMinimumWidth(900);
+    scroll->setWidget(wide);
+    layout->addWidget(scroll);
+    window.resize(300, 200);
+    window.show();
+    settle();
+    QVERIFY(UiRender::followProblems(&window).join('\n').contains(QStringLiteral("does not scroll sideways")));
+  }
+}
+
 #include "tst_uirender.moc"

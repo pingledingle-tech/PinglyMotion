@@ -90,6 +90,7 @@
 #include "jointinfo.h"
 #include "handpose.h"
 #include "handstab.h"
+#include "facetab.h"
 #include "jointlist.h"
 #include "lucideicons.h"
 #include "textsize.h"
@@ -449,6 +450,7 @@ void PinglyMotionWindow::buildMenus()
     if(m_reasonLine) m_reasonLine->applyLook();
     if(m_selectedJoint) m_selectedJoint->applyLook();
     if(m_handsPanel) m_handsPanel->applyLook();
+    if(m_facePanel) m_facePanel->applyLook();
     fitPanelWidths();
     fillJointTable();
     ui->animationView->update();

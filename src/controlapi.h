@@ -87,6 +87,10 @@ class ControlHost
     virtual ControlResult setDancePreview(const QString& path);
     // the file name of the dance under the open animation, empty when none
     virtual QString dancePreview();
+    // WP-26 part 2: the body shape the window shows (View > Body: taken from Aurora or a shape
+    // file), which the measuring commands use when avatar_profile has loaded none; null when
+    // the window shows the default shape. The default has no window, so null.
+    virtual std::shared_ptr<const AvatarProfile::Profile> bodyShapeProfile();
 };
 
 class ControlApi
@@ -190,6 +194,7 @@ class ControlApi
     // WP-02 task C2 (src/controlapihand.cpp)
     QJsonObject setHand(const QJsonObject&);
     QJsonObject setFace(const QJsonObject&);   // src/controlapiface.cpp (WP-27)
+    QJsonObject setFaceOverTime(const QJsonObject&);   // blink and look_at (WP-27 part 3)
     QJsonObject setPosition(const QJsonObject&);
     QJsonObject deleteKey(const QJsonObject&);
     QJsonObject keys(const QJsonObject&);
@@ -220,11 +225,16 @@ class ControlApi
     QJsonObject measureClearance(const QJsonObject&);
     QJsonObject checkBalance(const QJsonObject&);
     QJsonObject suggestHover(const QJsonObject&);
-    // the loaded shape (avatar_profile), or the default shape when none is loaded; an error if neither
+    // the shape loaded with avatar_profile, else the window's body shape (View > Body, WP-26
+    // part 2), else the default shape; an error if none of them can be read
     ProfileResult profile();
+    // which of the three profile() gave: "avatar_profile", "window" or "default"
+    QString profileFrom();
     // reads a shape XML from the work folder onto the default shape; empty when it worked
     QString loadShape(const QString& key, const QString& path, AvatarProfile::Profile& out);
     std::shared_ptr<AvatarProfile::Profile> m_profile;
+    // the window's shape while a command uses it (the window may change it afterwards)
+    std::shared_ptr<const AvatarProfile::Profile> m_windowProfile;
     QJsonObject motionScript(const QJsonObject&);
     QJsonObject loadMotionScript(const QJsonObject&);
     QJsonObject checkAnimation(const QJsonObject&);

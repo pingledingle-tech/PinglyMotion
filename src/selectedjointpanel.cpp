@@ -27,6 +27,7 @@
 #include "sliderscale.h"
 #include "theme.h"
 #include "usersettings.h"
+#include "textroom.h"
 
 namespace
 {
@@ -209,7 +210,7 @@ QWidget* SelectedJointPanel::buildPickPage()
   m_pickDemo = new QPushButton(tr2(SelectedJointSpec::pickDemo), card);
   m_pickDemo->setObjectName(QStringLiteral("pickDemoButton"));
   m_pickDemo->setAutoDefault(false);
-  m_pickDemo->setMinimumHeight(Theme::Size::controlLarge);
+  TextRoom::minimumHeight(m_pickDemo,Theme::Size::controlLarge);
   m_pickDemo->setProperty("main", true);
   connect(m_pickDemo, &QPushButton::clicked, this, &SelectedJointPanel::pickDemoRequested);
   column->addWidget(m_pickDemo);
@@ -248,7 +249,7 @@ QWidget* SelectedJointPanel::axisRow(int axis, QSlider*& slider, QLineEdit*& fie
   slider->setPageStep(10 * SliderScale::precision);
   slider->setFocusPolicy(Qt::StrongFocus);
   // room for the round handle (control_height.compact)
-  slider->setMinimumHeight(Theme::Size::controlCompact);
+  TextRoom::minimumHeight(slider,Theme::Size::controlCompact);
   if (!given) slider->setRange(-180 * SliderScale::precision, 180 * SliderScale::precision);
   const QString what = tr2(turn ? spec.turnName : spec.moveName);
   slider->setAccessibleName(QStringLiteral("%1: %2").arg(QLatin1String(spec.letter), what));

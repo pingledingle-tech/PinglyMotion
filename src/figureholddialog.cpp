@@ -118,7 +118,8 @@ FigureHoldDialog::FigureHoldDialog(int frames, int currentFrame, QWidget* parent
   m_whereItIs->setObjectName(QStringLiteral("figureHoldWhereItIs"));
   QLabel* whereLine = new QLabel(FigureHoldSpec::tr(whereItIsLine), where);
   whereLine->setObjectName(QStringLiteral("figureHoldWhereItIsLine"));
-  whereLine->setWordWrap(true);
+  // one short line, not wrapped: a wrapped label in a form row was measured one line high while it
+  // needed two, and the radio buttons around it were squeezed (WP-29, seen with the fonts of CI)
   whereLine->setStyleSheet(QStringLiteral("QLabel { color: %1; }").arg(hex(Token::TextMuted)));
   whereLine->setIndent(Size::spacingL);
   m_onJoint = new QRadioButton(FigureHoldSpec::tr(onJoint), where);

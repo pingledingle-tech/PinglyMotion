@@ -20,10 +20,20 @@
 ControlApi::ProfileResult ControlApi::profile()
 {
   if (m_profile) return {m_profile.get(), QString()};
+  // WP-26 part 2: the body shape the window shows (View > Body)
+  m_windowProfile = m_host ? m_host->bodyShapeProfile() : nullptr;
+  if (m_windowProfile) return {m_windowProfile.get(), QString()};
   QString error;
   const AvatarProfile::Profile& p = AvatarProfile::defaultProfile(&error);
   if (!error.isEmpty()) return {nullptr, error};
   return {&p, QString()};
+}
+
+QString ControlApi::profileFrom()
+{
+  if (m_profile) return QStringLiteral("avatar_profile");
+  if (m_host && m_host->bodyShapeProfile()) return QStringLiteral("window");
+  return QStringLiteral("default");
 }
 
 QString ControlApi::loadShape(const QString& key, const QString& path, AvatarProfile::Profile& out)
@@ -62,6 +72,7 @@ QJsonObject ControlApi::avatarProfile(const QJsonObject& request)
   if (!shape.ok()) return fail(shape.error);
   const AvatarProfile::Profile* p = shape.profile;
   QJsonObject answer = AvatarProfile::summary(*p);
+  answer["body_from"] = profileFrom();
   answer["ok"] = true;
   return answer;
 }
@@ -71,7 +82,9 @@ QJsonObject ControlApi::measureClearance(const QJsonObject& request)
   const ProfileResult shape = profile();
   if (!shape.ok()) return fail(shape.error);
   const AvatarProfile::Profile* p = shape.profile;
-  return BodyMeasure::clearance(*p, m_host->animation(), request);
+  QJsonObject answer = BodyMeasure::clearance(*p, m_host->animation(), request);
+  if (answer.value("ok").toBool()) answer["body_from"] = profileFrom();
+  return answer;
 }
 
 QJsonObject ControlApi::checkBalance(const QJsonObject& request)
@@ -79,7 +92,9 @@ QJsonObject ControlApi::checkBalance(const QJsonObject& request)
   const ProfileResult shape = profile();
   if (!shape.ok()) return fail(shape.error);
   const AvatarProfile::Profile* p = shape.profile;
-  return BodyMeasure::balance(*p, m_host->animation(), request);
+  QJsonObject answer = BodyMeasure::balance(*p, m_host->animation(), request);
+  if (answer.value("ok").toBool()) answer["body_from"] = profileFrom();
+  return answer;
 }
 
 namespace
@@ -229,6 +244,8 @@ QJsonObject ControlApi::suggestHover(const QJsonObject& request)
   answer["ok"] = true;
   answer["rows"] = rows;
   answer["stand_hover_cm"] = standHover;
+  // shapes: the shape files themselves are the body
+  answer["body_from"] = request.contains("shapes") ? QStringLiteral("shapes") : profileFrom();
   answer["notecard"] = BodyMeasure::notecard(table);
   answer["note"] = "A starting value per animation. The owner fine-tunes it with the AO's hover slider (\"too high\" or \"too low\" "
                    "changes the hover, not the animation), and the AO saves it per outfit. It holds for the outfit and shoes of the "

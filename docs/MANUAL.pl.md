@@ -125,7 +125,7 @@ Daty pochodzą z dokumentów projektu z 25 listopada 2026.
 | Biblioteka 531 ruchów | Built | Ruchy pochodzą z otwartych źródeł. Ich licencje są pokazane w panelu. |
 | Rekwizyty (pudełko, kula, stożek, torus, plik mesh) | Built | Proste kształty albo kształt mesha z Blendera (.glb, .gltf, .obj). Rekwizytu nie można jeszcze przemianować. |
 | Dwie postacie w jednej scenie (tryb Expert) | Built | Tylko w trybie Expert. **Edit > Hold a hand on the other figure...** trzyma dłoń jednej postaci na stawie drugiej. **Not tested in Second Life.** |
-| Stawy twarzy | Partly built | Stawy twarzy są odłożone. Karta Face istnieje, ale twarz nie jest priorytetem. |
+| Wyrazy twarzy (twarz Bento) | Built | Karta Face: 28 gotowych wyrazów, mruganie i oczy na kamerę. **Not tested in Second Life.** Każda głowa Bento jest ważona przez swojego twórcę, więc wyraz wygląda na każdej głowie mocniej albo słabiej. |
 | Script Lab: polecenia RLV | Built | Piaskownica z ponad 200 zachowaniami RLV. **Not tested in Second Life.** Ostateczny test zawsze odbywa się w Second Life. |
 | Script Lab: skrypty LSL działają w piaskownicy | Partly built | Ponad 280 wbudowanych funkcji, symulowany zegar. Niektóre funkcje tylko zapisują, o co je poproszono. Wiele jeszcze nic nie robi. **Not tested in Second Life.** |
 | Script Lab: Live scripts, drzewo, rekwizyty z prymów | Built | Jeden folder to jeden obiekt. Rekwizyt o tej samej nazwie co prym należy do niego. |
@@ -422,9 +422,23 @@ Na karcie **Hands** dostajesz:
 
 ### Face i Other
 
-Karta **Face** wymienia stawy twarzy Bento: głowa, brwi, oczy, uszy i inne. Karta **Other** wymienia dodatkowe stawy Bento: ogon, tylne kończyny i skrzydła. Użyj **View > Joint groups**, żeby pokazać lub ukryć te grupy. **Hide in lists** pomija ukryte stawy na listach.
+Karta **Face** daje twarzy Bento gotowe wyrazy. Nad listą stawów twarzy masz:
 
-Stawy twarzy są odłożone: są, ale nie dostają jeszcze szczególnej uwagi.
+- kilka wierszy, które mówią, co twarz pokazuje w tej klatce, na przykład „Mouth: Smile, 60 percent” i „Eyes: open”,
+- 28 gotowych wyrazów w pięciu grupach: **Mouth** (usta), **Eyes** (powieki), **Brows** (brwi), **Look** (dokąd patrzą oczy) i **Whole face** (cała twarz: Happy, Sad, Angry, Surprised, Neutral),
+- **Strength** (siła), od neutralnego do pełnego wyrazu,
+- **The face over time** (twarz w czasie): **Blink here**, **Blink every few seconds** i **Look at the camera**,
+- **Reset face** (wyzeruj twarz).
+
+Części się sumują: uśmiech i zamknięte oczy mogą być w tej samej klatce. Każdy wybór od razu stawia klucz na każdym stawie tej części. Strength zmienia wyraz wybrany ostatnio, dopóki twarz go jeszcze pokazuje. Obie strony twarzy zmieniają się razem; przełącznik Left, Right i Mirror tu nie działa.
+
+**Blink here** robi jedno mrugnięcie od tej klatki: oczy zamykają się i otwierają w około jedną piątą sekundy. **Blink every few seconds** wstawia mrugnięcia w pętlę, mniej więcej co 4 sekundy i trochę nieregularnie, żeby twarz wyglądała na żywą. **Look at the camera** trzyma oczy na punkcie prosto przed sobą w całej pętli, także gdy głowa się obraca.
+
+Wyrazy zmierzono na własnych postaciach programu. Każda głowa Bento jest ważona przez swojego twórcę, więc ten sam wyraz wygląda na jednej głowie mocniej, a na innej słabiej. Dostosuj go przez **Strength** i sprawdź na własnej głowie w Second Life. Własny HUD wyrazów głowy może tam grać ponad animacją.
+
+**Przykład.** Otwórz kartę **Face**. Wybierz **Smile**. Ustaw **Strength** na 60. Wybierz **Look left**. Potem naciśnij **Blink every few seconds**.
+
+Karta **Other** wymienia dodatkowe stawy Bento: ogon, tylne kończyny i skrzydła. Użyj **View > Joint groups**, żeby pokazać lub ukryć twarz i te grupy. **Hide in lists** pomija ukryte stawy na listach.
 
 ### Limity stawów
 
@@ -846,7 +860,7 @@ Aurora to viewer Second Life. PinglyMotion może pokazywać twoją pozę na twoi
 
 **Jedna ręka, gdy reszta gra.** Odtwórz taniec albo pozę AO na swoim awatarze w Aurorze. Wybierz staw w PinglyMotion. Na dole panelu Selected joint, pod **On your avatar in Aurora**, wyłącz **Show this joint in Aurora**. Wtedy animacja w Aurorze porusza tym stawem. **Only this limb** zostawia tylko wybrany staw i stawy pod nim. **All joints in Aurora** znowu wysyła wszystkie stawy.
 
-**Twój własny kształt ciała.** Wybierz **View > Body > Take the body shape from Aurora**. Postać dostaje wzrost i długość rąk i nóg twojego awatara. Bez forka Aurory zapisz swój kształt w viewerze przez **Develop > Avatar > Character Tests > Appearance to XML**, a potem wybierz **View > Body > Open a shape file...**. Zmienia się tylko to, co widzisz, nie animacja.
+**Twój własny kształt ciała.** Wybierz **View > Body > Take the body shape from Aurora**. Postać dostaje wzrost i długość rąk i nóg twojego awatara. Bez forka Aurory zapisz swój kształt w viewerze przez **Develop > Avatar > Character Tests > Appearance to XML**, a potem wybierz **View > Body > Open a shape file...**. Zmienia się tylko to, co widzisz, nie animacja. Kształt wraca przy następnym uruchomieniu, a mierzenie ciała przez asystenta AI też go używa (**Default body shape** wyłącza jedno i drugie).
 
 Połączenie jest wyłączone przy każdym uruchomieniu.
 

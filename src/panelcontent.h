@@ -18,6 +18,7 @@
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDockWidget>
+#include <QEvent>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -30,6 +31,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <functional>
 
 #include "easingtiles.h"
 #include "panellayout.h"
@@ -46,13 +48,35 @@
 #include "wheelguard.h"
 #include "wraprow.h"
 
+// Calls `fit` each time the watched widget gets a new size (the timeline's rows follow its width).
+class ResizeWatch : public QObject
+{
+public:
+  ResizeWatch(QWidget* watched,std::function<void()> fit) : QObject(watched), m_fit(std::move(fit))
+  {
+    watched->installEventFilter(this);
+  }
+  bool eventFilter(QObject* watched,QEvent* event) override
+  {
+    if (event->type()==QEvent::Resize) m_fit();
+    return QObject::eventFilter(watched,event);
+  }
+private:
+  std::function<void()> m_fit;
+};
+
 class MainPanels
 {
 public:
   QDockWidget* timelineDock=nullptr;
   QDockWidget* jointsDock=nullptr;
   QDockWidget* jointCardDock=nullptr;
+  // the timeline panel: timelineBox holds timelineScroll (the tracks and the easing tiles, which
+  // scroll when the panel is low) and under it timelineControls (frame slider, Set key, Start ...,
+  // loop points, frames and speed), which never scrolls away (WP-29)
+  QWidget* timelineBox=nullptr;
   QScrollArea* timelineScroll=nullptr;
+  QWidget* timelineControls=nullptr;
   QScrollArea* jointsScroll=nullptr;
   QScrollArea* jointCardScroll=nullptr;
   // the joint page of the Selected joint panel (UX phase 2b)
@@ -102,7 +126,7 @@ public:
     // loop in / out, frame count and FPS
     QWidget* timelinePanel=new QWidget;
     QVBoxLayout* timelineLayout=new QVBoxLayout(timelinePanel);
-    timelineLayout->setContentsMargins(4,4,4,4);
+    timelineLayout->setContentsMargins(4,4,4,0);
     // the old layout kept the timeline at a fixed height; in a panel it grows
     ui->timelineView->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     // at least 200 wide; as high as its tracks, easing tiles and hint need at
@@ -110,11 +134,20 @@ public:
     ui->timelineView->setMinimumWidth(200);
     timelineLayout->addWidget(ui->timelineView,1);
     timelineView=ui->timelineView;
+    // the playback controls (frame slider, Set key, Start ..., loop points, frames and speed) stand
+    // under the scrolling part and never scroll away: the Start button is always in view, whatever
+    // the panel's height, the window's size, the text size or a layout saved by an older version
+    // (WP-29; the same rule as the buttons of a dialog, docs/UX_DECISIONS.md)
+    QWidget* controlsPanel=new QWidget;
+    controlsPanel->setObjectName(QStringLiteral("timelineControls"));
+    QVBoxLayout* controlsLayout=new QVBoxLayout(controlsPanel);
+    controlsLayout->setContentsMargins(4,4,4,4);
+    timelineControls=controlsPanel;
     QHBoxLayout* playLayout=new QHBoxLayout;
     playLayout->addWidget(ui->currentFrameSlider,1);
     // Set key: the blue main button of the timeline (UX phase 3a, the mockup's
     // #bKey), drawn by src/transportlook.* in a row of its own
-    QWidget* keyBar=new QWidget(timelinePanel);
+    QWidget* keyBar=new QWidget(controlsPanel);
     keyBar->setObjectName(QStringLiteral("setKeyBar"));
     QHBoxLayout* keyBarLayout=new QHBoxLayout(keyBar);
     keyBarLayout->setContentsMargins(0,0,0,0);
@@ -135,15 +168,15 @@ public:
     keyBarLayout->addWidget(pasteMirrored);
     TransportLook::apply(keyBar);
     playLayout->addWidget(keyBar);
-    timelineLayout->addLayout(playLayout);
+    controlsLayout->addLayout(playLayout);
 
     // Start, Stop, Replay from start, Frame back, Frame forward and Loop
     // (docs/UX_DECISIONS.md section 1); the window connects them
-    transport=new TransportBar(timelinePanel);
+    transport=new TransportBar(controlsPanel);
     QHBoxLayout* transportLayout=new QHBoxLayout;
     transportLayout->addWidget(transport);
     transportLayout->addStretch(1);
-    timelineLayout->addLayout(transportLayout);
+    controlsLayout->addLayout(transportLayout);
 
     // the loop points, then the frame and the speed: one line, or two lines
     // when they do not fit on one (docs/UX_DECISIONS.md, 6c)
@@ -169,18 +202,27 @@ public:
     rangeRow=WrapRow::make({loopPart,framePart});
     loopInPercent=ui->loopInPercentLabel;
     loopOutPercent=ui->loopOutPercentLabel;
-    timelineLayout->addLayout(rangeRow);
+    controlsLayout->addLayout(rangeRow);
 
     timelineDock=new QDockWidget(text(QT_TRANSLATE_NOOP("PinglyMotionWindow","Timeline")),window);
     timelineDock->setObjectName(PanelLayout::TimelineDock);
-    // when the window is too low for all of it, it scrolls down, never
-    // sideways: fit() keeps it as wide as its rows need
+    // when the panel is too low for the tracks and the easing tiles, they scroll down, never
+    // sideways: fit() keeps it as wide as its rows need. The controls stay under them.
     timelineScroll=new QScrollArea;
     timelineScroll->setWidget(timelinePanel);
     timelineScroll->setWidgetResizable(true);
     timelineScroll->setFrameShape(QFrame::NoFrame);
     timelineScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    timelineDock->setWidget(timelineScroll);
+    timelineBox=new QWidget;
+    timelineBox->setObjectName(QStringLiteral("timelineBox"));
+    QVBoxLayout* boxLayout=new QVBoxLayout(timelineBox);
+    boxLayout->setContentsMargins(0,0,0,0);
+    boxLayout->setSpacing(0);
+    boxLayout->addWidget(timelineScroll,1);
+    boxLayout->addWidget(controlsPanel,0);
+    timelineDock->setWidget(timelineBox);
+    // each row breaks into shorter lines only when it does not fit in the width the panel has now
+    new ResizeWatch(timelineBox,[this]() { fitTimelineRows(); });
     timelineDock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable | QDockWidget::DockWidgetClosable);
     timelineDock->setAllowedAreas(Qt::TopDockWidgetArea | Qt::BottomDockWidgetArea);
     timelineDock->setTitleBarWidget(new PanelTitleBar(timelineDock));
@@ -313,9 +355,9 @@ public:
   // with its rows broken into shorter lines, whichever it shows now.
   void timelineWidths(int& oneLine,int& wrapped) const
   {
-    QLayout* layout=timelineScroll->widget()->layout();
     oneLine=0;
     wrapped=0;
+    for (QLayout* layout : {timelineScroll->widget()->layout(),timelineControls->layout()})
     for (int i=0;i<layout->count();++i)
     {
       QLayoutItem* item=layout->itemAt(i);
@@ -344,24 +386,57 @@ public:
       oneLine=std::max(oneLine,one);
       wrapped=std::max(wrapped,two);
     }
-    const QMargins m=layout->contentsMargins();
+    const QMargins m=timelineControls->layout()->contentsMargins();
     const int scrollBar=timelineScroll->verticalScrollBar()->sizeHint().width();
     oneLine+=m.left()+m.right()+scrollBar;
     wrapped+=m.left()+m.right()+scrollBar;
   }
 
+  // Whether the window lets the timeline's rows break into shorter lines (PanelLayout::wrapTimeline):
+  // the panel may then be as narrow as its rows broken. Each row still stands on one line while it
+  // fits in the width the panel really has (fitTimelineRows).
   bool isTimelineWrapped() const
   {
-    return WrapRow::isWrapped(rangeRow);
+    return m_timelineNarrow;
   }
 
-  // The timeline panel's rows on one line, or broken into shorter lines.
+  // The timeline panel's rows on one line, or broken into shorter lines where they do not fit.
   void setTimelineWrapped(bool wrapped) const
   {
-    timelineView->easingTiles()->setWrapped(wrapped);
-    transport->setWrapped(wrapped);
-    WrapRow::setWrapped(rangeRow,wrapped);
+    m_timelineNarrow=wrapped;
     fitTimeline();
+    fitTimelineRows();
+  }
+
+  // The width each row of the timeline needs on one line, with the panel's margins and scroll bar.
+  struct TimelineRowWidths { int tiles=0; int transport=0; int range=0; };
+  TimelineRowWidths timelineRowWidths() const
+  {
+    const QMargins c=timelineControls->layout()->contentsMargins();
+    const int around=c.left()+c.right()+timelineScroll->verticalScrollBar()->sizeHint().width();
+    const QMargins v=timelineView->layout()->contentsMargins();
+    TimelineRowWidths w;
+    w.tiles=std::max(timelineView->minimumWidth(),timelineView->easingTiles()->oneLineWidth()+v.left()+v.right())+around;
+    w.transport=transport->oneLineWidth()+around;
+    w.range=WrapRow::oneLineWidth(rangeRow)+around;
+    return w;
+  }
+
+  // The owner's wish (5 Dec 2026): the player's buttons and the easing tiles follow the window.
+  // Each row (the easing tiles, Start ... Loop, the loop points with the frames and the speed)
+  // breaks into shorter lines by itself, only when it does not fit in the width the panel has now;
+  // before, all rows broke together as soon as the longest one did not fit, which left the tiles
+  // in two short lines in a wide panel. Called at every new width of the panel.
+  void fitTimelineRows() const
+  {
+    // before the panel has its first size, the window's choice stands for every row
+    const bool sized=timelineBox->testAttribute(Qt::WA_Resized) || timelineBox->isVisible();
+    const int width=timelineBox->width();
+    const TimelineRowWidths need=timelineRowWidths();
+    const auto wraps=[&](int oneLine) { return m_timelineNarrow && (!sized || width<oneLine); };
+    timelineView->easingTiles()->setWrapped(wraps(need.tiles));
+    transport->setWrapped(wraps(need.transport));
+    WrapRow::setWrapped(rangeRow,wraps(need.range));
   }
 
   // The widths the layouts need, at the current text size (PanelLayout::chooseReflow).
@@ -380,6 +455,8 @@ public:
   }
 
 private:
+  mutable bool m_timelineNarrow=false;
+
   static QString text(const char* source)
   {
     return QCoreApplication::translate("PinglyMotionWindow",source);
@@ -409,13 +486,16 @@ private:
     {
       // the layouts keep their old least sizes until the next layout pass;
       // the widths below are measured now
-      for (QLayout* layout : timelineScroll->widget()->findChildren<QLayout*>())
+      for (QLayout* layout : timelineBox->findChildren<QLayout*>())
         layout->invalidate();
     }
     int oneLine=0;
     int wrapped=0;
     timelineWidths(oneLine,wrapped);
-    timelineScroll->setMinimumWidth(isTimelineWrapped() ? wrapped : oneLine);
+    timelineBox->setMinimumWidth(isTimelineWrapped() ? wrapped : oneLine);
+    // the tracks may get as low as one line of text (they scroll), so the controls under them
+    // fit in a low window too (WP-29: 200 percent text on a 1366 x 768 screen)
+    timelineScroll->setMinimumHeight(timelineScroll->fontMetrics().height()+4);
   }
 
   // A tall panel keeps its width, whatever the window around it does. If the

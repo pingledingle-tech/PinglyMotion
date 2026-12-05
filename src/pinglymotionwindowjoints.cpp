@@ -89,6 +89,8 @@
 #include "jointinfo.h"
 #include "handpose.h"
 #include "handstab.h"
+#include "facetab.h"
+#include "facepose.h"
 #include "jointlist.h"
 #include "lucideicons.h"
 #include "textsize.h"
@@ -239,6 +241,13 @@ void PinglyMotionWindow::buildJointPicker()
   connect(m_handsPanel,&HandsPanel::jointPicked,this,&PinglyMotionWindow::handsJointPicked);
   connect(m_handsPanel,&HandsPanel::statusMessage,this,[this](const QString& text) { statusBar()->showMessage(text,5000); });
 
+  // the Face tab (WP-27 parts 2 and 3, docs/mockup): ready-made expressions, Strength,
+  // the face over time and Reset face, shown above the face joints' list
+  m_facePanel=new FacePanel(ui->jointPicker);
+  m_facePanel->hide();
+  connect(m_facePanel,&FacePanel::changeRequested,this,&PinglyMotionWindow::faceChangeRequested);
+  connect(m_facePanel,&FacePanel::overTimeRequested,this,[this](FacePanel::OverTime what) { faceOverTimeRequested(static_cast<int>(what)); });
+
   // Whole pose: Flip, T-pose and Reset all, every joint of the current
   // frame, not just the selected one (posing UX phase 2a, docs/mockup)
   QWidget* wholePoseRow=new QWidget(ui->jointPicker);
@@ -291,6 +300,7 @@ void PinglyMotionWindow::buildJointPicker()
   layout->addWidget(sideRow);
   layout->addWidget(m_jointTabs);
   layout->addWidget(m_jointSearch);
+  layout->addWidget(m_facePanel);
   layout->addWidget(m_jointTable);
   layout->addWidget(m_handsPanel);
   layout->addWidget(wholePoseRow);
@@ -397,6 +407,13 @@ void PinglyMotionWindow::fillJointTable()
     m_handsPanel->setVisible(hands);
     if(hands) refreshHandsPanel();
   }
+  // the Face tab shows the expressions above the list, which stays
+  if(m_facePanel)
+  {
+    const bool face=m_jointTabs->currentIndex()==JointGroups::FaceTab && m_jointSearch->text().isEmpty();
+    m_facePanel->setVisible(face);
+    if(face) refreshFacePanel();
+  }
 }
 
 // The Hands tab follows the window: an animation open, why nothing can change
@@ -404,6 +421,7 @@ void PinglyMotionWindow::fillJointTable()
 // this frame, Expert mode and hints (UX phase 2c)
 void PinglyMotionWindow::refreshHandsPanel()
 {
+  refreshFacePanel();
   if(!m_handsPanel || !m_handsPanel->isVisibleTo(ui->jointPicker)) return;
   Animation* anim=scene ? scene->getAnimation() : nullptr;
   HandsPanel::State state;
@@ -443,6 +461,104 @@ void PinglyMotionWindow::handsChangeRequested(const QVector<HandPose::Write>& wr
   refreshHandsPanel();
   // the frame as the frame counter shows it (from 1)
   statusBar()->showMessage(message+QLatin1Char(' ')+HandsSpec::keySet(anim->getFrame()+1,changed),5000);
+}
+
+// The Face tab follows the window: an animation open, why nothing can change now,
+// the locked first frame, the face joints at this frame, the loop and hints (WP-27)
+void PinglyMotionWindow::refreshFacePanel()
+{
+  if(!m_facePanel || !m_facePanel->isVisibleTo(ui->jointPicker)) return;
+  Animation* anim=scene ? scene->getAnimation() : nullptr;
+  FacePanel::State state;
+  state.open=!m_empty && anim;
+  if(state.open && playstate!=PLAYSTATE_STOPPED)
+    state.blocked=QCoreApplication::translate("MenuSpec",MenuSpec::setKeyStopPlaying);
+  else if(state.open && protect)
+    state.frameBlocked=QCoreApplication::translate("MenuSpec",MenuSpec::setKeyLocked);
+  if(state.open)
+  {
+    state.frame=anim->getFrame();
+    state.frames=anim->getNumberOfFrames();
+    state.face=FacePose::read(anim,state.frame);
+    state.fps=anim->fps();
+    // the loop; a new animation without loop points plays from frame 2 (frame 1 locked) to the end
+    const int last=qMax(0,state.frames-1);
+    state.first=anim->getLoopInPoint()>=0 ? anim->getLoopInPoint() : (UserSettings::protectFirstFrame() && last>0 ? 1 : 0);
+    state.last=anim->getLoopOutPoint()>=0 ? anim->getLoopOutPoint() : last;
+    if(UserSettings::protectFirstFrame() && state.first==0 && last>0) state.first=1;
+    state.last=qBound(state.first,state.last,last);
+  }
+  state.hints=UserSettings::tipsOn();
+  m_facePanel->setState(state);
+}
+
+// an expression, Strength or Reset face: each joint of the parts gets a key at this frame
+void PinglyMotionWindow::faceChangeRequested(const QVector<HandPose::Write>& writes,const QString& message)
+{
+  Animation* anim=scene->getAnimation();
+  if(m_empty || !anim || protect || playstate!=PLAYSTATE_STOPPED) return;
+  const int changed=HandPose::apply(anim,writes);
+  if(currentPart)
+  {
+    const QVector3D rotation=anim->getRotation(currentPart);
+    setX(rotation.x());
+    setY(rotation.y());
+    setZ(rotation.z());
+  }
+  updateKeyBtn();
+  ui->animationView->update();
+  refreshFacePanel();
+  statusBar()->showMessage(message+QLatin1Char(' ')+HandsSpec::keySet(anim->getFrame()+1,changed),5000);
+}
+
+// Blink here, Blink every few seconds or Look at the camera: keys over frames (WP-27 part 3)
+void PinglyMotionWindow::faceOverTimeRequested(int what)
+{
+  Animation* anim=scene->getAnimation();
+  if(m_empty || !anim || playstate!=PLAYSTATE_STOPPED || !m_facePanel) return;
+  const FacePanel::State& state=m_facePanel->state();
+  QString message;
+  switch(static_cast<FacePanel::OverTime>(what))
+  {
+    case FacePanel::OverTime::BlinkHere:
+    {
+      if(protect) return;
+      const int start=anim->getFrame();
+      const int after=FacePose::blink(anim,start);
+      if(after<0) return;
+      message=FaceSpec::tr2(FaceSpec::blinkDone).arg(start+1).arg(after);
+      break;
+    }
+    case FacePanel::OverTime::BlinkRepeat:
+    {
+      const int made=FacePose::blinkRange(anim,state.first,state.last);
+      if(made<=0) return;
+      message=FaceSpec::tr2(FaceSpec::blinksDone).arg(made).arg(state.first+1).arg(state.last+1);
+      break;
+    }
+    case FacePanel::OverTime::LookAtCamera:
+    {
+      int missed=0;
+      const int keyed=FacePose::lookAt(anim,state.first,state.last,FacePose::cameraPoint(anim,state.first),&missed);
+      if(keyed<=0) return;
+      message=FaceSpec::tr2(FaceSpec::lookDone).arg(state.first+1).arg(state.last+1)+QLatin1Char(' ')+
+              FaceSpec::tr2(FaceSpec::keysSet).arg(keyed);
+      if(missed>0) message+=QLatin1Char(' ')+FaceSpec::tr2(FaceSpec::lookPartly).arg(missed);
+      break;
+    }
+  }
+  if(currentPart)
+  {
+    const QVector3D rotation=anim->getRotation(currentPart);
+    setX(rotation.x());
+    setY(rotation.y());
+    setZ(rotation.z());
+  }
+  updateKeyBtn();
+  timeline->repaint();
+  ui->animationView->update();
+  refreshFacePanel();
+  statusBar()->showMessage(message,8000);
 }
 
 // a row of the joint grid was picked: pick that joint, as a click on the figure does

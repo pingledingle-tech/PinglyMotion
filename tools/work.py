@@ -879,21 +879,25 @@ def render_status(packages, open_pulls=None, open_tests=0):
         "",
         "## Work Packages (`docs/packages/`)",
         "",
-        "| ID | Package | Status | Approved | Progress | Reason |",
-        "|---|---|---|---|---|---|",
+        # one paragraph per package with an empty line between them (not a table): two jobs that
+        # change the lines of different packages then never touch neighbouring lines, so GitHub
+        # does not call it a conflict
+        "Each line: ID, package, status, owner approval, ticked items, reason.",
+        "",
     ]
     for p in packages:
         total = p["done"] + p["todo"]
         progress = "%d / %d" % (p["done"], total)
-        lines.append("| %s | [%s](packages/%s) | %s | %s | %s | %s |" % (
+        lines.append("- **%s** [%s](packages/%s) · %s · approved: %s · %s · %s" % (
             p.get("id", "?"), p.get("title", p["file"]), p["file"],
             p.get("status", "?"), p.get("owner-approved", "no"),
             progress, p.get("reason", "")))
+        lines.append("")
     lines += [
-        "",
         "## Other Lists",
         "",
-        "- **Beta test checklist:** [`docs/testing/next-beta.md`](testing/next-beta.md) (%d open item(s))" % open_tests,
+        # no count of open items here: every job that adds a test step would change this one line
+        "- **Beta test checklist:** [`docs/testing/next-beta.md`](testing/next-beta.md)",
         "- **Parked items:** [`docs/packages/PARKED.md`](packages/PARKED.md)",
         "",
     ]

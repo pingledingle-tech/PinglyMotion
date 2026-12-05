@@ -28,6 +28,7 @@
 #include "theme.h"
 
 #include "spherecontrols.h"
+#include "textroom.h"
 
 namespace
 {
@@ -102,7 +103,7 @@ namespace
     slider->setValue(value);
     slider->setSingleStep(1);
     slider->setPageStep(SphereControls::StepsPerMetre);
-    slider->setMinimumHeight(Theme::Size::controlCompact);
+    TextRoom::minimumHeight(slider,Theme::Size::controlCompact);
     slider->setFocusPolicy(Qt::StrongFocus);
     return slider;
   }
@@ -164,7 +165,7 @@ SphereControls::SphereControls(QWidget* parent) :
 
   m_colourButton = new QPushButton(this);
   m_colourButton->setObjectName("scriptLabSphereColour");
-  m_colourButton->setMinimumHeight(Theme::Size::controlDefault);
+  TextRoom::minimumHeight(m_colourButton,Theme::Size::controlDefault);
   m_colourButton->setAccessibleName(tr("Colour"));
   colourLabel->setBuddy(m_colourButton);
   QHBoxLayout* colourRow = new QHBoxLayout;
@@ -198,10 +199,10 @@ SphereControls::SphereControls(QWidget* parent) :
 
   m_copy = new QPushButton(tr("Copy"), this);
   m_copy->setObjectName("scriptLabSphereCopy");
-  m_copy->setMinimumHeight(Theme::Size::controlDefault);
+  TextRoom::minimumHeight(m_copy,Theme::Size::controlDefault);
   m_clear = new QPushButton(tr("Clear"), this);
   m_clear->setObjectName("scriptLabSphereClear");
-  m_clear->setMinimumHeight(Theme::Size::controlDefault);
+  TextRoom::minimumHeight(m_clear,Theme::Size::controlDefault);
   QHBoxLayout* buttons = new QHBoxLayout;
   buttons->setSpacing(Theme::Size::spacingS);
   buttons->addWidget(m_copy);

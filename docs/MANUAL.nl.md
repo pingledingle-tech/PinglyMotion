@@ -125,7 +125,7 @@ De data komen uit de projectdocumenten van 25 november 2026.
 | Bibliotheek met 531 bewegingen | Built | De bewegingen komen uit open bronnen. Hun licenties staan in het paneel. |
 | Props (doos, bol, kegel, torus, meshbestand) | Built | Eenvoudige vormen, of de vorm van een mesh uit Blender (.glb, .gltf, .obj). Een prop kan nog niet worden hernoemd. |
 | Twee figuren in één scène (Expert-modus) | Built | Alleen in de Expert-modus. **Edit > Hold a hand on the other figure...** houdt de hand van een figuur op een gewricht van de andere. **Not tested in Second Life.** |
-| Gezichtsgewrichten | Partly built | De gezichtsgewrichten zijn geparkeerd. Het tabblad Face bestaat, maar het gezicht is geen aandachtspunt. |
+| Gezichtsuitdrukkingen (Bento-gezicht) | Built | Het tabblad Face: 28 kant-en-klare uitdrukkingen, knipperen en ogen naar de camera. **Not tested in Second Life.** Elk Bento-hoofd is door de maker gewogen, dus een uitdrukking ziet er op elk hoofd sterker of zwakker uit. |
 | Script Lab: RLV-opdrachten | Built | Een zandbak met meer dan 200 RLV-gedragingen. **Not tested in Second Life.** De laatste test is altijd in Second Life. |
 | Script Lab: LSL-scripts draaien in een zandbak | Partly built | Meer dan 280 ingebouwde functies, een gesimuleerde klok. Sommige functies noteren alleen wat er van hen gevraagd is. Veel doen nog niets. **Not tested in Second Life.** |
 | Script Lab: Live scripts, boom, props uit prims | Built | Eén map is één object. Een prop met dezelfde naam als een prim hoort erbij. |
@@ -422,9 +422,23 @@ Op het tabblad **Hands** krijg je:
 
 ### Face en Other
 
-Het tabblad **Face** toont de Bento-gezichtsgewrichten: hoofd, wenkbrauwen, ogen, oren en meer. Het tabblad **Other** toont de extra Bento-gewrichten: staart, achterpoten en vleugels. Gebruik **View > Joint groups** om deze groepen te tonen of te verbergen. **Hide in lists** laat verborgen gewrichten weg uit de lijsten.
+Het tabblad **Face** geeft het Bento-gezicht kant-en-klare uitdrukkingen. Boven de lijst met gezichtsgewrichten krijg je:
 
-De gezichtsgewrichten zijn geparkeerd: ze zijn er, maar krijgen nog geen speciale aandacht.
+- een paar regels die zeggen wat het gezicht op dit frame toont, bijvoorbeeld "Mouth: Smile, 60 percent" en "Eyes: open",
+- 28 kant-en-klare uitdrukkingen in vijf groepen: **Mouth** (mond), **Eyes** (oogleden), **Brows** (wenkbrauwen), **Look** (waar de ogen heen kijken) en **Whole face** (het hele gezicht: Happy, Sad, Angry, Surprised, Neutral),
+- **Strength** (sterkte), van neutraal tot de hele uitdrukking,
+- **The face over time** (het gezicht in de tijd): **Blink here**, **Blink every few seconds** en **Look at the camera**,
+- **Reset face** (gezicht terugzetten).
+
+De delen tellen op: een glimlach en gesloten ogen kunnen op hetzelfde frame staan. Elke keuze zet meteen een key op elk gewricht van dat deel. Strength verandert de uitdrukking die je het laatst koos, zolang het gezicht die nog toont. Beide kanten van het gezicht veranderen samen; de schakelaar Left, Right en Mirror geldt hier niet.
+
+**Blink here** maakt één knipper vanaf dit frame: de ogen gaan dicht en weer open in ongeveer een vijfde seconde. **Blink every few seconds** zet knippers in de lus, ongeveer elke 4 seconden en een beetje onregelmatig, zodat het gezicht levendig lijkt. **Look at the camera** houdt de ogen in de hele lus op een punt recht vooruit, ook als het hoofd draait.
+
+De uitdrukkingen zijn gemeten op de eigen figuren van het programma. Elk Bento-hoofd is door de maker gewogen, dus dezelfde uitdrukking ziet er op het ene hoofd sterker en op het andere zwakker uit. Stel hem bij met **Strength** en controleer hem op je eigen hoofd in Second Life. De uitdrukkings-HUD van een hoofd kan daar over de animatie heen spelen.
+
+**Voorbeeld.** Open het tabblad **Face**. Kies **Smile**. Zet **Strength** op 60. Kies **Look left**. Druk dan op **Blink every few seconds**.
+
+Het tabblad **Other** toont de extra Bento-gewrichten: staart, achterpoten en vleugels. Gebruik **View > Joint groups** om het gezicht en deze groepen te tonen of te verbergen. **Hide in lists** laat verborgen gewrichten weg uit de lijsten.
 
 ### Gewrichtsgrenzen
 
@@ -846,7 +860,7 @@ Aurora is een Second Life-viewer. PinglyMotion kan je pose op je eigen avatar in
 
 **Eén arm terwijl de rest speelt.** Speel een dans of een AO-pose op je avatar in Aurora. Kies een gewricht in PinglyMotion. Onderaan het paneel Selected joint, onder **On your avatar in Aurora**, zet je **Show this joint in Aurora** uit. Dan beweegt de animatie in Aurora dat gewricht. **Only this limb** houdt alleen het gekozen gewricht en de gewrichten eronder. **All joints in Aurora** stuurt weer alle gewrichten.
 
-**Je eigen lichaamsvorm.** Kies **View > Body > Take the body shape from Aurora**. De figuur krijgt de lengte en de arm- en beenlengtes van je avatar. Zonder de Aurora-fork sla je je vorm op in een viewer met **Develop > Avatar > Character Tests > Appearance to XML**, en kies je daarna **View > Body > Open a shape file...**. Alleen wat je ziet verandert, niet de animatie.
+**Je eigen lichaamsvorm.** Kies **View > Body > Take the body shape from Aurora**. De figuur krijgt de lengte en de arm- en beenlengtes van je avatar. Zonder de Aurora-fork sla je je vorm op in een viewer met **Develop > Avatar > Character Tests > Appearance to XML**, en kies je daarna **View > Body > Open a shape file...**. Alleen wat je ziet verandert, niet de animatie. De vorm komt terug bij de volgende start, en het lichaamsmeten van de AI-assistent gebruikt hem ook (**Default body shape** stopt beide).
 
 De koppeling staat bij elke start uit.
 

@@ -28,6 +28,7 @@
 #include "theme.h"
 
 #include "labbeginner.h"
+#include "textroom.h"
 
 namespace
 {
@@ -448,7 +449,7 @@ void LabStepCard::setSteps(const QList<Step>& steps)
       row->addLayout(column, 1);
       QPushButton* button = new QPushButton(this);
       button->setObjectName("scriptLabStepButton");
-      button->setMinimumHeight(Theme::Size::controlCompact);
+      TextRoom::minimumHeight(button,Theme::Size::controlCompact);
       row->addWidget(button, 0, Qt::AlignTop);
       m_stepsLayout->addLayout(row);
       connect(button, &QPushButton::clicked, this, [this, i]() { emit stepRequested(i); });

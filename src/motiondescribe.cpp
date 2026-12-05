@@ -24,6 +24,8 @@
 #include "posedescribe.h"
 
 #include "motiondescribe.h"
+
+#include "facepose.h"
 #include "skeletonwalk.h"
 
 namespace
@@ -1055,6 +1057,9 @@ QJsonObject MotionDescribe::describe(Animation* animation, int from, int to)
   answer["rhythm"] = rhythmAnswer;
   answer["loop"] = seamAnswer;
   answer["keys"] = keysJson(animation, s);
+  // WP-27 part 3: where the face changes (left out when it stays neutral)
+  const QJsonArray faceChanges = FacePose::changes(animation, from, to);
+  if (!faceChanges.isEmpty()) answer["face"] = faceChanges;
 
   // the one-line summary
   QStringList parts;

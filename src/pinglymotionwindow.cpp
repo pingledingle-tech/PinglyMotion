@@ -91,6 +91,7 @@
 #include "jointinfo.h"
 #include "handpose.h"
 #include "handstab.h"
+#include "facetab.h"
 #include "jointlist.h"
 #include "lucideicons.h"
 #include "textsize.h"
@@ -320,6 +321,9 @@ class WindowControlHost : public ControlHost
       return QVector3D(c->xRotation(), c->yRotation(), c->distance());
     }
 
+    // WP-26 part 2: the measuring commands use the body shape the window shows
+    std::shared_ptr<const AvatarProfile::Profile> bodyShapeProfile() override { return w->m_bodyShapeProfile; }
+
     void setLoopPoints(int loopIn, int loopOut) override
     {
       ControlHost::setLoopPoints(loopIn, loopOut);
@@ -349,7 +353,17 @@ namespace
   public:
     TimelineStartFit(QMainWindow* window,QDockWidget* dock) : QObject(window), m_window(window), m_dock(dock)
     {
-      if(QScrollArea* scroll=qobject_cast<QScrollArea*>(dock->widget())) scroll->widget()->installEventFilter(this);
+      // the scrolling tracks and the controls under them (WP-29), or the scroll area alone
+      if(QWidget* box=dock->widget())
+      {
+        if(QScrollArea* scroll=qobject_cast<QScrollArea*>(box)) scroll->widget()->installEventFilter(this);
+        else
+          for(QWidget* part : box->findChildren<QWidget*>(QString(),Qt::FindDirectChildrenOnly))
+          {
+            part->installEventFilter(this);
+            if(QScrollArea* scroll=qobject_cast<QScrollArea*>(part)) scroll->widget()->installEventFilter(this);
+          }
+      }
       QTimer::singleShot(0,this,[this]() { fit(); });
     }
     bool eventFilter(QObject* watched,QEvent* event) override
@@ -467,7 +481,8 @@ PinglyMotionWindow::PinglyMotionWindow() :
     bodyActions.value(current,bodyActions.value(QStringLiteral("ruth2")))->setChecked(true);
   }
   // WP-26: the body shape of your own avatar, from Aurora (our fork) or a shape file; it changes only
-  // what the view draws and lasts until the program closes (src/bodyshape.h)
+  // what the view draws and what the measuring commands measure, and comes back at the next start
+  // until Default body shape (src/bodyshape.h)
   bodyMenu->addSeparator();
   m_bodyShapeFromAuroraAction=bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyShapeFromAurora.text));
   m_bodyShapeFromAuroraAction->setObjectName(QLatin1String(MenuSpec::viewBodyShapeFromAurora.id));
@@ -793,6 +808,8 @@ PinglyMotionWindow::PinglyMotionWindow() :
   connect(m_auroraLink,&AuroraLink::poseReceived,this,&PinglyMotionWindow::poseFromAuroraReceived);
   // WP-26: View > Body > Take the body shape from Aurora
   connect(m_auroraLink,&AuroraLink::shapeReceived,this,&PinglyMotionWindow::bodyShapeFromAuroraReceived);
+  // WP-26 part 2: the body shape taken last time comes back
+  restoreBodyShape();
   updateBodyShapeActions();
   m_auroraAction=new QAction(tr("Live link to Aurora"),this);
   m_auroraAction->setObjectName(QStringLiteral("auroraLinkAction"));
@@ -1217,6 +1234,7 @@ void PinglyMotionWindow::setCurrentFile(const QString& fileName)
 {
   // "Pose: changed from ..." on the Hands tab belongs to the file it was picked in
   if(m_handsPanel && fileName!=currentFile) m_handsPanel->forgetPicks();
+  if(m_facePanel && fileName!=currentFile) m_facePanel->forgetPick();
   currentFile=fileName;
   // a clip opened from the library gets the "Open now" chip in the Library panel
   if(m_libraryPanel) m_libraryPanel->setOpenFile(fileName);

@@ -356,6 +356,10 @@ notable (bent knees or elbows, a hand above the head or behind the body, feet fl
 weight on one foot, a lean, the head turned or tipped); the classic joints that moved from frame 1,
 in everyday names, with "more" or "less"; whether the left and right arms and legs are symmetric;
 and a one-line summary. The sentences, changed joints and symmetry cover the classic joints only.
+`face` (WP-27 part 3) says what the Bento face shows: for `mouth`, `eyes`, `brows` and `look` the
+`set_face` expression it matches with its `strength`, `neutral` or `own`; `mood` when mouth, eyes and
+brows match one mood at one strength; and `summary`, for example `happy face 60 percent; look left`
+or `neutral face`.
 The thresholds it uses to choose a word (for example "bent" or "lifted") each have a dead
 zone around them, so a change of a degree or an inch right at the old boundary cannot flip the
 wording back and forth.
@@ -469,6 +473,30 @@ The angles were chosen by measuring how the skin of the program's own Ruth2 and 
 weaker on each head; tune it with `strength`. A head's own expression HUD can play over it in
 Second Life when its animation has a higher priority.
 
+**The face over time** (WP-27 part 3). Instead of `expression` or `reset`, `set_face` takes:
+
+- `blink`: `true` makes one blink that starts at `frame` (default the current frame): the lids as
+  they are on that frame, closed after about 0.07 seconds, still closed a moment, and open again
+  about 0.12 seconds later as they were there (at 30 frames per second: keys on the start frame,
+  2 and 3 frames later, and 7 frames later). Lid keys inside the blink go. Refused when the blink
+  would run past the last frame. `blink`: `"repeat"` makes blinks about every `every` seconds
+  (1 to 30, default 4) from `from` to `to` (frame numbers; default the whole animation, from frame
+  2 while frame 1 is locked). Each gap is 60 to 140 percent of `every` from a fixed series of
+  numbers, so the face looks alive and the same request gives the same frames every time; a range
+  with room for one blink always gets one. The answer lists `blinks` (the start frames) and
+  `blink_frames` (how many frames one blink takes).
+- `look_at`: `"camera"` (a point 80 inches, about 2 metres, straight ahead of the eyes at `from`) or
+  a point `[x, y, z]` in inches, in the space of `joint_positions`. Both eyes and the alternative
+  eyes keep looking at it from `from` to `to` while the head moves: a key every quarter second and on
+  the last frame (Look keys in between go), each eye turned on its own, so near points make them turn
+  in a little. The eyes turn at most 30 degrees; `out_of_reach` counts the keys where the point was
+  further to the side (the eyes stop at the limit). The answer has `frames`, `frames_keyed` and
+  `point`.
+
+`blink` and `look_at` do not go together with each other, nor with `expression`, `reset` or
+`strength`. Every answer ends with `face`, what each part shows on the current frame, and `mood` when
+mouth, eyes and brows match one.
+
 ### describe_motion
 
 `describe_motion` turns the movement over a range of frames into text, because movement over time
@@ -499,6 +527,9 @@ changes the animation or the current frame. The answer holds:
   `small jump` or `jump`, with the joints that jump most and how far the hip jumps.
 - `keys`: what changes between consecutive keys, or only the count when there are more than 40 keys
   (motion capture).
+- `face` (WP-27 part 3): the stretches of frames where the Bento face shows the same thing, each with
+  `from`, `to` and the `summary` of `describe_pose`; left out while the face stays neutral all through.
+  At most 40 stretches; then a `note` says how many more there are.
 - `hands` (WP-02 task C5; left out when the skeleton has no Bento finger joints): `lHand` and
   `rHand`, each with `bend` per finger (`from`, `to`, `min` and `max`, 0 straight to 100 as in Tight
   Grip, as `describe_pose`), `moves` (a finger's bend spans 5 or more), `contacts` and `crossing`
@@ -631,10 +662,15 @@ collision volumes of `bin/data/firestorm/avatar_skeleton.xml` (from Firestorm, L
 XML from the PinglyMotion folder, saved in the viewer with Develop > Avatar > Character Tests > Appearance to
 XML: its bone positions and scales and its collision volumes replace the default ones, and its
 `joint_rig_info` boxes (per bone, a box around every mesh point that bone moves, clothes, hair and shoes
-included) give the yellow limit. The shape stays loaded until another `shape` or `reset: true`. Only body
+included) give the yellow limit. The shape stays loaded until another `shape` or `reset: true`. Without a
+`shape` loaded here, the commands use the body shape the window shows (WP-26 part 2): View > Body > Take the
+body shape from Aurora or Open a shape file..., remembered at the next start until View > Body > Default body
+shape; `reset: true` goes back to that one, not to the default. Every answer says which body it measured in
+`body_from`: `avatar_profile` (a shape loaded with this command), `window` (the window's body shape),
+`default`, or for `suggest_hover` with `shapes` the value `shapes`. Only body
 data is read; the archetype's name and every texture and mesh id are ignored. A file over 8 MB, with a DTD
 or entities, or without `linden_genepool` at the top is refused; unreadable numbers and unknown bones are
-skipped and named in `warnings`. The answer: `source`, `sizes` (height, hip-joint, knee and ankle height,
+skipped and named in `warnings`. The answer: `source`, `body_from`, `sizes` (height, hip-joint, knee and ankle height,
 thigh, lower leg, upper arm and forearm length, hip-joint and shoulder distance), `collision_volume_sizes_cm`,
 `feet` (the shoe values of the shape, and how far the mesh reaches below the blue foot: heels show here),
 `rig_boxes`, `yellow_limit`, `warnings` and `notes`. With no animation open it still works.
