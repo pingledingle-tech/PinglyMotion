@@ -1,6 +1,6 @@
 Branch: claude/project-thread-v1srax
-Status: active
-Pull request: pending
+Status: done
+Pull request: #768
 Files:
 - tools/web/scriptlab/figure_test.mjs
 
