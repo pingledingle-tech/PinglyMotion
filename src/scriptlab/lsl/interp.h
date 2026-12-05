@@ -100,6 +100,10 @@ class Interpreter
     // state, listens, timer and waiting events but runs nothing, and new events are dropped. Back in the world (rezzed
     // again at time t) it gets on_rez(start parameter); a timer that fell due while away fires once.
     void setAway(bool away, double t = 0.0);
+    // WP-09 part 3: this script (of a copy of an object, not started) takes the state of the same script in the original:
+    // globals, state, listens, timer, sensor, targets, permissions and memory. Events waiting in the original are not copied
+    // (the copy starts with an empty queue), nor its URLs, remote data channel or pending requests.
+    void copyStateFrom(const Interpreter& other);
     bool away() const { return m_away; }
     // runs events until the simulated clock reaches the given time, or nothing is left to do
     void runUntil(double seconds);

@@ -3,7 +3,7 @@ Title: Object Lifecycle in the Sandbox (rez, take, copy, give)
 Status: done
 Owner-approved: yes
 Priority: 9
-Reason: Parts 1 and 2 (rez and die; take and rez again) were approved by the project owner on 3 Dec 2026 20:11 Oslo («ta del 1 og 2»), after a new estimate the same evening (about 3 to 5 pull requests, 6 to 10 hours, a guess); both are built in one pull request. Parts 3 (copy) and 4 (give and owner change) and the Second Life question script stay parked. Proposed by Pingle on 1 Dec 2026; parked by the owner on 1 Dec 2026 («Lagre wp  9 til senere med rapporten du har»).
+Reason: Parts 1 and 2 (rez and die; take and rez again) were approved by the project owner on 3 Dec 2026 20:11 Oslo («ta del 1 og 2»), after a new estimate the same evening (about 3 to 5 pull requests, 6 to 10 hours, a guess); both are built in one pull request. Parts 3 (copy) and 4 (give and owner change) were approved on 5 Dec 2026 01:28 Oslo («Ta 1, 2 3, 4, 6 8», item 4 of the value list) and are built in one pull request. The Second Life question script stays parked. Proposed by Pingle on 1 Dec 2026; parked by the owner on 1 Dec 2026 («Lagre wp  9 til senere med rapporten du har»).
 
 Estimate (size per task, risks, what is missing for RLV simulation; read from the code on 1 Dec 2026, guesses marked as guesses): [notes/WP-09-estimat.md](notes/WP-09-estimat.md).
 
@@ -22,10 +22,14 @@ Part 2, take and rez again:
 - [x] 2c. `llDerezObject` with `DEREZ_TO_INVENTORY` puts a rezzed object back into the rezzer's inventory with its state; rezzing that item again brings the same object back with a new key.
 - [x] 3. Tests in `tests/tst_lslrez.cpp` and a scenario in `tests/pinglyscript/`, written for Second Life behaviour first; every script checked with pinglyscript. Docs say plainly where the sandbox differs from Second Life. Every answer is `simulated`; nothing is called live-verified.
 
+## Tasks approved on 5 Dec 2026 (parts 3 and 4)
+
+- [x] Part 3, copy: a `copy` input (shift-drag with copy permission): a new key, the same Linkset Data and script state, no `on_rez`; a copyable object rezzed from an inventory leaves a copy behind; no-copy objects and items are refused or move.
+- [x] Part 4, give and a real owner change: a `give` input between avatars, `llGiveInventory` of an object to an avatar, the `rez` input of another avatar, `llTransferOwnership` (in place, `TRANSFER_FLAG_TAKE`, `TRANSFER_FLAG_COPY`, `accepts_objects`), `changed(CHANGED_OWNER)`, permissions (`copy`, `modify`, `transfer`, `next_owner`) with next-owner permissions, avatar inventories in the answer, new expectations `owner` and `inventory`.
+- [x] Tests in `tests/tst_lslgive.cpp` and the scenario `tests/pinglyscript/give.json` (a carrot with a serial is rezzed, taken, rezzed again, copied and given; the buyer's station accepts the serial once and refuses it the second time); every script checked with pinglyscript. Docs: [CONTROL.md](../CONTROL.md), "Objects that are copied and given". Every answer is `simulated`.
+
 ## Still parked (not approved)
 
-- Part 3, copy (shift-drag with copy permission, both objects keep the same Linkset Data).
-- Part 4, give and a real owner change (`give` input, `llGiveInventory` of an object to an avatar, `llTransferOwnership`, `changed(CHANGED_OWNER)`, next-owner permissions, new expectations `owner` and `inventory`).
 - The short question script for Second Life (rez, take, rez again, copy, reset and give a box and report the values), so the sandbox can be compared with one real run.
 
 ## The first plan (1 Dec 2026, kept for reference)

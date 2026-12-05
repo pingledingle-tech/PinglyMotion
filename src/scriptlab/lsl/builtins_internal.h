@@ -1965,18 +1965,6 @@ inline void rotatePrim(World& w, double now, int link, const Quat& worldOrLocal,
 
 // ---- cheap reads and state of the object itself (gap list 2, step 2)
 
-// the permission masks of every object and item in the sandbox: what Second Life gives a new object to the owner who
-// made it (MASK_BASE and MASK_OWNER PERM_ALL, MASK_GROUP and MASK_EVERYONE nothing, MASK_NEXT PERM_MOVE | PERM_TRANSFER);
-// MASK_COMBINED (16) changes nothing, because the inventory is full permission too; an unknown mask gives 0 (sandbox choice)
-inline int permMask(int mask)
-{
-  switch (mask & ~0x10)
-  {
-    case 0: case 1: return 0x7FFFFFFF;
-    case 4: return 0x82000;
-    default: return 0;
-  }
-}
 
 // a link number as llGetLinkKey and llGetLinkName read it: a prim (prim > 0; LINK_THIS, 1 the root, 0 only in a
 // single prim nobody sits on) or an avatar sitting on the object (sitter >= 0; numbered after the prims, in the order

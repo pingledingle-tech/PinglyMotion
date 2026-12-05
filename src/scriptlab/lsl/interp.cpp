@@ -361,6 +361,47 @@ void Interpreter::setAway(bool away, double t)
   queueEvent(Event{"on_rez", {Value::integer(m_world.startParameter())}, QString(), QString()});
 }
 
+void Interpreter::copyStateFrom(const Interpreter& o)
+{
+  m_started = o.m_started;
+  m_stopped = o.m_stopped;
+  m_stopReason = o.m_stopReason;
+  m_running = o.m_running;
+  m_away = o.m_away;
+  m_globals = o.m_globals;
+  m_state = o.m_state;
+  m_listens = o.m_listens;
+  m_nextListen = o.m_nextListen;
+  m_now = o.m_now;
+  m_timeBase = o.m_timeBase;
+  m_timerInterval = o.m_timerInterval;
+  m_nextTimer = o.m_nextTimer;
+  m_permissions = o.m_permissions;
+  m_permissionKey = o.m_permissionKey;
+  m_targets = o.m_targets;
+  m_nextTarget = o.m_nextTarget;
+  m_rotTargets = o.m_rotTargets;
+  m_nextRotTarget = o.m_nextRotTarget;
+  m_memoryLimit = o.m_memoryLimit;
+  m_controls = o.m_controls;
+  m_controlsAccept = o.m_controlsAccept;
+  m_controlsPassOn = o.m_controlsPassOn;
+  m_overrides = o.m_overrides;
+  m_objectAnims = o.m_objectAnims;
+  m_playing = o.m_playing;
+  m_sensorActive = o.m_sensorActive;
+  m_sensorName = o.m_sensorName;
+  m_sensorId = o.m_sensorId;
+  m_sensorType = o.m_sensorType;
+  m_sensorRange = o.m_sensorRange;
+  m_sensorArc = o.m_sensorArc;
+  m_sensorRate = o.m_sensorRate;
+  m_sensorNext = o.m_sensorNext;
+  m_memory = o.m_memory;
+  m_memoryPeak = o.m_memoryPeak;
+  m_keyCounter = o.m_keyCounter;
+}
+
 void Interpreter::resetScript()
 {
   m_world.scriptReset();

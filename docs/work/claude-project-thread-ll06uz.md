@@ -1,9 +1,11 @@
 Branch: claude/project-thread-ll06uz
-Status: active
-Pull request: pending
+Status: done
+Pull request: #725
 Files:
 - docs/packages/WP-09-object-lifecycle.md
 - docs/packages/PARKED.md
+- docs/packages/WISHES.md
+- docs/STATUS.md
 - docs/ROADMAP.md
 - docs/IDEAS.md
 - docs/SCRIPT_LAB.md
@@ -21,6 +23,12 @@ Files:
 - src/cli/pinglyscript.cpp
 - tests/tst_lslrez.cpp
 - tests/tst_lslgive.cpp
+- tests/tst_lslworld.cpp
+- tests/tst_lslanswers.cpp
+- tests/tst_lslobjects.cpp
+- tests/tst_lslsteps19.cpp
+- tests/tst_lslmoney.cpp
+- tests/tst_labwatcher.cpp
 - tests/CMakeLists.txt
 - tests/pinglyscript/**
 - tests/test_pinglyscript.py
