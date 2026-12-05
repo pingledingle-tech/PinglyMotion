@@ -1,6 +1,6 @@
 Branch: claude/project-thread-6kvihr
-Status: active
-Pull request: pending
+Status: done
+Pull request: #743
 Files:
 - src/scriptlab/lsl/crawl.*
 - src/scriptlab/lsl/control.cpp
@@ -15,6 +15,7 @@ Files:
 - tests/tst_control.cpp
 - fuzz/corpus/control/**
 - fuzz/control.dict
+- tests/pinglyscript/crawl_*
 - docs/SCRIPT_CLI.md
 - docs/CONTROL.md
 - docs/packages/WP-29-menu-crawler.md

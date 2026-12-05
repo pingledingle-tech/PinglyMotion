@@ -339,6 +339,7 @@ class ControlTest : public QObject
     void aiReadFolders();
     void saveScript();
     void lslRunFiles();
+    void lslCrawlPressesEveryButton();
     void smallerRunAnswers();
     void expectInRunAndWatch();
     // last on purpose: it watches a folder, and a watched folder on Windows can hold a file for a moment
@@ -4694,6 +4695,37 @@ void ControlTest::smallerRunAnswers()
   // lab_result takes them: the run answers inside it are filtered
   QJsonObject result = m_api->execute(QJsonObject{{"command", "lab_result"}, {"rlv", false}, {"log_types", QJsonArray{"owner_say"}}});
   QVERIFY2(result["ok"].toBool(), qPrintable(result["error"].toString()));
+}
+
+// WP-29: lsl_crawl presses every button of every menu, each press in a fresh run, and names what it found
+void ControlTest::lslCrawlPressesEveryButton()
+{
+  const QString source =
+    "integer ch = -71; menu(key id) { llDialog(id, \"Main\", [\"Sub\", \"Quiet\", \" \", \"Close\"], ch); }"
+    " default { state_entry() { llListen(ch, \"\", NULL_KEY, \"\"); } touch_start(integer n) { menu(llDetectedKey(0)); }"
+    " listen(integer c, string n, key id, string m) { if (m == \"Sub\") llDialog(id, \"Sub 1.5\", [\"Next\", \"Close\"], ch);"
+    " else if (m == \"Next\") llDialog(id, \"Sub 2.5\", [\"Next\", \"Close\"], ch); else if (m == \" \") menu(id); } }";
+  QJsonObject answer = m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", source}, {"entry", QJsonArray{QJsonObject{{"type", "touch"}}}}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["level"].toString(), QString("simulated"));
+  QVERIFY(answer["complete"].toBool());
+  // "Sub 1.5" and "Sub 2.5" are one dialog (numbers are left out), so Next is pressed once
+  const QJsonArray dialogs = answer["dialogs"].toArray();
+  QCOMPARE(dialogs.size(), 2);
+  QCOMPARE(dialogs[1].toObject()["where"].toString(), QString("(open) > Sub"));
+  QCOMPARE(answer["runs"].toInt(), 1 + 4 + 2);
+  QStringList codes;
+  for (const QJsonValue& f : answer["findings"].toArray()) codes << f.toObject()["code"].toString() + " " + f.toObject()["where"].toString();
+  QCOMPARE(codes, QStringList({"dialog-no-back (open) > Sub", "button-silent (open) > Quiet"}));
+  QVERIFY(answer["passed"].toBool());
+  // limits and wrong fields are refused before anything runs
+  answer = m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", source}, {"entry", QJsonArray{QJsonObject{{"type", "touch"}}}}, {"max_runs", 2}});
+  QCOMPARE(answer["complete"].toBool(), false);
+  QCOMPARE(answer["runs"].toInt(), 2);
+  QVERIFY(!m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", source}})["ok"].toBool());
+  QCOMPARE(m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", source}, {"entry", QJsonArray{QJsonObject{{"type", "touch"}}}}, {"max_runs", 0}})["error"].toString(),
+           QString("lsl_crawl: \"max_runs\" must be a whole number from 1 to 5000."));
+  QVERIFY(!m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", "default {"}, {"entry", QJsonArray{QJsonObject{{"type", "touch"}}}}})["ok"].toBool());
 }
 
 // F9 of the Script Lab test report: lsl_run and lab_watch check expectations, as pinglyscript's test files do

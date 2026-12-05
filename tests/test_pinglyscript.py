@@ -231,6 +231,52 @@ expect("run: a rejection the test asks for", ["run", "--test", "issue648_expecte
     'EXPECT ok expect 4 {"no_errors":true}',
     "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
 ])
+# ---- crawl (WP-29, Pingle-Works issue 651): every button of every menu, each press in a fresh run ----
+expect("crawl: a HUD menu", ["crawl", "crawl_menu.lsl", "--test", "crawl_menu.json"], 1, [
+    'DIALOG (open): "Main menu" [Settings, Hover, Say hi, Silent,  , Crash, Close]',
+    'DIALOG (open) > Settings: "Settings" [[ ] Sound, Name, ◀ Back]',
+    'DIALOG (open) > Hover: "Hover 1.500000 cm" [+, -, Close]',
+    'DIALOG (open) > Settings > Name: "Type your name" [text box]',
+    'crawl_menu.json: warning dialog-no-close: The dialog "Settings" [[ ] Sound, Name, ◀ Back] has no button that closes it (such as Close or Cancel). At: (open) > Settings',
+    'crawl_menu.json: warning dialog-no-back: The dialog "Hover 1.500000 cm" [+, -, Close] is below the first menu but has no button back (such as Back). At: (open) > Hover',
+    'crawl_menu.json: warning button-silent: The button "Silent" gives no answer: nothing is said or shown after it is pressed. At: (open) > Silent',
+    'crawl_menu.json: warning blank-slot: The blank button " " closes the menu instead of showing the same dialog again. At: (open) > " "',
+    'crawl_menu.json: error runtime-error: line 51: Math error: division by zero. At: (open) > Crash',
+    "RESULT crawl: FAIL (4 dialogs, 15 runs, 1 error, 4 warnings) [simulated]",
+])
+expect("crawl: two objects", ["crawl", "--test", "crawl_two.json"], 0, [
+    'DIALOG (open): hud: "HUD" [Board, Close]',
+    'DIALOG (open) > Board: board: "Board" [Start, Back, Close]',
+    'crawl_two.json: warning button-silent: The button "Back" gives no answer: nothing is said or shown after it is pressed. At: (open) > Board > Back',
+    "RESULT crawl: PASS (2 dialogs, 6 runs, 0 errors, 1 warning) [simulated]",
+])
+out = expect("crawl: the run limit", ["crawl", "crawl_menu.lsl", "--test", "crawl_menu.json", "--max-runs", "3"], 0, [
+    'DIALOG (open): "Main menu" [Settings, Hover, Say hi, Silent,  , Crash, Close]',
+    'DIALOG (open) > Settings: "Settings" [[ ] Sound, Name, ◀ Back]',
+    'DIALOG (open) > Hover: "Hover 1.500000 cm" [+, -, Close]',
+    'crawl_menu.json: warning dialog-no-close: The dialog "Settings" [[ ] Sound, Name, ◀ Back] has no button that closes it (such as Close or Cancel). At: (open) > Settings',
+    'crawl_menu.json: warning dialog-no-back: The dialog "Hover 1.500000 cm" [+, -, Close] is below the first menu but has no button back (such as Back). At: (open) > Hover',
+    "crawl_menu.json: warning crawl-incomplete: The crawl stopped at the limit of 3 runs (max_runs); some buttons were not pressed.",
+    "RESULT crawl: PASS (3 dialogs, 3 runs, 0 errors, 3 warnings, incomplete) [simulated]",
+])
+expect("crawl: no menu", ["crawl", "-"], 1, [
+    "<stdin>: error no-dialog: The entry inputs opened no dialog (llDialog or llTextBox), so there is no menu to press. At: (open)",
+    "RESULT crawl: FAIL (0 dialogs, 1 run, 1 error, 0 warnings) [simulated]",
+], stdin='default { touch_start(integer n) { llOwnerSay("no menu"); } }\n')
+expect("crawl: a wrong entry", ["crawl", "--entry", "bogus", "crawl_menu.lsl"], 2, [
+    'usage error: --entry must be touch, touch:<object name> or an input as JSON, such as {"type":"chat","channel":5,"text":"menu"}.',
+    'Run "pinglyscript help" for the commands.',
+])
+code, out = run("crawl", "--json", "--test", "crawl_two.json")
+try:
+    data = json.loads(out)
+except ValueError:
+    data = {}
+if code != 0 or not data.get("passed") or data.get("level") != "simulated" or data.get("runs") != 6 or len(data.get("dialogs", [])) != 2 \
+        or [f["code"] for f in data.get("findings", [])] != ["button-silent"] \
+        or data["findings"][0]["path"] != [{"button": "Board", "object": "hud"}, {"button": "Back", "object": "board"}]:
+    problems.append("crawl --json: wrong answer (exit %d):\n%s" % (code, out))
+
 for rlv, kept in (('"used"', False), ("false", False), ("true", True)):
     text = open(os.path.join(HERE, "issue650_rlv.json")).read().replace('"rlv": "used"', '"rlv": %s' % rlv)
     code, out = run("run", "--json", "--test", "-", stdin=text.replace('"file": "', '"file": "%s/' % HERE.replace("\\", "/")))
@@ -401,7 +447,7 @@ expect("scenario failing", ["scenario", FAILING], 1, [
 
 # ---- the command line itself ----
 expect("no such command", ["bogus"], 2, [
-    "usage error: unknown command \"bogus\". Commands: check, run, rlv, scenario, capabilities, version, help.",
+    "usage error: unknown command \"bogus\". Commands: check, run, rlv, scenario, crawl, capabilities, version, help.",
     "Run \"pinglyscript help\" for the commands.",
 ])
 expect("unknown option", ["check", "--nope", "x.lsl"], 2, [
