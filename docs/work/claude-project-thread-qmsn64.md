@@ -1,6 +1,6 @@
 Branch: claude/project-thread-qmsn64
-Status: active
-Pull request: pending
+Status: done
+Pull request: #772
 Files:
 - docs/site/*.json
 - docs/index*.html
