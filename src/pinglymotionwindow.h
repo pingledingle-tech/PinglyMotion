@@ -27,6 +27,7 @@
 
 #include <QJsonObject>
 #include <functional>
+#include <memory>
 #include <QMainWindow>
 #include <QHash>
 #include <QMap>
@@ -68,6 +69,8 @@ class BVHNode;
 class JointInfo;
 class HandsPanel;
 namespace HandPose { struct Write; }
+namespace AvatarProfile { struct Profile; }
+namespace BodyShape { struct Shape; }
 class PinglyMotion;
 struct RotationLimits;
 class ControlApi;
@@ -120,6 +123,9 @@ class PinglyMotionWindow : public QMainWindow
     // WP-26: reads a shape XML and gives the figure its body shape (View > Body > Open a shape
     // file... after its file dialog; the tests call it without the dialog)
     void openBodyShapeFile(const QString& path);
+    // WP-26 part 2: puts the body shape kept from last time back on the figure (at start; the
+    // tests call it again)
+    void restoreBodyShape();
 
   signals:
     void resetCamera();
@@ -360,6 +366,9 @@ class PinglyMotionWindow : public QMainWindow
     void bodyShapeFileFromMenu();
     void bodyShapeDefaultFromMenu();
     void updateBodyShapeActions();
+    // WP-26 part 2: puts a shape read from Aurora or a file on the figure and hands it to the
+    // measuring commands (bodyShapeProfile); at start, the shape kept from last time
+    void applyBodyShape(const BodyShape::Shape& shape);
 
     void setJointLimits(bool on);
     void setLoop(bool on);
@@ -736,6 +745,10 @@ class PinglyMotionWindow : public QMainWindow
     QAction* m_bodyShapeFromAuroraAction = nullptr;
     QAction* m_bodyShapeFileAction = nullptr;
     QAction* m_bodyShapeDefaultAction = nullptr;
+    // WP-26 part 2: the whole shape the window shows, for the measuring commands of the
+    // control API (null: the default shape). Kept even when the bones equal the default,
+    // because its rig boxes still give the yellow limit.
+    std::shared_ptr<const AvatarProfile::Profile> m_bodyShapeProfile;
     QAction* m_lightThemeAction = nullptr;
     QAction* m_expertModeAction = nullptr;
     // UX job U2: the view settings in the View menu (src/viewmenuspec.h). Body, Joint groups

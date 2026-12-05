@@ -36,11 +36,15 @@
 #include <memory>
 
 #include "animationview.h"
+#include "bodyshape.h"
 #include "camera.h"
 #include "selectedjointpanel.h"
 #include "constants.h"
 #include "pinglymotionwindow.h"
 #include "usersettings.h"
+#include "textsize.h"
+#include "uirender.h"
+#include <QDialog>
 
 namespace
 {
@@ -84,6 +88,8 @@ class TestMainWindow : public QObject
     void jointsOnAndOffInAurora();
     void bodyShapeFromAFile();
 
+    void lightDialogFollowsEveryEdge();
+
   private:
     QJsonObject run(const QJsonObject& request);
     AnimationView* view() const;
@@ -99,6 +105,8 @@ void TestMainWindow::initTestCase()
   // the example the tests open and save, in a work folder of the test's own
   QVERIFY(QFile::copy(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/examples/jump.dingle"), m_work.filePath("jump.dingle")));
   UserSettings::readSettings();
+  // WP-26 part 2: no body shape kept from an earlier run
+  BodyShape::forget();
 }
 
 void TestMainWindow::init()
@@ -356,6 +364,27 @@ void TestMainWindow::bodyShapeFromAFile()
            qPrintable(m_window->statusBar()->currentMessage()));
   QVERIFY(standard->isEnabled());
   QCOMPARE(standard->toolTip(), QStringLiteral("The figure gets the default Second Life body shape again."));
+  // WP-26 part 2: the measuring commands measure that body, and it is kept for the next start
+  QJsonObject answer = run(QJsonObject{{"command", "avatar_profile"}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["body_from"].toString(), QStringLiteral("window"));
+  QCOMPARE(answer["source"].toString(), QStringLiteral("shape XML: synthetic_stand.xml (View > Body)"));
+  QCOMPARE(run(QJsonObject{{"command", "measure_clearance"}})["body_from"].toString(), QStringLiteral("window"));
+  QVERIFY(QFile::exists(BodyShape::rememberedPath()));
+  // a new start: the kept shape comes back on the figure and in the measuring
+  m_window.reset();
+  m_window = std::make_unique<PinglyMotionWindow>();
+  m_window->resize(1280, 900);
+  QVERIFY(view());
+  QVERIFY(view()->hasBodyShape());
+  QCOMPARE(run(QJsonObject{{"command", "avatar_profile"}})["body_from"].toString(), QStringLiteral("window"));
+  m_window->restoreBodyShape();
+  QVERIFY2(m_window->statusBar()->currentMessage().startsWith(QStringLiteral("The figure has the body shape from synthetic_stand.xml from last time: ")),
+           qPrintable(m_window->statusBar()->currentMessage()));
+  standard = m_window->findChild<QAction*>(QStringLiteral("viewBodyShapeDefaultAction"));
+  QVERIFY(standard);
+  emit m_window->findChild<QMenu*>(QStringLiteral("viewBodyMenu"))->aboutToShow();
+  QVERIFY(standard->isEnabled());
 
   // a file that is not a shape changes nothing and says why
   m_window->openBodyShapeFile(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/tests/data/shapes/make_shapes.py"));
@@ -366,6 +395,9 @@ void TestMainWindow::bodyShapeFromAFile()
   QVERIFY(!view()->hasBodyShape());
   QCOMPARE(m_window->statusBar()->currentMessage(), QStringLiteral("The figure has the default body shape again."));
   QVERIFY(!standard->isEnabled());
+  // the measuring is back on the default shape, and nothing is kept for the next start
+  QCOMPARE(run(QJsonObject{{"command", "avatar_profile"}})["body_from"].toString(), QStringLiteral("default"));
+  QVERIFY(!QFile::exists(BodyShape::rememberedPath()));
   // the animation itself never changed
   QVERIFY(!m_window->windowTitle().startsWith(QLatin1Char('*')));
 }
@@ -386,6 +418,42 @@ int main(int argc, char** argv)
   QApplication app(appArgc, argv);
   TestMainWindow test;
   return QTest::qExec(&test, argc, argv);
+}
+
+// WP-29: View > Lighting... opens a dialog whose content follows when it is dragged at each edge and
+// corner, at 100 and 200 percent text, with Reset and Close always in view
+void TestMainWindow::lightDialogFollowsEveryEdge()
+{
+  QAction* light = m_window->findChild<QAction*>(QStringLiteral("viewLightingAction"));
+  QVERIFY(light);
+  for (int percent : {100, 200})
+  {
+    TextSize::apply(percent);
+    light->trigger();
+    QDialog* dialog = m_window->findChild<QDialog*>(QStringLiteral("lightDialog"));
+    QVERIFY(dialog);
+    QTRY_VERIFY(dialog->isVisible());
+    const QStringList problems = UiRender::edgeDragProblems(dialog, QSize(2400, 1600), []()
+    {
+      for (int i = 0; i < 3; ++i)
+      {
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+        QCoreApplication::processEvents();
+      }
+    });
+    for (const QString& p : problems) qWarning("%d%%: %s", percent, qPrintable(p));
+    QVERIFY2(problems.isEmpty(), qPrintable(QStringLiteral("%1 problems at %2%, listed above").arg(problems.size()).arg(percent)));
+    dialog->resize(1, 1);
+    QCoreApplication::processEvents();
+    for (QAbstractButton* button : dialog->findChildren<QAbstractButton*>())
+      if (qobject_cast<QPushButton*>(button))
+      {
+        const QRect where(button->mapTo(dialog, QPoint(0, 0)), button->size());
+        QVERIFY2(button->isVisible() && dialog->rect().contains(where), qPrintable(button->text() + " is out of view"));
+      }
+    dialog->hide();
+  }
+  TextSize::apply(100);
 }
 
 #include "tst_mainwindow.moc"

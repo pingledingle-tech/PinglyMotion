@@ -5,9 +5,9 @@
 # added from the top CMakeLists.txt.
 FIND_PACKAGE (Qt6 REQUIRED COMPONENTS Test)
 
-ADD_EXECUTABLE (pinglymotion_librarypanel_tests tst_librarypanel.cpp)
+ADD_EXECUTABLE (pinglymotion_librarypanel_tests tst_librarypanel.cpp ${CMAKE_SOURCE_DIR}/tests/uirender/uirender.cpp)
 TARGET_COMPILE_DEFINITIONS (pinglymotion_librarypanel_tests PRIVATE PINGLYMOTION_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
-TARGET_INCLUDE_DIRECTORIES (pinglymotion_librarypanel_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
+TARGET_INCLUDE_DIRECTORIES (pinglymotion_librarypanel_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/tests/uirender ${CMAKE_CURRENT_BINARY_DIR})
 TARGET_LINK_LIBRARIES (pinglymotion_librarypanel_tests pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} Qt6::Test)
 ADD_TEST (NAME librarypanel WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/bin COMMAND pinglymotion_librarypanel_tests)
 SET_TESTS_PROPERTIES (librarypanel PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

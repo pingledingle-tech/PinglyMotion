@@ -26,6 +26,7 @@
 #include "labbeginner.h"
 #include "labguideview.h"
 #include "theme.h"
+#include "textroom.h"
 
 namespace
 {
@@ -112,7 +113,7 @@ LabHelpView::LabHelpView(const QString& examplesFolder, QWidget* parent) :
   m_text->setOpenLinks(false);
   m_text->setFrameShape(QFrame::StyledPanel);   // a frame, so the keyboard focus can show on it (charter P8, job B4)
   m_text->setMinimumWidth(Theme::Size::controlDefault * 12);
-  m_text->setMinimumHeight(Theme::Size::controlDefault * 10);
+  TextRoom::minimumHeight(m_text,Theme::Size::controlDefault * 10);
   right->addWidget(m_text, 1);
   row->addLayout(right, 1);
   layout->addLayout(row, 1);
@@ -120,14 +121,14 @@ LabHelpView::LabHelpView(const QString& examplesFolder, QWidget* parent) :
   QHBoxLayout* buttons = new QHBoxLayout;
   m_guideButton = new QPushButton(tr("Guide page"), this);
   m_guideButton->setObjectName(QStringLiteral("scriptLabHelpGuide"));
-  m_guideButton->setMinimumHeight(Theme::Size::controlDefault);
+  TextRoom::minimumHeight(m_guideButton,Theme::Size::controlDefault);
   m_guideButton->setToolTip(tr("A page with steps, samples and the example folder, in plain words."));
   connect(m_guideButton, &QPushButton::clicked, this, [this]() { showGuide(); });
   buttons->addWidget(m_guideButton);
   buttons->addStretch(1);
   m_close = new QPushButton(tr("Close"), this);
   m_close->setObjectName(QStringLiteral("scriptLabHelpClose"));
-  m_close->setMinimumHeight(Theme::Size::controlDefault);
+  TextRoom::minimumHeight(m_close,Theme::Size::controlDefault);
   connect(m_close, &QPushButton::clicked, this, &QDialog::close);
   buttons->addWidget(m_close);
   DialogFit::finish(this, buttons, QSize(720, 520));

@@ -844,7 +844,7 @@ Aurora is a Second Life viewer. PinglyMotion can show your pose on your own avat
 
 **One arm while the rest plays.** Play a dance or an AO pose on your avatar in Aurora. Pick a joint in PinglyMotion. At the bottom of the Selected joint panel, under **On your avatar in Aurora**, turn **Show this joint in Aurora** off. Then the animation in Aurora moves that joint. **Only this limb** keeps only the picked joint and the joints below it. **All joints in Aurora** sends every joint again.
 
-**Your own body shape.** Choose **View > Body > Take the body shape from Aurora**. The figure gets the height and limb lengths of your avatar. Without the Aurora fork, save your shape in a viewer with **Develop > Avatar > Character Tests > Appearance to XML**, then choose **View > Body > Open a shape file...**. Only what you see changes, not the animation.
+**Your own body shape.** Choose **View > Body > Take the body shape from Aurora**. The figure gets the height and limb lengths of your avatar. Without the Aurora fork, save your shape in a viewer with **Develop > Avatar > Character Tests > Appearance to XML**, then choose **View > Body > Open a shape file...**. Only what you see changes, not the animation. The shape comes back at the next start, and the AI assistant's body measuring uses it too (**Default body shape** stops both).
 
 The link is off at every start.
 

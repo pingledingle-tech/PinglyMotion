@@ -48,7 +48,9 @@ Taking a pose back and playing whole animations (WP-13) need its branch
    **Develop > Avatar > Character Tests > Appearance to XML** and use
    **View > Body > Open a shape file...** instead. **View > Body > Default
    body shape** goes back. Only what you see changes: the animation, Save
-   and Export stay the same, and the shape lasts until PinglyMotion closes.
+   and Export stay the same. The shape is kept on your computer and comes
+   back at the next start, and the body measuring commands of the control
+   API use it (WP-26 part 2) until **Default body shape**.
 
 The link is off every time PinglyMotion starts. If Aurora is closed or its
 preview is off, PinglyMotion keeps trying every 2 seconds. The Blender add-on and

@@ -13,6 +13,10 @@
 
 #include <QtTest>
 #include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSettings>
+#include <QTemporaryDir>
 
 #include "avatarprofile.h"
 #include "avatarskin.h"
@@ -53,6 +57,7 @@ class TestBodyShape : public QObject
   Q_OBJECT
 
   private slots:
+    void initTestCase();
     void defaultSkeletonLoads();
     void longerLegsMoveKneesAndAnklesOnly();
     void scaleIsPerAxisInBvhAxes();
@@ -64,7 +69,21 @@ class TestBodyShape : public QObject
     void skinUsesTheShapeInPlaceOfTheMaleSkeleton();
     void skinFeetStayOnTheFloor();
     void shapeStaysWhenTheBodyChanges();
+    void readShapeCarriesTheProfileForMeasuring();
+    void rememberedShapeComesBack();
+    void damagedRememberedShapeIsNotUsed();
+
+  private:
+    // the settings folder of this test (body_shape.json is kept next to the settings file)
+    QTemporaryDir m_settings;
 };
+
+void TestBodyShape::initTestCase()
+{
+  QVERIFY(m_settings.isValid());
+  QStandardPaths::setTestModeEnabled(true);
+  QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, m_settings.path());
+}
 
 void TestBodyShape::defaultSkeletonLoads()
 {
@@ -250,6 +269,111 @@ void TestBodyShape::shapeStaysWhenTheBodyChanges()
   QVERIFY(skin.load(Constants::pinglyMotionDataPath(), AvatarSkin::MaxBody).ok());
   QVERIFY(skin.hasBodyShape());
   QCOMPARE(skin.jointScale(QStringLiteral("head")), QVector3D(1.2f, 1.2f, 1.2f));
+}
+
+// WP-26 part 2: the shape read for the view also carries the whole profile, so the measuring
+// commands measure the same body; its source says where it came from
+void TestBodyShape::readShapeCarriesTheProfileForMeasuring()
+{
+  BodyShape::Shape shape;
+  QVERIFY(BodyShape::read(readShape("synthetic_stand.xml"), BodyShape::Source::File, QStringLiteral("/some/folder/synthetic_stand.xml"), shape).isEmpty());
+  QVERIFY(shape.profile);
+  QVERIFY(shape.profile->fromShape);
+  QCOMPARE(shape.profile->source, QStringLiteral("synthetic_stand.xml (View > Body)"));
+  QVERIFY(!shape.profile->rigBoxes.isEmpty());
+  BodyShape::Shape aurora;
+  QVERIFY(BodyShape::read(readShape("synthetic_stand.xml"), BodyShape::Source::Aurora, QString(), aurora).isEmpty());
+  QCOMPARE(aurora.profile->source, QStringLiteral("your avatar in Aurora (View > Body)"));
+  // a shape equal to the default still has a profile (its rig boxes give the yellow limit)
+  BodyShape::Shape same;
+  QVERIFY(BodyShape::read(bones(QStringLiteral("<bone name=\"mKneeLeft\" position=\"%1 %2 %3\" scale=\"1 1 1\"/>")
+                                  .arg(defaultPos("mKneeLeft").x()).arg(defaultPos("mKneeLeft").y()).arg(defaultPos("mKneeLeft").z())),
+                          BodyShape::Source::File, QStringLiteral("same.xml"), same).isEmpty());
+  QVERIFY(same.isEmpty());
+  QVERIFY(same.profile);
+}
+
+void TestBodyShape::rememberedShapeComesBack()
+{
+  BodyShape::forget();
+  BodyShape::Shape shape;
+  QVERIFY(!BodyShape::recall(shape));
+  QString error;
+  QVERIFY(!BodyShape::recall(shape, &error));
+  QVERIFY(error.isEmpty());
+  // the file is in the test's own settings folder, never in the user's
+  QVERIFY2(BodyShape::rememberedPath().startsWith(m_settings.path()), qPrintable(BodyShape::rememberedPath()));
+
+  const QByteArray xml = readShape("synthetic_stand.xml");
+  QVERIFY(!xml.isEmpty());
+  QCOMPARE(BodyShape::remember(xml, BodyShape::Source::File, QStringLiteral("/home/someone/shapes/synthetic_stand.xml"), 0), QString());
+  // only the file's name is kept, never its folder
+  QFile kept(BodyShape::rememberedPath());
+  QVERIFY(kept.open(QIODevice::ReadOnly));
+  const QJsonObject json = QJsonDocument::fromJson(kept.readAll()).object();
+  kept.close();
+  QCOMPARE(json.value("file").toString(), QStringLiteral("synthetic_stand.xml"));
+  QCOMPARE(json.value("source").toString(), QStringLiteral("file"));
+  QCOMPARE(json.value("version").toInt(), 1);
+  QVERIFY(!json.contains("someone"));
+
+  QVERIFY(BodyShape::recall(shape, &error));
+  QVERIFY(error.isEmpty());
+  QCOMPARE(shape.source, BodyShape::Source::File);
+  QCOMPARE(shape.fileName, QStringLiteral("synthetic_stand.xml"));
+  QVERIFY(!shape.isEmpty());
+  QVERIFY(shape.profile && shape.profile->fromShape);
+  BodyShape::Shape direct;
+  QVERIFY(BodyShape::read(xml, BodyShape::Source::File, QStringLiteral("synthetic_stand.xml"), direct).isEmpty());
+  QCOMPARE(shape.heightCm, direct.heightCm);
+  QCOMPARE(shape.joints.size(), direct.joints.size());
+  QVERIFY(BodyShape::recalledMessage(shape).startsWith(QStringLiteral("The figure has the body shape from synthetic_stand.xml from last time: ")));
+
+  // from Aurora: the left-out count comes back too, and a new shape replaces the old one
+  QCOMPARE(BodyShape::remember(xml, BodyShape::Source::Aurora, QString(), 2), QString());
+  QVERIFY(BodyShape::recall(shape));
+  QCOMPARE(shape.source, BodyShape::Source::Aurora);
+  QCOMPARE(shape.leftOut, 2);
+  QVERIFY(BodyShape::recalledMessage(shape).startsWith(QStringLiteral("The figure has the body shape of your avatar in Aurora from last time: ")));
+
+  BodyShape::forget();
+  QVERIFY(!QFile::exists(BodyShape::rememberedPath()));
+  QVERIFY(!BodyShape::recall(shape));
+}
+
+void TestBodyShape::damagedRememberedShapeIsNotUsed()
+{
+  auto write = [](const QByteArray& data) {
+    QFile file(BodyShape::rememberedPath());
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    file.write(data);
+  };
+  const QList<QByteArray> bad = {
+    "not json",
+    "[1,2]",
+    R"({"version":2,"source":"file","xml":"<linden_genepool/>"})",
+    R"({"version":1,"source":"elsewhere","xml":"<linden_genepool/>"})",
+    R"({"version":1,"source":"file","xml":""})",
+    R"({"version":1,"source":"aurora","xml":"<html>no</html>"})",
+  };
+  for (const QByteArray& data : bad)
+  {
+    write(data);
+    BodyShape::Shape shape;
+    QString error;
+    QVERIFY2(!BodyShape::recall(shape, &error), data.constData());
+    QVERIFY2(error.startsWith(QStringLiteral("The body shape kept from last time could not be used: ")), qPrintable(error));
+    QVERIFY(shape.isEmpty() && !shape.profile);
+    // left alone, so a newer version may still read it
+    QVERIFY(QFile::exists(BodyShape::rememberedPath()));
+  }
+  // a file name with folders in it gives only the name
+  write(QJsonDocument(QJsonObject{{"version", 1}, {"source", "file"}, {"file", "../../x/y.xml"},
+                                  {"xml", QString::fromUtf8(readShape("synthetic_stand.xml"))}}).toJson());
+  BodyShape::Shape shape;
+  QVERIFY(BodyShape::recall(shape));
+  QCOMPARE(shape.fileName, QStringLiteral("y.xml"));
+  BodyShape::forget();
 }
 
 QTEST_GUILESS_MAIN(TestBodyShape)

@@ -846,7 +846,7 @@ Aurora ist ein Second-Life-Viewer. PinglyMotion kann deine Pose auf deinem eigen
 
 **Ein Arm, während der Rest spielt.** Spiele einen Tanz oder eine AO-Pose auf deinem Avatar in Aurora. Wähle ein Gelenk in PinglyMotion. Unten im Panel Selected joint, unter **On your avatar in Aurora**, schaltest du **Show this joint in Aurora** aus. Dann bewegt die Animation in Aurora dieses Gelenk. **Only this limb** behält nur das gewählte Gelenk und die Gelenke darunter. **All joints in Aurora** sendet wieder alle Gelenke.
 
-**Deine eigene Körperform.** Wähle **View > Body > Take the body shape from Aurora**. Die Figur bekommt die Größe und die Arm- und Beinlängen deines Avatars. Ohne den Aurora-Fork speicherst du deine Form in einem Viewer mit **Develop > Avatar > Character Tests > Appearance to XML** und wählst dann **View > Body > Open a shape file...**. Nur was du siehst, ändert sich, nicht die Animation.
+**Deine eigene Körperform.** Wähle **View > Body > Take the body shape from Aurora**. Die Figur bekommt die Größe und die Arm- und Beinlängen deines Avatars. Ohne den Aurora-Fork speicherst du deine Form in einem Viewer mit **Develop > Avatar > Character Tests > Appearance to XML** und wählst dann **View > Body > Open a shape file...**. Nur was du siehst, ändert sich, nicht die Animation. Die Form kommt beim nächsten Start wieder, und die Körpermessung des KI-Assistenten nutzt sie auch (**Default body shape** beendet beides).
 
 Die Verbindung ist bei jedem Start aus.
 

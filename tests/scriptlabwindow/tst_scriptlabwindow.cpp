@@ -75,6 +75,7 @@ class TestScriptLabWindow : public QObject
     void noFixedSizes();
     void treeFollowsPoppedLiveWidth();
     void noClipping();
+    void everyWindowFollowsEveryEdge();
 
   private:
     QTemporaryDir m_settingsDir;
@@ -721,6 +722,47 @@ void TestScriptLabWindow::noClipping()
                                  window->putBackButton()->height() / 2), Theme::color(Theme::Token::SurfaceRaised, v.dark), "Put back fill", 2);
     QVERIFY2(fill.isEmpty(), qPrintable(v.name() + ": " + fill));
   }
+}
+
+// WP-29 (the owner, 5 Dec: drag every window at every edge and see that the inside follows): Script
+// Lab on each of its tabs and a tab popped out into a window of its own, at 100 and 200 percent
+// text, dragged at each edge and corner from the smallest size to a large one
+void TestScriptLabWindow::everyWindowFollowsEveryEdge()
+{
+  const auto settle = []()
+  {
+    for (int i = 0; i < 3; ++i)
+    {
+      QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+      QCoreApplication::processEvents();
+    }
+  };
+  QStringList problems;
+  for (const UiRender::Variant& v : UiRender::variants())
+  {
+    if (v.percent == 150 || !v.dark) continue;
+    UiRender::Scope scope(v);
+    UserSettings::setScriptLabWindows(QString());
+    ScriptLabPanel panel;
+    panel.resize(panel.sizeHint());
+    panel.show();
+    settle();
+    for (int p = 0; p < ScriptLabPanel::PageCount; ++p)
+    {
+      panel.tabs()->setCurrentIndex(p);
+      settle();
+      for (const QString& why : UiRender::edgeDragProblems(&panel, QSize(2400, 1600), settle))
+        problems << QStringLiteral("%1 %2: %3").arg(v.name(), ScriptLabPanel::pageKey(ScriptLabPanel::Page(p)), why);
+    }
+    QVERIFY(panel.popOut(ScriptLabPanel::MapPage));
+    LabPopWindow* window = panel.popWindow(ScriptLabPanel::MapPage);
+    window->show();
+    settle();
+    for (const QString& why : UiRender::edgeDragProblems(window, QSize(2400, 1600), settle))
+      problems << QStringLiteral("%1 popped window: %2").arg(v.name(), why);
+  }
+  for (const QString& p : problems) qWarning("%s", qPrintable(p));
+  QVERIFY2(problems.isEmpty(), qPrintable(QStringLiteral("%1 problems, listed above").arg(problems.size())));
 }
 
 QTEST_MAIN(TestScriptLabWindow)

@@ -846,7 +846,7 @@ Aurora to viewer Second Life. PinglyMotion może pokazywać twoją pozę na twoi
 
 **Jedna ręka, gdy reszta gra.** Odtwórz taniec albo pozę AO na swoim awatarze w Aurorze. Wybierz staw w PinglyMotion. Na dole panelu Selected joint, pod **On your avatar in Aurora**, wyłącz **Show this joint in Aurora**. Wtedy animacja w Aurorze porusza tym stawem. **Only this limb** zostawia tylko wybrany staw i stawy pod nim. **All joints in Aurora** znowu wysyła wszystkie stawy.
 
-**Twój własny kształt ciała.** Wybierz **View > Body > Take the body shape from Aurora**. Postać dostaje wzrost i długość rąk i nóg twojego awatara. Bez forka Aurory zapisz swój kształt w viewerze przez **Develop > Avatar > Character Tests > Appearance to XML**, a potem wybierz **View > Body > Open a shape file...**. Zmienia się tylko to, co widzisz, nie animacja.
+**Twój własny kształt ciała.** Wybierz **View > Body > Take the body shape from Aurora**. Postać dostaje wzrost i długość rąk i nóg twojego awatara. Bez forka Aurory zapisz swój kształt w viewerze przez **Develop > Avatar > Character Tests > Appearance to XML**, a potem wybierz **View > Body > Open a shape file...**. Zmienia się tylko to, co widzisz, nie animacja. Kształt wraca przy następnym uruchomieniu, a mierzenie ciała przez asystenta AI też go używa (**Default body shape** wyłącza jedno i drugie).
 
 Połączenie jest wyłączone przy każdym uruchomieniu.
 
