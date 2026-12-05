@@ -1,6 +1,6 @@
 Branch: claude/project-thread-fp2hqu
-Status: active
-Pull request: pending
+Status: done
+Pull request: #769
 Files:
 - .github/workflows/strip-ai-lines.yml
 - tools/strip_ai_lines.py
