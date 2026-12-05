@@ -465,7 +465,7 @@ void TimelineView::setNoAnimation(bool none)
 void TimelineView::setFirstKeyBlocked(const QString& why)
 {
   firstKeyButton_->setEnabled(why.isEmpty());
-  firstKeyButton_->setToolTip(why);
+  firstKeyButton_->setToolTip(why.isEmpty() ? TimelineSpec::text(TimelineSpec::setKeyTip) : why);
   firstKeyButton_->setStatusTip(why);
 }
 

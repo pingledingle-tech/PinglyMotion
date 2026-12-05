@@ -108,20 +108,26 @@ public:
   {
     // the buttons and the slider that have only a picture or only a position get a name and a tip
     // (charter P3 and P8, job B4), so a screen reader and the mouse hover both say what they do
-    const auto name=[](QWidget* widget,const char* source)
+    // WP-33: a short name gets a tip that says more than the name
+    const auto name=[](QWidget* widget,const char* source,const char* tip=nullptr)
     {
       const QString words=text(source);
       widget->setAccessibleName(words);
-      if(widget->toolTip().isEmpty()) widget->setToolTip(words);
+      if(widget->toolTip().isEmpty()) widget->setToolTip(tip ? text(tip) : words);
     };
-    name(ui->newBoxPropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","New box prop"));
-    name(ui->newSpherePropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","New sphere prop"));
-    name(ui->newConePropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","New cone prop"));
-    name(ui->newTorusPropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","New torus prop"));
+    name(ui->newBoxPropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","New box prop"),
+         QT_TRANSLATE_NOOP("PinglyMotionWindow","Add a box to the scene, for the figure to sit on or hold."));
+    name(ui->newSpherePropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","New sphere prop"),
+         QT_TRANSLATE_NOOP("PinglyMotionWindow","Add a ball to the scene, for the figure to hold or throw."));
+    name(ui->newConePropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","New cone prop"),
+         QT_TRANSLATE_NOOP("PinglyMotionWindow","Add a cone to the scene, as a stand-in for a thing."));
+    name(ui->newTorusPropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","New torus prop"),
+         QT_TRANSLATE_NOOP("PinglyMotionWindow","Add a ring to the scene, like a hoop or a bracelet."));
     // WP-10 A1: a prop with the shape of a mesh file (the text "Mesh file" is in the designer file)
     name(ui->newMeshPropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","New prop from a mesh file (.glb, .gltf or .obj, for example from Blender)"));
     name(ui->deletePropButton,QT_TRANSLATE_NOOP("PinglyMotionWindow","Delete the selected prop"));
-    name(ui->currentFrameSlider,QT_TRANSLATE_NOOP("PinglyMotionWindow","Current frame"));
+    name(ui->currentFrameSlider,QT_TRANSLATE_NOOP("PinglyMotionWindow","Current frame"),
+         QT_TRANSLATE_NOOP("PinglyMotionWindow","Drag to pick a moment in the animation. The figure shows the pose there."));
     // --- timeline panel: tracks, frame slider, play and key frame buttons,
     // loop in / out, frame count and FPS
     QWidget* timelinePanel=new QWidget;
@@ -158,6 +164,8 @@ public:
     keyBarLayout->addWidget(setKey);
     pasteMirrored=new QPushButton(TimelineSpec::text(ClipSpec::pasteMirroredButton),keyBar);
     pasteMirrored->setObjectName(QStringLiteral("pasteMirroredButton"));
+    // WP-33: the tip while it works (the window shows the reason while it is greyed)
+    pasteMirrored->setProperty("plainTip",TimelineSpec::text(ClipSpec::pasteMirroredTip));
     // Expert mode shows it and Beginner mode hides it; the space stays, so Set key and the frame
     // slider never move when the mode changes (charter P12)
     {
