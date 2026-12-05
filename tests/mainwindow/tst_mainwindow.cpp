@@ -90,8 +90,6 @@ class TestMainWindow : public QObject
 
     void lightDialogFollowsEveryEdge();
 
-    void lightDialogFollowsEveryEdge();
-
   private:
     QJsonObject run(const QJsonObject& request);
     AnimationView* view() const;

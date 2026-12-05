@@ -122,7 +122,9 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 ## WP-29 task 6 (the timeline follows the window, optional)
 
 - [ ] **First look:** Open the program in the browser (Try in your browser) or on Windows with View > Reset layout. Is the figure with its tool buttons on the left clearly visible, and do Start and the speed tiles fit without hunting? Make the window narrower and wider: do the button rows break into two lines only when they must?
+
 ## WP-26 (body shape from Aurora, optional, needs our own Aurora build for the first step)
+
 - [ ] **Your body on the figure:** Build the fork's test build of branch `build/livemesh-shape-read` (zip under the run's Artifacts), turn on LiveMesh preview in Aurora and the live link in PinglyMotion, then choose **View > Body > Take the body shape from Aurora**. Does the figure look about as tall as your avatar, with arms and legs of the same length, and do the feet still stand on the floor?
 - [ ] **A hand on the hip:** With your body shape on the figure, put a hand on the hip in PinglyMotion and look at your avatar in Aurora. Does the hand touch the hip in both, or is one of them off?
 - [ ] **It comes back:** With your body shape on the figure, close PinglyMotion and open it again. Does the figure still have your body (the status line says "from last time"), and does **View > Body > Default body shape** take it away for good?
