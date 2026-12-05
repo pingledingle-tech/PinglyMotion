@@ -3,12 +3,6 @@
  "desc": "Et gratis program for å lage animasjoner til Second Life og teste skriptene dine trygt på din egen datamaskin. Gratis og åpen kildekode, for Windows og Linux. Tidlig testversjon.",
  "skip": "Gå til innholdet",
  "nav_site": "Nettsted",
- "m_how": "Slik virker det",
- "m_scripts": "Script Lab",
- "m_download": "Last ned",
- "m_manual": "Veiledning",
- "m_roadmap": "Veien videre",
- "m_mockup": "Prøv i nettleseren",
  "theme": "Tema",
  "light": "Lys",
  "dark": "Mørk",
@@ -202,5 +196,13 @@
  "t6_link": "Les om skriptsjekkeren",
  "story_we": "Når denne siden sier «vi», betyr det Pingle, sammen med maid og butler Claude.",
  "btn_try": "Prøv i nettleseren",
- "proof": "531 gratis bevegelser · Test av skript · Windows og Linux · Gratis og åpen kildekode"
+ "proof": "531 gratis bevegelser · Test av skript · Windows og Linux · Gratis og åpen kildekode",
+ "menu_home": "Hjem",
+ "menu_try": "Prøv i nettleseren",
+ "menu_library": "Bibliotek",
+ "menu_scriptlab": "Script Lab",
+ "menu_checker": "Skriptsjekker",
+ "menu_share": "Del som lenke",
+ "menu_download": "Last ned",
+ "menu_manual": "Veiledning"
 }

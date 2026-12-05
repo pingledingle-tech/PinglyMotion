@@ -68,11 +68,12 @@ The second line gives the commit, the build time in UTC and where it was built (
 | `pinglyscript run --test <test.json> ...` | The same with several objects, given in the test file. |
 | `pinglyscript rlv <file> ... [--mode rlva\|rlv] [--strict] [--json]` | Checks RLV lines: a text file with one `@` line per line (`#` and `//` lines are skipped), or the `llOwnerSay("@...")` text of a `.lsl` script. |
 | `pinglyscript scenario <file.rlvtest\|folder> ... [--objects <folder>] [--mode rlva\|rlv] [--json]` | Runs `.rlvtest` scenarios, as `pinglymotion_rlvtest` does ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Tests with pass or fail"). |
+| `pinglyscript crawl <file.lsl> [--test <test.json>] [--entry touch\|touch:<object>\|<input JSON>] [--textbox "<part>=<answer>"] [--max-runs N] [--mode rlva\|rlv] [--json]` | Presses every button of every menu (`llDialog`) the script shows, each press in a fresh run of the whole world, and lists each dialog and what is wrong with the menus (see "Press every menu button: crawl"). |
 | `pinglyscript capabilities [--json]` | What this build can do: version (with commit and build time), commands, codes, lint ids, expect keys, the levels, and how many LSL functions run in the sandbox. |
 | `pinglyscript version [--json]` (also `--version`, `-V`) | Which build this is: the full version, the commit, the build time and where it was built (see "Which version is this?"). |
 | `pinglyscript help` | The short help, which also says that the sandbox is a simulation. |
 
-The file name `-` reads standard input (`check`, `run`, `rlv`). `--mode` picks the RLV dialect: `rlva` (RLVa as in Firestorm, the default) or `rlv` (the RLV specification and Kokua). `--strict` makes warnings fail too. `--language slua` (or `lsl`) says which language every file is; without it a `.luau` or `.slua` file is SLua and anything else is LSL.
+The file name `-` reads standard input (`check`, `run`, `rlv`, `crawl`). `--mode` picks the RLV dialect: `rlva` (RLVa as in Firestorm, the default) or `rlv` (the RLV specification and Kokua). `--strict` makes warnings fail too. `--language slua` (or `lsl`) says which language every file is; without it a `.luau` or `.slua` file is SLua and anything else is LSL.
 
 ## SLua
 
@@ -115,6 +116,11 @@ Codes:
 | `memory-near-limit` | A script's peak memory (estimated code plus the most its values used at any time) reached 80 percent of its limit (64 KB, or what `llSetMemoryLimit` set). Warning, because the code size is a rough estimate (about 30 percent off): test the script in Second Life too. |
 | `expect-failed` | An expectation of the test file or scenario was not met. Error. |
 | `input-rejected` | A test input never reached a script: a dialog answer when no dialog is open, a text box answer to an object that showed none, a payment the avatar cannot afford, and so on (the `input` log entry has `error`). Error, so a test that presses a button fails when the press is lost (issue 648). A test that wants the rejection says so with `{"log": {"type": "input", "error": "..."}}` (any part of the message); then neither this finding nor `no_errors` counts it. |
+| `no-dialog` | `crawl`: the entry inputs opened no dialog, so there was no menu to press. Error. |
+| `dialog-no-close`, `dialog-no-back` | `crawl`: a dialog has no button that closes it (such as Close or Cancel), or a dialog below the first one has no button back (such as Back). Warning. |
+| `button-silent` | `crawl`: nothing is said or shown after the button is pressed (buttons that close the menu are left out). Warning. |
+| `blank-slot` | `crawl`: a blank button (spaces, dashes or dots) closes the menu or shows another dialog instead of showing the same dialog again. Warning. |
+| `crawl-incomplete` | `crawl`: a limit stopped the crawl before every button was pressed (`max_runs`, `max_depth`, 20 seconds, 100000 simulated seconds for all runs, or 25 runs that a script limit stopped). Warning. |
 | `test-file`, `scenario-file` | The test file or scenario itself is wrong (bad JSON, unknown key). Error. |
 | `scenario-empty`, `scenario-not-run`, `step-skipped` | A scenario without `expect` lines, a scenario whose object did not run, a step that could not be done. |
 | `file`, `run` | A file that cannot be read, or a run the sandbox refused (the message says why). Error. |
@@ -204,6 +210,22 @@ Three gaps from the Pingle-Works tests after WP-14 (WP-15, `tests/pinglyscript/w
 - **L$ balances** (`wp15_balance.json`): `balance` at the top of a test file is the owner's L$, and `balance` on an avatar of `avatars` is that avatar's. With balances, `llGiveMoney` and `llTransferLindenDollars` (with `PERMISSION_DEBIT`) take the L$ from the object's owner and give them to the avatar paid; with too little nothing moves (`give_money` result `LINDENDOLLAR_INSUFFICIENTFUNDS`, and for `llTransferLindenDollars` a `transaction_result` with that tag). A `money` input takes the L$ from the avatar who pays and gives them to the object's owner; an avatar with too little cannot pay (the input entry has `error`, no `money` event). Someone without a given balance is not counted (can always pay, as before). The text answer ends with `BALANCE <name> L$<n> (simulated)` lines, and the `--json` answer has `balances`. No real L$ ever moves.
 
 Three reports from the Pingle-Works tests (issues 647, 648 and 650, `tests/pinglyscript/issue64*.json` and `issue650_rlv.json`): an empty text box answer, a lost button press that fails the run (`input-rejected`), and `rlv` in a test file. The same rule for lost presses holds in Script Lab: `no_errors` of `lsl_run` and `lab_watch` fails on them too.
+
+## Press every menu button: crawl
+
+`pinglyscript crawl` tests every menu of a script world in one call (WP-29, Pingle-Works issue 651). It runs the world, gives the entry input (default a touch of the first object), reads the newest dialog, and then presses each of its buttons, every press in a fresh run of the whole world from the start. Each new dialog it reaches is pressed the same way, until no new dialog appears. It is the same code as the control command `lsl_crawl` in Script Lab ([CONTROL.md](CONTROL.md)), so both give the same answers.
+
+```
+pinglyscript crawl hud.lsl --textbox "name=Pingle"
+pinglyscript crawl --test hud_system.json --entry touch:hud
+```
+
+- **The world:** a `.lsl` file, or a test file with `objects` (and any other `run` field: `inputs` for a set-up before the entry, `avatars`, ...). A `run` test file can be crawled as it is: `expect`, `log_types` and `rlv` are left out. `seconds` and `log_limit` are set by the crawl.
+- **In the test file** (the same fields as `lsl_crawl`): `entry` (1 to 20 inputs that open the first menu, such as `[{"type": "touch", "object": "hud"}]` or a chat command), `textbox` (`[{"prompt": "name", "text": "Pingle"}]`: a text box whose message contains `prompt` gets `text`; otherwise an empty answer), `same` (`[{"text": "[x]", "as": "[ ]"}]`: texts that count as the same when two dialogs are compared; numbers are always left out, so `hover -1.9 cm` and `-2.0 cm` are one dialog), `close` and `back` (the button words that close a menu or go back; defaults Close, Cancel, Exit, Quit, Done, OK, X, Lukk, Avbryt and Back, Main, Menu, Return, Up, Tilbake, Meny, `<`, `◀`, `←`), `max_runs` (1 to 5000, default 500), `max_depth` (1 to 30, default 10) and `step` (simulated seconds between presses, default 2, because `llDialog` makes a script sleep 1 second).
+- **On the command line:** `--entry` (`touch`, `touch:<object>` or an input as JSON) and `--textbox "<part>=<answer>"` (repeatable) add to or replace what the test file says; `--max-runs N`.
+- **The answer:** one `DIALOG <where>: <object>: "<message>" [<buttons>]` line per dialog found, where `<where>` is the presses that reach it, such as `(open) > Settings > Name`; then the findings (`no-dialog`, `dialog-no-close`, `dialog-no-back`, `button-silent`, `blank-slot`, `input-rejected`, `runtime-<kind>`, `crawl-incomplete`), each ending with `At: <where>`; then `RESULT crawl: PASS|FAIL (<dialogs>, <runs>, <errors>, <warnings>[, incomplete]) [simulated]`. Warnings do not fail a crawl; errors do. `--json` gives `dialogs` and `findings` with `path` (the presses as `{"button": ..., "object": ...}` or `{"text": ...}` for a text box), `runs` and `complete`.
+
+Tests: `tests/pinglyscript/crawl_menu.*` (one HUD) and `crawl_two.json` with `crawl_hud.lsl` and `crawl_board.lsl` (a HUD button opens another object's menu). Like every run, a crawl is a simulation: test the menus in Second Life too.
 
 ## In the download
 

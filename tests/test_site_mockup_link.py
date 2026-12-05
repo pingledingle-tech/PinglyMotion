@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The website links to the clickable mockup, in every language: the front page explains it first in a section
-of its own ("Try it in your browser", website part 2b), and the download and privacy pages have it in their menu.
+of its own ("Try it in your browser", website part 2b). Since front page job 4 (5 Dec 2026) the one menu of every page
+leads to the real program in the browser (app/), and the mockup is reached from that section.
 Run: python3 tests/test_site_mockup_link.py"""
 
 import os
@@ -36,16 +37,15 @@ class MockupLink(unittest.TestCase):
             labels.append(m.group(1))
             # the explanation comes before the button
             self.assertLess(sec.group(0).index('class="note"'), m.start(), lang)
-            self.assertIn('<li><a href="#try">', page, lang)
+            self.assertIn('<li><a href="app/?lang=%s">' % lang, page, lang)
         self.assertEqual(len(set(labels)), len(LANGS))
 
-    def test_nav_item_on_every_site_page(self):
+    def test_menu_leads_to_the_real_program(self):
         for page in ("download.html", "privacy.html"):
             html = read(page)
             for lang in LANGS:
                 nav = re.search(r'<article id="%s".*?<nav class="site".*?</nav>' % lang, html, re.S).group(0)
-                self.assertIn('<a href="mockup/">', nav, (page, lang))
-
+                self.assertIn('<a href="app/?lang=%s">' % lang, nav, (page, lang))
 
 if __name__ == "__main__":
     unittest.main()

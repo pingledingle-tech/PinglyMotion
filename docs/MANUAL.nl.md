@@ -530,7 +530,7 @@ Elke instelling staat ook in het menu **View**.
 - **Look from:** Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
 - **Show:** Floor grid, Rotation rings, Joint dots, Tool names in the view toolbar, **Click and bend on the figure** (B), Joint groups, Body, Lighting..., Fog, Floor transparency.
 - **Joint groups** toont of verbergt groepen extra gewrichten: Wings, Tail, Hind limbs, Face en Fingers and toes. Verbergen verandert alleen wat je ziet. **Hide in lists** laat verborgen gewrichten weg uit de tijdlijn en de gewrichtenlijst. Staat het uit, dan worden ze gedimd getoond.
-- **Body** kiest het lichaamsraster: **Ruth2** of **Max**. Het verandert alleen hoe de figuur eruitziet.
+- **Body** kiest het lichaamsraster: **Ruth2** of **Max**. Het verandert alleen hoe de figuur eruitziet. Onder een streep geven **Take the body shape from Aurora** en **Open a shape file...** de figuur de lengte en de arm- en beenlengtes van je eigen avatar. **Default body shape** gaat terug.
 - **Lighting...** opent een klein venster met de schuifregelaars **Brightness** (Dark tot Bright), **Shine** (Matt tot Shiny) en **Warmth** (Cool tot Warm), een vinkje **Shadow on the floor** en de knoppen **Reset** en **Close**.
 - **Fog** laat het verre eind van de vloer vervagen. Het staat bij de start uit.
 - **Floor transparency:** 0, 25, 33, 50 of 75 procent.
@@ -845,6 +845,8 @@ Aurora is een Second Life-viewer. PinglyMotion kan je pose op je eigen avatar in
 4. Draai een gewricht. Je avatar neemt de pose aan.
 
 **Eén arm terwijl de rest speelt.** Speel een dans of een AO-pose op je avatar in Aurora. Kies een gewricht in PinglyMotion. Onderaan het paneel Selected joint, onder **On your avatar in Aurora**, zet je **Show this joint in Aurora** uit. Dan beweegt de animatie in Aurora dat gewricht. **Only this limb** houdt alleen het gekozen gewricht en de gewrichten eronder. **All joints in Aurora** stuurt weer alle gewrichten.
+
+**Je eigen lichaamsvorm.** Kies **View > Body > Take the body shape from Aurora**. De figuur krijgt de lengte en de arm- en beenlengtes van je avatar. Zonder de Aurora-fork sla je je vorm op in een viewer met **Develop > Avatar > Character Tests > Appearance to XML**, en kies je daarna **View > Body > Open a shape file...**. Alleen wat je ziet verandert, niet de animatie.
 
 De koppeling staat bij elke start uit.
 

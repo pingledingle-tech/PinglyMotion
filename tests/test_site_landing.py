@@ -134,7 +134,8 @@ class FrontPage(unittest.TestCase):
         # after the three steps and the manual, before Script Lab; the top menu leads to the explanation first
         self.assertLess(self.page.index('id="how"'), self.page.index('id="try"'))
         self.assertLess(self.page.index('id="try"'), self.page.index('id="scripts"'))
-        self.assertIn('<li><a href="#try">Try in browser</a></li>', self.page)
+        # the one menu (front page job 4) leads to the real program; this section explains the mockup
+        self.assertIn('<li><a href="app/?lang=en">Try in your browser</a></li>', self.page)
         self.assertEqual(self.page.count('href="mockup/"'), 1)
 
     def test_real_screenshots_with_text(self):

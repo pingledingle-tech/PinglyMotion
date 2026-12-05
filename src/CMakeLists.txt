@@ -56,6 +56,8 @@ ADD_LIBRARY (pinglymotion_script STATIC
              scriptlab/lsl/builtins_lists.cpp scriptlab/lsl/builtins_strings.cpp scriptlab/lsl/builtins_math.cpp scriptlab/lsl/builtins_prims.cpp
              # the expectations of a script test (pinglyscript test files, the expect option of lsl_run and lab_watch)
              scriptlab/lsl/expect.cpp
+             # the menu crawler (WP-29): lsl_crawl and pinglyscript crawl
+             scriptlab/lsl/crawl.cpp
              # Script Lab lane 1, job G: the LSL-to-SLua converter, level 1 "LSL style" (docs/SLUA_RULES.md)
              scriptlab/lsl/luair.cpp scriptlab/lsl/luaprinter.cpp scriptlab/lsl/sluadata.cpp
              scriptlab/lsl/slualevel1.cpp scriptlab/lsl/lsl2slua.cpp
@@ -125,6 +127,7 @@ SET (PINGLYMOTION_SHARED_SRC
               jointpositions.cpp
               animcompare.cpp
               avatarprofile.cpp
+              bodyshape.cpp
               bodymeasure.cpp
               controlapibody.cpp
               controlapihand.cpp

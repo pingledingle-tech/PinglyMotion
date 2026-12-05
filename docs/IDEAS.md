@@ -18,7 +18,7 @@ Explore importing or converting animation from Blender, Maya, Mesh2Motion and ot
 
 ## Preview on an avatar in Aurora
 
-The live link over Aurora's LiveMesh works (old #78, quaternion poses in old #95); see [AURORA_LINK.md](AURORA_LINK.md). It is local to the user and does not upload an animation, and it needs the Aurora fork for now. Since 3 Dec 2026 the link goes both ways: a pose made in Aurora's Poser can be taken back, and the whole animation plays in Aurora ([WP-13](packages/WP-13-aurora-two-way.md); our fork only). Further ideas: bringing avatar shape into PinglyMotion, and proposing the link to the Aurora developers. **Status: preview, pose back and synchronised playback done; the rest are parked ideas** (see the ideas from users' wishes below).
+The live link over Aurora's LiveMesh works (old #78, quaternion poses in old #95); see [AURORA_LINK.md](AURORA_LINK.md). It is local to the user and does not upload an animation, and it needs the Aurora fork for now. Since 3 Dec 2026 the link goes both ways: a pose made in Aurora's Poser can be taken back, and the whole animation plays in Aurora ([WP-13](packages/WP-13-aurora-two-way.md); our fork only). Since 5 Dec 2026 the figure can also take the body shape of your avatar from Aurora ([WP-26](packages/WP-26-aurora-body-shape.md)). Further idea: proposing the link to the Aurora developers. **Status: preview, pose back, synchronised playback and body shape done; the rest are parked ideas** (see the ideas from users' wishes below).
 
 ## Pose and animation workflow
 

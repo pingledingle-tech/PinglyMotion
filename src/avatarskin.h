@@ -129,6 +129,15 @@ class AvatarSkin
     // lift the figure by this so it still stands on the floor
     float footDrop() const;
 
+    // WP-26: the body shape of the user's own avatar (src/bodyshape.h): per joint
+    // (Second Life names) a scale and a shift in inches, BVH axes. While it is
+    // set it takes the place of the male skeleton, for either figure and either
+    // body mesh, because a real shape already holds the male slider's bones.
+    struct ShapeJoint { QVector3D scale{1, 1, 1}; QVector3D shift; };
+    void setBodyShape(const QHash<QString, ShapeJoint>& bySlName);
+    void clearBodyShape();
+    bool hasBodyShape() const { return m_hasShape; }
+
   private:
     struct SkinJoint
     {
@@ -170,6 +179,10 @@ class AvatarSkin
     QHash<QString,QVector3D> m_maleScales;   // by BVH name, scale (1 = no change)
     QHash<QString,QVector3D> m_maleShifts;   // by BVH name, inches
     QVector<QVector3D> m_jointScales;        // per entry of m_jointNames, for skin()
+    bool m_hasShape = false;                 // WP-26: a body shape is set
+    QHash<QString,QVector3D> m_shapeScales;  // by BVH name, scale (1 = no change)
+    QHash<QString,QVector3D> m_shapeShifts;  // by BVH name, inches
+    void refreshJointScales();
     int m_restRevision = 0;
     MeshState m_roth;                        // Roth2 while the female body is in use, else the female body
     bool m_rothShown = false;                // the mesh in use is the Roth2 one
