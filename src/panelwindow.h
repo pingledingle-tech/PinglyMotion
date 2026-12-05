@@ -41,13 +41,22 @@ namespace PanelWindow
   // The 3D view keeps at least this much height when the timeline grows to show all its controls.
   const int MinViewHeight=200;
 
+  // At the start the 3D view gets at least this part (half) of the height it shares with the timeline
+  // (the owner's wish, 5 Dec 2026: on opening, the timeline took most of the window and the 3D
+  // view with its tools was a thin strip). The controls under the tracks never scroll away
+  // (WP-29), so the timeline need not show all its tracks and easing tiles at once.
+  const double StartViewShare=0.5;
+
   // The height the timeline needs to show every control without scrolling (its content at the
   // width it has, its title bar and its frame), at least DefaultTimelineHeight, and never so much
   // that the 3D view gets less than MinViewHeight. In a window too low for all of it the panel
-  // scrolls, as before.
+  // scrolls, as before. When the timeline has controls that never scroll (WP-29), it takes no
+  // more than 1 - StartViewShare of the shared height, but always room for those controls and a
+  // few lines of tracks.
   inline int timelineWantedHeight(const QMainWindow* window,QDockWidget* timeline)
   {
     int want=DefaultTimelineHeight;
+    int least=0;   // the controls that never scroll, the title and a few lines of tracks
     // the panel is a box with the scrolling tracks on top and the controls under them (WP-29),
     // or (older code, tests) the scroll area alone
     QWidget* box=timeline->widget();
@@ -64,25 +73,29 @@ namespace PanelWindow
         if (content->hasHeightForWidth()) height=std::max(height,content->heightForWidth(width));
         return height;
       };
-      int contentHeight=heightAt(scroll->widget(),scroll->viewport()->width())+2*scroll->frameWidth();
+      const int tracksHeight=heightAt(scroll->widget(),scroll->viewport()->width())+2*scroll->frameWidth();
+      int fixedHeight=0;
       if (box!=scroll && box->layout())
       {
         // the other parts of the box (the controls) at the box's width
         for (int i=0;i<box->layout()->count();++i)
         {
           QWidget* part=box->layout()->itemAt(i)->widget();
-          if (part && part!=scroll && !part->isHidden()) contentHeight+=heightAt(part,box->width());
+          if (part && part!=scroll && !part->isHidden()) fixedHeight+=heightAt(part,box->width());
         }
         const QMargins m=box->layout()->contentsMargins();
-        contentHeight+=m.top()+m.bottom();
+        fixedHeight+=m.top()+m.bottom();
       }
       const int title=timeline->titleBarWidget() ? timeline->titleBarWidget()->sizeHint().height() : 0;
-      want=std::max(want,contentHeight+title);
+      want=std::max(want,tracksHeight+fixedHeight+title);
+      if (fixedHeight>0) least=fixedHeight+title+4*scroll->fontMetrics().height();
     }
     // what the 3D view and the timeline share: the middle of the window without menu, bars and status
     int share=window->height()-150;
     if (window->isVisible() && window->centralWidget() && !timeline->isHidden() && !timeline->isFloating())
       share=window->centralWidget()->height()+timeline->height();
+    // the 3D view gets the bigger part when the controls stay in view anyway
+    if (least>0) want=std::min(want,std::max(least,static_cast<int>(share*(1.0-StartViewShare))));
     return std::min(want,std::max(DefaultTimelineHeight,share-MinViewHeight));
   }
 

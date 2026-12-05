@@ -112,7 +112,9 @@ class TestWindowRules : public QObject
 
 // WP-01 A2: the bottom panel starts high enough to show all its controls (no scroll bar), in a
 // window of the size a first start gets and in a bigger one; in a low window the 3D view keeps its
-// room and the panel scrolls, as before.
+// room and the panel scrolls, as before. Since the owner's wish of 5 Dec 2026 the 3D view gets at
+// least half of the height it shares with the timeline: the controls under the tracks never
+// scroll away (WP-29), so only the tracks and easing tiles may scroll when they need more.
 void TestWindowRules::timelineShowsAllControlsAtStart()
 {
   Program p;
@@ -128,9 +130,16 @@ void TestWindowRules::timelineShowsAllControlsAtStart()
     p.settle();
     QScrollArea* scroll = p.panels.timelineScroll;
     const QString what = QStringLiteral("%1x%2").arg(size.width()).arg(size.height());
-    QCOMPARE_GE(scroll->viewport()->height(), scroll->widget()->height());
-    QVERIFY2(scroll->verticalScrollBar()->maximum() == 0, qPrintable(what + ": the timeline still scrolls"));
+    const int view = p.window.centralWidget()->height();
+    const int shared = view + p.panels.timelineDock->height();
+    // all the tracks in view, or the timeline at its share and the 3D view at least half
+    const bool atShare = view >= shared * PanelWindow::StartViewShare - 2 && view <= shared * PanelWindow::StartViewShare + 2;
+    QVERIFY2(scroll->verticalScrollBar()->maximum() == 0 || atShare, qPrintable(what + ": the timeline scrolls below its share"));
+    QVERIFY2(view >= shared * PanelWindow::StartViewShare - 2, qPrintable(what + ": the 3D view is lower than the timeline"));
     QVERIFY2(p.window.centralWidget()->height() >= PanelWindow::MinViewHeight, qPrintable(what + ": the 3D view is too low"));
+    // the controls under the tracks are in view and not squeezed (WP-29)
+    QVERIFY2(p.panels.timelineControls->height() >= p.panels.timelineControls->minimumSizeHint().height(),
+             qPrintable(what + ": the controls are squeezed"));
   }
   // a low window: the 3D view keeps its room, the timeline scrolls
   p.window.resize(1000, 600);
