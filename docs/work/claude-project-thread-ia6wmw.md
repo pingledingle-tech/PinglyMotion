@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ia6wmw
 Status: active
-Pull request: pending
+Pull request: #765
 Files:
 - src/**
 - tests/tooltips/**
