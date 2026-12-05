@@ -205,7 +205,7 @@ jobs:
         env:
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DBUILD_NUMBER=$BUILD_NUMBER" "-DPINGLYMOTION_BUILD_SOURCE=latest" "-DPINGLYMOTION_COMMIT=$GITHUB_SHA"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DBUILD_NUMBER=$BUILD_NUMBER" "-DPINGLYMOTION_BUILD_SOURCE=latest" "-DPINGLYMOTION_COMMIT=$GITHUB_SHA" -DPINGLYMOTION_LUA=ON
           cmake --build build --target pinglymotion
       - name: Download AppImage tools
         run: |
@@ -294,7 +294,7 @@ jobs:
           arch: linux_gcc_64
       - name: Build pinglyscript
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=0 "-DPINGLYMOTION_BUILD_SOURCE=latest" "-DPINGLYMOTION_COMMIT=$GITHUB_SHA"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=0 "-DPINGLYMOTION_BUILD_SOURCE=latest" "-DPINGLYMOTION_COMMIT=$GITHUB_SHA" -DPINGLYMOTION_LUA=ON
           cmake --build build --target pinglyscript
       - name: Package
         run: |

@@ -74,6 +74,10 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Pathfinding questions:** The same way as the LSL questions, with `tools/firestorm/lsl_questions_pathfinding.lsl`, in a box standing on the ground. The box may walk up to 2 metres for about 15 seconds. Wait until `LSLREF|#|done` (about 20 seconds) and copy all of nearby chat, error lines too.
 - [ ] **Other questions:** The same way as the LSL questions, with `tools/firestorm/lsl_questions_misc.lsl` (god-mode functions, protected linkset data, materials, day cycle). Wait until `LSLREF|#|done`, copy nearby chat, then delete the box.
 
+## WP-09 (what an object keeps in Second Life, optional, about 4 minutes)
+
+- [ ] **Take, rez, copy and reset a box:** Make a box (Build > Create) and paste `tools/firestorm/lsl_questions_lifecycle.lsl` into a new script in its Contents, Save. Then: (1) touch the box; (2) take it and drag "Q box" from your inventory to the ground; (3) Edit, hold Shift and drag an arrow to copy it, then touch both boxes; (4) delete one of them and say `/7 reset` in chat; (5) drag "Q box" from your inventory into the box's Contents and say `/7 rez`; (6) give "Q box" from your inventory to your second avatar, and as that avatar accept it and drag it to the ground. Copy all `LSLREF|` lines from nearby chat of both avatars and give them to your AI (`compare_lsl_chat.py --test tools/firestorm/lsl_questions_lifecycle.json`). Delete the boxes and "Q box" in both inventories afterwards.
+
 ## WP-10 (simple Blender meshes as props, optional)
 
 - [ ] **A mesh prop:** On the Props tab press **Mesh file** and pick `examples/meshes/stool.glb`. A stool stands on the floor next to the figure. Does it look like a stool, at a size that fits the avatar, and is the light on it right from all sides?

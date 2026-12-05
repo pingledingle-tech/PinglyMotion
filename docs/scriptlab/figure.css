@@ -1,0 +1,22 @@
+/* The figure on the Script Lab web page (WP-28, figure.js). Only tokens from ../site.css and scriptlab.css. */
+.lab-figure-grid{display:grid;grid-template-columns:minmax(14rem,22rem) 1fr;gap:var(--m) var(--l);align-items:start}
+.lab-figure-canvas{display:block;width:100%;aspect-ratio:4/5;background:var(--surface);border:var(--bw) solid var(--hairline);
+  border-radius:var(--r-panel);touch-action:none;cursor:grab}
+.lab-figure-canvas:active{cursor:grabbing}
+.lab-figure-canvas:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.lab-figure-side{display:grid;gap:var(--s);align-content:start;min-width:0}
+.lab-figure-side h3{margin:var(--s) 0 0}
+.lab-figure-bar{display:flex;flex-wrap:wrap;gap:var(--s)}
+.lab-figure-bar .lab-btn[disabled]{opacity:.55;cursor:not-allowed}
+.lab-figure-time input{width:100%;min-height:var(--h-default);padding:0;accent-color:var(--accent);background:transparent;border:0}
+.lab-figure-now{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.lab-figure-anims{margin:0;padding:0;list-style:none;display:grid;gap:var(--xs)}
+.lab-figure-anims li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--xs) var(--m);padding:var(--s) var(--m);
+  background:var(--surface);border:var(--bw) solid var(--hairline);border-radius:var(--r-control)}
+.lab-figure-anims li[data-playing="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.lab-figure-name{font-family:var(--mono);font-weight:600;min-width:8em;overflow-wrap:anywhere}
+.lab-figure-anims select{font:inherit;color:var(--text);background:var(--surface);border:var(--bw) solid var(--border);
+  border-radius:var(--r-control);min-height:var(--h-default);padding:0 var(--s);max-width:100%}
+.lab-figure-how{font-size:var(--caption);color:var(--text-muted)}
+.lab-figure-credit{margin-top:var(--s)}
+@media (max-width:40rem){.lab-figure-grid{grid-template-columns:1fr}.lab-figure-canvas{max-width:22rem}}

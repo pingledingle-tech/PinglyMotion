@@ -1,0 +1,17 @@
+# Known differences between Second Life and the PinglyMotion sandbox for tools/firestorm/lsl_questions_lifecycle.lsl
+# (WP-09). Same format as known.txt: <question id> <fixed|deliberate|unresolved> <reason in a few words>
+# First recorded run: reference/lsl/firestorm_lifecycle_2026-12-05.lslref (Firestorm, 5 Dec 2026, the project owner).
+rez_at_start_avatar_param deliberate the sandbox raises on_rez right after the first state_entry (docs/CONTROL.md, "The events on_rez and changed"); Second Life gives state_entry only
+rez_at_start_avatar_start_string deliberate as rez_at_start_avatar_param
+rez_at_start_avatar_key deliberate as rez_at_start_avatar_param
+rez_at_start_avatar_global_touches deliberate as rez_at_start_avatar_param
+rez_at_start_avatar_lsd_touches deliberate as rez_at_start_avatar_param
+rez_at_start_avatar_had_listen deliberate as rez_at_start_avatar_param
+touch2_same_key fixed shift-copy: the copy's script now starts again as in Second Life (state_entry, globals 0, Linkset Data kept); the owner's run has no line for it because the copy was not done in the planned order (see the comment in the recorded file)
+touch2_same_global_touches fixed as touch2_same_key
+touch2_same_lsd_touches fixed as touch2_same_key
+touch2_same_had_listen fixed as touch2_same_key
+start2_key fixed as touch2_same_key
+start2_global_touches fixed as touch2_same_key
+start2_lsd_touches fixed as touch2_same_key
+start2_had_listen fixed as touch2_same_key

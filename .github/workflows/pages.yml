@@ -1,6 +1,6 @@
 name: Pages
 
-# Publishes docs/index.html (and index.<language>.html) and its pages (download, privacy, pinglyscript, home; shared site.css and site.js) (and the hidden UX mockup in docs/mockup/) to GitHub Pages with a live status section built
+# Publishes docs/index.html (and index.<language>.html) and its pages (download, privacy, pinglyscript, library, home; shared site.css and site.js) (and the hidden UX mockup in docs/mockup/) to GitHub Pages with a live status section built
 # from GitHub's own data (tools/site/build_status.py), and a build section with the build numbers of tools/build_stats.py. Runs on changes to the
 # page and every night, so the status stays current without anyone editing it.
 on:
@@ -12,6 +12,9 @@ on:
       - docs/download.html
       - docs/privacy.html
       - docs/pinglyscript.html
+      - docs/library.html
+      - docs/library_page/**
+      - library/**
       - docs/manual*.html
       - docs/manual/**
       - docs/PinglyMotion-Manual*.pdf
@@ -66,6 +69,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/site/build_status.py _site
+      # The library page's clip list, script and BVH files (WP-18): only the clips that build_library.py allows.
+      - name: Add the library clips
+        run: python3 tools/site/build_library.py --site _site
       # The UX mockup: a hidden page (noindex, not linked from the front page).
       - name: Add the UX mockup
         run: cp -r docs/mockup _site/mockup

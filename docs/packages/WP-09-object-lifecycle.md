@@ -3,7 +3,7 @@ Title: Object Lifecycle in the Sandbox (rez, take, copy, give)
 Status: done
 Owner-approved: yes
 Priority: 9
-Reason: Parts 1 and 2 (rez and die; take and rez again) were approved by the project owner on 3 Dec 2026 20:11 Oslo («ta del 1 og 2»), after a new estimate the same evening (about 3 to 5 pull requests, 6 to 10 hours, a guess); both are built in one pull request. Parts 3 (copy) and 4 (give and owner change) were approved on 5 Dec 2026 01:28 Oslo («Ta 1, 2 3, 4, 6 8», item 4 of the value list) and are built in one pull request. The Second Life question script stays parked. Proposed by Pingle on 1 Dec 2026; parked by the owner on 1 Dec 2026 («Lagre wp  9 til senere med rapporten du har»).
+Reason: Parts 1 and 2 (rez and die; take and rez again) were approved by the project owner on 3 Dec 2026 20:11 Oslo («ta del 1 og 2»), after a new estimate the same evening (about 3 to 5 pull requests, 6 to 10 hours, a guess); both are built in one pull request. Parts 3 (copy) and 4 (give and owner change) were approved on 5 Dec 2026 01:28 Oslo («Ta 1, 2 3, 4, 6 8», item 4 of the value list) and are built in one pull request. The Second Life question script was approved on 5 Dec 2026 07:37 Oslo («3»). Proposed by Pingle on 1 Dec 2026; parked by the owner on 1 Dec 2026 («Lagre wp  9 til senere med rapporten du har»).
 
 Estimate (size per task, risks, what is missing for RLV simulation; read from the code on 1 Dec 2026, guesses marked as guesses): [notes/WP-09-estimat.md](notes/WP-09-estimat.md).
 
@@ -28,9 +28,19 @@ Part 2, take and rez again:
 - [x] Part 4, give and a real owner change: a `give` input between avatars, `llGiveInventory` of an object to an avatar, the `rez` input of another avatar, `llTransferOwnership` (in place, `TRANSFER_FLAG_TAKE`, `TRANSFER_FLAG_COPY`, `accepts_objects`), `changed(CHANGED_OWNER)`, permissions (`copy`, `modify`, `transfer`, `next_owner`) with next-owner permissions, avatar inventories in the answer, new expectations `owner` and `inventory`.
 - [x] Tests in `tests/tst_lslgive.cpp` and the scenario `tests/pinglyscript/give.json` (a carrot with a serial is rezzed, taken, rezzed again, copied and given; the buyer's station accepts the serial once and refuses it the second time); every script checked with pinglyscript. Docs: [CONTROL.md](../CONTROL.md), "Objects that are copied and given". Every answer is `simulated`.
 
-## Still parked (not approved)
+## The question script for Second Life (approved 5 Dec 2026)
 
-- The short question script for Second Life (rez, take, rez again, copy, reset and give a box and report the values), so the sandbox can be compared with one real run.
+Approved by the project owner on 5 Dec 2026 07:37 Oslo («3», item 3 of the job chat's parked list).
+
+- [x] `tools/firestorm/lsl_questions_lifecycle.lsl`: a box that says, after each step by hand (touch, take and rez again, shift-copy, reset, rezzed by another object with a start parameter and `REZ_PARAM_STRING`, given to the owner's second avatar and rezzed there), whether its key, a global, its Linkset Data and its listen are kept. `lsl_questions_lifecycle.json` does the same steps in the sandbox, and `compare_lsl_chat.py --test` compares the two (`reference/lsl/known_lifecycle.txt` lists the sandbox's own documented difference). Tests in `tests/test_lslref.py`; steps for the owner in `docs/testing/next-beta.md`. Run by the project owner in Firestorm on 5 Dec 2026 (`reference/lsl/firestorm_lifecycle_2026-12-05.lslref`): take, rez again, reset and the give to a second avatar answer as the sandbox does (permissions and `changed(CHANGED_OWNER)` included). Two differences came out of it (a shift-copy restarts the copy's script in Second Life; an object rezzed from another object's contents keeps its script state); both are fixed in the sandbox, see the next section. The give step uses the owner's second avatar (the owner said on 5 Dec 2026 07:55 that there are two).
+
+## The sandbox fixed after the Second Life run (approved 5 Dec 2026)
+
+Approved by the project owner on 5 Dec 2026 08:29 Oslo («ok FIKS DETTE»), after the run in Firestorm. The owner's recorded lines are the truth.
+
+- [x] Shift-copy: the copy (the new key) starts its scripts again at once: `state_entry`, globals at their starting values, no listens, timer or permissions, Linkset Data kept, no `on_rez`; the object dragged on keeps its state. The `copied` log entry has `state` `restarted`.
+- [x] An object the owner took and dropped into another object (a `drop` input with `"item_type": "object"` takes it from the owner's inventory with its state) keeps its state when that object rezzes it: `on_rez(start_param)`, globals and listens kept, `REZ_PARAM_STRING` given.
+- [x] Tests replay the owner's measured values: `tests/test_lslref.py` compares `reference/lsl/firestorm_lifecycle_2026-12-05.lslref` with the sandbox (the `rez_object_*` answers are now SAME, no unresolved line is left in `known_lifecycle.txt`), and `tests/tst_lslgive.cpp` (`copyRestartsScripts`, `dropFromInventoryKeepsState`). Docs: [CONTROL.md](../CONTROL.md).
 
 ## The first plan (1 Dec 2026, kept for reference)
 
