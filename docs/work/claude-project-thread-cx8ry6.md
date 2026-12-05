@@ -1,5 +1,5 @@
 Branch: claude/project-thread-cx8ry6
-Status: active
+Status: done
 Pull request: #732
 Files:
 - docs/preview/
