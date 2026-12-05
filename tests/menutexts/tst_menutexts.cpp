@@ -707,10 +707,12 @@ void TestMenuTexts::wp26BodyShapeInTheWindow()
   const QString aurora = readSource("pinglymotionwindowaurora.cpp");
   // greyed with the reasons from the spec, the tip when it works
   QVERIFY(aurora.contains(QStringLiteral("MenuSpec::bodyShapeFromAuroraBlocked(connected,connected && m_auroraLink->canReadShape())")));
-  QVERIFY(aurora.contains(QStringLiteral("ui->animationView->hasBodyShape() ? QString() : ViewMenuSpec::tr(MenuSpec::bodyShapeIsDefault)")));
-  // the answer and the file go through the same reader; an empty shape is the default shape
+  QVERIFY(aurora.contains(QStringLiteral("ui->animationView->hasBodyShape() || m_bodyShapeProfile ? QString() : ViewMenuSpec::tr(MenuSpec::bodyShapeIsDefault)")));
+  // the answer and the file go through the same reader and onto the figure the same way (WP-26
+  // part 2: applyBodyShape, also used for the shape kept from last time); an empty shape is the default shape
   QCOMPARE(aurora.count(QStringLiteral("BodyShape::read(")), 2);
-  QCOMPARE(aurora.count(QStringLiteral("if(shape.isEmpty()) ui->animationView->clearBodyShape();")), 2);
+  QCOMPARE(aurora.count(QStringLiteral("applyBodyShape(shape);")), 3);
+  QCOMPARE(aurora.count(QStringLiteral("if(shape.isEmpty()) ui->animationView->clearBodyShape();")), 1);
   QVERIFY(aurora.contains(QStringLiteral("m_auroraLink->requestShape();")));
 }
 

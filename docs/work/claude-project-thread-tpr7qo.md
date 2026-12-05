@@ -12,6 +12,7 @@ Files:
 - tests/bodyshape/**
 - tests/bodymeasure/**
 - tests/mainwindow/tst_mainwindow.cpp
+- tests/menutexts/tst_menutexts.cpp
 - tools/mcp/commands.json
 - translations/pinglymotion_en.ts
 - docs/CONTROL.md
