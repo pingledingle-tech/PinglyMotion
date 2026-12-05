@@ -36,7 +36,7 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 | [home.html](home.html) | Old address of the shorter homepage: sends old links on to the front page in that language | developer | current |
 | [download.html](download.html) | Website page: download (early preview), how we keep it safe, uninstall and system changes (six languages) | user | current |
 | [privacy.html](privacy.html) | Website page: privacy policy (what the program, the helper and the website do with data) | user | current guidance |
-| [share.html](share.html) | Website page: watch an animation shared as a link, or make a link from a .dingle or .bvh file; the animation stays inside the link (WP-25; script and style in `sharelink/`) | user | draft (waits for the owner to read the text) |
+| [share.html](share.html) | Website page: watch an animation shared as a link, or make a link from a .dingle or .bvh file; the animation stays inside the link (WP-25; script and style in `sharelink/`) | user | current |
 | [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md) | Security and privacy in plain words: what goes over the internet, what a connected AI can see, each claim marked tested or not tested, honest limits; a kept place for the legal text | user, developer | current guidance |
 | [site.css](site.css), [site.js](site.js) | Shared style, language picker and light/dark switch of the website pages | developer | current |
 
