@@ -150,8 +150,16 @@ try {
   await (await chooser).setFiles(brokenFile);
   await page.waitForFunction(() => /could not be used/.test(document.getElementById('figure-info').textContent));
   check('a broken file gives a plain message and keeps the stand-in', (await at(page, 1.5)).clip === 'm2m-dance-charleston', await page.locator('#figure-info').textContent());
-  check('the choices stay for the next run', await (async () => { await page.click('#run'); await page.waitForTimeout(100); return (await at(page, 2.5)).clip === 'own'; })());
+  // wait until the new run has reached the figure (it marks itself ready again), not a fixed time: a run that answers
+  // late would otherwise reset the time between setting and reading it
+  await page.evaluate(() => { delete document.getElementById('figure-box').dataset.ready; });
+  await page.click('#run');
+  await page.waitForSelector('#figure-box[data-ready="true"]');
+  // pause first: while the run plays, the next animation frame sets the time again before it can be read
   await page.click('#figure-play');
+  await page.waitForSelector('#figure-box[data-playing="false"]');
+  const again = await at(page, 2.5);
+  check('the choices stay for the next run', again.clip === 'own', JSON.stringify(again));
 
   // turning
   await at(page, 4.5);
@@ -177,7 +185,8 @@ try {
   const bg = async () => page.evaluate(() => { const c = document.getElementById('figure'); return Array.from(c.getContext('2d').getImageData(3, 3, 1, 1).data.slice(0, 3)); });
   const light = await bg();
   await page.click('button[data-theme-choice="dark"]');
-  await page.waitForTimeout(50);
+  // wait until the figure has been drawn dark, at most 5 s, instead of a fixed time
+  await page.waitForFunction(() => document.getElementById('figure').getContext('2d').getImageData(3, 3, 1, 1).data[0] < 80, null, { timeout: 5000 }).catch(() => {});
   const dark = await bg();
   check('the figure follows the dark theme', light[0] > 200 && dark[0] < 80, `${light} -> ${dark}`);
   await page.locator('#figure-box').screenshot({ path: join(outDir, 'figure-dark.png') });
