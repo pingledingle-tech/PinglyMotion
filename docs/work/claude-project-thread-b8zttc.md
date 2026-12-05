@@ -1,6 +1,6 @@
 Branch: claude/project-thread-b8zttc
-Status: active
-Pull request: pending
+Status: done
+Pull request: #742
 Files:
 - src/scriptlab/lsl/control.cpp
 - src/scriptlab/lsl/expect.*
