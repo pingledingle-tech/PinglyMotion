@@ -1,6 +1,6 @@
 Branch: claude/project-thread-b0pkie
-Status: active
-Pull request: pending
+Status: done
+Pull request: #764
 Files:
 - src/bvh.cpp
 - tests/aurorapose/tst_aurorapose.cpp
