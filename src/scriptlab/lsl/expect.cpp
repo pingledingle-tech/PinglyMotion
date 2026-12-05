@@ -180,6 +180,34 @@ static QString unknownLogField(const QJsonArray& log, const QJsonObject& want)
   return QString();
 }
 
+// an input of the test that the sandbox refused: an "input" log entry with "error"
+bool Expect::isRejectedInput(const QJsonObject& entry)
+{
+  return entry.value("type").toString() == QLatin1String("input") && entry.contains("error");
+}
+
+QJsonObject Expect::markExpectedRejections(const QJsonArray& expects, const QJsonObject& answer)
+{
+  QJsonArray wants;
+  for (const QJsonValue& v : expects)
+  {
+    const QJsonObject want = v.toObject().value("log").toObject();
+    if (want.value("type").toString() == QLatin1String("input") && want.contains("error")) wants.append(want);
+  }
+  if (wants.isEmpty()) return answer;
+  QJsonArray log = answer.value("log").toArray();
+  for (int i = 0; i < log.size(); ++i)
+  {
+    QJsonObject entry = log.at(i).toObject();
+    if (!isRejectedInput(entry)) continue;
+    for (const QJsonValue& w : wants)
+      if (matches(entry, w)) { entry["rejection_expected"] = true; log[i] = entry; break; }
+  }
+  QJsonObject marked = answer;
+  marked["log"] = log;
+  return marked;
+}
+
 // checks one expectation against the run's answer; empty when met, otherwise why not.
 // 'problem' is set instead when the expectation itself is wrong.
 QString Expect::check(const QJsonObject& e, const QJsonObject& answer, QString& problem)
@@ -233,6 +261,15 @@ QString Expect::check(const QJsonObject& e, const QJsonObject& answer, QString& 
       if (entry.contains("message") && (kind == QLatin1String("error") || kind == QLatin1String("limit"))) stoppedBadly = true;
     }
     if (e.value("no_errors").toBool(true) && stoppedBadly) failed << QStringLiteral("the script stopped with an error");
+    // issue 648: a test input that never reached a script (a dialog answer with no dialog open, a wrong object)
+    // fails too, unless a "log" expectation of the same test asks for exactly that rejection
+    if (e.value("no_errors").toBool(true))
+      for (const QJsonValue& v : log)
+      {
+        const QJsonObject entry = v.toObject();
+        if (isRejectedInput(entry) && !entry.value("rejection_expected").toBool())
+          failed << QStringLiteral("the %1 input at t=%2 was rejected: %3").arg(entry.value("input").toString(), compact(entry.value("t")), entry.value("error").toString().chopped(entry.value("error").toString().endsWith('.') ? 1 : 0));
+      }
   }
   if (e.contains("max_memory"))
   {
@@ -418,11 +455,12 @@ QJsonObject Expect::checkAll(const QJsonValue& list, const QJsonObject& answer, 
   if (expects.size() > MAX) { problem = QStringLiteral("At most %1 expectations.").arg(MAX); return QJsonObject(); }
   QJsonArray results;
   int met = 0;
+  const QJsonObject marked = markExpectedRejections(expects, answer);
   for (int i = 0; i < expects.size(); ++i)
   {
     if (!expects.at(i).isObject()) { problem = QStringLiteral("expect %1: must be an object.").arg(i + 1); return QJsonObject(); }
     QString wrong;
-    const QString why = check(expects.at(i).toObject(), answer, wrong);
+    const QString why = check(expects.at(i).toObject(), marked, wrong);
     if (!wrong.isEmpty()) { problem = QStringLiteral("expect %1 %2: %3").arg(i + 1).arg(compact(expects.at(i)), wrong); return QJsonObject(); }
     QJsonObject r{{"expect", expects.at(i)}, {"ok", why.isEmpty()}};
     if (!why.isEmpty()) r["why"] = why;

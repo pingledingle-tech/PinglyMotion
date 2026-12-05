@@ -455,7 +455,9 @@ namespace
     }
     else if (o.contains("button")) return where + "\"button\" is only for a dialog answer.";
     // F4 of the Script Lab test report: the answer typed into the object's newest llTextBox, without knowing its channel
-    if (in.type == "textbox" && in.text.isEmpty()) return where + "a text box answer needs \"text\": what the avatar types into the object's newest llTextBox.";
+    // issue 647: "text": "" is an empty submission (a script's keep/default path); only a missing "text" is wrong
+    if (in.type == "textbox" && !o.contains("text"))
+      return where + "a text box answer needs \"text\": what the avatar types into the object's newest llTextBox (\"\" submits an empty box).";
     if (o.contains("link"))
     {
       if (in.type != "touch" && in.type != "sit" && in.type != "money" && in.type != "collision")
