@@ -28,7 +28,7 @@ Source: "owner" is the project owner; an AI is named by its role (for example "P
 | 2026-12-03 | owner | Layered animations, foot lock, two-way Aurora link | Small motion on a dance; feet stay put; pose back from Aurora | Done: merged | [WP-11](WP-11-layered-animations.md), [WP-12](WP-12-foot-lock.md), [WP-13](WP-13-aurora-two-way.md) |
 | 2026-12-03 | owner | Two figures anchored together | Couple poses fit different body shapes | Done: owner «Ta 1, 2 3, 4, 6 8» (5 Dec); the hold and Edit > Hold a hand on the other figure... merged 5 Dec | [WP-19](WP-19-two-figures-held.md) |
 | 2026-12-03 | owner | LSL templates for furniture and poseballs | An exported animation becomes a working sit object | Done: owner «A» («Start nå», 4 Dec 20:13); pose ball and furniture templates in `examples/sit/`, checked with pinglyscript | [WP-17](WP-17-sit-templates.md) |
-| 2026-12-03 | owner | Joints on and off | Work on one arm while the rest plays | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
+| 2026-12-03 | owner | Joints on and off | Work on one arm while the rest plays | Running: started by the owner 5 Dec («Ta 1, 2 3, 4, 6 8»), pull request open | [WP-21](WP-21-joints-on-off.md) |
 | 2026-12-03 | owner | BPM help for dances | Keys on the beat without counting frames | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
 | 2026-12-03 | owner | Posing Animesh | Animesh makers pose creatures in the editor | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
 | 2026-12-03 | owner | Bring body shape and outfit from Aurora | The figure looks like the user's avatar | Parked: no decision to start | [PARKED.md](PARKED.md) |

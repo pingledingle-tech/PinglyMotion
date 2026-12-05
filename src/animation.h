@@ -25,6 +25,7 @@
 #include <QJsonObject>
 #include <QList>
 #include <QMap>
+#include <QSet>
 #include <QString>
 #include <QTimer>
 #include <QVector3D>
@@ -99,11 +100,12 @@ class Animation : public QObject
     };
     SaveResult saveBVH(const QString& bvhFile);
     // the pose of one frame as a small BVH, for the Aurora link
-    QString poseBvhText(int frame);
+    // (leftOut: joints that are off in Aurora, WP-21, src/aurorajoints.h)
+    QString poseBvhText(int frame,const QSet<QString>& leftOut=QSet<QString>());
     // the whole animation as BVH text, as File > Export writes it (the Aurora link's "anim")
-    QString animationBvhText();
+    QString animationBvhText(const QSet<QString>& leftOut=QSet<QString>());
     // the same pose as quaternions per joint, for Aurora's "pose" message
-    QJsonObject poseQuaternions(int frame);
+    QJsonObject poseQuaternions(int frame,const QSet<QString>& leftOut=QSet<QString>());
     int getNumberOfFrames();
     void setNumberOfFrames(int num);
     int getFrame();

@@ -7,8 +7,8 @@ Reason: Idea 6 of the ranked list in PARKED.md ("Joints on and off"). The projec
 
 ## Tasks
 
-- [ ] 1. Leave chosen joints out of what goes to Aurora, without a window (`src/aurorajoints.*`): the `pose` message drops their rotations (and the hip offset when the Avatar Position is off); the `pose-bvh` pose and the whole animation of `anim` keep them still in every frame, so Aurora counts them as not animated. Exact tests in `tests/aurorajoints`.
-- [ ] 2. In the program: while the live link is on, the Selected joint panel shows a section **On your avatar in Aurora** with the switch **Show this joint in Aurora**, **Only this limb** (this joint and the joints below it) and **All joints in Aurora**, and a line that counts the joints left to Aurora. Joints that are off are named in the Joints list's tooltip. Automatic tests for the section, its texts, the reasons, the keyboard and the wiring (`tests/selectedjoint`); the mockup gets the section; owner beta step (how it looks in Aurora).
+- [x] 1. Leave chosen joints out of what goes to Aurora, without a window (`src/aurorajoints.*`): the `pose` message drops their rotations (and the hip offset when the Avatar Position is off); the `pose-bvh` pose and the whole animation of `anim` keep them still in every frame, so Aurora counts them as not animated. Exact tests in `tests/aurorajoints`.
+- [x] 2. In the program: while the live link is on, the Selected joint panel shows a section **On your avatar in Aurora** with the switch **Show this joint in Aurora**, **Only this limb** (this joint and the joints below it) and **All joints in Aurora**, and a line that counts the joints left to Aurora. Joints that are off say "(off in Aurora)" in the Joints list, with a line in the tooltip. Automatic tests for the section, its texts, the reasons, the keyboard and the wiring (`tests/selectedjoint`); the real window's wiring in `tests/mainwindow`; the mockup gets the section; manual chapter 12 in every language; owner beta step (how it looks in Aurora).
 
 ## Limits
 

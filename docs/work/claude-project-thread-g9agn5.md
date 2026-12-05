@@ -8,6 +8,8 @@ Files:
 - src/pinglymotionwindow.h
 - src/pinglymotionwindowjoints.cpp
 - src/pinglymotionwindowbuild.cpp
+- src/pinglymotionwindowaurora.cpp
+- tests/mainwindow/**
 - src/animation.*
 - src/bvh.*
 - src/CMakeLists.txt
@@ -19,6 +21,8 @@ Files:
 - docs/AURORA_LINK.md
 - docs/TEACHING_TEXTS.md
 - docs/IDEAS.md
+- docs/MANUAL*.md
+- docs/manual*.html
 - docs/packages/WP-21-joints-on-off.md
 - docs/packages/PARKED.md
 - docs/packages/WISHES.md
