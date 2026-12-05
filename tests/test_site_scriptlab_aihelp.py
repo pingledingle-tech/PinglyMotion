@@ -2,7 +2,8 @@
 """AI help on the Script Lab web page (WP-22, docs/SCRIPT_LAB_WEB.md "AI help").
 
 - The page has a Content-Security-Policy: only its own files run (plus the one small theme script, by its hash),
-  and it can reach no address but its own site and Anthropic's API. No eval, no inline scripts beyond the hash.
+  and it can reach no address but its own site and Anthropic's API. No inline scripts beyond the hash; 'unsafe-eval'
+  only because the Qt for WebAssembly program needs it, and the page's own code never evaluates text.
 - The AI code talks to api.anthropic.com only, and only through one fetch; the visitor's key is never written into
   the page's own script store.
 - The privacy page says, in all six languages, that AI help sends the script to Anthropic only when the visitor uses
@@ -52,8 +53,9 @@ class Policy(unittest.TestCase):
         inline = re.findall(r"<script>(.*?)</script>", page, re.S)
         self.assertEqual(len(inline), 1, "exactly one inline script (the theme switch)")
         digest = "'sha256-" + base64.b64encode(hashlib.sha256(inline[0].encode("utf-8")).digest()).decode() + "'"
-        self.assertEqual(sorted(rules["script-src"]), sorted(["'self'", digest, "'wasm-unsafe-eval'"]),
-                         "script-src must be 'self', the theme script's hash and 'wasm-unsafe-eval' only")
+        self.assertEqual(sorted(rules["script-src"]), sorted(["'self'", digest, "'wasm-unsafe-eval'", "'unsafe-eval'"]),
+                         "script-src must be 'self', the theme script's hash, 'wasm-unsafe-eval' and 'unsafe-eval' "
+                         "(the Qt for WebAssembly start-up code needs it) only")
         for src in re.findall(r'<script[^>]*\ssrc="([^"]+)"', page):
             self.assertNotRegex(src, r"^(https?:)?//", f"script from another site: {src}")
 
