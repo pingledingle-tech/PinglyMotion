@@ -66,7 +66,7 @@ class FrontPage(unittest.TestCase):
         self.assertNotIn('class="m"', self.page)
 
     def test_owner_content(self):
-        for needle in ("Made for Second Life", "A free program to make Second Life animations and to try your scripts safely on your own computer",
+        for needle in ("Made for Second Life", "Free tools for Second Life creators, on your computer or right in your browser",
                        "Three steps", "Script Lab", "531 ready-made moves", "our own test version (a fork) of the Aurora viewer",
                        "It is not an official Aurora feature and has not been approved by the Aurora team",
                        "off every time the program starts", "Afraid to download? Fair.", "Where is this going?",
@@ -134,7 +134,8 @@ class FrontPage(unittest.TestCase):
         # after the three steps and the manual, before Script Lab; the top menu leads to the explanation first
         self.assertLess(self.page.index('id="how"'), self.page.index('id="try"'))
         self.assertLess(self.page.index('id="try"'), self.page.index('id="scripts"'))
-        self.assertIn('<li><a href="#try">Try in browser</a></li>', self.page)
+        # the one menu (front page job 4) leads to the real program; this section explains the mockup
+        self.assertIn('<li><a href="app/?lang=en">Try in your browser</a></li>', self.page)
         self.assertEqual(self.page.count('href="mockup/"'), 1)
 
     def test_real_screenshots_with_text(self):

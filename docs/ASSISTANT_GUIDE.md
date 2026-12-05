@@ -330,6 +330,17 @@ The program's joint limits (`joints`) are not a real hand's, and the presets the
 
 Two rows to know: in recipe 12 the closed little finger lies under the ring finger, so `describe_pose` says `ring crosses pinky`; that is the look of a closed finger, not crossed fingers, and `check_animation` does not warn for it (the pinky is bent more than 50). Recipe 19 has no `set_hand` word, so it sets the two base joints with `set_pose` as the "Hand axes" table gives them (on the right hand +Y spreads to the thumb side).
 
+### Face guide
+
+The Bento face joints (`mFace...`, `mEyeLeft`, `mEyeRight`) are small levers: each turns around its own point, and the skin on it swings with it. Easier than setting them: `set_face` takes an expression word and computes the joints (WP-27; `docs/CONTROL.md`, "set_face").
+
+- **Four parts that can be combined:** mouth (`smile`, `big_smile`, `frown`, `open_mouth`, `shout`, `pout`, `neutral_mouth`), eyes, the lids (`eyes_closed`, `half_closed`, `wide_eyes`, `squint`, `wink_left`, `wink_right`, `eyes_open`), brows (`brows_raised`, `angry_brows`, `sad_brows`, `neutral_brows`) and look, where the eyes point (`look_left`, `look_right`, `look_up`, `look_down`, `look_ahead`; left and right are the figure's own). A mood sets mouth, eyes and brows at once: `happy`, `sad`, `angry`, `surprised`, `neutral`. Give one word per part, for example `["smile", "look_left"]`.
+- **Strength** 0 to 100 turns every joint of the expression that share of the way. Each Bento head is weighted by its maker, so the same expression is stronger on one head and weaker on another; the owner tunes it with strength.
+- **A blink** is `eyes_closed` on one frame with `eyes_open` about 3 frames before and after (at 30 fps a blink takes about a fifth of a second). A face that never blinks looks stiff in a long idle; one blink every 3 to 6 seconds is natural.
+- **Keys:** each expression keys every joint of its parts. Second Life has no default animation for the face joints either, so a face stays in its last expression when an animation stops: end a looping animation on the same face it starts with, and give the face its own keys at the start (for example `neutral` on frame 2).
+- **Axes, if you set joints by hand** (measured on the program's Ruth2 and Max skin, `tests/facepose`): X positive turns a forward-pointing lever down (lids close, brows and the jaw go down); Z positive lifts a lever that points to the figure's left (the left lip corner), so the right corner goes up with Z negative; Y positive swings a lever to the figure's left (the eyes look left). The right side of the face is the mirror image of the left (Y and Z turned round), except the eyes, which turn the same way to look somewhere.
+- A head's own expression HUD may play its own face animation with a higher priority and win in Second Life.
+
 ## 3. Typical poses as numbers
 
 All numbers are `[x, y, z]` degrees as `set_pose` takes them, read from the files the program ships (`bin/data/Relaxed.dingle`, `bin/data/TPose.dingle`, `examples/throne.dingle`). Joints not listed are 0. A new animation starts in the start pose (T pose): every angle 0, arms out, hip height 43.5.

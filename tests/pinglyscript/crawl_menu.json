@@ -1,0 +1,7 @@
+{
+  "note": "WP-29: press every button of the HUD menu; [x] and [ ] count as one dialog, the name box gets an answer",
+  "entry": [{"type": "touch"}],
+  "same": [{"text": "[x]", "as": "[ ]"}],
+  "textbox": [{"prompt": "name", "text": "Pingle"}],
+  "expect": [{"said": "this is ignored by crawl"}]
+}

@@ -369,6 +369,29 @@
             ]
         },
         {
+            "description": "Puts a ready-made face expression on the Bento face joints at a frame (default: current frame; frame 1 is protected) and makes a key for each joint of the parts it sets. The face has four parts that can be combined: mouth (smile, big_smile, frown, open_mouth, shout, pout, neutral_mouth), eyes, the lids (eyes_closed, half_closed, wide_eyes, squint, wink_left, wink_right, eyes_open), brows (brows_raised, angry_brows, sad_brows, neutral_brows) and look, where the eyes point (look_left, look_right, look_up, look_down, look_ahead; left and right are the figure's own); a mood sets mouth, eyes and brows at once (happy, sad, angry, surprised, neutral). expression is one word or a list with one word per part, for example [\"smile\", \"look_left\"]; each sets every joint of its parts (the ones it does not use back to 0) and leaves the other parts as they are. strength 0 to 100 (default 100) turns each joint that share of the way. reset: true puts the whole face back to neutral. The answer: frame, the joints' new angles (applied), and face: what each part shows now (expression and strength, or neutral, or own when it matches no expression). Each Bento head is weighted by its maker, so the same expression is stronger or weaker on each head; a blink is eyes_closed on one frame with eyes_open a few frames before and after.",
+            "name": "set_face",
+            "parameters": {
+                "expression": {
+                    "description": "One word or a list of words, one per part of the face: smile, big_smile, frown, open_mouth, shout, pout, neutral_mouth, eyes_closed, half_closed, wide_eyes, squint, wink_left, wink_right, eyes_open, brows_raised, angry_brows, sad_brows, neutral_brows, look_left, look_right, look_up, look_down, look_ahead, happy, sad, angry, surprised, neutral"
+                },
+                "frame": {
+                    "description": "Frame number, first frame is 1",
+                    "type": "integer"
+                },
+                "reset": {
+                    "description": "true: the whole face back to neutral",
+                    "type": "boolean"
+                },
+                "strength": {
+                    "description": "0 to 100, default 100",
+                    "type": "number"
+                }
+            },
+            "required": [
+            ]
+        },
+        {
             "description": "Describes a frame (default: current frame) in words instead of a picture: world positions of the head, hands, feet and hip (inches and metres, each foot's height above the floor); plain sentences for notable things (bent knees or elbows, a hand above the head or behind the body, feet flat or lifted, weight on one foot, a lean, the head turned or tipped); the classic joints that moved from frame 1, in everyday names, with \"more\" or \"less\"; left/right symmetry of the arms and legs; a one-line summary; and for each hand which way the palm faces (forward, back, in, out, up or down, in the character's own directions) and where each Bento fingertip (thumb, index, middle, ring, pinky) is, from the wrist (forward, up, out) and in the world (fingertips in the program's units only; a metre is 0.0254 of a unit). The sentences, changed joints and symmetry cover the classic joints only; the face, wings and tail are not covered.",
             "name": "describe_pose",
             "parameters": {
@@ -1717,6 +1740,80 @@
             },
             "required": [
                 "type"
+            ]
+        },
+        {
+            "description": "Script Lab menu crawler (WP-29): presses every button of every menu (llDialog) a script world shows, each press in a fresh lsl_run of the whole world, and follows each new dialog until no new one appears. Takes every lsl_run field for the world (source or objects, file, inputs for the set-up, avatars, ...; seconds and log_limit are set by the crawl) and: entry (required): 1 to 20 inputs as in lsl_run that open the first menu, for example [{\"type\":\"touch\",\"object\":\"hud\"}]; their times are set by the crawl, step simulated seconds apart (default 2, 0.1 to 60) after the last set-up input, and every press comes step seconds after the one before. textbox: [{prompt, text}]: a text box (llTextBox) whose message contains prompt (any case) is answered with text; otherwise with an empty answer. same: [{text, as}]: text is replaced by as before two dialogs are compared (for example [x] as [ ], on as off); numbers are always left out, so hover -1.9 cm and -2.0 cm are one dialog. close and back: the button words that close a menu or go back (defaults Close, Cancel, Exit, Quit, Done, OK, X, Lukk, Avbryt and Back, Main, Menu, Return, Up, Tilbake, Meny, <, ◀, ←; a word matches the whole button, or inside it unless it is one or two letters). max_runs (1 to 5000, default 500) and max_depth (1 to 30, default 10): limits; all runs together also at most 100000 simulated seconds. Answers ok, level simulated, runs, complete (false when a limit stopped it), passed (no errors), errors, warnings, dialogs (object, message, buttons, text_box, path: the presses that reach it, where: the same as text such as (open) > Settings, depth) and findings (severity, code, message, path, where): dialog-no-close (no close button), dialog-no-back (a dialog below the first one without a back button), button-silent (nothing is said or shown after the press; close buttons are left out), blank-slot (a blank button that does not show the same dialog again), warnings; input-rejected (a press the sandbox refused), no-dialog (the entry opened no menu), runtime-error and runtime-limit, errors; runtime-unsupported and crawl-incomplete, warnings. A script that does not compile is not crawled: ok false with the errors as lsl_run. Each run has an RLV state of its own in the sandbox's RLV mode; rlv_state and the world of lsl_event are not touched. pinglyscript crawl gives the same answers. A simulation, not Second Life.",
+            "name": "lsl_crawl",
+            "parameters": {
+                "back": {
+                    "description": "Button words that go back",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "close": {
+                    "description": "Button words that close a menu",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "entry": {
+                    "description": "1 to 20 inputs as in lsl_run that open the first menu",
+                    "items": {
+                        "type": "object"
+                    },
+                    "type": "array"
+                },
+                "inputs": {
+                    "description": "Set-up inputs before the entry, as in lsl_run",
+                    "items": {
+                        "type": "object"
+                    },
+                    "type": "array"
+                },
+                "max_depth": {
+                    "description": "1 to 30, default 10",
+                    "type": "integer"
+                },
+                "max_runs": {
+                    "description": "1 to 5000, default 500",
+                    "type": "integer"
+                },
+                "objects": {
+                    "description": "Several objects, as in lsl_run",
+                    "items": {
+                        "type": "object"
+                    },
+                    "type": "array"
+                },
+                "same": {
+                    "description": "Texts that count as the same when dialogs are compared: [{text, as}]",
+                    "items": {
+                        "type": "object"
+                    },
+                    "type": "array"
+                },
+                "source": {
+                    "description": "The LSL script (or objects for several)",
+                    "type": "string"
+                },
+                "step": {
+                    "description": "Simulated seconds between presses, 0.1 to 60, default 2",
+                    "type": "number"
+                },
+                "textbox": {
+                    "description": "Answers for text boxes: [{prompt, text}]",
+                    "items": {
+                        "type": "object"
+                    },
+                    "type": "array"
+                }
+            },
+            "required": [
+                "entry"
             ]
         }
     ],

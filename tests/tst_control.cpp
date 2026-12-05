@@ -254,6 +254,8 @@ class ControlTest : public QObject
     void describePoseCurledFingerMovesItsTip();
     void setHandShapesBothHands();
     void setHandRefusesBadRequests();
+    void setFaceMakesKeys();
+    void setFaceRefusesBadRequests();
     void describeMotionOfAHandMadeArmLift();
     void describeMotionRefusesBadRanges();
     void describeMotionOfTheCmuWalk();
@@ -339,6 +341,7 @@ class ControlTest : public QObject
     void aiReadFolders();
     void saveScript();
     void lslRunFiles();
+    void lslCrawlPressesEveryButton();
     void smallerRunAnswers();
     void expectInRunAndWatch();
     // last on purpose: it watches a folder, and a watched folder on Windows can hold a file for a moment
@@ -4696,6 +4699,37 @@ void ControlTest::smallerRunAnswers()
   QVERIFY2(result["ok"].toBool(), qPrintable(result["error"].toString()));
 }
 
+// WP-29: lsl_crawl presses every button of every menu, each press in a fresh run, and names what it found
+void ControlTest::lslCrawlPressesEveryButton()
+{
+  const QString source =
+    "integer ch = -71; menu(key id) { llDialog(id, \"Main\", [\"Sub\", \"Quiet\", \" \", \"Close\"], ch); }"
+    " default { state_entry() { llListen(ch, \"\", NULL_KEY, \"\"); } touch_start(integer n) { menu(llDetectedKey(0)); }"
+    " listen(integer c, string n, key id, string m) { if (m == \"Sub\") llDialog(id, \"Sub 1.5\", [\"Next\", \"Close\"], ch);"
+    " else if (m == \"Next\") llDialog(id, \"Sub 2.5\", [\"Next\", \"Close\"], ch); else if (m == \" \") menu(id); } }";
+  QJsonObject answer = m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", source}, {"entry", QJsonArray{QJsonObject{{"type", "touch"}}}}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["level"].toString(), QString("simulated"));
+  QVERIFY(answer["complete"].toBool());
+  // "Sub 1.5" and "Sub 2.5" are one dialog (numbers are left out), so Next is pressed once
+  const QJsonArray dialogs = answer["dialogs"].toArray();
+  QCOMPARE(dialogs.size(), 2);
+  QCOMPARE(dialogs[1].toObject()["where"].toString(), QString("(open) > Sub"));
+  QCOMPARE(answer["runs"].toInt(), 1 + 4 + 2);
+  QStringList codes;
+  for (const QJsonValue& f : answer["findings"].toArray()) codes << f.toObject()["code"].toString() + " " + f.toObject()["where"].toString();
+  QCOMPARE(codes, QStringList({"dialog-no-back (open) > Sub", "button-silent (open) > Quiet"}));
+  QVERIFY(answer["passed"].toBool());
+  // limits and wrong fields are refused before anything runs
+  answer = m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", source}, {"entry", QJsonArray{QJsonObject{{"type", "touch"}}}}, {"max_runs", 2}});
+  QCOMPARE(answer["complete"].toBool(), false);
+  QCOMPARE(answer["runs"].toInt(), 2);
+  QVERIFY(!m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", source}})["ok"].toBool());
+  QCOMPARE(m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", source}, {"entry", QJsonArray{QJsonObject{{"type", "touch"}}}}, {"max_runs", 0}})["error"].toString(),
+           QString("lsl_crawl: \"max_runs\" must be a whole number from 1 to 5000."));
+  QVERIFY(!m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", "default {"}, {"entry", QJsonArray{QJsonObject{{"type", "touch"}}}}})["ok"].toBool());
+}
+
 // F9 of the Script Lab test report: lsl_run and lab_watch check expectations, as pinglyscript's test files do
 void ControlTest::expectInRunAndWatch()
 {
@@ -4719,6 +4753,27 @@ void ControlTest::expectInRunAndWatch()
   QCOMPARE(m_api->execute(QJsonObject{{"command", "lsl_run"}, {"source", source}, {"expect", QJsonArray{QJsonObject{{"sayd", "x"}}}}})["error"].toString(),
            "lsl_run: expect 1: unknown key \"sayd\". Keys: " + lsl::Expect::keys().join(", ") + ".");
   QVERIFY(!m_api->execute(QJsonObject{{"command", "lsl_run"}, {"source", source}, {"expect", "said"}})["ok"].toBool());
+  // issue 648: a test input that is refused fails no_errors (here: a text box answer, the script showed a dialog),
+  // unless a log expectation of the same list asks for the rejection
+  const QJsonArray lostPress{QJsonObject{{"at", 1}, {"type", "textbox"}, {"text", "hi"}}};
+  answer = m_api->execute(QJsonObject{{"command", "lsl_run"}, {"seconds", 2}, {"source", source}, {"inputs", lostPress},
+                                       {"expect", QJsonArray{QJsonObject{{"no_errors", true}}}}});
+  QCOMPARE(answer["expects_passed"].toInt(), 0);
+  QCOMPARE(answer["expects"].toArray()[0].toObject()["why"].toString(),
+           QString("the textbox input at t=1 was rejected: The object has not shown a text box (llTextBox), so there is nothing to answer"));
+  answer = m_api->execute(QJsonObject{{"command", "lsl_run"}, {"seconds", 2}, {"source", source}, {"inputs", lostPress},
+                                       {"expect", QJsonArray{QJsonObject{{"no_errors", true}}, QJsonObject{{"log", QJsonObject{{"type", "input"}, {"error", "text box"}}}}}}});
+  QCOMPARE(answer["expects_passed"].toInt(), 2);
+  // issue 647: an empty text box answer is an answer; only a missing "text" is refused
+  const QString box = "default { state_entry() { llListen(-3, \"\", NULL_KEY, \"\"); llTextBox(llGetOwner(), \"Name\", -3); }"
+                      " listen(integer c, string n, key id, string m) { llOwnerSay(\"got [\" + m + \"]\"); } }";
+  answer = m_api->execute(QJsonObject{{"command", "lsl_run"}, {"seconds", 2}, {"source", box},
+                                       {"inputs", QJsonArray{QJsonObject{{"at", 1}, {"type", "textbox"}, {"text", ""}}}},
+                                       {"expect", QJsonArray{QJsonObject{{"said", "got []"}, {"exact", true}}, QJsonObject{{"no_errors", true}}}}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["expects_passed"].toInt(), 2);
+  QVERIFY(m_api->execute(QJsonObject{{"command", "lsl_run"}, {"seconds", 2}, {"source", box}, {"inputs", QJsonArray{QJsonObject{{"at", 1}, {"type", "textbox"}}}}})
+            ["error"].toString().contains("a text box answer needs \"text\""));
 
   // lab_watch keeps them and checks every lab_watch and lab_result answer
   QTemporaryDir work;
@@ -5626,6 +5681,87 @@ void ControlTest::setHandRefusesBadRequests()
     QVERIFY2(!answer["ok"].toBool(), request);
     QVERIFY2(!answer["error"].toString().isEmpty(), request);
   }
+  QCOMPARE(run(R"({"command":"get_pose","frame":2,"all":true})"), before);
+}
+
+// WP-27 part 1: set_face puts ready-made expressions on the face joints, one per part of the
+// face, with a strength; a key on every joint of the parts it sets; the answer reads the face back
+void ControlTest::setFaceMakesKeys()
+{
+  QJsonObject answer = run(R"({"command":"set_face","expression":["smile","look_left"],"strength":60,"frame":2})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["frame"].toInt(), 2);
+  QCOMPARE(answer["expressions"].toArray(), (QJsonArray{"smile", "look_left"}));
+  QCOMPARE(answer["strength"].toInt(), 60);
+  // 14 mouth joints and 4 eye joints
+  QCOMPARE(answer["joints_keyed"].toInt(), 18);
+  QVERIFY(!answer.contains("missing_joints"));
+  const QJsonObject face = answer["face"].toObject();
+  QCOMPARE(face["mouth"].toObject()["expression"].toString(), QString("smile"));
+  QCOMPARE(face["mouth"].toObject()["strength"].toInt(), 60);
+  QVERIFY(face["mouth"].toObject()["set_now"].toBool());
+  QCOMPARE(face["look"].toObject()["expression"].toString(), QString("look_left"));
+  QCOMPARE(face["eyes"].toObject()["expression"].toString(), QString("neutral"));
+  QVERIFY(!face["eyes"].toObject()["set_now"].toBool());
+  // the right lip corner is the left one mirrored: Y and Z turned round
+  const QJsonArray l = answer["applied"].toObject()["mFaceLipCornerLeft"].toArray();
+  const QJsonArray r = answer["applied"].toObject()["mFaceLipCornerRight"].toArray();
+  QVERIFY(l[2].toDouble() > 5.0);
+  QCOMPARE(r[2].toDouble(), -l[2].toDouble());
+  QCOMPARE(r[1].toDouble(), -l[1].toDouble());
+  // keys on frame 2
+  QJsonObject keys = run(R"({"command":"keys","joint":"mFaceLipCornerLeft"})");
+  QVERIFY2(QJsonDocument(keys).toJson().contains("2"), qPrintable(QJsonDocument(keys).toJson()));
+  QJsonObject pose = run(R"({"command":"get_pose","frame":2})");
+  QVERIFY(pose["joints"].toObject().contains("mFaceLipCornerLeft"));
+  QVERIFY(pose["joints"].toObject().contains("mEyeLeft"));
+
+  // closing the eyes on the same frame keeps the smile; a mood sets mouth, eyes and brows
+  answer = run(R"({"command":"set_face","expression":"Eyes closed","frame":2})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["face"].toObject()["mouth"].toObject()["expression"].toString(), QString("smile"));
+  QCOMPARE(answer["face"].toObject()["eyes"].toObject()["expression"].toString(), QString("eyes_closed"));
+  QCOMPARE(answer["face"].toObject()["eyes"].toObject()["strength"].toInt(), 100);
+  answer = run(R"({"command":"set_face","expression":"surprised","frame":3})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["joints_keyed"].toInt(), 14 + 4 + 9);
+  QCOMPARE(answer["face"].toObject()["brows"].toObject()["expression"].toString(), QString("brows_raised"));
+
+  // reset: the whole face neutral again
+  answer = run(R"({"command":"set_face","reset":true,"frame":2})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["joints_keyed"].toInt(), 14 + 4 + 9 + 4);
+  for (const QString& part : {QStringLiteral("mouth"), QStringLiteral("eyes"), QStringLiteral("brows"), QStringLiteral("look")})
+    QCOMPARE(answer["face"].toObject()[part].toObject()["expression"].toString(), QString("neutral"));
+}
+
+// WP-27 part 1: a mistake is refused with a reason and changes nothing; frame 1 is protected
+void ControlTest::setFaceRefusesBadRequests()
+{
+  const QJsonObject before = run(R"({"command":"get_pose","frame":2,"all":true})");
+  const char* bad[] = {
+    R"({"command":"set_face","frame":2})",
+    R"({"command":"set_face","expression":"jazz face","frame":2})",
+    R"({"command":"set_face","expression":["smile","frown"],"frame":2})",
+    R"({"command":"set_face","expression":["happy","eyes_closed"],"frame":2})",
+    R"({"command":"set_face","expression":[],"frame":2})",
+    R"({"command":"set_face","expression":["smile",3],"frame":2})",
+    R"({"command":"set_face","expression":7,"frame":2})",
+    R"({"command":"set_face","expression":"smile","strength":101,"frame":2})",
+    R"({"command":"set_face","expression":"smile","strength":-1,"frame":2})",
+    R"({"command":"set_face","expression":"smile","strength":"half","frame":2})",
+    R"({"command":"set_face","expression":"smile","reset":true,"frame":2})",
+    R"({"command":"set_face","reset":false,"frame":2})",
+    R"({"command":"set_face","expression":"smile","frame":999})",
+    R"({"command":"set_face","expression":"smile","frame":1})",
+  };
+  for (const char* request : bad)
+  {
+    const QJsonObject answer = run(request);
+    QVERIFY2(!answer["ok"].toBool(), request);
+    QVERIFY2(!answer["error"].toString().isEmpty(), request);
+  }
+  QVERIFY(run(R"({"command":"set_face","expression":"jazz face","frame":2})")["error"].toString().contains("look_left"));
   QCOMPARE(run(R"({"command":"get_pose","frame":2,"all":true})"), before);
 }
 

@@ -193,6 +193,7 @@ class ControlApi
     QJsonObject setPose(const QJsonObject&);
     // WP-02 task C2 (src/controlapihand.cpp)
     QJsonObject setHand(const QJsonObject&);
+    QJsonObject setFace(const QJsonObject&);   // src/controlapiface.cpp (WP-27)
     QJsonObject setPosition(const QJsonObject&);
     QJsonObject deleteKey(const QJsonObject&);
     QJsonObject keys(const QJsonObject&);

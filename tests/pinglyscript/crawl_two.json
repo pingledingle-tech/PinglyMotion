@@ -1,0 +1,8 @@
+{
+  "note": "WP-29: two objects; the HUD's button opens the menu of the board, which the crawler answers with object set",
+  "objects": [
+    {"name": "hud", "file": "crawl_hud.lsl", "attached": 35},
+    {"name": "board", "file": "crawl_board.lsl", "position": [130, 128, 20]}
+  ],
+  "entry": [{"type": "touch", "object": "hud"}]
+}

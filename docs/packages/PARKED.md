@@ -8,7 +8,6 @@ Not started and not in a work package. Do not start anything here unless the pro
 - Windows code signing via SignPath Foundation, issue #146 (carried over)
 - Project homepage text polish, issue #147 (carried over)
 - Separate RLV tools repository, issue #294 (carried over)
-- Bento face joints support (owner, 23 Nov 2026, confirmed 28 Nov 2026)
 - `llRegionSayTo` between prims in sandbox (carried over; the `relay` line in `.rlvtest` was built on 3 Dec 2026, WP-08 task 11)
 - "Connect another AI", issue #414 (carried over)
 - Bring the avatar's body shape and outfit from Aurora into PinglyMotion: the body shape was started by the owner on 5 Dec 2026 («5 og 1») and is now [WP-26](WP-26-aurora-body-shape.md). The outfit stays out: meshes and clothes are other creators' assets and Aurora never sends them.
