@@ -123,7 +123,7 @@ Dates are from the project documents of 25 November 2026.
 | Library of 531 moves | Built | The moves come from open sources. Their licences are shown in the panel. |
 | Props (box, sphere, cone, torus, mesh file) | Built | Simple shapes, or the shape of a mesh from Blender (.glb, .gltf, .obj). A prop cannot be renamed yet. |
 | Two figures in one scene (Expert mode) | Built | Only in Expert mode. **Edit > Hold a hand on the other figure...** keeps one figure's hand on a joint of the other. **Not tested in Second Life.** |
-| Face joints | Partly built | Face joints are parked. The Face tab exists, but the face is not a focus. |
+| Face expressions (Bento face) | Built | The Face tab: 28 ready-made expressions, blinks and eyes on the camera. **Not tested in Second Life.** Each Bento head is weighted by its maker, so an expression looks stronger or weaker on each head. |
 | Script Lab: RLV commands | Built | A sandbox with more than 200 RLV behaviours. **Not tested in Second Life.** The final test is always in Second Life. |
 | Script Lab: LSL scripts run in a sandbox | Partly built | More than 280 built-in functions, a simulated clock. Some functions only record what they were asked. Many do nothing yet. **Not tested in Second Life.** |
 | Script Lab: Live scripts, tree, props from prims | Built | One folder is one object. A prop with the same name as a prim belongs to it. |
@@ -420,9 +420,23 @@ On the **Hands** tab you get:
 
 ### Face and Other
 
-The **Face** tab lists the Bento face joints: head, brows, eyes, ears and more. The **Other** tab lists the extra Bento joints: tail, hind limbs and wings. Use **View > Joint groups** to show or hide these groups. **Hide in lists** leaves hidden joints out of the lists.
+The **Face** tab gives the Bento face ready-made expressions. Above the list of face joints you get:
 
-Face joints are parked: they are there, but they get no special attention yet.
+- a few lines that say what the face shows on this frame, for example "Mouth: Smile, 60 percent" and "Eyes: open",
+- 28 ready-made expressions in five groups: **Mouth**, **Eyes**, **Brows**, **Look** (where the eyes point) and **Whole face** (Happy, Sad, Angry, Surprised, Neutral),
+- **Strength**, from neutral to the full expression,
+- **The face over time**: **Blink here**, **Blink every few seconds** and **Look at the camera**,
+- **Reset face**.
+
+The parts add up: a smile and closed eyes can stand on the same frame. Each pick sets a key at once on every joint of that part. Strength changes the expression you picked last, as long as the face still shows it. Both sides of the face change together; the Left, Right and Mirror switch does not apply here.
+
+**Blink here** makes one blink from this frame: the eyes close and open again within about a fifth of a second. **Blink every few seconds** puts blinks in the loop, about every 4 seconds and a little irregular, so the face looks alive. **Look at the camera** keeps the eyes on a point straight ahead in the whole loop, also when the head turns.
+
+The expressions were measured on the program's own figures. Each Bento head is weighted by its maker, so the same expression looks stronger on one head and weaker on another. Tune it with **Strength**, and check it on your own head in Second Life. A head's own expression HUD can play over the animation there.
+
+**Example.** Open the **Face** tab. Pick **Smile**. Set **Strength** to 60. Pick **Look left**. Then press **Blink every few seconds**.
+
+The **Other** tab lists the extra Bento joints: tail, hind limbs and wings. Use **View > Joint groups** to show or hide the face and these groups. **Hide in lists** leaves hidden joints out of the lists.
 
 ### Joint limits
 

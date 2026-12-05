@@ -15,6 +15,8 @@
 #include "handaxes.h"
 
 #include "posedescribe.h"
+
+#include "facepose.h"
 #include "skeletonwalk.h"
 
 namespace
@@ -453,6 +455,8 @@ QJsonObject PoseDescribe::describe(Animation* animation, int frame)
   answer["changed_joints"] = changedJoints(rotation, referenceRotation);
   answer["symmetry"] = symmetryNotes(rotation);
   answer["hands"] = hands;
+  // WP-27 part 3: what the face shows (the Bento face joints)
+  answer["face"] = FacePose::describe(animation, frame);
   answer["summary"] = rules.sentences.isEmpty()
                          ? QString("A neutral pose: nothing bent, raised or shifted enough to describe.")
                          : SkeletonWalk::capitalize(rules.sentences.join("; ")) + ".";

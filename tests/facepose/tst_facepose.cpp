@@ -20,6 +20,7 @@
 
 #include <QFile>
 #include <QSet>
+#include <QTemporaryDir>
 #include <QTextStream>
 #include <QtTest>
 
@@ -116,6 +117,18 @@ class FacePoseTest : public QObject
     void lookTurnsBothEyes_data();
     void lookTurnsBothEyes();
     void nothingOutsideTheFaceMoves();
+
+    // part 3: the face over time
+    void moodsReadBack();
+    void applyAtKeepsTheFrame();
+    void blinkTimingFollowsTheSpeed();
+    void blinkClosesAndOpensAgain();
+    void blinkStartsAreFixedAndSpread();
+    void blinkRangeMakesTheBlinks();
+    void eyesPointAtThePoint_data();
+    void eyesPointAtThePoint();
+    void lookAtKeepsTheEyesOnTheCamera();
+    void lookAtSavesAndOpensAgain();
 
   private:
     void apply(const FacePose::Writes& writes);
@@ -584,6 +597,252 @@ void FacePoseTest::nothingOutsideTheFaceMoves()
       QVERIFY(still > 9000);
     }
   }
+}
+
+// ---------------------------------------------------------------- part 3
+
+namespace
+{
+  // a fresh animation of "frames" frames at "fps", every face joint neutral
+  struct Fresh
+  {
+    BVH bvh;
+    std::unique_ptr<Animation> anim;
+    Fresh(int frames, int fps)
+    {
+      anim = std::make_unique<Animation>(&bvh);
+      anim->setNumberOfFrames(frames);
+      anim->setFPS(fps);
+      anim->setFrame(0);
+    }
+    BVHNode* node(const QString& name) const { return HandPose::node(anim.get(), name); }
+  };
+
+  // where an eye joint looks at a frame: its +Z axis in the world
+  QVector3D gaze(Animation* anim, int frame, const QString& eye)
+  {
+    const QHash<BVHNode*, QMatrix4x4> world = PoseDescribe::worldTransforms(anim, frame);
+    return world.value(HandPose::node(anim, eye)).mapVector(QVector3D(0, 0, 1)).normalized();
+  }
+  QVector3D eyePlace(Animation* anim, int frame, const QString& eye)
+  {
+    return PoseDescribe::worldTransforms(anim, frame).value(HandPose::node(anim, eye)).map(QVector3D());
+  }
+  double degreesBetween(const QVector3D& a, const QVector3D& b)
+  {
+    return std::acos(qBound(-1.0, double(QVector3D::dotProduct(a.normalized(), b.normalized())), 1.0)) * 57.29577951308232;
+  }
+}
+
+void FacePoseTest::moodsReadBack()
+{
+  for (const FacePose::Expression& e : FacePose::expressions())
+  {
+    if (!e.mood() || e.angles.isEmpty()) continue;
+    for (int strength : {100, 60, 25})
+    {
+      QHash<QString, QVector3D> face;
+      for (const FacePose::Write& w : FacePose::writes(e, strength)) face[w.joint] = w.angles;
+      const FacePose::Reading r = FacePose::readMood(face);
+      QCOMPARE(r.key, e.key);
+      QCOMPARE(r.strength, strength);
+    }
+  }
+  // a smile alone is no mood, and neither is a neutral face
+  QHash<QString, QVector3D> smile;
+  for (const FacePose::Write& w : FacePose::writes(FacePose::expressions().at(FacePose::indexOf("smile")), 100)) smile[w.joint] = w.angles;
+  QVERIFY(FacePose::readMood(smile).key.isEmpty());
+  QVERIFY(FacePose::readMood({}).key.isEmpty());
+}
+
+void FacePoseTest::applyAtKeepsTheFrame()
+{
+  Fresh f(30, 30);
+  f.anim->setFrame(4);
+  const FacePose::Writes smile = FacePose::writes(FacePose::expressions().at(FacePose::indexOf("smile")), 100);
+  QCOMPARE(FacePose::applyAt(f.anim.get(), 12, smile), smile.size());
+  QCOMPARE(f.anim->getFrame(), 4);
+  QVERIFY(f.node("mFaceLipCornerLeft")->isKeyframe(12));
+  QVERIFY(!f.node("mFaceLipCornerLeft")->isKeyframe(4));
+  QCOMPARE(FacePose::readPart(FacePose::read(f.anim.get(), 12), Part::Mouth).key, QStringLiteral("smile"));
+  // outside the animation nothing happens
+  QCOMPARE(FacePose::applyAt(f.anim.get(), 30, smile), 0);
+  QCOMPARE(FacePose::applyAt(f.anim.get(), -1, smile), 0);
+}
+
+void FacePoseTest::blinkTimingFollowsTheSpeed()
+{
+  const FacePose::BlinkTiming t30 = FacePose::blinkTiming(30);
+  QCOMPARE(t30.close, 2);
+  QCOMPARE(t30.hold, 1);
+  QCOMPARE(t30.open, 4);
+  QCOMPARE(t30.length(), 7);
+  const FacePose::BlinkTiming t45 = FacePose::blinkTiming(45);
+  QCOMPARE(t45.close, 3);
+  QCOMPARE(t45.hold, 1);
+  QCOMPARE(t45.open, 5);
+  // a slow animation still closes and opens over one frame each
+  const FacePose::BlinkTiming t5 = FacePose::blinkTiming(5);
+  QCOMPARE(t5.close, 1);
+  QCOMPARE(t5.hold, 0);
+  QCOMPARE(t5.open, 1);
+}
+
+void FacePoseTest::blinkClosesAndOpensAgain()
+{
+  Fresh f(60, 30);
+  // half-closed lids before, wide eyes after, and a stray lid key inside the blink
+  const FacePose::Writes half = FacePose::writes(FacePose::expressions().at(FacePose::indexOf("half_closed")), 100);
+  const FacePose::Writes wide = FacePose::writes(FacePose::expressions().at(FacePose::indexOf("wide_eyes")), 100);
+  FacePose::applyAt(f.anim.get(), 10, half);
+  FacePose::applyAt(f.anim.get(), 13, wide);
+  FacePose::applyAt(f.anim.get(), 17, wide);
+  f.anim->setFrame(3);
+  QCOMPARE(FacePose::blink(f.anim.get(), 10), 18);
+  QCOMPARE(f.anim->getFrame(), 3);
+  BVHNode* lid = f.node("mFaceEyeLidUpperLeft");
+  // keys at 10 (as before), 12 and 13 (closed), 17 (as it was there); nothing else inside
+  QCOMPARE(lid->keyframeList(), (QList<int>{0, 10, 12, 13, 17}));
+  QCOMPARE(FacePose::readPart(FacePose::read(f.anim.get(), 10), Part::Eyes).key, QStringLiteral("half_closed"));
+  QCOMPARE(FacePose::readPart(FacePose::read(f.anim.get(), 12), Part::Eyes).key, QStringLiteral("eyes_closed"));
+  QCOMPARE(FacePose::readPart(FacePose::read(f.anim.get(), 13), Part::Eyes).key, QStringLiteral("eyes_closed"));
+  QCOMPARE(FacePose::readPart(FacePose::read(f.anim.get(), 17), Part::Eyes).key, QStringLiteral("wide_eyes"));
+  // the mouth was not touched
+  QCOMPARE(f.node("mFaceJaw")->keyframeList(), QList<int>{0});
+  // a blink that would end on or after the last frame changes nothing
+  QCOMPARE(FacePose::blink(f.anim.get(), 53), -1);
+  QCOMPARE(lid->keyframeList(), (QList<int>{0, 10, 12, 13, 17}));
+  QCOMPARE(FacePose::blink(f.anim.get(), 52), 60);
+}
+
+void FacePoseTest::blinkStartsAreFixedAndSpread()
+{
+  const QList<int> starts = FacePose::blinkStarts(0, 899, 30, 4.0);
+  // the same frames every time
+  QCOMPARE(FacePose::blinkStarts(0, 899, 30, 4.0), starts);
+  // 30 seconds at one blink in about 4 seconds
+  QVERIFY2(starts.size() >= 5 && starts.size() <= 12, qPrintable(QString::number(starts.size())));
+  QVERIFY(starts.first() >= 30 && starts.first() <= 90);
+  int shortest = 100000, longest = 0;
+  for (int i = 1; i < starts.size(); ++i)
+  {
+    const int gap = starts[i] - starts[i - 1];
+    shortest = qMin(shortest, gap);
+    longest = qMax(longest, gap);
+    QVERIFY2(gap >= 72 && gap <= 168, qPrintable(QStringLiteral("gap %1").arg(gap)));
+  }
+  // not all the same gap: it should look alive
+  QVERIFY(longest - shortest >= 10);
+  QVERIFY(starts.last() + FacePose::blinkTiming(30).length() <= 899);
+  // inside the range only
+  for (int s : FacePose::blinkStarts(100, 400, 30, 2.0)) QVERIFY(s >= 100 && s + 7 <= 400);
+  // too short for a blink
+  QVERIFY(FacePose::blinkStarts(10, 16, 30, 4.0).isEmpty());
+}
+
+void FacePoseTest::blinkRangeMakesTheBlinks()
+{
+  Fresh f(300, 30);
+  const QList<int> starts = FacePose::blinkStarts(0, 299, 30, 3.0);
+  QVERIFY(!starts.isEmpty());
+  QCOMPARE(FacePose::blinkRange(f.anim.get(), 0, 299, 3.0), starts.size());
+  for (int s : starts)
+  {
+    QCOMPARE(FacePose::readPart(FacePose::read(f.anim.get(), s + 2), Part::Eyes).key, QStringLiteral("eyes_closed"));
+    QCOMPARE(FacePose::readPart(FacePose::read(f.anim.get(), s + 7), Part::Eyes).key, QStringLiteral("neutral"));
+  }
+}
+
+void FacePoseTest::eyesPointAtThePoint_data()
+{
+  QTest::addColumn<QVector3D>("headTurn");
+  QTest::addColumn<QVector3D>("offset");
+  QTest::newRow("straight") << QVector3D() << QVector3D(0, 0, 80);
+  QTest::newRow("point to the left") << QVector3D() << QVector3D(25, 0, 80);
+  QTest::newRow("point below") << QVector3D() << QVector3D(0, -20, 80);
+  QTest::newRow("head turned left") << QVector3D(0, 20, 0) << QVector3D(0, 0, 80);
+  QTest::newRow("head down and to the right") << QVector3D(15, -15, 0) << QVector3D(10, 10, 80);
+}
+
+void FacePoseTest::eyesPointAtThePoint()
+{
+  QFETCH(QVector3D, headTurn);
+  QFETCH(QVector3D, offset);
+  Fresh f(10, 30);
+  f.anim->setFrame(2);
+  HandPose::apply(f.anim.get(), {{"head", headTurn}});
+  const QVector3D point = eyePlace(f.anim.get(), 2, "mEyeLeft") + offset;
+  for (const QString& eye : FacePose::partJoints(Part::Look))
+  {
+    bool reached = false;
+    const QVector3D turn = FacePose::eyeTurnToward(f.anim.get(), 2, eye, point, 30.0, &reached);
+    QVERIFY2(reached, qPrintable(eye));
+    HandPose::apply(f.anim.get(), {{eye, turn}});
+    const QVector3D want = point - eyePlace(f.anim.get(), 2, eye);
+    const double off = degreesBetween(gaze(f.anim.get(), 2, eye), want);
+    QVERIFY2(off < 0.5, qPrintable(QStringLiteral("%1 is %2 degrees off").arg(eye).arg(off)));
+  }
+  // a point behind the head is out of reach, and the turn stays inside the limit
+  bool reached = true;
+  const QVector3D behind = FacePose::eyeTurnToward(f.anim.get(), 2, "mEyeLeft", point - QVector3D(0, 0, 200), 30.0, &reached);
+  QVERIFY(!reached);
+  QVERIFY(std::abs(behind.x()) <= 30.0f && std::abs(behind.y()) <= 30.0f);
+}
+
+void FacePoseTest::lookAtKeepsTheEyesOnTheCamera()
+{
+  Fresh f(61, 30);
+  // the head turns from straight to 25 degrees to the figure's left over the animation
+  f.anim->setFrame(60);
+  HandPose::apply(f.anim.get(), {{"head", QVector3D(0, 25, 0)}});
+  f.anim->setFrame(0);
+  const QVector3D camera = FacePose::cameraPoint(f.anim.get(), 0);
+  // straight ahead of the eyes, 80 inches away
+  const QVector3D eyes = (eyePlace(f.anim.get(), 0, "mEyeLeft") + eyePlace(f.anim.get(), 0, "mEyeRight")) / 2.0f;
+  QVERIFY(qAbs((camera - eyes).z() - 80.0f) < 0.01f && qAbs((camera - eyes).x()) < 0.01f && qAbs((camera - eyes).y()) < 0.01f);
+  // a stray Look key inside the range goes
+  FacePose::applyAt(f.anim.get(), 9, FacePose::writes(FacePose::expressions().at(FacePose::indexOf("look_up")), 100));
+  int missed = -1;
+  // a key every quarter second (8 frames at 30 per second) and on the last frame
+  QCOMPARE(FacePose::lookAt(f.anim.get(), 0, 60, camera, &missed), 9);
+  QCOMPARE(missed, 0);
+  QCOMPARE(f.node("mEyeLeft")->keyframeList(), (QList<int>{0, 8, 16, 24, 32, 40, 48, 56, 60}));
+  // on the keys the eyes look at the camera (in between the keys blend, a little off)
+  for (int frame : {0, 24, 60})
+    for (const QString& eye : {QStringLiteral("mEyeLeft"), QStringLiteral("mFaceEyeAltRight")})
+    {
+      const double off = degreesBetween(gaze(f.anim.get(), frame, eye), camera - eyePlace(f.anim.get(), frame, eye));
+      QVERIFY2(off < 0.5, qPrintable(QStringLiteral("frame %1, %2: %3 degrees off").arg(frame).arg(eye).arg(off)));
+    }
+  // the head turned left, so at the end the eyes turn back to the right (a negative Y)
+  QVERIFY(FacePose::read(f.anim.get(), 60).value("mEyeLeft").y() < -15.0f);
+  // nothing else got keys
+  QCOMPARE(f.node("mFaceEyeLidUpperLeft")->keyframeList(), QList<int>{0});
+}
+
+void FacePoseTest::lookAtSavesAndOpensAgain()
+{
+  Fresh f(40, 30);
+  FacePose::applyAt(f.anim.get(), 5, FacePose::writes(FacePose::expressions().at(FacePose::indexOf("happy")), 60));
+  QVERIFY(FacePose::blink(f.anim.get(), 20) > 0);
+  FacePose::lookAt(f.anim.get(), 0, 39, FacePose::cameraPoint(f.anim.get(), 0) + QVector3D(10, 0, 0));
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  const QString file = dir.filePath(QStringLiteral("face.dingle"));
+  const Animation::SaveResult saved = f.anim->saveBVH(file);
+  QVERIFY2(saved.ok(), qPrintable(saved.error));
+  BVH bvh2;
+  Animation opened(&bvh2, file);
+  for (int frame : {0, 5, 22, 39})
+  {
+    const QHash<QString, QVector3D> was = FacePose::read(f.anim.get(), frame);
+    const QHash<QString, QVector3D> now = FacePose::read(&opened, frame);
+    for (auto it = was.begin(); it != was.end(); ++it)
+      QVERIFY2((now.value(it.key()) - it.value()).length() < 0.05f, qPrintable(QStringLiteral("frame %1, %2").arg(frame).arg(it.key())));
+  }
+  QCOMPARE(FacePose::readMood(FacePose::read(&opened, 5)).key, QStringLiteral("happy"));
+  QCOMPARE(FacePose::readMood(FacePose::read(&opened, 5)).strength, 60);
+  QCOMPARE(FacePose::readPart(FacePose::read(&opened, 22), Part::Eyes).key, QStringLiteral("eyes_closed"));
 }
 
 QTEST_MAIN(FacePoseTest)

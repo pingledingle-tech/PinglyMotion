@@ -194,6 +194,7 @@ class ControlApi
     // WP-02 task C2 (src/controlapihand.cpp)
     QJsonObject setHand(const QJsonObject&);
     QJsonObject setFace(const QJsonObject&);   // src/controlapiface.cpp (WP-27)
+    QJsonObject setFaceOverTime(const QJsonObject&);   // blink and look_at (WP-27 part 3)
     QJsonObject setPosition(const QJsonObject&);
     QJsonObject deleteKey(const QJsonObject&);
     QJsonObject keys(const QJsonObject&);

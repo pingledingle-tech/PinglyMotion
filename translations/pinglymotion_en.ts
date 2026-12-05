@@ -1652,6 +1652,313 @@ Red: a request with a wrong key was refused</source>
     </message>
 </context>
 <context>
+    <name>FacePanel</name>
+    <message>
+        <source>Face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Both sides of the face change together.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mouth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eyes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Brows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Whole face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2 percent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>neutral</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ahead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>your own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick an expression for each part of the face. Parts add up: a smile and closed eyes can stand on the same frame.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open an animation first. Then shape the face here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open an animation first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Expressions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changes that part of the face on this frame. A key is set at once.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter or Space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arrow keys move. Enter or Space picks.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Strength</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Strength: from neutral to the full expression</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moving it changes the expression you picked last on this frame.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arrow keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 percent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Neutral</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The face over time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frames %1 to %2: the loop.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blink here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One blink that starts at this frame: closed, then open again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Too close to the end for a blink.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blink every few seconds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blinks about every 4 seconds in the loop, a little irregular so the face looks alive.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The loop is too short for blinks spread over time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look at the camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The eyes stay on a point straight ahead in the loop, also when the head turns.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every face joint of this frame back to neutral. Undo brings it back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The face is not changed on this frame.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2 percent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Face back to neutral.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blink at frames %1 to %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 blinks from frame %2 to %3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The eyes look at the camera from frame %1 to %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On %1 of the keys the camera is further to the side than the eyes can turn.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 keys set.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Big smile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open mouth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Neutral mouth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eyes closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Half closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wide eyes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Squint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wink left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wink right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eyes open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Brows raised</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angry brows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sad brows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Neutral brows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look ahead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Happy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Surprised</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FigureHold</name>
     <message>
         <source>Only motion with a pose in every frame (BVH) can be held.</source>

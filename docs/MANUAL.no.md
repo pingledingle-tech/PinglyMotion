@@ -125,7 +125,7 @@ Datoene er fra prosjektets dokumenter per 25. november 2026.
 | Bibliotek med 531 bevegelser | Built | Bevegelsene kommer fra åpne kilder. Lisensene vises i panelet. |
 | Rekvisitter (boks, kule, kjegle, ring, mesh-fil) | Built | Enkle former, eller formen til en mesh fra Blender (.glb, .gltf, .obj). En rekvisitt kan ikke gis nytt navn ennå. |
 | To figurer i én scene (Expert-modus) | Built | Bare i Expert-modus. **Edit > Hold a hand on the other figure...** holder den ene figurens hånd på et ledd på den andre. **Not tested in Second Life.** |
-| Ansiktsledd | Partly built | Ansiktsleddene er satt på vent. Fanen Face finnes, men ansiktet er ikke et satsingsområde. |
+| Ansiktsuttrykk (Bento-ansikt) | Built | Fanen Face: 28 ferdige uttrykk, blunking og øyne mot kameraet. **Not tested in Second Life.** Hvert Bento-hode er vektet av den som laget det, så et uttrykk ser sterkere eller svakere ut på hvert hode. |
 | Script Lab: RLV-kommandoer | Built | En sandkasse med mer enn 200 RLV-atferder. **Not tested in Second Life.** Den endelige testen er alltid i Second Life. |
 | Script Lab: LSL-skript kjører i en sandkasse | Partly built | Mer enn 280 innebygde funksjoner, en simulert klokke. Noen funksjoner registrerer bare hva de ble bedt om. Mange gjør ingenting ennå. **Not tested in Second Life.** |
 | Script Lab: Live scripts, tre, rekvisitter fra prims | Built | Én mappe er ett objekt. En rekvisitt med samme navn som en prim hører til den. |
@@ -422,9 +422,23 @@ På fanen **Hands** får du:
 
 ### Ansikt og Other
 
-Fanen **Face** lister Bento-ansiktsleddene: hode, bryn, øyne, ører og mer. Fanen **Other** lister de ekstra Bento-leddene: hale, bakbein og vinger. Bruk **View > Joint groups** for å vise eller skjule disse gruppene. **Hide in lists** utelater skjulte ledd fra listene.
+Fanen **Face** gir Bento-ansiktet ferdige uttrykk. Over listen med ansiktsledd får du:
 
-Ansiktsleddene er satt på vent: de finnes, men de får ingen spesiell oppmerksomhet ennå.
+- noen linjer som sier hva ansiktet viser på denne rammen, for eksempel «Mouth: Smile, 60 percent» og «Eyes: open»,
+- 28 ferdige uttrykk i fem grupper: **Mouth** (munn), **Eyes** (øyelokk), **Brows** (bryn), **Look** (hvor øynene ser) og **Whole face** (hele ansiktet: Happy, Sad, Angry, Surprised, Neutral),
+- **Strength** (styrke), fra nøytralt til hele uttrykket,
+- **The face over time** (ansiktet over tid): **Blink here**, **Blink every few seconds** og **Look at the camera**,
+- **Reset face** (nullstill ansiktet).
+
+Delene legges sammen: et smil og lukkede øyne kan stå på samme ramme. Hvert valg setter med en gang en nøkkel på alle leddene i den delen. Strength endrer uttrykket du valgte sist, så lenge ansiktet fortsatt viser det. Begge sider av ansiktet endres sammen; bryteren Left, Right og Mirror gjelder ikke her.
+
+**Blink here** lager ett blunk fra denne rammen: øynene lukkes og åpnes igjen på omtrent en femtedels sekund. **Blink every few seconds** legger blunk i loopen, omtrent hvert fjerde sekund og litt ujevnt, så ansiktet virker levende. **Look at the camera** holder øynene på et punkt rett fram i hele loopen, også når hodet snur seg.
+
+Uttrykkene er målt på programmets egne figurer. Hvert Bento-hode er vektet av den som laget det, så samme uttrykk ser sterkere ut på ett hode og svakere på et annet. Juster med **Strength**, og sjekk på ditt eget hode i Second Life. Hodets egen uttrykks-HUD kan spille over animasjonen der.
+
+**Eksempel.** Åpne fanen **Face**. Velg **Smile**. Sett **Strength** til 60. Velg **Look left**. Trykk så **Blink every few seconds**.
+
+Fanen **Other** lister de ekstra Bento-leddene: hale, bakbein og vinger. Bruk **View > Joint groups** for å vise eller skjule ansiktet og disse gruppene. **Hide in lists** utelater skjulte ledd fra listene.
 
 ### Leddgrenser
 

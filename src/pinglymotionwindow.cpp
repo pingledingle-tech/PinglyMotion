@@ -91,6 +91,7 @@
 #include "jointinfo.h"
 #include "handpose.h"
 #include "handstab.h"
+#include "facetab.h"
 #include "jointlist.h"
 #include "lucideicons.h"
 #include "textsize.h"
@@ -1233,6 +1234,7 @@ void PinglyMotionWindow::setCurrentFile(const QString& fileName)
 {
   // "Pose: changed from ..." on the Hands tab belongs to the file it was picked in
   if(m_handsPanel && fileName!=currentFile) m_handsPanel->forgetPicks();
+  if(m_facePanel && fileName!=currentFile) m_facePanel->forgetPick();
   currentFile=fileName;
   // a clip opened from the library gets the "Open now" chip in the Library panel
   if(m_libraryPanel) m_libraryPanel->setOpenFile(fileName);
