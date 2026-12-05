@@ -103,6 +103,14 @@ namespace HandsSpec
   inline constexpr const char* copiedToRight = QT_TRANSLATE_NOOP("HandsPanel", "Left hand copied to the right hand.");
   inline constexpr const char* copiedToLeft = QT_TRANSLATE_NOOP("HandsPanel", "Right hand copied to the left hand.");
 
+  // Make the fingers move: living hands over the whole animation (src/handmotion.h)
+  inline constexpr const char* livingHands = QT_TRANSLATE_NOOP("HandsPanel", "Make the fingers move");
+  inline constexpr const char* livingTip = QT_TRANSLATE_NOOP("HandsPanel", "Gives both hands small, natural finger movements over the whole animation, following the arms. Replaces the finger keys after frame 1.");
+  inline constexpr const char* livingDone = QT_TRANSLATE_NOOP("HandsPanel", "The fingers now move over the whole animation (%1 key frames, %2 hands).");
+  inline constexpr const char* moodRelaxed = QT_TRANSLATE_NOOP("HandsPanel", "relaxed");
+  inline constexpr const char* moodFirm = QT_TRANSLATE_NOOP("HandsPanel", "firm");
+  inline constexpr const char* moodOpen = QT_TRANSLATE_NOOP("HandsPanel", "open");
+
   inline constexpr const char* resetHand = QT_TRANSLATE_NOOP("HandsPanel", "Reset hand");
   inline constexpr const char* resetBoth = QT_TRANSLATE_NOOP("HandsPanel", "Reset both hands");
   inline constexpr const char* resetLeftName = QT_TRANSLATE_NOOP("HandsPanel", "Reset left hand");
@@ -270,6 +278,7 @@ class HandsPanel : public QWidget
     {
       bool open = false;          // an animation is open
       QString blocked;            // why nothing can change now (empty: it can); "Open an animation first." when !open
+      QString wholeBlocked;       // why the whole animation cannot change now (playing); the locked frame 1 does not block it
       QChar sideMode;             // 'L', 'R', or a null QChar for Mirror
       QString pickedJoint;        // the picked joint's name (a finger joint decides the shown hand in Mirror)
       HandPose::Hand left = HandPose::openHand();
@@ -305,6 +314,7 @@ class HandsPanel : public QWidget
     QSlider* spreadSlider() const { return m_spread; }
     QLabel* spreadValue() const { return m_spreadValue; }
     QPushButton* copyButton() const { return m_copy; }
+    QPushButton* livingButton() const { return m_living; }
     QLabel* handName() const { return m_handName; }
     QLabel* handCaption() const { return m_handCaption; }
     QLabel* stateChip() const { return m_chip; }
@@ -321,6 +331,8 @@ class HandsPanel : public QWidget
     void jointPicked(const QString& name);
     // a short message for the status line that changes nothing
     void statusMessage(const QString& message);
+    // Make the fingers move: the window gives both hands living hands over the whole animation
+    void livingHandsRequested();
 
   protected:
     void changeEvent(QEvent* event) override;
@@ -372,6 +384,7 @@ class HandsPanel : public QWidget
     QLabel* m_scaleWide = nullptr;
     QPushButton* m_reset = nullptr;
     QPushButton* m_copy = nullptr;
+    QPushButton* m_living = nullptr;
     QWidget* m_gridSection = nullptr;
     QLabel* m_gridHeading = nullptr;
     HandJointGrid* m_grid = nullptr;

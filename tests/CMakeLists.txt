@@ -131,6 +131,7 @@ ADD_SUBDIRECTORY (bodyshape)
 
 # fingers in the hand's own words for the AI (WP-02 part C): calibration, set_hand, describe_pose
 ADD_SUBDIRECTORY (handaxes)
+ADD_SUBDIRECTORY (handmotion)
 ADD_SUBDIRECTORY (facepose)
 # the Face tab of the Joints panel (WP-27 parts 2 and 3: src/facetab.*)
 ADD_SUBDIRECTORY (facetab)

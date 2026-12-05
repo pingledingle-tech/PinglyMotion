@@ -214,6 +214,18 @@ starting poses and motions on the Second Life skeleton. Start from one instead o
   exactly once every CRLF is turned back into LF, and the LF bytes are opened (WP-02, task A3; `.gitattributes`
   keeps `library/` byte for byte, so new checkouts are not converted). The answer is the `state` plus `reference` with the clip's `licence` and
   `credit`. The library is read-only; `save_file` with a new name keeps the edited animation.
+- Living hands: the library clips have only the 19 classic joints, so their fingers would not move. `load_reference`
+  (and Use this in the Library panel, which takes the same route) therefore gives both hands small, natural finger
+  movements made from the clip itself (`src/handmotion.h`): a resting curl that grows from the index to the pinky,
+  a firmer hand when the arms move fast in a clip tagged run, fight, sport, climb, work, tool, weapon, angry or jump,
+  a more open hand in a clip tagged wave, talk, gesture, dance, happy, emote, music or funny, the fingers following
+  the arm a moment late, slow small changes that repeat over the clip's length (a loop has no jump) and a little
+  spread. The keys go on about six frames a second; frame 1 keeps its pose. The same clip always gets the same hands.
+  The opened clip still counts as unchanged, and Undo starts after the hands. Option `hands`: `"living"` (the
+  default) or `"still"` (the fingers stay at rest, as in the file). A clip that already moves its fingers keeps its
+  own. The answer's `hands` says what happened: `fingers` is `living` (with `mood`: relaxed, firm or open, and
+  `key_frames`), `still` or `from the file`. The Hands tab's "Make the fingers move" button does the same for any
+  open animation.
 - Clips downloaded with `tools/fetch_reference.py` (its `downloaded_index.json`) are listed too, with
   `downloaded: true`. They open only when their `skeleton` is `sl-classic`: the raw CMU and Mesh2Motion
   downloads are listed with `loadable: false` and the reason, and `tools/convert_reference.py` adds converted copies

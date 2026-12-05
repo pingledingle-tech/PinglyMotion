@@ -96,6 +96,7 @@ SET (PINGLYMOTION_SHARED_SRC
               wornmesh.cpp
               wornmeshes.cpp
               handpose.cpp
+              handmotion.cpp
               facepose.cpp
               handstab.cpp
               facetab.cpp
