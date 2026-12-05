@@ -1,6 +1,6 @@
 Branch: claude/slua-release-17964560247650
-Status: active
-Pull request: pending
+Status: done
+Pull request: #739
 Files:
 - .github/workflows/release.yml
 - .github/workflows/latest.yml
