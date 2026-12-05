@@ -7,7 +7,9 @@ when two jobs change lines that are merely next to each other, for example two
 neighbouring table rows, or when both add a row at the same place. This script
 treats such changes as independent: a line changed by one side only is taken from
 that side, rows added at the same place by both sides are both kept (ours first),
-and only a line that both sides changed differently is still a conflict.
+and only a line that both sides changed differently is still a conflict. Two rows
+added at the same place for the same wish (same date, source and wish) but worded
+differently are a conflict too, so a row is never written twice.
 
 Two ways to use it:
 
@@ -39,6 +41,17 @@ def _changes(base, other):
             for tag, i1, i2, j1, j2 in matcher.get_opcodes() if tag != "equal"]
 
 
+def _row_key(line):
+    """A table row is known by its first three cells (date, source, wish), other lines by themselves."""
+    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+    return tuple(cells[:3]) if line.lstrip().startswith("|") and len(cells) >= 3 else None
+
+
+def _same_rows(first, second):
+    keys = {_row_key(line) for line in first} - {None}
+    return any(_row_key(line) in keys for line in second)
+
+
 def merge_lines(base, ours, theirs):
     """Three-way merge of lists of lines. Returns the merged list, or None on a real conflict."""
     events = [(c, 0) for c in _changes(base, ours)] + [(c, 1) for c in _changes(base, theirs)]
@@ -52,10 +65,16 @@ def merge_lines(base, ours, theirs):
             continue                      # both sides made the same change
         if start < pos:
             return None                   # overlaps a change the other side made
+        if last is not None and start == end == last[0] == last[1]:
+            # both sides added rows at the same place: a row added word for word by both is
+            # kept once; the same wish added twice in other words is a conflict
+            new = tuple(line for line in new if line not in last[2])
+            if _same_rows(last[2], new):
+                return None
         out.extend(base[pos:start])
         out.extend(new)
         pos = end
-        last = (start, end, new)
+        last = (start, end, (last[2] + new) if last and start == end == last[0] == last[1] else new)
     out.extend(base[pos:])
     return out
 

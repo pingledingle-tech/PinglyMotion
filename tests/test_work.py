@@ -308,6 +308,16 @@ class MergeLinesTests(unittest.TestCase):
         # an insertion inside a block the other side replaced
         self.assertIsNone(self.m.merge_lines(["a\n", "b\n"], ["X\n"], ["a\n", "n\n", "b\n"]))
 
+    def test_same_row_added_twice_differently_is_a_conflict(self):
+        base = ["| h |\n", "| a | b | c | d |\n"]
+        ours = ["| h |\n", "| 1 | x | w | Done |\n", "| a | b | c | d |\n"]
+        theirs = ["| h |\n", "| 1 | x | w | Waiting |\n", "| a | b | c | d |\n"]
+        self.assertIsNone(self.m.merge_lines(base, ours, theirs))
+        # the same row word for word next to another new row is kept once
+        theirs = ["| h |\n", "| 2 | y | v | New |\n", "| 1 | x | w | Done |\n", "| a | b | c | d |\n"]
+        self.assertEqual(self.m.merge_lines(base, ours, theirs),
+                         ["| h |\n", "| 1 | x | w | Done |\n", "| 2 | y | v | New |\n", "| a | b | c | d |\n"])
+
     def test_insertion_next_to_a_change_and_a_deletion(self):
         base = ["a\n", "b\n", "c\n"]
         self.assertEqual(self.m.merge_lines(base, ["a\n", "new\n", "b\n", "c\n"], ["a\n", "c\n"]),
