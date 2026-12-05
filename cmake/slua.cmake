@@ -1,6 +1,6 @@
-# The Lua engine trial build (PINGLYMOTION_LUA, off by default): Linden Lab's SLua,
+# The Lua engine (PINGLYMOTION_LUA, off by default): Linden Lab's SLua,
 # a fork of Luau, fetched at one pinned commit and checked by its SHA-256.
-# Nothing in the program links it; only the test tests/luaengine does.
+# With it, Script Lab and pinglyscript check and run SLua scripts (WP-20), and tests/luaengine runs.
 #
 # To build against a local copy instead of the download (for example in a sandbox that
 # cannot reach GitHub archives): -DFETCHCONTENT_SOURCE_DIR_SLUA=<folder with that commit>.
