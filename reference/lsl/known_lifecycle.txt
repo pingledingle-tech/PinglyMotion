@@ -1,0 +1,9 @@
+# Known differences between Second Life and the PinglyMotion sandbox for tools/firestorm/lsl_questions_lifecycle.lsl
+# (WP-09). Same format as known.txt: <question id> <fixed|deliberate|unresolved> <reason in a few words>
+# Not run in Second Life yet. The lines below are the sandbox's own documented choice, so they never count as a failure.
+rez_at_start_avatar_param deliberate the sandbox raises on_rez right after the first state_entry (docs/CONTROL.md, "The events on_rez and changed"); Second Life gives state_entry only
+rez_at_start_avatar_start_string deliberate as rez_at_start_avatar_param
+rez_at_start_avatar_key deliberate as rez_at_start_avatar_param
+rez_at_start_avatar_global_touches deliberate as rez_at_start_avatar_param
+rez_at_start_avatar_lsd_touches deliberate as rez_at_start_avatar_param
+rez_at_start_avatar_had_listen deliberate as rez_at_start_avatar_param

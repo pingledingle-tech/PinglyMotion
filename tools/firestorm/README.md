@@ -25,6 +25,8 @@ The same way, with the same `LSLREF|` lines, for the answers the sandbox only gu
 - `lsl_questions_pathfinding.lsl`: pathfinding (group 5). The box turns itself into a character for about 15 seconds and may walk up to 2 metres; rez it on the ground.
 - `lsl_questions_misc.lsl`: the god-mode functions (group 6), protected linkset data and render materials (group 1), the day offset and ground textures (group 2). It only tries to change the box's own next-owner permission and wipes its own linkset data at the end.
 
+- `lsl_questions_lifecycle.lsl`: what an object keeps when it is taken, rezzed again, copied, reset and rezzed by another object (WP-09). The steps are done by hand in Second Life (in the script's head and in `docs/testing/next-beta.md`); `lsl_questions_lifecycle.json` does the same steps in the sandbox. Compare with `compare_lsl_chat.py <chat.txt> --test tools/firestorm/lsl_questions_lifecycle.json --known reference/lsl/known_lifecycle.txt --pinglyscript <path>`. The answer names hold a count, so a different count shows as ONLY-SL and ONLY-BOX; read those as one difference. Giving to another avatar is not part of it (it needs a second avatar).
+
 Compare with `compare_lsl_chat.py <chat.txt> --script tools/firestorm/<script> --pinglyscript <path>`. Script errors that Second Life shows in chat (for example "You must call llCreateCharacter before ...") are not `LSLREF|` lines, so the comparison does not read them; keep them with the copied chat.
 
 ## Measurements from the rezless project
