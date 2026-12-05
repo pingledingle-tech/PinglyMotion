@@ -1,6 +1,6 @@
 Branch: claude/project-thread-khek1y
 Status: active
-Pull request: pending
+Pull request: #754
 Files:
 - docs/site/*.json
 - docs/site/front.html
