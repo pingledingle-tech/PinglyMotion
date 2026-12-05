@@ -69,7 +69,7 @@
     <p class="small" style="margin-top:var(--l)">初期のテスト版です。何度もお仕置きされて、今は隅っこで命令を待っています。こまめに保存してください。</p>
   </div>
   <figure class="shot">
-    <img src="manual/img/window.png" width="1280" height="800" alt="PinglyMotionのウィンドウ：中央に灰色のアバター、左に体の部位の一覧、下にタイムライン、右に選んだ部位のスライダー。">
+    <img src="manual/img/window.png" width="1280" height="800" fetchpriority="high" alt="PinglyMotionのウィンドウ：中央に灰色のアバター、左に体の部位の一覧、下にタイムライン、右に選んだ部位のスライダー。">
     <figcaption>絵ではなく、本物のプログラムです。灰色のフィギュアは命令を待っています。</figcaption>
   </figure>
 </section>
@@ -132,20 +132,26 @@
 </div>
 
 <div class="wrap">
-<section class="block" id="ai" aria-labelledby="ai-h">
-  <p class="eyebrow">AI ヘルパー</p>
-  <h2 id="ai-h">プログラムの中の AI ヘルパー(使いたい人だけ)</h2>
-  <p class="intro">自分のパソコンの AI プログラムに手伝ってもらえます。ふつうの言葉で話しかけます。使わなくても、すべての機能が使えます。</p>
-  <ul class="ai-list">
-    <li>頼むと、アバターにポーズをとらせ、アニメーションを再生して保存します。</li>
-    <li>ポーズやアニメーション全体が何をしているかを言葉で説明し、アップロード前によくある間違いを探します。</li>
-    <li>「手を振ってから座る」のような一文から最初の下書きを作ります。無料ライブラリから合う動きを探し、残りはあなたが直します。</li>
-    <li>笑顔や驚きなど、出来上がった表情をアバターにつけます。</li>
-    <li>スクリプトチェッカーの答えを読み、スクリプトの修正を手伝います。</li>
-    <li>Script Lab のウェブページでは、スクリプトの直し方を提案します。使う前に、ページがすべての答えを確かめます。あなた自身のキーを使い、あなたが「はい」と言うまでオフです。</li>
-  </ul>
-  <p class="note">最初から安全:ヘルパーはプログラムを起動するたびにオフで、オンにするのはあなたです。ファイルを開いたり保存したりできるのは 1 つのフォルダーだけです。Claude は用意された追加機能で使えます。ChatGPT などは手順が書いてありますが、まだ私たちは試していません。</p>
-  <p><a href="manual.html#chapter-11-ai-assistants">オンにする方法を読む(マニュアル、英語)</a></p>
+<section class="block split wide-left" id="ai" aria-labelledby="ai-h">
+  <div>
+    <p class="eyebrow">AI ヘルパー</p>
+    <h2 id="ai-h">プログラムの中の AI ヘルパー(使いたい人だけ)</h2>
+    <p class="intro">自分のパソコンの AI プログラムに手伝ってもらえます。ふつうの言葉で話しかけます。使わなくても、すべての機能が使えます。</p>
+    <ul class="ai-list">
+      <li>頼むと、アバターにポーズをとらせ、アニメーションを再生して保存します。</li>
+      <li>ポーズやアニメーション全体が何をしているかを言葉で説明し、アップロード前によくある間違いを探します。</li>
+      <li>「手を振ってから座る」のような一文から最初の下書きを作ります。無料ライブラリから合う動きを探し、残りはあなたが直します。</li>
+      <li>笑顔や驚きなど、出来上がった表情をアバターにつけます。</li>
+      <li>スクリプトチェッカーの答えを読み、スクリプトの修正を手伝います。</li>
+      <li>Script Lab のウェブページでは、スクリプトの直し方を提案します。使う前に、ページがすべての答えを確かめます。あなた自身のキーを使い、あなたが「はい」と言うまでオフです。</li>
+    </ul>
+    <p class="note">最初から安全:ヘルパーはプログラムを起動するたびにオフで、オンにするのはあなたです。ファイルを開いたり保存したりできるのは 1 つのフォルダーだけです。Claude は用意された追加機能で使えます。ChatGPT などは手順が書いてありますが、まだ私たちは試していません。</p>
+    <p><a href="manual.html#chapter-11-ai-assistants">オンにする方法を読む(マニュアル、英語)</a></p>
+  </div>
+  <figure class="shot">
+    <img src="manual/img/connect-ai.png" width="640" height="640" loading="lazy" decoding="async" alt="プログラムの Connect an AI ウィンドウ:Claude、ChatGPT、Other から選び、安全を守る方法の短いリストと、Turn on AI Assistant ボタンがあります。">
+    <figcaption>本物のウィンドウです。プログラムは英語です。</figcaption>
+  </figure>
 </section>
 
 <section class="block" id="moves" aria-labelledby="moves-h">
@@ -218,7 +224,7 @@
     <p><a href="scriptlab/">何もインストールしたくない？ブラウザでScript Labを試せます。1つのページでスクリプトを書いて、チェックして、動かせます。</a></p>
   </div>
   <figure class="shot">
-    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab：最初の例の手順カード、見守っているフォルダー、スクリプトの文章、アバターの横の赤い箱。">
+    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" decoding="async" alt="Script Lab：最初の例の手順カード、見守っているフォルダー、スクリプトの文章、アバターの横の赤い箱。">
     <figcaption>最初の例は箱を赤くします。小さな一歩から。</figcaption>
   </figure>
 </section>

@@ -211,8 +211,11 @@ class OwnerRules(unittest.TestCase):
             sec = re.search(r'<section class="block" id="tools".*?</section>', p, re.S).group(0)
             self.assertLess(sec.index('class="card tool main-tool"'), sec.index('<p class="badge web">'), code)
             self.assertLess(sec.index('class="tools-sub"'), sec.index('<p class="badge web">'), code)
-            ai = re.search(r'<section class="block" id="ai".*?</section>', p, re.S).group(0)
+            ai = re.search(r'<section class="block[^"]*" id="ai".*?</section>', p, re.S).group(0)
             self.assertEqual(ai.count("<li>"), 6, code)
+            # design step D5: a real screenshot of the window, loaded only when the visitor scrolls to it
+            self.assertIn('<img src="manual/img/connect-ai.png" width="640" height="640" loading="lazy" decoding="async" alt="%s">'
+                          % html.escape(t["ai_shot_alt"], quote=True), ai, code)
             for key in ("ai_h", "ai_intro", "ai_safe", "ai_link") + tuple("ai_l%d" % i for i in range(1, 7)):
                 self.assertIn(t[key], ai, (code, key))
                 for short in ("LSL", "RLV", "BVH", ".anim", "MCP", "SLua"):
