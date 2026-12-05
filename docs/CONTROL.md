@@ -888,6 +888,11 @@ or at the top of a one-script run says that the `source` is SLua (Second Life's 
 compile errors, as for LSL) and it runs in the same sandbox: its top-level code runs where an LSL script runs `state_entry`, and `LLEvents` and `LLTimers` get the
 same events and timer. With `scripts`, the object itself takes no `language`. A build without the engine (`PINGLYMOTION_LUA` off) refuses `"slua"` with a message.
 The rules: [SLUA_RULES.md](SLUA_RULES.md), "Running SLua (WP-20)".
+`lsl_check` takes `"language": "slua"` too (WP-20 part 2): the same check as `pinglyscript check` for a `.luau` file. `errors` are the compile
+errors, `warnings` the SLua lint (each with `id`, such as `slua-arguments`), and `valid` is true when it compiles; there is no `states`. A build
+without the engine answers one error at line 1 that says SLua is not in this build. The Script Lab's folder watch (`lab_watch`) uses it for
+`.luau` and `.slua` files while the Lua switch in Setup is on: they are then scripts of the folder (also of a folder watched as one object),
+checked and run as SLua; with the switch off only `.lsl` files are scripts.
 
 The answer of `lsl_run` has `log` (the event log, plain data), `log_truncated`, `stopped` and
 `stop_reason`, `state` (the state at the end), `time`, `steps`, `open_listens`, `timer`, `warnings` and `rlv`

@@ -36,6 +36,7 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 | [home.html](home.html) | Old address of the shorter homepage: sends old links on to the front page in that language | developer | current |
 | [download.html](download.html) | Website page: download (early preview), how we keep it safe, uninstall and system changes (six languages) | user | current |
 | [privacy.html](privacy.html) | Website page: privacy policy (what the program, the helper and the website do with data) | user | current guidance |
+| [share.html](share.html) | Website page: watch an animation shared as a link, or make a link from a .dingle or .bvh file; the animation stays inside the link (WP-25; script and style in `sharelink/`) | user | current |
 | [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md) | Security and privacy in plain words: what goes over the internet, what a connected AI can see, each claim marked tested or not tested, honest limits; a kept place for the legal text | user, developer | current guidance |
 | [site.css](site.css), [site.js](site.js) | Shared style, language picker and light/dark switch of the website pages | developer | current |
 
@@ -58,6 +59,7 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 | [SCRIPT_LAB_WEB.md](SCRIPT_LAB_WEB.md) | Script Lab as its own web page (WP-15): how the browser runs the same Script Lab code, the page's requests, how it is built and tested | developer, AI session | current guidance |
 | [VSCODE.md](VSCODE.md) | Check and run scripts with `pinglyscript` from VS Code: the tasks and the Problems panel | user, AI session | current guidance |
 | [pinglyscript.html](pinglyscript.html) | Website page that explains the Pingly LSL/RLV Script Checker and where to download it | user | current |
+| [library.html](library.html) | Website page where visitors browse, preview and download the public clips of the reference library, with each clip's licence and credit (WP-18; clip list `library_page/clips.json` built by `tools/site/build_library.py`) | user | current |
 | [LSL_DEFINITION_CHECK.md](LSL_DEFINITION_CHECK.md) | Generated list: which functions and constants of Linden Lab's LSL definitions the sandbox knows | developer, AI session | current (generated) |
 | [LSL_GAP_FUNCTIONS.md](LSL_GAP_FUNCTIONS.md) | Which LSL functions the sandbox runs, which it does not, and why | developer, AI session | current guidance |
 | [SLUA_RULES.md](SLUA_RULES.md) | The rules of the LSL to SLua converter | developer | reference |

@@ -1,6 +1,6 @@
 name: Pages
 
-# Publishes docs/index.html (and index.<language>.html) and its pages (download, privacy, pinglyscript, home; shared site.css and site.js) (and the hidden UX mockup in docs/mockup/) to GitHub Pages with a live status section built
+# Publishes docs/index.html (and index.<language>.html) and its pages (download, privacy, pinglyscript, library, home; shared site.css and site.js) (and the hidden UX mockup in docs/mockup/) to GitHub Pages with a live status section built
 # from GitHub's own data (tools/site/build_status.py), and a build section with the build numbers of tools/build_stats.py. Runs on changes to the
 # page and every night, so the status stays current without anyone editing it.
 on:
@@ -12,11 +12,16 @@ on:
       - docs/download.html
       - docs/privacy.html
       - docs/pinglyscript.html
+      - docs/library.html
+      - docs/library_page/**
+      - library/**
       - docs/manual*.html
       - docs/manual/**
       - docs/PinglyMotion-Manual*.pdf
       - docs/site.css
       - docs/site.js
+      - docs/share.html
+      - docs/sharelink/**
       - docs/preview/**
       - docs/mockup/**
       - docs/scriptlab/**
@@ -64,12 +69,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/site/build_status.py _site
+      # The library page's clip list, script and BVH files (WP-18): only the clips that build_library.py allows.
+      - name: Add the library clips
+        run: python3 tools/site/build_library.py --site _site
       # The UX mockup: a hidden page (noindex, not linked from the front page).
       - name: Add the UX mockup
         run: cp -r docs/mockup _site/mockup
       # The manual page needs its screenshots; the page and the PDF are copied by the page builder.
       - name: Add the manual screenshots
         run: cp -r docs/manual _site/manual
+      # Share an animation as a link (WP-25): the page plays an animation packed into the link; nothing is stored.
+      - name: Add the share page
+        run: |
+          cp docs/share.html _site/share.html
+          mkdir -p _site/sharelink
+          cp docs/sharelink/share.js docs/sharelink/share.css _site/sharelink/
       # The small moving figures of the front page (tools/site/build_preview.py): public Mesh2Motion clips only.
       - name: Add the front page figures
         run: |

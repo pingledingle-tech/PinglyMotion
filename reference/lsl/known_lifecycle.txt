@@ -7,6 +7,7 @@ rez_at_start_avatar_key deliberate as rez_at_start_avatar_param
 rez_at_start_avatar_global_touches deliberate as rez_at_start_avatar_param
 rez_at_start_avatar_lsd_touches deliberate as rez_at_start_avatar_param
 rez_at_start_avatar_had_listen deliberate as rez_at_start_avatar_param
+<<<<<<< HEAD
 touch2_same_key fixed shift-copy: the copy's script now starts again as in Second Life (state_entry, globals 0, Linkset Data kept); the owner's run has no line for it because the copy was not done in the planned order (see the comment in the recorded file)
 touch2_same_global_touches fixed as touch2_same_key
 touch2_same_lsd_touches fixed as touch2_same_key
@@ -15,3 +16,20 @@ start2_key fixed as touch2_same_key
 start2_global_touches fixed as touch2_same_key
 start2_lsd_touches fixed as touch2_same_key
 start2_had_listen fixed as touch2_same_key
+=======
+rez_object_key unresolved Second Life keeps the script state of an object rezzed from another object's contents (key, globals, listens); the sandbox starts it with fresh globals (state ran_before, docs/CONTROL.md "Objects in the world")
+rez_object_global_touches unresolved as rez_object_key
+rez_object_had_listen unresolved as rez_object_key
+touch2_new_key unresolved shift-copy: in Second Life one box's script restarts (state_entry, globals 0, Linkset Data kept); the sandbox keeps the copy's state and raises no event. Not recorded in the planned order, see the comment in the recorded file
+touch2_new_global_touches unresolved as touch2_new_key
+touch2_new_lsd_touches unresolved as touch2_new_key
+touch2_new_had_listen unresolved as touch2_new_key
+touch2_same_key unresolved as touch2_new_key
+touch2_same_global_touches unresolved as touch2_new_key
+touch2_same_lsd_touches unresolved as touch2_new_key
+touch2_same_had_listen unresolved as touch2_new_key
+start2_key unresolved as touch2_new_key
+start2_global_touches unresolved as touch2_new_key
+start2_lsd_touches unresolved as touch2_new_key
+start2_had_listen unresolved as touch2_new_key
+>>>>>>> origin/main

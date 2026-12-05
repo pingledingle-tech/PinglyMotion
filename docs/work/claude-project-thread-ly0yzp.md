@@ -1,5 +1,5 @@
 Branch: claude/project-thread-ly0yzp
-Status: active
+Status: done
 Pull request: #740
 Files:
 - src/scriptlab/lsl/sandbox.cpp
