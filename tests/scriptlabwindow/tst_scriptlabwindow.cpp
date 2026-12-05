@@ -119,7 +119,7 @@ void TestScriptLabWindow::tabsInOrder()
   QCOMPARE(tabs->count(), 5);
   const QStringList names = {"Live scripts", "Type commands", "Who talks to whom", "Player", "Improve a setup"};
   const QStringList keys = {"live", "commands", "map", "player", "improve"};
-  const QStringList tips = {"Live: your .lsl scripts run each time you save them", "Commands: type RLV lines by hand",
+  const QStringList tips = {"Live: your .lsl scripts run each time you save them", "Commands: type RLV lines for the viewer by hand",
                             "Arrows between the parts: who sends what to whom.", "Step back and forth through your recorded steps.",
                             "Check a setup you made before and see what can be better."};
   for (int p = 0; p < ScriptLabPanel::PageCount; ++p)

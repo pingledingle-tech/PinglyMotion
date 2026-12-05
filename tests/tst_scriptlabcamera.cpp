@@ -137,8 +137,8 @@ void TestScriptLabCamera::boxAndText()
   QVERIFY(box);
   QCOMPARE(box->objectName(), QString("scriptLabShowCameraLimits"));
   QCOMPARE(box->text(), QString("Show camera limits in 3D view"));
-  QCOMPARE(box->toolTip(), QString("Let the camera limits the script holds (distance from the avatar, focus on the avatar, field of view) "
-                                   "limit the 3D view. Untick to get your own camera back exactly as it was."));
+  QCOMPARE(box->toolTip(), QString("Let the script's camera limits change the 3D view: distance, focus and field of view. "
+                                   "Untick to get your own camera back exactly as it was."));
   QVERIFY(!box->isChecked());
   QVERIFY(!cameraOverride.enabled());
   // on the Commands page, right after the Actions list in the tab order (P8)
@@ -223,8 +223,8 @@ void TestScriptLabCamera::environmentBox()
   QVERIFY(box);
   QCOMPARE(box->objectName(), QString("scriptLabShowEnvironment"));
   QCOMPARE(box->text(), QString("Show environment in 3D view"));
-  QCOMPARE(box->toolTip(), QString("Show the sky colour and the draw distance the script asks for as the 3D view's background "
-                                   "and fog (a rough hint). Untick to get the 3D view's own look back exactly as it was."));
+  QCOMPARE(box->toolTip(), QString("Show the sky colour and view distance the script asks for, as a rough hint. "
+                                   "Untick to get the 3D view's own look back exactly as it was."));
   QVERIFY(!box->isChecked());
   QVERIFY(!environment.enabled());
   // right after the camera box, on the same page, in the tab order (P8)
@@ -298,8 +298,8 @@ void TestScriptLabCamera::viewModesBox()
   QVERIFY(box);
   QCOMPARE(box->objectName(), QString("scriptLabShowViewModes"));
   QCOMPARE(box->text(), QString("Show view modes in 3D view"));
-  QCOMPARE(box->toolTip(), QString("Let the view restrictions the script holds (your own avatar hidden, textures replaced, an overlay) "
-                                   "change the 3D view. Untick to get the 3D view's own look back exactly as it was."));
+  QCOMPARE(box->toolTip(), QString("Let the script's view limits change the 3D view, such as hiding your own avatar. "
+                                   "Untick to get the 3D view's own look back exactly as it was."));
   QVERIFY(!box->isChecked());
   QVERIFY(!viewModes.enabled());
   QCOMPARE(box->parentWidget(), panel.environmentBox()->parentWidget());

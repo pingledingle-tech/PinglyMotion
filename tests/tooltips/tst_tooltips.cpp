@@ -115,11 +115,10 @@ namespace
 namespace
 {
   // WP-33 is done area by area: the parts not done yet are listed here and left out until their
-  // pull request (task 3: Script Lab). Take a line out when its part is done.
+  // pull request. Take a line out when its part is done; none is left now.
   bool notDoneYet(const QWidget* w)
   {
-    for (const QWidget* p = w; p; p = p->parentWidget())
-      if (p->objectName() == QLatin1String("scriptLabPanel")) return true;
+    Q_UNUSED(w);
     return false;
   }
 }

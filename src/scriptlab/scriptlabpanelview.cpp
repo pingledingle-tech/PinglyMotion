@@ -343,6 +343,7 @@ void ScriptLabPanel::buildChoiceBox(QWidget* parent, QVBoxLayout* layout)
   m_choiceValue->setObjectName("scriptLabChoiceValue");
   m_choiceValue->setMinimumHeight(ControlHeight);
   m_choiceValue->setMaxLength(16);
+  m_choiceValue->setToolTip(tr("Type the number for this limit, then press Apply."));
   m_choiceValueLabel->setBuddy(m_choiceValue);
   m_choiceApply = new QPushButton(tr("Apply"), m_choiceValueRow);
   m_choiceApply->setObjectName("scriptLabChoiceApply");

@@ -1113,6 +1113,7 @@ LabEditor::LabEditor(QWidget* parent) :
   m_goToField->setToolTip(tr("Type a line number and press Enter. Esc closes."));
   goToLabel->setBuddy(m_goToField);
   QPushButton* go = makeButton(tr("Go"), QStringLiteral("labEditorGoToGo"), m_goToRow);
+  go->setToolTip(tr("Jump to the line number you typed (Enter)"));
   QPushButton* closeGoTo = makeButton(tr("Close"), QStringLiteral("labEditorGoToClose"), m_goToRow);
   closeGoTo->setToolTip(tr("Close the go to line row (Esc)"));
   goToRow->addWidget(goToLabel);
@@ -1192,9 +1193,9 @@ LabEditor::LabEditor(QWidget* parent) :
   QHBoxLayout* convertButtons = new QHBoxLayout;
   convertButtons->setSpacing(spacingS);
   m_convertCopy = makeButton(tr("Copy SLua"), QStringLiteral("labEditorConvertCopy"), m_convertPane);
-  m_convertCopy->setToolTip(tr("Copy the converted SLua text"));
+  m_convertCopy->setToolTip(tr("Copy the converted SLua script text"));
   m_convertClose = makeButton(tr("Close"), QStringLiteral("labEditorConvertClose"), m_convertPane);
-  m_convertClose->setToolTip(tr("Close the SLua text"));
+  m_convertClose->setToolTip(tr("Close the SLua script text"));
   convertButtons->addWidget(m_convertCopy);
   convertButtons->addWidget(m_convertClose);
   convertButtons->addStretch(1);

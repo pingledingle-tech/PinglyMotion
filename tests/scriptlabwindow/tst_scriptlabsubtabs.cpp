@@ -426,7 +426,7 @@ void TestScriptLabSubTabs::resetViewOnlyScriptLab()
   QToolButton* reset = panel->resetViewButton();
   QCOMPARE(reset->text(), QString("Reset view"));
   QCOMPARE(reset->accessibleName(), QString("Reset the Script Lab view"));
-  QCOMPARE(reset->toolTip(), QString("Put every tab and part of Script Lab back in this window, with the first parts in front. "
+  QCOMPARE(reset->toolTip(), QString("Put every tab and part of Script Lab back in this window. "
                                      "Only Script Lab: the rest of the window stays as it is."));
   QVERIFY(!reset->icon().isNull());
   QCOMPARE(reset->focusPolicy(), Qt::StrongFocus);

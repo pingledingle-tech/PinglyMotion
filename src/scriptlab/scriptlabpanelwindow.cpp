@@ -176,7 +176,7 @@ void ScriptLabPanel::addPageTab(Page page)
   const int index = m_tabs->insertTab(at, m_pages[page], pageName(page));
   // the tips: Live and Type commands as before, the map, player and Improve a setup as in the mockup (LABTWO-08, -09, -10)
   static const char* const tips[PageCount] = {
-    QT_TR_NOOP("Live: your .lsl scripts run each time you save them"), QT_TR_NOOP("Commands: type RLV lines by hand"),
+    QT_TR_NOOP("Live: your .lsl scripts run each time you save them"), QT_TR_NOOP("Commands: type RLV lines for the viewer by hand"),
     QT_TR_NOOP("Arrows between the parts: who sends what to whom."), QT_TR_NOOP("Step back and forth through your recorded steps."),
     QT_TR_NOOP("Check a setup you made before and see what can be better.")};
   m_tabs->setTabToolTip(index, tr(tips[page]));

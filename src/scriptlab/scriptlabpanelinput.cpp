@@ -62,7 +62,7 @@ void ScriptLabPanel::buildInputSection(QWidget* page, QVBoxLayout* layout)
   m_chatChannel->setObjectName("scriptLabChatChannel");
   m_chatChannel->setRange(-2147483647 - 1, 2147483647);
   m_chatChannel->setMinimumHeight(ControlHeight);
-  m_chatChannel->setToolTip(tr("The chat channel. 0 is open chat; scripts and HUDs usually listen on a number."));
+  m_chatChannel->setToolTip(tr("The chat channel. 0 is open chat; scripts and HUDs (controls on your screen) usually listen on a number."));
   channelLabel->setBuddy(m_chatChannel);
 
   QLabel* nameLabel = new QLabel(tr("Name"), page);
