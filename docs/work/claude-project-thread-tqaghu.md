@@ -8,6 +8,7 @@ Files:
 - src/pinglymotionwindowview.cpp
 - src/dialogfit.cpp
 - src/textroom.h
+- src/figureholddialog.cpp
 - src/handstab.cpp
 - src/selectedjointpanel.cpp
 - src/emptystate.cpp
