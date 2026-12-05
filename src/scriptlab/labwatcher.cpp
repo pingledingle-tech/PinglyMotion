@@ -19,6 +19,7 @@
 #include "labfolder.h"
 #include "labwatcher.h"
 #include "labweight.h"
+#include "lua/sluascript.h"
 #include "rlvstate.h"
 
 #include <QCoreApplication>
@@ -165,6 +166,14 @@ LabWatcher::Result LabWatcher::watch(const QString& folder, const QJsonObject& r
   return {};
 }
 
+void LabWatcher::setSluaFiles(bool on)
+{
+  if (m_slua == on) return;
+  m_slua = on;
+  // the list of scripts changes: an SLua file that comes runs, one that goes loses its result
+  rescan();
+}
+
 bool LabWatcher::unwatch()
 {
   if (m_folder.isEmpty()) return false;
@@ -237,7 +246,8 @@ QMap<QString, LabWatcher::Entry> LabWatcher::scan(QStringList* folders, QMap<QSt
         queue.append({info.absoluteFilePath(), current.depth + 1});
         continue;
       }
-      const bool script = info.suffix().compare(QLatin1String("lsl"), Qt::CaseInsensitive) == 0;
+      // WP-20 part 2: with the Lua switch on, .luau and .slua files are scripts too
+      const bool script = info.suffix().compare(QLatin1String("lsl"), Qt::CaseInsensitive) == 0 || (m_slua && lsl::Slua::isSluaFileName(info.fileName()));
       if (!script && !(notecards && isNotecard(info.fileName()))) continue;
       // a linked file counts only when its target is inside the folder
       const QString target = info.canonicalFilePath();
@@ -361,7 +371,7 @@ void LabWatcher::runPending()
 void LabWatcher::runFolder(const QString& trigger)
 {
   if (m_folder.isEmpty()) return;
-  const LabFolder::Linkset linkset = LabFolder::open(m_folder);
+  const LabFolder::Linkset linkset = LabFolder::open(m_folder, m_slua);
   // the world is kept for touch() (job A1); it needs an RLV state that outlives it
   RlvState* rlv = m_rlv;
   if (!rlv)
@@ -460,7 +470,11 @@ void LabWatcher::runScript(const QString& relative)
 
   if (problem.isEmpty())
   {
-    const QJsonObject check = lsl::Control::check(QJsonObject{{"command", "lsl_check"}, {"source", source}});
+    // WP-20 part 2: an SLua file (only seen with the Lua switch on) is checked and run as SLua, as pinglyscript does
+    const bool slua = m_slua && lsl::Slua::isSluaFileName(relative);
+    QJsonObject checkRequest{{"command", "lsl_check"}, {"source", source}};
+    if (slua) checkRequest["language"] = QStringLiteral("slua");
+    const QJsonObject check = lsl::Control::check(checkRequest);
     if (!check.value("ok").toBool())
       problem = check.value("error").toString();
     else
@@ -473,6 +487,7 @@ void LabWatcher::runScript(const QString& relative)
         QJsonObject request = m_options;
         request["command"] = "lsl_run";
         request["source"] = source;
+        if (slua) request["language"] = QStringLiteral("slua");
         // llOwnerSay("@...") goes to the sandbox's RLV state, the one the panel and rlv_state show
         result["result"] = lsl::Control::run(request, m_rlv);
       }
@@ -698,7 +713,7 @@ LabWatcher::Result LabWatcher::replayRecipe(bool first)
   if (!parsed.ok()) return {tr("The recipe has a mistake. %1").arg(parsed.error)};
   if (parsed.value->steps.isEmpty() && parsed.value->expects.isEmpty()) return {tr("The recipe has no steps. Record what you do first.")};
 
-  const LabFolder::Linkset linkset = m_lastLinkset.name.isEmpty() ? LabFolder::open(m_folder) : m_lastLinkset;
+  const LabFolder::Linkset linkset = m_lastLinkset.name.isEmpty() ? LabFolder::open(m_folder, m_slua) : m_lastLinkset;
   const Rlv::Mode mode = m_rlv ? m_rlv->mode() : Rlv::Mode::Rlva;
   const LabRecipe::Replay replay = LabRecipe::replay(linkset, m_options, *parsed.value, mode);
 

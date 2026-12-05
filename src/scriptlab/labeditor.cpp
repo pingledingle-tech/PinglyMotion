@@ -34,6 +34,7 @@
 
 #include "logging.h"
 #include "lsl/lsl2slua.h"
+#include "lua/sluascript.h"
 #include "lslhighlighter.h"
 #include "rlvsuggest.h"
 #include "lucideicons.h"
@@ -1043,7 +1044,7 @@ LabEditor::LabEditor(QWidget* parent) :
   m_languageBox->setMinimumHeight(controlCompact);
   m_languageBox->addItem(QStringLiteral("LSL"), QStringLiteral("lsl"));   // tr-ok: the language's name
   m_languageBox->addItem(tr("SLua (Lua, trial)"), QStringLiteral("slua"));
-  m_languageBox->setToolTip(tr("The script language. Lua is a trial: no checks or suggestions yet."));
+  m_languageBox->setToolTip(tr("The script language. Lua is a trial. Save SLua as .luau or .slua to check and run it."));
   m_languageLabel->setBuddy(m_languageBox);
   tools->addWidget(m_languageLabel);
   tools->addWidget(m_languageBox);
@@ -1055,7 +1056,11 @@ LabEditor::LabEditor(QWidget* parent) :
     const QString id = m_languageBox->itemData(index).toString();
     UserSettings::setScriptLanguage(id);   // remembered; followSettings() applies it
     setLanguageChoice(id);
-    if (languageInUse() == QLatin1String("slua")) setMessage(tr("Lua is a trial. No Lua suggestions or checks yet."), 0);
+    // WP-20 part 2: the file's name decides how Save checks and runs it, so say which one it is
+    if (languageInUse() == QLatin1String("slua"))
+      setMessage(lsl::Slua::isSluaFileName(m_name.isEmpty() ? m_path : m_name)
+                   ? tr("Lua is a trial. This file is checked and run as SLua when you save it.")
+                   : tr("Lua is a trial. Only .luau and .slua files are checked and run as SLua. This file stays LSL."), 0);
   });
   layout->addLayout(tools);
   layout->addWidget(m_unsaved);
@@ -1286,8 +1291,20 @@ void LabEditor::followSettings()
 
 void LabEditor::setLuaSwitch(bool on)
 {
+  const bool turnedOn = on && !m_luaSwitch;
   m_luaSwitch = on;
+  if (turnedOn) followFileLanguage();   // only when it comes on: a choice made in the box afterwards stays
   applyLanguage();
+}
+
+void LabEditor::followFileLanguage()
+{
+  // WP-20 part 2: with the switch on, an open .luau or .slua file is SLua and any other file LSL, as Save checks and runs it
+  if (!m_luaSwitch || m_path.isEmpty()) return;
+  const QString id = lsl::Slua::isSluaFileName(m_name.isEmpty() ? m_path : m_name) ? QStringLiteral("slua") : QStringLiteral("lsl");
+  if (id == m_languageChoice) return;
+  m_languageChoice = id;
+  UserSettings::setScriptLanguage(id);   // remembered as if chosen; followSettings() then finds it unchanged
 }
 
 void LabEditor::setLanguageChoice(const QString& id)
@@ -1446,6 +1463,7 @@ bool LabEditor::openFile(const QString& absolutePath, const QString& name)
   if (isModified()) return false;   // never replace unsaved edits
   m_path = absolutePath;
   m_name = name;
+  followFileLanguage();   // WP-20 part 2
   bool ok = false;
   const QString text = readDisk(&ok);
   m_saved = ok ? text : QString();

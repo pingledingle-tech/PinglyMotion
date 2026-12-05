@@ -88,7 +88,7 @@ void ScriptLabPanel::refreshImprove()
     if (key != m_improveKey)
     {
       m_improveKey = key;
-      const LabFolder::Linkset linkset = LabFolder::open(m_watcher->folder());
+      const LabFolder::Linkset linkset = LabFolder::open(m_watcher->folder(), m_watcher->sluaFiles());
       m_improveSuggestions = c.ran ? LabImprove::suggest(linkset, c.weight) : QVector<LabImprove::Suggestion>();
       m_improveReports = LabImprove::canRun(linkset, folder);
     }
