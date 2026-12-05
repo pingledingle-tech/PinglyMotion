@@ -531,6 +531,7 @@ namespace
     QJsonObject request;
     QJsonArray expects;
     QSet<QString> logTypes;
+    QString rlvShown = QStringLiteral("all");
     const QString testName = o.test.isEmpty() ? QString() : displayName(o.test);
     QVector<Finding> findings;
     auto finish = [&](const QJsonObject& answer, int passedExpects, bool ran) {
@@ -601,6 +602,20 @@ namespace
           return finish(QJsonObject(), 0, false);
         }
       }
+      // issue 650: "rlv" as in lsl_run (CONTROL.md, "Smaller answers"): true (the whole block), false (left out) or
+      // "used"; it only shortens the --json answer, the expectations and the "RLV held" line read the whole state
+      if (request.contains("rlv"))
+      {
+        const QJsonValue v = request.take("rlv");
+        if (v.isBool()) rlvShown = v.toBool() ? QStringLiteral("all") : QStringLiteral("none");
+        else if (v.toString() == QLatin1String("used")) rlvShown = QStringLiteral("used");
+        else
+        {
+          findings.push_back({testName, 0, 0, "error", "test-file",
+                              QStringLiteral("\"rlv\" must be true (the whole rlv block, the default), false (left out) or \"used\" (only when a script sent an RLV line or something is held).")});
+          return finish(QJsonObject(), 0, false);
+        }
+      }
       if (expects.size() > MAX_EXPECTS)
       {
         findings.push_back({testName, 0, 0, "error", "test-file", QStringLiteral("At most %1 expectations.").arg(MAX_EXPECTS)});
@@ -648,7 +663,9 @@ namespace
 
     RlvState rlv;
     rlv.setMode(o.mode);
-    const QJsonObject answer = lsl::Control::run(request, &rlv, nullptr);
+    const QJsonObject ranAnswer = lsl::Control::run(request, &rlv, nullptr);
+    // issue 648: refused test inputs that a "log" expectation asks for are marked, the others become findings
+    const QJsonObject answer = lsl::Expect::markExpectedRejections(expects, ranAnswer);
     if (!answer.value("ok").toBool())
     {
       const QJsonArray errors = answer.value("errors").toArray();
@@ -719,6 +736,17 @@ namespace
       findings.push_back({file, e.value("line").toInt(), e.value("column").toInt(), kind == QLatin1String("unsupported") ? "warning" : "error", QStringLiteral("runtime-") + kind,
                           e.value("message").toString()});
     }
+    // issue 648: a test input that never reached a script (a dialog answer with no dialog open, a wrong object name)
+    // fails the run, so a test meant to press a button cannot pass when the press was lost
+    for (const QJsonValue& v : log)
+    {
+      const QJsonObject e = v.toObject();
+      if (!lsl::Expect::isRejectedInput(e) || e.value("rejection_expected").toBool()) continue;
+      findings.push_back({testName.isEmpty() ? scriptName : testName, 0, 0, "error", "input-rejected",
+                          QStringLiteral("The %1 input at t=%2%3 was rejected: %4 If the test wants this, add the expectation {\"log\": {\"type\": \"input\", \"error\": \"...\"}}.")
+                            .arg(e.value("input").toString(), compact(e.value("t")),
+                                 e.contains("name") ? QStringLiteral(" for \"%1\"").arg(e.value("name").toString()) : QString(), e.value("error").toString())});
+    }
     for (const QJsonValue& v : answer.value("warnings").toArray())
     {
       const QJsonObject w = v.toObject();
@@ -751,17 +779,23 @@ namespace
         if (!o.json) print(QStringLiteral("EXPECT ok %1").arg(label));
       }
     }
+    QJsonObject shown = answer;
+    if (rlvShown != QLatin1String("all") && shown.value("rlv").isObject())
+    {
+      const QJsonObject r = shown.value("rlv").toObject();
+      const bool used = !r.value("lines").toArray().isEmpty() || !r.value("refused").toArray().isEmpty() ||
+                        !r.value("state").toObject().value("restrictions").toArray().isEmpty();
+      if (rlvShown == QLatin1String("none") || !used) shown.remove("rlv");
+    }
     if (!logTypes.isEmpty())
     {
-      QJsonObject shown = answer;
       QJsonArray kept;
       for (const QJsonValue& v : log)
         if (logTypes.contains(v.toObject().value("type").toString())) kept.append(v);
       shown["log"] = kept;
       shown["log_left_out"] = int(log.size() - kept.size());
-      return finish(shown, met, true);
     }
-    return finish(answer, met, true);
+    return finish(shown, met, true);
   }
 
   // ---- scenario (.rlvtest, the same as pinglymotion_rlvtest) ----
@@ -880,7 +914,7 @@ namespace
     const int total = lsl::Builtins::functionCount();
     const int running = lsl::Builtins::supportedFunctions().size();
     const QStringList codes = {"compile", "not-simulated", "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-option", "runtime-error",
-                               "runtime-limit", "runtime-unsupported", "memory-near-limit", "expect-failed", "test-file", "scenario-file",
+                               "runtime-limit", "runtime-unsupported", "memory-near-limit", "expect-failed", "input-rejected", "test-file", "scenario-file",
                                "scenario-empty", "scenario-not-run", "step-skipped", "file", "run"};
     QStringList keys = lsl::Expect::keys();
     keys.removeAll(QStringLiteral("note"));
@@ -954,6 +988,10 @@ namespace
       "      owner (with object), inventory (with avatar or object).\n"
       "      log_types (in the test file): [\"owner_say\", \"dialog\"] prints only the log lines of those types;\n"
       "      the expectations and the error findings still read the whole log.\n"
+      "      rlv (in the test file): false leaves the rlv block out of the --json answer, \"used\" keeps it only\n"
+      "      when a script sent an RLV line or something is held.\n"
+      "      A test input that is rejected (a dialog answer with no dialog open, a wrong object) is the error\n"
+      "      input-rejected, unless an expectation {\"log\": {\"type\": \"input\", \"error\": \"...\"}} asks for it.\n"
       "  pinglyscript rlv <file> ... [--mode rlva|rlv] [--strict] [--json]\n"
       "      Checks RLV lines: a text file with one @ line per line (# and // lines are skipped),\n"
       "      or the llOwnerSay(\"@...\") text of a .lsl script. Mode rlva (Firestorm) is the default.\n"
