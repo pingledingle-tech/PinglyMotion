@@ -89,6 +89,9 @@ SITE_ALSO_PREFIXES = (
 # Read only by the website tests (the "website" job): that job runs, the program builds do not.
 WEBSITE_READ_FILES = {
     "CREDITS.md",
+    # the moving figures of the front page (tools/site/build_preview.py, tests/test_site_front_preview.py)
+    "docs/preview/clips.json",
+    "docs/preview/preview.js",
     "docs/UX_DECISIONS.md",
     "docs/home.html",
     "docs/index.html",
