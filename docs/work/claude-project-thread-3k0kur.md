@@ -1,5 +1,5 @@
 Branch: claude/project-thread-3k0kur
-Status: active
+Status: done
 Pull request: #749
 Files:
 - .github/workflows/release.yml
