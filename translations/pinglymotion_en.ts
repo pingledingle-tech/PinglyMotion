@@ -3656,6 +3656,14 @@ Pick the ones you want.</source>
         <source>Close the SLua script text</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>This file is larger than 4 MB. Only its start is shown, and it cannot be saved here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: the file is larger than 4 MB, and saving would cut off its end.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>LabFolderTree</name>
