@@ -330,6 +330,7 @@ LibraryPanel::LibraryPanel(QWidget* parent) : QWidget(parent)
   noHit->addWidget(m_noHitLine);
   m_showAll = new QPushButton(LibrarySpec::tr(LibrarySpec::showAll), m_noHit);
   m_showAll->setObjectName(QStringLiteral("libraryShowAll"));
+  m_showAll->setToolTip(LibrarySpec::tr(LibrarySpec::showAllTip));
   m_showAll->setMinimumHeight(TextSize::scaled(Size::controlDefault));
   noHit->addWidget(m_showAll, 0, Qt::AlignLeft);
   noHit->addStretch(1);
@@ -359,6 +360,7 @@ LibraryPanel::LibraryPanel(QWidget* parent) : QWidget(parent)
   column->setSpacing(Size::spacingS);
   m_previewButton = new QPushButton(LibrarySpec::tr(LibrarySpec::playPreview), m_details);
   m_previewButton->setObjectName(QStringLiteral("libraryPreviewButton"));
+  m_previewButton->setToolTip(LibrarySpec::tr(LibrarySpec::previewTip));
   m_previewButton->setMinimumHeight(TextSize::scaled(Size::controlCompact));
   column->addWidget(m_previewButton, 0, Qt::AlignLeft);
   connect(m_previewButton, &QPushButton::clicked, this, &LibraryPanel::togglePreview);
@@ -390,6 +392,7 @@ LibraryPanel::LibraryPanel(QWidget* parent) : QWidget(parent)
   details->addLayout(facts);
   m_use = new QPushButton(LibrarySpec::tr(LibrarySpec::use), m_details);
   m_use->setObjectName(QStringLiteral("libraryUse"));
+  m_use->setToolTip(LibrarySpec::tr(LibrarySpec::pickFirstTip));
   m_use->setMinimumHeight(TextSize::scaled(Size::controlDefault));
   m_use->setDefault(false);
   m_use->setAutoDefault(false);

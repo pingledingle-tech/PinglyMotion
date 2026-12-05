@@ -294,7 +294,7 @@ AuroraIndicator::AuroraIndicator(QWidget* parent) :
   layout->addWidget(m_led);
   layout->addWidget(m_label);
 
-  m_led->setToolTip(tr("Live link to Aurora. Click to turn it on or off.\n"
+  m_led->setToolTip(tr("Live link to Aurora, a viewer for Second Life. Click to turn it on or off.\n"
                        "Grey: off\n"
                        "Yellow: waiting for Aurora. Turn the preview on in Aurora.\n"
                        "Green: live, the pose shows on your avatar"));

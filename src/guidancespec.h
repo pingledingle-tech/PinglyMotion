@@ -73,6 +73,8 @@ namespace GuidanceSpec
   inline constexpr const char* nextButton = QT_TRANSLATE_NOOP("HintCard", "Next");
   inline constexpr const char* nextName = QT_TRANSLATE_NOOP("HintCard", "Next hint");
   inline constexpr const char* closeName = QT_TRANSLATE_NOOP("HintCard", "Close this hint");
+  // WP-33: the close button's tip says more than its name
+  inline constexpr const char* closeTip = QT_TRANSLATE_NOOP("HintCard", "Close this hint (Esc). The other hints stay on.");
   inline constexpr const char* progress = QT_TRANSLATE_NOOP("HintCard", "Hint %1 of %2");
   inline constexpr const char* hintsOffMessage = QT_TRANSLATE_NOOP("HintCard",
     "Hints off. Turn them on again in Setup or Help > Show hints.");

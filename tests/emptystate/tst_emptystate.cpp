@@ -244,8 +244,10 @@ void TestEmptyState::topTableIsExact()
     {&MenuSpec::topUndo, "topUndoAction", "", "Undo", "Ctrl+Z", "", "", "undo-2"},
     {&MenuSpec::topRedo, "topRedoAction", "", "Redo", "Ctrl+Shift+Z", "", "", "redo-2"},
     {&MenuSpec::topSave, "topSaveAction", "Save", "Save", "Ctrl+S", "Saves your animation to a file. You can open it again later.", "", "save"},
-    {&MenuSpec::topExport, "topExportAction", "Export", "Export for Second Life", "Ctrl+Shift+E", "", "", "upload"},
-    {&MenuSpec::topScriptLab, "topScriptLabAction", "Script Lab", "Script Lab: test RLV and LSL scripts", "Ctrl+Shift+L", "", "", "flask-conical"},
+    {&MenuSpec::topExport, "topExportAction", "Export", "Export for Second Life", "Ctrl+Shift+E",
+     "Saves an .anim file that you upload in Second Life.", "", "upload"},
+    {&MenuSpec::topScriptLab, "topScriptLabAction", "Script Lab", "Script Lab: test RLV and LSL scripts", "Ctrl+Shift+L",
+     "Scripts are small programs in Second Life objects. RLV lets them limit the viewer.", "", "flask-conical"},
     {&MenuSpec::topLibrary, "topLibraryAction", "Library", "Library: ready-made moves to start from", "Ctrl+Shift+B", "", "", "library-big"},
     {&MenuSpec::topResetLayout, "topResetLayoutAction", "Reset layout", "Reset layout", "",
      "Puts all panels back where they were at the first start.", "", "layout-template"},
@@ -340,8 +342,8 @@ void TestEmptyState::topTextsAndTips()
     {"topUndoAction", "Undo  (Ctrl+Z)\nNothing to undo yet."},
     {"topRedoAction", "Redo  (Ctrl+Shift+Z)\nNothing to redo. Redo works after Undo."},
     {"topSaveAction", "Save  (Ctrl+S)\nSaves your animation to a file. You can open it again later."},
-    {"topExportAction", "Export for Second Life  (Ctrl+Shift+E)"},
-    {"topScriptLabAction", "Script Lab: test RLV and LSL scripts  (Ctrl+Shift+L)"},
+    {"topExportAction", "Export for Second Life  (Ctrl+Shift+E)\nSaves an .anim file that you upload in Second Life."},
+    {"topScriptLabAction", "Script Lab: test RLV and LSL scripts  (Ctrl+Shift+L)\nScripts are small programs in Second Life objects. RLV lets them limit the viewer."},
     {"topLibraryAction", "Library: ready-made moves to start from  (Ctrl+Shift+B)"},
     {"topResetLayoutAction", "Reset layout\nPuts all panels back where they were at the first start."},
     {"topSetupAction", "Setup\nBeginner or experienced, mouse and keys habits, theme, text size and hints."},
@@ -381,7 +383,7 @@ void TestEmptyState::topEnabledWithoutAnimation()
   QCOMPARE(f.top->button("topSaveAction")->toolTip(),
            QStringLiteral("Save  (Ctrl+S)\nOpen an animation first.\nSaves your animation to a file. You can open it again later."));
   QCOMPARE(f.top->button("topSaveAction")->statusTip(), QStringLiteral("Open an animation first."));
-  QCOMPARE(f.top->button("topExportAction")->toolTip(), QStringLiteral("Export for Second Life  (Ctrl+Shift+E)\nOpen an animation first."));
+  QCOMPARE(f.top->button("topExportAction")->toolTip(), QStringLiteral("Export for Second Life  (Ctrl+Shift+E)\nOpen an animation first.\nSaves an .anim file that you upload in Second Life."));
   QCOMPARE(f.top->button("topExportAction")->statusTip(), QStringLiteral("Open an animation first."));
   // Undo keeps its own reason (the one of its menu item)
   QCOMPARE(f.top->button("topUndoAction")->statusTip(), QStringLiteral("Nothing to undo yet."));

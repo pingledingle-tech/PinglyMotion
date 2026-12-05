@@ -53,6 +53,11 @@ namespace SelectedPropSpec
   constexpr const char* shapes[4]={QT_TRANSLATE_NOOP("SelectedPropPanel","Box"),QT_TRANSLATE_NOOP("SelectedPropPanel","Ring"),
                                    QT_TRANSLATE_NOOP("SelectedPropPanel","Cone"),QT_TRANSLATE_NOOP("SelectedPropPanel","Ball")};
   constexpr int shapeTypes[4]={0,3,2,1};
+  // WP-33: the tip of each shape button, in plain words
+  constexpr const char* shapeTips[4]={QT_TRANSLATE_NOOP("SelectedPropPanel","Make the prop a box."),
+                                      QT_TRANSLATE_NOOP("SelectedPropPanel","Make the prop a ring, like a hoop or a bracelet."),
+                                      QT_TRANSLATE_NOOP("SelectedPropPanel","Make the prop a cone."),
+                                      QT_TRANSLATE_NOOP("SelectedPropPanel","Make the prop a ball.")};
   // the fifth shape: a mesh file (WP-10 A1, Prop::MeshShape)
   constexpr const char* meshShape=QT_TRANSLATE_NOOP("SelectedPropPanel","Mesh");                            // PROPED-29
   constexpr int meshType=4;
@@ -78,6 +83,16 @@ namespace SelectedPropSpec
   constexpr const char* sizeRows[3]={QT_TRANSLATE_NOOP("SelectedPropPanel","Width"),           // PROPED-16
                                      QT_TRANSLATE_NOOP("SelectedPropPanel","Height"),
                                      QT_TRANSLATE_NOOP("SelectedPropPanel","Depth")};
+  // WP-33: the tip of each field, in plain words (Place, Turn, Size)
+  constexpr const char* placeTips[3]={QT_TRANSLATE_NOOP("SelectedPropPanel","Move the prop to the left or right, in metres."),
+                                      QT_TRANSLATE_NOOP("SelectedPropPanel","Move the prop up or down, in metres."),
+                                      QT_TRANSLATE_NOOP("SelectedPropPanel","Move the prop forward or back, in metres.")};
+  constexpr const char* turnTips[3]={QT_TRANSLATE_NOOP("SelectedPropPanel","Tip the prop forward or back, in degrees."),
+                                     QT_TRANSLATE_NOOP("SelectedPropPanel","Turn the prop to the left or right, in degrees."),
+                                     QT_TRANSLATE_NOOP("SelectedPropPanel","Tip the prop to one side, in degrees.")};
+  constexpr const char* sizeTips[3]={QT_TRANSLATE_NOOP("SelectedPropPanel","How wide the prop is, in metres."),
+                                     QT_TRANSLATE_NOOP("SelectedPropPanel","How tall the prop is, in metres."),
+                                     QT_TRANSLATE_NOOP("SelectedPropPanel","How deep the prop is, from front to back, in metres.")};
   constexpr const char* metres=QT_TRANSLATE_NOOP("SelectedPropPanel"," m");
   constexpr const char* degrees=QT_TRANSLATE_NOOP("SelectedPropPanel","°");
 
@@ -144,7 +159,7 @@ class SelectedPropPanel : public QWidget
   private:
     QWidget* buildNothingPage();
     QWidget* buildPropPage();
-    QDoubleSpinBox* addRow(QWidget* parent,QGridLayout* grid,int row,int axis,const char* label);
+    QDoubleSpinBox* addRow(QWidget* parent,QGridLayout* grid,int row,int axis,const char* label,const char* tip);
 
     QStackedWidget* m_pages=nullptr;
     QLabel* m_nothingIcon=nullptr;

@@ -617,8 +617,8 @@ void TestSelectedJoint::dragChoiceIsOnByDefaultAndKept()
     // both work since UX phase 4b part 2, with the mockup's tips
     QVERIFY(panel.pullLimbButton()->isEnabled());
     QVERIFY(panel.turnOnlyButton()->isEnabled());
-    QCOMPARE(panel.pullLimbButton()->toolTip(), QStringLiteral("Pull the limb (IK) (Shift when you press: the other one)"));
-    QCOMPARE(panel.turnOnlyButton()->toolTip(), QStringLiteral("Turn only this joint"));
+    QCOMPARE(panel.pullLimbButton()->toolTip(), QStringLiteral("Pull the limb (IK): the joints above bend, so the limb follows your pointer (Shift when you press: the other one)"));
+    QCOMPARE(panel.turnOnlyButton()->toolTip(), QStringLiteral("Only this joint turns; the rest of the body stays still."));
     // choosing Turn only changes the caption, the setting and says so
     QSignalSpy chosen(&panel, &SelectedJointPanel::dragChoiceChanged);
     panel.turnOnlyButton()->click();

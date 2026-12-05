@@ -40,6 +40,8 @@ namespace HelperSpec
   inline constexpr const char* stopName = QT_TRANSLATE_NOOP("HelperMode", "Stop this lesson and go back to the lessons (Esc)");
   inline constexpr const char* doneTitle = QT_TRANSLATE_NOOP("HelperMode", "Lesson done");
   inline constexpr const char* backToLessons = QT_TRANSLATE_NOOP("HelperMode", "Back to lessons");
+  // WP-33: its tip says more than its name
+  inline constexpr const char* backToLessonsTip = QT_TRANSLATE_NOOP("HelperMode", "Go back to the list of short lessons and pick another one.");
   inline constexpr const char* needsAnimation = QT_TRANSLATE_NOOP("HelperMode", "Open an animation first.");
   inline constexpr const char* notOnScreen = QT_TRANSLATE_NOOP("HelperMode",
     "This part is not on screen now. View > Reset layout brings it back.");

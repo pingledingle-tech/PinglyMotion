@@ -210,6 +210,11 @@ void PinglyMotionWindow::buildJointPicker()
   m_jointTabs->addTab(tr("Face"));
   m_jointTabs->addTab(tr("Hands"));
   m_jointTabs->addTab(tr("Other"));
+  // WP-33: what each tab holds, in plain words
+  m_jointTabs->setTabToolTip(0,tr("The joints of the body: head, back, arms and legs."));
+  m_jointTabs->setTabToolTip(1,tr("The joints of the face: eyes, brows, mouth and more."));
+  m_jointTabs->setTabToolTip(2,tr("The joints of the fingers on both hands."));
+  m_jointTabs->setTabToolTip(3,tr("Extra joints: wings, tail and hind legs."));
 
   m_jointSearch=new QLineEdit(ui->jointPicker);
   m_jointSearch->setObjectName("jointSearch");

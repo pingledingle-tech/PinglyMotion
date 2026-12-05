@@ -169,9 +169,11 @@ namespace MenuSpec
   inline constexpr Button topSave = {"topSaveAction", QT_TRANSLATE_NOOP("MenuSpec", "Save"), QT_TRANSLATE_NOOP("MenuSpec", "Save"), "Ctrl+S",
     QT_TRANSLATE_NOOP("MenuSpec", "Saves your animation to a file. You can open it again later."), "", "save"};
   inline constexpr Button topExport = {"topExportAction", QT_TRANSLATE_NOOP("MenuSpec", "Export"),
-    QT_TRANSLATE_NOOP("MenuSpec", "Export for Second Life"), "Ctrl+Shift+E", "", "", "upload"};
+    QT_TRANSLATE_NOOP("MenuSpec", "Export for Second Life"), "Ctrl+Shift+E",
+    QT_TRANSLATE_NOOP("MenuSpec", "Saves an .anim file that you upload in Second Life."), "", "upload"};
   inline constexpr Button topScriptLab = {"topScriptLabAction", QT_TRANSLATE_NOOP("MenuSpec", "Script Lab"),
-    QT_TRANSLATE_NOOP("MenuSpec", "Script Lab: test RLV and LSL scripts"), "Ctrl+Shift+L", "", "", "flask-conical"};
+    QT_TRANSLATE_NOOP("MenuSpec", "Script Lab: test RLV and LSL scripts"), "Ctrl+Shift+L",
+    QT_TRANSLATE_NOOP("MenuSpec", "Scripts are small programs in Second Life objects. RLV lets them limit the viewer."), "", "flask-conical"};
   inline constexpr Button topLibrary = {"topLibraryAction", QT_TRANSLATE_NOOP("MenuSpec", "Library"),
     QT_TRANSLATE_NOOP("MenuSpec", "Library: ready-made moves to start from"), "Ctrl+Shift+B", "", "", "library-big"};
   // UX-A: always in sight, so a lost or too small panel is one click away from the first layout
