@@ -1,6 +1,6 @@
 Branch: claude/project-thread-0h0y79
 Status: active
-Pull request: pending
+Pull request: #735
 Files:
 - src/scriptlab/labwatcher.*
 - src/scriptlab/labfolder.*
