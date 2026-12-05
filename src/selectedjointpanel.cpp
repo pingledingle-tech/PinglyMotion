@@ -210,6 +210,7 @@ QWidget* SelectedJointPanel::buildPickPage()
   m_pickDemo = new QPushButton(tr2(SelectedJointSpec::pickDemo), card);
   m_pickDemo->setObjectName(QStringLiteral("pickDemoButton"));
   m_pickDemo->setAutoDefault(false);
+  m_pickDemo->setToolTip(tr2(SelectedJointSpec::pickDemoTip));
   TextRoom::minimumHeight(m_pickDemo,Theme::Size::controlLarge);
   m_pickDemo->setProperty("main", true);
   connect(m_pickDemo, &QPushButton::clicked, this, &SelectedJointPanel::pickDemoRequested);
@@ -310,7 +311,8 @@ QWidget* SelectedJointPanel::axisRow(int axis, QSlider*& slider, QLineEdit*& fie
     m_moveName[axis] = name;
   }
   slider->setToolTip(QStringLiteral("%1 (%2): %3\n%4").arg(QLatin1String(spec.letter), tr2(spec.ring), what,
-                                                           tr2(SelectedJointSpec::sliderKeys)));
+                                                           tr2(turn ? SelectedJointSpec::sliderKeys : SelectedJointSpec::moveSliderKeys)));
+  field->setToolTip(tr2(turn ? SelectedJointSpec::turnValueTip : SelectedJointSpec::moveValueTip));
   return row;
 }
 
@@ -399,6 +401,7 @@ QWidget* SelectedJointPanel::buildJointPage(const Controls* controls)
   m_limitsOff = new QPushButton(tr2(SelectedJointSpec::turnLimitsOff), m_warning);
   m_limitsOff->setObjectName(QStringLiteral("turnLimitsOffButton"));
   m_limitsOff->setAutoDefault(false);
+  m_limitsOff->setToolTip(tr2(SelectedJointSpec::turnLimitsOffTip));
   warningColumn->addWidget(m_warningTitle);
   warningColumn->addWidget(m_warningText);
   warningColumn->addWidget(m_limitsOff, 0, Qt::AlignLeft);
@@ -462,8 +465,9 @@ QWidget* SelectedJointPanel::buildJointPage(const Controls* controls)
     m_dragCaption->setText(dragCaptionText());
     emit dragChoiceChanged(on);
   });
-  m_pullLimb->setToolTip(QStringLiteral("%1 (%2)").arg(tr2(SelectedJointSpec::pullLimbName), tr2(SelectedJointSpec::pullLimbKey)));
-  m_turnOnly->setToolTip(tr2(SelectedJointSpec::turnOnly));
+  m_pullLimb->setToolTip(QStringLiteral("%1: %2 (%3)").arg(tr2(SelectedJointSpec::pullLimbName), tr2(SelectedJointSpec::pullLimbWhat),
+                                                            tr2(SelectedJointSpec::pullLimbKey)));
+  m_turnOnly->setToolTip(tr2(SelectedJointSpec::dragCaptionTurn));
   drag->addWidget(m_pullLimb);
   drag->addWidget(m_turnOnly);
   drag->addStretch(1);
@@ -482,6 +486,7 @@ QWidget* SelectedJointPanel::buildJointPage(const Controls* controls)
   m_more->setAutoRaise(true);
   m_more->setFocusPolicy(Qt::StrongFocus);
   m_more->setFont(labelFont());
+  m_more->setToolTip(tr2(SelectedJointSpec::moreOptionsTip));
   m_moreCaption = new QLabel(tr2(SelectedJointSpec::moreCaption), page);
   m_moreCaption->setObjectName(QStringLiteral("moreCaption"));
   moreRow->addWidget(m_more);
@@ -789,11 +794,11 @@ void SelectedJointPanel::refreshButtons()
     const SelectedJointSpec::Axis& spec = SelectedJointSpec::axes[axis];
     const QString keys = tr2(SelectedJointSpec::sliderKeys);
     const QString turnTip = QStringLiteral("%1 (%2): %3\n%4").arg(QLatin1String(spec.letter), tr2(spec.ring), tr2(spec.turnName), keys);
-    const QString moveTip = QStringLiteral("%1: %2\n%3").arg(QLatin1String(spec.letter), tr2(spec.moveName), keys);
+    const QString moveTip = QStringLiteral("%1: %2\n%3").arg(QLatin1String(spec.letter), tr2(spec.moveName), tr2(SelectedJointSpec::moveSliderKeys));
     setReason(m_turn[axis], m_turnBlocked.isEmpty(), turnTip, m_turnBlocked);
-    setReason(m_turnValue[axis], m_turnBlocked.isEmpty(), QString(), m_turnBlocked);
+    setReason(m_turnValue[axis], m_turnBlocked.isEmpty(), tr2(SelectedJointSpec::turnValueTip), m_turnBlocked);
     setReason(m_move[axis], m_moveBlocked.isEmpty(), moveTip, m_moveBlocked);
-    setReason(m_moveValue[axis], m_moveBlocked.isEmpty(), QString(), m_moveBlocked);
+    setReason(m_moveValue[axis], m_moveBlocked.isEmpty(), tr2(SelectedJointSpec::moveValueTip), m_moveBlocked);
   }
   const QString blocked = turn ? m_turnBlocked : m_moveBlocked;
   if (!blocked.isEmpty())
@@ -806,8 +811,8 @@ void SelectedJointPanel::refreshButtons()
     setReason(m_pullKeys, false, QString(), m_turnBlocked);
   else
     setReason(m_pullKeys, m_joint.canTurn, pullTip, tr2(SelectedJointSpec::turnWhy));
-  setReason(m_moveMode, m_joint.canMove, QString(), tr2(SelectedJointSpec::moveWhy));
-  setReason(m_turnMode, m_joint.canTurn, QString(), tr2(SelectedJointSpec::turnWhy));
+  setReason(m_moveMode, m_joint.canMove, tr2(SelectedJointSpec::moveModeTip), tr2(SelectedJointSpec::moveWhy));
+  setReason(m_turnMode, m_joint.canTurn, tr2(SelectedJointSpec::turnModeTip), tr2(SelectedJointSpec::turnWhy));
 }
 
 void SelectedJointPanel::applyLook()

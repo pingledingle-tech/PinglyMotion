@@ -94,7 +94,7 @@ QWidget* SelectedPropPanel::buildNothingPage()
   return page;
 }
 
-QDoubleSpinBox* SelectedPropPanel::addRow(QWidget* parent,QGridLayout* grid,int row,int axis,const char* label)
+QDoubleSpinBox* SelectedPropPanel::addRow(QWidget* parent,QGridLayout* grid,int row,int axis,const char* label,const char* tip)
 {
   QLabel* badge=new QLabel(PropEdit::axisLetter(axis),parent);
   badge->setObjectName(QStringLiteral("propAxisBadge"));
@@ -106,6 +106,7 @@ QDoubleSpinBox* SelectedPropPanel::addRow(QWidget* parent,QGridLayout* grid,int 
   QDoubleSpinBox* field=new QDoubleSpinBox(parent);
   field->setKeyboardTracking(false);
   field->setAccessibleName(tr(label));
+  field->setToolTip(tr(tip));
   field->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
   name->setBuddy(field);
   grid->addWidget(badge,row,0);
@@ -164,7 +165,7 @@ QWidget* SelectedPropPanel::buildPropPage()
     button->setAccessibleName(tr(label));
     button->setAccessibleDescription(tr(shapeHeading));
     button->setProperty("propType",buttonType);
-    if(i==4) button->setToolTip(tr(chooseMeshTip));
+    button->setToolTip(tr(i<4 ? shapeTips[i] : chooseMeshTip));
     m_shapeGroup->addButton(button,buttonType);
     m_shapes[i]=button;
     shapeRow->addWidget(button,1);
@@ -228,7 +229,7 @@ QWidget* SelectedPropPanel::buildPropPage()
   m_wornNote->setVisible(false);
   column->addWidget(m_wornNote);
 
-  auto section=[&](const char* title,const char* const rows[3],QDoubleSpinBox** fields,int kind)
+  auto section=[&](const char* title,const char* const rows[3],const char* const tips[3],QDoubleSpinBox** fields,int kind)
   {
     headingLabel(title);
     m_placeBoxes << m_headings.last();
@@ -242,7 +243,7 @@ QWidget* SelectedPropPanel::buildPropPage()
     grid->setColumnStretch(1,1);
     for(int axis=0;axis<3;axis++)
     {
-      QDoubleSpinBox* field=addRow(box,grid,axis,axis,rows[axis]);
+      QDoubleSpinBox* field=addRow(box,grid,axis,axis,rows[axis],tips[axis]);
       fields[axis]=field;
       if(kind==1)
       {
@@ -276,9 +277,9 @@ QWidget* SelectedPropPanel::buildPropPage()
     }
     column->addWidget(box);
   };
-  section(placeHeading,placeRows,m_place,0);
-  section(turnHeading,turnRows,m_turn,1);
-  section(sizeHeading,sizeRows,m_size,2);
+  section(placeHeading,placeRows,placeTips,m_place,0);
+  section(turnHeading,turnRows,turnTips,m_turn,1);
+  section(sizeHeading,sizeRows,sizeTips,m_size,2);
   return page;
 }
 

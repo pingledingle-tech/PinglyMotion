@@ -49,6 +49,8 @@ namespace TimelineSpec
   inline constexpr const char* firstKey = QT_TRANSLATE_NOOP("TimelineView", "Set the first key");
   // the main button of the timeline panel
   inline constexpr const char* setKey = QT_TRANSLATE_NOOP("TimelineView", "Set key");
+  // WP-33: the tip of Set key and Set the first key while they work
+  inline constexpr const char* setKeyTip = QT_TRANSLATE_NOOP("TimelineView", "Save the pose of the picked joint at this frame. The animation moves between keys.");
   // the status line after Set key
   inline constexpr const char* keySet = QT_TRANSLATE_NOOP("TimelineView", "Key set at frame %1 for %2.");
   inline constexpr const char* keyThere = QT_TRANSLATE_NOOP("TimelineView", "This frame has a key already. Turning the joint changes it.");

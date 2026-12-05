@@ -682,7 +682,7 @@ void PinglyMotionWindow::updateEditActions()
   // the timeline's Set key button and "Set the first key" are greyed the same way,
   // and the reason line shows why (src/reasonline.h)
   ui->keyframeButton->setEnabled(why.isEmpty());
-  ui->keyframeButton->setToolTip(why);
+  ui->keyframeButton->setToolTip(why.isEmpty() ? TimelineSpec::text(TimelineSpec::setKeyTip) : why);
   ui->keyframeButton->setStatusTip(why);
   ui->timelineView->setFirstKeyBlocked(why);
 
@@ -704,7 +704,8 @@ void PinglyMotionWindow::updateEditActions()
     else if(QPushButton* button=qobject_cast<QPushButton*>(control))
     {
       button->setEnabled(reason.isEmpty());
-      button->setToolTip(reason);
+      // WP-33: a button that works says what it does (its "plainTip"), a greyed one why not
+      button->setToolTip(reason.isEmpty() ? button->property("plainTip").toString() : reason);
       button->setStatusTip(reason);
     }
   };

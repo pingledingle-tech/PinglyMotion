@@ -24,12 +24,12 @@ SET (PINGLYMOTION_LOCK_user_settings
      aiassistant animlayer applog bodysetting camerahabits control documentsafety guidance helpermode
      keyboardfocus mainpanels mainwindow menutexts oldmenus paneldocks propedit scene scriptlabdesign
      selectedjoint setupdialog sliderscale statusbar timelineclip timelineview transportbar
-     twofigures undo updatecheck usersettings viewtimeline viewtools windowrules workmode)
-SET (PINGLYMOTION_LOCK_control_file control documentsafety mainwindow setupdialog)
-SET (PINGLYMOTION_LOCK_aurora_tokens auroralink dialogfit keyboardfocus mainwindow setupdialog)
+     tooltips twofigures undo updatecheck usersettings viewtimeline viewtools windowrules workmode)
+SET (PINGLYMOTION_LOCK_control_file control documentsafety mainwindow setupdialog tooltips)
+SET (PINGLYMOTION_LOCK_aurora_tokens auroralink dialogfit keyboardfocus mainwindow setupdialog tooltips)
 SET (PINGLYMOTION_LOCK_skeleton_maps retargetdialog retargetmapping retargetxra)
 SET (PINGLYMOTION_LOCK_scriptlab_data
-     librarypanel mainwindow scriptlabbeginner scriptlabcontroller scriptlabplayer scriptlabsubtabs scriptlabwindow)
+     librarypanel mainwindow scriptlabbeginner scriptlabcontroller scriptlabplayer scriptlabsubtabs scriptlabwindow tooltips)
 SET (PINGLYMOTION_LOCK_GROUPS user_settings control_file aurora_tokens skeleton_maps scriptlab_data)
 
 # tests that must run alone (RUN_SERIAL). None now: control, lslinterp and labfolder ran alone

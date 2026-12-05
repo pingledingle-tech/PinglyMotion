@@ -44,6 +44,10 @@ namespace LibrarySpec
   inline constexpr const char* missingLine = QT_TRANSLATE_NOOP("LibraryPanel", "The library folder next to PinglyMotion is missing. Install PinglyMotion again to get it back.");
   inline constexpr const char* playPreview = QT_TRANSLATE_NOOP("LibraryPanel", "Play preview");
   inline constexpr const char* stopPreview = QT_TRANSLATE_NOOP("LibraryPanel", "Stop preview");
+  // WP-33: the tips of Show all clips, Play preview and Use this before a clip is picked
+  inline constexpr const char* showAllTip = QT_TRANSLATE_NOOP("LibraryPanel", "Clear the search and show every move in the library.");
+  inline constexpr const char* previewTip = QT_TRANSLATE_NOOP("LibraryPanel", "Play the picked move in the small picture. Your animation is not changed.");
+  inline constexpr const char* pickFirstTip = QT_TRANSLATE_NOOP("LibraryPanel", "Pick a move in the list first.");
   inline constexpr const char* factLength = QT_TRANSLATE_NOOP("LibraryPanel", "Length");
   inline constexpr const char* factSkeleton = QT_TRANSLATE_NOOP("LibraryPanel", "Skeleton");
   inline constexpr const char* factFrom = QT_TRANSLATE_NOOP("LibraryPanel", "From");

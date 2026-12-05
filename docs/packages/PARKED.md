@@ -11,6 +11,7 @@ Not started and not in a work package. Do not start anything here unless the pro
 - `llRegionSayTo` between prims in sandbox (carried over; the `relay` line in `.rlvtest` was built on 3 Dec 2026, WP-08 task 11)
 - "Connect another AI", issue #414 (carried over)
 - Bring the avatar's body shape and outfit from Aurora into PinglyMotion: the body shape was started by the owner on 5 Dec 2026 («5 og 1») and is now [WP-26](WP-26-aurora-body-shape.md). The outfit stays out: meshes and clothes are other creators' assets and Aurora never sends them.
+- Video to animation with our own helper program, issue #17 ([WP-31](WP-31-video-to-animation.md)): parked by the owner on 5 Dec 2026 16:41 («A»). The measured test said stop: the helper would use the same pose model as the free XR Animator and was no better (limbs about 17 degrees off, forearm twist wrong in a third of the frames, feet slide four times as much; [VIDEO_TO_MOTION.md](../research/VIDEO_TO_MOTION.md), section 12). Users keep the XR Animator route of [VIDEO_GUIDE.md](../VIDEO_GUIDE.md).
 
 Moved out on 28 Nov 2026: `measure_clearance`, shape-XML avatar profile reader and the library clip mismatch fix (now WP-02; they were set aside on 26 Nov by a chat when the owner asked for fewer jobs, not by the owner), and AI animation explanations, issue #129 (done: assistant guide, `describe_pose`, `describe_motion`, `check_animation` are merged).
 

@@ -528,7 +528,7 @@ void TestGuidance::cardButtons()
   QCOMPARE(card->nextButton()->toolTip(), QStringLiteral("Next hint"));
   QCOMPARE(card->hintsOffButton()->text(), QStringLiteral("Turn hints off"));
   QCOMPARE(card->hintsOffButton()->toolTip(), QStringLiteral("Turn all hints off (Help > Show hints)"));
-  QCOMPARE(card->closeButton()->toolTip(), QStringLiteral("Close this hint"));
+  QCOMPARE(card->closeButton()->toolTip(), QStringLiteral("Close this hint (Esc). The other hints stay on."));
   QVERIFY(!card->closeButton()->icon().isNull());
   // Next goes to the next card, which shows at once
   card->nextButton()->click();

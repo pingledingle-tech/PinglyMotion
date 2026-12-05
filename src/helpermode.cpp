@@ -249,7 +249,7 @@ HelperPanel::HelperPanel(QWidget* parent) : QFrame(parent)
   m_back = new QToolButton(m_lesson);
   m_back->setObjectName(QStringLiteral("helperBack"));
   m_back->setText(tr2(HelperSpec::backToLessons));
-  m_back->setToolTip(tr2(HelperSpec::backToLessons));
+  m_back->setToolTip(tr2(HelperSpec::backToLessonsTip));
   m_back->setAccessibleName(tr2(HelperSpec::backToLessons));
   m_back->setToolButtonStyle(Qt::ToolButtonTextOnly);
   m_back->setFocusPolicy(Qt::StrongFocus);
