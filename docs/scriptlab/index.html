@@ -33,6 +33,7 @@
 <header class="lab-head">
   <h1>Script Lab</h1>
   <p>Write or paste an LSL script, check it and run it. Everything happens in this browser: your script is not sent anywhere and is saved only here, on this device. Only if you use <a href="#ai-h">AI help</a> with your own key and agree, the script goes to Anthropic, the AI company behind Claude.</p>
+  <p id="slua-note">SLua (Second Life's Lua, in beta in Second Life) works too: give the script a name that ends in <code>.luau</code>, and Check and Run treat it as SLua.</p>
   <p class="lab-sim" id="sim-note"><strong>Simulation:</strong> a sandbox with a simulated clock, not Second Life. Test the final script in Second Life too.</p>
 </header>
 
@@ -41,9 +42,9 @@
     <select id="example"><option value="">Choose an example…</option></select>
   </label>
   <button type="button" class="lab-btn" id="new">New</button>
-  <label class="lab-btn" for="open-file">Open .lsl…</label>
-  <input type="file" id="open-file" accept=".lsl,.txt,text/plain" class="sr">
-  <button type="button" class="lab-btn" id="download">Download .lsl</button>
+  <label class="lab-btn" for="open-file">Open script…</label>
+  <input type="file" id="open-file" accept=".lsl,.luau,.slua,.txt,text/plain" class="sr">
+  <button type="button" class="lab-btn" id="download">Download</button>
   <button type="button" class="lab-btn" id="copy">Copy</button>
   <label class="lab-field lab-name">Name
     <input type="text" id="name" value="script.lsl" maxlength="64" spellcheck="false" autocomplete="off">

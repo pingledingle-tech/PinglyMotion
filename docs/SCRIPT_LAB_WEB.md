@@ -17,7 +17,8 @@ Status: the bridge (part 1) and the page (parts 2 to 4, `docs/scriptlab/index.ht
   // { ok: true, exit: 0, result: { command: 'check', passed: true, level: 'syntax-checked', files: [...] } }
   ```
 
-- **Script names** from the page are made safe (`ScriptWeb::safeName`: letters, digits, `_`, `-` and `.`, ending in `.lsl`, at most 64 characters). A request over 4 MB is refused.
+- **Script names** from the page are made safe (`ScriptWeb::safeName`: letters, digits, `_`, `-` and `.`, ending in `.lsl`, or in `.luau` or `.slua` for an SLua script, at most 64 characters). A request over 4 MB is refused.
+- **SLua (WP-20 part 3):** the web program is built with the SLua engine (`-DPINGLYMOTION_LUA=ON` in `scriptlab-web.yml`), so a script whose name ends in `.luau` or `.slua` is checked and run as SLua, with the same answers as `pinglyscript`. The page says so in one line under the introduction (`#slua-note`). The colours, suggestions and AI help stay LSL.
 - **A run is a simulation** with a simulated clock, not Second Life; every `run` answer carries that sentence (`simulation`), and the page shows it.
 
 ## The page
@@ -27,7 +28,7 @@ Status: the bridge (part 1) and the page (parts 2 to 4, `docs/scriptlab/index.ht
 - **Editor:** CodeMirror 6 in `docs/scriptlab/editor.js`, bundled from `tools/web/scriptlab/editor/editor-src.js` (`npm install && npm run build` in that folder; never edited by hand). The LSL colours take their word lists from the program (`names`), the suggestions come from `suggest`, help on hover from `help`, and errors and warnings are marked in the text as you write (a wavy line and a mark by the line number, from `check`).
 - **Buttons:** Check, Run (simulated seconds, RLVa or RLV, an optional test file in the same JSON as `pinglyscript run --test`) and Check RLV lines. The findings list jumps to the line when clicked. Ctrl+Enter runs, Ctrl+Shift+Enter checks.
 - **Run log:** the whole log (up to 200000 lines, as `pinglyscript run`), with a line that says how many lines and whether the log was cut; simulated L$ balances above the log when the test file gives balances.
-- **The script stays in the browser:** kept in this browser's `localStorage` (`pinglymotion-scriptlab`: name, text, seconds, viewer, test file) after every change; Download .lsl saves a file, Copy puts it on the clipboard, Open .lsl reads a file from disk (at most 1 MB). The file name is cleaned to letters, digits, space, `-`, `_` and `.`, ending in `.lsl`.
+- **The script stays in the browser:** kept in this browser's `localStorage` (`pinglymotion-scriptlab`: name, text, seconds, viewer, test file) after every change; Download saves a file, Copy puts it on the clipboard, Open script reads a file from disk (`.lsl`, `.luau`, `.slua` or text, at most 1 MB). The file name is cleaned to letters, digits, space, `-`, `_` and `.`, ending in `.lsl`, `.luau` or `.slua`.
 - **Simulation note:** the page says above the editor and after every run that a run is a simulation, not Second Life.
 
 ## AI help

@@ -40,11 +40,12 @@ let editor = null;
 
 function say(text) { els.status.textContent = text; }
 
-// the file name the program and the download use: letters, digits, space, - _ . only, ending in .lsl
+// the file name the program and the download use: letters, digits, space, - _ . only, ending in .lsl, or in .luau
+// or .slua for an SLua script (WP-20 part 3: the program checks and runs those as SLua)
 export function cleanName(raw) {
   let name = String(raw || '').replace(/[^\w .-]/g, '').replace(/^[ .]+/, '').trim().slice(0, 64);
   if (!name) name = 'script.lsl';
-  if (!/\.lsl$/i.test(name)) name = `${name.replace(/\.+$/, '')}.lsl`.slice(-64);
+  if (!/\.(lsl|luau|slua)$/i.test(name)) name = `${name.replace(/\.+$/, '')}.lsl`.slice(-64);
   return name;
 }
 
