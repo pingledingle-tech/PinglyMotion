@@ -1,0 +1,89 @@
+{
+  "note": "The steps of lsl_questions_lifecycle.lsl in the sandbox (WP-09). Step 5 deletes a box in Second Life; here the copy is taken instead (nothing else uses it). Step 6: the owner drops the Q box taken in step 3 (one start, one touch, a listen) from the inventory into the box, which rezzes it with that state. Step 8: the owner gives the taken Q box to a second avatar, who rezzes it.",
+  "seconds": 20,
+  "objects": [
+    {
+      "name": "Q box",
+      "file": "lsl_questions_lifecycle.lsl"
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "touch",
+      "object": "Q box"
+    },
+    {
+      "at": 2,
+      "type": "take",
+      "object": "Q box"
+    },
+    {
+      "at": 3,
+      "type": "rez",
+      "item": "Q box"
+    },
+    {
+      "at": 4,
+      "type": "copy",
+      "object": "Q box"
+    },
+    {
+      "at": 5,
+      "type": "touch",
+      "object": "Q box 3"
+    },
+    {
+      "at": 6,
+      "type": "touch",
+      "object": "Q box"
+    },
+    {
+      "at": 7,
+      "type": "take",
+      "object": "Q box 3"
+    },
+    {
+      "at": 8,
+      "type": "chat",
+      "channel": 7,
+      "text": "reset"
+    },
+    {
+      "at": 8.5,
+      "type": "drop",
+      "object": "Q box",
+      "item": "Q box",
+      "item_type": "object"
+    },
+    {
+      "at": 9,
+      "type": "chat",
+      "channel": 7,
+      "text": "rez"
+    },
+    {
+      "at": 10,
+      "type": "give",
+      "item": "Q box",
+      "to": "Second"
+    },
+    {
+      "at": 11,
+      "type": "rez",
+      "item": "Q box",
+      "id": "5ec0d000-0000-4000-8000-000000000001"
+    }
+  ],
+  "avatars": [
+    {
+      "name": "Second",
+      "key": "5ec0d000-0000-4000-8000-000000000001",
+      "position": [
+        129,
+        128,
+        20
+      ]
+    }
+  ]
+}

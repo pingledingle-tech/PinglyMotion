@@ -1,0 +1,71 @@
+name: Library page
+
+# The website's library page (WP-18, docs/library.html): builds the page's clip list and BVH files the way the
+# website build does (tools/site/build_library.py --site) and tests the page in headless Chromium
+# (tools/web/library/page_test.mjs). Runs on a pull request that changes the page, the clips or this workflow,
+# and by hand. Never a required check. The screenshots and results are kept as the artifact "library-page".
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/site-library.yml'
+      - 'docs/library.html'
+      - 'docs/library_page/**'
+      - 'docs/site.css'
+      - 'docs/site.js'
+      - 'library/**'
+      - 'tools/site/build_library.py'
+      - 'tools/web/library/**'
+      - 'tools/web/scriptlab/serve.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-library-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: '1.65.1'
+
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+
+jobs:
+  library-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tests for the clip list
+        run: python3 tests/test_site_library.py
+
+      - name: Build the page as it is published
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          cp docs/library.html docs/site.css docs/site.js "$RUNNER_TEMP/site/"
+          python3 tools/site/build_library.py --site "$RUNNER_TEMP/site"
+
+      - name: Test the page in headless Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y --silent > /dev/null
+          npm install --silent --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+          cd "$GITHUB_WORKSPACE"
+          # the script runs from the folder with node_modules, so it finds playwright
+          cp tools/web/library/page_test.mjs tools/web/scriptlab/serve.mjs "$RUNNER_TEMP/pw/"
+          node "$RUNNER_TEMP/pw/page_test.mjs" "$RUNNER_TEMP/site" library-page
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: library-page
+          path: library-page
+          retention-days: 30
