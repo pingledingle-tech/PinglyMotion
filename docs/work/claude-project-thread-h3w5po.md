@@ -1,5 +1,5 @@
 Branch: claude/project-thread-h3w5po
-Status: active
+Status: done
 Pull request: #738
 Files:
 - src/facepose.*
