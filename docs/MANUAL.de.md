@@ -454,6 +454,19 @@ Ohne Keys sagt die Zeitleiste **No keys yet** und bietet **Set the first key** a
 2. **Edit > Copy** (Ctrl+C), **Cut** (Ctrl+X) oder **Paste** (Ctrl+V).
 3. **Paste mirrored** (Ctrl+Shift+V, Expert-Modus) fügt mit vertauschtem Links und Rechts ein. Ein linker Schritt wird ein rechter Schritt.
 
+### Takt für Tänze
+
+Ein Tanz entsteht zu Musik mit gleichmäßigem Tempo, gezählt in Schlägen pro Minute (BPM).
+
+1. **Edit > Beat grid...** Setze den Haken bei **Show beats on the timeline** und gib die **Beats per minute** des Lieds ein, oder spiele das Lied ab und drücke **Tap the beat** viermal oder öfter im Takt.
+2. **Beats in a bar** ist 4 für die meiste Tanzmusik und 3 für einen Walzer. **First beat at frame** ist am Anfang 2 (Bild 1 ist die Startpose); verschiebe es, wenn die Musik später beginnt.
+3. Das Fenster sagt, wie viele Bilder ein Schlag und ein Takt sind. Drücke **Use this grid**.
+4. Die Zeitleiste zeichnet eine dünne Linie auf jeden Schlag und eine dickere Linie, wo ein Takt beginnt.
+5. Mit **Keys snap to the beat** landet ein Schlüssel, den du ziehst, auf dem nächsten Schlag. Halte **Alt**, um ihn frei zu setzen.
+6. **Edit > Put keys on the beat** verschiebt jeden Schlüssel auf seinen nächsten Schlag. Wollen zwei Schlüssel eines Gelenks auf denselben Schlag, rückt der nähere dorthin und der andere bleibt. Undo nimmt es zurück.
+
+Das Taktraster wird in der `.dingle`-Datei gespeichert, nicht in einer BVH-Datei. Das Programm hört die Musik nicht: Das Tempo wird eingegeben oder getippt. **Not tested in Second Life.**
+
 ### Rückgängig und Wiederholen
 
 Ctrl+Z macht rückgängig. Ctrl+Shift+Z oder Ctrl+Y wiederholt. Jede Änderung oder jedes Ziehen ist ein Schritt. Der Verlauf fasst bis zu 100 Schritte und übersteht Save.
@@ -962,6 +975,8 @@ Siehe [Kapitel 9](#kapitel-9-dateien-und-formate).
 | Cut, Copy, Paste | Ctrl+X, C, V | Auf den gewählten Abschnitt der Zeitleiste. |
 | Keep the feet still | | Ein Fuß, der auf dem Boden steht, bleibt stehen, in der ganzen Animation. Nur die Beine ändern sich. Undo nimmt es zurück. |
 | Hold a hand on the other figure... | | Expert-Modus, zwei Figuren. Die Hand der aktiven Figur folgt einem Gelenk der anderen Figur. Nur ihr Arm bewegt sich. Undo nimmt es zurück. |
+| Beat grid... | | Das Tempo der Musik: Linien auf den Schlägen in der Zeitleiste und Schlüssel, die darauf einrasten (Kapitel 5, „Takt für Tänze“). |
+| Put keys on the beat | | Jeder Schlüssel rückt auf seinen nächsten Schlag. Undo nimmt es zurück. |
 | Lock the first frame | | Standardmäßig an. Hält die erste Pose sicher. |
 
 ### View

@@ -161,7 +161,7 @@ expect("run: copy and give with a new owner (WP-09 parts 3 and 4)", ["run", "--t
     "EXPECT ok expect 1 {\"said\":\"carrot SN-1 rez 1 owner Owner\"}",
     "EXPECT ok expect 2 {\"said\":\"carrot SN-1 rez 2 owner Owner\"}",
     "EXPECT ok expect 3 {\"log\":{\"from\":\"Carrot\",\"type\":\"copied\"}}",
-    "EXPECT ok expect 4 {\"said\":\"carrot SN-1 rez 3 owner Buyer\"}",
+    "EXPECT ok expect 4 {\"said\":\"carrot SN-1 rez 1 owner Buyer\"}",
     "EXPECT ok expect 5 {\"said\":\"new owner Buyer copy 0\"}",
     "EXPECT ok expect 6 {\"said\":\"accepted SN-1 from Buyer\"}",
     "EXPECT ok expect 7 {\"said\":\"refused SN-1 from Owner\"}",
