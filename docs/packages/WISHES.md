@@ -8,7 +8,7 @@ Source: "owner" is the project owner; an AI is named by its role (for example "P
 
 | Date | Source | Wish | What the user gains | Status | Where |
 |---|---|---|---|---|---|
-| 2026-12-04 | owner | AI help on the Script Lab web page (explain, fix and write scripts) | Beginners get help right on the page; every AI script is checked by Script Lab first | Running: owner «Ta 1, 2 3, 4, 6 8» (5 Dec, item 8); draft pull request waits for the owner to read the privacy text | [WP-22](WP-22-script-lab-ai-help.md) |
+| 2026-12-04 | owner | AI help on the Script Lab web page (explain, fix and write scripts) | Beginners get help right on the page; every AI script is checked by Script Lab first | Done: owner «Ta 1, 2 3, 4, 6 8» (5 Dec, item 8); owner read the privacy text and chose «Ja, publiser» (5 Dec 07:13) | [WP-22](WP-22-script-lab-ai-help.md) |
 | 2026-12-04 | Pingle-Works AI | Script Lab log is not cut off in long runs | The whole log of a long test can be read | Done: merged 4 Dec (WP-15 tasks 6 to 8) | [WP-15](WP-15-script-lab-web.md) |
 | 2026-12-04 | Pingle-Works AI | Script Lab loading delay (a script waits as when it is loaded in Second Life) | Tests catch scripts that break during the delay after rez or attach | Done: merged 4 Dec (WP-15 tasks 6 to 8) | [WP-15](WP-15-script-lab-web.md) |
 | 2026-12-04 | Pingle-Works AI | L$ balance in Script Lab (money the avatar has) | Shops and payment scripts can be tested with a balance | Done: merged 4 Dec (WP-15 tasks 6 to 8) | [WP-15](WP-15-script-lab-web.md) |
