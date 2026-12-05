@@ -432,6 +432,43 @@ joints' new angles) and the hand words of `describe_pose` (`bend`, `spread`, `sp
 the old `hand_pose` field of an `.anim` file is not used. Refused while a dialog is open, like every
 command that changes the animation.
 
+### set_face
+
+`set_face` (WP-27 part 1) puts a ready-made face expression on the Bento face joints instead of
+the face joints with three numbers each. The program computes the joints with the right signs for
+each side of the face (the right side is the left mirrored; both eyes turn the same way).
+
+- `expression`: one word, or a list with one word per part of the face. The words (a key or the
+  name, any case):
+  - mouth: `smile`, `big_smile`, `frown`, `open_mouth`, `shout`, `pout`, `neutral_mouth`;
+  - eyes, the lids: `eyes_closed`, `half_closed`, `wide_eyes`, `squint`, `wink_left`,
+    `wink_right`, `eyes_open`;
+  - brows: `brows_raised`, `angry_brows`, `sad_brows`, `neutral_brows`;
+  - look, where the eyes point (the figure's own left and right): `look_left`, `look_right`,
+    `look_up`, `look_down`, `look_ahead`;
+  - moods, which set mouth, eyes and brows at once: `happy`, `sad`, `angry`, `surprised`, `neutral`.
+- `strength`: 0 to 100 (default 100). Each joint turns that share of the way along the shortest
+  turn, as the Hands tab's finger sliders do.
+- `reset`: `true` puts the whole face (all four parts) back to neutral; not together with
+  `expression`.
+- `frame`: the frame (default the current frame). Frame 1 is protected, as for `set_pose`.
+
+Each expression sets every joint of its parts (the joints it does not use go back to 0) and
+leaves the other parts as they are, so `["smile", "eyes_closed"]`, or a smile now and closed eyes
+in a second call, stand together. Two words for the same part are refused. Every value is checked
+before anything changes; a mistake changes nothing. Each joint of the parts gets a key on the frame
+(a new key gets the default easing, as with `set_pose`). Every angle is inside the joint limits.
+The answer has `frame`, `expressions`, `strength`, `joints_keyed`, `applied` (the joints' new
+angles), `missing_joints` when the skeleton lacks some, a `note`, and `face`: for each part
+(`mouth`, `eyes`, `brows`, `look`) the `expression` it shows now with its `strength`, or `neutral`
+(every joint 0) or `own` (it matches no expression), and `set_now`. Refused while a dialog is open,
+like every command that changes the animation.
+
+The angles were chosen by measuring how the skin of the program's own Ruth2 and Max bodies moves
+(`tests/facepose`). Each Bento head is weighted by its maker, so the same expression is stronger or
+weaker on each head; tune it with `strength`. A head's own expression HUD can play over it in
+Second Life when its animation has a higher priority.
+
 ### describe_motion
 
 `describe_motion` turns the movement over a range of frames into text, because movement over time

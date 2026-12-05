@@ -254,6 +254,8 @@ class ControlTest : public QObject
     void describePoseCurledFingerMovesItsTip();
     void setHandShapesBothHands();
     void setHandRefusesBadRequests();
+    void setFaceMakesKeys();
+    void setFaceRefusesBadRequests();
     void describeMotionOfAHandMadeArmLift();
     void describeMotionRefusesBadRanges();
     void describeMotionOfTheCmuWalk();
@@ -5626,6 +5628,87 @@ void ControlTest::setHandRefusesBadRequests()
     QVERIFY2(!answer["ok"].toBool(), request);
     QVERIFY2(!answer["error"].toString().isEmpty(), request);
   }
+  QCOMPARE(run(R"({"command":"get_pose","frame":2,"all":true})"), before);
+}
+
+// WP-27 part 1: set_face puts ready-made expressions on the face joints, one per part of the
+// face, with a strength; a key on every joint of the parts it sets; the answer reads the face back
+void ControlTest::setFaceMakesKeys()
+{
+  QJsonObject answer = run(R"({"command":"set_face","expression":["smile","look_left"],"strength":60,"frame":2})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["frame"].toInt(), 2);
+  QCOMPARE(answer["expressions"].toArray(), (QJsonArray{"smile", "look_left"}));
+  QCOMPARE(answer["strength"].toInt(), 60);
+  // 14 mouth joints and 4 eye joints
+  QCOMPARE(answer["joints_keyed"].toInt(), 18);
+  QVERIFY(!answer.contains("missing_joints"));
+  const QJsonObject face = answer["face"].toObject();
+  QCOMPARE(face["mouth"].toObject()["expression"].toString(), QString("smile"));
+  QCOMPARE(face["mouth"].toObject()["strength"].toInt(), 60);
+  QVERIFY(face["mouth"].toObject()["set_now"].toBool());
+  QCOMPARE(face["look"].toObject()["expression"].toString(), QString("look_left"));
+  QCOMPARE(face["eyes"].toObject()["expression"].toString(), QString("neutral"));
+  QVERIFY(!face["eyes"].toObject()["set_now"].toBool());
+  // the right lip corner is the left one mirrored: Y and Z turned round
+  const QJsonArray l = answer["applied"].toObject()["mFaceLipCornerLeft"].toArray();
+  const QJsonArray r = answer["applied"].toObject()["mFaceLipCornerRight"].toArray();
+  QVERIFY(l[2].toDouble() > 5.0);
+  QCOMPARE(r[2].toDouble(), -l[2].toDouble());
+  QCOMPARE(r[1].toDouble(), -l[1].toDouble());
+  // keys on frame 2
+  QJsonObject keys = run(R"({"command":"keys","joint":"mFaceLipCornerLeft"})");
+  QVERIFY2(QJsonDocument(keys).toJson().contains("2"), qPrintable(QJsonDocument(keys).toJson()));
+  QJsonObject pose = run(R"({"command":"get_pose","frame":2})");
+  QVERIFY(pose["joints"].toObject().contains("mFaceLipCornerLeft"));
+  QVERIFY(pose["joints"].toObject().contains("mEyeLeft"));
+
+  // closing the eyes on the same frame keeps the smile; a mood sets mouth, eyes and brows
+  answer = run(R"({"command":"set_face","expression":"Eyes closed","frame":2})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["face"].toObject()["mouth"].toObject()["expression"].toString(), QString("smile"));
+  QCOMPARE(answer["face"].toObject()["eyes"].toObject()["expression"].toString(), QString("eyes_closed"));
+  QCOMPARE(answer["face"].toObject()["eyes"].toObject()["strength"].toInt(), 100);
+  answer = run(R"({"command":"set_face","expression":"surprised","frame":3})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["joints_keyed"].toInt(), 14 + 4 + 9);
+  QCOMPARE(answer["face"].toObject()["brows"].toObject()["expression"].toString(), QString("brows_raised"));
+
+  // reset: the whole face neutral again
+  answer = run(R"({"command":"set_face","reset":true,"frame":2})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["joints_keyed"].toInt(), 14 + 4 + 9 + 4);
+  for (const QString& part : {QStringLiteral("mouth"), QStringLiteral("eyes"), QStringLiteral("brows"), QStringLiteral("look")})
+    QCOMPARE(answer["face"].toObject()[part].toObject()["expression"].toString(), QString("neutral"));
+}
+
+// WP-27 part 1: a mistake is refused with a reason and changes nothing; frame 1 is protected
+void ControlTest::setFaceRefusesBadRequests()
+{
+  const QJsonObject before = run(R"({"command":"get_pose","frame":2,"all":true})");
+  const char* bad[] = {
+    R"({"command":"set_face","frame":2})",
+    R"({"command":"set_face","expression":"jazz face","frame":2})",
+    R"({"command":"set_face","expression":["smile","frown"],"frame":2})",
+    R"({"command":"set_face","expression":["happy","eyes_closed"],"frame":2})",
+    R"({"command":"set_face","expression":[],"frame":2})",
+    R"({"command":"set_face","expression":["smile",3],"frame":2})",
+    R"({"command":"set_face","expression":7,"frame":2})",
+    R"({"command":"set_face","expression":"smile","strength":101,"frame":2})",
+    R"({"command":"set_face","expression":"smile","strength":-1,"frame":2})",
+    R"({"command":"set_face","expression":"smile","strength":"half","frame":2})",
+    R"({"command":"set_face","expression":"smile","reset":true,"frame":2})",
+    R"({"command":"set_face","reset":false,"frame":2})",
+    R"({"command":"set_face","expression":"smile","frame":999})",
+    R"({"command":"set_face","expression":"smile","frame":1})",
+  };
+  for (const char* request : bad)
+  {
+    const QJsonObject answer = run(request);
+    QVERIFY2(!answer["ok"].toBool(), request);
+    QVERIFY2(!answer["error"].toString().isEmpty(), request);
+  }
+  QVERIFY(run(R"({"command":"set_face","expression":"jazz face","frame":2})")["error"].toString().contains("look_left"));
   QCOMPARE(run(R"({"command":"get_pose","frame":2,"all":true})"), before);
 }
 
