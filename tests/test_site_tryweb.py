@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from html.parser import HTMLParser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
@@ -18,6 +19,29 @@ DOCS = os.path.join(ROOT, "docs")
 TRY = os.path.join(DOCS, "tryweb")
 BUILDER = os.path.join(ROOT, "tools", "site", "build_tryweb.py")
 LANGS = ["en", "no", "de", "pl", "nl", "ja"]
+
+
+class Scripts(HTMLParser):
+    """Every <script> element of a page: its src (None when it has none) and whether it holds code."""
+
+    def __init__(self, page):
+        super().__init__()
+        self.found = []
+        self.inside = False
+        self.feed(page)
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script":
+            self.found.append([dict(attrs).get("src"), False])
+            self.inside = True
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.inside = False
+
+    def handle_data(self, data):
+        if self.inside and data.strip():
+            self.found[-1][1] = True
 
 
 def read(*parts):
@@ -100,11 +124,10 @@ class AppPage(unittest.TestCase):
         self.assertNotIn("connect-src", csp)
 
     def test_only_own_scripts_in_order(self):
-        self.assertEqual(re.findall(r'<script src="([^"]+)"></script>', self.app),
-                         ["app.js", "PinglyMotion.js", "qtloader.js"])
-        self.assertEqual(re.findall(r'<script src="([^"]+)"></script>', self.missing), ["app.js"])
+        self.assertEqual(Scripts(self.app).found,
+                         [["app.js", False], ["PinglyMotion.js", False], ["qtloader.js", False]])
+        self.assertEqual(Scripts(self.missing).found, [["app.js", False]])
         for page in (self.app, self.missing):
-            self.assertEqual(len(re.findall(r"<script", page)), len(re.findall(r'<script src="', page)))
             # no inline event handlers (the policy would block them, and they are scripts)
             self.assertIsNone(re.search(r"<[^>]*\son[a-z]+=", page))
             self.assertIsNone(re.search(r'(src|href)="(https?:)?//', page))

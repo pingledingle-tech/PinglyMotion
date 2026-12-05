@@ -17,6 +17,8 @@ on:
       - docs/PinglyMotion-Manual*.pdf
       - docs/site.css
       - docs/site.js
+      - docs/share.html
+      - docs/sharelink/**
       - docs/preview/**
       - docs/mockup/**
       - docs/scriptlab/**
@@ -80,6 +82,12 @@ jobs:
       # The manual page needs its screenshots; the page and the PDF are copied by the page builder.
       - name: Add the manual screenshots
         run: cp -r docs/manual _site/manual
+      # Share an animation as a link (WP-25): the page plays an animation packed into the link; nothing is stored.
+      - name: Add the share page
+        run: |
+          cp docs/share.html _site/share.html
+          mkdir -p _site/sharelink
+          cp docs/sharelink/share.js docs/sharelink/share.css _site/sharelink/
       # The small moving figures of the front page (tools/site/build_preview.py): public Mesh2Motion clips only.
       - name: Add the front page figures
         run: |
