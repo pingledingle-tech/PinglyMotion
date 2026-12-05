@@ -1,6 +1,6 @@
 Branch: claude/project-thread-d91zoc
-Status: active
-Pull request: pending
+Status: done
+Pull request: #730
 Files:
 - src/beatgrid.*
 - src/beatgriddialog.*

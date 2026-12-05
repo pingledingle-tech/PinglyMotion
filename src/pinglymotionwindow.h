@@ -336,6 +336,9 @@ class PinglyMotionWindow : public QMainWindow
     void pasteClip(bool mirrored);
     // WP-12: foot lock on the open animation (Edit > Keep the feet still, src/footlockopen.h)
     void keepFeetStillFromMenu();
+    // WP-23: BPM help for dances (Edit > Beat grid..., Edit > Put keys on the beat, src/beatgrid.h)
+    void beatGridFromMenu();
+    void putKeysOnBeatFromMenu();
     // WP-19: Edit > Hold a hand on the other figure... (src/pinglymotionwindowhold.cpp)
     void holdHandFromMenu();
     void updateHoldHandAction();
@@ -704,6 +707,8 @@ class PinglyMotionWindow : public QMainWindow
     QAction* m_setKeyAction = nullptr;
     QAction* m_pasteMirroredAction = nullptr;
     QAction* m_keepFeetStillAction = nullptr;
+    QAction* m_beatGridAction = nullptr;
+    QAction* m_putOnBeatAction = nullptr;
     QAction* m_holdHandAction = nullptr;
     // WP-13: Edit > Take the pose from Aurora
     QAction* m_poseFromAuroraAction = nullptr;

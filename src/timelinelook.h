@@ -87,6 +87,20 @@ namespace TimelineLook
   {
     return Theme::mix(row(selected,areaId,dark),Theme::color(selected ? Token::OnAccent : Token::Text,dark),0.15);
   }
+  // WP-23: the beat grid's lines, under the keys: a beat is 1 pixel of the key
+  // colour at 30 percent over the row, the start of a bar 2 pixels at 55 percent
+  // (the width tells them apart without colour, design charter P10)
+  inline QColor beatLine(bool selected,int areaId,bool dark)
+  {
+    return Theme::mix(row(selected,areaId,dark),Theme::color(selected ? Token::OnAccent : Token::Text,dark),0.30);
+  }
+  inline QColor barLine(bool selected,int areaId,bool dark)
+  {
+    return Theme::mix(row(selected,areaId,dark),Theme::color(selected ? Token::OnAccent : Token::Text,dark),0.55);
+  }
+  inline int beatLineWidth() { return 1; }
+  inline int barLineWidth() { return 2; }
+
   // the name of a joint: surface with 9 percent of its area colour (the
   // mockup's .tname), selection for the selected joint
   inline QColor nameRow(bool selected,int areaId,bool dark)

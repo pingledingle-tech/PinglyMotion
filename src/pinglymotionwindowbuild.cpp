@@ -38,6 +38,7 @@
 #include <QStyle>
 #include <QDir>
 #include <QFileDialog>
+#include "beatgrid.h"
 #include "startfolder.h"
 #include "logging.h"
 #include "applog.h"
@@ -597,6 +598,10 @@ void PinglyMotionWindow::buildEditMenu()
   connect(m_holdHandAction,&QAction::triggered,this,&PinglyMotionWindow::holdHandFromMenu);
   m_poseFromAuroraAction=specAction(this,editPoseFromAurora,false);
   connect(m_poseFromAuroraAction,&QAction::triggered,this,&PinglyMotionWindow::poseFromAuroraFromMenu);
+  m_beatGridAction=specAction(this,editBeatGrid,false);
+  connect(m_beatGridAction,&QAction::triggered,this,&PinglyMotionWindow::beatGridFromMenu);
+  m_putOnBeatAction=specAction(this,editPutOnBeat,false);
+  connect(m_putOnBeatAction,&QAction::triggered,this,&PinglyMotionWindow::putKeysOnBeatFromMenu);
 
   ui->menuEdit->addAction(m_undoAction);
   ui->menuEdit->addAction(m_redoAction);
@@ -614,6 +619,10 @@ void PinglyMotionWindow::buildEditMenu()
   ui->menuEdit->addAction(m_holdHandAction);
   // WP-13: the pose made in Aurora's Poser, onto this frame
   ui->menuEdit->addAction(m_poseFromAuroraAction);
+  // WP-23: BPM help for dances, the beat grid and the keys on it
+  ui->menuEdit->addSeparator();
+  ui->menuEdit->addAction(m_beatGridAction);
+  ui->menuEdit->addAction(m_putOnBeatAction);
   // Lock the first frame was in Options (gone): it stays as a choice, next to Set key's reasons
   ui->menuEdit->addSeparator();
   ui->menuEdit->addAction(ui->optionsProtectFirstFrameAction);
@@ -702,6 +711,10 @@ void PinglyMotionWindow::updateEditActions()
     grey(m_keepFeetStillAction,m_empty ? QCoreApplication::translate("MenuSpec",MenuSpec::openFirst)
                                        : (playing ? QCoreApplication::translate("MenuSpec",MenuSpec::setKeyStopPlaying) : QString()));
   if(m_panels && m_panels->pasteMirrored) grey(m_panels->pasteMirrored,pasteWhy);
+  // WP-23: the beat grid needs an open animation; Put keys on the beat also a grid and not playing
+  if(m_beatGridAction) grey(m_beatGridAction,m_empty ? QCoreApplication::translate("MenuSpec",MenuSpec::openFirst) : QString());
+  if(m_putOnBeatAction)
+    grey(m_putOnBeatAction,BeatGrid::putBlocked(!m_empty && anim,playing,BeatGrid::of(anim).on()));
   updateHoldHandAction();
   // Take the pose from Aurora puts keys on this frame, like Set key, and needs the live link
   if(m_poseFromAuroraAction)

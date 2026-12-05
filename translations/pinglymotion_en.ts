@@ -673,6 +673,68 @@ Green: live, the pose shows on your avatar</source>
     </message>
 </context>
 <context>
+    <name>BeatGrid</name>
+    <message>
+        <source>Turn on the beat grid first: Edit &gt; Beat grid...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All keys are already on the beat.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BeatGridSpec</name>
+    <message>
+        <source>Beat grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set the tempo of the music. The timeline shows each beat, and keys can snap to it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show beats on the timeline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Beats per minute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap the beat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play the music and press Tap the beat with it, four times or more.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Beats in a bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First beat at frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keys snap to the beat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A key you drag lands on the nearest beat. Hold Alt to place it freely.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BeginnerView</name>
     <message>
         <source>Show all joints</source>
@@ -4872,6 +4934,14 @@ Pick the ones you want.</source>
     </message>
     <message>
         <source>Hold a hand on the other figure...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Beat grid...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put keys on the beat</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
