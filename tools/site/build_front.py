@@ -19,6 +19,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_menu  # noqa: E402  the one menu of every page
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(HERE, "..", "..", "docs")
 SITE = os.path.join(DOCS, "site")
@@ -89,6 +92,7 @@ def build(code):
         "self": page_name(code),
         "langs": lang_links(code),
         "foot_langs": foot_links(code),
+        "menu": "\n".join("    " + i for i in build_menu.items(code, current="home")),
         "manual": "manual.html" if code not in MANUAL_LANGS or code == "en" else "manual.%s.html" % code,
         "pdf": "PinglyMotion-Manual.pdf" if code not in MANUAL_LANGS or code == "en"
         else "PinglyMotion-Manual.%s.pdf" % code,

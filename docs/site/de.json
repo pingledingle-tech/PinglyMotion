@@ -3,12 +3,6 @@
  "desc": "Ein kostenloses Programm, um Animationen für Second Life zu machen und deine Scripts sicher auf deinem eigenen Computer zu testen. Kostenlos und Open Source, für Windows und Linux. Frühe Testversion.",
  "skip": "Zum Inhalt springen",
  "nav_site": "Website",
- "m_how": "So funktioniert es",
- "m_scripts": "Script Lab",
- "m_download": "Download",
- "m_manual": "Handbuch",
- "m_roadmap": "Fahrplan",
- "m_mockup": "Im Browser testen",
  "theme": "Farbschema",
  "light": "Hell",
  "dark": "Dunkel",
@@ -202,5 +196,13 @@
  "t6_link": "Mehr über den Script-Checker",
  "story_we": "Wenn diese Seite „wir“ sagt, ist Pingle gemeint, zusammen mit dem Hausmädchen und Butler Claude.",
  "btn_try": "Im Browser ausprobieren",
- "proof": "531 kostenlose Bewegungen · Scripts testen · Windows und Linux · Kostenlos und Open Source"
+ "proof": "531 kostenlose Bewegungen · Scripts testen · Windows und Linux · Kostenlos und Open Source",
+ "menu_home": "Start",
+ "menu_try": "Im Browser ausprobieren",
+ "menu_library": "Bibliothek",
+ "menu_scriptlab": "Script Lab",
+ "menu_checker": "Script-Checker",
+ "menu_share": "Als Link teilen",
+ "menu_download": "Download",
+ "menu_manual": "Handbuch"
 }
