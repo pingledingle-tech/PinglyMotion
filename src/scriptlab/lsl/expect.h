@@ -25,6 +25,11 @@ namespace Expect
   // checks a list against an answer: {expects: [{expect, ok, why or problem}], expects_passed, expects_total};
   // 'problem' is set when the list itself is wrong
   QJsonObject checkAll(const QJsonValue& list, const QJsonObject& answer, QString& problem);
+  // an "input" log entry with "error": a test input the sandbox refused (issue 648)
+  bool isRejectedInput(const QJsonObject& entry);
+  // the answer with "rejection_expected": true on each refused input that a "log" expectation of the list names
+  // ({"log": {"type": "input", "error": "..."}}); no_errors and pinglyscript's input-rejected finding skip those
+  QJsonObject markExpectedRejections(const QJsonArray& expects, const QJsonObject& answer);
   // a JSON value as short text: text without quotes, lists and objects as compact JSON
   QString compact(const QJsonValue& value);
 }

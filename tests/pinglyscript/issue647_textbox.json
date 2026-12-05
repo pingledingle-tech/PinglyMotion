@@ -1,0 +1,10 @@
+{
+  "note": "Issue 647: \"text\": \"\" submits an empty text box; the script takes its keep path.",
+  "seconds": 3,
+  "inputs": [{"at": 1, "type": "textbox", "text": ""}],
+  "expect": [
+    {"log": {"type": "input", "input": "textbox", "text": ""}},
+    {"said": "Kept Pony", "exact": true},
+    {"no_errors": true}
+  ]
+}

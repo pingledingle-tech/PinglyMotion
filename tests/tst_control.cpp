@@ -4719,6 +4719,27 @@ void ControlTest::expectInRunAndWatch()
   QCOMPARE(m_api->execute(QJsonObject{{"command", "lsl_run"}, {"source", source}, {"expect", QJsonArray{QJsonObject{{"sayd", "x"}}}}})["error"].toString(),
            "lsl_run: expect 1: unknown key \"sayd\". Keys: " + lsl::Expect::keys().join(", ") + ".");
   QVERIFY(!m_api->execute(QJsonObject{{"command", "lsl_run"}, {"source", source}, {"expect", "said"}})["ok"].toBool());
+  // issue 648: a test input that is refused fails no_errors (here: a text box answer, the script showed a dialog),
+  // unless a log expectation of the same list asks for the rejection
+  const QJsonArray lostPress{QJsonObject{{"at", 1}, {"type", "textbox"}, {"text", "hi"}}};
+  answer = m_api->execute(QJsonObject{{"command", "lsl_run"}, {"seconds", 2}, {"source", source}, {"inputs", lostPress},
+                                       {"expect", QJsonArray{QJsonObject{{"no_errors", true}}}}});
+  QCOMPARE(answer["expects_passed"].toInt(), 0);
+  QCOMPARE(answer["expects"].toArray()[0].toObject()["why"].toString(),
+           QString("the textbox input at t=1 was rejected: The object has not shown a text box (llTextBox), so there is nothing to answer"));
+  answer = m_api->execute(QJsonObject{{"command", "lsl_run"}, {"seconds", 2}, {"source", source}, {"inputs", lostPress},
+                                       {"expect", QJsonArray{QJsonObject{{"no_errors", true}}, QJsonObject{{"log", QJsonObject{{"type", "input"}, {"error", "text box"}}}}}}});
+  QCOMPARE(answer["expects_passed"].toInt(), 2);
+  // issue 647: an empty text box answer is an answer; only a missing "text" is refused
+  const QString box = "default { state_entry() { llListen(-3, \"\", NULL_KEY, \"\"); llTextBox(llGetOwner(), \"Name\", -3); }"
+                      " listen(integer c, string n, key id, string m) { llOwnerSay(\"got [\" + m + \"]\"); } }";
+  answer = m_api->execute(QJsonObject{{"command", "lsl_run"}, {"seconds", 2}, {"source", box},
+                                       {"inputs", QJsonArray{QJsonObject{{"at", 1}, {"type", "textbox"}, {"text", ""}}}},
+                                       {"expect", QJsonArray{QJsonObject{{"said", "got []"}, {"exact", true}}, QJsonObject{{"no_errors", true}}}}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["expects_passed"].toInt(), 2);
+  QVERIFY(m_api->execute(QJsonObject{{"command", "lsl_run"}, {"seconds", 2}, {"source", box}, {"inputs", QJsonArray{QJsonObject{{"at", 1}, {"type", "textbox"}}}}})
+            ["error"].toString().contains("a text box answer needs \"text\""));
 
   // lab_watch keeps them and checks every lab_watch and lab_result answer
   QTemporaryDir work;
