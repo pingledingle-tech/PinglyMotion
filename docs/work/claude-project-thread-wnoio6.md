@@ -1,6 +1,6 @@
 Branch: claude/project-thread-wnoio6
-Status: active
-Pull request: pending
+Status: done
+Pull request: #724
 Files:
 - src/figureholddialog.*
 - src/pinglymotionwindowhold.cpp
