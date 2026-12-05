@@ -1,6 +1,6 @@
 Branch: claude/project-thread-g9agn5
 Status: active
-Pull request: pending
+Pull request: #728
 Files:
 - src/aurorajoints.*
 - src/selectedjointpanel.*
