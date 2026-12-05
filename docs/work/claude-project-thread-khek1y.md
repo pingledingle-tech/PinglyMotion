@@ -1,5 +1,5 @@
 Branch: claude/project-thread-khek1y
-Status: active
+Status: done
 Pull request: #752
 Files:
 - docs/site/*.json
