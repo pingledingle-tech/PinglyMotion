@@ -1,5 +1,5 @@
 Branch: claude/project-thread-5345os
-Status: active
+Status: done
 Pull request: #747
 Files:
 - src/facetab.*
