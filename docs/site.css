@@ -199,6 +199,28 @@ nav.site a:not([aria-current]){background:transparent;border-color:var(--hairlin
 /* mare: the optional joke script; the plain text stays for screen readers */
 .mare-run .aud{font-weight:700;color:var(--accent-text)}
 
+/* ---- Library page (docs/library.html): filters and a grid of clip cards with a small preview ---- */
+.wrap:has(#browse){max-width:74rem}
+.library [hidden]{display:none!important}
+.lib-filters{display:flex;flex-wrap:wrap;gap:var(--m) var(--xl);align-items:flex-end;margin:0 0 var(--m)}
+.lib-filters p{display:flex;flex-direction:column;gap:var(--xs);margin:0;max-width:100%}
+.lib-filters label{font-weight:600}
+.lib-filters input,.lib-filters select{max-width:100%;min-height:var(--h-default);padding:0 var(--s);font:inherit;color:var(--text);background:var(--surface);
+  border:var(--bw) solid var(--border);border-radius:var(--r-control)}
+.lib-filters input{min-width:min(16rem,100%)}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:var(--l);margin:0 0 var(--l);padding:0;list-style:none}
+.clip{display:flex;flex-direction:column;background:var(--surface);border:var(--bw) solid var(--hairline);border-radius:var(--r-panel);padding:var(--m)}
+.clip h3{margin:var(--s) 0 var(--xs)}
+.clip p{margin:0 0 var(--xs)}
+.clip .meta,.clip .lic,.clip .credit{font-size:var(--caption);color:var(--text-muted)}
+.clip .meta{overflow-wrap:anywhere}
+.clip .credit summary{cursor:pointer;color:var(--accent-text)}
+.clip .credit p{margin:var(--xs) 0 0}
+.clip .dl{margin-top:auto;padding-top:var(--s)}
+.clip .dl .btn{min-height:var(--h-default);padding:0 var(--m)}
+.pv{display:block;width:100%;aspect-ratio:1/1;padding:0;border:var(--bw) solid var(--hairline);border-radius:var(--r-control);background:var(--surface-raised);cursor:pointer}
+.pv canvas{display:block;width:100%;height:100%;border-radius:var(--r-control)}
+.pv[aria-pressed="true"]{border-color:var(--selection);box-shadow:0 0 0 1px var(--selection)}
 @media (max-width:56rem){
   .hero-grid,.split,.split.wide-right{grid-template-columns:minmax(0,1fr);gap:var(--xxl)}
   .block{padding:var(--x3) 0}

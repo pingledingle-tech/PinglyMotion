@@ -85,7 +85,7 @@ class Pages(unittest.TestCase):
         # sections, links and pictures, without the language-specific links
         ids = re.findall(r'\bid="([^"]+)"', p)
         hrefs = [h for h in re.findall(r'href="([^"]+)"', p)
-                 if not re.match(r"(index|manual)(\.\w\w)?\.html|PinglyMotion-Manual(\.\w\w)?\.pdf|(download|privacy|pinglyscript)\.html#|app/\?lang=", h)]
+                 if not re.match(r"(index|manual)(\.\w\w)?\.html|PinglyMotion-Manual(\.\w\w)?\.pdf|(download|privacy|pinglyscript|library)\.html#|app/\?lang=", h)]
         imgs = re.findall(r'<img src="([^"]+)"', p)
         return ids, sorted(hrefs), imgs
 
