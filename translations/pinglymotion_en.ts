@@ -582,13 +582,6 @@ Please update the graphics driver.
 <context>
     <name>AuroraIndicator</name>
     <message>
-        <source>Live link to Aurora. Click to turn it on or off.
-Grey: off
-Yellow: waiting for Aurora. Turn the preview on in Aurora.
-Green: live, the pose shows on your avatar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Aurora off</source>
         <translation type="unfinished"></translation>
     </message>
@@ -598,6 +591,13 @@ Green: live, the pose shows on your avatar</source>
     </message>
     <message>
         <source>Aurora live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Live link to Aurora, a viewer for Second Life. Click to turn it on or off.
+Grey: off
+Yellow: waiting for Aurora. Turn the preview on in Aurora.
+Green: live, the pose shows on your avatar</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1529,6 +1529,14 @@ Red: a request with a wrong key was refused</source>
     </message>
     <message>
         <source>A short, simple dance. Change it to learn.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start with an empty animation. The figure stands still until you turn a joint.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start from this pose. You can change every part of it later.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2718,6 +2726,10 @@ Pick the ones you want.</source>
         <source>Switch any time. Each side keeps its own layout.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Go back to the list of short lessons and pick another one.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>HintCard</name>
@@ -2823,6 +2835,10 @@ Pick the ones you want.</source>
     </message>
     <message>
         <source>Hint closed. Turn Help &gt; Show hints off and on for the next one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close this hint (Esc). The other hints stay on.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3162,6 +3178,10 @@ Pick the ones you want.</source>
     </message>
     <message>
         <source>Press this button, as the owner&apos;s avatar (channel %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The script asks for words. Type your answer and press Send.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4967,6 +4987,18 @@ Pick the ones you want.</source>
         <source>Example toys with props for Script Lab. Pick one, then press Make this example.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Clear the search and show every move in the library.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play the picked move in the small picture. Your animation is not changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a move in the list first.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MenuSpec</name>
@@ -5364,6 +5396,14 @@ Pick the ones you want.</source>
     </message>
     <message>
         <source>Shape XML (*.xml)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saves an .anim file that you upload in Second Life.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scripts are small programs in Second Life objects. RLV lets them limit the viewer.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6322,6 +6362,114 @@ Pick a smaller file, then try again.</source>
     </message>
     <message>
         <source>%1: the file is too big to be a shape XML.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The animations you have open. Pick one to work on it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The figure the animation is shown on: female or male.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The figure&apos;s size, in percent. 100 is the normal size.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The props in the scene. Pick one to change it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The joint the prop follows, such as a hand. Not attached: it stays in place.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the prop to the left or right.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the prop up or down.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the prop forward or back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How wide the prop is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How tall the prop is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How deep the prop is, from front to back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tip the prop forward or back, in degrees.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn the prop to the left or right, in degrees.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tip the prop to one side, in degrees.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The frame where the loop starts. Second Life repeats the animation from here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The frame where the loop ends. Then it goes back to the loop start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many frames the animation has. More frames make it longer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frames per second: how many frames play each second. More is smoother.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a box to the scene, for the figure to sit on or hold.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a ball to the scene, for the figure to hold or throw.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a cone to the scene, as a stand-in for a thing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a ring to the scene, like a hoop or a bracelet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag to pick a moment in the animation. The figure shows the pose there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The joints of the body: head, back, arms and legs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The joints of the face: eyes, brows, mouth and more.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The joints of the fingers on both hands.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extra joints: wings, tail and hind legs.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11634,6 +11782,42 @@ Error: %2</source>
         <source>(off in Aurora)</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Picks the right shoulder for you, so you can try the sliders.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arrow keys: a small step. Page Up and Page Down: ten steps.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type how far to turn, in degrees, and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type how far to move and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let this joint turn further than a real body can. Second Life allows it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the joints above bend, so the limb follows your pointer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show or hide the choice to turn or to move this joint.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sliders turn the joint.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sliders move the joint to another place.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SelectedPropPanel</name>
@@ -11767,6 +11951,58 @@ Error: %2</source>
     </message>
     <message>
         <source>Place, Turn and Size are not used while it bends with the skeleton.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the prop a box.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the prop a ring, like a hoop or a bracelet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the prop a cone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the prop a ball.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the prop to the left or right, in metres.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the prop up or down, in metres.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the prop forward or back, in metres.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tip the prop forward or back, in degrees.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn the prop to the left or right, in degrees.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tip the prop to one side, in degrees.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How wide the prop is, in metres.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How tall the prop is, in metres.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How deep the prop is, from front to back, in metres.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -12130,6 +12366,14 @@ Error: %2</source>
     </message>
     <message>
         <source>Choose All body areas to see the other rows.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paste the copied keys here with left and right swapped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the pose of the picked joint at this frame. The animation moves between keys.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -41,6 +41,9 @@ namespace EmptySpec
   inline constexpr const char* heading = QT_TRANSLATE_NOOP("EmptyState", "No animation open");
   inline constexpr const char* line = QT_TRANSLATE_NOOP("EmptyState", "Pick a pose to start. You can change it later.");
   inline constexpr const char* newText = QT_TRANSLATE_NOOP("EmptyState", "New animation");
+  // WP-33: the tips of the start buttons
+  inline constexpr const char* newTip = QT_TRANSLATE_NOOP("EmptyState", "Start with an empty animation. The figure stands still until you turn a joint.");
+  inline constexpr const char* choiceTip = QT_TRANSLATE_NOOP("EmptyState", "Start from this pose. You can change every part of it later.");
 
   inline constexpr Choice standing = {"startStandingButton", QT_TRANSLATE_NOOP("EmptyState", "Standing"),
     QT_TRANSLATE_NOOP("EmptyState", "A calm standing pose. A good start for most moves."), "m2m-idle-a", false};

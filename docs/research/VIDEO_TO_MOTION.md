@@ -1,6 +1,6 @@
 # Research: Second Life animations from video (issue 17)
 
-Status: **research report; the recommended route (a) is built since (22 November 2026 check): the guide `docs/VIDEO_GUIDE.md` (pull request 180), the XR Animator joint map (pull request 176), the clean-up core (pull request 179), foot lock (pull request 182) and the import-window clean-up options (pull request 183). No video model or helper is built (job 3 is not started).** Written 20 November 2026 for
+Status: **research report; the recommended route (a) is built since (22 November 2026 check): the guide `docs/VIDEO_GUIDE.md` (pull request 180), the XR Animator joint map (pull request 176), the clean-up core (pull request 179), foot lock (pull request 182) and the import-window clean-up options (pull request 183). The measured test of a MediaPipe helper (job 3, WP-31 part 1) was run on 5 December 2026: the answer is stop, see [section 12](#12-measured-test-wp-31-part-1-5-december-2026). No video model or helper is built.** Written 20 November 2026 for
 [issue 17](https://github.com/pingledingle-tech/PinglyMotion/issues/17) and use case 7 in
 [PRODUCT.md](../PRODUCT.md). Sources are linked in each section. Licence texts were read from the
 projects' own `LICENSE` files where possible; prices and service terms were read from the vendors'
@@ -257,6 +257,8 @@ The 250,000 byte limit is the `.anim` exporter's job (key reduction, already bui
 
 ### Job 3: Spike: local helper on a commercially usable model (research)
 
+**Status:** done for MediaPipe on 5 December 2026 (WP-31 part 1, [section 12](#12-measured-test-wp-31-part-1-5-december-2026)): stop. rtmlib with a lifter and SAM 3D Body were not measured; the speed was measured on a 4-core cloud Linux machine, not a Windows runner.
+
 - **What:** outside the main build, measure MediaPipe Pose (ONNX), rtmlib whole-body plus a lifter,
   and SAM 3D Body on three openly licensed video clips: CPU speed on a CI Windows runner, jitter,
   foot sliding against a reference where one exists, and licence of every file used.
@@ -264,8 +266,47 @@ The 250,000 byte limit is the `.anim` exporter's job (key reduction, already bui
   component's licence quoted from its own file, and a yes or no on whether a helper is worth
   building; no code merged into the program.
 
+## 12. Measured test (WP-31 part 1, 5 December 2026)
+
+**Answer: stop.** A helper program on MediaPipe would not give better animations than the free route users already have. XR Animator runs the very same MediaPipe pose model, and on every measure below the two land within a few per cent of each other. The motion is recognisable, but the arms point on average 17 degrees wrong (one frame in ten more than 30 degrees), the forearm twist is wrong by more than 45 degrees in about a third of the frames, and planted feet slide four to five times as much as in the original even when the body path is given for free. Smoothing removes the shake but not these errors. Building parts 2 to 4 (15 to 25 hours) would give users one step less, not a better animation. The project owner parked WP-31 on 5 December 2026 (16:41 Oslo).
+
+### How it was measured
+
+- **Test videos with a known answer, no user video.** PinglyMotion's own figure (Ruth2, female) played five CMU clips from `tests/motions/cmu/` (walk with a turn, modern dance with a pirouette, waving arms over the head, sitting down, jumping), filmed by a still camera from the front and from 50 degrees to the side: 10 videos, 1,066 frames, 800x600 pixels, 30 fps, H.264. The program's `joint_positions` gives where every joint really is in each frame: the answer key.
+- **MediaPipe Pose Landmarker** (Apache 2.0) in video mode with its lite, full and heavy models, on the CPU of a 4-core cloud Linux machine, nothing uploaded. It gives 33 points per frame in metres around the hips.
+- **The XR Animator route.** XR Animator's source (`js/mocap_lib_module.js`) loads the same `pose_landmarker_full.task` (heavy for its "Best" setting) in video mode and filters only the depth of each point with a One Euro filter (30 Hz, minimum cut-off 1, beta 1, derivative cut-off 2). That stage was run exactly; a second row adds the same filter on all three axes as a stand-in for the further smoothing XR Animator does when it turns the points into bone rotations. XR Animator itself (a browser app with a 3D window) could not be driven headless in this session, so its own rotation step is **not** in the numbers.
+- **The helper candidate.** The heavy model plus zero-phase smoothing (a binomial filter run twice, as `src/motioncleanup` does), which a helper can do because it has the whole file, not a live camera. Then the points are turned into rotations of the classic Second Life joints (`tools/video_test/to_bvh.py`: each bone swung to its direction, the twist taken from the elbow and knee bend, the palm and the foot) and written as a BVH on the clip's own skeleton. That BVH was opened in PinglyMotion and measured again from the program's own joint positions (last row).
+- **One alignment per clip** (scale and turn, found from all frames), because the camera stands still. Measures: arm and leg direction error (upper arm, forearm, thigh, shin) in degrees; forearm twist error (the line across the knuckles, compared around the forearm's own axis); shake as the mean acceleration of the joints in m/s², next to the original's own; foot sliding as the mean speed of a foot in cm/s while the original has it planted (lower than 5 cm above its lowest point and slower than 0.2 m/s for at least 3 frames, the rule of `src/footlock`), with the original's hip path added to the estimate, so this is the best case: MediaPipe itself gives no path through the room at all.
+- The scripts, how to run them again and their licence (Apache 2.0, a separate process that only uses the control API) are in [`tools/video_test/`](../../tools/video_test/README.md). A check of the measuring code: the answer key measured against itself gives 0 on every error.
+
+### Results (mean of the 10 videos)
+
+| Route | Frames found | Limb direction error | Worst 10 % from | Twist error (median) | Twist wrong by > 45° | Shake (original 6.2) | Foot sliding (original 7.4) | Speed on CPU |
+|---|---|---|---|---|---|---|---|---|
+| MediaPipe lite, raw | 95 % | 18.1° | 32.4° | 37.8° | 36 % of frames | 23.9 m/s² | 47.7 cm/s | 62 fps |
+| MediaPipe full, raw | 95 % | 16.6° | 30.9° | 37.8° | 39 % | 25.4 | 48.6 | 48 fps |
+| MediaPipe heavy, raw | 95 % | 17.6° | 32.7° | 35.9° | 37 % | 22.5 | 42.1 | 17 fps |
+| **XR Animator route** (full, its depth filter) | 95 % | 16.4° | 30.5° | 37.1° | 39 % | 16.3 | 36.6 | 48 fps |
+| XR Animator route, filter on all axes | 95 % | 17.1° | 31.3° | 38.2° | 40 % | 8.2 | 29.5 | 48 fps |
+| **Helper candidate** (heavy, zero-phase smoothing) | 95 % | 17.3° | 32.3° | 36.2° | 37 % | 8.0 | 31.7 | 17 fps |
+| Helper candidate as Second Life rotations, measured in PinglyMotion | 95 % | 17.2° | 32.2° | 36.8° | 35 % | 8.8 | 32.9 | |
+
+By clip (the helper as Second Life rotations): the jump and the walk do best (11 to 15 degrees limb error; twist about 20 degrees, except the walk from the side at 45), the dance and the waving arms worst (20 to 23 degrees, twist 30 to 47 degrees); sitting down gets the twist wrong in 69 % of the frames from the front. The walk starts far from the camera: MediaPipe found the figure in only 62 % of the front frames and 85 % from the side; every other video was found in all frames.
+
+### What the numbers say
+
+- **Not better than the free route.** The helper candidate and the XR Animator route differ by less than one degree in direction and twist and by less than 10 % in shake and sliding. The heavy model is not more accurate than the full one on these videos and is three times slower.
+- **Smoothing fixes shake, nothing else.** Raw points shake three to four times as much as the original; offline smoothing or XR Animator's filter brings that to the original's level, but the direction, twist and foot errors stay.
+- **Forearm twist is the weakest part.** MediaPipe's hand is four points; from them the twist is wrong by more than 45 degrees in about a third of the frames. In Second Life that shows as a wrist turned the wrong way.
+- **Feet slide even in the best case,** about 30 cm/s against the original's 7, with a perfect body path given. A real helper would also have to guess the path through the room. Foot lock (`src/footlock`) can pin a foot it sees as planted, but the contact itself has to be guessed from these wobbly points.
+- **The test videos are easy.** A clean grey figure on a plain floor, a still camera, no clothes, no other people, sharp lighting. A real phone video will not do better, so these numbers are the upper end of what this route gives.
+
+### What could change the answer later
+
+Only a stronger model whose licence allows commercial use, measured the same way: SAM 3D Body (SAM License; needs a graphics card, per image) or a 2D whole-body model with a lifter (rtmlib). Not measured here. The SMPL-based models stay out (section 2).
+
 ## Not checked
 
 Google's BlazePose model card terms; Rokoko, DeepMotion, Move AI and Plask terms of use on output
 ownership and training on uploads; the datasets behind RTMPose and MotionBERT weights; Apple's
-CoMotion licence; the full GPL FAQ text; real quality measurements of any model.
+CoMotion licence; the full GPL FAQ text; quality measurements of models other than MediaPipe (section 12); XR Animator's own rotation step, and any real-camera video.

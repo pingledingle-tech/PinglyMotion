@@ -120,6 +120,8 @@ namespace ClipSpec
   inline constexpr const char* joints = QT_TRANSLATE_NOOP("TimelineView", "%1 joints");
   // the Paste mirrored button of the timeline (Expert mode, as in the mockup)
   inline constexpr const char* pasteMirroredButton = QT_TRANSLATE_NOOP("TimelineView", "Paste mirrored");
+  // WP-33: its tip while it works
+  inline constexpr const char* pasteMirroredTip = QT_TRANSLATE_NOOP("TimelineView", "Paste the copied keys here with left and right swapped.");
 
   QString text(const char* source);
   QString jointCount(int count);

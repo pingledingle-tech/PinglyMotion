@@ -100,7 +100,8 @@ Only ideas were taken from these papers and projects (no code copied); they were
 | Project | What we use it for | Licence | Link |
 |---|---|---|---|
 | XR Animator (ButzYung, SystemAnimatorOnline) | The recommended way to record yourself and get a BVH file (`docs/VIDEO_GUIDE.md`); an external tool, not part of PinglyMotion | Source CC BY-NC-SA 4.0 (see its own text) | https://github.com/ButzYung/SystemAnimatorOnline |
-| MediaPipe (Google) | The pose tracking inside XR Animator | Apache 2.0 | https://github.com/google-ai-edge/mediapipe |
+| MediaPipe (Google) | The pose tracking inside XR Animator; the Pose Landmarker models (lite, full, heavy) in the measured test of `tools/video_test/` (WP-31 part 1), downloaded at run time and not stored in the repository | Apache 2.0 | https://github.com/google-ai-edge/mediapipe |
+| OpenCV and SciPy | Read the test videos and turn points into rotations in `tools/video_test/`; tools for developers, not shipped | Apache 2.0 (OpenCV), BSD 3-Clause (SciPy) | https://opencv.org, https://scipy.org |
 | Kimodo (NVIDIA) | Optional text-to-motion helper outside the program | Apache 2.0 code; models under the NVIDIA Open Model License | https://github.com/nv-tlabs/kimodo |
 | Blender | Round-trip and comparison tools in `tools/blender/` | GPL | https://www.blender.org |
 | Mixamo (Adobe), Rigify, Avastar (Machinimatrix) | Named in `docs/BLENDER.md` as routes for users; not bundled | Their own terms | see `docs/BLENDER.md` |

@@ -71,6 +71,8 @@ namespace SelectedJointSpec
   inline constexpr const char* pickDemo = QT_TRANSLATE_NOOP("SelectedJointPanel", "Pick the right shoulder for me");
   // the joint the button picks, by its name in the animation file
   inline constexpr const char* pickDemoJoint = "rShldr";
+  // WP-33: its tip
+  inline constexpr const char* pickDemoTip = QT_TRANSLATE_NOOP("SelectedJointPanel", "Picks the right shoulder for you, so you can try the sliders.");
 
   // the joint page
   inline constexpr const char* slName = QT_TRANSLATE_NOOP("SelectedJointPanel", "Second Life name: %1");
@@ -96,6 +98,10 @@ namespace SelectedJointSpec
     {"Y", QT_TRANSLATE_NOOP("SelectedJointPanel", "Turn left or right"), QT_TRANSLATE_NOOP("SelectedJointPanel", "Up or down"), QT_TRANSLATE_NOOP("SelectedJointPanel", "green")},
     {"Z", QT_TRANSLATE_NOOP("SelectedJointPanel", "Lean to the side"), QT_TRANSLATE_NOOP("SelectedJointPanel", "Forward or back"), QT_TRANSLATE_NOOP("SelectedJointPanel", "blue")}};
   inline constexpr const char* sliderKeys = QT_TRANSLATE_NOOP("SelectedJointPanel", "Arrow keys: one degree. Page Up and Page Down: ten.");
+  // WP-33: the keys of a Move slider (it moves, it does not turn), and the tips of the number fields
+  inline constexpr const char* moveSliderKeys = QT_TRANSLATE_NOOP("SelectedJointPanel", "Arrow keys: a small step. Page Up and Page Down: ten steps.");
+  inline constexpr const char* turnValueTip = QT_TRANSLATE_NOOP("SelectedJointPanel", "Type how far to turn, in degrees, and press Enter.");
+  inline constexpr const char* moveValueTip = QT_TRANSLATE_NOOP("SelectedJointPanel", "Type how far to move and press Enter.");
   inline constexpr const char* allowedRange = QT_TRANSLATE_NOOP("SelectedJointPanel", "allowed range");
   inline constexpr const char* noLimits = QT_TRANSLATE_NOOP("SelectedJointPanel", "no limits");
   inline constexpr const char* nearSuffix = QT_TRANSLATE_NOOP("SelectedJointPanel", " (near its limit)");
@@ -104,6 +110,7 @@ namespace SelectedJointSpec
   // WARN-01 in docs/TEACHING.md, as the mockup has it
   inline constexpr const char* nearText = QT_TRANSLATE_NOOP("SelectedJointPanel", "This joint is almost at the furthest it can turn. Turn it back a little, or pick another joint.");
   inline constexpr const char* turnLimitsOff = QT_TRANSLATE_NOOP("SelectedJointPanel", "Turn limits off");
+  inline constexpr const char* turnLimitsOffTip = QT_TRANSLATE_NOOP("SelectedJointPanel", "Let this joint turn further than a real body can. Second Life allows it.");
   inline constexpr const char* limitsSwitch = QT_TRANSLATE_NOOP("SelectedJointPanel", "Warn near the joint's limits");
   inline constexpr const char* limitsTip = QT_TRANSLATE_NOOP("SelectedJointPanel", "Second Life has no limits. Turn them off for odd poses on purpose.");
   inline constexpr const char* resetJoint = QT_TRANSLATE_NOOP("SelectedJointPanel", "Reset joint");
@@ -120,6 +127,8 @@ namespace SelectedJointSpec
   inline constexpr const char* turnOnly = QT_TRANSLATE_NOOP("SelectedJointPanel", "Turn only this joint");
   inline constexpr const char* pullLimbName = QT_TRANSLATE_NOOP("SelectedJointPanel", "Pull the limb (IK)");
   inline constexpr const char* pullLimbKey = QT_TRANSLATE_NOOP("SelectedJointPanel", "Shift when you press: the other one");
+  // WP-33: what IK means, in the tip of Pull the limb
+  inline constexpr const char* pullLimbWhat = QT_TRANSLATE_NOOP("SelectedJointPanel", "the joints above bend, so the limb follows your pointer");
   // the caption under the choice, then the Shift sentence (the mockup's first sentence has 16
   // words, over the 12-word limit: "like pulling a puppet's hand" is left out)
   inline constexpr const char* dragCaptionPull = QT_TRANSLATE_NOOP("SelectedJointPanel", "The joints above it bend, so the limb follows your pointer. This is called IK.");
@@ -134,6 +143,10 @@ namespace SelectedJointSpec
   inline constexpr const char* changeLabel = QT_TRANSLATE_NOOP("SelectedJointPanel", "Change");
   inline constexpr const char* turnMode = QT_TRANSLATE_NOOP("SelectedJointPanel", "Turn");
   inline constexpr const char* moveMode = QT_TRANSLATE_NOOP("SelectedJointPanel", "Move");
+  // WP-33: the tips of More options, Turn and Move
+  inline constexpr const char* moreOptionsTip = QT_TRANSLATE_NOOP("SelectedJointPanel", "Show or hide the choice to turn or to move this joint.");
+  inline constexpr const char* turnModeTip = QT_TRANSLATE_NOOP("SelectedJointPanel", "The sliders turn the joint.");
+  inline constexpr const char* moveModeTip = QT_TRANSLATE_NOOP("SelectedJointPanel", "The sliders move the joint to another place.");
   inline constexpr const char* moveWhy = QT_TRANSLATE_NOOP("SelectedJointPanel", "Only the pelvis and the Avatar Position can be moved.");
   inline constexpr const char* turnWhy = QT_TRANSLATE_NOOP("SelectedJointPanel", "The Avatar Position can only be moved.");
 

@@ -91,6 +91,9 @@
         </item>
         <item row="0" column="1" colspan="3">
          <widget class="QComboBox" name="selectAnimationCombo">
+          <property name="toolTip">
+           <string>The animations you have open. Pick one to work on it.</string>
+          </property>
           <property name="sizePolicy">
            <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
             <horstretch>0</horstretch>
@@ -114,6 +117,9 @@
         </item>
         <item row="1" column="1">
          <widget class="QComboBox" name="figureCombo">
+          <property name="toolTip">
+           <string>The figure the animation is shown on: female or male.</string>
+          </property>
           <property name="sizePolicy">
            <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
             <horstretch>0</horstretch>
@@ -147,6 +153,9 @@
         </item>
         <item row="1" column="3">
          <widget class="QSpinBox" name="scaleSpin">
+          <property name="toolTip">
+           <string>The figure's size, in percent. 100 is the normal size.</string>
+          </property>
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
             <horstretch>0</horstretch>
@@ -601,6 +610,9 @@
         </item>
         <item row="1" column="1">
          <widget class="QComboBox" name="propNameCombo">
+          <property name="toolTip">
+           <string>The props in the scene. Pick one to change it.</string>
+          </property>
           <property name="sizePolicy">
            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
             <horstretch>0</horstretch>
@@ -641,6 +653,9 @@
         </item>
         <item row="2" column="1" colspan="2">
          <widget class="QComboBox" name="attachToComboBox">
+          <property name="toolTip">
+           <string>The joint the prop follows, such as a hand. Not attached: it stays in place.</string>
+          </property>
           <item>
            <property name="text">
             <string>(not attached)</string>
@@ -784,6 +799,9 @@
            </item>
            <item row="0" column="1">
             <widget class="QSpinBox" name="propXPosSpin">
+             <property name="toolTip">
+              <string>Move the prop to the left or right.</string>
+             </property>
              <property name="sizePolicy">
               <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                <horstretch>0</horstretch>
@@ -813,6 +831,9 @@
            </item>
            <item row="1" column="1">
             <widget class="QSpinBox" name="propYPosSpin">
+             <property name="toolTip">
+              <string>Move the prop up or down.</string>
+             </property>
              <property name="sizePolicy">
               <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                <horstretch>0</horstretch>
@@ -842,6 +863,9 @@
            </item>
            <item row="2" column="1">
             <widget class="QSpinBox" name="propZPosSpin">
+             <property name="toolTip">
+              <string>Move the prop forward or back.</string>
+             </property>
              <property name="sizePolicy">
               <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                <horstretch>0</horstretch>
@@ -880,6 +904,9 @@
            </item>
            <item row="0" column="1">
             <widget class="QSpinBox" name="propXScaleSpin">
+             <property name="toolTip">
+              <string>How wide the prop is.</string>
+             </property>
              <property name="sizePolicy">
               <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                <horstretch>0</horstretch>
@@ -909,6 +936,9 @@
            </item>
            <item row="1" column="1">
             <widget class="QSpinBox" name="propYScaleSpin">
+             <property name="toolTip">
+              <string>How tall the prop is.</string>
+             </property>
              <property name="sizePolicy">
               <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                <horstretch>0</horstretch>
@@ -938,6 +968,9 @@
            </item>
            <item row="2" column="1">
             <widget class="QSpinBox" name="propZScaleSpin">
+             <property name="toolTip">
+              <string>How deep the prop is, from front to back.</string>
+             </property>
              <property name="sizePolicy">
               <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                <horstretch>0</horstretch>
@@ -976,6 +1009,9 @@
            </item>
            <item row="0" column="1">
             <widget class="QSpinBox" name="propXRotSpin">
+             <property name="toolTip">
+              <string>Tip the prop forward or back, in degrees.</string>
+             </property>
              <property name="sizePolicy">
               <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                <horstretch>0</horstretch>
@@ -1005,6 +1041,9 @@
            </item>
            <item row="1" column="1">
             <widget class="QSpinBox" name="propYRotSpin">
+             <property name="toolTip">
+              <string>Turn the prop to the left or right, in degrees.</string>
+             </property>
              <property name="sizePolicy">
               <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                <horstretch>0</horstretch>
@@ -1034,6 +1073,9 @@
            </item>
            <item row="2" column="1">
             <widget class="QSpinBox" name="propZRotSpin">
+             <property name="toolTip">
+              <string>Tip the prop to one side, in degrees.</string>
+             </property>
              <property name="sizePolicy">
               <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                <horstretch>0</horstretch>
@@ -1101,6 +1143,9 @@
       </item>
       <item row="0" column="2">
        <widget class="QSpinBox" name="loopInSpinBox">
+        <property name="toolTip">
+         <string>The frame where the loop starts. Second Life repeats the animation from here.</string>
+        </property>
         <property name="maximum">
          <number>9999</number>
         </property>
@@ -1159,6 +1204,9 @@
       </item>
       <item row="1" column="2">
        <widget class="QSpinBox" name="loopOutSpinBox">
+        <property name="toolTip">
+         <string>The frame where the loop ends. Then it goes back to the loop start.</string>
+        </property>
         <property name="maximum">
          <number>9999</number>
         </property>
@@ -1254,6 +1302,9 @@
         </item>
         <item>
          <widget class="QSpinBox" name="framesSpin">
+          <property name="toolTip">
+           <string>How many frames the animation has. More frames make it longer.</string>
+          </property>
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
             <horstretch>0</horstretch>
@@ -1280,6 +1331,9 @@
         </item>
         <item>
          <widget class="QSpinBox" name="fpsSpin">
+          <property name="toolTip">
+           <string>Frames per second: how many frames play each second. More is smoother.</string>
+          </property>
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
             <horstretch>0</horstretch>

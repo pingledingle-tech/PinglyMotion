@@ -83,6 +83,7 @@ LabDialogBox::LabDialogBox(QWidget* host) :
   m_text->setMaxLength(512);
   m_text->setPlaceholderText(tr("Type your answer"));
   m_text->setAccessibleName(tr("Your answer"));
+  m_text->setToolTip(tr("The script asks for words. Type your answer and press Send."));
   m_send = new QPushButton(tr("Send"), m_textRow);
   m_send->setObjectName("scriptLabMenuSend");
   m_send->setMinimumHeight(ControlHeight);

@@ -90,7 +90,7 @@ HintCard::HintCard(QWidget* parent) : QFrame(parent)
   head->addWidget(m_title, 1);
   m_close = new QToolButton(this);
   m_close->setObjectName(QStringLiteral("hintCardClose"));
-  m_close->setToolTip(tr2(GuidanceSpec::closeName));
+  m_close->setToolTip(tr2(GuidanceSpec::closeTip));
   m_close->setAccessibleName(tr2(GuidanceSpec::closeName));
   m_close->setAutoRaise(true);
   m_close->setFixedSize(Theme::Size::controlCompact, Theme::Size::controlCompact);
