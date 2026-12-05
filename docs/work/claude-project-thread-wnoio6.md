@@ -1,6 +1,6 @@
 Branch: claude/project-thread-wnoio6
 Status: active
-Pull request: pending
+Pull request: #723
 Files:
 - src/figurehold.*
 - src/figureholdopen.*
