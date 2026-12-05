@@ -31,7 +31,7 @@ if (!root || !outDir || !examplesArg) {
 const base = resolve(root);
 const examples = resolve(examplesArg);
 const types = {
-  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
+  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.wasm': 'application/wasm', '.data': 'application/octet-stream', '.svg': 'image/svg+xml',
 };
 
