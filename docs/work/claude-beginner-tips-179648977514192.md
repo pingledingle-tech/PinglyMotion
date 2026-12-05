@@ -1,6 +1,6 @@
 Branch: claude/beginner-tips-179648977514192
 Status: done
-Pull request: pending
+Pull request: #766
 Files:
 - src/**
 - tests/tooltips/**
