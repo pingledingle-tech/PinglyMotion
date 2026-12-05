@@ -1,0 +1,38 @@
+/* Share an animation as a link (WP-25): the page's own rules on top of ../site.css. Only tokens from site.css
+   (docs/DESIGN_SYSTEM.md); a message is also told by its words, never by colour alone (charter P10). */
+.share{--danger:#B3261E;--warning:#7A5200}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .share{--danger:#FF8A80;--warning:#E5C07B}}
+:root[data-theme="dark"] .share{--danger:#FF8A80;--warning:#E5C07B}
+
+.share h1{font-size:var(--heading);line-height:1.25;margin:0 0 var(--s)}
+.share h2{font-size:var(--title);margin:var(--xl) 0 var(--s)}
+.share p{max-width:46rem}
+.share section{margin:var(--xl) 0}
+
+.share-viewer,.share-make,.share-privacy{background:var(--surface);border:var(--bw) solid var(--hairline);border-radius:var(--r-panel);padding:var(--l)}
+.share-viewer h2,.share-make h2,.share-privacy h2{margin-top:0}
+.share-canvas{display:block;width:100%;height:min(60vh,26rem);background:var(--background);border-radius:var(--r-small);touch-action:pan-y;cursor:grab}
+.share-canvas:active{cursor:grabbing}
+
+.share-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s) var(--m);margin:var(--m) 0 var(--s)}
+.share-btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--h-default);padding:0 var(--m);cursor:pointer;
+  font:inherit;font-weight:500;color:var(--text);background:var(--surface-raised);border:var(--bw) solid var(--border);border-radius:var(--r-control);text-decoration:none}
+.share-btn:hover{background:color-mix(in srgb,var(--text) 8%,var(--surface-raised))}
+.share-btn:active{background:color-mix(in srgb,var(--text) 16%,var(--surface-raised))}
+.share-btn[disabled]{opacity:.55;cursor:not-allowed}
+.share-time{display:inline-flex;align-items:center;gap:var(--s);font-weight:600;color:var(--text-muted)}
+.share-time input{width:min(16rem,50vw);accent-color:var(--accent)}
+#time-label{font-variant-numeric:tabular-nums;color:var(--text-muted);min-width:9em}
+
+.share-file,.share-link{display:flex;flex-direction:column;gap:var(--xs);font-weight:600;color:var(--text-muted);max-width:46rem}
+.share-file input{font:inherit;color:var(--text)}
+.share-link textarea{font:inherit;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-weight:400;font-size:var(--caption);
+  color:var(--text);background:var(--background);border:var(--bw) solid var(--border);border-radius:var(--r-control);padding:var(--s);width:100%;resize:vertical;word-break:break-all}
+
+.share-message{border-left:3px solid var(--accent);padding:var(--xs) var(--m);background:var(--surface);border-radius:var(--r-small)}
+.share-message.error{border-left-color:var(--danger)}
+.share-message.error::before{content:"Problem: ";font-weight:600}
+.share-message.warn{border-left-color:var(--warning)}
+.share-message.warn::before{content:"Note: ";font-weight:600}
+.share-privacy ul{margin:0;padding-left:var(--l)}
+.share-privacy li{margin:var(--xs) 0}

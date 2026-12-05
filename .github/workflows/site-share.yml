@@ -1,0 +1,66 @@
+name: Share page
+
+# Share an animation as a link (docs/share.html and docs/sharelink/, WP-25): checks the page and its script (tests/test_site_share.py) and
+# tests the page in headless Chromium (tools/web/share/page_test.mjs): a .dingle and a .bvh file become links that
+# play, Pause and the time slider work, the download gives the animation back, bad and oversized links give a plain
+# message, keyboard, both themes, a phone-wide window, less motion, no JavaScript, and nothing goes over the network.
+# Runs on a pull request that changes the page or this workflow, and by hand. Never a required check. The
+# screenshots and results are kept as the artifact "share-page".
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/site-share.yml'
+      - 'docs/share.html'
+      - 'docs/sharelink/**'
+      - 'docs/site.css'
+      - 'docs/site.js'
+      - 'tests/test_site_share.py'
+      - 'tools/web/share/**'
+      - 'tools/web/scriptlab/serve.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-share-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: '1.65.1'
+
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+
+jobs:
+  share-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tests for the page and its script
+        run: python3 tests/test_site_share.py
+
+      - name: Test the page in headless Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y --silent > /dev/null
+          npm install --silent --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+          cd "$GITHUB_WORKSPACE"
+          # the script runs from the folder with node_modules, so it finds playwright
+          cp tools/web/share/page_test.mjs tools/web/scriptlab/serve.mjs "$RUNNER_TEMP/pw/"
+          node "$RUNNER_TEMP/pw/page_test.mjs" "$GITHUB_WORKSPACE" share-page
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: share-page
+          path: share-page
+          retention-days: 30

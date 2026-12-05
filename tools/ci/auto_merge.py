@@ -90,6 +90,8 @@ PAGES_PATHS = (
     "docs/PinglyMotion-Manual*.pdf",
     "docs/site.css",
     "docs/site.js",
+    "docs/share.html",
+    "docs/sharelink/**",
     "docs/mockup/**",
     "docs/scriptlab/**",
     "examples/scriptlab/**",

@@ -2,7 +2,8 @@ Branch: claude/project-thread-ba3a53
 Status: active
 Pull request: #733
 Files:
-- docs/share/
+- docs/sharelink/
+- docs/share.html
 - tools/web/share/
 - tests/test_site_share.py
 - .github/workflows/site-share.yml
