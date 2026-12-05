@@ -1,6 +1,6 @@
 Branch: claude/project-thread-3k0kur
 Status: active
-Pull request: pending
+Pull request: #749
 Files:
 - .github/workflows/release.yml
 - .github/workflows/build.yml
