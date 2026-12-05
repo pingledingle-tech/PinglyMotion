@@ -454,6 +454,19 @@ Zonder keys zegt de tijdlijn **No keys yet** en biedt **Set the first key** aan.
 2. **Edit > Copy** (Ctrl+C), **Cut** (Ctrl+X) of **Paste** (Ctrl+V).
 3. **Paste mirrored** (Ctrl+Shift+V, Expert-modus) plakt met links en rechts verwisseld. Een linkerstap wordt een rechterstap.
 
+### Maat voor dansen
+
+Een dans wordt op muziek met een vast tempo gemaakt, geteld in tellen per minuut (BPM).
+
+1. **Edit > Beat grid...** Vink **Show beats on the timeline** aan en typ de **Beats per minute** van het nummer, of speel het nummer af en druk vier keer of vaker op **Tap the beat** in de maat.
+2. **Beats in a bar** is 4 voor de meeste dansmuziek en 3 voor een wals. **First beat at frame** is aan het begin 2 (frame 1 is de startpose); verschuif het als de muziek later begint.
+3. Het venster zegt hoeveel frames één tel en één maat zijn. Druk op **Use this grid**.
+4. De tijdlijn tekent een dunne lijn op elke tel en een dikkere lijn waar een maat begint.
+5. Met **Keys snap to the beat** aan komt een sleutel die je sleept op de dichtstbijzijnde tel. Houd **Alt** ingedrukt om hem vrij te plaatsen.
+6. **Edit > Put keys on the beat** zet elke sleutel op zijn dichtstbijzijnde tel. Als twee sleutels van één gewricht naar dezelfde tel willen, schuift de dichtste en blijft de andere staan. Undo draait het terug.
+
+Het maatraster wordt in het `.dingle`-bestand bewaard, niet in een BVH-bestand. Het programma luistert niet naar de muziek: het tempo wordt getypt of getikt. **Not tested in Second Life.**
+
 ### Ongedaan maken en Opnieuw
 
 Ctrl+Z maakt ongedaan. Ctrl+Shift+Z of Ctrl+Y doet opnieuw. Elke bewerking of sleepbeweging is één stap. De geschiedenis bevat tot 100 stappen en overleeft Save.
@@ -960,6 +973,8 @@ Zie [Hoofdstuk 9](#hoofdstuk-9-bestanden-en-formaten).
 | Cut, Copy, Paste | Ctrl+X, C, V | Op het geselecteerde stuk van de tijdlijn. |
 | Keep the feet still | | Een voet die op de vloer staat, blijft staan, in de hele animatie. Alleen de benen veranderen. Undo draait het terug. |
 | Hold a hand on the other figure... | | Expert-modus, twee figuren. De hand van de actieve figuur volgt een gewricht van de andere figuur. Alleen de arm beweegt. Undo draait het terug. |
+| Beat grid... | | Het tempo van de muziek: lijnen op de tellen in de tijdlijn, en sleutels die erop vallen (hoofdstuk 5, „Maat voor dansen”). |
+| Put keys on the beat | | Elke sleutel gaat naar zijn dichtstbijzijnde tel. Undo draait het terug. |
 | Lock the first frame | | Standaard aan. Houdt de eerste pose veilig. |
 
 ### View

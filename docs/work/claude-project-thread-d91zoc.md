@@ -12,7 +12,7 @@ Files:
 - src/pinglymotionwindow.cpp
 - src/pinglymotionwindowbuild.cpp
 - src/pinglymotionwindowbeat.cpp
-- src/pinglymotionwindowfile.cpp
+- src/pinglymotionwindowplayback.cpp
 - src/CMakeLists.txt
 - tests/beatgrid/**
 - tests/menutexts/**
@@ -22,7 +22,8 @@ Files:
 - docs/mockup/index.html
 - docs/TEACHING_TEXTS.md
 - docs/DINGLE_FORMAT.md
-- docs/MANUAL.md
+- docs/MANUAL*.md
+- docs/manual*.html
 - docs/packages/WP-23-beat-help.md
 - docs/packages/PARKED.md
 - docs/packages/WISHES.md
