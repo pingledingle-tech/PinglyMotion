@@ -1,6 +1,6 @@
 Branch: claude/project-thread-q0ff01
 Status: active
-Pull request: pending
+Pull request: #741
 Files:
 - docs/scriptlab/figure.js
 - docs/scriptlab/figureclips.js
