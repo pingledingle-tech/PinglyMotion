@@ -8,7 +8,6 @@ Not started and not in a work package. Do not start anything here unless the pro
 - Windows code signing via SignPath Foundation, issue #146 (carried over)
 - Project homepage text polish, issue #147 (carried over)
 - Separate RLV tools repository, issue #294 (carried over)
-- Bento face joints support (owner, 23 Nov 2026, confirmed 28 Nov 2026)
 - `llRegionSayTo` between prims in sandbox (carried over; the `relay` line in `.rlvtest` was built on 3 Dec 2026, WP-08 task 11)
 - Video-to-animation, issue #17 (owner, 28 Nov 2026)
 - Shared pose library from users, issue #20 (owner, 28 Nov 2026). The "Teach the AI" form itself is done: `.github/ISSUE_TEMPLATE/teach_the_ai.yml`
