@@ -2599,6 +2599,62 @@ Pick the ones you want.</source>
         <source>Key set at frame %1 for %2 joints.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Spread the fingers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fingers: from together to spread wide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fingers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 degrees</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This figure&apos;s fingers cannot be spread.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fingers spread: %1 degrees.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy to the right hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy to the left hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gives the other hand the same finger pose, mirrored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The other hand already has this pose.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left hand copied to the right hand.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right hand copied to the left hand.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>HelperMode</name>
