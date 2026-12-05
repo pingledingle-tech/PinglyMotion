@@ -482,4 +482,83 @@ namespace FacePose
       if (applyAt(animation, frames[i], perFrame[i]) > 0) ++made;
     return made;
   }
+
+  // ------------------------------------------------------------ the face in words
+
+  namespace
+  {
+    QString strengthText(const Reading& r)
+    {
+      return r.strength > 0 && r.strength < 100 ? QStringLiteral(" %1 percent").arg(r.strength) : QString();
+    }
+  }
+
+  QString summary(const QHash<QString, QVector3D>& face)
+  {
+    QStringList parts;
+    const Reading mood = readMood(face);
+    QList<Part> left = allParts();
+    if (!mood.key.isEmpty())
+    {
+      parts << mood.name.toLower() + QStringLiteral(" face") + strengthText(mood);
+      left = {Part::Look};
+    }
+    for (Part part : left)
+    {
+      const Reading r = readPart(face, part);
+      if (r.key == QLatin1String("neutral")) continue;
+      if (r.key == QLatin1String("own")) parts << partKey(part) + QStringLiteral(" own shape");
+      else parts << r.name.toLower() + strengthText(r);
+    }
+    return parts.isEmpty() ? QStringLiteral("neutral face") : parts.join(QStringLiteral("; "));
+  }
+
+  QJsonObject describe(Animation* animation, int frame)
+  {
+    const QHash<QString, QVector3D> face = read(animation, frame);
+    QJsonObject out;
+    for (Part part : allParts())
+    {
+      const Reading r = readPart(face, part);
+      QJsonObject entry{{"expression", r.key}};
+      if (r.strength > 0) entry["strength"] = r.strength;
+      out[partKey(part)] = entry;
+    }
+    const Reading mood = readMood(face);
+    if (!mood.key.isEmpty()) out["mood"] = QJsonObject{{"expression", mood.key}, {"strength", mood.strength}};
+    out["summary"] = summary(face);
+    return out;
+  }
+
+  QJsonArray changes(Animation* animation, int from, int to, int most)
+  {
+    QJsonArray out;
+    if (!animation) return out;
+    from = qMax(0, from);
+    to = qMin(animation->getNumberOfFrames() - 1, to);
+    QString current;
+    int start = from;
+    bool anything = false;
+    int stretches = 0;
+    auto close = [&](int last) {
+      ++stretches;
+      if (out.size() < most) out << QJsonObject{{"from", start + 1}, {"to", last + 1}, {"summary", current}};
+    };
+    for (int f = from; f <= to; ++f)
+    {
+      const QString now = summary(read(animation, f));
+      if (now != QLatin1String("neutral face")) anything = true;
+      if (f == from) current = now;
+      else if (now != current)
+      {
+        close(f - 1);
+        current = now;
+        start = f;
+      }
+    }
+    if (to >= from) close(to);
+    if (!anything) return QJsonArray();
+    if (stretches > most) out << QJsonObject{{"note", QStringLiteral("%1 more changes; ask for a shorter range with from and to").arg(stretches - most)}};
+    return out;
+  }
 }

@@ -36,6 +36,8 @@
 #define FACEPOSE_H
 
 #include <QHash>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -109,6 +111,17 @@ namespace FacePose
   // the mood (Happy, Sad, Angry, Surprised) whose mouth, eyes and brows all match at
   // one strength; key "" when none does (Neutral is never read as a mood)
   Reading readMood(const QHash<QString, QVector3D>& face, double tolerance = 1.0);
+
+  // what the face shows, in words for describe_pose: "neutral face", "happy face
+  // 60 percent; look left", "smile; eyes closed"
+  QString summary(const QHash<QString, QVector3D>& face);
+  // describe_pose's "face": each part's expression (and strength), the mood when one
+  // matches, and the summary
+  QJsonObject describe(Animation* animation, int frame);
+  // describe_motion's "face": the stretches of frames (from 1) where the summary stays
+  // the same, while it is not neutral all through; empty when the face never changes
+  // from neutral. At most "most" stretches (a note says when there were more).
+  QJsonArray changes(Animation* animation, int from, int to, int most = 40);
 
   // ---- the face over time (WP-27 part 3)
 

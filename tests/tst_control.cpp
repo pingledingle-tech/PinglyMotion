@@ -256,6 +256,9 @@ class ControlTest : public QObject
     void setHandRefusesBadRequests();
     void setFaceMakesKeys();
     void setFaceRefusesBadRequests();
+    void setFaceBlinksAndLooks();
+    void setFaceOverTimeRefusesBadRequests();
+    void describePoseReadsTheFace();
     void describeMotionOfAHandMadeArmLift();
     void describeMotionRefusesBadRanges();
     void describeMotionOfTheCmuWalk();
@@ -5710,6 +5713,115 @@ void ControlTest::setFaceRefusesBadRequests()
   }
   QVERIFY(run(R"({"command":"set_face","expression":"jazz face","frame":2})")["error"].toString().contains("look_left"));
   QCOMPARE(run(R"({"command":"get_pose","frame":2,"all":true})"), before);
+}
+
+// WP-27 part 3: one blink, blinks every few seconds, and the eyes kept on the camera
+void ControlTest::setFaceBlinksAndLooks()
+{
+  QVERIFY(run(R"({"command":"set_frame_count","frames":300})")["ok"].toBool());
+  m_animation->setFPS(30);
+  QJsonObject answer = run(R"({"command":"set_face","blink":true,"frame":10})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["blinks"].toArray(), QJsonArray{10});
+  QCOMPARE(answer["frames"].toArray(), (QJsonArray{10, 17}));
+  QCOMPARE(answer["blink_frames"].toInt(), 8);
+  QJsonObject closed = run(R"({"command":"set_face","expression":"eyes_open","frame":2})");
+  QVERIFY(closed["ok"].toBool());
+  // frame 12 (the third of the blink) has the lids closed
+  answer = run(R"({"command":"describe_pose","frame":12})");
+  QCOMPARE(answer["face"].toObject()["eyes"].toObject()["expression"].toString(), QString("eyes_closed"));
+
+  answer = run(R"({"command":"set_face","blink":"repeat","from":30,"to":300,"every":3})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  const QJsonArray blinks = answer["blinks"].toArray();
+  QVERIFY(blinks.size() >= 2);
+  QCOMPARE(answer["every"].toDouble(), 3.0);
+  for (const QJsonValue& b : blinks) QVERIFY(b.toInt() >= 30 && b.toInt() + 7 <= 300);
+  QJsonObject pose = run(qPrintable(QString(R"({"command":"describe_pose","frame":%1})").arg(blinks[0].toInt() + 2)));
+  QCOMPARE(pose["face"].toObject()["eyes"].toObject()["expression"].toString(), QString("eyes_closed"));
+
+  answer = run(R"({"command":"set_face","look_at":"camera"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  // frame 1 is protected, so from frame 2; a key every 8 frames and on the last
+  QCOMPARE(answer["frames"].toArray(), (QJsonArray{2, 300}));
+  QCOMPARE(answer["frames_keyed"].toInt(), 39);
+  QVERIFY(!answer.contains("out_of_reach"));
+  // the head does not turn, so the eyes look almost straight ahead, each turned in a little
+  // towards the point (the left eye is on the figure's left, so it turns right: a negative Y)
+  const QJsonObject eyesNow = run(R"({"command":"get_pose","frame":50,"all":true})")["joints"].toObject();
+  const double leftY = eyesNow["mEyeLeft"].toArray()[1].toDouble();
+  QVERIFY2(leftY < 0.0 && leftY > -4.0, qPrintable(QString::number(leftY)));
+  QCOMPARE(eyesNow["mEyeRight"].toArray()[1].toDouble(), -leftY);
+  // a point far to the figure's left: the eyes stop at their limit and say so
+  answer = run(R"({"command":"set_face","look_at":[2000,60,10],"from":100,"to":120})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["out_of_reach"].toInt(), 4);
+  answer = run(R"({"command":"get_pose","frame":110,"all":true})");
+  QVERIFY(answer["joints"].toObject()["mEyeLeft"].toArray()[1].toDouble() > 29.0);
+}
+
+void ControlTest::setFaceOverTimeRefusesBadRequests()
+{
+  QVERIFY(run(R"({"command":"set_frame_count","frames":40})")["ok"].toBool());
+  m_animation->setFPS(30);
+  const QJsonObject before = run(R"({"command":"get_pose","frame":5,"all":true})");
+  const char* bad[] = {
+    R"({"command":"set_face","blink":true,"frame":1})",
+    R"({"command":"set_face","blink":true,"frame":36})",
+    R"({"command":"set_face","blink":false,"frame":5})",
+    R"({"command":"set_face","blink":"twice","frame":5})",
+    R"({"command":"set_face","blink":true,"from":2,"to":30})",
+    R"({"command":"set_face","blink":"repeat","frame":5})",
+    R"({"command":"set_face","blink":"repeat","every":0.5})",
+    R"({"command":"set_face","blink":"repeat","every":"often"})",
+    R"({"command":"set_face","blink":"repeat","from":10,"to":14})",
+    R"({"command":"set_face","blink":"repeat","from":1})",
+    R"({"command":"set_face","blink":"repeat","from":20,"to":10})",
+    R"({"command":"set_face","blink":"repeat","to":41})",
+    R"({"command":"set_face","blink":true,"expression":"smile","frame":5})",
+    R"({"command":"set_face","blink":true,"look_at":"camera"})",
+    R"({"command":"set_face","look_at":"moon"})",
+    R"({"command":"set_face","look_at":[1,2]})",
+    R"({"command":"set_face","look_at":[1,2,"x"]})",
+    R"({"command":"set_face","look_at":[1,2,1e9]})",
+    R"({"command":"set_face","look_at":"camera","frame":5})",
+    R"({"command":"set_face","look_at":"camera","strength":50})",
+  };
+  for (const char* request : bad)
+  {
+    const QJsonObject answer = run(request);
+    QVERIFY2(!answer["ok"].toBool(), request);
+    QVERIFY2(!answer["error"].toString().isEmpty(), request);
+  }
+  QCOMPARE(run(R"({"command":"get_pose","frame":5,"all":true})"), before);
+}
+
+// WP-27 part 3: describe_pose names what each part of the face shows, and the mood
+void ControlTest::describePoseReadsTheFace()
+{
+  // a neutral face says so in a word
+  QJsonObject answer = run(R"({"command":"describe_pose","frame":2})");
+  QCOMPARE(answer["face"].toObject()["summary"].toString(), QString("neutral face"));
+  // nothing about the face in describe_motion while it stays neutral
+  QVERIFY(!run(R"({"command":"describe_motion"})").contains("face"));
+  QVERIFY(run(R"({"command":"set_face","expression":"happy","strength":50,"frame":4})")["ok"].toBool());
+  answer = run(R"({"command":"describe_pose","frame":4})");
+  QVERIFY2(answer.contains("face"), qPrintable(QJsonDocument(answer).toJson()));
+  const QJsonObject face = answer["face"].toObject();
+  QCOMPARE(face["mood"].toObject()["expression"].toString(), QString("happy"));
+  QCOMPARE(face["mood"].toObject()["strength"].toInt(), 50);
+  QCOMPARE(face["mouth"].toObject()["expression"].toString(), QString("smile"));
+  QCOMPARE(face["look"].toObject()["expression"].toString(), QString("neutral"));
+  QCOMPARE(face["summary"].toString(), QString("happy face 50 percent"));
+  // describe_motion lists where the face changes
+  answer = run(R"({"command":"describe_motion"})");
+  QVERIFY2(answer.contains("face"), qPrintable(QJsonDocument(answer).toJson()));
+  const QJsonArray changes = answer["face"].toArray();
+  QVERIFY(!changes.isEmpty());
+  bool happy = false;
+  for (const QJsonValue& c : changes)
+    if (c.toObject()["summary"].toString().contains("happy")) happy = true;
+  QVERIFY(happy);
 }
 
 QTEST_MAIN(ControlTest)
