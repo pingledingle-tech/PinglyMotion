@@ -66,7 +66,7 @@ class FrontPage(unittest.TestCase):
         self.assertNotIn('class="m"', self.page)
 
     def test_owner_content(self):
-        for needle in ("Made for Second Life", "A free program to make Second Life animations and to try your scripts safely on your own computer",
+        for needle in ("Made for Second Life", "Free tools for Second Life creators, on your computer or right in your browser",
                        "Three steps", "Script Lab", "531 ready-made moves", "our own test version (a fork) of the Aurora viewer",
                        "It is not an official Aurora feature and has not been approved by the Aurora team",
                        "off every time the program starts", "Afraid to download? Fair.", "Where is this going?",

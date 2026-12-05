@@ -1,0 +1,8 @@
+{
+  "note": "Issue 650: rlv and log_types only shorten the answer.",
+  "seconds": 2,
+  "rlv": "used",
+  "log_types": ["owner_say"],
+  "objects": [{"name": "Menu", "file": "issue648_menu.lsl"}],
+  "expect": [{"no_errors": true}]
+}

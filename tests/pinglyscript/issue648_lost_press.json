@@ -1,0 +1,29 @@
+{
+  "note": "Issue 648: the dialog answer comes before any dialog is open, and the text box answer goes to an object that never showed one, so both are lost and the run fails.",
+  "seconds": 3,
+  "objects": [
+    {
+      "name": "Menu",
+      "file": "issue648_menu.lsl"
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "dialog",
+      "object": "Menu",
+      "button": "Lock"
+    },
+    {
+      "at": 2,
+      "type": "textbox",
+      "object": "Menu",
+      "text": "hello"
+    }
+  ],
+  "expect": [
+    {
+      "no_errors": true
+    }
+  ]
+}
