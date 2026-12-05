@@ -40,11 +40,12 @@ let editor = null;
 
 function say(text) { els.status.textContent = text; }
 
-// the file name the program and the download use: letters, digits, space, - _ . only, ending in .lsl
+// the file name the program and the download use: letters, digits, space, - _ . only, ending in .lsl, or in .luau
+// or .slua for an SLua script (WP-20 part 3: the program checks and runs those as SLua)
 export function cleanName(raw) {
   let name = String(raw || '').replace(/[^\w .-]/g, '').replace(/^[ .]+/, '').trim().slice(0, 64);
   if (!name) name = 'script.lsl';
-  if (!/\.lsl$/i.test(name)) name = `${name.replace(/\.+$/, '')}.lsl`.slice(-64);
+  if (!/\.(lsl|luau|slua)$/i.test(name)) name = `${name.replace(/\.+$/, '')}.lsl`.slice(-64);
   return name;
 }
 
@@ -180,6 +181,8 @@ function doRun() {
   els.log.hidden = !ran;
   els.log.textContent = log.map(logLine).join('\n');
   showBalances(result.answer?.balances);
+  // the figure (figure.js, WP-28) replays the animations of this run
+  document.dispatchEvent(new CustomEvent('scriptlab:run', { detail: result.answer || null }));
   if (!ran) {
     els.logInfo.textContent = 'The script did not run: fix the errors above first.';
   } else {
@@ -202,6 +205,7 @@ function setText(text, name) {
   els.balances.hidden = true;
   els.logInfo.textContent = 'Press Run to see what the script does, line by line.';
   save();
+  document.dispatchEvent(new CustomEvent('scriptlab:reset'));
   editor.relint();
 }
 
