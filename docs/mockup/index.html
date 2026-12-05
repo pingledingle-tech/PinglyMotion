@@ -281,6 +281,26 @@ kbd { font-family:ui-monospace, monospace; font-size:var(--caption); border:var(
 .hfingers input[type=range][aria-disabled="true"] { background:transparent !important; accent-color:var(--text_disabled); }
 .hfingers output { font-variant-numeric:tabular-nums; text-align:right; }
 .hfingers .hscale { grid-column:2; display:flex; justify-content:space-between; font-size:var(--caption); color:var(--text_muted); margin-top:-4px; }
+/* ---- Face tab: expressions by part, Strength, the face over time, Reset face (WP-27 parts 2 and 3); the joint list stays below ---- */
+#faceBody { display:flex; flex-direction:column; gap:var(--l); padding-bottom:var(--s); border-bottom:var(--bw) solid var(--border); }
+.fhead { display:flex; align-items:center; gap:var(--s); flex-wrap:wrap; font-weight:600; }
+.fhead svg { color:var(--area_face); }
+.fhead .cap { font-weight:400; }
+.fnow { margin:0; white-space:pre-line; font-variant-numeric:tabular-nums; }
+.fgroup { font-size:var(--caption); color:var(--text_muted); margin:var(--xs) 0 calc(var(--xs) * -1); grid-column:1 / -1; }
+.ftiles { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--s); }
+@container (max-width: 230px) { .ftiles { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.ftile { position:relative; min-height:var(--h-default); height:auto; padding:var(--xs) var(--s); border-radius:var(--r-control); border:var(--bw) solid var(--border);
+  background:var(--surface_raised); color:var(--text); font:inherit; font-size:var(--caption); line-height:1.15; text-align:center; cursor:pointer; white-space:normal; }
+.ftile:hover { background:color-mix(in srgb, var(--surface_raised) 92%, var(--text)); }
+.ftile[aria-checked="true"] { border:2px solid var(--selection); font-weight:600; background:color-mix(in srgb, var(--selection) 14%, var(--surface_raised)); }
+.ftile[aria-disabled="true"] { color:var(--text_disabled); }
+.fstrength { display:grid; grid-template-columns:minmax(0, 1fr) 3.4em; gap:var(--xs) var(--s); align-items:center; }
+.fstrength input[type=range] { width:100%; height:var(--h-compact); margin:0; accent-color:var(--accent); }
+.fstrength input[type=range][aria-disabled="true"] { accent-color:var(--text_disabled); }
+.fstrength output { font-variant-numeric:tabular-nums; text-align:right; }
+.fstrength .hscale { display:flex; justify-content:space-between; font-size:var(--caption); color:var(--text_muted); margin-top:-4px; }
+.ftime { display:flex; flex-wrap:wrap; gap:var(--s); }
 .hgrid { width:100%; border-collapse:separate; border-spacing:0 2px; font-variant-numeric:tabular-nums; }
 .hgrid th { font-weight:600; text-align:left; padding:0 var(--xs); }
 .hgrid thead th { text-align:center; padding:0 var(--xs) var(--xs); }
@@ -894,6 +914,7 @@ body.xl-off .xlb, body.xl-off .xlintro, body.xl-off .xlpop { display:none !impor
       <button class="btn compact" role="radio" aria-checked="true" data-side="M" data-name="Mirror: change both sides together"><svg class="i" data-i="flip-horizontal-2"></svg>Mirror</button>
     </div>
     <label class="field" data-name="Search joints"><svg class="i" data-i="search"></svg><span class="sr">Search joints</span><input id="jsearch" type="search" placeholder="Search joints"></label>
+    <div class="face" id="faceBody" hidden data-p="P3 P5 P6 P8 P10 P12"></div>
     <ul class="jlist" id="jlist" role="listbox" aria-label="Joints" tabindex="0"></ul>
     <div class="hands" id="handsBody" hidden data-p="P3 P5 P6 P8 P10"></div>
     <div data-p="P5">
@@ -1631,6 +1652,8 @@ function renderJointList() {
   list.setAttribute("aria-activedescendant", sel && $("#opt-" + sel) ? "opt-" + sel : "");
   const handsOn = ui.area === "hands" && !ui.search.trim(); // the Hands tab shows presets and fingers instead of the list
   list.hidden = handsOn; $("#handsBody").hidden = !handsOn; if (handsOn) renderHands();
+  const faceOn = ui.area === "face" && !ui.search.trim(); // the Face tab shows the expressions above the list (the list stays)
+  $("#faceBody").hidden = !faceOn; if (faceOn) renderFace();
 }
 
 // ---------- Hands tab (UX phase M1, as built) ----------
@@ -1756,6 +1779,66 @@ document.addEventListener("pointerup", () => {
 });
 let hlastUp = { key: "", t: 0 };
 
+// ---------- Face tab (WP-27 parts 2 and 3, as built in src/facetab.*) ----------
+// The 28 ready-made expressions of src/facepose.cpp, in its order: key, name, part ("mood" sets mouth, eyes and brows)
+const FACE_EXPR = [
+  ["smile", "Smile", "mouth"], ["big_smile", "Big smile", "mouth"], ["frown", "Frown", "mouth"], ["open_mouth", "Open mouth", "mouth"],
+  ["shout", "Shout", "mouth"], ["pout", "Pout", "mouth"], ["neutral_mouth", "Neutral mouth", "mouth"],
+  ["eyes_closed", "Eyes closed", "eyes"], ["half_closed", "Half closed", "eyes"], ["wide_eyes", "Wide eyes", "eyes"], ["squint", "Squint", "eyes"],
+  ["wink_left", "Wink left", "eyes"], ["wink_right", "Wink right", "eyes"], ["eyes_open", "Eyes open", "eyes"],
+  ["brows_raised", "Brows raised", "brows"], ["angry_brows", "Angry brows", "brows"], ["sad_brows", "Sad brows", "brows"], ["neutral_brows", "Neutral brows", "brows"],
+  ["look_left", "Look left", "look"], ["look_right", "Look right", "look"], ["look_up", "Look up", "look"], ["look_down", "Look down", "look"], ["look_ahead", "Look ahead", "look"],
+  ["happy", "Happy", "mood"], ["sad", "Sad", "mood"], ["angry", "Angry", "mood"], ["surprised", "Surprised", "mood"], ["neutral", "Neutral", "mood"]];
+const FACE_GROUPS = [["mouth", "Mouth"], ["eyes", "Eyes"], ["brows", "Brows"], ["look", "Look"], ["mood", "Whole face"]];
+const FACE_NEUTRAL = { mouth: "neutral", eyes: "open", brows: "neutral", look: "ahead" };
+const FACE_RESETS = { neutral_mouth: 1, eyes_open: 1, neutral_brows: 1, look_ahead: 1, neutral: 1 };
+let faceStrength = 100, faceLast = null, fcur = 0; // the Strength slider, the expression picked last, the tile with the keyboard focus
+function faceAt(f) { const all = (doc && doc.face) || {}; return all[f] || { mouth: null, eyes: null, brows: null, look: null, mood: null }; }
+function faceChanged(fc) { return ["mouth", "eyes", "brows", "look"].some(p => fc[p]); }
+function faceRange() { return doc ? [doc.start ? 2 : 1, doc.frames - 1] : [1, 1]; } // the loop: frame 2 to the end while frame 1 is locked
+function faceWhy() { return !doc ? "Open an animation first." : playing ? "Stop playing first." : null; }
+function faceNowLines(fc) {
+  const st = v => v[1] < 100 ? `${v[0]}, ${v[1]} percent` : v[0];
+  if (fc.mood) return [`Whole face: ${st(fc.mood)}`, `Look: ${fc.look ? st(fc.look) : FACE_NEUTRAL.look}`];
+  return FACE_GROUPS.slice(0, 4).map(([p, n]) => `${n}: ${fc[p] ? st(fc[p]) : FACE_NEUTRAL[p]}`);
+}
+function renderFace() {
+  const b = $("#faceBody"), why = faceWhy(), fc = faceAt(frame), dis = why ? ` aria-disabled="true" data-why="${why}"` : "";
+  const [r1, r2] = faceRange();
+  let h = `<div class="fhead">${icon("smile", "i20")}<span>Face</span><span class="cap">Both sides of the face change together.</span></div>`;
+  if (doc) h += `<p class="fnow" id="fnow" aria-live="polite">${esc(faceNowLines(fc).join("\n"))}</p>`;
+  if (hintsOn && doc) h += `<p class="explain">${icon("info")}<span>Pick an expression for each part of the face. Parts add up: a smile and closed eyes can stand on the same frame.</span></p>`;
+  if (!doc) h += `<p class="explain">${icon("info")}<span>Open an animation first. Then shape the face here.</span></p>`;
+  h += `<section><h3 class="sech" id="feL">Ready-made expressions<span class="count">${FACE_EXPR.length}</span></h3><div class="ftiles" role="radiogroup" aria-labelledby="feL" id="fexprs">`;
+  fcur = Math.max(0, Math.min(FACE_EXPR.length - 1, fcur));
+  for (const [g, gname] of FACE_GROUPS) {
+    h += `<div class="fgroup" aria-hidden="true">${gname}</div>`;
+    FACE_EXPR.forEach(([k, n, p], i) => { if (p !== g) return;
+      const on = p === "mood" ? !!(fc.mood && fc.mood[0] === n) : !!(fc[p] && fc[p][0] === n);
+      h += `<button class="ftile" role="radio" aria-checked="${on}" tabindex="${i === fcur ? 0 : -1}" data-fexpr="${i}" data-name="${esc(n)} (${gname})" data-key="Enter or Space" data-tipline="Changes that part of the face on this frame. A key is set at once."${dis}>${esc(n)}</button>`; });
+  }
+  h += `</div></section><section><h3 class="sech" id="fsL">Strength</h3><div class="fstrength"><input type="range" id="fstr" min="0" max="100" step="1" value="${faceStrength}" aria-labelledby="fsL" aria-valuetext="${faceStrength} percent" data-name="Strength: from neutral to the full expression" data-key="Arrow keys" data-tipline="Moving it changes the expression you picked last on this frame."${dis}><output id="fstro" for="fstr">${faceStrength}%</output>
+    <div class="hscale" aria-hidden="true"><span>Neutral</span><span>Full</span></div><span></span></div></section>`;
+  const tooShort = !why && frame + 8 > doc.frames - 1 ? "Too close to the end for a blink." : null;
+  const fewFrames = !why && (r2 - r1) < 8 ? "The animation is too short for blinks spread over time." : null;
+  const dw = w => w ? ` aria-disabled="true" data-why="${w}"` : "";
+  h += `<section><h3 class="sech">The face over time</h3>${doc ? `<p class="cap" style="margin:0 0 6px">Frames ${r1} to ${r2}: the loop.</p>` : ""}<div class="ftime">
+    <button class="btn compact" data-cmd="faceblink" data-name="Blink here" data-tipline="One blink that starts at this frame: closed, then open again."${dw(why || tooShort)}>${icon("eye-off")}Blink here</button>
+    <button class="btn compact" data-cmd="faceblinks" data-name="Blink every few seconds" data-tipline="Blinks about every 4 seconds in the loop, a little irregular so the face looks alive."${dw(why || fewFrames)}>${icon("eye")}Blink every few seconds</button>
+    <button class="btn compact" data-cmd="facelook" data-name="Look at the camera" data-tipline="The eyes stay on a point straight ahead in the loop, also when the head turns."${dw(why)}>${icon("crosshair")}Look at the camera</button></div></section>`;
+  const rwhy = why || (faceChanged(fc) || fc.mood ? null : "The face is not changed on this frame.");
+  h += `<div class="row"><button class="btn compact" data-cmd="resetface" data-name="Reset face" data-tipline="Every face joint of this frame back to neutral. Undo brings it back."${dw(rwhy)}>${icon("rotate-ccw")}Reset face</button></div>`;
+  b.innerHTML = h;
+}
+function setFaceAt(f, fc) { doc.face = doc.face || {}; doc.face[f] = fc; }
+function pickFace(i, strength, live) {
+  const [k, n, p] = FACE_EXPR[i], fc = JSON.parse(JSON.stringify(faceAt(frame))), st = strength === undefined ? faceStrength : strength;
+  if (!live) pushUndo();
+  if (p === "mood") { fc.mood = FACE_RESETS[k] ? null : [n, st]; fc.mouth = fc.eyes = fc.brows = FACE_RESETS[k] ? null : ["(mood)", st]; }
+  else { if (fc.mood) { fc.mood = null; } fc[p] = FACE_RESETS[k] ? null : [n, st]; }
+  setFaceAt(frame, fc); faceLast = i;
+  feedback(FACE_RESETS[k] ? `${n}. Key set at frame ${frame}.` : `${n}, ${st} percent. Key set at frame ${frame}.`);
+}
 // ---------- Selected joint panel ----------
 let moreOpen = store.get("moreOpen", false);
 function renderSelected() {
@@ -2727,6 +2810,10 @@ function run(cmd, el) {
     case "resetjoint": pushUndo(); delete override[sel]; if (doc.tracks[sel]) delete doc.tracks[sel]; if (doc.start) delete doc.start[sel]; feedback(fullName(sel) + " reset."); break;
     case "resethand": { const sides = ui.side === "M" ? ["L", "R"] : [handSide()]; pushUndo(); for (const sd of sides) { fingerIds(sd).forEach(id => { override[id] = [0, 0, 0]; }); lastPick[sd] = null; }
       feedback((sides.length > 1 ? "Both hands" : sides[0] === "L" ? "Left hand" : "Right hand") + " back to open. Set a key to keep it."); renderAll(); focusHand('[data-cmd="resethand"]'); return; }
+    case "resetface": pushUndo(); setFaceAt(frame, { mouth: null, eyes: null, brows: null, look: null, mood: null }); faceLast = null; feedback(`Face back to neutral. Key set at frame ${frame} for 31 joints.`); renderAll(); focusHand('[data-cmd="resetface"]'); return;
+    case "faceblink": pushUndo(); feedback(`Blink at frames ${frame} to ${frame + 7}. 4 keys set.`); renderAll(); focusHand('[data-cmd="faceblink"]'); return;
+    case "faceblinks": { const [a, z] = faceRange(), n = Math.max(1, Math.round((z - a) / (FPS * 4))); pushUndo(); feedback(`${n} blinks from frame ${a} to ${z}.`); renderAll(); focusHand('[data-cmd="faceblinks"]'); return; }
+    case "facelook": { const [a, z] = faceRange(); pushUndo(); feedback(`The eyes look at the camera from frame ${a} to ${z}.`); renderAll(); focusHand('[data-cmd="facelook"]'); return; }
     case "resetall": pushUndo(); override = {}; for (const id of Object.keys(doc.tracks)) for (const k of doc.tracks[id]) if (k.f === frame) k.v = [0, 0, 0]; feedback("All joints reset at frame " + frame + ". Undo brings them back."); break;
     case "tpose": pushUndo(); override.Lshoulder = [0, 0, 90]; override.Rshoulder = [0, 0, -90]; override.Lelbow = [0, 0, 0]; override.Relbow = [0, 0, 0]; feedback("T-pose. " + TXT["NEXT-03"], "hint"); break;
     case "flip": pushUndo(); { const o = {}; for (const id of ORDER) { const m = mirrorId(id); const r = rotOf(m); if (r.some(v => Math.abs(v) > 0.01)) o[id] = mirrorVal(m, r); } override = o; } feedback("Pose flipped left to right. " + TXT["NEXT-03"], "hint"); break;
@@ -2859,6 +2946,7 @@ document.addEventListener("click", e => {
     lab.inputLog.push(line); lab.fold.input = true; saveLab(); renderLab(); feedback("Sent: " + line); return; }
   const ik = e.target.closest("[data-ik]"); if (ik) { ikOn = ik.dataset.ik === "1"; store.set("ik", ikOn); renderSelected(); $(`[data-ik="${ik.dataset.ik}"]`).focus(); feedback(ikOn ? "Dragging a joint pulls the limb (IK)." : "Dragging a joint turns only that joint."); return; }
   const su = e.target.closest("[data-su]"); if (su) { setupChoice(su.dataset.su); return; }
+  const fx = e.target.closest("[data-fexpr]"); if (fx) { if (blocked(fx)) { say(fx.dataset.name + ": " + fx.dataset.why, "reason"); return; } fcur = +fx.dataset.fexpr; pickFace(fcur); renderAll(); focusHand(`[data-fexpr="${fcur}"]`); return; }
   const hp = e.target.closest("[data-hpreset]"); if (hp) { if (blocked(hp)) { say(hp.dataset.name + ": " + hp.dataset.why, "reason"); return; } applyPreset(hp.dataset.hpreset); return; }
   const tab = e.target.closest("[data-area]"); if (tab) { ui.area = tab.dataset.area; ui.search = ""; $("#jsearch").value = ""; renderAreaTabs(); renderJointList(); return; }
   const sd = e.target.closest("[data-side]"); if (sd) { ui.side = sd.dataset.side; syncSide(); renderJointList(); feedback(sd.dataset.side === "M" ? "Mirror: turning one side turns the other side too." : (sd.dataset.side === "L" ? "Left side only." : "Right side only.")); return; }
@@ -2886,6 +2974,13 @@ document.addEventListener("input", e => {
   if (blocked(e.target)) { e.target.value = doc ? closure(handSide(), fi) : 0; say(e.target.dataset.name + ": " + e.target.dataset.why, "reason"); return; }
   setFingerClosure(fi, +e.target.value, true); e.target.setAttribute("aria-valuetext", e.target.value + " percent closed");
 });
+document.addEventListener("input", e => {
+  if (!e.target.matches("#fstr")) return;
+  if (blocked(e.target)) { e.target.value = faceStrength; say(e.target.dataset.name + ": " + e.target.dataset.why, "reason"); return; }
+  faceStrength = +e.target.value; $("#fstro").textContent = faceStrength + "%"; e.target.setAttribute("aria-valuetext", faceStrength + " percent");
+  if (faceLast !== null && !FACE_RESETS[FACE_EXPR[faceLast][0]]) { pickFace(faceLast, faceStrength, true); const n = $("#fnow"); if (n) n.textContent = faceNowLines(faceAt(frame)).join("\n"); }
+});
+document.addEventListener("change", e => { if (e.target.matches("#fstr") && !blocked(e.target)) { renderAll(); focusHand("#fstr"); } });
 document.addEventListener("change", e => { if (e.target.matches("#handsBody input[type=range]") && !blocked(e.target)) { const id = e.target.id; renderAll(); focusHand("#" + id); } });
 document.addEventListener("change", e => { if (e.target.matches("#selBody input")) { const id = e.target.id; renderAll(); const el = $("#" + id); if (el) el.focus(); } });
 
@@ -2895,6 +2990,16 @@ document.addEventListener("keydown", e => {
   const t = e.target;
   if (t.matches("#labCmd") && e.key === "Enter") { e.preventDefault(); labCommand(); return; }
   if (t.matches("#labTxt") && e.key === "Enter") { e.preventDefault(); $('[data-labinput="say"]').click(); return; }
+  if (t.matches("#fexprs .ftile") && ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) { // one Tab stop: arrows move through every group, Enter or Space picks
+    e.preventDefault(); e.stopPropagation(); const ts = $$("#fexprs .ftile"), i = ts.indexOf(t);
+    let n = e.key === "Home" ? 0 : e.key === "End" ? ts.length - 1 : e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1;
+    if (n === -1) { const r = t.getBoundingClientRect(), down = e.key === "ArrowDown"; // the nearest tile in the row above or below
+      const rows = ts.filter(x => down ? x.getBoundingClientRect().top > r.top + 2 : x.getBoundingClientRect().top < r.top - 2);
+      const want = down ? Math.min(...rows.map(x => x.getBoundingClientRect().top)) : Math.max(...rows.map(x => x.getBoundingClientRect().top));
+      const row = rows.filter(x => Math.abs(x.getBoundingClientRect().top - want) < 2); n = i;
+      if (row.length) { row.sort((a, b2) => Math.abs(a.getBoundingClientRect().left - r.left) - Math.abs(b2.getBoundingClientRect().left - r.left)); n = ts.indexOf(row[0]); } }
+    n = Math.max(0, Math.min(ts.length - 1, n)); fcur = n; ts.forEach(x => x.tabIndex = -1); ts[n].tabIndex = 0; ts[n].focus(); return;
+  }
   if (t.matches("#hpresets .htile") && ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) { // arrows move, Enter or Space picks
     e.preventDefault(); e.stopPropagation(); const ts = $$("#hpresets .htile"), i = ts.indexOf(t);
     const cols = ts.filter(x => x.offsetTop === ts[0].offsetTop).length, step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
@@ -3011,12 +3116,12 @@ document.addEventListener("keydown", e => {
 });
 function clickCmd(cmd) { const el = $(`button[data-cmd="${cmd}"]:not(.menu button)`) || $(`[data-cmd="${cmd}"]`); updateStates(); run(cmd, el); }
 function viewLabel() { $("#viewlabel").textContent = cam.label; }
-const REGIONS = ["#menubar .mtitle", "#jlist", "#handsBody", "#view", "#selBody", "#labBody", "#libBody", "#tbar"];
+const REGIONS = ["#menubar .mtitle", "#faceBody", "#jlist", "#handsBody", "#view", "#selBody", "#labBody", "#libBody", "#tbar"];
 function nextRegion(d) {
   const vis = REGIONS.filter(r => { const el = $(r); return el && el.getClientRects().length; });
   const cur = vis.findIndex(r => { const el = $(r); const box = el.closest("[data-region], .top") || el; return box.contains(document.activeElement); });
   const n = vis[(cur + d + vis.length) % vis.length]; let el = $(n);
-  if (n === "#selBody" || n === "#tbar" || n === "#labBody" || n === "#libBody" || n === "#handsBody") el = $$("button:not([tabindex='-1']), input", el).find(x => x.getClientRects().length) || el;
+  if (n === "#selBody" || n === "#tbar" || n === "#labBody" || n === "#libBody" || n === "#handsBody" || n === "#faceBody") el = $$("button:not([tabindex='-1']), input", el).find(x => x.getClientRects().length) || el;
   el.focus();
 }
 

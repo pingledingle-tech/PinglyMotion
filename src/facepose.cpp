@@ -361,7 +361,10 @@ namespace FacePose
     };
     const double every = qMax(1, fps) * seconds;
     const int least = t.length() + 1;
-    int start = first + qMax(0, int(std::lround(every * (0.25 + 0.5 * next()))));
+    // the first blink after a quarter to three quarters of the time; in a short range no later
+    // than halfway to the last place a blink fits, so every range with room gets one
+    const int room = last - first - t.length();
+    int start = first + qBound(0, int(std::lround(every * (0.25 + 0.5 * next()))), room / 2);
     while (start + t.length() <= last)
     {
       starts << start;

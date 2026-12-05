@@ -67,6 +67,7 @@ class Animation;
 class BVHNode;
 class JointInfo;
 class HandsPanel;
+class FacePanel;
 namespace HandPose { struct Write; }
 class PinglyMotion;
 struct RotationLimits;
@@ -453,6 +454,11 @@ class PinglyMotionWindow : public QMainWindow
     void refreshHandsPanel();
     void handsChangeRequested(const QVector<HandPose::Write>& writes,const QString& message);
     void handsJointPicked(const QString& name);
+    // the Face tab (WP-27 parts 2 and 3, src/facetab.*): above the face joints' list
+    FacePanel* m_facePanel=nullptr;
+    void refreshFacePanel();
+    void faceChangeRequested(const QVector<HandPose::Write>& writes,const QString& message);
+    void faceOverTimeRequested(int what);
     // friendly names and sections from data/firestorm (empty when not found)
     QSharedPointer<JointInfo> m_jointInfo;
     // track number of each row in the joint table, -1 for heading rows

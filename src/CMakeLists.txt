@@ -96,6 +96,7 @@ SET (PINGLYMOTION_SHARED_SRC
               handpose.cpp
               facepose.cpp
               handstab.cpp
+              facetab.cpp
               importoptions.cpp
               jointinfo.cpp
               librarycard.cpp

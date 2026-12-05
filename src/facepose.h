@@ -148,7 +148,8 @@ namespace FacePose
   int blink(Animation* animation, int start);
 
   // The frames where blinks start between first and last (0-based, both inside),
-  // about every "seconds" seconds, each gap 60 to 140 percent of it, from a fixed
+  // about every "seconds" seconds, each gap 60 to 140 percent of it (a range with room
+  // for one blink always gets one), from a fixed
   // series of numbers (the same frames every time, on every computer).
   QList<int> blinkStarts(int first, int last, int fps, double seconds = 4.0);
 
