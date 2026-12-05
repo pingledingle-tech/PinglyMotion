@@ -3360,6 +3360,10 @@ Pick the ones you want.</source>
         <source>Watches the folder in Script Lab.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Making the example folder needs the desktop program: a web page cannot write to the folders on your computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>LabHelpView</name>
@@ -5810,6 +5814,14 @@ Pick a smaller file, then try again.</source>
     </message>
     <message>
         <source>Asking Aurora for the pose...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The live link to Aurora needs the desktop program: a web page cannot connect to Aurora.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opening the log needs the desktop program.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10792,6 +10804,14 @@ Error: %2</source>
         <source>Touch the plate first. The menu opens over the 3D view.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Error: watching a script folder needs the desktop program. A web page cannot read the folders on your computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: opening a script in your editor needs the desktop program.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ScriptLabSection</name>
@@ -12138,6 +12158,17 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Turned %1. Key set at frame %2 for %1. Ctrl+Z undoes it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WebFiles</name>
+    <message>
+        <source>This file is too big to open in the browser.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The browser has no room for the file.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

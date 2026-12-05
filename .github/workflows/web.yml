@@ -2,7 +2,7 @@ name: Web trial build
 
 # The program for the browser (Qt for WebAssembly), the trial of the web version
 # (docs/DEV.md, "The web trial build"). Started by hand (Actions > Web trial build >
-# Run workflow), and on a pull request that changes this workflow or tools/web/.
+# Run workflow), and on a pull request that changes this workflow, tools/web/ or the web file code.
 # Never a required check: the desktop build does not depend on it.
 # The result (the page, its .js, .wasm and .data files, a screenshot from headless
 # Chromium and the console log) is kept as the artifact "pinglymotion-web".
@@ -15,6 +15,8 @@ on:
       - '.github/workflows/web.yml'
       - 'tools/web/**'
       - 'src/webtrial/**'
+      - 'src/webfiles.*'
+      - 'src/pinglymotionwindowfile.cpp'
 
 permissions:
   contents: read
@@ -98,6 +100,17 @@ jobs:
           cp tools/web/smoke.mjs "$RUNNER_TEMP/pw/smoke.mjs"
           node "$RUNNER_TEMP/pw/smoke.mjs" build-web/src web-smoke 90 examples/jump.dingle
 
+      - name: Files in and out of the browser (open, save, export, import)
+        id: files
+        if: always() && steps.smoke.outcome != 'skipped'
+        continue-on-error: true
+        run: |
+          if [ ! -d "$RUNNER_TEMP/pw/node_modules/playwright" ]; then
+            echo "Playwright is not installed (the start step stopped early)"; exit 1
+          fi
+          cp tools/web/files.mjs "$RUNNER_TEMP/pw/files.mjs"
+          node "$RUNNER_TEMP/pw/files.mjs" build-web/src web-files examples
+
       - name: Web 3D trial in headless Chromium
         id: trial
         if: always() && steps.trialbuild.outcome == 'success'
@@ -117,7 +130,7 @@ jobs:
       - name: Screenshots as text (for sessions that cannot download artifacts)
         if: always()
         run: |
-          for f in web-smoke/*-small.jpg web-trial3d/*-small.jpg; do
+          for f in web-smoke/*-small.jpg web-files/*-small.jpg web-trial3d/*-small.jpg; do
             [ -f "$f" ] || continue
             echo "BEGIN $f"; base64 -w0 "$f"; echo; echo "END $f"
           done
@@ -130,6 +143,7 @@ jobs:
              build-web/src/PinglyMotion.data build-web/src/qtloader.js web-out/ 2>/dev/null || true
           cp build-web/src/*.svg web-out/ 2>/dev/null || true
           cp -r web-smoke web-out/ 2>/dev/null || true
+          cp -r web-files web-out/ 2>/dev/null || true
           cp build-web/src/PinglyMotionWeb3D.html build-web/src/PinglyMotionWeb3D.js build-web/src/PinglyMotionWeb3D.wasm \
              build-web/src/PinglyMotionWeb3D.data web-out/ 2>/dev/null || true
           cp -r web-trial3d web-out/ 2>/dev/null || true
@@ -155,6 +169,12 @@ jobs:
         run: |
           echo "## Web trial build" >> "$GITHUB_STEP_SUMMARY"
           echo "Start in headless Chromium: ${{ steps.smoke.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Files in and out of the browser: ${{ steps.files.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f web-files/summary.txt ]; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat web-files/summary.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
           echo "Web 3D trial: build ${{ steps.trialbuild.outcome }}, run ${{ steps.trial.outcome }}" >> "$GITHUB_STEP_SUMMARY"
           if [ -f web-trial3d/summary.txt ]; then
             echo '```' >> "$GITHUB_STEP_SUMMARY"

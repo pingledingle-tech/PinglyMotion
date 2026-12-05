@@ -212,6 +212,11 @@ void PinglyMotionWindow::on_newTorusPropButton_clicked()
 
 void PinglyMotionWindow::on_newMeshPropButton_clicked()
 {
+#ifdef Q_OS_WASM
+  // web build: the browser's file picker (src/webfiles.h)
+  pickWebFile(SelectedPropSpec::tr(SelectedPropSpec::chooseMeshTitle),MeshFile::fileFilter(),[this](const QString& path){ addMeshProp(path); });
+  return;
+#endif
   const QString file=chooseMeshFile();
   if(!file.isEmpty()) addMeshProp(file);
 }

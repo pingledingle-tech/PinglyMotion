@@ -26,6 +26,7 @@
 #define PINGLYMOTIONWINDOW_H
 
 #include <QJsonObject>
+#include <functional>
 #include <QMainWindow>
 #include <QHash>
 #include <QMap>
@@ -284,6 +285,14 @@ class PinglyMotionWindow : public QMainWindow
     void fileImportAnim();
     void fileImportBvh();
     void fileImportGltf();
+    // the picked file is read and imported (in the web build an upload, src/webfiles.h)
+    void importAnimFile(const QString& file);
+    void importBvhFile(const QString& file);
+    void importGltfFile(const QString& file);
+#ifdef Q_OS_WASM
+    // the browser's file picker; open() gets the path of the stored upload (src/webfiles.h)
+    void pickWebFile(const QString& title,const QString& filter,const std::function<void(const QString&)>& open);
+#endif
     // the Second Life skeleton of the program (frame 0 is the rest pose), for imports
     bool loadSkeleton(AnimFile::Animation& skeleton,const QString& title);
     // opens an animation that was made from another file (an import) as a new, unsaved animation.

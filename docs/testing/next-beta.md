@@ -64,6 +64,7 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 ## WP-05 (the program in a browser, optional)
 
 - [ ] **The web trial build:** On GitHub open Actions > Web trial build, run it on `main` and download the artifact `pinglymotion-web` (steps in `docs/DEV.md`, "The web trial build"). Serve the folder (`python3 -m http.server`) and open `PinglyMotion.html` in Chrome. Does the whole window appear, can you turn the figure and click a joint, and does File > Open show your computer's file picker?
+- [ ] **Files in the browser (part 3):** In that page open one of your own animations with File > Open, then File > Export for Second Life. Does Chrome ask where to save the .anim, and does the file upload and play in Second Life like one from the Windows program?
 
 ## WP-08 (script questions in Second Life, optional)
 
