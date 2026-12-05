@@ -8,6 +8,7 @@ Source: "owner" is the project owner; an AI is named by its role (for example "P
 
 | Date | Source | Wish | What the user gains | Status | Where |
 |---|---|---|---|---|---|
+| 2026-12-04 | owner | AI help on the Script Lab web page (explain, fix and write scripts) | Beginners get help right on the page; every AI script is checked by Script Lab first | Done: owner «Ta 1, 2 3, 4, 6 8» (5 Dec, item 8); owner read the privacy text and chose «Ja, publiser» (5 Dec 07:13) | [WP-22](WP-22-script-lab-ai-help.md) |
 | 2026-12-04 | Pingle-Works AI | Script Lab log is not cut off in long runs | The whole log of a long test can be read | Done: merged 4 Dec (WP-15 tasks 6 to 8) | [WP-15](WP-15-script-lab-web.md) |
 | 2026-12-04 | Pingle-Works AI | Script Lab loading delay (a script waits as when it is loaded in Second Life) | Tests catch scripts that break during the delay after rez or attach | Done: merged 4 Dec (WP-15 tasks 6 to 8) | [WP-15](WP-15-script-lab-web.md) |
 | 2026-12-04 | Pingle-Works AI | L$ balance in Script Lab (money the avatar has) | Shops and payment scripts can be tested with a balance | Done: merged 4 Dec (WP-15 tasks 6 to 8) | [WP-15](WP-15-script-lab-web.md) |
@@ -36,6 +37,7 @@ Source: "owner" is the project owner; an AI is named by its role (for example "P
 | 2026-12-03 | owner | Bring body shape and outfit from Aurora | The figure looks like the user's avatar | Running: part 1 (body shape) in pull request 737; part 2 waits for the owner's "start" | WP-26 (in pull request 737) |
 | 2026-11-28 | owner | Bento face | Faces that smile, blink and look around | Running: part 1 (ready-made expressions) in pull request 738; parts 2 and 3 not started | WP-27 (in pull request 738) |
 | 2026-12-01 | owner | Copy, give and owner change in the sandbox (WP-09 parts 3, 4) | Vendor and gift scripts tested | Done: approved 5 Dec, merged with the copy-and-give pull request | [WP-09](WP-09-object-lifecycle.md) |
+| 2026-12-01 | owner | Second Life question script for WP-09 (take, rez again, copy, reset, rezzed by an object, given to a second avatar) | One real run in Second Life checks what the sandbox guesses about rezzed and copied objects | Done: approved 5 Dec («3»), merged with the question-script pull request; the run in Second Life is an optional owner test | [WP-09](WP-09-object-lifecycle.md) |
 | 2026-11-28 | owner | Other PARKED lines: easing icon, simpler body, more UI languages, code signing, homepage polish, RLV repository, `llRegionSayTo` between prims, video to animation, shared pose library, connect another AI | See each line | Parked | [PARKED.md](PARKED.md) |
 | 2026-11-28 | owner | AI and animation tools (rest), teaching texts, viewer bridge | See the package | Waiting | [WP-02](WP-02-ai-scriptlab-tools.md), [WP-06](WP-06-community-and-ideas.md) |
 | ongoing | owner | Video to motion, Mesh2Motion, free bridge from Blender | Start animations without a mocap suit or paid tools | Parked: ideas only | [IDEAS.md](../IDEAS.md) |
