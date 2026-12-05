@@ -3,12 +3,6 @@
  "desc": "Darmowy program do tworzenia animacji do Second Life i bezpiecznego testowania skryptów na własnym komputerze. Darmowy i z otwartym kodem, dla Windows i Linuksa. Wczesna wersja testowa.",
  "skip": "Przejdź do treści",
  "nav_site": "Strona",
- "m_how": "Jak to działa",
- "m_scripts": "Script Lab",
- "m_download": "Pobierz",
- "m_manual": "Podręcznik",
- "m_roadmap": "Plany",
- "m_mockup": "Wypróbuj w przeglądarce",
  "theme": "Motyw",
  "light": "Jasny",
  "dark": "Ciemny",
@@ -202,5 +196,13 @@
  "t6_link": "Przeczytaj o narzędziu do sprawdzania skryptów",
  "story_we": "Gdy ta strona mówi „my”, chodzi o Pingle razem z pokojówką i kamerdynerem Claude’em.",
  "btn_try": "Wypróbuj w przeglądarce",
- "proof": "531 darmowych ruchów · Testowanie skryptów · Windows i Linux · Darmowe i z otwartym kodem"
+ "proof": "531 darmowych ruchów · Testowanie skryptów · Windows i Linux · Darmowe i z otwartym kodem",
+ "menu_home": "Start",
+ "menu_try": "Wypróbuj w przeglądarce",
+ "menu_library": "Biblioteka",
+ "menu_scriptlab": "Script Lab",
+ "menu_checker": "Sprawdzanie skryptów",
+ "menu_share": "Udostępnij jako link",
+ "menu_download": "Pobierz",
+ "menu_manual": "Podręcznik"
 }

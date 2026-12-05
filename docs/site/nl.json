@@ -3,12 +3,6 @@
  "desc": "Een gratis programma om animaties voor Second Life te maken en je scripts veilig op je eigen computer te testen. Gratis en open source, voor Windows en Linux. Vroege testversie.",
  "skip": "Naar de inhoud",
  "nav_site": "Website",
- "m_how": "Zo werkt het",
- "m_scripts": "Script Lab",
- "m_download": "Downloaden",
- "m_manual": "Handleiding",
- "m_roadmap": "Plannen",
- "m_mockup": "Probeer in je browser",
  "theme": "Thema",
  "light": "Licht",
  "dark": "Donker",
@@ -202,5 +196,13 @@
  "t6_link": "Lees over de scriptcontrole",
  "story_we": "Als deze pagina “we” zegt, bedoelt ze Pingle, samen met de dienstmeid en butler Claude.",
  "btn_try": "Probeer het in je browser",
- "proof": "531 gratis bewegingen · Scripts testen · Windows en Linux · Gratis en open source"
+ "proof": "531 gratis bewegingen · Scripts testen · Windows en Linux · Gratis en open source",
+ "menu_home": "Home",
+ "menu_try": "Probeer in je browser",
+ "menu_library": "Bibliotheek",
+ "menu_scriptlab": "Script Lab",
+ "menu_checker": "Scriptcontrole",
+ "menu_share": "Delen als link",
+ "menu_download": "Downloaden",
+ "menu_manual": "Handleiding"
 }

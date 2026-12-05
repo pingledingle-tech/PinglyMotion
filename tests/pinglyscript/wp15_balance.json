@@ -12,6 +12,7 @@
     {"log": {"type": "give_money", "amount": 50, "result": "LINDENDOLLAR_INSUFFICIENTFUNDS"}},
     {"said": "Paid 5"},
     {"not_said": "Paid 500"},
+    {"log": {"type": "input", "input": "money", "error": "cannot pay L$500"}},
     {"balance": 35},
     {"balance": 35, "avatar": "Bob"}
   ]
