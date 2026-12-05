@@ -29,6 +29,11 @@ name: Release
 # signing with a warning: the release is still published, but the program only
 # links to it and never installs it by itself.
 #
+# Windows code signing (docs/WINDOWS_SIGNING.md) is prepared but OFF: the windows job
+# signs PinglyMotion.exe and pinglyscript.exe through SignPath only when the repository
+# variable WINDOWS_CODE_SIGNING is "signpath". The update manifest signing above is separate
+# and unchanged.
+#
 # The build jobs only read the repository. Each writes a SHA256 checksum and
 # a signed build provenance attestation for its file. The publish job is the
 # only one that may write (create the release), and it runs no build steps.
@@ -117,6 +122,7 @@ jobs:
       contents: read
       id-token: write       # sign the build provenance
       attestations: write   # store the build provenance
+      actions: read         # Windows code signing (off by default): SignPath reads the uploaded .exe artifact
     env:
       TAG: ${{ needs.version.outputs.tag }}
     steps:
@@ -154,6 +160,50 @@ jobs:
           cp "$DIR/mcp/PinglyMotion.mcpb" PinglyMotion.mcpb
           "$QT_ROOT_DIR/bin/windeployqt.exe" --release --no-translations "$DIR/PinglyMotion.exe"
           cp "$IQTA_TOOLS"/mingw1310_64/bin/{libgcc_s_seh-1,libstdc++-6,libwinpthread-1}.dll "$DIR/"
+      # Windows code signing (Authenticode), OFF until the project owner turns it on:
+      # docs/WINDOWS_SIGNING.md. It only runs when the repository variable
+      # WINDOWS_CODE_SIGNING is set to "signpath". Without it the release is built exactly
+      # as before (unsigned .exe files). When it is on and signing fails, the release fails.
+      - name: Windows code signing - upload the unsigned programs
+        id: unsigned
+        if: vars.WINDOWS_CODE_SIGNING == 'signpath'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-unsigned
+          path: |
+            PinglyMotion-${{ env.TAG }}-windows/PinglyMotion.exe
+            PinglyMotion-${{ env.TAG }}-windows/pinglyscript.exe
+          if-no-files-found: error
+          retention-days: 1
+      - name: Windows code signing - sign with SignPath
+        if: vars.WINDOWS_CODE_SIGNING == 'signpath'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+      - name: Windows code signing - put the signed programs in the package
+        if: vars.WINDOWS_CODE_SIGNING == 'signpath'
+        shell: pwsh
+        run: |
+          $dir = "PinglyMotion-$env:TAG-windows"
+          foreach ($exe in @('PinglyMotion.exe', 'pinglyscript.exe')) {
+            $signed = Join-Path 'signed' $exe
+            if (-not (Test-Path $signed)) { Write-Error "SignPath returned no $exe"; exit 1 }
+            $sig = Get-AuthenticodeSignature $signed
+            if ($sig.Status -ne 'Valid') { Write-Error "$exe is not validly signed: $($sig.Status) $($sig.StatusMessage)"; exit 1 }
+            Write-Host "$exe signed by: $($sig.SignerCertificate.Subject)"
+            Copy-Item $signed (Join-Path $dir $exe) -Force
+          }
+      - name: Zip
+        shell: bash
+        run: |
+          DIR="PinglyMotion-${TAG}-windows"
           7z a "$DIR.zip" "$DIR"
           sha256sum "$DIR.zip" PinglyMotion.mcpb > SHA256SUMS-windows && cat SHA256SUMS-windows
       - name: Build provenance
