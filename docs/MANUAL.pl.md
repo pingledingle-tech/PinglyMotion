@@ -844,6 +844,8 @@ Aurora to viewer Second Life. PinglyMotion może pokazywać twoją pozę na twoi
 3. Pasek stanu mówi „Waiting for Aurora”, potem „Aurora live”.
 4. Obróć staw. Twój awatar przyjmuje pozę.
 
+**Jedna ręka, gdy reszta gra.** Odtwórz taniec albo pozę AO na swoim awatarze w Aurorze. Wybierz staw w PinglyMotion. Na dole panelu Selected joint, pod **On your avatar in Aurora**, wyłącz **Show this joint in Aurora**. Wtedy animacja w Aurorze porusza tym stawem. **Only this limb** zostawia tylko wybrany staw i stawy pod nim. **All joints in Aurora** znowu wysyła wszystkie stawy.
+
 Połączenie jest wyłączone przy każdym uruchomieniu.
 
 ---

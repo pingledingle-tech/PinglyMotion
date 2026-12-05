@@ -1,6 +1,7 @@
 # The core of the program: model, file formats and settings. Built once as a static
 # library that the program, the automatic tests and the tools link against.
 SET (PINGLYMOTION_CORE_SRC animation.cpp
+              aurorajoints.cpp
               undohistory.cpp
               applog.cpp
               animfile.cpp
@@ -57,7 +58,9 @@ ADD_LIBRARY (pinglymotion_script STATIC
              scriptlab/lsl/expect.cpp
              # Script Lab lane 1, job G: the LSL-to-SLua converter, level 1 "LSL style" (docs/SLUA_RULES.md)
              scriptlab/lsl/luair.cpp scriptlab/lsl/luaprinter.cpp scriptlab/lsl/sluadata.cpp
-             scriptlab/lsl/slualevel1.cpp scriptlab/lsl/lsl2slua.cpp)
+             scriptlab/lsl/slualevel1.cpp scriptlab/lsl/lsl2slua.cpp
+             # WP-20: SLua scripts checked and run (Linden Lab's engine, linked only with PINGLYMOTION_LUA; see the top CMakeLists.txt)
+             scriptlab/lua/sluascript.cpp scriptlab/lua/sluahost.cpp)
 TARGET_LINK_LIBRARIES (pinglymotion_script PUBLIC Qt6::Core)
 TARGET_LINK_LIBRARIES (pinglymotion_core PUBLIC pinglymotion_script)
 # Script Lab parts that need more than QtCore (the 3D view's camera, the panel's prim properties)

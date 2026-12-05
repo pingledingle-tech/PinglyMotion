@@ -25,13 +25,18 @@
 #include <QMenuBar>
 #include <QStandardPaths>
 #include <QSurfaceFormat>
+#include <QTableWidget>
 #include <QTemporaryDir>
+#include <QCheckBox>
+#include <QLabel>
+#include <QPushButton>
 #include <QtTest>
 
 #include <memory>
 
 #include "animationview.h"
 #include "camera.h"
+#include "selectedjointpanel.h"
 #include "constants.h"
 #include "pinglymotionwindow.h"
 #include "usersettings.h"
@@ -75,6 +80,7 @@ class TestMainWindow : public QObject
     void wheelZoomsTheCamera();
     void viewKeysTurnTheCamera();
     void controlCameraMatchesTheView();
+    void jointsOnAndOffInAurora();
 
   private:
     QJsonObject run(const QJsonObject& request);
@@ -256,6 +262,67 @@ void TestMainWindow::controlCameraMatchesTheView()
   const QJsonObject camera = run(QJsonObject{{"command", "state"}}).value("camera").toObject();
   QCOMPARE(camera.value("height").toInt(), 20);
   QCOMPARE(camera.value("angle").toInt(), 90);
+}
+
+// WP-21: the live link on shows the section On your avatar in Aurora; its switch and buttons
+// change which joints go to Aurora, and the Joints list marks the ones that are off
+void TestMainWindow::jointsOnAndOffInAurora()
+{
+  // no Aurora here: an empty token folder, so the link only waits
+  QTemporaryDir tokens;
+  QVERIFY(tokens.isValid());
+  qputenv("PINGLYMOTION_AURORA_TOKEN_DIR", tokens.path().toUtf8());
+  SelectedJointPanel* panel = m_window->findChild<SelectedJointPanel*>();
+  QAction* link = m_window->findChild<QAction*>(QStringLiteral("auroraLinkAction"));
+  QVERIFY(panel && link);
+  const int shoulder = view()->partNames().indexOf(QStringLiteral("rShldr"));
+  QVERIFY(shoulder > 0);
+  view()->selectPart(shoulder);
+  QCOMPARE(panel->page(), SelectedJointPanel::Page::Joint);
+  QVERIFY(!panel->aurora().on);
+  QVERIFY(!panel->auroraSection()->isVisibleTo(panel));
+
+  link->setChecked(true);
+  QVERIFY(panel->aurora().on);
+  QVERIFY(panel->auroraSection()->isVisibleTo(panel));
+  QVERIFY(panel->auroraSwitch()->isChecked());
+  QCOMPARE(panel->aurora().leftOut, 0);
+
+  // the switch off: the shoulder goes, and the Joints list says so in words
+  panel->auroraSwitch()->click();
+  QCOMPARE(m_window->auroraJointsLeftOut(), (QSet<QString>{"rShldr"}));
+  QVERIFY(!panel->auroraSwitch()->isChecked());
+  QCOMPARE(panel->aurora().leftOut, 1);
+  QCOMPARE(panel->auroraCaption()->text(), QStringLiteral("1 joint moves with the animation in Aurora."));
+  bool marked = false;
+  for (QTableWidget* table : m_window->findChildren<QTableWidget*>())
+    for (int row = 0; row < table->rowCount(); row++)
+      if (table->item(row, 0) && table->item(row, 0)->text().endsWith(QStringLiteral("(off in Aurora)"))) marked = true;
+  QVERIFY(marked);
+
+  // Only this limb: the shoulder and the joints below it stay, everything else goes
+  panel->auroraOnlyButton()->click();
+  const QSet<QString> off = m_window->auroraJointsLeftOut();
+  for (const char* kept : {"rShldr", "rForeArm", "rHand"})
+    QVERIFY2(!off.contains(kept), kept);
+  for (const char* gone : {"lShldr", "hip", "head", "position", "rCollar"})
+    QVERIFY2(off.contains(gone), gone);
+  QVERIFY(!off.contains(QStringLiteral("Site")));
+  QVERIFY(panel->auroraSwitch()->isChecked());
+  QCOMPARE(panel->aurora().leftOut, int(off.size()));
+
+  // All joints in Aurora: nothing left out, and the button greys with its reason
+  panel->auroraAllButton()->click();
+  QVERIFY(m_window->auroraJointsLeftOut().isEmpty());
+  QVERIFY(!panel->auroraAllButton()->isEnabled());
+  QCOMPARE(panel->auroraAllButton()->toolTip(), QStringLiteral("Every joint shows in Aurora already."));
+
+  // the link off hides the section again; the choice is kept until the program closes
+  panel->auroraSwitch()->click();
+  link->setChecked(false);
+  QVERIFY(!panel->auroraSection()->isVisibleTo(panel));
+  QCOMPARE(m_window->auroraJointsLeftOut(), (QSet<QString>{"rShldr"}));
+  qunsetenv("PINGLYMOTION_AURORA_TOKEN_DIR");
 }
 
 int main(int argc, char** argv)

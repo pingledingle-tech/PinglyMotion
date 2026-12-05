@@ -844,6 +844,8 @@ Aurora er en Second Life-viser. PinglyMotion kan vise posituren din på din egen
 3. Statuslinjen sier «Waiting for Aurora», så «Aurora live».
 4. Drei et ledd. Avataren din tar posituren.
 
+**Én arm mens resten spiller.** Spill en dans eller en AO-positur på avataren din i Aurora. Velg et ledd i PinglyMotion. Nederst i panelet Selected joint, under **On your avatar in Aurora**, slår du av **Show this joint in Aurora**. Da beveger animasjonen i Aurora det leddet. **Only this limb** beholder bare det valgte leddet og leddene under det. **All joints in Aurora** sender alle leddene igjen.
+
 Koblingen er av ved hver oppstart.
 
 ---

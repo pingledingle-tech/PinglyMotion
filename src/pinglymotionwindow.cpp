@@ -756,12 +756,12 @@ PinglyMotionWindow::PinglyMotionWindow() :
   m_auroraLink->setPoseSource([this]() -> QString
   {
     Animation* anim=scene->getAnimation();
-    return anim ? anim->poseBvhText(anim->getFrame()) : QString();
+    return anim ? anim->poseBvhText(anim->getFrame(),m_auroraLeftOut) : QString();
   });
   m_auroraLink->setQuaternionSource([this]() -> QJsonObject
   {
     Animation* anim=scene->getAnimation();
-    return anim ? anim->poseQuaternions(anim->getFrame()) : QJsonObject();
+    return anim ? anim->poseQuaternions(anim->getFrame(),m_auroraLeftOut) : QJsonObject();
   });
   // WP-13: Start plays the whole animation in Aurora, by Aurora's own clock
   m_auroraLink->setAnimationSource([this]() -> AuroraLink::WholeAnimation
@@ -769,7 +769,8 @@ PinglyMotionWindow::PinglyMotionWindow() :
     AuroraLink::WholeAnimation whole;
     Animation* anim=scene->getAnimation();
     if(!anim || anim->fps()<=0) return whole;
-    whole.bvh=anim->animationBvhText();
+    // WP-21: joints that are off keep still, so the animation in Aurora moves them
+    whole.bvh=anim->animationBvhText(m_auroraLeftOut);
     // seconds from frame 1, the first frame Second Life plays (frame 0 is the reference)
     whole.loop=playstate==PLAYSTATE_LOOPING;
     whole.loopIn=std::max(0,anim->getLoopInPoint()-1)/double(anim->fps());
@@ -778,6 +779,7 @@ PinglyMotionWindow::PinglyMotionWindow() :
   });
   connect(m_auroraLink,&AuroraLink::poseReceived,this,&PinglyMotionWindow::poseFromAuroraReceived);
   m_auroraAction=new QAction(tr("Live link to Aurora"),this);
+  m_auroraAction->setObjectName(QStringLiteral("auroraLinkAction"));
   m_auroraAction->setCheckable(true);
   m_auroraAction->setToolTip(tr("Shows the pose on your avatar in the Aurora viewer while you work. "
                                 "In Aurora, open LiveMesh and click Enable preview."));
@@ -793,6 +795,9 @@ PinglyMotionWindow::PinglyMotionWindow() :
     return;
 #endif
     m_auroraLink->setEnabled(on); updateWindowTitle();
+    // WP-21: the section On your avatar in Aurora and the marks in the Joints list follow the link
+    refreshAuroraJoints();
+    fillJointTable();
   });
   connect(m_auroraLink,&AuroraLink::connectedChanged,this,[this](bool){ updateWindowTitle(); updateEditActions(); });
   connect(m_auroraLink,&AuroraLink::errorReceived,this,[this](const QString& message)

@@ -43,6 +43,7 @@
 #include "scriptlab/lsl/lint.h"
 #include "scriptlab/lsl/parser.h"
 #include "scriptlab/lsl/world.h"
+#include "scriptlab/lua/sluascript.h"
 #include "scriptlab/rlvbehaviours.h"
 #include "scriptlab/rlvcommand.h"
 #include "scriptlab/rlvstate.h"
@@ -162,9 +163,17 @@ namespace
     QString objects;
     double seconds = -1.0;
     Rlv::Mode mode = Rlv::Mode::Rlva;
+    QString language;   // WP-20: "lsl" or "slua" for every file; empty: from the file name (.luau and .slua are SLua)
     QStringList files;
     QString error;
   };
+
+  // WP-20: the file is SLua (by --language, else by its name: .luau or .slua)
+  bool isSlua(const Options& o, const QString& path)
+  {
+    if (!o.language.isEmpty()) return o.language == QLatin1String("slua");
+    return lsl::Slua::isSluaFileName(path);
+  }
 
   Options readOptions(const QStringList& args, const QStringList& allowed)
   {
@@ -186,6 +195,15 @@ namespace
       else if (a == QLatin1String("--strict")) o.strict = true;
       else if (a == QLatin1String("--test")) { if (!value(o.test)) return o; }
       else if (a == QLatin1String("--objects")) { if (!value(o.objects)) return o; }
+      else if (a == QLatin1String("--language"))
+      {
+        if (!value(o.language)) return o;
+        if (o.language != QLatin1String("lsl") && o.language != QLatin1String("slua"))
+        {
+          o.error = QStringLiteral("--language must be lsl or slua (Second Life's Lua). Without it .luau and .slua files are SLua.");
+          return o;
+        }
+      }
       else if (a == QLatin1String("--seconds"))
       {
         QString text;
@@ -242,6 +260,16 @@ namespace
 
   // ---- check ----
 
+  // WP-20: an SLua script: Linden Lab's engine compiles it, and the SLua lint adds its warnings
+  QVector<Finding> checkSlua(const QString& file, const QString& source)
+  {
+    QVector<Finding> out;
+    const lsl::Slua::CheckResult checked = lsl::Slua::check(source);
+    for (const lsl::Slua::Finding& f : checked.findings)
+      out.push_back({file, f.line, f.column, f.error ? "error" : "warning", f.code, f.message});
+    return out;
+  }
+
   QVector<Finding> checkSource(const QString& file, const QString& source, QJsonArray* states)
   {
     QVector<Finding> out;
@@ -261,9 +289,9 @@ namespace
 
   int commandCheck(const QStringList& args)
   {
-    const Options o = readOptions(args, {"--json", "--strict"});
+    const Options o = readOptions(args, {"--json", "--strict", "--language"});
     if (!o.error.isEmpty()) return usageError(o.error);
-    if (o.files.isEmpty()) return usageError(QStringLiteral("check needs at least one .lsl file (or - for standard input)."));
+    if (o.files.isEmpty()) return usageError(QStringLiteral("check needs at least one .lsl or .luau file (or - for standard input)."));
     QVector<Finding> all;
     QJsonArray files;
     for (const QString& path : o.files)
@@ -276,11 +304,12 @@ namespace
       if (!problem.isEmpty()) found.push_back({name, 0, 0, "error", "file", problem});
       else if (source.size() > lsl::Lexer::MAX_SOURCE_CHARS)
         found.push_back({name, 0, 0, "error", "file", QStringLiteral("The script is too long (at most %1 characters).").arg(lsl::Lexer::MAX_SOURCE_CHARS)});
+      else if (isSlua(o, path)) found = checkSlua(name, source);
       else found = checkSource(name, source, &states);
       const int errors = count(found, "error");
       QJsonArray list;
       for (const Finding& f : found) list.append(findingJson(f));
-      files.append(QJsonObject{{"file", name}, {"valid", errors == 0}, {"errors", errors}, {"warnings", count(found, "warning")}, {"states", states}, {"findings", list}});
+      files.append(QJsonObject{{"file", name}, {"language", isSlua(o, path) ? "slua" : "lsl"}, {"valid", errors == 0}, {"errors", errors}, {"warnings", count(found, "warning")}, {"states", states}, {"findings", list}});
       all += found;
     }
     const int errors = count(all, "error");
@@ -432,6 +461,8 @@ namespace
       if (total > lsl::Control::MAX_TOTAL_SOURCE_CHARS) return QStringLiteral("the scripts are too long together.");
       o.remove("file");
       o["source"] = text;
+      // WP-20: a .luau or .slua file is an SLua script
+      if (lsl::Slua::isSluaFileName(rel) && !o.contains("language")) o["language"] = QStringLiteral("slua");
       return QString();
     };
     // WP-09: the scripts of an object item ("inventory" entries with "scripts") can be files too
@@ -492,7 +523,7 @@ namespace
 
   int commandRun(const QStringList& args)
   {
-    const Options o = readOptions(args, {"--json", "--test", "--seconds", "--mode"});
+    const Options o = readOptions(args, {"--json", "--test", "--seconds", "--mode", "--language"});
     if (!o.error.isEmpty()) return usageError(o.error);
     if (o.files.size() > 1) return usageError(QStringLiteral("run takes one script; give several in the test file's \"objects\"."));
     if (o.files.isEmpty() && o.test.isEmpty()) return usageError(QStringLiteral("run needs a .lsl file, or --test with a test file that has \"objects\"."));
@@ -608,6 +639,7 @@ namespace
         return finish(QJsonObject(), 0, false);
       }
       request["source"] = source;
+      if (isSlua(o, o.files.first())) request["language"] = QStringLiteral("slua");
     }
     if (o.seconds >= 0) request["seconds"] = o.seconds;
     // the whole log, unless the test file asks for less (Pingle-Works report after WP-14: a long run lost its end)
@@ -863,7 +895,11 @@ namespace
       {"live_verified", false},
       {"lsl_functions", QJsonObject{{"total", total}, {"run_in_sandbox", running}, {"not_yet", total - running}}},
       {"lsl_events", lsl::Builtins::eventCount()},
-      {"slua", false},
+      // WP-20: SLua scripts are checked and run when the build has Linden Lab's engine
+      {"slua", lsl::Slua::available()},
+      {"slua_engine", lsl::Slua::engineCommit()},
+      {"slua_lint_ids", QJsonArray::fromStringList(lsl::Slua::available() ? lsl::Slua::lintIds() : QStringList())},
+      {"languages", lsl::Slua::available() ? QJsonArray{"lsl", "slua"} : QJsonArray{"lsl"}},
     };
     const QJsonObject version = versionInfo();
     for (auto it = version.begin(); it != version.end(); ++it) answer.insert(it.key(), it.value());
@@ -876,7 +912,11 @@ namespace
       print(QStringLiteral("Levels: %1 (check), %2 (rlv), %3 (run, scenario). Nothing is verified in Second Life yet.").arg(LEVEL_SYNTAX, LEVEL_SOURCE, LEVEL_SIMULATED));
       print(QStringLiteral("Codes: ") + codes.join(QStringLiteral(", ")) + QStringLiteral(", and the lint ids: ") + lsl::Lint::ids().join(QStringLiteral(", ")) + QStringLiteral("."));
       print(QStringLiteral("Expect keys: ") + keys.join(QStringLiteral(", ")) + QStringLiteral("."));
-      print(QStringLiteral("SLua: not run."));
+      if (lsl::Slua::available())
+        print(QStringLiteral("SLua: .luau and .slua files are checked and run (Linden Lab's SLua engine, commit %1). SLua lint ids: %2.")
+                .arg(lsl::Slua::engineCommit().left(12), lsl::Slua::lintIds().join(QStringLiteral(", "))));
+      else
+        print(QStringLiteral("SLua: not in this build (made without the SLua engine)."));
     }
     return 0;
   }
@@ -900,9 +940,10 @@ namespace
       "Second Life. A script that passes here can still behave differently in Second Life: test it there too.\n"
       "\n"
       "Commands:\n"
-      "  pinglyscript check <file.lsl> ... [--strict] [--json]\n"
+      "  pinglyscript check <file.lsl|file.luau> ... [--strict] [--language lsl|slua] [--json]\n"
       "      Compiles each script as Second Life does and adds lint warnings, without running it.\n"
-      "  pinglyscript run <file.lsl> [--test <test.json>] [--seconds N] [--mode rlva|rlv] [--json]\n"
+      "      .luau and .slua files are SLua (Second Life's Lua), compiled by Linden Lab's SLua engine.\n"
+      "  pinglyscript run <file.lsl|file.luau> [--test <test.json>] [--seconds N] [--mode rlva|rlv] [--language lsl|slua] [--json]\n"
       "  pinglyscript run --test <test.json> [--seconds N] [--mode rlva|rlv] [--json]\n"
       "      Runs the script in the sandbox (default 10 simulated seconds) and prints the event log.\n"
       "      The test file is JSON: any lsl_run option (inputs, seconds, avatars, objects with \"file\", ...)\n"

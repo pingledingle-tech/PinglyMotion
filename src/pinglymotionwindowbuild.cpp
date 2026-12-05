@@ -175,6 +175,10 @@ void PinglyMotionWindow::buildDocks()
   connect(m_selectedJoint,&SelectedJointPanel::pickDemoRequested,this,&PinglyMotionWindow::pickDemoJoint);
   // UX phase 4b part 2: Pull with keys, and the drag choice says what a drag does now
   connect(m_selectedJoint,&SelectedJointPanel::pullKeysRequested,this,[this]() { ui->animationView->startKeyPull(false); });
+  // WP-21: joints on and off in Aurora (src/pinglymotionwindowaurora.cpp)
+  connect(m_selectedJoint,&SelectedJointPanel::auroraJointToggled,this,&PinglyMotionWindow::setAuroraJointShown);
+  connect(m_selectedJoint,&SelectedJointPanel::auroraOnlyLimbRequested,this,&PinglyMotionWindow::auroraOnlyLimb);
+  connect(m_selectedJoint,&SelectedJointPanel::auroraAllRequested,this,&PinglyMotionWindow::auroraAllJoints);
   connect(m_selectedJoint,&SelectedJointPanel::dragChoiceChanged,this,[this](bool pullLimb)
   {
     statusBar()->showMessage(SelectedJointSpec::tr2(pullLimb ? SelectedJointSpec::dragChosenPull : SelectedJointSpec::dragChosenTurn),5000);

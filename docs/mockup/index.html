@@ -1627,7 +1627,7 @@ function renderJointList() {
     if (j.sec !== sec) { sec = j.sec; h += `<li class="sec" role="presentation" style="--area:var(${area.c})">${esc(sec)}</li>`; }
     const keyed = doc && doc.tracks[id] && doc.tracks[id].length;
     h += `<li role="option" id="opt-${id}" data-j="${id}" aria-selected="${id === sel}" style="--area:var(${area.c})" data-name="${esc(fullName(id))}" data-tipline="Second Life name: ${esc(j.sl)}">
-      <span class="dot${isEdited(id) ? "" : " off"}" aria-hidden="true"></span>${esc(fullName(id))}${keyed ? `<span class="tag"><i aria-hidden="true"></i>${doc.tracks[id].length} keys</span>` : isEdited(id) ? '<span class="tag">changed</span>' : ""}</li>`;
+      <span class="dot${isEdited(id) ? "" : " off"}" aria-hidden="true"></span>${esc(fullName(id))}${auroraOn && auroraOff.has(id) ? ' <span class="cap">(off in Aurora)</span>' : ""}${keyed ? `<span class="tag"><i aria-hidden="true"></i>${doc.tracks[id].length} keys</span>` : isEdited(id) ? '<span class="tag">changed</span>' : ""}</li>`;
   }
   list.innerHTML = h;
   list.setAttribute("aria-activedescendant", sel && $("#opt-" + sel) ? "opt-" + sel : "");
@@ -1817,8 +1817,23 @@ function renderSelectedBase() {
         <button class="btn compact" role="radio" aria-checked="true" data-name="The joint itself">Joint</button>
         <button class="btn compact" role="radio" aria-checked="false" data-name="The whole avatar">Avatar</button>
         <button class="btn compact" role="radio" aria-checked="false" data-name="The screen">Screen</button></div></div>
-    </div>`;
+    </div>${auroraOn ? auroraSection() : ""}`;
   fillIcons(b); syncSwitches(b);
+}
+// WP-21: joints on and off for the live link to Aurora. Only while the link is on, at the bottom of
+// the joint page (nothing above it moves). A joint that is off is left out of what goes to Aurora,
+// so the animation playing on the avatar there moves it. Lasts until the program closes.
+const auroraOff = new Set();
+const auroraLimb = id => ORDER.filter(k => { for (let p = k; p; p = J[p].parent) if (p === id) return true; return false; });
+function auroraCount() { const n = ORDER.filter(k => auroraOff.has(k)).length;
+  return n === 0 ? "Turn a joint off to let the animation in Aurora move it." : n === 1 ? "1 joint moves with the animation in Aurora." : n + " joints move with the animation in Aurora."; }
+function auroraSection() {
+  const why = playing ? 'aria-disabled="true" data-why="Stop playing first."' : "", none = !ORDER.some(k => auroraOff.has(k));
+  return `<section data-p="P5 P6 P10 P12"><h3 class="sech">On your avatar in Aurora</h3>
+      <button class="switch" role="switch" aria-checked="${!auroraOff.has(sel)}" data-cmd="aurorajoint" data-name="Show this joint in Aurora" data-tipline="Off: the animation playing on your avatar in Aurora moves it." ${why}><span class="track"></span>${icon("link")}Show this joint in Aurora<span class="st"></span></button>
+      <div class="row" style="margin-top:8px"><button class="btn compact" data-cmd="auroraonly" data-name="Only this limb" data-tipline="Shows only this joint and the joints below it. The rest plays on in Aurora." ${why}>${icon("crosshair")}Only this limb</button>
+      <button class="btn compact" data-cmd="auroraall" data-name="All joints in Aurora" data-tipline="Shows every joint in Aurora again." ${why || (none ? 'aria-disabled="true" data-why="Every joint shows in Aurora already."' : "")}>${icon("eye")}All joints in Aurora</button></div>
+      <p class="cap" style="margin:6px 0 0">${auroraCount()}</p></section>`;
 }
 let limitsOn = store.get("limits", true);
 
@@ -2592,6 +2607,7 @@ function syncConnections() {
   $("#suAi").setAttribute("aria-checked", aiOn); $("#suAurora").setAttribute("aria-checked", auroraOn); $("#suSuggest").setAttribute("aria-checked", suggestOnRequest);
   syncSwitches($("#dlgSetup"));
   if ($("#dlgAi").classList.contains("open")) renderAiDialog();
+  renderAll(); // WP-21: the Aurora section and the list marks follow the link
 }
 function flipSwitch(el) { if (!el) return; el.setAttribute("aria-checked", el.getAttribute("aria-checked") !== "true"); syncSwitches(el.parentElement); }
 function runDialogs(cmd, el) {
@@ -2723,6 +2739,9 @@ function run(cmd, el) {
     case "flip": pushUndo(); { const o = {}; for (const id of ORDER) { const m = mirrorId(id); const r = rotOf(m); if (r.some(v => Math.abs(v) > 0.01)) o[id] = mirrorVal(m, r); } override = o; } feedback("Pose flipped left to right. " + TXT["NEXT-03"], "hint"); break;
     case "limits": limitsOn = !limitsOn; store.set("limits", limitsOn); feedback(limitsOn ? "Joint limits on: you get a warning near the furthest a joint can turn." : "Joint limits off: any pose is possible."); break;
     case "more": moreOpen = !moreOpen; store.set("moreOpen", moreOpen); renderSelected(); { const d = $('#selBody [data-cmd="more"]'); if (d) d.focus(); } return;
+    case "aurorajoint": if (!sel) return; if (auroraOff.has(sel)) { auroraOff.delete(sel); feedback(fullName(sel) + " shows in Aurora again."); } else { auroraOff.add(sel); feedback(fullName(sel) + " now moves with the animation in Aurora."); } renderAll(); return;
+    case "auroraonly": if (!sel) return; { const limb = auroraLimb(sel); auroraOff.clear(); ORDER.forEach(k => { if (!limb.includes(k)) auroraOff.add(k); }); } feedback("Only " + fullName(sel) + " and the joints below it show in Aurora."); renderAll(); return;
+    case "auroraall": auroraOff.clear(); feedback("Every joint shows in Aurora again."); renderAll(); return;
     case "lock": if (el) el.setAttribute("aria-checked", el.getAttribute("aria-checked") !== "true"); syncSwitches(el.parentElement); feedback("Mockup only: lock " + (el.getAttribute("aria-checked") === "true" ? "on." : "off.")); return;
     case "curve": openInfo("Edit curve", "<p style='margin:0'>A small separate window with the speed curve of the selected move. It can be moved to a second screen. Not part of this mockup.</p>", [["Close", "dlgclose", "main"]]); return;
     case "hidenote": noteVisible = false; feedback("Notes hidden. Help > Show hints shows them again."); break;

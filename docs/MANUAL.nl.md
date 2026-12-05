@@ -844,6 +844,8 @@ Aurora is een Second Life-viewer. PinglyMotion kan je pose op je eigen avatar in
 3. De statusbalk zegt "Waiting for Aurora", daarna "Aurora live".
 4. Draai een gewricht. Je avatar neemt de pose aan.
 
+**Eén arm terwijl de rest speelt.** Speel een dans of een AO-pose op je avatar in Aurora. Kies een gewricht in PinglyMotion. Onderaan het paneel Selected joint, onder **On your avatar in Aurora**, zet je **Show this joint in Aurora** uit. Dan beweegt de animatie in Aurora dat gewricht. **Only this limb** houdt alleen het gekozen gewricht en de gewrichten eronder. **All joints in Aurora** stuurt weer alle gewrichten.
+
 De koppeling staat bij elke start uit.
 
 ---

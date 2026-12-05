@@ -842,6 +842,8 @@ Aurora is a Second Life viewer. PinglyMotion can show your pose on your own avat
 3. The status bar says "Waiting for Aurora", then "Aurora live".
 4. Turn a joint. Your avatar takes the pose.
 
+**One arm while the rest plays.** Play a dance or an AO pose on your avatar in Aurora. Pick a joint in PinglyMotion. At the bottom of the Selected joint panel, under **On your avatar in Aurora**, turn **Show this joint in Aurora** off. Then the animation in Aurora moves that joint. **Only this limb** keeps only the picked joint and the joints below it. **All joints in Aurora** sends every joint again.
+
 The link is off at every start.
 
 ---
