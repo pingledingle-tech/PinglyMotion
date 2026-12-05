@@ -115,6 +115,8 @@ class PinglyMotionWindow : public QMainWindow
     // tests/mainwindow only: runs one control command on this window, as the AI Assistant does but
     // without the network, with the test's own work folder. The program never calls it.
     QJsonObject controlForTests(const QJsonObject& request, const QString& workFolder);
+    // WP-21: the joints left out of what goes to Aurora, by their names in the file
+    const QSet<QString>& auroraJointsLeftOut() const { return m_auroraLeftOut; }
 
   signals:
     void resetCamera();
@@ -514,6 +516,14 @@ class PinglyMotionWindow : public QMainWindow
     QString m_danceName;
     QMetaObject::Connection m_danceLayerGone;
     void refreshJointPanel();
+    // WP-21: joints on and off in Aurora (src/pinglymotionwindowaurora.cpp, src/aurorajoints.h)
+    void refreshAuroraJoints();
+    void setAuroraJointShown(bool shown);
+    void auroraOnlyLimb();
+    void auroraAllJoints();
+    // the joint names of the open animation that can be left out ("position" and the joints)
+    QStringList auroraJointNames() const;
+    QSet<QString> m_auroraLeftOut;
     // why the sliders cannot be used now ("Stop playing first."), or empty
     QString jointBlockedReason() const;
     void resetJointClicked();

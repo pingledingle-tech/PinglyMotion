@@ -60,7 +60,8 @@ class BVH
     // what is written to a file: the animation as the plain data model of animfile.h
     AnimFile::Animation snapshot(Animation* anim,AnimFile::Format format);
     // one frame as a small BVH for the Aurora link: neutral frame, then the pose twice
-    QString bvhPoseText(Animation* anim,int frame);
+    // the joints named in leftOut keep still (WP-21, src/aurorajoints.h)
+    QString bvhPoseText(Animation* anim,int frame,const QSet<QString>& leftOut=QSet<QString>());
     // the pose of one frame for Aurora's "pose" message: {"rotations":{joint:[x,y,z,w]},
     // "positions":{"hip":[x,y,z]}}, in Second Life's avatar axes (X forward, Y left, Z up),
     // rotations relative to the rest pose, the hip offset from frame 0 in metres

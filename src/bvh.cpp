@@ -32,6 +32,7 @@
 #include "animfile.h"
 #include "logging.h"
 #include "bvh.h"
+#include "aurorajoints.h"
 #include "constants.h"
 #include "dingle.h"
 #include "skeletonwalk.h"
@@ -558,7 +559,7 @@ BVH::CheckResult BVH::checkFile(const QString& file,const QByteArray* data)
 // The pose of one frame for the live link, as a small BVH: the first frame is neutral
 // (no rotation, the hip where frame 0 has it) so that the receiver sees every
 // joint of the pose as a change, as Second Life does with a BVH upload; then the pose twice.
-QString BVH::bvhPoseText(Animation* anim,int frame)
+QString BVH::bvhPoseText(Animation* anim,int frame,const QSet<QString>& leftOut)
 {
   AnimFile::Animation model=snapshot(anim,AnimFile::Format::Bvh);
   if(frame<0 || frame>=model.frames) return QString();
@@ -584,6 +585,8 @@ QString BVH::bvhPoseText(Animation* anim,int frame)
   model.values=values;
   model.frames=3;
   model.frameTime=1.0;
+  // joints that are off in Aurora stay neutral, so they count as not animated (WP-21)
+  AuroraJoints::holdStill(model,leftOut);
   return QString::fromUtf8(AnimFile::write(model));
 }
 
