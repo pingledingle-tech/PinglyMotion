@@ -1,6 +1,6 @@
 Branch: claude/project-thread-8ybu1w
 Status: active
-Pull request: pending
+Pull request: #734
 Files:
 - docs/tryweb/
 - tools/site/build_tryweb.py
