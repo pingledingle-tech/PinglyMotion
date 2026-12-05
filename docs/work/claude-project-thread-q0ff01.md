@@ -1,5 +1,5 @@
 Branch: claude/project-thread-q0ff01
-Status: active
+Status: done
 Pull request: #741
 Files:
 - docs/scriptlab/figure.js
