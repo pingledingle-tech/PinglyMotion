@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<title>PinglyMotion: animacje do Second Life i bezpieczne miejsce na twoje skrypty</title>
-<meta name="description" content="Darmowe narzędzie do tworzenia animacji do Second Life i bezpiecznego wypróbowywania skryptów LSL na własnym komputerze. Darmowe, z otwartym kodem, na Windows i Linux. Wczesna beta.">
+<title>PinglyMotion: twórz animacje do Second Life i bezpiecznie testuj skrypty</title>
+<meta name="description" content="Darmowy program do tworzenia animacji do Second Life i bezpiecznego testowania skryptów na własnym komputerze. Darmowy i z otwartym kodem, dla Windows i Linuksa. Wczesna wersja testowa.">
 <script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}
 })();</script>
 <link rel="stylesheet" href="site.css">
@@ -57,15 +57,15 @@
   <div>
     <p class="eyebrow">Stworzone dla Second Life · Darmowe · Otwarty kod · Windows i Linux</p>
     <h1 id="top-h">Twórz animacje do Second Life. Testuj skrypty tam, gdzie nic nie może się spalić.</h1>
-    <p class="lead">Darmowe narzędzie do tworzenia animacji do Second Life i bezpiecznego wypróbowywania skryptów LSL na własnym komputerze. Początkujący układają pozę awatara i zapisują animację. Osoby piszące skrypty dostają miejsce do testów, które nigdy nie dotyka Second Life.</p>
+    <p class="lead">Darmowy program do tworzenia animacji do Second Life i bezpiecznego wypróbowywania skryptów na własnym komputerze. Początkujący ustawiają awatara w pozie i zapisują animację. Twórcy skryptów dostają miejsce do testów, które nigdy nie dotyka Second Life.</p>
     <div class="actions">
-      <a class="btn" href="#download">Pobierz betę</a>
+      <a class="btn" href="#download">Pobierz za darmo</a>
       <a class="btn quiet" href="#how">Zobacz, jak to działa</a>
     </div>
-    <p class="small" style="margin-top:var(--l)">Wczesna beta. Dostała sporo klapsów, a teraz siedzi w kącie i czeka na rozkazy. Zapisuj często.</p>
+    <p class="small" style="margin-top:var(--l)">Wczesna wersja testowa. Dostała sporo klapsów, a teraz siedzi w kącie i czeka na rozkazy. Zapisuj często.</p>
   </div>
   <figure class="shot">
-    <img src="manual/img/window.png" width="1280" height="800" alt="Okno PinglyMotion: szary awatar w widoku 3D, lista stawów po lewej, oś czasu na dole i suwaki wybranego stawu po prawej.">
+    <img src="manual/img/window.png" width="1280" height="800" alt="Okno PinglyMotion: szary awatar pośrodku, lista części ciała po lewej, oś czasu na dole i suwaki wybranej części ciała po prawej.">
     <figcaption>Prawdziwy program, nie rysunek. Szara postać czeka na rozkazy.</figcaption>
   </figure>
 </section>
@@ -75,14 +75,15 @@
 <section class="block" id="moves" aria-labelledby="moves-h">
   <p class="eyebrow">Zobacz w ruchu</p>
   <h2 id="moves-h">Takie ruchy, zrobione dla twojego awatara</h2>
-  <p class="intro">Cztery ruchy z biblioteki dołączonej do programu, rysowane na żywo w twojej przeglądarce z tych samych plików. W programie wybierasz jeden, zmieniasz go na szkielecie Second Life i zapisujesz do wgrania. Tutaj to ludziki z kresek. Nie mają nic przeciwko.</p>
+  <p class="intro">Cztery ruchy z biblioteki dołączonej do programu, rysowane na żywo w twojej przeglądarce. W programie wybierasz jeden, dopasowujesz go do swojego awatara i zapisujesz dla Second Life. Tutaj to ludziki z kresek. Nie mają nic przeciwko.</p>
   <div class="moves" data-clips="preview/clips.json">
     <figure class="move"><canvas data-clip="m2m-greeting" role="img" aria-label="Ludzik z kresek macha na powitanie."></canvas><figcaption>Powitanie</figcaption></figure>
     <figure class="move"><canvas data-clip="m2m-dance-charleston" role="img" aria-label="Ludzik z kresek tańczy charlestona."></canvas><figcaption>Charleston</figcaption></figure>
     <figure class="move"><canvas data-clip="m2m-jumping-jacks" role="img" aria-label="Ludzik z kresek robi pajacyki."></canvas><figcaption>Pajacyki</figcaption></figure>
     <figure class="move"><canvas data-clip="m2m-walk-happy" role="img" aria-label="Ludzik z kresek idzie radośnie podskakując."></canvas><figcaption>Radosny chód</figcaption></figure>
   </div>
-  <p class="moves-bar small"><button type="button" class="btn quiet" id="moves-toggle" hidden data-pause="Zatrzymaj ruchy" data-play="Odtwórz ruchy">Zatrzymaj ruchy</button> <span>Ruchy z Mesh2Motion, CC0 1.0 (<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">źródła</a>). Rysowane w twojej przeglądarce; nic nie jest nigdzie wysyłane.</span></p>
+  <p class="moves-bar small"><button type="button" class="btn quiet" id="moves-toggle" hidden data-pause="Zatrzymaj ruchy" data-play="Odtwórz ruchy">Zatrzymaj ruchy</button> <span>Ruchy z Mesh2Motion, do swobodnego użytku dla każdego (CC0 1.0, <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">źródła</a>). Rysowane w twojej przeglądarce; nic nie jest nigdzie wysyłane.</span></p>
+  <p class="moves-share">Zrobiłeś własny ruch? Wyślij go jako link, a odtworzy się w przeglądarce każdego, kto go otworzy. <a href="share.html">Udostępnij animację jako link</a></p>
 </section>
 </div>
 <script src="preview/preview.js" defer></script>
@@ -91,11 +92,11 @@
 <section class="block" id="sl" aria-labelledby="sl-h">
   <p class="eyebrow">Stworzone dla Second Life</p>
   <h2 id="sl-h">Mówi językiem Second Life, więc nie musisz niczego tłumaczyć</h2>
-  <p class="intro">PinglyMotion nie jest ogólnym programem 3D z wtyczką do Second Life. Od początku powstawał dla Second Life.</p>
+  <p class="intro">PinglyMotion to nie ogólny program 3D z dodatkiem do Second Life. Od początku powstawał dla Second Life.</p>
   <ul class="facts">
-    <li><b>Szkielet Second Life</b>Awatar ma te same kości co twój, łącznie z Bento: palce, twarz, skrzydła i ogon.</li>
-    <li><b>Pliki, które Second Life przyjmuje</b>Zapisz jako .anim lub BVH i wgraj w swojej przeglądarce (viewerze), tak jak każdą inną animację.</li>
-    <li><b>LSL i RLV</b>Script Lab uruchamia LSL i rozumie polecenia RLV, więc skrypty i animacje można wypróbować razem.</li>
+    <li><b>Ten sam szkielet co twój awatar</b>Postać ma te same kości co twój awatar, także dodatkowe kości palców, twarzy, skrzydeł i ogona.</li>
+    <li><b>Pliki, które Second Life przyjmuje</b>Zapisz animację i wgraj ją w swoim viewerze, tak jak każdą inną animację.</li>
+    <li><b>Skrypty też</b>Script Lab uruchamia skrypty z Second Life, także te, które sterują awatarem, więc skrypty i animacje można wypróbować razem.</li>
   </ul>
 </section>
 </div>
@@ -114,14 +115,14 @@
     </div>
     <div class="card">
       <p class="step">Krok 2</p>
-      <h3>Ustaw klatkę kluczową, naciśnij odtwarzanie</h3>
-      <p>Ustaw klatkę kluczową na osi czasu, przejdź dalej, ustaw następną. PinglyMotion uzupełnia ruch pomiędzy nimi, a ty wybierasz, jak ma się poruszać.</p>
+      <h3>Ustaw pozy na osi czasu, naciśnij odtwarzanie</h3>
+      <p>Ustaw pozę w jednym miejscu osi czasu, przejdź dalej, ustaw kolejną. PinglyMotion wypełnia ruch pomiędzy nimi, a ty wybierasz, jak ma wyglądać.</p>
       <p class="aside">Miała to być jedna mała poprawka. Dorobiła się osi czasu.</p>
     </div>
     <div class="card">
       <p class="step">Krok 3</p>
-      <h3>Eksportuj do Second Life</h3>
-      <p>Zapisz jako .anim lub BVH i wgraj w swoim viewerze.</p>
+      <h3>Zapisz dla Second Life</h3>
+      <p>Zapisz plik i wgraj go w swoim viewerze.</p>
       <p class="aside">Wgranie kosztuje niewielką opłatę. Pobiera ją Second Life, nie my.</p>
     </div>
   </div>
@@ -133,15 +134,19 @@
 <section class="block split" id="try" aria-labelledby="try-h">
   <div>
     <p class="eyebrow">Wypróbuj w przeglądarce</p>
-    <h2 id="try-h">Przeklikaj, zanim cokolwiek pobierzesz</h2>
-    <p>Makieta to klikalny rysunek całego programu, zrobiony jako strona internetowa. Jest w niej każdy panel, każde menu i każde okno dialogowe, tak jak program jest zbudowany teraz, a małe przyciski i wyjaśniają, do czego służy każda część.</p>
-    <p class="note">To rysunek, nie program: nic się nie zapisuje, awatar naprawdę się nie rusza, a makieta może być kilka dni za najnowszą wersją. Dobra do rozejrzenia się. Gorsza do robienia animacji. Makieta jest po angielsku.</p>
-    <div class="actions"><a class="btn quiet" href="mockup/">Otwórz makietę</a></div>
+    <h2 id="try-h">Wypróbuj prawdziwy program, zanim cokolwiek pobierzesz</h2>
+    <p>PinglyMotion działa tutaj, w karcie przeglądarki: to ten sam program co do pobrania, zbudowany dla sieci. Ustaw awatara w pozie, odtwórz animację, otwieraj i zapisuj pliki oraz eksportuj do Second Life.</p>
+    <p class="note" id="try-sent"><strong>Co jest wysyłane i dokąd:</strong> nic, co zrobisz, nie opuszcza twojego komputera. Strona raz pobiera program z tej witryny (około 45 MB), a potem działa on w twojej przeglądarce. Pliki, które otwierasz, zostają w karcie; Zapisz i Eksportuj dają zwykłe pobranie pliku. Gdy zamkniesz kartę, wszystko, czego nie zapisałeś, znika. Ustawienia programu są trzymane we własnej pamięci przeglądarki na tym komputerze. Bez śledzenia, bez ciasteczek.</p>
+    <p class="note">Potrzebny jest komputer z przeglądarką obsługującą WebGL 2; program nie jest zrobiony na telefony. Program jest po angielsku. Kilka części wymaga programu na komputerze: podgląd na żywo w Aurorze (eksperyment), Asystent SI i foldery na twoim komputerze.</p>
+    <div class="actions"><a class="btn" href="app/?lang=pl">Otwórz PinglyMotion w przeglądarce</a></div>
+    <p>Klikalny rysunek (nazywamy go makietą, po angielsku mockup) pokazuje cały program jako stronę internetową. Jest tam każdy panel, menu i okno, tak jak program wygląda teraz, a małe przyciski i wyjaśniają, do czego służy każda część.</p>
+    <p class="note">To rysunek, nie program: nic się nie zapisuje, awatar naprawdę się nie rusza i rysunek może być kilka dni za najnowszą wersją. Dobry do rozejrzenia się. Gorszy do robienia animacji.</p>
+    <div class="actions"><a class="btn quiet" href="mockup/">Otwórz klikalny rysunek</a></div>
   </div>
   <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
     <li><b>Nic do instalowania.</b>Otwiera się w tej karcie przeglądarki. Zamknij kartę i jej nie ma.</li>
-    <li><b>Wyjaśnienia, które można ukryć.</b>Przycisk Explanations wyłącza przyciski i, gdy już się zorientujesz.</li>
-    <li><b>Słowa samego programu.</b>Menu, okna i teksty są skopiowane z programu, więc to, czego się tu nauczysz, działa też tam.</li>
+    <li><b>Nic nie opuszcza twojego komputera.</b>Twoje animacje zostają w karcie, dopóki nie zapiszesz ich jako pobrany plik.</li>
+    <li><b>Wyjaśnienia, które można ukryć.</b>W makiecie przycisk Explanations wyłącza przyciski i, gdy już się zorientujesz.</li>
   </ul>
 </section>
 </div>
@@ -150,15 +155,15 @@
 <div class="wrap">
 <section class="split wide-right" aria-labelledby="sl-lab-h">
   <div>
-    <p class="eyebrow">Dla piszących skrypty</p>
-    <h2 id="sl-lab-h">Script Lab: wypróbuj swój LSL na własnym komputerze</h2>
-    <p>Włóż skrypty do folderu. Za każdym razem, gdy zapisujesz, uruchamiają się od nowa, a efekty widać obok awatara. Linie RLV można wpisać ręcznie, a mapa pokazuje, który skrypt rozmawia z którym.</p>
-    <p class="note">Żaden sim nie został podpalony. Skrypt, który działa tutaj, może mimo to zachowywać się inaczej w Second Life, i na odwrót. Mówimy to, żebyś nie musiał(a) sprawdzać tego na własnej skórze.</p>
-    <p><a href="pinglyscript.html#pl">Wolisz terminal? Pingly LSL/RLV Script Checker sprawdza twoje skrypty bez okna, także dla pomocników AI.</a></p>
-    <p><a href="scriptlab/">Bez instalowania? Wypróbuj Script Lab w przeglądarce: pisz, sprawdzaj i uruchamiaj LSL na jednej stronie.</a></p>
+    <p class="eyebrow">Dla twórców skryptów</p>
+    <h2 id="sl-lab-h">Script Lab: testuj skrypty do Second Life na własnym komputerze</h2>
+    <p>Włóż skrypty do folderu. Za każdym zapisem uruchamiają się od nowa i widzisz obok awatara, co robią. Możesz też wpisać polecenia, które sterują awatarem, a mapa pokazuje, który skrypt rozmawia z którym.</p>
+    <p class="note">Żaden region Second Life nie został podpalony. Skrypt, który działa tutaj, może mimo to zachowywać się inaczej w Second Life, i na odwrót. Mówimy to, żebyś nie musiał(a) sprawdzać tego na własnej skórze.</p>
+    <p><a href="pinglyscript.html#pl">Wolisz wpisywać polecenia? Nasze narzędzie do sprawdzania skryptów sprawdza je bez otwierania okna. Pomocnicy SI też mogą z niego korzystać.</a></p>
+    <p><a href="scriptlab/">Nie chcesz niczego instalować? Wypróbuj Script Lab w przeglądarce: napisz, sprawdź i uruchom skrypt na jednej stronie.</a></p>
   </div>
   <figure class="shot">
-    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab: karta kroku dla pierwszego przykładu, obserwowany folder, tekst skryptu i czerwone pudełko obok awatara w widoku 3D.">
+    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab: karta z krokami pierwszego przykładu, obserwowany folder, tekst skryptu i czerwone pudełko obok awatara.">
     <figcaption>Pierwszy przykład zmienia kolor pudełka na czerwony. Małe kroki.</figcaption>
   </figure>
 </section>
@@ -173,16 +178,16 @@
   <div class="cards">
     <div class="card">
       <h3>531 gotowych ruchów</h3>
-      <p>Wybierz ruch z biblioteki i zmień go, zamiast zaczynać od pustej pozy. Skąd pochodzi każdy klip i jaką ma licencję, podajemy w podziękowaniach (credits).</p>
+      <p>Wybierz ruch z biblioteki i zmień go, zamiast zaczynać od zera. Skąd pochodzi każdy ruch i co możesz z nim zrobić, jest napisane w źródłach.</p>
       <p><a href="library.html#pl">Zobacz wszystkie ruchy w bibliotece i pobierz je</a></p>
     </div>
     <div class="card">
-      <h3>Podgląd na żywo w Aurorze: eksperyment</h3>
+      <h3>Zobacz to na własnym awatarze: eksperyment</h3>
       <p>Zobacz pozę na własnym awatarze bez wgrywania. Widzisz ją tylko ty, a teraz działa to w obie strony: weź z powrotem pozę zrobioną w Aurorze i odtwórz tam całą animację. Działa z naszą własną wersją testową (forkiem) viewera Aurora. To nie jest oficjalna funkcja Aurory i nie została zatwierdzona przez zespół Aurory.</p>
     </div>
     <div class="card">
-      <h3>Pomocnik SI, lokalny i wyłączony przy starcie</h3>
-      <p>Włącz go, a aplikacja SI na twoim komputerze może układać pozy, odtwarzać i zapisywać. Jest wyłączony przy każdym uruchomieniu programu, a wyłączenie go zamyka drzwi przed każdą SI.</p>
+      <h3>Pomocnik SI, na twoim komputerze i wyłączony przy starcie</h3>
+      <p>Włącz go, a program SI na twoim własnym komputerze może ustawiać pozy, odtwarzać i zapisywać. Jest wyłączony przy każdym starcie programu, a wyłączenie go blokuje wszystkie SI.</p>
     </div>
   </div>
 </section>
@@ -195,16 +200,16 @@
     <h2 id="dl-h">Boisz się pobierać? Rozumiemy.</h2>
     <p class="lead" style="margin-top:0">Oto co dostajesz i jak to sprawdzić.</p>
     <div class="actions">
-      <a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-windows.zip">Pobierz na Windows (zip)</a>
-      <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-linux-x86_64.AppImage">Pobierz na Linux (AppImage)</a>
+      <a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-windows.zip">Pobierz dla Windows</a>
+      <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-linux-x86_64.AppImage">Pobierz dla Linuksa</a>
     </div>
-    <p class="small" style="margin-top:var(--m)">Wersja 0.3.0-beta.4, wczesna wersja zapoznawcza. <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.4">Informacje o wydaniu i wszystkie pliki</a> · <a href="download.html#pl">Który plik, jak zainstalować, jak dbamy o bezpieczeństwo</a></p>
+    <p class="small" style="margin-top:var(--m)">Wersja 0.3.0-beta.4, wczesna wersja testowa. <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.4">Co nowego i wszystkie pliki</a> · <a href="download.html#pl">Który plik, jak zainstalować, jak dbamy o bezpieczeństwo</a></p>
   </div>
   <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
-    <li><b>Bez instalatora.</b>To jest folder. Usuń folder i nie ma programu. Bez rejestru, bez wpisów autostartu, bez usług.</li>
-    <li><b>Bez śledzenia.</b>Bez telemetrii, bez kont. Działa offline. Jedyne, o co pyta internet, to numer najnowszej wersji, i możesz to wyłączyć.</li>
-    <li><b>Otwarty kod.</b>Każdy może dokładnie przeczytać, co robi.</li>
-    <li><b>Windows może cię ostrzec.</b>Beta nie jest jeszcze podpisana cyfrowo, więc Windows pokaże „Nieznany wydawca”. Kontynuuj tylko wtedy, gdy plik pochodzi z naszej strony wydań, a potem sprawdź go plikiem sum kontrolnych obok.</li>
+    <li><b>Nic się nie instaluje.</b>To po prostu folder. Usuń folder i już go nie ma. Nic innego na twoim komputerze się nie zmienia.</li>
+    <li><b>Bez śledzenia.</b>Nie zbiera żadnych danych o tobie i nie wymaga konta. Działa bez internetu. Jedyne, o co pyta internet, to numer najnowszej wersji, i możesz to wyłączyć.</li>
+    <li><b>Otwarty kod.</b>Każdy może przeczytać kod programu i zobaczyć dokładnie, co robi.</li>
+    <li><b>Windows może cię ostrzec.</b>Nie kupiliśmy jeszcze certyfikatu Windows, więc Windows pokazuje „nieznany wydawca”. Kontynuuj tylko, jeśli plik pochodzi z naszej strony pobierania. Ta strona pokazuje, jak sprawdzić, że plik jest prawdziwy.</li>
   </ul>
 </section>
 </div>
@@ -215,10 +220,10 @@
   <h2 id="road-h">Dokąd to zmierza?</h2>
   <p class="intro">Plany, nie obietnice.</p>
   <ul class="road">
-    <li><b>Teraz</b>Pozy, oś czasu, eksport do .anim i BVH, mały ruch nałożony na taniec, stopy, które zostają na podłodze, siatki z Blendera jako rekwizyty, Script Lab, biblioteka ruchów.</li>
-    <li><b>Następnie</b>Kolejna beta, narzędzia do dłoni i palców, aktualizacje instalowane z poziomu programu. Podpisane aktualizacje są nowe: testujemy je w beta.3.</li>
+    <li><b>Teraz</b>W programie: ustawianie awatara w pozie, ruch na osi czasu, zapis dla Second Life, mały ruch nałożony na taniec, stopy na podłodze, dwie postacie razem, własne przedmioty 3D i testowanie skryptów. W przeglądarce: biblioteka 531 darmowych ruchów, Script Lab i udostępnianie animacji jako link. Dla tych, którzy wpisują polecenia: narzędzie do sprawdzania skryptów.</li>
+    <li><b>Następnie</b>Kolejna wersja testowa, lepsze narzędzia do dłoni i palców, gotowe miny (uśmiech, zdziwienie i inne), sprawdzanie nowszego języka skryptów Second Life i cały program w przeglądarce.</li>
     <li><b>Później</b>Spokojniejszy widok dla początkujących, więcej języków.</li>
-    <li class="idea"><b>Pomysły, nie obietnice</b>Wersja działająca w przeglądarce (pierwsza próba rysuje już okno).</li>
+    <li class="idea"><b>Pomysły, nie obietnice</b>Żywa postać 3D na górze tej strony, gdy program będzie działał w przeglądarce.</li>
   </ul>
 </section>
 </div>
@@ -228,19 +233,38 @@
   <div class="prose">
     <p class="eyebrow">Historia</p>
     <h2 id="pingle-h">Kim jest Pingle?</h2>
-    <p>Pingle zobaczyła awatara, który dziwnie siedział, i zamiast wybrać inne krzesło, zaczęła badać priorytety animacji. Ktoś znajomy miał ten sam kłopot z drugiej strony: animacje, które wyglądały dobrze w programie, w którym powstały, a źle w Second Life. Miała to być jedna mała poprawka. Dorobiła się osi czasu.</p>
+    <p>Pingle zobaczyła awatara, który dziwnie siedział, i zamiast wybrać inne krzesło, zaczęła sprawdzać, która animacja wygrywa, gdy dwie grają naraz. Ktoś znajomy miał ten sam kłopot z drugiej strony: animacje, które wyglądały dobrze w programie, w którym powstały, a źle w Second Life. Miała to być jedna mała poprawka. Dorobiła się osi czasu.</p>
     <p>Pingle straciła kiedyś mnóstwo Lindenów na jednym skrypcie, więc osoby piszące skrypty dostają bezpieczne miejsce na swoje. Jej jedyna nadzieja: nie wywrócić Second Life do góry nogami.</p>
     <p><strong>Zrobione z pomocą SI, sprawdzone przez Pingle.</strong> Żadna SI nie ucierpiała.</p>
   </div>
   <div class="prose" id="thanks">
     <p class="eyebrow">Dziękujemy</p>
     <h2>Na barkach innych</h2>
-    <p><strong>QAvimator.</strong> PinglyMotion zaczął się jako QAvimator, autorstwa Zi Ree i zespołu QAvimatora, który sam jest wersją Avimatora na Qt. Tam zaczęły się edytor, widok 3D i obsługa plików. Dziękujemy.</p>
+    <p><strong>QAvimator.</strong> PinglyMotion zaczął się jako QAvimator, autorstwa Zi Ree i zespołu QAvimatora, który sam wyrósł z Avimatora. Tam zaczęły się edytor, widok 3D i obsługa plików. Dziękujemy.</p>
     <p><strong>Przyjaciele w Second Life.</strong> Dziękujemy przyjaciołom, którzy wszystko testowali, śmiali się z tego, co stało do góry nogami, i mówili, co jest źle. Wiecie, o kogo chodzi.</p>
     <p>Wszyscy inni, z których pracy korzystamy, wraz z licencjami, są wymienieni w pliku <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">CREDITS.md</a>.</p>
   </div>
 </section>
 <!--BUILD--><!--/BUILD-->
+</div>
+
+<div class="wrap">
+<section class="block" id="words" aria-labelledby="words-h">
+  <p class="eyebrow">Słowa</p>
+  <h2 id="words-h">Słowa na tej stronie</h2>
+  <p class="intro">Krótkie wyjaśnienia dla chętnych.</p>
+  <ul class="facts">
+    <li><b>Viewer</b>Program, którym odwiedzasz Second Life, na przykład Firestorm.</li>
+    <li><b>Plik animacji (.anim i BVH)</b>.anim to własny rodzaj pliku animacji w Second Life. BVH to popularny rodzaj, który czyta wiele programów 3D. Twój viewer może wgrać oba.</li>
+    <li><b>Skrypt (LSL i SLua)</b>Mały program w przedmiocie w Second Life, na przykład drzwi, które się otwierają. LSL to język, w którym napisana jest większość skryptów. SLua jest nowszy.</li>
+    <li><b>RLV</b>Polecenia, które skrypt może wysłać do viewera, który je obsługuje, aby sterować awatarem, na przykład żeby siedział.</li>
+    <li><b>Bento</b>Dodatkowe kości awatarów w Second Life: palce, twarz, skrzydła i ogon.</li>
+    <li><b>Beta</b>Wczesna wersja testowa. Działa, ale spodziewaj się błędów.</li>
+    <li><b>Otwarty kod</b>Każdy może czytać, zmieniać i udostępniać kod programu.</li>
+    <li><b>Fork</b>Nasza własna kopia kodu innego programu, zmieniona przez nas.</li>
+    <li><b>Narzędzie do sprawdzania skryptów</b>Nasz mały program, który sprawdza skrypty bez okna. Pełna nazwa to Pingly LSL/RLV Script Checker.</li>
+  </ul>
+</section>
 </div>
 </main>
 
@@ -269,6 +293,7 @@
         <li><a href="manual.pl.html">Podręcznik</a> · <a href="PinglyMotion-Manual.pl.pdf" download>PDF</a></li>
         <li><a href="download.html#pl">Pobieranie i instalacja</a></li>
         <li><a href="library.html#pl">Biblioteka gotowych ruchów</a></li>
+        <li><a href="share.html">Udostępnij animację jako link</a></li>
         <li><a href="privacy.html#pl">Polityka prywatności</a></li>
         <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Zgłoś błąd</a></li>
         <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Wyślij propozycję</a></li>
