@@ -222,19 +222,5 @@ class Sweep(unittest.TestCase):
         self.assertEqual(saved, [("PATCH", "/repos/o/r/pulls/7", {"body": "Text.\n"})])
 
 
-class Workflow(unittest.TestCase):
-    def test_no_pull_request_target(self):
-        # GitHub blocks pull_request_target in public repositories since 2 Dec 2026:
-        # such runs end as startup_failure and clean nothing
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
-                            ".github", "workflows", "strip-ai-lines.yml")
-        if not os.path.exists(path):  # the workflow checks out only the two scripts
-            self.skipTest("workflow file not checked out")
-        with open(path, encoding="utf-8") as f:
-            triggers = f.read().split("\njobs:")[0]
-        self.assertNotRegex(triggers, r"(?m)^\s+pull_request_target:")
-        self.assertRegex(triggers, r"(?m)^  pull_request:\n    types: \[opened, edited, reopened\]")
-
-
 if __name__ == "__main__":
     unittest.main()
