@@ -13,7 +13,7 @@
  *                     MIN_CONTACT_FRAMES are not a contact.
  *  2. lockFeet()      pins the ankle at one world position for each contact
  *                     (the mean of where it was), solves the leg (thigh and
- *                     shin) with an exact two-bone IK so it reaches the pin,
+ *                     shin) with an exact two-bone IK (src/twobone.h) so it reaches the pin,
  *                     and keeps the foot's own turn in the world, so the
  *                     sole stays as it was. The knee stays in the plane it
  *                     had in the clip, so it keeps pointing the same way.
@@ -50,6 +50,7 @@
 
 #include "animfile.h"
 #include "motioncleanup.h"
+#include "twobone.h"
 
 #include <QByteArray>
 #include <QHash>
@@ -70,12 +71,9 @@ namespace FootLock
   constexpr int MAX_BLEND_FRAMES=30;
 
   // the limits of one joint in degrees, index 0, 1, 2 = X, Y, Z rotation
-  struct Limits
-  {
-    float minimum[3]={-180.0f,-180.0f,-180.0f};
-    float maximum[3]={180.0f,180.0f,180.0f};
-  };
-  using LimitTable=QHash<QString,Limits>;
+  // (src/twobone.h, shared with the hand hold of two figures)
+  using Limits=TwoBone::Limits;
+  using LimitTable=TwoBone::LimitTable;
 
   // the text of a limits file (bin/data/SL.lim: name, weight, then three
   // times axis, minimum, maximum); lines that do not fit are skipped

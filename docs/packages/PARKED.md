@@ -24,7 +24,6 @@ Also moved out on 28 Nov 2026: reference library expansion, issue #19 (now WP-02
 
 Set aside, not started, no owner decision yet ("carried over" from [IDEAS.md](../IDEAS.md) on 3 Dec 2026, ordered by how much a person who makes animations or objects for Second Life gains). The order is a suggestion, not a delivery commitment; the project owner decides.
 
-4. **Two figures anchored together** (a hand locked to the other figure, solved by IK). Gain: couple, hug and dance poses fit even when the two bodies have different shapes. Large job.
 6. **Joints on and off** (choose per joint whether the pose or the running animation controls it). Gain: while previewing in Aurora you work on one arm and leave the rest of the animation alone.
 7. **BPM help for dances.** Gain: a dance maker places keys on the beat without counting frames by hand.
 9. **Posing Animesh** (the live link drives a selected Animesh object). Gain: people who make Animesh creatures and pets pose them in the editor. Fewer people, and it needs a way to pick the target in the viewer.
@@ -32,5 +31,7 @@ Set aside, not started, no owner decision yet ("carried over" from [IDEAS.md](..
 Idea 1 (layered animations) was started by the owner on 3 Dec 2026 and is now [WP-11](WP-11-layered-animations.md). Idea 2, foot lock on import, was started by the owner on 3 Dec 2026 and is now [WP-12](WP-12-foot-lock.md).
 
 Idea 5, LSL templates for furniture and poseballs, was started by the owner on 4 Dec 2026 and is now [WP-17](WP-17-sit-templates.md).
+
+Idea 4, two figures anchored together, was started by the owner on 5 Dec 2026 and is now [WP-19](WP-19-two-figures-held.md).
 
 Ideas 3 (pose back from Aurora) and 8 (synchronised playback with Aurora) were started by the owner on 3 Dec 2026 and are now [WP-13](WP-13-aurora-two-way.md). "Take the pose from the avatar in Aurora" is therefore not parked any more; only bringing the avatar's body and outfit shape into PinglyMotion stays parked (it is not in any package).
