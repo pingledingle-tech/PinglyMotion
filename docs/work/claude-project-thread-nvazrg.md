@@ -1,6 +1,6 @@
 Branch: claude/project-thread-nvazrg
 Status: active
-Pull request: pending
+Pull request: #761
 Files:
 - docs/research/VIDEO_TO_MOTION.md
 - docs/packages/WP-31-video-to-animation.md
