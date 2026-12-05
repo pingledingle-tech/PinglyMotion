@@ -13,6 +13,9 @@ Files:
 - src/pinglymotionwindowbuild.cpp
 - src/pinglymotionwindowundo.cpp
 - src/CMakeLists.txt
+- src/lucideicons.cpp
+- src/posedescribe.cpp
+- src/motiondescribe.cpp
 - tests/facetab/**
 - tests/facepose/**
 - tests/CMakeLists.txt

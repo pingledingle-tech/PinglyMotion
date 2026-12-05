@@ -125,7 +125,7 @@ Die Daten stammen aus den Projektdokumenten vom 25. November 2026.
 | Bibliothek mit 531 Bewegungen | Built | Die Bewegungen stammen aus offenen Quellen. Ihre Lizenzen werden im Bereich angezeigt. |
 | Requisiten (Quader, Kugel, Kegel, Torus, Mesh-Datei) | Built | Einfache Formen oder die Form eines Meshes aus Blender (.glb, .gltf, .obj). Eine Requisite lässt sich noch nicht umbenennen. |
 | Zwei Figuren in einer Szene (Expert-Modus) | Built | Nur im Expert-Modus. **Edit > Hold a hand on the other figure...** hält die Hand einer Figur an einem Gelenk der anderen. **Not tested in Second Life.** |
-| Gesichtsgelenke | Partly built | Die Gesichtsgelenke sind zurückgestellt. Der Reiter Face existiert, aber das Gesicht ist kein Schwerpunkt. |
+| Gesichtsausdrücke (Bento-Gesicht) | Built | Der Reiter Face: 28 fertige Ausdrücke, Blinzeln und Augen zur Kamera. **Not tested in Second Life.** Jeder Bento-Kopf ist von seinem Hersteller gewichtet, darum wirkt ein Ausdruck auf jedem Kopf stärker oder schwächer. |
 | Script Lab: RLV-Befehle | Built | Eine Sandbox mit mehr als 200 RLV-Verhaltensweisen. **Not tested in Second Life.** Der letzte Test findet immer in Second Life statt. |
 | Script Lab: LSL-Scripts laufen in einer Sandbox | Partly built | Mehr als 280 eingebaute Funktionen, eine simulierte Uhr. Manche Funktionen halten nur fest, worum sie gebeten wurden. Viele tun noch nichts. **Not tested in Second Life.** |
 | Script Lab: Live scripts, Baum, Requisiten aus Prims | Built | Ein Ordner ist ein Objekt. Eine Requisite mit demselben Namen wie ein Prim gehört dazu. |
@@ -422,9 +422,23 @@ Auf dem Reiter **Hands** bekommst du:
 
 ### Face und Other
 
-Der Reiter **Face** listet die Bento-Gesichtsgelenke: Kopf, Brauen, Augen, Ohren und mehr. Der Reiter **Other** listet die zusätzlichen Bento-Gelenke: Schwanz, Hinterbeine und Flügel. Mit **View > Joint groups** zeigst oder verbirgst du diese Gruppen. **Hide in lists** lässt verborgene Gelenke aus den Listen weg.
+Der Reiter **Face** gibt dem Bento-Gesicht fertige Ausdrücke. Über der Liste der Gesichtsgelenke findest du:
 
-Die Gesichtsgelenke sind zurückgestellt: Sie sind da, bekommen aber noch keine besondere Aufmerksamkeit.
+- ein paar Zeilen, die sagen, was das Gesicht in diesem Frame zeigt, zum Beispiel „Mouth: Smile, 60 percent“ und „Eyes: open“,
+- 28 fertige Ausdrücke in fünf Gruppen: **Mouth** (Mund), **Eyes** (Lider), **Brows** (Brauen), **Look** (wohin die Augen schauen) und **Whole face** (das ganze Gesicht: Happy, Sad, Angry, Surprised, Neutral),
+- **Strength** (Stärke), von neutral bis zum ganzen Ausdruck,
+- **The face over time** (das Gesicht über die Zeit): **Blink here**, **Blink every few seconds** und **Look at the camera**,
+- **Reset face** (Gesicht zurücksetzen).
+
+Die Teile addieren sich: Ein Lächeln und geschlossene Augen können im selben Frame stehen. Jede Wahl setzt sofort einen Key auf jedes Gelenk dieses Teils. Strength ändert den zuletzt gewählten Ausdruck, solange das Gesicht ihn noch zeigt. Beide Gesichtshälften ändern sich zusammen; der Schalter Left, Right und Mirror gilt hier nicht.
+
+**Blink here** macht ein Blinzeln ab diesem Frame: Die Augen schließen und öffnen sich in etwa einer Fünftelsekunde. **Blink every few seconds** setzt Blinzeln in die Schleife, etwa alle 4 Sekunden und etwas unregelmäßig, damit das Gesicht lebendig wirkt. **Look at the camera** hält die Augen in der ganzen Schleife auf einem Punkt gerade voraus, auch wenn sich der Kopf dreht.
+
+Die Ausdrücke wurden an den eigenen Figuren des Programms gemessen. Jeder Bento-Kopf ist von seinem Hersteller gewichtet, darum wirkt derselbe Ausdruck auf einem Kopf stärker und auf einem anderen schwächer. Stelle ihn mit **Strength** ein und prüfe ihn an deinem eigenen Kopf in Second Life. Das Ausdrucks-HUD eines Kopfes kann dort über die Animation spielen.
+
+**Beispiel.** Öffne den Reiter **Face**. Wähle **Smile**. Stelle **Strength** auf 60. Wähle **Look left**. Drücke dann **Blink every few seconds**.
+
+Der Reiter **Other** listet die zusätzlichen Bento-Gelenke: Schwanz, Hinterbeine und Flügel. Mit **View > Joint groups** zeigst oder verbirgst du das Gesicht und diese Gruppen. **Hide in lists** lässt verborgene Gelenke aus den Listen weg.
 
 ### Gelenkgrenzen
 

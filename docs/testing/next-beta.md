@@ -109,3 +109,9 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 ## WP-21 (joints on and off in Aurora, optional, needs our own Aurora build)
 
 - [ ] **One arm while a dance plays:** Turn on the live link to Aurora and play a dance or an AO pose on your avatar in Aurora. In PinglyMotion pick the right collar and press **Only this limb** at the bottom of the Selected joint panel, then turn the arm. Does only the right arm follow PinglyMotion while the rest of the body keeps dancing? (If the rest of the body freezes instead, Aurora keeps the last pose for joints that are not sent; say so, and the fix goes into our Aurora fork.)
+
+## WP-27 (Bento face, optional)
+
+- [ ] **Expressions on the figure:** Open an animation, go to a frame after frame 1 and open the Joints panel's **Face** tab. Pick **Smile**, then **Eyes closed**, then **Angry**, and move **Strength**. Do the faces read as what the tiles say on the figure in the 3D view?
+- [ ] **Blinks and eyes in motion:** Open a library idle, press **Blink every few seconds** and **Look at the camera** on the Face tab, and play it. Do the blinks look natural (not too fast, not too often), and do the eyes stay on you while the head moves?
+- [ ] **On your own head in Second Life:** Export a short animation with a smile and a blink (priority 4 or higher), upload it and play it on your avatar with your Bento head. Is the smile visible, and does the head's own expression HUD get in the way?
