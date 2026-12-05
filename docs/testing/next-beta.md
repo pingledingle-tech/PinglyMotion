@@ -19,6 +19,10 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Dragging Script Lab (WP-01 AZ2):** Float Script Lab, pop out a tab or a part, then drag the Script Lab window by its title bar. Do the other windows follow it, and does a part window you drag alone stay alone?
 
 
+## Hands tab: spread and copy (optional)
+
+- [ ] **Spread the fingers:** Open the Hands tab, pick **Flat**, then move **Spread the fingers** from Together to Wide. Do the fingers fan out in a natural way on the figure (and in Second Life after export, with a Bento or mesh hand)?
+
 ## WP-23 (BPM help for dances, optional)
 
 - [ ] **Keys on the beat:** Open a dance or `wave.dingle`, choose **Edit > Beat grid...**, play a song you know and press **Tap the beat** with it, then **Use this grid**. Are the beat lines easy to see in both themes without hiding the keys?

@@ -87,6 +87,7 @@
 #include "prop.h"
 #include "jointgroups.h"
 #include "jointinfo.h"
+#include "handaxes.h"
 #include "handpose.h"
 #include "handstab.h"
 #include "facetab.h"
@@ -436,6 +437,9 @@ void PinglyMotionWindow::refreshHandsPanel()
   {
     state.left=HandPose::read(anim,HandPose::Side::Left);
     state.right=HandPose::read(anim,HandPose::Side::Right);
+    // the base joints' sideways axes for Spread the fingers (worked out from the skeleton)
+    state.leftSpread=HandAxes::spreadAxes(anim,HandPose::Side::Left);
+    state.rightSpread=HandAxes::spreadAxes(anim,HandPose::Side::Right);
   }
   state.expert=UserSettings::expertMode();
   state.hints=UserSettings::tipsOn();

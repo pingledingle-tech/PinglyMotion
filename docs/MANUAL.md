@@ -409,6 +409,8 @@ On the **Hands** tab you get:
 
 - nine ready-made finger poses,
 - one **Bend** slider for each finger,
+- **Spread the fingers**, one slider from Together to Wide,
+- **Copy to the left hand** or **Copy to the right hand**, which gives the other hand the same pose, mirrored,
 - **Reset hand**,
 - in Expert mode, a grid of every finger joint in degrees.
 

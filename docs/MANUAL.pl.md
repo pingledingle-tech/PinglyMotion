@@ -411,6 +411,8 @@ Na karcie **Hands** dostajesz:
 
 - dziewięć gotowych póz palców,
 - jeden suwak **Bend** dla każdego palca,
+- **Spread the fingers**, jeden suwak od Together (razem) do Wide (szeroko),
+- **Copy to the left hand** lub **Copy to the right hand**: druga dłoń dostaje tę samą pozę, w lustrzanym odbiciu,
 - **Reset hand**,
 - w trybie Expert siatkę każdego stawu palca w stopniach.
 

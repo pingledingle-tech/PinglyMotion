@@ -411,6 +411,8 @@ På fanen **Hands** får du:
 
 - ni ferdige fingerposituer,
 - én **Bend**-glider for hver finger,
+- **Spread the fingers**, én glider fra Together (samlet) til Wide (spredt),
+- **Copy to the left hand** eller **Copy to the right hand**: den andre hånden får samme positur, speilvendt,
 - **Reset hand**,
 - i Expert-modus, et rutenett med hvert fingerledd i grader.
 

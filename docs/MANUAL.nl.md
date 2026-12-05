@@ -411,6 +411,8 @@ Op het tabblad **Hands** krijg je:
 
 - negen kant-en-klare vingerposes,
 - één **Bend**-schuifregelaar voor elke vinger,
+- **Spread the fingers**, één schuifregelaar van Together (dicht) tot Wide (gespreid),
+- **Copy to the left hand** of **Copy to the right hand**: de andere hand krijgt dezelfde pose, gespiegeld,
 - **Reset hand**,
 - in de Expert-modus een raster van elk vingergewricht in graden.
 

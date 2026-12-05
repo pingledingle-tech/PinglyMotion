@@ -12,7 +12,10 @@
  *    bars (one Tab stop; the arrow keys move, Enter or Space picks);
  *  - Bend each finger: one slider per finger from Open (0 percent) to Closed
  *    (100 percent, the Tight Grip preset);
- *  - Reset hand ("Reset both hands" in Mirror);
+ *  - Spread the fingers: one slider from Together to Wide (degrees),
+ *    the same spread as the set_hand command;
+ *  - Reset hand ("Reset both hands" in Mirror) and Copy to the other hand
+ *    (the shown hand's pose on the other hand, mirrored);
  *  - in Expert mode the joint grid "Each joint, in degrees": a row per finger
  *    joint and the columns X, Y and Z (one Tab stop; arrows move, a number
  *    typed edits, Enter or F2 starts editing, Page Up / Page Down change by 5,
@@ -83,6 +86,22 @@ namespace HandsSpec
   inline constexpr const char* percentClosed = QT_TRANSLATE_NOOP("HandsPanel", "%1 percent closed");
   inline constexpr const char* open = QT_TRANSLATE_NOOP("HandsPanel", "Open");
   inline constexpr const char* closed = QT_TRANSLATE_NOOP("HandsPanel", "Closed");
+
+  inline constexpr const char* spreadHeading = QT_TRANSLATE_NOOP("HandsPanel", "Spread the fingers");
+  inline constexpr const char* spreadName = QT_TRANSLATE_NOOP("HandsPanel", "Fingers: from together to spread wide");
+  inline constexpr const char* spreadLabel = QT_TRANSLATE_NOOP("HandsPanel", "Fingers");
+  inline constexpr const char* spreadDegrees = QT_TRANSLATE_NOOP("HandsPanel", "%1 degrees");
+  inline constexpr const char* together = QT_TRANSLATE_NOOP("HandsPanel", "Together");
+  inline constexpr const char* spreadWide = QT_TRANSLATE_NOOP("HandsPanel", "Wide");
+  inline constexpr const char* spreadNoAxes = QT_TRANSLATE_NOOP("HandsPanel", "This figure's fingers cannot be spread.");
+  inline constexpr const char* spreadSet = QT_TRANSLATE_NOOP("HandsPanel", "Fingers spread: %1 degrees.");
+
+  inline constexpr const char* copyToRight = QT_TRANSLATE_NOOP("HandsPanel", "Copy to the right hand");
+  inline constexpr const char* copyToLeft = QT_TRANSLATE_NOOP("HandsPanel", "Copy to the left hand");
+  inline constexpr const char* copyTip = QT_TRANSLATE_NOOP("HandsPanel", "Gives the other hand the same finger pose, mirrored.");
+  inline constexpr const char* copyWhy = QT_TRANSLATE_NOOP("HandsPanel", "The other hand already has this pose.");
+  inline constexpr const char* copiedToRight = QT_TRANSLATE_NOOP("HandsPanel", "Left hand copied to the right hand.");
+  inline constexpr const char* copiedToLeft = QT_TRANSLATE_NOOP("HandsPanel", "Right hand copied to the left hand.");
 
   inline constexpr const char* resetHand = QT_TRANSLATE_NOOP("HandsPanel", "Reset hand");
   inline constexpr const char* resetBoth = QT_TRANSLATE_NOOP("HandsPanel", "Reset both hands");
@@ -255,6 +274,9 @@ class HandsPanel : public QWidget
       QString pickedJoint;        // the picked joint's name (a finger joint decides the shown hand in Mirror)
       HandPose::Hand left = HandPose::openHand();
       HandPose::Hand right = HandPose::openHand();
+      // the base joints' sideways axes of each hand (HandAxes::spreadAxes); unknown: Spread is greyed
+      HandPose::SpreadAxes leftSpread;
+      HandPose::SpreadAxes rightSpread;
       bool expert = false;
       bool hints = true;
     };
@@ -280,6 +302,9 @@ class HandsPanel : public QWidget
     QSlider* fingerSlider(int finger) const { return m_sliders[finger]; }
     QLabel* fingerValue(int finger) const { return m_values[finger]; }
     QPushButton* resetButton() const { return m_reset; }
+    QSlider* spreadSlider() const { return m_spread; }
+    QLabel* spreadValue() const { return m_spreadValue; }
+    QPushButton* copyButton() const { return m_copy; }
     QLabel* handName() const { return m_handName; }
     QLabel* handCaption() const { return m_handCaption; }
     QLabel* stateChip() const { return m_chip; }
@@ -307,6 +332,8 @@ class HandsPanel : public QWidget
     void bendFinger(int finger, int percent);
     void setCell(int row, int axis, double value);
     void resetHand();
+    void spreadFingers(int degrees);
+    void copyHand();
     QString blockedReason() const;
     static void setReason(QWidget* widget, bool enabled, const QString& tip, const QString& why);
     void styleChip();
@@ -337,7 +364,14 @@ class HandsPanel : public QWidget
     QLabel* m_values[HandPose::fingerCount] = {};
     QLabel* m_scaleOpen = nullptr;
     QLabel* m_scaleClosed = nullptr;
+    QLabel* m_spreadHeading = nullptr;
+    QLabel* m_spreadName = nullptr;
+    QSlider* m_spread = nullptr;
+    QLabel* m_spreadValue = nullptr;
+    QLabel* m_scaleTogether = nullptr;
+    QLabel* m_scaleWide = nullptr;
     QPushButton* m_reset = nullptr;
+    QPushButton* m_copy = nullptr;
     QWidget* m_gridSection = nullptr;
     QLabel* m_gridHeading = nullptr;
     HandJointGrid* m_grid = nullptr;

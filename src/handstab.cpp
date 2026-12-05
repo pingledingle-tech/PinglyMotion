@@ -957,6 +957,61 @@ HandsPanel::HandsPanel(const QVector<HandPose::Preset>& presets, QWidget* parent
   bendColumn->addLayout(fingers);
   column->addWidget(bendSection);
 
+  // Spread the fingers: one slider in degrees, from Together to Wide
+  QWidget* spreadSection = new QWidget(this);
+  QVBoxLayout* spreadColumn = new QVBoxLayout(spreadSection);
+  spreadColumn->setContentsMargins(0, 0, 0, 0);
+  spreadColumn->setSpacing(Theme::Size::spacingS);
+  m_spreadHeading = sectionHeading(tr2(HandsSpec::spreadHeading), spreadSection, QStringLiteral("spreadHeading"));
+  {
+    QHBoxLayout* head = new QHBoxLayout;
+    head->setSpacing(Theme::Size::spacingS);
+    m_headingBars << headingBar(spreadSection);
+    head->addWidget(m_headingBars.last());
+    head->addWidget(m_spreadHeading, 1);
+    spreadColumn->addLayout(head);
+  }
+  QGridLayout* spreadGrid = new QGridLayout;
+  spreadGrid->setHorizontalSpacing(Theme::Size::spacingS);
+  spreadGrid->setVerticalSpacing(Theme::Size::spacingXs);
+  m_spreadName = new QLabel(tr2(HandsSpec::spreadLabel), spreadSection);
+  m_spreadName->setObjectName(QStringLiteral("spreadName"));
+  m_spreadName->setFont(weightOnly());
+  m_spread = new QSlider(Qt::Horizontal, spreadSection);
+  m_spread->setObjectName(QStringLiteral("spreadSlider"));
+  m_spread->setRange(HandPose::spreadMin, HandPose::spreadMax);
+  m_spread->setSingleStep(1);
+  m_spread->setPageStep(5);
+  m_spread->setFocusPolicy(Qt::StrongFocus);
+  TextRoom::minimumHeight(m_spread, Theme::Size::controlCompact);
+  m_spread->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+  m_spread->setAccessibleName(tr2(HandsSpec::spreadName));
+  m_spread->setProperty("reasonName", tr2(HandsSpec::spreadName));
+  m_spreadName->setBuddy(m_spread);
+  m_spreadValue = new QLabel(spreadSection);
+  m_spreadValue->setObjectName(QStringLiteral("spreadValue"));
+  m_spreadValue->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+  m_spreadValue->setMinimumWidth(m_spreadValue->fontMetrics().horizontalAdvance(QStringLiteral("-15\u00b0")) + 2);
+  spreadGrid->addWidget(m_spreadName, 0, 0);
+  spreadGrid->addWidget(m_spread, 0, 1);
+  spreadGrid->addWidget(m_spreadValue, 0, 2);
+  connect(m_spread, &QSlider::valueChanged, this, [this](int value) {
+    if (!m_refreshing) spreadFingers(value);
+  });
+  QHBoxLayout* spreadScale = new QHBoxLayout;
+  spreadScale->setContentsMargins(0, 0, 0, 0);
+  m_scaleTogether = new QLabel(tr2(HandsSpec::together), spreadSection);
+  m_scaleTogether->setObjectName(QStringLiteral("scaleTogether"));
+  m_scaleWide = new QLabel(tr2(HandsSpec::spreadWide), spreadSection);
+  m_scaleWide->setObjectName(QStringLiteral("scaleWide"));
+  spreadScale->addWidget(m_scaleTogether);
+  spreadScale->addStretch(1);
+  spreadScale->addWidget(m_scaleWide);
+  spreadGrid->addLayout(spreadScale, 1, 1);
+  spreadGrid->setColumnStretch(1, 1);
+  spreadColumn->addLayout(spreadGrid);
+  column->addWidget(spreadSection);
+
   // Reset hand
   QHBoxLayout* resetRow = new QHBoxLayout;
   resetRow->setContentsMargins(0, 0, 0, 0);
@@ -967,7 +1022,19 @@ HandsPanel::HandsPanel(const QVector<HandPose::Preset>& presets, QWidget* parent
   resetRow->addWidget(m_reset);
   resetRow->addStretch(1);
   column->addLayout(resetRow);
+  // Copy to the other hand, on its own row under Reset hand (side by side they
+  // would make the panel wider than the narrow Joints panel)
+  QHBoxLayout* copyRow = new QHBoxLayout;
+  copyRow->setContentsMargins(0, 0, 0, 0);
+  m_copy = new QPushButton(this);
+  m_copy->setObjectName(QStringLiteral("copyHandButton"));
+  m_copy->setAutoDefault(false);
+  TextRoom::minimumHeight(m_copy, Theme::Size::controlCompact);
+  copyRow->addWidget(m_copy);
+  copyRow->addStretch(1);
+  column->addLayout(copyRow);
   connect(m_reset, &QPushButton::clicked, this, &HandsPanel::resetHand);
+  connect(m_copy, &QPushButton::clicked, this, &HandsPanel::copyHand);
 
   // the joint grid (Expert mode), under the sliders so switching modes moves nothing (charter P12)
   m_gridSection = new QWidget(this);
@@ -1003,11 +1070,13 @@ HandsPanel::HandsPanel(const QVector<HandPose::Preset>& presets, QWidget* parent
   column->addWidget(m_expertLine);
   column->addStretch(1);
 
-  // the Tab order of the mockup: the poses, the five sliders, Reset hand, the grid
+  // the Tab order of the mockup: the poses, the five sliders, Spread, Reset hand, Copy, the grid
   setTabOrder(m_tiles, m_sliders[0]);
   for (int f = 1; f < HandPose::fingerCount; ++f) setTabOrder(m_sliders[f - 1], m_sliders[f]);
-  setTabOrder(m_sliders[HandPose::fingerCount - 1], m_reset);
-  setTabOrder(m_reset, m_grid);
+  setTabOrder(m_sliders[HandPose::fingerCount - 1], m_spread);
+  setTabOrder(m_spread, m_reset);
+  setTabOrder(m_reset, m_copy);
+  setTabOrder(m_copy, m_grid);
 
   applyFonts();
   applyLook();
@@ -1019,7 +1088,7 @@ HandsPanel::HandsPanel(const QVector<HandPose::Preset>& presets, QWidget* parent
 void HandsPanel::applyFonts()
 {
   const QFont small = caption(font());
-  for (QLabel* label : {m_chip, m_presetsCount, m_scaleOpen, m_scaleClosed, m_gridHint, m_expertLine})
+  for (QLabel* label : {m_chip, m_presetsCount, m_scaleOpen, m_scaleClosed, m_scaleTogether, m_scaleWide, m_gridHint, m_expertLine})
     label->setFont(small);
 }
 
@@ -1141,6 +1210,28 @@ void HandsPanel::refresh()
   const QString resetWhy = !why.isEmpty() ? why : (anything ? QString() : tr2(HandsSpec::resetWhy));
   setReason(m_reset, resetWhy.isEmpty(), tr2(HandsSpec::resetTip), resetWhy);
 
+  // Spread the fingers
+  const HandPose::SpreadAxes& axes = left ? m_state.leftSpread : m_state.rightSpread;
+  const bool canSpread = HandPose::knows(axes);
+  const int spread = (open && canSpread) ? std::clamp(int(std::lround(HandPose::spread(hand, axes))), HandPose::spreadMin, HandPose::spreadMax) : 0;
+  {
+    QSignalBlocker block(m_spread);
+    m_spread->setValue(spread);
+  }
+  m_spread->setAccessibleDescription(tr2(HandsSpec::spreadDegrees).arg(spread));
+  m_spreadValue->setText((open && canSpread) ? QStringLiteral("%1\u00b0").arg(spread) : QStringLiteral("–"));
+  const QString spreadWhy = !why.isEmpty() ? why : (canSpread ? QString() : tr2(HandsSpec::spreadNoAxes));
+  setReason(m_spread, spreadWhy.isEmpty(), QStringLiteral("%1 (%2)").arg(tr2(HandsSpec::spreadName), tr2(HandsSpec::sliderKeys)), spreadWhy);
+
+  // Copy to the other hand
+  const QString copyText = tr2(left ? HandsSpec::copyToRight : HandsSpec::copyToLeft);
+  m_copy->setText(copyText);
+  m_copy->setAccessibleName(copyText);
+  m_copy->setProperty("reasonName", copyText);
+  const bool differs = open && !HandPose::same(otherHand, HandPose::copiedTo(hand));
+  const QString copyWhy = !why.isEmpty() ? why : (differs ? QString() : tr2(HandsSpec::copyWhy));
+  setReason(m_copy, copyWhy.isEmpty(), tr2(HandsSpec::copyTip), copyWhy);
+
   // the grid (Expert mode)
   m_gridSection->setVisible(m_state.expert);
   m_gridHint->setVisible(m_state.expert && m_state.hints);
@@ -1204,6 +1295,34 @@ void HandsPanel::resetHand()
   emit changeRequested(HandPose::resetWrites(left, right), tr2(text));
 }
 
+void HandsPanel::spreadFingers(int degrees)
+{
+  if (!blockedReason().isEmpty()) return;
+  const HandPose::Side side = shownSide();
+  const bool left = side == HandPose::Side::Left;
+  const HandPose::SpreadAxes& axes = left ? m_state.leftSpread : m_state.rightSpread;
+  if (!HandPose::knows(axes)) return;
+  degrees = std::clamp(degrees, HandPose::spreadMin, HandPose::spreadMax);
+  const HandPose::Hand& hand = left ? m_state.left : m_state.right;
+  m_spreadValue->setText(QStringLiteral("%1\u00b0").arg(degrees));
+  emit changeRequested(HandPose::handWrites(side, HandPose::withSpread(hand, axes, degrees), HandPose::spreadRows(), m_state.sideMode.isNull()),
+                       tr2(HandsSpec::spreadSet).arg(degrees));
+}
+
+void HandsPanel::copyHand()
+{
+  if (!blockedReason().isEmpty()) return;
+  const HandPose::Side side = shownSide();
+  const bool left = side == HandPose::Side::Left;
+  const HandPose::Hand& hand = left ? m_state.left : m_state.right;
+  QList<int> rows;
+  for (int row = 0; row < HandPose::jointCount; ++row) rows << row;
+  // the other hand now has the same pose: it is named after the same pick
+  m_lastPick[left ? 1 : 0] = m_lastPick[left ? 0 : 1];
+  emit changeRequested(HandPose::handWrites(HandPose::other(side), HandPose::copiedTo(hand), rows, false),
+                       tr2(left ? HandsSpec::copiedToRight : HandsSpec::copiedToLeft));
+}
+
 void HandsPanel::styleChip()
 {
   using Theme::Token;
@@ -1227,7 +1346,7 @@ void HandsPanel::applyLook()
   m_handIcon->setPixmap(LucideIcons::icon(QStringLiteral("hand"), Theme::color(Token::AreaHands), disabled).pixmap(20, 20));
   for (QLabel* info : {m_hintIcon, m_openIcon})
     info->setPixmap(LucideIcons::icon(QStringLiteral("info"), accentText, disabled).pixmap(icon, icon));
-  for (QLabel* label : {m_handCaption, m_hint, m_openLine, m_presetsCount, m_scaleOpen, m_scaleClosed, m_gridHint, m_expertLine})
+  for (QLabel* label : {m_handCaption, m_hint, m_openLine, m_presetsCount, m_scaleOpen, m_scaleClosed, m_scaleTogether, m_scaleWide, m_gridHint, m_expertLine})
     label->setStyleSheet(QStringLiteral("color: %1;").arg(muted.name()));
   // the section headings' bar in accent_text (the mockup's .sech)
   for (QFrame* bar : m_headingBars)
@@ -1238,6 +1357,7 @@ void HandsPanel::applyLook()
   }
   styleChip();
   m_reset->setIcon(LucideIcons::icon(QStringLiteral("rotate-ccw"), Theme::color(Token::Text), disabled));
+  m_copy->setIcon(LucideIcons::icon(QStringLiteral("flip-horizontal-2"), Theme::color(Token::Text), disabled));
 
   // the finger sliders in the accent colour, the focus ring on the handle (as the Selected joint panel)
   const QColor border = Theme::color(Token::Border);
@@ -1254,6 +1374,7 @@ void HandsPanel::applyLook()
     QStringLiteral("QSlider::sub-page:horizontal:disabled { background: %1; } QSlider::handle:horizontal:disabled { border-color: %1; }")
       .arg(disabled.name());
   for (QSlider* s : m_sliders) s->setStyleSheet(slider);
+  m_spread->setStyleSheet(slider);
   m_tiles->update();
   m_grid->update();
 }

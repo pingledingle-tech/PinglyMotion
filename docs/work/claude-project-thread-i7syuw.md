@@ -1,6 +1,6 @@
 Branch: claude/project-thread-i7syuw
-Status: active
-Pull request: pending
+Status: done
+Pull request: #760
 Files:
 - src/handpose.*
 - src/handaxes.*
