@@ -12,6 +12,7 @@
 Run: python3 tests/test_site_scriptlab_aihelp.py"""
 
 import base64
+from html.parser import HTMLParser
 import hashlib
 import os
 import re
@@ -27,6 +28,38 @@ LAB = os.path.join(ROOT, "docs", "scriptlab")
 def read(*parts):
     with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
         return f.read()
+
+
+class Scripts(HTMLParser):
+    """Every <script> of a page, read by Python's HTML parser (any letter case): inline texts and src values."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.inline, self.sources, self._open, self._text = [], [], False, []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script":
+            src = dict(attrs).get("src")
+            if src is not None:
+                self.sources.append(src)
+            else:
+                self._open, self._text = True, []
+
+    def handle_data(self, data):
+        if self._open:
+            self._text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._open:
+            self.inline.append("".join(self._text))
+            self._open = False
+
+
+def scripts(page):
+    parser = Scripts()
+    parser.feed(page)
+    parser.close()
+    return parser
 
 
 def policy():
@@ -50,13 +83,14 @@ class Policy(unittest.TestCase):
 
     def test_only_own_scripts_and_the_hashed_theme_script_run(self):
         page, rules = policy()
-        inline = re.findall(r"<script>(.*?)</script>", page, re.S)
+        found = scripts(page)
+        inline = found.inline
         self.assertEqual(len(inline), 1, "exactly one inline script (the theme switch)")
         digest = "'sha256-" + base64.b64encode(hashlib.sha256(inline[0].encode("utf-8")).digest()).decode() + "'"
         self.assertEqual(sorted(rules["script-src"]), sorted(["'self'", digest, "'wasm-unsafe-eval'", "'unsafe-eval'"]),
                          "script-src must be 'self', the theme script's hash, 'wasm-unsafe-eval' and 'unsafe-eval' "
                          "(the Qt for WebAssembly start-up code needs it) only")
-        for src in re.findall(r'<script[^>]*\ssrc="([^"]+)"', page):
+        for src in found.sources:
             self.assertNotRegex(src, r"^(https?:)?//", f"script from another site: {src}")
 
     def test_the_page_reaches_only_itself_and_anthropic(self):
