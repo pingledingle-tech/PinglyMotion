@@ -1,9 +1,24 @@
 # Known differences between Second Life and the PinglyMotion sandbox for tools/firestorm/lsl_questions_lifecycle.lsl
 # (WP-09). Same format as known.txt: <question id> <fixed|deliberate|unresolved> <reason in a few words>
-# Not run in Second Life yet. The lines below are the sandbox's own documented choice, so they never count as a failure.
+# First recorded run: reference/lsl/firestorm_lifecycle_2026-12-05.lslref (Firestorm, 5 Dec 2026, the project owner).
 rez_at_start_avatar_param deliberate the sandbox raises on_rez right after the first state_entry (docs/CONTROL.md, "The events on_rez and changed"); Second Life gives state_entry only
 rez_at_start_avatar_start_string deliberate as rez_at_start_avatar_param
 rez_at_start_avatar_key deliberate as rez_at_start_avatar_param
 rez_at_start_avatar_global_touches deliberate as rez_at_start_avatar_param
 rez_at_start_avatar_lsd_touches deliberate as rez_at_start_avatar_param
 rez_at_start_avatar_had_listen deliberate as rez_at_start_avatar_param
+rez_object_key unresolved Second Life keeps the script state of an object rezzed from another object's contents (key, globals, listens); the sandbox starts it with fresh globals (state ran_before, docs/CONTROL.md "Objects in the world")
+rez_object_global_touches unresolved as rez_object_key
+rez_object_had_listen unresolved as rez_object_key
+touch2_new_key unresolved shift-copy: in Second Life one box's script restarts (state_entry, globals 0, Linkset Data kept); the sandbox keeps the copy's state and raises no event. Not recorded in the planned order, see the comment in the recorded file
+touch2_new_global_touches unresolved as touch2_new_key
+touch2_new_lsd_touches unresolved as touch2_new_key
+touch2_new_had_listen unresolved as touch2_new_key
+touch2_same_key unresolved as touch2_new_key
+touch2_same_global_touches unresolved as touch2_new_key
+touch2_same_lsd_touches unresolved as touch2_new_key
+touch2_same_had_listen unresolved as touch2_new_key
+start2_key unresolved as touch2_new_key
+start2_global_touches unresolved as touch2_new_key
+start2_lsd_touches unresolved as touch2_new_key
+start2_had_listen unresolved as touch2_new_key

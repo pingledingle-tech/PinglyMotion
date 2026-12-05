@@ -1,0 +1,39 @@
+# Recorded answers of Second Life to tools/firestorm/lsl_questions_lifecycle.lsl (WP-08, part 5).
+# viewer: Firestorm
+# date: 2026-12-05
+# source: recorded
+# Run by the project owner on 5 Dec 2026 in several tries; the lines below are the steps that ran cleanly.
+# Shift-copy (step 4), measured twice but not in the planned order, so it has no answer lines here: right after the
+# copy one box said start2 by itself (state_entry: the global back to 0, Linkset Data kept, no on_rez). So in
+# Second Life a shift-copy restarts the script of one of the two boxes; the other keeps its state.
+start1_key|unknown
+start1_global_touches|0
+start1_lsd_touches|0
+start1_had_listen|0
+touch1_same_key|same
+touch1_same_global_touches|1
+touch1_same_lsd_touches|1
+touch1_same_had_listen|1
+rez_avatar_param|0
+rez_avatar_start_string|[]
+rez_avatar_key|new
+rez_avatar_global_touches|1
+rez_avatar_lsd_touches|1
+rez_avatar_had_listen|1
+rez_object_param|7
+rez_object_start_string|[SN-1]
+rez_object_key|new
+rez_object_global_touches|1
+rez_object_lsd_touches|1
+rez_object_had_listen|1
+object_rez|1
+rez_new_owner_copy|0
+rez_new_owner_modify|0
+rez_new_owner_transfer|1
+rez_new_owner_param|0
+rez_new_owner_start_string|[]
+rez_new_owner_key|new
+rez_new_owner_global_touches|1
+rez_new_owner_lsd_touches|1
+rez_new_owner_had_listen|1
+changed_owner|same

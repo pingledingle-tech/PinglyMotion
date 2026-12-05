@@ -129,10 +129,22 @@ for line in ("LSLREF|rez_avatar_key|new", "LSLREF|rez_avatar_global_touches|1", 
              "LSLREF|rez_new_owner_transfer|1", "LSLREF|changed_owner|same"):
     want(line in said, "the lifecycle steps must answer %s in the sandbox:\n%s" % (line, "\n".join(said)))
 chat = ["[07:00]  Q box: " + s for s in said if not s.startswith("LSLREF|rez_at_start_")]  # Second Life has no such line
+# the sandbox against itself: only the deliberate lines of the known list apply (the others are Second Life's answers)
+life_known_all = life_known
+life_known = os.path.join(tempfile.mkdtemp(), "known_deliberate.txt")
+with open(life_known, "w", encoding="utf-8") as f:
+    f.writelines(l for l in open(life_known_all, encoding="utf-8") if " deliberate " in l)
 code, out = compare(chat, "--test", life_test, "--known", life_known)
 want(code == 0 and " 0 DIFFERENT, 0 ONLY-SL, 0 ONLY-BOX, 6 KNOWN, 0 STALE" in out[-1], "the lifecycle answers must compare as the same (exit %d):\n%s" % (code, "\n".join(out)))
 code, out = compare([c.replace("rez_object_global_touches|0", "rez_object_global_touches|1") for c in chat], "--test", life_test, "--known", life_known)
 want(code == 1 and "DIFFERENT rez_object_global_touches: Second Life says '1', the sandbox says '0'" in out, "a kept global must show as DIFFERENT:\n" + "\n".join(out))
+
+# the first lifecycle recording in Second Life (Firestorm, 5 Dec 2026): only the listed differences
+recorded = os.path.join(ROOT, "reference", "lsl", "firestorm_lifecycle_2026-12-05.lslref")
+p = subprocess.run([sys.executable, COMPARE, recorded, "--pinglyscript", TOOL, "--test", life_test, "--known", life_known_all], capture_output=True, text=True, timeout=300, env=env)
+want(p.returncode == 0 and "0 DIFFERENT, 0 ONLY-SL, 0 ONLY-BOX" in p.stdout, "firestorm_lifecycle_2026-12-05.lslref must compare clean:\n" + p.stdout)
+for line in ("SAME rez_avatar_global_touches = 1", "SAME rez_new_owner_global_touches = 1", "SAME changed_owner = same", "SAME rez_new_owner_copy = 0"):
+    want(line in p.stdout.splitlines(), "the Firestorm answer must be SAME: %s\n%s" % (line, p.stdout))
 
 # the first recording in Second Life (Firestorm, 4 Dec 2026) compares with no unexplained difference
 recorded = os.path.join(ROOT, "reference", "lsl", "firestorm_2026-12-04.lslref")

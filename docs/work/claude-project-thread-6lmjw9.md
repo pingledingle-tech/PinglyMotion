@@ -6,6 +6,7 @@ Files:
 - tools/firestorm/compare_lsl_chat.py
 - tools/firestorm/README.md
 - reference/lsl/known_lifecycle.txt
+- reference/lsl/firestorm_lifecycle_2026-12-05.lslref
 - tests/test_lslref.py
 - docs/testing/next-beta.md
 - docs/packages/WP-09-object-lifecycle.md
