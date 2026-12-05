@@ -420,7 +420,7 @@ void LslWorldTest::refusesBadInput()
   QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{object("a", ok, {{"key", "not a key!"}})}}}),
            QString("Object 1: \"key\" must be a key: 1 to 36 letters, digits or \"-\"."));
   QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{object("a", ok, {{"colour", 1}})}}}),
-           QString("Object 1: unknown field \"colour\". Fields: name, source, scripts, prims, key, owner, owner_name, position, attached, description, scale, start_parameter, inventory, meshes, linkset_data, running, start_delay, copy, modify, transfer, next_owner."));
+           QString("Object 1: unknown field \"colour\". Fields: name, source, language, scripts, prims, key, owner, owner_name, position, attached, description, scale, start_parameter, inventory, meshes, linkset_data, running, start_delay, copy, modify, transfer, next_owner."));
   QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{object("a", ok)}},
                              {"inputs", QJsonArray{QJsonObject{{"type", "touch"}, {"object", "b"}}}}}),
            QString("Input 1: there is no object named \"b\"."));

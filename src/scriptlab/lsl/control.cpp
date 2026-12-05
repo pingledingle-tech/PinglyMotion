@@ -19,6 +19,7 @@
 #include "sandbox.h"
 #include "session.h"
 #include "scriptlab/rlvstate.h"
+#include "../lua/sluascript.h"
 
 namespace lsl
 {
@@ -43,6 +44,25 @@ namespace
     for (const Diagnostic& d : list)
       out.append(QJsonObject{{"line", d.line}, {"column", d.column}, {"message", d.message}});
     return out;
+  }
+
+  // WP-20: "language" of a script: "lsl" (the default) or "slua" (Second Life's Lua, run by Linden Lab's engine); empty when fine
+  QString readLanguage(const QJsonObject& o, const QString& where, bool& slua)
+  {
+    slua = false;
+    if (!o.contains("language")) return QString();
+    const QString language = o.value("language").toString();
+    if (language == QLatin1String("lsl")) return QString();
+    if (language != QLatin1String("slua")) return where + "\"language\" must be \"lsl\" (the default) or \"slua\" (Second Life's Lua).";
+    if (!Slua::available()) return where + "\"language\": \"slua\" needs the SLua engine, and this build was made without it (PINGLYMOTION_LUA).";
+    slua = true;
+    return QString();
+  }
+
+  // the script compiled as LSL or as SLua (WP-20)
+  Parser::Result parseScript(const QString& source, bool slua)
+  {
+    return slua ? Slua::parse(source) : Parser::parse(source);
   }
 
   // checks the keys and the source; empty when fine
@@ -634,7 +654,7 @@ namespace
       const QString sat = at + QString("script %1: ").arg(j + 1);
       if (!scripts[j].isObject()) return sat + "must be an object with name and source.";
       const QJsonObject se = scripts[j].toObject();
-      static const QStringList fields = {"name", "source", "link", "running"};
+      static const QStringList fields = {"name", "source", "link", "running", "language"};
       for (auto it = se.begin(); it != se.end(); ++it)
         if (!fields.contains(it.key())) return sat + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + fields.join(", ") + ".";
       if (se.contains("running") && !se.value("running").isBool()) return sat + "\"running\" must be true or false.";
@@ -654,7 +674,10 @@ namespace
         return sat + QString("\"link\" must be a whole number from 1 to %1 (the prim the script is in; 1 is the root).").arg(Sandbox::MAX_PRIMS);
       for (const ScriptEntry& other : c->scripts)
         if (other.name == entry.name) return sat + "two scripts are named \"" + clip(entry.name, 63) + "\"; each script of an object needs its own name.";
-      Parser::Result parsed = Parser::parse(source);
+      bool slua = false;
+      const QString languageProblem = readLanguage(se, sat, slua);
+      if (!languageProblem.isEmpty()) return languageProblem;
+      Parser::Result parsed = parseScript(source, slua);
       if (!parsed.ok())
       {
         const Diagnostic& d = parsed.errors.front();
@@ -1404,6 +1427,7 @@ namespace
     QString source;
     bool running = true;   // false: the script sits in the object without running until another script sets it running
     double startDelay = 0.0;   // simulated seconds before the script starts ("start_delay")
+    bool slua = false;         // WP-20: "language": "slua"
   };
 
   // Pingle-Works report after WP-14: "start_delay" of a script, an object or a one-script run: the simulated seconds
@@ -1421,7 +1445,7 @@ namespace
 
   QString readObject(const QJsonObject& o, const QString& where, ObjectSpec& spec, std::vector<ScriptSource>& scripts)
   {
-    static const QStringList known = {"name", "source", "scripts", "prims", "key", "owner", "owner_name", "position", "attached",
+    static const QStringList known = {"name", "source", "language", "scripts", "prims", "key", "owner", "owner_name", "position", "attached",
                                        "description", "scale", "start_parameter", "inventory", "meshes", "linkset_data", "running", "start_delay",
                                        "copy", "modify", "transfer", "next_owner"};
     for (auto it = o.begin(); it != o.end(); ++it)
@@ -1437,6 +1461,8 @@ namespace
       return where + QString("\"prims\" must be a whole number from 1 to %1 (how many prims the object has).").arg(Sandbox::MAX_PRIMS);
     if (o.contains("source") && o.contains("scripts"))
       return where + "give either \"source\" (one script) or \"scripts\" (several scripts), not both.";
+    if (o.contains("language") && o.contains("scripts"))
+      return where + "with \"scripts\", give \"language\" to each script, not to the object.";
     if (o.contains("start_delay") && o.contains("scripts"))
       return where + "with \"scripts\", give \"start_delay\" to each script, not to the object.";
     if (o.contains("running") && o.contains("scripts"))
@@ -1458,12 +1484,14 @@ namespace
         const QString at = where + QString("script %1: ").arg(i + 1);
         if (!list[i].isObject()) return at + "must be an object with name and source.";
         const QJsonObject e = list[i].toObject();
-        static const QStringList fields = {"name", "source", "link", "running", "start_delay"};
+        static const QStringList fields = {"name", "source", "link", "running", "start_delay", "language"};
         for (auto it = e.begin(); it != e.end(); ++it)
           if (!fields.contains(it.key())) return at + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + fields.join(", ") + ".";
         if (e.contains("running") && !e.value("running").isBool()) return at + "\"running\" must be true or false.";
         ScriptSource script;
         script.running = e.value("running").toBool(true);
+        const QString languageProblem = readLanguage(e, at, script.slua);
+        if (!languageProblem.isEmpty()) return languageProblem;
         const QString delayProblem = readStartDelay(e, at, script.startDelay);
         if (!delayProblem.isEmpty()) return delayProblem;
         if (!e.value("name").isString() || !validName(e.value("name").toString()))
@@ -1488,6 +1516,8 @@ namespace
       if (!o.value("source").isString()) return where + "missing \"source\": the object's LSL script as text (or \"scripts\" for several).";
       ScriptSource script;
       script.source = o.value("source").toString();
+      const QString languageProblem = readLanguage(o, where, script.slua);
+      if (!languageProblem.isEmpty()) return languageProblem;
       if (script.source.size() > Lexer::MAX_SOURCE_CHARS) return where + QString("\"source\" is too long (at most %1 characters).").arg(Lexer::MAX_SOURCE_CHARS);
       if (o.contains("running") && !o.value("running").isBool()) return where + "\"running\" must be true or false.";
       script.running = o.value("running").toBool(true);
@@ -1615,7 +1645,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     static const QStringList known = {"command", "source", "objects", "seconds", "inputs", "keep_rlv",
                                        "description", "scale", "start_parameter", "inventory", "avatars", "http", "region", "experience", "estate", "transfers",
                                        "order", "seed", "script_memory", "permissions", "replies", "relay", "startup", "rlv_folders",
-                                       "log_limit", "balance", "start_delay"};
+                                       "log_limit", "balance", "start_delay", "language"};
     if (!known.contains(it.key()))
       return fail("Unknown option \"" + clip(it.key(), 40) + "\". Options: " + known.mid(1).join(", ") + ".");
   }
@@ -1623,7 +1653,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   if (several && request.contains("source"))
     return fail("Give either \"source\" (one script) or \"objects\" (several scripts), not both.");
   if (several)
-    for (const char* field : {"description", "scale", "start_parameter", "inventory", "start_delay"})
+    for (const char* field : {"description", "scale", "start_parameter", "inventory", "start_delay", "language"})
       if (request.contains(field)) return fail(QString("With \"objects\", give \"%1\" inside each object, not at the top.").arg(field));
   if (!several)
   {
@@ -1732,6 +1762,8 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     specs.push_back(spec);
     ScriptSource script;
     script.source = request.value("source").toString();
+    const QString languageProblem = readLanguage(request, QString(), script.slua);
+    if (!languageProblem.isEmpty()) return fail(languageProblem);
     const QString delayProblem = readStartDelay(request, QString(), script.startDelay);
     if (!delayProblem.isEmpty()) return fail(delayProblem);
     sources.push_back({script});
@@ -1862,7 +1894,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     std::vector<ScriptEntry> entries;
     for (const ScriptSource& source : sources[i])
     {
-      Parser::Result parsed = Parser::parse(source.source);
+      Parser::Result parsed = parseScript(source.source, source.slua);
       if (!parsed.ok())
       {
         QJsonObject answer;

@@ -1,0 +1,325 @@
+/*
+ * PinglyMotion Script Lab - SLua scripts: compile and check (WP-20)
+ *
+ * Licensed under the GNU General Public License version 2 or later.
+ */
+
+#include "sluascript.h"
+
+#include <algorithm>
+#include <mutex>
+
+#include "../lsl/builtins.h"
+#include "../lsl/lexer.h"
+#include "../lsl/sluadata.h"
+
+#ifdef PINGLYMOTION_HAVE_SLUA
+// Linden Lab's SLua engine (not our code: its own warnings are not ours to fix)
+#if defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+#endif
+#include "Luau/Ast.h"
+#include "Luau/BytecodeBuilder.h"
+#include "Luau/Compiler.h"
+#include "Luau/LSLBuiltins.h"
+#include "Luau/Parser.h"
+#include "lua.h"
+#include "luacode.h"
+#include "lualib.h"
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+#endif
+
+namespace lsl
+{
+
+namespace
+{
+
+// every LSL function of Linden Lab's definitions (the table of sluadata.h)
+QStringList definitionFunctions()
+{
+  static const QStringList names = [] {
+    QStringList out;
+#define SLUA_FUNCTION(name, flags, mask) out << QStringLiteral(name);
+#define SLUA_EVENT(name, flags)
+#define SLUA_UUID_CONSTANT(name)
+#include "../lsl/slua_data.inc"
+#undef SLUA_FUNCTION
+#undef SLUA_EVENT
+#undef SLUA_UUID_CONSTANT
+    return out;
+  }();
+  return names;
+}
+
+#ifdef PINGLYMOTION_HAVE_SLUA
+
+// the functions the engine itself puts in its ll table (pure list, string and math functions), without "ll"
+QStringList engineLlNames()
+{
+  static const QStringList names = [] {
+    QStringList out;
+    Slua::initEngine();
+    lua_State* L = luaL_newstate();
+    if (!L) return out;
+    static lua_SLRuntimeState state;
+    state.slIdentifier = LUA_SL_IDENTIFIER;
+    lua_setthreaddata(L, &state);
+    luaL_openlibs(L);
+    luaopen_sl(L, 0);
+    luaopen_ll(L, 0);
+    lua_pop(L, 1);
+    lua_getglobal(L, "ll");
+    lua_pushnil(L);
+    while (lua_next(L, -2) != 0)
+    {
+      if (lua_type(L, -2) == LUA_TSTRING) out << QString::fromUtf8(lua_tostring(L, -2));
+      lua_pop(L, 1);
+    }
+    lua_close(L);
+    return out;
+  }();
+  return names;
+}
+
+Slua::Finding finding(const Luau::Location& at, bool error, const QString& code, const QString& message)
+{
+  Slua::Finding f;
+  f.line = int(at.begin.line) + 1;
+  f.column = int(at.begin.column) + 1;
+  f.error = error;
+  f.code = code;
+  f.message = message;
+  return f;
+}
+
+QString text(const char* s) { return QString::fromUtf8(s); }
+
+// the lint: walks the syntax tree once
+class Lint : public Luau::AstVisitor
+{
+public:
+  std::vector<Slua::Finding> found;
+
+  bool visit(Luau::AstExprGlobal* node) override
+  {
+    const QString name = text(node->name.value);
+    if (name == QLatin1String("TRUE") || name == QLatin1String("FALSE"))
+      found.push_back(finding(node->location, false, "slua-removed",
+                              QStringLiteral("%1 does not exist in SLua (it is nil there). Write %2.").arg(name, name == QLatin1String("TRUE") ? "true" : "false")));
+    return true;
+  }
+
+  bool visit(Luau::AstExprCall* node) override
+  {
+    Luau::AstExprIndexName* index = node->func->as<Luau::AstExprIndexName>();
+    if (!index) return true;
+    Luau::AstExprGlobal* table = index->expr->as<Luau::AstExprGlobal>();
+    if (!table) return true;
+    const QString tableName = text(table->name.value);
+    const QString member = text(index->index.value);
+    if (!node->self && (tableName == QLatin1String("ll") || tableName == QLatin1String("llcompat")))
+      checkLlCall(node, index, tableName, member);
+    else if (node->self && tableName == QLatin1String("LLEvents") && (member == QLatin1String("on") || member == QLatin1String("once") || member == QLatin1String("off")))
+      checkEvent(node);
+    return true;
+  }
+
+private:
+  void checkLlCall(Luau::AstExprCall* node, Luau::AstExprIndexName* index, const QString& tableName, const QString& member)
+  {
+    const QString lslName = QStringLiteral("ll") + member;
+    const SluaFunction* f = SluaData::function(lslName);
+    const bool compat = tableName == QLatin1String("llcompat");
+    const bool engine = engineLlNames().contains(member);
+    if (!engine && (!f || !f->has(compat ? SluaFunction::InLlcompat : SluaFunction::InLl)))
+    {
+      if (f && !compat && f->has(SluaFunction::Removed))
+      {
+        QString hint = QStringLiteral("use llcompat.%1 for the LSL way").arg(member);
+        if (member == QLatin1String("SetTimerEvent")) hint = QStringLiteral("use LLTimers:every(seconds, function) or LLTimers:once(...), or llcompat.SetTimerEvent");
+        found.push_back(finding(index->indexLocation, false, "slua-removed", QStringLiteral("ll.%1 is not in SLua's ll table: %2.").arg(member, hint)));
+      }
+      else
+        found.push_back(finding(index->indexLocation, false, "slua-unknown-function", QStringLiteral("There is no function %1.%2 in SLua.").arg(tableName, member)));
+      return;
+    }
+    const BuiltinFunction* b = Builtins::function(lslName);
+    if (!b) return;
+    // a last argument that is a call or ... can give any number of values
+    if (node->args.size > 0)
+    {
+      Luau::AstExpr* last = node->args.data[node->args.size - 1];
+      if (last->is<Luau::AstExprCall>() || last->is<Luau::AstExprVarargs>()) return;
+    }
+    const int want = int(b->args.size());
+    const int got = int(node->args.size);
+    if (got != want)
+      found.push_back(finding(node->location, false, "slua-arguments",
+                              QStringLiteral("%1.%2 takes %3 argument%4 (%5), but gets %6.")
+                                .arg(tableName, member).arg(want).arg(want == 1 ? "" : "s").arg(b->argNames.join(", ")).arg(got)));
+  }
+
+  void checkEvent(Luau::AstExprCall* node)
+  {
+    if (node->args.size < 1) return;
+    Luau::AstExprConstantString* s = node->args.data[0]->as<Luau::AstExprConstantString>();
+    if (!s) return;
+    const QString name = QString::fromUtf8(s->value.data, int(s->value.size));
+    const SluaEvent* e = SluaData::event(name);
+    if (e && e->has(SluaEvent::InLlEvents)) return;
+    if (e && e->has(SluaEvent::Removed))
+      found.push_back(finding(s->location, false, "slua-removed",
+                              QStringLiteral("SLua has no %1 event: the code at the top of the script runs when the script starts.").arg(name)));
+    else if (name == QLatin1String("timer"))
+      found.push_back(finding(s->location, false, "slua-unknown-event", QStringLiteral("SLua has no timer event for LLEvents: use LLTimers:every(seconds, function).")));
+    else
+      found.push_back(finding(s->location, false, "slua-unknown-event", QStringLiteral("SLua's LLEvents has no event named \"%1\".").arg(name)));
+  }
+};
+
+Luau::CompileOptions compileOptions()
+{
+  Luau::CompileOptions o;
+  o.optimizationLevel = 1;
+  o.debugLevel = 1;   // line numbers for the run-time errors
+  o.typeInfoLevel = 1;
+  // SLua's constants (PERMISSION_DEBIT, ...) folded in, as Second Life's compiler does
+  o.libraryMemberConstantCb = &luauSL_lookup_constant_cb;
+  return o;
+}
+
+#endif
+
+} // namespace
+
+namespace Slua
+{
+
+void initEngine()
+{
+#ifdef PINGLYMOTION_HAVE_SLUA
+  // the engine's table of Second Life's functions and constants (its embedded builtins): the compiler folds the constants in
+  // and the run gives them to the script as globals
+  static std::once_flag once;
+  std::call_once(once, [] { luauSL_init_global_builtins(nullptr); });
+#endif
+}
+
+bool available()
+{
+#ifdef PINGLYMOTION_HAVE_SLUA
+  return true;
+#else
+  return false;
+#endif
+}
+
+QString engineCommit()
+{
+#ifdef PINGLYMOTION_SLUA_COMMIT
+  return QStringLiteral(PINGLYMOTION_SLUA_COMMIT);
+#else
+  return QString();
+#endif
+}
+
+bool isSluaFileName(const QString& name)
+{
+  return name.endsWith(QLatin1String(".luau"), Qt::CaseInsensitive) || name.endsWith(QLatin1String(".slua"), Qt::CaseInsensitive);
+}
+
+QStringList lintIds()
+{
+  return {"slua-unknown-function", "slua-removed", "slua-arguments", "slua-unknown-event"};
+}
+
+QStringList llNames()
+{
+#ifdef PINGLYMOTION_HAVE_SLUA
+  QStringList out = engineLlNames();
+  for (const QString& name : definitionFunctions())
+  {
+    const SluaFunction* f = SluaData::function(name);
+    if (f && f->has(SluaFunction::InLl) && Builtins::function(name) && !out.contains(name.mid(2))) out << name.mid(2);
+  }
+  out.sort();
+  return out;
+#else
+  return QStringList();
+#endif
+}
+
+CheckResult check(const QString& source)
+{
+  CheckResult r;
+  if (!available())
+  {
+    r.findings.push_back(Finding{1, 1, true, "compile", QStringLiteral("SLua is not in this build of the script checker (it was built without the SLua engine, PINGLYMOTION_LUA).")});
+    return r;
+  }
+  if (source.size() > Lexer::MAX_SOURCE_CHARS)
+  {
+    r.findings.push_back(Finding{1, 1, true, "compile", QStringLiteral("The script is too long (at most %1 characters).").arg(Lexer::MAX_SOURCE_CHARS)});
+    return r;
+  }
+#ifdef PINGLYMOTION_HAVE_SLUA
+  initEngine();
+  const std::string utf8 = source.toStdString();
+  Luau::Allocator allocator;
+  Luau::AstNameTable names(allocator);
+  Luau::ParseOptions parseOptions;
+  Luau::ParseResult parsed = Luau::Parser::parse(utf8.data(), utf8.size(), names, allocator, parseOptions);
+  for (const Luau::ParseError& e : parsed.errors) r.findings.push_back(finding(e.getLocation(), true, "compile", text(e.getMessage().c_str())));
+  if (!parsed.errors.empty()) return r;
+
+  std::string bytecode;
+  try
+  {
+    Luau::BytecodeBuilder builder;
+    Luau::compileOrThrow(builder, parsed, names, compileOptions());
+    bytecode = builder.getBytecode();
+  }
+  catch (const Luau::CompileError& e)
+  {
+    r.findings.push_back(finding(e.getLocation(), true, "compile", text(e.what())));
+    return r;
+  }
+
+  Lint lint;
+  parsed.root->visit(&lint);
+  r.findings = lint.found;
+  std::stable_sort(r.findings.begin(), r.findings.end(), [](const Finding& a, const Finding& b) {
+    return a.line != b.line ? a.line < b.line : a.column < b.column;
+  });
+  auto program = std::make_shared<SluaProgram>();
+  program->source = source;
+  program->bytecode = bytecode;
+  r.program = program;
+#endif
+  return r;
+}
+
+Parser::Result parse(const QString& source)
+{
+  Parser::Result out;
+  const CheckResult checked = check(source);
+  for (const Finding& f : checked.findings)
+    if (f.error) out.errors.push_back(Diagnostic{f.line, f.column, f.message});
+  if (!checked.ok()) return out;
+  auto script = std::make_unique<Script>();
+  State state;
+  state.name = QStringLiteral("default");
+  script->states.push_back(std::move(state));
+  script->tokens = 0;   // the code is counted in the engine's own memory (the loaded bytecode)
+  script->slua = checked.program;
+  out.script = std::move(script);
+  return out;
+}
+
+} // namespace Slua
+
+} // namespace lsl
