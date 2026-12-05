@@ -18,7 +18,7 @@ The rules in `docs/TEACHING.md` (section 3) stand. They are short: say what to d
 6. **No blame, no alarm.** Write "could not be read", not "bad file" or "invalid". No exclamation marks.
 7. **Units in words.** "seconds", "frames", not "s" or "fps", except in a narrow label where the unit is added in the tip.
 8. **Second Life words stay.** Priority, hand pose, `.anim` and the joint names are Second Life's own words. Explain them once, in a tip.
-9. **Tip: at most 12 words per sentence, 2 lines.** Dialog text may be longer but keeps one idea per sentence. The test `tests/tooltips` (WP-33) checks every control of the main window: it must have a tip, a short name needs a tip that says more, at most 30 words and 16 in one sentence (a shortcut in brackets and a colour key of a status lamp are not counted), and a short form such as BVH, RLV or LSL goes with its explanation in the same tip (the table in `tests/tooltips/tipcheck.h`).
+9. **Tip: at most 12 words per sentence, 2 lines.** Dialog text may be longer but keeps one idea per sentence. The test `tests/tooltips` (WP-33) checks every control of the main window and of every dialog: it must have a tip, a short name needs a tip that says more, at most 30 words and 16 in one sentence (a shortcut in brackets and a colour key of a status lamp are not counted), and a short form such as BVH, RLV or LSL goes with its explanation in the same tip (the table in `tests/tooltips/tipcheck.h`).
 
 ### Glossary: the words to use
 

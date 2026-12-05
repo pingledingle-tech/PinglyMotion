@@ -3,7 +3,8 @@
  *
  * The real main window (the library pinglymotion_app, as tests/mainwindow) is walked: every button,
  * slider, field, choice list and tab of every panel on both sides, the Script Lab and the Library
- * included, also those hidden behind another tab or page. Each one must have a tip (the short help
+ * included, also those hidden behind another tab or page, and every dialog of the program (the same
+ * list as tests/keyboardfocus). OK, Cancel, Close, Done and Apply need no tip. Each one must have a tip (the short help
  * that shows when the mouse rests on it), and the tip must follow the voice guide in
  * docs/TEACHING_TEXTS.md (rule 9): not empty, at most two short lines, and no short form or
  * Second Life word without its explanation in the same tip.

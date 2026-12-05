@@ -76,7 +76,7 @@ Each line: ID, package, status, owner approval, ticked items, reason.
 
 - **WP-32** [Posing Animesh (the live link drives a selected Animesh object)](packages/WP-32-animesh-posing.md) · next · approved: yes · 0 / 4 · Parked idea 9 ([PARKED.md](PARKED.md), [IDEAS.md](../IDEAS.md)). The project owner started it on 5 Dec 2026 10:12 Oslo («Start 1, 2, 3, 4, 5»; item 5 was Animesh posing, video to animation and the shared pose library). Gain: people who make Animesh creatures, pets and NPCs see their animation on the Animesh object in Aurora while they edit, and get a ready script that plays it. Queued behind WP-30.
 
-- **WP-33** [A Plain Tip on Every Button, Tab and Slider](packages/WP-33-beginner-tips.md) · running · approved: yes · 2 / 4 · The project owner, 5 Dec 2026 16:19 Oslo, answered «2 ja» to the job chat's list of waiting items, where item 2 was "Texts for beginners: every button gets a simple explanation". Gain: a beginner can rest the mouse on any control and read in plain words what it does, without short forms or Second Life words left unexplained.
+- **WP-33** [A Plain Tip on Every Button, Tab and Slider](packages/WP-33-beginner-tips.md) · done · approved: yes · 4 / 4 · The project owner, 5 Dec 2026 16:19 Oslo, answered «2 ja» to the job chat's list of waiting items, where item 2 was "Texts for beginners: every button gets a simple explanation". Gain: a beginner can rest the mouse on any control and read in plain words what it does, without short forms or Second Life words left unexplained.
 
 ## Other Lists
 
