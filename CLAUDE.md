@@ -44,6 +44,8 @@ Technical commands and build tricks live in `docs/DEV.md`. Design authority live
 - **Update package & beta checklist in the same PR:**
   - Tick `- [x]` for completed items in `docs/packages/WP-*.md` and refresh `docs/STATUS.md` (`python3 tools/work.py render-status --write`).
   - If the PR changes visible behaviour needing human eyes (3D view, camera, subjective feel), add 1–3 short test steps to `docs/testing/next-beta.md` (and sync the owner's private test page if available). Ordinary buttons, menus, and approved layouts must be covered by automated tests instead.
+- **Shared list files (fewer conflicts):** `docs/STATUS.md`, `docs/packages/WISHES.md`, `docs/packages/PARKED.md` and `docs/testing/next-beta.md` are edited by almost every job. Edit them last, in the commit before you push; change only your own row or line and never re-wrap or reorder other lines; add a new row as one line. `tools/setup_clone.sh` registers a merge driver (`.gitattributes`, `tools/merge_lines.py`) so neighbouring changes in these files no longer conflict when you update from main; only a line that two jobs changed differently still needs a hand. `docs/STATUS.md` is never resolved by hand: render it again.
+- **Merge queue:** When several pull requests wait, they are merged one at a time; after each merge, the next waiting pull request that GitHub shows as conflicting is updated with `python3 tools/merge_lines.py sync` before anything else is pushed to it.
 - **Design & Charter:** Visible PRs follow `docs/DESIGN_CHARTER.md` and `docs/DESIGN_SYSTEM.md`, include automated GUI tests, and list the followed Charter principles (e.g. `P1, P6`) in the PR description.
 - **Web-ready & credits:** New/changed code (especially 3D view and file I/O) follows `docs/DEV.md` ("Web-ready code"). External references or datasets go in `CREDITS.md` in the same PR.
 - **Fuzzing:** After changing a parser or control command, run `fuzz.yml` on your branch (`docs/DEV.md`) and wait for green before merging.
@@ -52,7 +54,7 @@ Technical commands and build tricks live in `docs/DEV.md`. Design authority live
 ## Finishing and merging
 
 1. Set `Status: done` in `docs/work/<branch>.md` in your final commit.
-2. Update your branch from `main` (`gh pr update-branch` + `git pull` — never rebase/force-push), run tests and `python3 tools/work.py check`, then mark the PR ready (`gh pr ready`).
+2. Update your branch from `main` with `python3 tools/merge_lines.py sync` (merges `origin/main`, merges the shared list files line by line and renders `docs/STATUS.md` again; never rebase/force-push), run tests and `python3 tools/work.py check`, then mark the PR ready (`gh pr ready`). Run the sync again right before you push a fix to a PR that waits for its checks, so it never sits behind main with a conflict.
 3. Wait for all required checks green (`linux`, `windows`, `asan-ubsan`, `privacy`, `analyze`, `dependency-review`; skipped counts as passed). `work-board` is advisory.
 4. **Cross-review:** When asked or on larger changes, another agent may review the PR for edge cases, Charter compliance, and test coverage before merging.
 5. **Squash-merge:** Technical jobs and approved GUI/UX changes with passing automated tests may merge once all required checks (and `fuzz.yml` if applicable) are green. Technical PRs (not touching `.github/workflows/` or parsers/control commands before fuzz) may use the `auto-merge` label.

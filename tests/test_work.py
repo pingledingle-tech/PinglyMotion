@@ -278,5 +278,77 @@ class RenderStatusTests(unittest.TestCase):
             self.assertIn("(3 open item(s))", md)
 
 
+class MergeLinesTests(unittest.TestCase):
+    """tools/merge_lines.py: the line-by-line merge of the shared list files."""
+
+    def setUp(self):
+        import merge_lines
+        self.m = merge_lines
+
+    def test_neighbouring_rows_both_kept(self):
+        base = ["h\n", "a\n", "b\n", "c\n"]
+        ours = ["h\n", "A\n", "b\n", "c\n"]
+        theirs = ["h\n", "a\n", "B\n", "c\n"]
+        self.assertEqual(self.m.merge_lines(base, ours, theirs), ["h\n", "A\n", "B\n", "c\n"])
+
+    def test_rows_added_at_same_place_both_kept_ours_first(self):
+        base = ["h\n", "a\n"]
+        self.assertEqual(self.m.merge_lines(base, ["h\n", "x\n", "a\n"], ["h\n", "y\n", "a\n"]),
+                         ["h\n", "x\n", "y\n", "a\n"])
+
+    def test_same_change_once(self):
+        base = ["a\n", "b\n"]
+        same = ["a\n", "B\n"]
+        self.assertEqual(self.m.merge_lines(base, same, same), same)
+        self.assertEqual(self.m.merge_lines(base, ["a\n", "x\n", "b\n"], ["a\n", "x\n", "b\n"]),
+                         ["a\n", "x\n", "b\n"])
+
+    def test_same_line_changed_differently_is_a_conflict(self):
+        self.assertIsNone(self.m.merge_lines(["a\n"], ["A\n"], ["Z\n"]))
+        # an insertion inside a block the other side replaced
+        self.assertIsNone(self.m.merge_lines(["a\n", "b\n"], ["X\n"], ["a\n", "n\n", "b\n"]))
+
+    def test_insertion_next_to_a_change_and_a_deletion(self):
+        base = ["a\n", "b\n", "c\n"]
+        self.assertEqual(self.m.merge_lines(base, ["a\n", "new\n", "b\n", "c\n"], ["a\n", "c\n"]),
+                         ["a\n", "new\n", "c\n"])
+
+    def _files(self, tmp, base, ours, theirs):
+        paths = []
+        for name, text in (("base", base), ("ours", ours), ("theirs", theirs)):
+            path = os.path.join(tmp, name)
+            with open(path, "w", encoding="utf-8", newline="") as handle:
+                handle.write(text)
+            paths.append(path)
+        return paths
+
+    def test_driver_writes_result_or_markers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            b, o, t = self._files(tmp, "h\na\nb\n", "h\nA\nb\n", "h\na\nB\n")
+            self.assertEqual(self.m.driver(b, o, t, "docs/packages/WISHES.md"), 0)
+            with open(o, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), "h\nA\nB\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            b, o, t = self._files(tmp, "a\n", "A\n", "Z\n")
+            self.assertEqual(self.m.driver(b, o, t, "docs/packages/WISHES.md"), 1)
+            with open(o, encoding="utf-8") as handle:
+                self.assertIn("<<<<<<<", handle.read())
+
+    def test_generated_status_keeps_ours_on_conflict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            b, o, t = self._files(tmp, "a\n", "A\n", "Z\n")
+            self.assertEqual(self.m.driver(b, o, t, "docs/STATUS.md"), 0)
+            with open(o, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), "A\n")
+
+    def test_gitattributes_names_the_shared_files(self):
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+        with open(os.path.join(root, ".gitattributes"), encoding="utf-8") as handle:
+            text = handle.read()
+        for path in ("docs/STATUS.md", "docs/packages/WISHES.md", "docs/packages/PARKED.md",
+                     "docs/testing/next-beta.md"):
+            self.assertIn(path + " merge=" + self.m.DRIVER, text)
+
+
 if __name__ == "__main__":
     unittest.main()
