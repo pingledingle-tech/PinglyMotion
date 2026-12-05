@@ -23,6 +23,8 @@
 
 #include <QFrame>
 
+class QPainter;
+
 #include "timelineclip.h"
 #include "timelinerows.h"
 
@@ -63,6 +65,11 @@ class Timeline : public QFrame
     // what Copy and Cut take: the selected stretch, or without one the current
     // frame on every joint that has a row
     TimelineRange copyRange() const;
+    // WP-23: the animation's beat grid changed (src/beatgrid.h): the beat lines are drawn again
+    void beatGridChanged();
+    // the frame a dragged key goes to: the nearest beat while the grid snaps, frame
+    // itself with Alt held, without a grid or with snapping off
+    int snapToBeat(int frame,Qt::KeyboardModifiers modifiers) const;
 
   signals:
     void positionCenter(int pos);
@@ -96,6 +103,8 @@ class Timeline : public QFrame
 
     void drawKeyframe(int track,int frame);
     void drawTrack(int track);
+    // WP-23: the beat lines of one row, under its keys
+    void drawBeats(QPainter* p,int y,bool selected,int area);
     bool isDirty(int frame);      // returns true if frame is inside "dirty" redraw region
     // the rows moved: draw them all again and tell the panel
     void rowsMoved();

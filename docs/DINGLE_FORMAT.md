@@ -138,6 +138,7 @@ Joint scale (not supported by BVH or `.anim`), personal data, absolute paths, an
 - `"bezier"` curve type (added, issue #11 step 1): a custom curve with `points`, see "Easing choice (`curve`)". A version before it reads such a segment as Even and counts the `curve` as ignored, so save warns.
 - `camera`: a top-level object with its own `keys` in the same key shape (issue #14).
 - `props`: the props of the scene, see "Props (`props`)". A version before it counts the key as ignored, so save warns.
+- `extensions` entry `pinglymotion.beatGrid` (WP-23, Edit > Beat grid..., `src/beatgrid.h`): `{"bpm": 128, "firstBeat": 1, "beatsPerBar": 4, "snap": true}`. `bpm` is 20 to 300 (anything else, or no entry, means no beat grid); `firstBeat` is the 0-based frame of the first beat (1 when missing or not a whole number); `beatsPerBar` is 1 to 16 (4 when missing); `snap` says whether a dragged key lands on the nearest beat (true when missing). It sits inside `extensions`, so older versions keep it untouched.
 
 ## Limits
 

@@ -822,6 +822,8 @@ body.xl-off .xlb, body.xl-off .xlintro, body.xl-off .xlpop { display:none !impor
         <hr><button role="menuitem" data-cmd="keepfeet"><svg class="i" data-i="footprints"></svg><span class="grow">Keep the feet still</span></button>
         <button role="menuitem" data-cmd="holdhand" class="figx" data-p="P5 P6"><svg class="i" data-i="hand"></svg><span class="grow">Hold a hand on the other figure...</span></button>
         <button role="menuitem" data-cmd="aurorapose"><svg class="i" data-i="link"></svg><span class="grow">Take the pose from Aurora</span></button>
+        <hr><button role="menuitem" data-cmd="beatgrid" data-p="P3 P6"><svg class="i" data-i="gauge"></svg><span class="grow">Beat grid...</span></button>
+        <button role="menuitem" data-cmd="putonbeat" data-p="P6"><svg class="i" data-i="diamond"></svg><span class="grow">Put keys on the beat</span></button>
         <hr><button role="menuitemcheckbox" data-cmd="lockfirst" aria-checked="false"><span class="chk"></span><span class="grow">Lock the first frame</span></button>
       </div></li>
     <li role="none"><button class="mtitle" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="view">View</button>
@@ -2249,6 +2251,7 @@ function dimRows(i) { // the other figure's changed joints, greyed: a click make
     return `<div class="tname dim" style="--area:var(${area.c})" data-figj="${i}:${id}" data-name="${esc(fullName(id))}, figure ${i + 1}" data-tipline="Click to make figure ${i + 1} active and pick this joint.">${esc(fullName(id))}<span class="an">${area.name}</span></div><div class="trow dim" style="--area:var(${area.c})">` +
       doc.tracks[id].map(k => `<span class="key dim" style="left:${fxN(k.f)}%"></span>`).join("") + "</div>"; }).join(""));
 }
+var beatOn = false; // WP-23: Edit > Beat grid... (the mockup only switches it on and off)
 const tlFrames = () => Math.max(doc ? doc.frames : 0, ...figs.filter((f, i) => i !== figAct).map(f => f.doc.frames)); // the timeline is as long as the longest figure
 
 // Commands of the library and the figures (run() hands them here first)
@@ -2326,6 +2329,8 @@ function updateStates() {
   const figWhy = none || (figs.length > 1 ? "The scene has two figures. Remove one first." : null);
   $$('[data-cmd="addfig"],[data-cmd="libaddfig"]').forEach(e => setDis(e, figWhy));
   $$('[data-cmd="holdhand"]').forEach(e => setDis(e, none || (figs.length < 2 ? "Add a second figure first." : (playing ? "Stop playing first." : null))));
+  $$('[data-cmd="beatgrid"]').forEach(e => setDis(e, none));
+  $$('[data-cmd="putonbeat"]').forEach(e => setDis(e, none || (playing ? "Stop playing first." : (beatOn ? null : "Turn on the beat grid first: Edit > Beat grid..."))));
   $$('[data-cmd="libuse"]').forEach(e => setDis(e, doc && libOpenId === libUi.sel ? "This move is open now." : null));
   $$(".menu [aria-disabled]").forEach(m => m.setAttribute("tabindex", "-1"));
 }
@@ -2619,6 +2624,8 @@ function runMenuItem(cmd, el) {
     case "fog": fogOn = !fogOn; store.set("fog", fogOn); applyPrefs(); feedback(fogOn ? "Fog on: the far end of the floor fades into the background." : "Fog off."); return true;
     case "aurorapose": feedback(auroraOn ? "Asking Aurora for the pose... (Mockup: there is no Aurora here.)" : "Turn on the live link to Aurora first."); return true;
     case "holdhand": feedback("The hand holds on in 29 frames. Undo takes it back. (Mockup: nothing changes.)"); return true;
+    case "beatgrid": beatOn = !beatOn; renderAll(); feedback(beatOn ? "Beat grid on: 120 BPM, one beat is 15 frames. (Mockup: the window that sets the tempo, the beats in a bar and the first beat is not drawn here.)" : "Beat grid off."); return true;
+    case "putonbeat": feedback("6 keys moved onto the beat. Undo takes it back. (Mockup: nothing changes.)"); return true;
     case "keepfeet": feedback("The feet stand still now in 4 places. Undo takes it back. (Mockup: nothing changes.)"); return true;
     case "lockfirst": lockFirst = !lockFirst; store.set("lockFirst", lockFirst); applyPrefs(); feedback(lockFirst ? "The first frame is locked." : "The first frame is not locked."); return true;
     case "labsteps": if (!lab.open) run("labtoggle"); feedback("Script Lab shows the steps of the example project again."); return true;

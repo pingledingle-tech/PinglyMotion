@@ -1549,7 +1549,10 @@ again. Every answer here is `simulated`; nothing was compared with Second Life y
   (`c0ffee00-0000-4000-9000-...`, numbered in the run), the rezzer's owner, the item's name (`llGetObjectName`), its description and Linkset Data, at the
   rez position. Its scripts count as scripts that ran before the item was taken: they enter the default state **without** `state_entry` and get
   `on_rez(start_param)`. The sandbox does not know what they did before, so their globals have their starting values and they have no listens and no
-  timer; a script that needs set-up does it in `on_rez` (or calls `llResetScript` there, as many Second Life scripts do). With `"state_entry": true` the
+  timer; a script that needs set-up does it in `on_rez` (or calls `llResetScript` there, as many Second Life scripts do). An object item that holds a
+  real object (taken by the owner and dropped into the rezzer with a `drop` input with `"item_type": "object"`, derezzed into it, or given to it)
+  comes back with the state it had, as in Second Life (the project owner's run of 5 Dec 2026: globals, listens and the remembered key were kept):
+  `state` `kept` in the `rezzed` entry. With `"state_entry": true` the
   scripts start as if made at that moment: `state_entry`, then `on_rez`. `llGetStartParameter` gives the start parameter, `llGetStartString` the
   `REZ_PARAM_STRING`, `llGetObjectDetails(key, [OBJECT_REZZER_KEY])` and `llDetectedRezzer` the rezzing object. The rezzing script gets `object_rez(key)`
   once the object exists, so a sensor in `object_rez` finds it. The log has a `rezzed` entry (`object`: the new object's handle, `key`, `item`, `by`: the
@@ -1575,8 +1578,9 @@ again. Every answer here is `simulated`; nothing was compared with Second Life y
 
 #### Objects that are copied and given (WP-09 parts 3 and 4)
 
-Copy and give with a real owner change, so shop, vendor and gift scripts can be tested without a second account. Every answer is `simulated`; nothing was
-compared with Second Life yet. Test files: `tests/tst_lslgive.cpp` and `tests/pinglyscript/give.json`.
+Copy and give with a real owner change, so shop, vendor and gift scripts can be tested without a second account. Every answer is `simulated`; the
+project owner's run of `tools/firestorm/lsl_questions_lifecycle.lsl` in Firestorm (5 Dec 2026) is the comparison so far (copy, rez by an object, give
+to a second avatar). Test files: `tests/tst_lslgive.cpp` and `tests/pinglyscript/give.json`.
 
 - **Permissions.** An object of `objects` and any `inventory` item can give `copy`, `modify` and `transfer` (true or false, default true: what the owner
   may do) and `next_owner`: `{"copy": false, "modify": false, "transfer": true}` (the default, as Second Life gives a new object). When the owner changes
@@ -1585,9 +1589,10 @@ compared with Second Life yet. Test files: `tests/tst_lslgive.cpp` and `tests/pi
   `MASK_GROUP` and `MASK_EVERYONE` nothing).
 - **Copy.** An input `{"type": "copy", "object": "Box"}`: the owner copies the object, as shift-drag in Second Life. Only the owner, only an object in
   the world that is not worn or linked, and only with copy permission. The copy stays at the same place with a new key and a new handle (`Box 2`), the
-  same name, description, Linkset Data, prims, inventory and permissions, and its scripts in the same state (globals, state, listens, timer, sensor,
-  targets, permissions); events still waiting are not copied. No script gets an event: shift-copy raises no `on_rez` (a documented choice, the wiki
-  says nothing). A `copied` entry is logged (`object`: the copy's handle, `key`, `from`, `scripts`).
+  same name, description, Linkset Data, prims, inventory and permissions. Its scripts start again at once, as in Second Life (measured by the project
+  owner in Firestorm on 5 Dec 2026, `reference/lsl/firestorm_lifecycle_2026-12-05.lslref`): a `reset` entry, then `state_entry` with the globals at
+  their starting values and no listens, timer, sensor or permissions; the Linkset Data stays. No script gets `on_rez`. The object the owner drags on
+  keeps its key and its whole state. A `copied` entry is logged (`object`: the copy's handle, `key`, `from`, `scripts`, `state`: `restarted`).
 - **Rezzing a copyable object.** Rezzing an item that holds an object (taken, derezzed or given) leaves the item in the inventory when it has copy
   permission: the item then holds a copy in the state of that moment, so every rez is a new object with that state. A no-copy item leaves the inventory.
 - **Avatar inventories.** The owner and every avatar of `avatars` have an inventory in the sandbox; it holds only objects (what is taken, given or
@@ -1653,6 +1658,10 @@ No forced delay is simulated (Second Life sleeps 3 seconds in `llGiveInventoryLi
   `CHANGED_ALLOWED_DROP` (64); a script from them is refused with `Not permitted to edit this!` (Second Life wiki). The dropped item's creator is
   the avatar who dropped it. A name the object already has is refused (`name_exists`; Second Life would rename the new item). The `input` entry
   has `item`, `item_type`, `id`, `result` (`dropped`, `refused` or `name_exists`), `change` when dropped, and `error` when not.
+  With `"item_type": "object"` and an object of that name in the dropping avatar's inventory (taken, given or derezzed there, WP-09) that object goes
+  in with the state of its scripts, as dragging it from the inventory does in Second Life; rezzed by the object later it keeps that state. A copyable
+  item stays in the avatar's inventory too, a no-copy item moves; into another owner's object it needs transfer permission (`refused`) and gets the
+  next owner's permissions. The `input` entry then has `from_inventory` true and `stored` true (`result` `sandbox_limit` when no copy fits).
 
 #### The events on_rez and changed (Script Lab step 9b-2, issue 314)
 

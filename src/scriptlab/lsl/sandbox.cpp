@@ -2114,6 +2114,70 @@ void Sandbox::dropInventory(const SandboxInput& input, int target, QJsonObject& 
   item.name = input.item;
   item.type = input.itemType;
   item.creator = key;
+  // an object from the dropping avatar's inventory (taken, given or derezzed there) goes in as it is, with the state of its
+  // scripts: rezzed by the object later, it comes back with that state, as in Second Life (owner's run, 5 Dec 2026)
+  if (Inventory* own = input.itemType == 6 ? avatarInventoryFor(key) : nullptr)
+  {
+    const InventoryItem* held = own->find(input.item);
+    if (held && (held->storedObject >= 0 || held->contents))
+    {
+      const bool newOwner = key != owner;
+      if (newOwner && !held->perms.transfer)
+      {
+        entry["result"] = "refused";
+        entry["error"] = "The item is no-transfer: it cannot go into an object of another owner.";
+        m_log.log(t, entry);
+        return;
+      }
+      if (o.inventory.find(input.item))
+      {
+        entry["result"] = "name_exists";
+        entry["error"] = "The object already has an item of that name (Second Life would rename the new one), or its inventory is full.";
+        m_log.log(t, entry);
+        return;
+      }
+      item = *held;
+      if (newOwner)
+      {
+        item.perms.passToNextOwner();
+        item.ownerChanged = true;
+      }
+      const bool keep = held->perms.copy;   // a copyable item stays in the avatar's inventory too, a no-copy item moves
+      if (held->storedObject >= 0 && keep)
+      {
+        QString problem;
+        item.storedObject = cloneObject(held->storedObject, t, true, problem);   // may move m_objects: o is read again below
+        if (item.storedObject < 0)
+        {
+          entry["result"] = "sandbox_limit";
+          entry["error"] = problem;
+          m_log.log(t, entry);
+          return;
+        }
+      }
+      Object& into = m_objects[size_t(target)];
+      if (!into.inventory.add(item, into.spec.key))
+      {
+        entry["result"] = "name_exists";
+        entry["error"] = "The object's inventory is full.";
+        m_log.log(t, entry);
+        return;
+      }
+      if (!keep) own->remove(input.item);
+      entry["from_inventory"] = true;
+      if (item.storedObject >= 0) entry["stored"] = true;
+      entry["result"] = "dropped";
+      entry["change"] = newOwner ? 0x40 : 0x1;
+      m_log.log(t, entry);
+      for (int i = 0; i < into.slotCount; ++i)
+      {
+        Slot& slot = m_slots[size_t(into.firstSlot + i)];
+        slot.interp->syncTo(t);
+        slot.interp->changedEvent(newOwner ? 0x40 : 0x1);
+      }
+      return;
+    }
+  }
   if (!o.inventory.add(item, o.spec.key))
   {
     entry["result"] = "name_exists";
@@ -3359,11 +3423,18 @@ void Sandbox::deliverCopy(const SandboxInput& input)
   }
   m_log.log(m_now, entry);
   const Object& c = m_objects[size_t(copyIndex)];
-  // Second Life: the copy stays where the object was and gets a new key; its scripts keep their state and get no event
-  // (on_rez is not raised by a copy in the world)
+  // Second Life (the owner's run, 5 Dec 2026): the copy stays where the object was and gets a new key, and its scripts start
+  // again at once: state_entry, globals back to their starting values, no listens, timer or permissions, no on_rez. The
+  // Linkset Data, prims and inventory are copied as they are. The object the owner drags on keeps its key and its state.
   if (!m_log.logFull())
     m_log.log(m_now, QJsonObject{{"type", "copied"}, {"object", c.spec.name}, {"key", c.spec.key}, {"from", m_objects[size_t(target)].spec.name},
-                                 {"scripts", c.slotCount}});
+                                 {"scripts", c.slotCount}, {"state", "restarted"}});
+  for (int i = 0; i < c.slotCount; ++i)
+  {
+    Slot& slot = m_slots[size_t(c.firstSlot + i)];
+    slot.interp->syncTo(m_now);
+    slot.interp->resetFromOtherScript();
+  }
 }
 
 Inventory* Sandbox::avatarInventoryFor(const QString& key)

@@ -1,26 +1,10 @@
 {
-  "note": "The steps of lsl_questions_lifecycle.lsl in the sandbox (WP-09). The item in the box's inventory stands for step 6: Q box as it was when it was taken in step 3 (one start, one touch). Step 8: the owner gives the taken Q box to a second avatar, who rezzes it.",
+  "note": "The steps of lsl_questions_lifecycle.lsl in the sandbox (WP-09). Step 5 deletes a box in Second Life; here the copy is taken instead (nothing else uses it). Step 6: the owner drops the Q box taken in step 3 (one start, one touch, a listen) from the inventory into the box, which rezzes it with that state. Step 8: the owner gives the taken Q box to a second avatar, who rezzes it.",
   "seconds": 20,
   "objects": [
     {
       "name": "Q box",
-      "file": "lsl_questions_lifecycle.lsl",
-      "inventory": [
-        {
-          "name": "Q box",
-          "type": "object",
-          "scripts": [
-            {
-              "name": "Questions",
-              "file": "lsl_questions_lifecycle.lsl"
-            }
-          ],
-          "linkset_data": {
-            "q_starts": "1",
-            "q_touches": "1"
-          }
-        }
-      ]
+      "file": "lsl_questions_lifecycle.lsl"
     }
   ],
   "inputs": [
@@ -64,6 +48,13 @@
       "type": "chat",
       "channel": 7,
       "text": "reset"
+    },
+    {
+      "at": 8.5,
+      "type": "drop",
+      "object": "Q box",
+      "item": "Q box",
+      "item_type": "object"
     },
     {
       "at": 9,
