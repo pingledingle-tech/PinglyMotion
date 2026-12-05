@@ -1088,6 +1088,11 @@ void PinglyMotionWindow::on_helpWhatsNewAction_triggered()
 // Help > Open log: the local error log (issue 239) in the system's text viewer
 void PinglyMotionWindow::on_helpOpenLogAction_triggered()
 {
+#ifdef Q_OS_WASM
+  // a web page cannot start the computer's text viewer (docs/DEV.md, "Web-ready code", rule 3)
+  statusBar()->showMessage(tr("Opening the log needs the desktop program."), 5000);
+  return;
+#endif
   const QString path = AppLog::filePath();
   if (path.isEmpty() || !QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
     statusBar()->showMessage(tr("The log could not be opened."), 5000);

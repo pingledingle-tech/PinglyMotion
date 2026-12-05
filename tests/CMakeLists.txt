@@ -113,6 +113,8 @@ ADD_SUBDIRECTORY (limbpull)
 ADD_SUBDIRECTORY (animexport)
 # layered animations: a small motion on top of a dance (WP-11)
 ADD_SUBDIRECTORY (animlayer)
+# files in and out of the browser (WP-05 part 3)
+ADD_SUBDIRECTORY (webfiles)
 
 # the .anim reader (#22), not used by the program yet
 ADD_SUBDIRECTORY (animimport)
