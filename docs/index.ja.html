@@ -72,6 +72,22 @@
 </div>
 
 <div class="wrap">
+<section class="block" id="moves" aria-labelledby="moves-h">
+  <p class="eyebrow">動きを見る</p>
+  <h2 id="moves-h">こんな動きを、あなたのアバターに</h2>
+  <p class="intro">プログラムに付いているライブラリから4つの動きを、同じファイルからブラウザでその場で描いています。プログラムでは1つを選び、Second Lifeの骨格の上で変更して、アップロード用に保存します。ここでは棒人間ですが、本人たちは気にしていません。</p>
+  <div class="moves" data-clips="preview/clips.json">
+    <figure class="move"><canvas data-clip="m2m-greeting" role="img" aria-label="棒人間が手を振ってあいさつしています。"></canvas><figcaption>あいさつ</figcaption></figure>
+    <figure class="move"><canvas data-clip="m2m-dance-charleston" role="img" aria-label="棒人間がチャールストンを踊っています。"></canvas><figcaption>チャールストン</figcaption></figure>
+    <figure class="move"><canvas data-clip="m2m-jumping-jacks" role="img" aria-label="棒人間がジャンピングジャックをしています。"></canvas><figcaption>ジャンピングジャック</figcaption></figure>
+    <figure class="move"><canvas data-clip="m2m-walk-happy" role="img" aria-label="棒人間が弾むように楽しく歩いています。"></canvas><figcaption>楽しい歩き</figcaption></figure>
+  </div>
+  <p class="moves-bar small"><button type="button" class="btn quiet" id="moves-toggle" hidden data-pause="動きを止める" data-play="動きを再生">動きを止める</button> <span>動きはMesh2Motionより（CC0 1.0、<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">クレジット</a>）。ブラウザ内で描画しており、どこにも何も送信しません。</span></p>
+</section>
+</div>
+<script src="preview/preview.js" defer></script>
+
+<div class="wrap">
 <section class="block" id="sl" aria-labelledby="sl-h">
   <p class="eyebrow">Second Life専用</p>
   <h2 id="sl-h">Second Lifeの言葉を話すので、翻訳はいりません</h2>

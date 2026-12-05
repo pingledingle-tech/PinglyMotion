@@ -153,11 +153,12 @@ class FrontPage(unittest.TestCase):
 
     def test_no_external_requests(self):
         self.assertNotIn("<link", self.page.replace('<link rel="stylesheet" href="site.css">', ""))
-        self.assertEqual(re.findall(r'<script src="([^"]*)"', self.page), ["site.js"])
+        # the moving figures of the front page (tests/test_site_front_preview.py) are the only other script, from this site
+        self.assertEqual(re.findall(r'<script src="([^"]*)"', self.page), ["preview/preview.js", "site.js"])
         self.assertNotIn("@import", self.page)
         self.assertNotIn("url(", self.page)
         for attr in re.findall(r'\b(?:src|action)="([^"]*)"', self.page):
-            self.assertTrue(attr == "site.js" or attr.startswith("manual/img/"), attr)
+            self.assertTrue(attr in ("site.js", "preview/preview.js") or attr.startswith("manual/img/"), attr)
         for url in re.findall(r'href="(https?://[^"]+)"', self.page):
             self.assertTrue(url.startswith(REPO), url)
         for bad in ("fetch(", "XMLHttpRequest", "innerHTML", "eval("):
