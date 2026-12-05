@@ -15,9 +15,8 @@
  "draft_note": "Ta strona to pierwsza wersja, przetłumaczona z angielskiego z pomocą SI. Nikt, dla kogo polski jest językiem ojczystym, jeszcze jej nie sprawdził. Jeśli widzisz błąd, <a href=\"https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml\">daj nam znać</a>.",
  "hero_eyebrow": "Stworzone dla Second Life · Darmowe · Otwarty kod · Windows i Linux",
  "h1": "Twórz animacje do Second Life. Testuj skrypty tam, gdzie nic nie może się spalić.",
- "lead": "Darmowy program do tworzenia animacji do Second Life i bezpiecznego wypróbowywania skryptów na własnym komputerze. Początkujący ustawiają awatara w pozie i zapisują animację. Twórcy skryptów dostają miejsce do testów, które nigdy nie dotyka Second Life.",
+ "lead": "Darmowe narzędzia dla twórców w Second Life, na twoim komputerze albo od razu w przeglądarce. Początkujący ustawiają awatara w pozie i zapisują animację. Twórcy skryptów dostają miejsce do testów, które nigdy nie dotyka Second Life.",
  "btn_download": "Pobierz za darmo",
- "btn_how": "Zobacz, jak to działa",
  "beta_line": "Wczesna wersja testowa. Dostała sporo klapsów, a teraz siedzi w kącie i czeka na rozkazy. Zapisuj często.",
  "shot1_alt": "Okno PinglyMotion: szary awatar pośrodku, lista części ciała po lewej, oś czasu na dole i suwaki wybranej części ciała po prawej.",
  "shot1_cap": "Prawdziwy program, nie rysunek. Szara postać czeka na rozkazy.",
@@ -201,5 +200,7 @@
  "t6_h": "Narzędzie do sprawdzania skryptów",
  "t6_p": "Sprawdza twoje skrypty, gdy wpiszesz polecenie, bez otwierania okna. Pomocnicy SI też mogą z niego korzystać.",
  "t6_link": "Przeczytaj o narzędziu do sprawdzania skryptów",
- "story_we": "Gdy ta strona mówi „my”, chodzi o Pingle razem z pokojówką i kamerdynerem Claude’em."
+ "story_we": "Gdy ta strona mówi „my”, chodzi o Pingle razem z pokojówką i kamerdynerem Claude’em.",
+ "btn_try": "Wypróbuj w przeglądarce",
+ "proof": "531 darmowych ruchów · Testowanie skryptów · Windows i Linux · Darmowe i z otwartym kodem"
 }

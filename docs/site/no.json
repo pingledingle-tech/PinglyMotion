@@ -15,9 +15,8 @@
  "draft_note": "Denne siden er et første utkast, oversatt fra engelsk med hjelp av KI. Ingen med norsk som morsmål har lest den gjennom ennå. Ser du en feil, <a href=\"https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml\">si gjerne fra</a>.",
  "hero_eyebrow": "Laget for Second Life · Gratis · Åpen kildekode · Windows og Linux",
  "h1": "Lag Second Life-animasjoner. Prøv skriptene dine der ingenting kan ta fyr.",
- "lead": "Et gratis program for å lage Second Life-animasjoner og prøve skriptene dine trygt på din egen datamaskin. Nybegynnere stiller en avatar og lagrer en animasjon. De som lager skript, får et sted å teste som aldri rører Second Life.",
+ "lead": "Gratis verktøy for deg som lager ting i Second Life, på datamaskinen eller rett i nettleseren. Nybegynnere stiller en avatar og lagrer en animasjon. De som lager skript, får et sted å teste som aldri rører Second Life.",
  "btn_download": "Last ned gratis",
- "btn_how": "Se hvordan det virker",
  "beta_line": "Tidlig testversjon. Den ble bapset mye, og nå sitter den i hjørnet og venter på ordre. Lagre ofte.",
  "shot1_alt": "PinglyMotion-vinduet: en grå avatar i midten, kroppsdelene i en liste til venstre, tidslinjen under og glidebryterne for den valgte kroppsdelen til høyre.",
  "shot1_cap": "Det ekte programmet, ikke en tegning. Den grå figuren venter på ordre.",
@@ -201,5 +200,7 @@
  "t6_h": "Skriptsjekker",
  "t6_p": "Sjekker skriptene dine når du skriver en kommando, uten å åpne et vindu. KI-hjelpere kan også bruke den.",
  "t6_link": "Les om skriptsjekkeren",
- "story_we": "Når denne siden sier «vi», betyr det Pingle, sammen med maid og butler Claude."
+ "story_we": "Når denne siden sier «vi», betyr det Pingle, sammen med maid og butler Claude.",
+ "btn_try": "Prøv i nettleseren",
+ "proof": "531 gratis bevegelser · Test av skript · Windows og Linux · Gratis og åpen kildekode"
 }
