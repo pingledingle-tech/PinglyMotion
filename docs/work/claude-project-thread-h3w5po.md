@@ -1,6 +1,6 @@
 Branch: claude/project-thread-h3w5po
 Status: active
-Pull request: pending
+Pull request: #738
 Files:
 - src/facepose.*
 - src/controlapiface.cpp
