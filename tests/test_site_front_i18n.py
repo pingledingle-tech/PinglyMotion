@@ -175,9 +175,14 @@ class OwnerRules(unittest.TestCase):
             for bad in ("certified", "zertifiziert", "sertifisert", "certyfikowan", "gecertificeerd", "認証済み", "認定"):
                 self.assertNotIn(bad, w.lower(), (code, bad))
 
-    def test_signed_updates_only_as_a_test(self):
+    def test_roadmap_is_current(self):
+        # the roadmap no longer talks about testing with beta.3 (beta.4 is out), and the share page is linked
         for code in CODES:
-            self.assertIn("beta.3", words(page(code)), code)
+            p = page(code)
+            self.assertNotIn("beta.3", words(p), code)
+            self.assertIn("531", texts(code)["r_now"], code)
+            self.assertIn("Pingly LSL/RLV Script Checker", texts(code)["r_now"], code)
+            self.assertEqual(p.count('<a href="share.html">'), 2, code)
 
     def test_no_personal_data(self):
         for code in CODES:

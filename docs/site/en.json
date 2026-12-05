@@ -98,13 +98,13 @@
  "road_h": "Where is this going?",
  "road_intro": "Plans, not promises.",
  "r_now_b": "Now",
- "r_now": "Posing, timeline, .anim and BVH export, a small motion layered on a dance, feet that stay on the floor, Blender meshes as props, Script Lab, the motion library.",
+ "r_now": "In the program: posing, timeline, .anim and BVH export, a small motion layered on a dance, feet that stay on the floor, two figures in one scene, Blender meshes as props, Script Lab and the motion library. In your browser: the library of 531 moves, Script Lab, and sharing an animation as a link. In a terminal: the Pingly LSL/RLV Script Checker.",
  "r_next_b": "Next",
- "r_next": "Another beta, hand and finger tools, updates you can install from inside the program. Signed updates are new: we are testing them with beta.3.",
+ "r_next": "Another beta, hand and finger tools, ready-made face expressions, SLua scripts in the script checker, and the real program running in your browser.",
  "r_later_b": "Later",
  "r_later": "A calmer view for beginners, more languages.",
  "r_idea_b": "Ideas, not promises",
- "r_idea": "A version that runs in your browser (a first trial already draws the window).",
+ "r_idea": "A live 3D figure at the top of this page, once the program runs in the browser.",
  "story_eyebrow": "The story",
  "story_h": "Who is Pingle?",
  "story_p1": "Pingle saw an avatar sitting oddly and started researching animation priorities instead of picking another chair. A friend had the same trouble from the other side: animations that looked right in the program they were made in, and wrong in Second Life. It was meant to be one small fix. It got a timeline.",
@@ -148,5 +148,8 @@
  "try_f3_b": "The program's own words.",
  "try_f3": "Menus, dialogs and texts are copied from the program, so what you learn here works there too.",
  "std_7": "<b>Frameworks:</b> we checked the project against the themes of NIST, ISO/IEC 27001 and 27002, ISO/IEC 42001 (AI management), DORA, OpenSSF Scorecard, OWASP, WCAG 2.2 AA and GDPR. We use CodeQL, fuzz tests and signed build records for every release.",
- "std_not": "This is not a certification and not an audit by an outside party; we are hobbyists doing our best."
+ "std_not": "This is not a certification and not an audit by an outside party; we are hobbyists doing our best.",
+ "mv_share": "Made a move of your own? Send it as a link, and it plays in the browser of whoever opens it.",
+ "mv_share_link": "Share an animation as a link",
+ "more_share": "Share an animation as a link"
 }

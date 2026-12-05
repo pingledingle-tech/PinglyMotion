@@ -99,13 +99,13 @@
  "road_h": "Wohin geht das?",
  "road_intro": "Pläne, keine Versprechen.",
  "r_now_b": "Jetzt",
- "r_now": "Posen, Zeitleiste, Export als .anim und BVH, eine kleine Bewegung als Ebene über einem Tanz, Füße, die auf dem Boden bleiben, Blender-Meshes als Props, Script Lab, die Bewegungsbibliothek.",
+ "r_now": "Im Programm: Posen, Zeitleiste, Export als .anim und BVH, eine kleine Bewegung als Ebene über einem Tanz, Füße, die auf dem Boden bleiben, zwei Figuren in einer Szene, Blender-Meshes als Props, Script Lab und die Bewegungsbibliothek. Im Browser: die Bibliothek mit 531 Bewegungen, Script Lab und das Teilen einer Animation als Link. Im Terminal: der Pingly LSL/RLV Script Checker.",
  "r_next_b": "Als Nächstes",
- "r_next": "Eine weitere Beta, Werkzeuge für Hände und Finger, Updates, die du im Programm installieren kannst. Signierte Updates sind neu: Wir testen sie mit beta.3.",
+ "r_next": "Eine weitere Beta, Werkzeuge für Hände und Finger, fertige Gesichtsausdrücke, SLua-Skripte im Skript-Checker und das echte Programm im Browser.",
  "r_later_b": "Später",
  "r_later": "Eine ruhigere Ansicht für Einsteiger, mehr Sprachen.",
  "r_idea_b": "Ideen, keine Versprechen",
- "r_idea": "Eine Version, die im Browser läuft (ein erster Versuch zeichnet schon das Fenster).",
+ "r_idea": "Eine lebendige 3D-Figur oben auf dieser Seite, sobald das Programm im Browser läuft.",
  "story_eyebrow": "Die Geschichte",
  "story_h": "Wer ist Pingle?",
  "story_p1": "Pingle sah einen Avatar komisch sitzen und recherchierte Animationsprioritäten, statt sich einen anderen Stuhl zu suchen. Jemand aus dem Freundeskreis hatte dasselbe Problem von der anderen Seite: Animationen, die in dem Programm, in dem sie gemacht wurden, richtig aussahen und in Second Life falsch. Es sollte eine kleine Reparatur werden. Jetzt hat es eine Zeitleiste.",
@@ -149,5 +149,8 @@
  "try_f3_b": "Die Worte des Programms.",
  "try_f3": "Menüs, Dialoge und Texte sind aus dem Programm übernommen, also funktioniert, was du hier lernst, dort auch.",
  "std_7": "<b>Rahmenwerke:</b> Wir haben das Projekt an den Themen von NIST, ISO/IEC 27001 und 27002, ISO/IEC 42001 (KI-Management), DORA, OpenSSF Scorecard, OWASP, WCAG 2.2 AA und DSGVO geprüft. Wir nutzen CodeQL, Fuzz-Tests und signierte Build-Nachweise für jede Veröffentlichung.",
- "std_not": "Das ist keine Zertifizierung und keine Prüfung durch Außenstehende; wir sind Hobbyleute und geben unser Bestes."
+ "std_not": "Das ist keine Zertifizierung und keine Prüfung durch Außenstehende; wir sind Hobbyleute und geben unser Bestes.",
+ "mv_share": "Eine eigene Bewegung gemacht? Schick sie als Link, dann spielt sie im Browser von allen, die ihn öffnen.",
+ "mv_share_link": "Eine Animation als Link teilen",
+ "more_share": "Eine Animation als Link teilen"
 }

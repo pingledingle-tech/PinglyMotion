@@ -99,13 +99,13 @@
  "road_h": "Waar gaat dit heen?",
  "road_intro": "Plannen, geen beloftes.",
  "r_now_b": "Nu",
- "r_now": "Poseren, tijdlijn, export naar .anim en BVH, een kleine beweging als laag over een dans, voeten die op de vloer blijven, Blender-meshes als props, Script Lab, de bewegingsbibliotheek.",
+ "r_now": "In het programma: poseren, tijdlijn, export naar .anim en BVH, een kleine beweging als laag over een dans, voeten die op de vloer blijven, twee figuren in één scène, Blender-meshes als props, Script Lab en de bewegingsbibliotheek. In je browser: de bibliotheek met 531 bewegingen, Script Lab en een animatie delen als link. In een terminal: de Pingly LSL/RLV Script Checker.",
  "r_next_b": "Hierna",
- "r_next": "Nog een beta, gereedschap voor handen en vingers, updates die je vanuit het programma installeert. Ondertekende updates zijn nieuw: we testen ze met beta.3.",
+ "r_next": "Nog een beta, gereedschap voor handen en vingers, kant-en-klare gezichtsuitdrukkingen, SLua-scripts in de scriptcontrole en het echte programma in je browser.",
  "r_later_b": "Later",
  "r_later": "Een rustigere weergave voor beginners, meer talen.",
  "r_idea_b": "Ideeën, geen beloftes",
- "r_idea": "Een versie die in je browser draait (een eerste proef tekent het venster al).",
+ "r_idea": "Een levende 3D-figuur bovenaan deze pagina, zodra het programma in de browser draait.",
  "story_eyebrow": "Het verhaal",
  "story_h": "Wie is Pingle?",
  "story_p1": "Pingle zag een avatar vreemd zitten en ging animatieprioriteiten uitzoeken in plaats van een andere stoel te pakken. Iemand uit de vriendenkring had hetzelfde probleem van de andere kant: animaties die er goed uitzagen in het programma waarin ze gemaakt waren, en fout in Second Life. Het zou één kleine reparatie worden. Nu heeft het een tijdlijn.",
@@ -149,5 +149,8 @@
  "try_f3_b": "De eigen woorden van het programma.",
  "try_f3": "Menu's, dialoogvensters en teksten zijn uit het programma overgenomen, dus wat je hier leert, werkt daar ook.",
  "std_7": "<b>Kaders:</b> we hebben het project getoetst aan de thema's van NIST, ISO/IEC 27001 en 27002, ISO/IEC 42001 (AI-management), DORA, OpenSSF Scorecard, OWASP, WCAG 2.2 AA en AVG. We gebruiken CodeQL, fuzztests en ondertekende buildgegevens voor elke release.",
- "std_not": "Dit is geen certificering en geen audit door een externe partij; we zijn hobbyisten die hun best doen."
+ "std_not": "Dit is geen certificering en geen audit door een externe partij; we zijn hobbyisten die hun best doen.",
+ "mv_share": "Zelf een beweging gemaakt? Stuur hem als link, dan speelt hij in de browser van wie hem opent.",
+ "mv_share_link": "Een animatie delen als link",
+ "more_share": "Een animatie delen als link"
 }

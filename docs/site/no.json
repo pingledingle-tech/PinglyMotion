@@ -99,13 +99,13 @@
  "road_h": "Hvor går dette?",
  "road_intro": "Planer, ikke løfter.",
  "r_now_b": "Nå",
- "r_now": "Positurer, tidslinje, eksport til .anim og BVH, en liten bevegelse lagt oppå en dans, føtter som blir på gulvet, Blender-mesh som props, Script Lab, bevegelsesbiblioteket.",
+ "r_now": "I programmet: positurer, tidslinje, eksport til .anim og BVH, en liten bevegelse lagt oppå en dans, føtter som blir på gulvet, to figurer i samme scene, Blender-mesh som props, Script Lab og bevegelsesbiblioteket. I nettleseren: biblioteket med 531 bevegelser, Script Lab, og deling av en animasjon som lenke. I terminalen: Pingly LSL/RLV Script Checker.",
  "r_next_b": "Neste",
- "r_next": "En ny beta, verktøy for hender og fingre, oppdateringer du kan installere fra programmet. Signerte oppdateringer er nye: vi tester dem med beta.3.",
+ "r_next": "En ny beta, verktøy for hender og fingre, ferdige ansiktsuttrykk, SLua-skript i skriptsjekkeren, og det ekte programmet i nettleseren.",
  "r_later_b": "Senere",
  "r_later": "En roligere visning for nybegynnere, flere språk.",
  "r_idea_b": "Ideer, ikke løfter",
- "r_idea": "En versjon som kjører i nettleseren (en første prøve tegner allerede vinduet).",
+ "r_idea": "En levende 3D-figur øverst på denne siden, når programmet kjører i nettleseren.",
  "story_eyebrow": "Historien",
  "story_h": "Hvem er Pingle?",
  "story_p1": "Pingle så en avatar som satt rart, og begynte å undersøke animasjonsprioriteter i stedet for å velge en annen stol. En venn hadde samme problem fra den andre siden: animasjoner som så riktige ut i programmet de ble laget i, og feil i Second Life. Det skulle bare være én liten fiks. Den fikk en tidslinje.",
@@ -149,5 +149,8 @@
  "try_f3_b": "Programmets egne ord.",
  "try_f3": "Menyer, dialoger og tekster er kopiert fra programmet, så det du lærer her, virker der også.",
  "std_7": "<b>Rammeverk:</b> vi har sjekket prosjektet mot temaene i NIST, ISO/IEC 27001 og 27002, ISO/IEC 42001 (styring av KI), DORA, OpenSSF Scorecard, OWASP, WCAG 2.2 AA og GDPR. Vi bruker CodeQL, fuzz-tester og signerte byggeposter for hver utgivelse.",
- "std_not": "Dette er ikke en sertifisering og ikke en revisjon gjort av noen utenfra; vi er hobbyfolk som gjør vårt beste."
+ "std_not": "Dette er ikke en sertifisering og ikke en revisjon gjort av noen utenfra; vi er hobbyfolk som gjør vårt beste.",
+ "mv_share": "Har du laget en egen bevegelse? Send den som en lenke, så spilles den i nettleseren til den som åpner den.",
+ "mv_share_link": "Del en animasjon som lenke",
+ "more_share": "Del en animasjon som lenke"
 }
