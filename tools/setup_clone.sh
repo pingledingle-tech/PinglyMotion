@@ -4,6 +4,8 @@
 # - sets the commit author to the project's GitHub noreply identity
 # - installs a pre-push hook that runs the fast checks (tools/prepush.py: privacy, old name,
 #   CI rules, website tests, ...) on what is about to be pushed, in a few seconds
+# - registers the line-by-line merge driver for the shared list files (.gitattributes,
+#   tools/merge_lines.py), so updating a branch from main does not stop on them
 # Run it from anywhere inside the clone.
 set -euo pipefail
 
@@ -12,6 +14,8 @@ cd "$root"
 
 git config user.name "pingledingle-tech"
 git config user.email "351915610+pingledingle-tech@users.noreply.github.com"
+git config merge.pinglylines.name "line-by-line merge of the shared list files"
+git config merge.pinglylines.driver "python3 tools/merge_lines.py %O %A %B %P"
 
 # git rev-parse finds the hooks folder also in a worktree, where .git is a file
 hook="$(git rev-parse --path-format=absolute --git-path hooks)/pre-push"
@@ -40,3 +44,4 @@ chmod +x "$hook"
 
 echo "Author:  $(git config user.name) <$(git config user.email)>"
 echo "Hook:    $hook"
+echo "Merge:   shared list files merged line by line (update from main: python3 tools/merge_lines.py sync)"
