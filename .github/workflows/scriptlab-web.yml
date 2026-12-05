@@ -93,6 +93,11 @@ jobs:
           cp tools/web/scriptlab/*.mjs "$RUNNER_TEMP/pw/"
           node "$RUNNER_TEMP/pw/bridge_test.mjs" scriptlab-web docs/scriptlab scriptlab-bridge
 
+      - name: Test the figure on the page in headless Chromium (WP-28)
+        run: |
+          node "$RUNNER_TEMP/pw/figure_test.mjs" --stub docs scriptlab-page/figure-stub
+          node "$RUNNER_TEMP/pw/figure_test.mjs" scriptlab-web docs scriptlab-page/figure
+
       - name: Test the page in headless Chromium
         run: |
           node "$RUNNER_TEMP/pw/page_test.mjs" scriptlab-web docs scriptlab-page
