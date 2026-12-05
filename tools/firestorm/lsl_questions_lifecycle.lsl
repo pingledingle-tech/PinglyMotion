@@ -1,5 +1,5 @@
 // PinglyMotion: LSL questions for Second Life, part 4: what an object keeps when it is taken, rezzed again,
-// copied, reset and rezzed by another object (WP-09). The sandbox makes documented choices here (docs/CONTROL.md,
+// copied, reset, rezzed by another object and given to another avatar (WP-09). The sandbox makes documented choices here (docs/CONTROL.md,
 // "Objects in the world" and "Objects that are copied and given"); one real run checks them.
 //
 // What it does: the box says what it still knows after each thing you do with it, in local chat, one line each,
@@ -11,7 +11,7 @@
 // Safety, in plain words:
 //   - It names itself "Q box", writes a few counters into its own linkset data and listens to you on channel 7.
 //   - "/7 rez" rezzes the first object in its Contents once, half a metre above it. Nothing else is rezzed.
-//   - It sends no money, message or email to anyone, gives nothing, teleports and wears nothing.
+//   - It sends no money, message or email to anyone, gives nothing by itself, teleports and wears nothing.
 //   - No answer holds your name, a key or a place.
 //
 // How (the steps are also in docs/testing/next-beta.md, WP-09):
@@ -22,11 +22,15 @@
 //   4. Copy it: Edit, hold Shift and drag an arrow. Touch both boxes, one after the other.
 //   5. Delete one of the two boxes (either). Say "/7 reset" in chat.
 //   6. Drag "Q box" from your inventory into the box's Contents. Say "/7 rez".
-//   7. Copy every line from nearby chat (select, Ctrl+C). Delete the boxes and "Q box" in your inventory.
+//   7. Copy every line from nearby chat (select, Ctrl+C). Delete the boxes.
+//   8. Give "Q box" from your inventory to your second avatar (drag it onto their profile). As the second avatar,
+//      accept it and drag it to the ground. Copy that avatar's nearby chat too: the box now speaks to its new owner.
+//      Delete the box and "Q box" in both inventories.
 // Not tested in Second Life by the project (it cannot run a viewer); the first run is the test.
 
 integer gTouches = 0;   // a global: is it kept when the box is taken, copied, reset or rezzed by an object?
 string gKey = "";       // the key the box had when it last spoke
+string gOwner = "";     // the owner when it last spoke
 integer gListen = 0;
 
 say(string id, string value)
@@ -56,6 +60,7 @@ report(string prefix)
     say(prefix + "_lsd_touches", (string)((integer)llLinksetDataRead("q_touches")));
     say(prefix + "_had_listen", (string)(gListen != 0));
     gKey = (string)llGetKey();
+    gOwner = (string)llGetOwner();
     llListenRemove(gListen);
     gListen = llListen(7, "", llGetOwner(), "");
 }
@@ -84,6 +89,15 @@ default
         // state_entry (docs/CONTROL.md, "The events on_rez and changed"): those lines are named rez_at_start_
         string prefix = "rez_" + rezzer();
         if (keyNow() == "same") prefix = "rez_at_start_" + rezzer();
+        // rezzed by an avatar who got it from the box's first owner (step 8)
+        if (gOwner != "" && llGetOwner() != (key)gOwner)
+        {
+            prefix = "rez_new_owner";
+            integer mask = llGetObjectPermMask(MASK_OWNER);
+            say(prefix + "_copy", (string)((mask & PERM_COPY) != 0));
+            say(prefix + "_modify", (string)((mask & PERM_MODIFY) != 0));
+            say(prefix + "_transfer", (string)((mask & PERM_TRANSFER) != 0));
+        }
         say(prefix + "_param", (string)param);
         say(prefix + "_start_string", "[" + llGetStartString() + "]");
         report(prefix);
@@ -122,6 +136,6 @@ default
 
     changed(integer change)
     {
-        if (change & CHANGED_OWNER) say("changed_owner", "1");
+        if (change & CHANGED_OWNER) say("changed_owner", keyNow());
     }
 }

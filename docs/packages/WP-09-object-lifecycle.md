@@ -32,7 +32,7 @@ Part 2, take and rez again:
 
 Approved by the project owner on 5 Dec 2026 07:37 Oslo («3», item 3 of the job chat's parked list).
 
-- [x] `tools/firestorm/lsl_questions_lifecycle.lsl`: a box that says, after each step by hand (touch, take and rez again, shift-copy, reset, rezzed by another object with a start parameter and `REZ_PARAM_STRING`), whether its key, a global, its Linkset Data and its listen are kept. `lsl_questions_lifecycle.json` does the same steps in the sandbox, and `compare_lsl_chat.py --test` compares the two (`reference/lsl/known_lifecycle.txt` lists the sandbox's own documented difference). Tests in `tests/test_lslref.py`; steps for the owner in `docs/testing/next-beta.md`. Not run in Second Life yet. Giving to another avatar is left out: it needs a second avatar.
+- [x] `tools/firestorm/lsl_questions_lifecycle.lsl`: a box that says, after each step by hand (touch, take and rez again, shift-copy, reset, rezzed by another object with a start parameter and `REZ_PARAM_STRING`, given to the owner's second avatar and rezzed there), whether its key, a global, its Linkset Data and its listen are kept. `lsl_questions_lifecycle.json` does the same steps in the sandbox, and `compare_lsl_chat.py --test` compares the two (`reference/lsl/known_lifecycle.txt` lists the sandbox's own documented difference). Tests in `tests/test_lslref.py`; steps for the owner in `docs/testing/next-beta.md`. Not run in Second Life yet (a first try on 5 Dec 2026 only touched the box; those answers match the sandbox). The give step uses the owner's second avatar (the owner said on 5 Dec 2026 07:55 that there are two).
 
 ## The first plan (1 Dec 2026, kept for reference)
 

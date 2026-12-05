@@ -124,7 +124,9 @@ p = subprocess.run([TOOL, "run", "--test", life_test, "--json"], capture_output=
 said = [e["text"] for e in json.loads(p.stdout)["answer"]["log"] if e.get("type") == "owner_say"]
 for line in ("LSLREF|rez_avatar_key|new", "LSLREF|rez_avatar_global_touches|1", "LSLREF|touch2_new_key|new",
              "LSLREF|touch2_same_key|same", "LSLREF|start2_global_touches|0", "LSLREF|start2_lsd_touches|2",
-             "LSLREF|rez_object_param|7", "LSLREF|rez_object_start_string|[SN-1]", "LSLREF|object_rez|1"):
+             "LSLREF|rez_object_param|7", "LSLREF|rez_object_start_string|[SN-1]", "LSLREF|object_rez|1",
+             "LSLREF|rez_new_owner_key|new", "LSLREF|rez_new_owner_global_touches|1", "LSLREF|rez_new_owner_copy|0",
+             "LSLREF|rez_new_owner_transfer|1", "LSLREF|changed_owner|same"):
     want(line in said, "the lifecycle steps must answer %s in the sandbox:\n%s" % (line, "\n".join(said)))
 chat = ["[07:00]  Q box: " + s for s in said if not s.startswith("LSLREF|rez_at_start_")]  # Second Life has no such line
 code, out = compare(chat, "--test", life_test, "--known", life_known)
