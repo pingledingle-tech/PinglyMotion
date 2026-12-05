@@ -794,9 +794,17 @@
             ]
         },
         {
-            "description": "Opens a reference library clip by the id that find_reference gave, in PinglyMotion, like open_file. Only library files are opened, never a path you give. The file is checked against the index (size and SHA-256) first. Fails if there are unsaved changes, if the id is unknown, if the clip is not on the Second Life skeleton, or if the file is missing or changed; then nothing is changed. The library folder is read-only: change the clip and save it with save_file under a new name. Frame 1 is the reference pose, edit from frame 2. The answer is the state, plus the clip's licence and credit and, for a clip that ships with PinglyMotion, its text card. Keep the credit when you pass the animation on.",
+            "description": "Opens a reference library clip by the id that find_reference gave, in PinglyMotion, like open_file. Only library files are opened, never a path you give. The file is checked against the index (size and SHA-256) first. hands: \"living\" (the default) gives both hands small, natural finger movements made from the clip itself (the library clips have no finger joints in the file), firmer when the arms move fast in a run or a fight, more open in a wave or a dance; \"still\" leaves the fingers at rest. The answer's hands says which (fingers: living, still or from the file). Fails if there are unsaved changes, if the id is unknown, if the clip is not on the Second Life skeleton, or if the file is missing or changed; then nothing is changed. The library folder is read-only: change the clip and save it with save_file under a new name. Frame 1 is the reference pose, edit from frame 2. The answer is the state, plus the clip's licence and credit and, for a clip that ships with PinglyMotion, its text card. Keep the credit when you pass the animation on.",
             "name": "load_reference",
             "parameters": {
+                "hands": {
+                    "description": "living (default): both hands get finger motion made from the clip; still: the fingers stay at rest",
+                    "enum": [
+                        "living",
+                        "still"
+                    ],
+                    "type": "string"
+                },
                 "id": {
                     "description": "A clip id from find_reference",
                     "type": "string"

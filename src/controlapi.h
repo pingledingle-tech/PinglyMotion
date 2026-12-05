@@ -252,6 +252,7 @@ class ControlApi
     {
       QByteArray bytes;
       QString file, id, name, licence, credit, card;
+      QStringList tags;   // the clip's tags (HandMotion::moodOf picks the hands from them)
       QString error;   // empty when it worked
       bool ok() const { return error.isEmpty(); }
     };

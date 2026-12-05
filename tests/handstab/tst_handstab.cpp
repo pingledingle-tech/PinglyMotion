@@ -174,6 +174,7 @@ class HandsTabTest : public QObject
     void spreadSliderOnBothHands();
     void spreadGreyedWithoutAxes();
     void copyToTheOtherHand();
+    void makeTheFingersMove();
 
     void applySaveAndOpenAgain();
     void bothThemesAndTextSizes();
@@ -458,6 +459,8 @@ void HandsTabTest::noAnimationGreysEverythingWithAReason()
   QCOMPARE(panel.spreadValue()->text(), QStringLiteral("–"));
   QVERIFY(!panel.copyButton()->isEnabled());
   QCOMPARE(panel.copyButton()->statusTip(), why);
+  QVERIFY(!panel.livingButton()->isEnabled());
+  QCOMPARE(panel.livingButton()->statusTip(), why);
   QVERIFY(!panel.grid()->isEnabled());
   QCOMPARE(panel.grid()->cellText(0, 0), QStringLiteral("–"));
   // the right hand in Mirror
@@ -835,7 +838,7 @@ void HandsTabTest::tabOrder()
   h.set(s);
   QList<QWidget*> expected{panel.tiles()};
   for (int f = 0; f < HandPose::fingerCount; ++f) expected << panel.fingerSlider(f);
-  expected << panel.spreadSlider() << panel.resetButton() << panel.copyButton() << panel.grid();
+  expected << panel.spreadSlider() << panel.resetButton() << panel.copyButton() << panel.livingButton() << panel.grid();
   panel.tiles()->setFocus();
   QCOMPARE(QApplication::focusWidget(), panel.tiles());
   for (int i = 1; i < expected.count(); ++i)
@@ -1015,6 +1018,39 @@ void HandsTabTest::copyToTheOtherHand()
   h.set(s);
   QCOMPARE(panel.copyButton()->text(), QStringLiteral("Copy to the left hand"));
   QVERIFY(panel.copyButton()->isEnabled());
+}
+
+// Make the fingers move (living hands, src/handmotion.h): both hands, the whole animation, so the
+// locked frame 1 does not grey it, only no animation and playing do; a click asks the window
+void HandsTabTest::makeTheFingersMove()
+{
+  HandsPanel panel(m_presets);
+  QSignalSpy asked(&panel, &HandsPanel::livingHandsRequested);
+  HandsPanel::State s = openState();
+  panel.setState(s);
+  QCOMPARE(panel.livingButton()->text(), QStringLiteral("Make the fingers move"));
+  QCOMPARE(panel.livingButton()->accessibleName(), QStringLiteral("Make the fingers move"));
+  QVERIFY(panel.livingButton()->isEnabled());
+  QCOMPARE(panel.livingButton()->toolTip(), QStringLiteral("Gives both hands small, natural finger movements over the whole animation, following the arms. Replaces the finger keys after frame 1."));
+  QTest::mouseClick(panel.livingButton(), Qt::LeftButton);
+  QCOMPARE(asked.count(), 1);
+  // frame 1 is locked: the other controls are greyed, this one is not
+  s.blocked = QStringLiteral("Frame 1 is locked.");
+  panel.setState(s);
+  QVERIFY(!panel.copyButton()->isEnabled());
+  QVERIFY(panel.livingButton()->isEnabled());
+  QTest::mouseClick(panel.livingButton(), Qt::LeftButton);
+  QCOMPARE(asked.count(), 2);
+  // playing greys it with the playing reason
+  s.blocked = s.wholeBlocked = QStringLiteral("Stop playing first.");
+  panel.setState(s);
+  QVERIFY(!panel.livingButton()->isEnabled());
+  QCOMPARE(panel.livingButton()->statusTip(), QStringLiteral("Stop playing first."));
+  QTest::mouseClick(panel.livingButton(), Qt::LeftButton);
+  QCOMPARE(asked.count(), 2);
+  // the status line words of the window
+  QCOMPARE(HandsSpec::tr2(HandsSpec::livingDone).arg(24).arg(HandsSpec::tr2(HandsSpec::moodFirm)),
+           QStringLiteral("The fingers now move over the whole animation (24 key frames, firm hands)."));
 }
 
 void HandsTabTest::applySaveAndOpenAgain()

@@ -37,6 +37,7 @@
 #include <QResizeEvent>
 #include <QStyle>
 #include <QDir>
+#include <QFileInfo>
 #include <QFileDialog>
 #include "startfolder.h"
 #include "logging.h"
@@ -88,7 +89,10 @@
 #include "jointgroups.h"
 #include "jointinfo.h"
 #include "handaxes.h"
+#include "handmotion.h"
 #include "handpose.h"
+#include "libraryindex.h"
+#include "librarypanel.h"
 #include "handstab.h"
 #include "facetab.h"
 #include "facepose.h"
@@ -245,6 +249,7 @@ void PinglyMotionWindow::buildJointPicker()
   m_handsPanel->hide();
   connect(m_handsPanel,&HandsPanel::changeRequested,this,&PinglyMotionWindow::handsChangeRequested);
   connect(m_handsPanel,&HandsPanel::jointPicked,this,&PinglyMotionWindow::handsJointPicked);
+  connect(m_handsPanel,&HandsPanel::livingHandsRequested,this,&PinglyMotionWindow::livingHandsRequested);
   connect(m_handsPanel,&HandsPanel::statusMessage,this,[this](const QString& text) { statusBar()->showMessage(text,5000); });
 
   // the Face tab (WP-27 parts 2 and 3, docs/mockup): ready-made expressions, Strength,
@@ -433,7 +438,7 @@ void PinglyMotionWindow::refreshHandsPanel()
   HandsPanel::State state;
   state.open=!m_empty && anim;
   if(state.open && playstate!=PLAYSTATE_STOPPED)
-    state.blocked=QCoreApplication::translate("MenuSpec",MenuSpec::setKeyStopPlaying);
+    state.blocked=state.wholeBlocked=QCoreApplication::translate("MenuSpec",MenuSpec::setKeyStopPlaying);
   else if(state.open && protect)
     state.blocked=QCoreApplication::translate("MenuSpec",MenuSpec::setKeyLocked);
   state.sideMode=m_jointSide;
@@ -470,6 +475,42 @@ void PinglyMotionWindow::handsChangeRequested(const QVector<HandPose::Write>& wr
   refreshHandsPanel();
   // the frame as the frame counter shows it (from 1)
   statusBar()->showMessage(message+QLatin1Char(' ')+HandsSpec::keySet(anim->getFrame()+1,changed),5000);
+}
+
+// Make the fingers move in the Hands tab: both hands get living hands over the whole animation
+// (src/handmotion.h). An open library clip lends its tags (a wave gets open hands, a run firm
+// ones); any other file gets the relaxed hand. Undo takes it back in one step.
+void PinglyMotionWindow::livingHandsRequested()
+{
+  Animation* anim=scene->getAnimation();
+  if(m_empty || !anim || playstate!=PLAYSTATE_STOPPED) return;
+  QStringList tags;
+  QString seed=currentFile;
+  if(m_libraryPanel)
+    if(const LibraryClip* clip=m_libraryPanel->index().find(m_libraryPanel->openClipId()))
+    {
+      tags=clip->tags;
+      seed=clip->id;
+    }
+  const HandMotion::Mood mood=HandMotion::moodOf(tags);
+  const HandMotion::Result made=HandMotion::apply(anim,mood,HandMotion::seedOf(QFileInfo(seed).fileName()));
+  if(!made.ok())
+  {
+    statusBar()->showMessage(made.error,5000);
+    return;
+  }
+  if(currentPart)
+  {
+    const QVector3D rotation=anim->getRotation(currentPart);
+    setX(rotation.x());
+    setY(rotation.y());
+    setZ(rotation.z());
+  }
+  updateKeyBtn();
+  ui->animationView->update();
+  refreshHandsPanel();
+  const char* moodText=mood==HandMotion::Mood::Firm ? HandsSpec::moodFirm : (mood==HandMotion::Mood::Open ? HandsSpec::moodOpen : HandsSpec::moodRelaxed);
+  statusBar()->showMessage(HandsSpec::tr2(HandsSpec::livingDone).arg(made.frames).arg(HandsSpec::tr2(moodText)),5000);
 }
 
 // The Face tab follows the window: an animation open, why nothing can change now,

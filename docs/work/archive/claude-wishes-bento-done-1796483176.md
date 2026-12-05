@@ -1,6 +1,6 @@
 Branch: claude/wishes-bento-done-1796483176
 Status: done
-Pull request: -
+Pull request: #757
 Files:
 - docs/packages/WISHES.md
 - docs/work/claude-wishes-bento-done-1796483176.md

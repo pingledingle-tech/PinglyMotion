@@ -185,3 +185,7 @@
 "\"loop_seam\""
 "\"start_pose\""
 "\"x.bvh\""
+"\"load_reference\""
+"\"hands\""
+"\"living\""
+"\"still\""

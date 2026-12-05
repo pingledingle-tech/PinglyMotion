@@ -475,6 +475,7 @@ class PinglyMotionWindow : public QMainWindow
     HandsPanel* m_handsPanel=nullptr;
     void refreshHandsPanel();
     void handsChangeRequested(const QVector<HandPose::Write>& writes,const QString& message);
+    void livingHandsRequested();
     void handsJointPicked(const QString& name);
     // the Face tab (WP-27 parts 2 and 3, src/facetab.*): above the face joints' list
     FacePanel* m_facePanel=nullptr;

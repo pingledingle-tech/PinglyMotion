@@ -128,9 +128,12 @@ class FrontPage(unittest.TestCase):
         """Website part 2b: the updated mockup gets its own short section with an honest explanation."""
         sec = re.search(r'<section class="block split" id="try".*?</section>', self.page, re.S).group(0)
         w = text(sec)
-        for needle in ("Try it in your browser", "click-through drawing (we call it the mockup) shows the whole program", "It is a drawing, not the program",
-                       "nothing is saved", "can be a few days behind", "Explanations"):
+        for needle in ("Try it in your browser", "click-through drawing (we call it the mockup) shows every panel", "It is a drawing, not the program",
+                       "nothing is saved", "can be a few days behind", "small i buttons"):
             self.assertIn(needle, w, needle)
+        # audit 5 Dec 2026: the facts beside the section are about the real program only, never the mockup
+        facts = re.search(r'<ul class="facts".*?</ul>', sec, re.S).group(0)
+        self.assertNotIn("mockup", text(facts).lower())
         self.assertIn('<a class="btn quiet" href="mockup/">Open the click-through drawing</a>', sec)
         # after the three steps and the manual, before Script Lab; the top menu leads to the explanation first
         # front page job 5 (5 Dec 2026): make it move, Made for Second Life, test scripts, then try it in the browser

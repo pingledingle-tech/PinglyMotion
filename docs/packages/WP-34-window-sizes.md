@@ -1,9 +1,11 @@
-ID: WP-29
+ID: WP-34
 Title: Play Always in View, Large Text and Every Window Size
 Status: done
 Owner-approved: yes
 Priority: 29
 Reason: The project owner, 5 Dec 2026 08:39 Oslo, on fixing the text that overflows at 200 percent Windows text size: «Ja, men har du rettet tidslijevinduet også?»; 08:40: «Det henger ikke sammen hvis man lager vinduet større eller mindre. SJekk alt»; 08:41: «og dra i alle vinduer og se om det inne fl¨ølger med» and «alle kanter og str». Gain: the Start button and the other playback controls can always be reached, whatever the window size, the text size or a layout saved by an older version, and every window and dialog can be dragged bigger or smaller at any edge or corner without its content being cut.
+
+Number: this package was first numbered WP-29, the same number as the menu crawler; it became WP-34 on 5 Dec 2026. Code comments and commit messages before that day call it WP-29.
 
 ## Tasks
 

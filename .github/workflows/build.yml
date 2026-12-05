@@ -169,7 +169,7 @@ jobs:
         run: |
           export PATH="$IQTA_TOOLS/mingw1310_64/bin:$PATH"
           ccache --zero-stats
-          # PINGLYMOTION_LUA=ON builds the Lua engine trial and its test (cmake/slua.cmake); the program itself does not use it
+          # PINGLYMOTION_LUA=ON builds Linden Lab's SLua engine (cmake/slua.cmake): Script Lab and pinglyscript check and run SLua scripts with it
           # Ninja instead of MinGW Makefiles; the compilers are named so that CMake never picks a Visual Studio one from the runner's PATH
           # every test runs through tools/ci/test_output.py, which keeps what it printed in build/test-output even when
           # the output does not reach ctest (a crash on Windows); CMake 3.29 or newer (CMAKE_TEST_LAUNCHER)

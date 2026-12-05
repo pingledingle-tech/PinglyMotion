@@ -1,6 +1,6 @@
 Branch: claude/project-thread-khek1y
 Status: done
-Pull request: (opened next)
+Pull request: #762
 Files:
 - docs/site/*.json
 - docs/site/front.html

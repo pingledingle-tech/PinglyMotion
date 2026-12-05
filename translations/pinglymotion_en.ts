@@ -2741,6 +2741,30 @@ Pick the ones you want.</source>
         <source>Right hand copied to the left hand.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Make the fingers move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gives both hands small, natural finger movements over the whole animation, following the arms. Replaces the finger keys after frame 1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The fingers now move over the whole animation (%1 key frames, %2 hands).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>relaxed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>firm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>open</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>HelperMode</name>
