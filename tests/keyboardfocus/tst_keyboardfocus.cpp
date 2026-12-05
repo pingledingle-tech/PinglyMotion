@@ -50,6 +50,7 @@
 #include <QtTest>
 
 #include "aboutdialog.h"
+#include "beatgriddialog.h"
 #include "aiconnectdialog.h"
 #include "animexportdialog.h"
 #include "animfile.h"
@@ -380,6 +381,9 @@ namespace
       {"aiconnect_claude", []() -> QDialog* { AiConnectDialog* d = new AiConnectDialog(false); d->showPage(AiConnectDialog::Claude); return d; }},
       {"aiconnect_chatgpt", []() -> QDialog* { AiConnectDialog* d = new AiConnectDialog(false); d->showPage(AiConnectDialog::ChatGpt); return d; }},
       {"aiconnect_other", []() -> QDialog* { AiConnectDialog* d = new AiConnectDialog(false); d->showPage(AiConnectDialog::Other); return d; }},
+      // WP-23: Edit > Beat grid..., off (the fields greyed) and on at 128 BPM
+      {"beatgrid", []() -> QDialog* { return new BeatGridDialog(BeatGrid::Grid(), 30, 120); }},
+      {"beatgrid_on", []() -> QDialog* { BeatGrid::Grid g; g.bpm = 128.0; return new BeatGridDialog(g, 30, 120); }},
     };
   }
 
