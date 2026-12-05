@@ -26,6 +26,7 @@
 #include "dialogfit.h"
 #include "lucideicons.h"
 #include "theme.h"
+#include "textroom.h"
 
 namespace
 {
@@ -303,7 +304,7 @@ void LabGuideView::build()
 
     m_make = new QPushButton(tr("Make the example folder"), this);
     m_make->setObjectName(QStringLiteral("scriptLabGuideMake"));
-    m_make->setMinimumHeight(Theme::Size::controlLarge);
+    TextRoom::minimumHeight(m_make,Theme::Size::controlLarge);
     m_make->setToolTip(tr("Choose a place. The program makes the folder there. It never replaces a folder."));
     connect(m_make, &QPushButton::clicked, this, [this]() { chooseAndMake(); });
     layout->addWidget(m_make, 0, Qt::AlignLeft);
@@ -315,7 +316,7 @@ void LabGuideView::build()
     layout->addWidget(m_status);
     m_open = new QPushButton(tr("Open it in Script Lab"), this);
     m_open->setObjectName(QStringLiteral("scriptLabGuideOpen"));
-    m_open->setMinimumHeight(Theme::Size::controlDefault);
+    TextRoom::minimumHeight(m_open,Theme::Size::controlDefault);
     m_open->setEnabled(false);
     m_open->setToolTip(tr("Make the folder first."));
     connect(m_open, &QPushButton::clicked, this, [this]() {
@@ -333,7 +334,7 @@ void LabGuideView::build()
   buttons->addStretch(1);
   m_close = new QPushButton(tr("Close"), this);
   m_close->setObjectName(QStringLiteral("scriptLabGuideClose"));
-  m_close->setMinimumHeight(Theme::Size::controlDefault);
+  TextRoom::minimumHeight(m_close,Theme::Size::controlDefault);
   connect(m_close, &QPushButton::clicked, this, &QDialog::close);
   buttons->addWidget(m_close);
   DialogFit::finish(this, buttons, QSize(640, 560));

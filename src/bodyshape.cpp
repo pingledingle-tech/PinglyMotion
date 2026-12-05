@@ -7,8 +7,15 @@
 #include "bodyshape.h"
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
 #include <QJsonObject>
+#include <QSaveFile>
+#include <QSettings>
+
+#include "constants.h"
 
 #include <algorithm>
 #include <cmath>
@@ -77,12 +84,16 @@ namespace BodyShape
     const AvatarProfile::Profile& defaults = AvatarProfile::defaultProfile(&error);
     if (!error.isEmpty()) return error;
     const QString name = source == Source::Aurora ? QStringLiteral("Aurora") : QFileInfo(fileName).fileName();
-    AvatarProfile::Profile profile = defaults;
-    error = AvatarProfile::applyShape(xml, name, profile);
+    auto profile = std::make_shared<AvatarProfile::Profile>(defaults);
+    error = AvatarProfile::applyShape(xml, name, *profile);
     if (!error.isEmpty()) return error;
-    Shape shape = fromProfiles(profile, defaults);
+    Shape shape = fromProfiles(*profile, defaults);
     shape.source = source;
     shape.fileName = source == Source::File ? name : QString();
+    // what avatar_profile shows as its source
+    profile->source = source == Source::Aurora ? QStringLiteral("your avatar in Aurora (View > Body)")
+                                               : name + QStringLiteral(" (View > Body)");
+    shape.profile = profile;
     out = shape;
     return QString();
   }
@@ -104,5 +115,75 @@ namespace BodyShape
     else if (shape.leftOut > 1)
       text += QLatin1Char(' ') + tr("Aurora left out %1 worn items you may not modify.").arg(shape.leftOut);
     return text;
+  }
+
+  QString rememberedPath()
+  {
+    const QSettings settings(QSettings::IniFormat, QSettings::UserScope, Constants::organizationName(), Constants::applicationName());
+    return QFileInfo(settings.fileName()).absolutePath() + QStringLiteral("/body_shape.json");
+  }
+
+  QString remember(const QByteArray& xml, Source source, const QString& fileName, int leftOut)
+  {
+    if (xml.size() > AvatarProfile::MAX_SHAPE_BYTES) return tr("The body shape is too big to be kept for the next start.");
+    QJsonObject kept;
+    kept["version"] = 1;
+    kept["source"] = source == Source::Aurora ? QStringLiteral("aurora") : QStringLiteral("file");
+    if (source == Source::File) kept["file"] = QFileInfo(fileName).fileName();
+    kept["left_out"] = qMax(0, leftOut);
+    kept["xml"] = QString::fromUtf8(xml);
+    const QString path = rememberedPath();
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly)) return tr("The body shape could not be kept for the next start: %1").arg(file.errorString());
+    file.write(QJsonDocument(kept).toJson(QJsonDocument::Compact));
+    if (!file.commit()) return tr("The body shape could not be kept for the next start: %1").arg(file.errorString());
+    return QString();
+  }
+
+  bool recall(Shape& out, QString* error)
+  {
+    auto failed = [error](const QString& why) {
+      if (error) *error = tr("The body shape kept from last time could not be used: %1").arg(why);
+      return false;
+    };
+    if (error) error->clear();
+    QFile file(rememberedPath());
+    if (!file.exists()) return false;
+    // the XML may be up to MAX_SHAPE_BYTES; JSON escaping can make it a little longer
+    const qint64 limit = AvatarProfile::MAX_SHAPE_BYTES * 2 + 4096;
+    if (file.size() > limit) return failed(tr("the file is too big."));
+    if (!file.open(QIODevice::ReadOnly)) return failed(file.errorString());
+    QJsonParseError parse;
+    const QJsonDocument document = QJsonDocument::fromJson(file.read(limit), &parse);
+    if (parse.error != QJsonParseError::NoError || !document.isObject()) return failed(tr("the file is damaged."));
+    const QJsonObject kept = document.object();
+    if (kept.value("version").toInt() != 1) return failed(tr("it was kept by another version of PinglyMotion."));
+    const QString source = kept.value("source").toString();
+    if (source != QLatin1String("aurora") && source != QLatin1String("file")) return failed(tr("the file is damaged."));
+    const QByteArray xml = kept.value("xml").toString().toUtf8();
+    if (xml.isEmpty() || xml.size() > AvatarProfile::MAX_SHAPE_BYTES) return failed(tr("the file is damaged."));
+    const Source from = source == QLatin1String("aurora") ? Source::Aurora : Source::File;
+    QString name = QFileInfo(kept.value("file").toString()).fileName();
+    if (from == Source::File && name.isEmpty()) name = QStringLiteral("body_shape.xml");
+    Shape shape;
+    const QString readError = read(xml, from, name, shape);
+    if (!readError.isEmpty()) return failed(readError);
+    shape.leftOut = qBound(0, kept.value("left_out").toInt(), 1000);
+    out = shape;
+    return true;
+  }
+
+  void forget()
+  {
+    QFile::remove(rememberedPath());
+  }
+
+  QString recalledMessage(const Shape& shape)
+  {
+    const QString height = QString::number(shape.heightCm / 100.0, 'f', 2);
+    if (shape.source == Source::Aurora)
+      return tr("The figure has the body shape of your avatar in Aurora from last time: %1 m tall. View > Body > Default body shape goes back.").arg(height);
+    return tr("The figure has the body shape from %1 from last time: %2 m tall. View > Body > Default body shape goes back.").arg(shape.fileName, height);
   }
 }

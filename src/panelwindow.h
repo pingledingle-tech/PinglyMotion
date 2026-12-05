@@ -48,16 +48,36 @@ namespace PanelWindow
   inline int timelineWantedHeight(const QMainWindow* window,QDockWidget* timeline)
   {
     int want=DefaultTimelineHeight;
-    if (QScrollArea* scroll=qobject_cast<QScrollArea*>(timeline->widget()))
+    // the panel is a box with the scrolling tracks on top and the controls under them (WP-29),
+    // or (older code, tests) the scroll area alone
+    QWidget* box=timeline->widget();
+    QScrollArea* scroll=qobject_cast<QScrollArea*>(box);
+    if (!scroll && box) scroll=box->findChild<QScrollArea*>(QString(),Qt::FindDirectChildrenOnly);
+    if (scroll)
     {
-      QWidget* content=scroll->widget();
-      content->ensurePolished();
-      int contentHeight=std::max(content->sizeHint().height(),content->minimumSizeHint().height());
-      // rows that wrap are taller in a narrow panel than their size hint says
-      const int width=std::max(scroll->viewport()->width(),content->minimumSizeHint().width());
-      if (content->hasHeightForWidth()) contentHeight=std::max(contentHeight,content->heightForWidth(width));
+      const auto heightAt=[](QWidget* content,int width)
+      {
+        content->ensurePolished();
+        int height=std::max(content->sizeHint().height(),content->minimumSizeHint().height());
+        // rows that wrap are taller in a narrow panel than their size hint says
+        width=std::max(width,content->minimumSizeHint().width());
+        if (content->hasHeightForWidth()) height=std::max(height,content->heightForWidth(width));
+        return height;
+      };
+      int contentHeight=heightAt(scroll->widget(),scroll->viewport()->width())+2*scroll->frameWidth();
+      if (box!=scroll && box->layout())
+      {
+        // the other parts of the box (the controls) at the box's width
+        for (int i=0;i<box->layout()->count();++i)
+        {
+          QWidget* part=box->layout()->itemAt(i)->widget();
+          if (part && part!=scroll && !part->isHidden()) contentHeight+=heightAt(part,box->width());
+        }
+        const QMargins m=box->layout()->contentsMargins();
+        contentHeight+=m.top()+m.bottom();
+      }
       const int title=timeline->titleBarWidget() ? timeline->titleBarWidget()->sizeHint().height() : 0;
-      want=std::max(want,contentHeight+title+2*scroll->frameWidth());
+      want=std::max(want,contentHeight+title);
     }
     // what the 3D view and the timeline share: the middle of the window without menu, bars and status
     int share=window->height()-150;

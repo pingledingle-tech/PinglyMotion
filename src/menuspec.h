@@ -70,7 +70,7 @@ namespace MenuSpec
   inline constexpr const char* auroraNoPoseRead = QT_TRANSLATE_NOOP("MenuSpec", "This Aurora build cannot send poses back.");
 
   // WP-26: the body shape of your own avatar on the figure (src/bodyshape.h), at the end of
-  // View > Body (built in pinglymotionwindow.cpp next to src/viewmenuspec.h's Body menu) after a line; only what the view draws changes, until the program closes
+  // View > Body (built in pinglymotionwindow.cpp next to src/viewmenuspec.h's Body menu) after a line; only what the view draws (and the measuring commands measure) changes, kept for the next start
   inline constexpr Item viewBodyShapeFromAurora = {"viewBodyShapeFromAuroraAction", QT_TRANSLATE_NOOP("MenuSpec", "Take the body shape from Aurora"), "", ""};
   inline constexpr Item viewBodyShapeFile = {"viewBodyShapeFileAction", QT_TRANSLATE_NOOP("MenuSpec", "Open a shape file..."), "", ""};
   inline constexpr Item viewBodyShapeDefault = {"viewBodyShapeDefaultAction", QT_TRANSLATE_NOOP("MenuSpec", "Default body shape"), "", ""};

@@ -41,6 +41,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <functional>
+
 class QWidget;
 
 namespace UiRender
@@ -96,6 +98,22 @@ namespace UiRender
   // problem, empty when nothing is: a visible child smaller than its size
   // hint, or sticking out of its parent. Call after render().
   QStringList clipping(QWidget* root);
+
+  // what does not follow the window at the size it has now, one sentence per problem, empty when
+  // everything does (WP-29): the window's layout does not fill the window; a control sticks out of
+  // its parent; a control that holds no other widgets is smaller than its minimum size hint (a
+  // label that wraps: lower than its text needs at its width); or the content of a scroll area is
+  // wider or taller than it on a side that does not scroll. Less strict than clipping(): any size
+  // the user can drag a window to must pass.
+  QStringList followProblems(QWidget* window);
+
+  // drags each of the window's edges and corners (left, right, top, bottom and the four corners)
+  // to the smallest size, to half and double its size and to `largest`, the side across from the
+  // dragged one staying put, and answers what went wrong: the window that does not take the size
+  // (other than stopping at its minimum or maximum size) and followProblems() at each size. The
+  // window is put back at its old place and size at the end. `settle` lays the window out after
+  // each drag (the window's own work on resize included).
+  QStringList edgeDragProblems(QWidget* window, const QSize& largest, const std::function<void()>& settle);
 }
 
 #endif

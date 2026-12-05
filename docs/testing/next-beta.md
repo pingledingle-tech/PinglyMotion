@@ -28,6 +28,10 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 - [ ] **First start window:** On a fresh start the bottom panel shows every control without a scroll bar, and the 3D view still feels big enough to work in.
 
+## WP-29 (Play always in view, optional)
+
+- [ ] **Timeline in a small window:** Make the main window small, then big, also at 200 percent text (Ctrl and +). Start and the other play buttons stay at the bottom of the timeline and only the tracks above them scroll. Does that feel right?
+
 ## WP-02 Part C (fingers in Second Life, optional)
 
 - [ ] **One hand pose in Second Life (C7):** In PinglyMotion make a hand pose (for example Hands tab > Pointing on the right hand, with the arm raised), export it with **Finger priority** 4 or 5, upload it and play it on your avatar with mesh hands. Does the hand hold the pose while the body HUD or AO plays its own hands? Do the fingers stay bent the right way?
@@ -123,3 +127,4 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 ## WP-26 (body shape from Aurora, optional, needs our own Aurora build for the first step)
 - [ ] **Your body on the figure:** Build the fork's test build of branch `build/livemesh-shape-read` (zip under the run's Artifacts), turn on LiveMesh preview in Aurora and the live link in PinglyMotion, then choose **View > Body > Take the body shape from Aurora**. Does the figure look about as tall as your avatar, with arms and legs of the same length, and do the feet still stand on the floor?
 - [ ] **A hand on the hip:** With your body shape on the figure, put a hand on the hip in PinglyMotion and look at your avatar in Aurora. Does the hand touch the hip in both, or is one of them off?
+- [ ] **It comes back:** With your body shape on the figure, close PinglyMotion and open it again. Does the figure still have your body (the status line says "from last time"), and does **View > Body > Default body shape** take it away for good?

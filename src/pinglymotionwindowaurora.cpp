@@ -15,8 +15,9 @@
  * (our own fork, "shape-read") for the shape of the user's own avatar; Open a
  * shape file... reads the same text from a file a viewer saved with Appearance
  * to XML. The figure gets that shape's bone lengths and sizes (src/bodyshape.h)
- * until Default body shape or the end of the program; the animation does not
- * change.
+ * until Default body shape; the animation does not change. Part 2: the body
+ * measuring commands of the control API use the same shape (bodyShapeProfile),
+ * and it is kept on the computer for the next start (BodyShape::remember).
  *
  * Licensed under the GNU General Public License version 2 or later.
  */
@@ -172,7 +173,7 @@ void PinglyMotionWindow::updateBodyShapeActions()
       MenuSpec::bodyShapeFromAuroraTip);
   set(m_bodyShapeFileAction,QString(),MenuSpec::bodyShapeFileTip);
   set(m_bodyShapeDefaultAction,
-      ui->animationView->hasBodyShape() ? QString() : ViewMenuSpec::tr(MenuSpec::bodyShapeIsDefault),
+      ui->animationView->hasBodyShape() || m_bodyShapeProfile ? QString() : ViewMenuSpec::tr(MenuSpec::bodyShapeIsDefault),
       MenuSpec::bodyShapeDefaultTip);
 }
 
@@ -194,10 +195,10 @@ void PinglyMotionWindow::bodyShapeFromAuroraReceived(const QByteArray& xml,int l
     return;
   }
   shape.leftOut=leftOut;
-  if(shape.isEmpty()) ui->animationView->clearBodyShape();
-  else ui->animationView->setBodyShape(skinJoints(shape));
-  updateBodyShapeActions();
-  statusBar()->showMessage(BodyShape::message(shape),10000);
+  applyBodyShape(shape);
+  // kept for the next start; if that fails the shape still works now, and the status line says so
+  const QString kept=BodyShape::remember(xml,BodyShape::Source::Aurora,QString(),leftOut);
+  statusBar()->showMessage(BodyShape::message(shape)+(kept.isEmpty() ? QString() : QLatin1Char(' ')+kept),10000);
 }
 
 void PinglyMotionWindow::bodyShapeFileFromMenu()
@@ -234,22 +235,46 @@ void PinglyMotionWindow::openBodyShapeFile(const QString& path)
     return;
   }
   BodyShape::Shape shape;
-  const QString error=BodyShape::read(input.read(AvatarProfile::MAX_SHAPE_BYTES+1),BodyShape::Source::File,path,shape);
+  const QByteArray xml=input.read(AvatarProfile::MAX_SHAPE_BYTES+1);
+  const QString error=BodyShape::read(xml,BodyShape::Source::File,path,shape);
   if(!error.isEmpty())
   {
     statusBar()->showMessage(error,10000);
     return;
   }
+  applyBodyShape(shape);
+  const QString kept=BodyShape::remember(xml,BodyShape::Source::File,path,0);
+  statusBar()->showMessage(BodyShape::message(shape)+(kept.isEmpty() ? QString() : QLatin1Char(' ')+kept),10000);
+}
+
+void PinglyMotionWindow::applyBodyShape(const BodyShape::Shape& shape)
+{
   if(shape.isEmpty()) ui->animationView->clearBodyShape();
   else ui->animationView->setBodyShape(skinJoints(shape));
+  m_bodyShapeProfile=shape.profile;
   updateBodyShapeActions();
-  statusBar()->showMessage(BodyShape::message(shape),10000);
+}
+
+void PinglyMotionWindow::restoreBodyShape()
+{
+  BodyShape::Shape shape;
+  QString error;
+  if(BodyShape::recall(shape,&error))
+  {
+    applyBodyShape(shape);
+    statusBar()->showMessage(BodyShape::recalledMessage(shape),10000);
+  }
+  else if(!error.isEmpty())
+    statusBar()->showMessage(error,10000);
 }
 
 void PinglyMotionWindow::bodyShapeDefaultFromMenu()
 {
-  if(!ui->animationView->hasBodyShape()) { updateBodyShapeActions(); return; }
+  if(!ui->animationView->hasBodyShape() && !m_bodyShapeProfile) { updateBodyShapeActions(); return; }
   ui->animationView->clearBodyShape();
+  m_bodyShapeProfile.reset();
+  // not kept for the next start any more
+  BodyShape::forget();
   updateBodyShapeActions();
   statusBar()->showMessage(ViewMenuSpec::tr(MenuSpec::bodyShapeDefaultDone),5000);
 }

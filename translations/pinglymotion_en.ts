@@ -795,6 +795,38 @@ Green: live, the pose shows on your avatar</source>
         <source>Aurora left out %1 worn items you may not modify.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The body shape is too big to be kept for the next start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The body shape could not be kept for the next start: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The body shape kept from last time could not be used: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the file is too big.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the file is damaged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>it was kept by another version of PinglyMotion.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The figure has the body shape of your avatar in Aurora from last time: %1 m tall. View &gt; Body &gt; Default body shape goes back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The figure has the body shape from %1 from last time: %2 m tall. View &gt; Body &gt; Default body shape goes back.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CameraHabitSpec</name>

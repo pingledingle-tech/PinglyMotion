@@ -259,6 +259,15 @@ void DialogFit::fit(QDialog* dialog)
   if (fitter->keepsSize()) want = dialog->size();
   want = want.expandedTo(dialog->minimumSizeHint().boundedTo(maxSize));
 
+  // a scroll area that does not scroll sideways is never narrower than its content: the dialog
+  // then cannot be dragged so narrow that the content is cut on the right (WP-29, the Script Lab guide)
+  if (scroll && scroll->widget() && scroll->horizontalScrollBarPolicy() == Qt::ScrollBarAlwaysOff)
+  {
+    const int least = scroll->widget()->minimumSizeHint().width() + 2 * scroll->frameWidth()
+                      + scroll->verticalScrollBar()->sizeHint().width();
+    scroll->setMinimumWidth(std::min(least, maxSize.width()));
+  }
+
   // a minimum that does not fit the screen would make the dialog too big
   if (dialog->minimumWidth() > maxSize.width()) dialog->setMinimumWidth(maxSize.width());
   if (dialog->minimumHeight() > maxSize.height()) dialog->setMinimumHeight(maxSize.height());

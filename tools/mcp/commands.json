@@ -482,11 +482,11 @@
             ]
         },
         {
-            "description": "The body the measuring commands (measure_clearance, check_balance, suggest_hover) use. Without a shape it is the default Second Life shape: its skeleton and 26 collision volumes. shape: a shape XML in the PinglyMotion folder, saved in the viewer with Develop > Avatar > Character Tests > Appearance to XML; its bone sizes and collision volumes replace the default ones, and its joint_rig_info boxes (around all mesh each bone moves: body, clothes, hair, shoes) give the yellow limit. It stays loaded until another shape or reset true (back to the default). Only body data is read: no name, no texture or mesh ids. The answer: source, sizes in cm (height, leg and arm lengths, hip and shoulder widths), collision_volume_sizes_cm, feet (the shoe values of the shape and how far the mesh reaches below the blue foot, which shows heels), rig_boxes, yellow_limit, warnings and notes. The numbers hold for the outfit and shoes worn when the XML was saved. Never changes the animation.",
+            "description": "The body the measuring commands (measure_clearance, check_balance, suggest_hover) use. Without a shape loaded here it is the body shape the window shows (View > Body: taken from Aurora or a shape file, remembered at the next start), else the default Second Life shape: its skeleton and 26 collision volumes. shape: a shape XML in the PinglyMotion folder, saved in the viewer with Develop > Avatar > Character Tests > Appearance to XML; its bone sizes and collision volumes replace the default ones, and its joint_rig_info boxes (around all mesh each bone moves: body, clothes, hair, shoes) give the yellow limit. It stays loaded until another shape or reset true (back to the window's body shape, or the default when the window shows the default). Only body data is read: no name, no texture or mesh ids. The answer: source, body_from (avatar_profile: a shape loaded here; window: the window's body shape; default), sizes in cm (height, leg and arm lengths, hip and shoulder widths), collision_volume_sizes_cm, feet (the shoe values of the shape and how far the mesh reaches below the blue foot, which shows heels), rig_boxes, yellow_limit, warnings and notes. The numbers hold for the outfit and shoes worn when the XML was saved. Never changes the animation.",
             "name": "avatar_profile",
             "parameters": {
                 "reset": {
-                    "description": "Back to the default shape",
+                    "description": "Forget the shape loaded here: back to the window's body shape, or the default",
                     "type": "boolean"
                 },
                 "shape": {
