@@ -74,6 +74,35 @@
   <ol class="lab-findings" id="findings"></ol>
 </section>
 
+<section class="lab-out lab-figure" id="figure-box" aria-labelledby="figure-h">
+  <link rel="stylesheet" href="figure.css">
+  <h2 id="figure-h">Figure</h2>
+  <p class="note" id="figure-info">Press Run: when the script starts an animation with <code>llStartAnimation</code>, the figure plays it, and it stops when the script stops it.</p>
+  <div class="lab-figure-grid">
+    <canvas class="lab-figure-canvas" id="figure" tabindex="0" role="img" aria-label="Figure, standing" aria-describedby="figure-turn-note"></canvas>
+    <div class="lab-figure-side">
+      <div class="lab-figure-bar" role="group" aria-label="The run on the figure">
+        <button type="button" class="lab-btn" id="figure-play" disabled>Play run</button>
+        <button type="button" class="lab-btn" id="figure-left" aria-label="Turn the figure left">↺ Turn</button>
+        <button type="button" class="lab-btn" id="figure-right" aria-label="Turn the figure right">Turn ↻</button>
+      </div>
+      <label class="lab-field lab-figure-time">Run time
+        <input type="range" id="figure-time" min="0" max="10" step="0.05" value="0" disabled>
+      </label>
+      <p class="lab-figure-now" id="figure-now">No run yet: the figure stands.</p>
+      <p class="note" id="figure-turn-note">Drag the figure, or use the arrow keys on it, to turn it.</p>
+      <div id="figure-anims-box" hidden>
+        <h3 id="figure-anims-h">Animations in this run</h3>
+        <p class="note">The real animation is in the object in Second Life. Here each name plays a stand-in motion chosen by its name; you can choose another one, or one of your own .bvh files.</p>
+        <ul class="lab-figure-anims" id="figure-anims" aria-labelledby="figure-anims-h"></ul>
+        <input type="file" id="figure-file" accept=".bvh" class="sr" tabindex="-1" aria-hidden="true">
+      </div>
+      <p class="note" id="figure-privacy">Your own .bvh files are read only in this browser: they are not sent anywhere and not saved.</p>
+    </div>
+  </div>
+  <p class="note lab-figure-credit">Stand-in motions: <a href="https://github.com/Mesh2Motion/mesh2motion-app">Mesh2Motion</a>, CC0 1.0. A stick figure, not a Second Life avatar; this is a simulation, not Second Life.</p>
+</section>
+
 <section class="lab-out" aria-labelledby="log-h">
   <h2 id="log-h">Run log</h2>
   <p class="note" id="log-info">Press Run to see what the script does, line by line.</p>
@@ -87,5 +116,6 @@
 
 <script src="../site.js"></script>
 <script type="module" src="scriptlab.js"></script>
+<script type="module" src="figure.js"></script>
 </body>
 </html>

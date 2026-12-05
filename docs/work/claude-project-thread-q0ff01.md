@@ -3,6 +3,7 @@ Status: active
 Pull request: #741
 Files:
 - docs/scriptlab/figure.js
+- docs/scriptlab/figure.css
 - docs/scriptlab/figureclips.js
 - docs/scriptlab/index.html
 - docs/scriptlab/scriptlab.js
