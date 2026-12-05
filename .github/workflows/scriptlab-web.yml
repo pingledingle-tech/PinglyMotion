@@ -102,6 +102,11 @@ jobs:
         run: |
           node "$RUNNER_TEMP/pw/page_test.mjs" scriptlab-web docs scriptlab-page
 
+      - name: Test AI help on the page in headless Chromium (Anthropic's API is faked, never called)
+        run: |
+          node tools/web/scriptlab/aihelp_test.mjs
+          node "$RUNNER_TEMP/pw/aihelp_page_test.mjs" scriptlab-web docs scriptlab-aihelp
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -110,6 +115,7 @@ jobs:
             scriptlab-web
             scriptlab-bridge
             scriptlab-page
+            scriptlab-aihelp
             build-scriptlab-web.log
           retention-days: 30
 
@@ -125,6 +131,11 @@ jobs:
           if [ -f scriptlab-page/page-test.txt ]; then
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             grep -E '^(PASS|FAIL)' scriptlab-page/page-test.txt >> "$GITHUB_STEP_SUMMARY" || true
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f scriptlab-aihelp/aihelp-test.txt ]; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^(PASS|FAIL)' scriptlab-aihelp/aihelp-test.txt >> "$GITHUB_STEP_SUMMARY" || true
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
           if [ -f scriptlab-bridge/console.log ]; then
