@@ -222,5 +222,7 @@
  "ai_l6": "Na stronie Script Lab: zaproponować poprawkę skryptu. Strona sprawdza każdą odpowiedź, zanim jej użyjesz. Używa twojego własnego klucza i jest wyłączone, dopóki się nie zgodzisz.",
  "ai_safe": "Bezpieczne od początku: pomocnik jest wyłączony przy każdym starcie programu, a włączasz go sam. Może otwierać i zapisywać pliki tylko w jednym folderze. Claude działa przez gotowy dodatek; dla ChatGPT i innych są opisane kroki, których jeszcze nie testowaliśmy.",
  "ai_link": "Przeczytaj, jak go włączyć (instrukcja)",
- "ai_anchor": "rozdział-11-asystenci-ai"
+ "ai_anchor": "rozdział-11-asystenci-ai",
+ "ai_shot_alt": "Okno Connect an AI w programie: wybór Claude, ChatGPT lub Other, krótka lista, jak dba się o bezpieczeństwo, i przycisk Turn on AI Assistant.",
+ "ai_shot_cap": "Prawdziwe okno. Sam program jest po angielsku."
 }

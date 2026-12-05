@@ -69,7 +69,7 @@
     <p class="small" style="margin-top:var(--l)">Frühe Testversion. Sie wurde ordentlich gebappt, und jetzt sitzt sie in der Ecke und wartet auf Befehle. Speichere oft.</p>
   </div>
   <figure class="shot">
-    <img src="manual/img/window.png" width="1280" height="800" alt="Das PinglyMotion-Fenster: ein grauer Avatar in der Mitte, links die Liste der Körperteile, unten die Zeitleiste und rechts die Schieberegler für den gewählten Körperteil.">
+    <img src="manual/img/window.png" width="1280" height="800" fetchpriority="high" alt="Das PinglyMotion-Fenster: ein grauer Avatar in der Mitte, links die Liste der Körperteile, unten die Zeitleiste und rechts die Schieberegler für den gewählten Körperteil.">
     <figcaption>Das echte Programm, keine Zeichnung. Die graue Figur wartet auf Befehle.</figcaption>
   </figure>
 </section>
@@ -132,20 +132,26 @@
 </div>
 
 <div class="wrap">
-<section class="block" id="ai" aria-labelledby="ai-h">
-  <p class="eyebrow">KI-Helfer</p>
-  <h2 id="ai-h">Ein KI-Helfer im Programm, wenn du willst</h2>
-  <p class="intro">Du kannst dir von einem KI-Programm auf deinem eigenen Computer helfen lassen. Du sprichst mit ihm in einfachen Worten. Alles geht auch ohne.</p>
-  <ul class="ai-list">
-    <li>Den Avatar in eine Pose stellen, die Animation abspielen und speichern, wenn du darum bittest.</li>
-    <li>In Worten sagen, was eine Pose oder eine ganze Animation tut, und vor dem Hochladen nach häufigen Fehlern suchen.</li>
-    <li>Aus einem Satz einen ersten Entwurf machen, etwa „winken, dann hinsetzen“. Er findet passende Bewegungen in der freien Bibliothek, den Rest änderst du.</li>
-    <li>Fertige Gesichter auf den Avatar legen, etwa ein Lächeln oder Staunen.</li>
-    <li>Die Antworten des Skript-Prüfers lesen und dir helfen, ein Skript zu reparieren.</li>
-    <li>Auf der Webseite Script Lab: eine Korrektur für dein Skript vorschlagen. Die Seite prüft jede Antwort, bevor du sie nutzt. Das nutzt deinen eigenen Schlüssel und ist aus, bis du Ja sagst.</li>
-  </ul>
-  <p class="note">Sicher von Anfang an: Der Helfer ist bei jedem Programmstart aus, und du schaltest ihn selbst ein. Er kann Dateien nur in einem Ordner öffnen und speichern. Claude geht über eine fertige Erweiterung; für ChatGPT und andere gibt es geschriebene Schritte, die wir noch nicht getestet haben.</p>
-  <p><a href="manual.de.html#kapitel-11-ki-assistenten">Lies, wie du ihn einschaltest (Handbuch)</a></p>
+<section class="block split wide-left" id="ai" aria-labelledby="ai-h">
+  <div>
+    <p class="eyebrow">KI-Helfer</p>
+    <h2 id="ai-h">Ein KI-Helfer im Programm, wenn du willst</h2>
+    <p class="intro">Du kannst dir von einem KI-Programm auf deinem eigenen Computer helfen lassen. Du sprichst mit ihm in einfachen Worten. Alles geht auch ohne.</p>
+    <ul class="ai-list">
+      <li>Den Avatar in eine Pose stellen, die Animation abspielen und speichern, wenn du darum bittest.</li>
+      <li>In Worten sagen, was eine Pose oder eine ganze Animation tut, und vor dem Hochladen nach häufigen Fehlern suchen.</li>
+      <li>Aus einem Satz einen ersten Entwurf machen, etwa „winken, dann hinsetzen“. Er findet passende Bewegungen in der freien Bibliothek, den Rest änderst du.</li>
+      <li>Fertige Gesichter auf den Avatar legen, etwa ein Lächeln oder Staunen.</li>
+      <li>Die Antworten des Skript-Prüfers lesen und dir helfen, ein Skript zu reparieren.</li>
+      <li>Auf der Webseite Script Lab: eine Korrektur für dein Skript vorschlagen. Die Seite prüft jede Antwort, bevor du sie nutzt. Das nutzt deinen eigenen Schlüssel und ist aus, bis du Ja sagst.</li>
+    </ul>
+    <p class="note">Sicher von Anfang an: Der Helfer ist bei jedem Programmstart aus, und du schaltest ihn selbst ein. Er kann Dateien nur in einem Ordner öffnen und speichern. Claude geht über eine fertige Erweiterung; für ChatGPT und andere gibt es geschriebene Schritte, die wir noch nicht getestet haben.</p>
+    <p><a href="manual.de.html#kapitel-11-ki-assistenten">Lies, wie du ihn einschaltest (Handbuch)</a></p>
+  </div>
+  <figure class="shot">
+    <img src="manual/img/connect-ai.png" width="640" height="640" loading="lazy" decoding="async" alt="Das Fenster Connect an AI im Programm: Claude, ChatGPT oder Other wählen, eine kurze Liste, wie es sicher bleibt, und der Knopf Turn on AI Assistant.">
+    <figcaption>Das echte Fenster. Das Programm selbst ist auf Englisch.</figcaption>
+  </figure>
 </section>
 
 <section class="block" id="moves" aria-labelledby="moves-h">
@@ -218,7 +224,7 @@
     <p><a href="scriptlab/">Willst du nichts installieren? Probier Script Lab im Browser: Script schreiben, prüfen und ausführen auf einer Seite.</a></p>
   </div>
   <figure class="shot">
-    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab: eine Karte mit den Schritten des ersten Beispiels, der beobachtete Ordner, der Script-Text und eine rote Kiste neben dem Avatar.">
+    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" decoding="async" alt="Script Lab: eine Karte mit den Schritten des ersten Beispiels, der beobachtete Ordner, der Script-Text und eine rote Kiste neben dem Avatar.">
     <figcaption>Das erste Beispiel färbt eine Box rot. Kleine Schritte.</figcaption>
   </figure>
 </section>

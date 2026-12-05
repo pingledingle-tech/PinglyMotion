@@ -222,5 +222,7 @@
  "ai_l6": "På nettsiden Script Lab: foreslå en retting av skriptet ditt. Siden sjekker hvert svar før du bruker det. Dette bruker din egen nøkkel og er av til du sier ja.",
  "ai_safe": "Trygt fra start: hjelperen er av hver gang programmet starter, og du slår den på selv. Den kan bare åpne og lagre filer i én mappe. Claude virker med et ferdig tillegg; ChatGPT og andre har skrevne steg som vi ikke har testet ennå.",
  "ai_link": "Les hvordan du slår den på (brukerveiledning)",
- "ai_anchor": "kapittel-11-ai-assistenter"
+ "ai_anchor": "kapittel-11-ai-assistenter",
+ "ai_shot_alt": "Vinduet Connect an AI i programmet: velg Claude, ChatGPT eller Other, en kort liste over hvordan det holdes trygt, og knappen Turn on AI Assistant.",
+ "ai_shot_cap": "Det ekte vinduet. Selve programmet er på engelsk."
 }
