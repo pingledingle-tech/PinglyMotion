@@ -1,6 +1,6 @@
 Branch: claude/project-thread-00e6cv
 Status: active
-Pull request: pending
+Pull request: #756
 Files:
 - src/panelcontent.h
 - src/panelwindow.h
