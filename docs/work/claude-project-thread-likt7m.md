@@ -1,5 +1,5 @@
 Branch: claude/project-thread-likt7m
-Status: active
+Status: done
 Pull request: #737
 Files:
 - src/bodyshape.*
@@ -16,6 +16,8 @@ Files:
 - tests/bodyshape/**
 - tests/menutexts/**
 - tests/tst_auroralink.cpp
+- tests/mainwindow/tst_mainwindow.cpp
+- translations/pinglymotion_en.ts
 - tests/CMakeLists.txt
 - docs/mockup/index.html
 - docs/AURORA_LINK.md
