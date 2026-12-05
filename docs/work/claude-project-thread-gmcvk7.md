@@ -1,6 +1,6 @@
 Branch: claude/project-thread-gmcvk7
 Status: active
-Pull request: pending
+Pull request: #727
 Files:
 - src/scriptlab/lua/**
 - src/scriptlab/lsl/interp.*
