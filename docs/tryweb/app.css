@@ -1,0 +1,15 @@
+/* PinglyMotion in the browser (docs/tryweb/): the program fills the window; the panel shows while it loads.
+   Colours from docs/design_tokens.json (dark theme). */
+html, body { padding: 0; margin: 0; height: 100%; overflow: hidden; background: #1E1F22; color: #E6E7EA;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body.unavailable { overflow: auto; }
+#screen { width: 100%; height: 100%; }
+.panel { box-sizing: border-box; max-width: 36rem; margin: 12vh auto 0; padding: 24px; background: #2A2B2F;
+  border: 1px solid #7C818B; border-radius: 8px; }
+.panel h1 { margin: 0 0 12px; font-size: 1.4rem; }
+.panel p { margin: 0 0 12px; }
+.panel .links { margin: 16px 0 0; }
+.panel a { color: #7FB0FF; }
+.panel a:focus-visible { outline: 2px solid #9CC2FF; outline-offset: 2px; }
+#loading, #failed { position: fixed; left: 0; right: 0; z-index: 1; }
+[hidden] { display: none !important; }

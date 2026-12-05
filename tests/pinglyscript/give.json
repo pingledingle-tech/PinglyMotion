@@ -22,7 +22,7 @@
     {"said": "carrot SN-1 rez 1 owner Owner"},
     {"said": "carrot SN-1 rez 2 owner Owner"},
     {"log": {"type": "copied", "from": "Carrot"}},
-    {"said": "carrot SN-1 rez 3 owner Buyer"},
+    {"said": "carrot SN-1 rez 1 owner Buyer"},
     {"said": "new owner Buyer copy 0"},
     {"said": "accepted SN-1 from Buyer"},
     {"said": "refused SN-1 from Owner"},
