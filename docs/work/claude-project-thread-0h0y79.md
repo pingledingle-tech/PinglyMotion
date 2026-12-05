@@ -10,6 +10,12 @@ Files:
 - src/scriptlab/scriptlabpanelui.h
 - src/scriptlab/lsl/control.*
 - src/setupdialog.h
+- src/controlapi.cpp
+- src/cli/pinglyscript.cpp
+- tests/setupdialog/**
+- docs/MANUAL*.md
+- docs/manual*.html
+- docs/PRODUCT.md
 - tests/tst_labwatcher*.cpp
 - tests/labeditor/**
 - tests/scriptlab*/**
@@ -17,6 +23,7 @@ Files:
 - translations/**
 - docs/SCRIPT_LAB.md
 - docs/CONTROL.md
+- docs/SCRIPT_CLI.md
 - docs/packages/WP-20-slua-checker.md
 - docs/packages/WISHES.md
 - docs/STATUS.md

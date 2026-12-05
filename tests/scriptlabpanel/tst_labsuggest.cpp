@@ -182,6 +182,7 @@ class TestLabSuggest : public QObject
     void nothingMoves();
     void luaSwitchOffHidesLua();
     void luaSwitchOnShowsChoice();
+    void sluaFileSetsTheLanguage();
     void bothThemes();
     void textsAreShort();
 
@@ -704,10 +705,16 @@ void TestLabSuggest::choiceRemembered()
   QVERIFY(UserSettings::luaSwitch());
   QCOMPARE(UserSettings::scriptLanguage(), QString("slua"));
   // a new editor starts with them
+  {
+    LabEditor fresh;
+    QCOMPARE(fresh.languageInUse(), QString("slua"));
+  }
   Shown s;
   showEditor(s);
   QVERIFY(s.edit()->suggestOnRequestOnly());
-  QCOMPARE(s.editor->languageInUse(), QString("slua"));
+  // WP-20 part 2: an open .lsl file is LSL, as Save checks and runs it (and that is remembered)
+  QCOMPARE(s.editor->languageInUse(), QString("lsl"));
+  QCOMPARE(UserSettings::scriptLanguage(), QString("lsl"));
   // anything else than lsl or slua gives lsl
   UserSettings::setScriptLanguage("python");
   QCOMPARE(UserSettings::scriptLanguage(), QString("lsl"));
@@ -793,7 +800,7 @@ void TestLabSuggest::luaSwitchOnShowsChoice()
   QCOMPARE(UserSettings::scriptLanguage(), QString("slua"));
   QCOMPARE(s.editor->languageInUse(), QString("slua"));
   QCOMPARE(s.edit()->suggestEngine().language().id(), QString("slua"));
-  QCOMPARE(s.editor->message()->text(), QString("Lua is a trial. No Lua suggestions or checks yet."));
+  QCOMPARE(s.editor->message()->text(), QString("Lua is a trial. Only .luau and .slua files are checked and run as SLua. This file stays LSL."));
   s.edit()->setFocus();
   QTest::keyClicks(s.edit(), "llOw");
   QVERIFY(!s.edit()->suggestionsVisible());
@@ -805,6 +812,41 @@ void TestLabSuggest::luaSwitchOnShowsChoice()
   QCOMPARE(s.edit()->suggestEngine().language().id(), QString("lsl"));
   QTest::keyClicks(s.edit(), "n");
   QVERIFY(s.edit()->suggestionsVisible());
+}
+
+// WP-20 part 2: with the switch on, the file's name sets the language: .luau and .slua are SLua, as Save checks and runs them
+void TestLabSuggest::sluaFileSetsTheLanguage()
+{
+  UserSettings::setScriptLanguage("lsl");
+  Shown s;
+  showEditor(s);
+  QVERIFY(writeFile(s.dir.filePath("door.luau"), "ll.OwnerSay(\"hi\")\n"));
+  QVERIFY(writeFile(s.dir.filePath("lamp.lsl"), "default { state_entry() { } }\n"));
+  // with the switch off a .luau file changes nothing: nothing says Lua
+  QVERIFY(s.editor->openFile(s.dir.filePath("door.luau"), "door.luau"));
+  QCOMPARE(s.editor->languageInUse(), QString("lsl"));
+  QCOMPARE(UserSettings::scriptLanguage(), QString("lsl"));
+  // turning the switch on while it is open: SLua
+  UserSettings::setLuaSwitch(true);
+  QCOMPARE(s.editor->languageInUse(), QString("slua"));
+  QCOMPARE(s.editor->languageBox()->currentText(), QString("SLua (Lua, trial)"));
+  QCOMPARE(s.edit()->suggestEngine().language().id(), QString("slua"));
+  QCOMPARE(UserSettings::scriptLanguage(), QString("slua"));
+  // choosing SLua again says that this file is checked and run as SLua
+  s.editor->languageBox()->setFocus();
+  QTest::keyClick(s.editor->languageBox(), Qt::Key_Up);
+  QTest::keyClick(s.editor->languageBox(), Qt::Key_Down);
+  QCOMPARE(s.editor->message()->text(), QString("Lua is a trial. This file is checked and run as SLua when you save it."));
+  // an LSL file sets LSL
+  QVERIFY(s.editor->openFile(s.dir.filePath("lamp.lsl"), "lamp.lsl"));
+  QCOMPARE(s.editor->languageInUse(), QString("lsl"));
+  QCOMPARE(s.editor->languageBox()->currentText(), QString("LSL"));
+  // and a .luau file SLua again
+  QVERIFY(s.editor->openFile(s.dir.filePath("door.luau"), "door.luau"));
+  QCOMPARE(s.editor->languageInUse(), QString("slua"));
+  UserSettings::setLuaSwitch(false);
+  QCOMPARE(s.editor->languageInUse(), QString("lsl"));
+  UserSettings::setScriptLanguage("lsl");
 }
 
 void TestLabSuggest::bothThemes()
@@ -832,7 +874,9 @@ void TestLabSuggest::textsAreShort()
 {
   const QStringList texts{
     "Press Down to pick, then Enter or Tab. Esc closes the list.", "Language", "SLua (Lua, trial)",
-    "The script language. Lua is a trial: no checks or suggestions yet.", "Lua is a trial. No Lua suggestions or checks yet.",
+    "The script language. Lua is a trial. Save SLua as .luau or .slua to check and run it.",
+    "Lua is a trial. Only .luau and .slua files are checked and run as SLua. This file stays LSL.",
+    "Lua is a trial. This file is checked and run as SLua when you save it.",
     "A function made in this script.", "A variable made in this script.", "Suggestions"};
   for (const QString& text : texts)
     for (const QString& sentence : text.split(QStringLiteral(". ")))

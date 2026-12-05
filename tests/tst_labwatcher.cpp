@@ -29,6 +29,7 @@
 
 #include "laterfile.h"
 #include "scriptlab/labwatcher.h"
+#include "scriptlab/lua/sluascript.h"
 #include "scriptlab/rlvstate.h"
 
 namespace
@@ -83,6 +84,9 @@ class TestLabWatcher : public QObject
     void lostWatchIsBuiltAgain();
     void sameContentDoesNotRunTwice();
     void folderGoneAndBack();
+    void sluaFilesNeedTheSwitch();
+    void sluaErrorHasLineAndColumn();
+    void linksetRunsSluaWithLsl();
 };
 
 void TestLabWatcher::refusals()
@@ -647,4 +651,133 @@ void TestLabWatcher::folderGoneAndBack()
 }
 
 QTEST_GUILESS_MAIN(TestLabWatcher)
+// WP-20 part 2: with the Lua switch on, a .luau or .slua file is a script too, checked and run as SLua by the same
+// code as pinglyscript; without the switch it is not seen; a build without the engine says so as the file's error
+namespace
+{
+  const char* const NoEngine = "SLua is not in this build of the script checker (it was built without the SLua engine, PINGLYMOTION_LUA).";
+}
+
+void TestLabWatcher::sluaFilesNeedTheSwitch()
+{
+  QTemporaryDir dir;   // made first, so the watch ends before the folder is removed
+  LabWatcher w;
+  QCOMPARE(w.sluaFiles(), false);
+  QVERIFY(writeFile(dir.filePath("hello.lsl"), Hello));
+  QVERIFY(writeFile(dir.filePath("lua.luau"), "ll.OwnerSay(\"hi from SLua\")\n"));
+  QVERIFY(writeFile(dir.filePath("other.SLUA"), "ll.OwnerSay(\"other\")\n"));
+  QVERIFY(w.watch(dir.path()).ok());
+  QCOMPARE(w.scripts(), QStringList{"hello.lsl"});
+  QCOMPARE(w.runCount(), 1);
+
+  QSignalSpy listed(&w, &LabWatcher::watchChanged);
+  w.setSluaFiles(true);
+  QCOMPARE(w.sluaFiles(), true);
+  QCOMPARE(w.scripts(), QStringList({"hello.lsl", "lua.luau", "other.SLUA"}));
+  QCOMPARE(listed.count(), 1);
+  QTRY_COMPARE_WITH_TIMEOUT(w.runCount(), 3, 10000);   // both SLua files ran at once
+  const QJsonObject lua = w.result("lua.luau");
+  QCOMPARE(lua.value("file").toString(), QString("lua.luau"));
+  if (lsl::Slua::available())
+  {
+    QCOMPARE(lua.value("valid").toBool(), true);
+    QCOMPARE(lua.value("errors").toArray().size(), 0);
+    QCOMPARE(lua.value("result").toObject().value("ok").toBool(), true);
+    QCOMPARE(ownerSays(lua), QStringList{"hi from SLua"});
+    QCOMPARE(ownerSays(w.result("other.SLUA")), QStringList{"other"});
+  }
+  else
+  {
+    QCOMPARE(lua.value("valid").toBool(), false);
+    QVERIFY(!lua.contains("result"));
+    QCOMPARE(lua.value("errors").toArray().size(), 1);
+    QCOMPARE(lua.value("errors").toArray().at(0).toObject().value("message").toString(), QString(NoEngine));
+  }
+  // the LSL script is still LSL
+  QCOMPARE(ownerSays(w.result("hello.lsl")), QStringList{"hello"});
+
+  // switching it off drops the SLua files and their results; nothing runs
+  w.setSluaFiles(false);
+  QCOMPARE(w.scripts(), QStringList{"hello.lsl"});
+  QCOMPARE(w.result("lua.luau"), QJsonObject());
+  QCOMPARE(w.absolutePath("lua.luau"), QString());
+  QTest::qWait(500);
+  QCOMPARE(w.runCount(), 3);
+  w.setSluaFiles(false);   // no change: nothing happens
+  QCOMPARE(w.runCount(), 3);
+}
+
+void TestLabWatcher::sluaErrorHasLineAndColumn()
+{
+  QTemporaryDir dir;   // made first, so the watch ends before the folder is removed
+  LabWatcher w;
+  w.setSluaFiles(true);   // before watching: nothing to look at yet
+  QVERIFY(w.watch(dir.path()).ok());
+  QVERIFY(writeFile(dir.filePath("bad.luau"), "local x =\nll.OwnerSay(\"x\""));
+  QTRY_COMPARE_WITH_TIMEOUT(w.runCount(), 1, 10000);
+  const QJsonObject last = w.lastResult();
+  QCOMPARE(last.value("file").toString(), QString("bad.luau"));
+  QCOMPARE(last.value("valid").toBool(), false);
+  QVERIFY(!last.contains("result"));   // not run
+  const QJsonArray errors = last.value("errors").toArray();
+  QCOMPARE(errors.size(), 1);
+  if (lsl::Slua::available())
+  {
+    QCOMPARE(errors[0].toObject().value("line").toInt(), 2);
+    QCOMPARE(errors[0].toObject().value("column").toInt(), 16);
+    QCOMPARE(errors[0].toObject().value("message").toString(), QString("Expected ')' (to close '(' at column 12), got <eof>"));
+
+    // a lint warning of the SLua checker comes with its id; the script still runs
+    QVERIFY(writeLater(dir.filePath("bad.luau"), "ll.OwnerSay(\"a\", 2)\n"));
+    QTRY_COMPARE_WITH_TIMEOUT(w.runCount(), 2, 10000);
+    const QJsonObject warned = w.lastResult();
+    QCOMPARE(warned.value("valid").toBool(), true);
+    const QJsonArray warnings = warned.value("warnings").toArray();
+    QCOMPARE(warnings.size(), 1);
+    QCOMPARE(warnings[0].toObject().value("id").toString(), QString("slua-arguments"));
+    QCOMPARE(warnings[0].toObject().value("message").toString(), QString("ll.OwnerSay takes 1 argument (Text), but gets 2."));
+  }
+  else
+  {
+    QCOMPARE(errors[0].toObject().value("line").toInt(), 1);
+    QCOMPARE(errors[0].toObject().value("message").toString(), QString(NoEngine));
+  }
+}
+
+void TestLabWatcher::linksetRunsSluaWithLsl()
+{
+  QTemporaryDir dir;   // made first, so the watch ends before the folder is removed
+  LabWatcher w;
+  w.setSluaFiles(true);
+  QVERIFY(writeFile(dir.filePath("main.lsl"),
+                    "default { state_entry() { llMessageLinked(LINK_ALL_OTHERS, 0, \"ping\", NULL_KEY); } }"));
+  QVERIFY(QDir(dir.path()).mkpath("Arm"));
+  QVERIFY(writeFile(dir.filePath("Arm/arm.luau"),
+                    "LLEvents:on(\"link_message\", function(sender, num, str, id)\n    ll.OwnerSay(\"arm \" .. str)\nend)\n"));
+  QVERIFY(w.watch(dir.path(), QJsonObject{{"linkset", true}, {"seconds", 2}}).ok());
+  QCOMPARE(w.scripts(), QStringList({"Arm/arm.luau", "main.lsl"}));
+  QCOMPARE(w.runCount(), 1);
+  const QJsonObject arm = w.result("Arm/arm.luau");
+  QCOMPARE(arm.value("script").toString(), QString("arm"));
+  QCOMPARE(arm.value("prim").toString(), QString("Arm"));
+  if (lsl::Slua::available())
+  {
+    QCOMPARE(w.folderResult().value("ok").toBool(), true);
+    QCOMPARE(ownerSays(arm), QStringList{"arm ping"});
+  }
+  else
+  {
+    QCOMPARE(w.folderResult().value("ok").toBool(), false);
+    QCOMPARE(arm.value("valid").toBool(), false);
+    QCOMPARE(arm.value("errors").toArray().at(0).toObject().value("message").toString(), QString(NoEngine));
+  }
+
+  // without the switch the SLua file is not part of the object
+  w.setSluaFiles(false);
+  QCOMPARE(w.scripts(), QStringList{"main.lsl"});
+  QTRY_COMPARE_WITH_TIMEOUT(w.runCount(), 2, 10000);   // the list changed: the folder ran again without it
+  QCOMPARE(w.folderResult().value("ok").toBool(), true);
+  QCOMPARE(w.result("Arm/arm.luau"), QJsonObject());
+}
+
 #include "tst_labwatcher.moc"

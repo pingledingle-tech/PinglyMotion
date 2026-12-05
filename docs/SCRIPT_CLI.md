@@ -84,6 +84,7 @@ SLua is Second Life's Lua (Luau), in beta in Second Life (WP-20, approved by the
 - A run-time error stops the script with `runtime-error` and the line (`SLua error in the touch_start event: attempt to index nil with 'x'`); an endless loop and too much memory stop it with `runtime-limit`. An SLua script may have 128 KB, as SLua's own script host gives it, counted by the engine after a garbage collection at the end of each event.
 - 81 answers that the rezless project measured in Second Life (the beta grid Aditi) for SLua come out the same in the sandbox (`tests/pinglyscript/slua_measured.luau`, from [docs/rezless/slua-measurements.md](rezless/slua-measurements.md)); the rest of the SLua run is not compared with Second Life.
 - A build without the engine (made with `PINGLYMOTION_LUA` off) answers every SLua file with one `error compile` line that says so, and `capabilities` has `"slua": false`.
+- `scenario`: an object folder (the folder named after the object, next to the `.rlvtest` file or under `--objects`) takes `.luau` and `.slua` files as SLua scripts of the object too, with its `.lsl` scripts (WP-20 part 2: the folder model of the Script Lab, where the Lua switch in Setup does the same).
 
 pinglyscript does not show SLua's types: it finds names and argument counts, not a wrong type passed to a function (that shows when the script runs).
 

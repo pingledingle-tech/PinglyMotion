@@ -2,7 +2,7 @@
  * PinglyMotion Script Lab - Live: watch a folder and run changed scripts (issue 292)
  *
  * Watches one folder the user picks (a cloned repository, for example) for
- * LSL scripts. When a .lsl file in it is saved, the watcher waits a short
+ * LSL scripts (and, with the Lua switch on, SLua scripts: .luau and .slua, WP-20 part 2). When a .lsl file in it is saved, the watcher waits a short
  * moment (so an editor's several writes count as one change), reads the
  * file, checks it as lsl_check does and, when it compiles, runs it as
  * lsl_run does (with the RLV state the panel shows). The result is kept per file; the panel and the control
@@ -135,6 +135,12 @@ class LabWatcher : public QObject
     // since); not valid when no folder is watched as one object or it did not run
     LabWeight::Weight weight() const;
 
+    // WP-20 part 2: the Lua switch in Setup. On: .luau and .slua files are scripts too, checked and run as SLua by
+    // Linden Lab's engine (the same code as pinglyscript; a build without the engine says so as the file's error).
+    // Off (the default): only .lsl files are scripts. A change while watching looks at the folder again at once.
+    void setSluaFiles(bool on);
+    bool sluaFiles() const { return m_slua; }
+
     // The RLV state the runs use (the one rlv_state and the panel show).
     // Not owned. Without it each run has a state of its own.
     void setRlvState(RlvState* state) { m_rlv = state; }
@@ -231,6 +237,7 @@ class LabWatcher : public QObject
     QMap<QString, Entry> m_snapshot;
     QMap<QString, Entry> m_notecards;  // linkset mode: notecards, so a saved notecard runs the folder again
     bool m_linkset = false;
+    bool m_slua = false;               // WP-20 part 2: .luau and .slua files are scripts (the Lua switch)
     QJsonObject m_folderResult;
     LabFolder::Linkset m_lastLinkset;   // linkset mode: the folder as the last run read it
     lsl::Session* m_world;              // linkset mode: the world of the last folder run, for touch()
