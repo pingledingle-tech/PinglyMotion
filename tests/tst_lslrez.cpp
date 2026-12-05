@@ -284,8 +284,9 @@ void LslRezTest::derezToInventoryAndBack()
                                                 QJsonObject{{"at", 2}, {"type", "touch"}, {"object", "Station"}},
                                                 QJsonObject{{"at", 3}, {"type", "touch"}, {"object", "Station"}}});
   // derez: the carrot goes into the station as "Carrot 1" (the name is taken), the station gets changed; rezzing "Carrot 1"
-  // brings the same carrot back (its count goes on) and takes the item out again
-  QCOMPARE(said(answer, "Station"), (QStringList{"derez 1", "items 2 Carrot 1", "items 1 "}));
+  // brings the same carrot back (its count goes on). The item is copyable, so it stays in the station with a copy of the carrot
+  // (WP-09 part 3) and the station's inventory does not change
+  QCOMPARE(said(answer, "Station"), (QStringList{"derez 1", "items 2 Carrot 1"}));
   QCOMPARE(said(answer, "Carrot"), (QStringList{"Carrot 1 1", "Carrot 1 2 2"}));
   const QList<QJsonObject> takes = entries(answer, "take");
   QCOMPARE(takes.size(), 1);
@@ -332,7 +333,7 @@ void LslRezTest::refusedInputs()
   QCOMPARE(errors, (QStringList{
     "The object is worn; a detach input takes a worn object off.",
     "Only the object's owner can take it in the sandbox.",
-    "The owner's inventory has no item named \"Nothing\" (only objects the owner took are there).",
+    "The inventory of Owner has no item named \"Nothing\" (only objects taken or given there are in it).",
     "There is no object named \"Carrot\".",   // not rezzed yet
     "",
     "The object is in an inventory already."}));
@@ -346,8 +347,9 @@ void LslRezTest::inputIsChecked()
   auto error = [](const QJsonObject& answer) { return answer["ok"].toBool() ? QString("ok") : answer["error"].toString(); };
   QCOMPARE(error(runItem(QJsonObject{{"name", "N"}, {"type", "notecard"}, {"scripts", QJsonArray{}}})),
            QString("inventory item 1: \"scripts\" is only for an object item with \"scripts\" (type object)."));
-  QCOMPARE(error(runItem(QJsonObject{{"name", "C"}, {"type", "object"}, {"copy", false}})),
-           QString("inventory item 1: \"copy\" is only for an object item with \"scripts\" (type object)."));
+  QCOMPARE(error(runItem(QJsonObject{{"name", "C"}, {"type", "object"}, {"state_entry", false}})),
+           QString("inventory item 1: \"state_entry\" is only for an object item with \"scripts\" (type object)."));
+  QCOMPARE(error(runItem(QJsonObject{{"name", "C"}, {"type", "object"}, {"copy", false}})), QString("ok"));   // every item has permissions
   QCOMPARE(error(runItem(carrot("default { state_entry() { x = 1; } }"))),
            QString("inventory item 1: script 1: the script does not compile (line 1, column 27: The variable x is not declared.), so nothing was run."));
   QCOMPARE(error(runItem(carrot("default { on_rez(integer p) { } }", QJsonObject{{"linkset_data", QJsonObject{{"a", 1}}}}))),
@@ -359,11 +361,11 @@ void LslRezTest::inputIsChecked()
     return Control::run(QJsonObject{{"command", "lsl_run"}, {"source", "default { state_entry() { } }"}, {"inputs", QJsonArray{input}}});
   };
   QCOMPARE(error(runInput(QJsonObject{{"type", "rez"}})),
-           QString("Input 1: a rez input needs \"item\": the name of an object in the owner's inventory (an object the owner took), text of 1 to 63 characters."));
+           QString("Input 1: a rez input needs \"item\": the name of an object in the inventory of the avatar who rezzes it (the owner unless \"name\"/\"id\" say), text of 1 to 63 characters."));
   QCOMPARE(error(runInput(QJsonObject{{"type", "touch"}, {"position", QJsonArray{1, 2, 3}}})), QString("Input 1: \"position\" is only for rez."));
   QCOMPARE(error(runInput(QJsonObject{{"type", "rez"}, {"item", "A"}, {"position", QJsonArray{300, 2, 3}}})),
            QString("Input 1: \"position\" must be [x, y, z] in region metres (x and y 0 to 256, z 0 to 4096)."));
-  QCOMPARE(error(runInput(QJsonObject{{"type", "take"}, {"item", "A"}})), QString("Input 1: \"item\" is only for drop and rez."));
+  QCOMPARE(error(runInput(QJsonObject{{"type", "take"}, {"item", "A"}})), QString("Input 1: \"item\" is only for drop, rez and give."));
 }
 
 void LslRezTest::worldLimit()

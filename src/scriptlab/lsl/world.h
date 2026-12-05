@@ -225,6 +225,46 @@ struct KeyframedMotion
   void advance(double dt, float pos[3], float rot[4], float velocity[3]);
 };
 
+// WP-09 parts 3 and 4: the permissions of an object or an item for its owner now and for the next owner. The default is what
+// Second Life gives a new object to the avatar who made it: copy, modify and transfer for the owner; transfer only for the next
+// owner (the next owner's move permission is always there). When the owner changes, the owner keeps only what the next owner
+// was allowed (passToNextOwner), as in Second Life.
+struct Perms
+{
+  bool copy = true;
+  bool modify = true;
+  bool transfer = true;
+  bool nextCopy = false;
+  bool nextModify = false;
+  bool nextTransfer = true;
+  static constexpr int PERM_TRANSFER = 0x2000;
+  static constexpr int PERM_MODIFY = 0x4000;
+  static constexpr int PERM_COPY = 0x8000;
+  static constexpr int PERM_MOVE = 0x80000;
+  static constexpr int PERM_ALL = 0x7FFFFFFF;
+  // the owner gets the next owner's permissions (a no-copy next owner makes the item no-copy, and so on)
+  void passToNextOwner()
+  {
+    copy = copy && nextCopy;
+    modify = modify && nextModify;
+    transfer = transfer && nextTransfer;
+  }
+  // the mask llGetObjectPermMask and llGetInventoryPermMask give: MASK_BASE (0) and MASK_OWNER (1) the owner's permissions,
+  // MASK_GROUP (2) and MASK_EVERYONE (3) nothing, MASK_NEXT (4) the next owner's; MASK_COMBINED (16) changes nothing
+  int mask(int which) const
+  {
+    switch (which & ~0x10)
+    {
+      case 0: case 1:
+        return PERM_ALL & ~(copy ? 0 : PERM_COPY) & ~(modify ? 0 : PERM_MODIFY) & ~(transfer ? 0 : PERM_TRANSFER);
+      case 4:
+        return PERM_MOVE | (nextCopy ? PERM_COPY : 0) | (nextModify ? PERM_MODIFY : 0) | (nextTransfer ? PERM_TRANSFER : 0);
+      default:
+        return 0;
+    }
+  }
+};
+
 // Step 9b-4: the simulated inventory of an object. Nothing is read from disk: the items come from the lsl_run input
 // (and the object's scripts are in it too). llGetInventoryName lists them sorted by name (upper and lower case alike),
 // as Second Life does. A notecard is a list of lines.
@@ -243,6 +283,11 @@ struct InventoryItem
   // object that was taken back into this inventory with its state (a place in the Sandbox's object list, -1: none)
   std::shared_ptr<const ObjectContents> contents;
   int storedObject = -1;
+  // WP-09 parts 3 and 4: the item's permissions ("copy", "modify", "transfer", "next_owner" in a test file), and whether it
+  // came to a new owner since it was last rezzed (given to another avatar, or llTransferOwnership with TRANSFER_FLAG_TAKE or
+  // TRANSFER_FLAG_COPY): rezzed, its scripts get changed(CHANGED_OWNER) after on_rez
+  Perms perms;
+  bool ownerChanged = false;
 };
 
 class Inventory
@@ -259,6 +304,7 @@ class Inventory
     bool add(InventoryItem item, const QString& seed);
     bool remove(const QString& name);
     const InventoryItem* find(const QString& name) const;
+    InventoryItem* find(const QString& name);           // WP-09 parts 3 and 4: to change an item in place
     int count(int type) const;                          // type -1 (INVENTORY_ALL): every item
     const InventoryItem* at(int type, int index) const; // sorted by name; null when index is out of range
     const std::vector<InventoryItem>& items() const { return m_items; }
@@ -379,6 +425,7 @@ struct ObjectDetails
   float boundMin[3] = {0.0f, 0.0f, 0.0f};   // an object: the corners of the box round all its prims, relative to the root
   float boundMax[3] = {0.0f, 0.0f, 0.0f};   // prim's position, along the region's axes (llGetBoundingBox)
   bool character = false;           // an object that llCreateCharacter made a pathfinding character (OBJECT_PATHFINDING_TYPE)
+  Perms perms;                      // WP-09 parts 3 and 4: OBJECT_PERMS
 };
 
 // Gap list 2, step 3: the region every object of the sandbox stands in, with canned settings, so every run gives the
@@ -652,6 +699,12 @@ class World
     // WP-09: llDerezObject of a live object this object rezzed: flag 0 (DEREZ_DIE) deletes it, 2 (DEREZ_TO_INVENTORY) puts it
     // back into this object's inventory with its state. False when the sandbox has no such live object (only logged then).
     virtual bool derezObject(double time, const QString& key, int flag) { Q_UNUSED(time); Q_UNUSED(key); Q_UNUSED(flag); return false; }
+    // WP-09 parts 3 and 4: the permissions of this object (llGetObjectPermMask, OBJECT_PERMS)
+    virtual Perms objectPerms() const { return Perms(); }
+    // WP-09 part 4: llTransferOwnership of this object to an avatar. The Sandbox answers TRANSFER_OK (0) or a TRANSFER_* error
+    // and changes the owner after the scripts of this round have run; NOT_SIMULATED from a plain World (only logged, as before).
+    static constexpr int NOT_SIMULATED = -1000;
+    virtual int transferOwnership(double time, const QString& agent, int flags) { Q_UNUSED(time); Q_UNUSED(agent); Q_UNUSED(flags); return NOT_SIMULATED; }
 
     // where the object is (llGetPos) and its attachment point (llGetAttached, 0 = not attached)
     virtual void position(float out[3]) const { for (int i = 0; i < 3; ++i) out[i] = m_position[i]; }

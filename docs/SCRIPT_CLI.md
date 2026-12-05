@@ -145,6 +145,8 @@ A test file is one JSON object. It takes every option of the control command `ls
 | `max_memory` | A whole number of bytes: no script's peak memory (the `MEMORY` line's `peak`, estimated code plus the most its values used at any time) is higher. For example `{"max_memory": 52000}` keeps a growing script under about 51 KB. |
 | `no_memory_warning` | `true`: no script came within 20 percent of its memory limit (no `memory-near-limit` warning). |
 | `balance` | A whole number of L$: the owner has this many at the end (WP-15). With `"avatar": "Bob"` (name or key) it is that avatar's balance. Needs balances in the run (`balance` at the top of the test file, or an avatar's `balance`); without them it is a `test-file` error. |
+| `owner` | WP-09 part 4: the object is owned by this avatar at the end (name or key). `object` names the object (default the first); an object that is not in the run is a `test-file` error. |
+| `inventory` | WP-09 parts 2 to 4: an item with this name is in an inventory at the end: the owner's, the avatar's named with `"avatar"` (name or key), or the object's named with `"object"` (not both). |
 
 Example (`tests/pinglyscript/hud.json`):
 
@@ -167,7 +169,9 @@ Example (`tests/pinglyscript/hud.json`):
 
 Two objects from files (`tests/pinglyscript/pair.json`): `pinglyscript run --test pair.json`.
 
-Rez, take and rez again (WP-09 parts 1 and 2, `tests/pinglyscript/rez.json`): a station holds an `object` item with a script file and Linkset Data, rezzes it with a serial number, takes it back with `llDerezObject`, and the owner takes it with a `take` input and rezzes it again with a `rez` input. The serial and the script's count survive every step; the key is new each time. Inputs and the `rezzed` and `take` log entries: [CONTROL.md](CONTROL.md), "Objects that are rezzed, taken and rezzed again". It is a simulation: copy and give are not built, and nothing here was compared with Second Life.
+Rez, take and rez again (WP-09 parts 1 and 2, `tests/pinglyscript/rez.json`): a station holds an `object` item with a script file and Linkset Data, rezzes it with a serial number, takes it back with `llDerezObject`, and the owner takes it with a `take` input and rezzes it again with a `rez` input. The serial and the script's count survive every step; the key is new each time. Inputs and the `rezzed` and `take` log entries: [CONTROL.md](CONTROL.md), "Objects that are rezzed, taken and rezzed again". It is a simulation, and nothing here was compared with Second Life.
+
+Copy and give with a new owner (WP-09 parts 3 and 4, `tests/pinglyscript/give.json`): the owner takes a carrot with a serial number, rezzes it again (a copy stays in the inventory), copies it with a `copy` input, takes the copy and gives it to the avatar Buyer with a `give` input. Buyer rezzes it (a `rez` input with Buyer's `id`): the carrot gets `on_rez` and `changed(CHANGED_OWNER)`, has lost copy permission (the next owner's), and hands its serial in to Buyer's station, which accepts it. When the owner's own carrot hands in the same serial, the station refuses it. The expectations `owner` and `inventory` check who owns what at the end. Inputs, permissions and log entries: [CONTROL.md](CONTROL.md), "Objects that are copied and given".
 
 Four wishes from the Worker tool tests (WP-14, `tests/pinglyscript/wp14_*.json`):
 

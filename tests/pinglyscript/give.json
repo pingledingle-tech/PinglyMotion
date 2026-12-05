@@ -1,0 +1,34 @@
+{
+  "seconds": 10,
+  "avatars": [{"name": "Buyer", "key": "b0b00000-0000-4000-8000-000000000001", "position": [129, 128, 20]}],
+  "objects": [
+    {"name": "Station", "file": "give_station.lsl",
+     "inventory": [
+       {"name": "Carrot", "type": "object", "scripts": [{"name": "Carrot", "file": "give_carrot.lsl"}]}
+     ]},
+    {"name": "Buyer station", "file": "give_buyer.lsl", "owner": "b0b00000-0000-4000-8000-000000000001", "owner_name": "Buyer"}
+  ],
+  "inputs": [
+    {"at": 1, "type": "touch", "object": "Station"},
+    {"at": 2, "type": "take", "object": "Carrot"},
+    {"at": 3, "type": "rez", "item": "Carrot"},
+    {"at": 4, "type": "copy", "object": "Carrot"},
+    {"at": 5, "type": "take", "object": "Carrot 3"},
+    {"at": 6, "type": "give", "item": "Carrot 1", "to": "Buyer"},
+    {"at": 7, "type": "rez", "item": "Carrot 1", "id": "b0b00000-0000-4000-8000-000000000001"},
+    {"at": 8, "type": "chat", "channel": 9, "text": "hand in"}
+  ],
+  "expect": [
+    {"said": "carrot SN-1 rez 1 owner Owner"},
+    {"said": "carrot SN-1 rez 2 owner Owner"},
+    {"log": {"type": "copied", "from": "Carrot"}},
+    {"said": "carrot SN-1 rez 3 owner Buyer"},
+    {"said": "new owner Buyer copy 0"},
+    {"said": "accepted SN-1 from Buyer"},
+    {"said": "refused SN-1 from Owner"},
+    {"owner": "Buyer", "object": "Carrot 4"},
+    {"owner": "Owner", "object": "Carrot"},
+    {"inventory": "Carrot", "avatar": "Owner"},
+    {"no_errors": true}
+  ]
+}

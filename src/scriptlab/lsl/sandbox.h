@@ -45,6 +45,8 @@
 #define LSL_SANDBOX_H
 
 #include <deque>
+#include <functional>
+#include <map>
 #include <memory>
 #include <vector>
 
@@ -84,6 +86,7 @@ struct ObjectSpec
   // Linkset Data the object has from the start (name, value, in the order given): written before any script runs, so no
   // linkset_data event is raised, as for an object that already held the data when it was rezzed in Second Life
   QList<QPair<QString, QString>> linksetData;
+  Perms perms;                    // WP-09 parts 3 and 4: "copy", "modify", "transfer" and "next_owner" of the object
 };
 
 // step 9b-7: an avatar the sensors can find, standing where the input says (the owner is always there, at the
@@ -110,6 +113,9 @@ struct AvatarSpec
   bool rlv = false;
   QString rlvMode;
   qint64 balance = -1;            // Pingle-Works report after WP-14: L$ this avatar has ("balance"); -1: not counted
+  // WP-09 part 4: false when this avatar refuses objects offered by llTransferOwnership ("accepts_objects"); the owner does not
+  // change then, and no changed event comes (the only sign Second Life gives a script)
+  bool acceptsObjects = true;
   static constexpr double MAX_PRESENCE_TIME = 3600.0;
   // online at simulated time t
   bool onlineAt(double t) const;
@@ -135,7 +141,6 @@ struct ObjectContents
   QList<QPair<QString, QString>> linksetData;   // name, value, in the order given
   int prims = 1;
   QString description;
-  bool copy = true;               // false: the item leaves the inventory when it is rezzed (no-copy)
   bool stateEntry = false;        // true: the scripts start fresh when rezzed (state_entry, then on_rez), as if made at that moment
 };
 
@@ -144,7 +149,8 @@ struct SandboxInput
 {
   double at = 0.0;
   QString type = "chat";          // chat, touch, dialog, attach, detach, changed, sit, stand, control, money, http_request, email, remote_data,
-                                   // collision, land_collision, moving, at_target, not_at_target, step, drop, experience, take, rez
+                                   // collision, land_collision, moving, at_target, not_at_target, step, drop, experience, take, rez,
+                                   // copy, give
   QString object;                 // the object touched, attached, detached or whose dialog is answered (empty: the first)
   QString kind = "say";           // chat: say, whisper or shout (the range from the avatar)
   int channel = 0;
@@ -201,6 +207,9 @@ struct SandboxInput
   // "item" from that inventory again, at "position" when given, else where it was taken)
   bool hasPosition = false;
   float position[3] = {0.0f, 0.0f, 0.0f};
+  // WP-09 parts 3 and 4: "copy" (the owner copies a rezzed object, as shift-drag in Second Life) and "give" (an avatar gives
+  // the object item "item" from their inventory to the avatar "to", a name or a key); rez can name the avatar who rezzes
+  QString to;
   // step 19: experience. "kind" (stored in kind) is allow or deny (the avatar in id answers the experience's question and is
   // remembered, as the wiki says), set or delete (the store is changed from outside: storeKey, and storeValue for set)
   QString storeKey;
@@ -361,6 +370,10 @@ class Sandbox
     const Inventory& inventory(int index) const { return m_objects[size_t(index)].inventory; }
     // WP-09 part 2: the owner's inventory: the objects the owner took (each item holds its object with its state)
     const Inventory& ownerInventory() const { return m_ownerInventory; }
+    // WP-09 part 4: an avatar's inventory (the owner's, or one of the avatars list); null for an unknown avatar
+    const Inventory* avatarInventory(const QString& key) const;
+    // the avatars whose inventory holds something: [{name, key, items: [{name, type}]}] (the owner first)
+    QJsonArray inventoriesJson() const;
     RlvState& rlv() { return m_rlv; }
     // Several avatars with RLV: the RLV state that avatar's viewer holds (the owner: rlv()); null when it wears none
     RlvState* rlvFor(const QString& avatarKey) const;
@@ -476,14 +489,44 @@ class Sandbox
     QString newObjectKey();
     // a handle (spec.name, the name in logs and inputs) no other object has, made from the item's name
     QString newHandle(const QString& itemName) const;
-    // the object goes into an inventory: into the owner's (into < 0) or into the object at that place; logs a take entry
-    void takeObject(int index, double time, int into, const QString& by);
+    // the object goes into an inventory: into an avatar's (into < 0; the owner's unless avatarKey names an avatar of the list)
+    // or into the object at that place; logs a take entry and answers the item's name (empty: the inventory was full)
+    QString takeObject(int index, double time, int into, const QString& by, const QString& avatarKey = QString(OWNER_KEY));
+    // WP-09: a new object made from an item with contents (owned by ownerKey; logs rezzed, starts its scripts)
+    int makeObject(const InventoryItem& item, double time, const QString& key, const float pos[3], int param, const QString& startString,
+                   const QString& rezzerKey, const QString& by, const QString& ownerKey, Limits limits);
+    // WP-09 parts 2 to 4: the object a stored item of that inventory holds comes back into the world (owned by ownerKey); a
+    // copyable item stays behind with a copy of the object (part 3). Answers the object's place, or -1.
+    // keepOrRemove(place) is called with the copy's place (the item keeps it) or -1 (the item leaves its inventory).
+    int rezStored(const InventoryItem& item, const std::function<void(int)>& keepOrRemove, double time, const QString& key,
+                  const float pos[3], int param, const QString& startString, const QString& rezzerKey, const QString& by,
+                  const QString& ownerKey);
     // a taken object comes back into the world with a new key (on_rez in every script)
     void reviveObject(int index, double time, const QString& key, const float pos[3], int param, const QString& startString,
                       const QString& rezzer, const QString& by);
     // the take and rez inputs
     void deliverTake(const SandboxInput& input);
     void deliverRez(const SandboxInput& input);
+    // WP-09 part 3: a copy of the object at that place, with a new key and a new handle: the same name, description, Linkset
+    // Data, prims, inventory and permissions, and its scripts in the same state (globals, state, listens, timer). taken: the
+    // copy is in an inventory (an object item that stays behind), else in the world at the same place. -1 with problem when
+    // a limit of the sandbox stops it.
+    int cloneObject(int index, double time, bool taken, QString& problem);
+    // WP-09 part 3: the copy input
+    void deliverCopy(const SandboxInput& input);
+    // WP-09 part 4: the give input; an avatar's inventory to write (the owner's, or one of the avatars list), null if unknown
+    void deliverGive(const SandboxInput& input);
+    Inventory* avatarInventoryFor(const QString& key);
+    // the owner of the object at that place changes to the avatar key: the owner gets the next owner's permissions, the
+    // scripts get changed(CHANGED_OWNER) (not while it is in an inventory: then on the next rez); logs owner_changed
+    void changeOwner(int index, double time, const QString& key, const QString& how);
+    // WP-09 part 4: llTransferOwnership (the change waits until the scripts of the round have run, applyTransfers)
+    int transferOwnership(int from, double time, const QString& agent, int flags);
+    bool applyTransfers();
+    // an item put into an avatar's inventory: a name that is there already gets a number, as takeObject does; false when full
+    bool addToAvatar(Inventory& target, InventoryItem item, const QString& key);
+    // a rezzed object whose item came to a new owner: after on_rez its scripts get changed(CHANGED_OWNER)
+    void ownerChangedEvent(int index, double time);
 
     // called by the scripts' worlds; from is a slot
     void chat(int from, double time, const QString& kind, int channel, const QString& text);
@@ -614,6 +657,9 @@ class Sandbox
     std::vector<PendingLoad> m_loads;
     std::vector<PendingRez> m_rezzes;   // WP-09
     Inventory m_ownerInventory;         // WP-09 part 2
+    std::map<QString, Inventory> m_avatarInventories;   // WP-09 part 4: the avatars of the list, by key
+    struct PendingTransfer { int object = 0; double time = 0.0; QString agent; int flags = 0; };
+    std::vector<PendingTransfer> m_ownerTransfers;      // WP-09 part 4: llTransferOwnership
     int m_rezCounter = 0;
     RunOrder m_orderMode = RunOrder::Fixed;
     quint32 m_orderSeed = 0;
