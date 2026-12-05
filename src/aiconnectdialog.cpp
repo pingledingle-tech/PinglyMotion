@@ -174,10 +174,13 @@ AiConnectDialog::AiConnectDialog(bool running, QWidget* parent) :
   QButtonGroup* group = new QButtonGroup(this);
   m_claudeRadio = new QRadioButton(tr("Claude"), this);
   m_claudeRadio->setObjectName(QStringLiteral("aiClaudeChoice"));
+  m_claudeRadio->setToolTip(tr("Show the steps for the Claude app."));
   m_chatGptRadio = new QRadioButton(tr("ChatGPT"), this);
   m_chatGptRadio->setObjectName(QStringLiteral("aiChatGptChoice"));
+  m_chatGptRadio->setToolTip(tr("Show the steps for the ChatGPT app."));
   m_otherRadio = new QRadioButton(tr("Other"), this);
   m_otherRadio->setObjectName(QStringLiteral("aiOtherChoice"));
+  m_otherRadio->setToolTip(tr("Show the steps for another AI tool."));
   for (QRadioButton* radio : {m_claudeRadio, m_chatGptRadio, m_otherRadio})
   {
     group->addButton(radio);
@@ -433,6 +436,7 @@ QWidget* AiConnectDialog::makeOtherPage()
   QHBoxLayout* row = new QHBoxLayout();
   QPushButton* copy = new QPushButton(icon("terminal"), tr("Copy the command"), page);
   copy->setObjectName(QStringLiteral("aiCopyCommandButton"));
+  copy->setToolTip(tr("Put the whole command on the clipboard, ready to paste into your AI tool."));
   row->addWidget(copy);
   QPushButton* show = new QPushButton(icon("folder-open"), tr("Show the file"), page);
   show->setObjectName(QStringLiteral("aiShowServerButton"));

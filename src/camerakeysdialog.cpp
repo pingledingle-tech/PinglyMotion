@@ -57,6 +57,7 @@ CameraKeysDialog::CameraKeysDialog(QWidget* parent) : QDialog(parent), m_table(n
   for (const CameraHabitSpec::Habit* candidate : CameraHabitSpec::all)
   {
     QRadioButton* radio = new QRadioButton(CameraHabitSpec::name(*candidate), this);
+    radio->setToolTip(CameraHabitSpec::choiceTipFor(*candidate));
     radio->setChecked(QLatin1String(candidate->id) == habit);
     const QString id = QLatin1String(candidate->id);
     connect(radio, &QRadioButton::toggled, this, [this, id](bool on)

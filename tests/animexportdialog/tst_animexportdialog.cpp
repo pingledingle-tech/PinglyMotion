@@ -168,7 +168,7 @@ class TestAnimExportDialog : public QObject
       QVERIFY(box);
       QCOMPARE(box->text(),QString("Only the joints this animation moves (a layer)"));
       QCOMPARE(box->toolTip(),QString("For a small motion on top of a dance. The file holds only the joints you changed.\n"
-                                      "The dance keeps every other joint. Give it a higher priority than the dance."));
+                                      "Give it a higher priority than the dance."));
       QVERIFY(box->focusPolicy() & Qt::TabFocus);
       QVERIFY(!box->isChecked());
       QLabel* note=dialog.findChild<QLabel*>("layerNote");

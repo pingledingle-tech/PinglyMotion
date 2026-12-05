@@ -80,6 +80,8 @@ namespace CameraHabitSpec
 
   // the status line after a habit is chosen (the mockup's setScheme() feedback)
   inline constexpr const char* chosen = QT_TRANSLATE_NOOP("CameraHabitSpec", "Camera and keys like %1.");
+  // WP-33: the tip of each habit's radio button
+  inline constexpr const char* choiceTip = QT_TRANSLATE_NOOP("CameraHabitSpec", "Turn and move the camera with the mouse the way %1 does.");
 
   // in the order of the mockup's radio list and UserSettings::cameraHabits()
   inline constexpr const Habit* all[] = {&pinglymotion, &maya, &blender, &sl};
@@ -87,6 +89,7 @@ namespace CameraHabitSpec
   inline QString name(const Habit& habit) { return QCoreApplication::translate("CameraHabitSpec", habit.name); }
   inline QString action(const Row& row) { return QCoreApplication::translate("CameraHabitSpec", row.action); }
   inline QString gesture(const Row& row) { return QCoreApplication::translate("CameraHabitSpec", row.gesture); }
+  inline QString choiceTipFor(const Habit& habit) { return QCoreApplication::translate("CameraHabitSpec", choiceTip).arg(name(habit)); }
   inline QString chosenMessage(const Habit& habit) { return QCoreApplication::translate("CameraHabitSpec", chosen).arg(name(habit)); }
 
   // the habit of this id, or PinglyMotion's own habit (the default) for an unknown or empty id,

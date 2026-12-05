@@ -221,7 +221,7 @@ void TestSetupDialog::scriptEditorChoices()
   QCOMPARE(suggest->text(), QStringLiteral("Show suggestions only when I press Ctrl+Space"));
   QCOMPARE(suggest->toolTip(), QStringLiteral("Off: suggestions come up while you type. Enter never picks one by itself."));
   QCOMPARE(lua->text(), QStringLiteral("Lua (trial): show the language choice in the editor"));
-  QCOMPARE(lua->toolTip(), QStringLiteral("Lua is a trial. With this on, .luau and .slua files in the watched folder are checked and run as SLua."));
+  QCOMPARE(lua->toolTip(), QStringLiteral("Lua is a trial. With this on, SLua script files (.luau, .slua) in the watched folder are checked and run."));
   QCOMPARE(dialog.suggestOnRequestChecked(), false);
   QCOMPARE(dialog.luaSwitchChecked(), false);
   // both come after every other control of the dialog except Done

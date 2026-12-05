@@ -76,7 +76,9 @@ SetupDialog::SetupDialog(QWidget* parent) :
   QHBoxLayout* experienceRow = new QHBoxLayout();
   QButtonGroup* experienceGroup = new QButtonGroup(this);
   m_beginnerRadio = new QRadioButton(tr2(SetupText::beginnerChoice), this);
+  m_beginnerRadio->setToolTip(tr("Fewer buttons and more help. Good for your first animations."));
   m_expertRadio = new QRadioButton(tr2(SetupText::expertChoice), this);
+  m_expertRadio->setToolTip(tr("All tools at once, such as curves and the finger grid."));
   experienceGroup->addButton(m_beginnerRadio);
   experienceGroup->addButton(m_expertRadio);
   experienceRow->addWidget(m_beginnerRadio);
@@ -97,6 +99,7 @@ SetupDialog::SetupDialog(QWidget* parent) :
   for (const CameraHabitSpec::Habit* candidate : CameraHabitSpec::all)
   {
     QRadioButton* radio = new QRadioButton(CameraHabitSpec::name(*candidate), this);
+    radio->setToolTip(CameraHabitSpec::choiceTipFor(*candidate));
     radio->setChecked(QLatin1String(candidate->id) == habit);
     const QString id = QLatin1String(candidate->id);
     connect(radio, &QRadioButton::toggled, this, [this, id](bool on) { if (on) emit cameraHabitRequested(id); });
@@ -106,6 +109,7 @@ SetupDialog::SetupDialog(QWidget* parent) :
   }
   outer->addLayout(cameraColumn);
   QPushButton* showKeys = new QPushButton(tr2(SetupText::showAllKeys), this);
+  showKeys->setToolTip(tr("Show a list of every mouse move and key for the camera."));
   showKeys->setIcon(LucideIcons::icon(QStringLiteral("keyboard"), Theme::color(Theme::Token::Text), Theme::color(Theme::Token::TextDisabled)));
   connect(showKeys, &QPushButton::clicked, this, [this]() { emit showCameraKeysRequested(); });
   outer->addWidget(showKeys, 0, Qt::AlignLeft);
@@ -115,8 +119,10 @@ SetupDialog::SetupDialog(QWidget* parent) :
   QHBoxLayout* themeRow = new QHBoxLayout();
   QButtonGroup* themeGroup = new QButtonGroup(this);
   m_darkRadio = new QRadioButton(tr2(SetupText::darkChoice), this);
+  m_darkRadio->setToolTip(tr("Light text on a dark background."));
   m_darkRadio->setIcon(LucideIcons::icon(QStringLiteral("moon"), Theme::color(Theme::Token::Text), Theme::color(Theme::Token::TextDisabled)));
   m_lightRadio = new QRadioButton(tr2(SetupText::lightChoice), this);
+  m_lightRadio->setToolTip(tr("Dark text on a light background."));
   m_lightRadio->setIcon(LucideIcons::icon(QStringLiteral("sun"), Theme::color(Theme::Token::Text), Theme::color(Theme::Token::TextDisabled)));
   themeGroup->addButton(m_darkRadio);
   themeGroup->addButton(m_lightRadio);
@@ -137,6 +143,7 @@ SetupDialog::SetupDialog(QWidget* parent) :
   for (int percent : SetupText::sizes)
   {
     QRadioButton* radio = new QRadioButton(QStringLiteral("%1%").arg(percent), this);
+    radio->setToolTip(tr("Make all text in PinglyMotion this big. 100% is the normal size."));
     radio->setChecked(percent == currentSize);
     connect(radio, &QRadioButton::toggled, this, [this, percent](bool on) { if (on) emit textSizeRequested(percent); });
     sizeGroup->addButton(radio);
@@ -150,11 +157,13 @@ SetupDialog::SetupDialog(QWidget* parent) :
   // and the status bar's Tips switch)
   outer->addWidget(sectionLabel(this, tr2(SetupText::guidanceLabel)));
   m_hintsCheck = new QCheckBox(tr2(SetupText::hintsChoice), this);
+  m_hintsCheck->setToolTip(tr("Short help cards and a line that says what to do next."));
   m_hintsCheck->setChecked(UserSettings::tipsOn());
   connect(m_hintsCheck, &QCheckBox::toggled, this, [this](bool on) { emit hintsRequested(on); });
   outer->addWidget(m_hintsCheck, 0, Qt::AlignLeft);
   m_welcomeButton = new QPushButton(tr2(SetupText::welcomeAgain), this);
   m_welcomeButton->setObjectName(QStringLiteral("setupWelcomeButton"));
+  m_welcomeButton->setToolTip(tr("Open the first welcome card again, with its start choices."));
   m_welcomeButton->setIcon(LucideIcons::icon(QStringLiteral("lightbulb"), Theme::color(Theme::Token::Text), Theme::color(Theme::Token::TextDisabled)));
   connect(m_welcomeButton, &QPushButton::clicked, this, [this]() { emit welcomeRequested(); });
   outer->addWidget(m_welcomeButton, 0, Qt::AlignLeft);
@@ -180,6 +189,7 @@ SetupDialog::SetupDialog(QWidget* parent) :
   outer->addWidget(sectionLabel(this, tr2(SetupText::connectionsLabel)));
   m_aiCheck = new QCheckBox(tr2(SetupText::aiAssistantChoice), this);
   m_aiCheck->setObjectName(QStringLiteral("setupAiAssistant"));
+  m_aiCheck->setToolTip(tr("Let an AI app on this PC pose and play the animation."));
   connect(m_aiCheck, &QCheckBox::clicked, this, [this](bool on) { emit aiAssistantRequested(on); });
   outer->addWidget(m_aiCheck, 0, Qt::AlignLeft);
   m_aiStatus = captionLabel(this, QString());
@@ -187,6 +197,7 @@ SetupDialog::SetupDialog(QWidget* parent) :
   outer->addWidget(m_aiStatus);
   m_auroraCheck = new QCheckBox(tr2(SetupText::auroraChoice), this);
   m_auroraCheck->setObjectName(QStringLiteral("setupAuroraLink"));
+  m_auroraCheck->setToolTip(tr("Show the pose on your avatar in Aurora, a viewer for Second Life."));
   connect(m_auroraCheck, &QCheckBox::clicked, this, [this](bool on) { emit auroraLinkRequested(on); });
   outer->addWidget(m_auroraCheck, 0, Qt::AlignLeft);
   m_auroraStatus = captionLabel(this, QString());

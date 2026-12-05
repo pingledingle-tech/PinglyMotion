@@ -67,8 +67,10 @@ WelcomeDialog::WelcomeDialog(QWidget* parent) : QDialog(parent), m_new(nullptr),
   QButtonGroup* experienceGroup = new QButtonGroup(this);
   m_new = new QRadioButton(tr2(GuidanceSpec::newChoice), this);
   m_new->setObjectName(QStringLiteral("welcomeNewRadio"));
+  m_new->setToolTip(tr("Fewer buttons and more help. Good for your first animations."));
   m_pro = new QRadioButton(tr2(GuidanceSpec::proChoice), this);
   m_pro->setObjectName(QStringLiteral("welcomeProRadio"));
+  m_pro->setToolTip(tr("All tools at once, such as curves and the finger grid."));
   experienceGroup->addButton(m_new);
   experienceGroup->addButton(m_pro);
   experienceRow->addWidget(m_new);
@@ -95,6 +97,7 @@ WelcomeDialog::WelcomeDialog(QWidget* parent) : QDialog(parent), m_new(nullptr),
   {
     QRadioButton* radio = new QRadioButton(CameraHabitSpec::name(*candidate), m_cameraRow);
     radio->setObjectName(QStringLiteral("welcomeCamera_") + QLatin1String(candidate->id));
+    radio->setToolTip(CameraHabitSpec::choiceTipFor(*candidate));
     radio->setChecked(QLatin1String(candidate->id) == habit);
     cameraGroup->addButton(radio);
     cameraButtons->addWidget(radio);
@@ -113,6 +116,7 @@ WelcomeDialog::WelcomeDialog(QWidget* parent) : QDialog(parent), m_new(nullptr),
   {
     QToolButton* button = new QToolButton(this);
     button->setObjectName(QStringLiteral("welcome_") + QLatin1String(choice->id));
+    button->setToolTip(QCoreApplication::translate("EmptyState", EmptySpec::choiceTip));
     button->setToolButtonStyle(Qt::ToolButtonTextOnly);
     button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     button->setText(QCoreApplication::translate("EmptyState", choice->text) + QLatin1Char('\n')
@@ -137,6 +141,7 @@ WelcomeDialog::WelcomeDialog(QWidget* parent) : QDialog(parent), m_new(nullptr),
   actions->addStretch(1);
   m_skip = new QToolButton(this);
   m_skip->setObjectName(QStringLiteral("welcomeSkipButton"));
+  m_skip->setToolTip(tr("Close this card. Setup can show it again."));
   m_skip->setText(tr2(GuidanceSpec::skipButton));
   m_skip->setToolButtonStyle(Qt::ToolButtonTextOnly);
   connect(m_skip, &QToolButton::clicked, this, [this]() { finishWith(QString()); });

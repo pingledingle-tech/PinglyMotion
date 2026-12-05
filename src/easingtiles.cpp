@@ -949,6 +949,7 @@ CurveEditorDialog::CurveEditorDialog(const Easing::Bezier& start,QWidget* parent
 
   QDialogButtonBox* buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,this);
   QPushButton* again=buttons->addButton(tr("Start again"),QDialogButtonBox::ResetRole);
+  again->setToolTip(tr("Put the curve back as it was when this window opened."));
   again->setObjectName(QStringLiteral("curveEditorStartAgain"));
   connect(again,&QPushButton::clicked,this,[this]() { m_editor->setCurve(m_start); });
   connect(buttons,&QDialogButtonBox::accepted,this,&QDialog::accept);

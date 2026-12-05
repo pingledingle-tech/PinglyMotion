@@ -197,8 +197,10 @@ AddFigureDialog::AddFigureDialog(QWidget* parent)
   };
   m_library = choiceButton(fromLibrary, fromLibraryLine, true);
   m_library->setObjectName(QStringLiteral("addFigureFromLibrary"));
+  m_library->setToolTip(tr("Pick a ready-made move from the Library for the second figure."));
   m_file = choiceButton(fromFile, fromFileLine, false);
   m_file->setObjectName(QStringLiteral("addFigureFromFile"));
+  m_file->setToolTip(tr("Open an animation file of your own for the second figure."));
   layout->addWidget(m_library);
   layout->addWidget(m_file);
 

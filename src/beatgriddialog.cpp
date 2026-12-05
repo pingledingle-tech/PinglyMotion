@@ -105,6 +105,7 @@ BeatGridDialog::BeatGridDialog(const BeatGrid::Grid& grid, int fps, int frames, 
   const int height = TextSize::scaled(Size::controlDefault);
   m_show = new QCheckBox(BeatGridSpec::tr(BeatGridSpec::show), this);
   m_show->setObjectName(QStringLiteral("beatGridShow"));
+  m_show->setToolTip(tr("Show a line on the timeline for each beat of the music."));
   m_show->setChecked(grid.on());
   layout->addWidget(m_show);
 
@@ -120,6 +121,7 @@ BeatGridDialog::BeatGridDialog(const BeatGrid::Grid& grid, int fps, int frames, 
   tempoRow->setSpacing(Size::spacingS);
   m_bpm = new QDoubleSpinBox(tempo);
   m_bpm->setObjectName(QStringLiteral("beatGridBpm"));
+  m_bpm->setToolTip(tr("How fast the music is, in beats per minute. Tap finds it for you."));
   m_bpm->setRange(BeatGrid::minBpm, BeatGrid::maxBpm);
   m_bpm->setDecimals(1);
   m_bpm->setSingleStep(1.0);
@@ -141,6 +143,7 @@ BeatGridDialog::BeatGridDialog(const BeatGrid::Grid& grid, int fps, int frames, 
 
   m_beatsPerBar = new QSpinBox(this);
   m_beatsPerBar->setObjectName(QStringLiteral("beatGridBeatsPerBar"));
+  m_beatsPerBar->setToolTip(tr("How many beats make one bar. Most dance music has 4."));
   m_beatsPerBar->setRange(1, BeatGrid::maxBeatsPerBar);
   m_beatsPerBar->setValue(std::clamp(grid.beatsPerBar, 1, BeatGrid::maxBeatsPerBar));
   m_beatsPerBar->setMinimumHeight(height);
@@ -149,6 +152,7 @@ BeatGridDialog::BeatGridDialog(const BeatGrid::Grid& grid, int fps, int frames, 
   // counted from 1 as the timeline counts: frame 1 on screen is frame 0 of the animation
   m_firstBeat = new QSpinBox(this);
   m_firstBeat->setObjectName(QStringLiteral("beatGridFirstBeat"));
+  m_firstBeat->setToolTip(tr("The frame where the first beat falls."));
   m_firstBeat->setRange(1, std::max(2, frames));
   m_firstBeat->setValue(std::clamp(grid.firstBeat + 1, 1, std::max(2, frames)));
   m_firstBeat->setMinimumHeight(height);
@@ -157,6 +161,7 @@ BeatGridDialog::BeatGridDialog(const BeatGrid::Grid& grid, int fps, int frames, 
 
   m_snap = new QCheckBox(BeatGridSpec::tr(BeatGridSpec::snap), this);
   m_snap->setObjectName(QStringLiteral("beatGridSnap"));
+  m_snap->setToolTip(tr("A key you move lands on the nearest beat."));
   m_snap->setChecked(grid.on() ? grid.snap : true);
   layout->addWidget(m_snap);
   QLabel* snapHint = mutedLine(BeatGridSpec::tr(BeatGridSpec::snapLine), this, QStringLiteral("beatGridSnapLine"));
@@ -177,6 +182,7 @@ BeatGridDialog::BeatGridDialog(const BeatGrid::Grid& grid, int fps, int frames, 
   m_cancel->setStyleSheet(buttonStyle(false));
   m_use = new QPushButton(BeatGridSpec::tr(BeatGridSpec::use), this);
   m_use->setObjectName(QStringLiteral("beatGridUse"));
+  m_use->setToolTip(tr("Keep these beat settings for this animation."));
   m_use->setMinimumHeight(height);
   m_use->setDefault(true);
   m_use->setStyleSheet(buttonStyle(true));

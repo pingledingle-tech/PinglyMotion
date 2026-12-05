@@ -46,6 +46,29 @@
         <source>Offer to download and install updates</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Look for a new version of PinglyMotion now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look for a new version of PinglyMotion each time it starts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When there is a new version, offer to download and install it for you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AddFigureDialog</name>
+    <message>
+        <source>Pick a ready-made move from the Library for the second figure.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open an animation file of your own for the second figure.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AiAssistant</name>
@@ -412,6 +435,22 @@
         <source>Select a folder you added to remove it.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Show the steps for the Claude app.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the steps for the ChatGPT app.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the steps for another AI tool.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put the whole command on the clipboard, ready to paste into your AI tool.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AnimExportDialog</name>
@@ -473,12 +512,16 @@ the higher number wins.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Priority for the finger joints only.
-Hand animations from a body or a HUD win when their number is higher.</source>
+        <source>Finger priority:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Finger priority:</source>
+        <source>Priority for the finger joints only.
+Hand animations from your body or its screen controls win when their number is higher.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick where to save the .anim file, then upload it in Second Life.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -551,16 +594,16 @@ Pick another file, then try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>For a small motion on top of a dance. The file holds only the joints you changed.
-The dance keeps every other joint. Give it a higher priority than the dance.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Priority %1 beats most dances, which use 3 or 4.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Priority %1 may lose to the dance. Most dances use 3 or 4. Choose 5 or 6.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For a small motion on top of a dance. The file holds only the joints you changed.
+Give it a higher priority than the dance.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -684,6 +727,33 @@ Green: live, the pose shows on your avatar</source>
     </message>
     <message>
         <source>All keys are already on the beat.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BeatGridDialog</name>
+    <message>
+        <source>Show a line on the timeline for each beat of the music.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How fast the music is, in beats per minute. Tap finds it for you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many beats make one bar. Most dance music has 4.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The frame where the first beat falls.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A key you move lands on the nearest beat.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep these beat settings for this animation.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1014,6 +1084,10 @@ Green: live, the pose shows on your avatar</source>
         <source>Enter on the picked joint, arrow keys, Enter to set a key, Esc cancels</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Turn and move the camera with the mouse the way %1 does.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CameraKeysDialog</name>
@@ -1325,6 +1399,10 @@ Red: a request with a wrong key was refused</source>
     </message>
     <message>
         <source>Keys: the arrow keys move a handle (Shift: bigger steps), Space picks the other handle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put the curve back as it was when this window opened.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2355,6 +2433,14 @@ Pick the ones you want.</source>
     </message>
     <message>
         <source>Skeleton:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file holds more than one animation. Pick the one to open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The set of joints in the file that the animation moves.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3436,14 +3522,6 @@ Pick the ones you want.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Copy the converted SLua text</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Close the SLua text</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>The SLua text is copied.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3484,6 +3562,18 @@ Pick the ones you want.</source>
     </message>
     <message>
         <source>Lua is a trial. Only .luau and .slua files are checked and run as SLua. This file stays LSL.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Jump to the line number you typed (Enter)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy the converted SLua script text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close the SLua script text</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10101,6 +10191,10 @@ Is a match wrong? Pick another avatar joint in the list.</source>
 The animation opens anyway.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Open the animation with the joints matched as shown.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ScriptLabObjectsView</name>
@@ -10181,10 +10275,6 @@ Buttons: %3 (channel %4)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>An RLV line as a script sends it with llOwnerSay, for example @detach=n,sendim=n or @clear. Press Enter to run it.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Run</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10221,23 +10311,11 @@ Buttons: %3 (channel %4)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Let the camera limits the script holds (distance from the avatar, focus on the avatar, field of view) limit the 3D view. Untick to get your own camera back exactly as it was.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Show environment in 3D view</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Show the sky colour and the draw distance the script asks for as the 3D view&apos;s background and fog (a rough hint). Untick to get the 3D view&apos;s own look back exactly as it was.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Show view modes in 3D view</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Let the view restrictions the script holds (your own avatar hidden, textures replaced, an overlay) change the 3D view. Untick to get the 3D view&apos;s own look back exactly as it was.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10445,10 +10523,6 @@ Buttons: %3 (channel %4)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The chat channel. 0 is open chat; scripts and HUDs usually listen on a number.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10573,10 +10647,6 @@ Error: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Plain RLV, as the RLV wiki lists it.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>RLVa, as in Firestorm and other viewers.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10602,10 +10672,6 @@ Error: %2</source>
     </message>
     <message>
         <source>Type commands</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Commands: type RLV lines by hand</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
@@ -10974,10 +11040,6 @@ Error: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Allowed now. Choose Blocked to make and run the RLV line.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Blocked now. Choose Allowed to lift it again.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11079,10 +11141,6 @@ Error: %2</source>
     </message>
     <message>
         <source>Record what I do</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Records your clicks on props, menu buttons and RLV lines. After every save, the program repeats them and says what changed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11325,10 +11383,6 @@ Error: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Put every tab and part of Script Lab back in this window, with the first parts in front. Only Script Lab: the rest of the window stays as it is.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Object and Script</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11413,10 +11467,6 @@ Error: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Stops watching the example project, takes its props out of the scene and moves its folder to the bin. Asks first.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>The example could not be read.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11458,6 +11508,54 @@ Error: %2</source>
     </message>
     <message>
         <source>Error: opening a script in your editor needs the desktop program.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>RLV: the rules a script can give the viewer, as the RLV wiki lists them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A script sends RLV lines to the viewer, such as @detach=n or @clear. Press Enter to run it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let the script&apos;s camera limits change the 3D view: distance, focus and field of view. Untick to get your own camera back exactly as it was.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the sky colour and view distance the script asks for, as a rough hint. Untick to get the 3D view&apos;s own look back exactly as it was.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let the script&apos;s view limits change the 3D view, such as hiding your own avatar. Untick to get the 3D view&apos;s own look back exactly as it was.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put every tab and part of Script Lab back in this window. Only Script Lab: the rest of the window stays as it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allowed now. Choose Blocked to try it: the RLV line tells the viewer to block it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The chat channel. 0 is open chat; scripts and HUDs (controls on your screen) usually listen on a number.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stops the example project, takes its props away and moves its folder to the bin. Asks first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Records your clicks on props, menu buttons and RLV lines for the viewer. After every save, the program repeats them and says what changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the number for this limit, then press Apply.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Commands: type RLV lines for the viewer by hand</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -12101,7 +12199,47 @@ Error: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Lua is a trial. With this on, .luau and .slua files in the watched folder are checked and run as SLua.</source>
+        <source>Fewer buttons and more help. Good for your first animations.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All tools at once, such as curves and the finger grid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show a list of every mouse move and key for the camera.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light text on a dark background.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dark text on a light background.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make all text in PinglyMotion this big. 100% is the normal size.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Short help cards and a line that says what to do next.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the first welcome card again, with its start choices.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let an AI app on this PC pose and play the animation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the pose on your avatar in Aurora, a viewer for Second Life.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lua is a trial. With this on, SLua script files (.luau, .slua) in the watched folder are checked and run.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -12551,6 +12689,10 @@ Click to turn them on or off.</source>
         <source>Later</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Look for a new version of PinglyMotion each time it starts.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>UserSettingsDialog</name>
@@ -12612,6 +12754,22 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New keys start their move slowly, then speed up.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New keys end their move slowly, so it stops softly.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fade the far part of the 3D view into the background colour.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much you can see through the floor, in percent.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -13020,6 +13178,18 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Ready. Click a joint on the figure to pick it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fewer buttons and more help. Good for your first animations.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All tools at once, such as curves and the finger grid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close this card. Setup can show it again.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
