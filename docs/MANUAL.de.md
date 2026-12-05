@@ -411,6 +411,8 @@ Auf dem Reiter **Hands** bekommst du:
 
 - neun fertige Fingerposen,
 - einen **Bend**-Regler für jeden Finger,
+- **Spread the fingers**, ein Regler von Together (zusammen) bis Wide (gespreizt),
+- **Copy to the left hand** oder **Copy to the right hand**: die andere Hand bekommt dieselbe Pose, gespiegelt,
 - **Reset hand**,
 - im Expert-Modus ein Raster aller Fingergelenke in Grad.
 

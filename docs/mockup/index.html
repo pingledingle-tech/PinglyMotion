@@ -1688,6 +1688,16 @@ function setHandJoint(id, vals, mirror) {
   override[id] = vals.map(x => Math.max(-180, Math.min(180, Math.round(x))));
   if (mirror) override[mirrorId(id)] = mirrorVal(id, override[id]);
 }
+// Spread: the index and pinky base joints turn sideways (Z in the preset files' axes), the ring by half, the middle back to straight
+const SPREAD_FAN = [0, 1, 0, -0.5, -1];
+function spreadSign(s) { return s === "L" ? -1 : -HAND_MIRROR[2]; } // the sign that turns the tip towards the thumb side
+function spreadOf(s) { const hv = handVals(s), k = spreadSign(s); return Math.max(-30, Math.min(25, Math.round((hv[3][2] * k - hv[12][2] * k) / 2))); }
+function setSpread(deg) {
+  const s = handSide(), ids = fingerIds(s), k = spreadSign(s), rows = [3, 6, 9, 12];
+  touchHand(rows.map(r => ids[r]));
+  rows.forEach(r => { const v = rotOf(ids[r]).slice(); v[2] = k * SPREAD_FAN[r / 3] * deg; setHandJoint(ids[r], v, ui.side === "M"); });
+}
+function handDiffers(s) { const o = s === "L" ? "R" : "L", a = handVals(s), b = handVals(o); return fingerIds(s).some((id, i) => mirrorVal(id, a[i]).some((x, j) => Math.abs(x - b[i][j]) >= 0.5)); }
 function touchHand(ids) { if (ids.some(id => !override[id])) pushUndo(); }
 function sideWords(s) { return ui.side === "M" ? "both hands" : s === "L" ? "the left hand" : "the right hand"; }
 function renderHands() {
@@ -1711,8 +1721,15 @@ function renderHands() {
   FINGERS.forEach(([f], i) => { const v = doc ? closure(s, i) : 0;
     h += `<label for="hf${i}">${FINGER_SHORT[f]}</label><input type="range" id="hf${i}" min="0" max="100" step="1" value="${v}" data-hfinger="${i}" aria-valuetext="${v} percent closed" data-name="${FINGER_SHORT[f]}: from open to closed" data-key="Arrow keys"${dis}><output id="hfo${i}" for="hf${i}">${doc ? v + "%" : "–"}</output>`; });
   h += `<span></span><div class="hscale" aria-hidden="true"><span>Open</span><span>Closed</span></div><span></span></div></section>`;
+  // Spread the fingers (built later, 5 Dec 2026): -30 Together to 25 Wide, the same sideways turn as set_hand's spread
+  const sv = doc ? spreadOf(s) : 0;
+  h += `<section><h3 class="sech">Spread the fingers</h3><div class="hfingers"><label for="hspread">Fingers</label><input type="range" id="hspread" min="-30" max="25" step="1" value="${sv}" aria-valuetext="${sv} degrees" data-name="Fingers: from together to spread wide" data-key="Arrow keys"${dis}><output id="hspreado" for="hspread">${doc ? sv + "°" : "–"}</output>`;
+  h += `<span></span><div class="hscale" aria-hidden="true"><span>Together</span><span>Wide</span></div><span></span></div></section>`;
   const rwhy = why || (changed || (ui.side === "M" && handChanged(s === "L" ? "R" : "L")) ? null : "This hand is not changed.");
   h += `<div class="row"><button class="btn compact" data-cmd="resethand" data-name="${ui.side === "M" ? "Reset both hands" : "Reset " + hn.toLowerCase()}" data-tipline="Back to the open hand. Undo brings it back."${rwhy ? ` aria-disabled="true" data-why="${rwhy}"` : ""}>${icon("rotate-ccw")}${ui.side === "M" ? "Reset both hands" : "Reset hand"}</button></div>`;
+  // Copy to the other hand (built later, 5 Dec 2026): the shown hand mirrored onto the other, on its own row
+  const ct = s === "L" ? "Copy to the right hand" : "Copy to the left hand", cwhy = why || (handDiffers(s) ? null : "The other hand already has this pose.");
+  h += `<div class="row"><button class="btn compact" data-cmd="copyhand" data-name="${ct}" data-tipline="Gives the other hand the same finger pose, mirrored."${cwhy ? ` aria-disabled="true" data-why="${cwhy}"` : ""}>${icon("flip-horizontal-2")}${ct}</button></div>`;
   if (expert) h += `<section data-p="P5 P10"><h3 class="sech" id="hgL">Each joint, in degrees</h3><div id="hgridWrap">${handGrid(s, why)}</div>
     ${hintsOn ? '<p class="cap" style="margin:6px 0 0">Type a number, or drag a cell sideways. Page Up and Page Down change it by 5.</p>' : ""}</section>`;
   else if (hintsOn) h += '<p class="cap" style="margin:0">Expert mode shows every finger joint as numbers.</p>';
@@ -2815,6 +2832,9 @@ function run(cmd, el) {
     case "frameall": cam.zoom = 1; cam.panX = 0; cam.panY = 0; feedback("The whole figure fits the view."); break;
     case "focus": if (sel) { const { P } = worldPositions(); cam.panX = 0; cam.panY = 0; const p = project(P[sel]); const v = $("#view"); cam.panX = v.clientWidth / 2 - p[0]; cam.panY = v.clientHeight / 2 - p[1]; feedback("Camera turns around " + fullName(sel) + " now."); } else { say("Focus: Pick a joint first.", "reason"); return; } break;
     case "resetjoint": pushUndo(); delete override[sel]; if (doc.tracks[sel]) delete doc.tracks[sel]; if (doc.start) delete doc.start[sel]; feedback(fullName(sel) + " reset."); break;
+    case "copyhand": { const s = handSide(), o = s === "L" ? "R" : "L", ids = fingerIds(s), v = handVals(s); pushUndo();
+      ids.forEach((id, i) => { override[mirrorId(id)] = mirrorVal(id, v[i]); }); lastPick[o] = lastPick[s];
+      feedback((s === "L" ? "Left hand copied to the right hand." : "Right hand copied to the left hand.") + " Set a key to keep it."); renderAll(); focusHand('[data-cmd="copyhand"]'); return; }
     case "resethand": { const sides = ui.side === "M" ? ["L", "R"] : [handSide()]; pushUndo(); for (const sd of sides) { fingerIds(sd).forEach(id => { override[id] = [0, 0, 0]; }); lastPick[sd] = null; }
       feedback((sides.length > 1 ? "Both hands" : sides[0] === "L" ? "Left hand" : "Right hand") + " back to open. Set a key to keep it."); renderAll(); focusHand('[data-cmd="resethand"]'); return; }
     case "resetface": pushUndo(); setFaceAt(frame, { mouth: null, eyes: null, brows: null, look: null, mood: null }); faceLast = null; feedback(`Face back to neutral. Key set at frame ${frame} for 31 joints.`); renderAll(); focusHand('[data-cmd="resetface"]'); return;
@@ -2977,7 +2997,13 @@ document.addEventListener("input", e => {
   if (e.target.matches('#selBody input.num')) { const v = +e.target.value; if (!isNaN(v)) { setRot(+e.target.dataset.axis, v); const s = $("#sl" + e.target.dataset.axis); if (s) s.value = v; } }
 });
 document.addEventListener("input", e => {
-  if (!e.target.matches("#handsBody input[type=range]")) return; const fi = +e.target.dataset.hfinger;
+  if (!e.target.matches("#hspread")) return;
+  if (blocked(e.target)) { e.target.value = doc ? spreadOf(handSide()) : 0; say(e.target.dataset.name + ": " + e.target.dataset.why, "reason"); return; }
+  setSpread(+e.target.value); $("#hspreado").textContent = e.target.value + "°"; e.target.setAttribute("aria-valuetext", e.target.value + " degrees");
+  say("Fingers spread: " + e.target.value + " degrees. Set a key to keep it.", "hint"); renderScene(); renderTimeline(); updateStates();
+});
+document.addEventListener("input", e => {
+  if (!e.target.matches("#handsBody input[type=range][data-hfinger]")) return; const fi = +e.target.dataset.hfinger;
   if (blocked(e.target)) { e.target.value = doc ? closure(handSide(), fi) : 0; say(e.target.dataset.name + ": " + e.target.dataset.why, "reason"); return; }
   setFingerClosure(fi, +e.target.value, true); e.target.setAttribute("aria-valuetext", e.target.value + " percent closed");
 });

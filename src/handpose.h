@@ -117,6 +117,42 @@ namespace HandPose
   // how far the finger is towards closed, 0 to 100: the share whose blend is nearest
   int bend(const Hand& hand, const Hand& closed, int finger);
 
+  // Spread the fingers: the four base joints turn sideways, away from the
+  // middle finger: the index by the full angle towards the thumb side, the
+  // middle not, the ring by half and the pinky by the full angle towards the
+  // little finger's side. The same spread as set_hand's "spread" (src/handaxes.h).
+  // The Hands tab's slider, in degrees: 0 is the skeleton's own rest, where the
+  // fingers already fan out a little; the ready-made poses hold them closer,
+  // from -30 (Okay) to 2 (Thumbs Up), so Together goes further than set_hand's
+  // -15 (HandAxes::SPREAD_MIN) and every pose reads back inside the slider.
+  inline constexpr int spreadMin = -30;   // Together
+  inline constexpr int spreadMax = 25;    // Wide
+  inline constexpr double spreadFan[fingerCount] = {0.0, 1.0, 0.0, -0.5, -1.0};
+  // a base joint's sideways axis (0, 1, 2 for X, Y, Z; -1 when unknown) and the
+  // sign that turns it towards the thumb side; worked out from the skeleton by
+  // HandAxes::spreadAxes(), so this file needs no animation
+  struct SpreadAxis
+  {
+    int axis = -1;
+    int sign = 0;
+  };
+  using SpreadAxes = std::array<SpreadAxis, fingerCount>;   // the thumb's entry is not used
+  // true when the index, ring and pinky base joints' sideways axes are known
+  bool knows(const SpreadAxes& axes);
+  // the hand with its fingers spread by degrees (the base joints' sideways angle set, the rest
+  // kept; a joint whose axis is unknown is left as it is)
+  Hand withSpread(const Hand& hand, const SpreadAxes& axes, double degrees);
+  // the spread of a hand in degrees: the mean of the index base joint's turn towards
+  // the thumb side and the pinky's away from it (0 in the open hand, 0 when unknown)
+  double spread(const Hand& hand, const SpreadAxes& axes);
+  // the rows of the four base joints that a spread changes
+  QList<int> spreadRows();
+
+  // the same pose on the other hand: the shown hand mirrored, as Mirror copies it
+  Hand copiedTo(const Hand& shown);
+  // true when every angle of a and b is within half a degree
+  bool same(const Hand& a, const Hand& b);
+
   // one joint change for the window: the joint's name and its new angles
   struct Write
   {

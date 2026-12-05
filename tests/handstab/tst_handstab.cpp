@@ -12,6 +12,8 @@
  *    slerp, and the slider reads back what was set, on both hands;
  *  - the joint changes a pick, a slider, a grid cell and Reset hand ask for,
  *    with Mirror, Left and Right;
+ *  - Spread the fingers (the same spread as set_hand, both hands in Mirror)
+ *    and Copy to the other hand (the shown hand mirrored);
  *  - the panel: every text, the state chip, greyed controls with their reason,
  *    the keyboard (Tab order, arrows, Enter, Space, Page Up / Page Down, typing
  *    a number, Esc), Beginner and Expert;
@@ -40,6 +42,7 @@
 #include "bvh.h"
 #include "bvhnode.h"
 #include "constants.h"
+#include "handaxes.h"
 #include "handpose.h"
 #include "handstab.h"
 #include "jointinfo.h"
@@ -167,14 +170,32 @@ class HandsTabTest : public QObject
     void gridTypingAndEsc();
     void tabOrder();
     void keySetText();
+    void spreadSetsAndReadsBack();
+    void spreadSliderOnBothHands();
+    void spreadGreyedWithoutAxes();
+    void copyToTheOtherHand();
 
     void applySaveAndOpenAgain();
     void bothThemesAndTextSizes();
 
   private:
+    // a state with an animation open and the program skeleton's spread axes
+    HandsPanel::State openState() const;
+
     JointInfo m_info;
     QVector<HandPose::Preset> m_presets;
+    HandPose::SpreadAxes m_leftAxes;
+    HandPose::SpreadAxes m_rightAxes;
 };
+
+HandsPanel::State HandsTabTest::openState() const
+{
+  HandsPanel::State state;
+  state.open = true;
+  state.leftSpread = m_leftAxes;
+  state.rightSpread = m_rightAxes;
+  return state;
+}
 
 void HandsTabTest::initTestCase()
 {
@@ -182,6 +203,12 @@ void HandsTabTest::initTestCase()
   QVERIFY2(loaded.ok(), qPrintable(loaded.error));
   m_presets = HandPose::presets(m_info);
   QCOMPARE(m_presets.count(), 9);
+  BVH bvh;
+  Animation anim(&bvh);
+  m_leftAxes = HandAxes::spreadAxes(&anim, Side::Left);
+  m_rightAxes = HandAxes::spreadAxes(&anim, Side::Right);
+  QVERIFY(HandPose::knows(m_leftAxes));
+  QVERIFY(HandPose::knows(m_rightAxes));
 }
 
 void HandsTabTest::jointNamesAndRows()
@@ -389,7 +416,10 @@ void HandsTabTest::textsAreTheMockups()
   for (const char* text : {HandsSpec::copies, HandsSpec::onlyThis, HandsSpec::hint, HandsSpec::openFirst, HandsSpec::presetsHeading,
                            HandsSpec::bendHeading, HandsSpec::resetBoth, HandsSpec::resetHand, HandsSpec::resetWhy, HandsSpec::gridHeading,
                            HandsSpec::gridHint, HandsSpec::expertLine, HandsSpec::poseOpen, HandsSpec::poseOwn, HandsSpec::open,
-                           HandsSpec::closed, HandsSpec::notANumber, HandsSpec::leftHand, HandsSpec::rightHand, HandsSpec::resetTip})
+                           HandsSpec::closed, HandsSpec::notANumber, HandsSpec::leftHand, HandsSpec::rightHand, HandsSpec::resetTip,
+                           HandsSpec::spreadHeading, HandsSpec::spreadName, HandsSpec::together, HandsSpec::spreadWide,
+                           HandsSpec::copyToRight, HandsSpec::copyToLeft, HandsSpec::copyTip, HandsSpec::copyWhy,
+                           HandsSpec::copiedToRight, HandsSpec::copiedToLeft})
     QVERIFY2(page.contains(QLatin1String(text)), text);
   for (const char* text : HandsSpec::fingerNames) QVERIFY2(page.contains(QStringLiteral("\"%1\"").arg(QLatin1String(text))), text);
   for (const char* text : HandsSpec::fingerFullNames) QVERIFY2(page.contains(QStringLiteral("\"%1\"").arg(QLatin1String(text))), text);
@@ -399,6 +429,7 @@ void HandsTabTest::textsAreTheMockups()
   QVERIFY(page.contains(QStringLiteral(": from open to closed")));
   QVERIFY(page.contains(QStringLiteral("Shapes the fingers of ")));
   QVERIFY(page.contains(QStringLiteral(" back to open.")));
+  QVERIFY(page.contains(QStringLiteral("Fingers spread: ")));
 }
 
 void HandsTabTest::noAnimationGreysEverythingWithAReason()
@@ -422,6 +453,11 @@ void HandsTabTest::noAnimationGreysEverythingWithAReason()
   }
   QVERIFY(!panel.resetButton()->isEnabled());
   QCOMPARE(panel.resetButton()->statusTip(), why);
+  QVERIFY(!panel.spreadSlider()->isEnabled());
+  QCOMPARE(panel.spreadSlider()->statusTip(), why);
+  QCOMPARE(panel.spreadValue()->text(), QStringLiteral("–"));
+  QVERIFY(!panel.copyButton()->isEnabled());
+  QCOMPARE(panel.copyButton()->statusTip(), why);
   QVERIFY(!panel.grid()->isEnabled());
   QCOMPARE(panel.grid()->cellText(0, 0), QStringLiteral("–"));
   // the right hand in Mirror
@@ -793,13 +829,13 @@ void HandsTabTest::tabOrder()
   panel.show();
   QVERIFY(QTest::qWaitForWindowExposed(&panel));
   Harness h(&panel);
-  HandsPanel::State s = h.state;
+  HandsPanel::State s = openState();
   s.expert = true;
-  s.right[0] = QVector3D(5, 0, 0); // Reset can be used
+  s.right[0] = QVector3D(5, 0, 0); // Reset and Copy can be used
   h.set(s);
   QList<QWidget*> expected{panel.tiles()};
   for (int f = 0; f < HandPose::fingerCount; ++f) expected << panel.fingerSlider(f);
-  expected << panel.resetButton() << panel.grid();
+  expected << panel.spreadSlider() << panel.resetButton() << panel.copyButton() << panel.grid();
   panel.tiles()->setFocus();
   QCOMPARE(QApplication::focusWidget(), panel.tiles());
   for (int i = 1; i < expected.count(); ++i)
@@ -820,6 +856,165 @@ void HandsTabTest::keySetText()
 {
   QCOMPARE(HandsSpec::keySet(5, 1), QStringLiteral("Key set at frame 5."));
   QCOMPARE(HandsSpec::keySet(5, 30), QStringLiteral("Key set at frame 5 for 30 joints."));
+}
+
+void HandsTabTest::spreadSetsAndReadsBack()
+{
+  // set_hand's spread and the slider's are the same sums
+  BVH bvh;
+  Animation anim(&bvh);
+  for (Side side : {Side::Left, Side::Right})
+  {
+    const HandPose::SpreadAxes axes = side == Side::Left ? m_leftAxes : m_rightAxes;
+    QCOMPARE(HandPose::spread(HandPose::openHand(), axes), 0.0);
+    for (int degrees : {-15, -7, 0, 12, 25})
+    {
+      // from Okay, so the bend stays as it was
+      const Hand from = m_presets[3].hand(side);
+      const Hand spreadHand = HandPose::withSpread(from, axes, degrees);
+      HandAxes::HandRequest request;
+      request.setSpread = true;
+      request.spread = degrees;
+      QString error;
+      QCOMPARE(HandAxes::makeHand(&anim, side, from, request, error), spreadHand);
+      QVERIFY(error.isEmpty());
+      // only the four base joints change
+      for (int row = 0; row < HandPose::jointCount; ++row)
+        if (!HandPose::spreadRows().contains(row)) QCOMPARE(spreadHand[row], from[row]);
+      // index and pinky by the full angle, the ring by half: the read-back is the degrees set
+      QCOMPARE(HandPose::spread(spreadHand, axes), double(degrees));
+      QCOMPARE(HandAxes::spreadOf(&anim, side, spreadHand), double(degrees));
+    }
+    // a wider spread moves the index towards the thumb side and the pinky away from it
+    const Hand wide = HandPose::withSpread(HandPose::openHand(), axes, 20);
+    QCOMPARE(double(wide[3][axes[1].axis]) * axes[1].sign, 20.0);
+    QCOMPARE(double(wide[12][axes[4].axis]) * axes[4].sign, -20.0);
+    QCOMPARE(double(wide[9][axes[3].axis]) * axes[3].sign, -10.0);
+    QCOMPARE(wide[6], QVector3D(0, 0, 0));
+  }
+  // the right hand's spread is the left hand's mirrored
+  QCOMPARE(HandPose::withSpread(HandPose::openHand(), m_rightAxes, 15), HandPose::mirrored(HandPose::withSpread(HandPose::openHand(), m_leftAxes, 15)));
+  QCOMPARE(HandPose::spreadRows(), (QList<int>{3, 6, 9, 12}));
+}
+
+void HandsTabTest::spreadSliderOnBothHands()
+{
+  HandsPanel panel(m_presets);
+  panel.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&panel));
+  Harness h(&panel);
+  h.set(openState());
+  QSlider* spread = panel.spreadSlider();
+  QVERIFY(spread->isEnabled());
+  QCOMPARE(spread->accessibleName(), QStringLiteral("Fingers: from together to spread wide"));
+  QCOMPARE(spread->minimum(), -30);
+  QCOMPARE(spread->maximum(), 25);
+  QCOMPARE(spread->value(), 0);
+  QCOMPARE(panel.spreadValue()->text(), QStringLiteral("0\u00b0"));
+  QCOMPARE(spread->toolTip(), QStringLiteral("Fingers: from together to spread wide (Arrow keys)"));
+  // Page Up twice: 10 degrees on the right hand (shown) and, mirrored, the left hand
+  spread->setFocus();
+  key(spread, Qt::Key_PageUp);
+  key(spread, Qt::Key_PageUp);
+  QCOMPARE(spread->value(), 10);
+  QCOMPARE(h.lastMessage, QStringLiteral("Fingers spread: 10 degrees."));
+  const Hand right = HandPose::withSpread(HandPose::openHand(), m_rightAxes, 10);
+  QCOMPARE(h.lastWrites, HandPose::handWrites(Side::Right, right, {3, 6, 9, 12}, true));
+  QCOMPARE(h.state.right, right);
+  QCOMPARE(h.state.left, HandPose::mirrored(right));
+  QCOMPARE(panel.spreadValue()->text(), QStringLiteral("10\u00b0"));
+  QCOMPARE(spread->accessibleDescription(), QStringLiteral("10 degrees"));
+  // Home: pressed together
+  key(spread, Qt::Key_Home);
+  QCOMPARE(spread->value(), -30);
+  QCOMPARE(h.lastMessage, QStringLiteral("Fingers spread: -30 degrees."));
+  QCOMPARE(HandPose::spread(h.state.right, m_rightAxes), -30.0);
+  // a pick keeps the slider reading back the hand: every ready-made pose lies inside the slider
+  for (int i = 0; i < m_presets.count(); ++i)
+  {
+    emit panel.tiles()->picked(i);
+    const int wanted = int(std::lround(HandPose::spread(m_presets[i].right, m_rightAxes)));
+    QVERIFY2(wanted >= HandPose::spreadMin && wanted <= HandPose::spreadMax, qPrintable(m_presets[i].name));
+    QCOMPARE(spread->value(), wanted);
+  }
+  QCOMPARE(spread->value(), -22); // Two Finger Salute, the last tile
+  emit panel.tiles()->picked(3);
+  QCOMPARE(spread->value(), -30); // Okay
+  // in Left only the left hand changes, and the bend stays
+  HandsPanel::State s = h.state;
+  s.sideMode = QLatin1Char('L');
+  h.set(s);
+  key(spread, Qt::Key_End);
+  QCOMPARE(h.lastWrites.count(), 4);
+  QCOMPARE(h.state.left, HandPose::withSpread(m_presets[3].left, m_leftAxes, 25));
+  QCOMPARE(h.state.right, m_presets[3].right);
+  QCOMPARE(panel.stateChip()->text(), QStringLiteral("Pose: changed from Okay"));
+}
+
+void HandsTabTest::spreadGreyedWithoutAxes()
+{
+  HandsPanel panel(m_presets);
+  HandsPanel::State state;
+  state.open = true; // a skeleton without finger joints: the axes are unknown
+  panel.setState(state);
+  QVERIFY(!panel.spreadSlider()->isEnabled());
+  QCOMPARE(panel.spreadSlider()->statusTip(), QStringLiteral("This figure's fingers cannot be spread."));
+  QCOMPARE(panel.spreadSlider()->toolTip(), QStringLiteral("This figure's fingers cannot be spread."));
+  QCOMPARE(panel.spreadValue()->text(), QStringLiteral("–"));
+  // while playing the playing reason wins
+  state = openState();
+  state.blocked = QStringLiteral("Stop playing first.");
+  panel.setState(state);
+  QCOMPARE(panel.spreadSlider()->statusTip(), state.blocked);
+  QCOMPARE(panel.copyButton()->statusTip(), state.blocked);
+}
+
+void HandsTabTest::copyToTheOtherHand()
+{
+  HandsPanel panel(m_presets);
+  Harness h(&panel);
+  HandsPanel::State s = openState();
+  s.sideMode = QLatin1Char('L');
+  h.set(s);
+  // both hands open: nothing to copy
+  QCOMPARE(panel.copyButton()->text(), QStringLiteral("Copy to the right hand"));
+  QVERIFY(!panel.copyButton()->isEnabled());
+  QCOMPARE(panel.copyButton()->statusTip(), QStringLiteral("The other hand already has this pose."));
+  QCOMPARE(panel.copyButton()->toolTip(), QStringLiteral("The other hand already has this pose."));
+  // Pointing on the left hand only, then the index bent a little more
+  emit panel.tiles()->picked(4);
+  QCOMPARE(h.state.right, HandPose::openHand());
+  QSlider* index = panel.fingerSlider(1);
+  index->setValue(index->value() + 5);
+  QVERIFY(panel.copyButton()->isEnabled());
+  QCOMPARE(panel.copyButton()->toolTip(), QStringLiteral("Gives the other hand the same finger pose, mirrored."));
+  const Hand left = h.state.left;
+  QTest::mouseClick(panel.copyButton(), Qt::LeftButton);
+  QCOMPARE(h.lastMessage, QStringLiteral("Left hand copied to the right hand."));
+  QCOMPARE(h.lastWrites.count(), 15);
+  for (const HandPose::Write& w : h.lastWrites) QVERIFY2(w.joint.endsWith(QLatin1String("Right")), qPrintable(w.joint));
+  QCOMPARE(h.state.right, HandPose::mirrored(left));
+  QCOMPARE(h.state.left, left);
+  QVERIFY(!panel.copyButton()->isEnabled());
+  // the right hand is named after the same pick
+  s = h.state;
+  s.sideMode = QLatin1Char('R');
+  h.set(s);
+  QCOMPARE(panel.stateChip()->text(), QStringLiteral("Pose: changed from Pointing"));
+  QCOMPARE(panel.copyButton()->text(), QStringLiteral("Copy to the left hand"));
+  QVERIFY(!panel.copyButton()->isEnabled());
+  // Thumbs Up on the right hand, copied back to the left: the left hand matches the preset exactly
+  emit panel.tiles()->picked(6);
+  QTest::mouseClick(panel.copyButton(), Qt::LeftButton);
+  QCOMPARE(h.lastMessage, QStringLiteral("Right hand copied to the left hand."));
+  QCOMPARE(HandPose::match(h.state.left, m_presets, Side::Left), m_presets[6].name);
+  // in Mirror the button is there too (the hands may differ from earlier work)
+  s = h.state;
+  s.sideMode = QChar();
+  s.left[0] = QVector3D(12, 0, 0);
+  h.set(s);
+  QCOMPARE(panel.copyButton()->text(), QStringLiteral("Copy to the left hand"));
+  QVERIFY(panel.copyButton()->isEnabled());
 }
 
 void HandsTabTest::applySaveAndOpenAgain()
@@ -880,8 +1075,7 @@ void HandsTabTest::bothThemesAndTextSizes()
   {
     UiRender::Scope scope(v);
     HandsPanel panel(m_presets);
-    HandsPanel::State s;
-    s.open = true;
+    HandsPanel::State s = openState();
     s.expert = true;
     s.right = m_presets[3].right;
     panel.setState(s);

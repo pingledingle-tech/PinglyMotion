@@ -191,6 +191,54 @@ namespace HandPose
     return QString();
   }
 
+  bool knows(const SpreadAxes& axes)
+  {
+    for (int finger = 1; finger < fingerCount; ++finger)
+      if (spreadFan[finger] != 0.0 && (axes[finger].axis < 0 || axes[finger].axis > 2 || axes[finger].sign == 0)) return false;
+    return true;
+  }
+
+  Hand withSpread(const Hand& hand, const SpreadAxes& axes, double degrees)
+  {
+    Hand out = hand;
+    // the middle finger's sideways angle goes back to 0 (straight), as set_hand does
+    for (int finger = 1; finger < fingerCount; ++finger)
+    {
+      if (axes[finger].axis < 0 || axes[finger].axis > 2) continue;
+      out[finger * partCount][axes[finger].axis] = float(axes[finger].sign * spreadFan[finger] * degrees) + 0.0f;
+    }
+    return out;
+  }
+
+  double spread(const Hand& hand, const SpreadAxes& axes)
+  {
+    if (axes[1].axis < 0 || axes[1].axis > 2 || axes[4].axis < 0 || axes[4].axis > 2) return 0.0;
+    // the index towards the thumb side and the pinky away from it count as wider
+    const double index = double(axes[1].sign) * double(hand[1 * partCount][axes[1].axis]);
+    const double pinky = double(axes[4].sign) * double(hand[4 * partCount][axes[4].axis]);
+    return (index - pinky) / 2.0;
+  }
+
+  QList<int> spreadRows()
+  {
+    QList<int> rows;
+    for (int finger = 1; finger < fingerCount; ++finger) rows << finger * partCount;
+    return rows;
+  }
+
+  Hand copiedTo(const Hand& shown)
+  {
+    return mirrored(shown);
+  }
+
+  bool same(const Hand& a, const Hand& b)
+  {
+    for (int i = 0; i < jointCount; ++i)
+      for (int axis = 0; axis < 3; ++axis)
+        if (std::abs(a[i][axis] - b[i][axis]) >= 0.5f) return false;
+    return true;
+  }
+
   QVector3D blend(const QVector3D& closed, double t, Rotation::Order order)
   {
     t = std::clamp(t, 0.0, 1.0);

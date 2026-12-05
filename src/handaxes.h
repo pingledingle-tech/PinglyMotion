@@ -112,6 +112,10 @@ namespace HandAxes
   // from the middle; degrees
   inline constexpr double SPREAD_MIN = -15.0;
   inline constexpr double SPREAD_MAX = 25.0;
+  // the four base joints' sideways axes on this skeleton (calibrate()), for
+  // HandPose::withSpread() and HandPose::spread(); the Hands tab's Spread the
+  // fingers slider gets them from the window
+  HandPose::SpreadAxes spreadAxes(Animation* animation, Side side);
 
   struct HandRequest
   {

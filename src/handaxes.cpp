@@ -302,17 +302,7 @@ namespace HandAxes
       for (int axis = 0; axis < 3; ++axis) hand[0][axis] = float(std::round(hand[0][axis] * 10.0) / 10.0) + 0.0f;
     }
 
-    if (request.setSpread)
-    {
-      // index and pinky by the full angle, ring by half, middle not; away from the middle finger
-      const double fan[fingerCount] = {0.0, 1.0, 0.0, -0.5, -1.0};
-      for (int finger = 1; finger < fingerCount; ++finger)
-      {
-        const JointAxes j = calibrate(animation, side, finger * partCount);
-        if (j.spreadAxis < 0) continue;
-        hand[finger * partCount][j.spreadAxis] = float(j.spreadSign * fan[finger] * request.spread) + 0.0f;
-      }
-    }
+    if (request.setSpread) hand = HandPose::withSpread(hand, spreadAxes(animation, side), request.spread);
     return hand;
   }
 
@@ -324,20 +314,34 @@ namespace HandAxes
     return hand;
   }
 
+  HandPose::SpreadAxes spreadAxes(Animation* animation, Side side)
+  {
+    HandPose::SpreadAxes axes;
+    for (int finger = 1; finger < fingerCount; ++finger)
+    {
+      const JointAxes j = calibrate(animation, side, finger * partCount);
+      axes[finger].axis = j.spreadAxis;
+      axes[finger].sign = j.spreadAxis < 0 ? 0 : j.spreadSign;
+    }
+    return axes;
+  }
+
   double spreadOf(Animation* animation, Side side, const HandPose::Hand& hand)
   {
     // the sideways turn of the index and pinky base joints, read from the axis that spreads them
     // (in the base joint's channel order it is turned first, before the bend, so it is the spread
     // whatever the bend); index towards the thumb side and pinky away from it count as wider
-    double total = 0.0;
+    // only the index and pinky axes are read (two calibrations, as before): describe_motion calls
+    // this for every frame of both hands, so it stays as cheap as it was
+    HandPose::SpreadAxes axes;
     for (int finger : {1, 4})
     {
       const JointAxes j = calibrate(animation, side, finger * partCount);
       if (j.spreadAxis < 0) return 0.0;
-      const double turn = double(j.spreadSign) * double(hand[finger * partCount][j.spreadAxis]);
-      total += finger == 1 ? turn : -turn;
+      axes[finger].axis = j.spreadAxis;
+      axes[finger].sign = j.spreadSign;
     }
-    return total / 2.0;
+    return HandPose::spread(hand, axes);
   }
 
   QJsonObject describeHand(Animation* animation, Side side, int frame, const QHash<BVHNode*, QMatrix4x4>& world)

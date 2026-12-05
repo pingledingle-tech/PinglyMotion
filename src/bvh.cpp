@@ -28,6 +28,7 @@
 #include <QHash>
 
 #include <climits>
+#include <cmath>
 
 #include "animfile.h"
 #include "logging.h"
@@ -112,6 +113,49 @@ BVHNode* BVH::findLoadedNode(BVHNode* loaded,const QString& name) const
   return NULL;
 }
 
+namespace
+{
+  // the rotation axes of a joint (0 = x, 1 = y, 2 = z) in the order its channels have them
+  QVector<int> rotationAxes(const BVHNode* node)
+  {
+    QVector<int> axes;
+    for(int i=0;i<node->numChannels;i++)
+    {
+      if(node->channelType[i]==BVH_XROT) axes.append(0);
+      else if(node->channelType[i]==BVH_YROT) axes.append(1);
+      else if(node->channelType[i]==BVH_ZROT) axes.append(2);
+    }
+    return axes;
+  }
+
+  // The same turn written for other channels (issue 627): a file can give a joint its
+  // rotation channels in another order than the program's skeleton (Aurora's Poser writes
+  // Z X Y on every joint), and the angles only mean the same turn in their own order.
+  // Each new axis rotation is multiplied on the right, as in the 3D view; the result is
+  // kept within half a turn of the previous key, so a joint does not spin between keys.
+  QVector3D rotationFor(const QVector3D& rotation,const QVector<int>& from,const int to[3],
+                        const QVector3D* previous)
+  {
+    QQuaternion q;
+    for(int axis : from)
+      q=q*QQuaternion::fromAxisAndAngle(axis==0,axis==1,axis==2,rotation[axis]);
+    double angles[3];
+    Rotation::eulerFromAxes(q,to,angles);
+    QVector3D result;
+    for(int i=0;i<3;i++)
+    {
+      double angle=angles[i];
+      if(previous)
+      {
+        const double before=(*previous)[to[i]];
+        angle+=360.0*std::round((before-angle)/360.0);
+      }
+      result[to[i]]=float(angle);
+    }
+    return result;
+  }
+}
+
 BVHNode* BVH::copySkeletonNode(BVHNode* reference,BVHNode* loaded)
 {
   BVHNode* node=new BVHNode(reference->name());
@@ -134,11 +178,23 @@ BVHNode* BVH::copySkeletonNode(BVHNode* reference,BVHNode* loaded)
     BVHNode* source=findLoadedNode(loaded,reference->name());
     if(source)
     {
+      // a file with the rotation channels in another order gets its angles written again
+      const QVector<int> fileAxes=rotationAxes(source);
+      int skeletonAxes[3];
+      const bool otherOrder=fileAxes.size()>1 && Rotation::axesOf(reference->channelOrder,skeletonAxes) &&
+                            rotationAxes(reference).size()==3 && fileAxes!=rotationAxes(reference);
+      QVector3D previous;
       const QList<int> keys=source->keyframeList();
       for(int k=0;k<keys.count();k++)
       {
         const FrameData data=source->frameData(keys[k]);
-        node->addKeyframe(keys[k],data.position(),data.rotation());
+        QVector3D rotation=data.rotation();
+        if(otherOrder)
+        {
+          rotation=rotationFor(rotation,fileAxes,skeletonAxes,k>0 ? &previous : nullptr);
+          previous=rotation;
+        }
+        node->addKeyframe(keys[k],data.position(),rotation);
         node->setEaseIn(keys[k],data.easeIn());
         node->setEaseOut(keys[k],data.easeOut());
         node->setCurve(keys[k],data.curve());
