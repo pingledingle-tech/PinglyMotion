@@ -48,8 +48,8 @@
     <h1 id="top-h">{{h1}}</h1>
     <p class="lead">{{lead}}</p>
     <div class="actions">
-      <a class="btn" href="#tools">{{btn_try}}</a>
-      <a class="btn quiet" href="#download">{{btn_download}}</a>
+      <a class="btn" href="#download">{{btn_download}}</a>
+      <a class="btn quiet" href="#tools">{{btn_try}}</a>
     </div>
     <p class="proof">{{proof}}</p>
     <p class="small" style="margin-top:var(--l)">{{beta_line}}</p>
@@ -67,6 +67,28 @@
   <h2 id="tools-h">{{tools_h}}</h2>
   <p class="intro">{{tools_intro}}</p>
   <div class="cards tools">
+    <div class="card tool main-tool">
+      <p class="badge dl">{{badge_dl}}</p>
+      <h3>{{t5_h}}</h3>
+      <p>{{t5_p}}</p>
+      <ul>
+        <li>{{t5_l1}}</li>
+        <li>{{t5_l2}}</li>
+        <li>{{t5_l3}}</li>
+        <li>{{t5_l4}}</li>
+      </ul>
+      <p><a class="btn" href="#download">{{t5_link}}</a></p>
+    </div>
+    <div class="card tool">
+      <p class="badge dl">{{badge_dl}}</p>
+      <h3>{{t6_h}}</h3>
+      <p>{{t6_p}}</p>
+      <p><a href="pinglyscript.html#{{code}}">{{t6_link}}</a></p>
+    </div>
+  </div>
+  <h3 class="tools-sub">{{tools_web_h}}</h3>
+  <p class="small">{{tools_web_p}}</p>
+  <div class="cards tools web">
     <div class="card tool">
       <p class="badge web">{{badge_web}}</p>
       <h3>{{t1_h}}</h3>
@@ -91,23 +113,27 @@
       <p>{{t4_p}}</p>
       <p><a href="share.html">{{t4_link}}</a></p>
     </div>
-    <div class="card tool">
-      <p class="badge dl">{{badge_dl}}</p>
-      <h3>{{t5_h}}</h3>
-      <p>{{t5_p}}</p>
-      <p><a href="#download">{{t5_link}}</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge dl">{{badge_dl}}</p>
-      <h3>{{t6_h}}</h3>
-      <p>{{t6_p}}</p>
-      <p><a href="pinglyscript.html#{{code}}">{{t6_link}}</a></p>
-    </div>
   </div>
 </section>
 </div>
 
 <div class="wrap">
+<section class="block" id="ai" aria-labelledby="ai-h">
+  <p class="eyebrow">{{ai_eyebrow}}</p>
+  <h2 id="ai-h">{{ai_h}}</h2>
+  <p class="intro">{{ai_intro}}</p>
+  <ul class="ai-list">
+    <li>{{ai_l1}}</li>
+    <li>{{ai_l2}}</li>
+    <li>{{ai_l3}}</li>
+    <li>{{ai_l4}}</li>
+    <li>{{ai_l5}}</li>
+    <li>{{ai_l6}}</li>
+  </ul>
+  <p class="note">{{ai_safe}}</p>
+  <p><a href="{{manual}}#{{ai_anchor}}">{{ai_link}}</a></p>
+</section>
+
 <section class="block" id="moves" aria-labelledby="moves-h">
   <p class="eyebrow">{{mv_eyebrow}}</p>
   <h2 id="moves-h">{{mv_h}}</h2>
@@ -123,19 +149,6 @@
 </section>
 </div>
 <script src="preview/preview.js" defer></script>
-
-<div class="wrap">
-<section class="block" id="sl" aria-labelledby="sl-h">
-  <p class="eyebrow">{{sl_eyebrow}}</p>
-  <h2 id="sl-h">{{sl_h}}</h2>
-  <p class="intro">{{sl_intro}}</p>
-  <ul class="facts">
-    <li><b>{{sl_f1_b}}</b>{{sl_f1}}</li>
-    <li><b>{{sl_f2_b}}</b>{{sl_f2}}</li>
-    <li><b>{{sl_f3_b}}</b>{{sl_f3}}</li>
-  </ul>
-</section>
-</div>
 
 <div class="wrap">
 <section class="block" id="how" aria-labelledby="how-h">
@@ -167,22 +180,14 @@
 </div>
 
 <div class="wrap">
-<section class="block split" id="try" aria-labelledby="try-h">
-  <div>
-    <p class="eyebrow">{{try_eyebrow}}</p>
-    <h2 id="try-h">{{try_h}}</h2>
-    <p>{{try_app_p}}</p>
-    <p class="note" id="try-sent">{{try_app_sent}}</p>
-    <p class="note">{{try_app_needs}}</p>
-    <div class="actions"><a class="btn" href="app/?lang={{code}}">{{try_app_btn}}</a></div>
-    <p>{{try_p}}</p>
-    <p class="note">{{try_note}}</p>
-    <div class="actions"><a class="btn quiet" href="mockup/">{{try_btn}}</a></div>
-  </div>
-  <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
-    <li><b>{{try_f1_b}}</b>{{try_f1}}</li>
-    <li><b>{{try_f2_b}}</b>{{try_f2}}</li>
-    <li><b>{{try_f3_b}}</b>{{try_f3}}</li>
+<section class="block" id="sl" aria-labelledby="sl-h">
+  <p class="eyebrow">{{sl_eyebrow}}</p>
+  <h2 id="sl-h">{{sl_h}}</h2>
+  <p class="intro">{{sl_intro}}</p>
+  <ul class="facts">
+    <li><b>{{sl_f1_b}}</b>{{sl_f1}}</li>
+    <li><b>{{sl_f2_b}}</b>{{sl_f2}}</li>
+    <li><b>{{sl_f3_b}}</b>{{sl_f3}}</li>
   </ul>
 </section>
 </div>
@@ -207,25 +212,23 @@
 </div>
 
 <div class="wrap">
-<section class="block" id="helpers" aria-labelledby="helpers-h">
-  <p class="eyebrow">{{help_eyebrow}}</p>
-  <h2 id="helpers-h">{{help_h}}</h2>
-  <p class="intro">{{help_intro}}</p>
-  <div class="cards">
-    <div class="card">
-      <h3>{{hl1_h}}</h3>
-      <p>{{hl1_p}}</p>
-      <p><a href="library.html#{{code}}">{{hl1_link}}</a></p>
-    </div>
-    <div class="card">
-      <h3>{{hl2_h}}</h3>
-      <p>{{hl2_p}}</p>
-    </div>
-    <div class="card">
-      <h3>{{hl3_h}}</h3>
-      <p>{{hl3_p}}</p>
-    </div>
+<section class="block split" id="try" aria-labelledby="try-h">
+  <div>
+    <p class="eyebrow">{{try_eyebrow}}</p>
+    <h2 id="try-h">{{try_h}}</h2>
+    <p>{{try_app_p}}</p>
+    <p class="note" id="try-sent">{{try_app_sent}}</p>
+    <p class="note">{{try_app_needs}}</p>
+    <div class="actions"><a class="btn" href="app/?lang={{code}}">{{try_app_btn}}</a></div>
+    <p>{{try_p}}</p>
+    <p class="note">{{try_note}}</p>
+    <div class="actions"><a class="btn quiet" href="mockup/">{{try_btn}}</a></div>
   </div>
+  <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
+    <li><b>{{try_f1_b}}</b>{{try_f1}}</li>
+    <li><b>{{try_f2_b}}</b>{{try_f2}}</li>
+    <li><b>{{try_f3_b}}</b>{{try_f3}}</li>
+  </ul>
 </section>
 </div>
 
@@ -247,6 +250,29 @@
     <li><b>{{dl_f3_b}}</b>{{dl_f3}}</li>
     <li><b>{{dl_f4_b}}</b>{{dl_f4}}</li>
   </ul>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block" id="helpers" aria-labelledby="helpers-h">
+  <p class="eyebrow">{{help_eyebrow}}</p>
+  <h2 id="helpers-h">{{help_h}}</h2>
+  <p class="intro">{{help_intro}}</p>
+  <div class="cards">
+    <div class="card">
+      <h3>{{hl1_h}}</h3>
+      <p>{{hl1_p}}</p>
+      <p><a href="library.html#{{code}}">{{hl1_link}}</a></p>
+    </div>
+    <div class="card">
+      <h3>{{hl2_h}}</h3>
+      <p>{{hl2_p}}</p>
+    </div>
+    <div class="card">
+      <h3>{{hl3_h}}</h3>
+      <p>{{hl3_p}}</p>
+    </div>
+  </div>
 </section>
 </div>
 
