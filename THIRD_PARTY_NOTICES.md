@@ -38,6 +38,11 @@ PinglyMotion is an independent project. It is not made, endorsed or supported by
 - `lsl-definitions`: copyright 2025 Linden Research, Inc. Licence: MIT. Text: `licenses/Linden-lsl-definitions-MIT.txt`.
 - The keyword list of the Second Life viewer and of the Firestorm viewer (names, types and values only): LGPL version 2.1. Text: `licenses/LGPL-2.1.txt`.
 
+### SLua engine (Linden Lab)
+
+- The SLua engine inside the program and `pinglyscript` (WP-20: SLua scripts are checked and run): Linden Lab's SLua, a fork of Luau (Roblox Corporation), itself based on Lua 5.1 (Lua.org, PUC-Rio), with Tailslide, the LSL front end inside the same tree. Built from commit `12f86a7be0358510f444d16ddc123bbb66080d0d` (`cmake/slua.cmake`), unchanged. Source: https://github.com/secondlife/slua.
+- Copyright (c) 2025 Linden Lab, Copyright (c) 2019-2026 Roblox Corporation, Copyright (c) 1994–2019 Lua.org, PUC-Rio. Licence: MIT (Tailslide: MIT). Both texts: `licenses/SLua-MIT.txt`.
+
 ### rezless measurements
 
 Thank you to the rezless project: its authors measured how Second Life answers on the beta grid (Aditi) and published the results openly under the MIT licence. We use them with thanks.
@@ -73,6 +78,5 @@ Thank you to the rezless project: its authors measured how Second Life answers o
 
 ### Not in the packages
 
-- Luau and SLua are not included. The Lua trial build is off by default and is not part of any package.
 - Aurora Viewer gave design ideas only. No Aurora code or files are in the packages.
 - The MCP extension (`PinglyMotion.mcpb`) holds only PinglyMotion's own code and files. It needs Node, which Claude Desktop brings.

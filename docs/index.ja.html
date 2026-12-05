@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<title>PinglyMotion：Second Lifeのアニメーションと、スクリプトを安全に試せる場所</title>
-<meta name="description" content="Second Lifeのアニメーションを作り、LSLスクリプトを自分のPCで安全に試せる無料ツール。無料、オープンソース、WindowsとLinux対応。初期ベータ版です。">
+<title>PinglyMotion：Second Lifeのアニメーションを作り、スクリプトを安全に試す</title>
+<meta name="description" content="Second Lifeのアニメーションを作り、スクリプトを自分のパソコンで安全に試せる無料のプログラムです。無料でオープンソース、WindowsとLinux用。初期のテスト版です。">
 <script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}
 })();</script>
 <link rel="stylesheet" href="site.css">
@@ -57,15 +57,15 @@
   <div>
     <p class="eyebrow">Second Life専用 · 無料 · オープンソース · Windows と Linux</p>
     <h1 id="top-h">Second Lifeのアニメーションを作ろう。何も燃えない場所でスクリプトを試そう。</h1>
-    <p class="lead">Second Lifeのアニメーションを作り、LSLスクリプトを自分のPCで安全に試せる無料ツールです。初心者はアバターにポーズをつけてアニメーションを保存できます。スクリプトを書く人には、Second Lifeに一切触れないテスト環境があります。</p>
+    <p class="lead">Second Lifeのアニメーションを作り、スクリプトを自分のパソコンで安全に試せる無料のプログラムです。初めての人はアバターにポーズをつけてアニメーションを保存できます。スクリプトを作る人には、Second Lifeに一切触れない試し場があります。</p>
     <div class="actions">
-      <a class="btn" href="#download">ベータ版をダウンロード</a>
+      <a class="btn" href="#download">無料でダウンロード</a>
       <a class="btn quiet" href="#how">使い方を見る</a>
     </div>
-    <p class="small" style="margin-top:var(--l)">初期ベータ版です。何度もお仕置きされて、今は隅っこで命令を待っています。こまめに保存してください。</p>
+    <p class="small" style="margin-top:var(--l)">初期のテスト版です。何度もお仕置きされて、今は隅っこで命令を待っています。こまめに保存してください。</p>
   </div>
   <figure class="shot">
-    <img src="manual/img/window.png" width="1280" height="800" alt="PinglyMotionのウィンドウ：3Dビューに灰色のアバター、左に関節の一覧、下にタイムライン、右に選んだ関節のスライダー。">
+    <img src="manual/img/window.png" width="1280" height="800" alt="PinglyMotionのウィンドウ：中央に灰色のアバター、左に体の部位の一覧、下にタイムライン、右に選んだ部位のスライダー。">
     <figcaption>絵ではなく、本物のプログラムです。灰色のフィギュアは命令を待っています。</figcaption>
   </figure>
 </section>
@@ -75,14 +75,15 @@
 <section class="block" id="moves" aria-labelledby="moves-h">
   <p class="eyebrow">動きを見る</p>
   <h2 id="moves-h">こんな動きを、あなたのアバターに</h2>
-  <p class="intro">プログラムに付いているライブラリから4つの動きを、同じファイルからブラウザでその場で描いています。プログラムでは1つを選び、Second Lifeの骨格の上で変更して、アップロード用に保存します。ここでは棒人間ですが、本人たちは気にしていません。</p>
+  <p class="intro">プログラムに付いているライブラリから4つの動きを、ブラウザでそのまま描いています。プログラムでは1つ選び、自分のアバターに合わせて変え、Second Life用に保存します。ここでは棒人間ですが、本人たちは気にしていません。</p>
   <div class="moves" data-clips="preview/clips.json">
     <figure class="move"><canvas data-clip="m2m-greeting" role="img" aria-label="棒人間が手を振ってあいさつしています。"></canvas><figcaption>あいさつ</figcaption></figure>
     <figure class="move"><canvas data-clip="m2m-dance-charleston" role="img" aria-label="棒人間がチャールストンを踊っています。"></canvas><figcaption>チャールストン</figcaption></figure>
     <figure class="move"><canvas data-clip="m2m-jumping-jacks" role="img" aria-label="棒人間がジャンピングジャックをしています。"></canvas><figcaption>ジャンピングジャック</figcaption></figure>
     <figure class="move"><canvas data-clip="m2m-walk-happy" role="img" aria-label="棒人間が弾むように楽しく歩いています。"></canvas><figcaption>楽しい歩き</figcaption></figure>
   </div>
-  <p class="moves-bar small"><button type="button" class="btn quiet" id="moves-toggle" hidden data-pause="動きを止める" data-play="動きを再生">動きを止める</button> <span>動きはMesh2Motionより（CC0 1.0、<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">クレジット</a>）。ブラウザ内で描画しており、どこにも何も送信しません。</span></p>
+  <p class="moves-bar small"><button type="button" class="btn quiet" id="moves-toggle" hidden data-pause="動きを止める" data-play="動きを再生">動きを止める</button> <span>動きはMesh2Motionより。誰でも自由に使えます（CC0 1.0、<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">クレジット</a>）。ブラウザ内で描画しており、どこにも何も送信しません。</span></p>
+  <p class="moves-share">自分で動きを作りましたか？リンクとして送れば、開いた人のブラウザで再生されます。 <a href="share.html">アニメーションをリンクで共有</a></p>
 </section>
 </div>
 <script src="preview/preview.js" defer></script>
@@ -91,11 +92,11 @@
 <section class="block" id="sl" aria-labelledby="sl-h">
   <p class="eyebrow">Second Life専用</p>
   <h2 id="sl-h">Second Lifeの言葉を話すので、翻訳はいりません</h2>
-  <p class="intro">PinglyMotionは、Second Lifeプラグイン付きの汎用3Dソフトではありません。最初からSecond Lifeのために作られています。</p>
+  <p class="intro">PinglyMotionは、Second Life用の追加機能が付いた一般的な3Dソフトではありません。最初からSecond Lifeのために作られました。</p>
   <ul class="facts">
-    <li><b>Second Lifeのスケルトン</b>アバターにはあなたのアバターと同じボーンがあります。Bentoも含め、指、顔、翼、尻尾まで。</li>
-    <li><b>Second Lifeが受け付けるファイル</b>.animまたはBVHで保存し、いつものアニメーションと同じようにビューアーでアップロードします。</li>
-    <li><b>LSLとRLV</b>Script LabはLSLを実行し、RLVコマンドも理解するので、スクリプトとアニメーションを一緒に試せます。</li>
+    <li><b>あなたのアバターと同じ骨格</b>フィギュアはあなたのアバターと同じ骨を持っています。指、顔、翼、しっぽ用の追加の骨もあります。</li>
+    <li><b>Second Lifeが受け付けるファイル</b>アニメーションを保存し、ほかのアニメーションと同じようにビューアーでアップロードします。</li>
+    <li><b>スクリプトも</b>Script LabはSecond Lifeのスクリプトを動かします。アバターを操作するスクリプトも動くので、スクリプトとアニメーションを一緒に試せます。</li>
   </ul>
 </section>
 </div>
@@ -114,14 +115,14 @@
     </div>
     <div class="card">
       <p class="step">ステップ2</p>
-      <h3>キーを置いて再生</h3>
-      <p>タイムラインにキーを置き、先に進んでもう一つ置きます。間の動きはPinglyMotionが埋め、動きの感じはあなたが選びます。</p>
+      <h3>タイムラインにポーズを置いて、再生</h3>
+      <p>タイムラインのある時点にポーズを置き、先へ進めてもう1つ置きます。その間の動きはPinglyMotionが埋め、動きの感じはあなたが選びます。</p>
       <p class="aside">ちょっと直すだけのつもりが、タイムラインまでできました。</p>
     </div>
     <div class="card">
       <p class="step">ステップ3</p>
-      <h3>Second Lifeへ書き出す</h3>
-      <p>.animまたはBVHで保存し、ビューアーでアップロードします。</p>
+      <h3>Second Life用に保存</h3>
+      <p>ファイルを保存して、ビューアーでアップロードします。</p>
       <p class="aside">アップロードには少額の料金がかかります。請求するのはSecond Lifeで、私たちではありません。</p>
     </div>
   </div>
@@ -133,15 +134,19 @@
 <section class="block split" id="try" aria-labelledby="try-h">
   <div>
     <p class="eyebrow">ブラウザで試す</p>
-    <h2 id="try-h">ダウンロードする前に、クリックして見て回れます</h2>
-    <p>モックアップは、プログラム全体をウェブページとして描いた、クリックできる絵です。今のプログラムどおりに、すべてのパネル、メニュー、ダイアログがそろっていて、小さな i ボタンが各部分の役割を説明します。</p>
-    <p class="note">これは絵であって、プログラムではありません。何も保存されず、アバターも本当には動かず、最新版より数日遅れていることもあります。見て回るには便利ですが、アニメーション作りには向きません。モックアップは英語です。</p>
-    <div class="actions"><a class="btn quiet" href="mockup/">モックアップを開く</a></div>
+    <h2 id="try-h">ダウンロードする前に、本物のプログラムを試せます</h2>
+    <p>PinglyMotion はこのブラウザのタブの中で動きます。ダウンロード版と同じプログラムを、ウェブ用にビルドしたものです。アバターにポーズを付け、アニメーションを再生し、ファイルを開いて保存し、Second Life 用に書き出せます。</p>
+    <p class="note" id="try-sent"><strong>何がどこへ送られるか：</strong>作ったものがあなたのコンピューターの外に出ることはありません。ページはこのウェブサイトからプログラムを一度だけダウンロードし（約 45 MB）、その後はブラウザの中で動きます。開いたファイルはタブの中にとどまり、保存と書き出しは普通のダウンロードになります。タブを閉じると、保存していないものは消えます。プログラムの設定は、このコンピューターのブラウザ自身の保存領域に置かれます。追跡なし、クッキーなし。</p>
+    <p class="note">WebGL 2 に対応したブラウザのあるコンピューターが必要で、スマートフォン向けではありません。プログラムは英語です。いくつかの機能はパソコン版が必要です：Aurora でのライブプレビュー（実験）、AI アシスタント、コンピューター上のフォルダー。</p>
+    <div class="actions"><a class="btn" href="app/?lang=ja">ブラウザで PinglyMotion を開く</a></div>
+    <p>クリックして見られる図（モックアップと呼んでいます）は、プログラム全体をウェブページとして見せます。今のプログラムどおり、すべてのパネル、メニュー、ウィンドウがあり、小さなiボタンが各部分の役目を説明します。</p>
+    <p class="note">これは図であってプログラムではありません。何も保存されず、アバターも本当には動かず、最新版より数日遅れていることがあります。見て回るには便利ですが、アニメーション作りには向きません。</p>
+    <div class="actions"><a class="btn quiet" href="mockup/">クリックできる図を開く</a></div>
   </div>
   <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
     <li><b>インストール不要。</b>このブラウザのタブで開きます。タブを閉じれば消えます。</li>
-    <li><b>説明は隠せます。</b>使い方が分かったら、Explanations ボタンで i ボタンを消せます。</li>
-    <li><b>プログラムと同じ言葉。</b>メニュー、ダイアログ、文章はプログラムからそのまま写しているので、ここで覚えたことはプログラムでも使えます。</li>
+    <li><b>コンピューターの外には何も出ません。</b>アニメーションは、ダウンロードとして保存するまでタブの中にあります。</li>
+    <li><b>説明は隠せます。</b>モックアップでは、使い方が分かったら Explanations ボタンで i ボタンを消せます。</li>
   </ul>
 </section>
 </div>
@@ -150,15 +155,15 @@
 <div class="wrap">
 <section class="split wide-right" aria-labelledby="sl-lab-h">
   <div>
-    <p class="eyebrow">スクリプトを書く人へ</p>
-    <h2 id="sl-lab-h">Script Lab：自分のPCでLSLを試す</h2>
-    <p>スクリプトをフォルダーに入れます。保存するたびに実行し直され、結果がアバターの横に表示されます。RLVの行は手で入力でき、どのスクリプトがどのスクリプトと話しているかは地図で分かります。</p>
-    <p class="note">シムは一つも燃えていません。ここで動くスクリプトでも、Second Lifeでは違う動きをすることがあり、その逆もあります。あなたが自分で気づく前に、先にお伝えしておきます。</p>
-    <p><a href="pinglyscript.html#ja">ターミナル派ですか？Pingly LSL/RLV Script Checkerはウィンドウなしでスクリプトをチェックします。AIアシスタントにも使えます。</a></p>
-    <p><a href="scriptlab/">インストールしたくない場合は、ブラウザでScript Labを試せます。1ページでLSLを書き、チェックし、実行できます。</a></p>
+    <p class="eyebrow">スクリプトを作る人へ</p>
+    <h2 id="sl-lab-h">Script Lab：Second Lifeのスクリプトを自分のパソコンで試す</h2>
+    <p>スクリプトをフォルダーに入れます。保存するたびに動き直し、何が起きたかがアバターの横に表示されます。アバターを操作するコマンドを手で入力することもでき、どのスクリプトがどれと話しているかが図で分かります。</p>
+    <p class="note">Second Lifeの地域は一つも燃えていません。ここで動くスクリプトでも、Second Lifeでは違う動きをすることがあり、その逆もあります。あなたが自分で気づく前に、先にお伝えしておきます。</p>
+    <p><a href="pinglyscript.html#ja">コマンドを打つほうが好きですか？私たちのスクリプトチェッカーは、ウィンドウを開かずにスクリプトをチェックします。AIアシスタントも使えます。</a></p>
+    <p><a href="scriptlab/">何もインストールしたくない？ブラウザでScript Labを試せます。1つのページでスクリプトを書いて、チェックして、動かせます。</a></p>
   </div>
   <figure class="shot">
-    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab：最初の例のステップカード、監視中のフォルダー、スクリプトの本文、3Dビューのアバターの横にある赤い箱。">
+    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab：最初の例の手順カード、見守っているフォルダー、スクリプトの文章、アバターの横の赤い箱。">
     <figcaption>最初の例は箱を赤くします。小さな一歩から。</figcaption>
   </figure>
 </section>
@@ -173,16 +178,16 @@
   <div class="cards">
     <div class="card">
       <h3>531種類の既製モーション</h3>
-      <p>空のポーズから始める代わりに、ライブラリからモーションを選んで変更できます。各クリップの出典とライセンスはクレジットに載っています。</p>
+      <p>何もない状態から始める代わりに、ライブラリから動きを選んで変えられます。それぞれの動きの出どころと、何をしてよいかはクレジットに書いてあります。</p>
       <p><a href="library.html#ja">ライブラリですべてのモーションを見て、ダウンロードする</a></p>
     </div>
     <div class="card">
-      <h3>Auroraでのライブプレビュー：実験的機能</h3>
+      <h3>自分のアバターで見る：実験</h3>
       <p>アップロードせずに、自分のアバターでポーズを確認できます。見えるのはあなただけで、双方向になりました。Auroraで作ったポーズを取り込み、アニメーション全体をAuroraで再生できます。私たち独自のAuroraビューアーのテスト版（フォーク）で動きます。Auroraの公式機能ではなく、Auroraチームの承認も受けていません。</p>
     </div>
     <div class="card">
-      <h3>AIヘルパー：ローカルで、起動時はオフ</h3>
-      <p>オンにすると、自分のPC上のAIアプリがポーズ、再生、保存を行えます。プログラムを起動するたびにオフになり、オフにするとすべてのAIが締め出されます。</p>
+      <h3>AIアシスタント：自分のパソコンで動き、起動時はオフ</h3>
+      <p>オンにすると、自分のパソコンのAIプログラムがポーズ、再生、保存をできます。プログラムを起動するたびにオフに戻り、オフにするとすべてのAIを締め出します。</p>
     </div>
   </div>
 </section>
@@ -195,16 +200,16 @@
     <h2 id="dl-h">ダウンロードが怖い？　当然です。</h2>
     <p class="lead" style="margin-top:0">何が手に入るのか、そしてどう確認するのかを説明します。</p>
     <div class="actions">
-      <a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-windows.zip">Windows版をダウンロード（zip）</a>
-      <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-linux-x86_64.AppImage">Linux版をダウンロード（AppImage）</a>
+      <a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-windows.zip">Windows版をダウンロード</a>
+      <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-linux-x86_64.AppImage">Linux版をダウンロード</a>
     </div>
-    <p class="small" style="margin-top:var(--m)">バージョン0.3.0-beta.4、初期プレビュー版です。 <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.4">リリースノートとすべてのファイル</a> · <a href="download.html#ja">どのファイルか、インストール方法、安全のための工夫</a></p>
+    <p class="small" style="margin-top:var(--m)">バージョン 0.3.0-beta.4、初期のテスト版です。 <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.4">新しくなった点と全ファイル</a> · <a href="download.html#ja">どのファイルか、インストール方法、安全のための工夫</a></p>
   </div>
   <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
-    <li><b>インストーラーなし。</b>ただのフォルダーです。フォルダーを消せば、なくなります。レジストリもスタートアップ項目もサービスも使いません。</li>
-    <li><b>追跡なし。</b>テレメトリーもアカウントもありません。オフラインで動きます。インターネットに問い合わせるのは最新のバージョン番号だけで、それもオフにできます。</li>
-    <li><b>オープンソース。</b>何をしているのか、誰でも正確に読めます。</li>
-    <li><b>Windowsが警告するかもしれません。</b>ベータ版はまだコード署名されていないため、Windowsは「不明な発行元」と表示します。ファイルが私たちのリリースページから来たものである場合だけ続行し、隣にあるチェックサムファイルで確認してください。</li>
+    <li><b>何もインストールされません。</b>ただのフォルダーです。フォルダーを消せばなくなります。パソコンのほかの部分は何も変わりません。</li>
+    <li><b>追跡なし。</b>あなたのデータを集めず、アカウントもいりません。インターネットなしで動きます。インターネットに聞くのは最新のバージョン番号だけで、それもオフにできます。</li>
+    <li><b>オープンソース。</b>誰でもプログラムのコードを読んで、何をしているか正確に確かめられます。</li>
+    <li><b>Windowsが警告するかもしれません。</b>まだWindowsの証明書を買っていないので、Windowsは「不明な発行元」と表示します。ファイルが私たちのダウンロードページから来たときだけ続けてください。そのページに、ファイルが本物か確かめる方法があります。</li>
   </ul>
 </section>
 </div>
@@ -215,10 +220,10 @@
   <h2 id="road-h">これからどこへ？</h2>
   <p class="intro">約束ではなく、計画です。</p>
   <ul class="road">
-    <li><b>現在</b>ポーズ、タイムライン、.animとBVHへの書き出し、ダンスの上に重ねる小さな動き、足を床に固定する機能、Blenderのメッシュを小道具として使うこと、Script Lab、モーションライブラリ。</li>
-    <li><b>次</b>次のベータ版、手と指のツール、プログラム内からインストールできるアップデート。署名付きアップデートは新しい機能で、beta.3で試験中です。</li>
+    <li><b>現在</b>プログラム内：アバターにポーズをつける、タイムラインで動きを作る、Second Life用に保存する、ダンスの上に小さな動きを重ねる、足を床につけたままにする、2体のフィギュアを一緒に使う、自分の3Dの物を加える、スクリプトを試す。ブラウザで：531個の無料の動きのライブラリ、Script Lab、アニメーションをリンクで共有。コマンドを打つ人向けに：スクリプトチェッカー。</li>
+    <li><b>次</b>次のテスト版、手と指のためのより良い道具、出来合いの表情（笑顔、驚きなど）、Second Lifeの新しいスクリプト言語のチェック、そしてブラウザで動くプログラム全体。</li>
     <li><b>その後</b>初心者向けの落ち着いた表示、より多くの言語。</li>
-    <li class="idea"><b>アイデア（約束ではありません）</b>ブラウザで動くバージョン(最初の試作では、すでにウィンドウが表示されます)。</li>
+    <li class="idea"><b>アイデア（約束ではありません）</b>プログラムがブラウザで動くようになったら、このページの一番上に動く3Dフィギュアを。</li>
   </ul>
 </section>
 </div>
@@ -228,19 +233,38 @@
   <div class="prose">
     <p class="eyebrow">ストーリー</p>
     <h2 id="pingle-h">Pingleって誰？</h2>
-    <p>Pingleは変な座り方をしているアバターを見て、別の椅子を選ぶ代わりにアニメーションの優先度を調べ始めました。ある友人は反対側から同じ問題を抱えていました。作ったソフトでは正しく見えるのに、Second Lifeでは変になるアニメーションです。ちょっと直すだけのつもりが、タイムラインまでできました。</p>
+    <p>Pingleは変な座り方をしているアバターを見て、別の椅子を選ぶ代わりに、2つのアニメーションが同時に動くとどちらが勝つのかを調べ始めました。ある友人は反対側から同じ問題を抱えていました。作ったソフトでは正しく見えるのに、Second Lifeでは変になるアニメーションです。ちょっと直すだけのつもりが、タイムラインまでできました。</p>
     <p>Pingleは以前、あるスクリプトでたくさんのリンデンドルを失いました。だからスクリプトを書く人には、安全に試せる場所を用意しました。彼女の願いはただ一つ、Second Lifeをひっくり返さないことです。</p>
     <p><strong>AIの助けを借りて作り、Pingleが確認しました。</strong>AIに危害は加えていません。</p>
   </div>
   <div class="prose" id="thanks">
     <p class="eyebrow">ありがとう</p>
     <h2>ほかの人たちの仕事の上に</h2>
-    <p><strong>QAvimator。</strong>PinglyMotionは、Zi ReeさんとQAvimatorチームによるQAvimatorから始まりました。QAvimator自体もAvimatorのQt移植版です。エディター、3Dビュー、ファイル処理はそこから始まりました。ありがとうございます。</p>
+    <p><strong>QAvimator。</strong>PinglyMotionは、Zi ReeさんとQAvimatorチームによるQAvimatorから始まりました。QAvimator自体もAvimatorから生まれました。エディター、3Dビュー、ファイルの扱いはそこから始まりました。ありがとうございます。</p>
     <p><strong>Second Lifeの友人たち。</strong>いろいろ試し、逆さまになったものを笑い、何がおかしいか教えてくれた友人たちに感謝します。誰のことか、本人は分かっているはずです。</p>
     <p>そのほか、私たちが使わせてもらっている作品とそれぞれのライセンスは、こちらに載っています： <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">CREDITS.md</a></p>
   </div>
 </section>
 <!--BUILD--><!--/BUILD-->
+</div>
+
+<div class="wrap">
+<section class="block" id="words" aria-labelledby="words-h">
+  <p class="eyebrow">用語</p>
+  <h2 id="words-h">このページの用語</h2>
+  <p class="intro">知りたい人のための短い説明です。</p>
+  <ul class="facts">
+    <li><b>ビューアー</b>Second Lifeを訪れるときに使うプログラム。たとえばFirestorm。</li>
+    <li><b>アニメーションファイル（.animとBVH）</b>.animはSecond Life独自のアニメーションファイル。BVHは多くの3Dソフトが読める一般的な形式。ビューアーはどちらもアップロードできます。</li>
+    <li><b>スクリプト（LSLとSLua）</b>Second Lifeの物の中で動く小さなプログラム。たとえば開くドア。LSLはほとんどのスクリプトで使われている言語。SLuaはより新しい言語です。</li>
+    <li><b>RLV</b>対応したビューアーにスクリプトが送れるコマンド。アバターを操作し、たとえば座ったままにできます。</li>
+    <li><b>Bento</b>Second Lifeのアバターにある、指、顔、翼、しっぽ用の追加の骨。</li>
+    <li><b>ベータ</b>初期のテスト版。動きますが、間違いもあると思ってください。</li>
+    <li><b>オープンソース</b>誰でもプログラムのコードを読み、変え、共有できること。</li>
+    <li><b>フォーク</b>ほかのプログラムのコードを私たちがコピーして変えたもの。</li>
+    <li><b>スクリプトチェッカー</b>ウィンドウなしでスクリプトをチェックする私たちの小さなプログラム。正式名はPingly LSL/RLV Script Checker。</li>
+  </ul>
+</section>
 </div>
 </main>
 
@@ -269,6 +293,7 @@
         <li><a href="manual.html">マニュアル（英語）</a> · <a href="PinglyMotion-Manual.pdf" download>PDF</a></li>
         <li><a href="download.html#ja">ダウンロードとインストール</a></li>
         <li><a href="library.html#ja">既製モーションのライブラリ</a></li>
+        <li><a href="share.html">アニメーションをリンクで共有</a></li>
         <li><a href="privacy.html#ja">プライバシーポリシー</a></li>
         <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">バグを報告（英語）</a></li>
         <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">提案を送る（英語）</a></li>

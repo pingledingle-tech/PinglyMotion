@@ -441,7 +441,7 @@ jobs:
         env:
           BUILD_SOURCE: "${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || github.ref_name }}"
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=0 "-DPINGLYMOTION_BUILD_SOURCE=$BUILD_SOURCE" "-DPINGLYMOTION_COMMIT=$GITHUB_SHA"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_NUMBER=0 "-DPINGLYMOTION_BUILD_SOURCE=$BUILD_SOURCE" "-DPINGLYMOTION_COMMIT=$GITHUB_SHA" -DPINGLYMOTION_LUA=ON
           cmake --build build --target pinglyscript
       - name: Pack, and prove it starts on glibc 2.35 and 2.39 (Ubuntu 22.04 and 24.04 containers)
         run: |

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<title>PinglyMotion: Second Life animations and a safe place for your scripts</title>
-<meta name="description" content="A free tool to make Second Life animations and to try your LSL scripts safely on your own PC. Free, open source, for Windows and Linux. Early beta.">
+<title>PinglyMotion: make Second Life animations and test your scripts safely</title>
+<meta name="description" content="A free program to make animations for Second Life and to test your scripts safely on your own computer. Free and open source, for Windows and Linux. Early test version.">
 <script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}
 var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja")location.replace("index."+h+".html");})();</script>
 <link rel="stylesheet" href="site.css">
@@ -56,15 +56,15 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
   <div>
     <p class="eyebrow">Made for Second Life · Free · Open source · Windows and Linux</p>
     <h1 id="top-h">Make Second Life animations. Try your scripts where nothing can burn.</h1>
-    <p class="lead">A free tool to make Second Life animations and to try your LSL scripts safely on your own PC. Beginners pose an avatar and save an animation. Scripters get a place to test that never touches Second Life.</p>
+    <p class="lead">A free program to make Second Life animations and to try your scripts safely on your own computer. Beginners pose an avatar and save an animation. Script makers get a place to test that never touches Second Life.</p>
     <div class="actions">
-      <a class="btn" href="#download">Download the beta</a>
+      <a class="btn" href="#download">Download for free</a>
       <a class="btn quiet" href="#how">See how it works</a>
     </div>
-    <p class="small" style="margin-top:var(--l)">Early beta. It was bapped a lot, and now it sits in the corner, waiting for orders. Save often.</p>
+    <p class="small" style="margin-top:var(--l)">Early test version. It was bapped a lot, and now it sits in the corner, waiting for orders. Save often.</p>
   </div>
   <figure class="shot">
-    <img src="manual/img/window.png" width="1280" height="800" alt="The PinglyMotion window: a grey avatar in the 3D view, the list of joints on the left, the timeline below and the sliders of the picked joint on the right.">
+    <img src="manual/img/window.png" width="1280" height="800" alt="The PinglyMotion window: a grey avatar in the middle, the body parts listed on the left, the timeline below and the sliders for the chosen body part on the right.">
     <figcaption>The real program, not a drawing. The grey figure is waiting for orders.</figcaption>
   </figure>
 </section>
@@ -74,14 +74,15 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
 <section class="block" id="moves" aria-labelledby="moves-h">
   <p class="eyebrow">See it move</p>
   <h2 id="moves-h">Moves like these, made for your avatar</h2>
-  <p class="intro">Four moves from the library that comes with the program, drawn live in your browser from the same files. In the program you pick one, change it on the Second Life skeleton and save it for upload. Here they are stick figures. They don't mind.</p>
+  <p class="intro">Four moves from the library that comes with the program, drawn live in your browser. In the program you pick one, change it to fit your avatar and save it for Second Life. Here they are stick figures. They don't mind.</p>
   <div class="moves" data-clips="preview/clips.json">
     <figure class="move"><canvas data-clip="m2m-greeting" role="img" aria-label="A stick figure waves hello."></canvas><figcaption>Greeting</figcaption></figure>
     <figure class="move"><canvas data-clip="m2m-dance-charleston" role="img" aria-label="A stick figure dances the Charleston."></canvas><figcaption>Charleston</figcaption></figure>
     <figure class="move"><canvas data-clip="m2m-jumping-jacks" role="img" aria-label="A stick figure does jumping jacks."></canvas><figcaption>Jumping jacks</figcaption></figure>
     <figure class="move"><canvas data-clip="m2m-walk-happy" role="img" aria-label="A stick figure walks with a happy bounce."></canvas><figcaption>Happy walk</figcaption></figure>
   </div>
-  <p class="moves-bar small"><button type="button" class="btn quiet" id="moves-toggle" hidden data-pause="Pause the moves" data-play="Play the moves">Pause the moves</button> <span>Moves from Mesh2Motion, CC0 1.0 (<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">credits</a>). Drawn in your browser; nothing is sent anywhere.</span></p>
+  <p class="moves-bar small"><button type="button" class="btn quiet" id="moves-toggle" hidden data-pause="Pause the moves" data-play="Play the moves">Pause the moves</button> <span>Moves from Mesh2Motion, free for anyone to use (CC0 1.0, <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">credits</a>). Drawn in your browser; nothing is sent anywhere.</span></p>
+  <p class="moves-share">Made a move of your own? Send it as a link, and it plays in the browser of whoever opens it. <a href="share.html">Share an animation as a link</a></p>
 </section>
 </div>
 <script src="preview/preview.js" defer></script>
@@ -90,11 +91,11 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
 <section class="block" id="sl" aria-labelledby="sl-h">
   <p class="eyebrow">Made for Second Life</p>
   <h2 id="sl-h">It speaks Second Life, so you don't have to translate</h2>
-  <p class="intro">PinglyMotion is not a general 3D program with a Second Life plug-in. It was built for Second Life from the start.</p>
+  <p class="intro">PinglyMotion is not a general 3D program with a Second Life add-on. It was made for Second Life from the start.</p>
   <ul class="facts">
-    <li><b>The Second Life skeleton</b>The avatar has the same bones as yours, Bento included: fingers, face, wings and tail.</li>
-    <li><b>Files Second Life takes</b>Save as .anim or BVH and upload in your viewer, the way you upload any animation.</li>
-    <li><b>LSL and RLV</b>Script Lab runs LSL and understands RLV commands, so scripts and animations can be tried together.</li>
+    <li><b>The same skeleton as your avatar</b>The figure has the same bones as your avatar, also the extra ones for fingers, face, wings and tail.</li>
+    <li><b>Files Second Life accepts</b>Save the animation and upload it in your viewer, the way you upload any animation.</li>
+    <li><b>Scripts too</b>Script Lab runs Second Life scripts, also the ones that control an avatar, so scripts and animations can be tried together.</li>
   </ul>
 </section>
 </div>
@@ -113,14 +114,14 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
     </div>
     <div class="card">
       <p class="step">Step 2</p>
-      <h3>Set a key, press play</h3>
-      <p>Set a key on the timeline, move on, set another. PinglyMotion fills in the movement between them, and you pick how it feels.</p>
+      <h3>Put poses on the timeline, press play</h3>
+      <p>Put a pose at one point on the timeline, move on, put another. PinglyMotion fills in the movement between them, and you choose how it feels.</p>
       <p class="aside">It was meant to be one small fix. It got a timeline.</p>
     </div>
     <div class="card">
       <p class="step">Step 3</p>
-      <h3>Export for Second Life</h3>
-      <p>Save as .anim or BVH and upload it in your viewer.</p>
+      <h3>Save it for Second Life</h3>
+      <p>Save the file and upload it in your viewer.</p>
       <p class="aside">Uploading costs a small fee, charged by Second Life, not by us.</p>
     </div>
   </div>
@@ -132,15 +133,19 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
 <section class="block split" id="try" aria-labelledby="try-h">
   <div>
     <p class="eyebrow">Try it in your browser</p>
-    <h2 id="try-h">Click through it before you download anything</h2>
-    <p>The mockup is a clickable drawing of the whole program, made as a web page. Every panel, menu and dialog is there, as the program is built now, and small i buttons explain what each part is for.</p>
-    <p class="note">It is a drawing, not the program: nothing is saved, the avatar does not really move, and it can be a few days behind the newest build. Good for looking around. Less good for making animations.</p>
-    <div class="actions"><a class="btn quiet" href="mockup/">Open the mockup</a></div>
+    <h2 id="try-h">Try the real program before you download anything</h2>
+    <p>PinglyMotion runs right here in a browser tab: the same program as the download, built for the web. Pose the avatar, play an animation, open and save files, and export for Second Life.</p>
+    <p class="note" id="try-sent"><strong>What is sent where:</strong> nothing you make leaves your computer. The page downloads the program from this website once (about 45 MB), and then it runs inside your browser. Files you open stay in the browser tab; Save and Export give you an ordinary download. Close the tab and anything you did not save is gone. The program's settings are kept in your browser's own storage on this computer. No tracking, no cookies.</p>
+    <p class="note">It needs a computer with a browser that has WebGL 2; it is not made for phones. The program is in English. A few parts need the desktop program: the live preview in Aurora (an experiment), the AI Assistant and folders on your computer.</p>
+    <div class="actions"><a class="btn" href="app/?lang=en">Open PinglyMotion in the browser</a></div>
+    <p>The click-through drawing (we call it the mockup) shows the whole program as a web page. Every panel, menu and window is there, as the program is now, and small i buttons explain what each part is for.</p>
+    <p class="note">It is a drawing, not the program: nothing is saved, the avatar does not really move, and it can be a few days behind the newest version. Good for looking around. Less good for making animations.</p>
+    <div class="actions"><a class="btn quiet" href="mockup/">Open the click-through drawing</a></div>
   </div>
   <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
     <li><b>Nothing to install.</b>It opens in this browser tab. Close the tab and it is gone.</li>
-    <li><b>Explanations you can hide.</b>The Explanations button switches the i buttons off once you know your way around.</li>
-    <li><b>The program's own words.</b>Menus, dialogs and texts are copied from the program, so what you learn here works there too.</li>
+    <li><b>Nothing leaves your computer.</b>Your animations stay in the tab until you save them as a download.</li>
+    <li><b>Explanations you can hide.</b>In the mockup, the Explanations button switches the i buttons off once you know your way around.</li>
   </ul>
 </section>
 </div>
@@ -149,15 +154,15 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
 <div class="wrap">
 <section class="split wide-right" aria-labelledby="sl-lab-h">
   <div>
-    <p class="eyebrow">For scripters</p>
-    <h2 id="sl-lab-h">Script Lab: try your LSL on your own PC</h2>
-    <p>Put your scripts in a folder. Every time you save, they run again and the effects show next to the avatar. RLV lines can be typed by hand, and a map shows which script talks to which.</p>
-    <p class="note">No sims were set on fire. A script that works here may still behave differently in Second Life, and the other way round. We say it so you don't have to find out.</p>
-    <p><a href="pinglyscript.html#en">Prefer a terminal? Pingly LSL/RLV Script Checker checks your scripts without a window, also for AI helpers.</a></p>
-    <p><a href="scriptlab/">No install at all? Try Script Lab in your browser: write, check and run LSL on one page.</a></p>
+    <p class="eyebrow">For script makers</p>
+    <h2 id="sl-lab-h">Script Lab: test your Second Life scripts on your own computer</h2>
+    <p>Put your scripts in a folder. Every time you save, they run again and you see what they do next to the avatar. You can also type the commands that control an avatar, and a map shows which script talks to which.</p>
+    <p class="note">No Second Life regions were set on fire. A script that works here may still behave differently in Second Life, and the other way round. We say it so you don't have to find out.</p>
+    <p><a href="pinglyscript.html#en">Prefer typing commands? Our script checker checks your scripts without opening a window. AI helpers can use it too.</a></p>
+    <p><a href="scriptlab/">Don't want to install anything? Try Script Lab in your browser: write, check and run a script on one page.</a></p>
   </div>
   <figure class="shot">
-    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab: a step card for the first example, a watched folder, the script text and a red box next to the avatar in the 3D view.">
+    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab: a card with the steps of the first example, the folder being watched, the script text and a red box next to the avatar.">
     <figcaption>The first example turns a box red. Small steps.</figcaption>
   </figure>
 </section>
@@ -172,16 +177,16 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
   <div class="cards">
     <div class="card">
       <h3>531 ready-made moves</h3>
-      <p>Pick a move from the library and change it, instead of starting from a blank pose. Where each clip comes from, and its licence, is listed in the credits.</p>
+      <p>Pick a move from the library and change it, instead of starting from nothing. Where each move comes from, and what you may do with it, is listed in the credits.</p>
       <p><a href="library.html#en">See all moves in the library and download them</a></p>
     </div>
     <div class="card">
-      <h3>Live preview in Aurora: an experiment</h3>
+      <h3>See it on your own avatar: an experiment</h3>
       <p>See your pose on your own avatar without uploading. Only you see it, and it now goes both ways: take a pose you made in Aurora back, and play the whole animation there. It works with our own test version (a fork) of the Aurora viewer. It is not an official Aurora feature and has not been approved by the Aurora team.</p>
     </div>
     <div class="card">
-      <h3>An AI helper, local and off at start</h3>
-      <p>Switch it on and an AI app on your own PC can pose, play and save. It is off every time the program starts, and turning it off locks every AI out.</p>
+      <h3>An AI helper, on your own computer and off at start</h3>
+      <p>Switch it on and an AI program on your own computer can pose, play and save. It is off every time the program starts, and switching it off locks every AI out.</p>
     </div>
   </div>
 </section>
@@ -194,16 +199,16 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
     <h2 id="dl-h">Afraid to download? Fair.</h2>
     <p class="lead" style="margin-top:0">Here is what you are getting, and how to check it.</p>
     <div class="actions">
-      <a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-windows.zip">Download for Windows (zip)</a>
-      <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-linux-x86_64.AppImage">Download for Linux (AppImage)</a>
+      <a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-windows.zip">Download for Windows</a>
+      <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-linux-x86_64.AppImage">Download for Linux</a>
     </div>
-    <p class="small" style="margin-top:var(--m)">Version 0.3.0-beta.4, an early preview. <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.4">Release notes and all files</a> · <a href="download.html#en">Which file, how to install, how we keep it safe</a></p>
+    <p class="small" style="margin-top:var(--m)">Version 0.3.0-beta.4, an early test version. <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.4">What is new, and all files</a> · <a href="download.html#en">Which file, how to install, how we keep it safe</a></p>
   </div>
   <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
-    <li><b>No installer.</b>It is a folder. Delete the folder and it is gone. No registry, no startup entries, no services.</li>
-    <li><b>No tracking.</b>No telemetry, no accounts. It works offline. The only thing it asks the internet for is the newest version number, and you can switch that off.</li>
-    <li><b>Open source.</b>Anyone can read exactly what it does.</li>
-    <li><b>Windows may warn you.</b>The beta is not code-signed yet, so Windows says "unknown publisher". Only continue if the file came from our release page, then check it with the checksum file next to it.</li>
+    <li><b>Nothing is installed.</b>It is just a folder. Delete the folder and it is gone. Nothing else on your computer is changed.</li>
+    <li><b>No tracking.</b>It collects no data about you and needs no account. It works without internet. The only thing it asks the internet for is the newest version number, and you can switch that off.</li>
+    <li><b>Open source.</b>Anyone can read the program's code and see exactly what it does.</li>
+    <li><b>Windows may warn you.</b>We have not paid for a Windows certificate yet, so Windows says "unknown publisher". Only continue if the file came from our download page. That page shows how to check that the file is the real one.</li>
   </ul>
 </section>
 </div>
@@ -214,10 +219,10 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
   <h2 id="road-h">Where is this going?</h2>
   <p class="intro">Plans, not promises.</p>
   <ul class="road">
-    <li><b>Now</b>Posing, timeline, .anim and BVH export, a small motion layered on a dance, feet that stay on the floor, Blender meshes as props, Script Lab, the motion library.</li>
-    <li><b>Next</b>Another beta, hand and finger tools, updates you can install from inside the program. Signed updates are new: we are testing them with beta.3.</li>
+    <li><b>Now</b>In the program: pose an avatar, make the movement on a timeline, save it for Second Life, add a small movement on top of a dance, keep the feet on the floor, use two figures together, add your own 3D objects, and test scripts. In your browser: a library of 531 free moves, Script Lab, and sharing an animation as a link. For people who type commands: a script checker.</li>
+    <li><b>Next</b>Another test version, better tools for hands and fingers, ready-made faces (smile, surprise and more), checks for Second Life's newer script language, and the whole program in your browser.</li>
     <li><b>Later</b>A calmer view for beginners, more languages.</li>
-    <li class="idea"><b>Ideas, not promises</b>A version that runs in your browser (a first trial already draws the window).</li>
+    <li class="idea"><b>Ideas, not promises</b>A live 3D figure at the top of this page, once the program runs in the browser.</li>
   </ul>
 </section>
 </div>
@@ -227,19 +232,38 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
   <div class="prose">
     <p class="eyebrow">The story</p>
     <h2 id="pingle-h">Who is Pingle?</h2>
-    <p>Pingle saw an avatar sitting oddly and started researching animation priorities instead of picking another chair. A friend had the same trouble from the other side: animations that looked right in the program they were made in, and wrong in Second Life. It was meant to be one small fix. It got a timeline.</p>
-    <p>Pingle once lost a lot of Lindens on a script, so scripters get a safe place to try theirs. Her one hope: not to turn Second Life upside down.</p>
+    <p>Pingle saw an avatar sitting oddly and started finding out which animation wins when two play at once, instead of picking another chair. A friend had the same trouble from the other side: animations that looked right in the program they were made in, and wrong in Second Life. It was meant to be one small fix. It got a timeline.</p>
+    <p>Pingle once lost a lot of Lindens on a script, so script makers get a safe place to try theirs. Her one hope: not to turn Second Life upside down.</p>
     <p><strong>Made with AI help, checked by Pingle.</strong> No AI was harmed.</p>
   </div>
   <div class="prose" id="thanks">
     <p class="eyebrow">Thank you</p>
     <h2>Standing on other people's work</h2>
-    <p><strong>QAvimator.</strong> PinglyMotion started as QAvimator, by Zi Ree and the QAvimator team, itself a Qt port of Avimator. The editor, the 3D view and the file handling began there. Thank you.</p>
+    <p><strong>QAvimator.</strong> PinglyMotion started as QAvimator, by Zi Ree and the QAvimator team, which itself grew out of Avimator. The editor, the 3D view and the file handling began there. Thank you.</p>
     <p><strong>Friends in Second Life.</strong> Thank you to the friends who tried things, laughed at the upside-down ones and said what was wrong. You know who you are.</p>
     <p>Everyone else whose work we use, with each licence, is in <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">CREDITS.md</a>.</p>
   </div>
 </section>
 <!--BUILD--><!--/BUILD-->
+</div>
+
+<div class="wrap">
+<section class="block" id="words" aria-labelledby="words-h">
+  <p class="eyebrow">Words</p>
+  <h2 id="words-h">Words on this page</h2>
+  <p class="intro">Short explanations, for those who want them.</p>
+  <ul class="facts">
+    <li><b>Viewer</b>The program you use to visit Second Life, for example Firestorm.</li>
+    <li><b>Animation file (.anim and BVH)</b>.anim is Second Life's own kind of animation file. BVH is a common kind that many 3D programs can read. Your viewer can upload both.</li>
+    <li><b>Script (LSL and SLua)</b>A small program inside a Second Life object, for example a door that opens. LSL is the language most scripts are written in. SLua is a newer one.</li>
+    <li><b>RLV</b>Commands a script can send to a viewer that supports them, to control an avatar, for example to keep it seated.</li>
+    <li><b>Bento</b>The extra bones in Second Life avatars for fingers, face, wings and tail.</li>
+    <li><b>Beta</b>An early test version. It works, but expect mistakes.</li>
+    <li><b>Open source</b>Anyone may read, change and share the program's code.</li>
+    <li><b>Fork</b>Our own copy of another program's code, changed by us.</li>
+    <li><b>Script checker</b>Our small program that checks scripts without a window. Its full name is Pingly LSL/RLV Script Checker.</li>
+  </ul>
+</section>
 </div>
 </main>
 
@@ -268,6 +292,7 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
         <li><a href="manual.html">Manual</a> · <a href="PinglyMotion-Manual.pdf" download>PDF</a></li>
         <li><a href="download.html#en">Download and install</a></li>
         <li><a href="library.html#en">Library of ready-made moves</a></li>
+        <li><a href="share.html">Share an animation as a link</a></li>
         <li><a href="privacy.html#en">Privacy policy</a></li>
         <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Report a bug</a></li>
         <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Send a suggestion</a></li>

@@ -113,6 +113,8 @@ SET (PINGLYMOTION_SHARED_SRC
               figurehold.cpp
               figureholdopen.cpp
               figureholddialog.cpp
+              beatgrid.cpp
+              beatgriddialog.cpp
               aurorapose.cpp
               motiondescribe.cpp
               motionscript.cpp
@@ -200,6 +202,7 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               pinglymotionwindowlayer.cpp
               pinglymotionwindowfootlock.cpp
               pinglymotionwindowhold.cpp
+              pinglymotionwindowbeat.cpp
               pinglymotionwindowaurora.cpp
               scriptlabcontroller.cpp
               scriptlabcontrollerview.cpp

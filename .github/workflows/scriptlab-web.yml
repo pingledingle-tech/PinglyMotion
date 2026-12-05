@@ -68,7 +68,7 @@ jobs:
         run: |
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
           "$RUNNER_TEMP/Qt/$QT_VERSION/wasm_singlethread/bin/qt-cmake" -S . -B build-web -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release -DPINGLYMOTION_WEB=ON "-DQT_HOST_PATH=$RUNNER_TEMP/Qt/$QT_VERSION/gcc_64" \
+            -DCMAKE_BUILD_TYPE=Release -DPINGLYMOTION_WEB=ON -DPINGLYMOTION_LUA=ON "-DQT_HOST_PATH=$RUNNER_TEMP/Qt/$QT_VERSION/gcc_64" \
             -DBUILD_NUMBER=${{ github.run_number }} "-DPINGLYMOTION_BUILD_SOURCE=scriptlab-web ${GITHUB_REF_NAME}"
 
       - name: Build the Script Lab web program
@@ -92,6 +92,11 @@ jobs:
           # the scripts run from the folder with node_modules, so they find playwright
           cp tools/web/scriptlab/*.mjs "$RUNNER_TEMP/pw/"
           node "$RUNNER_TEMP/pw/bridge_test.mjs" scriptlab-web docs/scriptlab scriptlab-bridge
+
+      - name: Test the figure on the page in headless Chromium (WP-28)
+        run: |
+          node "$RUNNER_TEMP/pw/figure_test.mjs" --stub docs scriptlab-page/figure-stub
+          node "$RUNNER_TEMP/pw/figure_test.mjs" scriptlab-web docs scriptlab-page/figure
 
       - name: Test the page in headless Chromium
         run: |
