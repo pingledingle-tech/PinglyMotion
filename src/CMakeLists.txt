@@ -106,6 +106,9 @@ SET (PINGLYMOTION_SHARED_SRC
               motionsearch.cpp
               footlock.cpp
               footlockopen.cpp
+              twobone.cpp
+              figurehold.cpp
+              figureholdopen.cpp
               aurorapose.cpp
               motiondescribe.cpp
               motionscript.cpp
