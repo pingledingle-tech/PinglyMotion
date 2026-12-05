@@ -30,6 +30,7 @@
 #include <QCheckBox>
 #include <QLabel>
 #include <QPushButton>
+#include <QStatusBar>
 #include <QtTest>
 
 #include <memory>
@@ -84,6 +85,7 @@ class TestMainWindow : public QObject
     void viewKeysTurnTheCamera();
     void controlCameraMatchesTheView();
     void jointsOnAndOffInAurora();
+    void bodyShapeFromAFile();
 
     void lightDialogFollowsEveryEdge();
 
@@ -328,6 +330,49 @@ void TestMainWindow::jointsOnAndOffInAurora()
   QVERIFY(!panel->auroraSection()->isVisibleTo(panel));
   QCOMPARE(m_window->auroraJointsLeftOut(), (QSet<QString>{"rShldr"}));
   qunsetenv("PINGLYMOTION_AURORA_TOKEN_DIR");
+}
+
+// WP-26: View > Body ends with the body shape items; a shape file gives the figure its
+// proportions, Default body shape takes them away, and each item says why it is greyed
+void TestMainWindow::bodyShapeFromAFile()
+{
+  QMenu* body = m_window->findChild<QMenu*>(QStringLiteral("viewBodyMenu"));
+  QVERIFY(body);
+  QStringList texts;
+  for (QAction* action : body->actions()) texts << (action->isSeparator() ? QStringLiteral("-") : action->text());
+  QCOMPARE(texts, (QStringList{"Ruth2", "Max", "-", "Take the body shape from Aurora", "Open a shape file...", "Default body shape"}));
+  QAction* aurora = m_window->findChild<QAction*>(QStringLiteral("viewBodyShapeFromAuroraAction"));
+  QAction* file = m_window->findChild<QAction*>(QStringLiteral("viewBodyShapeFileAction"));
+  QAction* standard = m_window->findChild<QAction*>(QStringLiteral("viewBodyShapeDefaultAction"));
+  QVERIFY(aurora && file && standard);
+  emit body->aboutToShow();
+  QVERIFY(!aurora->isEnabled());
+  QCOMPARE(aurora->toolTip(), QStringLiteral("Turn on the live link to Aurora first."));
+  QVERIFY(file->isEnabled());
+  QCOMPARE(file->toolTip(), QStringLiteral("Reads a shape saved in a viewer with Appearance to XML."));
+  QVERIFY(!standard->isEnabled());
+  QCOMPARE(standard->toolTip(), QStringLiteral("The figure has the default body shape already."));
+  QVERIFY(!view()->hasBodyShape());
+
+  // the synthetic shape with longer legs (nothing from a real avatar)
+  m_window->openBodyShapeFile(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/tests/data/shapes/synthetic_stand.xml"));
+  QVERIFY(view()->hasBodyShape());
+  QVERIFY2(m_window->statusBar()->currentMessage().startsWith(QStringLiteral("The figure now has the body shape from synthetic_stand.xml: ")),
+           qPrintable(m_window->statusBar()->currentMessage()));
+  QVERIFY(standard->isEnabled());
+  QCOMPARE(standard->toolTip(), QStringLiteral("The figure gets the default Second Life body shape again."));
+
+  // a file that is not a shape changes nothing and says why
+  m_window->openBodyShapeFile(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/tests/data/shapes/make_shapes.py"));
+  QVERIFY(view()->hasBodyShape());
+  QVERIFY(m_window->statusBar()->currentMessage().contains(QStringLiteral("this is not a shape XML")));
+
+  standard->trigger();
+  QVERIFY(!view()->hasBodyShape());
+  QCOMPARE(m_window->statusBar()->currentMessage(), QStringLiteral("The figure has the default body shape again."));
+  QVERIFY(!standard->isEnabled());
+  // the animation itself never changed
+  QVERIFY(!m_window->windowTitle().startsWith(QLatin1Char('*')));
 }
 
 int main(int argc, char** argv)

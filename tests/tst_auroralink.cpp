@@ -87,6 +87,8 @@ class AuroraLinkTest : public QObject
     void linkPlaysTheWholeAnimationInAurora();
     void animationNeedsAuroraThatCanPlayIt();
     void animationMessagesAreExact();
+    void linkReadsTheBodyShape();
+    void bodyShapeNeedsAuroraThatCanSendIt();
 
   private:
     // the stand-in LiveMesh: takes the client, checks the greeting "AURPOS1\n",
@@ -966,6 +968,62 @@ void AuroraLinkTest::animationMessagesAreExact()
            QByteArray(R"({"bvh":"B","loop":true,"loop_in":0,"loop_out":2.5,"type":"anim"})"));
   QCOMPARE(AuroraLink::animPlayMessage(-3.0, false), QByteArray(R"({"playing":false,"time":0,"type":"anim-play"})"));
   QCOMPARE(AuroraLink::animPlayMessage(1.5, true), QByteArray(R"({"playing":true,"time":1.5,"type":"anim-play"})"));
+}
+
+
+// WP-26: what the fork's pose session lists with the avatar's shape
+static const QJsonArray WP26_FEATURES = {"auth", "auth-mutual", "pose-bvh", "pose", "pose-read", "anim", "shape-read"};
+
+void AuroraLinkTest::linkReadsTheBodyShape()
+{
+  AuroraLink link;
+  link.setQuaternionSource([this]() { return m_animation->poseQuaternions(m_animation->getFrame()); });
+  QSignalSpy shapes(&link, &AuroraLink::shapeReceived);
+  QSignalSpy errors(&link, &AuroraLink::errorReceived);
+  QVERIFY(!link.canReadShape());
+  link.requestShape();  // not connected: nothing happens
+  link.setEnabled(true, m_server->serverPort());
+  QVERIFY(accept(3000, WP26_FEATURES));
+  answerAuth();
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose"));
+  reply(QJsonObject{{"ok", true}});
+  QVERIFY(link.canReadShape());
+  link.requestShape();
+  QCOMPARE(nextRealMessage(), (QJsonObject{{"type", "shape-get"}}));
+  reply(QJsonObject{{"ok", true}, {"xml", "<linden_genepool version=\"1.0\"/>"}, {"left_out", 2}});
+  QTRY_COMPARE(shapes.count(), 1);
+  QCOMPARE(shapes.first().at(0).toByteArray(), QByteArray("<linden_genepool version=\"1.0\"/>"));
+  QCOMPARE(shapes.first().at(1).toInt(), 2);
+  // Aurora's reason reaches the status line
+  link.requestShape();
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("shape-get"));
+  reply(QJsonObject{{"ok", false}, {"error", "Your avatar's shape is not ready yet."}});
+  QTRY_COMPARE(errors.count(), 1);
+  QCOMPARE(errors.first().first().toString(), QString("Your avatar's shape is not ready yet."));
+  // an answer without a shape is an error too, never an empty shape
+  link.requestShape();
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("shape-get"));
+  reply(QJsonObject{{"ok", true}});
+  QTRY_COMPARE(errors.count(), 2);
+  QCOMPARE(errors.last().first().toString(), QString("Aurora sent no body shape back."));
+  QCOMPARE(shapes.count(), 1);
+}
+
+void AuroraLinkTest::bodyShapeNeedsAuroraThatCanSendIt()
+{
+  AuroraLink link;
+  link.setQuaternionSource([this]() { return m_animation->poseQuaternions(m_animation->getFrame()); });
+  link.setEnabled(true, m_server->serverPort());
+  QVERIFY(accept(3000, WP13_FEATURES));
+  answerAuth();
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose"));
+  reply(QJsonObject{{"ok", true}});
+  QVERIFY(link.canReadPose());
+  QVERIFY(!link.canReadShape());
+  link.requestShape();
+  // nothing but heartbeats goes out
+  const QJsonObject next = nextMessage(300);
+  QVERIFY(next.isEmpty() || next.value("heartbeat").toBool());
 }
 
 QTEST_MAIN(AuroraLinkTest)

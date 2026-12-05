@@ -90,7 +90,8 @@ AvatarSkin::Result AvatarSkin::load(const QString& dataPath, Body body)
     m_parts.clear();
     return {bodyError};
   }
-  m_jointScales.fill(QVector3D(1, 1, 1), m_jointNames.size());
+  // a body shape (WP-26) stays when the body changes
+  refreshJointScales();
   // the male figure's body; a missing or damaged file only means the male
   // figure falls back to the body above
   loadMaleMesh(folder + "roth2/roth2.pmm");
@@ -209,8 +210,7 @@ AvatarSkin::Result AvatarSkin::addMesh(const PMMesh& mesh)
 {
   if (m_skeleton.isEmpty()) return {QCoreApplication::translate("AvatarSkin", "The skeleton is not loaded.")};
   const QString error = buildParts(mesh, QCoreApplication::translate("AvatarSkin", "the mesh"));
-  m_jointScales.fill(QVector3D(1, 1, 1), m_jointNames.size());
-  m_restRevision = nextRevision();
+  refreshJointScales();
   return {error};
 }
 
@@ -294,17 +294,21 @@ QString AvatarSkin::buildParts(const PMMesh& mesh, const QString& fileName)
 
 QVector3D AvatarSkin::jointScale(const QString& name) const
 {
+  if (m_hasShape) return m_shapeScales.value(name, QVector3D(1, 1, 1));
   return m_male && !m_rothShown ? m_maleScales.value(name, QVector3D(1, 1, 1)) : QVector3D(1, 1, 1);
 }
 
 QVector3D AvatarSkin::jointShift(const QString& name) const
 {
+  if (m_hasShape) return m_shapeShifts.value(name);
   return m_male && !m_rothShown ? m_maleShifts.value(name) : QVector3D();
 }
 
 float AvatarSkin::footDrop() const
 {
-  if (!m_male || m_rothShown) return 0.0f;
+  if (!m_hasShape && (!m_male || m_rothShown)) return 0.0f;
+  // the view walks offset * parent's scale + shift (AnimationView::drawPart): add up
+  // how much that moves the ankle up or down from the hip
   float drop = 0.0f;
   int joint = m_skeletonBySlName.value("mAnkleLeft", -1);
   while (joint >= 0 && m_skeleton[joint].parent >= 0)
@@ -312,10 +316,43 @@ float AvatarSkin::footDrop() const
     const SkinJoint& child = m_skeleton[joint];
     const SkinJoint& parent = m_skeleton[child.parent];
     const float offset = child.rest.y() - parent.rest.y();
-    drop -= offset * (jointScale(parent.fileName).y() - 1.0f);
+    drop -= offset * (jointScale(parent.fileName).y() - 1.0f) + jointShift(child.fileName).y();
     joint = child.parent;
   }
   return drop;
+}
+
+void AvatarSkin::setBodyShape(const QHash<QString, ShapeJoint>& bySlName)
+{
+  m_shapeScales.clear();
+  m_shapeShifts.clear();
+  for (auto it = bySlName.constBegin(); it != bySlName.constEnd(); ++it)
+  {
+    const int joint = m_skeletonBySlName.value(it.key(), -1);
+    if (joint < 0) continue;
+    const QString& name = m_skeleton[joint].fileName;
+    if (it.value().scale != QVector3D(1, 1, 1)) m_shapeScales.insert(name, it.value().scale);
+    if (!it.value().shift.isNull()) m_shapeShifts.insert(name, it.value().shift);
+  }
+  m_hasShape = true;
+  refreshJointScales();
+}
+
+void AvatarSkin::clearBodyShape()
+{
+  if (!m_hasShape) return;
+  m_hasShape = false;
+  m_shapeScales.clear();
+  m_shapeShifts.clear();
+  refreshJointScales();
+}
+
+void AvatarSkin::refreshJointScales()
+{
+  m_restRevision = nextRevision();
+  m_jointScales.resize(m_jointNames.size());
+  for (int j = 0; j < m_jointNames.size(); j++)
+    m_jointScales[j] = jointScale(m_jointNames[j]);
 }
 
 void AvatarSkin::setMale(bool male)

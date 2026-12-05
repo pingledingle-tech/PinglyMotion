@@ -476,6 +476,19 @@ PinglyMotionWindow::PinglyMotionWindow() :
       current=ui->animationView->body()==AvatarSkin::MaxBody ? QStringLiteral("max") : QStringLiteral("ruth2");
     bodyActions.value(current,bodyActions.value(QStringLiteral("ruth2")))->setChecked(true);
   }
+  // WP-26: the body shape of your own avatar, from Aurora (our fork) or a shape file; it changes only
+  // what the view draws and lasts until the program closes (src/bodyshape.h)
+  bodyMenu->addSeparator();
+  m_bodyShapeFromAuroraAction=bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyShapeFromAurora.text));
+  m_bodyShapeFromAuroraAction->setObjectName(QLatin1String(MenuSpec::viewBodyShapeFromAurora.id));
+  m_bodyShapeFileAction=bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyShapeFile.text));
+  m_bodyShapeFileAction->setObjectName(QLatin1String(MenuSpec::viewBodyShapeFile.id));
+  m_bodyShapeDefaultAction=bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyShapeDefault.text));
+  m_bodyShapeDefaultAction->setObjectName(QLatin1String(MenuSpec::viewBodyShapeDefault.id));
+  connect(m_bodyShapeFromAuroraAction,&QAction::triggered,this,&PinglyMotionWindow::bodyShapeFromAuroraFromMenu);
+  connect(m_bodyShapeFileAction,&QAction::triggered,this,&PinglyMotionWindow::bodyShapeFileFromMenu);
+  connect(m_bodyShapeDefaultAction,&QAction::triggered,this,&PinglyMotionWindow::bodyShapeDefaultFromMenu);
+  connect(bodyMenu,&QMenu::aboutToShow,this,&PinglyMotionWindow::updateBodyShapeActions);
 
   // View > Joint groups (Options > Joints before UX job U2): show or hide groups of Bento
   // joints (display only); buildMenus() puts it into the View menu
@@ -788,6 +801,9 @@ PinglyMotionWindow::PinglyMotionWindow() :
     return whole;
   });
   connect(m_auroraLink,&AuroraLink::poseReceived,this,&PinglyMotionWindow::poseFromAuroraReceived);
+  // WP-26: View > Body > Take the body shape from Aurora
+  connect(m_auroraLink,&AuroraLink::shapeReceived,this,&PinglyMotionWindow::bodyShapeFromAuroraReceived);
+  updateBodyShapeActions();
   m_auroraAction=new QAction(tr("Live link to Aurora"),this);
   m_auroraAction->setObjectName(QStringLiteral("auroraLinkAction"));
   m_auroraAction->setCheckable(true);
@@ -809,7 +825,7 @@ PinglyMotionWindow::PinglyMotionWindow() :
     refreshAuroraJoints();
     fillJointTable();
   });
-  connect(m_auroraLink,&AuroraLink::connectedChanged,this,[this](bool){ updateWindowTitle(); updateEditActions(); });
+  connect(m_auroraLink,&AuroraLink::connectedChanged,this,[this](bool){ updateWindowTitle(); updateEditActions(); updateBodyShapeActions(); });
   connect(m_auroraLink,&AuroraLink::errorReceived,this,[this](const QString& message)
   {
     statusBar()->showMessage(tr("Aurora link: %1").arg(message),10000);

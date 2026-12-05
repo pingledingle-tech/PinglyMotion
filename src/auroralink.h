@@ -34,6 +34,11 @@
  *   "anim":      PinglyMotion -> {"type":"anim","bvh":"...","loop":b,"loop_in":s,"loop_out":s}
  *                the whole animation, played on the avatar by Aurora's own clock;
  *                then {"type":"anim-play","time":s,"playing":b} and {"type":"anim-stop"}
+ *   WP-26, when Aurora lists it (our own fork):
+ *   "shape-read": PinglyMotion -> {"type":"shape-get"}
+ *                Aurora    -> {"ok":true,"xml":"<linden_genepool ...>","left_out":n}: the
+ *                user's own avatar as Aurora's Appearance to XML saves it; n worn
+ *                items the user may not modify had their sliders left out
  *
  * Licensed under the GNU General Public License version 2 or later.
  */
@@ -80,10 +85,15 @@ class AuroraLink : public QObject
     // what this Aurora can do beyond showing poses (its hello lists them)
     bool canReadPose() const;
     bool canPlayAnimations() const;
+    // WP-26: this Aurora can send the shape of the user's own avatar
+    bool canReadShape() const;
 
     // asks Aurora for the pose the user made in its Poser; poseReceived()
     // or errorReceived() answers. Nothing happens when not connected.
     void requestPose();
+    // asks Aurora for the shape of the user's own avatar (WP-26); shapeReceived()
+    // or errorReceived() answers. Nothing happens when not connected.
+    void requestShape();
 
     // PinglyMotion's timeline (WP-13): playing from this many seconds after
     // the first played frame, or stopped. With "anim", Aurora then plays the
@@ -137,6 +147,9 @@ class AuroraLink : public QObject
     void errorReceived(const QString& message);
     // Aurora's answer to requestPose(): the pose as BVH text
     void poseReceived(const QByteArray& bvh);
+    // Aurora's answer to requestShape(): the shape XML, and how many worn items
+    // Aurora left out because the user may not modify them
+    void shapeReceived(const QByteArray& xml,int leftOut);
 
   private slots:
     void tick();
@@ -154,7 +167,7 @@ class AuroraLink : public QObject
     void setReady(bool ready);
 
     // what the message waiting for Aurora's answer was
-    enum class Sent { Other, PoseGet };
+    enum class Sent { Other, PoseGet, ShapeGet };
 
     QTcpSocket* m_socket;
     QTimer m_tick;
@@ -181,6 +194,7 @@ class AuroraLink : public QObject
     // WP-13: Aurora's hello listed "pose-read" / "anim"
     bool m_canReadPose=false;
     bool m_canPlayAnim=false;
+    bool m_canReadShape=false;
     std::function<WholeAnimation()> m_animSource;
     // messages that go before the next pose, oldest first
     QList<QPair<QByteArray,Sent>> m_outbox;

@@ -10,7 +10,8 @@ built from
 [pingledingle-tech/Aurora-Viewer-Fork](https://github.com/pingledingle-tech/Aurora-Viewer-Fork)
 (branch `feat/livemesh-pose-29nov`, an experiment in our own fork; it is not an official Aurora feature).
 Taking a pose back and playing whole animations (WP-13) need its branch
-`feat/livemesh-pose-read-anim`.
+`feat/livemesh-pose-read-anim`; taking your body shape (WP-26) needs
+`feat/livemesh-shape-read`.
 
 ## Use it
 
@@ -39,6 +40,15 @@ Taking a pose back and playing whole animations (WP-13) need its branch
    sends every joint again. The Joints list writes "(off in Aurora)" after a
    joint that is off. The choice lasts until PinglyMotion closes; it is not
    saved in the file and changes nothing in Save or Export.
+
+7. Give the figure your own body shape (WP-26): **View > Body > Take the
+   body shape from Aurora**. The figure gets the height, limb lengths and
+   head size of your avatar in Aurora, and the status line says how tall it
+   is. Without our Aurora build, save your shape in a viewer with
+   **Develop > Avatar > Character Tests > Appearance to XML** and use
+   **View > Body > Open a shape file...** instead. **View > Body > Default
+   body shape** goes back. Only what you see changes: the animation, Save
+   and Export stay the same, and the shape lasts until PinglyMotion closes.
 
 The link is off every time PinglyMotion starts. If Aurora is closed or its
 preview is off, PinglyMotion keeps trying every 2 seconds. The Blender add-on and
@@ -74,6 +84,20 @@ the rest skeleton. A pose PinglyMotion sent and you then adjusted comes back
 whole. Someone else's animation that played under the Poser never comes back
 (creators' permissions, the same rule as the Poser's Save). The Poser closes
 when Aurora starts playing a whole animation, so take the pose back first.
+
+### Why Take the body shape from Aurora is greyed
+
+- *Turn on the live link to Aurora first.*
+- *This Aurora build cannot send the body shape.* Its hello does not list
+  `shape-read`: build `feat/livemesh-shape-read`.
+
+What comes over is what Aurora's own Appearance to XML saves for your own
+avatar, with the same rule: never another avatar, and the sliders of a worn
+shape, skin or other wearable you may not modify are left out (the status
+line then says how many worn items Aurora left out). Only the skeleton is
+used: bone lengths and sizes. No mesh, clothes or textures come over; those
+belong to their creators. Sliders that only change a mesh body (for example
+belly or muscle) change nothing on PinglyMotion's own bodies.
 
 ## How it works
 
@@ -148,13 +172,25 @@ JSON, `{"ok":true}` or `{"ok":false,"error":"..."}`.
    animated, as in Second Life. What Aurora then does with such a joint (let
    the playing animation move it) is Aurora's part and is not tested here.
 
+7. When Aurora lists `shape-read` (WP-26): `{"type":"shape-get"}` from
+   View > Body > Take the body shape from Aurora. Aurora answers
+   `{"ok":true,"xml":"<linden_genepool ...>","left_out":n}`, the same text as
+   its Appearance to XML, or `{"ok":false,"error":"..."}` (for example
+   before your avatar has loaded). PinglyMotion reads it with the shape
+   reader of the body measuring tools (`src/avatarprofile.*`) and compares
+   each bone with the default shape (`src/bodyshape.*`): a scale per axis,
+   and a shift of the bone's offset scaled by its parent's new size, so the
+   view draws default offset times the parent's scale plus the shift, as
+   Second Life does. While a shape is set it takes the place of the male
+   skeleton, for both figures and both bodies.
+
 Aurora's side: `crates/aurora-viewer/src/blender_live/transport.rs`,
 `pose.rs` and `token.rs` in the fork, and its `docs/BLENDER_LIVE.md`
 ("Wire protocol", "Live poses").
 
-Code: `src/auroralink.*`, `BVH::bvhPoseText` in `src/bvh.cpp`, joints on and off in `src/aurorajoints.*`.
+Code: `src/auroralink.*`, `BVH::bvhPoseText` in `src/bvh.cpp`, joints on and off in `src/aurorajoints.*`, the body shape in `src/bodyshape.*` and `AvatarSkin::setBodyShape`.
 Tests: `tests/tst_auroralink.cpp`, with a stand-in for Aurora's LiveMesh and
-its token file; joints on and off in `tests/aurorajoints`, `tests/selectedjoint` and `tests/mainwindow`. The environment variable `PINGLYMOTION_AURORA_TOKEN_DIR` sets the
+its token file; joints on and off in `tests/aurorajoints`, `tests/selectedjoint` and `tests/mainwindow`; the body shape in `tests/bodyshape`, `tests/menutexts` and `tests/mainwindow`. The environment variable `PINGLYMOTION_AURORA_TOKEN_DIR` sets the
 token folder instead of Aurora's data folder; the tests use it, and it can
 point PinglyMotion at a test server by hand.
 
@@ -186,4 +222,5 @@ The folder stays on your computer. Keep private clips out of the repository.
 
 - Play and pause in Aurora coming back to PinglyMotion (now PinglyMotion
   leads).
-- Your avatar's shape from Aurora, so the figure in PinglyMotion matches it.
+- The body shape taken in the window used by the measuring commands of the
+  control API, and remembered at the next start (WP-26 part 2, not started).
