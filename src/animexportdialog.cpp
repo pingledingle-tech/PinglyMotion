@@ -141,7 +141,7 @@ AnimExportDialog::AnimExportDialog(double seconds,QWidget* parent,const QStringL
   fingerPriority->setRange(-1,AnimExport::MAX_PRIORITY);
   fingerPriority->setSpecialValueText(tr("Same as Priority"));
   fingerPriority->setValue(-1);
-  fingerPriority->setToolTip(tr("Priority for the finger joints only.\nHand animations from a body or a HUD win when their number is higher."));
+  fingerPriority->setToolTip(tr("Priority for the finger joints only.\nHand animations from your body or its screen controls win when their number is higher."));
   form->addRow(tr("Finger priority:"),fingerPriority);
 
   slowStart=new QDoubleSpinBox(this);
@@ -198,6 +198,7 @@ AnimExportDialog::AnimExportDialog(double seconds,QWidget* parent,const QStringL
 
   QDialogButtonBox* buttons=new QDialogButtonBox(QDialogButtonBox::Cancel,this);
   QPushButton* ok=buttons->addButton(tr("Choose file..."),QDialogButtonBox::AcceptRole);
+  ok->setToolTip(tr("Pick where to save the .anim file, then upload it in Second Life."));
   ok->setDefault(true);
   connect(buttons,&QDialogButtonBox::accepted,this,&QDialog::accept);
   connect(buttons,&QDialogButtonBox::rejected,this,&QDialog::reject);

@@ -71,6 +71,9 @@
          <layout class="QVBoxLayout">
           <item>
            <widget class="QCheckBox" name="easeInCheckbox">
+            <property name="toolTip">
+             <string>New keys start their move slowly, then speed up.</string>
+            </property>
             <property name="text">
              <string>Ease In</string>
             </property>
@@ -78,6 +81,9 @@
           </item>
           <item>
            <widget class="QCheckBox" name="easeOutCheckbox">
+            <property name="toolTip">
+             <string>New keys end their move slowly, so it stops softly.</string>
+            </property>
             <property name="text">
              <string>Ease Out</string>
             </property>
@@ -115,6 +121,9 @@
           <layout class="QVBoxLayout">
            <item>
             <widget class="QCheckBox" name="useFogCheckbox">
+             <property name="toolTip">
+              <string>Fade the far part of the 3D view into the background colour.</string>
+             </property>
              <property name="text">
               <string>Use fog</string>
              </property>
@@ -134,6 +143,9 @@
              </item>
              <item>
               <widget class="QSpinBox" name="floorTranslucencySpin">
+               <property name="toolTip">
+                <string>How much you can see through the floor, in percent.</string>
+               </property>
                <property name="suffix">
                 <string>%</string>
                </property>

@@ -1166,7 +1166,7 @@ body.xl-off .xlb, body.xl-off .xlintro, body.xl-off .xlpop { display:none !impor
 the higher number wins.</span>
     <label for="exFPrio">Finger priority:</label><select class="inp" id="exFPrio"><option value="-1" selected>Same as Priority</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
     <span class="hint2">Priority for the finger joints only.
-Hand animations from a body or a HUD win when their number is higher.</span>
+Hand animations from your body or its screen controls win when their number is higher.</span>
     <label for="exIn">Slow start:</label><span class="row tight"><input class="inp" id="exIn" type="number" min="0" max="60" step="0.1" value="0.3"> seconds</span>
     <span class="hint2">How long the animation takes to fade in.</span>
     <label for="exOut">Slow finish:</label><span class="row tight"><input class="inp" id="exOut" type="number" min="0" max="60" step="0.1" value="0.3"> seconds</span>
@@ -3750,7 +3750,7 @@ function m2Touch(name, ev) {
 }
 
 // ---------- Script Lab in short pages ----------
-const M2_PAGES = [["live", "Live scripts", "file-code", "built", "Live: your .lsl scripts run each time you save them"], ["commands", "Type commands", "terminal", "built", "Commands: type RLV lines by hand"],
+const M2_PAGES = [["live", "Live scripts", "file-code", "built", "Live: your .lsl scripts run each time you save them"], ["commands", "Type commands", "terminal", "built", "Commands: type RLV lines for the viewer by hand"],
   ["map", "Who talks to whom", "network", "built", "LABTWO-08"], ["player", "LABTWO-04", "rotate-ccw", "built", "LABTWO-09"], ["improve", "LABTWO-05", "gauge", "built", "LABTWO-10"]];
 const pageName = p => (M2T[p[1]] ? T(p[1]) : p[1]);
 function m2Held() { return (M2.locked && M2.example === "gear" ? 2 : 0) + Object.values(M2.restr).filter(Boolean).length; }
@@ -3769,7 +3769,7 @@ function renderLabMain() {
   const ck = icon("check").replace('class="i ', 'class="i tk ');
   const pages = m2Pages(); if (!pages.some(p => p[0] === M2.page)) M2.page = pages[0][0];
   let h = (hintsOn ? `<p class="explain">${icon("info")}<span>A safe sandbox for RLV and LSL scripts. Nothing here reaches Second Life. Your scripts stay in your own folder; edit them in your own editor.</span></p>` : "") + `<div class="row" style="justify-content:space-between" data-p="P10"><div class="row tight"><span class="label" id="m2modeL">Viewer rules</span>
-      <div class="m2seg" role="radiogroup" aria-labelledby="m2modeL"><button class="btn compact" role="radio" aria-checked="${lab.mode === "RLV"}" data-m2mode="RLV" data-name="Plain RLV, as the RLV wiki lists it" data-tipline="Switching removes every restriction, as after a relog.">${ck}RLV</button>
+      <div class="m2seg" role="radiogroup" aria-labelledby="m2modeL"><button class="btn compact" role="radio" aria-checked="${lab.mode === "RLV"}" data-m2mode="RLV" data-name="RLV: the rules a script can give the viewer, as the RLV wiki lists them" data-tipline="Switching removes every restriction, as after a relog.">${ck}RLV</button>
       <button class="btn compact" role="radio" aria-checked="${lab.mode === "RLVa"}" data-m2mode="RLVa" data-name="RLVa, as in Firestorm and other viewers" data-tipline="Switching removes every restriction, as after a relog.">${ck}RLVa</button></div>
       <span class="m2now" aria-live="polite">${T("LABTWO-01", lab.mode)}</span></div><span class="chip">${icon("ban")}${m2Held()} held</span></div>`;
   const last = pages.length < 2;
@@ -3802,7 +3802,7 @@ function m2Live() {
   h += `<div class="statusline ok" role="status">${icon("circle-check")}<span><b>OK:</b> the object ${ex.folder} ran without errors (run 1), ${M2.log.length} log line(s).</span></div>`;
   h += `<div class="row"><button class="btn compact" data-m2do="rerun" data-name="Run again" data-tipline="Runs the last saved script again from the start, with a fresh clock.">${icon("refresh-cw")}Run again</button></div>`;
   h += `<div class="row"><button class="btn m2onoff" aria-pressed="${M2.effects}" data-m2do="effects" data-name="Show effects in 3D view" data-tipline="${M2.effects ? "On: the 3D view shows what the scripts do." : "Off."}">${icon(M2.effects ? "check" : "eye")}Show effects in 3D view</button>
-    <button class="btn m2onoff" aria-pressed="${M2.recording}" data-m2do="record" data-name="${M2.recording ? "Stop recording" : "Record what I do"}" data-tipline="Records your clicks on props, menu buttons and RLV lines. After every save, the program repeats them and says what changed.">${icon(M2.recording ? "square" : "video")}${M2.recording ? "Stop recording" : "Record what I do"}</button>
+    <button class="btn m2onoff" aria-pressed="${M2.recording}" data-m2do="record" data-name="${M2.recording ? "Stop recording" : "Record what I do"}" data-tipline="Records your clicks on props, menu buttons and RLV lines for the viewer. After every save, the program repeats them and says what changed.">${icon(M2.recording ? "square" : "video")}${M2.recording ? "Stop recording" : "Record what I do"}</button>
     <button class="btn compact" data-m2do="stopwatch" data-name="Stop watching">${icon("square")}Stop watching</button></div>`;
   h += `<p class="muted" style="margin:0" aria-live="polite">${M2.recording ? `Recording. Click props and menu buttons. Steps so far: ${M2.rec.length}.` : M2.moments.length ? `Replayed your ${M2.moments.length - 1} step(s). This is the first time, so there is nothing to compare.` : "No recipe yet. Press Record what I do, then click your props."}</p>`;
   const files = gear ? [["Root", "Root prim, link 1", ["hud.lsl"]]].concat(M2_PIECES.map((p, i) => [p, "Prim, link " + (i + 2), [p.toLowerCase().replace("_left", "").replace("_right", "") + ".lsl"]])) : [["Box 0", "Root prim, link 1", ["colour.lsl"]]];
@@ -3821,7 +3821,7 @@ function m2Live() {
   const msg = `<div class="m2msgrow" data-p="P12"><span class="cap">Type to change the script. Ctrl+S saves and runs it.</span>${luaOn ? `<button class="btn compact" data-m2do="convert" data-name="Convert to SLua" data-tipline="Show this script as SLua text. Your script is not changed and nothing is run.">${icon("file-code")}Convert to SLua</button>` : ""}</div>`;
   const conv = luaOn && M2.conv ? `<div class="m2conv" role="region" aria-label="SLua text"><h4>${icon("circle-check")}Converted to SLua. Nothing needs a closer look.</h4>${codeOf(slua)}
     <p class="cap" style="margin:0">The SLua text is only shown. Your script is not changed, and nothing is run. It is not tested in Second Life.</p>
-    <div class="row"><button class="btn compact" data-m2do="convcopy" data-name="Copy SLua" data-tipline="Copy the converted SLua text">${icon("copy")}Copy SLua</button><button class="btn compact" data-m2do="convclose" data-name="Close" data-tipline="Close the SLua text">Close</button></div></div>` : "";
+    <div class="row"><button class="btn compact" data-m2do="convcopy" data-name="Copy SLua" data-tipline="Copy the converted SLua script text">${icon("copy")}Copy SLua</button><button class="btn compact" data-m2do="convclose" data-name="Close" data-tipline="Close the SLua script text">Close</button></div></div>` : "";
   h += m2Part("script", `${icon("file-code")}Script: ${esc((M2.treeSel || "").split("/")[1] || "")}`, null, tools + codeOf(src) + msg + conv);
   h += m2Part("problems", `${icon("circle-alert")}Errors and warnings`, "none", `<p class="muted" style="margin:0">${icon("circle-check")} No errors or warnings.</p>`);
   h += m2Part("log", `${icon("list")}Event log`, `${M2.log.length} lines`, `<ul class="logl">${M2.log.slice(-10).map((l, i) => `<li class="${/^You/.test(l) ? "" : /@/.test(l) ? "rlv" : "say"}"><span class="t">${i}.00 s</span><span>${esc(l)}</span></li>`).join("")}</ul>`);

@@ -260,7 +260,7 @@ Built in pull request 450 (24 Nov 2026). The texts are in `src/scriptlab/scriptl
 |---|---|---|---|---|---|
 | LABREC-01 | 1 Label | The Player tab (job UX-B; it was the Live page under Show effects in 3D view): the button that starts recording | Record what I do | in the program (pull request 450, 24 Nov 2026) | job A3 |
 | LABREC-02 | 1 Label | The same button while recording | Stop recording | in the program (pull request 450, 24 Nov 2026) | job A3 |
-| LABREC-03 | 2 Tip on hover | Record what I do | Records your clicks on props, menu buttons and RLV lines. After every save, the program repeats them and says what changed. | in the program (pull request 450, 24 Nov 2026) | job A3 |
+| LABREC-03 | 2 Tip on hover | Record what I do | Records your clicks on props, menu buttons and RLV lines for the viewer. After every save, the program repeats them and says what changed. | in the program (pull request 450, 24 Nov 2026) | job A3 |
 | LABREC-04 | 3 Empty state | The line under the button: no recipe in the folder yet | No recipe yet. Press Record what I do, then click your props. | in the program (pull request 450, 24 Nov 2026) | job A3 |
 | LABREC-05 | 4 What to do next | The line while recording; the program puts in the number of steps | Recording. Click props and menu buttons. Steps so far: %1. | in the program (pull request 450, 24 Nov 2026) | job A3 |
 | LABREC-06 | 4 What to do next | The line while recording and the effects are off | Turn on Show effects in 3D view to click props. | in the program (pull request 450, 24 Nov 2026) | job A3 |

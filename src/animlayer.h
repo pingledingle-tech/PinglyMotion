@@ -59,7 +59,7 @@ namespace AnimLayer
   inline constexpr const char* exportBox = QT_TRANSLATE_NOOP("AnimLayer", "Only the joints this animation moves (a layer)");
   inline constexpr const char* exportBoxTip = QT_TRANSLATE_NOOP("AnimLayer",
     "For a small motion on top of a dance. The file holds only the joints you changed.\n"
-    "The dance keeps every other joint. Give it a higher priority than the dance.");
+    "Give it a higher priority than the dance.");
   inline constexpr const char* exportJoints = QT_TRANSLATE_NOOP("AnimLayer", "Writes %1: %2.");
   inline constexpr const char* oneJoint = QT_TRANSLATE_NOOP("AnimLayer", "1 joint");
   inline constexpr const char* manyJoints = QT_TRANSLATE_NOOP("AnimLayer", "%1 joints");

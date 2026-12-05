@@ -59,17 +59,26 @@
       </item>
       <item>
        <widget class="QPushButton" name="checkUpdatesButton">
+        <property name="toolTip">
+         <string>Look for a new version of PinglyMotion now.</string>
+        </property>
         <property name="text"><string>Check now</string></property>
        </widget>
       </item>
       <item>
        <widget class="QCheckBox" name="autoUpdatesCheckBox">
+        <property name="toolTip">
+         <string>Look for a new version of PinglyMotion each time it starts.</string>
+        </property>
         <property name="text"><string>Check for updates automatically</string></property>
         <property name="checked"><bool>true</bool></property>
        </widget>
       </item>
       <item>
        <widget class="QCheckBox" name="installUpdatesCheckBox">
+        <property name="toolTip">
+         <string>When there is a new version, offer to download and install it for you.</string>
+        </property>
         <property name="text"><string>Offer to download and install updates</string></property>
         <property name="checked"><bool>true</bool></property>
        </widget>

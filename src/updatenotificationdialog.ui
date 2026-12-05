@@ -45,6 +45,9 @@
        </item>
        <item>
         <widget class="QCheckBox" name="autoUpdatesCheckBox">
+         <property name="toolTip">
+          <string>Look for a new version of PinglyMotion each time it starts.</string>
+         </property>
          <property name="text">
           <string>Check for updates automatically</string>
          </property>

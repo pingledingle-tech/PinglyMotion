@@ -216,7 +216,7 @@ void TestScriptLabDesign::viewerRulesSwitch()
   QVERIFY(panel.modeRlvaButton()->isChecked());
   QVERIFY(!panel.modeRlvButton()->isChecked());
   QVERIFY(panel.modeRlvaButton()->font().weight() > panel.modeRlvButton()->font().weight());   // a shape, not only a colour (P10)
-  QCOMPARE(panel.modeRlvButton()->toolTip(), QString("Plain RLV, as the RLV wiki lists it. Switching removes every restriction, as after a relog."));
+  QCOMPARE(panel.modeRlvButton()->toolTip(), QString("RLV: the rules a script can give the viewer, as the RLV wiki lists them. Switching removes every restriction, as after a relog."));
   QCOMPARE(panel.modeRlvaButton()->toolTip(), QString("RLVa, as in Firestorm and other viewers. Switching removes every restriction, as after a relog."));
   QCOMPARE(panel.heldChip()->text(), QString("0 held"));
   QCOMPARE(panel.heldChipFrame()->accessibleName(), QString("0 held"));
@@ -294,7 +294,7 @@ void TestScriptLabDesign::pages()
   QCOMPARE(panel.tabs()->tabText(ScriptLabPanel::LivePage), QString("Live scripts"));
   QCOMPARE(panel.tabs()->tabText(ScriptLabPanel::CommandsPage), QString("Type commands"));
   QCOMPARE(panel.tabs()->tabToolTip(ScriptLabPanel::LivePage), QString("Live: your .lsl scripts run each time you save them"));
-  QCOMPARE(panel.tabs()->tabToolTip(ScriptLabPanel::CommandsPage), QString("Commands: type RLV lines by hand"));
+  QCOMPARE(panel.tabs()->tabToolTip(ScriptLabPanel::CommandsPage), QString("Commands: type RLV lines for the viewer by hand"));
   QCOMPARE(panel.tabs()->currentIndex(), int(ScriptLabPanel::LivePage));
   QVERIFY(!panel.tabs()->tabIcon(ScriptLabPanel::LivePage).isNull());
   QVERIFY(!panel.tabs()->tabIcon(ScriptLabPanel::CommandsPage).isNull());
@@ -680,9 +680,9 @@ void TestScriptLabDesign::textsInMockup()
   for (const char* text : {"Viewer rules", "Live scripts", "Type commands", "No folder watched", "Watch folder...", "Try the example scripts",
                            "Errors and warnings", "Event log", "RLV restrictions now", "}Objects`", "Send input", "What the avatar may do",
                            "Replies and messages", "Reset all", " held</span>", "Script Lab shows your scripts from a folder on your PC. Choose a folder to see them here.",
-                           "Plain RLV, as the RLV wiki lists it", "RLVa, as in Firestorm and other viewers",
+                           "RLV: the rules a script can give the viewer, as the RLV wiki lists them", "RLVa, as in Firestorm and other viewers",
                            "Switching removes every restriction, as after a relog.", "Live: your .lsl scripts run each time you save them",
-                           "Commands: type RLV lines by hand", "Reset: remove every restriction of every object",
+                           "Commands: type RLV lines for the viewer by hand", "Reset: remove every restriction of every object",
                            "No restrictions. ", "A script that says @detach=n holds one.",
                            "Type a line above, for example @detach=n, and press Enter.",
                            // slice 2

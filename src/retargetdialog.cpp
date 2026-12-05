@@ -226,6 +226,7 @@ RetargetDialog::RetargetDialog(const AnimFile::Animation& source,const AnimFile:
 
   QDialogButtonBox* buttons=new QDialogButtonBox(QDialogButtonBox::Cancel,this);
   m_open=buttons->addButton(tr("Open the animation"),QDialogButtonBox::AcceptRole);
+  m_open->setToolTip(tr("Open the animation with the joints matched as shown."));
   m_open->setDefault(true);
   connect(buttons,&QDialogButtonBox::accepted,this,&RetargetDialog::accept);
   connect(buttons,&QDialogButtonBox::rejected,this,&QDialog::reject);

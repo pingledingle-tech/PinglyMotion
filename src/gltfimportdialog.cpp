@@ -70,10 +70,12 @@ GltfImportDialog::GltfImportDialog(const GltfImport::Document& document,QWidget*
 
   m_animations=new QComboBox(this);
   m_animations->addItems(GltfUi::animationLabels(document));
+  m_animations->setToolTip(tr("The file holds more than one animation. Pick the one to open."));
   form->addRow(tr("Animation:"),m_animations);
 
   m_skeletons=new QComboBox(this);
   m_skeletons->addItems(GltfUi::skeletonLabels(document));
+  m_skeletons->setToolTip(tr("The set of joints in the file that the animation moves."));
   m_skeletons->setEnabled(document.skins.size()>1);
   form->addRow(tr("Skeleton:"),m_skeletons);
 

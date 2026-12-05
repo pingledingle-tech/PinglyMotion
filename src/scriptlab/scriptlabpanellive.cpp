@@ -235,7 +235,7 @@ void ScriptLabPanel::buildLivePage()
   m_removeExample = new QPushButton(tr("Remove example project"), m_liveFolderButtons);
   m_removeExample->setObjectName("scriptLabRemoveExample");
   m_removeExample->setMinimumHeight(ControlHeight);
-  m_removeExample->setToolTip(tr("Stops watching the example project, takes its props out of the scene and moves its folder to the bin. Asks first."));
+  m_removeExample->setToolTip(tr("Stops the example project, takes its props away and moves its folder to the bin. Asks first."));
   folderFlow->addWidget(m_openFolder);
   folderFlow->addWidget(m_moreExamples);
   folderFlow->addWidget(m_removeExample);
@@ -310,7 +310,7 @@ void ScriptLabPanel::buildLivePage()
   m_recordButton->setCheckable(true);
   m_recordButton->setMinimumHeight(ControlHeight);
   m_recordButton->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
-  m_recordButton->setToolTip(tr("Records your clicks on props, menu buttons and RLV lines. "
+  m_recordButton->setToolTip(tr("Records your clicks on props, menu buttons and RLV lines for the viewer. "
                                 "After every save, the program repeats them and says what changed."));
   recipeRow->addWidget(m_recordButton);
   m_recipeStatus = new QLabel(m_recipeRow);

@@ -104,7 +104,7 @@ ScriptLabPanel::ScriptLabPanel(QWidget* parent) :
   const QString relog = tr("Switching removes every restriction, as after a relog.");
   m_modeRlv = new QPushButton(QStringLiteral("RLV"), this);   // tr-ok: a product name
   m_modeRlv->setObjectName("scriptLabModeRlv");
-  m_modeRlv->setToolTip(tr("Plain RLV, as the RLV wiki lists it.") + QLatin1Char(' ') + relog);
+  m_modeRlv->setToolTip(tr("RLV: the rules a script can give the viewer, as the RLV wiki lists them.") + QLatin1Char(' ') + relog);
   m_modeRlva = new QPushButton(QStringLiteral("RLVa"), this);   // tr-ok: a product name
   m_modeRlva->setObjectName("scriptLabModeRlva");
   m_modeRlva->setToolTip(tr("RLVa, as in Firestorm and other viewers.") + QLatin1Char(' ') + relog);
@@ -191,7 +191,7 @@ ScriptLabPanel::ScriptLabPanel(QWidget* parent) :
   m_command->setMaxLength(1024);
   m_command->setMinimumHeight(ControlHeight);
   m_command->setClearButtonEnabled(true);
-  m_command->setToolTip(tr("An RLV line as a script sends it with llOwnerSay, for example @detach=n,sendim=n or @clear. "
+  m_command->setToolTip(tr("A script sends RLV lines to the viewer, such as @detach=n or @clear. "
                            "Press Enter to run it."));
   commandLabel->setBuddy(m_command);
 
@@ -301,8 +301,8 @@ ScriptLabPanel::ScriptLabPanel(QWidget* parent) :
   m_cameraBox = new QCheckBox(tr("Show camera limits in 3D view"), commandsPage);
   m_cameraBox->setObjectName("scriptLabShowCameraLimits");
   m_cameraBox->setChecked(false);
-  m_cameraBox->setToolTip(tr("Let the camera limits the script holds (distance from the avatar, focus on the avatar, field of view) "
-                             "limit the 3D view. Untick to get your own camera back exactly as it was."));
+  m_cameraBox->setToolTip(tr("Let the script's camera limits change the 3D view: distance, focus and field of view. "
+                             "Untick to get your own camera back exactly as it was."));
   viewGroup->addWidget(m_cameraBox);
   m_cameraStatus = new QLabel(commandsPage);
   m_cameraStatus->setObjectName("scriptLabCameraStatus");
@@ -321,8 +321,8 @@ ScriptLabPanel::ScriptLabPanel(QWidget* parent) :
   m_environmentBox = new QCheckBox(tr("Show environment in 3D view"), commandsPage);
   m_environmentBox->setObjectName("scriptLabShowEnvironment");
   m_environmentBox->setChecked(false);
-  m_environmentBox->setToolTip(tr("Show the sky colour and the draw distance the script asks for as the 3D view's background "
-                                  "and fog (a rough hint). Untick to get the 3D view's own look back exactly as it was."));
+  m_environmentBox->setToolTip(tr("Show the sky colour and view distance the script asks for, as a rough hint. "
+                                  "Untick to get the 3D view's own look back exactly as it was."));
   viewGroup->addWidget(m_environmentBox);
   m_environmentStatus = new QLabel(commandsPage);
   m_environmentStatus->setObjectName("scriptLabEnvironmentStatus");
@@ -345,8 +345,8 @@ ScriptLabPanel::ScriptLabPanel(QWidget* parent) :
   m_viewModesBox = new QCheckBox(tr("Show view modes in 3D view"), commandsPage);
   m_viewModesBox->setObjectName("scriptLabShowViewModes");
   m_viewModesBox->setChecked(false);
-  m_viewModesBox->setToolTip(tr("Let the view restrictions the script holds (your own avatar hidden, textures replaced, an overlay) "
-                                "change the 3D view. Untick to get the 3D view's own look back exactly as it was."));
+  m_viewModesBox->setToolTip(tr("Let the script's view limits change the 3D view, such as hiding your own avatar. "
+                                "Untick to get the 3D view's own look back exactly as it was."));
   viewGroup->addWidget(m_viewModesBox);
   m_viewModesStatus = new QLabel(commandsPage);
   m_viewModesStatus->setObjectName("scriptLabViewModesStatus");
@@ -418,7 +418,7 @@ ScriptLabPanel::ScriptLabPanel(QWidget* parent) :
   m_resetViewButton->setMinimumHeight(ControlCompact);
   m_resetViewButton->setAccessibleName(tr("Reset the Script Lab view"));
   {
-    const QString tip = tr("Put every tab and part of Script Lab back in this window, with the first parts in front. "
+    const QString tip = tr("Put every tab and part of Script Lab back in this window. "
                            "Only Script Lab: the rest of the window stays as it is.");
     m_resetViewButton->setToolTip(tip);
     m_resetViewButton->setStatusTip(tip);
@@ -906,7 +906,7 @@ void ScriptLabPanel::refresh()
       // a row this mode has no line for stays choosable: choosing it says why in the box under the
       // list, where it can be read without hovering (WP-01 A3; charter P6)
       combo->setEnabled(true);
-      combo->setToolTip(choice.ok() ? (ok ? tr("Allowed now. Choose Blocked to make and run the RLV line.")
+      combo->setToolTip(choice.ok() ? (ok ? tr("Allowed now. Choose Blocked to try it: the RLV line tells the viewer to block it.")
                                           : tr("Blocked now. Choose Allowed to lift it again."))
                                     : choice.reason);
       combo->setAccessibleDescription(item->text(1));
