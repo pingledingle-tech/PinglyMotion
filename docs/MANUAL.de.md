@@ -517,7 +517,7 @@ Jede Einstellung gibt es auch im Menü **View**.
 - **Look from:** Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
 - **Show:** Floor grid, Rotation rings, Joint dots, Tool names in the view toolbar, **Click and bend on the figure** (B), Joint groups, Body, Lighting..., Fog, Floor transparency.
 - **Joint groups** zeigt oder verbirgt Gruppen zusätzlicher Gelenke: Wings, Tail, Hind limbs, Face und Fingers and toes. Das Verbergen ändert nur, was du siehst. **Hide in lists** lässt verborgene Gelenke aus der Zeitleiste und der Gelenkliste weg. Ist es aus, werden sie abgedunkelt angezeigt.
-- **Body** wählt das Körpernetz: **Ruth2** oder **Max**. Es ändert nur, wie die Figur aussieht.
+- **Body** wählt das Körpernetz: **Ruth2** oder **Max**. Es ändert nur, wie die Figur aussieht. Unter einer Linie geben **Take the body shape from Aurora** und **Open a shape file...** der Figur die Größe und die Arm- und Beinlängen deines eigenen Avatars. **Default body shape** geht zurück.
 - **Lighting...** öffnet ein kleines Fenster mit den Reglern **Brightness** (Dark bis Bright), **Shine** (Matt bis Shiny) und **Warmth** (Cool bis Warm), einem Häkchen **Shadow on the floor** und den Schaltflächen **Reset** und **Close**.
 - **Fog** blendet das ferne Ende des Bodens aus. Zu Beginn ist es aus.
 - **Floor transparency:** 0, 25, 33, 50 oder 75 Prozent.
@@ -832,6 +832,8 @@ Aurora ist ein Second-Life-Viewer. PinglyMotion kann deine Pose auf deinem eigen
 4. Drehe ein Gelenk. Dein Avatar nimmt die Pose an.
 
 **Ein Arm, während der Rest spielt.** Spiele einen Tanz oder eine AO-Pose auf deinem Avatar in Aurora. Wähle ein Gelenk in PinglyMotion. Unten im Panel Selected joint, unter **On your avatar in Aurora**, schaltest du **Show this joint in Aurora** aus. Dann bewegt die Animation in Aurora dieses Gelenk. **Only this limb** behält nur das gewählte Gelenk und die Gelenke darunter. **All joints in Aurora** sendet wieder alle Gelenke.
+
+**Deine eigene Körperform.** Wähle **View > Body > Take the body shape from Aurora**. Die Figur bekommt die Größe und die Arm- und Beinlängen deines Avatars. Ohne den Aurora-Fork speicherst du deine Form in einem Viewer mit **Develop > Avatar > Character Tests > Appearance to XML** und wählst dann **View > Body > Open a shape file...**. Nur was du siehst, ändert sich, nicht die Animation.
 
 Die Verbindung ist bei jedem Start aus.
 

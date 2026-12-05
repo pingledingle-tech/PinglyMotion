@@ -122,6 +122,7 @@ SET (PINGLYMOTION_SHARED_SRC
               jointpositions.cpp
               animcompare.cpp
               avatarprofile.cpp
+              bodyshape.cpp
               bodymeasure.cpp
               controlapibody.cpp
               controlapihand.cpp

@@ -91,6 +91,11 @@ bool AuroraLink::canPlayAnimations() const
   return m_connected && m_canPlayAnim;
 }
 
+bool AuroraLink::canReadShape() const
+{
+  return m_connected && m_canReadShape;
+}
+
 bool AuroraLink::playingInAurora() const
 {
   return m_connected && m_animActive;
@@ -100,6 +105,13 @@ void AuroraLink::requestPose()
 {
   if(m_state!=State::Ready || !m_canReadPose) return;
   m_outbox.append({QByteArray(R"({"type":"pose-get"})"),Sent::PoseGet});
+  tick();
+}
+
+void AuroraLink::requestShape()
+{
+  if(m_state!=State::Ready || !m_canReadShape) return;
+  m_outbox.append({QByteArray(R"({"type":"shape-get"})"),Sent::ShapeGet});
   tick();
 }
 
@@ -439,6 +451,7 @@ void AuroraLink::handleLine(const QByteArray& line)
     m_quaternions=features.contains(QJsonValue("pose"));
     m_canReadPose=features.contains(QJsonValue("pose-read"));
     m_canPlayAnim=features.contains(QJsonValue("anim"));
+    m_canReadShape=features.contains(QJsonValue("shape-read"));
     const QByteArray key=readKey(tokenFilePath(m_connectPort));
     if(key.isEmpty())
     {
@@ -495,5 +508,12 @@ void AuroraLink::handleLine(const QByteArray& line)
     const QString bvh=message.value("bvh").toString();
     if(bvh.isEmpty()) emit errorReceived(tr("Aurora sent no pose back."));
     else emit poseReceived(bvh.toUtf8());
+  }
+  else if(sent==Sent::ShapeGet)
+  {
+    const QString xml=message.value("xml").toString();
+    const int leftOut=std::clamp(message.value("left_out").toInt(),0,1000);
+    if(xml.isEmpty()) emit errorReceived(tr("Aurora sent no body shape back."));
+    else emit shapeReceived(xml.toUtf8(),leftOut);
   }
 }

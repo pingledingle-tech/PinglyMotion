@@ -255,6 +255,11 @@ class AnimationView : public GlSurfaceWidget
     bool setBody(AvatarSkin::Body wanted);
     // the body that is shown now
     AvatarSkin::Body body() const { return m_avatarSkin.body(); }
+    // WP-26: the figure gets the bone lengths and sizes of a body shape (src/bodyshape.h),
+    // until clearBodyShape(); only what is drawn changes, never the animation
+    void setBodyShape(const QHash<QString,AvatarSkin::ShapeJoint>& bySlName) { m_avatarSkin.setBodyShape(bySlName); update(); }
+    void clearBodyShape() { m_avatarSkin.clearBodyShape(); update(); }
+    bool hasBodyShape() const { return m_avatarSkin.hasBodyShape(); }
     // Options > Light...: each 0-100, 50 is the standard look
     void setBodyLight(int brightness, int shine, int warmth, bool floorShadow);
     // false on the old OpenGL path, where the light cannot be changed

@@ -515,7 +515,7 @@ Every setting is also in the **View** menu.
 - **Look from:** Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
 - **Show:** Floor grid, Rotation rings, Joint dots, Tool names in the view toolbar, **Click and bend on the figure** (B), Joint groups, Body, Lighting..., Fog, Floor transparency.
 - **Joint groups** shows or hides groups of extra joints: Wings, Tail, Hind limbs, Face, and Fingers and toes. Hiding changes only what you see. **Hide in lists** leaves hidden joints out of the timeline and the joint list. If it is off, they show dimmed.
-- **Body** picks the body mesh: **Ruth2** or **Max**. It changes only how the figure looks.
+- **Body** picks the body mesh: **Ruth2** or **Max**. It changes only how the figure looks. Under a line, **Take the body shape from Aurora** and **Open a shape file...** give the figure the height and limb lengths of your own avatar. **Default body shape** goes back.
 - **Lighting...** opens a small box with the sliders **Brightness** (Dark to Bright), **Shine** (Matt to Shiny) and **Warmth** (Cool to Warm), a tick **Shadow on the floor**, and the buttons **Reset** and **Close**.
 - **Fog** fades the far end of the floor. It is off at the start.
 - **Floor transparency:** 0, 25, 33, 50 or 75 percent.
@@ -830,6 +830,8 @@ Aurora is a Second Life viewer. PinglyMotion can show your pose on your own avat
 4. Turn a joint. Your avatar takes the pose.
 
 **One arm while the rest plays.** Play a dance or an AO pose on your avatar in Aurora. Pick a joint in PinglyMotion. At the bottom of the Selected joint panel, under **On your avatar in Aurora**, turn **Show this joint in Aurora** off. Then the animation in Aurora moves that joint. **Only this limb** keeps only the picked joint and the joints below it. **All joints in Aurora** sends every joint again.
+
+**Your own body shape.** Choose **View > Body > Take the body shape from Aurora**. The figure gets the height and limb lengths of your avatar. Without the Aurora fork, save your shape in a viewer with **Develop > Avatar > Character Tests > Appearance to XML**, then choose **View > Body > Open a shape file...**. Only what you see changes, not the animation.
 
 The link is off at every start.
 

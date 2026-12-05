@@ -64,6 +64,31 @@ namespace MenuSpec
   inline constexpr const char* auroraLinkOff = QT_TRANSLATE_NOOP("MenuSpec", "Turn on the live link to Aurora first.");
   inline constexpr const char* auroraNoPoseRead = QT_TRANSLATE_NOOP("MenuSpec", "This Aurora build cannot send poses back.");
 
+  // WP-26: the body shape of your own avatar on the figure (src/bodyshape.h), at the end of
+  // View > Body (built in pinglymotionwindow.cpp next to src/viewmenuspec.h's Body menu) after a line; only what the view draws changes, until the program closes
+  inline constexpr Item viewBodyShapeFromAurora = {"viewBodyShapeFromAuroraAction", QT_TRANSLATE_NOOP("MenuSpec", "Take the body shape from Aurora"), "", ""};
+  inline constexpr Item viewBodyShapeFile = {"viewBodyShapeFileAction", QT_TRANSLATE_NOOP("MenuSpec", "Open a shape file..."), "", ""};
+  inline constexpr Item viewBodyShapeDefault = {"viewBodyShapeDefaultAction", QT_TRANSLATE_NOOP("MenuSpec", "Default body shape"), "", ""};
+  inline constexpr const char* bodyShapeFromAuroraTip = QT_TRANSLATE_NOOP("MenuSpec", "Gives the figure your Aurora avatar's height and limb lengths.");
+  inline constexpr const char* bodyShapeFileTip = QT_TRANSLATE_NOOP("MenuSpec", "Reads a shape saved in a viewer with Appearance to XML.");
+  inline constexpr const char* bodyShapeDefaultTip = QT_TRANSLATE_NOOP("MenuSpec", "The figure gets the default Second Life body shape again.");
+  // why Take the body shape from Aurora or Default body shape is greyed (MenuSpec::auroraLinkOff too)
+  inline constexpr const char* auroraNoShapeRead = QT_TRANSLATE_NOOP("MenuSpec", "This Aurora build cannot send the body shape.");
+  inline constexpr const char* bodyShapeIsDefault = QT_TRANSLATE_NOOP("MenuSpec", "The figure has the default body shape already.");
+  // the status line
+  inline constexpr const char* bodyShapeAsking = QT_TRANSLATE_NOOP("MenuSpec", "Asking Aurora for your body shape...");
+  inline constexpr const char* bodyShapeDefaultDone = QT_TRANSLATE_NOOP("MenuSpec", "The figure has the default body shape again.");
+  inline constexpr const char* bodyShapeFileTitle = QT_TRANSLATE_NOOP("MenuSpec", "Open a shape file");
+  inline constexpr const char* bodyShapeFileFilter = QT_TRANSLATE_NOOP("MenuSpec", "Shape XML (*.xml)");
+
+  // why the Aurora item is greyed: the link is off, or this Aurora build has no "shape-read"
+  inline QString bodyShapeFromAuroraBlocked(bool linkConnected, bool canReadShape)
+  {
+    if (!linkConnected) return QCoreApplication::translate("MenuSpec", auroraLinkOff);
+    if (!canReadShape) return QCoreApplication::translate("MenuSpec", auroraNoShapeRead);
+    return QString();
+  }
+
   // why a control cannot be used right now (design charter P6), not tied to one item
   inline constexpr const char* openFirst = QT_TRANSLATE_NOOP("MenuSpec", "Open an animation first.");
   inline constexpr const char* setKeyPickJoint = QT_TRANSLATE_NOOP("MenuSpec", "Pick a joint first. Click it on the figure or in the list.");
