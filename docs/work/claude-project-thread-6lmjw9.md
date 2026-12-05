@@ -1,6 +1,6 @@
 Branch: claude/project-thread-6lmjw9
-Status: active
-Pull request: pending
+Status: done
+Pull request: #736
 Files:
 - tools/firestorm/lsl_questions_lifecycle.*
 - tools/firestorm/compare_lsl_chat.py
