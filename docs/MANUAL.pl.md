@@ -133,7 +133,7 @@ Daty pochodzą z dokumentów projektu z 25 listopada 2026.
 | Script Lab: Improve a setup | Partly built | Liczby pamięci nie obejmują pamięci zajmowanej przez sam kod. To wymaga pomiaru w Second Life. |
 | Script Lab: przykład OpenCollar | Built | Prawdziwa obroża z 23 skryptami działa w piaskownicy. **Not tested in Second Life.** |
 | Script Lab: Lua (SLua) | **Trial** | Za przełącznikiem, który na starcie jest wyłączony. Edytor dostaje wybór języka i przycisk **Convert to SLua**. Zapisane pliki `.luau` i `.slua` są sprawdzane i uruchamiane w piaskownicy. Jeszcze brak podpowiedzi Lua. **Not tested in Second Life.** |
-| Wersja webowa (w przeglądarce) | **Trial** | Jest tylko próbna kompilacja. Nie działa jeszcze dobrze. Nie planuj jej używać. |
+| Wersja webowa (w przeglądarce) | Built | Otwórz ją pozycją **Wypróbuj w przeglądarce** w menu strony. Otwieranie i zapisywanie działa przez wysyłanie i pobieranie plików w przeglądarce. Połączenie z Aurorą, foldery Live w Script Lab i asystent AI wymagają programu na twoim komputerze. |
 | Asystent AI (sterowanie lokalne) | Built | Wyłączony przy każdym uruchomieniu. Claude: dostarczone jest rozszerzenie. ChatGPT i inne narzędzia: konfiguracja jest opisana, ale **nie testowana przez nas**. |
 | Połączenie na żywo z Aurorą | Partly built | Działa w Windows ze specjalną kompilacją (forkiem) przeglądarki Aurora. Ze zwykłą Aurorą jeszcze nie działa. |
 | Tłumaczenia | Not built | Program jest tylko po angielsku. Mechanizm istnieje. |
