@@ -16,6 +16,7 @@ Files:
 - docs/manual*.html
 - tools/site/build_manual.py
 - tools/site/build_status.py
+- tools/ci/changes.py
 - tests/test_site_landing.py
 - docs/packages/WISHES.md
 
