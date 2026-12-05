@@ -1,6 +1,6 @@
 Branch: claude/project-thread-tpr7qo
-Status: active
-Pull request: pending
+Status: done
+Pull request: #750
 Files:
 - src/bodyshape.*
 - src/controlapi.*
