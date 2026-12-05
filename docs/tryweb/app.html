@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, user-scalable=0">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<!-- Nothing leaves the browser: the page may only load its own files from this website (connect-src 'self'). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>PinglyMotion in the browser</title>
+<meta name="description" content="PinglyMotion, the Second Life animation editor, running in your browser. Nothing you make leaves your computer.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="loading" class="panel" role="status" aria-live="polite">
+  <h1 data-t="title">PinglyMotion in the browser</h1>
+  <p id="status" data-t="loading">Loading PinglyMotion. The first time this is a download of about 45 MB, so it can take a minute.</p>
+  <p data-t="privacy">Nothing you make leaves your computer: the program runs inside this browser tab. Save and Export give you an ordinary download.</p>
+  <p class="links"><a href="../index.html" id="home" data-t="home">Back to the website</a></p>
+</div>
+<div id="failed" class="panel" role="alert" hidden>
+  <h1 data-t="failedTitle">PinglyMotion could not start in this browser</h1>
+  <p data-t="failed">It needs a browser on a computer with WebGL 2 switched on, such as a recent Chrome, Edge or Firefox. Phones and tablets are not supported.</p>
+  <p class="links"><a href="../download.html" id="download" data-t="download">Download the program instead</a> · <a href="../mockup/" data-t="mockup">Open the mockup</a></p>
+</div>
+<div id="screen"></div>
+<script src="app.js"></script>
+<script src="PinglyMotion.js"></script>
+<script src="qtloader.js"></script>
+</body>
+</html>

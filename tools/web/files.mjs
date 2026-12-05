@@ -11,7 +11,10 @@
 // cannot answer; the page is started without it, so Qt takes the other way every browser has, a
 // file <input> and a download link, which Playwright sees as "filechooser" and "download".
 //
-//   node tools/web/files.mjs <build folder with PinglyMotion.html> <output folder> <examples folder>
+//   node tools/web/files.mjs <build folder with PinglyMotion.html> <output folder> <examples folder> [page]
+//
+// [page] is the page to open in that folder (default PinglyMotion.html, Qt's own page); the website's
+// page "PinglyMotion in the browser" is tested with index.html (tools/site/build_tryweb.py).
 //
 // Writes files.log, a screenshot after each step (step<N>.png, step<N>-small.jpg) and summary.txt.
 // Exit code 0 when every step worked, 1 otherwise.
@@ -20,7 +23,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { chromium } from 'playwright';
 
-const [root, outDir, examplesArg] = process.argv.slice(2);
+const [root, outDir, examplesArg, pageArg] = process.argv.slice(2);
 if (!root || !outDir || !examplesArg) {
   console.error('usage: node tools/web/files.mjs <build folder> <output folder> <examples folder>');
   process.exit(2);
@@ -45,7 +48,8 @@ const server = createServer(async (req, res) => {
   }
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const url = `http://127.0.0.1:${server.address().port}/PinglyMotion.html`;
+const pageName = pageArg && /^[\w.-]+\.html$/.test(pageArg) ? pageArg : 'PinglyMotion.html';
+const url = `http://127.0.0.1:${server.address().port}/${pageName}`;
 
 await mkdir(outDir, { recursive: true });
 const lines = [];

@@ -79,6 +79,8 @@ PROGRAM_READ_PREFIXES = (
     "docs/mockup/",
     # the Script Lab web page (WP-15): its browser test runs with the Script Lab program it loads
     "docs/scriptlab/",
+    # PinglyMotion in the browser (WP-05): its browser test runs with the web build of the program (web.yml)
+    "docs/tryweb/",
 )
 # program files that the website tests read as well: they run both the builds and the website job
 SITE_ALSO_PREFIXES = (
