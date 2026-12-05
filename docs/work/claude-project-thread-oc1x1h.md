@@ -1,6 +1,6 @@
 Branch: claude/project-thread-oc1x1h
 Status: active
-Pull request: pending
+Pull request: #721
 Files:
 - docs/library/
 - tools/site/build_library.py
