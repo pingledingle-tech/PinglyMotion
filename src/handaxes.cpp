@@ -331,7 +331,17 @@ namespace HandAxes
     // the sideways turn of the index and pinky base joints, read from the axis that spreads them
     // (in the base joint's channel order it is turned first, before the bend, so it is the spread
     // whatever the bend); index towards the thumb side and pinky away from it count as wider
-    return HandPose::spread(hand, spreadAxes(animation, side));
+    // only the index and pinky axes are read (two calibrations, as before): describe_motion calls
+    // this for every frame of both hands, so it stays as cheap as it was
+    HandPose::SpreadAxes axes;
+    for (int finger : {1, 4})
+    {
+      const JointAxes j = calibrate(animation, side, finger * partCount);
+      if (j.spreadAxis < 0) return 0.0;
+      axes[finger].axis = j.spreadAxis;
+      axes[finger].sign = j.spreadSign;
+    }
+    return HandPose::spread(hand, axes);
   }
 
   QJsonObject describeHand(Animation* animation, Side side, int frame, const QHash<BVHNode*, QMatrix4x4>& world)
