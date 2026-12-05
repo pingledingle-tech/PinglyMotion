@@ -106,6 +106,57 @@ namespace FacePose
   };
   // a joint counts as matching when it is within tolerance degrees
   Reading readPart(const QHash<QString, QVector3D>& face, Part part, double tolerance = 1.0);
+  // the mood (Happy, Sad, Angry, Surprised) whose mouth, eyes and brows all match at
+  // one strength; key "" when none does (Neutral is never read as a mood)
+  Reading readMood(const QHash<QString, QVector3D>& face, double tolerance = 1.0);
+
+  // ---- the face over time (WP-27 part 3)
+
+  // the same writes at another frame (0-based) of the animation; the current frame
+  // stays where it was. Returns how many joints were turned.
+  int applyAt(Animation* animation, int frame, const Writes& writes);
+
+  // How long a blink takes at this many frames per second: closing (about 0.07 s),
+  // staying closed (about 0.03 s) and opening again (about 0.12 s), at least one
+  // frame for closing and opening.
+  struct BlinkTiming
+  {
+    int close = 1;
+    int hold = 0;
+    int open = 1;
+    int length() const { return close + hold + open; }
+  };
+  BlinkTiming blinkTiming(int fps);
+
+  // One blink that starts at "start" (0-based): the lids as they are at the start,
+  // closed, and as they were at the end again. Lid keys inside the blink go. Returns
+  // the frame after the blink's last key, or -1 when the blink does not fit before
+  // the last frame (nothing changes then).
+  int blink(Animation* animation, int start);
+
+  // The frames where blinks start between first and last (0-based, both inside),
+  // about every "seconds" seconds, each gap 60 to 140 percent of it, from a fixed
+  // series of numbers (the same frames every time, on every computer).
+  QList<int> blinkStarts(int first, int last, int fps, double seconds = 4.0);
+
+  // blinks at blinkStarts(); returns how many were made
+  int blinkRange(Animation* animation, int first, int last, double seconds = 4.0);
+
+  // where "Look at the camera" looks: 80 inches (about 2 metres) straight ahead of
+  // the head's place at "frame", at the head's height (the figure faces +Z)
+  QVector3D cameraPoint(Animation* animation, int frame);
+
+  // the turn (X, Y, Z in degrees) that points an eye joint at a point in the
+  // program's world (inches) at "frame", cut to plus or minus "limit" degrees.
+  // reached (may be nullptr) says whether the point was inside the limit.
+  QVector3D eyeTurnToward(Animation* animation, int frame, const QString& eye, const QVector3D& point,
+                          double limit = 30.0, bool* reached = nullptr);
+
+  // the eyes (both eyes and the alternative eyes) keep looking at "point" from
+  // first to last: a key every quarter second and on the last frame, Look keys in
+  // between go. Returns how many frames got keys; outOfReach counts the frames
+  // where the point was further to the side than the eyes can turn.
+  int lookAt(Animation* animation, int first, int last, const QVector3D& point, int* outOfReach = nullptr);
 }
 
 #endif

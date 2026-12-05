@@ -1,6 +1,6 @@
 Branch: claude/project-thread-5345os
 Status: active
-Pull request: pending
+Pull request: #747
 Files:
 - src/facetab.*
 - src/facepose.*
