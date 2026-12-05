@@ -1,11 +1,13 @@
 Branch: claude/project-thread-5fimqn
-Status: active
-Pull request: pending
+Status: done
+Pull request: #763
 Files:
 - README.md
 - docs/PRODUCT.md
 - docs/ROADMAP.md
 - docs/IDEAS.md
+- docs/MANUAL*.md
+- docs/manual*.html
 - docs/packages/WP-05-web-and-slua.md
 - docs/packages/WP-30-shared-pose-library.md
 - docs/packages/WISHES.md

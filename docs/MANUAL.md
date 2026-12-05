@@ -131,7 +131,7 @@ Dates are from the project documents of 25 November 2026.
 | Script Lab: Improve a setup | Partly built | The memory of the code is only a rough estimate (the Estimate column). |
 | Script Lab: OpenCollar example | Built | A real collar with 23 scripts runs in the sandbox. **Not tested in Second Life.** |
 | Script Lab: Lua (SLua) | **Trial** | Behind a switch that is off at start. The editor gets a language choice and a **Convert to SLua** button. Saved `.luau` and `.slua` files are checked and run in the sandbox. No Lua suggestions yet. **Not tested in Second Life.** |
-| Web version (in a browser) | **Trial** | There is a trial build only. It does not run well yet. Do not plan to use it. |
+| Web version (in a browser) | Built | Open it with **Try in your browser** in the website menu. Open and save use the browser's upload and download. The Aurora link, Script Lab Live folders and the AI assistant need the program on your computer. |
 | AI assistant (local control) | Built | Off at every start. Claude: an extension is provided. ChatGPT and other tools: setup is written but **not tested by us**. |
 | Aurora live link | Partly built | Works on Windows with a special build (a fork) of the Aurora viewer. It does not work with the normal Aurora yet. |
 | Translations | Not built | The program is English only. The plumbing exists. |
