@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<title>PinglyMotion: Second-Life-Animationen und ein sicherer Ort für deine Scripts</title>
-<meta name="description" content="Ein kostenloses Werkzeug, um Second-Life-Animationen zu machen und deine LSL-Scripts sicher auf deinem eigenen PC auszuprobieren. Kostenlos, Open Source, für Windows und Linux. Frühe Beta.">
+<title>PinglyMotion: Second-Life-Animationen machen und Scripts sicher testen</title>
+<meta name="description" content="Ein kostenloses Programm, um Animationen für Second Life zu machen und deine Scripts sicher auf deinem eigenen Computer zu testen. Kostenlos und Open Source, für Windows und Linux. Frühe Testversion.">
 <script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}
 })();</script>
 <link rel="stylesheet" href="site.css">
@@ -57,15 +57,15 @@
   <div>
     <p class="eyebrow">Für Second Life gemacht · Kostenlos · Open Source · Windows und Linux</p>
     <h1 id="top-h">Mach Second-Life-Animationen. Probier deine Scripts aus, wo nichts abbrennen kann.</h1>
-    <p class="lead">Ein kostenloses Werkzeug, um Second-Life-Animationen zu machen und deine LSL-Scripts sicher auf deinem eigenen PC auszuprobieren. Einsteiger bringen einen Avatar in Pose und speichern eine Animation. Wer skriptet, bekommt einen Testplatz, der Second Life nie berührt.</p>
+    <p class="lead">Ein kostenloses Programm, um Second-Life-Animationen zu machen und deine Scripts sicher auf deinem eigenen Computer auszuprobieren. Wer neu ist, stellt einen Avatar in Pose und speichert eine Animation. Wer Scripts schreibt, bekommt einen Ort zum Testen, der Second Life nie berührt.</p>
     <div class="actions">
-      <a class="btn" href="#download">Beta herunterladen</a>
+      <a class="btn" href="#download">Kostenlos herunterladen</a>
       <a class="btn quiet" href="#how">So funktioniert es</a>
     </div>
-    <p class="small" style="margin-top:var(--l)">Frühe Beta. Sie wurde ordentlich gebappt, und jetzt sitzt sie in der Ecke und wartet auf Befehle. Speichere oft.</p>
+    <p class="small" style="margin-top:var(--l)">Frühe Testversion. Sie wurde ordentlich gebappt, und jetzt sitzt sie in der Ecke und wartet auf Befehle. Speichere oft.</p>
   </div>
   <figure class="shot">
-    <img src="manual/img/window.png" width="1280" height="800" alt="Das PinglyMotion-Fenster: ein grauer Avatar in der 3D-Ansicht, links die Liste der Gelenke, darunter die Zeitleiste und rechts die Schieberegler des gewählten Gelenks.">
+    <img src="manual/img/window.png" width="1280" height="800" alt="Das PinglyMotion-Fenster: ein grauer Avatar in der Mitte, links die Liste der Körperteile, unten die Zeitleiste und rechts die Schieberegler für den gewählten Körperteil.">
     <figcaption>Das echte Programm, keine Zeichnung. Die graue Figur wartet auf Befehle.</figcaption>
   </figure>
 </section>
@@ -75,14 +75,14 @@
 <section class="block" id="moves" aria-labelledby="moves-h">
   <p class="eyebrow">In Bewegung sehen</p>
   <h2 id="moves-h">Bewegungen wie diese, gemacht für deinen Avatar</h2>
-  <p class="intro">Vier Bewegungen aus der Bibliothek, die mit dem Programm kommt, live in deinem Browser aus denselben Dateien gezeichnet. Im Programm wählst du eine aus, änderst sie am Second-Life-Skelett und speicherst sie zum Hochladen. Hier sind es Strichmännchen. Sie nehmen es nicht übel.</p>
+  <p class="intro">Vier Bewegungen aus der Bibliothek, die mit dem Programm kommt, live in deinem Browser gezeichnet. Im Programm wählst du eine aus, passt sie an deinen Avatar an und speicherst sie für Second Life. Hier sind es Strichfiguren. Das stört sie nicht.</p>
   <div class="moves" data-clips="preview/clips.json">
     <figure class="move"><canvas data-clip="m2m-greeting" role="img" aria-label="Ein Strichmännchen winkt zur Begrüßung."></canvas><figcaption>Begrüßung</figcaption></figure>
     <figure class="move"><canvas data-clip="m2m-dance-charleston" role="img" aria-label="Ein Strichmännchen tanzt Charleston."></canvas><figcaption>Charleston</figcaption></figure>
     <figure class="move"><canvas data-clip="m2m-jumping-jacks" role="img" aria-label="Ein Strichmännchen macht Hampelmänner."></canvas><figcaption>Hampelmann</figcaption></figure>
     <figure class="move"><canvas data-clip="m2m-walk-happy" role="img" aria-label="Ein Strichmännchen geht fröhlich federnd."></canvas><figcaption>Fröhlicher Gang</figcaption></figure>
   </div>
-  <p class="moves-bar small"><button type="button" class="btn quiet" id="moves-toggle" hidden data-pause="Bewegungen anhalten" data-play="Bewegungen abspielen">Bewegungen anhalten</button> <span>Bewegungen von Mesh2Motion, CC0 1.0 (<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">Quellen</a>). In deinem Browser gezeichnet; nichts wird irgendwohin gesendet.</span></p>
+  <p class="moves-bar small"><button type="button" class="btn quiet" id="moves-toggle" hidden data-pause="Bewegungen anhalten" data-play="Bewegungen abspielen">Bewegungen anhalten</button> <span>Bewegungen von Mesh2Motion, für alle frei nutzbar (CC0 1.0, <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">Quellen</a>). In deinem Browser gezeichnet; nichts wird irgendwohin gesendet.</span></p>
   <p class="moves-share">Eine eigene Bewegung gemacht? Schick sie als Link, dann spielt sie im Browser von allen, die ihn öffnen. <a href="share.html">Eine Animation als Link teilen</a></p>
 </section>
 </div>
@@ -92,11 +92,11 @@
 <section class="block" id="sl" aria-labelledby="sl-h">
   <p class="eyebrow">Für Second Life gemacht</p>
   <h2 id="sl-h">Es spricht Second Life, du musst nichts übersetzen</h2>
-  <p class="intro">PinglyMotion ist kein allgemeines 3D-Programm mit einem Second-Life-Plug-in. Es wurde von Anfang an für Second Life gebaut.</p>
+  <p class="intro">PinglyMotion ist kein allgemeines 3D-Programm mit einem Zusatz für Second Life. Es wurde von Anfang an für Second Life gemacht.</p>
   <ul class="facts">
-    <li><b>Das Second-Life-Skelett</b>Der Avatar hat dieselben Knochen wie deiner, Bento eingeschlossen: Finger, Gesicht, Flügel und Schwanz.</li>
-    <li><b>Dateien, die Second Life annimmt</b>Als .anim oder BVH speichern und im Viewer hochladen, so wie du jede Animation hochlädst.</li>
-    <li><b>LSL und RLV</b>Script Lab führt LSL aus und versteht RLV-Befehle, so lassen sich Scripts und Animationen zusammen ausprobieren.</li>
+    <li><b>Dasselbe Skelett wie dein Avatar</b>Die Figur hat dieselben Knochen wie dein Avatar, auch die zusätzlichen für Finger, Gesicht, Flügel und Schwanz.</li>
+    <li><b>Dateien, die Second Life annimmt</b>Speichere die Animation und lade sie in deinem Viewer hoch, wie jede andere Animation.</li>
+    <li><b>Auch Scripts</b>Script Lab führt Second-Life-Scripts aus, auch solche, die einen Avatar steuern, damit Scripts und Animationen zusammen ausprobiert werden können.</li>
   </ul>
 </section>
 </div>
@@ -115,14 +115,14 @@
     </div>
     <div class="card">
       <p class="step">Schritt 2</p>
-      <h3>Key setzen, Play drücken</h3>
-      <p>Setz einen Key auf der Zeitleiste, geh weiter, setz noch einen. PinglyMotion ergänzt die Bewegung dazwischen, und du wählst, wie sie sich anfühlt.</p>
+      <h3>Posen auf die Zeitleiste, Play drücken</h3>
+      <p>Setz eine Pose an eine Stelle der Zeitleiste, geh weiter, setz noch eine. PinglyMotion füllt die Bewegung dazwischen aus, und du wählst, wie sie sich anfühlt.</p>
       <p class="aside">Es sollte eine kleine Reparatur werden. Jetzt hat es eine Zeitleiste.</p>
     </div>
     <div class="card">
       <p class="step">Schritt 3</p>
-      <h3>Für Second Life exportieren</h3>
-      <p>Als .anim oder BVH speichern und im Viewer hochladen.</p>
+      <h3>Für Second Life speichern</h3>
+      <p>Speichere die Datei und lade sie in deinem Viewer hoch.</p>
       <p class="aside">Das Hochladen kostet eine kleine Gebühr. Die erhebt Second Life, nicht wir.</p>
     </div>
   </div>
@@ -135,9 +135,9 @@
   <div>
     <p class="eyebrow">Im Browser ausprobieren</p>
     <h2 id="try-h">Klick dich durch, bevor du irgendetwas herunterlädst</h2>
-    <p>Der Mockup ist eine klickbare Zeichnung des ganzen Programms, gebaut als Webseite. Jedes Panel, jedes Menü und jeder Dialog ist da, so wie das Programm jetzt gebaut ist, und kleine i-Knöpfe erklären, wofür jeder Teil da ist.</p>
-    <p class="note">Es ist eine Zeichnung, nicht das Programm: Nichts wird gespeichert, der Avatar bewegt sich nicht wirklich, und er kann ein paar Tage hinter dem neuesten Stand liegen. Gut zum Umschauen. Weniger gut zum Animieren. Der Mockup ist auf Englisch.</p>
-    <div class="actions"><a class="btn quiet" href="mockup/">Mockup öffnen</a></div>
+    <p>Die Klick-Zeichnung (wir nennen sie Mockup) zeigt das ganze Programm als Webseite. Jedes Feld, jedes Menü und jedes Fenster ist da, so wie das Programm jetzt ist, und kleine i-Knöpfe erklären, wofür jeder Teil da ist.</p>
+    <p class="note">Es ist eine Zeichnung, nicht das Programm: Nichts wird gespeichert, der Avatar bewegt sich nicht wirklich, und sie kann ein paar Tage hinter der neuesten Version sein. Gut zum Umschauen. Weniger gut zum Animieren.</p>
+    <div class="actions"><a class="btn quiet" href="mockup/">Die Klick-Zeichnung öffnen</a></div>
   </div>
   <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
     <li><b>Nichts zu installieren.</b>Er öffnet sich in diesem Browser-Tab. Tab zu, und er ist weg.</li>
@@ -151,15 +151,15 @@
 <div class="wrap">
 <section class="split wide-right" aria-labelledby="sl-lab-h">
   <div>
-    <p class="eyebrow">Für Skripter</p>
-    <h2 id="sl-lab-h">Script Lab: dein LSL auf dem eigenen PC ausprobieren</h2>
-    <p>Leg deine Scripts in einen Ordner. Jedes Mal, wenn du speicherst, laufen sie neu, und die Wirkung zeigt sich neben dem Avatar. RLV-Zeilen kannst du von Hand eingeben, und eine Karte zeigt, welches Script mit welchem spricht.</p>
-    <p class="note">Es wurden keine Sims in Brand gesetzt. Ein Script, das hier funktioniert, kann sich in Second Life trotzdem anders verhalten, und umgekehrt. Wir sagen es, damit du es nicht selbst herausfinden musst.</p>
-    <p><a href="pinglyscript.html#de">Lieber im Terminal? Pingly LSL/RLV Script Checker prüft deine Scripts ohne Fenster, auch für KI-Helfer.</a></p>
-    <p><a href="scriptlab/">Gar nichts installieren? Probier Script Lab im Browser: LSL schreiben, prüfen und ausführen auf einer Seite.</a></p>
+    <p class="eyebrow">Für alle, die Scripts schreiben</p>
+    <h2 id="sl-lab-h">Script Lab: teste deine Second-Life-Scripts auf deinem eigenen Computer</h2>
+    <p>Leg deine Scripts in einen Ordner. Jedes Mal, wenn du speicherst, laufen sie neu, und du siehst neben dem Avatar, was sie tun. Du kannst auch die Befehle eintippen, die einen Avatar steuern, und eine Karte zeigt, welches Script mit welchem spricht.</p>
+    <p class="note">Es wurden keine Second-Life-Regionen in Brand gesetzt. Ein Script, das hier funktioniert, kann sich in Second Life trotzdem anders verhalten, und umgekehrt. Wir sagen es, damit du es nicht selbst herausfinden musst.</p>
+    <p><a href="pinglyscript.html#de">Tippst du lieber Befehle? Unser Script-Checker prüft deine Scripts, ohne ein Fenster zu öffnen. KI-Helfer können ihn auch nutzen.</a></p>
+    <p><a href="scriptlab/">Willst du nichts installieren? Probier Script Lab im Browser: Script schreiben, prüfen und ausführen auf einer Seite.</a></p>
   </div>
   <figure class="shot">
-    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab: eine Schrittkarte für das erste Beispiel, ein überwachter Ordner, der Scripttext und eine rote Box neben dem Avatar in der 3D-Ansicht.">
+    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab: eine Karte mit den Schritten des ersten Beispiels, der beobachtete Ordner, der Script-Text und eine rote Kiste neben dem Avatar.">
     <figcaption>Das erste Beispiel färbt eine Box rot. Kleine Schritte.</figcaption>
   </figure>
 </section>
@@ -174,16 +174,16 @@
   <div class="cards">
     <div class="card">
       <h3>531 fertige Bewegungen</h3>
-      <p>Nimm eine Bewegung aus der Bibliothek und ändere sie, statt mit einer leeren Pose anzufangen. Woher jeder Clip kommt und welche Lizenz er hat, steht in den Credits.</p>
+      <p>Nimm eine Bewegung aus der Bibliothek und ändere sie, statt bei null anzufangen. Woher jede Bewegung kommt und was du damit machen darfst, steht in den Quellen.</p>
       <p><a href="library.html#de">Alle Bewegungen in der Bibliothek ansehen und herunterladen</a></p>
     </div>
     <div class="card">
-      <h3>Live-Vorschau in Aurora: ein Experiment</h3>
+      <h3>Auf deinem eigenen Avatar sehen: ein Experiment</h3>
       <p>Sieh deine Pose auf deinem eigenen Avatar, ohne hochzuladen. Nur du siehst sie, und es geht jetzt in beide Richtungen: Hol eine in Aurora gemachte Pose zurück und spiel die ganze Animation dort ab. Das funktioniert mit unserer eigenen Testversion (einem Fork) des Aurora-Viewers. Es ist keine offizielle Aurora-Funktion und wurde nicht vom Aurora-Team genehmigt.</p>
     </div>
     <div class="card">
-      <h3>Ein KI-Helfer, lokal und beim Start aus</h3>
-      <p>Schalte ihn ein, und eine KI-App auf deinem eigenen PC kann posieren, abspielen und speichern. Er ist bei jedem Programmstart aus, und wenn du ihn ausschaltest, ist jede KI ausgesperrt.</p>
+      <h3>Ein KI-Helfer, auf deinem eigenen Computer und beim Start aus</h3>
+      <p>Schalte ihn ein, und ein KI-Programm auf deinem eigenen Computer kann Posen setzen, abspielen und speichern. Bei jedem Programmstart ist er aus, und wenn du ihn ausschaltest, sind alle KIs ausgesperrt.</p>
     </div>
   </div>
 </section>
@@ -196,16 +196,16 @@
     <h2 id="dl-h">Angst vorm Herunterladen? Verständlich.</h2>
     <p class="lead" style="margin-top:0">Hier steht, was du bekommst und wie du es prüfst.</p>
     <div class="actions">
-      <a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-windows.zip">Für Windows herunterladen (zip)</a>
-      <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-linux-x86_64.AppImage">Für Linux herunterladen (AppImage)</a>
+      <a class="btn" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-windows.zip">Für Windows herunterladen</a>
+      <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-linux-x86_64.AppImage">Für Linux herunterladen</a>
     </div>
-    <p class="small" style="margin-top:var(--m)">Version 0.3.0-beta.4, eine frühe Vorabversion. <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.4">Release-Notes und alle Dateien</a> · <a href="download.html#de">Welche Datei, wie installieren, wie wir sie sicher halten</a></p>
+    <p class="small" style="margin-top:var(--m)">Version 0.3.0-beta.4, eine frühe Testversion. <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.4">Was ist neu, und alle Dateien</a> · <a href="download.html#de">Welche Datei, wie installieren, wie wir sie sicher halten</a></p>
   </div>
   <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
-    <li><b>Kein Installer.</b>Es ist ein Ordner. Ordner löschen, und es ist weg. Keine Registry, keine Autostart-Einträge, keine Dienste.</li>
-    <li><b>Kein Tracking.</b>Keine Telemetrie, keine Konten. Es funktioniert offline. Das Einzige, was es im Internet abfragt, ist die neueste Versionsnummer, und das kannst du ausschalten.</li>
-    <li><b>Open Source.</b>Jeder kann genau nachlesen, was es tut.</li>
-    <li><b>Windows warnt dich vielleicht.</b>Die Beta ist noch nicht codesigniert, deshalb sagt Windows „Unbekannter Herausgeber“. Mach nur weiter, wenn die Datei von unserer Release-Seite kommt, und prüf sie dann mit der Prüfsummendatei daneben.</li>
+    <li><b>Nichts wird installiert.</b>Es ist nur ein Ordner. Lösch den Ordner, und es ist weg. Sonst wird nichts auf deinem Computer verändert.</li>
+    <li><b>Kein Tracking.</b>Es sammelt keine Daten über dich und braucht kein Konto. Es funktioniert ohne Internet. Das Einzige, was es im Internet fragt, ist die neueste Versionsnummer, und das kannst du abschalten.</li>
+    <li><b>Open Source.</b>Alle können den Code des Programms lesen und genau sehen, was es tut.</li>
+    <li><b>Windows warnt dich vielleicht.</b>Wir haben noch kein Windows-Zertifikat gekauft, darum sagt Windows „unbekannter Herausgeber“. Mach nur weiter, wenn die Datei von unserer Download-Seite kommt. Dort steht, wie du prüfst, dass die Datei echt ist.</li>
   </ul>
 </section>
 </div>
@@ -216,8 +216,8 @@
   <h2 id="road-h">Wohin geht das?</h2>
   <p class="intro">Pläne, keine Versprechen.</p>
   <ul class="road">
-    <li><b>Jetzt</b>Im Programm: Posen, Zeitleiste, Export als .anim und BVH, eine kleine Bewegung als Ebene über einem Tanz, Füße, die auf dem Boden bleiben, zwei Figuren in einer Szene, Blender-Meshes als Props, Script Lab und die Bewegungsbibliothek. Im Browser: die Bibliothek mit 531 Bewegungen, Script Lab und das Teilen einer Animation als Link. Im Terminal: der Pingly LSL/RLV Script Checker.</li>
-    <li><b>Als Nächstes</b>Eine weitere Beta, Werkzeuge für Hände und Finger, fertige Gesichtsausdrücke, SLua-Skripte im Skript-Checker und das echte Programm im Browser.</li>
+    <li><b>Jetzt</b>Im Programm: einen Avatar in Pose stellen, die Bewegung auf einer Zeitleiste machen, für Second Life speichern, eine kleine Bewegung über einen Tanz legen, die Füße auf dem Boden halten, zwei Figuren zusammen nutzen, eigene 3D-Gegenstände hinzufügen und Scripts testen. Im Browser: eine Bibliothek mit 531 kostenlosen Bewegungen, Script Lab und eine Animation als Link teilen. Für alle, die Befehle tippen: ein Script-Checker.</li>
+    <li><b>Als Nächstes</b>Eine weitere Testversion, bessere Werkzeuge für Hände und Finger, fertige Gesichter (Lächeln, Staunen und mehr), Prüfung der neueren Script-Sprache von Second Life und das ganze Programm im Browser.</li>
     <li><b>Später</b>Eine ruhigere Ansicht für Einsteiger, mehr Sprachen.</li>
     <li class="idea"><b>Ideen, keine Versprechen</b>Eine lebendige 3D-Figur oben auf dieser Seite, sobald das Programm im Browser läuft.</li>
   </ul>
@@ -229,19 +229,38 @@
   <div class="prose">
     <p class="eyebrow">Die Geschichte</p>
     <h2 id="pingle-h">Wer ist Pingle?</h2>
-    <p>Pingle sah einen Avatar komisch sitzen und recherchierte Animationsprioritäten, statt sich einen anderen Stuhl zu suchen. Jemand aus dem Freundeskreis hatte dasselbe Problem von der anderen Seite: Animationen, die in dem Programm, in dem sie gemacht wurden, richtig aussahen und in Second Life falsch. Es sollte eine kleine Reparatur werden. Jetzt hat es eine Zeitleiste.</p>
+    <p>Pingle sah einen Avatar komisch sitzen und fand heraus, welche Animation gewinnt, wenn zwei gleichzeitig laufen, statt sich einen anderen Stuhl zu suchen. Jemand aus dem Freundeskreis hatte dasselbe Problem von der anderen Seite: Animationen, die in dem Programm, in dem sie gemacht wurden, richtig aussahen und in Second Life falsch. Es sollte eine kleine Reparatur werden. Jetzt hat es eine Zeitleiste.</p>
     <p>Pingle hat einmal viele Lindens an ein Script verloren, darum bekommen Skripter einen sicheren Ort für ihre. Ihre einzige Hoffnung: Second Life nicht auf den Kopf zu stellen.</p>
     <p><strong>Mit KI-Hilfe gemacht, von Pingle geprüft.</strong> Keine KI kam zu Schaden.</p>
   </div>
   <div class="prose" id="thanks">
     <p class="eyebrow">Danke</p>
     <h2>Auf den Schultern anderer</h2>
-    <p><strong>QAvimator.</strong> PinglyMotion begann als QAvimator, von Zi Ree und dem QAvimator-Team, selbst eine Qt-Portierung von Avimator. Der Editor, die 3D-Ansicht und das Dateihandling haben dort angefangen. Danke.</p>
+    <p><strong>QAvimator.</strong> PinglyMotion begann als QAvimator, von Zi Ree und dem QAvimator-Team, das selbst aus Avimator hervorging. Der Editor, die 3D-Ansicht und der Umgang mit Dateien haben dort angefangen. Danke.</p>
     <p><strong>Freunde in Second Life.</strong> Danke an die Freunde, die Dinge ausprobiert, über die kopfüber stehenden gelacht und gesagt haben, was falsch war. Ihr wisst, wer ihr seid.</p>
     <p>Alle anderen, deren Arbeit wir nutzen, mit ihrer jeweiligen Lizenz, stehen in <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">CREDITS.md</a>.</p>
   </div>
 </section>
 <!--BUILD--><!--/BUILD-->
+</div>
+
+<div class="wrap">
+<section class="block" id="words" aria-labelledby="words-h">
+  <p class="eyebrow">Wörter</p>
+  <h2 id="words-h">Wörter auf dieser Seite</h2>
+  <p class="intro">Kurze Erklärungen, für alle, die sie möchten.</p>
+  <ul class="facts">
+    <li><b>Viewer</b>Das Programm, mit dem du Second Life besuchst, zum Beispiel Firestorm.</li>
+    <li><b>Animationsdatei (.anim und BVH)</b>.anim ist die eigene Art von Animationsdatei in Second Life. BVH ist eine verbreitete Art, die viele 3D-Programme lesen können. Dein Viewer kann beide hochladen.</li>
+    <li><b>Script (LSL und SLua)</b>Ein kleines Programm in einem Second-Life-Objekt, zum Beispiel eine Tür, die aufgeht. LSL ist die Sprache, in der die meisten Scripts geschrieben sind. SLua ist eine neuere.</li>
+    <li><b>RLV</b>Befehle, die ein Script an einen Viewer schicken kann, der sie kennt, um einen Avatar zu steuern, zum Beispiel, damit er sitzen bleibt.</li>
+    <li><b>Bento</b>Die zusätzlichen Knochen in Second-Life-Avataren für Finger, Gesicht, Flügel und Schwanz.</li>
+    <li><b>Beta</b>Eine frühe Testversion. Sie funktioniert, aber rechne mit Fehlern.</li>
+    <li><b>Open Source</b>Alle dürfen den Code des Programms lesen, ändern und weitergeben.</li>
+    <li><b>Fork</b>Unsere eigene Kopie vom Code eines anderen Programms, von uns geändert.</li>
+    <li><b>Script-Checker</b>Unser kleines Programm, das Scripts ohne Fenster prüft. Der volle Name ist Pingly LSL/RLV Script Checker.</li>
+  </ul>
+</section>
 </div>
 </main>
 
