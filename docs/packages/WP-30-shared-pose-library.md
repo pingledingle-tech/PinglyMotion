@@ -1,9 +1,9 @@
 ID: WP-30
 Title: Shared Pose Library (poses from users, CC0)
-Status: running
+Status: next
 Owner-approved: yes
 Priority: 30
-Reason: Issue #20. The project owner started it on 5 Dec 2026 10:12 Oslo («Start 1, 2, 3, 4, 5»; item 5 was Animesh posing, video to animation and the shared pose library). Gain: Second Life animators can give a pose to everyone, and every user gets more ready-made poses to start from, on the library page and in the program, without paying or asking for permission. Chosen first of the three because the library page (WP-18) and the clip format already exist, so a small part gives value soon.
+Reason: Issue #20. The project owner started it on 5 Dec 2026 10:12 Oslo («Start 1, 2, 3, 4, 5»; item 5 was Animesh posing, video to animation and the shared pose library). Gain: Second Life animators can give a pose to everyone, and every user gets more ready-made poses to start from, on the library page and in the program, without paying or asking for permission. Chosen first of the three because the library page (WP-18) and the clip format already exist, so a small part gives value soon. Part 1 (the checker) is merged; parts 2 to 4 are next, with no open pull request on 5 Dec 2026 16:50 Oslo.
 
 ## Tasks
 
