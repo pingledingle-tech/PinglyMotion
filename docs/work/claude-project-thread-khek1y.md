@@ -7,9 +7,8 @@ Files:
 - docs/index*.html
 - docs/site.css
 - tests/test_site_front_i18n.py
-- tests/test_site_landing.py
 - docs/packages/WISHES.md
 
 ## What
 
-Website front page, jobs 5 and 6 of the message plan: the program and its AI helper come first (download button first, the program card first and largest, the browser tools as a smaller "try first" group), a short AI section lists what the AI helper can do today in plain words, the roadmap says the program now runs in the browser, and the sections follow the new order. Published under the owner's rule of 5 Dec 12:34 (ordinary website text goes live without asking).
+Website design step D5 of direction A: a real screenshot of the program's "Connect an AI" window next to the AI section (six languages, alt text and caption), loaded only when the visitor scrolls to it; the top screenshot is fetched first, the Script Lab screenshot is decoded without holding up the page. WebP was left out: the screenshots are already small PNG files (17 to 123 KB) shared with the manual.

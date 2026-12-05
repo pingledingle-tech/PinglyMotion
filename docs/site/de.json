@@ -222,5 +222,7 @@
  "ai_l6": "Auf der Webseite Script Lab: eine Korrektur für dein Skript vorschlagen. Die Seite prüft jede Antwort, bevor du sie nutzt. Das nutzt deinen eigenen Schlüssel und ist aus, bis du Ja sagst.",
  "ai_safe": "Sicher von Anfang an: Der Helfer ist bei jedem Programmstart aus, und du schaltest ihn selbst ein. Er kann Dateien nur in einem Ordner öffnen und speichern. Claude geht über eine fertige Erweiterung; für ChatGPT und andere gibt es geschriebene Schritte, die wir noch nicht getestet haben.",
  "ai_link": "Lies, wie du ihn einschaltest (Handbuch)",
- "ai_anchor": "kapitel-11-ki-assistenten"
+ "ai_anchor": "kapitel-11-ki-assistenten",
+ "ai_shot_alt": "Das Fenster Connect an AI im Programm: Claude, ChatGPT oder Other wählen, eine kurze Liste, wie es sicher bleibt, und der Knopf Turn on AI Assistant.",
+ "ai_shot_cap": "Das echte Fenster. Das Programm selbst ist auf Englisch."
 }

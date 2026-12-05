@@ -10,13 +10,14 @@
 <script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}
 })();</script>
 <link rel="stylesheet" href="site.css">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 </head>
 <body class="front">
 <a class="skip" href="#main">Przejdź do treści</a>
 
 <div class="wrap">
 <header class="bar">
-  <a class="brand" href="index.pl.html">PinglyMotion</a>
+  <a class="brand" href="index.pl.html"><img src="logo.svg" alt="" width="32" height="32"> PinglyMotion</a>
   <nav aria-label="Strona">
   <ul class="menu">
     <li><a href="index.pl.html" aria-current="page">Start</a></li>
@@ -68,7 +69,7 @@
     <p class="small" style="margin-top:var(--l)">Wczesna wersja testowa. Dostała sporo klapsów, a teraz siedzi w kącie i czeka na rozkazy. Zapisuj często.</p>
   </div>
   <figure class="shot">
-    <img src="manual/img/window.png" width="1280" height="800" alt="Okno PinglyMotion: szary awatar pośrodku, lista części ciała po lewej, oś czasu na dole i suwaki wybranej części ciała po prawej.">
+    <img src="manual/img/window.png" width="1280" height="800" fetchpriority="high" alt="Okno PinglyMotion: szary awatar pośrodku, lista części ciała po lewej, oś czasu na dole i suwaki wybranej części ciała po prawej.">
     <figcaption>Prawdziwy program, nie rysunek. Szara postać czeka na rozkazy.</figcaption>
   </figure>
 </section>
@@ -131,20 +132,26 @@
 </div>
 
 <div class="wrap">
-<section class="block" id="ai" aria-labelledby="ai-h">
-  <p class="eyebrow">Pomocnik AI</p>
-  <h2 id="ai-h">Pomocnik AI w programie, jeśli chcesz</h2>
-  <p class="intro">Program AI na twoim własnym komputerze może ci pomagać. Mówisz do niego zwykłymi słowami. Wszystko działa też bez niego.</p>
-  <ul class="ai-list">
-    <li>Ustawić awatara w pozie, odtworzyć animację i ją zapisać, gdy poprosisz.</li>
-    <li>Opisać słowami, co robi poza lub cała animacja, i poszukać typowych błędów przed wysłaniem.</li>
-    <li>Zrobić pierwszy szkic ze zdania, np. „pomachaj, potem usiądź”. Znajduje pasujące ruchy w darmowej bibliotece, a resztę zmieniasz ty.</li>
-    <li>Nałożyć na awatara gotowe miny, np. uśmiech albo zdziwienie.</li>
-    <li>Czytać odpowiedzi sprawdzarki skryptów i pomóc ci poprawić skrypt.</li>
-    <li>Na stronie Script Lab: zaproponować poprawkę skryptu. Strona sprawdza każdą odpowiedź, zanim jej użyjesz. Używa twojego własnego klucza i jest wyłączone, dopóki się nie zgodzisz.</li>
-  </ul>
-  <p class="note">Bezpieczne od początku: pomocnik jest wyłączony przy każdym starcie programu, a włączasz go sam. Może otwierać i zapisywać pliki tylko w jednym folderze. Claude działa przez gotowy dodatek; dla ChatGPT i innych są opisane kroki, których jeszcze nie testowaliśmy.</p>
-  <p><a href="manual.pl.html#rozdział-11-asystenci-ai">Przeczytaj, jak go włączyć (instrukcja)</a></p>
+<section class="block split wide-left" id="ai" aria-labelledby="ai-h">
+  <div>
+    <p class="eyebrow">Pomocnik AI</p>
+    <h2 id="ai-h">Pomocnik AI w programie, jeśli chcesz</h2>
+    <p class="intro">Program AI na twoim własnym komputerze może ci pomagać. Mówisz do niego zwykłymi słowami. Wszystko działa też bez niego.</p>
+    <ul class="ai-list">
+      <li>Ustawić awatara w pozie, odtworzyć animację i ją zapisać, gdy poprosisz.</li>
+      <li>Opisać słowami, co robi poza lub cała animacja, i poszukać typowych błędów przed wysłaniem.</li>
+      <li>Zrobić pierwszy szkic ze zdania, np. „pomachaj, potem usiądź”. Znajduje pasujące ruchy w darmowej bibliotece, a resztę zmieniasz ty.</li>
+      <li>Nałożyć na awatara gotowe miny, np. uśmiech albo zdziwienie.</li>
+      <li>Czytać odpowiedzi sprawdzarki skryptów i pomóc ci poprawić skrypt.</li>
+      <li>Na stronie Script Lab: zaproponować poprawkę skryptu. Strona sprawdza każdą odpowiedź, zanim jej użyjesz. Używa twojego własnego klucza i jest wyłączone, dopóki się nie zgodzisz.</li>
+    </ul>
+    <p class="note">Bezpieczne od początku: pomocnik jest wyłączony przy każdym starcie programu, a włączasz go sam. Może otwierać i zapisywać pliki tylko w jednym folderze. Claude działa przez gotowy dodatek; dla ChatGPT i innych są opisane kroki, których jeszcze nie testowaliśmy.</p>
+    <p><a href="manual.pl.html#rozdział-11-asystenci-ai">Przeczytaj, jak go włączyć (instrukcja)</a></p>
+  </div>
+  <figure class="shot">
+    <img src="manual/img/connect-ai.png" width="640" height="640" loading="lazy" decoding="async" alt="Okno Connect an AI w programie: wybór Claude, ChatGPT lub Other, krótka lista, jak dba się o bezpieczeństwo, i przycisk Turn on AI Assistant.">
+    <figcaption>Prawdziwe okno. Sam program jest po angielsku.</figcaption>
+  </figure>
 </section>
 
 <section class="block" id="moves" aria-labelledby="moves-h">
@@ -217,7 +224,7 @@
     <p><a href="scriptlab/">Nie chcesz niczego instalować? Wypróbuj Script Lab w przeglądarce: napisz, sprawdź i uruchom skrypt na jednej stronie.</a></p>
   </div>
   <figure class="shot">
-    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab: karta z krokami pierwszego przykładu, obserwowany folder, tekst skryptu i czerwone pudełko obok awatara.">
+    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" decoding="async" alt="Script Lab: karta z krokami pierwszego przykładu, obserwowany folder, tekst skryptu i czerwone pudełko obok awatara.">
     <figcaption>Pierwszy przykład zmienia kolor pudełka na czerwony. Małe kroki.</figcaption>
   </figure>
 </section>
