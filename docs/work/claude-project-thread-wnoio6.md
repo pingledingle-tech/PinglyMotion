@@ -1,5 +1,5 @@
 Branch: claude/project-thread-wnoio6
-Status: active
+Status: done
 Pull request: #723
 Files:
 - src/figurehold.*
