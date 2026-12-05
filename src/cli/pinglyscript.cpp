@@ -5,6 +5,7 @@
  *   pinglyscript run <file.lsl> [--test <t.json>] run one script in the sandbox, with inputs and expectations
  *   pinglyscript rlv <file> ...                   check RLV lines (a text file of @ lines, or the @ text of a .lsl)
  *   pinglyscript scenario <file.rlvtest|folder>   run .rlvtest scenarios (as pinglymotion_rlvtest)
+ *   pinglyscript crawl <file.lsl|--test t.json>  press every button of every menu the script shows (WP-29)
  *
  * Built on the Script Lab core the program already has (the LSL parser, lint, interpreter and sandbox
  * behind lsl_check, lsl_lint and lsl_run, the RLV parser and table, and the .rlvtest recipes); there is
@@ -38,6 +39,7 @@
 #include "scriptlab/labrecipe.h"
 #include "scriptlab/lsl/builtins.h"
 #include "scriptlab/lsl/control.h"
+#include "scriptlab/lsl/crawl.h"
 #include "scriptlab/lsl/expect.h"
 #include "scriptlab/lsl/lexer.h"
 #include "scriptlab/lsl/lint.h"
@@ -166,6 +168,10 @@ namespace
     QString language;   // WP-20: "lsl" or "slua" for every file; empty: from the file name (.luau and .slua are SLua)
     QStringList files;
     QString error;
+    // crawl (WP-29)
+    QString entry;
+    QStringList textBox;
+    int maxRuns = 0;
   };
 
   // WP-20: the file is SLua (by --language, else by its name: .luau or .slua)
@@ -195,6 +201,30 @@ namespace
       else if (a == QLatin1String("--strict")) o.strict = true;
       else if (a == QLatin1String("--test")) { if (!value(o.test)) return o; }
       else if (a == QLatin1String("--objects")) { if (!value(o.objects)) return o; }
+      else if (a == QLatin1String("--entry")) { if (!value(o.entry)) return o; }
+      else if (a == QLatin1String("--textbox"))
+      {
+        QString rule;
+        if (!value(rule)) return o;
+        if (!rule.contains(QLatin1Char('=')) || o.textBox.size() >= lsl::Crawl::MAX_RULES)
+        {
+          o.error = QStringLiteral("--textbox must be \"<part of the text box message>=<answer>\", at most %1 times.").arg(lsl::Crawl::MAX_RULES);
+          return o;
+        }
+        o.textBox << rule;
+      }
+      else if (a == QLatin1String("--max-runs"))
+      {
+        QString text;
+        if (!value(text)) return o;
+        bool ok = false;
+        o.maxRuns = text.toInt(&ok);
+        if (!ok || o.maxRuns < 1 || o.maxRuns > lsl::Crawl::MAX_RUNS)
+        {
+          o.error = QStringLiteral("--max-runs must be a whole number from 1 to %1.").arg(lsl::Crawl::MAX_RUNS);
+          return o;
+        }
+      }
       else if (a == QLatin1String("--language"))
       {
         if (!value(o.language)) return o;
@@ -904,6 +934,150 @@ namespace
     return passed ? 0 : 1;
   }
 
+  // ---- crawl: press every button of every menu (WP-29, Pingle-Works issue 651) ----
+
+  // --entry: a JSON input object, "touch" or "touch:<object>"
+  QString readEntry(const QString& text, QJsonArray& entry)
+  {
+    if (text == QLatin1String("touch")) { entry = QJsonArray{QJsonObject{{"type", "touch"}}}; return QString(); }
+    if (text.startsWith(QLatin1String("touch:")) && text.size() > 6)
+    {
+      entry = QJsonArray{QJsonObject{{"type", "touch"}, {"object", text.mid(6)}}};
+      return QString();
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(text.toUtf8());
+    if (doc.isObject()) { entry = QJsonArray{doc.object()}; return QString(); }
+    if (doc.isArray()) { entry = doc.array(); return QString(); }
+    return QStringLiteral("--entry must be touch, touch:<object name> or an input as JSON, such as {\"type\":\"chat\",\"channel\":5,\"text\":\"menu\"}.");
+  }
+
+  int commandCrawl(const QStringList& args)
+  {
+    const Options o = readOptions(args, {"--json", "--test", "--mode", "--language", "--entry", "--textbox", "--max-runs"});
+    if (!o.error.isEmpty()) return usageError(o.error);
+    if (o.files.size() > 1) return usageError(QStringLiteral("crawl takes one script; give several in the test file's \"objects\"."));
+    if (o.files.isEmpty() && o.test.isEmpty()) return usageError(QStringLiteral("crawl needs a .lsl file, or --test with a test file that has \"objects\"."));
+    const QString testName = o.test.isEmpty() ? QString() : displayName(o.test);
+    const QString name = testName.isEmpty() ? displayName(o.files.first()) : testName;
+    QVector<Finding> findings;
+    auto stop = [&](const QString& code, const QString& message) {
+      findings.push_back({name, 0, 0, "error", code, message});
+      if (o.json)
+      {
+        QJsonArray list;
+        for (const Finding& f : findings) list.append(findingJson(f));
+        printJson(QJsonObject{{"command", "crawl"}, {"level", LEVEL_SYNTAX}, {"passed", false}, {"simulation", QString::fromLatin1(SIMULATION_NOTE)}, {"findings", list}});
+      }
+      else
+      {
+        for (const Finding& f : findings) print(findingLine(f));
+        print(QStringLiteral("RESULT crawl: FAIL (not run, 1 error) [%1]").arg(LEVEL_SYNTAX));
+      }
+      return 1;
+    };
+
+    QJsonObject request;
+    if (!o.test.isEmpty())
+    {
+      QString text;
+      const QString problem = readText(o.test, MAX_TEST_FILE_BYTES, text);
+      if (!problem.isEmpty()) return usageError(testName + QStringLiteral(": ") + problem);
+      const QJsonDocument doc = QJsonDocument::fromJson(text.toUtf8());
+      if (!doc.isObject()) return stop(QStringLiteral("test-file"), QStringLiteral("The test file must be one JSON object."));
+      request = doc.object();
+      // a run test file can be crawled as it is: what only run reads is left out
+      for (const char* key : {"note", "expect", "log_types", "rlv"}) request.remove(key);
+      for (const char* key : {"command", "source"})
+        if (request.contains(key))
+          return stop(QStringLiteral("test-file"), QStringLiteral("The test file cannot give \"%1\"; the script comes from the command line or \"objects\".").arg(key));
+      if (request.contains("objects") && !o.files.isEmpty())
+        return usageError(QStringLiteral("give either a .lsl file or a test file with \"objects\", not both."));
+      if (request.contains("objects") || request.contains("inventory"))
+      {
+        const QString fileProblem = loadObjectFiles(request, QFileInfo(o.test == QLatin1String("-") ? QStringLiteral(".") : o.test).dir());
+        if (!fileProblem.isEmpty()) return stop(QStringLiteral("test-file"), fileProblem);
+      }
+      if (!request.contains("objects") && o.files.isEmpty()) return usageError(QStringLiteral("the test file has no \"objects\", so give the .lsl file to crawl."));
+    }
+    if (!o.files.isEmpty())
+    {
+      QString source;
+      const QString problem = readText(o.files.first(), lsl::Lexer::MAX_SOURCE_CHARS * 4, source);
+      if (!problem.isEmpty()) return stop(QStringLiteral("file"), problem);
+      request["source"] = source;
+      if (isSlua(o, o.files.first())) request["language"] = QStringLiteral("slua");
+    }
+    if (!o.entry.isEmpty())
+    {
+      QJsonArray entry;
+      const QString problem = readEntry(o.entry, entry);
+      if (!problem.isEmpty()) return usageError(problem);
+      request["entry"] = entry;
+    }
+    if (!request.contains("entry")) request["entry"] = QJsonArray{QJsonObject{{"type", "touch"}}};
+    if (!o.textBox.isEmpty())
+    {
+      QJsonArray rules = request.value("textbox").toArray();
+      for (const QString& rule : o.textBox)
+        rules.append(QJsonObject{{"prompt", rule.section(QLatin1Char('='), 0, 0)}, {"text", rule.section(QLatin1Char('='), 1)}});
+      request["textbox"] = rules;
+    }
+    if (o.maxRuns > 0) request["max_runs"] = o.maxRuns;
+
+    const QJsonObject answer = lsl::Crawl::crawl(request, o.mode);
+    if (!answer.value("ok").toBool())
+    {
+      const QJsonArray errors = answer.value("errors").toArray();
+      if (errors.isEmpty()) return stop(QStringLiteral("run"), answer.value("error").toString());
+      for (const QJsonValue& v : errors)
+      {
+        const QJsonObject d = v.toObject();
+        findings.push_back({d.contains("object") ? QStringLiteral("%1 (object %2)").arg(name, d.value("object").toString()) : name, d.value("line").toInt(),
+                            d.value("column").toInt(), "error", "compile", d.value("message").toString()});
+      }
+      return stop(QStringLiteral("run"), QStringLiteral("The scripts do not compile, so nothing was pressed."));
+    }
+    for (const QJsonValue& v : answer.value("findings").toArray())
+    {
+      const QJsonObject f = v.toObject();
+      findings.push_back({name, 0, 0, f.value("severity").toString(), f.value("code").toString(),
+                          f.value("message").toString() + (f.value("code").toString() == QLatin1String("crawl-incomplete") ? QString() : QStringLiteral(" At: ") + f.value("where").toString())});
+    }
+    const int errors = count(findings, "error"), warnings = count(findings, "warning");
+    const QJsonArray dialogs = answer.value("dialogs").toArray();
+    const bool passed = errors == 0;
+    if (o.json)
+    {
+      QJsonArray list;
+      const QJsonArray raw = answer.value("findings").toArray();
+      for (int i = 0; i < findings.size(); ++i)
+      {
+        QJsonObject f = findingJson(findings.at(i));
+        if (i < raw.size()) f["path"] = raw.at(i).toObject().value("path");
+        list.append(f);
+      }
+      printJson(QJsonObject{{"command", "crawl"}, {"level", LEVEL_SIMULATED}, {"passed", passed}, {"simulation", QString::fromLatin1(SIMULATION_NOTE)},
+                            {"findings", list}, {"dialogs", dialogs}, {"runs", answer.value("runs")}, {"complete", answer.value("complete")}});
+    }
+    else
+    {
+      print(QString::fromLatin1(SIMULATION_NOTE));
+      for (const QJsonValue& v : dialogs)
+      {
+        const QJsonObject d = v.toObject();
+        QStringList buttons;
+        for (const QJsonValue& b : d.value("buttons").toArray()) buttons << b.toString();
+        print(QStringLiteral("DIALOG %1: %2%3 [%4]").arg(d.value("where").toString(), d.contains("object") ? d.value("object").toString() + QStringLiteral(": ") : QString(),
+                                                        compact(d.value("message")), d.value("text_box").toBool() ? QStringLiteral("text box") : buttons.join(QStringLiteral(", "))));
+      }
+      for (const Finding& f : findings) print(findingLine(f));
+      print(QStringLiteral("RESULT crawl: %1 (%2, %3, %4, %5%6) [%7]")
+              .arg(passed ? "PASS" : "FAIL", plural(int(dialogs.size()), "dialog"), plural(answer.value("runs").toInt(), "run"), plural(errors, "error"), plural(warnings, "warning"),
+                   answer.value("complete").toBool() ? QString() : QStringLiteral(", incomplete"), LEVEL_SIMULATED));
+    }
+    return passed ? 0 : 1;
+  }
+
   // ---- capabilities: what this build can do, for a tool that calls it (job 2 of the plan) ----
 
   int commandCapabilities(const QStringList& args)
@@ -915,12 +1089,13 @@ namespace
     const int running = lsl::Builtins::supportedFunctions().size();
     const QStringList codes = {"compile", "not-simulated", "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-option", "runtime-error",
                                "runtime-limit", "runtime-unsupported", "memory-near-limit", "expect-failed", "input-rejected", "test-file", "scenario-file",
-                               "scenario-empty", "scenario-not-run", "step-skipped", "file", "run"};
+                               "scenario-empty", "scenario-not-run", "step-skipped", "file", "run",
+                               "no-dialog", "dialog-no-close", "dialog-no-back", "button-silent", "blank-slot", "crawl-incomplete"};
     QStringList keys = lsl::Expect::keys();
     keys.removeAll(QStringLiteral("note"));
     QJsonObject answer{
       {"simulation", QString::fromLatin1(SIMULATION_NOTE)},
-      {"commands", QJsonArray{"check", "run", "rlv", "scenario", "capabilities", "version", "help"}},
+      {"commands", QJsonArray{"check", "run", "rlv", "scenario", "crawl", "capabilities", "version", "help"}},
       {"codes", QJsonArray::fromStringList(codes)},
       {"lint_ids", QJsonArray::fromStringList(lsl::Lint::ids())},
       {"expect_keys", QJsonArray::fromStringList(keys)},
@@ -997,6 +1172,13 @@ namespace
       "      or the llOwnerSay(\"@...\") text of a .lsl script. Mode rlva (Firestorm) is the default.\n"
       "  pinglyscript scenario <file.rlvtest|folder> ... [--objects <folder>] [--mode rlva|rlv] [--json]\n"
       "      Runs .rlvtest scenarios against a script folder (docs/SCRIPT_LAB.md).\n"
+      "  pinglyscript crawl <file.lsl> [--test <test.json>] [--entry touch|touch:<object>|<input JSON>]\n"
+      "                     [--textbox \"<part of the prompt>=<answer>\"] [--max-runs N] [--mode rlva|rlv] [--json]\n"
+      "  pinglyscript crawl --test <test.json> [...]\n"
+      "      Presses every button of every menu (llDialog) the script shows, each press in a fresh run,\n"
+      "      starting from the entry input (default: a touch), and lists each DIALOG and these findings:\n"
+      "      dialog-no-close, dialog-no-back, button-silent, blank-slot (warnings), input-rejected,\n"
+      "      no-dialog and runtime-<kind> (errors), crawl-incomplete when a limit stopped it.\n"
       "  pinglyscript capabilities [--json]\n"
       "      What this build can do: version, codes, expect keys, how many LSL functions run.\n"
       "  pinglyscript version [--json]     (also --version)\n"
@@ -1010,7 +1192,7 @@ namespace
       "The level says how sure the answer is: syntax-checked (check), source-checked (rlv: the RLVa source and\n"
       "the RLV specification), simulated (run, scenario). Nothing is verified in Second Life yet.\n"
       "Codes: compile, not-simulated, a lint id (unused-local, unreachable, ...), rlv-syntax, rlv-unknown,\n"
-      "rlv-param, rlv-option, runtime-<kind>, expect-failed, test-file, scenario-file, file.\n"
+      "rlv-param, rlv-option, runtime-<kind>, expect-failed, test-file, scenario-file, file, and the crawl codes.\n"
       "With --json the answer is one JSON object with the same findings.\n"
       "Exit code: 0 passed, 1 errors or failed expectations, 2 the command line was wrong.\n"
       "--strict: warnings count as failures too.\n"
@@ -1037,9 +1219,10 @@ int pinglyscriptRun(const QStringList& arguments, QString* output)
   if (command == QLatin1String("run")) return commandRun(args);
   if (command == QLatin1String("rlv")) return commandRlv(args);
   if (command == QLatin1String("scenario")) return commandScenario(args);
+  if (command == QLatin1String("crawl")) return commandCrawl(args);
   if (command == QLatin1String("capabilities")) return commandCapabilities(args);
   if (command == QLatin1String("version") || command == QLatin1String("--version") || command == QLatin1String("-V")) return commandVersion(args);
-  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, capabilities, version, help.").arg(command.left(40)));
+  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, crawl, capabilities, version, help.").arg(command.left(40)));
 }
 
 #ifndef PINGLYSCRIPT_NO_MAIN

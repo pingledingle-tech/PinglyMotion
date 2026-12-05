@@ -1072,6 +1072,10 @@ but there it only shortens what is printed: its expectations read the whole log
   new events are dropped until another script of the same prim calls `llSetScriptState(name, TRUE)` (or the same call
   from `llRemoteLoadScriptPin`'s `running`). `running` is `false` in the object's `scripts` list of the answer meanwhile.
 
+#### lsl_crawl: press every menu button (WP-29)
+
+`lsl_crawl` takes the fields of `lsl_run` for the world and presses every button of every menu (`llDialog`, and `llTextBox`) it reaches, each press in a fresh `lsl_run` of the whole world, following each new dialog until no new one appears (Pingle-Works issue 651). `entry` (required) is 1 to 20 inputs that open the first menu; `inputs` are a set-up before it. Optional: `textbox`, `same`, `close`, `back`, `max_runs`, `max_depth`, `step`. The answer has `runs`, `complete`, `passed`, `dialogs` (`object`, `message`, `buttons`, `text_box`, `path`, `where`, `depth`) and `findings` (`severity`, `code`, `message`, `path`, `where`) with the codes `dialog-no-close`, `dialog-no-back`, `button-silent`, `blank-slot`, `input-rejected`, `no-dialog`, `runtime-<kind>` and `crawl-incomplete`. Every run has an RLV state of its own in the sandbox's RLV mode; `rlv_state` and the world of `lsl_event` are not touched. A crawl stops after 20 seconds, 100000 simulated seconds of runs together, or 25 runs that a script limit stopped (`crawl-incomplete`). `pinglyscript crawl` is the same code ([SCRIPT_CLI.md](SCRIPT_CLI.md), "Press every menu button: crawl"), where every field is described.
+
 #### Several objects and lsl_event (Script Lab step 5, issue 291)
 
 `lsl_run` can run several scripts in one world: instead of `source` give `objects`, a list of 1 to 16 entries

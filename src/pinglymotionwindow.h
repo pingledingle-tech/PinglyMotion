@@ -118,6 +118,9 @@ class PinglyMotionWindow : public QMainWindow
     QJsonObject controlForTests(const QJsonObject& request, const QString& workFolder);
     // WP-21: the joints left out of what goes to Aurora, by their names in the file
     const QSet<QString>& auroraJointsLeftOut() const { return m_auroraLeftOut; }
+    // WP-26: reads a shape XML and gives the figure its body shape (View > Body > Open a shape
+    // file... after its file dialog; the tests call it without the dialog)
+    void openBodyShapeFile(const QString& path);
 
   signals:
     void resetCamera();
@@ -351,6 +354,13 @@ class PinglyMotionWindow : public QMainWindow
     void poseFromAuroraReceived(const QByteArray& bvh);
     // Start and Stop follow in Aurora (WP-13): seconds after the first played frame
     double auroraPlaybackSeconds();
+    // WP-26: View > Body > Take the body shape from Aurora, Open a shape file... and
+    // Default body shape (src/bodyshape.h); greyed with their reasons by updateBodyShapeActions()
+    void bodyShapeFromAuroraFromMenu();
+    void bodyShapeFromAuroraReceived(const QByteArray& xml,int leftOut);
+    void bodyShapeFileFromMenu();
+    void bodyShapeDefaultFromMenu();
+    void updateBodyShapeActions();
 
     void setJointLimits(bool on);
     void setLoop(bool on);
@@ -728,6 +738,10 @@ class PinglyMotionWindow : public QMainWindow
     QAction* m_holdHandAction = nullptr;
     // WP-13: Edit > Take the pose from Aurora
     QAction* m_poseFromAuroraAction = nullptr;
+    // WP-26: the body shape items at the end of View > Body
+    QAction* m_bodyShapeFromAuroraAction = nullptr;
+    QAction* m_bodyShapeFileAction = nullptr;
+    QAction* m_bodyShapeDefaultAction = nullptr;
     QAction* m_lightThemeAction = nullptr;
     QAction* m_expertModeAction = nullptr;
     // UX job U2: the view settings in the View menu (src/viewmenuspec.h). Body, Joint groups

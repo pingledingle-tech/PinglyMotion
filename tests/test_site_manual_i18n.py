@@ -195,8 +195,13 @@ class Pages(unittest.TestCase):
                     self.assertIn(href[1:], ids, (code, href))
                 elif href.startswith(("https://", "mailto:")):
                     continue
+                elif href.startswith("app/"):
+                    # the real program in the browser: published at app/ by the website workflow (docs/tryweb)
+                    self.assertTrue(os.path.isfile(os.path.join(DOCS, "tryweb", "app.html")), (code, href))
                 else:
                     target = href.split("#")[0]
+                    if target.endswith("/"):
+                        target += "index.html"
                     self.assertTrue(os.path.isfile(os.path.join(DOCS, target)), (code, href))
 
     def test_every_page_links_to_every_language(self):
@@ -211,8 +216,11 @@ class Pages(unittest.TestCase):
     def test_home_and_download_links_use_the_language(self):
         for code in bm.LANGS:
             page = read(bm.html_path(code))
-            self.assertIn('<a href="index.html#%s">' % code, page)
+            # the one menu of every page (tools/site/build_menu.py): home in the page's language, download, manual marked
+            home = "index.html" if code == "en" else "index.%s.html" % code
+            self.assertIn('<a href="%s">' % home, page)
             self.assertIn('<a href="download.html#%s">' % code, page)
+            self.assertIn('aria-current="page">', page)
 
     def test_pdf_links(self):
         for code in bm.LANGS:

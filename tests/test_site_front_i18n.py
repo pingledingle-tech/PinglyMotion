@@ -182,7 +182,7 @@ class OwnerRules(unittest.TestCase):
             self.assertNotIn("beta.3", words(p), code)
             self.assertIn("531", texts(code)["r_now"], code)
             self.assertIn("Pingly LSL/RLV Script Checker", texts(code)["w9"], code)
-            self.assertEqual(p.count('<a href="share.html">'), 3, code)
+            self.assertEqual(p.count('<a href="share.html">'), 4, code)  # menu, cards, moves, footer
 
     def test_top_two_buttons_and_proof_line(self):
         # front page job 3: the top leads to the tools first, then to the download, with one line of proof
@@ -190,9 +190,39 @@ class OwnerRules(unittest.TestCase):
             p = page(code)
             top = re.search(r'<section class="hero-grid".*?</section>', p, re.S).group(0)
             buttons = re.findall(r'<a class="btn( quiet)?" href="([^"]+)">', top)
-            self.assertEqual(buttons, [("", "#tools"), (" quiet", "#download")], code)
+            self.assertEqual(buttons, [("", "#download"), (" quiet", "#tools")], code)
             self.assertIn('<p class="proof">%s</p>' % texts(code)["proof"], top, code)
             self.assertIn("531", texts(code)["proof"], code)
+
+    def test_front_page_order(self):
+        # front page job 5: the order of the message plan, the same in every language
+        want = ["tools", "ai", "moves", "how", "sl", "scripts", "try", "download", "helpers", "roadmap", "pingle", "words"]
+        for code in CODES:
+            p = page(code)
+            got = sorted(want, key=lambda i: p.index('id="%s"' % i))
+            self.assertEqual(got, want, code)
+
+    def test_program_and_ai_first(self):
+        # the project owner, 5 Dec 2026: the value is in the program with its AI helper, so the download button comes
+        # first, the program card is the first and largest card, and a short AI section follows the cards
+        for code in CODES:
+            p = page(code)
+            t = texts(code)
+            sec = re.search(r'<section class="block" id="tools".*?</section>', p, re.S).group(0)
+            self.assertLess(sec.index('class="card tool main-tool"'), sec.index('<p class="badge web">'), code)
+            self.assertLess(sec.index('class="tools-sub"'), sec.index('<p class="badge web">'), code)
+            ai = re.search(r'<section class="block" id="ai".*?</section>', p, re.S).group(0)
+            self.assertEqual(ai.count("<li>"), 6, code)
+            for key in ("ai_h", "ai_intro", "ai_safe", "ai_link") + tuple("ai_l%d" % i for i in range(1, 7)):
+                self.assertIn(t[key], ai, (code, key))
+                for short in ("LSL", "RLV", "BVH", ".anim", "MCP", "SLua"):
+                    self.assertNotIn(short, t[key], (code, key, short))
+            m = re.search(r'href="(manual[^"#]*\.html)#([^"]+)"', ai)
+            self.assertIsNotNone(m, code)
+            with open(os.path.join(DOCS, m.group(1)), encoding="utf-8") as f:
+                self.assertIn('id="%s"' % m.group(2), f.read(), code)
+            # say only what is tested: ChatGPT and others are written but not tested by us
+            self.assertIn("ChatGPT", t["ai_safe"], code)
 
     def test_tool_cards_under_the_top(self):
         # front page job 2: six tool cards right after the top, four in the browser and two to download

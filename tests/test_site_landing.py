@@ -66,14 +66,14 @@ class FrontPage(unittest.TestCase):
         self.assertNotIn('class="m"', self.page)
 
     def test_owner_content(self):
-        for needle in ("Made for Second Life", "Free tools for Second Life creators, on your computer or right in your browser",
+        for needle in ("Made for Second Life", "with an AI helper on your own computer if you want one",
                        "Three steps", "Script Lab", "531 ready-made moves", "our own test version (a fork) of the Aurora viewer",
                        "It is not an official Aurora feature and has not been approved by the Aurora team",
                        "off every time the program starts", "Afraid to download? Fair.", "Where is this going?",
                        "Who is Pingle?", "A friend", "Made with AI help, checked by Pingle.", "No AI was harmed.",
                        "QAvimator, by Zi Ree and the QAvimator team", "Friends in Second Life", "Standards and checks",
                        "We are hobbyists and have no certificate", "a code review with Antigravity has been done",
-                       "In your browser: a library of 531 free moves, Script Lab, and sharing an animation as a link",
+                       "In your browser: the program itself, a library of 531 free moves, Script Lab, and sharing an animation as a link",
                        "Linden Research, Inc."):
             self.assertIn(needle, self.words, needle)
 
@@ -89,7 +89,8 @@ class FrontPage(unittest.TestCase):
         self.assertNotIn("hand-tested", self.words)
 
     def test_order_of_sections(self):
-        order = ["top-h", 'id="sl"', 'id="how"', 'id="scripts"', 'id="helpers"', 'id="download"', 'id="roadmap"', 'id="pingle"',
+        # the order of front page job 5 (5 Dec 2026)
+        order = ["top-h", 'id="tools"', 'id="how"', 'id="sl"', 'id="scripts"', 'id="download"', 'id="helpers"', 'id="roadmap"', 'id="pingle"',
                  "<!--BUILD-->", 'id="std-h"']
         where = [self.page.index(n) for n in order]
         self.assertEqual(where, sorted(where))
@@ -132,9 +133,12 @@ class FrontPage(unittest.TestCase):
             self.assertIn(needle, w, needle)
         self.assertIn('<a class="btn quiet" href="mockup/">Open the click-through drawing</a>', sec)
         # after the three steps and the manual, before Script Lab; the top menu leads to the explanation first
-        self.assertLess(self.page.index('id="how"'), self.page.index('id="try"'))
-        self.assertLess(self.page.index('id="try"'), self.page.index('id="scripts"'))
-        self.assertIn('<li><a href="#try">Try in browser</a></li>', self.page)
+        # front page job 5 (5 Dec 2026): make it move, Made for Second Life, test scripts, then try it in the browser
+        self.assertLess(self.page.index('id="how"'), self.page.index('id="scripts"'))
+        self.assertLess(self.page.index('id="scripts"'), self.page.index('id="try"'))
+        self.assertLess(self.page.index('id="try"'), self.page.index('id="download"'))
+        # the one menu (front page job 4) leads to the real program; this section explains the mockup
+        self.assertIn('<li><a href="app/?lang=en">Try in your browser</a></li>', self.page)
         self.assertEqual(self.page.count('href="mockup/"'), 1)
 
     def test_real_screenshots_with_text(self):

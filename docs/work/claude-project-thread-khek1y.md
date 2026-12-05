@@ -1,6 +1,6 @@
 Branch: claude/project-thread-khek1y
 Status: done
-Pull request: #752
+Pull request: (opened next)
 Files:
 - docs/site/*.json
 - docs/site/front.html
@@ -12,4 +12,4 @@ Files:
 
 ## What
 
-Website front page, job 3 of the message plan: the top says what the tools are for and where they run, the first button goes to the tools ("Try it in your browser"), the second to the download, and one line of proof sits under the buttons. Text stays draft until the project owner has read it.
+Website front page, jobs 5 and 6 of the message plan: the program and its AI helper come first (download button first, the program card first and largest, the browser tools as a smaller "try first" group), a short AI section lists what the AI helper can do today in plain words, the roadmap says the program now runs in the browser, and the sections follow the new order. Published under the owner's rule of 5 Dec 12:34 (ordinary website text goes live without asking).
