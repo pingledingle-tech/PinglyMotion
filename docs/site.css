@@ -131,6 +131,8 @@ ul.foot{gap:var(--s) var(--l);margin:0 0 var(--s)}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--m) var(--xl);padding:var(--l) 0}
 .brand{font-weight:700;font-size:var(--title);letter-spacing:-.01em;color:var(--text);text-decoration:none;margin-right:auto}
 .brand:hover{color:var(--accent-text)}
+.brand{display:inline-flex;align-items:center;gap:var(--s)}
+.brand img{display:block;width:32px;height:32px;border-radius:var(--r-panel)}
 .menu{display:flex;flex-wrap:wrap;gap:var(--xs) var(--l);margin:0;padding:0;list-style:none}
 .menu a{color:var(--text);text-decoration:none;font-weight:500;padding:var(--xs) 0;display:inline-block}
 .menu a:hover{color:var(--accent-text);text-decoration:underline}

@@ -2,9 +2,23 @@ Branch: claude/project-thread-khek1y
 Status: done
 Pull request: (opened next)
 Files:
+- docs/logo.svg
 - docs/site.css
+- docs/site/front.html
+- docs/index*.html
+- docs/download.html
+- docs/privacy.html
+- docs/library.html
+- docs/pinglyscript.html
+- docs/share.html
+- docs/home.html
+- docs/scriptlab/index.html
+- docs/manual*.html
+- tools/site/build_manual.py
+- tools/site/build_status.py
+- tests/test_site_landing.py
 - docs/packages/WISHES.md
 
 ## What
 
-Website front page, design step D1 of direction A ("calm toolbox"): larger text and more air on the front page only (body about 17.5 px, section headings 28 to 34 px, top heading up to 52 px, line height 1.6), menu links and buttons at least 44 px high, the program card with a blue frame, tool cards that lift a little under the pointer (not with reduced motion). No new colours and no text changes. Also: printing the front page no longer hides the tool cards.
+Website design step D2 of direction A: our own small logo (a waving stick figure in the program's blue, docs/logo.svg), next to the name at the top of the front page and as the tab icon on every page of the website. Published with the site (tools/site/build_status.py). No text changes.

@@ -157,13 +157,15 @@ class FrontPage(unittest.TestCase):
             self.assertIn('<link rel="stylesheet" href="site.css">', read(name), name)
 
     def test_no_external_requests(self):
-        self.assertNotIn("<link", self.page.replace('<link rel="stylesheet" href="site.css">', ""))
+        # the style file and the logo as the tab icon (docs/logo.svg, design step D2), both from this site
+        self.assertNotIn("<link", self.page.replace('<link rel="stylesheet" href="site.css">', "")
+                         .replace('<link rel="icon" href="logo.svg" type="image/svg+xml">', ""))
         # the moving figures of the front page (tests/test_site_front_preview.py) are the only other script, from this site
         self.assertEqual(re.findall(r'<script src="([^"]*)"', self.page), ["preview/preview.js", "site.js"])
         self.assertNotIn("@import", self.page)
         self.assertNotIn("url(", self.page)
         for attr in re.findall(r'\b(?:src|action)="([^"]*)"', self.page):
-            self.assertTrue(attr in ("site.js", "preview/preview.js") or attr.startswith("manual/img/"), attr)
+            self.assertTrue(attr in ("site.js", "preview/preview.js", "logo.svg") or attr.startswith("manual/img/"), attr)
         for url in re.findall(r'href="(https?://[^"]+)"', self.page):
             self.assertTrue(url.startswith(REPO), url)
         for bad in ("fetch(", "XMLHttpRequest", "innerHTML", "eval("):
@@ -225,6 +227,24 @@ class Style(unittest.TestCase):
         self.assertIn("@media (max-width:56rem)", css)
         self.assertIn("@media (max-width:30rem)", css)
         self.assertIn('<meta name="viewport" content="width=device-width, initial-scale=1">', read("index.html"))
+
+
+class Logo(unittest.TestCase):
+    # design step D2: one small logo (a waving stick figure in the program's blue), also the tab icon on every page
+    def test_logo_file(self):
+        svg = read("logo.svg")
+        self.assertTrue(svg.startswith("<svg "))
+        for bad in ("<script", "href=", "url(", "<image", "on"+"load", "<foreignObject"):
+            self.assertNotIn(bad, svg, bad)
+        self.assertIn("#1F63C9", svg)  # the accent token of docs/design_tokens.json
+        self.assertIn("logo.svg", read("..", "tools", "site", "build_status.py"))
+
+    def test_icon_on_every_page(self):
+        for name in ("index.html", "index.no.html", "index.ja.html", "download.html", "privacy.html", "library.html",
+                     "pinglyscript.html", "share.html", "home.html", "manual.html", "manual.no.html"):
+            self.assertIn('<link rel="icon" href="logo.svg" type="image/svg+xml">', read(name), name)
+        self.assertIn('<link rel="icon" href="../logo.svg" type="image/svg+xml">', read("scriptlab", "index.html"))
+        self.assertIn('<img src="logo.svg" alt="" width="32" height="32"> PinglyMotion</a>', read("index.html"))
 
 
 class UpdateTexts(unittest.TestCase):
