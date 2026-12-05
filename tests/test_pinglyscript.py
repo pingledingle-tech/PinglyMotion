@@ -113,7 +113,7 @@ expect("run with failing expectations", ["run", "hud.lsl", "--test", "hud_fail.j
     "hud_fail.json: error expect-failed: expect 3 {\"state\":\"free\"}: the state is \"default\", not \"free\".",
     "hud_fail.json: error expect-failed: expect 4 {\"said\":\"Goodbye\"}: no chat line containing \"Goodbye\".",
     "hud_fail.json: error test-file: expect 5 {\"colour\":\"red\"}: unknown key \"colour\". Keys: said, not_said, exact, log, no_log, "
-    "state, stopped, timer, listens, restriction, no_restriction, avatar, linkset_data, object, dialog_buttons, no_errors, max_memory, no_memory_warning, balance, note.",
+    "state, stopped, timer, listens, restriction, no_restriction, avatar, linkset_data, object, dialog_buttons, no_errors, max_memory, no_memory_warning, balance, note, owner, inventory.",
     "RESULT run: FAIL (2 of 5 expectations met, 3 errors) [simulated]",
 ])
 # the memory report: the most memory a script used at any time (estimated code plus values), a warning near the limit
@@ -155,6 +155,21 @@ expect("run: rez, take and rez again (WP-09)", ["run", "--test", "rez.json"], 0,
     "EXPECT ok expect 9 {\"log\":{\"object\":\"Carrot\",\"type\":\"die\"}}",
     "EXPECT ok expect 10 {\"no_errors\":true}",
     "RESULT run: PASS (10 of 10 expectations met, 0 errors) [simulated]",
+])
+# WP-09 parts 3 and 4: copy, give to a second avatar, a real owner change, and a buyer station that refuses a serial twice
+expect("run: copy and give with a new owner (WP-09 parts 3 and 4)", ["run", "--test", "give.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"carrot SN-1 rez 1 owner Owner\"}",
+    "EXPECT ok expect 2 {\"said\":\"carrot SN-1 rez 2 owner Owner\"}",
+    "EXPECT ok expect 3 {\"log\":{\"from\":\"Carrot\",\"type\":\"copied\"}}",
+    "EXPECT ok expect 4 {\"said\":\"carrot SN-1 rez 3 owner Buyer\"}",
+    "EXPECT ok expect 5 {\"said\":\"new owner Buyer copy 0\"}",
+    "EXPECT ok expect 6 {\"said\":\"accepted SN-1 from Buyer\"}",
+    "EXPECT ok expect 7 {\"said\":\"refused SN-1 from Owner\"}",
+    "EXPECT ok expect 8 {\"object\":\"Carrot 4\",\"owner\":\"Buyer\"}",
+    "EXPECT ok expect 9 {\"object\":\"Carrot\",\"owner\":\"Owner\"}",
+    "EXPECT ok expect 10 {\"avatar\":\"Owner\",\"inventory\":\"Carrot\"}",
+    "EXPECT ok expect 11 {\"no_errors\":true}",
+    "RESULT run: PASS (11 of 11 expectations met, 0 errors) [simulated]",
 ])
 # WP-14: two avatars with their own RLV viewers, a script that sits without running, Linkset Data from the start, log_types
 expect("run: two avatars with their own RLV viewers (WP-14)", ["run", "--test", "wp14_two_viewers.json"], 0, [
@@ -248,7 +263,7 @@ expect("run: expect avatar needs a viewer", ["run", "--test", "-"], 1, [
     "RESULT run: FAIL (0 of 1 expectations met, 1 error) [simulated]",
 ], stdin='{%s,"expect":[{"restriction":"sendchat","avatar":"Nobody"}]}' % SMALL)
 expect("run: expect avatar alone checks nothing", ["run", "--test", "-"], 1, [
-    '<stdin>: error test-file: expect 1 {"avatar":"Bob"}: "avatar" goes with "restriction", "no_restriction" (whose RLV viewer to look at) or "balance" (whose L$).',
+    '<stdin>: error test-file: expect 1 {"avatar":"Bob"}: "avatar" goes with "restriction", "no_restriction" (whose RLV viewer to look at), "balance" (whose L$) or "inventory" (whose inventory).',
     "RESULT run: FAIL (0 of 1 expectations met, 1 error) [simulated]",
 ], stdin='{%s,"expect":[{"avatar":"Bob"}]}' % SMALL)
 expect("run: running must be true or false", ["run", "--test", "-"], 1, [

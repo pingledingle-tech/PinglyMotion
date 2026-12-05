@@ -128,7 +128,8 @@ static QJsonObject linksetData(const QJsonObject& answer, const QString& object)
 const QStringList& Expect::keys()
 {
   static const QStringList keys = {"said", "not_said", "exact", "log", "no_log", "state", "stopped", "timer", "listens",
-                                   "restriction", "no_restriction", "avatar", "linkset_data", "object", "dialog_buttons", "no_errors", "max_memory", "no_memory_warning", "balance", "note"};
+                                   "restriction", "no_restriction", "avatar", "linkset_data", "object", "dialog_buttons", "no_errors", "max_memory", "no_memory_warning", "balance", "note",
+                                   "owner", "inventory"};
   return keys;
 }
 
@@ -143,14 +144,14 @@ static const QSet<QString>& logFields()
   "close", "closed", "color", "column", "command", "controls", "create", "damage", "data", "dataserver",
   "dataserver_request", "debug", "degrees", "delay", "delete", "delete_found", "deleted", "denied", "description",
   "dest", "die", "email", "email_check", "email_sent", "enabled", "error", "event", "event_dropped", "face",
-  "folder", "forward", "found", "frames", "fullbright", "function", "get", "give_inventory", "give_inventory_list",
+  "folder", "forward", "found", "from", "how", "frames", "fullbright", "function", "get", "give_inventory", "give_inventory_list",
   "give_money", "given", "glow", "granted", "handle", "headers", "hold", "http_request", "http_server_response",
   "id", "idata", "input", "instant_message", "inventory", "item", "items", "key", "keyframed", "kind", "land_edit", "left",
   "limit", "linden_dollars", "line", "link", "linked", "linkset_data", "listen", "loaded", "loop", "mask",
   "material", "message", "message_linked", "method", "mimetype", "missing", "mode", "money", "name", "name_exists",
   "names", "new", "no_media", "no_reply", "no_source", "none", "not_found", "not_owner", "note", "notecard", "num",
   "object", "object_animation", "objects", "offset", "ok", "online", "op", "open", "other_owner_attachment",
-  "owner_say", "param", "params", "parent", "pass_on", "pattern", "pause", "permissions", "phantom", "physics",
+  "owner", "owner_name", "owner_say", "param", "params", "parent", "pass_on", "pattern", "pause", "permissions", "phantom", "physics",
   "ping_pong", "play", "position", "prim", "prim_media", "prims", "query", "range", "rate", "recorded",
   "recorded_only", "refused", "release", "released", "remote_data", "remote_load", "remote_pin", "remove",
   "removed", "replaced", "replies", "reply", "reply_delayed", "reply_lost", "request", "reset", "reset_other",
@@ -279,10 +280,65 @@ QString Expect::check(const QJsonObject& e, const QJsonObject& answer, QString& 
     if (!answer.contains("open_listens")) { problem = "\"listens\" only works with one script (not with \"objects\")."; return QString(); }
     if (!matches(answer.value("open_listens"), e.value("listens"))) failed << QStringLiteral("%1 listens are open").arg(compact(answer.value("open_listens")));
   }
-  if (e.contains("avatar") && !e.contains("restriction") && !e.contains("no_restriction") && !e.contains("balance"))
+  if (e.contains("avatar") && !e.contains("restriction") && !e.contains("no_restriction") && !e.contains("balance") && !e.contains("inventory"))
   {
-    problem = QStringLiteral("\"avatar\" goes with \"restriction\", \"no_restriction\" (whose RLV viewer to look at) or \"balance\" (whose L$).");
+    problem = QStringLiteral("\"avatar\" goes with \"restriction\", \"no_restriction\" (whose RLV viewer to look at), \"balance\" (whose L$) or \"inventory\" (whose inventory).");
     return QString();
+  }
+  if (e.contains("owner"))
+  {
+    // WP-09 part 4: who owns the object at the end (its name or key; "object" names the object, else the first)
+    any = true;
+    if (!e.value("owner").isString() || e.value("owner").toString().isEmpty()) { problem = "\"owner\" must be the name or key of an avatar."; return QString(); }
+    const QString object = e.value("object").toString();
+    const QString want = e.value("owner").toString();
+    bool found = false;
+    for (const QJsonValue& v : answer.value("objects").toArray())
+    {
+      const QJsonObject o = v.toObject();
+      if (!object.isEmpty() && o.value("name").toString() != object) continue;
+      found = true;
+      if (o.value("owner").toString() != want && o.value("owner_name").toString() != want)
+        failed << QStringLiteral("%1 is owned by %2").arg(o.value("name").toString(),
+                                                          o.value("owner_name").toString().isEmpty() ? o.value("owner").toString() : o.value("owner_name").toString());
+      break;
+    }
+    if (!found) { problem = QStringLiteral("there is no object \"%1\" in this run.").arg(object); return QString(); }
+  }
+  if (e.contains("inventory"))
+  {
+    // WP-09 parts 2 to 4: an item is in an inventory at the end: an avatar's ("avatar", the owner unless named) or an object's ("object")
+    any = true;
+    if (!e.value("inventory").isString() || e.value("inventory").toString().isEmpty()) { problem = "\"inventory\" must be the name of an item."; return QString(); }
+    if (e.contains("avatar") && e.contains("object")) { problem = "\"inventory\" looks in an avatar's inventory (\"avatar\") or an object's (\"object\"), not both."; return QString(); }
+    const QString want = e.value("inventory").toString();
+    QJsonArray items;
+    QString whose;
+    if (e.contains("object"))
+    {
+      const QString object = e.value("object").toString();
+      bool found = false;
+      for (const QJsonValue& v : answer.value("objects").toArray())
+        if (v.toObject().value("name").toString() == object) { items = v.toObject().value("inventory").toArray(); found = true; break; }
+      if (!found) { problem = QStringLiteral("there is no object \"%1\" in this run.").arg(object); return QString(); }
+      whose = object;
+    }
+    else
+    {
+      const QString avatar = e.value("avatar").toString();
+      whose = avatar.isEmpty() ? QStringLiteral("the owner") : avatar;
+      for (const QJsonValue& v : answer.value("inventories").toArray())
+      {
+        const QJsonObject inv = v.toObject();
+        const bool hit = avatar.isEmpty() ? inv.value("key").toString() == QLatin1String(Sandbox::OWNER_KEY)
+                                          : (inv.value("name").toString() == avatar || inv.value("key").toString() == avatar);
+        if (hit) items = inv.value("items").toArray();
+      }
+    }
+    bool has = false;
+    for (const QJsonValue& v : items)
+      if (v.toObject().value("name").toString() == want) has = true;
+    if (!has) failed << QStringLiteral("the inventory of %1 has no item \"%2\"").arg(whose, want);
   }
   if (e.contains("balance"))
   {

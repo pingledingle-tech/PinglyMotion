@@ -345,11 +345,11 @@ namespace
     in.type = o.value("type").toString("chat");
     static const QStringList types = {"chat", "touch", "dialog", "textbox", "attach", "detach", "changed", "sit", "stand", "control", "money", "http_request", "email", "remote_data",
                                        "collision", "land_collision", "moving", "at_target", "not_at_target", "step", "drop", "experience",
-                                       "relay_release", "relay_ping", "damage", "game_control", "time_jump", "take", "rez"};
+                                       "relay_release", "relay_ping", "damage", "game_control", "time_jump", "take", "rez", "copy", "give"};
     if (!types.contains(in.type))
       return where + "\"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", "
                       "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", "
-                      "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\" or \"rez\".";
+                      "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\" or \"give\".";
     if (o.contains("channel") && !wholeNumber(o.value("channel"), -2147483648.0, 2147483647.0, in.channel))
       return where + "\"channel\" must be a whole number.";
     for (const char* field : {"name", "id", "text", "object", "kind", "button"})
@@ -475,13 +475,25 @@ namespace
     else if (in.type == "step") return where + "a step input needs \"dt\": the seconds the motion model advances.";
     // several-objects job: an avatar drops an item into the object ("item": its name, "item_type": its type, default notecard)
     if (o.contains("item_type") && in.type != "drop") return where + "\"item_type\" is only for drop.";
-    if (o.contains("item") && in.type != "drop" && in.type != "rez") return where + "\"item\" is only for drop and rez.";
+    if (o.contains("item") && in.type != "drop" && in.type != "rez" && in.type != "give") return where + "\"item\" is only for drop, rez and give.";
+    // WP-09 part 4: an avatar ("name"/"id", empty: the owner) gives the object item "item" from their inventory to the avatar "to"
+    if (o.contains("to") && in.type != "give") return where + "\"to\" is only for give.";
+    if (in.type == "give")
+    {
+      if (!o.value("item").isString() || !validName(o.value("item").toString()))
+        return where + "a give input needs \"item\": the name of an item in the giver's inventory, text of 1 to 63 characters.";
+      in.item = o.value("item").toString();
+      if (!o.value("to").isString() || o.value("to").toString().isEmpty() || o.value("to").toString().size() > 63)
+        return where + "a give input needs \"to\": the name or key of the avatar who gets it (the owner, or an avatar of the avatars list).";
+      in.to = o.value("to").toString();
+      if (o.contains("object")) return where + "a give input names the item with \"item\", not \"object\".";
+    }
     // WP-09 part 2: the owner rezzes an object item from the owner's inventory again ("item"), at "position" when given
     if (o.contains("position") && in.type != "rez") return where + "\"position\" is only for rez.";
     if (in.type == "rez")
     {
       if (!o.value("item").isString() || !validName(o.value("item").toString()))
-        return where + "a rez input needs \"item\": the name of an object in the owner's inventory (an object the owner took), text of 1 to 63 characters.";
+        return where + "a rez input needs \"item\": the name of an object in the inventory of the avatar who rezzes it (the owner unless \"name\"/\"id\" say), text of 1 to 63 characters.";
       in.item = o.value("item").toString();
       if (o.contains("object")) return where + "a rez input names the item with \"item\", not \"object\".";
       if (o.contains("position"))
@@ -586,6 +598,27 @@ namespace
     return QString();
   }
 
+  // WP-09 parts 3 and 4: the permissions of an object or an item: "copy", "modify", "transfer" (true or false, default true) and
+  // "next_owner": {"copy", "modify", "transfer"} (default: transfer only, as Second Life gives a new object)
+  QString readPerms(const QJsonObject& e, const QString& at, Perms& out)
+  {
+    for (const char* field : {"copy", "modify", "transfer"})
+      if (e.contains(field) && !e.value(field).isBool()) return at + "\"" + field + "\" must be true or false.";
+    out.copy = e.value("copy").toBool(true);
+    out.modify = e.value("modify").toBool(true);
+    out.transfer = e.value("transfer").toBool(true);
+    if (!e.contains("next_owner")) return QString();
+    const QString shape = at + "\"next_owner\" must be {\"copy\", \"modify\", \"transfer\"}, each true or false (what the next owner may do).";
+    if (!e.value("next_owner").isObject()) return shape;
+    const QJsonObject n = e.value("next_owner").toObject();
+    for (auto it = n.begin(); it != n.end(); ++it)
+      if ((it.key() != "copy" && it.key() != "modify" && it.key() != "transfer") || !it.value().isBool()) return shape;
+    out.nextCopy = n.value("copy").toBool(false);
+    out.nextModify = n.value("modify").toBool(false);
+    out.nextTransfer = n.value("transfer").toBool(true);
+    return QString();
+  }
+
   // WP-09 parts 1 and 2: the contents of an object item ("scripts", "linkset_data", "prims", "description", "copy",
   // "state_entry"); every script is compiled here, so a run never starts with a rezzable item that cannot run
   QString readContents(const QJsonObject& e, const QString& at, int& itemScripts, std::shared_ptr<const ObjectContents>& out)
@@ -639,9 +672,7 @@ namespace
       const QString problem = readLinksetPairs(e.value("linkset_data"), at, c->linksetData);
       if (!problem.isEmpty()) return problem;
     }
-    for (const char* field : {"copy", "state_entry"})
-      if (e.contains(field) && !e.value(field).isBool()) return at + "\"" + field + "\" must be true or false.";
-    c->copy = e.value("copy").toBool(true);
+    if (e.contains("state_entry") && !e.value("state_entry").isBool()) return at + "\"state_entry\" must be true or false.";
     c->stateEntry = e.value("state_entry").toBool(false);
     out = c;
     return QString();
@@ -649,20 +680,24 @@ namespace
 
   // WP-09: a name a rezzed object can have in logs and inputs: the name of an object item with scripts, or that name with a
   // number after it ("Carrot 2" for the second carrot while the first is still there)
+  // WP-09 part 3: a copy of an object given in the request is named the same way ("Box 2")
   bool rezzable(const std::vector<ObjectSpec>& specs, const QString& name)
   {
+    auto numbered = [&name](const QString& base) {
+      if (!name.startsWith(base + " ")) return false;
+      bool number = false;
+      const int n = name.mid(base.size() + 1).toInt(&number);
+      return number && n >= 2;
+    };
     for (const ObjectSpec& spec : specs)
+    {
+      if (numbered(spec.name)) return true;
       for (const InventoryItem& item : spec.inventory)
       {
         if (!item.contents) continue;
-        if (name == item.name) return true;
-        if (name.startsWith(item.name + " "))
-        {
-          bool number = false;
-          const int n = name.mid(item.name.size() + 1).toInt(&number);
-          if (number && n >= 2) return true;
-        }
+        if (name == item.name || numbered(item.name)) return true;
       }
+    }
     return false;
   }
 
@@ -685,7 +720,7 @@ namespace
       if (!list[i].isObject()) return shape;
       const QJsonObject e = list[i].toObject();
       static const QStringList fields = {"name", "type", "key", "lines", "creator", "description", "position", "scripts", "linkset_data", "prims", "copy",
-                                         "state_entry"};
+                                         "state_entry", "modify", "transfer", "next_owner"};
       for (auto it = e.begin(); it != e.end(); ++it)
         if (!fields.contains(it.key())) return at + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + fields.join(", ") + ".";
       InventoryItem item;
@@ -727,12 +762,16 @@ namespace
         }
       }
       // WP-09 parts 1 and 2: an object item with scripts can be rezzed as a live object
-      for (const char* field : {"scripts", "linkset_data", "prims", "copy", "state_entry"})
+      for (const char* field : {"scripts", "linkset_data", "prims", "state_entry"})
         if (e.contains(field) && (item.type != 6 || !e.contains("scripts")))
           return at + "\"" + field + "\" is only for an object item with \"scripts\" (type object).";
       if (e.contains("scripts"))
       {
         const QString problem = readContents(e, at, itemScripts, item.contents);
+        if (!problem.isEmpty()) return problem;
+      }
+      {
+        const QString problem = readPerms(e, at, item.perms);   // WP-09 parts 3 and 4: every item has permissions
         if (!problem.isEmpty()) return problem;
       }
       if (e.contains("lines"))
@@ -791,7 +830,7 @@ namespace
     if (!v.isArray()) return "\"avatars\" must be a list of avatars, each {\"name\", \"key\", \"position\", \"velocity\", \"rotation\", \"in_group\", \"friend\", \"height\", \"online\", \"login\", \"logout\", \"rlv\"}.";
     const QJsonArray list = v.toArray();
     if (list.size() > Sandbox::MAX_AVATARS) return QString("\"avatars\" holds at most %1 avatars.").arg(Sandbox::MAX_AVATARS);
-    static const QStringList fields = {"name", "key", "position", "velocity", "rotation", "in_group", "friend", "height", "online", "login", "logout", "rlv", "balance"};
+    static const QStringList fields = {"name", "key", "position", "velocity", "rotation", "in_group", "friend", "height", "online", "login", "logout", "rlv", "balance", "accepts_objects"};
     for (int i = 0; i < list.size(); ++i)
     {
       const QString where = QString("Avatar %1: ").arg(i + 1);
@@ -823,6 +862,12 @@ namespace
         return where + "\"velocity\" must be [x, y, z] in metres per second, each -1000 to 1000.";
       if (o.contains("rotation") && !readNumbers(o.value("rotation"), 4, -1000.0, 1000.0, a.rotation))
         return where + "\"rotation\" must be [x, y, z, s], four numbers.";
+      if (o.contains("accepts_objects"))
+      {
+        // WP-09 part 4: false when the avatar refuses objects offered by llTransferOwnership
+        if (!o.value("accepts_objects").isBool()) return where + "\"accepts_objects\" must be true or false.";
+        a.acceptsObjects = o.value("accepts_objects").toBool();
+      }
       if (o.contains("in_group"))
       {
         if (!o.value("in_group").isBool()) return where + "\"in_group\" must be true or false.";
@@ -1377,11 +1422,16 @@ namespace
   QString readObject(const QJsonObject& o, const QString& where, ObjectSpec& spec, std::vector<ScriptSource>& scripts)
   {
     static const QStringList known = {"name", "source", "scripts", "prims", "key", "owner", "owner_name", "position", "attached",
-                                       "description", "scale", "start_parameter", "inventory", "meshes", "linkset_data", "running", "start_delay"};
+                                       "description", "scale", "start_parameter", "inventory", "meshes", "linkset_data", "running", "start_delay",
+                                       "copy", "modify", "transfer", "next_owner"};
     for (auto it = o.begin(); it != o.end(); ++it)
       if (!known.contains(it.key())) return where + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + known.join(", ") + ".";
     if (!o.value("name").isString() || !validName(o.value("name").toString()))
       return where + "\"name\" must be text of 1 to 63 characters (the object's name, as llGetObjectName gives it).";
+    {
+      const QString problem = readPerms(o, where, spec.perms);   // WP-09 parts 3 and 4
+      if (!problem.isEmpty()) return problem;
+    }
     spec.name = o.value("name").toString();
     if (o.contains("prims") && !wholeNumber(o.value("prims"), 1, Sandbox::MAX_PRIMS, spec.prims))
       return where + QString("\"prims\" must be a whole number from 1 to %1 (how many prims the object has).").arg(Sandbox::MAX_PRIMS);
@@ -1768,7 +1818,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     const QJsonArray list = request.value("inputs").toArray();
     if (list.size() > MAX_INPUTS) return fail(QString("At most %1 inputs.").arg(MAX_INPUTS));
     static const QStringList known = {"at", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "change", "levels", "edges",
-                                       "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip"};
+                                       "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip", "to"};
     for (int i = 0; i < list.size(); ++i)
     {
       const QString where = QString("Input %1: ").arg(i + 1);
@@ -1908,6 +1958,10 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   QJsonObject answer{{"ok", true}, {"log", sandbox->log()}, {"log_truncated", sandbox->truncated()}};
   addLogCut(answer, *sandbox);
   if (sandbox->money().on) answer["balances"] = sandbox->balancesJson();
+  {
+    const QJsonArray inventories = sandbox->inventoriesJson();   // WP-09 parts 2 to 4: what the avatars hold
+    if (!inventories.isEmpty()) answer["inventories"] = inventories;
+  }
   if (!several)
   {
     const Interpreter& interp = sandbox->interpreter(0);
@@ -1972,7 +2026,7 @@ QJsonObject event(const QJsonObject& request, Session* session)
 {
   Sandbox* sandbox = session ? session->sandbox() : nullptr;
   static const QStringList known = {"command", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "change", "levels", "edges",
-                                    "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip"};
+                                    "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip", "to"};
   SandboxInput in;
   const QString problem = readInput(request, known, QString(), in);
   if (!problem.isEmpty())
@@ -2014,6 +2068,10 @@ QJsonObject event(const QJsonObject& request, Session* session)
                      {"stopped", sandbox->allStopped()}, {"time", rounded(sandbox->now())}, {"objects", sandbox->objectsJson()}};
   addLogCut(answer, *sandbox);
   if (sandbox->money().on) answer["balances"] = sandbox->balancesJson();
+  {
+    const QJsonArray inventories = sandbox->inventoriesJson();   // WP-09 parts 2 to 4: what the avatars hold
+    if (!inventories.isEmpty()) answer["inventories"] = inventories;
+  }
   if (!sandbox->lastDialog().isEmpty()) answer["dialog"] = sandbox->lastDialog();
   addExperienceAnswer(answer, *sandbox);
   addMemoryAnswer(answer, *sandbox);

@@ -853,13 +853,21 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     }
     case Fn::TransferOwnership:
     {
-      // TRANSFER_OK 0, _NO_TARGET -2, _NO_ATTACHMENT -7, _BAD_OPTS -1 (a flag other than TAKE and COPY); recorded: the owner
-      // does not change in the sandbox
+      // TRANSFER_OK 0, _NO_TARGET -2, _NO_ATTACHMENT -7, _BAD_OPTS -1 (a flag other than TAKE and COPY)
+      // WP-09 part 4: in the sandbox the owner really changes (after this round of scripts), see Sandbox::transferOwnership;
+      // TRANSFER_NO_PERMS -6 for a no-transfer object, or a no-copy object with TRANSFER_FLAG_COPY
+      const int sandboxAnswer = m_world.transferOwnership(m_now, a[0].s, a[1].i);
+      if (sandboxAnswer != World::NOT_SIMULATED)
+      {
+        if (!m_world.logFull())
+          m_world.log(m_now, QJsonObject{{"type", "ownership"}, {"op", "transfer"}, {"agent", a[0].s}, {"flags", a[1].i}, {"result", sandboxAnswer}});
+        return Value::integer(sandboxAnswer);
+      }
       if (a[1].i & ~0x6) return Value::integer(-1);
       if (!m_world.agents().contains(a[0].s)) return Value::integer(-2);
       if (m_world.attachPoint() != 0) return Value::integer(-7);
       m_world.log(m_now, QJsonObject{{"type", "ownership"}, {"op", "transfer"}, {"agent", a[0].s}, {"flags", a[1].i},
-                                     {"note", "Recorded only: the owner of the object does not change in the sandbox."}});
+                                     {"note", "Recorded only: the owner of the object does not change in a run without the sandbox."}});
       return Value::integer(0);
     }
     case Fn::GetObjectLinkKey:

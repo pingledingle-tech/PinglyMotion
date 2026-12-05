@@ -921,7 +921,7 @@ Every log entry has `t` (simulated seconds) and `type`:
 | `linkset_data` | a Linkset Data write, delete or reset (step 9a; reads are not logged) | `op` (`write`, `delete`, `reset`, `delete_found` with `pattern` and `deleted`), `name`, `value` (writes), `result` (`LINKSETDATA_OK`, `LINKSETDATA_NOUPDATE` and so on), `used` (bytes in use after it) |
 | `prim` | a change of the simulated prim state (step 9b-3): nothing is drawn | `op` (`sit_target` (step 9b-5: `set`, `offset`, `rotation`), `text`, `color`, `alpha`, `texture`, `position`, `rotation`, `size`, `name`, `description`, `fullbright`, `glow`, `physics`, `phantom`, `temp_on_rez`, `status`, `sit_text`), `link` (0 in a single-prim object), the values (`face`, `text`, `color`, `alpha`, `texture`, `position`, `rotation`, `size`, `value`, `status`) and sometimes `note` |
 | `linden_dollars` | `llTransferLindenDollars` (step 9b-3; simulated, no L$ ever moves) | `to`, `amount`, `transaction` (the key the call returned), `result` (`ok`, the failure tag, or `none` when the `transfers` option says no answer comes), `delay` (only when the answer comes later, see the `transfers` option), `note` |
-| `give_inventory` | `llGiveInventory` (step 9b-4) | `to`, `item`, `result` (`given`, `not_found`, `unknown_target` or `name_exists`) |
+| `give_inventory` | `llGiveInventory` (step 9b-4) | `to`, `item`, `result` (`given`, `not_found`, `unknown_target`, `name_exists`, or WP-09 `no_transfer`, `sandbox_limit`, `inventory_full`) |
 | `give_inventory_list` | `llGiveInventoryList` (several-objects job) | `to`, `folder`, `items` (the names found and given), `result` (`given`, `not_found` when no item was found, `unknown_target`), `missing` and `name_exists` (names, only when there are any) |
 | `remote_pin` | `llSetRemoteScriptAccessPin` (several-objects job; the pin itself is not logged) | `enabled` |
 | `remote_load` | `llRemoteLoadScriptPin` (several-objects job) | `target`, `item` (the script's name), `running`, `param`, `result` (`loaded`, `replaced`, `wrong_pin`, `unknown_target`, `no_source`, `too_many_scripts` or `other_owner_attachment`) |
@@ -932,7 +932,10 @@ Every log entry has `t` (simulated seconds) and `type`:
 | `object_animation` | `llStartObjectAnimation` or `llStopObjectAnimation` changed the list (steps 13 to 15) | `op` (`start`, `stop`), `animation` |
 | `rez` | `llRezObject` or `llRezAtRoot` (step 9b-4) | `item`, `position`, `velocity`, `rotation`, `param`, `at_root`, `result` (`ok`, `too_far` or, WP-09, `sandbox_limit` with `note`), `object` (the new object's key, with `ok`) |
 | `rezzed` | WP-09: an object item with scripts became a live object, or a taken object came back | `object` (its handle), `key`, `item`, `by` (the rezzing object or `owner`), `param`, `scripts`, `state` (`ran_before`, `new` or `kept`) |
-| `take` | WP-09: the `take` input, or `llDerezObject` with `DEREZ_TO_INVENTORY` | `object`, `key` (the key it had), `item` (its name in the inventory), `to` (`owner` or the rezzer), and `error` when the inventory was full |
+| `take` | WP-09: the `take` input, or `llDerezObject` with `DEREZ_TO_INVENTORY` | `object`, `key` (the key it had), `item` (its name in the inventory), `to` (`owner`, the avatar's name or the rezzer), and `error` when the inventory was full |
+| `copied` | WP-09 part 3: the `copy` input | `object` (the copy's handle), `key`, `from`, `scripts` |
+| `owner_changed` | WP-09 part 4: `llTransferOwnership` changed the owner | `object`, `key`, `owner`, `owner_name`, `how` (`transfer`, `transfer_take`) |
+| `ownership` | `llTransferOwnership` | `op` (`transfer`, `copy`, `refused`), `agent`, `flags`, `result`, `name`, `item`, `note` |
 | `sensor_set` | `llSensorRepeat` started a repeating scan (step 9b-7) | `name`, `id`, `sense` (the type mask), `range`, `arc`, `rate` |
 | `sensor_remove` | `llSensorRemove`, or a rate of 0 or less, ended the repeat (only when one was running) | |
 | `sensor` | a scan ran (`llSensor` or a repeat), and the `sensor` or `no_sensor` event follows | `found` (how many), `names` |
@@ -1460,9 +1463,9 @@ again. Every answer here is `simulated`; nothing was compared with Second Life y
 - **The item.** `{"name": "Carrot", "type": "object", "scripts": [{"name": "Carrot", "source": "..."}], "linkset_data": {"kind": "carrot"}}`. `scripts`
   holds 1 to 32 scripts (`name`, `source` and optional `link`; in a pinglyscript test file `file` instead of `source`), at most 32 in the object items of one
   inventory, all compiled before the run starts (a script that does not compile stops the request). Optional: `linkset_data` (names and text values, at
-  most 131072 bytes), `prims` (default the highest `link`), `description`, `copy` (default true; false: the item leaves the inventory when it is
-  rezzed, and the rezzer's scripts get `changed` with `CHANGED_INVENTORY`) and `state_entry` (default false, see below). These fields are refused on any
-  other item.
+  most 131072 bytes), `prims` (default the highest `link`), `description` and `state_entry` (default false, see below); these are refused on any other
+  item. Every item (WP-09 parts 3 and 4) can give its permissions: `copy` (default true; false: the item leaves the inventory when it is rezzed or
+  given, and the holder's scripts get `changed` with `CHANGED_INVENTORY`), `modify`, `transfer` and `next_owner`; see "Objects that are copied and given".
 - **Rez.** `llRezObject`, `llRezAtRoot` and `llRezObjectWithParams` of such an item make a new object after the scripts of that moment have run: a new key
   (`c0ffee00-0000-4000-9000-...`, numbered in the run), the rezzer's owner, the item's name (`llGetObjectName`), its description and Linkset Data, at the
   rez position. Its scripts count as scripts that ran before the item was taken: they enter the default state **without** `state_entry` and get
@@ -1481,16 +1484,58 @@ again. Every answer here is `simulated`; nothing was compared with Second Life y
   `objects` entry has `taken: true`. The item gets the object's name, with a number when the inventory has that name already (`Carrot 1`).
 - **Rez again.** An input `{"type": "rez", "item": "Carrot", "position": [130, 128, 20]}` (position optional: where it was taken): the owner rezzes the item
   from the owner's inventory. The object comes back with a new key and the item's name, and every script gets `on_rez(0)` (a person rezzed it) with its
-  state as it was; a timer that fell due while it was taken fires once, then keeps its interval. Only objects the owner took are in the owner's inventory.
+  state as it was; a timer that fell due while it was taken fires once, then keeps its interval. Only objects taken or given there are in an avatar's
+  inventory. With `name`/`id` an avatar of `avatars` rezzes from their own inventory (part 4). A copyable item stays in the inventory (part 3).
 - **Back into the rezzer.** `llDerezObject(key, DEREZ_TO_INVENTORY)` from the object that rezzed it puts the object, with its state, into the rezzer's
   inventory as an `object` item (with a number when the name is taken, `Carrot 1`); the rezzer's scripts get `changed` with `CHANGED_INVENTORY` and a
   `take` entry is logged with `to`: the rezzer. Rezzing that item again brings the same object back with a new key and its state.
-- **Where the sandbox differs from Second Life** (written down, not guessed): rezzing an item that holds a taken object takes it out of the inventory, as
-  for a no-copy item, because the sandbox cannot copy a script's state (copy is part 3 of WP-09, parked); Second Life keeps a copy-permission item. The
+- **Where the sandbox differs from Second Life** (written down, not guessed): the
   RLV restrictions of a taken object stay with its old key (a real viewer drops them when the object is gone). Nested items inside an object item, the
   rotation and velocity of the rez, temporary objects and the region's object limit are not simulated. The sandbox holds at most 64 objects and 128
   scripts in all, the deleted and taken ones too; past that a rez gives `result: sandbox_limit` with a `note` (Second Life would have rezzed it).
-  Giving an object to another avatar and a real owner change are part 4 of WP-09 (parked).
+
+#### Objects that are copied and given (WP-09 parts 3 and 4)
+
+Copy and give with a real owner change, so shop, vendor and gift scripts can be tested without a second account. Every answer is `simulated`; nothing was
+compared with Second Life yet. Test files: `tests/tst_lslgive.cpp` and `tests/pinglyscript/give.json`.
+
+- **Permissions.** An object of `objects` and any `inventory` item can give `copy`, `modify` and `transfer` (true or false, default true: what the owner
+  may do) and `next_owner`: `{"copy": false, "modify": false, "transfer": true}` (the default, as Second Life gives a new object). When the owner changes
+  (a give to another avatar, `llTransferOwnership`), the owner keeps only what the next owner was allowed. `llGetObjectPermMask`,
+  `llGetInventoryPermMask` and `OBJECT_PERMS` answer from them (`MASK_BASE` and `MASK_OWNER` the owner's, `MASK_NEXT` the next owner's with `PERM_MOVE`,
+  `MASK_GROUP` and `MASK_EVERYONE` nothing).
+- **Copy.** An input `{"type": "copy", "object": "Box"}`: the owner copies the object, as shift-drag in Second Life. Only the owner, only an object in
+  the world that is not worn or linked, and only with copy permission. The copy stays at the same place with a new key and a new handle (`Box 2`), the
+  same name, description, Linkset Data, prims, inventory and permissions, and its scripts in the same state (globals, state, listens, timer, sensor,
+  targets, permissions); events still waiting are not copied. No script gets an event: shift-copy raises no `on_rez` (a documented choice, the wiki
+  says nothing). A `copied` entry is logged (`object`: the copy's handle, `key`, `from`, `scripts`).
+- **Rezzing a copyable object.** Rezzing an item that holds an object (taken, derezzed or given) leaves the item in the inventory when it has copy
+  permission: the item then holds a copy in the state of that moment, so every rez is a new object with that state. A no-copy item leaves the inventory.
+- **Avatar inventories.** The owner and every avatar of `avatars` have an inventory in the sandbox; it holds only objects (what is taken, given or
+  transferred). The answer's `inventories` lists those that hold something: `[{name, key, items: [{name, type, stored, copy, transfer}]}]`.
+- **Give.** An input `{"type": "give", "item": "Carrot", "to": "Bob"}` (`name`/`id`: the giver, default the owner; `to`: the owner or an avatar of
+  `avatars`, by name or key, who must be online): the item goes to that avatar's inventory. It needs transfer permission; a copyable item stays with the
+  giver too (the receiver gets a copy in the same state), a no-copy item moves. The receiver's item has the next owner's permissions.
+- **`llGiveInventory` of an object to an avatar.** To the owner or an avatar of `avatars` the object item lands in that inventory, so a vendor can be
+  tested: the buyer touches, gets the item, and rezzes it with a `rez` input with the buyer's `id`. To another owner the item needs transfer permission
+  (otherwise `result: no_transfer` and nothing is given); a no-copy item leaves the giver (its scripts get `changed` with `CHANGED_INVENTORY`).
+  Other item types to an avatar are logged as given, as before.
+- **New owner.** An item that came to another owner gives its scripts `changed(CHANGED_OWNER)` after `on_rez` when the new owner rezzes it (the wiki:
+  "in the new object when it is first rezzed"); the object belongs to the avatar who rezzed it (`llGetOwner`, `owner` and `owner_name` in the answer's
+  `objects`).
+- **`llTransferOwnership(agent, flags, [])`.** Answers `TRANSFER_OK` (0), `TRANSFER_BAD_OPTS` (-1, a flag other than `TRANSFER_FLAG_TAKE` and
+  `TRANSFER_FLAG_COPY`), `TRANSFER_NO_TARGET` (-2, the agent is not the owner or an online avatar of `avatars`), `TRANSFER_THROTTLE` (-3, a transfer of
+  this object waits already: a sandbox choice), `TRANSFER_NO_PERMS` (-6, no-transfer, or no-copy with `TRANSFER_FLAG_COPY`) or
+  `TRANSFER_NO_ATTACHMENT` (-7). The change comes after the scripts of that moment have run: flags 0 change the owner in place and the scripts get
+  `changed(CHANGED_OWNER)`; `TRANSFER_FLAG_TAKE` puts the object into the new owner's inventory (the event comes when they rez it);
+  `TRANSFER_FLAG_COPY` puts a copy there and the object stays with its owner. An avatar with `"accepts_objects": false` refuses: nothing changes and
+  no `changed` event comes (the only sign Second Life gives a script). Log entries: `ownership` (`op` `transfer` with `result`, `copy` or `refused`) and
+  `owner_changed` (`object`, `key`, `owner`, `owner_name`, `how`: `transfer`, `transfer_take`).
+- **Expectations.** `owner` and `inventory` (pinglyscript test files and the `expect` option): [SCRIPT_CLI.md](SCRIPT_CLI.md), "Test files for `run`".
+- **Where the sandbox differs from Second Life:** the receiver never has to accept a give (only `accepts_objects` for `llTransferOwnership`); script
+  permissions granted by the old owner are kept after an owner change; no-transfer items inside a transferred object are not removed; group
+  ownership, deeding, selling (`llSetClickAction` buy) and "take copy" are not simulated; `llGiveInventoryList` and `llGiveAgentInventory` still only log;
+  linked objects are not copied. Every copy counts against the 64 objects and 128 scripts of the sandbox (a copy left in an inventory too).
 
 #### Several objects: giving, remote script load and inventory drop (Script Lab gap list)
 
