@@ -1,6 +1,6 @@
 Branch: claude/project-thread-tqaghu
-Status: active
-Pull request: pending
+Status: done
+Pull request: #744
 Files:
 - src/panelcontent.h
 - src/panelwindow.h
