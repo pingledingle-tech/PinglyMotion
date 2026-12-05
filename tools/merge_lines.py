@@ -54,7 +54,15 @@ def _same_rows(first, second):
 
 def merge_lines(base, ours, theirs):
     """Three-way merge of lists of lines. Returns the merged list, or None on a real conflict."""
-    events = [(c, 0) for c in _changes(base, ours)] + [(c, 1) for c in _changes(base, theirs)]
+    ours_changes = _changes(base, ours)
+    # a table row that both sides added word for word, even at different places, is kept once
+    ours_rows = {line for _s, _e, new in ours_changes for line in new if line.lstrip().startswith("|")}
+    theirs_changes = []
+    for start, end, new in _changes(base, theirs):
+        kept = tuple(line for line in new if line not in ours_rows)
+        if kept or end > start:
+            theirs_changes.append((start, end, kept))
+    events = [(c, 0) for c in ours_changes] + [(c, 1) for c in theirs_changes]
     # by position; at the same position a pure insertion comes before a replacement, ours before theirs
     events.sort(key=lambda e: (e[0][0], e[0][1] > e[0][0], e[1]))
     out = []

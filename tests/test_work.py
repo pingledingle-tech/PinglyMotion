@@ -318,6 +318,13 @@ class MergeLinesTests(unittest.TestCase):
         self.assertEqual(self.m.merge_lines(base, ours, theirs),
                          ["| h |\n", "| 1 | x | w | Done |\n", "| 2 | y | v | New |\n", "| a | b | c | d |\n"])
 
+    def test_same_row_added_at_different_places_kept_once(self):
+        base = ["| h |\n", "| a | b | c | d |\n", "| e | f | g | h |\n"]
+        row = "| 1 | x | w | Done |\n"
+        ours = ["| h |\n", row, "| a | b | c | d |\n", "| e | f | g | h |\n"]
+        theirs = ["| h |\n", "| a | b | c | d |\n", row, "| e | f | g | h |\n"]
+        self.assertEqual(self.m.merge_lines(base, ours, theirs), ours)
+
     def test_insertion_next_to_a_change_and_a_deletion(self):
         base = ["a\n", "b\n", "c\n"]
         self.assertEqual(self.m.merge_lines(base, ["a\n", "new\n", "b\n", "c\n"], ["a\n", "c\n"]),
