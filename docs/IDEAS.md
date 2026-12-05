@@ -6,7 +6,7 @@ The goal is to make Second Life animation approachable and free, including AO st
 
 ## Motion from ordinary video
 
-Explore free, open source tools that estimate motion from ordinary video, so someone could start a dance without a mocap suit. Adapting the motion to Bento, handling missing depth and cleaning up the result need investigation. Today the way is to record yourself with a free tool and import the BVH ([VIDEO_GUIDE.md](VIDEO_GUIDE.md)); the import window cleans up the result. A built-in video-to-motion is not built. **Status: partly done (import and clean-up work); built-in video-to-motion is parked** ([packages/PARKED.md](packages/PARKED.md)).
+Explore free, open source tools that estimate motion from ordinary video, so someone could start a dance without a mocap suit. Adapting the motion to Bento, handling missing depth and cleaning up the result need investigation. Today the way is to record yourself with a free tool and import the BVH ([VIDEO_GUIDE.md](VIDEO_GUIDE.md)); the import window cleans up the result. A built-in video-to-motion is not built. **Status: partly done (import and clean-up work); built-in video-to-motion is approved as [WP-31](packages/WP-31-video-to-animation.md) (Next)**.
 
 ## Mesh2Motion
 
