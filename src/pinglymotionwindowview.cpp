@@ -473,7 +473,8 @@ void PinglyMotionWindow::showLightDialog()
   // like every dialog (src/dialogfit.h): the content scrolls when the dialog is small, the
   // buttons stay in view, and it fits the screen at any text size (WP-29)
   QFormLayout* form=new QFormLayout;
-  DialogFit::contentLayout(dialog)->addLayout(form);
+  QVBoxLayout* content=DialogFit::contentLayout(dialog);
+  content->addLayout(form);
 
   auto makeSlider=[dialog](int value,const QString& low,const QString& high)
   {
@@ -503,7 +504,8 @@ void PinglyMotionWindow::showLightDialog()
   {
     QLabel* note=new QLabel(tr("The 3D view needs OpenGL 3.3, which this computer does not have."),dialog);
     note->setWordWrap(true);
-    form->addRow(note);
+    // under the form, not a row of it: a form row measured the wrapped text one line high (WP-29)
+    content->addWidget(note);
     for(QSlider* slider : {brightness.first,shine.first,warmth.first}) slider->setEnabled(false);
     shadowBox->setEnabled(false);
   }

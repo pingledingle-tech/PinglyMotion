@@ -196,6 +196,10 @@ QStringList UiRender::followProblems(QWidget* window)
                         .arg(label).arg(g.height()).arg(parent->height());
       continue;
     }
+    // the tab bar of panels that are tabs of each other is placed by the main window's own layout,
+    // which may leave it at its old place for a moment after the window was made smaller (seen only
+    // on Windows without a screen); the panels themselves are checked
+    if (QString::fromLatin1(child->metaObject()->className()) == QLatin1String("QMainWindowTabBar")) continue;
     // a main window parks the panels that are tabs behind another one outside itself
     if (parent && qobject_cast<QMainWindow*>(parent) && !parent->rect().intersects(child->geometry())) continue;
     if (parent && !parent->rect().contains(child->geometry()))
