@@ -369,6 +369,29 @@
             ]
         },
         {
+            "description": "Puts a ready-made face expression on the Bento face joints at a frame (default: current frame; frame 1 is protected) and makes a key for each joint of the parts it sets. The face has four parts that can be combined: mouth (smile, big_smile, frown, open_mouth, shout, pout, neutral_mouth), eyes, the lids (eyes_closed, half_closed, wide_eyes, squint, wink_left, wink_right, eyes_open), brows (brows_raised, angry_brows, sad_brows, neutral_brows) and look, where the eyes point (look_left, look_right, look_up, look_down, look_ahead; left and right are the figure's own); a mood sets mouth, eyes and brows at once (happy, sad, angry, surprised, neutral). expression is one word or a list with one word per part, for example [\"smile\", \"look_left\"]; each sets every joint of its parts (the ones it does not use back to 0) and leaves the other parts as they are. strength 0 to 100 (default 100) turns each joint that share of the way. reset: true puts the whole face back to neutral. The answer: frame, the joints' new angles (applied), and face: what each part shows now (expression and strength, or neutral, or own when it matches no expression). Each Bento head is weighted by its maker, so the same expression is stronger or weaker on each head; a blink is eyes_closed on one frame with eyes_open a few frames before and after.",
+            "name": "set_face",
+            "parameters": {
+                "expression": {
+                    "description": "One word or a list of words, one per part of the face: smile, big_smile, frown, open_mouth, shout, pout, neutral_mouth, eyes_closed, half_closed, wide_eyes, squint, wink_left, wink_right, eyes_open, brows_raised, angry_brows, sad_brows, neutral_brows, look_left, look_right, look_up, look_down, look_ahead, happy, sad, angry, surprised, neutral"
+                },
+                "frame": {
+                    "description": "Frame number, first frame is 1",
+                    "type": "integer"
+                },
+                "reset": {
+                    "description": "true: the whole face back to neutral",
+                    "type": "boolean"
+                },
+                "strength": {
+                    "description": "0 to 100, default 100",
+                    "type": "number"
+                }
+            },
+            "required": [
+            ]
+        },
+        {
             "description": "Describes a frame (default: current frame) in words instead of a picture: world positions of the head, hands, feet and hip (inches and metres, each foot's height above the floor); plain sentences for notable things (bent knees or elbows, a hand above the head or behind the body, feet flat or lifted, weight on one foot, a lean, the head turned or tipped); the classic joints that moved from frame 1, in everyday names, with \"more\" or \"less\"; left/right symmetry of the arms and legs; a one-line summary; and for each hand which way the palm faces (forward, back, in, out, up or down, in the character's own directions) and where each Bento fingertip (thumb, index, middle, ring, pinky) is, from the wrist (forward, up, out) and in the world (fingertips in the program's units only; a metre is 0.0254 of a unit). The sentences, changed joints and symmetry cover the classic joints only; the face, wings and tail are not covered.",
             "name": "describe_pose",
             "parameters": {
