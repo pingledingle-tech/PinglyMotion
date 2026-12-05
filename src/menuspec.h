@@ -57,6 +57,9 @@ namespace MenuSpec
   inline constexpr Item editKeepFeetStill = {"editKeepFeetStillAction", QT_TRANSLATE_NOOP("MenuSpec", "Keep the feet still"), "", ""};
   // WP-13: the pose the user made in Aurora's Poser comes back onto this frame (src/aurorapose.h);
   // greyed with openFirst, setKeyStopPlaying, setKeyLocked or the two Aurora reasons below
+  // WP-19: the active figure's hand held on a joint of the other figure (src/figureholddialog.h);
+  // Expert mode only, greyed with FigureHoldSpec::blocked() from the state of the window
+  inline constexpr Item editHoldHand = {"editHoldHandAction", QT_TRANSLATE_NOOP("MenuSpec", "Hold a hand on the other figure..."), "", ""};
   inline constexpr Item editPoseFromAurora = {"editPoseFromAuroraAction", QT_TRANSLATE_NOOP("MenuSpec", "Take the pose from Aurora"), "", ""};
   inline constexpr const char* auroraLinkOff = QT_TRANSLATE_NOOP("MenuSpec", "Turn on the live link to Aurora first.");
   inline constexpr const char* auroraNoPoseRead = QT_TRANSLATE_NOOP("MenuSpec", "This Aurora build cannot send poses back.");
@@ -109,7 +112,7 @@ namespace MenuSpec
 
   inline constexpr const Item* all[] = {
     &fileNew, &fileExport, &fileClose,
-    &editUndo, &editRedo, &editSetKey, &editPasteMirrored, &editKeepFeetStill, &editPoseFromAurora,
+    &editUndo, &editRedo, &editSetKey, &editPasteMirrored, &editKeepFeetStill, &editHoldHand, &editPoseFromAurora,
     &viewFront, &viewSide, &viewTop, &viewHome,
     &viewScriptLab, &viewLibrary, &viewHidePanels, &viewResetLayout, &viewNextArea,
     &viewLightTheme, &viewExpertMode, &viewTextSize, &viewTextSmaller, &viewTextReset, &viewSetup,

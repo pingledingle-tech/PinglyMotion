@@ -1527,6 +1527,209 @@ Red: a request with a wrong key was refused</source>
     </message>
 </context>
 <context>
+    <name>FigureHold</name>
+    <message>
+        <source>Only motion with a pose in every frame (BVH) can be held.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The other figure has no frames.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A figure&apos;s place in the scene is not a number.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The hold&apos;s blend must be between 0 and %1 frames.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The frames to hold are not part of the animation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The frame the hand is measured in is not part of the animation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The left arm (upper arm, forearm and hand) was not found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The right arm (upper arm, forearm and hand) was not found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The other figure has no joint called %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FigureHoldOpen</name>
+    <message>
+        <source>The scene needs two figures.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The animation is too short. It needs at least two frames.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The hand could not be held: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The hand is already there. Nothing changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>The hand holds on in %n frame(s), but %1 are out of reach: move the figures closer. Undo takes it back.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>The hand holds on in %n frame(s). Undo takes it back.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FigureHoldSpec</name>
+    <message>
+        <source>Add a second figure first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hold a hand on the other figure</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The active figure&apos;s hand follows a joint of the other figure. Only its arm moves.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hold on to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where the hand is now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The spot moves and turns with the joint.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All frames</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hold the hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right forearm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left forearm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right upper arm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left upper arm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right collar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left collar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Neck</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Head</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Belly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right thigh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left thigh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right knee</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left knee</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FigureSpec</name>
     <message>
         <source>Add a second figure...</source>
@@ -4663,6 +4866,10 @@ Pick the ones you want.</source>
         <source>This Aurora build cannot send poses back.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Hold a hand on the other figure...</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PMMesh</name>
@@ -5283,10 +5490,6 @@ Finds joints on all tabs. Press Enter to pick the first one.</source>
     </message>
     <message>
         <source>Select Animation File to Load</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Select Animation File to Add</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9109,6 +9312,54 @@ Mesh hands ignore it and follow the finger joints.</source>
     </message>
     <message>
         <source>The file cannot be opened: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The %1 clip has key frames, not a pose in every frame (BVH).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The %1 clip is not a valid animation: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The %1 clip has no valid frame time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The %1 clip holds a number that is not valid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The %1 clip is not on the Second Life skeleton (its first joint is not hip or mPelvis). Use import_motion first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose at least one body part to take from the top clip.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The soft seam must be from 0 to %1 frames.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The length must be from %1 to %2 seconds.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The base clip could not be set to 30 frames a second: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The top clip could not be set to 30 frames a second: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The soft seam of a repeating clip failed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The top clip has none of the joints of the chosen body parts, so nothing would change.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -109,6 +109,7 @@ SET (PINGLYMOTION_SHARED_SRC
               twobone.cpp
               figurehold.cpp
               figureholdopen.cpp
+              figureholddialog.cpp
               aurorapose.cpp
               motiondescribe.cpp
               motionscript.cpp
@@ -193,6 +194,7 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               pinglymotionwindowundo.cpp
               pinglymotionwindowlayer.cpp
               pinglymotionwindowfootlock.cpp
+              pinglymotionwindowhold.cpp
               pinglymotionwindowaurora.cpp
               scriptlabcontroller.cpp
               scriptlabcontrollerview.cpp
