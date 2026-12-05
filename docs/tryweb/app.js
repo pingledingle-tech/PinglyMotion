@@ -122,7 +122,15 @@
       qt: {
         entryFunction: entry,
         containerElements: [screen],
-        onLoaded: function () { loading.hidden = true; failed.hidden = true; },
+        onLoaded: function () {
+          loading.hidden = true; failed.hidden = true;
+          // keys go to the program at once (Esc closes its first dialog), as on Qt's own page
+          setTimeout(function () {
+            var target = screen.querySelector('input, textarea, [contenteditable="true"], [tabindex]:not([tabindex="-1"])');
+            if (!target) { screen.tabIndex = -1; target = screen; }
+            target.focus({ preventScroll: true });
+          }, 0);
+        },
         onExit: function (data) { fail('the program ended' + (data && data.text ? ': ' + data.text : '')); }
       }
     }).catch(function (e) { fail(e && e.message ? e.message : String(e)); });

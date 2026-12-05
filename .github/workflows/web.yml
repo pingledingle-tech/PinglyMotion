@@ -165,7 +165,7 @@ jobs:
       - name: Screenshots as text (for sessions that cannot download artifacts)
         if: always()
         run: |
-          for f in web-smoke/*-small.jpg web-files/*-small.jpg web-tryweb/*-small.jpg web-trial3d/*-small.jpg; do
+          for f in web-smoke/*-small.jpg web-files/*-small.jpg web-tryweb/*-small.jpg web-tryweb-files/*-small.jpg web-trial3d/*-small.jpg; do
             [ -f "$f" ] || continue
             echo "BEGIN $f"; base64 -w0 "$f"; echo; echo "END $f"
           done
