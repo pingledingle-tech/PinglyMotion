@@ -11,9 +11,19 @@
  * Aurora (src/aurorajoints.h), so the animation playing there moves them. The
  * choice lasts until PinglyMotion closes and is not saved in the file.
  *
+ * Body shape (WP-26): View > Body > Take the body shape from Aurora asks Aurora
+ * (our own fork, "shape-read") for the shape of the user's own avatar; Open a
+ * shape file... reads the same text from a file a viewer saved with Appearance
+ * to XML. The figure gets that shape's bone lengths and sizes (src/bodyshape.h)
+ * until Default body shape or the end of the program; the animation does not
+ * change.
+ *
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QStatusBar>
 
 #include <algorithm>
@@ -23,6 +33,9 @@
 #include "auroralink.h"
 #include "aurorajoints.h"
 #include "aurorapose.h"
+#include "avatarprofile.h"
+#include "bodyshape.h"
+#include "dialogguard.h"
 #include "jointlist.h"
 #include "pinglymotionwindow.h"
 #include "scene.h"
@@ -30,6 +43,9 @@
 #include "timeline.h"
 #include "ui_pinglymotionwindow.h"
 #include "undohistory.h"
+#include "startfolder.h"
+#include "usersettings.h"
+#include "viewmenuspec.h"
 
 void PinglyMotionWindow::poseFromAuroraFromMenu()
 {
@@ -124,4 +140,116 @@ void PinglyMotionWindow::auroraAllJoints()
   refreshAuroraJoints();
   fillJointTable();
   statusBar()->showMessage(SelectedJointSpec::tr2(SelectedJointSpec::auroraAllDone),5000);
+}
+
+// ---- WP-26: the body shape of your own avatar on the figure ----
+
+namespace
+{
+  // the view takes the joints by Second Life name
+  QHash<QString,AvatarSkin::ShapeJoint> skinJoints(const BodyShape::Shape& shape)
+  {
+    QHash<QString,AvatarSkin::ShapeJoint> joints;
+    for(auto it=shape.joints.constBegin(); it!=shape.joints.constEnd(); ++it)
+      joints.insert(it.key(),AvatarSkin::ShapeJoint{it.value().scale,it.value().shift});
+    return joints;
+  }
+}
+
+void PinglyMotionWindow::updateBodyShapeActions()
+{
+  auto set=[](QAction* action,const QString& reason,const char* tip)
+  {
+    if(!action) return;
+    action->setEnabled(reason.isEmpty());
+    const QString text=reason.isEmpty() ? ViewMenuSpec::tr(tip) : reason;
+    action->setToolTip(text);
+    action->setStatusTip(text);
+  };
+  const bool connected=m_auroraLink && m_auroraLink->connected();
+  set(m_bodyShapeFromAuroraAction,
+      MenuSpec::bodyShapeFromAuroraBlocked(connected,connected && m_auroraLink->canReadShape()),
+      MenuSpec::bodyShapeFromAuroraTip);
+  set(m_bodyShapeFileAction,QString(),MenuSpec::bodyShapeFileTip);
+  set(m_bodyShapeDefaultAction,
+      ui->animationView->hasBodyShape() ? QString() : ViewMenuSpec::tr(MenuSpec::bodyShapeIsDefault),
+      MenuSpec::bodyShapeDefaultTip);
+}
+
+void PinglyMotionWindow::bodyShapeFromAuroraFromMenu()
+{
+  updateBodyShapeActions();
+  if(!m_bodyShapeFromAuroraAction || !m_bodyShapeFromAuroraAction->isEnabled() || !m_auroraLink) return;
+  m_auroraLink->requestShape();
+  statusBar()->showMessage(ViewMenuSpec::tr(MenuSpec::bodyShapeAsking),5000);
+}
+
+void PinglyMotionWindow::bodyShapeFromAuroraReceived(const QByteArray& xml,int leftOut)
+{
+  BodyShape::Shape shape;
+  const QString error=BodyShape::read(xml,BodyShape::Source::Aurora,QString(),shape);
+  if(!error.isEmpty())
+  {
+    statusBar()->showMessage(tr("Aurora link: %1").arg(error),10000);
+    return;
+  }
+  shape.leftOut=leftOut;
+  if(shape.isEmpty()) ui->animationView->clearBodyShape();
+  else ui->animationView->setBodyShape(skinJoints(shape));
+  updateBodyShapeActions();
+  statusBar()->showMessage(BodyShape::message(shape),10000);
+}
+
+void PinglyMotionWindow::bodyShapeFileFromMenu()
+{
+  const QString title=ViewMenuSpec::tr(MenuSpec::bodyShapeFileTitle);
+  const QString filter=ViewMenuSpec::tr(MenuSpec::bodyShapeFileFilter);
+#ifdef Q_OS_WASM
+  // web build: the browser's file picker (src/webfiles.h)
+  pickWebFile(title,filter,[this](const QString& path){ openBodyShapeFile(path); });
+  return;
+#endif
+  QString file;
+  {
+    const DialogGuard open;
+    file=QFileDialog::getOpenFileName(this,title,StartFolder::forDialogs(UserSettings::lastPath()),filter);
+  }
+  if(file.isEmpty()) return;
+  UserSettings::setLastPath(QFileInfo(file).path());
+  openBodyShapeFile(file);
+}
+
+// reads the picked file (on the desktop a file of the user, in the web build an upload)
+void PinglyMotionWindow::openBodyShapeFile(const QString& path)
+{
+  QFile input(path);
+  if(!input.open(QIODevice::ReadOnly))
+  {
+    statusBar()->showMessage(tr("This file could not be opened: %1").arg(input.errorString()),10000);
+    return;
+  }
+  if(input.size()>AvatarProfile::MAX_SHAPE_BYTES)
+  {
+    statusBar()->showMessage(tr("%1: the file is too big to be a shape XML.").arg(QFileInfo(path).fileName()),10000);
+    return;
+  }
+  BodyShape::Shape shape;
+  const QString error=BodyShape::read(input.read(AvatarProfile::MAX_SHAPE_BYTES+1),BodyShape::Source::File,path,shape);
+  if(!error.isEmpty())
+  {
+    statusBar()->showMessage(error,10000);
+    return;
+  }
+  if(shape.isEmpty()) ui->animationView->clearBodyShape();
+  else ui->animationView->setBodyShape(skinJoints(shape));
+  updateBodyShapeActions();
+  statusBar()->showMessage(BodyShape::message(shape),10000);
+}
+
+void PinglyMotionWindow::bodyShapeDefaultFromMenu()
+{
+  if(!ui->animationView->hasBodyShape()) { updateBodyShapeActions(); return; }
+  ui->animationView->clearBodyShape();
+  updateBodyShapeActions();
+  statusBar()->showMessage(ViewMenuSpec::tr(MenuSpec::bodyShapeDefaultDone),5000);
 }
