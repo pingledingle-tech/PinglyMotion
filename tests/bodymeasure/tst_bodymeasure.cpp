@@ -22,6 +22,7 @@
 #include "animation.h"
 #include "avatarprofile.h"
 #include "bodymeasure.h"
+#include "bodyshape.h"
 #include "bvh.h"
 #include "bvhnode.h"
 #include "controlapi.h"
@@ -51,6 +52,9 @@ namespace
       void setCamera(float, float, float) override {}
       void resetCamera() override {}
       QVector3D camera() override { return QVector3D(); }
+      // WP-26 part 2: the body shape the window shows
+      std::shared_ptr<const AvatarProfile::Profile> bodyShapeProfile() override { return windowShape; }
+      std::shared_ptr<const AvatarProfile::Profile> windowShape;
       QString name;
     private:
       Animation* m_animation;
@@ -83,6 +87,7 @@ class BodyMeasureTest : public QObject
     void shapeXmlIsRead();
     void badShapeFilesAreRefused();
     void avatarProfileCommand();
+    void windowShapeIsMeasuredWhenNoneIsLoaded();
 
     void standingStraightIsClear();
     void kneesPushedTogetherGoThrough();
@@ -280,6 +285,59 @@ void BodyMeasureTest::avatarProfileCommand()
 
   answer = run(R"({"command":"avatar_profile","reset":true})");
   QCOMPARE(answer["from_shape"].toBool(), false);
+}
+
+// WP-26 part 2: the body shape the window shows (View > Body) is measured when avatar_profile
+// has loaded none; a shape loaded with avatar_profile still wins, and reset goes back to the window's
+void BodyMeasureTest::windowShapeIsMeasuredWhenNoneIsLoaded()
+{
+  QCOMPARE(run(R"({"command":"avatar_profile"})")["body_from"].toString(), QStringLiteral("default"));
+  QCOMPARE(run(R"({"command":"measure_clearance"})")["body_from"].toString(), QStringLiteral("default"));
+  const double defaultHeight = run(R"({"command":"avatar_profile"})")["sizes"].toObject()["height_cm"].toDouble();
+
+  // the window takes a shape (a synthetic one with longer legs; nothing from a real avatar)
+  BodyShape::Shape shape;
+  QVERIFY(BodyShape::read(readShape("synthetic_stand.xml"), BodyShape::Source::Aurora, QString(), shape).isEmpty());
+  m_host->windowShape = shape.profile;
+  QJsonObject answer = run(R"({"command":"avatar_profile"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["body_from"].toString(), QStringLiteral("window"));
+  QCOMPARE(answer["from_shape"].toBool(), true);
+  QVERIFY2(answer["source"].toString().contains("your avatar in Aurora (View > Body)"), qPrintable(answer["source"].toString()));
+  QCOMPARE(answer["yellow_limit"].toBool(), true);
+  QVERIFY(std::fabs(answer["sizes"].toObject()["height_cm"].toDouble() - shape.heightCm) < 0.01);
+  QVERIFY(std::fabs(answer["sizes"].toObject()["height_cm"].toDouble() - defaultHeight) > 0.5);
+
+  // every measuring command measures that body and says so
+  answer = run(R"({"command":"measure_clearance"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["body_from"].toString(), QStringLiteral("window"));
+  QCOMPARE(answer["yellow_limit"].toBool(), true);
+  answer = run(R"({"command":"check_balance"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["body_from"].toString(), QStringLiteral("window"));
+  answer = run(R"({"command":"suggest_hover","type":"stand"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["body_from"].toString(), QStringLiteral("window"));
+  QCOMPARE(answer["rows"].toArray()[0].toObject()["basis"].toString().isEmpty(), false);
+  answer = run(R"({"command":"suggest_hover","stand_shape":"synthetic_stand.xml","shapes":["synthetic_lay.xml"],"type":"lie"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["body_from"].toString(), QStringLiteral("shapes"));
+
+  // a shape loaded with the command wins over the window's
+  answer = run(R"({"command":"avatar_profile","shape":"synthetic_kne.xml"})");
+  QCOMPARE(answer["body_from"].toString(), QStringLiteral("avatar_profile"));
+  QVERIFY(answer["source"].toString().contains("synthetic_kne.xml"));
+  QCOMPARE(run(R"({"command":"check_balance"})")["body_from"].toString(), QStringLiteral("avatar_profile"));
+  // reset goes back to the window's shape, not to the default
+  answer = run(R"({"command":"avatar_profile","reset":true})");
+  QCOMPARE(answer["body_from"].toString(), QStringLiteral("window"));
+  QVERIFY(answer["source"].toString().contains("View > Body"));
+
+  // the window goes back to the default shape
+  m_host->windowShape.reset();
+  QCOMPARE(run(R"({"command":"measure_clearance"})")["body_from"].toString(), QStringLiteral("default"));
+  QCOMPARE(run(R"({"command":"avatar_profile"})")["from_shape"].toBool(), false);
 }
 
 // ------------------------------------------------------------ B2: clearance

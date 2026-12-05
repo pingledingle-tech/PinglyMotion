@@ -833,7 +833,7 @@ Aurora er en Second Life-viser. PinglyMotion kan vise posituren din på din egen
 
 **Én arm mens resten spiller.** Spill en dans eller en AO-positur på avataren din i Aurora. Velg et ledd i PinglyMotion. Nederst i panelet Selected joint, under **On your avatar in Aurora**, slår du av **Show this joint in Aurora**. Da beveger animasjonen i Aurora det leddet. **Only this limb** beholder bare det valgte leddet og leddene under det. **All joints in Aurora** sender alle leddene igjen.
 
-**Din egen kroppsform.** Velg **View > Body > Take the body shape from Aurora**. Figuren får høyden og lengdene på armer og bein fra avataren din. Uten Aurora-forken lagrer du formen din i en viewer med **Develop > Avatar > Character Tests > Appearance to XML**, og velger så **View > Body > Open a shape file...**. Bare det du ser endres, ikke animasjonen.
+**Din egen kroppsform.** Velg **View > Body > Take the body shape from Aurora**. Figuren får høyden og lengdene på armer og bein fra avataren din. Uten Aurora-forken lagrer du formen din i en viewer med **Develop > Avatar > Character Tests > Appearance to XML**, og velger så **View > Body > Open a shape file...**. Bare det du ser endres, ikke animasjonen. Formen kommer tilbake neste gang du starter, og KI-assistentens kroppsmåling bruker den også (**Default body shape** stopper begge).
 
 Koblingen er av ved hver oppstart.
 

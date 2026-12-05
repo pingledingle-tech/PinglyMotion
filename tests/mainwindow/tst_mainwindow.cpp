@@ -36,6 +36,7 @@
 #include <memory>
 
 #include "animationview.h"
+#include "bodyshape.h"
 #include "camera.h"
 #include "selectedjointpanel.h"
 #include "constants.h"
@@ -99,6 +100,8 @@ void TestMainWindow::initTestCase()
   // the example the tests open and save, in a work folder of the test's own
   QVERIFY(QFile::copy(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/examples/jump.dingle"), m_work.filePath("jump.dingle")));
   UserSettings::readSettings();
+  // WP-26 part 2: no body shape kept from an earlier run
+  BodyShape::forget();
 }
 
 void TestMainWindow::init()
@@ -356,6 +359,27 @@ void TestMainWindow::bodyShapeFromAFile()
            qPrintable(m_window->statusBar()->currentMessage()));
   QVERIFY(standard->isEnabled());
   QCOMPARE(standard->toolTip(), QStringLiteral("The figure gets the default Second Life body shape again."));
+  // WP-26 part 2: the measuring commands measure that body, and it is kept for the next start
+  QJsonObject answer = run(QJsonObject{{"command", "avatar_profile"}});
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["body_from"].toString(), QStringLiteral("window"));
+  QCOMPARE(answer["source"].toString(), QStringLiteral("shape XML: synthetic_stand.xml (View > Body)"));
+  QCOMPARE(run(QJsonObject{{"command", "measure_clearance"}})["body_from"].toString(), QStringLiteral("window"));
+  QVERIFY(QFile::exists(BodyShape::rememberedPath()));
+  // a new start: the kept shape comes back on the figure and in the measuring
+  m_window.reset();
+  m_window = std::make_unique<PinglyMotionWindow>();
+  m_window->resize(1280, 900);
+  QVERIFY(view());
+  QVERIFY(view()->hasBodyShape());
+  QCOMPARE(run(QJsonObject{{"command", "avatar_profile"}})["body_from"].toString(), QStringLiteral("window"));
+  m_window->restoreBodyShape();
+  QVERIFY2(m_window->statusBar()->currentMessage().startsWith(QStringLiteral("The figure has the body shape from synthetic_stand.xml from last time: ")),
+           qPrintable(m_window->statusBar()->currentMessage()));
+  standard = m_window->findChild<QAction*>(QStringLiteral("viewBodyShapeDefaultAction"));
+  QVERIFY(standard);
+  emit m_window->findChild<QMenu*>(QStringLiteral("viewBodyMenu"))->aboutToShow();
+  QVERIFY(standard->isEnabled());
 
   // a file that is not a shape changes nothing and says why
   m_window->openBodyShapeFile(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/tests/data/shapes/make_shapes.py"));
@@ -366,6 +390,9 @@ void TestMainWindow::bodyShapeFromAFile()
   QVERIFY(!view()->hasBodyShape());
   QCOMPARE(m_window->statusBar()->currentMessage(), QStringLiteral("The figure has the default body shape again."));
   QVERIFY(!standard->isEnabled());
+  // the measuring is back on the default shape, and nothing is kept for the next start
+  QCOMPARE(run(QJsonObject{{"command", "avatar_profile"}})["body_from"].toString(), QStringLiteral("default"));
+  QVERIFY(!QFile::exists(BodyShape::rememberedPath()));
   // the animation itself never changed
   QVERIFY(!m_window->windowTitle().startsWith(QLatin1Char('*')));
 }
