@@ -1,6 +1,6 @@
 Branch: claude/project-thread-i8tq6e
-Status: active
-Pull request: pending
+Status: done
+Pull request: #773
 Files:
 - fuzz/**
 - .github/workflows/fuzz.yml
