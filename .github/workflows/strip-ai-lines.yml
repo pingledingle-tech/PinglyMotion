@@ -12,11 +12,20 @@ name: Strip AI lines
 # read from the event file and the API, never passed through the command line
 # or env, and never written to the log.
 #
+# pull_request, not pull_request_target: GitHub blocks pull_request_target in
+# public repositories since 2 Dec 2026 (changelog "pull_request_target blocked
+# by default December 2"), and every such run ended as "startup_failure"
+# without a log, so pull request texts stayed uncleaned from 3 Dec. With
+# pull_request a branch of this repository gets the write token asked for
+# below; a fork gets a read-only token, so its runs are skipped (the job "if").
+# A pull request with a merge conflict starts no pull_request run (GitHub
+# rule): the hourly sweep cleans its text instead.
+#
 # No loop: a save with this workflow's own token never starts a workflow (GitHub
 # rule), the text is only saved when it changed, and an edit by
 # github-actions[bot] is skipped.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened]
   issues:
     types: [opened, edited]
@@ -26,13 +35,20 @@ on:
     types: [submitted, edited]
   pull_request_review_comment:
     types: [created, edited]
-  # clean every open pull request with its comments and reviews
+  # every open pull request with its comments and reviews, once an hour
+  schedule:
+    - cron: '23 * * * *'
+  # the same by hand; with numbers (e.g. 707-767) those pull requests, also closed ones
   workflow_dispatch:
     inputs:
       dry_run:
         description: Only print what would change
         type: boolean
         default: true
+      numbers:
+        description: Pull request numbers, e.g. 707-767,770 (empty means every open one)
+        type: string
+        default: ''
 
 permissions: {}
 
@@ -43,7 +59,11 @@ concurrency:
 
 jobs:
   strip:
-    if: github.actor != 'github-actions[bot]'
+    # not our own edits; not pull requests from forks (read-only token there)
+    if: >-
+      github.actor != 'github-actions[bot]' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -66,11 +86,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          NUMBERS: ${{ github.event_name == 'workflow_dispatch' && inputs.numbers || '' }}
         run: |
           args=()
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            python3 tools/strip_ai_lines.py "${args[@]}" --sweep
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            if [ -n "$NUMBERS" ]; then
+              python3 tools/strip_ai_lines.py "${args[@]}" --sweep --numbers "$NUMBERS"
+            else
+              python3 tools/strip_ai_lines.py "${args[@]}" --sweep
+            fi
           else
             python3 tools/strip_ai_lines.py "${args[@]}" --event "$GITHUB_EVENT_NAME" "$GITHUB_EVENT_PATH"
           fi

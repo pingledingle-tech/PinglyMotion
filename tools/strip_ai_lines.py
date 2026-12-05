@@ -32,8 +32,10 @@ Modes:
       used by .github/workflows/strip-ai-lines.yml: reads the event file and,
       when the text holds such lines, fetches the current text from the
       GitHub API, cleans it and saves it (needs GH_TOKEN, GITHUB_REPOSITORY)
-  python3 tools/strip_ai_lines.py --sweep
-      the same for every open pull request and its comments and reviews
+  python3 tools/strip_ai_lines.py --sweep [--numbers 707-767,770]
+      the same for every open pull request and its comments and reviews; with
+      --numbers for the pull requests with those numbers instead, open or
+      closed (numbers that are issues are skipped)
   python3 tools/strip_ai_lines.py --check-commits BASE HEAD
       fails when a commit message in BASE..HEAD holds such a line (used by
       the Privacy check: a squash merge would copy it into main)
@@ -239,11 +241,37 @@ def run_event(name, path, dry_run):
     return 0
 
 
-def run_sweep(dry_run):
+def parse_numbers(spec):
+    """'707-709,712' -> [707, 708, 709, 712]; at most 500 numbers per run"""
+    numbers = []
+    for part in spec.replace(" ", "").split(","):
+        if not part:
+            continue
+        low, _, high = part.partition("-")
+        low, high = int(low), int(high or low)
+        if low < 1 or high < low:
+            raise ValueError(f"not a number range: {part}")
+        numbers.extend(range(low, high + 1))
+    if not numbers or len(numbers) > 500:
+        raise ValueError("give 1 to 500 pull request numbers")
+    return sorted(set(numbers))
+
+
+def _pulls_by_number(r, numbers):
+    for n in numbers:
+        try:
+            yield _request("GET", f"{r}/pulls/{n}")
+        except urllib.error.HTTPError as error:
+            if error.code != 404:  # 404: the number is an issue, not a pull request
+                raise
+
+
+def run_sweep(dry_run, numbers=None):
     repo = os.environ["GITHUB_REPOSITORY"]
     r = f"/repos/{repo}"
     changed = 0
-    for pr in _pages(f"{r}/pulls?state=open"):
+    pulls = _pulls_by_number(r, numbers) if numbers else _pages(f"{r}/pulls?state=open")
+    for pr in pulls:
         n = pr["number"]
         found = []
         if needs_strip(pr.get("body")):
@@ -296,6 +324,8 @@ def main(argv):
         return run_event(args[1], args[2], dry_run)
     if args == ["--sweep"]:
         return run_sweep(dry_run)
+    if len(args) == 3 and args[:2] == ["--sweep", "--numbers"]:
+        return run_sweep(dry_run, parse_numbers(args[2]))
     if len(args) == 3 and args[0] == "--check-commits":
         return check_commits(args[1], args[2])
     print(__doc__)
