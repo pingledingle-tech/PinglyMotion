@@ -1,5 +1,5 @@
 Branch: claude/project-thread-nvazrg
-Status: active
+Status: done
 Pull request: #761
 Files:
 - docs/research/VIDEO_TO_MOTION.md
