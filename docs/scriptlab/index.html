@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<title>PinglyMotion — Script Lab in the browser</title>
+<!-- Only our own files run here, and the page can talk to no one but this site and Anthropic's API (AI help with
+     the visitor's own key, WP-22). The hash is the small theme script below; tests/test_scriptlab_aihelp.py checks it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RYcmd151Hz/gTBDVWiFZMN+WtjjPOMHLUGF2n+33rQU=' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.anthropic.com; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Write or paste a Second Life LSL script, check it and run it in a simulated sandbox, all in your own browser.">
+<title>PinglyMotion — Script Lab in the browser</title>
 <script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}})();</script>
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="scriptlab.css">
@@ -29,7 +32,7 @@
 <main id="lab">
 <header class="lab-head">
   <h1>Script Lab</h1>
-  <p>Write or paste an LSL script, check it and run it. Everything happens in this browser: your script is not sent anywhere and is saved only here, on this device.</p>
+  <p>Write or paste an LSL script, check it and run it. Everything happens in this browser: your script is not sent anywhere and is saved only here, on this device. Only if you use <a href="#ai-h">AI help</a> with your own key and agree, the script goes to Anthropic, the AI company behind Claude.</p>
   <p class="lab-sim" id="sim-note"><strong>Simulation:</strong> a sandbox with a simulated clock, not Second Life. Test the final script in Second Life too.</p>
 </header>
 
@@ -79,6 +82,74 @@
   <p class="note" id="log-info">Press Run to see what the script does, line by line.</p>
   <dl class="lab-balances" id="balances" hidden></dl>
   <pre class="lab-log" id="log" tabindex="0" aria-labelledby="log-h" hidden></pre>
+</section>
+
+<section class="lab-out lab-ai" aria-labelledby="ai-h">
+  <details id="ai-box">
+    <summary><h2 id="ai-h">AI help (optional)</h2></summary>
+    <p>An AI can explain an error, fix the script, explain what it does or write a new script from your words. Script Lab checks every script the AI writes before you can use it, and sends the AI its own errors to fix (at most three tries). An AI can still be wrong: <strong>test the script in Second Life too.</strong></p>
+
+    <div class="lab-ai-row">
+      <label class="lab-field">What should the AI do?
+        <select id="ai-task">
+          <option value="explain">Explain the errors</option>
+          <option value="fix">Fix the script</option>
+          <option value="describe">Explain what the script does</option>
+          <option value="write">Write a script from my description</option>
+        </select>
+      </label>
+      <label class="lab-field lab-ai-wish" id="ai-wish-label" hidden>Describe the script
+        <textarea id="ai-wish" rows="2" maxlength="2000" placeholder="A door that opens when touched and closes after 5 seconds"></textarea>
+      </label>
+    </div>
+
+    <div class="lab-ai-ways">
+      <section class="lab-ai-way" aria-labelledby="ai-copy-h">
+        <h3 id="ai-copy-h">With your own AI chat</h3>
+        <p class="note">Copies a ready question (the task, your script and Script Lab's findings). Paste it into the AI chat you already use, then paste its answer below. This page sends nothing.</p>
+        <button type="button" class="lab-btn" id="ai-copy">Copy question for your AI</button>
+        <label class="lab-field lab-ai-paste">The AI's answer
+          <textarea id="ai-paste" rows="4" spellcheck="false" placeholder="Paste the whole answer here"></textarea>
+        </label>
+        <button type="button" class="lab-btn" id="ai-paste-check">Check the pasted answer</button>
+      </section>
+
+      <section class="lab-ai-way" aria-labelledby="ai-key-h">
+        <h3 id="ai-key-h">With your own Anthropic key</h3>
+        <p class="note" id="ai-privacy"><strong>What is sent where:</strong> when you press Ask, your script, its name, Script Lab's findings and your description go from this browser straight to Anthropic (api.anthropic.com), the company behind Claude, with your own API key. They do not go through PinglyMotion: we have no server and never see your script or your key. Anthropic's own terms and privacy policy apply, and you pay Anthropic for what you use. Do not send a script with passwords or other secrets in it.</p>
+        <label class="lab-check"><input type="checkbox" id="ai-consent"> I agree that my script is sent to Anthropic as described above.</label>
+        <label class="lab-field">Your Anthropic API key
+          <input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-describedby="ai-key-note">
+        </label>
+        <p class="note" id="ai-key-note">The key is kept only in this tab and is gone when you close it, unless you tick "Remember". Tip: make a key just for this page, with a low spending limit, in your Anthropic account.</p>
+        <label class="lab-check"><input type="checkbox" id="ai-remember"> Remember the key on this device</label>
+        <div class="lab-ai-row">
+          <label class="lab-field">Model
+            <select id="ai-model">
+              <option value="claude-opus-5-5">Claude Opus 5.5 (best)</option>
+              <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (cheaper)</option>
+              <option value="claude-haiku-5-5">Claude Haiku 5.5 (cheapest)</option>
+            </select>
+          </label>
+          <button type="button" class="btn" id="ai-ask" disabled>Ask</button>
+          <button type="button" class="lab-btn" id="ai-stop" hidden>Stop</button>
+          <button type="button" class="lab-btn" id="ai-forget">Forget the key</button>
+        </div>
+      </section>
+    </div>
+
+    <p class="lab-status" id="ai-status" role="status" aria-live="polite"></p>
+    <div class="lab-ai-answer" id="ai-answer" hidden>
+      <h3>The AI's answer</h3>
+      <p class="lab-ai-label" id="ai-label">Made by an AI. Checked in Script Lab, a simulation: test it in Second Life too.</p>
+      <pre class="lab-ai-text" id="ai-text" tabindex="0"></pre>
+      <div class="lab-ai-result" id="ai-result" hidden>
+        <p id="ai-result-line"></p>
+        <ol class="lab-findings" id="ai-findings"></ol>
+        <button type="button" class="btn" id="ai-use">Use this script</button>
+      </div>
+    </div>
+  </details>
 </section>
 
 <p class="note lab-foot">Script Lab is the same code as PinglyMotion's Script Lab and the <a href="../pinglyscript.html">Pingly LSL/RLV Script Checker</a>. Editor: <a href="https://codemirror.net/">CodeMirror</a> (MIT licence).</p>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-RYcmd151Hz/gTBDVWiFZMN+WtjjPOMHLUGF2n+33rQU='; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PinglyMotion — Share an animation as a link</title>
+<meta name="description" content="Watch an animation someone shared as a link, or turn your own .dingle or .bvh animation into a link. The animation stays inside the link; nothing is uploaded.">
+<script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="sharelink/share.css">
+</head>
+<body>
+<a class="skip" href="#share">Skip to content</a>
+
+<div class="wrap">
+<div class="top">
+  <nav class="site" aria-label="Site"><ul><li><a href="index.html">Home</a></li><li><a href="download.html">Download</a></li><li><a href="manual.html">Manual</a></li></ul></nav>
+  <div class="themes" role="group" aria-labelledby="theme-label">
+    <span class="themes-label" id="theme-label">Theme</span>
+    <ul>
+      <li><button type="button" data-theme-choice="light" aria-pressed="false">Light</button></li>
+      <li><button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button></li>
+    </ul>
+  </div>
+</div>
+
+<main id="share" class="share" data-state="empty">
+<h1>Share an animation as a link</h1>
+<p>Show a draft to a friend without sending files: the animation is packed into the link itself. Whoever opens the link sees it play here, in the browser.</p>
+
+<noscript><p class="share-message error">This page needs JavaScript to play or make a link. Without it you can still send the animation file itself.</p></noscript>
+
+<p class="share-message" id="message" role="alert" hidden></p>
+
+<section class="share-viewer" id="viewer" aria-labelledby="viewer-h" hidden>
+  <h2 id="viewer-h">The shared animation</h2>
+  <canvas class="share-canvas" id="figure" role="img" aria-label="A stick figure playing the shared animation. Drag sideways or use the Turn buttons to look from another side."></canvas>
+  <div class="share-bar" role="group" aria-label="Playback">
+    <button type="button" class="share-btn" id="play">Play</button>
+    <label class="share-time">Time
+      <input type="range" id="time" min="0" max="0" step="1" value="0">
+    </label>
+    <output id="time-label" for="time"></output>
+    <button type="button" class="share-btn" id="turn-left">Turn left</button>
+    <button type="button" class="share-btn" id="turn-right">Turn right</button>
+    <button type="button" class="share-btn" id="download">Download</button>
+  </div>
+  <p class="note" id="info"></p>
+  <p class="note">A simple stick figure. PinglyMotion shows the real Second Life body: download the file and open it there.</p>
+</section>
+
+<section class="share-make" id="make" aria-labelledby="make-h">
+  <h2 id="make-h">Make a link</h2>
+  <p>Save your animation in PinglyMotion (a .dingle file is the shortest link), or choose a .bvh file.</p>
+  <label class="share-file">Animation file
+    <input type="file" id="file" accept=".dingle,.bvh">
+  </label>
+  <p class="share-message error" id="make-message" role="alert" hidden></p>
+  <div id="link-out" hidden>
+    <label class="share-link">Your link
+      <textarea id="link" rows="3" readonly spellcheck="false"></textarea>
+    </label>
+    <div class="share-bar">
+      <button type="button" class="share-btn" id="copy">Copy link</button>
+      <a class="share-btn" id="open-link" href="#">Open the link</a>
+      <span class="note" id="copy-note" role="status"></span>
+    </div>
+    <p class="note" id="link-length"></p>
+    <p class="share-message warn" id="link-warn" hidden></p>
+  </div>
+</section>
+
+<section class="share-privacy" aria-labelledby="privacy-h">
+  <h2 id="privacy-h">What is sent where</h2>
+  <ul>
+    <li>The animation is inside the link, after the # sign. Browsers never send that part of a link to a website, so the animation is not uploaded to us and not stored by us.</li>
+    <li>Making a link happens in your browser: the file you choose does not leave your computer.</li>
+    <li>Anyone who has the link can see the animation. Share it only with people you want to see it.</li>
+    <li>Only the motion goes into the link: not the file name, not props, not the camera. The numbers are rounded a little (to 0.01 for .bvh, 0.001 for .dingle), too little to see.</li>
+    <li>This page is hosted on GitHub Pages, like the rest of this website. GitHub sees that the page was opened, as it does for every page here; it does not see the animation. See <a href="privacy.html">Privacy</a>.</li>
+  </ul>
+</section>
+
+<p class="note">PinglyMotion is free software. It started as QAvimator, by Zi Ree and the QAvimator team. <a href="https://github.com/pingledingle-tech/PinglyMotion">Source code</a>.</p>
+</main>
+</div>
+
+<script src="site.js"></script>
+<script type="module" src="sharelink/share.js"></script>
+</body>
+</html>

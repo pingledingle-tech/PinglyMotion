@@ -3026,14 +3026,6 @@ Pick the ones you want.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The script language. Lua is a trial: no checks or suggestions yet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Lua is a trial. No Lua suggestions or checks yet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>the file could not be written</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3090,6 +3082,18 @@ Pick the ones you want.</source>
     </message>
     <message>
         <source>The SLua text is only shown. Your script is not changed, and nothing is run. It is not tested in Second Life.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The script language. Lua is a trial. Save SLua as .luau or .slua to check and run it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lua is a trial. This file is checked and run as SLua when you save it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lua is a trial. Only .luau and .slua files are checked and run as SLua. This file stays LSL.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11423,10 +11427,6 @@ Error: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Lua is not checked or run yet. Scripts stay LSL.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Connections</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11436,6 +11436,10 @@ Error: %2</source>
     </message>
     <message>
         <source>Live link to Aurora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lua is a trial. With this on, .luau and .slua files in the watched folder are checked and run as SLua.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

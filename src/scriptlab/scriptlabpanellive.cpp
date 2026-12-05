@@ -39,6 +39,7 @@
 #include "channelmapview.h"
 #include "objectsview.h"
 #include "lsl/lint.h"
+#include "lua/sluascript.h"
 #include "lucideicons.h"
 #include "labplayer.h"
 #include "theme.h"
@@ -348,6 +349,8 @@ void ScriptLabPanel::buildLivePage()
   connect(m_player, &LabPlayer::momentChanged, this, [this] { updatePrimProps(); });
   m_expert = UserSettings::expertMode();
   UserSettings::watchExpertMode(this, [this](bool on) { setExpertMode(on); });
+  // WP-20 part 2: the Lua switch in Setup makes the folder watch take .luau and .slua files too
+  UserSettings::watchScriptEditor(this, [this]() { if (m_watcher) m_watcher->setSluaFiles(UserSettings::luaSwitch()); });
 
   // --- WP-01 Part B: the parts under the buttons as sub-tabs on the left (labsubtabs.h), so the page is
   // only as tall as the part in front; "Object and Script" is one group, and each of its two parts can
@@ -674,6 +677,7 @@ void ScriptLabPanel::setWatcher(LabWatcher* watcher)
   m_watcher = watcher;
   if (watcher)
   {
+    watcher->setSluaFiles(UserSettings::luaSwitch());
     m_watcherConnections << connect(watcher, &LabWatcher::resultChanged, this, &ScriptLabPanel::refreshLive);
     m_watcherConnections << connect(watcher, &LabWatcher::watchChanged, this, &ScriptLabPanel::refreshLive);
     m_watcherConnections << connect(watcher, &LabWatcher::resultChanged, this, &ScriptLabPanel::refreshMenuBox);
@@ -1126,7 +1130,9 @@ void ScriptLabPanel::refreshLive()
   addFolderProblems(folder.value("linkset").toObject().value("problems").toArray(), true);
   addFolderProblems(folder.value("linkset").toObject().value("notes").toArray(), false);
   // the static warnings (lsl_lint) of a script that compiled: valid LSL that is most likely a mistake
-  if (last.value("valid").toBool() && !text.isEmpty()) addProblems(lintWarnings(text), false);
+  // (an SLua file's check already holds the SLua lint: WP-20 part 2)
+  if (last.value("valid").toBool() && !text.isEmpty() && !(m_watcher && m_watcher->sluaFiles() && lsl::Slua::isSluaFileName(shownPath)))
+    addProblems(lintWarnings(text), false);
   if (marksFit || shownPath.isEmpty()) m_editor->codeEdit()->setProblems(marksFit ? marks : QList<LabProblem>());
   // the run after the editor's Save: "Saved and run 15:30. 0 errors."
   if (m_editor->waitingForRun() && marksFit && last.value("run").toInt() > m_runAtSave)

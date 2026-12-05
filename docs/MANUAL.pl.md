@@ -132,7 +132,7 @@ Daty pochodzą z dokumentów projektu z 25 listopada 2026.
 | Script Lab: Player, Who talks to whom, Record what I do | Built | **Not tested in Second Life.** Niektóre części widoku 3D nie podążają za odtwarzaczem (zobacz Rozdział 10). |
 | Script Lab: Improve a setup | Partly built | Liczby pamięci nie obejmują pamięci zajmowanej przez sam kod. To wymaga pomiaru w Second Life. |
 | Script Lab: przykład OpenCollar | Built | Prawdziwa obroża z 23 skryptami działa w piaskownicy. **Not tested in Second Life.** |
-| Script Lab: Lua (SLua) | **Trial** | Za przełącznikiem, który na starcie jest wyłączony. Edytor dostaje wybór języka i przycisk **Convert to SLua**. Nic jeszcze nie uruchamia Lua. Brak sprawdzania Lua i podpowiedzi. **Not tested in Second Life.** |
+| Script Lab: Lua (SLua) | **Trial** | Za przełącznikiem, który na starcie jest wyłączony. Edytor dostaje wybór języka i przycisk **Convert to SLua**. Zapisane pliki `.luau` i `.slua` są sprawdzane i uruchamiane w piaskownicy. Jeszcze brak podpowiedzi Lua. **Not tested in Second Life.** |
 | Wersja webowa (w przeglądarce) | **Trial** | Jest tylko próbna kompilacja. Nie działa jeszcze dobrze. Nie planuj jej używać. |
 | Asystent AI (sterowanie lokalne) | Built | Wyłączony przy każdym uruchomieniu. Claude: dostarczone jest rozszerzenie. ChatGPT i inne narzędzia: konfiguracja jest opisana, ale **nie testowana przez nas**. |
 | Połączenie na żywo z Aurorą | Partly built | Działa w Windows ze specjalną kompilacją (forkiem) przeglądarki Aurora. Ze zwykłą Aurorą jeszcze nie działa. |
@@ -757,7 +757,7 @@ Lua to nowszy język skryptowy w Second Life. Nazywa się SLua.
 
 Okienko pokazuje przekonwertowany tekst i uwagi. Twój skrypt nie jest zmieniany. Nic nie jest uruchamiane. **Copy SLua** kopiuje tekst. **Close** zamyka okienko.
 
-Lua to próba. Konwerter jest sprawdzany testami, które porównują dokładny tekst. Jest **not tested in Second Life**. Nie ma sprawdzania Lua ani podpowiedzi, a Lua się nie uruchamia.
+Lua to próba. Konwerter jest sprawdzany testami, które porównują dokładny tekst. Jest **not tested in Second Life**. Gdy przełącznik jest włączony, zapisany plik `.luau` lub `.slua` w obserwowanym folderze jest sprawdzany i uruchamiany jako SLua, jak skrypt LSL. Nie ma jeszcze podpowiedzi Lua.
 
 ### Kroki i przewodnik
 

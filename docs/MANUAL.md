@@ -130,7 +130,7 @@ Dates are from the project documents of 25 November 2026.
 | Script Lab: Player, Who talks to whom, Record what I do | Built | **Not tested in Second Life.** Some parts of the 3D view do not follow the player (see Chapter 10). |
 | Script Lab: Improve a setup | Partly built | The memory of the code is only a rough estimate (the Estimate column). |
 | Script Lab: OpenCollar example | Built | A real collar with 23 scripts runs in the sandbox. **Not tested in Second Life.** |
-| Script Lab: Lua (SLua) | **Trial** | Behind a switch that is off at start. The editor gets a language choice and a **Convert to SLua** button. Nothing runs Lua yet. No Lua checks or suggestions. **Not tested in Second Life.** |
+| Script Lab: Lua (SLua) | **Trial** | Behind a switch that is off at start. The editor gets a language choice and a **Convert to SLua** button. Saved `.luau` and `.slua` files are checked and run in the sandbox. No Lua suggestions yet. **Not tested in Second Life.** |
 | Web version (in a browser) | **Trial** | There is a trial build only. It does not run well yet. Do not plan to use it. |
 | AI assistant (local control) | Built | Off at every start. Claude: an extension is provided. ChatGPT and other tools: setup is written but **not tested by us**. |
 | Aurora live link | Partly built | Works on Windows with a special build (a fork) of the Aurora viewer. It does not work with the normal Aurora yet. |
@@ -755,7 +755,7 @@ Lua is a newer scripting language in Second Life. It is called SLua.
 
 The pane shows the converted text and notes. Your script is not changed. Nothing is run. **Copy SLua** copies the text. **Close** closes the pane.
 
-Lua is a trial. The converter is checked by tests that compare exact text. It is **not tested in Second Life**. There are no Lua checks or suggestions, and Lua does not run.
+Lua is a trial. The converter is checked by tests that compare exact text. It is **not tested in Second Life**. With the switch on, a saved `.luau` or `.slua` file in the watched folder is checked and run as SLua, like an LSL script. There are no Lua suggestions yet.
 
 ### Steps and the guide
 
