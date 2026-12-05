@@ -70,7 +70,7 @@ namespace FaceSpec
   inline constexpr const char* openFirst = QT_TRANSLATE_NOOP("FacePanel", "Open an animation first. Then shape the face here.");
   inline constexpr const char* openWhy = QT_TRANSLATE_NOOP("FacePanel", "Open an animation first.");
 
-  inline constexpr const char* tilesHeading = QT_TRANSLATE_NOOP("FacePanel", "Ready-made expressions");
+  inline constexpr const char* tilesHeading = QT_TRANSLATE_NOOP("FacePanel", "Expressions");
   inline constexpr const char* tileTip = QT_TRANSLATE_NOOP("FacePanel", "Changes that part of the face on this frame. A key is set at once.");
   inline constexpr const char* tileKey = QT_TRANSLATE_NOOP("FacePanel", "Enter or Space");
   inline constexpr const char* tilesKeys = QT_TRANSLATE_NOOP("FacePanel", "Arrow keys move. Enter or Space picks.");

@@ -1811,7 +1811,7 @@ function renderFace() {
   if (doc) h += `<p class="fnow" id="fnow" aria-live="polite">${esc(faceNowLines(fc).join("\n"))}</p>`;
   if (hintsOn && doc) h += `<p class="explain">${icon("info")}<span>Pick an expression for each part of the face. Parts add up: a smile and closed eyes can stand on the same frame.</span></p>`;
   if (!doc) h += `<p class="explain">${icon("info")}<span>Open an animation first. Then shape the face here.</span></p>`;
-  h += `<section><h3 class="sech" id="feL">Ready-made expressions<span class="count">${FACE_EXPR.length}</span></h3><div class="ftiles" role="radiogroup" aria-labelledby="feL" id="fexprs">`;
+  h += `<section><h3 class="sech" id="feL">Expressions<span class="count">${FACE_EXPR.length}</span></h3><div class="ftiles" role="radiogroup" aria-labelledby="feL" id="fexprs">`;
   fcur = Math.max(0, Math.min(FACE_EXPR.length - 1, fcur));
   for (const [g, gname] of FACE_GROUPS) {
     h += `<div class="fgroup" aria-hidden="true">${gname}</div>`;

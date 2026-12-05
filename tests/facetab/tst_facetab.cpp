@@ -41,6 +41,9 @@
 #include "facepose.h"
 #include "facetab.h"
 #include "handpose.h"
+#include "handstab.h"
+#include "jointinfo.h"
+#include "constants.h"
 #include "theme.h"
 #include "uirender.h"
 
@@ -655,8 +658,16 @@ void FaceTabTest::everyWidthOfTheJointsPanel()
       QVERIFY(columns == 2 || columns == 3);
       if (percent == 100 && w >= 320) QCOMPARE(columns, 3);
       QVERIFY(panel.tiles()->height() >= panel.tiles()->heightForWidth(panel.tiles()->width()));
-      // the panel is narrow enough for the Joints panel at 100 percent text
-      if (percent == 100) QVERIFY2(least <= 200, qPrintable(QString::number(least)));
+      // the panel needs no more room than the Hands tab, which the Joints panel already gives
+      // (font metrics differ per machine, so the bound is the Hands panel, not a pixel count)
+      if (percent == 100)
+      {
+        JointInfo info;
+        QVERIFY(info.load(Constants::pinglyMotionDataPath() + QStringLiteral("/firestorm")).ok());
+        HandsPanel hands(HandPose::presets(info));
+        const int handsLeast = hands.minimumSizeHint().width();
+        QVERIFY2(least <= handsLeast, qPrintable(QStringLiteral("face %1, hands %2").arg(least).arg(handsLeast)));
+      }
     }
   }
 }

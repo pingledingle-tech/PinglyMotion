@@ -1655,7 +1655,7 @@ Red: a request with a wrong key was refused</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ready-made expressions</source>
+        <source>Expressions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
