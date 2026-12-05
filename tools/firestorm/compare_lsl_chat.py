@@ -2,14 +2,16 @@
 """Compares the chat of the Second Life question script with the PinglyMotion sandbox (WP-08, part 5).
 
   python3 tools/firestorm/compare_lsl_chat.py <chat.txt | recorded.lslref> --pinglyscript <path> \
-      [--script tools/firestorm/lsl_questions_<part>.lsl] [--known reference/lsl/known.txt] [--save reference/lsl/firestorm_<date>.lslref] \
+      [--script tools/firestorm/lsl_questions_<part>.lsl | --test tools/firestorm/lsl_questions_lifecycle.json] [--known reference/lsl/known.txt] [--save reference/lsl/firestorm_<date>.lslref] \
       [--viewer "Firestorm 7.1.14"] [--date 2026-11-30]
 
 The input is the text copied from nearby chat after tools/firestorm/lsl_questions.lsl ran in Second Life,
 or a .lslref file made earlier with --save. --script names the question script that ran in Second Life
 (default tools/firestorm/lsl_questions.lsl; the other parts are lsl_questions_pathfinding.lsl and
 lsl_questions_misc.lsl). The SAME script runs in the sandbox (pinglyscript run, one
-touch), and every answer is compared:
+touch), and every answer is compared. A question script with several steps by hand (lsl_questions_lifecycle.lsl:
+take, rez again, copy, reset) comes with a pinglyscript test file that does the same steps; --test names it
+instead of --script, and the answers of every object in that run are read:
 
   SAME        the same answer
   DIFFERENT   Second Life and the sandbox answer differently (both are printed)
@@ -85,12 +87,15 @@ def read_input(path):
     return out
 
 
-def sandbox_answers(tool, script=SCRIPT):
-    with tempfile.TemporaryDirectory() as tmp:
-        test = os.path.join(tmp, "touch.json")
-        with open(test, "w", encoding="utf-8") as f:
-            json.dump({"seconds": 60, "inputs": [{"at": 1, "type": "touch"}]}, f)
-        p = subprocess.run([tool, "run", script, "--test", test, "--json"], capture_output=True, text=True, timeout=300)
+def sandbox_answers(tool, script=SCRIPT, test=None):
+    if test:  # the steps by hand, as a pinglyscript test file with its own objects
+        p = subprocess.run([tool, "run", "--test", test, "--json"], capture_output=True, text=True, timeout=300)
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            touch = os.path.join(tmp, "touch.json")
+            with open(touch, "w", encoding="utf-8") as f:
+                json.dump({"seconds": 60, "inputs": [{"at": 1, "type": "touch"}]}, f)
+            p = subprocess.run([tool, "run", script, "--test", touch, "--json"], capture_output=True, text=True, timeout=300)
     try:
         data = json.loads(p.stdout)
     except ValueError:
@@ -155,6 +160,7 @@ def main(argv):
     ap.add_argument("input")
     ap.add_argument("--pinglyscript", required=True)
     ap.add_argument("--script", default=SCRIPT)
+    ap.add_argument("--test")
     ap.add_argument("--known")
     ap.add_argument("--save")
     ap.add_argument("--viewer", default="not named")
@@ -164,7 +170,7 @@ def main(argv):
         sl = read_input(args.input)
         if not sl:
             raise ValueError("No %s line in the input." % MARK.rstrip("|"))
-        box, stopped = sandbox_answers(args.pinglyscript, args.script)
+        box, stopped = sandbox_answers(args.pinglyscript, args.script, args.test)
         known = read_known(args.known)
     except (ValueError, OSError) as e:
         print("FAIL " + str(e))
@@ -179,7 +185,8 @@ def main(argv):
     print("RESULT: %s" % ", ".join("%d %s" % (v, k) for k, v in counts.items()))
     if args.save:
         with open(args.save, "w", encoding="utf-8", newline="\n") as f:
-            f.write("# Recorded answers of Second Life to tools/firestorm/%s (WP-08, part 5).\n" % os.path.basename(args.script))
+            name = os.path.basename(args.test)[:-len(".json")] + ".lsl" if args.test else os.path.basename(args.script)
+            f.write("# Recorded answers of Second Life to tools/firestorm/%s (WP-08, part 5).\n" % name)
             f.write("# viewer: %s\n# date: %s\n# source: recorded\n" % (args.viewer.replace("\n", " "), args.date))
             for ident, value in sl.items():
                 f.write("%s|%s\n" % (ident, value))
