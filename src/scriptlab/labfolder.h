@@ -11,6 +11,7 @@
  *       settings.txt     a notecard (.txt or .notecard; its name is the file name without the extension)
  *     Cuff_left/         every other subfolder is one child prim, links 2, 3, ... in name order
  *       cuff.lsl         a script's name is its file name without ".lsl"
+ *       door.luau        with slua (the Lua switch), .luau and .slua files are SLua scripts (WP-20 part 2)
  *
  * All scripts are checked at once; every problem names its file, script and
  * prim. A run only starts when the folder breaks no limit and every script
@@ -86,6 +87,7 @@ namespace LabFolder
     QString file;        // relative to the top folder, with "/"
     int link = 1;
     QString source;
+    bool slua = false;   // WP-20 part 2: an SLua script (.luau or .slua, read with slua on): checked and run as SLua
   };
 
   struct Notecard
@@ -128,8 +130,9 @@ namespace LabFolder
   // absolute path without links.
   QString pathError(const QString& folder, QString* canonical = nullptr);
 
-  // Reads the folder as one object. Never runs anything and never writes.
-  Linkset open(const QString& folder);
+  // Reads the folder as one object. Never runs anything and never writes. With slua (WP-20 part 2: the Lua switch
+  // in Setup), .luau and .slua files are SLua scripts of the object; without it only .lsl files are scripts.
+  Linkset open(const QString& folder, bool slua = false);
 
   // Checks every script at once (as lsl_check). {"valid", "scripts":[{file, script, prim, link, valid,
   // errors, warnings}], "errors":[...], "warnings":[...]}: every error and warning has file, script, prim,

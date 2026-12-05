@@ -99,6 +99,10 @@ WEBSITE_READ_FILES = {
     "docs/library.html",  # the library page (WP-18); its browser test is site-library.yml
     "docs/site.css",
     "docs/site.js",
+    # the share page (WP-25; tests/test_site_share.py)
+    "docs/share.html",
+    "docs/sharelink/share.js",
+    "docs/sharelink/share.css",
 }
 WEBSITE_READ_PATTERNS = re.compile(
     r"^docs/(MANUAL(\.[a-z]+)?\.md|manual(\.[a-z]+)?\.html|PinglyMotion-Manual(\.[a-z]+)?\.pdf|"

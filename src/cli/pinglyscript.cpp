@@ -823,7 +823,7 @@ namespace
       }
       QDir folder(info.dir().filePath(name));
       if (!o.objects.isEmpty() && QFileInfo(QDir(o.objects).filePath(name)).isDir()) folder = QDir(QDir(o.objects).filePath(name));
-      const LabFolder::Linkset object = folder.exists() ? LabFolder::open(folder.absolutePath()) : idleObject(name);
+      const LabFolder::Linkset object = folder.exists() ? LabFolder::open(folder.absolutePath(), true) : idleObject(name);
       const LabRecipe::Replay replay = LabRecipe::replay(object, QJsonObject(), *parsed.value, o.mode);
       bool ok = true;
       if (!replay.ran)
