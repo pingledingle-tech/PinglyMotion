@@ -132,7 +132,7 @@ De data komen uit de projectdocumenten van 25 november 2026.
 | Script Lab: Player, Who talks to whom, Record what I do | Built | **Not tested in Second Life.** Sommige delen van de 3D-weergave volgen de speler niet (zie Hoofdstuk 10). |
 | Script Lab: Improve a setup | Partly built | De geheugenwaarden tellen het geheugen dat de code zelf inneemt niet mee. Daarvoor is een meting in Second Life nodig. |
 | Script Lab: OpenCollar-voorbeeld | Built | Een echte halsband met 23 scripts draait in de zandbak. **Not tested in Second Life.** |
-| Script Lab: Lua (SLua) | **Trial** | Achter een schakelaar die bij de start uit staat. De editor krijgt een taalkeuze en een knop **Convert to SLua**. Niets voert nog Lua uit. Geen Lua-controles of suggesties. **Not tested in Second Life.** |
+| Script Lab: Lua (SLua) | **Trial** | Achter een schakelaar die bij de start uit staat. De editor krijgt een taalkeuze en een knop **Convert to SLua**. Opgeslagen `.luau`- en `.slua`-bestanden worden in de sandbox gecontroleerd en uitgevoerd. Nog geen Lua-suggesties. **Not tested in Second Life.** |
 | Webversie (in een browser) | **Trial** | Er is alleen een proefbuild. Hij werkt nog niet goed. Plan niet om hem te gebruiken. |
 | AI-assistent (lokale besturing) | Built | Bij elke start uit. Claude: er wordt een extensie meegeleverd. ChatGPT en andere hulpmiddelen: de installatie is beschreven maar **door ons niet getest**. |
 | Live koppeling met Aurora | Partly built | Werkt op Windows met een speciale build (een fork) van de Aurora-viewer. Met de gewone Aurora werkt het nog niet. |
@@ -744,7 +744,7 @@ Lua is een nieuwere scripttaal in Second Life. Ze heet SLua.
 
 Het deelvenster toont de omgezette tekst en opmerkingen. Je script wordt niet veranderd. Er wordt niets uitgevoerd. **Copy SLua** kopieert de tekst. **Close** sluit het deelvenster.
 
-Lua is een proef. De omzetter wordt gecontroleerd met tests die exacte tekst vergelijken. Hij is **not tested in Second Life**. Er zijn geen Lua-controles of suggesties, en Lua draait niet.
+Lua is een proef. De omzetter wordt gecontroleerd met tests die exacte tekst vergelijken. Hij is **not tested in Second Life**. Met de schakelaar aan wordt een opgeslagen `.luau`- of `.slua`-bestand in de gevolgde map als SLua gecontroleerd en uitgevoerd, net als een LSL-script. Er zijn nog geen Lua-suggesties.
 
 ### Stappen en de gids
 

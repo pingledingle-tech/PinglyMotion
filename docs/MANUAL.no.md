@@ -132,7 +132,7 @@ Datoene er fra prosjektets dokumenter per 25. november 2026.
 | Script Lab: Player, Who talks to whom, Record what I do | Built | **Not tested in Second Life.** Noen deler av 3D-visningen følger ikke spilleren (se Kapittel 10). |
 | Script Lab: Improve a setup | Partly built | Minnetallene tar ikke med minnet som selve koden bruker. Det krever en måling i Second Life. |
 | Script Lab: OpenCollar-eksempel | Built | Et ekte halsbånd med 23 skript kjører i sandkassen. **Not tested in Second Life.** |
-| Script Lab: Lua (SLua) | **Trial** | Bak en bryter som er av ved start. Editoren får et språkvalg og en knapp **Convert to SLua**. Ingenting kjører Lua ennå. Ingen Lua-sjekker eller forslag. **Not tested in Second Life.** |
+| Script Lab: Lua (SLua) | **Trial** | Bak en bryter som er av ved start. Editoren får et språkvalg og en knapp **Convert to SLua**. Lagrede `.luau`- og `.slua`-filer sjekkes og kjøres i sandkassen. Ingen Lua-forslag ennå. **Not tested in Second Life.** |
 | Nettversjon (i en nettleser) | **Trial** | Det finnes bare en prøvebygging. Den fungerer ikke godt ennå. Ikke planlegg å bruke den. |
 | AI-assistent (lokal styring) | Built | Av ved hver oppstart. Claude: en utvidelse følger med. ChatGPT og andre verktøy: oppsettet er skrevet, men **ikke testet av oss**. |
 | Direkte kobling til Aurora | Partly built | Fungerer på Windows med en spesialbygd versjon (en fork) av Aurora-viseren. Fungerer ikke med vanlig Aurora ennå. |
@@ -744,7 +744,7 @@ Lua er et nyere skriptspråk i Second Life. Det heter SLua.
 
 Ruten viser den konverterte teksten og merknader. Skriptet ditt endres ikke. Ingenting kjøres. **Copy SLua** kopierer teksten. **Close** lukker ruten.
 
-Lua er en prøveversjon. Konverteren er sjekket av tester som sammenligner nøyaktig tekst. Den er **not tested in Second Life**. Det finnes ingen Lua-sjekker eller forslag, og Lua kjører ikke.
+Lua er en prøveversjon. Konverteren er sjekket av tester som sammenligner nøyaktig tekst. Den er **not tested in Second Life**. Med bryteren på blir en lagret `.luau`- eller `.slua`-fil i mappen som følges, sjekket og kjørt som SLua, som et LSL-skript. Det finnes ingen Lua-forslag ennå.
 
 ### Trinn og veiledningen
 

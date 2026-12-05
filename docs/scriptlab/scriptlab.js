@@ -3,8 +3,12 @@
 // Nothing leaves the browser: the script is kept in this browser's localStorage and downloaded as a file on request.
 import { loadPinglyScript } from './bridge.js';
 import { createEditor } from './editor.js';
+import { TASKS, MAX_SOURCE, MODELS, DEFAULT_MODEL, buildPrompt, isCodeTask, extractCode, askAnthropic, askAndCheck, changedLines } from './aihelp.js';
 
 const STORE = 'pinglymotion-scriptlab';
+// AI help (WP-22): the visitor's own Anthropic key and choices. Kept in this tab only (sessionStorage), or on this
+// device (localStorage) when the visitor ticks "Remember". Never in STORE, never in a file, never sent anywhere but Anthropic.
+const AI_STORE = 'pinglymotion-scriptlab-ai';
 const STARTER = `default
 {
     state_entry()
@@ -24,6 +28,11 @@ const els = {
   editor: $('editor'), check: $('check'), run: $('run'), rlv: $('rlv'), seconds: $('seconds'), mode: $('mode'), test: $('test'),
   testBox: $('test-box'), status: $('status'), findings: $('findings'), findingsEmpty: $('findings-empty'),
   log: $('log'), logInfo: $('log-info'), balances: $('balances'),
+  aiBox: $('ai-box'), aiTask: $('ai-task'), aiWish: $('ai-wish'), aiWishLabel: $('ai-wish-label'), aiCopy: $('ai-copy'),
+  aiPaste: $('ai-paste'), aiPasteCheck: $('ai-paste-check'), aiConsent: $('ai-consent'), aiKey: $('ai-key'),
+  aiRemember: $('ai-remember'), aiModel: $('ai-model'), aiAsk: $('ai-ask'), aiStop: $('ai-stop'), aiForget: $('ai-forget'),
+  aiStatus: $('ai-status'), aiAnswer: $('ai-answer'), aiText: $('ai-text'), aiResult: $('ai-result'),
+  aiResultLine: $('ai-result-line'), aiLabel: $('ai-label'), aiFindings: $('ai-findings'), aiUse: $('ai-use'),
 };
 
 let lab = null;
@@ -196,6 +205,198 @@ function setText(text, name) {
   editor.relint();
 }
 
+// ---- AI help (WP-22, docs/SCRIPT_LAB_WEB.md "AI help") ----
+let aiPending = null; // the script of the last AI answer, offered by "Use this script"
+let aiAbort = null;
+
+function aiSay(text) { els.aiStatus.textContent = text; }
+
+function aiLoad() {
+  for (const store of [sessionStorage, localStorage]) {
+    try {
+      const kept = JSON.parse(store.getItem(AI_STORE));
+      if (kept && typeof kept === 'object') return { ...kept, remember: store === localStorage };
+    } catch { /* blocked or broken: start empty */ }
+  }
+  return {};
+}
+
+function aiSave() {
+  const state = { key: els.aiKey.value.trim(), consent: els.aiConsent.checked, model: els.aiModel.value, task: els.aiTask.value };
+  try {
+    // only one place holds the key: this tab, or this device when "Remember" is ticked
+    sessionStorage.removeItem(AI_STORE);
+    localStorage.removeItem(AI_STORE);
+    (els.aiRemember.checked ? localStorage : sessionStorage).setItem(AI_STORE, JSON.stringify(state));
+  } catch { /* storage blocked: the key stays in the field until the tab closes */ }
+}
+
+function aiForget() {
+  try { sessionStorage.removeItem(AI_STORE); localStorage.removeItem(AI_STORE); } catch { /* nothing kept */ }
+  els.aiKey.value = '';
+  els.aiRemember.checked = false;
+  els.aiConsent.checked = false;
+  aiReady();
+  aiSay('The key is forgotten: it is no longer kept in this browser.');
+}
+
+function aiReady() {
+  els.aiWishLabel.hidden = els.aiTask.value !== 'write';
+  els.aiAsk.disabled = Boolean(aiAbort) || !els.aiConsent.checked || !els.aiKey.value.trim();
+}
+
+function aiCurrentFindings() {
+  const answer = lab.ask({ op: 'check', name: cleanName(els.name.value), source: editor.getText(), mode: els.mode.value });
+  return answer.ok ? findingsOf(answer) : [];
+}
+
+function aiPrompt() {
+  const task = els.aiTask.value;
+  const source = editor.getText();
+  if (source.length > MAX_SOURCE) return { problem: `The script is larger than ${MAX_SOURCE / 1024} KB, so it is not sent to an AI.` };
+  if (task === 'write' && !els.aiWish.value.trim()) { els.aiWish.focus(); return { problem: 'Describe the script you want first.' }; }
+  const findings = task === 'write' ? [] : aiCurrentFindings();
+  if (task === 'explain' && findings.length === 0) return { problem: 'Script Lab found no errors or warnings to explain. Choose "Explain what the script does" instead.' };
+  return { task, prompt: buildPrompt({ task, name: cleanName(els.name.value), source, findings, request: els.aiWish.value }) };
+}
+
+function aiShowFindings(findings) {
+  els.aiFindings.textContent = '';
+  for (const f of findings) {
+    const li = document.createElement('li');
+    const row = document.createElement('div');
+    row.className = 'lab-ai-finding';
+    const sev = document.createElement('span');
+    sev.className = `lab-sev ${f.severity === 'error' ? 'error' : 'warning'}`;
+    sev.textContent = f.severity === 'error' ? '✖ Error' : '▲ Warning';
+    const where = document.createElement('span');
+    where.className = 'lab-where';
+    where.textContent = f.line ? `line ${f.line}` : '';
+    const text = document.createElement('span');
+    text.textContent = f.message;
+    row.append(sev, where, text);
+    li.append(row);
+    els.aiFindings.append(li);
+  }
+}
+
+// Shows an AI answer (always as plain text, never as HTML) and, for a script, what Script Lab found in it.
+function aiShow(result, task) {
+  els.aiAnswer.hidden = false;
+  els.aiLabel.hidden = false;
+  els.aiText.textContent = result.text;
+  aiPending = null;
+  if (!isCodeTask(task) || result.code === null) {
+    els.aiResult.hidden = !isCodeTask(task);
+    if (isCodeTask(task)) {
+      els.aiResultLine.textContent = 'The answer holds no script in an ```lsl code block, so there is nothing to use.';
+      els.aiFindings.textContent = '';
+      els.aiUse.hidden = true;
+    }
+    return;
+  }
+  const errors = result.findings.filter((f) => f.severity === 'error').length;
+  const warnings = result.findings.length - errors;
+  const tries = result.rounds > 1 ? ` after ${result.rounds} tries` : '';
+  const changed = changedLines(editor.getText(), result.code);
+  els.aiResult.hidden = false;
+  aiShowFindings(result.findings);
+  if (errors === 0) {
+    aiPending = result.code.endsWith('\n') ? result.code : `${result.code}\n`;
+    els.aiUse.hidden = false;
+    els.aiResultLine.textContent = `Script Lab checked the AI's script${tries}: no errors, ${warnings} warning${warnings === 1 ? '' : 's'}. ${changed} line${changed === 1 ? '' : 's'} differ from your script. "Use this script" puts it in the editor (Ctrl+Z takes it back).`;
+  } else {
+    els.aiUse.hidden = true;
+    els.aiResultLine.textContent = `Script Lab still finds ${errors} error${errors === 1 ? '' : 's'} in the AI's script${tries}, so it is not offered. Ask again, or fix it yourself from the answer above.`;
+  }
+}
+
+function aiCheck(code) {
+  const answer = lab.ask({ op: 'check', name: cleanName(els.name.value), source: code, mode: els.mode.value });
+  return answer.ok ? findingsOf(answer) : [{ severity: 'error', message: answer.error || 'The check could not run.' }];
+}
+
+async function aiCopyQuestion() {
+  const { task, prompt, problem } = aiPrompt();
+  if (problem) { aiSay(problem); return; }
+  try {
+    await navigator.clipboard.writeText(prompt);
+    aiSay(`Question copied (${TASKS[task].label.toLowerCase()}). Paste it into your AI chat, then paste its answer below.`);
+  } catch {
+    els.aiAnswer.hidden = false;
+    els.aiResult.hidden = true;
+    els.aiLabel.hidden = true;
+    els.aiText.textContent = prompt;
+    aiSay('Copying is blocked in this browser: the question is shown below; select it and press Ctrl+C.');
+  }
+}
+
+function aiCheckPasted() {
+  const text = els.aiPaste.value.trim();
+  if (!text) { aiSay('Paste the AI\'s answer first.'); els.aiPaste.focus(); return; }
+  const code = extractCode(text);
+  const task = code === null && !isCodeTask(els.aiTask.value) ? els.aiTask.value : 'fix';
+  aiShow({ text, code, findings: code === null ? [] : aiCheck(code), rounds: 1 }, task);
+  aiSay(code === null ? 'The pasted answer holds no script to check.' : 'The pasted answer was checked in Script Lab.');
+}
+
+async function aiAskNow() {
+  if (!els.aiConsent.checked) { aiSay('Tick that you agree first: your script is sent to Anthropic.'); return; }
+  const { task, prompt, problem } = aiPrompt();
+  if (problem) { aiSay(problem); return; }
+  aiSave();
+  aiAbort = new AbortController();
+  const signal = aiAbort.signal;
+  els.aiStop.hidden = false;
+  aiReady();
+  try {
+    const model = MODELS.includes(els.aiModel.value) ? els.aiModel.value : DEFAULT_MODEL;
+    const ask = (messages) => askAnthropic({ key: els.aiKey.value, model, messages, signal });
+    const result = await askAndCheck({
+      ask, check: aiCheck, prompt, task,
+      onRound: (round) => aiSay(round === 1 ? 'Asking Anthropic…' : `Script Lab found errors; the AI tries again (try ${round} of 3)…`),
+    });
+    aiShow(result, task);
+    aiSay(result.truncated ? 'The answer was cut off: it was too long.' : 'The AI answered.');
+  } catch (e) {
+    aiSay(e.message);
+  } finally {
+    aiAbort = null;
+    els.aiStop.hidden = true;
+    aiReady();
+  }
+}
+
+function wireAi() {
+  const kept = aiLoad();
+  if (typeof kept.key === 'string') els.aiKey.value = kept.key;
+  els.aiRemember.checked = Boolean(kept.remember && kept.key);
+  els.aiConsent.checked = Boolean(kept.consent);
+  if (MODELS.includes(kept.model)) els.aiModel.value = kept.model;
+  if (TASKS[kept.task]) els.aiTask.value = kept.task;
+  aiReady();
+  els.aiTask.addEventListener('change', () => { aiReady(); aiSave(); });
+  els.aiKey.addEventListener('input', aiReady);
+  els.aiKey.addEventListener('change', aiSave);
+  els.aiConsent.addEventListener('change', () => { aiReady(); aiSave(); });
+  els.aiRemember.addEventListener('change', aiSave);
+  els.aiModel.addEventListener('change', aiSave);
+  els.aiCopy.addEventListener('click', aiCopyQuestion);
+  els.aiPasteCheck.addEventListener('click', aiCheckPasted);
+  els.aiAsk.addEventListener('click', aiAskNow);
+  els.aiStop.addEventListener('click', () => { if (aiAbort) aiAbort.abort(); });
+  els.aiForget.addEventListener('click', aiForget);
+  els.aiUse.addEventListener('click', () => {
+    if (aiPending === null) return;
+    editor.view.dispatch({ changes: { from: 0, to: editor.view.state.doc.length, insert: aiPending } });
+    aiPending = null;
+    els.aiUse.hidden = true;
+    save();
+    doCheck();
+    aiSay('The AI\'s script is in the editor. Ctrl+Z takes it back. Test it in Second Life too.');
+  });
+}
+
 function wire() {
   els.check.addEventListener('click', doCheck);
   els.run.addEventListener('click', doRun);
@@ -277,6 +478,7 @@ async function start() {
   els.run.disabled = false;
   els.rlv.disabled = false;
   wire();
+  wireAi();
   window.addEventListener('pagehide', save);
   document.body.dataset.ready = 'true';
   say(`Script Lab is ready${version ? ` (version ${version})` : ''}.`);

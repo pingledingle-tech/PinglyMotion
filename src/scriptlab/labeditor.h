@@ -38,14 +38,16 @@
  * static check come through setProblems.
  *
  * Language choice (lane 1, job F3): behind the Lua switch in Setup (off at
- * start) the tool row shows LSL or SLua at its right end. Only the choice: SLua
- * gives no suggestions, no checks and does not run. With the switch off nothing
- * says Lua anywhere and the language is LSL.
+ * start) the tool row shows LSL or SLua at its right end. With the switch off nothing
+ * says Lua anywhere and the language is LSL. WP-20 part 2: with the switch on, the
+ * folder watch checks and runs .luau and .slua files as SLua (labwatcher.h), so
+ * opening such a file (or turning the switch on while one is open) sets the choice
+ * to SLua, and any other file sets it to LSL; a choice made in the box afterwards stays.
  *
  * Convert to SLua: at the right end of the message line, a button under the text box converts the script in the editor with
  * the LSL-to-SLua converter (lsl/lsl2slua.h). The result is in a read-only pane over the text box,
  * with the converter's warnings in plain words and a Copy button. The script is not changed and
- * the Lua is not run (the Lua engine is not connected to the Script Lab yet).
+ * the converted text is not run (save it as a .luau file to check and run it).
  *
  * Licensed under the GNU General Public License version 2 or later.
  */
@@ -407,6 +409,7 @@ class LabEditor : public QWidget
     QString m_languageChoice = QStringLiteral("lsl");
     void applyLanguage();
     void followSettings();
+    void followFileLanguage();
 
     QString m_path;
     QString m_name;

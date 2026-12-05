@@ -80,8 +80,30 @@ namespace
 
 QJsonObject check(const QJsonObject& request)
 {
-  const QString problem = checkRequest(request, {"command", "source"});
+  const QString problem = checkRequest(request, {"command", "source", "language"});
   if (!problem.isEmpty()) return fail(problem);
+  const QJsonValue language = request.value("language");
+  if (request.contains("language") && language != QJsonValue("lsl") && language != QJsonValue("slua"))
+    return fail("\"language\" must be \"lsl\" (the default) or \"slua\" (Second Life's Lua).");
+  if (language == QJsonValue("slua"))
+  {
+    // WP-20 part 2: an SLua script: Linden Lab's engine compiles it, the SLua lint adds its warnings (as pinglyscript
+    // check). A build without the engine gives one error at line 1 that says so, as pinglyscript check does.
+    const Slua::CheckResult checked = Slua::check(request.value("source").toString());
+    QJsonArray errors;
+    QJsonArray warnings;
+    for (const Slua::Finding& f : checked.findings)
+    {
+      QJsonObject d{{"line", f.line}, {"column", f.column}, {"message", f.message}};
+      if (f.error) errors.append(d);
+      else
+      {
+        d["id"] = f.code;
+        warnings.append(d);
+      }
+    }
+    return QJsonObject{{"ok", true}, {"valid", checked.ok()}, {"language", "slua"}, {"errors", errors}, {"warnings", warnings}};
+  }
   const Parser::Result parsed = Parser::parse(request.value("source").toString());
   QJsonObject answer{{"ok", true}, {"valid", parsed.ok()}, {"errors", diagnostics(parsed.errors)}, {"warnings", diagnostics(parsed.warnings)}};
   if (parsed.script)

@@ -132,7 +132,7 @@ Die Daten stammen aus den Projektdokumenten vom 25. November 2026.
 | Script Lab: Player, Who talks to whom, Record what I do | Built | **Not tested in Second Life.** Manche Teile der 3D-Ansicht folgen dem Player nicht (siehe Kapitel 10). |
 | Script Lab: Improve a setup | Partly built | Die Speicherwerte schließen den Speicher aus, den der Code selbst belegt. Dafür ist eine Messung in Second Life nötig. |
 | Script Lab: OpenCollar-Beispiel | Built | Ein echtes Halsband mit 23 Scripts läuft in der Sandbox. **Not tested in Second Life.** |
-| Script Lab: Lua (SLua) | **Trial** | Hinter einem Schalter, der beim Start aus ist. Der Editor bekommt eine Sprachauswahl und eine Schaltfläche **Convert to SLua**. Noch führt nichts Lua aus. Keine Lua-Prüfungen oder Vorschläge. **Not tested in Second Life.** |
+| Script Lab: Lua (SLua) | **Trial** | Hinter einem Schalter, der beim Start aus ist. Der Editor bekommt eine Sprachauswahl und eine Schaltfläche **Convert to SLua**. Gespeicherte `.luau`- und `.slua`-Dateien werden in der Sandbox geprüft und ausgeführt. Noch keine Lua-Vorschläge. **Not tested in Second Life.** |
 | Webversion (im Browser) | **Trial** | Es gibt nur einen Testbuild. Er läuft noch nicht gut. Plane nicht, ihn zu benutzen. |
 | KI-Assistent (lokale Steuerung) | Built | Bei jedem Start aus. Claude: Eine Erweiterung wird mitgeliefert. ChatGPT und andere Werkzeuge: Die Einrichtung ist beschrieben, aber **von uns nicht getestet**. |
 | Aurora-Live-Verbindung | Partly built | Funktioniert unter Windows mit einem speziellen Build (einem Fork) des Aurora-Viewers. Mit dem normalen Aurora funktioniert sie noch nicht. |
@@ -744,7 +744,7 @@ Lua ist eine neuere Scriptsprache in Second Life. Sie heißt SLua.
 
 Der Bereich zeigt den umgewandelten Text und Hinweise. Dein Script wird nicht verändert. Nichts wird ausgeführt. **Copy SLua** kopiert den Text. **Close** schließt den Bereich.
 
-Lua ist ein Test. Der Konverter wird durch Tests geprüft, die exakten Text vergleichen. Er ist **not tested in Second Life**. Es gibt keine Lua-Prüfungen oder Vorschläge, und Lua läuft nicht.
+Lua ist ein Test. Der Konverter wird durch Tests geprüft, die exakten Text vergleichen. Er ist **not tested in Second Life**. Ist der Schalter an, wird eine gespeicherte `.luau`- oder `.slua`-Datei im beobachteten Ordner als SLua geprüft und ausgeführt, wie ein LSL-Script. Es gibt noch keine Lua-Vorschläge.
 
 ### Schritte und die Anleitung
 

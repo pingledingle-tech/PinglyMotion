@@ -54,7 +54,7 @@ namespace SetupText
     "Off: suggestions come up while you type. Enter never picks one by itself.");
   inline constexpr const char* luaSwitchChoice = QT_TRANSLATE_NOOP("SetupDialog", "Lua (trial): show the language choice in the editor");
   inline constexpr const char* luaSwitchTip = QT_TRANSLATE_NOOP("SetupDialog",
-    "Lua is not checked or run yet. Scripts stay LSL.");
+    "Lua is a trial. With this on, .luau and .slua files in the watched folder are checked and run as SLua.");
   // Connections (docs/UX_DECISIONS.md 6h): the same two switches as the status bar. The state line
   // under each one is the status bar's own text (ControlIndicator::text, AuroraIndicator::text).
   inline constexpr const char* connectionsLabel = QT_TRANSLATE_NOOP("SetupDialog", "Connections");
