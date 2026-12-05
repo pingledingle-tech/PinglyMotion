@@ -1,6 +1,6 @@
 ID: WP-21
 Title: Joints On and Off in Aurora (work on one limb while the rest plays)
-Status: active
+Status: done
 Owner-approved: yes
 Priority: 21
 Reason: Idea 6 of the ranked list in PARKED.md ("Joints on and off"). The project owner approved it on 5 Dec 2026 01:28 Oslo («Ta 1, 2 3, 4, 6 8»; item 6 of that list). Gain: while the live link to Aurora is on, you work on one arm in PinglyMotion and the animation that plays on your avatar in Aurora (a dance, an AO pose) keeps moving the rest of the body.

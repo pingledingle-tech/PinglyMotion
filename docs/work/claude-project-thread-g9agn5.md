@@ -1,5 +1,5 @@
 Branch: claude/project-thread-g9agn5
-Status: active
+Status: done
 Pull request: #728
 Files:
 - src/aurorajoints.*
