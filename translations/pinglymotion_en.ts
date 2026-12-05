@@ -3157,6 +3157,10 @@ Pick the ones you want.</source>
         <source>Watches the folder in Script Lab.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Making the example folder needs the desktop program: a web page cannot write to the folders on your computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>LabHelpView</name>
@@ -5286,10 +5290,6 @@ Finds joints on all tabs. Press Enter to pick the first one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Select Animation File to Add</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Animation file not found.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5607,6 +5607,14 @@ Pick a smaller file, then try again.</source>
     </message>
     <message>
         <source>Asking Aurora for the pose...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The live link to Aurora needs the desktop program: a web page cannot connect to Aurora.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opening the log needs the desktop program.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9111,6 +9119,54 @@ Mesh hands ignore it and follow the finger joints.</source>
         <source>The file cannot be opened: %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The %1 clip has key frames, not a pose in every frame (BVH).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The %1 clip is not a valid animation: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The %1 clip has no valid frame time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The %1 clip holds a number that is not valid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The %1 clip is not on the Second Life skeleton (its first joint is not hip or mPelvis). Use import_motion first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose at least one body part to take from the top clip.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The soft seam must be from 0 to %1 frames.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The length must be from %1 to %2 seconds.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The base clip could not be set to 30 frames a second: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The top clip could not be set to 30 frames a second: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The soft seam of a repeating clip failed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The top clip has none of the joints of the chosen body parts, so nothing would change.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RetargetDialog</name>
@@ -10541,6 +10597,14 @@ Error: %2</source>
         <source>Touch the plate first. The menu opens over the 3D view.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Error: watching a script folder needs the desktop program. A web page cannot read the folders on your computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: opening a script in your editor needs the desktop program.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ScriptLabSection</name>
@@ -11887,6 +11951,17 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Turned %1. Key set at frame %2 for %1. Ctrl+Z undoes it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WebFiles</name>
+    <message>
+        <source>This file is too big to open in the browser.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The browser has no room for the file.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
