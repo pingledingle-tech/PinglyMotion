@@ -37,6 +37,7 @@
 #include "usersettings.h"
 
 #include "animation.h"
+#include "aurorajoints.h"
 
 Animation::Animation(BVH* newBVH, const QString& bvhFile, const QByteArray* data)
   : frame(0),
@@ -132,22 +133,24 @@ Animation::SaveResult Animation::saveBVH(const QString& bvhFile)
   return SaveResult();
 }
 
-QString Animation::poseBvhText(int frameNumber)
+QString Animation::poseBvhText(int frameNumber,const QSet<QString>& leftOut)
 {
   if(!frames) return QString();
-  return bvh->bvhPoseText(this,frameNumber);
+  return bvh->bvhPoseText(this,frameNumber,leftOut);
 }
 
-QString Animation::animationBvhText()
+QString Animation::animationBvhText(const QSet<QString>& leftOut)
 {
   if(!frames) return QString();
-  return QString::fromUtf8(AnimFile::write(bvh->snapshot(this,AnimFile::Format::Bvh)));
+  AnimFile::Animation model=bvh->snapshot(this,AnimFile::Format::Bvh);
+  AuroraJoints::holdStill(model,leftOut);
+  return QString::fromUtf8(AnimFile::write(model));
 }
 
-QJsonObject Animation::poseQuaternions(int frameNumber)
+QJsonObject Animation::poseQuaternions(int frameNumber,const QSet<QString>& leftOut)
 {
   if(!frames) return QJsonObject();
-  return bvh->bvhPoseQuaternions(this,frameNumber);
+  return AuroraJoints::leaveOut(bvh->bvhPoseQuaternions(this,frameNumber),leftOut);
 }
 
 int Animation::fps() const

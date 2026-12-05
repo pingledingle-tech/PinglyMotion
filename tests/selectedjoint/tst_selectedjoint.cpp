@@ -10,7 +10,9 @@
  * in the status line, src/reasonline.*), the keyboard, and the panel in the
  * dark and the light theme at 100, 150 and 200 percent text with nothing
  * clipped and the axis colours from docs/design_tokens.json. The texts the
- * mockup has are also looked up in the mockup file itself.
+ * mockup has are also looked up in the mockup file itself. WP-21: the section
+ * "On your avatar in Aurora" shows only while the live link is on, at the
+ * bottom, with its texts, counts, reasons, keyboard and signals.
  *
  * Licensed under the GNU General Public License version 2 or later.
  */
@@ -144,6 +146,9 @@ class TestSelectedJoint : public QObject
     void blockedControlsSayWhy();
     void reasonLineNamesTheSlider();
     void keyboard();
+    void auroraSectionOnlyWhileTheLinkIsOn();
+    void auroraControlsSayWhy();
+    void auroraKeyboardAndSignals();
     void textsAreShortAndFromTheMockup();
     void bothThemesAndTextSizesWithoutClipping();
 
@@ -792,6 +797,119 @@ void TestSelectedJoint::keyboard()
   QCOMPARE(x->nextInFocusChain(), static_cast<QWidget*>(panel.valueField(Mode::Turn, 0)));
 }
 
+void TestSelectedJoint::auroraSectionOnlyWhileTheLinkIsOn()
+{
+  SelectedJointPanel panel;
+  panel.showJoint(shoulder());
+  // the link is off: no section (charter P5)
+  QVERIFY(!panel.auroraSection()->isVisibleTo(&panel));
+  SelectedJointPanel::Aurora aurora;
+  aurora.on = true;
+  panel.setAurora(aurora);
+  QVERIFY(panel.auroraSection()->isVisibleTo(&panel));
+  QCOMPARE(panel.auroraHeading()->text(), QStringLiteral("On your avatar in Aurora"));
+  QCOMPARE(panel.auroraSwitch()->text(), QStringLiteral("Show this joint in Aurora"));
+  QVERIFY(panel.auroraSwitch()->isChecked());
+  QCOMPARE(panel.auroraSwitch()->toolTip(), QStringLiteral("Off: the animation playing on your avatar in Aurora moves it."));
+  QCOMPARE(panel.auroraOnlyButton()->text(), QStringLiteral("Only this limb"));
+  QCOMPARE(panel.auroraOnlyButton()->toolTip(), QStringLiteral("Shows only this joint and the joints below it. The rest plays on in Aurora."));
+  QCOMPARE(panel.auroraAllButton()->text(), QStringLiteral("All joints in Aurora"));
+  QCOMPARE(panel.auroraCaption()->text(), QStringLiteral("Turn a joint off to let the animation in Aurora move it."));
+  // the count of joints left to Aurora
+  aurora.shown = false;
+  aurora.leftOut = 1;
+  panel.setAurora(aurora);
+  QVERIFY(!panel.auroraSwitch()->isChecked());
+  QCOMPARE(panel.auroraCaption()->text(), QStringLiteral("1 joint moves with the animation in Aurora."));
+  aurora.leftOut = 17;
+  panel.setAurora(aurora);
+  QCOMPARE(panel.auroraCaption()->text(), QStringLiteral("17 joints move with the animation in Aurora."));
+  QCOMPARE(SelectedJointPanel::auroraCountText(0), QStringLiteral("Turn a joint off to let the animation in Aurora move it."));
+  // it is the last part of the joint page, so nothing above it moves when it shows (charter P12)
+  QWidget* page = panel.auroraSection()->parentWidget();
+  QLayout* column = page->layout();
+  QCOMPARE(column->itemAt(column->count() - 1)->widget(), panel.auroraSection());
+  // the link off again hides it
+  aurora.on = false;
+  panel.setAurora(aurora);
+  QVERIFY(!panel.auroraSection()->isVisibleTo(&panel));
+}
+
+void TestSelectedJoint::auroraControlsSayWhy()
+{
+  SelectedJointPanel panel;
+  panel.showJoint(shoulder());
+  SelectedJointPanel::Aurora aurora;
+  aurora.on = true;
+  panel.setAurora(aurora);
+  // nothing left out: All joints in Aurora has nothing to do, and says so (charter P6)
+  QVERIFY(!panel.auroraAllButton()->isEnabled());
+  QCOMPARE(panel.auroraAllButton()->toolTip(), QStringLiteral("Every joint shows in Aurora already."));
+  QCOMPARE(panel.auroraAllButton()->statusTip(), QStringLiteral("Every joint shows in Aurora already."));
+  QVERIFY(panel.auroraSwitch()->isEnabled());
+  QVERIFY(panel.auroraOnlyButton()->isEnabled());
+  aurora.leftOut = 4;
+  panel.setAurora(aurora);
+  QVERIFY(panel.auroraAllButton()->isEnabled());
+  QCOMPARE(panel.auroraAllButton()->toolTip(), QStringLiteral("Shows every joint in Aurora again."));
+  QCOMPARE(panel.auroraAllButton()->statusTip(), QString());
+  // while playing: all three greyed with the reason, also in the status line
+  const QString playing = QStringLiteral("Stop playing first.");
+  aurora.blocked = playing;
+  panel.setAurora(aurora);
+  for (QWidget* control : QList<QWidget*>{panel.auroraSwitch(), panel.auroraOnlyButton(), panel.auroraAllButton()})
+  {
+    QVERIFY2(!control->isEnabled(), qPrintable(control->objectName()));
+    QCOMPARE(control->toolTip(), playing);
+    QCOMPARE(control->statusTip(), playing);
+  }
+  const ReasonLine::Reason reason = ReasonLine::reasonFor(panel.auroraOnlyButton());
+  QVERIFY(reason.valid());
+  QCOMPARE(ReasonLine::lineText(reason.name, reason.why), QStringLiteral("Only this limb: Stop playing first."));
+  aurora.blocked.clear();
+  panel.setAurora(aurora);
+  QVERIFY(panel.auroraSwitch()->isEnabled());
+}
+
+void TestSelectedJoint::auroraKeyboardAndSignals()
+{
+  SelectedJointPanel panel;
+  panel.showJoint(shoulder());
+  SelectedJointPanel::Aurora aurora;
+  aurora.on = true;
+  aurora.leftOut = 2;
+  panel.setAurora(aurora);
+  panel.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&panel));
+  QSignalSpy toggled(&panel, &SelectedJointPanel::auroraJointToggled);
+  QSignalSpy only(&panel, &SelectedJointPanel::auroraOnlyLimbRequested);
+  QSignalSpy all(&panel, &SelectedJointPanel::auroraAllRequested);
+  // every control can take the keyboard focus (charter P8)
+  for (QWidget* control : QList<QWidget*>{panel.auroraSwitch(), panel.auroraOnlyButton(), panel.auroraAllButton()})
+    QVERIFY2(control->focusPolicy() & Qt::TabFocus, qPrintable(control->objectName()));
+  // Space on the switch asks to leave the joint out
+  panel.auroraSwitch()->setFocus();
+  QTest::keyClick(panel.auroraSwitch(), Qt::Key_Space);
+  QCOMPARE(toggled.count(), 1);
+  QCOMPARE(toggled.first().first().toBool(), false);
+  // the window answers with the new state; the same state again sends nothing
+  aurora.shown = false;
+  panel.setAurora(aurora);
+  QCOMPARE(toggled.count(), 1);
+  QTest::keyClick(panel.auroraSwitch(), Qt::Key_Space);
+  QCOMPARE(toggled.count(), 2);
+  QCOMPARE(toggled.last().first().toBool(), true);
+  panel.auroraOnlyButton()->setFocus();
+  QTest::keyClick(panel.auroraOnlyButton(), Qt::Key_Space);
+  QCOMPARE(only.count(), 1);
+  panel.auroraAllButton()->setFocus();
+  QTest::keyClick(panel.auroraAllButton(), Qt::Key_Space);
+  QCOMPARE(all.count(), 1);
+  // Tab follows the screen: the switch, Only this limb, All joints in Aurora
+  QCOMPARE(panel.auroraSwitch()->nextInFocusChain(), static_cast<QWidget*>(panel.auroraOnlyButton()));
+  QCOMPARE(panel.auroraOnlyButton()->nextInFocusChain(), static_cast<QWidget*>(panel.auroraAllButton()));
+}
+
 void TestSelectedJoint::textsAreShortAndFromTheMockup()
 {
   const QString page = mockup();
@@ -807,7 +925,11 @@ void TestSelectedJoint::textsAreShortAndFromTheMockup()
                               SelectedJointSpec::dragChosenPull, SelectedJointSpec::dragChosenTurn,
                               SelectedJointSpec::moveMode, SelectedJointSpec::moveWhy, SelectedJointSpec::allowedRange,
                               SelectedJointSpec::noLimits, SelectedJointSpec::resetWhy, "Second Life name: ",
-                              SelectedJointSpec::axes[0].turnName, SelectedJointSpec::axes[1].turnName, SelectedJointSpec::axes[2].turnName};
+                              SelectedJointSpec::axes[0].turnName, SelectedJointSpec::axes[1].turnName, SelectedJointSpec::axes[2].turnName,
+                              SelectedJointSpec::auroraHeading, SelectedJointSpec::auroraSwitch, SelectedJointSpec::auroraSwitchTip,
+                              SelectedJointSpec::auroraOnly, SelectedJointSpec::auroraOnlyTip, SelectedJointSpec::auroraAll,
+                              SelectedJointSpec::auroraAllTip, SelectedJointSpec::auroraAllWhy, SelectedJointSpec::auroraNone,
+                              SelectedJointSpec::auroraOne, SelectedJointSpec::auroraListMark};
   for (const char* text : fromMockup)
   {
     QString t = QString::fromUtf8(text).replace(QLatin1String("'"), QLatin1String("&#39;"));
@@ -823,12 +945,17 @@ void TestSelectedJoint::textsAreShortAndFromTheMockup()
                        SelectedJointSpec::resetWhy, SelectedJointSpec::pullKeysTip, SelectedJointSpec::dragCaptionPull,
                        SelectedJointSpec::dragCaptionTurn, SelectedJointSpec::dragCaptionShift, SelectedJointSpec::dragChosenPull,
                        SelectedJointSpec::dragChosenTurn, SelectedJointSpec::moveWhy, SelectedJointSpec::turnWhy,
-                       SelectedJointSpec::sliderKeys, SelectedJointSpec::dragHeading};
+                       SelectedJointSpec::sliderKeys, SelectedJointSpec::dragHeading,
+                       SelectedJointSpec::auroraSwitchTip, SelectedJointSpec::auroraOnlyTip, SelectedJointSpec::auroraAllTip,
+                       SelectedJointSpec::auroraAllWhy, SelectedJointSpec::auroraNone, SelectedJointSpec::auroraOne,
+                       SelectedJointSpec::auroraMany, SelectedJointSpec::auroraOffDone, SelectedJointSpec::auroraOnDone,
+                       SelectedJointSpec::auroraOnlyDone, SelectedJointSpec::auroraAllDone, SelectedJointSpec::auroraListTip};
   for (const char* text : all)
     verifyShortSentences(QString::fromUtf8(text));
 
   // the icons exist in the program's Lucide set
-  for (const char* name : {"rotate-3d", "mouse-pointer-2", "move-3d", "triangle-alert", "rotate-ccw", "chevron-right", "chevron-down"})
+  for (const char* name : {"rotate-3d", "mouse-pointer-2", "move-3d", "triangle-alert", "rotate-ccw", "chevron-right", "chevron-down",
+                           "crosshair", "eye"})
     QVERIFY2(!LucideIcons::path(QLatin1String(name)).isEmpty(), name);
 }
 
@@ -847,6 +974,12 @@ void TestSelectedJoint::bothThemesAndTextSizesWithoutClipping()
         panel.showJoint(shoulder());
         for (int axis = 0; axis < 3; ++axis) setRange(panel, axis, -90, 90);
         setDegrees(panel, 0, 89);   // the warning shows
+        // WP-21: the section On your avatar in Aurora, with a joint left out
+        SelectedJointPanel::Aurora aurora;
+        aurora.on = true;
+        aurora.shown = false;
+        aurora.leftOut = 12;
+        panel.setAurora(aurora);
       }
       // the first pass lays out the wrapped texts at their real width; the
       // second draws the panel at the height they then need (in the program
