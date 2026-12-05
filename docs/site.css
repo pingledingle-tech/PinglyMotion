@@ -219,6 +219,27 @@ nav.site a:not([aria-current]){background:transparent;border-color:var(--hairlin
 /* mare: the optional joke script; the plain text stays for screen readers */
 .mare-run .aud{font-weight:700;color:var(--accent-text)}
 
+/* ---- Front page style, direction A "calm toolbox" (design plan D1, 5 Dec 2026) ----
+   Larger text and more air on the front page only: body about 17.5 px, section headings 28 to 34 px, the top heading up to
+   52 px, line height 1.6, links and buttons at least 44 px high, cards that lift a little under the pointer. No new colours. */
+.front{--body:calc(14rem / 16 * var(--scale));--title:calc(16rem / 16 * var(--scale));line-height:1.6}
+.front .hero-grid h1{font-size:clamp(2.25rem,1.4rem + 2.8vw,3.25rem);line-height:1.08}
+.front .block h2{font-size:clamp(1.75rem,1.2rem + 1.6vw,2.125rem);line-height:1.2;margin-bottom:var(--m)}
+
+.front .intro,.front .lead{max-width:36em}
+.front .intro{font-size:var(--title)}
+.front .menu a{min-height:var(--h-large);display:inline-flex;align-items:center}
+.front .btn{padding:0 var(--xxl);font-size:var(--title)}
+.front .card{box-shadow:0 1px 2px color-mix(in srgb,var(--text) 6%,transparent);
+  transition:box-shadow var(--medium),transform var(--medium)}
+.front .card.tool:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.front .main-tool{border:2px solid var(--accent);padding:var(--xxl)}
+.front .main-tool h3{font-size:var(--heading)}
+.front .eyebrow{font-size:var(--body);letter-spacing:.06em}
+@media (max-width:56rem){.front .block{padding:var(--x3) 0}}
+@media (max-width:30rem){.front .main-tool{padding:var(--l)}.front .btn{width:100%}}
+@media (prefers-reduced-motion:reduce){.front .card.tool:hover{transform:none}}
+
 /* ---- Library page (docs/library.html): filters and a grid of clip cards with a small preview ---- */
 .wrap:has(#browse){max-width:74rem}
 .library [hidden]{display:none!important}
@@ -262,4 +283,4 @@ html:lang(ja) body{font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino
 :lang(ja) h1{line-height:1.25}
 :lang(ja){line-break:strict;word-break:auto-phrase}
 
-@media print{.skip,.themes,.tools,.mare-btn{display:none}a{color:inherit}section,.card{border:0;padding:0}.band{background:none;color:inherit}}
+@media print{.skip,.themes,.bar .tools,.mare-btn{display:none}a{color:inherit}section,.card{border:0;padding:0}.band{background:none;color:inherit}}
