@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ly0yzp
 Status: active
-Pull request: pending
+Pull request: #740
 Files:
 - src/scriptlab/lsl/sandbox.cpp
 - tests/tst_lslgive.cpp
