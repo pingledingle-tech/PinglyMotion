@@ -224,6 +224,9 @@ Where: `src/auroralink.cpp`, `src/controlserver.cpp`.
 | H4 | The program on the LiveMesh port cannot prove that it is Aurora. The link was closed. / did not prove | Safety | The program on the LiveMesh port could not show that it is Aurora. The link was closed. | yes |
 | H5 | Aurora refused the key. Turn LiveMesh's preview off and on in Aurora, then try again. | Aurora state | Aurora refused the connection code. Turn LiveMesh's preview off and on in Aurora, then try again. | yes (G7) |
 | H6 | The connection file %1 could not be written safely: %2 / its permissions could not be set (%1) / other users could read it | Control link | The remote control could not start safely: %2. Details: %1 | yes, verify |
+| H7 | On your avatar in Aurora / Show this joint in Aurora / Off: the animation playing on your avatar in Aurora moves it. | Joints on and off (WP-21, `src/selectedjointpanel.h`) | no change | no |
+| H8 | Only this limb / Shows only this joint and the joints below it. The rest plays on in Aurora. / All joints in Aurora / Shows every joint in Aurora again. / Every joint shows in Aurora already. | Joints on and off | no change | no |
+| H9 | Turn a joint off to let the animation in Aurora move it. / 1 joint moves with the animation in Aurora. / %1 joints move with the animation in Aurora. / (off in Aurora) | Joints on and off: count and list mark | no change | no |
 
 ### 3.8 File error details (patterns)
 

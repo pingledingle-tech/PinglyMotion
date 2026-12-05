@@ -366,7 +366,7 @@ expect("no such command", ["bogus"], 2, [
     "Run \"pinglyscript help\" for the commands.",
 ])
 expect("unknown option", ["check", "--nope", "x.lsl"], 2, [
-    "usage error: Unknown option --nope for this command. Options: --json, --strict.",
+    "usage error: Unknown option --nope for this command. Options: --json, --strict, --language.",
     "Run \"pinglyscript help\" for the commands.",
 ])
 expect("seconds out of range", ["run", "hud.lsl", "--seconds", "99999"], 2, [
@@ -376,7 +376,7 @@ expect("seconds out of range", ["run", "hud.lsl", "--seconds", "99999"], 2, [
 code, out = run("capabilities", "--json")
 data = json.loads(out)
 fn = data["lsl_functions"]
-if code != 0 or data["tool"] != "pinglyscript" or data["live_verified"] or data["slua"] or "not Second Life" not in data["simulation"] \
+if code != 0 or data["tool"] != "pinglyscript" or data["live_verified"] or data["slua"] != (data["languages"] == ["lsl", "slua"]) or "not Second Life" not in data["simulation"] \
         or fn["total"] != fn["run_in_sandbox"] + fn["not_yet"] or fn["run_in_sandbox"] < 400 or "runtime-unsupported" not in data["codes"] \
         or "said" not in data["expect_keys"] or "note" in data["expect_keys"] or data["levels"] != ["syntax-checked", "source-checked", "simulated"]:
     problems.append("capabilities --json: wrong answer (exit %d):\n%s" % (code, out))

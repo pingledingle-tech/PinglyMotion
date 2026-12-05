@@ -175,12 +175,17 @@ struct State
   std::vector<EventHandler> events;
 };
 
+struct SluaProgram;   // an SLua script compiled by Linden Lab's engine (src/scriptlab/lua/sluascript.h)
+
 struct Script
 {
   std::vector<Global> globals;
   std::vector<Function> functions;
   std::vector<State> states;
   int tokens = 0;   // tokens of the source (without the end mark and comments): the base of the code size estimate
+  // WP-20: an SLua script (no LSL tree: one state "default" without handlers); the interpreter runs it through
+  // SluaHost (src/scriptlab/lua/sluahost.h)
+  std::shared_ptr<const SluaProgram> slua;
 };
 
 } // namespace lsl

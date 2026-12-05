@@ -45,7 +45,7 @@ Order of the track (the project owner, 23 Nov 2026). Details in [SCRIPT_LAB.md](
 | R3 and R4. The editor uses the RLV table | done |
 | G. Convert LSL to SLua, level 1 (library; a Convert to SLua button in the editor since 25 Nov) | done |
 | Lua engine trial build (SLua behind the build option `PINGLYMOTION_LUA`; nothing in the program uses it, [DEV.md](DEV.md), "The Lua engine trial build") | done |
-| Convert level 2, Lua in the tool | waiting, the owner chooses after the trial jobs ([DECISIONS.md](DECISIONS.md), "Lua comes last") |
+| Convert level 2, Lua in the tool | running: SLua checked and run in the script checker (WP-20, approved by the project owner on 5 Dec 2026, [packages/WP-20-slua-checker.md](packages/WP-20-slua-checker.md)) |
 
 A change to a parser or the control commands needs a green fuzz run.
 

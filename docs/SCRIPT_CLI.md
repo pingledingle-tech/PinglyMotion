@@ -6,7 +6,7 @@ It uses the same code as the Script Lab in the program (`src/scriptlab/`): the L
 
 **The sandbox is a simulation, not Second Life.** `run` and `scenario` use a simulated clock and a simulated world. All 529 functions of Linden Lab's own `lsl-definitions` run, as simulated answers (the Second Life wiki and what rezless measured, not Second Life itself); a function a future list adds stops the script with `runtime-unsupported`. A script that passes here can still behave differently in Second Life. Test the final script there too.
 
-Work package: [WP-08](packages/WP-08-script-test-cli.md) (approved by the project owner on 30 November 2026). Not part of it: running SLua.
+Work package: [WP-08](packages/WP-08-script-test-cli.md) (approved by the project owner on 30 November 2026). SLua scripts (`.luau`, Second Life's Lua) are checked and run too since WP-20 (see "SLua" below).
 
 ## Build
 
@@ -63,8 +63,8 @@ The second line gives the commit, the build time in UTC and where it was built (
 
 | Command | What it does |
 |---|---|
-| `pinglyscript check <file.lsl> ... [--strict] [--json]` | Compiles each script as Second Life does (errors) and adds the lint warnings. Nothing runs. |
-| `pinglyscript run <file.lsl> [--test <test.json>] [--seconds N] [--mode rlva\|rlv] [--json]` | Runs the script in the sandbox (default 10 simulated seconds), prints the event log and checks the test file's expectations. |
+| `pinglyscript check <file.lsl\|file.luau> ... [--strict] [--language lsl\|slua] [--json]` | Compiles each script as Second Life does (errors) and adds the lint warnings. Nothing runs. SLua files: see "SLua". |
+| `pinglyscript run <file.lsl\|file.luau> [--test <test.json>] [--seconds N] [--mode rlva\|rlv] [--language lsl\|slua] [--json]` | Runs the script in the sandbox (default 10 simulated seconds), prints the event log and checks the test file's expectations. |
 | `pinglyscript run --test <test.json> ...` | The same with several objects, given in the test file. |
 | `pinglyscript rlv <file> ... [--mode rlva\|rlv] [--strict] [--json]` | Checks RLV lines: a text file with one `@` line per line (`#` and `//` lines are skipped), or the `llOwnerSay("@...")` text of a `.lsl` script. |
 | `pinglyscript scenario <file.rlvtest\|folder> ... [--objects <folder>] [--mode rlva\|rlv] [--json]` | Runs `.rlvtest` scenarios, as `pinglymotion_rlvtest` does ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Tests with pass or fail"). |
@@ -72,7 +72,20 @@ The second line gives the commit, the build time in UTC and where it was built (
 | `pinglyscript version [--json]` (also `--version`, `-V`) | Which build this is: the full version, the commit, the build time and where it was built (see "Which version is this?"). |
 | `pinglyscript help` | The short help, which also says that the sandbox is a simulation. |
 
-The file name `-` reads standard input (`check`, `run`, `rlv`). `--mode` picks the RLV dialect: `rlva` (RLVa as in Firestorm, the default) or `rlv` (the RLV specification and Kokua). `--strict` makes warnings fail too.
+The file name `-` reads standard input (`check`, `run`, `rlv`). `--mode` picks the RLV dialect: `rlva` (RLVa as in Firestorm, the default) or `rlv` (the RLV specification and Kokua). `--strict` makes warnings fail too. `--language slua` (or `lsl`) says which language every file is; without it a `.luau` or `.slua` file is SLua and anything else is LSL.
+
+## SLua
+
+SLua is Second Life's Lua (Luau), in beta in Second Life (WP-20, approved by the project owner on 5 December 2026). The tool uses Linden Lab's own SLua engine (https://github.com/secondlife/slua, MIT, the commit pinned in `cmake/slua.cmake`; `capabilities` names it as `slua_engine`):
+
+- `check hud.luau` compiles the script with the engine (an `error compile` line for each syntax error, with line and column) and adds the SLua lint, warnings with these ids: `slua-unknown-function` (`ll.Foo` that SLua does not have), `slua-removed` (`TRUE`/`FALSE`, `ll.SetTimerEvent` and the other functions taken out of `ll`, the `state_entry` event), `slua-arguments` (a call with the wrong number of arguments) and `slua-unknown-event` (an `LLEvents:on` name that does not exist).
+- `run hud.luau --test hud.json` runs it in the same sandbox as LSL scripts, with the same test files, inputs, objects and expectations. The script's top-level code runs at the start (where LSL has `state_entry`); `LLEvents` gets the events (touch, collision and sensor handlers get the `evts` list with `getKey()`, `getName()` and so on); `LLTimers` gets the sandbox's timer. An object of a test file can mix LSL and SLua scripts (`"file": "hud.luau"` makes that script SLua, or give `"language": "slua"`), and they talk through link messages, chat and RLV as LSL scripts do.
+- The `ll` functions that the engine has itself (lists, strings, maths) are Linden Lab's own code; every other `ll` function runs as the sandbox runs the LSL function, with SLua's rules at the edge: positions count from 1 (0 is an error), "not found" is `nil`, functions that answer TRUE or FALSE give `true` or `false`, keys are `uuid` values, vectors and rotations are `vector` and `quaternion`. `llcompat` keeps LSL's way. The rules and their sources: [SLUA_RULES.md](SLUA_RULES.md), "Running SLua (WP-20)".
+- A run-time error stops the script with `runtime-error` and the line (`SLua error in the touch_start event: attempt to index nil with 'x'`); an endless loop and too much memory stop it with `runtime-limit`. An SLua script may have 128 KB, as SLua's own script host gives it, counted by the engine after a garbage collection at the end of each event.
+- 81 answers that the rezless project measured in Second Life (the beta grid Aditi) for SLua come out the same in the sandbox (`tests/pinglyscript/slua_measured.luau`, from [docs/rezless/slua-measurements.md](rezless/slua-measurements.md)); the rest of the SLua run is not compared with Second Life.
+- A build without the engine (made with `PINGLYMOTION_LUA` off) answers every SLua file with one `error compile` line that says so, and `capabilities` has `"slua": false`.
+
+pinglyscript does not show SLua's types: it finds names and argument counts, not a wrong type passed to a function (that shows when the script runs).
 
 ## Output
 
