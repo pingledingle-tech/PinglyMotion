@@ -66,13 +66,14 @@ class FrontPage(unittest.TestCase):
         self.assertNotIn('class="m"', self.page)
 
     def test_owner_content(self):
-        for needle in ("Made for Second Life", "A free tool to make Second Life animations and to try your LSL scripts safely on your own PC",
+        for needle in ("Made for Second Life", "A free program to make Second Life animations and to try your scripts safely on your own computer",
                        "Three steps", "Script Lab", "531 ready-made moves", "our own test version (a fork) of the Aurora viewer",
                        "It is not an official Aurora feature and has not been approved by the Aurora team",
                        "off every time the program starts", "Afraid to download? Fair.", "Where is this going?",
                        "Who is Pingle?", "A friend", "Made with AI help, checked by Pingle.", "No AI was harmed.",
                        "QAvimator, by Zi Ree and the QAvimator team", "Friends in Second Life", "Standards and checks",
-                       "We are hobbyists and have no certificate", "a code review with Antigravity has been done", SIGNED,
+                       "We are hobbyists and have no certificate", "a code review with Antigravity has been done",
+                       "In your browser: a library of 531 free moves, Script Lab, and sharing an animation as a link",
                        "Linden Research, Inc."):
             self.assertIn(needle, self.words, needle)
 
@@ -126,10 +127,10 @@ class FrontPage(unittest.TestCase):
         """Website part 2b: the updated mockup gets its own short section with an honest explanation."""
         sec = re.search(r'<section class="block split" id="try".*?</section>', self.page, re.S).group(0)
         w = text(sec)
-        for needle in ("Try it in your browser", "clickable drawing of the whole program", "It is a drawing, not the program",
+        for needle in ("Try it in your browser", "click-through drawing (we call it the mockup) shows the whole program", "It is a drawing, not the program",
                        "nothing is saved", "can be a few days behind", "Explanations"):
             self.assertIn(needle, w, needle)
-        self.assertIn('<a class="btn quiet" href="mockup/">Open the mockup</a>', sec)
+        self.assertIn('<a class="btn quiet" href="mockup/">Open the click-through drawing</a>', sec)
         # after the three steps and the manual, before Script Lab; the top menu leads to the explanation first
         self.assertLess(self.page.index('id="how"'), self.page.index('id="try"'))
         self.assertLess(self.page.index('id="try"'), self.page.index('id="scripts"'))
