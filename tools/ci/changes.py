@@ -101,6 +101,7 @@ WEBSITE_READ_FILES = {
     "docs/library.html",  # the library page (WP-18); its browser test is site-library.yml
     "docs/site.css",
     "docs/site.js",
+    "docs/logo.svg",  # the logo and tab icon (design step D2)
     # the share page (WP-25; tests/test_site_share.py)
     "docs/share.html",
     "docs/sharelink/share.js",

@@ -382,6 +382,7 @@ def build_html(md, lang="en"):
 <title>%(title)s</title>
 <meta name="description" content="%(desc)s">
 <link rel="stylesheet" href="site.css">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
 %(style)s
 </style>
@@ -428,6 +429,7 @@ def build_mare_html(md):
 <title>%(mtitle)s</title>
 <meta name="description" content="%(desc)s">
 <link rel="stylesheet" href="site.css">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
 %(style)s
 %(mstyle)s

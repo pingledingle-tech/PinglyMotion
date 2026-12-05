@@ -10,13 +10,14 @@
 <script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}
 var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja")location.replace("index."+h+".html");})();</script>
 <link rel="stylesheet" href="site.css">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 </head>
 <body class="front">
 <a class="skip" href="#main">Skip to content</a>
 
 <div class="wrap">
 <header class="bar">
-  <a class="brand" href="index.html">PinglyMotion</a>
+  <a class="brand" href="index.html"><img src="logo.svg" alt="" width="32" height="32"> PinglyMotion</a>
   <nav aria-label="Site">
   <ul class="menu">
     <li><a href="index.html" aria-current="page">Home</a></li>
@@ -67,7 +68,7 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
     <p class="small" style="margin-top:var(--l)">Early test version. It was bapped a lot, and now it sits in the corner, waiting for orders. Save often.</p>
   </div>
   <figure class="shot">
-    <img src="manual/img/window.png" width="1280" height="800" alt="The PinglyMotion window: a grey avatar in the middle, the body parts listed on the left, the timeline below and the sliders for the chosen body part on the right.">
+    <img src="manual/img/window.png" width="1280" height="800" fetchpriority="high" alt="The PinglyMotion window: a grey avatar in the middle, the body parts listed on the left, the timeline below and the sliders for the chosen body part on the right.">
     <figcaption>The real program, not a drawing. The grey figure is waiting for orders.</figcaption>
   </figure>
 </section>
@@ -130,20 +131,26 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
 </div>
 
 <div class="wrap">
-<section class="block" id="ai" aria-labelledby="ai-h">
-  <p class="eyebrow">AI helper</p>
-  <h2 id="ai-h">An AI helper in the program, if you want one</h2>
-  <p class="intro">You can let an AI program on your own computer help you. You talk to it in plain words. Everything also works without it.</p>
-  <ul class="ai-list">
-    <li>Pose the avatar, play the animation and save it, when you ask.</li>
-    <li>Tell you in words what a pose or a whole animation does, and look for common mistakes before you upload.</li>
-    <li>Make a first draft from a sentence, such as “wave, then sit down”. It finds fitting moves in the free library, and you change the rest.</li>
-    <li>Put ready-made faces on the avatar, such as a smile or surprise.</li>
-    <li>Read the script checker’s answers and help you fix a script.</li>
-    <li>On the Script Lab web page: suggest a fix for your script. The page checks every answer before you use it. This uses your own key and is off until you say yes.</li>
-  </ul>
-  <p class="note">Safe by design: the helper is off every time the program starts, and you switch it on yourself. It can only open and save files in one folder. Claude works through a ready add-on; ChatGPT and others have written steps that we have not tested yet.</p>
-  <p><a href="manual.html#chapter-11-ai-assistants">Read how to switch it on (manual)</a></p>
+<section class="block split wide-left" id="ai" aria-labelledby="ai-h">
+  <div>
+    <p class="eyebrow">AI helper</p>
+    <h2 id="ai-h">An AI helper in the program, if you want one</h2>
+    <p class="intro">You can let an AI program on your own computer help you. You talk to it in plain words. Everything also works without it.</p>
+    <ul class="ai-list">
+      <li>Pose the avatar, play the animation and save it, when you ask.</li>
+      <li>Tell you in words what a pose or a whole animation does, and look for common mistakes before you upload.</li>
+      <li>Make a first draft from a sentence, such as “wave, then sit down”. It finds fitting moves in the free library, and you change the rest.</li>
+      <li>Put ready-made faces on the avatar, such as a smile or surprise.</li>
+      <li>Read the script checker’s answers and help you fix a script.</li>
+      <li>On the Script Lab web page: suggest a fix for your script. The page checks every answer before you use it. This uses your own key and is off until you say yes.</li>
+    </ul>
+    <p class="note">Safe by design: the helper is off every time the program starts, and you switch it on yourself. It can only open and save files in one folder. Claude works through a ready add-on; ChatGPT and others have written steps that we have not tested yet.</p>
+    <p><a href="manual.html#chapter-11-ai-assistants">Read how to switch it on (manual)</a></p>
+  </div>
+  <figure class="shot">
+    <img src="manual/img/connect-ai.png" width="640" height="640" loading="lazy" decoding="async" alt="The Connect an AI window in the program: choose Claude, ChatGPT or Other, a short list of how it is kept safe, and the button Turn on AI Assistant.">
+    <figcaption>The real window. The program itself is in English.</figcaption>
+  </figure>
 </section>
 
 <section class="block" id="moves" aria-labelledby="moves-h">
@@ -216,7 +223,7 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
     <p><a href="scriptlab/">Don't want to install anything? Try Script Lab in your browser: write, check and run a script on one page.</a></p>
   </div>
   <figure class="shot">
-    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab: a card with the steps of the first example, the folder being watched, the script text and a red box next to the avatar.">
+    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" decoding="async" alt="Script Lab: a card with the steps of the first example, the folder being watched, the script text and a red box next to the avatar.">
     <figcaption>The first example turns a box red. Small steps.</figcaption>
   </figure>
 </section>

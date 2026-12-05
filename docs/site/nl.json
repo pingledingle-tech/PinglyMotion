@@ -222,5 +222,7 @@
  "ai_l6": "Op de webpagina Script Lab: een verbetering voor je script voorstellen. De pagina controleert elk antwoord voor je het gebruikt. Dit gebruikt je eigen sleutel en staat uit tot je ja zegt.",
  "ai_safe": "Veilig vanaf het begin: de helper staat uit bij elke start van het programma, en je zet hem zelf aan. Hij kan alleen bestanden in één map openen en opslaan. Claude werkt via een kant-en-klare uitbreiding; voor ChatGPT en anderen zijn er geschreven stappen die we nog niet getest hebben.",
  "ai_link": "Lees hoe je hem aanzet (handleiding)",
- "ai_anchor": "hoofdstuk-11-ai-assistenten"
+ "ai_anchor": "hoofdstuk-11-ai-assistenten",
+ "ai_shot_alt": "Het venster Connect an AI in het programma: kies Claude, ChatGPT of Other, een korte lijst van hoe het veilig blijft, en de knop Turn on AI Assistant.",
+ "ai_shot_cap": "Het echte venster. Het programma zelf is in het Engels."
 }

@@ -10,13 +10,14 @@
 <script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}
 })();</script>
 <link rel="stylesheet" href="site.css">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 </head>
 <body class="front">
 <a class="skip" href="#main">Naar de inhoud</a>
 
 <div class="wrap">
 <header class="bar">
-  <a class="brand" href="index.nl.html">PinglyMotion</a>
+  <a class="brand" href="index.nl.html"><img src="logo.svg" alt="" width="32" height="32"> PinglyMotion</a>
   <nav aria-label="Website">
   <ul class="menu">
     <li><a href="index.nl.html" aria-current="page">Home</a></li>
@@ -68,7 +69,7 @@
     <p class="small" style="margin-top:var(--l)">Vroege testversie. Hij is flink gebapt, en nu zit hij in de hoek te wachten op orders. Sla vaak op.</p>
   </div>
   <figure class="shot">
-    <img src="manual/img/window.png" width="1280" height="800" alt="Het PinglyMotion-venster: een grijze avatar in het midden, links de lijst met lichaamsdelen, onder de tijdlijn en rechts de schuifjes voor het gekozen lichaamsdeel.">
+    <img src="manual/img/window.png" width="1280" height="800" fetchpriority="high" alt="Het PinglyMotion-venster: een grijze avatar in het midden, links de lijst met lichaamsdelen, onder de tijdlijn en rechts de schuifjes voor het gekozen lichaamsdeel.">
     <figcaption>Het echte programma, geen tekening. Het grijze figuur wacht op orders.</figcaption>
   </figure>
 </section>
@@ -131,20 +132,26 @@
 </div>
 
 <div class="wrap">
-<section class="block" id="ai" aria-labelledby="ai-h">
-  <p class="eyebrow">AI-helper</p>
-  <h2 id="ai-h">Een AI-helper in het programma, als je wilt</h2>
-  <p class="intro">Je kunt een AI-programma op je eigen computer laten helpen. Je praat ermee in gewone woorden. Alles werkt ook zonder.</p>
-  <ul class="ai-list">
-    <li>De avatar in een houding zetten, de animatie afspelen en opslaan, als je erom vraagt.</li>
-    <li>In woorden zeggen wat een houding of een hele animatie doet, en zoeken naar veelgemaakte fouten voor je uploadt.</li>
-    <li>Een eerste opzet maken uit een zin, zoals ‘zwaai, ga dan zitten’. Hij zoekt passende bewegingen in de gratis bibliotheek, en jij past de rest aan.</li>
-    <li>Kant-en-klare gezichten op de avatar zetten, zoals een glimlach of verbazing.</li>
-    <li>De antwoorden van de scriptcontrole lezen en je helpen een script te herstellen.</li>
-    <li>Op de webpagina Script Lab: een verbetering voor je script voorstellen. De pagina controleert elk antwoord voor je het gebruikt. Dit gebruikt je eigen sleutel en staat uit tot je ja zegt.</li>
-  </ul>
-  <p class="note">Veilig vanaf het begin: de helper staat uit bij elke start van het programma, en je zet hem zelf aan. Hij kan alleen bestanden in één map openen en opslaan. Claude werkt via een kant-en-klare uitbreiding; voor ChatGPT en anderen zijn er geschreven stappen die we nog niet getest hebben.</p>
-  <p><a href="manual.nl.html#hoofdstuk-11-ai-assistenten">Lees hoe je hem aanzet (handleiding)</a></p>
+<section class="block split wide-left" id="ai" aria-labelledby="ai-h">
+  <div>
+    <p class="eyebrow">AI-helper</p>
+    <h2 id="ai-h">Een AI-helper in het programma, als je wilt</h2>
+    <p class="intro">Je kunt een AI-programma op je eigen computer laten helpen. Je praat ermee in gewone woorden. Alles werkt ook zonder.</p>
+    <ul class="ai-list">
+      <li>De avatar in een houding zetten, de animatie afspelen en opslaan, als je erom vraagt.</li>
+      <li>In woorden zeggen wat een houding of een hele animatie doet, en zoeken naar veelgemaakte fouten voor je uploadt.</li>
+      <li>Een eerste opzet maken uit een zin, zoals ‘zwaai, ga dan zitten’. Hij zoekt passende bewegingen in de gratis bibliotheek, en jij past de rest aan.</li>
+      <li>Kant-en-klare gezichten op de avatar zetten, zoals een glimlach of verbazing.</li>
+      <li>De antwoorden van de scriptcontrole lezen en je helpen een script te herstellen.</li>
+      <li>Op de webpagina Script Lab: een verbetering voor je script voorstellen. De pagina controleert elk antwoord voor je het gebruikt. Dit gebruikt je eigen sleutel en staat uit tot je ja zegt.</li>
+    </ul>
+    <p class="note">Veilig vanaf het begin: de helper staat uit bij elke start van het programma, en je zet hem zelf aan. Hij kan alleen bestanden in één map openen en opslaan. Claude werkt via een kant-en-klare uitbreiding; voor ChatGPT en anderen zijn er geschreven stappen die we nog niet getest hebben.</p>
+    <p><a href="manual.nl.html#hoofdstuk-11-ai-assistenten">Lees hoe je hem aanzet (handleiding)</a></p>
+  </div>
+  <figure class="shot">
+    <img src="manual/img/connect-ai.png" width="640" height="640" loading="lazy" decoding="async" alt="Het venster Connect an AI in het programma: kies Claude, ChatGPT of Other, een korte lijst van hoe het veilig blijft, en de knop Turn on AI Assistant.">
+    <figcaption>Het echte venster. Het programma zelf is in het Engels.</figcaption>
+  </figure>
 </section>
 
 <section class="block" id="moves" aria-labelledby="moves-h">
@@ -217,7 +224,7 @@
     <p><a href="scriptlab/">Wil je niets installeren? Probeer Script Lab in je browser: een script schrijven, controleren en uitvoeren op één pagina.</a></p>
   </div>
   <figure class="shot">
-    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" alt="Script Lab: een kaart met de stappen van het eerste voorbeeld, de map die gevolgd wordt, de scripttekst en een rode doos naast de avatar.">
+    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" decoding="async" alt="Script Lab: een kaart met de stappen van het eerste voorbeeld, de map die gevolgd wordt, de scripttekst en een rode doos naast de avatar.">
     <figcaption>Het eerste voorbeeld maakt een doos rood. Kleine stapjes.</figcaption>
   </figure>
 </section>
