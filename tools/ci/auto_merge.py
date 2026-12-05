@@ -92,6 +92,7 @@ PAGES_PATHS = (
     "docs/site.js",
     "docs/share.html",
     "docs/sharelink/**",
+    "docs/preview/**",
     "docs/mockup/**",
     "docs/scriptlab/**",
     "examples/scriptlab/**",

@@ -19,6 +19,7 @@ on:
       - docs/site.js
       - docs/share.html
       - docs/sharelink/**
+      - docs/preview/**
       - docs/mockup/**
       - docs/scriptlab/**
       - examples/scriptlab/**
@@ -77,6 +78,12 @@ jobs:
           cp docs/share.html _site/share.html
           mkdir -p _site/sharelink
           cp docs/sharelink/share.js docs/sharelink/share.css _site/sharelink/
+      # The small moving figures of the front page (tools/site/build_preview.py): public Mesh2Motion clips only.
+      - name: Add the front page figures
+        run: |
+          python3 tools/site/build_preview.py
+          mkdir -p _site/preview
+          cp docs/preview/clips.json docs/preview/preview.js _site/preview/
       # Script Lab in the browser (WP-15): the page, its editor and the program built by the job above.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
