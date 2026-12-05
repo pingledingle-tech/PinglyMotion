@@ -12,6 +12,7 @@ Files:
 - src/pinglymotionwindowjoints.cpp
 - src/pinglymotionwindowaurora.cpp
 - src/scriptlab/scriptlabpanellive.cpp
+- src/scriptlab/labguideview.cpp
 - tests/webfiles/**
 - tests/CMakeLists.txt
 - tools/web/**
