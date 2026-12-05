@@ -37,6 +37,8 @@
 #include "librarypreview.h"
 #include "menuspec.h"
 #include "theme.h"
+#include "textsize.h"
+#include "uirender.h"
 
 namespace
 {
@@ -98,6 +100,38 @@ class TestLibraryPanel : public QObject
   Q_OBJECT
 
   private slots:
+    // WP-29: the Library popped out as a window of its own, at 100 and 200 percent text, dragged at
+    // each edge and corner from the smallest size to a large one: its content follows
+    void floatingLibraryFollowsEveryEdge()
+    {
+      const auto settle = []()
+      {
+        for (int i = 0; i < 3; ++i)
+        {
+          QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+          QCoreApplication::processEvents();
+        }
+      };
+      QStringList problems;
+      for (int percent : {100, 200})
+      {
+        UiRender::Scope scope(UiRender::Variant{true, percent});
+        QMainWindow window;
+        window.setCentralWidget(new QWidget);
+        QDockWidget* dock = LibraryPanel::makeDock(&window, new LibraryPanel);
+        window.resize(1200, 800);
+        window.show();
+        dock->show();
+        dock->setFloating(true);
+        dock->setGeometry(200, 150, 360, 620);
+        settle();
+        for (const QString& why : UiRender::edgeDragProblems(dock, QSize(2400, 1600), settle))
+          problems << QStringLiteral("%1%: %2").arg(percent).arg(why);
+      }
+      for (const QString& p : problems) qWarning("%s", qPrintable(p));
+      QVERIFY2(problems.isEmpty(), qPrintable(QStringLiteral("%1 problems, listed above").arg(problems.size())));
+    }
+
     void initTestCase()
     {
       qputenv("PINGLYMOTION_LIBRARY_FOLDER", Library.toUtf8());

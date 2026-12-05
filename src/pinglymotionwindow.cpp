@@ -352,7 +352,17 @@ namespace
   public:
     TimelineStartFit(QMainWindow* window,QDockWidget* dock) : QObject(window), m_window(window), m_dock(dock)
     {
-      if(QScrollArea* scroll=qobject_cast<QScrollArea*>(dock->widget())) scroll->widget()->installEventFilter(this);
+      // the scrolling tracks and the controls under them (WP-29), or the scroll area alone
+      if(QWidget* box=dock->widget())
+      {
+        if(QScrollArea* scroll=qobject_cast<QScrollArea*>(box)) scroll->widget()->installEventFilter(this);
+        else
+          for(QWidget* part : box->findChildren<QWidget*>(QString(),Qt::FindDirectChildrenOnly))
+          {
+            part->installEventFilter(this);
+            if(QScrollArea* scroll=qobject_cast<QScrollArea*>(part)) scroll->widget()->installEventFilter(this);
+          }
+      }
       QTimer::singleShot(0,this,[this]() { fit(); });
     }
     bool eventFilter(QObject* watched,QEvent* event) override

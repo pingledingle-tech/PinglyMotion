@@ -42,6 +42,9 @@
 #include "constants.h"
 #include "pinglymotionwindow.h"
 #include "usersettings.h"
+#include "textsize.h"
+#include "uirender.h"
+#include <QDialog>
 
 namespace
 {
@@ -84,6 +87,8 @@ class TestMainWindow : public QObject
     void controlCameraMatchesTheView();
     void jointsOnAndOffInAurora();
     void bodyShapeFromAFile();
+
+    void lightDialogFollowsEveryEdge();
 
   private:
     QJsonObject run(const QJsonObject& request);
@@ -413,6 +418,42 @@ int main(int argc, char** argv)
   QApplication app(appArgc, argv);
   TestMainWindow test;
   return QTest::qExec(&test, argc, argv);
+}
+
+// WP-29: View > Lighting... opens a dialog whose content follows when it is dragged at each edge and
+// corner, at 100 and 200 percent text, with Reset and Close always in view
+void TestMainWindow::lightDialogFollowsEveryEdge()
+{
+  QAction* light = m_window->findChild<QAction*>(QStringLiteral("viewLightingAction"));
+  QVERIFY(light);
+  for (int percent : {100, 200})
+  {
+    TextSize::apply(percent);
+    light->trigger();
+    QDialog* dialog = m_window->findChild<QDialog*>(QStringLiteral("lightDialog"));
+    QVERIFY(dialog);
+    QTRY_VERIFY(dialog->isVisible());
+    const QStringList problems = UiRender::edgeDragProblems(dialog, QSize(2400, 1600), []()
+    {
+      for (int i = 0; i < 3; ++i)
+      {
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+        QCoreApplication::processEvents();
+      }
+    });
+    for (const QString& p : problems) qWarning("%d%%: %s", percent, qPrintable(p));
+    QVERIFY2(problems.isEmpty(), qPrintable(QStringLiteral("%1 problems at %2%, listed above").arg(problems.size()).arg(percent)));
+    dialog->resize(1, 1);
+    QCoreApplication::processEvents();
+    for (QAbstractButton* button : dialog->findChildren<QAbstractButton*>())
+      if (qobject_cast<QPushButton*>(button))
+      {
+        const QRect where(button->mapTo(dialog, QPoint(0, 0)), button->size());
+        QVERIFY2(button->isVisible() && dialog->rect().contains(where), qPrintable(button->text() + " is out of view"));
+      }
+    dialog->hide();
+  }
+  TextSize::apply(100);
 }
 
 #include "tst_mainwindow.moc"
