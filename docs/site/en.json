@@ -14,9 +14,8 @@
  "dark": "Dark",
  "hero_eyebrow": "Made for Second Life · Free · Open source · Windows and Linux",
  "h1": "Make Second Life animations. Try your scripts where nothing can burn.",
- "lead": "A free program to make Second Life animations and to try your scripts safely on your own computer. Beginners pose an avatar and save an animation. Script makers get a place to test that never touches Second Life.",
+ "lead": "Free tools for Second Life creators, on your computer or right in your browser. Beginners pose an avatar and save an animation. Script makers get a place to test that never touches Second Life.",
  "btn_download": "Download for free",
- "btn_how": "See how it works",
  "beta_line": "Early test version. It was bapped a lot, and now it sits in the corner, waiting for orders. Save often.",
  "shot1_alt": "The PinglyMotion window: a grey avatar in the middle, the body parts listed on the left, the timeline below and the sliders for the chosen body part on the right.",
  "shot1_cap": "The real program, not a drawing. The grey figure is waiting for orders.",
@@ -200,5 +199,7 @@
  "t6_h": "Script checker",
  "t6_p": "Checks your scripts when you type a command, without opening a window. AI helpers can use it too.",
  "t6_link": "Read about the script checker",
- "story_we": "When this page says “we”, it means Pingle, together with the maid and butler Claude."
+ "story_we": "When this page says “we”, it means Pingle, together with the maid and butler Claude.",
+ "btn_try": "Try it in your browser",
+ "proof": "531 free moves · Script testing · Windows and Linux · Free and open source"
 }

@@ -184,6 +184,16 @@ class OwnerRules(unittest.TestCase):
             self.assertIn("Pingly LSL/RLV Script Checker", texts(code)["w9"], code)
             self.assertEqual(p.count('<a href="share.html">'), 3, code)
 
+    def test_top_two_buttons_and_proof_line(self):
+        # front page job 3: the top leads to the tools first, then to the download, with one line of proof
+        for code in CODES:
+            p = page(code)
+            top = re.search(r'<section class="hero-grid".*?</section>', p, re.S).group(0)
+            buttons = re.findall(r'<a class="btn( quiet)?" href="([^"]+)">', top)
+            self.assertEqual(buttons, [("", "#tools"), (" quiet", "#download")], code)
+            self.assertIn('<p class="proof">%s</p>' % texts(code)["proof"], top, code)
+            self.assertIn("531", texts(code)["proof"], code)
+
     def test_tool_cards_under_the_top(self):
         # front page job 2: six tool cards right after the top, four in the browser and two to download
         for code in CODES:

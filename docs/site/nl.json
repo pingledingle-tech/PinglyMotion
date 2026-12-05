@@ -15,9 +15,8 @@
  "draft_note": "Deze pagina is een eerste versie, met hulp van AI uit het Engels vertaald. Nog niemand met Nederlands als moedertaal heeft hem nagelezen. Zie je een fout, <a href=\"https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml\">laat het ons weten</a>.",
  "hero_eyebrow": "Gemaakt voor Second Life · Gratis · Open source · Windows en Linux",
  "h1": "Maak Second Life-animaties. Probeer je scripts uit waar niets kan afbranden.",
- "lead": "Een gratis programma om Second Life-animaties te maken en je scripts veilig op je eigen computer uit te proberen. Beginners zetten een avatar in een pose en slaan een animatie op. Wie scripts schrijft, krijgt een plek om te testen die Second Life nooit raakt.",
+ "lead": "Gratis gereedschap voor wie dingen maakt in Second Life, op je computer of gewoon in je browser. Beginners zetten een avatar in een pose en slaan een animatie op. Wie scripts schrijft, krijgt een plek om te testen die Second Life nooit raakt.",
  "btn_download": "Gratis downloaden",
- "btn_how": "Bekijk hoe het werkt",
  "beta_line": "Vroege testversie. Hij is flink gebapt, en nu zit hij in de hoek te wachten op orders. Sla vaak op.",
  "shot1_alt": "Het PinglyMotion-venster: een grijze avatar in het midden, links de lijst met lichaamsdelen, onder de tijdlijn en rechts de schuifjes voor het gekozen lichaamsdeel.",
  "shot1_cap": "Het echte programma, geen tekening. Het grijze figuur wacht op orders.",
@@ -201,5 +200,7 @@
  "t6_h": "Scriptcontrole",
  "t6_p": "Controleert je scripts als je een opdracht typt, zonder een venster te openen. AI-helpers kunnen hem ook gebruiken.",
  "t6_link": "Lees over de scriptcontrole",
- "story_we": "Als deze pagina “we” zegt, bedoelt ze Pingle, samen met de dienstmeid en butler Claude."
+ "story_we": "Als deze pagina “we” zegt, bedoelt ze Pingle, samen met de dienstmeid en butler Claude.",
+ "btn_try": "Probeer het in je browser",
+ "proof": "531 gratis bewegingen · Scripts testen · Windows en Linux · Gratis en open source"
 }
