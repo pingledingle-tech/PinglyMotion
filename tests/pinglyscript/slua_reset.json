@@ -1,0 +1,1 @@
+{"expect": [{"said": "boot 2", "exact": true}, {"said": "done 3", "exact": true}, {"log": {"type": "reset"}}, {"no_errors": true}]}

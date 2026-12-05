@@ -1,0 +1,2 @@
+{"seconds": 5, "inputs": [{"at": 1, "type": "touch"}, {"at": 1.5, "channel": 7, "text": "menu"}, {"at": 2.5, "channel": 7, "text": "find"}],
+ "expect": [{"said": "Ready"}, {"said": "Touched by"}, {"dialog_buttons": ["Lock", "Unlock"]}, {"said": "found at 7"}, {"said": "missing is nil"}, {"said": "sub hel"}, {"said": "tick"}, {"no_errors": true}]}
