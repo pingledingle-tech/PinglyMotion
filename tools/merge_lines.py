@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Merge the shared list files line by line, so jobs stop colliding over them.
 
-Many jobs edit the same few list files (docs/STATUS.md, docs/packages/WISHES.md,
-docs/packages/PARKED.md, docs/testing/next-beta.md). Plain git calls it a conflict
+Many jobs edit the same two table files (docs/STATUS.md, docs/packages/WISHES.md).
+Plain git calls it a conflict
 when two jobs change lines that are merely next to each other, for example two
 neighbouring table rows, or when both add a row at the same place. This script
 treats such changes as independent: a line changed by one side only is taken from
@@ -76,7 +76,8 @@ def merge_lines(base, ours, theirs):
         if last is not None and start == end == last[0] == last[1]:
             # both sides added rows at the same place: a row added word for word by both is
             # kept once; the same wish added twice in other words is a conflict
-            new = tuple(line for line in new if line not in last[2])
+            new = tuple(line for line in new
+                        if not (line.lstrip().startswith("|") and line in last[2]))
             if _same_rows(last[2], new):
                 return None
         out.extend(base[pos:start])

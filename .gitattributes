@@ -6,10 +6,10 @@ examples/improve/OpenCollar-more/** -text
 # the reference library is checked byte for byte against library/index.json (size and SHA-256):
 # never convert its line ends, or a Windows checkout refuses every clip (WP-02, task A3)
 library/** -text
-# the shared list files that many jobs edit at once are merged line by line, so two jobs that
+# the two shared table files that many jobs edit at once are merged row by row, so two jobs that
 # change neighbouring rows or add rows at the same place no longer conflict (tools/merge_lines.py;
-# tools/setup_clone.sh registers the driver; without it git merges these files as usual)
+# tools/setup_clone.sh registers the driver; without it git merges these files as usual).
+# PARKED.md and next-beta.md are sections of prose: plain git merges them, a line merge could
+# lose the empty lines between their sections.
 docs/STATUS.md merge=pinglylines
 docs/packages/WISHES.md merge=pinglylines
-docs/packages/PARKED.md merge=pinglylines
-docs/testing/next-beta.md merge=pinglylines

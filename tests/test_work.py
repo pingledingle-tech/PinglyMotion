@@ -362,9 +362,11 @@ class MergeLinesTests(unittest.TestCase):
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
         with open(os.path.join(root, ".gitattributes"), encoding="utf-8") as handle:
             text = handle.read()
-        for path in ("docs/STATUS.md", "docs/packages/WISHES.md", "docs/packages/PARKED.md",
-                     "docs/testing/next-beta.md"):
+        for path in ("docs/STATUS.md", "docs/packages/WISHES.md"):
             self.assertIn(path + " merge=" + self.m.DRIVER, text)
+        # files of sections and prose are merged by plain git: a line merge can drop empty lines there
+        for path in ("docs/packages/PARKED.md", "docs/testing/next-beta.md"):
+            self.assertNotIn(path + " merge=", text)
 
 
 if __name__ == "__main__":
