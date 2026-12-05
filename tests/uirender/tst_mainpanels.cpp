@@ -141,6 +141,10 @@ class TestMainPanels : public QObject
     void floatingPanelsFollowEveryEdge();
     void playRowIsAlwaysVisible_data();
     void playRowIsAlwaysVisible();
+    void eachTimelineRowBreaksOnlyWhenItDoesNotFit_data();
+    void eachTimelineRowBreaksOnlyWhenItDoesNotFit();
+    void viewGetsTheBiggerPartAtTheStart_data();
+    void viewGetsTheBiggerPartAtTheStart();
 };
 
 void TestMainPanels::panelsRearrangeAndNothingIsClipped_data()
@@ -251,8 +255,13 @@ void TestMainPanels::timelineRowsBreakOnlyWhenTheyDoNotFit()
   MainWindow n;
   QCOMPARE(n.arrange(narrow), Reflow::Narrow);
   QVERIFY(n.panels.isTimelineWrapped());
-  QVERIFY(n.panels.transport->isWrapped());
-  QVERIFY(n.panels.timelineView->easingTiles()->isWrapped());
+  // each row breaks only when it does not fit in the panel's width (the owner's wish, 5 Dec 2026)
+  const MainPanels::TimelineRowWidths rows = n.panels.timelineRowWidths();
+  const int room = n.panels.timelineBox->width();
+  QCOMPARE(n.panels.transport->isWrapped(), room < rows.transport);
+  QCOMPARE(n.panels.timelineView->easingTiles()->isWrapped(), room < rows.tiles);
+  QCOMPARE(WrapRow::isWrapped(n.panels.rangeRow), room < rows.range);
+  QVERIFY(room < rows.transport);
   // wrapped, Start, Stop and Replay from start stand above Frame back, Frame forward and Loop
   TransportBar* bar = n.panels.transport;
   QCOMPARE(bar->startButton()->y(), bar->replayButton()->y());
@@ -519,6 +528,116 @@ void TestMainPanels::floatingPanelsFollowEveryEdge()
       dock->setFloating(false);
     }
   }
+}
+
+
+// The owner's wish (5 Dec 2026, a screen recording of the web program): the player's buttons and
+// the easing tiles follow the window. In the Beginner layout of a wide window the Joints panel is
+// closed, so the timeline is much wider than the window's choice counts on: every row that fits in
+// the panel's real width stands on one line, the others break, at every text size; and when the
+// window gets narrow again the rows break again.
+void TestMainPanels::eachTimelineRowBreaksOnlyWhenItDoesNotFit_data()
+{
+  QTest::addColumn<int>("percent");
+  QTest::addColumn<int>("width");
+  for (int percent : {100, 150, 200})
+    for (int width : {1918, 1366, 1100, 800})
+      QTest::newRow(qPrintable(QStringLiteral("%1%, %2 wide").arg(percent).arg(width))) << percent << width;
+}
+
+void TestMainPanels::eachTimelineRowBreaksOnlyWhenItDoesNotFit()
+{
+  QFETCH(int, percent);
+  QFETCH(int, width);
+  UiRender::Scope scope(UiRender::Variant{false, percent});
+  MainWindow w;
+  PanelWindow::applyModeLayout(&w.window, w.panels.jointsDock, w.panels.jointCardDock, w.panels.timelineDock, false);
+  w.arrange(width);
+  const auto check = [&w](const QString& what)
+  {
+    const MainPanels::TimelineRowWidths rows = w.panels.timelineRowWidths();
+    const int room = w.panels.timelineBox->width();
+    const bool may = w.panels.isTimelineWrapped();
+    const QString where = QStringLiteral("%1: panel %2 wide, tiles need %3, play row %4, loop and frames %5")
+                              .arg(what).arg(room).arg(rows.tiles).arg(rows.transport).arg(rows.range);
+    QVERIFY2(w.panels.timelineView->easingTiles()->isWrapped() == (may && room < rows.tiles), qPrintable(where));
+    QVERIFY2(w.panels.transport->isWrapped() == (may && room < rows.transport), qPrintable(where));
+    QVERIFY2(WrapRow::isWrapped(w.panels.rangeRow) == (may && room < rows.range), qPrintable(where));
+    // a row on one line really fits: nothing is clipped or wider than the panel
+    QStringList problems = panelProblems(w.panels.timelineDock);
+    for (const QString& p : problems) qWarning("%s: %s", qPrintable(what), qPrintable(p));
+    QVERIFY2(problems.isEmpty(), qPrintable(where));
+  };
+  check(QStringLiteral("first size"));
+  if (width == 1918 && percent == 100)
+  {
+    // the size of the owner's recording: the six tiles stand on one line
+    QVERIFY(!w.panels.timelineView->easingTiles()->isWrapped());
+    QVERIFY(!w.panels.transport->isWrapped());
+  }
+  if (!UiRender::outDir().isEmpty())
+    UiRender::save(w.window.grab().toImage(), QStringLiteral("rows_%1").arg(width), UiRender::Variant{false, percent});
+  // narrower, then wide again: the rows follow
+  w.arrange(std::max(700, width / 2));
+  check(QStringLiteral("made narrower"));
+  w.arrange(width);
+  check(QStringLiteral("wide again"));
+}
+
+// The owner's wish (5 Dec 2026): on opening, the 3D view and its tools were a thin strip under a
+// tall timeline. At the start (the default layout, PanelWindow::fitTimelineHeight) the 3D view gets
+// at least StartViewShare of the height it shares with the timeline, while Start and the controls
+// stay in view, in windows from 1024 x 768 to 3840 x 2100 at every text size. In a low window the
+// controls come first.
+void TestMainPanels::viewGetsTheBiggerPartAtTheStart_data()
+{
+  QTest::addColumn<int>("percent");
+  QTest::addColumn<QSize>("size");
+  for (int percent : {100, 150, 200})
+    for (QSize size : {QSize(1024, 768), QSize(1366, 728), QSize(1918, 890), QSize(1920, 1040), QSize(3840, 2100)})
+      QTest::newRow(qPrintable(QStringLiteral("%1%, %2x%3").arg(percent).arg(size.width()).arg(size.height()))) << percent << size;
+}
+
+void TestMainPanels::viewGetsTheBiggerPartAtTheStart()
+{
+  QFETCH(int, percent);
+  QFETCH(QSize, size);
+  UiRender::Scope scope(UiRender::Variant{false, percent});
+  MainWindow w;
+  PanelWindow::applyModeLayout(&w.window, w.panels.jointsDock, w.panels.jointCardDock, w.panels.timelineDock, false);
+  const PanelLayout::ReflowNeeds needs = w.panels.needs(&w.window);
+  const Reflow next = PanelLayout::chooseReflow(size.width(), needs);
+  w.panels.setTimelineWrapped(PanelLayout::wrapTimeline(next, size.width(), needs));
+  w.reflower.setMode(&w.window, w.docks(), next);
+  w.panels.fit(next);
+  w.window.resize(size);
+  w.window.show();
+  w.settle();
+  // what the program does in the first seconds: fit, settle, fit again
+  for (int i = 0; i < 3; ++i)
+  {
+    PanelWindow::fitTimelineHeight(&w.window, w.panels.timelineDock);
+    w.settle();
+  }
+  QDockWidget* dock = w.panels.timelineDock;
+  const int view = w.window.centralWidget()->height();
+  const int shared = view + dock->height();
+  const int controls = w.panels.timelineControls->height();
+  const QString where = QStringLiteral("3D view %1 high, timeline %2 (controls %3) of %4")
+                            .arg(view).arg(dock->height()).arg(controls).arg(shared);
+  if (!UiRender::outDir().isEmpty())
+    UiRender::save(w.window.grab().toImage(), QStringLiteral("start_%1x%2").arg(size.width()).arg(size.height()),
+                   UiRender::Variant{false, percent});
+  // the timeline is never taller than its share, unless its controls and a few track lines need more
+  const int least = w.panels.timelineControls->sizeHint().height() + 6 * w.panels.timelineScroll->fontMetrics().height() + 40;
+  QVERIFY2(view >= shared * PanelWindow::StartViewShare - 2 || dock->height() <= least, qPrintable(where));
+  // Start, Set key and the controls are in view and not squeezed
+  for (QWidget* control : {static_cast<QWidget*>(w.panels.transport->startButton()), static_cast<QWidget*>(w.panels.setKey)})
+  {
+    const QRect inDock(control->mapTo(dock, QPoint(0, 0)), control->size());
+    QVERIFY2(control->isVisible() && dock->rect().contains(inDock), qPrintable(where));
+  }
+  QVERIFY2(controls >= w.panels.timelineControls->minimumSizeHint().height(), qPrintable(where));
 }
 
 QTEST_MAIN(TestMainPanels)

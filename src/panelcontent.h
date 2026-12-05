@@ -18,6 +18,7 @@
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDockWidget>
+#include <QEvent>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -30,6 +31,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <functional>
 
 #include "easingtiles.h"
 #include "panellayout.h"
@@ -45,6 +47,23 @@
 #include "ui_pinglymotionwindow.h"
 #include "wheelguard.h"
 #include "wraprow.h"
+
+// Calls `fit` each time the watched widget gets a new size (the timeline's rows follow its width).
+class ResizeWatch : public QObject
+{
+public:
+  ResizeWatch(QWidget* watched,std::function<void()> fit) : QObject(watched), m_fit(std::move(fit))
+  {
+    watched->installEventFilter(this);
+  }
+  bool eventFilter(QObject* watched,QEvent* event) override
+  {
+    if (event->type()==QEvent::Resize) m_fit();
+    return QObject::eventFilter(watched,event);
+  }
+private:
+  std::function<void()> m_fit;
+};
 
 class MainPanels
 {
@@ -202,6 +221,8 @@ public:
     boxLayout->addWidget(timelineScroll,1);
     boxLayout->addWidget(controlsPanel,0);
     timelineDock->setWidget(timelineBox);
+    // each row breaks into shorter lines only when it does not fit in the width the panel has now
+    new ResizeWatch(timelineBox,[this]() { fitTimelineRows(); });
     timelineDock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable | QDockWidget::DockWidgetClosable);
     timelineDock->setAllowedAreas(Qt::TopDockWidgetArea | Qt::BottomDockWidgetArea);
     timelineDock->setTitleBarWidget(new PanelTitleBar(timelineDock));
@@ -371,18 +392,51 @@ public:
     wrapped+=m.left()+m.right()+scrollBar;
   }
 
+  // Whether the window lets the timeline's rows break into shorter lines (PanelLayout::wrapTimeline):
+  // the panel may then be as narrow as its rows broken. Each row still stands on one line while it
+  // fits in the width the panel really has (fitTimelineRows).
   bool isTimelineWrapped() const
   {
-    return WrapRow::isWrapped(rangeRow);
+    return m_timelineNarrow;
   }
 
-  // The timeline panel's rows on one line, or broken into shorter lines.
+  // The timeline panel's rows on one line, or broken into shorter lines where they do not fit.
   void setTimelineWrapped(bool wrapped) const
   {
-    timelineView->easingTiles()->setWrapped(wrapped);
-    transport->setWrapped(wrapped);
-    WrapRow::setWrapped(rangeRow,wrapped);
+    m_timelineNarrow=wrapped;
     fitTimeline();
+    fitTimelineRows();
+  }
+
+  // The width each row of the timeline needs on one line, with the panel's margins and scroll bar.
+  struct TimelineRowWidths { int tiles=0; int transport=0; int range=0; };
+  TimelineRowWidths timelineRowWidths() const
+  {
+    const QMargins c=timelineControls->layout()->contentsMargins();
+    const int around=c.left()+c.right()+timelineScroll->verticalScrollBar()->sizeHint().width();
+    const QMargins v=timelineView->layout()->contentsMargins();
+    TimelineRowWidths w;
+    w.tiles=std::max(timelineView->minimumWidth(),timelineView->easingTiles()->oneLineWidth()+v.left()+v.right())+around;
+    w.transport=transport->oneLineWidth()+around;
+    w.range=WrapRow::oneLineWidth(rangeRow)+around;
+    return w;
+  }
+
+  // The owner's wish (5 Dec 2026): the player's buttons and the easing tiles follow the window.
+  // Each row (the easing tiles, Start ... Loop, the loop points with the frames and the speed)
+  // breaks into shorter lines by itself, only when it does not fit in the width the panel has now;
+  // before, all rows broke together as soon as the longest one did not fit, which left the tiles
+  // in two short lines in a wide panel. Called at every new width of the panel.
+  void fitTimelineRows() const
+  {
+    // before the panel has its first size, the window's choice stands for every row
+    const bool sized=timelineBox->testAttribute(Qt::WA_Resized) || timelineBox->isVisible();
+    const int width=timelineBox->width();
+    const TimelineRowWidths need=timelineRowWidths();
+    const auto wraps=[&](int oneLine) { return m_timelineNarrow && (!sized || width<oneLine); };
+    timelineView->easingTiles()->setWrapped(wraps(need.tiles));
+    transport->setWrapped(wraps(need.transport));
+    WrapRow::setWrapped(rangeRow,wraps(need.range));
   }
 
   // The widths the layouts need, at the current text size (PanelLayout::chooseReflow).
@@ -401,6 +455,8 @@ public:
   }
 
 private:
+  mutable bool m_timelineNarrow=false;
+
   static QString text(const char* source)
   {
     return QCoreApplication::translate("PinglyMotionWindow",source);
