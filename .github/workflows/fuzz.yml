@@ -1,7 +1,7 @@
 name: Fuzz
 
-# Feeds random and broken input to the prop file reader, the control commands and the
-# file parsers (libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer).
+# Feeds random and broken input to the prop file reader, the control commands, the
+# file parsers, SLua scripts, the body shape and pinglyscript's test files (libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer).
 # See fuzz/README.md.
 # Not a required check: a crash shows as a red run with the crash file attached.
 #
@@ -19,6 +19,7 @@ name: Fuzz
 # Actions cache for the next run (fuzz/README.md, "Collected inputs").
 #
 # A new fuzz target in fuzz/CMakeLists.txt needs a line in the matrix below.
+# The targets are built with the SLua engine (PINGLYMOTION_LUA=ON), as the program is.
 
 on:
   schedule:
@@ -110,13 +111,13 @@ jobs:
           SOURCE_DATE_EPOCH: '0'
         run: |
           ccache --zero-stats
-          CC=clang CXX=clang++ cmake -S . -B build-fuzz -DCMAKE_BUILD_TYPE=Debug -DBUILD_NUMBER=0 -DPINGLYMOTION_FUZZ=ON \
+          CC=clang CXX=clang++ cmake -S . -B build-fuzz -DCMAKE_BUILD_TYPE=Debug -DBUILD_NUMBER=0 -DPINGLYMOTION_FUZZ=ON -DPINGLYMOTION_LUA=ON \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-          cmake --build build-fuzz --target fuzz_prop fuzz_control fuzz_animfile fuzz_dingle fuzz_anim fuzz_gltf fuzz_retargetmapping fuzz_openfile fuzz_retargetbvh fuzz_controlserver fuzz_rlv fuzz_lsl fuzz_recipe fuzz_updatemanifest -j 4
+          cmake --build build-fuzz --target fuzz_prop fuzz_control fuzz_animfile fuzz_dingle fuzz_anim fuzz_gltf fuzz_retargetmapping fuzz_openfile fuzz_retargetbvh fuzz_controlserver fuzz_rlv fuzz_lsl fuzz_recipe fuzz_updatemanifest fuzz_slua fuzz_bodyshape fuzz_scripttest -j 4
           ccache --show-stats
       - name: Pack fuzz targets
         # tar keeps the executable bit
-        run: tar -cf fuzz-targets.tar -C build-fuzz/fuzz fuzz_prop fuzz_control fuzz_animfile fuzz_dingle fuzz_anim fuzz_gltf fuzz_retargetmapping fuzz_openfile fuzz_retargetbvh fuzz_controlserver fuzz_rlv fuzz_lsl fuzz_recipe fuzz_updatemanifest
+        run: tar -cf fuzz-targets.tar -C build-fuzz/fuzz fuzz_prop fuzz_control fuzz_animfile fuzz_dingle fuzz_anim fuzz_gltf fuzz_retargetmapping fuzz_openfile fuzz_retargetbvh fuzz_controlserver fuzz_rlv fuzz_lsl fuzz_recipe fuzz_updatemanifest fuzz_slua fuzz_bodyshape fuzz_scripttest
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fuzz-targets
@@ -189,6 +190,18 @@ jobs:
             corpus: fuzz/corpus/updatemanifest
             max_len: 16500
             dict: fuzz/updatemanifest.dict
+          - target: slua
+            corpus: tests/pinglyscript
+            max_len: 8192
+            dict: fuzz/slua.dict
+          - target: bodyshape
+            corpus: fuzz/corpus/bodyshape tests/data/shapes
+            max_len: 32768
+            dict: fuzz/bodyshape.dict
+          - target: scripttest
+            corpus: tests/pinglyscript
+            max_len: 8192
+            dict: fuzz/scripttest.dict
     env:
       ASAN_OPTIONS: detect_leaks=0
       UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
