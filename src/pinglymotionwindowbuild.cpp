@@ -822,6 +822,14 @@ void PinglyMotionWindow::buildHelper()
     if(m_hintsAction) m_hintsAction->setChecked(on);
     statusBar()->showMessage(HelperSpec::tr(on ? HelperSpec::onMessage : HelperSpec::offMessage),8000);
   });
+  // one guide at a time (audit 5 Dec 2026): while the helper shows its "Pick a joint" card, the Selected joint
+  // panel keeps its heading, line and button but leaves out the three steps that the card already says
+  connect(m_helper,&HelperMode::refreshed,this,[this]()
+  {
+    if(!m_selectedJoint) return;
+    const bool cardSaysIt=m_helper->panelShown() && m_hintCards->cardShown() && m_hintCards->index()==0;
+    m_selectedJoint->setPickStepsShown(!cardSaysIt);
+  });
   connect(m_helper,&HelperMode::offRequested,this,[this]()
   {
     if(m_hintsAction) m_hintsAction->setChecked(false);

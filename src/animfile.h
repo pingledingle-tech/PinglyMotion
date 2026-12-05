@@ -69,10 +69,10 @@ namespace AnimFile
     // .dingle only: the easing choice of the segment that starts at this key
     // (the key's "curve", issue #53 step 3). Empty: easeOut of this key and
     // easeIn of the next key pick the choice, as always (Easing::segmentPreset).
-    std::optional<Easing::Preset> curve;
+    std::optional<Easing::Preset> curve{};
     // .dingle only: a custom curve of that segment (a "curve" of type "bezier",
     // issue #11). When set it wins over `curve` and the ease flags.
-    std::optional<Easing::Bezier> customCurve;
+    std::optional<Easing::Bezier> customCurve{};
 
     bool operator==(const Key& other) const
     { return frame==other.frame && easeIn==other.easeIn && easeOut==other.easeOut && curve==other.curve &&

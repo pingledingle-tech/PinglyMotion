@@ -236,6 +236,10 @@ class SelectedJointPanel : public QWidget
 
     void showNothing();
     void showPickJoint();
+    // the three numbered steps of the "Pick a joint" page; hidden while the helper's own "Pick a joint"
+    // card says the same, so a beginner reads one guide at a time (audit 5 Dec 2026)
+    void setPickStepsShown(bool shown);
+    bool pickStepsShown() const { return m_pickStepsShown; }
     void showJoint(const Joint& joint);
     Page page() const { return m_page; }
     const Joint& joint() const { return m_joint; }
@@ -368,6 +372,7 @@ class SelectedJointPanel : public QWidget
     QLabel* m_pickHeading = nullptr;
     QLabel* m_pickLine = nullptr;
     QList<QLabel*> m_pickSteps;
+    bool m_pickStepsShown = true;
     QPushButton* m_pickDemo = nullptr;
     QList<QFrame*> m_cards;
 

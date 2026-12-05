@@ -126,6 +126,7 @@ class TestSelectedJoint : public QObject
 
     void nothingToTurnYet();
     void pickAJoint();
+    void pickStepsCanStepAside();
     void emptyHeadingsAreReadable();
     void jointHead();
     void hintLineFollowsHints();
@@ -211,6 +212,26 @@ void TestSelectedJoint::pickAJoint()
   // the large main button of an empty state
   QCOMPARE(panel.pickDemoButton()->minimumHeight(), Theme::Size::controlLarge);
   QCOMPARE(panel.pickDemoButton()->palette().color(QPalette::Button).name(QColor::HexRgb).toUpper(), token("accent", true));
+}
+
+// audit 5 Dec 2026: while the helper's "Pick a joint" card says the steps, the page leaves them out but keeps
+// its heading, its line and its button; the steps come back when asked
+void TestSelectedJoint::pickStepsCanStepAside()
+{
+  SelectedJointPanel panel;
+  panel.resize(300, 400);
+  panel.show();
+  panel.showPickJoint();
+  QVERIFY(panel.pickStepsShown());
+  for (QLabel* step : panel.pickSteps()) QVERIFY(step->isVisible());
+  panel.setPickStepsShown(false);
+  QVERIFY(!panel.pickStepsShown());
+  for (QLabel* step : panel.pickSteps()) QVERIFY(!step->isVisible());
+  QVERIFY(panel.pickHeading()->isVisible());
+  QVERIFY(panel.pickLine()->isVisible());
+  QVERIFY(panel.pickDemoButton()->isVisible());
+  panel.setPickStepsShown(true);
+  for (QLabel* step : panel.pickSteps()) QVERIFY(step->isVisible());
 }
 
 // the headings of the empty pages are in the text colour, readable on the panel in both themes and

@@ -341,7 +341,6 @@ void LimbPullTest::pullRightHandOnSkeleton()
   LimbPull::Pull pull;
   QVERIFY(LimbPull::setUp(pull, root, hand, false, LimbPull::frameFromSkeleton(root, turnsOf(anim)), turnsOf(anim), limitsOf(anim)));
   // drag the hand in 20 mouse moves to a point it can reach (see reachableTarget())
-  const QVector3D start = LimbPull::tipPosition(pull.chain);
   const QVector3D target = reachableTarget(anim, root, hand);
   dragTo(pull.chain, target, 20, true);
   const QVector3D end = LimbPull::tipPosition(pull.chain);

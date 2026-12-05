@@ -458,6 +458,13 @@ void HelperMode::setAnimationOpen(bool open)
   refresh();
 }
 
+void HelperMode::setHeld(bool held)
+{
+  if (m_held == held) return;
+  m_held = held;
+  refresh();
+}
+
 QString HelperMode::blockedReason(int index) const
 {
   if (index < 0 || index >= HelperSpec::lessonCount) return QString();
@@ -527,7 +534,7 @@ void HelperMode::refresh()
   syncPanel();
   place();
   QWidget* target = nullptr;
-  if (m_on)
+  if (m_on && !m_held)
   {
     if (m_lesson >= 0)
     {
@@ -538,6 +545,7 @@ void HelperMode::refresh()
   }
   m_highlight->setTarget(target);
   m_refreshing = false;
+  emit refreshed();
 }
 
 void HelperMode::applyLook()
@@ -588,7 +596,7 @@ void HelperMode::syncCardHolder()
 
 void HelperMode::syncPanel()
 {
-  if (!m_on)
+  if (!m_on || m_held)
   {
     m_panel->hide();
     return;

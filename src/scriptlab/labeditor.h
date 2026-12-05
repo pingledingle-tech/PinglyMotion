@@ -237,6 +237,10 @@ class LabEditor : public QWidget
   public:
     // the answers to "The file changed outside."
     enum OutsideChoice { KeepMine = 0, LoadNew = 1, ShowDifference = 2 };
+    // the editor reads at most this much of a file; a larger file is shown cut and is never saved from
+    // here, so saving cannot drop its end (old finding R1a-02)
+    static constexpr qint64 MaxReadBytes = 4 * 1024 * 1024;
+    bool fileTooLarge() const { return m_tooLarge; }
 
     explicit LabEditor(QWidget* parent = nullptr);
 
@@ -418,6 +422,7 @@ class LabEditor : public QWidget
     QString m_acknowledgedDisk;   // a disk text the user chose to keep their changes over
     bool m_outsidePending = false;
     bool m_waitingForRun = false;
+    bool m_tooLarge = false;      // the open file is larger than MaxReadBytes (shown cut, never saved)
     bool m_lastModified = false;
     QTime m_savedAt;
     QString m_examplesFolder;

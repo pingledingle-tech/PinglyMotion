@@ -30,6 +30,7 @@
 #include "bvh.h"
 #include "bvhnode.h"
 #include "constants.h"
+#include "easingtiles.h"
 #include "jointgroups.h"
 #include "lucideicons.h"
 #include "menuspec.h"
@@ -171,7 +172,7 @@ void TimelineRowsTest::rowsOnlyForChangedJointsInSkeletonOrder()
   // the key frame area is as high as its three rows
   f.view.resize(600, 300);
   f.view.show();
-  QTest::qWaitForWindowExposed(&f.view);
+  QVERIFY(QTest::qWaitForWindowExposed(&f.view));
   QCOMPARE(f.view.getTimeline()->height(), 3 * Constants::lineHeight());
   // a click in the second row picks the head
   QSignalSpy clicked(f.view.getTimeline(), &Timeline::trackClicked);
@@ -470,7 +471,7 @@ void TimelineRowsTest::emptyStateNoKeys()
   Fixture f;
   f.view.resize(600, 300);
   f.view.show();
-  QTest::qWaitForWindowExposed(&f.view);
+  QVERIFY(QTest::qWaitForWindowExposed(&f.view));
   QVERIFY(f.view.noKeys()->isVisible());
   QVERIFY(!f.view.noAnimationLine()->isVisible());
   QCOMPARE(f.view.noKeysTitle()->text(), QStringLiteral("No keys yet"));
@@ -481,12 +482,16 @@ void TimelineRowsTest::emptyStateNoKeys()
   f.view.selectTrack(head);
   QCOMPARE(f.shown(), QVector<int>({head}));
   QVERIFY(f.view.noKeys()->isVisible());
-  // a turn: the empty state goes
+  // audit 5 Dec 2026: no easing row before the first key (its heading stood alone over the frame slider)
+  QVERIFY(!f.view.easingTiles()->isVisible());
+  // a turn: the empty state goes and the easing row comes
   f.turn(head, 3);
   QVERIFY(!f.view.noKeys()->isVisible());
+  QVERIFY(f.view.easingTiles()->isVisible());
   // the key taken away again: it comes back
   f.anim.deleteKeyFrame(f.node(head), 3);
   QVERIFY(f.view.noKeys()->isVisible());
+  QVERIFY(!f.view.easingTiles()->isVisible());
 }
 
 void TimelineRowsTest::emptyStateNoAnimation()
@@ -494,7 +499,7 @@ void TimelineRowsTest::emptyStateNoAnimation()
   Fixture f;
   f.view.resize(600, 300);
   f.view.show();
-  QTest::qWaitForWindowExposed(&f.view);
+  QVERIFY(QTest::qWaitForWindowExposed(&f.view));
   f.turn(f.track("head"), 3);
   f.view.setNoAnimation(true);
   QVERIFY(f.view.noAnimationLine()->isVisible());
@@ -513,7 +518,7 @@ void TimelineRowsTest::firstKeyButtonAsksForAKeyAndIsGreyedWithReason()
   Fixture f;
   f.view.resize(600, 300);
   f.view.show();
-  QTest::qWaitForWindowExposed(&f.view);
+  QVERIFY(QTest::qWaitForWindowExposed(&f.view));
   QSignalSpy asked(&f.view, &TimelineView::setKeyRequested);
   QTest::mouseClick(f.view.firstKeyButton(), Qt::LeftButton);
   QCOMPARE(asked.count(), 1);
@@ -547,7 +552,7 @@ void TimelineRowsTest::scrollsToSelectedJointWithoutKeys()
   QCOMPARE(f.rows().rowCount(), 40);
   f.view.resize(600, 150);
   f.view.show();
-  QTest::qWaitForWindowExposed(&f.view);
+  QVERIFY(QTest::qWaitForWindowExposed(&f.view));
   QVERIFY(f.bar()->maximum() > 0);
   f.view.selectTrack(changed.first());
   QCOMPARE(f.bar()->value(), 0);
@@ -582,7 +587,7 @@ void TimelineRowsTest::scrollsToSelectedChangedJoint()
   }
   f.view.resize(600, 150);
   f.view.show();
-  QTest::qWaitForWindowExposed(&f.view);
+  QVERIFY(QTest::qWaitForWindowExposed(&f.view));
   for (int i : {39, 0, 20, 39, 1})
   {
     f.view.selectTrack(changed[i]);
@@ -606,7 +611,7 @@ void TimelineRowsTest::keyboardUpDownMovesBetweenRows()
   f.turn(head, 2);
   f.view.resize(600, 300);
   f.view.show();
-  QTest::qWaitForWindowExposed(&f.view);
+  QVERIFY(QTest::qWaitForWindowExposed(&f.view));
   Timeline* timeline = f.view.getTimeline();
   timeline->setFocus();
   QSignalSpy clicked(timeline, &Timeline::trackClicked);
@@ -635,7 +640,7 @@ void TimelineRowsTest::keyboardPressesSetTheFirstKey()
   Fixture f;
   f.view.resize(600, 300);
   f.view.show();
-  QTest::qWaitForWindowExposed(&f.view);
+  QVERIFY(QTest::qWaitForWindowExposed(&f.view));
   QSignalSpy asked(&f.view, &TimelineView::setKeyRequested);
   QPushButton* button = f.view.firstKeyButton();
   QCOMPARE(button->focusPolicy() & Qt::TabFocus, Qt::TabFocus);

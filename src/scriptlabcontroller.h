@@ -61,10 +61,10 @@ class ScriptLabController : public QObject
       QSharedPointer<Mesh> torus;
       // WP-10 B1: the mesh of a mesh file and its real size in metres; null when it cannot be read
       // (the prop then shows a box). Empty: every mesh prop shows a box.
-      std::function<QSharedPointer<Mesh>(const QString& file, QVector3D& sizeMetres)> meshFile;
+      std::function<QSharedPointer<Mesh>(const QString& file, QVector3D& sizeMetres)> meshFile{};
       // WP-10 A2: whether a mesh file is bound to the Second Life skeleton; such a prim's prop is
       // worn (it bends with the figure, like a rigged attachment in Second Life). Empty: never worn.
-      std::function<bool(const QString& file)> meshBends;
+      std::function<bool(const QString& file)> meshBends{};
     };
 
     // what only the window knows or does; an empty hook is skipped

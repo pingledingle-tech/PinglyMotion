@@ -992,7 +992,10 @@ void PinglyMotionWindow::afterShow()
 void PinglyMotionWindow::showWelcomeCard()
 {
   WelcomeDialog dialog(this);
+  // one guide at a time: the helper panel steps aside while the welcome card is open (audit 5 Dec 2026)
+  if(m_helper) m_helper->setHeld(true);
   dialog.exec();
+  if(m_helper) m_helper->setHeld(false);
   const WelcomeDialog::Answer answer=dialog.answer();
   WelcomeDialog::apply(answer);
   // the same paths as the menu items and the Setup dialog, so everything shows the new choice

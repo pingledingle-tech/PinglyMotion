@@ -1420,7 +1420,7 @@ QString LabEditor::readDisk(bool* ok) const
   if (m_path.isEmpty()) return QString();
   QFile file(m_path);
   if (!file.open(QIODevice::ReadOnly)) return QString();
-  const QByteArray bytes = file.read(4 * 1024 * 1024);
+  const QByteArray bytes = file.read(MaxReadBytes);
   *ok = true;
   QString text = QString::fromUtf8(bytes);
   text.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
@@ -1475,7 +1475,9 @@ bool LabEditor::openFile(const QString& absolutePath, const QString& name)
   m_convertPane->hide();
   loadText(m_saved, false);   // another file: a fresh undo history
   m_edit->setProblems({});
-  setMessage(QString(), 0);
+  m_tooLarge = QFileInfo(m_path).size() > MaxReadBytes;
+  setMessage(m_tooLarge ? tr("This file is larger than 4 MB. Only its start is shown, and it cannot be saved here.") : QString(),
+             m_tooLarge ? 2 : 0);
   updateState();
   return true;
 }
@@ -1483,6 +1485,7 @@ bool LabEditor::openFile(const QString& absolutePath, const QString& name)
 bool LabEditor::closeFile()
 {
   if (isModified()) return false;
+  m_tooLarge = false;
   m_path.clear();
   m_name.clear();
   m_saved.clear();
@@ -1631,6 +1634,11 @@ bool LabEditor::save()
   if (m_path.isEmpty())
   {
     setMessage(tr("Nothing to save. Open a script first."), 2);
+    return false;
+  }
+  if (m_tooLarge || QFileInfo(m_path).size() > MaxReadBytes)
+  {
+    setMessage(tr("Not saved: the file is larger than 4 MB, and saving would cut off its end."), 2);
     return false;
   }
   const bool crlf = [&]() { QFile f(m_path); return f.open(QIODevice::ReadOnly) && f.read(65536).contains("\r\n"); }();
@@ -1789,7 +1797,7 @@ bool LabEditor::newFromExample(const QString& exampleFile)
     setMessage(tr("The example %1 cannot be read.").arg(exampleFile), 2);
     return false;
   }
-  QString text = QString::fromUtf8(in.read(4 * 1024 * 1024));
+  QString text = QString::fromUtf8(in.read(MaxReadBytes));
   text.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
   // its own name in the folder, or name_2.lsl and so on when that is taken
   const QDir target(m_targetFolder);

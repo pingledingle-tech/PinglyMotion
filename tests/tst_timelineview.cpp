@@ -58,7 +58,7 @@ struct Fixture
     anim.setFrame(0);
     view.resize(600, 150);
     view.show();
-    QTest::qWaitForWindowExposed(&view);
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
   }
   QScrollBar* bar() { return view.rowScroller()->verticalScrollBar(); }
   const TimelineRows& rows() const { return view.rows(); }

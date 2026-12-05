@@ -38,7 +38,8 @@ namespace lsl
 namespace
 {
 
-// every LSL function of Linden Lab's definitions (the table of sluadata.h)
+#ifdef PINGLYMOTION_HAVE_SLUA
+// every LSL function of Linden Lab's definitions (the table of sluadata.h); only the engine build asks
 QStringList definitionFunctions()
 {
   static const QStringList names = [] {
@@ -55,7 +56,6 @@ QStringList definitionFunctions()
   return names;
 }
 
-#ifdef PINGLYMOTION_HAVE_SLUA
 
 // the functions the engine itself puts in its ll table (pure list, string and math functions), without "ll"
 QStringList engineLlNames()

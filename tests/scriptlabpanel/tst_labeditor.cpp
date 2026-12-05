@@ -118,6 +118,7 @@ class TestLabEditor : public QObject
     void syntaxSpans();
     void highlightInDocument();
     void typeSaveAndUndo();
+    void tooLargeFileIsNeverSaved();
     void saveKeepsLineEnds();
     void saveWaitsForABriefLock();
     void saveButtonReason();
@@ -223,6 +224,32 @@ void TestLabEditor::highlightInDocument()
   QCOMPARE(formats.at(0).format.fontWeight(), int(QFont::DemiBold));
   QCOMPARE(formats.at(1).format.foreground().color(), LslHighlighter::colour(LslHighlighter::Comment, true));
   QVERIFY(formats.at(1).format.fontItalic());
+}
+
+// old finding R1a-02: the editor reads at most 4 MB; a larger file is shown cut, says so, and Save refuses,
+// so the end of the file is never lost
+void TestLabEditor::tooLargeFileIsNeverSaved()
+{
+  QTemporaryDir dir;
+  const QString path = dir.filePath("big.lsl");
+  QByteArray big(LabEditor::MaxReadBytes + 10, 'a');
+  big.append("// the end");
+  QVERIFY(writeFile(path, big));
+  LabEditor editor;
+  QVERIFY(editor.openFile(path, "big.lsl"));
+  QVERIFY(editor.fileTooLarge());
+  QCOMPARE(editor.message()->text(), QString("This file is larger than 4 MB. Only its start is shown, and it cannot be saved here."));
+  editor.codeEdit()->moveCursor(QTextCursor::End);
+  QTest::keyClicks(editor.codeEdit(), "x");
+  QVERIFY(!editor.save());
+  QCOMPARE(editor.message()->text(), QString("Not saved: the file is larger than 4 MB, and saving would cut off its end."));
+  QCOMPARE(QFileInfo(path).size(), qint64(big.size()));
+  // a normal file afterwards can be saved again
+  editor.codeEdit()->document()->setModified(false);
+  const QString small = dir.filePath("small.lsl");
+  QVERIFY(writeFile(small, "default {}\n"));
+  QVERIFY(editor.openFile(small, "small.lsl"));
+  QVERIFY(!editor.fileTooLarge());
 }
 
 // typing makes it unsaved; Save writes the file; undo and redo still work after the save
