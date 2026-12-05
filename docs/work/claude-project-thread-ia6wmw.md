@@ -1,5 +1,5 @@
 Branch: claude/project-thread-ia6wmw
-Status: active
+Status: done
 Pull request: #765
 Files:
 - src/**
