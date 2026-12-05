@@ -38,9 +38,10 @@ LICENCE_TEXTS = {
     "GPL-3.0.txt": None,
     "LGPL-3.0.txt": None,
     "rezless-MIT.txt": None,
+    "SLua-MIT.txt": None,
 }
 TITLES = {"GPL-3.0.txt": "GNU GENERAL PUBLIC LICENSE", "LGPL-3.0.txt": "GNU LESSER GENERAL PUBLIC LICENSE",
-          "rezless-MIT.txt": "Copyright (c) 2026 Five"}
+          "rezless-MIT.txt": "Copyright (c) 2026 Five", "SLua-MIT.txt": "Copyright (c) 2025 Linden Lab"}
 
 
 def read(path, mode="rb"):
