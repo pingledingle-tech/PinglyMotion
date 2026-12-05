@@ -165,9 +165,23 @@ struct SluaBridge
     return text;
   }
 
+  // the type name SLua gives in its messages (typeof: uuid, vector, quaternion, ...)
+  static const char* typeName(lua_State* L, int idx)
+  {
+    if (lua_type(L, idx) == LUA_TUSERDATA && lua_getmetatable(L, idx))
+    {
+      lua_rawgetfield(L, -1, "__type");
+      const char* name = lua_isstring(L, -1) ? lua_tostring(L, -1) : nullptr;
+      lua_pop(L, 2);   // the metatables are fixed and read-only, so the name stays valid
+      if (name) return name;
+    }
+    return luaL_typename(L, idx);
+  }
+
+  // Second Life's wording (measured by rezless on Aditi): "invalid argument #1 to 'OwnerSay' (string expected, got number)"
   [[noreturn]] static void badArgument(lua_State* L, int arg, const char* fn, const char* want)
   {
-    luaL_error(L, "bad argument #%d to '%s' (%s expected, got %s)", arg, fn, want, luaL_typename(L, arg));
+    luaL_error(L, "invalid argument #%d to '%s' (%s expected, got %s)", arg, fn, want, typeName(L, arg));
   }
 
   // one list entry; whole numbers become integers unless the function keeps the types of the entries (Linden Lab: "any
@@ -208,7 +222,7 @@ struct SluaBridge
       }
       default: break;
     }
-    luaL_error(L, "%s: a list cannot hold a %s", fn, luaL_typename(L, idx));
+    luaL_error(L, "non-LSL value in list");   // Second Life's wording (rezless, Aditi)
   }
 
   // the functions whose list arguments are data: their numbers keep the type they have in Lua
@@ -220,17 +234,32 @@ struct SluaBridge
     return names.contains(name);
   }
 
-  static Value argument(lua_State* L, int arg, Type type, const char* fn, const QString& lslName)
+  // a number argument: a number or a text that is a number (Second Life: Fabs("2") is 2), never a boolean
+  static double numberArgument(lua_State* L, int arg, const char* fn)
+  {
+    const int t = lua_type(L, arg);
+    if (t != LUA_TNUMBER && t != LUA_TSTRING) badArgument(L, arg, fn, "number");
+    int isnum = 0;
+    const double d = lua_tonumberx(L, arg, &isnum);
+    if (!isnum) badArgument(L, arg, fn, "number");
+    return d;
+  }
+
+  static Value argument(lua_State* L, int arg, Type type, const char* fn, const QString& lslName, bool compat)
   {
     switch (type)
     {
       case Type::Integer:
-        if (lua_isboolean(L, arg)) return Value::integer(lua_toboolean(L, arg) ? 1 : 0);
-        if (!lua_isnumber(L, arg) || lua_type(L, arg) == LUA_TSTRING) badArgument(L, arg, fn, "number");
-        return Value::integer(floatToInteger(float(lua_tonumber(L, arg))));
+      {
+        // llcompat keeps LSL's way and takes true and false as 1 and 0 (Second Life: llcompat.GetSubString("abcdef", true, 3) is "bcd")
+        if (compat && lua_isboolean(L, arg)) return Value::integer(lua_toboolean(L, arg) ? 1 : 0);
+        // cut toward zero and kept inside LSL's 32 bits (Second Life: GetSubString("abcdef", 1, 2147483648) is the whole text)
+        const double d = numberArgument(L, arg, fn);
+        if (std::isnan(d)) return Value::integer(0);
+        return Value::integer(qint32(qBound(-2147483648.0, std::trunc(d), 2147483647.0)));
+      }
       case Type::Float:
-        if (lua_type(L, arg) != LUA_TNUMBER) badArgument(L, arg, fn, "number");
-        return Value::number(float(lua_tonumber(L, arg)));
+        return Value::number(float(numberArgument(L, arg, fn)));
       case Type::String:
       case Type::Key:
       {
@@ -239,7 +268,8 @@ struct SluaBridge
           const QString s = uuidText(L, arg);
           return type == Type::Key ? Value::key(s) : Value::string(s);
         }
-        if (lua_type(L, arg) != LUA_TSTRING && lua_type(L, arg) != LUA_TNUMBER) badArgument(L, arg, fn, type == Type::Key ? "uuid" : "string");
+        // a text or a uuid, never a number (Second Life: OwnerSay(5) is an error)
+        if (lua_type(L, arg) != LUA_TSTRING) badArgument(L, arg, fn, type == Type::Key ? "uuid" : "string");
         size_t len = 0;
         const char* s = lua_tolstring(L, arg, &len);
         const QString text = QString::fromUtf8(s, int(len));
@@ -332,14 +362,14 @@ struct SluaBridge
     const BuiltinFunction* b = Builtins::function(lslName);
     const SluaFunction* rules = SluaData::function(lslName);
     if (!b) luaL_error(L, "%s is not known to the sandbox", luaName);
-    const QByteArray shown = (QString(compat ? "llcompat." : "ll.") + QString::fromUtf8(luaName)).toUtf8();
+    const QByteArray shown = QString::fromUtf8(luaName).toUtf8();   // Second Life names the function without "ll."
 
     std::vector<Value> args;
     args.reserve(b->args.size());
     for (size_t i = 0; i < b->args.size(); ++i)
     {
       const int arg = int(i) + 1;
-      Value v = argument(L, arg, b->args[i], shown.constData(), lslName);
+      Value v = argument(L, arg, b->args[i], shown.constData(), lslName, compat);
       // positions count from 1 in SLua's ll; 0 is an error there, negative positions still count from the end
       if (!compat && rules && rules->indexArg(int(i)) && v.type == Type::Integer)
       {

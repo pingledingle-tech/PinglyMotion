@@ -103,6 +103,8 @@ else:
         if line not in out.splitlines():
             problems.append("run hello: missing log line %s\n%s" % (line, out))
     expect_run("run values", ["run", "slua_values.luau", "--test", "slua_values.json"], 14)
+    # 81 probes the rezless project measured in Second Life (Aditi) for SLua: the sandbox must answer each the same
+    expect_run("run the measured probes", ["run", "slua_measured.luau", "--test", "slua_measured.json"], 82)
     expect_run("run LSL and SLua in one object", ["run", "--test", "slua_pair.json"], 5)
     expect_run("run reset", ["run", "slua_reset.luau", "--test", "slua_reset.json"], 4)
     expect("run error", ["run", "slua_error.luau", "--test", "slua_error.json"], 1, [
