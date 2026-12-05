@@ -1,0 +1,66 @@
+name: Front page figures
+
+# The small moving figures on the front page (docs/preview/, tools/site/build_preview.py): checks the clip file and
+# tests the figures in headless Chromium (tools/web/preview/page_test.mjs): they draw and move, Pause stops them, less
+# motion starts them stopped, they stop out of sight, every language, both themes, a phone-wide window, no JavaScript.
+# Runs on a pull request that changes the figures, the front page or this workflow, and by hand. Never a required
+# check. The screenshots and results are kept as the artifact "front-preview".
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/site-front-preview.yml'
+      - 'docs/preview/**'
+      - 'docs/index*.html'
+      - 'docs/site/**'
+      - 'docs/site.css'
+      - 'docs/site.js'
+      - 'tools/site/build_preview.py'
+      - 'tools/web/preview/**'
+      - 'tools/web/scriptlab/serve.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-front-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: '1.65.1'
+
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+
+jobs:
+  front-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tests for the clip file and the pages
+        run: python3 tests/test_site_front_preview.py
+
+      - name: Test the figures in headless Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y --silent > /dev/null
+          npm install --silent --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+          cd "$GITHUB_WORKSPACE"
+          # the script runs from the folder with node_modules, so it finds playwright
+          cp tools/web/preview/page_test.mjs tools/web/scriptlab/serve.mjs "$RUNNER_TEMP/pw/"
+          node "$RUNNER_TEMP/pw/page_test.mjs" docs front-preview
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: front-preview
+          path: front-preview
+          retention-days: 30

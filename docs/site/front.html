@@ -66,6 +66,22 @@
 </div>
 
 <div class="wrap">
+<section class="block" id="moves" aria-labelledby="moves-h">
+  <p class="eyebrow">{{mv_eyebrow}}</p>
+  <h2 id="moves-h">{{mv_h}}</h2>
+  <p class="intro">{{mv_intro}}</p>
+  <div class="moves" data-clips="preview/clips.json">
+    <figure class="move"><canvas data-clip="m2m-greeting" role="img" aria-label="{{mv1_alt}}"></canvas><figcaption>{{mv1}}</figcaption></figure>
+    <figure class="move"><canvas data-clip="m2m-dance-charleston" role="img" aria-label="{{mv2_alt}}"></canvas><figcaption>{{mv2}}</figcaption></figure>
+    <figure class="move"><canvas data-clip="m2m-jumping-jacks" role="img" aria-label="{{mv3_alt}}"></canvas><figcaption>{{mv3}}</figcaption></figure>
+    <figure class="move"><canvas data-clip="m2m-walk-happy" role="img" aria-label="{{mv4_alt}}"></canvas><figcaption>{{mv4}}</figcaption></figure>
+  </div>
+  <p class="moves-bar small"><button type="button" class="btn quiet" id="moves-toggle" hidden data-pause="{{mv_pause}}" data-play="{{mv_play}}">{{mv_pause}}</button> <span>{{mv_credit}}</span></p>
+</section>
+</div>
+<script src="preview/preview.js" defer></script>
+
+<div class="wrap">
 <section class="block" id="sl" aria-labelledby="sl-h">
   <p class="eyebrow">{{sl_eyebrow}}</p>
   <h2 id="sl-h">{{sl_h}}</h2>
