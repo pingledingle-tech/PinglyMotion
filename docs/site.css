@@ -154,6 +154,14 @@ nav.site a:not([aria-current]){background:transparent;border-color:var(--hairlin
 .shot figcaption{margin-top:var(--s);font-size:var(--caption);color:var(--text-muted)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:var(--xl)}
 .card{background:var(--surface);border:var(--bw) solid var(--hairline);border-radius:var(--r-panel);padding:var(--xl)}
+/* the moving figures under the top of the front page (docs/preview/preview.js); without JavaScript only the text shows */
+.moves{display:none}
+.js .moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:var(--l);margin:var(--xl) 0 var(--m)}
+.move{margin:0;background:var(--surface);border:var(--bw) solid var(--hairline);border-radius:var(--r-panel);padding:var(--s);text-align:center}
+.move canvas{display:block;width:100%;aspect-ratio:4/5;border-radius:var(--r-control)}
+.move figcaption{margin-top:var(--s);font-size:var(--caption);color:var(--text-muted)}
+.moves-bar [hidden]{display:none}
+.moves-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--m);color:var(--text-muted)}
 .card h3{margin:0 0 var(--s)}
 .card p:last-child{margin-bottom:0}
 .card .step{font-size:var(--caption);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text);margin:0 0 var(--xs)}

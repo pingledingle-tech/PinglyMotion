@@ -71,6 +71,22 @@ var h=location.hash.slice(1);if(h==="no"||h==="de"||h==="pl"||h==="nl"||h==="ja"
 </div>
 
 <div class="wrap">
+<section class="block" id="moves" aria-labelledby="moves-h">
+  <p class="eyebrow">See it move</p>
+  <h2 id="moves-h">Moves like these, made for your avatar</h2>
+  <p class="intro">Four moves from the library that comes with the program, drawn live in your browser from the same files. In the program you pick one, change it on the Second Life skeleton and save it for upload. Here they are stick figures. They don't mind.</p>
+  <div class="moves" data-clips="preview/clips.json">
+    <figure class="move"><canvas data-clip="m2m-greeting" role="img" aria-label="A stick figure waves hello."></canvas><figcaption>Greeting</figcaption></figure>
+    <figure class="move"><canvas data-clip="m2m-dance-charleston" role="img" aria-label="A stick figure dances the Charleston."></canvas><figcaption>Charleston</figcaption></figure>
+    <figure class="move"><canvas data-clip="m2m-jumping-jacks" role="img" aria-label="A stick figure does jumping jacks."></canvas><figcaption>Jumping jacks</figcaption></figure>
+    <figure class="move"><canvas data-clip="m2m-walk-happy" role="img" aria-label="A stick figure walks with a happy bounce."></canvas><figcaption>Happy walk</figcaption></figure>
+  </div>
+  <p class="moves-bar small"><button type="button" class="btn quiet" id="moves-toggle" hidden data-pause="Pause the moves" data-play="Play the moves">Pause the moves</button> <span>Moves from Mesh2Motion, CC0 1.0 (<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">credits</a>). Drawn in your browser; nothing is sent anywhere.</span></p>
+</section>
+</div>
+<script src="preview/preview.js" defer></script>
+
+<div class="wrap">
 <section class="block" id="sl" aria-labelledby="sl-h">
   <p class="eyebrow">Made for Second Life</p>
   <h2 id="sl-h">It speaks Second Life, so you don't have to translate</h2>
