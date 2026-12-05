@@ -1,6 +1,6 @@
 Branch: claude/project-thread-u8v3w3
-Status: active
-Pull request: pending
+Status: done
+Pull request: #748
 Files:
 - docs/packages/WP-30-shared-pose-library.md
 - docs/packages/WP-31-video-to-animation.md
@@ -10,7 +10,6 @@ Files:
 - docs/STATUS.md
 - docs/README.md
 - docs/IDEAS.md
-- docs/POSE_SHARING.md
 - tools/site/pose_submission.py
 - tests/test_site_pose_submission.py
 
