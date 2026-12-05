@@ -31,7 +31,7 @@ Source: "owner" is the project owner; an AI is named by its role (for example "P
 | 2026-12-03 | owner | Two figures anchored together | Couple poses fit different body shapes | Done: owner «Ta 1, 2 3, 4, 6 8» (5 Dec); the hold and Edit > Hold a hand on the other figure... merged 5 Dec | [WP-19](WP-19-two-figures-held.md) |
 | 2026-12-03 | owner | LSL templates for furniture and poseballs | An exported animation becomes a working sit object | Done: owner «A» («Start nå», 4 Dec 20:13); pose ball and furniture templates in `examples/sit/`, checked with pinglyscript | [WP-17](WP-17-sit-templates.md) |
 | 2026-12-03 | owner | Joints on and off | Work on one arm while the rest plays | Done: merged 5 Dec (WP-21) | [WP-21](WP-21-joints-on-off.md) |
-| 2026-12-03 | owner | BPM help for dances | Keys on the beat without counting frames | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
+| 2026-12-03 | owner | BPM help for dances | Keys on the beat without counting frames | Done: owner «Bpm kjør 4 web kjør» (5 Dec 02:08); Edit > Beat grid..., beat lines, snapping and Edit > Put keys on the beat merged with the pull request "BPM help for dances" | [WP-23](WP-23-beat-help.md) |
 | 2026-12-03 | owner | Posing Animesh | Animesh makers pose creatures in the editor | Parked: carried over from IDEAS | [PARKED.md](PARKED.md) |
 | 2026-12-03 | owner | Bring body shape and outfit from Aurora | The figure looks like the user's avatar | Parked: no decision to start | [PARKED.md](PARKED.md) |
 | 2026-12-01 | owner | Copy, give and owner change in the sandbox (WP-09 parts 3, 4) | Vendor and gift scripts tested | Done: approved 5 Dec, merged with the copy-and-give pull request | [WP-09](WP-09-object-lifecycle.md) |

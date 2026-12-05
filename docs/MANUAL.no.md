@@ -454,6 +454,19 @@ Uten nøkler sier tidslinjen **No keys yet** og tilbyr **Set the first key**.
 2. **Edit > Copy** (Ctrl+C), **Cut** (Ctrl+X) eller **Paste** (Ctrl+V).
 3. **Paste mirrored** (Ctrl+Shift+V, Expert-modus) limer inn med venstre og høyre byttet om. Et venstretrinn blir et høyretrinn.
 
+### Takt for danser
+
+En dans lages til musikk med jevnt tempo, målt i slag per minutt (BPM).
+
+1. **Edit > Beat grid...** Kryss av for **Show beats on the timeline** og skriv inn **Beats per minute** for sangen, eller spill sangen og trykk **Tap the beat** i takt med den fire ganger eller mer.
+2. **Beats in a bar** er 4 for det meste av dansemusikk og 3 for vals. **First beat at frame** er 2 fra start (bilde 1 er startposen); flytt det når musikken starter senere.
+3. Vinduet sier hvor mange bilder ett slag og én takt er. Trykk **Use this grid**.
+4. Tidslinjen tegner en tynn strek på hvert slag og en tykkere strek der en takt starter.
+5. Med **Keys snap to the beat** på havner en nøkkel du drar, på nærmeste slag. Hold **Alt** for å plassere den fritt.
+6. **Edit > Put keys on the beat** flytter hver nøkkel til nærmeste slag. Når to nøkler på samme ledd vil til samme slag, flyttes den nærmeste og den andre blir stående. Undo tar det tilbake.
+
+Taktrutenettet lagres i `.dingle`-filen, ikke i en BVH-fil. Programmet lytter ikke på musikken: tempoet skrives inn eller tappes. **Not tested in Second Life.**
+
 ### Angre og gjør om
 
 Ctrl+Z angrer. Ctrl+Shift+Z eller Ctrl+Y gjør om. Hver endring eller hvert drag er ett trinn. Historikken rommer opptil 100 trinn og overlever Save.
@@ -962,6 +975,8 @@ Se [Kapittel 9](#kapittel-9-filer-og-formater).
 | Cut, Copy, Paste | Ctrl+X, C, V | På det merkede strekket i tidslinjen. |
 | Keep the feet still | | En fot som står på gulvet, blir stående, i hele animasjonen. Bare beina endres. Undo tar det tilbake. |
 | Hold a hand on the other figure... | | Expert-modus, to figurer. Hånden til den aktive figuren følger et ledd på den andre figuren. Bare armen beveger seg. Undo tar det tilbake. |
+| Beat grid... | | Tempoet i musikken: streker på slagene i tidslinjen, og nøkler som havner på dem (kapittel 5, «Takt for danser»). |
+| Put keys on the beat | | Hver nøkkel flyttes til nærmeste slag. Undo tar det tilbake. |
 | Lock the first frame | | På som standard. Holder den første posituren trygg. |
 
 ### View
