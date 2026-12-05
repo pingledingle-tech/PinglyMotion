@@ -93,12 +93,13 @@ WEBSITE_READ_FILES = {
     "docs/download.html",
     "docs/privacy.html",
     "docs/pinglyscript.html",
+    "docs/library.html",  # the library page (WP-18); its browser test is site-library.yml
     "docs/site.css",
     "docs/site.js",
 }
 WEBSITE_READ_PATTERNS = re.compile(
     r"^docs/(MANUAL(\.[a-z]+)?\.md|manual(\.[a-z]+)?\.html|PinglyMotion-Manual(\.[a-z]+)?\.pdf|"
-    r"manual/.*|index\.[a-z]+\.html|site/.*)$"
+    r"manual/.*|index\.[a-z]+\.html|site/.*|library_page/.*)$"
 )
 # tools/site/check_docs.py (run by tests/test_site_docs_current.py) reads the overview texts and lists
 # the document folders (a new document is found when one of these changes): STATUS.md, the work packages, README.md, PRODUCT.md, ROADMAP.md, IDEAS.md,

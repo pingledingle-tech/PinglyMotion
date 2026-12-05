@@ -7,10 +7,11 @@ Reason: Web idea «bibliotek-side med de 531 offentlige klippene». The project 
 
 ## Tasks
 
-- [ ] 1. A page `docs/library/` on the website: every public clip as a card with its name, short text, length, a small moving stick-figure preview (plays on hover, focus or tap), its licence and credit line, and a BVH download link. Search box and filters for source and tag. Six languages like the other pages; clip names and texts stay in English.
-- [ ] 2. Only clips whose licence allows passing them on: `tools/site/build_library.py` writes the page's list from `library/index.json` with a fixed list of allowed sources and refuses any other source. The BVH files are copied to the site by `pages.yml`.
-- [ ] 3. Automated tests: the list matches `library/index.json`, no other source slips in, every file exists, the page has six languages and the facts it must say; a browser test that searching, filtering, the preview and the download link work.
-- [ ] 4. A link to the page from the front page.
+- [x] 1. A page `docs/library.html` on the website (script and clip list in `docs/library_page/`): every public clip as a card with its name, short text, length, a small moving stick-figure preview (plays while the mouse points at it; a click, a tap or Space keeps it playing; with "reduce motion" only a click plays it), its licence and credit line, and a BVH download link. Search box and filters for source and tag. Six languages like the other pages; clip names and texts stay in English.
+- [x] 2. Only clips whose licence allows passing them on: `tools/site/build_library.py` writes the page's list from `library/index.json` with a fixed list of allowed sources and refuses any other source. The BVH files are copied to the site by `pages.yml`.
+- [x] 3. Automated tests: the list matches `library/index.json`, no other source slips in, every file exists, the page has six languages and the facts it must say; a browser test (`tools/web/library/page_test.mjs`, workflow `site-library.yml`, 31 checks) that searching, filtering, the preview, the download, the languages, the dark theme and a phone-wide window work.
+- [x] 4. A link to the page from the front page (the "531 ready-made moves" card and the links at the bottom, six languages).
+- [ ] 5. The owner reads the page and says it may be published (the pull request stays a draft until then).
 
 ## Licences checked (5 Dec 2026)
 

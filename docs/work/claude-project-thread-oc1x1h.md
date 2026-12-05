@@ -2,11 +2,17 @@ Branch: claude/project-thread-oc1x1h
 Status: active
 Pull request: #721
 Files:
-- docs/library/
+- docs/library.html
+- docs/library_page/
+- tools/ci/changes.py
+- tools/ci/auto_merge.py
 - tools/site/build_library.py
 - tools/site/build_status.py
 - tools/site/check_docs.py
 - tests/test_site_library.py
+- tests/test_site_front_i18n.py
+- tools/web/library/
+- docs/site.css
 - tests/site_library_page.mjs
 - .github/workflows/pages.yml
 - .github/workflows/site-library.yml
