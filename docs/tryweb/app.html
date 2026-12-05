@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, height=device-height, user-scalable=0">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
-<!-- Nothing leaves the browser: the page may only load its own files from this website (connect-src 'self'). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<!-- Nothing leaves the browser: the page may only load its own files from this website (connect-src 'self').
+     'unsafe-eval': the program's JavaScript (Emscripten's embind, used by Qt) builds functions from text; scripts still come only from this website. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <title>PinglyMotion in the browser</title>
 <meta name="description" content="PinglyMotion, the Second Life animation editor, running in your browser. Nothing you make leaves your computer.">
 <link rel="stylesheet" href="app.css">

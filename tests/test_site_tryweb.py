@@ -92,7 +92,7 @@ class AppPage(unittest.TestCase):
         csp = self.csp(self.app)
         self.assertEqual(csp["default-src"], ["'none'"])
         self.assertEqual(csp["connect-src"], ["'self'"])
-        self.assertEqual(csp["script-src"], ["'self'", "'wasm-unsafe-eval'"])
+        self.assertEqual(csp["script-src"], ["'self'", "'unsafe-eval'", "'wasm-unsafe-eval'"])
         self.assertEqual(csp["form-action"], ["'none'"])
         csp = self.csp(self.missing)
         self.assertEqual(csp["default-src"], ["'none'"])
