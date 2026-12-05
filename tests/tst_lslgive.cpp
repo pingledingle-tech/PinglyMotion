@@ -1,9 +1,10 @@
 /*
  * PinglyMotion - tests for copying and giving objects in the Script Lab sandbox (WP-09 parts 3 and 4)
  *
- * Part 3: the copy input (shift-drag with copy permission): a new key and handle, the same Linkset Data and the same script
- * state, no on_rez; a copyable object rezzed from an inventory leaves a copy behind; no-copy objects and items are refused or
- * move instead.
+ * Part 3: the copy input (shift-drag with copy permission): a new key and handle, the same Linkset Data, and the copy's scripts
+ * start again (state_entry, as in Second Life), no on_rez; an object dropped from the owner's inventory into another object
+ * keeps its state when that object rezzes it; a copyable object rezzed from an inventory leaves a copy behind; no-copy
+ * objects and items are refused or move instead.
  * Part 4: the give input, llGiveInventory of an object to an avatar, the rez input of another avatar, llTransferOwnership
  * (in place, TRANSFER_FLAG_TAKE, TRANSFER_FLAG_COPY), changed(CHANGED_OWNER) and next-owner permissions, and the expectations
  * owner and inventory.
@@ -30,7 +31,8 @@ class LslGiveTest : public QObject
   Q_OBJECT
 
   private slots:
-    void copyKeepsStateAndData();
+    void copyRestartsScripts();
+    void dropFromInventoryKeepsState();
     void copyRefused();
     void rezCopyableLeavesCopy();
     void rezNoCopyMoves();
@@ -119,18 +121,22 @@ QStringList LslGiveTest::errors(const QJsonObject& answer)
   return out;
 }
 
-// a box given in the request: counts touches in a global, listens on channel 5, writes Linkset Data
+// a box given in the request: counts touches in a global and in Linkset Data, counts its starts in Linkset Data and listens
+// on channel 5 (the questions of tools/firestorm/lsl_questions_lifecycle.lsl, in short)
 static const char* const BOX =
-  "integer touches; default { state_entry() { llListen(5, \"\", NULL_KEY, \"\"); llLinksetDataWrite(\"serial\", \"SN-7\"); }"
-  " touch_start(integer n) { touches++; }"
+  "integer touches; integer listening; default { state_entry() { integer s = (integer)llLinksetDataRead(\"starts\") + 1;"
+  " llLinksetDataWrite(\"starts\", (string)s); llOwnerSay(\"start \" + (string)s + \" \" + (string)touches + \" \" + (string)(listening != 0)"
+  " + \" \" + (string)((integer)llLinksetDataRead(\"touches\"))); listening = llListen(5, \"\", NULL_KEY, \"\"); }"
+  " touch_start(integer n) { touches++; llLinksetDataWrite(\"touches\", (string)touches); }"
   " on_rez(integer p) { llOwnerSay(\"on_rez\"); }"
-  " listen(integer c, string nm, key i, string m) { llOwnerSay(m + \" \" + (string)touches + \" \" + llLinksetDataRead(\"serial\") + \" \" + (string)llGetKey()"
-  " + \" \" + llGetObjectName()); } }";
+  " listen(integer c, string nm, key i, string m) { llOwnerSay(m + \" \" + (string)touches + \" \" + (string)llGetKey() + \" \" + llGetObjectName()); } }";
 
-void LslGiveTest::copyKeepsStateAndData()
+void LslGiveTest::copyRestartsScripts()
 {
-  // Second Life: a copy has a new key, the same Linkset Data and its scripts keep their state (globals, listens); shift-drag
-  // raises no on_rez (sandbox choice where the wiki says nothing: no event at all in either object)
+  // Second Life (the project owner's run of lsl_questions_lifecycle.lsl in Firestorm, 5 Dec 2026, reference/lsl/
+  // firestorm_lifecycle_2026-12-05.lslref): right after a shift-copy the script of the copy (the new key) starts again by
+  // itself: state_entry, the global back to 0, no listen, Linkset Data kept, no on_rez. The object dragged on keeps its key
+  // and its whole state.
   const QJsonObject answer = run(QJsonArray{QJsonObject{{"name", "Box"}, {"source", BOX}}},
                                  QJsonArray{QJsonObject{{"at", 1}, {"type", "touch"}, {"object", "Box"}},
                                             QJsonObject{{"at", 1.5}, {"type", "touch"}, {"object", "Box"}},
@@ -139,17 +145,65 @@ void LslGiveTest::copyKeepsStateAndData()
                                             QJsonObject{{"at", 4}, {"type", "chat"}, {"channel", 5}, {"text", "hi"}}},
                                  5, false);
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
-  const QJsonObject copy = objectNamed(answer, "Box 2");
+  const QJsonObject box = objectNamed(answer, "Box"), copy = objectNamed(answer, "Box 2");
   QVERIFY(!copy.isEmpty());
-  QVERIFY(copy["key"].toString() != objectNamed(answer, "Box")["key"].toString());
-  // the box given in the request starts as rezzed (state_entry, then on_rez); the copy gets no on_rez
-  QCOMPARE(said(answer, "Box"), (QStringList{"on_rez", "hi 2 SN-7 c0ffee00-0000-4000-8000-000000000002 Box"}));
-  QCOMPARE(said(answer, "Box 2"), QStringList{"hi 3 SN-7 " + copy["key"].toString() + " Box"});
+  QVERIFY(copy["key"].toString() != box["key"].toString());
+  // the box given in the request starts as rezzed (state_entry, then on_rez) and keeps its two touches and its listen
+  QCOMPARE(said(answer, "Box"), (QStringList{"start 1 0 0 0", "on_rez", "hi 2 " + box["key"].toString() + " Box"}));
+  // the copy: state_entry again with the global at 0 and no listen, the Linkset Data of the moment (1 start, 2 touches); no on_rez
+  QCOMPARE(said(answer, "Box 2"), (QStringList{"start 2 0 0 2", "hi 1 " + copy["key"].toString() + " Box"}));
   const QList<QJsonObject> copied = entries(answer, "copied");
   QCOMPARE(copied.size(), 1);
   QCOMPARE(copied[0]["from"].toString(), QString("Box"));
   QCOMPARE(copied[0]["object"].toString(), QString("Box 2"));
-  QCOMPARE(copy["linkset_data"].toObject()["pairs"].toObject()["serial"].toString(), QString("SN-7"));
+  QCOMPARE(copied[0]["state"].toString(), QString("restarted"));
+  QCOMPARE(copy["linkset_data"].toObject()["pairs"].toObject()["starts"].toString(), QString("2"));
+  QCOMPARE(box["linkset_data"].toObject()["pairs"].toObject()["starts"].toString(), QString("1"));
+}
+
+void LslGiveTest::dropFromInventoryKeepsState()
+{
+  // Second Life (the same run): an object the owner took (one touch, a listen) and dragged from the inventory into another
+  // box's contents, rezzed by that box with llRezObjectWithParams, keeps its script state: on_rez with the start parameter,
+  // the global still 1, the listen still there, and the start string
+  const QString counter =
+    "integer touches; integer listening; default { state_entry() { listening = llListen(5, \"\", NULL_KEY, \"\"); }"
+    " touch_start(integer n) { touches++; }"
+    " on_rez(integer p) { llOwnerSay(\"rez \" + (string)p + \" \" + (string)touches + \" \" + (string)(listening != 0) + \" [\" + llGetStartString() + \"]\"); } }";
+  const QString rezzer =
+    "default { listen(integer c, string nm, key i, string m) { llRezObjectWithParams(llGetInventoryName(INVENTORY_OBJECT, 0),"
+    " [REZ_POS, <0.0, 0.0, 0.5>, TRUE, FALSE, REZ_PARAM, 7, REZ_PARAM_STRING, \"SN-1\"]); }"
+    " state_entry() { llListen(6, \"\", NULL_KEY, \"\"); }"
+    " changed(integer c) { if (c & CHANGED_INVENTORY) llOwnerSay(\"inventory \" + (string)llGetInventoryNumber(INVENTORY_OBJECT)); }"
+    " object_rez(key k) { llOwnerSay(\"object_rez\"); } }";
+  for (const bool copyable : {true, false})
+  {
+    QJsonObject box{{"name", "Box"}, {"source", counter}, {"position", QJsonArray{128, 128, 20}}};
+    if (!copyable) box["copy"] = false;
+    const QJsonObject answer = run(QJsonArray{box, QJsonObject{{"name", "Rezzer"}, {"source", rezzer}, {"position", QJsonArray{130, 128, 20}}}},
+                                   QJsonArray{QJsonObject{{"at", 1}, {"type", "touch"}, {"object", "Box"}},
+                                              QJsonObject{{"at", 2}, {"type", "take"}, {"object", "Box"}},
+                                              QJsonObject{{"at", 3}, {"type", "drop"}, {"object", "Rezzer"}, {"item", "Box"}, {"item_type", "object"}},
+                                              QJsonObject{{"at", 4}, {"type", "chat"}, {"channel", 6}, {"text", "rez"}}},
+                                   6, false);
+    QVERIFY2(errors(answer).isEmpty(), qPrintable(errors(answer).join("; ")));
+    // a no-copy item leaves the rezzer when rezzed (CHANGED_INVENTORY); the order of the rezzer's object_rez and the new
+    // object's on_rez is not fixed, so the lines are compared sorted
+    QStringList lines = said(answer), want{"rez 0 0 1 []", "inventory 1", "object_rez", "rez 7 1 1 [SN-1]"};
+    if (!copyable) want << "inventory 0";
+    lines.sort();
+    want.sort();
+    QCOMPARE(lines, want);
+    bool fromInventory = false;
+    for (const QJsonObject& e : entries(answer, "input"))
+      if (e["input"].toString() == "drop" && e["from_inventory"].toBool() && e["stored"].toBool() && e["result"].toString() == "dropped") fromInventory = true;
+    QVERIFY(fromInventory);
+    const QList<QJsonObject> rezzed = entries(answer, "rezzed");
+    QCOMPARE(rezzed.size(), 1);
+    QCOMPARE(rezzed[0]["state"].toString(), QString("kept"));
+    // a copyable item stays in the owner's inventory too; a no-copy item moved into the box
+    QCOMPARE(inventoryOf(answer, "Owner"), copyable ? QStringList{"Box"} : QStringList());
+  }
 }
 
 void LslGiveTest::copyRefused()

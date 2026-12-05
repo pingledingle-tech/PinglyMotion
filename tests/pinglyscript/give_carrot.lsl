@@ -1,6 +1,6 @@
 // WP-09 parts 3 and 4 example: a carrot that keeps its serial number in Linkset Data, counts how often it was
-// rezzed (a global, kept when the object is taken, copied or given) and hands its serial in to the buyer's
-// station on channel 4 when it gets a new owner, or when its owner says "hand in" on channel 9.
+// rezzed (a global, kept when the object is taken or given; a shift-copy starts the copy's script again, as in
+// Second Life, so the copy counts from 0) and hands its serial in to the buyer's station on channel 4 when it gets a new owner, or when its owner says "hand in" on channel 9.
 integer rezzes = 0;
 
 handIn()
