@@ -1,6 +1,6 @@
 Branch: claude/project-thread-likt7m
 Status: active
-Pull request: pending
+Pull request: #737
 Files:
 - src/bodyshape.*
 - src/avatarskin.*
