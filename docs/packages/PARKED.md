@@ -10,8 +10,6 @@ Not started and not in a work package. Do not start anything here unless the pro
 - Separate RLV tools repository, issue #294 (carried over)
 - Bento face joints support (owner, 23 Nov 2026, confirmed 28 Nov 2026)
 - `llRegionSayTo` between prims in sandbox (carried over; the `relay` line in `.rlvtest` was built on 3 Dec 2026, WP-08 task 11)
-- Video-to-animation, issue #17 (owner, 28 Nov 2026)
-- Shared pose library from users, issue #20 (owner, 28 Nov 2026). The "Teach the AI" form itself is done: `.github/ISSUE_TEMPLATE/teach_the_ai.yml`
 - "Connect another AI", issue #414 (carried over)
 - Bring the avatar's body shape and outfit from Aurora into PinglyMotion (an idea of the Aurora link, [IDEAS.md](../IDEAS.md); parked, no owner decision to start; recorded on 3 Dec 2026)
 
@@ -21,9 +19,7 @@ Also moved out on 28 Nov 2026: reference library expansion, issue #19 (now WP-02
 
 ## Ideas from IDEAS.md that were in no package, ranked by user value (3 Dec 2026)
 
-Set aside, not started, no owner decision yet ("carried over" from [IDEAS.md](../IDEAS.md) on 3 Dec 2026, ordered by how much a person who makes animations or objects for Second Life gains). The order is a suggestion, not a delivery commitment; the project owner decides.
-
-9. **Posing Animesh** (the live link drives a selected Animesh object). Gain: people who make Animesh creatures and pets pose them in the editor. Fewer people, and it needs a way to pick the target in the viewer.
+Set aside, not started, no owner decision yet ("carried over" from [IDEAS.md](../IDEAS.md) on 3 Dec 2026, ordered by how much a person who makes animations or objects for Second Life gains). The order is a suggestion, not a delivery commitment; the project owner decides. All ideas of this list have been started; none is left here.
 
 Idea 1 (layered animations) was started by the owner on 3 Dec 2026 and is now [WP-11](WP-11-layered-animations.md). Idea 2, foot lock on import, was started by the owner on 3 Dec 2026 and is now [WP-12](WP-12-foot-lock.md).
 
@@ -34,5 +30,7 @@ Idea 4, two figures anchored together, was started by the owner on 5 Dec 2026 an
 Idea 7, BPM help for dances, was started by the owner on 5 Dec 2026 and is now [WP-23](WP-23-beat-help.md).
 
 Idea 6, joints on and off, was started by the owner on 5 Dec 2026 and is now [WP-21](WP-21-joints-on-off.md).
+
+Idea 9, posing Animesh, and the lines video-to-animation (issue #17) and shared pose library (issue #20) were started by the owner on 5 Dec 2026 and are now [WP-32](WP-32-animesh-posing.md), [WP-31](WP-31-video-to-animation.md) and [WP-30](WP-30-shared-pose-library.md). The "Teach the AI" form of issue #20 was done before: `.github/ISSUE_TEMPLATE/teach_the_ai.yml`.
 
 Ideas 3 (pose back from Aurora) and 8 (synchronised playback with Aurora) were started by the owner on 3 Dec 2026 and are now [WP-13](WP-13-aurora-two-way.md). "Take the pose from the avatar in Aurora" is therefore not parked any more; only bringing the avatar's body and outfit shape into PinglyMotion stays parked (it is not in any package).
