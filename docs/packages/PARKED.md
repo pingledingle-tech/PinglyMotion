@@ -5,7 +5,7 @@ Not started and not in a work package. Do not start anything here unless the pro
 - Easing tile overshoot icon polish (carried over)
 - Simpler 3D body option (carried over)
 - Additional UI languages and language switcher, waiting for stable texts (carried over). Japanese (`ja`) and Chinese, Simplified (`zh_CN`) and Traditional (`zh_TW`), added as ideas (owner, 29 Nov 2026). Notes in [TRANSLATION.md](../TRANSLATION.md), "Ideas: Japanese and Chinese"
-- Windows code signing via SignPath Foundation, issue #146 (carried over). Prepared on 5 Dec 2026 (owner "Start 1, 2, 3, 4, 5"): release workflow steps behind the switched-off variable `WINDOWS_CODE_SIGNING`, steps and costs in [WINDOWS_SIGNING.md](../WINDOWS_SIGNING.md); applying to SignPath is the owner's own step
+- Windows code signing via SignPath Foundation, issue #146 (carried over). Prepared on 5 Dec 2026 (owner "Start 1, 2, 3, 4, 5"): release workflow steps behind the switched-off variable `WINDOWS_CODE_SIGNING`, steps and costs in [WINDOWS_SIGNING.md](../WINDOWS_SIGNING.md); applying to SignPath is the owner's own step. Put on hold again by the owner ("signering må på vent", 5 Dec 2026)
 - Project homepage text polish, issue #147 (carried over)
 - Separate RLV tools repository, issue #294 (carried over)
 - Bento face joints support (owner, 23 Nov 2026, confirmed 28 Nov 2026)
