@@ -94,6 +94,7 @@ SET (PINGLYMOTION_SHARED_SRC
               wornmesh.cpp
               wornmeshes.cpp
               handpose.cpp
+              facepose.cpp
               handstab.cpp
               importoptions.cpp
               jointinfo.cpp
@@ -125,6 +126,7 @@ SET (PINGLYMOTION_SHARED_SRC
               bodymeasure.cpp
               controlapibody.cpp
               controlapihand.cpp
+              controlapiface.cpp
               controlapiimport.cpp
               controlapicombine.cpp
               handaxes.cpp
