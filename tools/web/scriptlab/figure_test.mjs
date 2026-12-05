@@ -155,9 +155,11 @@ try {
   await page.evaluate(() => { delete document.getElementById('figure-box').dataset.ready; });
   await page.click('#run');
   await page.waitForSelector('#figure-box[data-ready="true"]');
+  // pause first: while the run plays, the next animation frame sets the time again before it can be read
+  await page.click('#figure-play');
+  await page.waitForSelector('#figure-box[data-playing="false"]');
   const again = await at(page, 2.5);
   check('the choices stay for the next run', again.clip === 'own', JSON.stringify(again));
-  await page.click('#figure-play');
 
   // turning
   await at(page, 4.5);
