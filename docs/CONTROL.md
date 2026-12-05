@@ -631,10 +631,15 @@ collision volumes of `bin/data/firestorm/avatar_skeleton.xml` (from Firestorm, L
 XML from the PinglyMotion folder, saved in the viewer with Develop > Avatar > Character Tests > Appearance to
 XML: its bone positions and scales and its collision volumes replace the default ones, and its
 `joint_rig_info` boxes (per bone, a box around every mesh point that bone moves, clothes, hair and shoes
-included) give the yellow limit. The shape stays loaded until another `shape` or `reset: true`. Only body
+included) give the yellow limit. The shape stays loaded until another `shape` or `reset: true`. Without a
+`shape` loaded here, the commands use the body shape the window shows (WP-26 part 2): View > Body > Take the
+body shape from Aurora or Open a shape file..., remembered at the next start until View > Body > Default body
+shape; `reset: true` goes back to that one, not to the default. Every answer says which body it measured in
+`body_from`: `avatar_profile` (a shape loaded with this command), `window` (the window's body shape),
+`default`, or for `suggest_hover` with `shapes` the value `shapes`. Only body
 data is read; the archetype's name and every texture and mesh id are ignored. A file over 8 MB, with a DTD
 or entities, or without `linden_genepool` at the top is refused; unreadable numbers and unknown bones are
-skipped and named in `warnings`. The answer: `source`, `sizes` (height, hip-joint, knee and ankle height,
+skipped and named in `warnings`. The answer: `source`, `body_from`, `sizes` (height, hip-joint, knee and ankle height,
 thigh, lower leg, upper arm and forearm length, hip-joint and shoulder distance), `collision_volume_sizes_cm`,
 `feet` (the shoe values of the shape, and how far the mesh reaches below the blue foot: heels show here),
 `rig_boxes`, `yellow_limit`, `warnings` and `notes`. With no animation open it still works.
@@ -1040,6 +1045,10 @@ but there it only shortens what is printed: its expectations read the whole log
   `running`: `false`. The script sits in the object without running: its default state is entered, `state_entry` waits and
   new events are dropped until another script of the same prim calls `llSetScriptState(name, TRUE)` (or the same call
   from `llRemoteLoadScriptPin`'s `running`). `running` is `false` in the object's `scripts` list of the answer meanwhile.
+
+#### lsl_crawl: press every menu button (WP-29)
+
+`lsl_crawl` takes the fields of `lsl_run` for the world and presses every button of every menu (`llDialog`, and `llTextBox`) it reaches, each press in a fresh `lsl_run` of the whole world, following each new dialog until no new one appears (Pingle-Works issue 651). `entry` (required) is 1 to 20 inputs that open the first menu; `inputs` are a set-up before it. Optional: `textbox`, `same`, `close`, `back`, `max_runs`, `max_depth`, `step`. The answer has `runs`, `complete`, `passed`, `dialogs` (`object`, `message`, `buttons`, `text_box`, `path`, `where`, `depth`) and `findings` (`severity`, `code`, `message`, `path`, `where`) with the codes `dialog-no-close`, `dialog-no-back`, `button-silent`, `blank-slot`, `input-rejected`, `no-dialog`, `runtime-<kind>` and `crawl-incomplete`. Every run has an RLV state of its own in the sandbox's RLV mode; `rlv_state` and the world of `lsl_event` are not touched. A crawl stops after 20 seconds, 100000 simulated seconds of runs together, or 25 runs that a script limit stopped (`crawl-incomplete`). `pinglyscript crawl` is the same code ([SCRIPT_CLI.md](SCRIPT_CLI.md), "Press every menu button: crawl"), where every field is described.
 
 #### Several objects and lsl_event (Script Lab step 5, issue 291)
 

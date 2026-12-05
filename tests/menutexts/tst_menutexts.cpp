@@ -109,6 +109,9 @@ class TestMenuTexts : public QObject
   Q_OBJECT
 
   private slots:
+    // WP-26: the body shape items at the end of View > Body
+    void wp26BodyShapeTexts();
+    void wp26BodyShapeInTheWindow();
     void mainMenus();
     void mainMenuTips();
     void mainLabels();
@@ -653,6 +656,79 @@ void TestMenuTexts::phase1bEmptyStateInTheWindow()
   const QString file = readSource("pinglymotionwindowfile.cpp");
   QVERIFY(file.contains(QStringLiteral("if(!clearOpenFiles()) return false;\n  setEmptyMode(false);")));
   QVERIFY(file.contains(QStringLiteral("const QByteArray* data)\n{\n  setEmptyMode(false);")));
+}
+
+// ---- WP-26: body shape from Aurora ----
+
+void TestMenuTexts::wp26BodyShapeTexts()
+{
+  using namespace MenuSpec;
+  auto tr = [](const char* text) { return QCoreApplication::translate("MenuSpec", text); };
+  const struct { const Item* item; const char* id; const char* text; } items[] = {
+    {&viewBodyShapeFromAurora, "viewBodyShapeFromAuroraAction", "Take the body shape from Aurora"},
+    {&viewBodyShapeFile, "viewBodyShapeFileAction", "Open a shape file..."},
+    {&viewBodyShapeDefault, "viewBodyShapeDefaultAction", "Default body shape"}};
+  for (const auto& e : items)
+  {
+    QCOMPARE(QString::fromLatin1(e.item->id), QString::fromLatin1(e.id));
+    QCOMPARE(QString::fromLatin1(e.item->text), QString::fromLatin1(e.text));
+    QCOMPARE(QString::fromLatin1(e.item->key), QString());
+    QCOMPARE(QString::fromLatin1(e.item->reason), QString());
+  }
+  QCOMPARE(tr(bodyShapeFromAuroraTip), QStringLiteral("Gives the figure your Aurora avatar's height and limb lengths."));
+  QCOMPARE(tr(bodyShapeFileTip), QStringLiteral("Reads a shape saved in a viewer with Appearance to XML."));
+  QCOMPARE(tr(bodyShapeDefaultTip), QStringLiteral("The figure gets the default Second Life body shape again."));
+  QCOMPARE(tr(auroraNoShapeRead), QStringLiteral("This Aurora build cannot send the body shape."));
+  QCOMPARE(tr(bodyShapeIsDefault), QStringLiteral("The figure has the default body shape already."));
+  QCOMPARE(tr(bodyShapeAsking), QStringLiteral("Asking Aurora for your body shape..."));
+  QCOMPARE(tr(bodyShapeDefaultDone), QStringLiteral("The figure has the default body shape again."));
+  QCOMPARE(tr(bodyShapeFileTitle), QStringLiteral("Open a shape file"));
+  QCOMPARE(tr(bodyShapeFileFilter), QStringLiteral("Shape XML (*.xml)"));
+  // charter P3: tips of at most 12 words a sentence
+  for (const char* tip : {bodyShapeFromAuroraTip, bodyShapeFileTip, bodyShapeDefaultTip, auroraNoShapeRead, bodyShapeIsDefault})
+    QVERIFY2(QString::fromLatin1(tip).split(QLatin1Char(' ')).size() <= 12, tip);
+  // the reasons of the Aurora item, in their order: the link first, then the Aurora build
+  QCOMPARE(bodyShapeFromAuroraBlocked(false, false), QStringLiteral("Turn on the live link to Aurora first."));
+  QCOMPARE(bodyShapeFromAuroraBlocked(false, true), QStringLiteral("Turn on the live link to Aurora first."));
+  QCOMPARE(bodyShapeFromAuroraBlocked(true, false), QStringLiteral("This Aurora build cannot send the body shape."));
+  QCOMPARE(bodyShapeFromAuroraBlocked(true, true), QString());
+  // the mockup names the three items in its Body submenu
+  const QString html = readMockup();
+  for (const auto& e : items)
+    QVERIFY2(html.contains(QString::fromLatin1(e.text)), e.text);
+}
+
+void TestMenuTexts::wp26BodyShapeInTheWindow()
+{
+  const QString window = readSource("pinglymotionwindow.cpp");
+  const int begin = window.indexOf(QStringLiteral("bodyActions.value(current,bodyActions.value(QStringLiteral(\"ruth2\")))->setChecked(true);"));
+  QVERIFY(begin >= 0);
+  int last = begin;
+  for (const char* marker : {"bodyMenu->addSeparator();",
+                             "bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyShapeFromAurora.text))",
+                             "bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyShapeFile.text))",
+                             "bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyShapeDefault.text))",
+                             "connect(m_bodyShapeFromAuroraAction,&QAction::triggered,this,&PinglyMotionWindow::bodyShapeFromAuroraFromMenu);",
+                             "connect(m_bodyShapeFileAction,&QAction::triggered,this,&PinglyMotionWindow::bodyShapeFileFromMenu);",
+                             "connect(m_bodyShapeDefaultAction,&QAction::triggered,this,&PinglyMotionWindow::bodyShapeDefaultFromMenu);",
+                             "connect(bodyMenu,&QMenu::aboutToShow,this,&PinglyMotionWindow::updateBodyShapeActions);"})
+  {
+    const int at = window.indexOf(QLatin1String(marker), last + 1);
+    QVERIFY2(at > last, marker);
+    last = at;
+  }
+  QVERIFY(window.contains(QStringLiteral("::shapeReceived,this,&PinglyMotionWindow::bodyShapeFromAuroraReceived);")));
+  QVERIFY(window.contains(QStringLiteral("updateEditActions(); updateBodyShapeActions(); });")));
+  const QString aurora = readSource("pinglymotionwindowaurora.cpp");
+  // greyed with the reasons from the spec, the tip when it works
+  QVERIFY(aurora.contains(QStringLiteral("MenuSpec::bodyShapeFromAuroraBlocked(connected,connected && m_auroraLink->canReadShape())")));
+  QVERIFY(aurora.contains(QStringLiteral("ui->animationView->hasBodyShape() || m_bodyShapeProfile ? QString() : ViewMenuSpec::tr(MenuSpec::bodyShapeIsDefault)")));
+  // the answer and the file go through the same reader and onto the figure the same way (WP-26
+  // part 2: applyBodyShape, also used for the shape kept from last time); an empty shape is the default shape
+  QCOMPARE(aurora.count(QStringLiteral("BodyShape::read(")), 2);
+  QCOMPARE(aurora.count(QStringLiteral("applyBodyShape(shape);")), 3);
+  QCOMPARE(aurora.count(QStringLiteral("if(shape.isEmpty()) ui->animationView->clearBodyShape();")), 1);
+  QVERIFY(aurora.contains(QStringLiteral("m_auroraLink->requestShape();")));
 }
 
 QTEST_GUILESS_MAIN(TestMenuTexts)

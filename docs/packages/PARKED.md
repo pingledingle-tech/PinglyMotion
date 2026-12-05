@@ -10,7 +10,7 @@ Not started and not in a work package. Do not start anything here unless the pro
 - Separate RLV tools repository, issue #294 (carried over)
 - `llRegionSayTo` between prims in sandbox (carried over; the `relay` line in `.rlvtest` was built on 3 Dec 2026, WP-08 task 11)
 - "Connect another AI", issue #414 (carried over)
-- Bring the avatar's body shape and outfit from Aurora into PinglyMotion (an idea of the Aurora link, [IDEAS.md](../IDEAS.md); parked, no owner decision to start; recorded on 3 Dec 2026)
+- Bring the avatar's body shape and outfit from Aurora into PinglyMotion: the body shape was started by the owner on 5 Dec 2026 («5 og 1») and is now [WP-26](WP-26-aurora-body-shape.md). The outfit stays out: meshes and clothes are other creators' assets and Aurora never sends them.
 
 Moved out on 28 Nov 2026: `measure_clearance`, shape-XML avatar profile reader and the library clip mismatch fix (now WP-02; they were set aside on 26 Nov by a chat when the owner asked for fewer jobs, not by the owner), and AI animation explanations, issue #129 (done: assistant guide, `describe_pose`, `describe_motion`, `check_animation` are merged).
 
@@ -32,4 +32,4 @@ Idea 6, joints on and off, was started by the owner on 5 Dec 2026 and is now [WP
 
 Idea 9, posing Animesh, and the lines video-to-animation (issue #17) and shared pose library (issue #20) were started by the owner on 5 Dec 2026 and are now [WP-32](WP-32-animesh-posing.md), [WP-31](WP-31-video-to-animation.md) and [WP-30](WP-30-shared-pose-library.md). The "Teach the AI" form of issue #20 was done before: `.github/ISSUE_TEMPLATE/teach_the_ai.yml`.
 
-Ideas 3 (pose back from Aurora) and 8 (synchronised playback with Aurora) were started by the owner on 3 Dec 2026 and are now [WP-13](WP-13-aurora-two-way.md). "Take the pose from the avatar in Aurora" is therefore not parked any more; only bringing the avatar's body and outfit shape into PinglyMotion stays parked (it is not in any package).
+Ideas 3 (pose back from Aurora) and 8 (synchronised playback with Aurora) were started by the owner on 3 Dec 2026 and are now [WP-13](WP-13-aurora-two-way.md). "Take the pose from the avatar in Aurora" is therefore not parked any more; bringing the avatar's body shape into PinglyMotion became [WP-26](WP-26-aurora-body-shape.md) on 5 Dec 2026.

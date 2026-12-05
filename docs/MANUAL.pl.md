@@ -530,7 +530,7 @@ Każde ustawienie jest też w menu **View**.
 - **Look from:** Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
 - **Show:** Floor grid, Rotation rings, Joint dots, Tool names in the view toolbar, **Click and bend on the figure** (B), Joint groups, Body, Lighting..., Fog, Floor transparency.
 - **Joint groups** pokazuje lub ukrywa grupy dodatkowych stawów: Wings, Tail, Hind limbs, Face oraz Fingers and toes. Ukrywanie zmienia tylko to, co widzisz. **Hide in lists** pomija ukryte stawy na osi czasu i na liście stawów. Jeśli jest wyłączone, są pokazane przygaszone.
-- **Body** wybiera siatkę ciała: **Ruth2** albo **Max**. Zmienia tylko wygląd postaci.
+- **Body** wybiera siatkę ciała: **Ruth2** albo **Max**. Zmienia tylko wygląd postaci. Pod kreską **Take the body shape from Aurora** i **Open a shape file...** dają postaci wzrost i długość rąk i nóg twojego własnego awatara. **Default body shape** wraca do domyślnego.
 - **Lighting...** otwiera małe okienko z suwakami **Brightness** (Dark do Bright), **Shine** (Matt do Shiny) i **Warmth** (Cool do Warm), polem **Shadow on the floor** oraz przyciskami **Reset** i **Close**.
 - **Fog** zaciera daleki koniec podłogi. Na początku jest wyłączona.
 - **Floor transparency:** 0, 25, 33, 50 albo 75 procent.
@@ -845,6 +845,8 @@ Aurora to viewer Second Life. PinglyMotion może pokazywać twoją pozę na twoi
 4. Obróć staw. Twój awatar przyjmuje pozę.
 
 **Jedna ręka, gdy reszta gra.** Odtwórz taniec albo pozę AO na swoim awatarze w Aurorze. Wybierz staw w PinglyMotion. Na dole panelu Selected joint, pod **On your avatar in Aurora**, wyłącz **Show this joint in Aurora**. Wtedy animacja w Aurorze porusza tym stawem. **Only this limb** zostawia tylko wybrany staw i stawy pod nim. **All joints in Aurora** znowu wysyła wszystkie stawy.
+
+**Twój własny kształt ciała.** Wybierz **View > Body > Take the body shape from Aurora**. Postać dostaje wzrost i długość rąk i nóg twojego awatara. Bez forka Aurory zapisz swój kształt w viewerze przez **Develop > Avatar > Character Tests > Appearance to XML**, a potem wybierz **View > Body > Open a shape file...**. Zmienia się tylko to, co widzisz, nie animacja. Kształt wraca przy następnym uruchomieniu, a mierzenie ciała przez asystenta AI też go używa (**Default body shape** wyłącza jedno i drugie).
 
 Połączenie jest wyłączone przy każdym uruchomieniu.
 

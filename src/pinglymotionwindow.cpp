@@ -320,6 +320,9 @@ class WindowControlHost : public ControlHost
       return QVector3D(c->xRotation(), c->yRotation(), c->distance());
     }
 
+    // WP-26 part 2: the measuring commands use the body shape the window shows
+    std::shared_ptr<const AvatarProfile::Profile> bodyShapeProfile() override { return w->m_bodyShapeProfile; }
+
     void setLoopPoints(int loopIn, int loopOut) override
     {
       ControlHost::setLoopPoints(loopIn, loopOut);
@@ -476,6 +479,20 @@ PinglyMotionWindow::PinglyMotionWindow() :
       current=ui->animationView->body()==AvatarSkin::MaxBody ? QStringLiteral("max") : QStringLiteral("ruth2");
     bodyActions.value(current,bodyActions.value(QStringLiteral("ruth2")))->setChecked(true);
   }
+  // WP-26: the body shape of your own avatar, from Aurora (our fork) or a shape file; it changes only
+  // what the view draws and what the measuring commands measure, and comes back at the next start
+  // until Default body shape (src/bodyshape.h)
+  bodyMenu->addSeparator();
+  m_bodyShapeFromAuroraAction=bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyShapeFromAurora.text));
+  m_bodyShapeFromAuroraAction->setObjectName(QLatin1String(MenuSpec::viewBodyShapeFromAurora.id));
+  m_bodyShapeFileAction=bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyShapeFile.text));
+  m_bodyShapeFileAction->setObjectName(QLatin1String(MenuSpec::viewBodyShapeFile.id));
+  m_bodyShapeDefaultAction=bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyShapeDefault.text));
+  m_bodyShapeDefaultAction->setObjectName(QLatin1String(MenuSpec::viewBodyShapeDefault.id));
+  connect(m_bodyShapeFromAuroraAction,&QAction::triggered,this,&PinglyMotionWindow::bodyShapeFromAuroraFromMenu);
+  connect(m_bodyShapeFileAction,&QAction::triggered,this,&PinglyMotionWindow::bodyShapeFileFromMenu);
+  connect(m_bodyShapeDefaultAction,&QAction::triggered,this,&PinglyMotionWindow::bodyShapeDefaultFromMenu);
+  connect(bodyMenu,&QMenu::aboutToShow,this,&PinglyMotionWindow::updateBodyShapeActions);
 
   // View > Joint groups (Options > Joints before UX job U2): show or hide groups of Bento
   // joints (display only); buildMenus() puts it into the View menu
@@ -788,6 +805,11 @@ PinglyMotionWindow::PinglyMotionWindow() :
     return whole;
   });
   connect(m_auroraLink,&AuroraLink::poseReceived,this,&PinglyMotionWindow::poseFromAuroraReceived);
+  // WP-26: View > Body > Take the body shape from Aurora
+  connect(m_auroraLink,&AuroraLink::shapeReceived,this,&PinglyMotionWindow::bodyShapeFromAuroraReceived);
+  // WP-26 part 2: the body shape taken last time comes back
+  restoreBodyShape();
+  updateBodyShapeActions();
   m_auroraAction=new QAction(tr("Live link to Aurora"),this);
   m_auroraAction->setObjectName(QStringLiteral("auroraLinkAction"));
   m_auroraAction->setCheckable(true);
@@ -809,7 +831,7 @@ PinglyMotionWindow::PinglyMotionWindow() :
     refreshAuroraJoints();
     fillJointTable();
   });
-  connect(m_auroraLink,&AuroraLink::connectedChanged,this,[this](bool){ updateWindowTitle(); updateEditActions(); });
+  connect(m_auroraLink,&AuroraLink::connectedChanged,this,[this](bool){ updateWindowTitle(); updateEditActions(); updateBodyShapeActions(); });
   connect(m_auroraLink,&AuroraLink::errorReceived,this,[this](const QString& message)
   {
     statusBar()->showMessage(tr("Aurora link: %1").arg(message),10000);

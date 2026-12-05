@@ -631,6 +631,10 @@ Green: live, the pose shows on your avatar</source>
         <source>Aurora sent no pose back.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Aurora sent no body shape back.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AuroraPose</name>
@@ -762,6 +766,65 @@ Green: live, the pose shows on your avatar</source>
     </message>
     <message>
         <source>Layout reset. All panels are back, the Joints list on the left too.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BodyShape</name>
+    <message>
+        <source>Your avatar in Aurora has the default body shape, so the figure stays as it was.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 has the default body shape, so the figure stays as it was.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The figure now has the body shape of your avatar in Aurora: %1 m tall (the default is %2 m).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The figure now has the body shape from %1: %2 m tall (the default is %3 m).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aurora left out 1 worn item you may not modify.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aurora left out %1 worn items you may not modify.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The body shape is too big to be kept for the next start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The body shape could not be kept for the next start: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The body shape kept from last time could not be used: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the file is too big.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the file is damaged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>it was kept by another version of PinglyMotion.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The figure has the body shape of your avatar in Aurora from last time: %1 m tall. View &gt; Body &gt; Default body shape goes back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The figure has the body shape from %1 from last time: %2 m tall. View &gt; Body &gt; Default body shape goes back.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4948,6 +5011,54 @@ Pick the ones you want.</source>
         <source>Put keys on the beat</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Take the body shape from Aurora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open a shape file...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default body shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gives the figure your Aurora avatar&apos;s height and limb lengths.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reads a shape saved in a viewer with Appearance to XML.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The figure gets the default Second Life body shape again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This Aurora build cannot send the body shape.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The figure has the default body shape already.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Asking Aurora for your body shape...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The figure has the default body shape again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open a shape file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shape XML (*.xml)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PMMesh</name>
@@ -5896,6 +6007,14 @@ Pick a smaller file, then try again.</source>
     </message>
     <message>
         <source>Opening the log needs the desktop program.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This file could not be opened: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: the file is too big to be a shape XML.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
