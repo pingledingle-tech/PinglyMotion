@@ -1,5 +1,5 @@
 Branch: claude/project-thread-00e6cv
-Status: active
+Status: done
 Pull request: #756
 Files:
 - src/panelcontent.h
