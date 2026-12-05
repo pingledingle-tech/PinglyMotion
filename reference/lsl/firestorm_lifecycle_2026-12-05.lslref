@@ -6,6 +6,8 @@
 # Shift-copy (step 4), measured twice but not in the planned order, so it has no answer lines here: right after the
 # copy one box said start2 by itself (state_entry: the global back to 0, Linkset Data kept, no on_rez). So in
 # Second Life a shift-copy restarts the script of one of the two boxes; the other keeps its state.
+# The rez_new_owner lines came when the second avatar first wore the box in the hand (on_rez on attach); rezzed on
+# the ground after that, it answered rez_avatar with the same values (key new, global 1, Linkset Data 1, listen kept).
 start1_key|unknown
 start1_global_touches|0
 start1_lsd_touches|0
