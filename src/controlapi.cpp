@@ -2643,7 +2643,7 @@ QJsonObject ControlApi::improveAnswer()
   if (key != m_improveKey)
   {
     m_improveKey = key;
-    const LabFolder::Linkset linkset = LabFolder::open(m_lab.folder());
+    const LabFolder::Linkset linkset = LabFolder::open(m_lab.folder(), m_lab.sluaFiles());
     const QVector<LabImprove::Suggestion> suggestions = ran ? LabImprove::suggest(linkset, weight) : QVector<LabImprove::Suggestion>();
     m_improveCache = LabImprove::toJson(suggestions, LabImprove::canRun(linkset, folder));
   }
