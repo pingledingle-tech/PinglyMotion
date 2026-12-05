@@ -268,7 +268,7 @@ The 250,000 byte limit is the `.anim` exporter's job (key reduction, already bui
 
 ## 12. Measured test (WP-31 part 1, 5 December 2026)
 
-**Answer: stop.** A helper program on MediaPipe would not give better animations than the free route users already have. XR Animator runs the very same MediaPipe pose model, and on every measure below the two land within a few per cent of each other. The motion is recognisable, but the arms point on average 17 degrees wrong (one frame in ten more than 30 degrees), the forearm twist is wrong by more than 45 degrees in about a third of the frames, and planted feet slide four to five times as much as in the original even when the body path is given for free. Smoothing removes the shake but not these errors. Building parts 2 to 4 (15 to 25 hours) would give users one step less, not a better animation. WP-31 waits for the project owner: park or drop.
+**Answer: stop.** A helper program on MediaPipe would not give better animations than the free route users already have. XR Animator runs the very same MediaPipe pose model, and on every measure below the two land within a few per cent of each other. The motion is recognisable, but the arms point on average 17 degrees wrong (one frame in ten more than 30 degrees), the forearm twist is wrong by more than 45 degrees in about a third of the frames, and planted feet slide four to five times as much as in the original even when the body path is given for free. Smoothing removes the shake but not these errors. Building parts 2 to 4 (15 to 25 hours) would give users one step less, not a better animation. The project owner parked WP-31 on 5 December 2026 (16:41 Oslo).
 
 ### How it was measured
 

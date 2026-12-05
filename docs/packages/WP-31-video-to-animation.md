@@ -1,9 +1,9 @@
 ID: WP-31
 Title: Video to Animation (an optional helper program)
-Status: waiting
+Status: parked
 Owner-approved: yes
 Priority: 31
-Reason: Waiting for the project owner: part 1, the measured test, says stop (pull request 761, 5 Dec 2026). A helper on MediaPipe gives no better animations than the free XR Animator route, which runs the same model: arms about 17 degrees off, forearm twist wrong in a third of the frames, feet slide four times as much as the original ([VIDEO_TO_MOTION.md](../research/VIDEO_TO_MOTION.md), section 12). Parts 2 to 4 are not started; the owner decides park or drop. Issue #17. Started by the project owner on 5 Dec 2026 10:12 Oslo («Start 1, 2, 3, 4, 5»; item 5 was Animesh posing, video to animation and the shared pose library). Gain if it had passed: start an animation from an ordinary video of yourself, without a mocap suit or a paid service.
+Reason: Parked by the project owner on 5 Dec 2026 16:41 Oslo («A» = park) after part 1, the measured test, said stop (pull request 761). A helper on MediaPipe gives no better animations than the free XR Animator route, which runs the same model: arms about 17 degrees off, forearm twist wrong in a third of the frames, feet slide four times as much as the original ([VIDEO_TO_MOTION.md](../research/VIDEO_TO_MOTION.md), section 12). Parts 2 to 4 are not started; do not start them unless the owner asks. Issue #17. Started by the project owner on 5 Dec 2026 10:12 Oslo («Start 1, 2, 3, 4, 5»; item 5 was Animesh posing, video to animation and the shared pose library). Gain if it had passed: start an animation from an ordinary video of yourself, without a mocap suit or a paid service.
 
 ## Tasks
 
