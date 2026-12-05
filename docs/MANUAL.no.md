@@ -133,7 +133,7 @@ Datoene er fra prosjektets dokumenter per 25. november 2026.
 | Script Lab: Improve a setup | Partly built | Minnetallene tar ikke med minnet som selve koden bruker. Det krever en måling i Second Life. |
 | Script Lab: OpenCollar-eksempel | Built | Et ekte halsbånd med 23 skript kjører i sandkassen. **Not tested in Second Life.** |
 | Script Lab: Lua (SLua) | **Trial** | Bak en bryter som er av ved start. Editoren får et språkvalg og en knapp **Convert to SLua**. Lagrede `.luau`- og `.slua`-filer sjekkes og kjøres i sandkassen. Ingen Lua-forslag ennå. **Not tested in Second Life.** |
-| Nettversjon (i en nettleser) | **Trial** | Det finnes bare en prøvebygging. Den fungerer ikke godt ennå. Ikke planlegg å bruke den. |
+| Nettversjon (i en nettleser) | Built | Åpne den med **Prøv i nettleseren** i menyen på nettsiden. Åpne og lagre går gjennom opplasting og nedlasting i nettleseren. Aurora-koblingen, Live-mappene i Script Lab og KI-assistenten trenger programmet på datamaskinen din. |
 | AI-assistent (lokal styring) | Built | Av ved hver oppstart. Claude: en utvidelse følger med. ChatGPT og andre verktøy: oppsettet er skrevet, men **ikke testet av oss**. |
 | Direkte kobling til Aurora | Partly built | Fungerer på Windows med en spesialbygd versjon (en fork) av Aurora-viseren. Fungerer ikke med vanlig Aurora ennå. |
 | Oversettelser | Not built | Programmet finnes bare på engelsk. Rørleggerarbeidet er på plass. |
