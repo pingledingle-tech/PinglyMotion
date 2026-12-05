@@ -8,6 +8,7 @@ The page in a browser (make a link, play it, bad links, keyboard, themes) is tes
 Licensed under the GNU General Public License version 2 or later."""
 import base64
 import hashlib
+import html.parser
 import os
 import re
 import sys
@@ -27,6 +28,34 @@ PAGE = read("docs", "share.html")
 SCRIPT = read("docs", "sharelink", "share.js")
 
 
+class Scripts(html.parser.HTMLParser):
+    """Every <script> element of a page (any letter case), with its attributes and its text: an HTML parser, not a
+    regular expression, so no way of writing the tag is missed."""
+
+    def __init__(self, page):
+        super().__init__(convert_charrefs=True)
+        self.found = []  # (attributes, text)
+        self._open = None
+        self.feed(page)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script":
+            self._open = (dict(attrs), [])
+
+    def handle_data(self, data):
+        if self._open is not None:
+            self._open[1].append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._open is not None:
+            self.found.append((self._open[0], "".join(self._open[1])))
+            self._open = None
+
+
+SCRIPTS = Scripts(PAGE).found
+
+
 def csp():
     m = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', PAGE)
     return dict((p.split(" ", 1) + [""])[:2] for p in (x.strip() for x in m.group(1).split(";")) if p) if m else {}
@@ -44,13 +73,13 @@ class Page(unittest.TestCase):
         self.assertNotIn("http", " ".join(c.values()))
 
     def test_inline_script_matches_its_hash(self):
-        inline = re.findall(r"<script>(.*?)</script>", PAGE, re.S)
+        inline = [text for attrs, text in SCRIPTS if "src" not in attrs]
         self.assertEqual(len(inline), 1, "only the theme script may be inline")
         digest = base64.b64encode(hashlib.sha256(inline[0].encode("utf-8")).digest()).decode()
         self.assertEqual(csp().get("script-src"), "'self' 'sha256-%s'" % digest)
 
     def test_only_own_scripts_and_styles(self):
-        self.assertEqual(re.findall(r'<script[^>]*\ssrc="([^"]+)"', PAGE), ["site.js", "sharelink/share.js"])
+        self.assertEqual([attrs["src"] for attrs, _ in SCRIPTS if "src" in attrs], ["site.js", "sharelink/share.js"])
         self.assertEqual(re.findall(r'<link rel="stylesheet" href="([^"]+)"', PAGE), ["site.css", "sharelink/share.css"])
 
     def test_no_referrer(self):
