@@ -297,6 +297,8 @@ namespace
     {&MenuSpec::editPasteMirrored, "editPasteMirroredAction", "Paste mirrored", "Ctrl+Shift+V", ""},
     // WP-12: foot lock on the open animation; its reasons come from the state of the window
     {&MenuSpec::editKeepFeetStill, "editKeepFeetStillAction", "Keep the feet still", "", ""},
+    // WP-19: two figures held together; Expert mode, its reasons from FigureHoldSpec::blocked()
+    {&MenuSpec::editHoldHand, "editHoldHandAction", "Hold a hand on the other figure...", "", ""},
     {&MenuSpec::editPoseFromAurora, "editPoseFromAuroraAction", "Take the pose from Aurora", "", ""},
     {&MenuSpec::viewFront, "viewFrontAction", "Front", "Numpad 1", ""},
     {&MenuSpec::viewSide, "viewSideAction", "Side", "Numpad 3", ""},
@@ -472,8 +474,8 @@ void TestMenuTexts::phase1aOrder()
 // ---- UX phase 1b ----
 
 // the Edit menu of the mockup: Undo, Redo, a line, Set key, Paste mirrored, then (as in the program)
-// a line, Cut, Copy, Paste, a line, Keep the feet still (WP-12), Take the pose from Aurora (WP-13),
-// a line and Lock the first frame
+// a line, Cut, Copy, Paste, a line, Keep the feet still (WP-12), Hold a hand on the other figure
+// (WP-19, Expert mode), Take the pose from Aurora (WP-13), a line and Lock the first frame
 void TestMenuTexts::phase1bEditMenuMatchesMockup()
 {
   const QString html = readMockup();
@@ -488,6 +490,7 @@ void TestMenuTexts::phase1bEditMenuMatchesMockup()
                              "<span class=\"grow\">Cut</span><kbd>Ctrl+X</kbd>", "<span class=\"grow\">Copy</span><kbd>Ctrl+C</kbd>",
                              "<span class=\"grow\">Paste</span><kbd>Ctrl+V</kbd>", "<hr>",
                              "<span class=\"grow\">Keep the feet still</span></button>",
+                             "<span class=\"grow\">Hold a hand on the other figure...</span></button>",
                              "<span class=\"grow\">Take the pose from Aurora</span></button>", "<hr>",
                              "<span class=\"grow\">Lock the first frame</span>"})
   {
@@ -495,7 +498,9 @@ void TestMenuTexts::phase1bEditMenuMatchesMockup()
     QVERIFY2(at > last, marker);
     last = at;
   }
-  QCOMPARE(menu.count(QStringLiteral("role=\"menuitem\"")), 9);
+  QCOMPARE(menu.count(QStringLiteral("role=\"menuitem\"")), 10);
+  // WP-19: the hold item is Expert mode only in the mockup too
+  QVERIFY(menu.contains(QStringLiteral("<button role=\"menuitem\" data-cmd=\"holdhand\" class=\"figx\"")));
   QCOMPARE(menu.count(QStringLiteral("role=\"menuitemcheckbox\"")), 1);
   // the greyed-for-now reasons of the mockup's Set key, in the program's shorter words
   QCOMPARE(QString::fromLatin1(MenuSpec::openFirst), QStringLiteral("Open an animation first."));
@@ -508,6 +513,7 @@ void TestMenuTexts::phase1bEditMenuMatchesMockup()
   QVERIFY(html.contains(QStringLiteral("Turn on the live link to Aurora first.")));
   QVERIFY(html.contains(QStringLiteral("Stop playing first.")));
   QVERIFY(html.contains(QStringLiteral("Open an animation first.")));
+  QVERIFY(html.contains(QStringLiteral("Add a second figure first.")));
   for (const char* reason : {"Pick a joint first. Click it on the figure or in the list.",
                              "The first frame is locked. Turn off Lock the first frame to set a key."})
     for (const QString& sentence : QString::fromLatin1(reason).split(QStringLiteral(". ")))
@@ -529,6 +535,9 @@ void TestMenuTexts::phase1bEditMenuInTheWindow()
   QVERIFY(body.contains(QStringLiteral("connect(m_pasteMirroredAction,&QAction::triggered,this,&PinglyMotionWindow::pasteMirroredFromMenu);")));
   QVERIFY(body.contains(QStringLiteral("specAction(this,editKeepFeetStill,false)")));
   QVERIFY(body.contains(QStringLiteral("connect(m_keepFeetStillAction,&QAction::triggered,this,&PinglyMotionWindow::keepFeetStillFromMenu);")));
+  QVERIFY(body.contains(QStringLiteral("specAction(this,editHoldHand,false)")));
+  QVERIFY(body.contains(QStringLiteral("connect(m_holdHandAction,&QAction::triggered,this,&PinglyMotionWindow::holdHandFromMenu);")));
+  QVERIFY(body.contains(QStringLiteral("connect(ui->menuEdit,&QMenu::aboutToShow,this,&PinglyMotionWindow::updateHoldHandAction);")));
   QVERIFY(body.contains(QStringLiteral("specAction(this,editPoseFromAurora,false)")));
   QVERIFY(body.contains(QStringLiteral("connect(m_poseFromAuroraAction,&QAction::triggered,this,&PinglyMotionWindow::poseFromAuroraFromMenu);")));
   QVERIFY(body.contains(QStringLiteral("keyInView(m_setKeyAction,ui->animationView)")));
@@ -537,7 +546,8 @@ void TestMenuTexts::phase1bEditMenuInTheWindow()
   for (const char* marker : {"menuEdit->clear()", "addAction(m_undoAction)", "addAction(m_redoAction)", "addSeparator()",
                              "addAction(m_setKeyAction)", "addAction(m_pasteMirroredAction)", "addSeparator()",
                              "addAction(ui->editCutAction)", "addAction(ui->editCopyAction)", "addAction(ui->editPasteAction)",
-                             "addSeparator()", "addAction(m_keepFeetStillAction)", "addAction(m_poseFromAuroraAction)"})
+                             "addSeparator()", "addAction(m_keepFeetStillAction)", "addAction(m_holdHandAction)",
+                             "addAction(m_poseFromAuroraAction)"})
   {
     const int at = body.indexOf(QLatin1String(marker), last + 1);
     QVERIFY2(at > last, marker);

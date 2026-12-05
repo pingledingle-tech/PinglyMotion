@@ -336,6 +336,9 @@ class PinglyMotionWindow : public QMainWindow
     void pasteClip(bool mirrored);
     // WP-12: foot lock on the open animation (Edit > Keep the feet still, src/footlockopen.h)
     void keepFeetStillFromMenu();
+    // WP-19: Edit > Hold a hand on the other figure... (src/pinglymotionwindowhold.cpp)
+    void holdHandFromMenu();
+    void updateHoldHandAction();
     // WP-13: asks Aurora for the pose made in its Poser (src/pinglymotionwindowaurora.cpp)
     void poseFromAuroraFromMenu();
     // Aurora's answer: the pose onto this frame, as one step for Undo
@@ -701,6 +704,7 @@ class PinglyMotionWindow : public QMainWindow
     QAction* m_setKeyAction = nullptr;
     QAction* m_pasteMirroredAction = nullptr;
     QAction* m_keepFeetStillAction = nullptr;
+    QAction* m_holdHandAction = nullptr;
     // WP-13: Edit > Take the pose from Aurora
     QAction* m_poseFromAuroraAction = nullptr;
     QAction* m_lightThemeAction = nullptr;

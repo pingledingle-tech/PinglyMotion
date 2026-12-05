@@ -593,6 +593,8 @@ void PinglyMotionWindow::buildEditMenu()
   connect(m_pasteMirroredAction,&QAction::triggered,this,&PinglyMotionWindow::pasteMirroredFromMenu);
   m_keepFeetStillAction=specAction(this,editKeepFeetStill,false);
   connect(m_keepFeetStillAction,&QAction::triggered,this,&PinglyMotionWindow::keepFeetStillFromMenu);
+  m_holdHandAction=specAction(this,editHoldHand,false);
+  connect(m_holdHandAction,&QAction::triggered,this,&PinglyMotionWindow::holdHandFromMenu);
   m_poseFromAuroraAction=specAction(this,editPoseFromAurora,false);
   connect(m_poseFromAuroraAction,&QAction::triggered,this,&PinglyMotionWindow::poseFromAuroraFromMenu);
 
@@ -608,11 +610,15 @@ void PinglyMotionWindow::buildEditMenu()
   // WP-12: the whole animation, so in a group of its own
   ui->menuEdit->addSeparator();
   ui->menuEdit->addAction(m_keepFeetStillAction);
+  // WP-19: two figures held together (Expert mode, two figures)
+  ui->menuEdit->addAction(m_holdHandAction);
   // WP-13: the pose made in Aurora's Poser, onto this frame
   ui->menuEdit->addAction(m_poseFromAuroraAction);
   // Lock the first frame was in Options (gone): it stays as a choice, next to Set key's reasons
   ui->menuEdit->addSeparator();
   ui->menuEdit->addAction(ui->optionsProtectFirstFrameAction);
+  // the figures and Expert mode change in many places: the hold item asks each time the menu opens
+  connect(ui->menuEdit,&QMenu::aboutToShow,this,&PinglyMotionWindow::updateHoldHandAction);
   updateEditActions();
 }
 
@@ -696,6 +702,7 @@ void PinglyMotionWindow::updateEditActions()
     grey(m_keepFeetStillAction,m_empty ? QCoreApplication::translate("MenuSpec",MenuSpec::openFirst)
                                        : (playing ? QCoreApplication::translate("MenuSpec",MenuSpec::setKeyStopPlaying) : QString()));
   if(m_panels && m_panels->pasteMirrored) grey(m_panels->pasteMirrored,pasteWhy);
+  updateHoldHandAction();
   // Take the pose from Aurora puts keys on this frame, like Set key, and needs the live link
   if(m_poseFromAuroraAction)
   {

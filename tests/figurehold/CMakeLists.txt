@@ -21,3 +21,13 @@ TARGET_COMPILE_DEFINITIONS (pinglymotion_figureholdopen_tests PRIVATE
 TARGET_LINK_LIBRARIES (pinglymotion_figureholdopen_tests pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} Qt6::Test)
 ADD_TEST (NAME figureholdopen WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/bin COMMAND pinglymotion_figureholdopen_tests)
 SET_TESTS_PROPERTIES (figureholdopen PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# Edit > Hold a hand on the other figure...: texts, reasons and the window (src/figureholddialog.*)
+ADD_EXECUTABLE (pinglymotion_figureholddialog_tests tst_figureholddialog.cpp)
+TARGET_INCLUDE_DIRECTORIES (pinglymotion_figureholddialog_tests PRIVATE ${CMAKE_SOURCE_DIR}/src)
+TARGET_COMPILE_DEFINITIONS (pinglymotion_figureholddialog_tests PRIVATE
+  PINGLYMOTION_DATA="${CMAKE_SOURCE_DIR}/bin/data"
+  PINGLYMOTION_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+TARGET_LINK_LIBRARIES (pinglymotion_figureholddialog_tests pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} Qt6::Test)
+ADD_TEST (NAME figureholddialog WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/bin COMMAND pinglymotion_figureholddialog_tests)
+SET_TESTS_PROPERTIES (figureholddialog PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
