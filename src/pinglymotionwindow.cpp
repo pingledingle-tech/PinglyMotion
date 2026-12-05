@@ -782,7 +782,22 @@ PinglyMotionWindow::PinglyMotionWindow() :
   m_auroraAction->setToolTip(tr("Shows the pose on your avatar in the Aurora viewer while you work. "
                                 "In Aurora, open LiveMesh and click Enable preview."));
   // no menu entry: the Aurora switch in Setup and in the status bar work this action (the old Options menu is gone)
-  connect(m_auroraAction,&QAction::toggled,m_auroraLink,[this](bool on){ m_auroraLink->setEnabled(on); updateWindowTitle(); });
+  connect(m_auroraAction,&QAction::toggled,m_auroraLink,[this](bool on)
+  {
+#ifdef Q_OS_WASM
+    // the web build: a web page cannot open a connection to Aurora on the computer
+    // (docs/DEV.md, "Web-ready code", rule 3): say so and leave the switch off
+    if(on)
+    {
+      statusBar()->showMessage(tr("The live link to Aurora needs the desktop program: a web page cannot connect to Aurora."),10000);
+      const QSignalBlocker quiet(m_auroraAction);
+      m_auroraAction->setChecked(false);
+      updateWindowTitle();
+      return;
+    }
+#endif
+    m_auroraLink->setEnabled(on); updateWindowTitle();
+  });
   connect(m_auroraLink,&AuroraLink::connectedChanged,this,[this](bool){ updateWindowTitle(); updateEditActions(); });
   connect(m_auroraLink,&AuroraLink::errorReceived,this,[this](const QString& message)
   {
@@ -881,6 +896,11 @@ void PinglyMotionWindow::aiAssistantClicked()
 
 void PinglyMotionWindow::showAiConnectDialog()
 {
+#ifdef Q_OS_WASM
+  // the web build has no AI connection (setRemoteControl says why)
+  setRemoteControl(true);
+  return;
+#endif
   AiConnectDialog dialog(m_controlServer->running(),this);
   connect(&dialog,&AiConnectDialog::readFoldersChanged,this,[this](const QStringList& folders){ m_controlApi->setAiReadFolders(folders); });
   connect(&dialog,&AiConnectDialog::turnOnRequested,this,[this,&dialog]()

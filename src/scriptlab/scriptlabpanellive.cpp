@@ -719,6 +719,11 @@ void ScriptLabPanel::stopWatching()
 
 void ScriptLabPanel::chooseFolder()
 {
+#ifdef Q_OS_WASM
+  // a web page cannot read or watch a folder on the computer (docs/DEV.md, "Web-ready code", rule 3)
+  setLiveStatus(tr("Error: watching a script folder needs the desktop program. A web page cannot read the folders on your computer."), 2);
+  return;
+#endif
   const QString start = (m_watcher && m_watcher->watching()) ? m_watcher->folder() : QDir::homePath();
   const QString folder = QFileDialog::getExistingDirectory(this, tr("Choose the folder with your scripts"), start);
   if (!folder.isEmpty()) watchFolder(folder);
@@ -729,6 +734,10 @@ void ScriptLabPanel::openInEditor()
   if (!m_watcher) return;
   const QString path = m_watcher->absolutePath(m_shownFile);
   if (path.isEmpty()) return;
+#ifdef Q_OS_WASM
+  setLiveStatus(tr("Error: opening a script in your editor needs the desktop program."), 2);
+  return;
+#endif
   // the system's own program for .lsl files; nothing is written here
   if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
     setLiveStatus(tr("Error: no program on this computer opens .lsl files. Open %1 in your editor yourself, "

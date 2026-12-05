@@ -16,6 +16,7 @@
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSet>
@@ -180,6 +181,11 @@ LabGuideView::LabGuideView(const QString& examplesFolder, QWidget* parent) :
   m_rows = m_example.isValid() ? LabGuide::folderRows(m_example) : QList<LabGuide::FolderRow>();
   m_samples = sampleAnimations(QDir::cleanPath(examplesFolder + QStringLiteral("/..")));
   m_chooser = [this]() {
+#ifdef Q_OS_WASM
+    // a web page cannot make a folder on the computer (docs/DEV.md, "Web-ready code", rule 3)
+    QMessageBox::information(this, tr("Guide page"), tr("Making the example folder needs the desktop program: a web page cannot write to the folders on your computer."));
+    return QString();
+#endif
     return QFileDialog::getExistingDirectory(this, tr("Choose where to make the example folder"), LabBeginner::defaultScriptsRoot());
   };
   build();
