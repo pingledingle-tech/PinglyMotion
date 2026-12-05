@@ -274,8 +274,8 @@ class RenderStatusTests(unittest.TestCase):
             self.assertEqual(pkgs[0]["done"], 1)
             self.assertEqual(pkgs[0]["todo"], 1)
             md = work.render_status(pkgs, open_pulls=[], open_tests=3)
-            self.assertIn("| WP-01 | [Demo Pkg](packages/WP-01-demo.md) | waiting | no | 1 / 2 | Needs input |", md)
-            self.assertIn("(3 open item(s))", md)
+            self.assertIn("- **WP-01** [Demo Pkg](packages/WP-01-demo.md) · waiting · approved: no · 1 / 2 · Needs input\n\n", md)
+            self.assertNotIn("open item(s)", md)
 
 
 class MergeLinesTests(unittest.TestCase):
