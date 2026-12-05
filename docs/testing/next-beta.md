@@ -101,3 +101,7 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 - [ ] **Whole animation in Aurora:** Build the fork's branch `feat/livemesh-pose-read-anim`, turn on LiveMesh preview in Aurora and the Aurora link in PinglyMotion. Open a library clip and press Start. Does your avatar play the whole animation smoothly at the same speed as PinglyMotion, and does Stop leave it on the frame you stopped on?
 - [ ] **Pose back from Aurora:** On a stopped frame, let the pose show on your avatar, open Aurora's Poser and move one hand away from your outfit. In PinglyMotion choose **Edit > Take the pose from Aurora**. Does the hand come back the way you set it in Aurora, and does Undo take it back?
+
+## WP-21 (joints on and off in Aurora, optional, needs our own Aurora build)
+
+- [ ] **One arm while a dance plays:** Turn on the live link to Aurora and play a dance or an AO pose on your avatar in Aurora. In PinglyMotion pick the right collar and press **Only this limb** at the bottom of the Selected joint panel, then turn the arm. Does only the right arm follow PinglyMotion while the rest of the body keeps dancing? (If the rest of the body freezes instead, Aurora keeps the last pose for joints that are not sent; say so, and the fix goes into our Aurora fork.)

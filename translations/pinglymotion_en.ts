@@ -11066,6 +11066,74 @@ Error: %2</source>
         <source>Dragging a joint turns only that joint.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>On your avatar in Aurora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show this joint in Aurora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: the animation playing on your avatar in Aurora moves it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only this limb</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows only this joint and the joints below it. The rest plays on in Aurora.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All joints in Aurora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows every joint in Aurora again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every joint shows in Aurora already.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn a joint off to let the animation in Aurora move it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 joint moves with the animation in Aurora.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 joints move with the animation in Aurora.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 now moves with the animation in Aurora.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 shows in Aurora again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only %1 and the joints below it show in Aurora.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every joint shows in Aurora again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off in Aurora: the animation there moves it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(off in Aurora)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SelectedPropPanel</name>

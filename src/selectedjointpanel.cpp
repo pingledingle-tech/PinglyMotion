@@ -524,6 +524,46 @@ QWidget* SelectedJointPanel::buildJointPage(const Controls* controls)
   m_more->setChecked(UserSettings::jointMoreOptions());
   m_moreBody->setVisible(m_more->isChecked());
 
+  // WP-21: On your avatar in Aurora, at the bottom so nothing above moves when it shows
+  m_auroraBox = new QWidget(page);
+  m_auroraBox->setObjectName(QStringLiteral("auroraSection"));
+  QVBoxLayout* auroraColumn = new QVBoxLayout(m_auroraBox);
+  auroraColumn->setContentsMargins(0, 0, 0, 0);
+  auroraColumn->setSpacing(Theme::Size::spacingXs);
+  m_auroraHeading = wrapLabel(tr2(SelectedJointSpec::auroraHeading), m_auroraBox);
+  m_auroraHeading->setObjectName(QStringLiteral("auroraHeading"));
+  m_auroraHeading->setFont(labelFont());
+  auroraColumn->addWidget(m_auroraHeading);
+  m_auroraSwitch = new QCheckBox(tr2(SelectedJointSpec::auroraSwitch), m_auroraBox);
+  m_auroraSwitch->setObjectName(QStringLiteral("auroraSwitch"));
+  m_auroraSwitch->setChecked(true);
+  auroraColumn->addWidget(m_auroraSwitch);
+  connect(m_auroraSwitch, &QCheckBox::toggled, this, [this](bool shown)
+  {
+    if (shown == m_aurora.shown) return;
+    emit auroraJointToggled(shown);
+  });
+  QHBoxLayout* auroraButtons = new QHBoxLayout;
+  auroraButtons->setSpacing(Theme::Size::spacingS);
+  m_auroraOnly = new QPushButton(tr2(SelectedJointSpec::auroraOnly), m_auroraBox);
+  m_auroraOnly->setObjectName(QStringLiteral("auroraOnlyButton"));
+  m_auroraOnly->setAutoDefault(false);
+  connect(m_auroraOnly, &QPushButton::clicked, this, &SelectedJointPanel::auroraOnlyLimbRequested);
+  m_auroraAll = new QPushButton(tr2(SelectedJointSpec::auroraAll), m_auroraBox);
+  m_auroraAll->setObjectName(QStringLiteral("auroraAllButton"));
+  m_auroraAll->setAutoDefault(false);
+  connect(m_auroraAll, &QPushButton::clicked, this, &SelectedJointPanel::auroraAllRequested);
+  auroraButtons->addWidget(m_auroraOnly);
+  auroraButtons->addWidget(m_auroraAll);
+  auroraButtons->addStretch(1);
+  auroraColumn->addLayout(auroraButtons);
+  m_auroraCaption = wrapLabel(auroraCountText(0), m_auroraBox);
+  m_auroraCaption->setObjectName(QStringLiteral("auroraCaption"));
+  auroraColumn->addWidget(m_auroraCaption);
+  column->addWidget(m_auroraBox);
+  m_auroraBox->hide();
+  refreshAurora();
+
   m_moveRows->hide();
   return page;
 }
@@ -818,7 +858,7 @@ void SelectedJointPanel::applyLook()
                           .arg(text.name(), Theme::mix(surface, border, 0.14).name()));
   m_figure->setStyleSheet(chip.arg(Theme::Size::borderWidth).arg(Theme::color(Token::Selection).name()).arg(Theme::Size::radiusSmall)
                             .arg(Theme::Size::spacingS).arg(text.name(), Theme::mix(surface, Theme::color(Token::Selection), 0.14).name()));
-  for (QLabel* label : {m_slName, m_hint, m_dragCaption, m_moreCaption})
+  for (QLabel* label : {m_slName, m_hint, m_dragCaption, m_moreCaption, m_auroraCaption})
     label->setStyleSheet(QStringLiteral("color: %1;").arg(muted.name()));
 
   // the axis badges: the axis colour as fill, the letter in on_axis (DESIGN_SYSTEM.md, "Axis colours")
@@ -868,9 +908,43 @@ void SelectedJointPanel::applyLook()
   m_turnOnly->setIcon(LucideIcons::icon(QStringLiteral("rotate-3d"), text, disabled));
   m_turnMode->setIcon(LucideIcons::icon(QStringLiteral("rotate-3d"), text, disabled));
   m_moveMode->setIcon(LucideIcons::icon(QStringLiteral("move-3d"), text, disabled));
+  m_auroraOnly->setIcon(LucideIcons::icon(QStringLiteral("crosshair"), text, disabled));
+  m_auroraAll->setIcon(LucideIcons::icon(QStringLiteral("eye"), text, disabled));
   m_keys->setToolTip(QString());
   m_more->setIcon(LucideIcons::icon(m_more->isChecked() ? QStringLiteral("chevron-down") : QStringLiteral("chevron-right"), text, disabled));
   applyNearLook();
+}
+
+QString SelectedJointPanel::auroraCountText(int leftOut)
+{
+  if (leftOut <= 0) return tr2(SelectedJointSpec::auroraNone);
+  if (leftOut == 1) return tr2(SelectedJointSpec::auroraOne);
+  return tr2(SelectedJointSpec::auroraMany).arg(leftOut);
+}
+
+void SelectedJointPanel::setAurora(const Aurora& aurora)
+{
+  if (aurora == m_aurora) return;
+  m_aurora = aurora;
+  refreshAurora();
+}
+
+void SelectedJointPanel::refreshAurora()
+{
+  if (!m_auroraBox) return;
+  m_auroraBox->setVisible(m_aurora.on);
+  {
+    QSignalBlocker block(m_auroraSwitch);
+    m_auroraSwitch->setChecked(m_aurora.shown);
+  }
+  const bool free = m_aurora.blocked.isEmpty();
+  setReason(m_auroraSwitch, free, tr2(SelectedJointSpec::auroraSwitchTip), m_aurora.blocked);
+  setReason(m_auroraOnly, free, tr2(SelectedJointSpec::auroraOnlyTip), m_aurora.blocked);
+  if (!free)
+    setReason(m_auroraAll, false, QString(), m_aurora.blocked);
+  else
+    setReason(m_auroraAll, m_aurora.leftOut > 0, tr2(SelectedJointSpec::auroraAllTip), tr2(SelectedJointSpec::auroraAllWhy));
+  m_auroraCaption->setText(auroraCountText(m_aurora.leftOut));
 }
 
 void SelectedJointPanel::setFigureChip(const QString& text)
