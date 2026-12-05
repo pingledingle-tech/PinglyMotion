@@ -164,10 +164,14 @@ namespace ScriptWeb
     QString base = QFileInfo(name).fileName();
     base.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9_.-]")), QStringLiteral("_"));
     while (base.startsWith(QLatin1Char('.'))) base.remove(0, 1);
-    if (base.endsWith(QLatin1String(".lsl"), Qt::CaseInsensitive)) base.chop(4);
-    base = base.left(MAX_NAME_CHARS - 4);
+    // WP-20 part 3: a name that ends in .luau or .slua keeps it, so pinglyscript checks and runs the script as SLua
+    QString suffix = QStringLiteral(".lsl");
+    for (const QString& lua : {QStringLiteral(".luau"), QStringLiteral(".slua")})
+      if (base.endsWith(lua, Qt::CaseInsensitive)) suffix = lua;
+    if (base.endsWith(suffix, Qt::CaseInsensitive)) base.chop(suffix.size());
+    base = base.left(MAX_NAME_CHARS - suffix.size());
     if (base.isEmpty() || base == QLatin1String("test")) base = QStringLiteral("script");
-    return base + QStringLiteral(".lsl");
+    return base + suffix;
   }
 
   QJsonObject call(const QJsonObject& request)

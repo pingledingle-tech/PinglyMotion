@@ -4,11 +4,18 @@ name: Web trial build
 # (docs/DEV.md, "The web trial build"). Started by hand (Actions > Web trial build >
 # Run workflow), and on a pull request that changes this workflow, tools/web/ or the web file code.
 # Never a required check: the desktop build does not depend on it.
+# The Pages workflow calls it too: the website's "PinglyMotion in the browser" (tools/site/build_tryweb.py,
+# docs/tryweb/) is put together and tested here and published from the artifact "tryweb-app".
 # The result (the page, its .js, .wasm and .data files, a screenshot from headless
 # Chromium and the console log) is kept as the artifact "pinglymotion-web".
 
 on:
   workflow_dispatch:
+  workflow_call:
+    outputs:
+      tryweb:
+        description: "success when the website page with the program passed its browser test (artifact tryweb-app)"
+        value: ${{ jobs.web.outputs.tryweb }}
   pull_request:
     branches: [main]
     paths:
@@ -17,12 +24,14 @@ on:
       - 'src/webtrial/**'
       - 'src/webfiles.*'
       - 'src/pinglymotionwindowfile.cpp'
+      - 'docs/tryweb/**'
+      - 'tools/site/build_tryweb.py'
 
 permissions:
   contents: read
 
 concurrency:
-  group: web-${{ github.ref }}
+  group: web-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 env:
@@ -43,8 +52,12 @@ jobs:
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      tryweb: ${{ steps.tryweb.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Ninja
         run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build
@@ -111,6 +124,28 @@ jobs:
           cp tools/web/files.mjs "$RUNNER_TEMP/pw/files.mjs"
           node "$RUNNER_TEMP/pw/files.mjs" build-web/src web-files examples
 
+      # The website's page "PinglyMotion in the browser" (WP-05): our own page with the program, as Pages
+      # publishes it, then the page used when the web build failed. Checks the language, that every request
+      # stays on the same website, that the Content-Security-Policy blocks nothing, and open/save/export
+      # through the File menu on that page (files.mjs).
+      - name: Website page with the program (PinglyMotion in the browser)
+        id: tryweb
+        if: always() && steps.smoke.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python3 tools/site/build_tryweb.py build-web/src tryweb-site/app | grep -x 'tryweb: program'
+          python3 tools/site/build_tryweb.py - tryweb-site/missing | grep -x 'tryweb: unavailable'
+          cp tools/web/tryweb/app_test.mjs "$RUNNER_TEMP/pw/app_test.mjs"
+          node "$RUNNER_TEMP/pw/app_test.mjs" tryweb-site web-tryweb 120
+          node "$RUNNER_TEMP/pw/files.mjs" tryweb-site/app web-tryweb-files examples index.html
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.tryweb.outcome == 'success'
+        with:
+          name: tryweb-app
+          path: tryweb-site/app
+          retention-days: 1
+
       - name: Web 3D trial in headless Chromium
         id: trial
         if: always() && steps.trialbuild.outcome == 'success'
@@ -130,7 +165,7 @@ jobs:
       - name: Screenshots as text (for sessions that cannot download artifacts)
         if: always()
         run: |
-          for f in web-smoke/*-small.jpg web-files/*-small.jpg web-trial3d/*-small.jpg; do
+          for f in web-smoke/*-small.jpg web-files/*-small.jpg web-tryweb/*-small.jpg web-tryweb-files/*-small.jpg web-trial3d/*-small.jpg; do
             [ -f "$f" ] || continue
             echo "BEGIN $f"; base64 -w0 "$f"; echo; echo "END $f"
           done
@@ -144,6 +179,7 @@ jobs:
           cp build-web/src/*.svg web-out/ 2>/dev/null || true
           cp -r web-smoke web-out/ 2>/dev/null || true
           cp -r web-files web-out/ 2>/dev/null || true
+          cp -r web-tryweb web-tryweb-files web-out/ 2>/dev/null || true
           cp build-web/src/PinglyMotionWeb3D.html build-web/src/PinglyMotionWeb3D.js build-web/src/PinglyMotionWeb3D.wasm \
              build-web/src/PinglyMotionWeb3D.data web-out/ 2>/dev/null || true
           cp -r web-trial3d web-out/ 2>/dev/null || true
@@ -162,7 +198,8 @@ jobs:
         with:
           name: pinglymotion-web
           path: web-out
-          retention-days: 30
+          # a short time when the Pages workflow builds it every night
+          retention-days: ${{ github.workflow == 'Pages' && 3 || 30 }}
 
       - name: Result
         if: always()
@@ -173,6 +210,12 @@ jobs:
           if [ -f web-files/summary.txt ]; then
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             cat web-files/summary.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "Website page with the program: ${{ steps.tryweb.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f web-tryweb/summary.txt ]; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat web-tryweb/summary.txt >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "Web 3D trial: build ${{ steps.trialbuild.outcome }}, run ${{ steps.trial.outcome }}" >> "$GITHUB_STEP_SUMMARY"

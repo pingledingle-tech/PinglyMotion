@@ -18,6 +18,7 @@
 #include <QXmlStreamReader>
 #include <QtTest>
 
+#include "beatgrid.h"
 #include "menuspec.h"
 #include "../windowsource.h"
 
@@ -303,6 +304,9 @@ namespace
     // WP-19: two figures held together; Expert mode, its reasons from FigureHoldSpec::blocked()
     {&MenuSpec::editHoldHand, "editHoldHandAction", "Hold a hand on the other figure...", "", ""},
     {&MenuSpec::editPoseFromAurora, "editPoseFromAuroraAction", "Take the pose from Aurora", "", ""},
+    // WP-23: BPM help for dances; reasons from the state of the window and BeatGrid::putBlocked()
+    {&MenuSpec::editBeatGrid, "editBeatGridAction", "Beat grid...", "", ""},
+    {&MenuSpec::editPutOnBeat, "editPutOnBeatAction", "Put keys on the beat", "", ""},
     {&MenuSpec::viewFront, "viewFrontAction", "Front", "Numpad 1", ""},
     {&MenuSpec::viewSide, "viewSideAction", "Side", "Numpad 3", ""},
     {&MenuSpec::viewTop, "viewTopAction", "Top", "Numpad 7", ""},
@@ -478,7 +482,8 @@ void TestMenuTexts::phase1aOrder()
 
 // the Edit menu of the mockup: Undo, Redo, a line, Set key, Paste mirrored, then (as in the program)
 // a line, Cut, Copy, Paste, a line, Keep the feet still (WP-12), Hold a hand on the other figure
-// (WP-19, Expert mode), Take the pose from Aurora (WP-13), a line and Lock the first frame
+// (WP-19, Expert mode), Take the pose from Aurora (WP-13), a line, Beat grid... and Put keys on the
+// beat (WP-23), a line and Lock the first frame
 void TestMenuTexts::phase1bEditMenuMatchesMockup()
 {
   const QString html = readMockup();
@@ -495,13 +500,15 @@ void TestMenuTexts::phase1bEditMenuMatchesMockup()
                              "<span class=\"grow\">Keep the feet still</span></button>",
                              "<span class=\"grow\">Hold a hand on the other figure...</span></button>",
                              "<span class=\"grow\">Take the pose from Aurora</span></button>", "<hr>",
+                             "<span class=\"grow\">Beat grid...</span></button>",
+                             "<span class=\"grow\">Put keys on the beat</span></button>", "<hr>",
                              "<span class=\"grow\">Lock the first frame</span>"})
   {
     const int at = menu.indexOf(QLatin1String(marker), last + 1);
     QVERIFY2(at > last, marker);
     last = at;
   }
-  QCOMPARE(menu.count(QStringLiteral("role=\"menuitem\"")), 10);
+  QCOMPARE(menu.count(QStringLiteral("role=\"menuitem\"")), 12);
   // WP-19: the hold item is Expert mode only in the mockup too
   QVERIFY(menu.contains(QStringLiteral("<button role=\"menuitem\" data-cmd=\"holdhand\" class=\"figx\"")));
   QCOMPARE(menu.count(QStringLiteral("role=\"menuitemcheckbox\"")), 1);
@@ -517,6 +524,9 @@ void TestMenuTexts::phase1bEditMenuMatchesMockup()
   QVERIFY(html.contains(QStringLiteral("Stop playing first.")));
   QVERIFY(html.contains(QStringLiteral("Open an animation first.")));
   QVERIFY(html.contains(QStringLiteral("Add a second figure first.")));
+  // WP-23: Put keys on the beat is greyed with the same reason in the mockup and the program
+  QCOMPARE(QString::fromLatin1(BeatGrid::gridOff), QStringLiteral("Turn on the beat grid first: Edit > Beat grid..."));
+  QVERIFY(html.contains(QString::fromLatin1(BeatGrid::gridOff)));
   for (const char* reason : {"Pick a joint first. Click it on the figure or in the list.",
                              "The first frame is locked. Turn off Lock the first frame to set a key."})
     for (const QString& sentence : QString::fromLatin1(reason).split(QStringLiteral(". ")))
@@ -543,6 +553,10 @@ void TestMenuTexts::phase1bEditMenuInTheWindow()
   QVERIFY(body.contains(QStringLiteral("connect(ui->menuEdit,&QMenu::aboutToShow,this,&PinglyMotionWindow::updateHoldHandAction);")));
   QVERIFY(body.contains(QStringLiteral("specAction(this,editPoseFromAurora,false)")));
   QVERIFY(body.contains(QStringLiteral("connect(m_poseFromAuroraAction,&QAction::triggered,this,&PinglyMotionWindow::poseFromAuroraFromMenu);")));
+  QVERIFY(body.contains(QStringLiteral("specAction(this,editBeatGrid,false)")));
+  QVERIFY(body.contains(QStringLiteral("connect(m_beatGridAction,&QAction::triggered,this,&PinglyMotionWindow::beatGridFromMenu);")));
+  QVERIFY(body.contains(QStringLiteral("specAction(this,editPutOnBeat,false)")));
+  QVERIFY(body.contains(QStringLiteral("connect(m_putOnBeatAction,&QAction::triggered,this,&PinglyMotionWindow::putKeysOnBeatFromMenu);")));
   QVERIFY(body.contains(QStringLiteral("keyInView(m_setKeyAction,ui->animationView)")));
   // the order of the menu
   int last = -1;
@@ -550,7 +564,8 @@ void TestMenuTexts::phase1bEditMenuInTheWindow()
                              "addAction(m_setKeyAction)", "addAction(m_pasteMirroredAction)", "addSeparator()",
                              "addAction(ui->editCutAction)", "addAction(ui->editCopyAction)", "addAction(ui->editPasteAction)",
                              "addSeparator()", "addAction(m_keepFeetStillAction)", "addAction(m_holdHandAction)",
-                             "addAction(m_poseFromAuroraAction)"})
+                             "addAction(m_poseFromAuroraAction)", "addSeparator()", "addAction(m_beatGridAction)",
+                             "addAction(m_putOnBeatAction)"})
   {
     const int at = body.indexOf(QLatin1String(marker), last + 1);
     QVERIFY2(at > last, marker);
