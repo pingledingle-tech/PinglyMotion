@@ -1043,7 +1043,7 @@ together are at most 1 048 576 characters (524 288 until 25 November 2026); noth
   too), `changed` (`change`: what changed; step 9b-2, below), `attach` (`point`, default the object's point or 1) or `detach` (the object is dropped where the avatar stands
   and gets `attach` with `NULL_KEY`). `textbox` (`text`: what the avatar types into the object's newest `llTextBox`; it is said on that
   text box's channel, so a test need not know a channel the script picked with `llFrand`; without `object` it goes to the
-  object whose text box came last; `input` entry with `error` when the object has shown no text box). Chat from an avatar is heard by the objects within `kind`'s range of the avatar
+  object whose text box came last; `"text": ""` is an empty submission, issue 647; `input` entry with `error` when the object has shown no text box). Chat from an avatar is heard by the objects within `kind`'s range of the avatar
   (`say`, the default, 20 m; `whisper` 10 m; `shout` 100 m). `money`, `http_request` and `email` (second gap list,
   step 4): "Money, web server and mail" below.
 - New functions: `llDialog` (Second Life's checks: a message, at most 12 buttons of at most 24 bytes; an empty list
@@ -2025,7 +2025,7 @@ in `open_dialog` and at the end of `error`.
 
 - `expect` (lab_watch, also lsl_run): a list of expectations in the shape of a pinglyscript test file
   ([SCRIPT_CLI.md](SCRIPT_CLI.md), "Test files"): `said`, `not_said`, `exact`, `log`, `no_log`, `state`, `stopped`,
-  `timer`, `listens`, `restriction`, `no_restriction`, `linkset_data`, `object`, `dialog_buttons`, `no_errors`, `max_memory` (a whole number of bytes: no script's `memory_peak` is higher), `no_memory_warning`
+  `timer`, `listens`, `restriction`, `no_restriction`, `linkset_data`, `object`, `dialog_buttons`, `no_errors` (also fails when a test input was rejected, unless a `log` expectation with `"type": "input"` and `error` asks for it; issue 648), `max_memory` (a whole number of bytes: no script's `memory_peak` is higher), `no_memory_warning`
   (`true`: no script has a `memory_warning`), `note`.
   The answer of `lsl_run`, and every `lab_watch` and `lab_result` answer after a `lab_watch` with `expect` (checked
   against the newest run, the whole folder with `linkset: true`), has `expects` (each `{expect, ok, why}`),

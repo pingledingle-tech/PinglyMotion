@@ -1,0 +1,16 @@
+{
+  "note": "Issue 648: a test that wants the press to be refused says so with a log expectation; then it passes.",
+  "seconds": 3,
+  "objects": [{"name": "Menu", "file": "issue648_menu.lsl"}],
+  "inputs": [
+    {"at": 1, "type": "dialog", "object": "Menu", "button": "Lock"},
+    {"at": 2, "type": "touch", "object": "Menu"},
+    {"at": 2.5, "type": "dialog", "object": "Menu", "button": "Close"}
+  ],
+  "expect": [
+    {"log": {"type": "input", "input": "dialog", "error": "has not shown a dialog"}},
+    {"said": "Pressed Close"},
+    {"not_said": "Pressed Lock"},
+    {"no_errors": true}
+  ]
+}

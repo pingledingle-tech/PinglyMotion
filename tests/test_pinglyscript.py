@@ -206,6 +206,44 @@ code, out = run("run", "--json", "--test", "wp14_log_types.json")
 answer = json.loads(out).get("answer", {})
 if [e.get("type") for e in answer.get("log", [])] != ["owner_say", "owner_say"] or answer.get("log_left_out") != 2:
     problems.append("run --json with log_types: wanted only owner_say entries and log_left_out 2:\n%s" % out[:1500])
+# issues 647, 648 and 650 (Pingle-Works reports, 30 Nov): an empty text box answer, a lost dialog press fails the
+# run unless a log expectation asks for the rejection, and rlv in a test file only shortens the --json answer
+expect("run: an empty text box answer", ["run", "issue647_textbox.lsl", "--test", "issue647_textbox.json"], 0, [
+    'EXPECT ok expect 1 {"log":{"input":"textbox","text":"","type":"input"}}',
+    'EXPECT ok expect 2 {"exact":true,"said":"Kept Pony"}',
+    'EXPECT ok expect 3 {"no_errors":true}',
+    "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
+])
+expect("run: a text box answer without text", ["run", "issue647_textbox.lsl", "--test", "-"], 1, [
+    '<stdin>: error run: Input 1: a text box answer needs "text": what the avatar types into the object\'s newest llTextBox ("" submits an empty box).',
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+], stdin='{"seconds": 2, "inputs": [{"at": 1, "type": "textbox"}]}')
+expect("run: lost dialog and text box presses fail", ["run", "--test", "issue648_lost_press.json"], 1, [
+    'issue648_lost_press.json: error input-rejected: The dialog input at t=1 for "Owner" was rejected: The object has not shown a dialog, so there is no button to press. If the test wants this, add the expectation {"log": {"type": "input", "error": "..."}}.',
+    'issue648_lost_press.json: error input-rejected: The textbox input at t=2 for "Owner" was rejected: The object has not shown a text box (llTextBox), so there is nothing to answer. If the test wants this, add the expectation {"log": {"type": "input", "error": "..."}}.',
+    'issue648_lost_press.json: error expect-failed: expect 1 {"no_errors":true}: the dialog input at t=1 was rejected: The object has not shown a dialog, so there is no button to press; the textbox input at t=2 was rejected: The object has not shown a text box (llTextBox), so there is nothing to answer.',
+    "RESULT run: FAIL (0 of 1 expectations met, 3 errors) [simulated]",
+])
+expect("run: a rejection the test asks for", ["run", "--test", "issue648_expected_rejection.json"], 0, [
+    'EXPECT ok expect 1 {"log":{"error":"has not shown a dialog","input":"dialog","type":"input"}}',
+    'EXPECT ok expect 2 {"said":"Pressed Close"}',
+    'EXPECT ok expect 3 {"not_said":"Pressed Lock"}',
+    'EXPECT ok expect 4 {"no_errors":true}',
+    "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
+])
+for rlv, kept in (('"used"', False), ("false", False), ("true", True)):
+    text = open(os.path.join(HERE, "issue650_rlv.json")).read().replace('"rlv": "used"', '"rlv": %s' % rlv)
+    code, out = run("run", "--json", "--test", "-", stdin=text.replace('"file": "', '"file": "%s/' % HERE.replace("\\", "/")))
+    try:
+        answer = json.loads(out).get("answer", {})
+    except ValueError:
+        answer = {}
+    if code != 0 or ("rlv" in answer) != kept or answer.get("log") != [] or answer.get("log_left_out") != 3:
+        problems.append("run --json with rlv %s: wanted exit 0, rlv %s, an empty log and log_left_out 3 (exit %d):\n%s" % (rlv, "kept" if kept else "left out", code, out[:1500]))
+expect("run: rlv must be true, false or used", ["run", "--test", "-"], 1, [
+    '<stdin>: error test-file: "rlv" must be true (the whole rlv block, the default), false (left out) or "used" (only when a script sent an RLV line or something is held).',
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+], stdin='{"rlv": "some", "objects": [{"name": "A", "source": "default { state_entry() { } }"}]}')
 # WP-15 (Pingle-Works report after WP-14): L$ balances, a script that starts late, the whole log in long runs
 expect("run: L$ balances", ["run", "wp15_pay.lsl", "--test", "wp15_balance.json"], 0, [
     'BALANCE Owner L$35 (simulated)',
@@ -214,9 +252,10 @@ expect("run: L$ balances", ["run", "wp15_pay.lsl", "--test", "wp15_balance.json"
     'EXPECT ok expect 2 {"log":{"amount":50,"result":"LINDENDOLLAR_INSUFFICIENTFUNDS","type":"give_money"}}',
     'EXPECT ok expect 3 {"said":"Paid 5"}',
     'EXPECT ok expect 4 {"not_said":"Paid 500"}',
-    'EXPECT ok expect 5 {"balance":35}',
-    'EXPECT ok expect 6 {"avatar":"Bob","balance":35}',
-    "RESULT run: PASS (6 of 6 expectations met, 0 errors) [simulated]",
+    'EXPECT ok expect 5 {"log":{"error":"cannot pay L$500","input":"money","type":"input"}}',
+    'EXPECT ok expect 6 {"balance":35}',
+    'EXPECT ok expect 7 {"avatar":"Bob","balance":35}',
+    "RESULT run: PASS (7 of 7 expectations met, 0 errors) [simulated]",
 ])
 expect("run: a script that starts late misses the first message", ["run", "--test", "wp15_start_delay.json"], 0, [
     'EXPECT ok expect 1 {"log":{"delay":1,"script":"Receiver","type":"script_start"}}',
