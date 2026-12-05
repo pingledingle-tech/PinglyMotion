@@ -15,9 +15,8 @@
  "draft_note": "Diese Seite ist ein erster Entwurf, mit Hilfe von KI aus dem Englischen übersetzt. Noch hat sie niemand mit Deutsch als Muttersprache gegengelesen. Wenn dir ein Fehler auffällt, <a href=\"https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml\">sag uns gern Bescheid</a>.",
  "hero_eyebrow": "Für Second Life gemacht · Kostenlos · Open Source · Windows und Linux",
  "h1": "Mach Second-Life-Animationen. Probier deine Scripts aus, wo nichts abbrennen kann.",
- "lead": "Ein kostenloses Programm, um Second-Life-Animationen zu machen und deine Scripts sicher auf deinem eigenen Computer auszuprobieren. Wer neu ist, stellt einen Avatar in Pose und speichert eine Animation. Wer Scripts schreibt, bekommt einen Ort zum Testen, der Second Life nie berührt.",
+ "lead": "Kostenlose Werkzeuge für alle, die in Second Life etwas bauen, auf deinem Computer oder direkt im Browser. Wer neu ist, stellt einen Avatar in Pose und speichert eine Animation. Wer Scripts schreibt, bekommt einen Ort zum Testen, der Second Life nie berührt.",
  "btn_download": "Kostenlos herunterladen",
- "btn_how": "So funktioniert es",
  "beta_line": "Frühe Testversion. Sie wurde ordentlich gebappt, und jetzt sitzt sie in der Ecke und wartet auf Befehle. Speichere oft.",
  "shot1_alt": "Das PinglyMotion-Fenster: ein grauer Avatar in der Mitte, links die Liste der Körperteile, unten die Zeitleiste und rechts die Schieberegler für den gewählten Körperteil.",
  "shot1_cap": "Das echte Programm, keine Zeichnung. Die graue Figur wartet auf Befehle.",
@@ -201,5 +200,7 @@
  "t6_h": "Script-Checker",
  "t6_p": "Prüft deine Scripts, wenn du einen Befehl eintippst, ohne ein Fenster zu öffnen. KI-Helfer können ihn auch nutzen.",
  "t6_link": "Mehr über den Script-Checker",
- "story_we": "Wenn diese Seite „wir“ sagt, ist Pingle gemeint, zusammen mit dem Hausmädchen und Butler Claude."
+ "story_we": "Wenn diese Seite „wir“ sagt, ist Pingle gemeint, zusammen mit dem Hausmädchen und Butler Claude.",
+ "btn_try": "Im Browser ausprobieren",
+ "proof": "531 kostenlose Bewegungen · Scripts testen · Windows und Linux · Kostenlos und Open Source"
 }
