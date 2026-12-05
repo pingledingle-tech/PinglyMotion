@@ -1,6 +1,6 @@
 Branch: claude/project-thread-wnoio6-docs
 Status: done
-Pull request: pending
+Pull request: #726
 Files:
 - docs/packages/WISHES.md
 - docs/STATUS.md
