@@ -182,7 +182,22 @@ class OwnerRules(unittest.TestCase):
             self.assertNotIn("beta.3", words(p), code)
             self.assertIn("531", texts(code)["r_now"], code)
             self.assertIn("Pingly LSL/RLV Script Checker", texts(code)["w9"], code)
-            self.assertEqual(p.count('<a href="share.html">'), 2, code)
+            self.assertEqual(p.count('<a href="share.html">'), 3, code)
+
+    def test_tool_cards_under_the_top(self):
+        # front page job 2: six tool cards right after the top, four in the browser and two to download
+        for code in CODES:
+            p = page(code)
+            sec = re.search(r'<section class="block" id="tools".*?</section>', p, re.S).group(0)
+            self.assertLess(p.index('id="top-h"'), p.index('id="tools"'), code)
+            self.assertLess(p.index('id="tools"'), p.index('id="moves"'), code)
+            self.assertEqual(sec.count('<p class="badge web">'), 4, code)
+            self.assertEqual(sec.count('<p class="badge dl">'), 2, code)
+            for href in ('app/?lang=%s' % code, 'library.html#%s' % code, 'scriptlab/', 'share.html', '#download',
+                         'pinglyscript.html#%s' % code):
+                self.assertIn('href="%s"' % href, sec, (code, href))
+            self.assertIn(texts(code)["story_we"], p, code)
+            self.assertIn("Claude", texts(code)["story_we"], code)
 
     def test_clear_language_word_list(self):
         # clear language (the project owner, 5 Dec 2026): the main texts avoid short forms; the word list at the

@@ -88,7 +88,7 @@ class FrontPage(unittest.TestCase):
     def test_limits_and_aurora_said_honestly(self):
         w = try_section("en")
         for needle in ("WebGL 2", "not made for phones", "The program is in English", "Aurora (an experiment)",
-                       "AI Assistant"):
+                       "AI helper"):
             self.assertIn(needle, w, needle)
         for lang in LANGS:
             self.assertIn("Auror", try_section(lang), lang)

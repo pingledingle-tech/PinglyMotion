@@ -165,6 +165,13 @@ nav.site a:not([aria-current]){background:transparent;border-color:var(--hairlin
 .card h3{margin:0 0 var(--s)}
 .card p:last-child{margin-bottom:0}
 .card .step{font-size:var(--caption);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text);margin:0 0 var(--xs)}
+/* the tool cards under the top: a badge says where each tool runs (text, not colour alone) */
+.tools{grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));align-items:stretch}
+.tool{display:flex;flex-direction:column}
+.tool p:last-child{margin-top:auto;padding-top:var(--s)}
+.badge{align-self:flex-start;margin:0 0 var(--s);padding:0 var(--s);border:var(--bw) solid var(--accent-text);border-radius:var(--r-round);
+  font-size:var(--caption);font-weight:700;line-height:1.7;color:var(--accent-text)}
+.badge.dl{border-color:var(--border);color:var(--text-muted)}
 .aside{font-size:var(--caption);color:var(--text-muted);margin-top:var(--m)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:var(--l) var(--xl);margin:0;padding:0;list-style:none}
 .facts li{padding-left:var(--l);border-left:3px solid var(--accent)}
