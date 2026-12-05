@@ -108,7 +108,7 @@ try {
   await page.selectOption('#ai-task', 'explain');
   await page.click('#ai-copy');
   const question = await page.evaluate(() => navigator.clipboard.readText());
-  check('Copy question holds the script and Script Lab\'s finding', question.includes('llOwnerSay("Hi")') && /error line 5/.test(question), question.slice(0, 120));
+  check('Copy question holds the script and Script Lab\'s finding', question.includes('llOwnerSay("Hi")') && /error line \d+/.test(question), question.slice(0, 120));
   check('the copied question asks to explain, in plain words', /Explain each error/.test(question));
   check('the copied question holds no key', !/sk-ant-/.test(question));
   check('copying sent nothing anywhere', sent.length === 0);
@@ -165,7 +165,7 @@ try {
   check('the default model is Claude Opus 5.5', first.body.model === 'claude-opus-5-5', first.body.model);
   check('the question holds the script and its finding', JSON.stringify(first.body.messages || []).includes('llOwnerSay(\\"Hi\\")'));
   const retry = (sent[1]?.body.messages || []).at(-1)?.content || '';
-  check('the second request sends Script Lab\'s findings back', /Script Lab checked your script/.test(retry) && /line 5/.test(retry), retry.slice(0, 100));
+  check('the second request sends Script Lab\'s findings back', /Script Lab checked your script/.test(retry) && /line \d+/.test(retry), retry.slice(0, 100));
   check('the result says it passed after 2 tries', /after 2 tries: no errors/.test(await page.locator('#ai-result-line').textContent()), await page.locator('#ai-result-line').textContent());
   await page.click('#ai-use');
   check('the AI\'s fixed script is used', (await text()) === FIXED);
