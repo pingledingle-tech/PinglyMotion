@@ -84,6 +84,9 @@ SET (PINGLYMOTION_SHARED_SRC
               animimport.cpp
               camera.cpp
               controlapi.cpp
+              controlapimotion.cpp
+              controlapilibrary.cpp
+              controlapiscriptlab.cpp
               controlindicator.cpp
               dialogfit.cpp
               controlserver.cpp

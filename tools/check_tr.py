@@ -29,6 +29,9 @@ TS_FILE = os.path.join("translations", "pinglymotion_en.ts")
 SKIP = (
     "src/scriptlab/lsl/",      # the LSL interpreter: messages are about script code
     "src/controlapi.cpp",      # the control commands and their answers (for programs and assistants)
+    "src/controlapimotion.cpp",
+    "src/controlapilibrary.cpp",
+    "src/controlapiscriptlab.cpp",
     "src/controlserver.cpp",
     "src/posedescribe.cpp",    # descriptions for assistants
     "src/motiondescribe.cpp",
