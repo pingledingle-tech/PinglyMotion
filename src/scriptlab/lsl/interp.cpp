@@ -264,6 +264,7 @@ void Interpreter::initGlobals()
 void Interpreter::enterState(int index)
 {
   m_state = index;
+  if (!m_listens.empty()) m_listensClosed = true;
   m_listens.clear();
   m_queue.clear();
   m_sensorActive = false;   // a state change removes the sensor
@@ -353,6 +354,8 @@ void Interpreter::copyStateFrom(const Interpreter& o)
   m_globals = o.m_globals;
   m_state = o.m_state;
   m_listens = o.m_listens;
+  m_listensOpened = o.m_listensOpened;
+  m_listensClosed = o.m_listensClosed;
   m_nextListen = o.m_nextListen;
   m_now = o.m_now;
   m_timeBase = o.m_timeBase;
@@ -399,6 +402,7 @@ void Interpreter::resetScript()
   m_world.log(m_now, entry);
   m_frames.clear();
   m_callDepth = 0;
+  if (!m_listens.empty()) m_listensClosed = true;
   m_listens.clear();
   m_queue.clear();
   m_timerInterval = 0.0;

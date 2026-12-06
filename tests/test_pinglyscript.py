@@ -478,7 +478,7 @@ expect("scenario failing", ["scenario", FAILING], 1, [
 
 # ---- the command line itself ----
 expect("no such command", ["bogus"], 2, [
-    "usage error: unknown command \"bogus\". Commands: check, run, rlv, scenario, crawl, capabilities, version, help.",
+    "usage error: unknown command \"bogus\". Commands: check, run, rlv, scenario, crawl, compare, capabilities, version, help.",
     "Run \"pinglyscript help\" for the commands.",
 ])
 expect("unknown option", ["check", "--nope", "x.lsl"], 2, [
@@ -519,6 +519,45 @@ expect("rlv on a script: the missing key stays a warning", ["rlv", "oc_rlv_refus
     "oc_rlv_refused.lsl:7:20: error rlv-unknown: @4=n: 4 is not an RLV command. Check the spelling.",
     "oc_rlv_refused.lsl:8:20: error rlv-syntax: @detach=yes: yes is not valid. Use n, y or force.",
     "RESULT rlv (rlva): FAIL (2 errors, 1 warning in 1 file) [source-checked]",
+])
+
+# ---- the four new checks after the OpenCollar stress test (6 Dec 2026) ----
+expect("check: a key without a start value against NULL_KEY", ["check", "oc_key_start.lsl"], 0, [
+    'oc_key_start.lsl:8:22: warning key-not-null: g_kOwner has no start value, so it starts as an empty key (""), not NULL_KEY: until it is set, g_kOwner == NULL_KEY is FALSE. Declare it as key g_kOwner = NULL_KEY; or test it with if (g_kOwner), which is FALSE for both.',
+    "RESULT check: PASS (0 errors, 1 warning in 1 file) [syntax-checked]",
+])
+expect("run: listeners that only grow", ["run", "oc_listen_grow.lsl", "--test", "oc_listen_grow.json"], 0, [
+    'oc_listen_grow.lsl: warning listen-growing: Script "Script" opened 12 listeners and closed none in this run (llListenRemove, a reset or a state change). If the number keeps growing, llListen fails at 65 in Second Life: remove the old listener before a new one.',
+    "RESULT run: PASS (0 of 0 expectations met, 0 errors) [simulated]",
+])
+code, out = run("run", "--test", "pair.json")
+if "MEMORY highest " not in out:
+    problems.append("run with several scripts must print one MEMORY highest line:\n" + out)
+code, out = run("run", "--json", "--test", "pair.json")
+try:
+    high = json.loads(out)["answer"]["memory_highest"]
+    if not high.get("script") or "memory_percent" not in high:
+        problems.append("run --json: memory_highest lacks script or memory_percent: %r" % high)
+except (ValueError, KeyError) as e:
+    problems.append("run --json must have answer.memory_highest (%s):\n%s" % (e, out[:400]))
+expect("compare two versions", ["compare", "oc_boot_old.lsl", "oc_boot_new.lsl", "--seconds", "5"], 0, [
+    "COMPARE old=oc_boot_old.lsl new=oc_boot_new.lsl",
+    "COMPARE startup_seconds: 3 | 0 (-3)",
+    "COMPARE events: 2 | 1 (-1)",
+    "COMPARE chat_lines: 1 | 1 (same)",
+    "COMPARE link_messages: 2 | 0 (-2)",
+    "COMPARE rlv_lines: 0 | 0 (same)",
+    "COMPARE dialogs: 0 | 0 (same)",
+    "COMPARE scripts: 1 | 1 (same)",
+    "COMPARE memory_total: 450 | 117 (-333)",
+    "COMPARE memory_highest: Script 1% (450 bytes) | Script 0% (117 bytes)",
+    "COMPARE errors: 0 | 0 (same)",
+    "COMPARE warnings: 0 | 0 (same)",
+    "RESULT compare: both ran [simulated]",
+])
+expect("compare needs two files", ["compare", "oc_boot_old.lsl"], 2, [
+    "usage error: compare needs two files: two .lsl scripts or two test files (.json), the old version first.",
+    'Run "pinglyscript help" for the commands.',
 ])
 
 code, out = run("capabilities", "--json")

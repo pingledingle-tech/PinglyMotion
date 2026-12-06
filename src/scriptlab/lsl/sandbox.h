@@ -350,6 +350,8 @@ class Sandbox
     // peak is the estimated code plus the most the values used at any time, held against the script's limit. "warning" is
     // there when it reaches Limits::MEMORY_WARN_PERCENT of the limit. Script Lab's page and pinglyscript print these.
     QJsonArray memoryReport() const;
+    // the scripts whose open listeners only grew in the run (Interpreter::listensOnlyGrew): {object, script, open_listens}
+    QJsonArray listenGrowth() const;
     // the newest dialog shown by any object (empty when none)
     QJsonObject lastDialog() const { return m_lastDialog; }
     // F7: true holds the chat said while the scripts enter their default state and delivers it once every

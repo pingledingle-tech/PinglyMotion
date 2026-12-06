@@ -250,6 +250,10 @@ class Interpreter
     qint64 memoryPeak() const { return m_memoryPeak; }
     qint64 memoryPeakEstimate() const { return codeBytes() + m_memoryPeak; }
     int openListens() const;
+    // OpenCollar stress test, 6 Dec 2026 (new warning 2): the open listeners only grew in this run, none was closed,
+    // and there are at least LISTEN_GROWTH_WARN of them
+    bool listensOnlyGrew() const { return !m_listensClosed && int(m_listens.size()) >= LISTEN_GROWTH_WARN; }
+    static constexpr int LISTEN_GROWTH_WARN = 10;
     double timerInterval() const { return m_timerInterval; }
     // llGetMemoryLimit: 65536 unless llSetMemoryLimit set less (the memory Second Life keeps for the script)
     int memoryLimit() const { return m_memoryLimit; }
@@ -352,6 +356,8 @@ class Interpreter
     void queueDueLater();
     std::vector<Input> m_inputs;     // sorted by time
     std::vector<Listen> m_listens;
+    int m_listensOpened = 0;        // llListen calls of the run
+    bool m_listensClosed = false;   // a listener was closed (llListenRemove, a reset or a state change)
     int m_nextListen = 1;
     double m_now = 0.0;
     double m_timeBase = 0.0;         // llGetTime counts from here

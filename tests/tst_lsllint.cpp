@@ -215,7 +215,7 @@ default
   QCOMPARE(Lint::ids(), (QStringList{"unused-local", "unused-param", "unused-global", "unused-function", "shadowed", "unreachable",
                                      "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
                                      "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-no-key", "dialog-buttons", "dialog-button-label", "dialog-message",
-                                     "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast"}));
+                                     "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null"}));
 
   // job 2 of the 6 Dec script checker list: the messages say what Second Life does and what to do
   const Lint::Result d = Lint::lint("default { touch_start(integer n) { llDialog(llDetectedKey(0), \"m\", [\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\",\"A button name that is too long\"], 5); llListen(-5, \"\", llDetectedKey(0), \"\"); llSetTimerEvent(0.01); } listen(integer c, string n, key i, string m) { } timer() { } }");
