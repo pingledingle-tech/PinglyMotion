@@ -1,5 +1,5 @@
 Branch: claude/project-thread-fwz1lu
-Status: active
+Status: done
 Pull request: #788
 Files:
 - src/scriptlab/lsl/sandbox*
