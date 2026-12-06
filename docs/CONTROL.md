@@ -266,7 +266,13 @@ their own account), and `import_motion` brings it in so the AI can check and fix
   of the hip over the ground, keeps the sway and the height), `loop_seam` (eases the last 8 frames into the first
   frame), `start_pose` (a rest pose at frame 1, the motion from frame 2, default true), `floor` (the body on the
   floor, as `put_on_floor` below, default true: the retarget stands the first frame of the file at Second Life's
-  standing height, so without it a clip that starts crouched, kneeling or on the floor floats). `first_frame_is_rest_pose`:
+  standing height, so without it a clip that starts crouched, kneeling or on the floor floats), `plant_hands` (default
+  true: in the frames where the body is on all fours, a crawl, the hands go flat on the floor and stay still while they
+  carry; Second Life's arms are short for its legs, so a crawl from another skeleton or a text-to-motion tool keeps its
+  knees on the floor but its hands 6 to 16 inches in the air. The back and hip bend forward only as far as the arms
+  need, the neck turns back so the head looks ahead, and the legs keep their place in the world exactly, so the knees
+  and feet do not move; frames that are not on all fours, and clips that never are, do not change, and the step is
+  listed in `steps` only when it changed something; maths in `src/handplant.*`). `first_frame_is_rest_pose`:
   the file starts in a T-pose or A-pose, so its first frame is used as the rest pose (default false). The maths is in
   `src/motionimport.*`, `src/retarget.*`, `src/motioncleanup.*`, `src/footlock.*` and `src/floorfit.*`.
 - The result is written as a new BVH file in the PinglyMotion folder and then opened like `open_file`: `save_as` (a
@@ -833,7 +839,11 @@ The answer: `gap_inches` (how far the lowest point was above the floor; negative
 0 when nothing changed, with a `note`), `lowest_part` (feet, ankle, knee, hand, elbow, hip, chest or head) and
 `lowest_frame`. The animation is marked as changed, so one Undo takes it back. For a whole folder of converted
 files (a private library made before `import_motion` did this by itself) there is
-`motion2sl_bvh --floor-only <in> <out>` and `motion2sl_bvh --report <folder>` (`tools/motion2sl_bvh.cpp`).
+`motion2sl_bvh --floor-only <in> <out>` and `motion2sl_bvh --report <folder>` (`tools/motion2sl_bvh.cpp`). The hands
+of the crawls in such a folder go on the floor with `motion2sl_bvh --plant-hands-only <in> <out>` (the step
+`plant_hands` of `import_motion`; files never on all fours are copied unchanged), and
+`motion2sl_bvh --hands-report <folder>` lists every file on all fours with how high its hands are and how fast a
+resting hand slides.
 
 ### keep_feet_still
 

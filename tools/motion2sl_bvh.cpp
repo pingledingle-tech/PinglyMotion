@@ -15,11 +15,13 @@
  * Usage: motion2sl_bvh input-folder output-folder [--skeleton skeleton.bvh]
  *                      [--limits SL.lim] [--smooth] [--no-foot-lock] [--in-place]
  *                      [--loop-seam] [--no-start-pose] [--first-frame-rest]
- *                      [--no-floor]
+ *                      [--no-floor] [--no-plant-hands]
  *        motion2sl_bvh --floor-only input-folder output-folder
  *        motion2sl_bvh --feet-only input-folder output-folder [--limits SL.lim]
+ *        motion2sl_bvh --plant-hands-only input-folder output-folder [--limits SL.lim]
  *        motion2sl_bvh --report folder
  *        motion2sl_bvh --feet-report folder
+ *        motion2sl_bvh --hands-report folder
  *
  * Foot lock (src/footlock.h) is on by default: the retarget copies the turns
  * of every bone onto Second Life bones of other lengths, so a planted foot
@@ -39,7 +41,14 @@
  * The last step of a conversion puts the body on the floor (src/floorfit.h):
  * the retarget stands the first frame of the source at standing height, so a
  * clip that starts crouched, kneeling or on the floor would float without it.
- * --no-floor leaves it out.
+ * --no-floor leaves it out. After it, a clip on all fours (a crawl) gets its
+ * hands put on the floor (src/handplant.h); --no-plant-hands leaves that out.
+ *
+ * --plant-hands-only takes files already on the Second Life skeleton and only
+ * puts the hands of the all-fours frames on the floor; a file that is never
+ * on all fours, or whose hands already touch the floor, is copied unchanged.
+ * --hands-report writes nothing: for every file on all fours it says how high
+ * the hands are above the floor and how fast a resting hand slides.
  *
  * --floor-only takes files that are already on the Second Life skeleton (for
  * example a library converted before the floor step existed) and only puts
@@ -69,6 +78,7 @@
 #include "animfile.h"
 #include "floorfit.h"
 #include "footlock.h"
+#include "handplant.h"
 #include "motionimport.h"
 #include "retarget.h"
 
@@ -82,11 +92,14 @@
 namespace
 {
   const char* USAGE="Usage: motion2sl_bvh input-folder output-folder [--skeleton skeleton.bvh] [--limits SL.lim]"
-                    " [--smooth] [--no-foot-lock] [--in-place] [--loop-seam] [--no-start-pose] [--first-frame-rest] [--no-floor]\n"
+                    " [--smooth] [--no-foot-lock] [--in-place] [--loop-seam] [--no-start-pose] [--first-frame-rest] [--no-floor]"
+                    " [--no-plant-hands]\n"
                     "       motion2sl_bvh --floor-only input-folder output-folder\n"
                     "       motion2sl_bvh --feet-only input-folder output-folder [--limits SL.lim]\n"
+                    "       motion2sl_bvh --plant-hands-only input-folder output-folder [--limits SL.lim]\n"
                     "       motion2sl_bvh --report folder\n"
-                    "       motion2sl_bvh --feet-report folder\n";
+                    "       motion2sl_bvh --feet-report folder\n"
+                    "       motion2sl_bvh --hands-report folder\n";
 
   // a planted foot that strays more than this from where it stands counts in --feet-report (inches)
   constexpr double STRAY_INCHES=1.0;
@@ -252,6 +265,53 @@ namespace
         << " with feet that stay put, " << failed << " failed\n";
     return failed>0 ? 1 : 0;
   }
+
+  // --hands-report: for each file on all fours, how high the hands are and how they slide
+  int handsReport(const QString& folder,QTextStream& out,QTextStream& err)
+  {
+    const QDir dir(folder);
+    if(!dir.exists())
+    {
+      err << "No such folder: " << folder << "\n";
+      return 2;
+    }
+    int crawls=0,inAir=0,failed=0,other=0;
+    QByteArray bytes;
+    for(const QString& file : bvhFiles(dir))
+    {
+      const QString relative=dir.relativeFilePath(file);
+      QString problem;
+      HandPlant::Measure m;
+      if(!readFile(file,bytes)) problem=QStringLiteral("cannot read the file");
+      else
+      {
+        const AnimFile::Result parsed=AnimFile::parseBvh(bytes);
+        if(!parsed.ok()) problem=QStringLiteral("not a BVH file that can be read: ")+parsed.error;
+        else
+        {
+          m=HandPlant::measure(*parsed.animation,1);
+          if(!m.ok()) problem=m.error;
+        }
+      }
+      if(!problem.isEmpty())
+      {
+        failed++;
+        out << "FAILED " << relative << ": " << problem << "\n";
+        continue;
+      }
+      if(!m.onAllFours()) { other++; continue; }
+      crawls++;
+      const bool air=m.handGap>FloorFit::TOLERANCE;
+      if(air) inAir++;
+      out << (air ? "hands in the air " : "hands on the floor ") << relative << ": " << m.allFoursFrames << " of " << m.frames
+          << " frames on all fours, hands " << QString::number(m.handGap,'f',1) << " inches up, resting hand slides "
+          << QString::number(m.handSlide,'f',1) << " inches a second\n";
+      out.flush();
+    }
+    out << "Finished: " << crawls << " on all fours (" << inAir << " with the hands in the air), " << other
+        << " never on all fours, " << failed << " failed\n";
+    return failed>0 ? 1 : 0;
+  }
 }
 
 int main(int argc,char** argv)
@@ -265,7 +325,7 @@ int main(int argc,char** argv)
   QString limitsPath=QStringLiteral(PINGLYMOTION_DEFAULT_LIMITS);
   MotionImport::Options options;
   options.footLock=true;
-  bool floorOnly=false,feetOnly=false,report=false,feetReport=false;
+  bool floorOnly=false,feetOnly=false,report=false,feetReport=false,handsOnly=false,handsReportOnly=false;
   const QStringList args=app.arguments().mid(1);
   for(int i=0;i<args.size();i++)
   {
@@ -282,7 +342,10 @@ int main(int argc,char** argv)
     else if(a=="--no-start-pose") options.startPose=false;
     else if(a=="--first-frame-rest") options.firstFrameAsRest=true;
     else if(a=="--no-floor") options.floor=false;
+    else if(a=="--no-plant-hands") options.plantHands=false;
     else if(a=="--floor-only") floorOnly=true;
+    else if(a=="--plant-hands-only") handsOnly=true;
+    else if(a=="--hands-report") handsReportOnly=true;
     else if(a=="--report") report=true;
     else if(a.startsWith("--"))
     {
@@ -291,19 +354,20 @@ int main(int argc,char** argv)
     }
     else positional.append(a);
   }
-  if(int(floorOnly)+int(feetOnly)+int(report)+int(feetReport)>1)
+  if(int(floorOnly)+int(feetOnly)+int(handsOnly)+int(report)+int(feetReport)+int(handsReportOnly)>1)
   {
     err << USAGE;
     return 2;
   }
-  if(report || feetReport)
+  if(report || feetReport || handsReportOnly)
   {
     if(positional.size()!=1)
     {
       err << USAGE;
       return 2;
     }
-    return report ? reportFolder(positional[0],out,err) : feetReportFolder(positional[0],out,err);
+    if(report) return reportFolder(positional[0],out,err);
+    return feetReport ? feetReportFolder(positional[0],out,err) : handsReport(positional[0],out,err);
   }
   if(positional.size()!=2 || skeletonPath.isEmpty())
   {
@@ -336,7 +400,7 @@ int main(int argc,char** argv)
     err << "Not a valid skeleton: " << skeleton.error << "\n";
     return 2;
   }
-  if((options.footLock && !floorOnly) || feetOnly)
+  if((options.footLock && !floorOnly && !handsOnly) || feetOnly)
   {
     if(limitsPath.isEmpty() || !readFile(limitsPath,bytes))
     {
@@ -345,6 +409,8 @@ int main(int argc,char** argv)
     }
     options.limits=FootLock::parseLimits(bytes);
   }
+  // the hands keep inside the joint limits when the file is there
+  else if(!limitsPath.isEmpty() && readFile(limitsPath,bytes)) options.limits=FootLock::parseLimits(bytes);
 
   // every .bvh file below the input folder, in a fixed order
   QStringList files=bvhFiles(inDir);
@@ -434,6 +500,40 @@ int main(int argc,char** argv)
           if(same) out << "made " << relative << " (already on the floor, copied)\n";
           else out << "made " << relative << " (hip moved " << (shift>0 ? "up " : "down ") << QString::number(std::abs(shift),'f',1)
                    << " inches)\n";
+        }
+      }
+    }
+    else if(handsOnly)
+    {
+      const AnimFile::Result parsed=AnimFile::parseBvh(bytes);
+      MotionCleanup::Result planted;
+      double bend=0.0;
+      bool same=true;
+      if(!parsed.ok()) problem=QStringLiteral("not a BVH file that can be read: ")+parsed.error;
+      else
+      {
+        const HandPlant::Measure m=HandPlant::measure(*parsed.animation,1);
+        if(!m.ok()) problem=m.error;
+        else if(m.onAllFours() && m.handGap>FloorFit::TOLERANCE)
+        {
+          HandPlant::Options plant;
+          plant.limits=options.limits;
+          planted=HandPlant::plant(*parsed.animation,plant,&bend);
+          if(!planted.ok()) problem=planted.error;
+          else same=false;
+        }
+      }
+      if(problem.isEmpty())
+      {
+        const QByteArray written=same ? bytes : AnimFile::write(*planted.animation);
+        if(!QDir().mkpath(QFileInfo(target).absolutePath()) || !writeFile(target,written))
+          problem=QStringLiteral("cannot write ")+target;
+        else
+        {
+          made++;
+          if(same) out << "made " << relative << " (hands not in the air on all fours, copied)\n";
+          else out << "made " << relative << " (hands put on the floor, back bent up to " << QString::number(bend,'f',0)
+                   << " degrees)\n";
         }
       }
     }

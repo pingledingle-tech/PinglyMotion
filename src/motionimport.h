@@ -14,7 +14,10 @@
  *                                   src/footlock.h suggest: resample, smooth,
  *                                   foot lock, in place, loop seam, start pose,
                                    then the floor (src/floorfit.h: the body
-                                   touches the floor of frame 1; on by default)
+                                   touches the floor of frame 1; on by default),
+                                   then the hands (src/handplant.h: on all
+                                   fours the hands touch the floor; on by
+                                   default, and only all-fours frames change)
  *
  * The program calculates, the AI chooses: every step is switched by the
  * caller, and the result says what was matched, left out and done. Nothing
@@ -54,6 +57,7 @@ namespace MotionImport
     bool loopSeam=false;          // ease the end into the first frame
     bool startPose=true;          // a start pose at frame 1
     bool floor=true;              // the lowest point of the body on the floor of frame 1 (src/floorfit.h)
+    bool plantHands=true;         // on all fours the hands touch the floor (src/handplant.h)
     FootLock::LimitTable limits;  // joint limits for foot lock (bin/data/SL.lim); empty: none
   };
 
@@ -71,7 +75,7 @@ namespace MotionImport
     int matched=0;                // source joints that drive a Second Life joint
     QStringList ignored;          // source joints left out (names, End Sites not counted)
     float legScale=1.0f;          // Second Life leg length / source leg length
-    QStringList steps;            // the clean-up steps done, in order: resample, smooth, foot_lock, in_place, loop_seam, start_pose
+    QStringList steps;            // the clean-up steps done, in order: resample, smooth, foot_lock, in_place, loop_seam, start_pose, floor, plant_hands
 
     bool ok() const { return animation.has_value(); }
   };
