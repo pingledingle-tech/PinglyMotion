@@ -69,7 +69,7 @@ Nothing of Kimodo, its models or its output is committed to this repository or b
 
     motion2sl_bvh kimodo-folder sl-folder
 
-It uses the same import as File > Import BVH from another skeleton, keeps subfolders and file names, skips files that already exist, and prints one line per file. Optional clean-up: `--smooth`, `--foot-lock`, `--in-place`, `--loop-seam`, `--no-start-pose`, `--no-floor`. Test: `tests/retargetsoma/tst_motion2sl.cpp`.
+It uses the same import as File > Import BVH from another skeleton, keeps subfolders and file names, skips files that already exist, and prints one line per file. Foot lock is on by default (planted feet held where they stand, a foot that glides flat along the floor lifted into a low step; `--no-foot-lock` leaves it out). Optional clean-up: `--smooth`, `--in-place`, `--loop-seam`, `--no-start-pose`, `--no-floor`. Test: `tests/retargetsoma/tst_motion2sl.cpp`.
 
 The last step puts the body on the floor (`src/floorfit.h`): the import stands the first frame of the Kimodo file at Second Life's standing height, so before 6 December 2026 every clip that did not start standing straight (a crawl, a kneel, a sit on the floor, even a walk with bent knees) came out floating, and a few sinking. Files converted before then are fixed without the Kimodo originals:
 
@@ -77,6 +77,13 @@ The last step puts the body on the floor (`src/floorfit.h`): the import stands t
     motion2sl_bvh --floor-only sl-folder fixed-folder   # the same files with the body on the floor
 
 `--floor-only` changes only the hip height of frames 2 to the last; a file already on the floor is copied as it is. Then make the text cards again (`library_cards --own fixed-folder`), because each card holds the SHA-256 of its clip. In the program the control command `put_on_floor` does the same for the open animation.
+
+Sliding feet: the import puts each bone's turn from the Kimodo skeleton on Second Life bones of other lengths, so a planted foot drifts more than in the original (measured 6 December 2026 on motion capture: about half as much again), and Kimodo's own motion sometimes shuffles a foot flat along the floor. Since 6 December 2026 the conversion holds and lifts the feet by itself. Files converted before then are fixed without the originals:
+
+    motion2sl_bvh --feet-report sl-folder               # planted feet that stray and gliding feet, per file and counted
+    motion2sl_bvh --feet-only sl-folder fixed-folder    # the same files with the feet held and lifted
+
+`--feet-only` changes only the thighs, shins and feet of frames 2 to the last; a file with nothing to hold or lift is copied as it is. Make the text cards again afterwards. In the program the control command `keep_feet_still` (Edit > Keep the feet still) does the same for the open animation.
 
 ## Key poses from a .dingle as constraints (later)
 

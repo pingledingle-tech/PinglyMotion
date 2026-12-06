@@ -129,6 +129,13 @@ Outcome apply(BVH& bvh,Animation* anim,const FootLock::LimitTable& limits)
   }
   outcome.contacts=int(contacts.left.size()+contacts.right.size());
   if(outcome.contacts==0) return outcome;
+  const FootLock::Glides glides=FootLock::findGlides(before,options);
+  if(!glides.ok())
+  {
+    outcome.error=glides.error;
+    return outcome;
+  }
+  outcome.glides=glides.count();
 
   const MotionCleanup::Result locked=FootLock::lockFeet(before,options);
   if(!locked.ok())

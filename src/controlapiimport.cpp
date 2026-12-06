@@ -70,6 +70,9 @@ QJsonObject ControlApi::importMotion(const QJsonObject& request)
     return fail("\"save_as\" must be a file name ending in .bvh.");
 
   MotionImport::Options options;
+  // on unless switched off: the retarget puts the turns of the source on bones of
+  // other lengths, so planted feet drift (the import window keeps it a choice)
+  options.footLock = true;
   for (const Switch& s : SWITCHES)
   {
     if (!request.contains(s.key)) continue;
