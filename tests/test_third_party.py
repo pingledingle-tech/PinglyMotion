@@ -69,6 +69,8 @@ class Aqtinstall(unittest.TestCase):
             uses = text.count("jurplel/install-qt-action@")
             if uses:
                 self.assertEqual(text.count("setup-python: false"), uses, name)
+                # the action's own Python set-up is off, so a pinned actions/setup-python comes first
+                self.assertEqual(text.count("uses: actions/setup-python@"), uses, name)
                 self.assertEqual(text.count("--require-hashes --no-deps -r tools/ci/aqt-requirements.txt\n"), uses, name)
                 self.assertEqual(len(re.findall(r"aqtsource: 'git\+https://github\.com/miurahr/aqtinstall\.git@[0-9a-f]{40}'", text)), uses, name)
             else:
