@@ -118,7 +118,7 @@ else:
         "RESULT run: FAIL (0 of 0 expectations met, 1 error) [simulated]",
     ])
     expect("run endless loop", ["run", "--language", "slua", "-"], 1, [
-        "<stdin>:1:1: error runtime-limit: The script ran more than 500000 steps and was stopped (an endless loop?).",
+        "<stdin>:1:1: error runtime-limit: One event of the script ran more than 500000 steps and was stopped (an endless loop? A limit of the sandbox, not of Second Life).",
         "RESULT run: FAIL (0 of 0 expectations met, 1 error) [simulated]",
     ], stdin="while true do end\n")
     expect("run compile error", ["run", "slua_bad.luau"], 1, [
