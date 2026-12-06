@@ -991,6 +991,7 @@ void PinglyMotionWindow::afterShow()
 // Help > Show the welcome card again, Setup's button, and the first start
 void PinglyMotionWindow::showWelcomeCard()
 {
+  const bool checkWasOn=UpdaterSettings::hasAutomaticUpdates();
   WelcomeDialog dialog(this);
   // one guide at a time: the helper panel steps aside while the welcome card is open (audit 5 Dec 2026)
   if(m_helper) m_helper->setHeld(true);
@@ -998,6 +999,8 @@ void PinglyMotionWindow::showWelcomeCard()
   if(m_helper) m_helper->setHeld(false);
   const WelcomeDialog::Answer answer=dialog.answer();
   WelcomeDialog::apply(answer);
+  // just ticked (the first start): the check runs now, by the same rules as at a start
+  if(answer.checkForUpdates && !checkWasOn) updateChecker.onStartup();
   // the same paths as the menu items and the Setup dialog, so everything shows the new choice
   if(m_expertModeAction && m_expertModeAction->isChecked()!=answer.expert) m_expertModeAction->setChecked(answer.expert);
   if(answer.expert && !answer.cameraHabit.isEmpty()) chooseCameraHabit(answer.cameraHabit);

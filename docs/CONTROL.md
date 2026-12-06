@@ -2081,6 +2081,11 @@ to choose:
   The values at the start come from the object's entry in `lsl_run`: `description` (text, at most 127 characters), `scale` (`[x, y, z]` metres,
   each 0.001 to 64; default `[0.5, 0.5, 0.5]`; one size for the whole object), `start_parameter` (a whole number, default 0), and (step 9b-4) `inventory`.
   For a single script (`source`) the same three options go at the top of the request; with `objects`, inside each object (at the top they are refused).
+- Who made the object (item 6 of the 6 Dec script checker list): `creator`, a key, at the top with `source` or in each object of `objects`
+  (at the top next to `objects` it is refused). `llGetCreator` and `llGetObjectDetails(..., [OBJECT_CREATOR])` answer it, so a copy guard
+  or a serial number tied to its maker can be tested without a stand-in. Without it the object's owner made it, as before. An object rezzed
+  from an `object` item is made by the item's `creator`; an object keeps its maker when it is taken, given or sold to someone else (the new
+  owner did not make it), and the item it becomes in an inventory names that maker to `llGetInventoryCreator`. Not compared with Second Life.
   `llGetNumberOfPrims` answers the object's `prims`.
 - Mesh prims (WP-10 B2): `meshes` in an object of `objects` names the prims that are meshes, `[{"link": 2, "faces": 3}]` (link 1 to
   `prims`, faces 1 to 8: one per material of the mesh, as Second Life makes them; each link once). Such a prim answers

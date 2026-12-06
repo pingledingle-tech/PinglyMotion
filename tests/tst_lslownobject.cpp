@@ -44,6 +44,8 @@ class LslOwnObjectTest : public QObject
     void detectedLinkNumber();
     void permissionMasks();
     void creatorUsernameAndGroup();
+    void creatorFromTheTest();
+    void creatorStaysWithANewOwner();
     void objectDetailsOfItself();
     void objectDetailsOfOthers();
     void scriptState();
@@ -255,6 +257,59 @@ void LslOwnObjectTest::creatorUsernameAndGroup()
       "} }\n").arg(GUEST, GROUP)}});
   const QStringList expected{OWNER, "owner, ann.smith, bob, [], []", "0, 1, 0, 1, 0, 1, 0"};
   QCOMPARE(said(a), expected);
+}
+
+// 6 Dec script checker list, item 6: "creator" in a test says who made the object (llGetCreator, OBJECT_CREATOR)
+void LslOwnObjectTest::creatorFromTheTest()
+{
+  const QString maker = "11111111-2222-3333-4444-555555555555";
+  const QJsonObject one = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 1}, {"creator", maker},
+    {"source", "default { state_entry() { llOwnerSay((string)llGetCreator() + \" \" + "
+               "llList2String(llGetObjectDetails(llGetKey(), [OBJECT_CREATOR, OBJECT_OWNER]), 0)); } }"}});
+  QCOMPARE(said(one), QStringList{maker + " " + maker});
+
+  // in a world of several objects each has its own maker; another object reads it with llGetObjectDetails
+  const QJsonObject several = runObjects(QJsonArray{
+    QJsonObject{{"name", "Made"}, {"key", "aaaaaaaa-0000-4000-8000-000000000001"}, {"creator", maker},
+                {"source", "default { state_entry() { llOwnerSay(\"made \" + (string)llGetCreator()); } }"}},
+    QJsonObject{{"name", "Asker"},
+                {"source", "default { touch_start(integer n) { llOwnerSay(\"asked \" + llList2String(llGetObjectDetails("
+                           "\"aaaaaaaa-0000-4000-8000-000000000001\", [OBJECT_CREATOR]), 0) + \" self \" + (string)llGetCreator()); } }"}}},
+    QJsonArray{QJsonObject{{"at", 0.5}, {"type", "touch"}, {"object", "Asker"}}});
+  QCOMPARE(said(several), (QStringList{"made " + maker, "asked " + maker + " self " + OWNER}));
+
+  // a bad key and a top-level creator next to objects are refused with a reason
+  const QJsonObject bad = Control::run(QJsonObject{{"command", "lsl_run"}, {"creator", "not a key!"}, {"source", "default { state_entry() {} }"}});
+  QVERIFY(!bad["ok"].toBool());
+  QVERIFY2(bad["error"].toString().contains("\"creator\" must be a key"), qPrintable(bad["error"].toString()));
+  const QJsonObject top = Control::run(QJsonObject{{"command", "lsl_run"}, {"creator", maker},
+    {"objects", QJsonArray{QJsonObject{{"name", "A"}, {"source", "default { state_entry() {} }"}}}}});
+  QVERIFY(!top["ok"].toBool());
+  QVERIFY2(top["error"].toString().contains("give \"creator\" inside each object"), qPrintable(top["error"].toString()));
+}
+
+// the maker of a rezzed object is its item's "creator", and stays the maker when the object is given to someone else
+void LslOwnObjectTest::creatorStaysWithANewOwner()
+{
+  const QString buyer = "b0b00000-0000-4000-8000-000000000001";
+  const QString maker = "11111111-2222-3333-4444-555555555555";
+  for (const bool withCreator : {true, false})
+  {
+    QJsonObject item{{"name", "Carrot"}, {"type", "object"},
+                     {"scripts", QJsonArray{QJsonObject{{"name", "Carrot"}, {"source",
+                       "default { on_rez(integer p) { llOwnerSay(\"creator \" + (string)llGetCreator() + \" owner \" + (string)llGetOwner()); } }"}}}}};
+    if (withCreator) item["creator"] = maker;
+    const QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 6},
+      {"avatars", QJsonArray{QJsonObject{{"name", "Buyer"}, {"key", buyer}, {"position", QJsonArray{129, 128, 20}}}}},
+      {"objects", QJsonArray{QJsonObject{{"name", "Station"}, {"inventory", QJsonArray{item}},
+        {"source", "default { touch_start(integer n) { llRezObject(\"Carrot\", llGetPos() + <1, 0, 0>, ZERO_VECTOR, ZERO_ROTATION, 1); } }"}}}},
+      {"inputs", QJsonArray{QJsonObject{{"at", 1}, {"type", "touch"}, {"object", "Station"}},
+                            QJsonObject{{"at", 2}, {"type", "take"}, {"object", "Carrot"}},
+                            QJsonObject{{"at", 3}, {"type", "give"}, {"item", "Carrot"}, {"to", "Buyer"}},
+                            QJsonObject{{"at", 4}, {"type", "rez"}, {"item", "Carrot"}, {"id", buyer}}}}});
+    const QString made = withCreator ? maker : QString(OWNER);
+    QCOMPARE(said(a), (QStringList{"creator " + made + " owner " + OWNER, "creator " + made + " owner " + buyer}));
+  }
 }
 
 void LslOwnObjectTest::objectDetailsOfItself()

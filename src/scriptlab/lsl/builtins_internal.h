@@ -2034,7 +2034,7 @@ inline Value objectDetail(const ObjectDetails& d, int flag, const QString& made)
     case 5: return vec(d.velocity);                                                  // OBJECT_VELOCITY
     case 6: return Value::key(av ? d.key : d.owner);                                 // OBJECT_OWNER
     case 7: return Value::key(av ? NULL_KEY : QString(World::GROUP_KEY));            // OBJECT_GROUP
-    case 8: return Value::key(av ? NULL_KEY : d.owner);                              // OBJECT_CREATOR: the owner made it
+    case 8: return Value::key(av ? NULL_KEY : (d.creator.isEmpty() ? d.owner : d.creator));   // OBJECT_CREATOR: "creator", else the owner
     case 9: return Value::integer(d.runningScripts);                                 // OBJECT_RUNNING_SCRIPT_COUNT
     case 10: return Value::integer(d.totalScripts);                                  // OBJECT_TOTAL_SCRIPT_COUNT
     case 11: return Value::integer(d.runningScripts * 65536);                        // OBJECT_SCRIPT_MEMORY: 64 KB per running Mono script

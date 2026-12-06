@@ -239,6 +239,17 @@ expect("run: forced delays", ["run", "forced_delay.lsl", "--test", "forced_delay
     'EXPECT ok expect 4 {"no_errors":true}',
     "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
 ])
+# ---- item 6 of the 6 Dec script checker list: a test sets who made the object ----
+expect("run: the object's creator from the test file", ["run", "creator_guard.lsl", "--test", "creator_set.json"], 0, [
+    'EXPECT ok expect 1 {"said":"Genuine, serial ready"}',
+    'EXPECT ok expect 2 {"no_errors":true}',
+    "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
+])
+expect("run: without creator the owner made the object", ["run", "creator_guard.lsl", "--test", "creator_default.json"], 0, [
+    'EXPECT ok expect 1 {"said":"Not genuine: made by a2e76fcd-9360-4f6d-a924-000000000001"}',
+    'EXPECT ok expect 2 {"no_errors":true}',
+    "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
+])
 # ---- job 1 of the 6 Dec script checker list: an error on the debug channel is a script error ----
 expect("run: a debug channel error fails the run", ["run", "debug_menu.lsl", "--test", "debug_fail.json"], 1, [
     'EXPECT ok expect 1 {"said":"Menu sent"}',

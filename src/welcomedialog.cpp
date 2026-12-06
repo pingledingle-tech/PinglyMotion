@@ -6,6 +6,7 @@
 #include "welcomedialog.h"
 
 #include <QButtonGroup>
+#include <QCheckBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QRadioButton>
@@ -18,6 +19,7 @@
 #include "guidancespec.h"
 #include "lucideicons.h"
 #include "theme.h"
+#include "updatersettings.h"
 #include "usersettings.h"
 #include "textroom.h"
 
@@ -26,7 +28,7 @@ namespace
   QString tr2(const char* text) { return QCoreApplication::translate("WelcomeDialog", text); }
 }
 
-WelcomeDialog::WelcomeDialog(QWidget* parent) : QDialog(parent), m_new(nullptr), m_pro(nullptr), m_cameraRow(nullptr), m_skip(nullptr)
+WelcomeDialog::WelcomeDialog(QWidget* parent) : QDialog(parent), m_new(nullptr), m_pro(nullptr), m_cameraRow(nullptr), m_updateCheck(nullptr), m_updateNote(nullptr), m_skip(nullptr)
 {
   setObjectName(QStringLiteral("welcomeDialog"));
   setWindowTitle(tr2(GuidanceSpec::welcomeTitle));
@@ -109,6 +111,22 @@ WelcomeDialog::WelcomeDialog(QWidget* parent) : QDialog(parent), m_new(nullptr),
   m_cameraRow->setVisible(m_pro->isChecked());
   connect(m_pro, &QRadioButton::toggled, m_cameraRow, &QWidget::setVisible);
 
+  // the update check: asked here, off until ticked (a new program has it off, UpdaterSettings);
+  // the card shown again from Help or Setup shows what is set now
+  m_updateCheck = new QCheckBox(tr2(GuidanceSpec::updateCheckChoice), this);
+  m_updateCheck->setObjectName(QStringLiteral("welcomeUpdateCheck"));
+  m_updateCheck->setToolTip(tr("Ticked: PinglyMotion asks GitHub about new versions at most once a week."));
+  m_updateCheck->setChecked(UpdaterSettings::hasAutomaticUpdates());
+  outer->addWidget(m_updateCheck);
+  m_updateNote = new QLabel(tr2(GuidanceSpec::updateCheckNote), this);
+  m_updateNote->setObjectName(QStringLiteral("welcomeUpdateNote"));
+  m_updateNote->setTextFormat(Qt::PlainText);
+  m_updateNote->setWordWrap(true);
+  QPalette notePalette = m_updateNote->palette();
+  notePalette.setColor(QPalette::WindowText, Theme::color(Theme::Token::TextMuted));
+  m_updateNote->setPalette(notePalette);
+  outer->addWidget(m_updateNote);
+
   // the three start choices, the same as the empty state's (same clips)
   const QString text = Theme::color(Theme::Token::Text).name();
   const QString radius = QString::number(Theme::Size::radiusControl);
@@ -159,6 +177,7 @@ void WelcomeDialog::collect(const QString& clipId)
   m_answer.clipId = clipId;
   m_answer.expert = m_pro->isChecked();
   m_answer.cameraHabit.clear();
+  m_answer.checkForUpdates = m_updateCheck->isChecked();
   if (m_answer.expert)
     for (int i = 0; i < m_cameras.size(); ++i)
       if (m_cameras.at(i)->isChecked()) m_answer.cameraHabit = QLatin1String(CameraHabitSpec::all[i]->id);
@@ -187,4 +206,6 @@ void WelcomeDialog::apply(const Answer& answer)
   UserSettings::setExpertMode(answer.expert);
   if (answer.expert && !answer.cameraHabit.isEmpty()) UserSettings::setCameraHabit(answer.cameraHabit);
   UserSettings::setWelcomeSeen(true);
+  UpdaterSettings::setHasAutomaticUpdates(answer.checkForUpdates);
+  UpdaterSettings::writeSettings();
 }

@@ -1094,6 +1094,10 @@ body.xl-off .xlb, body.xl-off .xlintro, body.xl-off .xlpop { display:none !impor
     <div class="label" id="wCamLbl" style="margin-bottom:8px">Camera and keys like</div>
     <div class="seg" role="radiogroup" aria-labelledby="wCamLbl" id="wCamSeg"></div>
   </div>
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <button class="switch" role="switch" id="wUpd" data-cmd="wupdswitch" aria-checked="false" data-name="Look for new versions when PinglyMotion starts"><span class="track"></span>Look for new versions when PinglyMotion starts<span class="st"></span></button>
+    <span class="cap" id="wUpdNote">At most once a week PinglyMotion asks GitHub whether there is a newer version. GitHub then sees your IP address and which version you have. Change it later in Help &gt; About.</span>
+  </div>
   <div class="choices">
     <button class="btn choice" data-start="stand"><span>Standing</span><small>Arms down, feet together. A calm start for most moves.</small></button>
     <button class="btn choice" data-start="sit"><span>Sitting</span><small>Knees bent, back straight. Good for a quiet scene.</small></button>
@@ -2738,6 +2742,7 @@ function runDialogs(cmd, el) {
     case "auroraswitch": setAurora(!auroraOn); return true;
     case "aiturnon": if (!aiOn) setAi(true); return true;
     case "aishowfile": feedback("In the program this opens the mcp folder next to PinglyMotion. (Mockup: there are no files.)"); return true;
+    case "wupdswitch": { const b = document.getElementById("wUpd"); const on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", on ? "true" : "false"); store.set("updcheck", on); feedback(on ? "PinglyMotion looks for new versions when it starts, at most once a week." : "No update check. Help > About can turn it on."); return true; }
     case "suggestswitch": suggestOnRequest = !suggestOnRequest; store.set("suggest", suggestOnRequest); syncConnections(); feedback(suggestOnRequest ? "Suggestions come up only when you press Ctrl+Space." : "Suggestions come up while you type."); return true;
     case "xltoggle": setXl(!xlOn); return true;
     case "xloff": setXl(false); return true;

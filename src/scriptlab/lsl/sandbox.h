@@ -73,6 +73,7 @@ struct ObjectSpec
   QString key;                    // empty: made from the object's place in the list
   QString ownerKey;               // empty: the owner
   QString ownerName;              // empty: the owner's name
+  QString creatorKey;             // 6 Dec list, item 6: who made the object (llGetCreator, OBJECT_CREATOR); empty: its owner
   float position[3] = {128.0f, 128.0f, 20.0f};   // region metres; ignored while attached
   int attached = 0;               // attachment point (1 to 55), 0 = rezzed at position
   int prims = 1;                  // step 9a: prims in the object (link numbers 1 to prims; a single prim is link 0)

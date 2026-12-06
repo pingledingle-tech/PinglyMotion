@@ -102,6 +102,12 @@ class ReportTests(unittest.TestCase):
         self.assertNotIn("job/b", text)
         self.assertIn("## Job files still active (0)", self.report(jobs=[]))
 
+    def test_linden_definitions_section(self):
+        # item 7 of the 6 Dec script checker list: the lines of tools/lsl_definitions_watch.py go in as they are
+        text = self.report(definitions=["- Our copy is the newest commit (abc1234, 2026-12-01): nothing new from Linden."])
+        self.assertIn("## Linden's LSL definitions (script checker)\n\n- Our copy is the newest commit (abc1234, 2026-12-01)", text)
+        self.assertIn("## Linden's LSL definitions (script checker)\n\n- Not checked.", self.report())
+
     def test_empty_everything(self):
         text = wr.build_report([], [], [], {47: "", 74: ""}, [], NOW)
         self.assertIn("## Merged pull requests (0)", text)
