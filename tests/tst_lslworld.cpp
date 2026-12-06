@@ -513,6 +513,8 @@ void LslWorldTest::forcedDelayHoldsEvents()
   QCOMPARE(Builtins::forcedDelay("llGiveInventoryList"), 3.0);
   QCOMPARE(Builtins::forcedDelay("llTextBox"), 0.0);
   QCOMPARE(Builtins::forcedDelay("llOwnerSay"), 0.0);
+}
+
 // job 1 of the 6 Dec script checker list: a message on the debug channel says which call wrote it, also in a world of
 // several objects, and the expectations count it as an error unless a log expectation names it
 void LslWorldTest::debugEntryHasCallLine()

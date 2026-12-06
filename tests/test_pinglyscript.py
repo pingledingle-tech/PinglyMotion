@@ -238,6 +238,7 @@ expect("run: forced delays", ["run", "forced_delay.lsl", "--test", "forced_delay
     'EXPECT ok expect 3 {"said":"Done after 3.2"}',
     'EXPECT ok expect 4 {"no_errors":true}',
     "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
+])
 # ---- job 1 of the 6 Dec script checker list: an error on the debug channel is a script error ----
 expect("run: a debug channel error fails the run", ["run", "debug_menu.lsl", "--test", "debug_fail.json"], 1, [
     'EXPECT ok expect 1 {"said":"Menu sent"}',
