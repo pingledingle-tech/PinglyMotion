@@ -1263,3 +1263,5 @@ RiggedResult readRiggedMesh(const QByteArray& data)
   Reader reader(data);
   return reader.runRigged();
 }
+
+}
