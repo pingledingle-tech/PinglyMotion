@@ -241,6 +241,8 @@ class Interpreter
     double now() const { return m_now; }
     QString currentState() const;
     qint64 steps() const { return m_steps; }
+    // most steps one event took so far (the step limit counts per event)
+    qint64 mostEventSteps() const { return qMax(m_mostEventSteps, m_eventSteps); }
     qint64 memoryBytes() const { return m_memory; }
     // rough estimate of the code's size (Limits::CODE_BYTES_PER_TOKEN for each token of the source)
     qint64 codeBytes() const { return qint64(m_script.tokens) * Limits::CODE_BYTES_PER_TOKEN; }
@@ -432,7 +434,10 @@ class Interpreter
     qint64 m_eventSteps = 0;          // steps of the event that runs now (m_steps counts the whole run)
     qint64 elapsedMs() const { return WallClock::now() - m_eventStart; }
     qint64 runElapsedMs() const { return WallClock::now() - m_clockStart; }
-    void beginEvent() { m_eventStart = WallClock::now(); m_eventSteps = 0; }
+    qint64 m_mostEventSteps = 0;      // most steps one event took (fuzz and tests check the limit with it)
+    // work a built-in function did in one go: counts against the run and the event's step limit
+    void addSteps(qint64 n) { m_steps += n; m_eventSteps += n; }
+    void beginEvent() { m_eventStart = WallClock::now(); m_mostEventSteps = qMax(m_mostEventSteps, m_eventSteps); m_eventSteps = 0; }
     // the limit messages (a limit of the sandbox, not of Second Life)
     QString stepLimitText() const;
     QString eventTimeText() const;

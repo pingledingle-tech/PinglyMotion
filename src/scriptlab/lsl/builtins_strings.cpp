@@ -93,7 +93,7 @@ Value Interpreter::callBuiltinStrings(Fn fn, const QString& name, std::vector<Va
       quint32 h = 0;
       const QList<uint> points = a[0].s.toUcs4();
       for (uint c : points) h = quint32(c) + (h << 6) + (h << 16) - h;
-      m_steps += qint64(points.size()) / 64;
+      addSteps(qint64(points.size()) / 64);
       return Value::integer(qint32(h));
     }
     case Fn::SHA256String:
@@ -119,7 +119,7 @@ Value Interpreter::callBuiltinStrings(Fn fn, const QString& name, std::vector<Va
         failAt("unsupported", name + " with the algorithm \"" + World::clip(algorithm.left(40)) + "\": the Script Lab sandbox knows "
                + (hmac ? "md5, sha1, sha224, sha256, sha384 and sha512" : "md5, md5_sha1, sha1, sha224, sha256, sha384 and sha512")
                + " and does not know what Second Life answers for another name, so the script was stopped here.");
-      m_steps += qint64(message.size()) / 64;
+      addSteps(qint64(message.size()) / 64);
       if (!hmac) return Value::string(QString::fromLatin1(QCryptographicHash::hash(message, *it).toHex()));
       return Value::string(QString::fromLatin1(QMessageAuthenticationCode::hash(message, utf8(a[0].s), *it).toBase64()));
     }
@@ -132,7 +132,7 @@ Value Interpreter::callBuiltinStrings(Fn fn, const QString& name, std::vector<Va
     case Fn::JsonGetValue:
     case Fn::JsonValueType:
     {
-      m_steps += qint64(a[0].s.size()) / 64;
+      addSteps(qint64(a[0].s.size()) / 64);
       const bool type = fn == Fn::JsonValueType;
       const QString invalid(JSON_INVALID_C);
       JsonNode root;
@@ -160,7 +160,7 @@ Value Interpreter::callBuiltinStrings(Fn fn, const QString& name, std::vector<Va
     }
     case Fn::JsonSetValue:
     {
-      m_steps += qint64(a[0].s.size() + a[2].s.size()) / 64;
+      addSteps(qint64(a[0].s.size() + a[2].s.size()) / 64);
       JsonNode root;
       root.kind = JsonNode::Empty;
       if (!trim(a[0].s, true, true).isEmpty())
@@ -195,7 +195,7 @@ Value Interpreter::callBuiltinStrings(Fn fn, const QString& name, std::vector<Va
         }
         n.items.push_back(jsonFromValue(list[i]));
       }
-      m_steps += qint64(list.size());
+      addSteps(qint64(list.size()));
       const QString out = jsonWrite(n);
       if (out.size() > m_limits.maxStringChars)
         failAt("limit", QString("A string grew longer than %1 characters; the script was stopped.").arg(m_limits.maxStringChars));
@@ -203,7 +203,7 @@ Value Interpreter::callBuiltinStrings(Fn fn, const QString& name, std::vector<Va
     }
     case Fn::Json2List:
     {
-      m_steps += qint64(a[0].s.size()) / 64;
+      addSteps(qint64(a[0].s.size()) / 64);
       std::vector<Value> out;
       if (trim(a[0].s, true, true).isEmpty()) return Value::makeList(std::move(out));
       JsonNode root;

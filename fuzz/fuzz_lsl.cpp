@@ -108,7 +108,7 @@ extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data, size_t size)
   interp.start();
   interp.runUntil(5.0);
   // llListSort counts its steps at once, so a run can end up to one list length over the limit
-  check(interp.steps() <= limits.maxSteps + limits.maxListLength + 1);
+  check(interp.mostEventSteps() <= limits.maxSteps + limits.maxListLength + 1);
   check(world.entries().size() <= World::MAX_LOG_ENTRIES + 1);
   check(interp.now() <= 1.0e7);
   check(world.rlvLines() <= RlvWorld::MAX_RLV_LINES);
@@ -166,7 +166,7 @@ extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data, size_t size)
   check(sandbox.rlvLines() <= 2 * RlvWorld::MAX_RLV_LINES);
   check(sandbox.objectsJson().size() == 2);
   for (const QJsonValue& o : sandbox.objectsJson()) check(o.toObject().value("inventory").toArray().size() <= Inventory::MAX_ITEMS);
-  for (int i = 0; i < 2; ++i) check(sandbox.interpreter(i).steps() <= limits.maxSteps + limits.maxListLength + 1);
+  for (int i = 0; i < 2; ++i) check(sandbox.interpreter(i).mostEventSteps() <= limits.maxSteps + limits.maxListLength + 1);
   // lsl_event: a fresh budget, one more event, run on
   sandbox.newCommand();
   SandboxInput event;
@@ -207,7 +207,7 @@ extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data, size_t size)
   check(multi.log().size() <= World::MAX_LOG_ENTRIES + 3);
   check(multi.linksetData(0).used() >= 0 && multi.linksetData(0).used() <= LinksetData::MAX_BYTES);
   check(multi.linksetData(0).available() == LinksetData::MAX_BYTES - multi.linksetData(0).used());
-  for (int i = 0; i < 3; ++i) check(multi.scriptInterpreter(i).steps() <= limits.maxSteps + limits.maxListLength + 1);
+  for (int i = 0; i < 3; ++i) check(multi.scriptInterpreter(i).mostEventSteps() <= limits.maxSteps + limits.maxListLength + 1);
   check(multi.objectsJson().size() == 1);
 
   // the Linkset Data store on its own, driven by the input: name and value lengths from the bytes

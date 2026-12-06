@@ -234,7 +234,7 @@ Value Interpreter::callBuiltinRegion(Fn fn, const QString& name, std::vector<Val
           }
         }
       }
-      m_steps += qint64(a[1].list.size());
+      addSteps(qint64(a[1].list.size()));
       Value result = Value::makeList(std::move(out));
       checkSize(result);
       return result;

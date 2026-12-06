@@ -179,7 +179,7 @@ Value Interpreter::callBuiltinLists(Fn fn, const QString& name, std::vector<Valu
         for (qint64 i = 0; i <= qMin(end, n - 1); ++i) places.push_back(i);
         for (qint64 i = qMax<qint64>(start, 0); i < n; ++i) places.push_back(i);
         for (size_t k = size_t(slice); k < places.size(); k += size_t(stride)) out.push_back(src[size_t(places[k])]);
-        m_steps += qint64(places.size());
+        addSteps(qint64(places.size()));
       }
       Value result = Value::makeList(std::move(out));
       checkSize(result);
@@ -199,7 +199,7 @@ Value Interpreter::callBuiltinLists(Fn fn, const QString& name, std::vector<Valu
         const int c = compareElements(list[x], list[y]);
         return ascending ? c < 0 : c > 0;
       });
-      m_steps += qint64(n);
+      addSteps(qint64(n));
       std::vector<Value> out;
       out.reserve(n);
       for (size_t g : groups)
@@ -334,7 +334,7 @@ Value Interpreter::callBuiltinLists(Fn fn, const QString& name, std::vector<Valu
       // the stride counts from the start of the list, not from start (as in Second Life)
       for (qint64 i = qMax<qint64>(start, 0); i <= end && i < n; ++i)
         if (i % stride == 0) out.push_back(a[0].list[size_t(i)]);
-      m_steps += n;
+      addSteps(n);
       return Value::makeList(std::move(out));
     }
     case Fn::ListSortStrided:
@@ -354,7 +354,7 @@ Value Interpreter::callBuiltinLists(Fn fn, const QString& name, std::vector<Valu
         const int c = compareElements(list[x + size_t(index)], list[y + size_t(index)]);
         return ascending ? c < 0 : c > 0;
       });
-      m_steps += qint64(n);
+      addSteps(qint64(n));
       std::vector<Value> out;
       out.reserve(n);
       for (size_t g : groups)
@@ -377,7 +377,7 @@ Value Interpreter::callBuiltinLists(Fn fn, const QString& name, std::vector<Valu
         if (j >= g) j = g - 1;
         std::swap(order[g - 1], order[j]);
       }
-      m_steps += qint64(n);
+      addSteps(qint64(n));
       std::vector<Value> out;
       out.reserve(n);
       for (size_t g : order)
