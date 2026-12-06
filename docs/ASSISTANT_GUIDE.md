@@ -692,7 +692,7 @@ What you should see:
 - `load_reference`: 43 frames at 30 per second, licence CC0 1.0, credit "Animation from Mesh2Motion (github.com/Mesh2Motion/mesh2motion-app), CC0 1.0.".
 - `describe_motion` (before `set_fps`): 1.37 s, 14 joints move, arms move in opposition, weight shifts from foot to foot.
 - `state` after `set_fps` 24: still 43 frames, `fps` 24.
-- `check_animation`: no errors, 3 warnings, all expected for a motion-capture walk: keys past joint limits (motion capture bends a little further than the limits), foot sliding (a walk in place slides the planted foot back; Second Life moves the avatar forward), and loop seam (the left knee jumps 16 degrees from frame 43 back to frame 2; inside the clip the knee already moves 22 degrees from frame 42 to 43, so this is one ordinary step). Tell the user about them in one line.
+- `check_animation`: no errors, 2 warnings, both expected for a motion-capture walk: keys past joint limits (motion capture bends a little further than the limits) and loop seam (the left knee jumps 16 degrees from frame 43 back to frame 2; inside the clip the knee already moves 22 degrees from frame 42 to 43, so this is one ordinary step). Tell the user about them in one line.
 - `export_anim`: 1.71 s, loops from frame 2 to 43, 19 joints written, the same 3 warnings.
 
 The user looks at: the speed (24 is calm; 20 is slow; 30 is the original) and whether the steps look right on their avatar.
