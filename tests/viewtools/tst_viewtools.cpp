@@ -796,7 +796,7 @@ void TestViewTools::lookInBothThemes()
 
 void TestViewTools::viewAndWindowWiring()
 {
-  const QString view = read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/animationview.cpp"));
+  const QString view = ViewSource::read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/animationview.cpp"));
   const QString window = WindowSource::read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/pinglymotionwindow.cpp"));
   QVERIFY(!view.isEmpty());
   QVERIFY(!window.isEmpty());

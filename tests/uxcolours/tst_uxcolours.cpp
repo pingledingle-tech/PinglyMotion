@@ -33,6 +33,7 @@
 #include "timelineview.h"
 #include "uirender.h"
 #include "viewcolours.h"
+#include "../windowsource.h"
 
 using Theme::Token;
 
@@ -342,9 +343,10 @@ void UxColoursTest::bodyShadingFollowsTheTheme()
 void UxColoursTest::viewDrawsNoHandMadeColour()
 {
   // the 3D view takes the background and the body colour from src/viewcolours.h, not from numbers
-  QFile file(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/animationview.cpp"));
-  QVERIFY2(file.open(QIODevice::ReadOnly), qPrintable(file.fileName()));
-  const QString source = QString::fromUtf8(file.readAll()).remove(QLatin1Char(' '));
+  // the view's code is spread over several files (tests/windowsource.h)
+  QString source = ViewSource::read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/animationview.cpp"));
+  QVERIFY(!source.isEmpty());
+  source.remove(QLatin1Char(' '));
   QVERIFY(source.contains(QStringLiteral("ViewColours::background()")));
   QVERIFY(source.contains(QStringLiteral("ViewColours::body(")));
   QVERIFY(!source.contains(QStringLiteral("darkTheme()?0.20f:0.5f")));

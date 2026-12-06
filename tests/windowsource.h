@@ -26,3 +26,23 @@ namespace WindowSource
     return text;
   }
 }
+
+// The 3D view's source is split the same way (animationview.cpp and animationview{input,draw,select}.cpp).
+// Tests that read the view's code read all four through ViewSource::read, in the order below.
+namespace ViewSource
+{
+  // viewFile: the path of animationview.cpp; the other parts are in the same folder
+  inline QString read(const QString& viewFile)
+  {
+    const QString folder = QFileInfo(viewFile).absolutePath();
+    QString text;
+    for (const char* name : {"animationview.cpp", "animationviewinput.cpp", "animationviewdraw.cpp", "animationviewselect.cpp"})
+    {
+      QFile file(folder + QLatin1Char('/') + QLatin1String(name));
+      if (!file.open(QIODevice::ReadOnly)) return QString();
+      text += QString::fromUtf8(file.readAll());
+      text += QLatin1Char('\n');
+    }
+    return text;
+  }
+}

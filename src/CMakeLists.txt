@@ -191,6 +191,9 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               animimportconvert.cpp
               animationmanager.cpp
               animationview.cpp
+              animationviewinput.cpp
+              animationviewdraw.cpp
+              animationviewselect.cpp
               glsurfacewidget.cpp
               auroralink.cpp
               floor.cpp

@@ -53,6 +53,7 @@
 #include "uirender.h"
 #include "undohistory.h"
 #include "viewcolours.h"
+#include "../windowsource.h"
 
 using PropEdit::Mode;
 using PropEdit::State;
@@ -65,7 +66,12 @@ namespace
     if (!file.open(QIODevice::ReadOnly)) return QString();
     return QString::fromUtf8(file.readAll());
   }
-  QString source(const char* name) { return readFile(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/") + QLatin1String(name)); }
+  QString source(const char* name)
+  {
+    // the view's code is spread over several files (tests/windowsource.h)
+    if (QLatin1String(name) == QLatin1String("animationview.cpp")) return ViewSource::read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/animationview.cpp"));
+    return readFile(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/") + QLatin1String(name));
+  }
 
   // the text of a register row in docs/TEACHING.md ("Box<br>Ring" gives two)
   QStringList registerText(const QString& id)
