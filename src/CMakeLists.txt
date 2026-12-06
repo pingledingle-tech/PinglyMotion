@@ -94,6 +94,8 @@ SET (PINGLYMOTION_SHARED_SRC
               easingtiles.cpp
               figures.cpp
               gltfimport.cpp
+              gltfmeshopt.cpp
+              gltfsource.cpp
               meshfile.cpp
               propmeshes.cpp
               wornmesh.cpp
@@ -102,6 +104,7 @@ SET (PINGLYMOTION_SHARED_SRC
               handmotion.cpp
               facepose.cpp
               handstab.cpp
+              handspanel.cpp
               facetab.cpp
               importoptions.cpp
               jointinfo.cpp
@@ -143,6 +146,7 @@ SET (PINGLYMOTION_SHARED_SRC
               controlapicombine.cpp
               handaxes.cpp
               retarget.cpp
+              retargetmotion.cpp
               retargetdialog.cpp
               retargetmapping.cpp
               screenshotsheet.cpp
@@ -192,6 +196,9 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               animimportconvert.cpp
               animationmanager.cpp
               animationview.cpp
+              animationviewinput.cpp
+              animationviewdraw.cpp
+              animationviewselect.cpp
               glsurfacewidget.cpp
               auroralink.cpp
               floor.cpp
@@ -207,7 +214,10 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               pinglymotionwindowbuild.cpp
               pinglymotionwindowview.cpp
               pinglymotionwindowjoints.cpp
+              pinglymotionwindowfields.cpp
+              pinglymotionwindowscene.cpp
               pinglymotionwindowfile.cpp
+              pinglymotionwindowimport.cpp
               pinglymotionwindowprops.cpp
               pinglymotionwindowplayback.cpp
               pinglymotionwindowundo.cpp

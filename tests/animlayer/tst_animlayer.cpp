@@ -17,11 +17,14 @@
 #include "animlayer.h"
 #include "bvh.h"
 #include "bvhnode.h"
+#include "../windowsource.h"
 
 namespace
 {
   QString source(const QString& file)
   {
+    // the view's code is spread over several files (tests/windowsource.h)
+    if (file == QLatin1String("src/animationview.cpp")) return ViewSource::read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/animationview.cpp"));
     QFile f(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/") + file);
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return QString();
     return QString::fromUtf8(f.readAll());

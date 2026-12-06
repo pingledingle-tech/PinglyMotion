@@ -28,6 +28,7 @@ namespace
 
   QString source(const char* name)
   {
+    if (QLatin1String(name) == QLatin1String("animationview.cpp")) return ViewSource::read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/animationview.cpp"));
     if (QLatin1String(name) == QLatin1String("pinglymotionwindow.cpp")) return WindowSource::read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/pinglymotionwindow.cpp"));
     return readFile(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/") + QLatin1String(name));
   }
