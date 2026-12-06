@@ -91,6 +91,8 @@ SET (PINGLYMOTION_SHARED_SRC
               easingtiles.cpp
               figures.cpp
               gltfimport.cpp
+              gltfmeshopt.cpp
+              gltfsource.cpp
               meshfile.cpp
               propmeshes.cpp
               wornmesh.cpp
