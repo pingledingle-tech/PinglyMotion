@@ -1,6 +1,6 @@
 Branch: claude/audit-followup-179652345329385
-Status: active
-Pull request: pending
+Status: done
+Pull request: #782
 Files:
 - src/versionnumber.cpp
 - src/aiassistant.cpp
