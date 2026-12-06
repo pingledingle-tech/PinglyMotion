@@ -1,5 +1,5 @@
 Branch: claude/script-lint-1796518497
-Status: active
+Status: done
 Pull request: #778
 Files:
 - src/scriptlab/lsl/lint.cpp
