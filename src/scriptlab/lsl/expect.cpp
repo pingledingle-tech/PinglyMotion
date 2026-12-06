@@ -143,7 +143,7 @@ static const QSet<QString>& logFields()
   "bad_value", "body", "break", "break_all", "brush", "buttons", "by", "bytes", "canned", "channel", "clear",
   "close", "closed", "color", "column", "command", "controls", "create", "damage", "data", "dataserver",
   "dataserver_request", "debug", "degrees", "delay", "delete", "delete_found", "deleted", "denied", "description",
-  "dest", "die", "email", "email_check", "email_sent", "enabled", "error", "event", "event_dropped", "face",
+  "dest", "die", "email", "email_check", "email_sent", "enabled", "error", "error_expected", "event", "event_dropped", "face",
   "folder", "forward", "found", "from", "how", "frames", "fullbright", "function", "get", "give_inventory", "give_inventory_list",
   "give_money", "given", "glow", "granted", "handle", "headers", "hold", "http_request", "http_server_response",
   "id", "idata", "input", "instant_message", "inventory", "item", "items", "key", "keyframed", "kind", "land_edit", "left",
@@ -186,22 +186,39 @@ bool Expect::isRejectedInput(const QJsonObject& entry)
   return entry.value("type").toString() == QLatin1String("input") && entry.contains("error");
 }
 
+// a message the sandbox wrote on DEBUG_CHANNEL for a script: in Second Life the script warning window shows it as a
+// script error (llDialog with 13 buttons, an animation that is not there). Chat a script says on DEBUG_CHANNEL itself
+// is a "say" entry, not this.
+bool Expect::isDebugError(const QJsonObject& entry)
+{
+  return entry.value("type").toString() == QLatin1String("debug");
+}
+
 QJsonObject Expect::markExpectedRejections(const QJsonArray& expects, const QJsonObject& answer)
 {
   QJsonArray wants;
+  QJsonArray debugWants;
   for (const QJsonValue& v : expects)
   {
     const QJsonObject want = v.toObject().value("log").toObject();
     if (want.value("type").toString() == QLatin1String("input") && want.contains("error")) wants.append(want);
+    if (want.value("type").toString() == QLatin1String("debug")) debugWants.append(want);
   }
-  if (wants.isEmpty()) return answer;
+  if (wants.isEmpty() && debugWants.isEmpty()) return answer;
   QJsonArray log = answer.value("log").toArray();
   for (int i = 0; i < log.size(); ++i)
   {
     QJsonObject entry = log.at(i).toObject();
-    if (!isRejectedInput(entry)) continue;
-    for (const QJsonValue& w : wants)
-      if (matches(entry, w)) { entry["rejection_expected"] = true; log[i] = entry; break; }
+    if (isRejectedInput(entry))
+    {
+      for (const QJsonValue& w : wants)
+        if (matches(entry, w)) { entry["rejection_expected"] = true; log[i] = entry; break; }
+    }
+    else if (isDebugError(entry))
+    {
+      for (const QJsonValue& w : debugWants)
+        if (matches(entry, w)) { entry["error_expected"] = true; log[i] = entry; break; }
+    }
   }
   QJsonObject marked = answer;
   marked["log"] = log;
@@ -269,6 +286,18 @@ QString Expect::check(const QJsonObject& e, const QJsonObject& answer, QString& 
         const QJsonObject entry = v.toObject();
         if (isRejectedInput(entry) && !entry.value("rejection_expected").toBool())
           failed << QStringLiteral("the %1 input at t=%2 was rejected: %3").arg(entry.value("input").toString(), compact(entry.value("t")), entry.value("error").toString().chopped(entry.value("error").toString().endsWith('.') ? 1 : 0));
+      }
+    // job 1 of the 6 Dec script checker list: an error Second Life shows on the debug channel (llDialog with more
+    // than 12 buttons, a missing animation or item) fails too, unless a "log" expectation names it
+    if (e.value("no_errors").toBool(true))
+      for (const QJsonValue& v : log)
+      {
+        const QJsonObject entry = v.toObject();
+        if (!isDebugError(entry) || entry.value("error_expected").toBool()) continue;
+        const QString text = entry.value("text").toString();
+        failed << QStringLiteral("a script error was shown on the debug channel at t=%1%2: %3")
+                    .arg(compact(entry.value("t")), entry.contains("line") ? QStringLiteral(" (line %1)").arg(entry.value("line").toInt()) : QString(),
+                         text.endsWith('.') ? text.chopped(1) : text);
       }
   }
   if (e.contains("max_memory"))

@@ -87,6 +87,8 @@ QStringList LslOwnObjectTest::entries(const QJsonObject& answer, const QString& 
     QJsonObject e = v.toObject();
     if (e["type"].toString() != type) continue;
     e.remove("t");
+    // the line of the call (job 1 of the 6 Dec script checker list) is tested in tst_lslworld
+    if (e.value("type").toString() == QLatin1String("debug")) { e.remove("line"); e.remove("column"); }
     out << QString::fromUtf8(QJsonDocument(e).toJson(QJsonDocument::Compact));
   }
   return out;

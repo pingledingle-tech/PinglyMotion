@@ -1110,6 +1110,15 @@ void ScriptLabPanel::refreshLive()
                                            {"message", entry.value("message")}}}, true);
     }
   }
+  // job 1 of the 6 Dec script checker list: an error Second Life shows on the debug channel (llDialog with 13 buttons)
+  // is an error here too, with the line of the call
+  for (const QJsonValue& value : run.value("log").toArray())
+  {
+    const QJsonObject entry = value.toObject();
+    if (entry.value("type").toString() == QLatin1String("debug"))
+      addProblems(QJsonArray{QJsonObject{{"line", entry.value("line")}, {"column", entry.value("column")},
+                                         {"message", tr("Shown on the debug channel: %1").arg(entry.value("text").toString())}}}, true);
+  }
   addProblems(last.value("warnings").toArray(), false);
   // a folder run: the limits and rules the folder breaks (nothing ran), and what was left out
   const auto addFolderProblems = [&](const QJsonArray& list, bool error)
@@ -1234,6 +1243,16 @@ void ScriptLabPanel::refreshLive()
   if (run.value("stopped").toBool())
   {
     setLiveStatus(tr("Error: %1 ran and was stopped (run %2): %3").arg(subject).arg(runNumber).arg(run.value("stop_reason").toString()) + rlvText, 2);
+    return;
+  }
+  // job 1 of the 6 Dec script checker list: errors on the debug channel are script errors in Second Life, so not OK
+  int debugErrors = 0;
+  for (const QJsonValue& value : run.value("log").toArray())
+    if (value.toObject().value("type").toString() == QLatin1String("debug")) ++debugErrors;
+  if (debugErrors > 0)
+  {
+    setLiveStatus(tr("Error: %1 ran, but showed %n script error(s) on the debug channel (run %2). Second Life shows them too; see the list below.", nullptr, debugErrors)
+                    .arg(subject).arg(runNumber) + rlvText, 2);
     return;
   }
   setLiveStatus(tr("OK: %1 ran without errors (run %2), %n log line(s).", nullptr, int(run.value("log").toArray().size()))
