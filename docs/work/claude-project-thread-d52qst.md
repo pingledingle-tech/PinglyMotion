@@ -1,6 +1,6 @@
 Branch: claude/project-thread-d52qst
-Status: active
-Pull request: pending
+Status: done
+Pull request: #776
 Files:
 - docs/site/front.html
 - docs/site/*.json

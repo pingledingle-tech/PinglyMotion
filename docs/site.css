@@ -10,6 +10,29 @@
   /* the dark band (Script Lab, footer) uses the dark theme in both themes */
   --band-background:#1E1F22;--band-surface:#2A2B2F;--band-raised:#35373C;--band-border:#7C818B;
   --band-text:#E6E7EA;--band-muted:#AEB2BA;--band-accent-text:#7FB0FF;--band-focus:#9CC2FF;
+  /* the full-screen scenes at the top of the front page (design 13 "Fullskjerm-reise", 6 Dec 2026): night scenes in both
+     themes with white text. --sc-*-floor is the darkest colour behind the text of each scene; tests/test_site_front_scenes.py
+     checks white text on it (and on the dimmed lower half) for WCAG AA contrast. */
+  --sc-text:#FFFFFF;--sc-muted:#E8ECF4;--sc-ink:#06080D;--sc-shade:#000000D9;--sc-veil:#00000059;--sc-line:#FFFFFF;
+  --sc-space-floor:#000000;--sc-sea-floor:#01141F;--sc-sunset-floor:#0D2140;--sc-blueprint-floor:#072C6B;
+  --sc-neon-floor:#0D0221;--sc-aurora-floor:#081626;
+  --sc-space:radial-gradient(ellipse 130% 55% at 62% 112%,#1F4FAE 0 40%,#9AD0FF 41.5%,#18306A 43%,#000000 72%);
+  --sc-stars:radial-gradient(1px 1px at 10% 20%,#FFFFFF,transparent),radial-gradient(1px 1px at 30% 70%,#FFFFFF,transparent),
+    radial-gradient(1.5px 1.5px at 55% 15%,#FFFFFF,transparent),radial-gradient(1px 1px at 75% 40%,#FFFFFF,transparent),
+    radial-gradient(1px 1px at 88% 12%,#FFFFFF,transparent),radial-gradient(1px 1px at 65% 60%,#FFFFFF,transparent),
+    radial-gradient(1px 1px at 20% 45%,#FFFFFF,transparent),radial-gradient(1.5px 1.5px at 42% 32%,#FFFFFF,transparent),
+    radial-gradient(1px 1px at 93% 52%,#FFFFFF,transparent),radial-gradient(1px 1px at 5% 62%,#FFFFFF,transparent);
+  --sc-sea:linear-gradient(180deg,#0AA5C2,#05607E 40%,#022B3F 80%,#01141F);
+  --sc-rays:repeating-linear-gradient(100deg,#FFFFFF14 0 40px,transparent 40px 120px);
+  --sc-sunset:linear-gradient(180deg,#2A1450 0%,#7A2A6E 40%,#F0567A 62%,#FFB07C 76%,#14315A 76.2%,#0D2140);
+  --sc-sun:radial-gradient(circle,#FFF3C4,#FFD88A 55%,#FF9A6B 74%,transparent 76%);--sc-isle:#120A24;
+  --sc-blueprint:linear-gradient(#FFFFFF1C 1px,transparent 1px),linear-gradient(90deg,#FFFFFF1C 1px,transparent 1px),
+    linear-gradient(#FFFFFF0C 1px,transparent 1px),linear-gradient(90deg,#FFFFFF0C 1px,transparent 1px),#0B3D91;
+  --sc-neon:linear-gradient(180deg,#0D0221 0%,#2B0F54 50%,#6B1A6E 64%,#0D0221 64.2%);--sc-neon-line:#FF2A6DB0;
+  --sc-aurora:linear-gradient(180deg,#040C16,#0C2238 70%,#16324D);
+  --sc-lights:radial-gradient(ellipse 40% 22% at 35% 30%,#3CFFA8,transparent),radial-gradient(ellipse 34% 16% at 62% 18%,#22C7C7,transparent),
+    radial-gradient(ellipse 30% 14% at 45% 44%,#A77BFF,transparent);
+  --sc-peaks:#1A3A57;--sc-hills:#0E2236;
   /* radius, spacing, control height (px tokens) */
   --r-small:4px;--r-control:6px;--r-panel:8px;--r-round:999px;--bw:1px;
   --xs:4px;--s:8px;--m:12px;--l:16px;--xl:24px;--xxl:32px;--x3:48px;--x4:72px;
@@ -144,13 +167,11 @@ nav.site a:not([aria-current]){background:transparent;border-color:var(--hairlin
 .block{padding:var(--x4) 0}
 .front main>.wrap+.wrap>.block{border-top:var(--bw) solid var(--hairline)}
 .eyebrow{font-size:var(--caption);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text);margin:0 0 var(--m)}
-.hero-grid h1{font-size:clamp(2rem,1.3rem + 2.4vw,2.9rem)}
 .lead{font-size:var(--title);line-height:1.55;color:var(--text-muted);max-width:34em;margin:var(--l) 0 var(--xl)}
 .intro{max-width:40em;color:var(--text-muted);margin:0 0 var(--xxl)}
 .block h2{font-size:clamp(1.5rem,1.1rem + 1.4vw,2.1rem);margin-bottom:var(--s)}
 .actions{display:flex;flex-wrap:wrap;gap:var(--m);align-items:center}
 .small{font-size:var(--caption);color:var(--text-muted)}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--x3);align-items:center;padding:var(--x3) 0 var(--x4)}
 .shot{margin:0}
 .shot img{display:block;width:100%;border-radius:var(--r-panel);border:var(--bw) solid var(--hairline);box-shadow:var(--shadow);background:var(--band-background)}
 .shot figcaption{margin-top:var(--s);font-size:var(--caption);color:var(--text-muted)}
@@ -169,24 +190,8 @@ nav.site a:not([aria-current]){background:transparent;border-color:var(--hairlin
 .card .step{font-size:var(--caption);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text);margin:0 0 var(--xs)}
 /* the proof line under the buttons at the top */
 .proof{margin:var(--l) 0 0;font-size:var(--caption);font-weight:600;letter-spacing:.02em;color:var(--text-muted)}
-/* the tool cards under the top: a badge says where each tool runs (text, not colour alone) */
-.tools{grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));align-items:stretch}
-.tool{display:flex;flex-direction:column}
-.tool p:last-child{margin-top:auto;padding-top:var(--s)}
-.main-tool{grid-column:span 2}
-.main-tool ul{margin:0 0 var(--s);padding-left:1.2em}
-.main-tool li{margin:var(--xs) 0}
-@media (max-width:48rem){.main-tool{grid-column:auto}}
 .ai-list{max-width:42rem;margin:var(--l) 0;padding-left:1.25rem;display:grid;gap:var(--s)}
 #ai .note{max-width:42rem}
-#tools .tools-sub{margin-top:var(--x3)}
-.tools-sub{margin:var(--x3) 0 var(--xs)}
-.tools.web{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:var(--l)}
-.tools.web .tool{padding:var(--l)}
-.tools.web h3{font-size:var(--body)}
-.badge{align-self:flex-start;margin:0 0 var(--s);padding:0 var(--s);border:var(--bw) solid var(--accent-text);border-radius:var(--r-round);
-  font-size:var(--caption);font-weight:700;line-height:1.7;color:var(--accent-text)}
-.badge.dl{border-color:var(--border);color:var(--text-muted)}
 .aside{font-size:var(--caption);color:var(--text-muted);margin-top:var(--m)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:var(--l) var(--xl);margin:0;padding:0;list-style:none}
 .facts li{padding-left:var(--l);border-left:3px solid var(--accent)}
@@ -226,7 +231,6 @@ nav.site a:not([aria-current]){background:transparent;border-color:var(--hairlin
    Larger text and more air on the front page only: body about 17.5 px, section headings 28 to 34 px, the top heading up to
    52 px, line height 1.6, links and buttons at least 44 px high, cards that lift a little under the pointer. No new colours. */
 .front{--body:calc(14rem / 16 * var(--scale));--title:calc(16rem / 16 * var(--scale));line-height:1.6}
-.front .hero-grid h1{font-size:clamp(2.25rem,1.4rem + 2.8vw,3.25rem);line-height:1.08}
 .front .block h2{font-size:clamp(1.75rem,1.2rem + 1.6vw,2.125rem);line-height:1.2;margin-bottom:var(--m)}
 
 .front .intro,.front .lead{max-width:36em}
@@ -235,13 +239,94 @@ nav.site a:not([aria-current]){background:transparent;border-color:var(--hairlin
 .front .btn{padding:0 var(--xxl);font-size:var(--title)}
 .front .card{box-shadow:0 1px 2px color-mix(in srgb,var(--text) 6%,transparent);
   transition:box-shadow var(--medium),transform var(--medium)}
-.front .card.tool:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
-.front .main-tool{border:2px solid var(--accent);padding:var(--xxl)}
-.front .main-tool h3{font-size:var(--heading)}
 .front .eyebrow{font-size:var(--body);letter-spacing:.06em}
 @media (max-width:56rem){.front .block{padding:var(--x3) 0}}
-@media (max-width:30rem){.front .main-tool{padding:var(--l)}.front .btn{width:100%}}
-@media (prefers-reduced-motion:reduce){.front .card.tool:hover{transform:none}}
+@media (max-width:30rem){.front .btn{width:100%}}
+
+/* ---- Front page design 13 "Fullskjerm-reise" (6 Dec 2026): a journey of full-screen scenes at the top ----
+   One scene per tool: a big headline lower left, one short sentence and one button; a small moving figure (site.js) on
+   the right on wide screens and above the text on phones, so it never covers a button. The scenes are night scenes
+   with white text in both themes; the headline font is the system's narrow font where there is one (Bahnschrift on
+   Windows, DIN on Apple), so nothing is fetched from another site. Less motion: the figures stand still (site.js). */
+.top-band .wrap{padding-top:0;padding-bottom:0}
+.top-band .bar{padding:var(--m) 0}
+.journey{position:relative;background:var(--sc-ink);color:var(--sc-text)}
+.journey-ctl{position:sticky;top:var(--m);z-index:4;height:0;display:flex;justify-content:flex-end;padding:0 var(--l)}
+.scene-toggle{margin-top:var(--m);min-height:var(--h-large);padding:0 var(--l);font:inherit;font-size:var(--caption);font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--sc-text);background:var(--sc-veil);border:2px solid var(--sc-line);
+  border-radius:var(--r-round);cursor:pointer}
+.scene-toggle:hover,.scene-toggle:focus-visible{background:var(--sc-text);color:var(--sc-ink)}
+.scene-toggle[hidden]{display:none}
+.front .scene{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
+  min-height:max(36rem,100vh);min-height:max(36rem,100svh);padding:0;color:var(--sc-text)}
+.front .scene#top{min-height:max(36rem,calc(100vh - 4.5rem));min-height:max(36rem,calc(100svh - 4.5rem))}
+.scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60%;z-index:1;pointer-events:none;
+  background:linear-gradient(transparent,var(--sc-shade))}
+.scene-deco{position:absolute;inset:0}
+.scene-deco i{position:absolute;display:block}
+.scene-fig{display:none;position:absolute;z-index:1;right:8%;top:14%;bottom:20%;width:32%}
+.js .scene-fig{display:flex}
+.scene-fig canvas{display:block;flex:1;width:100%;height:100%;min-width:0}
+.scene-txt{position:relative;z-index:2;width:100%;max-width:calc(74rem + 2 * var(--xl));margin:0 auto;
+  padding:var(--x3) var(--xl) clamp(var(--x3),11vh,8rem)}
+.scene-txt>*{max-width:min(40rem,54%)}
+.scene-kick{margin:0 0 var(--s);font-size:var(--body);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sc-muted)}
+.scene h1,.scene h2{margin:0 0 var(--l);font-family:Bahnschrift,"DIN Alternate","DIN Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  font-weight:700;font-stretch:condensed;text-transform:uppercase;letter-spacing:.01em;line-height:1.02;overflow-wrap:break-word;hyphens:auto;
+  color:var(--sc-text)}
+.scene h1{font-size:clamp(2.6rem,1.2rem + 5.2vw,5.4rem)}
+.scene h2{font-size:clamp(2.2rem,1rem + 4.2vw,4.4rem)}
+.scene p{color:var(--sc-muted)}
+.scene .lead,.scene-txt>p:not(.scene-kick):not(.proof):not(.scene-more){font-size:var(--title);line-height:1.55;margin:0 0 var(--xl)}
+.scene .proof{color:var(--sc-muted);margin-top:var(--xl)}
+.scene-more{margin:var(--l) 0 0;font-size:var(--body)}
+.scene a:not(.btn){color:var(--sc-text);text-decoration:underline;text-underline-offset:3px}
+.scene .btn{background:var(--sc-text);color:var(--sc-ink);border:2px solid var(--sc-line);border-radius:var(--r-small);
+  text-transform:uppercase;letter-spacing:.12em;font-size:var(--body);font-weight:700;min-height:var(--h-large)}
+.scene .btn.quiet{background:transparent;color:var(--sc-text)}
+.scene .btn:hover,.scene .btn:focus-visible{background:var(--sc-muted);color:var(--sc-ink)}
+.scene .btn.quiet:hover,.scene .btn.quiet:focus-visible{background:var(--sc-text);color:var(--sc-ink)}
+.scene :focus-visible{outline:3px solid var(--sc-line);outline-offset:3px}
+/* 1 space: the program */
+.sc-space{background:var(--sc-space)}
+.sc-space .stars{inset:0;background:var(--sc-stars)}
+/* 2 sea: the AI helper */
+.sc-sea{background:var(--sc-sea)}
+.sc-sea .rays{inset:0;background:var(--sc-rays);-webkit-mask:linear-gradient(var(--sc-ink),transparent 70%);mask:linear-gradient(var(--sc-ink),transparent 70%)}
+/* 3 sunset: the library */
+.sc-sunset{background:var(--sc-sunset)}
+.sc-sunset .sun{left:73%;top:58%;width:min(280px,40vw);aspect-ratio:1;transform:translate(-50%,0);border-radius:50%;background:var(--sc-sun)}
+.sc-sunset .isle{left:73%;top:calc(76% - 3.2rem);width:min(520px,70vw);height:3.4rem;transform:translateX(-50%);background:var(--sc-isle);
+  border-radius:50% 50% 0 0/100% 100% 0 0}
+.sc-sunset .scene-fig{top:auto;bottom:calc(24% + 3rem);height:min(30vh,15rem);right:auto;left:73%;width:min(24rem,34vw);transform:translateX(-50%)}
+/* 4 blueprint: Script Lab */
+.sc-blueprint{background:var(--sc-blueprint);background-size:100px 100px,100px 100px,20px 20px,20px 20px,auto}
+.scene-fig.framed{border:2px solid var(--sc-line);padding:var(--xl) var(--l) var(--l)}
+.fig-label{position:absolute;left:var(--s);top:var(--xs);font:var(--caption)/1.4 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+/* 5 neon beach: share as a link */
+.sc-neon{background:var(--sc-neon)}
+.sc-neon .floor{left:-50%;right:-50%;top:64%;bottom:-10%;transform:perspective(320px) rotateX(58deg);transform-origin:top;
+  background-image:linear-gradient(var(--sc-neon-line) 2px,transparent 2px),linear-gradient(90deg,var(--sc-neon-line) 2px,transparent 2px);background-size:90px 60px}
+.sc-neon .scene-fig{bottom:36%;top:12%}
+/* 6 northern lights: made for Second Life */
+.sc-aurora{background:var(--sc-aurora)}
+.sc-aurora .lights{inset:-10% -10% 40%;background:var(--sc-lights);filter:blur(30px);opacity:.8}
+.sc-aurora .peaks{left:0;right:0;bottom:0;height:42%;background:var(--sc-peaks);
+  clip-path:polygon(0 100%,0 37%,12% 70%,22% 43%,33% 13%,45% 53%,54% 37%,65% 67%,75% 23%,87% 57%,100% 40%,100% 100%)}
+.sc-aurora .hills{left:0;right:0;bottom:0;height:22%;background:var(--sc-hills);
+  clip-path:polygon(0 100%,0 45%,17% 18%,35% 36%,50% 14%,68% 40%,83% 22%,100% 36%,100% 100%)}
+.sc-aurora .scene-fig{top:auto;bottom:20%;height:min(24vh,11rem);width:min(10rem,20vw);right:22%}
+.sc-aurora canvas{filter:drop-shadow(0 0 1px var(--sc-text))}
+/* phones and narrow windows: the figure above the text, never on top of the buttons */
+@media (max-width:56rem){
+  .scene-fig,.sc-sunset .scene-fig,.sc-neon .scene-fig,.sc-aurora .scene-fig{position:relative;inset:auto;transform:none;
+    width:auto;height:auto;min-height:11rem;flex:1 1 auto;margin:calc(var(--x4) + var(--m)) var(--l) 0}
+  .scene-fig.framed{margin-left:var(--xl);margin-right:var(--xl)}
+  .scene-txt{padding-top:var(--l)}
+  .scene-txt>*{max-width:40rem}
+  .sc-sunset .sun,.sc-sunset .isle{left:50%}
+}
+@media (max-width:30rem){.scene-txt{padding-left:var(--l);padding-right:var(--l)}.scene .btn{width:100%}}
 
 /* ---- Library page (docs/library.html): filters and a grid of clip cards with a small preview ---- */
 .wrap:has(#browse){max-width:74rem}
@@ -266,7 +351,7 @@ nav.site a:not([aria-current]){background:transparent;border-color:var(--hairlin
 .pv canvas{display:block;width:100%;height:100%;border-radius:var(--r-control)}
 .pv[aria-pressed="true"]{border-color:var(--selection);box-shadow:0 0 0 1px var(--selection)}
 @media (max-width:56rem){
-  .hero-grid,.split,.split.wide-right,.split.wide-left{grid-template-columns:minmax(0,1fr);gap:var(--xxl)}
+  .split,.split.wide-right,.split.wide-left{grid-template-columns:minmax(0,1fr);gap:var(--xxl)}
   .block{padding:var(--x3) 0}
 }
 @media (max-width:30rem){
@@ -286,4 +371,4 @@ html:lang(ja) body{font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino
 :lang(ja) h1{line-height:1.25}
 :lang(ja){line-break:strict;word-break:auto-phrase}
 
-@media print{.skip,.themes,.bar .tools,.mare-btn{display:none}a{color:inherit}section,.card{border:0;padding:0}.band{background:none;color:inherit}}
+@media print{.skip,.themes,.bar .tools,.mare-btn,.scene-fig,.scene-deco,.journey-ctl{display:none}.journey,.scene{background:none;color:inherit;min-height:0}a{color:inherit}section,.card{border:0;padding:0}.band{background:none;color:inherit}}

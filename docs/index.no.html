@@ -15,6 +15,7 @@
 <body class="front">
 <a class="skip" href="#main">Gå til innholdet</a>
 
+<div class="band top-band">
 <div class="wrap">
 <header class="bar">
   <a class="brand" href="index.no.html"><img src="logo.svg" alt="" width="32" height="32"> PinglyMotion</a>
@@ -52,83 +53,85 @@
   </div>
 </header>
 </div>
+</div>
 
 <main id="main">
 <div class="wrap"><p class="draft-note" role="note">Denne siden er et første utkast, oversatt fra engelsk med hjelp av KI. Ingen med norsk som morsmål har lest den gjennom ennå. Ser du en feil, <a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">si gjerne fra</a>.</p></div>
-<div class="wrap">
-<section class="hero-grid" aria-labelledby="top-h">
-  <div>
-    <p class="eyebrow">Laget for Second Life · Gratis · Åpen kildekode · Windows og Linux</p>
-    <h1 id="top-h">Lag Second Life-animasjoner. Prøv skriptene dine der ingenting kan ta fyr.</h1>
-    <p class="lead">Et gratis program for Windows og Linux som lager Second Life-animasjoner og tester skriptene dine trygt, med en KI-hjelper på din egen datamaskin hvis du vil. Nybegynnere stiller en avatar og lagrer en animasjon. De som lager skript, får et sted å teste som aldri rører Second Life.</p>
+<div class="journey" id="journey" data-playing="false">
+<div class="journey-ctl"><button type="button" class="scene-toggle" id="scene-toggle" hidden data-pause="Stopp figurene" data-play="Spill av figurene">Stopp figurene</button></div>
+
+<section class="scene sc-space" id="top" aria-labelledby="top-h">
+  <div class="scene-deco" aria-hidden="true"><i class="stars"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#ffffff","motion":"jump","head":"fill","glow":16,"speed":0.5}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">Laget for Second Life · Gratis · Åpen kildekode · Windows og Linux</p>
+    <h1 id="top-h">Få avataren din til å bevege seg</h1>
+    <p class="lead">Et gratis program for Windows og Linux som lager Second Life-animasjoner og tester skriptene dine trygt, med en KI-hjelper på din egen datamaskin hvis du vil.</p>
     <div class="actions">
       <a class="btn" href="#download">Last ned gratis</a>
-      <a class="btn quiet" href="#tools">Prøv først i nettleseren</a>
+      <a class="btn quiet" href="app/?lang=no">Prøv først i nettleseren</a>
     </div>
     <p class="proof">531 gratis bevegelser · Test av skript · KI-hjelper · Windows og Linux · Gratis og åpen kildekode</p>
-    <p class="small" style="margin-top:var(--l)">Tidlig testversjon. Den er prøvd mye, men noe kan fortsatt gå galt. Lagre ofte.</p>
   </div>
-  <figure class="shot">
-    <img src="manual/img/window.png" width="1280" height="800" fetchpriority="high" alt="PinglyMotion-vinduet: en grå avatar i midten, kroppsdelene i en liste til venstre, tidslinjen under og glidebryterne for den valgte kroppsdelen til høyre.">
-    <figcaption>Det ekte programmet, ikke en tegning. Den grå figuren venter på ordre.</figcaption>
-  </figure>
+</section>
+
+<div class="scenes" id="tools">
+<section class="scene sc-sea" aria-labelledby="sc2-h">
+  <div class="scene-deco" aria-hidden="true"><i class="rays"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#e6fbff","motion":"dance","head":"fill","speed":0.45}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">I programmet · valgfritt</p>
+    <h2 id="sc2-h">En KI-hjelper, hvis du vil</h2>
+    <p>Spør med vanlige ord, så stiller den, spiller av og lagrer for deg. Den er av hver gang programmet starter.</p>
+    <div class="actions"><a class="btn quiet" href="#ai">Hva den kan gjøre</a></div>
+  </div>
+</section>
+
+<section class="scene sc-sunset" aria-labelledby="sc3-h">
+  <div class="scene-deco" aria-hidden="true"><i class="sun"></i><i class="isle"></i></div>
+  <div class="scene-fig pair" aria-hidden="true"><canvas data-fig='{"color":"#120a24","motion":"dance","head":"fill"}'></canvas><canvas data-fig='{"color":"#120a24","motion":"dance","head":"fill","speed":0.8}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">I nettleseren</p>
+    <h2 id="sc3-h">531 gratis bevegelser</h2>
+    <p>Gange, danser og hilsener, klare til bruk eller til å gjøre om til dine egne.</p>
+    <div class="actions"><a class="btn quiet" href="library.html#no">Åpne biblioteket</a></div>
+  </div>
+</section>
+
+<section class="scene sc-blueprint" aria-labelledby="sc4-h">
+  <div class="scene-deco" aria-hidden="true"></div>
+  <div class="scene-fig framed" aria-hidden="true"><span class="fig-label">Script Lab</span><canvas data-fig='{"color":"#f5f9ff","motion":"wave","head":"ring","width":4}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">I nettleseren</p>
+    <h2 id="sc4-h">Test skript der ingenting kan ta fyr</h2>
+    <p>Skriv et Second Life-skript, sjekk det og kjør det ved siden av en figur, før noen i Second Life ser det.</p>
+    <div class="actions"><a class="btn quiet" href="scriptlab/">Åpne Script Lab</a></div>
+    <p class="scene-more"><a href="pinglyscript.html#no">Liker du heller å skrive kommandoer? Les om skriptsjekkeren.</a></p>
+  </div>
+</section>
+
+<section class="scene sc-neon" aria-labelledby="sc5-h">
+  <div class="scene-deco" aria-hidden="true"><i class="floor"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#05d9e8","motion":"dance","head":"fill","glow":18}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">I nettleseren</p>
+    <h2 id="sc5-h">Send en bevegelse som lenke</h2>
+    <p>Animasjonen spilles av i nettleseren til den som åpner lenken. Ingenting å installere.</p>
+    <div class="actions"><a class="btn quiet" href="share.html">Lag en lenke</a></div>
+  </div>
+</section>
+
+<section class="scene sc-aurora" aria-labelledby="sc6-h">
+  <div class="scene-deco" aria-hidden="true"><i class="lights"></i><i class="peaks"></i><i class="hills"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#06131f","motion":"wave","head":"fill"}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">Laget for Second Life</p>
+    <h2 id="sc6-h">Gratis, åpent og laget for Second Life</h2>
+    <p>De samme knoklene som avataren din, også for fingre, ansikt, vinger og hale. Laget av Pingle sammen med maid og butler Claude.</p>
+    <div class="actions"><a class="btn quiet" href="#download">Last ned gratis</a></div>
+  </div>
 </section>
 </div>
-
-<div class="wrap">
-<section class="block" id="tools" aria-labelledby="tools-h">
-  <p class="eyebrow">Dette får du</p>
-  <h2 id="tools-h">Ett program med alt, og noen ting du kan prøve først</h2>
-  <p class="intro">Programmet på datamaskinen har alle verktøyene. I nettleseren kan du prøve noen av dem først, uten å installere noe.</p>
-  <div class="cards tools">
-    <div class="card tool main-tool">
-      <p class="badge dl">Last ned</p>
-      <h3>PinglyMotion for Windows og Linux</h3>
-      <p>Hele programmet på din egen datamaskin. Her er alt:</p>
-      <ul>
-        <li>Lag og endre animasjoner på Second Life-skjelettet, og lagre dem for opplasting</li>
-        <li>Test skript trygt, ved siden av avataren</li>
-        <li>En KI-hjelper på din egen datamaskin som kan stille, spille av og lagre (av hver gang programmet starter)</li>
-        <li>Se posituren på din egen avatar i Aurora (et eksperiment med vår egen testversjon)</li>
-      </ul>
-      <p><a class="btn" href="#download">Gå til nedlasting</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge dl">Last ned</p>
-      <h3>Skriptsjekker</h3>
-      <p>Sjekker skriptene dine når du skriver en kommando, uten å åpne et vindu. KI-hjelpere kan også bruke den.</p>
-      <p><a href="pinglyscript.html#no">Les om skriptsjekkeren</a></p>
-    </div>
-  </div>
-  <h3 class="tools-sub">Prøv først i nettleseren</h3>
-  <p class="small">Ingenting å installere. Fint for en første titt før du laster ned.</p>
-  <div class="cards tools web">
-    <div class="card tool">
-      <p class="badge web">I nettleseren</p>
-      <h3>PinglyMotion i nettleseren</h3>
-      <p>Det ekte programmet i en fane i nettleseren. Still, spill av og lagre uten å installere noe.</p>
-      <p><a href="app/?lang=no">Åpne programmet</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge web">I nettleseren</p>
-      <h3>Bibliotek med 531 bevegelser</h3>
-      <p>Se på ferdige bevegelser og last ned dem du liker, gratis.</p>
-      <p><a href="library.html#no">Åpne biblioteket</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge web">I nettleseren</p>
-      <h3>Script Lab</h3>
-      <p>Skriv et Second Life-skript, sjekk det og kjør det, alt på én side.</p>
-      <p><a href="scriptlab/">Åpne Script Lab</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge web">I nettleseren</p>
-      <h3>Del som lenke</h3>
-      <p>Send en animasjon som en lenke. Den spilles i nettleseren til den som åpner den.</p>
-      <p><a href="share.html">Lag en lenke</a></p>
-    </div>
-  </div>
-</section>
 </div>
 
 <div class="wrap">
@@ -175,6 +178,10 @@
   <p class="eyebrow">Slik virker det</p>
   <h2 id="how-h">Tre steg, ingen ingeniørutdanning</h2>
   <p class="intro">En animasjon er noen få positurer med bevegelsen fylt inn mellom dem. Positurene er alt du lager.</p>
+  <figure class="shot how-shot">
+    <img src="manual/img/window.png" width="1280" height="800" loading="lazy" decoding="async" alt="PinglyMotion-vinduet: en grå avatar i midten, kroppsdelene i en liste til venstre, tidslinjen under og glidebryterne for den valgte kroppsdelen til høyre.">
+    <figcaption>Det ekte programmet, ikke en tegning. Den grå figuren venter på ordre.</figcaption>
+  </figure>
   <div class="cards">
     <div class="card">
       <p class="step">Steg 1</p>
@@ -263,6 +270,7 @@
       <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-linux-x86_64.AppImage">Last ned for Linux</a>
     </div>
     <p class="small" style="margin-top:var(--m)">Versjon 0.3.0-beta.4, en tidlig testversjon. <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.4">Hva er nytt, og alle filer</a> · <a href="download.html#no">Hvilken fil, hvordan installere, hvordan vi holder den trygg</a></p>
+    <p class="small">Tidlig testversjon. Den er prøvd mye, men noe kan fortsatt gå galt. Lagre ofte.</p>
   </div>
   <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
     <li><b>Ingenting installeres.</b>Det er bare en mappe. Slett mappen, så er den borte. Ingenting annet på datamaskinen din blir endret.</li>
