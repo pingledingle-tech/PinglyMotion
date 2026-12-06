@@ -22,6 +22,11 @@ def front(lang):
     return read("index.html" if lang == "en" else "index.%s.html" % lang)
 
 
+def about(lang):
+    # the section that explains the mockup is on the About page since the shorter front page (6 Dec 2026)
+    return read("about.html" if lang == "en" else "about.%s.html" % lang)
+
+
 class MockupLink(unittest.TestCase):
     def test_mockup_page_exists(self):
         self.assertTrue(os.path.isfile(os.path.join(DOCS, "mockup", "index.html")))
@@ -29,7 +34,7 @@ class MockupLink(unittest.TestCase):
     def test_explained_on_every_front_page(self):
         labels = []
         for lang in LANGS:
-            page = front(lang)
+            page = about(lang)
             sec = re.search(r'<section class="block split" id="try".*?</section>', page, re.S)
             self.assertIsNotNone(sec, lang)
             m = re.search(r'<a class="btn quiet" href="mockup/">([^<]+)</a>', sec.group(0))

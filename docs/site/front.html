@@ -1,49 +1,4 @@
-<!DOCTYPE html>
-<html lang="{{lang}}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="referrer" content="no-referrer">
-<title>{{title}}</title>
-<meta name="description" content="{{desc}}">
-<script>(function(){var d=document.documentElement;d.className="js";try{var t=localStorage.getItem("pinglymotion-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}
-{{redirect}}})();</script>
-<link rel="stylesheet" href="site.css">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
-</head>
-<body class="front">
-<a class="skip" href="#main">{{skip}}</a>
-
-<div class="band top-band">
-<div class="wrap">
-<header class="bar">
-  <a class="brand" href="{{self}}"><img src="logo.svg" alt="" width="32" height="32"> PinglyMotion</a>
-  <nav aria-label="{{nav_site}}">
-  <ul class="menu">
-{{menu}}
-  </ul>
-  </nav>
-  <div class="tools">
-    <nav aria-label="Language / Språk / Sprache / Język / Taal / 言語">
-    <ul class="langs small">
-{{langs}}
-    </ul>
-    </nav>
-    <div class="themes" role="group" aria-labelledby="theme-label">
-      <span class="themes-label sr" id="theme-label">{{theme}}</span>
-      <ul>
-        <li><button type="button" data-theme-choice="light" aria-pressed="false">{{light}}</button></li>
-        <li><button type="button" data-theme-choice="dark" aria-pressed="false">{{dark}}</button></li>
-      </ul>
-    </div>
-    <!--MARE--><button class="mare-btn" id="mare" type="button" aria-pressed="false" title="Pingle's own joke script. Just for fun; screen readers still get the plain text.">mare</button><!--/MARE-->
-  </div>
-</header>
-</div>
-</div>
-
-<main id="main">
+{{>top}}<main id="main">
 {{draft}}<div class="journey" id="journey" data-playing="false">
 <div class="journey-ctl"><button type="button" class="scene-toggle" id="scene-toggle" hidden data-pause="{{sc_pause}}" data-play="{{sc_play}}">{{sc_pause}}</button></div>
 
@@ -143,107 +98,6 @@
     <figcaption>{{ai_shot_cap}}</figcaption>
   </figure>
 </section>
-
-<section class="block" id="moves" aria-labelledby="moves-h">
-  <p class="eyebrow">{{mv_eyebrow}}</p>
-  <h2 id="moves-h">{{mv_h}}</h2>
-  <p class="intro">{{mv_intro}}</p>
-  <div class="moves" data-clips="preview/clips.json">
-    <figure class="move"><canvas data-clip="m2m-greeting" role="img" aria-label="{{mv1_alt}}"></canvas><figcaption>{{mv1}}</figcaption></figure>
-    <figure class="move"><canvas data-clip="m2m-dance-charleston" role="img" aria-label="{{mv2_alt}}"></canvas><figcaption>{{mv2}}</figcaption></figure>
-    <figure class="move"><canvas data-clip="m2m-jumping-jacks" role="img" aria-label="{{mv3_alt}}"></canvas><figcaption>{{mv3}}</figcaption></figure>
-    <figure class="move"><canvas data-clip="m2m-walk-happy" role="img" aria-label="{{mv4_alt}}"></canvas><figcaption>{{mv4}}</figcaption></figure>
-  </div>
-  <p class="moves-bar small"><button type="button" class="btn quiet" id="moves-toggle" hidden data-pause="{{mv_pause}}" data-play="{{mv_play}}">{{mv_pause}}</button> <span>{{mv_credit}}</span></p>
-  <p class="moves-share">{{mv_share}} <a href="share.html">{{mv_share_link}}</a></p>
-</section>
-</div>
-<script src="preview/preview.js" defer></script>
-
-<div class="wrap">
-<section class="block" id="how" aria-labelledby="how-h">
-  <p class="eyebrow">{{how_eyebrow}}</p>
-  <h2 id="how-h">{{how_h}}</h2>
-  <p class="intro">{{how_intro}}</p>
-  <figure class="shot how-shot">
-    <img src="manual/img/window.png" width="1280" height="800" loading="lazy" decoding="async" alt="{{shot1_alt}}">
-    <figcaption>{{shot1_cap}}</figcaption>
-  </figure>
-  <div class="cards">
-    <div class="card">
-      <p class="step">{{step1}}</p>
-      <h3>{{s1_h}}</h3>
-      <p>{{s1_p}}</p>
-      <p class="aside">{{s1_aside}}</p>
-    </div>
-    <div class="card">
-      <p class="step">{{step2}}</p>
-      <h3>{{s2_h}}</h3>
-      <p>{{s2_p}}</p>
-      <p class="aside">{{s2_aside}}</p>
-    </div>
-    <div class="card">
-      <p class="step">{{step3}}</p>
-      <h3>{{s3_h}}</h3>
-      <p>{{s3_p}}</p>
-      <p class="aside">{{s3_aside}}</p>
-    </div>
-  </div>
-  <p style="margin-top:var(--xl)"><a href="{{manual}}">{{how_manual}}</a> · <a href="{{pdf}}" download>{{how_pdf}}</a></p>
-</section>
-</div>
-
-<div class="wrap">
-<section class="block" id="sl" aria-labelledby="sl-h">
-  <p class="eyebrow">{{sl_eyebrow}}</p>
-  <h2 id="sl-h">{{sl_h}}</h2>
-  <p class="intro">{{sl_intro}}</p>
-  <ul class="facts">
-    <li><b>{{sl_f1_b}}</b>{{sl_f1}}</li>
-    <li><b>{{sl_f2_b}}</b>{{sl_f2}}</li>
-    <li><b>{{sl_f3_b}}</b>{{sl_f3}}</li>
-  </ul>
-</section>
-</div>
-
-<div class="band" id="scripts">
-<div class="wrap">
-<section class="split wide-right" aria-labelledby="sl-lab-h">
-  <div>
-    <p class="eyebrow">{{lab_eyebrow}}</p>
-    <h2 id="sl-lab-h">{{lab_h}}</h2>
-    <p>{{lab_p}}</p>
-    <p class="note">{{lab_note}}</p>
-    <p><a href="pinglyscript.html#{{code}}">{{lab_cli}}</a></p>
-    <p><a href="scriptlab/">{{lab_web}}</a></p>
-  </div>
-  <figure class="shot">
-    <img src="manual/img/scriptlab-example.png" width="1280" height="800" loading="lazy" decoding="async" alt="{{shot2_alt}}">
-    <figcaption>{{shot2_cap}}</figcaption>
-  </figure>
-</section>
-</div>
-</div>
-
-<div class="wrap">
-<section class="block split" id="try" aria-labelledby="try-h">
-  <div>
-    <p class="eyebrow">{{try_eyebrow}}</p>
-    <h2 id="try-h">{{try_h}}</h2>
-    <p>{{try_app_p}}</p>
-    <p class="note" id="try-sent">{{try_app_sent}}</p>
-    <p class="note">{{try_app_needs}}</p>
-    <div class="actions"><a class="btn" href="app/?lang={{code}}">{{try_app_btn}}</a></div>
-    <p>{{try_p}}</p>
-    <p class="note">{{try_note}}</p>
-    <div class="actions"><a class="btn quiet" href="mockup/">{{try_btn}}</a></div>
-  </div>
-  <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
-    <li><b>{{try_f1_b}}</b>{{try_f1}}</li>
-    <li><b>{{try_f2_b}}</b>{{try_f2}}</li>
-    <li><b>{{try_f3_b}}</b>{{try_f3}}</li>
-  </ul>
-</section>
 </div>
 
 <div class="wrap">
@@ -269,67 +123,9 @@
 </div>
 
 <div class="wrap">
-<section class="block" id="helpers" aria-labelledby="helpers-h">
-  <p class="eyebrow">{{help_eyebrow}}</p>
-  <h2 id="helpers-h">{{help_h}}</h2>
-  <p class="intro">{{help_intro}}</p>
-  <div class="cards">
-    <div class="card">
-      <h3>{{hl1_h}}</h3>
-      <p>{{hl1_p}}</p>
-      <p><a href="library.html#{{code}}">{{hl1_link}}</a></p>
-    </div>
-    <div class="card">
-      <h3>{{hl2_h}}</h3>
-      <p>{{hl2_p}}</p>
-    </div>
-    <div class="card">
-      <h3>{{hl3_h}}</h3>
-      <p>{{hl3_p}}</p>
-    </div>
-  </div>
-</section>
-</div>
-
-<div class="wrap">
-<section class="block" id="roadmap" aria-labelledby="road-h">
-  <p class="eyebrow">{{road_eyebrow}}</p>
-  <h2 id="road-h">{{road_h}}</h2>
-  <p class="intro">{{road_intro}}</p>
-  <ul class="road">
-    <li><b>{{r_now_b}}</b>{{r_now}}</li>
-    <li><b>{{r_next_b}}</b>{{r_next}}</li>
-    <li><b>{{r_later_b}}</b>{{r_later}}</li>
-    <li class="idea"><b>{{r_idea_b}}</b>{{r_idea}}</li>
-  </ul>
-</section>
-</div>
-
-<div class="wrap">
-<section class="block split" id="pingle" aria-labelledby="pingle-h">
-  <div class="prose">
-    <p class="eyebrow">{{story_eyebrow}}</p>
-    <h2 id="pingle-h">{{story_h}}</h2>
-    <p>{{story_p1}}</p>
-    <p>{{story_p2}}</p>
-    <p>{{story_p3}}</p>
-    <p>{{story_we}}</p>
-  </div>
-  <div class="prose" id="thanks">
-    <p class="eyebrow">{{thanks_eyebrow}}</p>
-    <h2>{{thanks_h}}</h2>
-    <p>{{thanks_p1}}</p>
-    <p>{{thanks_p2}}</p>
-    <p>{{thanks_p3}} <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">CREDITS.md</a>{{thanks_end}}</p>
-  </div>
-</section>
-<!--BUILD--><!--/BUILD-->
-</div>
-
-<div class="wrap">
 <section class="block" id="words" aria-labelledby="words-h">
-  <p class="eyebrow">{{words_eyebrow}}</p>
-  <h2 id="words-h">{{words_h}}</h2>
+  <details class="words">
+  <summary><h2 id="words-h">{{words_h}}</h2></summary>
   <p class="intro">{{words_intro}}</p>
   <ul class="facts">
     <li><b>{{w1_b}}</b>{{w1}}</li>
@@ -342,81 +138,9 @@
     <li><b>{{w8_b}}</b>{{w8}}</li>
     <li><b>{{w9_b}}</b>{{w9}}</li>
   </ul>
+  </details>
 </section>
 </div>
 </main>
 
-<div class="band">
-<div class="wrap">
-<footer class="site-foot">
-  <div class="split">
-    <section aria-labelledby="std-h">
-      <h2 id="std-h">{{std_h}}</h2>
-      <p class="note">{{std_note}}</p>
-      <ul>
-        <li>{{std_1}}</li>
-        <li>{{std_2}}</li>
-        <li>{{std_3}}</li>
-        <li>{{std_4}}</li>
-        <li>{{std_5}}</li>
-        <li>{{std_6}}</li>
-        <li>{{std_7}}</li>
-      </ul>
-      <p class="note">{{std_not}}</p>
-      <p style="margin-top:var(--m)"><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/SECURITY.md">{{sec_link}}</a> · <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SECURITY_PRIVACY.md">{{sec_more}}</a></p>
-    </section>
-    <nav aria-labelledby="more-h">
-      <h2 id="more-h">{{more_h}}</h2>
-      <ul class="links">
-        <li><a href="{{manual}}">{{more_manual}}</a> · <a href="{{pdf}}" download>PDF</a></li>
-        <li><a href="download.html#{{code}}">{{more_dl}}</a></li>
-        <li><a href="library.html#{{code}}">{{more_library}}</a></li>
-        <li><a href="share.html">{{more_share}}</a></li>
-        <li><a href="privacy.html#{{code}}">{{more_privacy}}</a></li>
-        <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">{{more_bug}}</a></li>
-        <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">{{more_idea}}</a></li>
-        <li><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">{{more_credits}}</a></li>
-        <li><a href="https://github.com/pingledingle-tech/PinglyMotion">{{more_github}}</a></li>
-        <li>{{foot_langs}}</li>
-      </ul>
-    </nav>
-  </div>
-  <p class="fine">{{fine}}</p>
-</footer>
-</div>
-</div>
-
-<script src="site.js"></script>
-<!--MARE--><script>
-// mare: Pingle's joke script, off by default. It only swaps the letters of the text on screen; the plain text stays
-// for screen readers, and nothing is loaded or sent anywhere.
-(function(){
-var A="abcdefghijklmnopqrstuvwxyz",B=Array.from("ᵄᵝᶝᶞᵋᶡᶢʱᶦᶨᶣᶪᶬᶯᵓᶲᵠʵᶳᶵᶶᶹʷᵡʸᶾ"),K={};
-for(var i=0;i<26;i++)K[A[i]]=B[i];
-var F={"ł":"l","ø":"o","æ":"ae","ß":"ss","đ":"d"};
-var READ={to:1,from:1,down:1,under:1,wrong:1,silly:1,you:1,go:1,pingle:1,pingledingle:1};
-var root=document.getElementById("main"),btn=document.getElementById("mare"),runs=[];
-function letters(w){var o="",l=w.toLowerCase();for(var j=0;j<l.length;j++){var c=F[l[j]]||l[j];for(var k=0;k<c.length;k++)o+=K[c[k]]||c[k];}return o;}
-function skip(n){for(var e=n.parentNode;e&&e!==root;e=e.parentNode){if(/^(CODE|SCRIPT|STYLE)$/.test(e.nodeName)||(e.classList&&e.classList.contains("sr")))return true;}return false;}
-function on(){
-  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),list=[],n;
-  while((n=w.nextNode())){if(/\S/.test(n.nodeValue)&&!skip(n))list.push(n);}
-  list.forEach(function(t){
-    var run=document.createElement("span"),vis=document.createElement("span"),sr=document.createElement("span");
-    run.className="mare-run";vis.setAttribute("aria-hidden","true");sr.className="sr";sr.textContent=t.nodeValue;
-    t.nodeValue.split(/([A-Za-zÀ-ɏ]+(?:['’][A-Za-z]+)?)/).forEach(function(p){
-      if(!p)return;
-      if(READ[p.toLowerCase()]){var a=document.createElement("span");a.className="aud";a.textContent=p;vis.appendChild(a);}
-      else vis.appendChild(document.createTextNode(letters(p)));
-    });
-    run.appendChild(vis);run.appendChild(sr);t.parentNode.replaceChild(run,t);runs.push([run,t]);
-  });
-}
-function off(){runs.forEach(function(r){if(r[0].parentNode)r[0].parentNode.replaceChild(r[1],r[0]);});runs=[];}
-function set(m){if(m&&!runs.length)on();if(!m)off();btn.setAttribute("aria-pressed",m?"true":"false");btn.textContent=m?"unmare":"mare";}
-btn.addEventListener("click",function(){set(!runs.length);});
-if(location.hash==="#mare")set(true);
-})();
-</script><!--/MARE-->
-</body>
-</html>
+{{>foot}}

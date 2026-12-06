@@ -25,7 +25,7 @@ class Tests(unittest.TestCase):
         self.assertIn("No finished builds", b.render_build(dict(numbers, median_minutes={})))
 
     def test_build_section_into_real_page(self):
-        with open(os.path.join(HERE, "..", "docs", "index.html"), encoding="utf-8") as f:
+        with open(os.path.join(HERE, "..", "docs", "about.html"), encoding="utf-8") as f:
             page = f.read()
         self.assertEqual(page.count(b.BUILD_START), 1)
         out = b.insert_build(page, b.render_build(None))
