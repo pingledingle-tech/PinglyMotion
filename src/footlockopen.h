@@ -7,8 +7,10 @@
  * library clip or a saved .dingle file.
  *
  *  1. The animation is read as one pose per frame (BVH::snapshot()).
- *  2. FootLock::lockFeet() holds each planted foot, from frame 2 on: frame 1
+ *  2. FootLock::lockFeet() holds each planted foot and lifts a foot that
+ *     glides flat along the floor into a low step, from frame 2 on: frame 1
  *     is the start pose that Second Life compares with and does not play.
+ *     The control command keep_feet_still runs the same step.
  *  3. Only the joints whose turn changed (thighs, shins, feet) get new keys,
  *     and only between the key before the first changed frame and the key
  *     after the last one: there every frame becomes a key with the locked
@@ -47,6 +49,7 @@ namespace FootLockOpen
   struct Outcome
   {
     int contacts=0;        // planted stretches of both feet that were held
+    int glides=0;          // stretches where a foot glided flat along the floor, lifted
     QList<int> joints;     // joints (index into the snapshot's joints) that got new keys
     QString error;         // empty when it worked
 
