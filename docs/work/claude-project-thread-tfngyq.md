@@ -11,6 +11,8 @@ Files:
 - tools/site/build_status.py
 - tools/site/build_menu.py
 - tools/ci/changes.py
+- tools/ci/auto_merge.py
+- tests/test_build_status.py
 - tools/web/preview/page_test.mjs
 - tests/test_site_*.py
 - docs/packages/WISHES.md
