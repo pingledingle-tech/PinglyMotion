@@ -55,6 +55,8 @@ namespace Builtins
   const BuiltinConstant* constant(const QString& name);
   // the names of the functions that run in the sandbox, sorted
   QStringList supportedFunctions();
+  // the seconds the script sleeps after the function in Second Life (Mono), 0 when none (forced_delays.inc)
+  double forcedDelay(const QString& name);
   // how many functions, events and constants the data file lists
   int functionCount();
   int eventCount();
