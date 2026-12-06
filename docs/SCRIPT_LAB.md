@@ -464,8 +464,8 @@ A deliberately small slice, not a physics engine: one more `inputs` type and two
 - Three more functions run: `llSetPrimMediaParams`, `llGetPrimMediaParams` and `llClearPrimMedia`. Record only:
   nothing is fetched or played, no connection is opened, and the media never "loads". The media of a face is kept in
   the world state of the prim the script is in (faces 0 to 5), so a script reads back what it set; every call is a
-  `prim_media` log entry with its exact arguments. No forced delay is simulated (Second Life makes the script sleep 1
-  second in each).
+  `prim_media` log entry with its exact arguments. The forced delay is simulated: the script sleeps 1
+  second after each, as in Second Life (see "Forced delays").
 - Second Life rules kept: the 15 `PRIM_MEDIA_*` rules, a wrong face, odd rule list, unknown rule, wrong value type
   or value out of range answered with `STATUS_BOUNDS_ERROR`, `STATUS_MALFORMED_PARAMS` or `STATUS_TYPE_MISMATCH`
   (nothing is stored then), `STATUS_WHITELIST_FAILED` for an address the whitelist does not allow, and an empty list
@@ -499,7 +499,7 @@ A deliberately small slice, not a physics engine: one more `inputs` type and two
   an unknown `DATA_*` number, the order of `llGetAgentList` (the owner, the listed avatars, then sitters), and that the
   three scopes give the same list because the sandbox is one parcel.
 - Not done here: `llGetRegionFPS`, `llGetRegionTimeDilation`, `llGetSimulatorHostname`,
-  ground that is not flat (`llGroundNormal`, `llGroundSlope`), the forced delay of `llRequestAgentData` (0.1 s).
+  ground that is not flat (`llGroundNormal`, `llGroundSlope`).
 - Already in place: the checker knows that the sandbox raises `transaction_result` (`Parser::eventIsRaised`); this step
   adds a test for it.
 - Tests: `tests/tst_lslregion.cpp` (exact answers for every function, also the summer-time changes and a day that
@@ -537,8 +537,7 @@ A deliberately small slice, not a physics engine: one more `inputs` type and two
   flag gives `OBJECT_UNKNOWN_DETAIL` (-1) in the list (an unknown key gives an empty list), and the sandbox follows
   the wiki.
 - Not done here: the keys of child prims (from `llGetLinkKey`) are not known to
-  `llGetObjectDetails`; `llSameGroup` in an attachment does not use the owner's active group; the forced delay of
-  `llSetLocalRot` (0.2 s) is not simulated, as for the other prim setters.
+  `llGetObjectDetails`; `llSameGroup` in an attachment does not use the owner's active group.
 - Tests: `tests/tst_lslownobject.cpp` (exact answers for every function) and the scenarios `lsl_own_object_reads` and
   `lsl_own_object_state`. The tests that used `llGetMass` as the example of a function that does not run yet now use
   `llGetEnergy`.
@@ -1441,8 +1440,8 @@ sandbox with them on every change (`tests/test_lslref.py`, `tests/test_rlvref.py
   and `(integer)` casts still use 32-bit values (not measured).
 - **`llList2CSV`** writes a vector or rotation with 6 decimals; `(string)`, `llList2String` and `llDumpList2String` keep 5
   (only `llList2CSV` was measured).
-- **`llDialog`** makes the script sleep 1 second after the dialog (a `sleep` log entry with `"forced": "llDialog"`). Other
-  forced delays are still not simulated.
+- **`llDialog`** makes the script sleep 1 second after the dialog (a `sleep` log entry with `"forced": "llDialog"`). Since job 3 of the 6 Dec script checker list every other
+  forced delay is simulated too (see "Forced delays").
 - **RLV.** A new `@notify` announces itself in RLVa mode (`/notify:2222=add`, also to itself); the filter of `@notify` is
   looked for in the whole announced text, option included. `@getcommand[:<part>[;<type>[;<separator>]]]` answers the names
   alphabetical, joined with `;` (type `add`, `force`, `reply` or `any`; another type gives an empty answer). Only A to Z are
@@ -1454,3 +1453,13 @@ sandbox with them on every change (`tests/test_lslref.py`, `tests/test_rlvref.py
 - **Next measurement.** `tools/firestorm/rlv_two_objects.lsl` with `rlv_two_objects_helper.lsl` asks what happens with
   two worn objects (status of all objects, `@clear` of one, the same restriction from both, whether `@notify` hears the
   other object). Not run in Second Life yet.
+
+## Forced delays
+
+Job 3 of the 6 Dec script checker list (the project owner: «start 1 2 og 3 når det passer best», 6 Dec 2026). Some LSL functions make the script sleep after they finish, the "forced delay": `llInstantMessage` 2 seconds, `llGiveInventoryList` and `llRemoteLoadScriptPin` 3 seconds, `llSetPos`, `llSetRot` and `llSetPrimitiveParams` 0.2 seconds, `llRezObject` 0.1 seconds, `llEmail` 20 seconds, and 54 more. The sandbox now does the same: the simulated clock moves on by the delay and the log gets a `sleep` entry with `forced` (the function) and `seconds`, so a test sees it and timing works as in Second Life: an event that comes during the sleep waits in the queue, and a gift or update script that gives many items takes as long as it does in Second Life.
+
+- **Where the numbers come from:** Linden Lab's own lsl-definitions (`sleep`, and `mono-sleep` where the Mono runtime differs: `llTextBox` sleeps only in the old runtime, so not here). `tools/gen_lsl_delays.py` writes them into `src/scriptlab/lsl/forced_delays.inc`; the test `gen_lsl_delays` fails when a new copy of the definitions changes them.
+- **The same code everywhere:** the Script Lab window, `lsl_run`, `lab_watch` and `pinglyscript run` (also SLua scripts, which call the same functions; SLua's delays are taken to be the same, not measured).
+- **Not measured by us:** only the `llDialog` delay (1 second) was measured in Firestorm (4 Dec 2026). A refused `llDialog` does not sleep (kept from before); other refused calls sleep as if they worked.
+- **Test it:** `{"log": {"type": "sleep", "forced": "llInstantMessage"}}` in a test file, or `tests/pinglyscript/forced_delay.json`.
+

@@ -1414,28 +1414,31 @@
                 "t": 0,
                 "type": "dataserver_request"
               },
-              {"args":["5c11ab00-0000-4000-8000-000000000001","channel=5"],"name":"dataserver","t":0,"type":"event"},
-              {"t":0,"text":"line channel=5","type":"owner_say"},
+              {"forced":"llGetNotecardLine","seconds":0.1,"t":0.1,"type":"sleep"},
+              {"args":["5c11ab00-0000-4000-8000-000000000001","channel=5"],"name":"dataserver","t":0.1,"type":"event"},
+              {"t":0.1,"text":"line channel=5","type":"owner_say"},
               {
                 "function": "llGetNotecardLine",
                 "line": 1,
                 "notecard": "config",
                 "query": "5c11ab00-0000-4000-8000-000000000002",
-                "t": 0,
+                "t": 0.1,
                 "type": "dataserver_request"
               },
-              {"args":["5c11ab00-0000-4000-8000-000000000002","name=cuffs"],"name":"dataserver","t":0,"type":"event"},
-              {"t":0,"text":"line name=cuffs","type":"owner_say"},
+              {"forced":"llGetNotecardLine","seconds":0.1,"t":0.2,"type":"sleep"},
+              {"args":["5c11ab00-0000-4000-8000-000000000002","name=cuffs"],"name":"dataserver","t":0.2,"type":"event"},
+              {"t":0.2,"text":"line name=cuffs","type":"owner_say"},
               {
                 "function": "llGetNotecardLine",
                 "line": 2,
                 "notecard": "config",
                 "query": "5c11ab00-0000-4000-8000-000000000003",
-                "t": 0,
+                "t": 0.2,
                 "type": "dataserver_request"
               },
-              {"args":["5c11ab00-0000-4000-8000-000000000003","\n\n\n"],"name":"dataserver","t":0,"type":"event"},
-              {"t":0,"text":"end","type":"owner_say"}
+              {"forced":"llGetNotecardLine","seconds":0.1,"t":0.3,"type":"sleep"},
+              {"args":["5c11ab00-0000-4000-8000-000000000003","\n\n\n"],"name":"dataserver","t":0.3,"type":"event"},
+              {"t":0.3,"text":"end","type":"owner_say"}
             ],
             "ok": true,
             "stopped": false
@@ -1907,12 +1910,13 @@
                 "t": 0,
                 "type": "dataserver_request"
               },
-              {"seconds":1.5,"t":0,"type":"timer_set"},
-              {"args":["5c11ab00-0000-4000-8000-000000000001","Guest Avatar"],"name":"dataserver","t":0,"type":"event"},
-              {"t":0,"text":"1 Guest Avatar","type":"owner_say"},
-              {"name":"timer","t":1.5,"type":"event"},
-              {"seconds":0,"t":1.5,"type":"timer_set"},
-              {"t":1.5,"text":"2026-03-08T10:00:00.500000Z 10800.500000 16.500000 <0.98769, 0.00000, 0.15643>","type":"owner_say"}
+              {"forced":"llRequestAgentData","seconds":0.1,"t":0.1,"type":"sleep"},
+              {"seconds":1.5,"t":0.1,"type":"timer_set"},
+              {"args":["5c11ab00-0000-4000-8000-000000000001","Guest Avatar"],"name":"dataserver","t":0.1,"type":"event"},
+              {"t":0.1,"text":"1 Guest Avatar","type":"owner_say"},
+              {"name":"timer","t":1.6,"type":"event"},
+              {"seconds":0,"t":1.6,"type":"timer_set"},
+              {"t":1.6,"text":"2026-03-08T10:00:00.600000Z 10800.600000 16.600000 <0.98600, 0.00000, 0.16677>","type":"owner_say"}
             ],
             "ok": true,
             "stopped": false
@@ -2077,9 +2081,11 @@
                 "t": 0,
                 "type": "prim_media"
               },
-              {"t":0,"text":"0","type":"owner_say"},
-              {"face":1,"link":0,"op":"get","params":[10,2,5,1],"result":"ok","t":0,"type":"prim_media"},
-              {"t":0,"text":"480|https://example.com/a|1|0","type":"owner_say"},
+              {"forced":"llSetPrimMediaParams","seconds":1,"t":1,"type":"sleep"},
+              {"t":1,"text":"0","type":"owner_say"},
+              {"face":1,"link":0,"op":"get","params":[10,2,5,1],"result":"ok","t":1,"type":"prim_media"},
+              {"forced":"llGetPrimMediaParams","seconds":1,"t":2,"type":"sleep"},
+              {"t":2,"text":"480|https://example.com/a|1|0","type":"owner_say"},
               {
                 "face": 1,
                 "link": 0,
@@ -2087,9 +2093,10 @@
                 "op": "set",
                 "params": [99,1],
                 "result": "STATUS_MALFORMED_PARAMS",
-                "t": 0,
+                "t": 2,
                 "type": "prim_media"
               },
+              {"forced":"llSetPrimMediaParams","seconds":1,"t":3,"type":"sleep"},
               {
                 "face": 1,
                 "link": 0,
@@ -2097,9 +2104,10 @@
                 "op": "set",
                 "params": [9,4096],
                 "result": "STATUS_BOUNDS_ERROR",
-                "t": 0,
+                "t": 3,
                 "type": "prim_media"
               },
+              {"forced":"llSetPrimMediaParams","seconds":1,"t":4,"type":"sleep"},
               {
                 "face": 9,
                 "link": 0,
@@ -2107,13 +2115,16 @@
                 "op": "set",
                 "params": [9,10],
                 "result": "STATUS_BOUNDS_ERROR",
-                "t": 0,
+                "t": 4,
                 "type": "prim_media"
               },
-              {"t":0,"text":"1002 1002 1000","type":"owner_say"},
-              {"face":1,"link":0,"note":"Simulated: no media was ever loaded.","op":"clear","result":"STATUS_OK","t":0,"type":"prim_media"},
-              {"face":1,"link":0,"op":"get","params":[2],"result":"no_media","t":0,"type":"prim_media"},
-              {"t":0,"text":"0 0","type":"owner_say"}
+              {"forced":"llSetPrimMediaParams","seconds":1,"t":5,"type":"sleep"},
+              {"t":5,"text":"1002 1002 1000","type":"owner_say"},
+              {"face":1,"link":0,"note":"Simulated: no media was ever loaded.","op":"clear","result":"STATUS_OK","t":5,"type":"prim_media"},
+              {"forced":"llClearPrimMedia","seconds":1,"t":6,"type":"sleep"},
+              {"face":1,"link":0,"op":"get","params":[2],"result":"no_media","t":6,"type":"prim_media"},
+              {"forced":"llGetPrimMediaParams","seconds":1,"t":7,"type":"sleep"},
+              {"t":7,"text":"0 0","type":"owner_say"}
             ],
             "ok": true,
             "stopped": false

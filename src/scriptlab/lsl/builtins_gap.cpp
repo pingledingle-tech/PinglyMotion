@@ -754,6 +754,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
                                        {"subject", World::clip(a[1].s)}, {"message", World::clip(a[2].s)}, {"result", "recorded"},
                                        {"note", "Simulated: no email was sent."}});
       m_now = qMin(m_now + EMAIL_DELAY, 1.0e7);
+      m_world.log(m_now, QJsonObject{{"type", "sleep"}, {"seconds", EMAIL_DELAY}, {"forced", "llTargetedEmail"}});
       return Value();
     }
     case Fn::SetParcelForSale:

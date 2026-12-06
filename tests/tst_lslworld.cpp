@@ -13,6 +13,7 @@
 #include <QJsonDocument>
 #include <QTest>
 
+#include "scriptlab/lsl/builtins.h"
 #include "scriptlab/lsl/control.h"
 #include "scriptlab/lsl/parser.h"
 #include "scriptlab/lsl/sandbox.h"
@@ -27,6 +28,7 @@ class LslWorldTest : public QObject
 
   private slots:
     void twoObjectsTalkOnAChannel();
+    void forcedDelayHoldsEvents();
     void whisperOutOfRangeIsNotHeard();
     void timerOrderIsDeterministic();
     void touchEventInjected();
@@ -485,6 +487,30 @@ void LslWorldTest::examplesRun()
   QCOMPARE(a["dialog"].toObject()["buttons"].toArray(), QJsonArray({"Lock", "Unlock"}));
   // the button at 1.5 waits until the HUD's 1-second llDialog sleep ends at 2
   QCOMPARE(lines(a, {"owner_say"}), QStringList({"0 cuffs owner_say Cuffs worn.", "2 hud owner_say Cuffs: locked"}));
+}
+
+// job 3 of the 6 Dec script checker list: llInstantMessage sleeps 2 seconds, so a chat line said at t=1 is heard only
+// at t=2; llTextBox does not sleep in Mono; llSleep's own entry has no "forced"
+void LslWorldTest::forcedDelayHoldsEvents()
+{
+  RlvState rlv;
+  const QString source = "default { state_entry() { llListen(5, \"\", NULL_KEY, \"\"); llInstantMessage(llGetOwner(), \"hi\"); }\n"
+                         " listen(integer c, string n, key i, string m) { llTextBox(llGetOwner(), \"t\", 6); llSleep(0.5); llOwnerSay((string)llGetTime()); } }";
+  const QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"source", source}, {"seconds", 5},
+                                                 {"inputs", QJsonArray{QJsonObject{{"at", 1}, {"channel", 5}, {"text", "x"}}}}}, &rlv);
+  QStringList seen;
+  for (const QJsonValue& v : a["log"].toArray())
+  {
+    const QJsonObject e = v.toObject();
+    const QString type = e["type"].toString();
+    if (type == "sleep") seen << QString("%1 sleep %2 %3").arg(e["t"].toDouble()).arg(e["seconds"].toDouble()).arg(e["forced"].toString());
+    if (type == "event" && e["name"].toString() == "listen") seen << QString("%1 listen").arg(e["t"].toDouble());
+    if (type == "owner_say") seen << QString("%1 says %2").arg(e["t"].toDouble()).arg(e["text"].toString());
+  }
+  QCOMPARE(seen, (QStringList{"2 sleep 2 llInstantMessage", "2 listen", "2.5 sleep 0.5 ", "2.5 says 2.500000"}));
+  QCOMPARE(Builtins::forcedDelay("llGiveInventoryList"), 3.0);
+  QCOMPARE(Builtins::forcedDelay("llTextBox"), 0.0);
+  QCOMPARE(Builtins::forcedDelay("llOwnerSay"), 0.0);
 }
 
 QTEST_APPLESS_MAIN(LslWorldTest)
