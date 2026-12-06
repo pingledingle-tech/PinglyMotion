@@ -69,7 +69,14 @@ Nothing of Kimodo, its models or its output is committed to this repository or b
 
     motion2sl_bvh kimodo-folder sl-folder
 
-It uses the same import as File > Import BVH from another skeleton, keeps subfolders and file names, skips files that already exist, and prints one line per file. Optional clean-up: `--smooth`, `--foot-lock`, `--in-place`, `--loop-seam`, `--no-start-pose`. Test: `tests/retargetsoma/tst_motion2sl.cpp`.
+It uses the same import as File > Import BVH from another skeleton, keeps subfolders and file names, skips files that already exist, and prints one line per file. Optional clean-up: `--smooth`, `--foot-lock`, `--in-place`, `--loop-seam`, `--no-start-pose`, `--no-floor`. Test: `tests/retargetsoma/tst_motion2sl.cpp`.
+
+The last step puts the body on the floor (`src/floorfit.h`): the import stands the first frame of the Kimodo file at Second Life's standing height, so before 6 December 2026 every clip that did not start standing straight (a crawl, a kneel, a sit on the floor, even a walk with bent knees) came out floating, and a few sinking. Files converted before then are fixed without the Kimodo originals:
+
+    motion2sl_bvh --report sl-folder                    # floats, sinks or on the floor, per file and counted
+    motion2sl_bvh --floor-only sl-folder fixed-folder   # the same files with the body on the floor
+
+`--floor-only` changes only the hip height of frames 2 to the last; a file already on the floor is copied as it is. Then make the text cards again (`library_cards --own fixed-folder`), because each card holds the SHA-256 of its clip. In the program the control command `put_on_floor` does the same for the open animation.
 
 ## Key poses from a .dingle as constraints (later)
 

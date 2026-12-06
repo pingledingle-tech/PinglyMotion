@@ -14,11 +14,14 @@
  */
 
 #include "animfile.h"
+#include "floorfit.h"
 #include "footlock.h"
 #include "importoptions.h"
 #include "motioncleanup.h"
 
 #include <QFile>
+
+#include <cmath>
 #include <QSet>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -53,7 +56,7 @@ namespace
   CleanupOptions none()
   {
     CleanupOptions o;
-    o.resample=o.startPose=o.inPlace=o.loopSeam=o.smooth=o.footLock=false;
+    o.resample=o.startPose=o.inPlace=o.loopSeam=o.smooth=o.footLock=o.floor=false;
     return o;
   }
 
@@ -66,6 +69,7 @@ namespace
     o.loopSeam=bits&8;
     o.startPose=bits&16;
     o.footLock=bits&32;
+    o.floor=bits&64;
     return o;
   }
 
@@ -77,7 +81,7 @@ namespace
     return FootLock::lockFeet(a,o);
   }
 
-  constexpr int ALL=63;   // every choice on
+  constexpr int ALL=127;   // every choice on
 
   Animation take(const MotionCleanup::Result& r)
   {
@@ -93,10 +97,12 @@ class TestImportOptions : public QObject
   private slots:
     void defaults()
     {
-      // resample and start pose never change how it looks: on. The rest change the motion: off.
+      // resample and start pose never change how it looks: on. The floor fixes the retarget's
+      // standing first frame: on. The rest change the motion: off.
       const CleanupOptions o;
       QVERIFY(o.resample);
       QVERIFY(o.startPose);
+      QVERIFY(o.floor);
       QVERIFY(!o.inPlace);
       QVERIFY(!o.loopSeam);
       QVERIFY(!o.smooth);
@@ -123,6 +129,7 @@ class TestImportOptions : public QObject
       o=none(); o.loopSeam=true;  cases.append({"loopSeam",o,take(MotionCleanup::blendLoopSeam(a))});
       o=none(); o.smooth=true;    cases.append({"smooth",o,take(MotionCleanup::smooth(a))});
       o=none(); o.footLock=true;  cases.append({"footLock",o,take(lock(a))});
+      o=none(); o.floor=true;     cases.append({"floor",o,take(FloorFit::fit(a,1))});
       for(const Case& c : cases)
       {
         const MotionCleanup::Result r=ImportOptions::apply(a,c.options);
@@ -161,6 +168,7 @@ class TestImportOptions : public QObject
         if(o.inPlace)   expected=take(MotionCleanup::inPlace(expected));
         if(o.loopSeam)  expected=take(MotionCleanup::blendLoopSeam(expected));
         if(o.startPose) expected=take(MotionCleanup::insertStartPose(expected));
+        if(o.floor)     expected=take(FloorFit::fit(expected,1));
         const MotionCleanup::Result r=ImportOptions::apply(a,o);
         QVERIFY2(r.ok(),qPrintable(QString::number(bits)));
         QVERIFY2(same(*r.animation,expected),qPrintable(QString::number(bits)));
@@ -189,7 +197,7 @@ class TestImportOptions : public QObject
 
     void rowsAreOneToOneWithTheOptions()
     {
-      QCOMPARE(ImportOptions::rows().size(),6);
+      QCOMPARE(ImportOptions::rows().size(),7);
       QSet<QString> keys;
       for(const ImportOptions::Row& row : ImportOptions::rows())
       {
@@ -202,7 +210,7 @@ class TestImportOptions : public QObject
         o.*row.field=true;
         QCOMPARE(o==none(),false);
       }
-      // the six fields are six different rows
+      // the seven fields are seven different rows
       CleanupOptions all=none();
       for(const ImportOptions::Row& row : ImportOptions::rows()) all.*row.field=true;
       QVERIFY(all==fromBits(ALL));
@@ -215,6 +223,33 @@ class TestImportOptions : public QObject
       QCOMPARE(row.label,QStringLiteral("Keep the feet on the floor"));
       QCOMPARE(row.tip,QStringLiteral("A foot that stands on the floor stays put. Stops sliding feet."));
       QVERIFY(row.field==&CleanupOptions::footLock);
+    }
+
+    void floorRowHasItsKeyAndWords()
+    {
+      const ImportOptions::Row* found=nullptr;
+      for(const ImportOptions::Row& row : ImportOptions::rows())
+        if(row.key==QLatin1String("floor")) found=&row;
+      QVERIFY(found);
+      QCOMPARE(found->label,QStringLiteral("No floating or sinking"));
+      QCOMPARE(found->tip,QStringLiteral("Moves the clip up or down so the body touches the floor."));
+      QVERIFY(found->field==&CleanupOptions::floor);
+    }
+
+    void floorPutsTheLowestPointOfTheWalkOnTheFloor()
+    {
+      // the walk lifted 10 inches above the floor of frame 1 comes back down
+      Animation a=take(MotionCleanup::insertStartPose(clip()));
+      int rootY=-1;
+      for(int c=0;c<a.joints[0].channels.size();c++)
+        if(a.joints[0].channels[c]==AnimFile::Channel::YPosition) rootY=a.joints[0].firstValue+c;
+      QVERIFY(rootY>=0);
+      for(int f=1;f<a.frames;f++) a.values[size_t(f)*size_t(a.valuesPerFrame)+size_t(rootY)]+=10.0f;
+      QVERIFY(FloorFit::measure(a).floating());
+      CleanupOptions o=none();
+      o.floor=true;
+      const Animation out=take(ImportOptions::apply(a,o));
+      QVERIFY2(std::fabs(FloorFit::measure(out).gap)<1e-3,qPrintable(QString::number(FloorFit::measure(out).gap)));
     }
 
     void footLockHoldsThePlantedFeetOfTheWalk()
