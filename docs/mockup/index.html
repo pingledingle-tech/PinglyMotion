@@ -1938,6 +1938,7 @@ function auroraSection() {
 let limitsOn = store.get("limits", true);
 
 // ---------- Timeline ----------
+function showEasingRow(on) { const z = $(".tileszone"), h = $("#easehint"); if (z) z.hidden = !on; if (h) h.hidden = !on; }
 function editedTracks() {
   if (!doc) return [];
   const ids = ORDER.filter(id => (doc.tracks[id] && doc.tracks[id].length) || override[id]);
@@ -1947,7 +1948,7 @@ function editedTracks() {
 const fx = f => (tlFrames() > 1 ? f / (tlFrames() - 1) * 100 : 0);
 function renderTimeline() {
   const ta = $("#trackArea");
-  if (!doc) { ta.innerHTML = '<div class="tempty"><p class="muted" style="margin:0">The timeline shows your keys over time. Open an animation first.</p></div>'; return; }
+  if (!doc) { ta.innerHTML = '<div class="tempty"><p class="muted" style="margin:0">The timeline shows your keys over time. Open an animation first.</p></div>'; showEasingRow(false); return; }
   const ids = editedTracks(); const anyKey = ids.some(id => doc.tracks[id] && doc.tracks[id].length);
   let h = '<div class="tracks" data-p="P10 P13"><div></div><div class="ruler" id="ruler" data-name="Time marker" data-tip="TIP-03" data-key="Left or right arrow">';
   const rstep = tlFrames() > 150 ? 30 : tlFrames() > 75 ? 10 : 5; // longer clips from the library get fewer numbers
@@ -1968,6 +1969,7 @@ function renderTimeline() {
   }
   }
   h += `<div class="marker" id="marker" style="left:calc(180px + 12px + (100% - 204px) * ${fx(frame) / 100})"></div></div>`;
+  showEasingRow(anyKey); // as in the program: no easing row before the first key (the 5 Dec audit)
   if (!anyKey) h += `<div class="tempty" data-p="P4"><h3>No keys yet</h3><p class="muted" style="margin:0">${TXT["NEXT-04"]}</p><button class="btn main" data-cmd="setkey">${icon("diamond-plus")}Set the first key</button></div>`;
   ta.innerHTML = h;
 }
@@ -2440,7 +2442,11 @@ let pulledOnce = false, turnedOnce = false;
 let cardIdx = store.get("card", 0);
 function showCard() { // the helper: the card now due, the lessons and the ring (the card lives inside the helper panel)
   const hc = $("#hintcard"), hp = $("#helper"); if (!hp) return;
-  hp.hidden = !hintsOn; $$(".helperring").forEach(x => x.classList.remove("helperring"));
+  syncPickSteps(true);
+  // one guide at a time (the 5 Dec audit): the helper steps aside while the welcome card is open
+  const welcomeOpen = $("#dlgWelcome") && $("#dlgWelcome").classList.contains("open");
+  hp.hidden = !hintsOn || welcomeOpen;
+  if (welcomeOpen) { $$(".helperring").forEach(x => x.classList.toggle("helperring", false)); return; } $$(".helperring").forEach(x => x.classList.remove("helperring"));
   if (!hintsOn) { hc.style.display = "none"; return; }
   renderLessons();
   const L = helper.lesson;
@@ -2452,8 +2458,10 @@ function showCard() { // the helper: the card now due, the lessons and the ring 
   $("#hcT span").textContent = c.t; $("#hcP").textContent = c.p;
   $("#hcN").innerHTML = CARDS.map((x, i) => `<i class="${i === cardIdx ? "on" : ""}"></i>`).join(""); $("#hcNs").textContent = `Hint ${cardIdx + 1} of ${CARDS.length}`;
   hc.style.display = "block";
+  syncPickSteps(cardIdx !== 0); // the first card ("Pick a joint") says the steps, so the Selected joint page leaves them out
   const target = $(c.at); if (target && target.getClientRects().length) target.classList.add("helperring"); // a ring shows the real control the card talks about
 }
+function syncPickSteps(on) { $$(".emptycard ol").forEach(o => { o.hidden = !on; }); }
 function advanceCard() { cardIdx++; store.set("card", cardIdx); showCard(); }
 function checkCards() { const c = CARDS[cardIdx]; if (c && c.done && c.done()) advanceCard(); }
 
@@ -3353,6 +3361,7 @@ let wExp = "new";
 function openWelcome() {
   $("#wCamSeg").innerHTML = Object.entries(SCHEMES).map(([id, s]) => `<button class="btn compact" role="radio" aria-checked="${id === scheme}" data-scheme="${id}">${s.name}</button>`).join("");
   openDialog("#dlgWelcome"); $('[data-start="wave"]').focus();
+  showCard();
 }
 document.addEventListener("click", e => {
   const x = e.target.closest("[data-exp]"); if (x) { wExp = x.dataset.exp; $$("#expSeg [role=radio]").forEach(r => r.setAttribute("aria-checked", r === x)); $("#wCam").hidden = wExp !== "pro"; return; }

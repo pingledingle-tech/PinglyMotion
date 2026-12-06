@@ -1380,6 +1380,14 @@ void BentoTest::programHasVersionNumber()
   QVERIFY(Constants::versionNumber().isValid());
   QVERIFY(Constants::versionNumber().compare(VersionNumber("0.0.0")) > 0);
   QVERIFY(VersionNumber("0.10.0").compare(VersionNumber("0.9.3")) > 0);
+  // old finding R1a-07: parts over 65535 and very long parts compare as numbers, not as 0
+  QVERIFY(VersionNumber("0.70000").compare(VersionNumber("0.1")) > 0);
+  QVERIFY(VersionNumber("0.65536").compare(VersionNumber("0.65535")) > 0);
+  QVERIFY(VersionNumber("1.123456789012345678901234567890").compare(VersionNumber("1.123456789012345678901234567889")) > 0);
+  QVERIFY(VersionNumber("1.9").compare(VersionNumber("1.10")) < 0);
+  QCOMPARE(VersionNumber("1.2").compare(VersionNumber("1.2.0")), 0);
+  QVERIFY(VersionNumber("1.2.1").compare(VersionNumber("1.2")) > 0);
+  QVERIFY(VersionNumber("1.2").compare(VersionNumber("1.2.0.1")) < 0);
   // only dots separate the parts (issue 252)
   QVERIFY(VersionNumber("1.2").isValid());
   QVERIFY(VersionNumber("0.3.0").isValid());

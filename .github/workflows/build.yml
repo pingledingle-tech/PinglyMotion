@@ -75,7 +75,14 @@ jobs:
           fi
           if [ "$DRAFT" = "true" ]; then printf 'code=false\nsite=false\n' >> "$GITHUB_OUTPUT"; echo "Draft pull request: skipped until it is marked ready."; exit 0; fi
           # any error here (git or the script) means the full build, never a silent skip
-          if files=$(git diff --name-only "$BASE...$HEAD") && result=$(printf '%s\n' "$files" | python3 tools/ci/changes.py); then
+          # The rule is read from the base branch, never from the pull request: a change cannot turn off
+          # its own builds by editing the rule (old finding R5-03, owner «5 ja», 6 Dec 2026). The base rule counts
+          # a change to tools/ci/changes.py as program code, so a new rule always gets the full build.
+          if ! git show "$BASE:tools/ci/changes.py" > "$RUNNER_TEMP/changes.py"; then
+            echo "Could not read the rule from the base branch: running everything."
+            printf 'code=true\nsite=true\n' >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if files=$(git diff --name-only "$BASE...$HEAD") && result=$(printf '%s\n' "$files" | python3 -I "$RUNNER_TEMP/changes.py"); then
             echo "$result" | grep -E '^(code|site)=' >> "$GITHUB_OUTPUT"
             echo "$result"
           else
@@ -124,9 +131,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install aqtinstall, pinned by version and SHA-256
+        # every part checked against tools/ci/aqt-requirements.txt (old finding R5-08); install-qt-action
+        # below then finds it installed and downloads nothing of its own (setup-python false)
+        shell: bash
+        run: |
+          py=python3; if [ "$RUNNER_OS" = "Windows" ]; then py=python; fi
+          "$py" -m pip install --quiet --require-hashes --no-deps -r tools/ci/aqt-requirements.txt
+          "$py" -m pip check
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
-          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7'  # Qt 6.12 repo layout; switch back to a PyPI release when one supports it
+          setup-python: false
+          aqtversion: '==3.3.0'   # the same as tools/ci/aqt-requirements.txt, already installed above
+          py7zrversion: '==1.1.0'
           version: '6.12.0'
           arch: win64_mingw
           tools: 'tools_mingw1310'
@@ -342,6 +359,8 @@ jobs:
         run: python3 tests/test_security_claims.py
       - name: CI path filter decides which jobs run
         run: python3 tests/test_ci_changes.py
+      - name: Third-party parts are pinned by hash and checked every night (docs/THIRD_PARTY.md)
+        run: python3 tests/test_third_party.py
       - name: The latest test build rebuilds only what changed
         run: python3 tests/test_latest_changes.py
       - name: Release update manifest and its signing step (WP-03)
@@ -431,9 +450,19 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libgl1-mesa-dev libxkbcommon-dev
+      - name: Install aqtinstall, pinned by version and SHA-256
+        # every part checked against tools/ci/aqt-requirements.txt (old finding R5-08); install-qt-action
+        # below then finds it installed and downloads nothing of its own (setup-python false)
+        shell: bash
+        run: |
+          py=python3; if [ "$RUNNER_OS" = "Windows" ]; then py=python; fi
+          "$py" -m pip install --quiet --require-hashes --no-deps -r tools/ci/aqt-requirements.txt
+          "$py" -m pip check
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
-          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7'  # Qt 6.12 repo layout; switch back to a PyPI release when one supports it
+          setup-python: false
+          aqtversion: '==3.3.0'   # the same as tools/ci/aqt-requirements.txt, already installed above
+          py7zrversion: '==1.1.0'
           version: '6.12.0'
           arch: linux_gcc_64
           cache: true

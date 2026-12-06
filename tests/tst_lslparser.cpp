@@ -14,6 +14,7 @@
 #include <QRegularExpression>
 #include <QSet>
 #include <QTest>
+#include <QThread>
 
 #include "lslhidenav.h"
 
@@ -501,6 +502,32 @@ void LslParserTest::runtimeNestingLimit()
   QCOMPARE(run["ok"].toBool(), true);
   QCOMPARE(run["stopped"].toBool(), true);
   QCOMPARE(run["stop_reason"].toString(), QString("The script nests too deeply while running (deep recursion?) and was stopped."));
+
+  // old finding R1c-02: the same run in a thread with the 1 MiB stack of the Windows main thread stops
+  // cleanly too, so the nesting limit is reached long before the stack runs out (AddressSanitizer makes
+  // every frame larger, so a sanitizer build gets three times the room)
+#if defined(__SANITIZE_ADDRESS__)
+  const uint stackBytes = 3u * 1024u * 1024u;
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+  const uint stackBytes = 3u * 1024u * 1024u;
+#else
+  const uint stackBytes = 1024u * 1024u;
+#endif
+#else
+  const uint stackBytes = 1024u * 1024u;
+#endif
+  QJsonObject smallStackRun;
+  QThread* worker = QThread::create([&smallStackRun, &deep]()
+  {
+    smallStackRun = Control::run(QJsonObject{{"command", "lsl_run"}, {"source", deep}, {"seconds", 1}});
+  });
+  worker->setStackSize(stackBytes);
+  worker->start();
+  QVERIFY(worker->wait(60000));
+  delete worker;
+  QCOMPARE(smallStackRun["stopped"].toBool(), true);
+  QCOMPARE(smallStackRun["stop_reason"].toString(), QString("The script nests too deeply while running (deep recursion?) and was stopped."));
 
   // four such calls fit inside the nesting limit: the script finishes
   const QString four = "integer x = 1;\ninteger f(integer n) { if (n <= 0) return 0; return f(n - 1) + " + chain(100) + "; }\n"

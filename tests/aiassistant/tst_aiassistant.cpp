@@ -430,6 +430,12 @@ class TestAiAssistant : public QObject
       QCOMPARE(result.outcome, CodexConfig::Outcome::Updated);
       QCOMPARE(result.backupFile, file + ".backup-20261123-105407");
       QCOMPARE(readFile(result.backupFile), mine);
+#ifndef Q_OS_WIN
+      // old finding R1b-03: only the user may read or write the copy
+      QCOMPARE(QFile::permissions(result.backupFile) & (QFileDevice::ReadGroup | QFileDevice::WriteGroup | QFileDevice::ReadOther | QFileDevice::WriteOther),
+               QFileDevice::Permissions());
+      QVERIFY(QFile::permissions(result.backupFile) & QFileDevice::ReadOwner);
+#endif
       QCOMPARE(readFile(file), QByteArray("model = \"o3\"\n[mcp_servers.pinglymotion]\ncommand = \"node\"\nargs = ['/pm/mcp/pinglymotion_mcp.js']\n[tui]\nx = 1\n"));
 
       // a second backup in the same second never replaces the first

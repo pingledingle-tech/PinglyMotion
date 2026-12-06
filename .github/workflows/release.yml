@@ -123,9 +123,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install aqtinstall, pinned by version and SHA-256
+        # every part checked against tools/ci/aqt-requirements.txt (old finding R5-08); install-qt-action
+        # below then finds it installed and downloads nothing of its own (setup-python false)
+        shell: bash
+        run: |
+          py=python3; if [ "$RUNNER_OS" = "Windows" ]; then py=python; fi
+          "$py" -m pip install --quiet --require-hashes --no-deps -r tools/ci/aqt-requirements.txt
+          "$py" -m pip check
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
-          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7'  # Qt 6.12 repo layout; switch back to a PyPI release when one supports it
+          setup-python: false
+          aqtversion: '==3.3.0'   # the same as tools/ci/aqt-requirements.txt, already installed above
+          py7zrversion: '==1.1.0'
           version: ${{ env.QT_VERSION }}
           arch: win64_mingw
           tools: 'tools_mingw1310'
@@ -192,9 +202,19 @@ jobs:
           sudo apt-get install -y libgl1-mesa-dev libxkbcommon-x11-0 libxcb-cursor0 \
             libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
             libfuse2 imagemagick
+      - name: Install aqtinstall, pinned by version and SHA-256
+        # every part checked against tools/ci/aqt-requirements.txt (old finding R5-08); install-qt-action
+        # below then finds it installed and downloads nothing of its own (setup-python false)
+        shell: bash
+        run: |
+          py=python3; if [ "$RUNNER_OS" = "Windows" ]; then py=python; fi
+          "$py" -m pip install --quiet --require-hashes --no-deps -r tools/ci/aqt-requirements.txt
+          "$py" -m pip check
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
-          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7'  # Qt 6.12 repo layout; switch back to a PyPI release when one supports it
+          setup-python: false
+          aqtversion: '==3.3.0'   # the same as tools/ci/aqt-requirements.txt, already installed above
+          py7zrversion: '==1.1.0'
           version: ${{ env.QT_VERSION }}
           arch: linux_gcc_64
       - name: Build

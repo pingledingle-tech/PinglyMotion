@@ -18,6 +18,8 @@
  *   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.             *
  ***************************************************************************/
 
+#include <algorithm>
+
 #include <QRegularExpression>
 #include <QString>
 #include <QStringList>
@@ -52,40 +54,38 @@ bool VersionNumber::isValid() const
   return m_isValid;
 }
 
+namespace
+{
+  // compares two parts made of digits only (the constructor checks there are no leading zeros), at any
+  // length: a longer part is the bigger number, else digit by digit. Before, toUShort() read a part over
+  // 65535 as 0, so 0.70000 counted as older than 0.1 (old finding R1a-07).
+  int comparePart(const QString& lhs, const QString& rhs)
+  {
+    if (lhs.size() != rhs.size()) return lhs.size() < rhs.size() ? -1 : 1;
+    const int order = lhs.compare(rhs);
+    return order < 0 ? -1 : (order > 0 ? 1 : 0);
+  }
+
+  bool isZero(const QString& part)
+  {
+    return part == QLatin1String("0");
+  }
+}
+
 int VersionNumber::compare(const VersionNumber& rhs) const
 {
-  QStringList lhsTokens = m_versionNumber.split(".");
-  QStringList rhsTokens = rhs.toString().split(".");
-  auto lhsIter = lhsTokens.constBegin();
-  auto rhsIter = rhsTokens.constBegin();
-
-  while (lhsIter != lhsTokens.constEnd()
-         && rhsIter != rhsTokens.constEnd())
+  const QStringList lhsTokens = m_versionNumber.split(QLatin1Char('.'));
+  const QStringList rhsTokens = rhs.toString().split(QLatin1Char('.'));
+  const int common = int(std::min(lhsTokens.size(), rhsTokens.size()));
+  for (int i = 0; i < common; ++i)
   {
-    int lhsNumber = static_cast<int>(lhsIter->toUShort());
-    int rhsNumber = static_cast<int>(rhsIter->toUShort());
-    if (lhsNumber != rhsNumber)
-    {
-      return lhsNumber - rhsNumber;
-    }
-    lhsIter++;
-    rhsIter++;
+    const int order = comparePart(lhsTokens.at(i), rhsTokens.at(i));
+    if (order != 0) return order;
   }
-  while (lhsIter != lhsTokens.constEnd())
-  {
-    if (lhsIter->toUShort() != 0)
-    {
-      return 1;
-    }
-    lhsIter++;
-  }
-  while (rhsIter != rhsTokens.constEnd())
-  {
-    if (rhsIter->toUShort() != 0)
-    {
-      return -1;
-    }
-    rhsIter++;
-  }
+  // 1.2 and 1.2.0 are the same version; 1.2.1 is newer than 1.2
+  for (int i = common; i < lhsTokens.size(); ++i)
+    if (!isZero(lhsTokens.at(i))) return 1;
+  for (int i = common; i < rhsTokens.size(); ++i)
+    if (!isZero(rhsTokens.at(i))) return -1;
   return 0;
 }

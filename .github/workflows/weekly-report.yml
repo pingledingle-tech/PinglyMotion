@@ -29,3 +29,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/weekly_report.py >> "$GITHUB_STEP_SUMMARY"
+      # third-party parts pinned by hand (Qt, ccache, Emscripten, SLua, aqtinstall, bpy): a part with a newer
+      # stable version gets a warning line on this run's page (docs/THIRD_PARTY.md); never fails the run
+      - name: Third-party parts pinned by hand
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/third_party_check.py >> "$GITHUB_STEP_SUMMARY"
