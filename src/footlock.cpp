@@ -79,7 +79,7 @@ namespace
   }
 
   QVector<Contact> contactsOf(const std::vector<QVector3D>& p,int firstFrame,double floor,double frameTime,
-                              double height,double speed,int minFrames)
+                              double height,double speed,int minFrames,double maxDrift)
   {
     QVector<Contact> out;
     const int n=int(p.size());
@@ -109,7 +109,7 @@ namespace
           d.setY(0.0f);
           c.drift=std::max(c.drift,double(d.length()));
         }
-        out << c;
+        if(c.drift<=maxDrift) out << c;
       }
       i=e+1;
     }
@@ -295,8 +295,9 @@ Contacts findContacts(const Animation& anim,const Options& o)
 
   const double height=o.contactHeight/o.metersPerUnit;
   const double speed=o.contactSpeed/o.metersPerUnit;
-  result.left=contactsOf(pl,o.firstFrame,floor,anim.frameTime,height,speed,o.minContactFrames);
-  result.right=contactsOf(pr,o.firstFrame,floor,anim.frameTime,height,speed,o.minContactFrames);
+  const double maxDrift=MAX_CONTACT_DRIFT/o.metersPerUnit;
+  result.left=contactsOf(pl,o.firstFrame,floor,anim.frameTime,height,speed,o.minContactFrames,maxDrift);
+  result.right=contactsOf(pr,o.firstFrame,floor,anim.frameTime,height,speed,o.minContactFrames,maxDrift);
   return result;
 }
 

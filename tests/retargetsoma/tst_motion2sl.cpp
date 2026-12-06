@@ -16,6 +16,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <cmath>
 
 namespace
@@ -51,6 +52,7 @@ class TestMotion2Sl : public QObject
   private slots:
     void convertsFolder();
     void reportAndFloorOnly();
+    void feetReportAndFeetOnly();
     void badCommandLine();
 };
 
@@ -154,6 +156,54 @@ void TestMotion2Sl::reportAndFloorOnly()
     QVERIFY(std::fabs(high.animation->values[i]-parsed.animation->values[i])<1e-3f);
 }
 
+void TestMotion2Sl::feetReportAndFeetOnly()
+{
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  const QString in=dir.filePath("in");
+  QVERIFY(QDir().mkpath(in));
+  QVERIFY(writeFile(in+"/0001_wave.bvh",readFile(QStringLiteral(PINGLYMOTION_SOMA_FIXTURE))));
+  const QString sl=dir.filePath("sl");
+  QCOMPARE(runTool({in,sl}).code,0);
+  const AnimFile::Result parsed=AnimFile::parseBvh(readFile(sl+"/0001_wave.bvh"));
+  QVERIFY(parsed.ok());
+  QVERIFY(parsed.animation->frames>=20);
+
+  // a copy whose hip moves 6 inches sideways from frame 8 to 14 with the legs
+  // as they were: both feet glide flat along the floor
+  AnimFile::Animation glide=*parsed.animation;
+  int x=-1;
+  for(int c=0;c<glide.joints[0].channels.size();c++)
+    if(glide.joints[0].channels[c]==AnimFile::Channel::XPosition) x=glide.joints[0].firstValue+c;
+  QVERIFY(x>=0);
+  for(int f=1;f<glide.frames;f++) glide.values[size_t(f)*size_t(glide.valuesPerFrame)+size_t(x)]+=float(std::clamp(f-8,0,6));
+  QVERIFY(writeFile(sl+"/0002_glide.bvh",AnimFile::write(glide)));
+
+  const Run report=runTool({"--feet-report",sl});
+  QCOMPARE(report.code,0);
+  QVERIFY2(report.out.contains("feet stay put 0001_wave.bvh"),qPrintable(report.out));
+  QVERIFY2(report.out.contains("feet slide 0002_glide.bvh: 2 glides along the floor, longest 6.0 inches"),qPrintable(report.out));
+  QVERIFY2(report.out.contains("Finished: 0 with a planted foot that strays, 1 with a gliding foot, 1 with feet that stay put, 0 failed"),
+           qPrintable(report.out));
+
+  const QString fixed=dir.filePath("fixed");
+  const Run fix=runTool({"--feet-only",sl,fixed});
+  QCOMPARE(fix.code,0);
+  QVERIFY2(fix.out.contains("made 0002_glide.bvh (") && fix.out.contains("2 glides lifted)"),qPrintable(fix.out));
+  const Run again=runTool({"--feet-report",fixed});
+  QVERIFY2(again.out.contains("Finished: 0 with a planted foot that strays, 0 with a gliding foot, 2 with feet that stay put, 0 failed"),
+           qPrintable(again.out));
+  // frame 1, the start pose, and the hip are kept; the body stays on the floor
+  const AnimFile::Result out=AnimFile::parseBvh(readFile(fixed+"/0002_glide.bvh"));
+  QVERIFY(out.ok());
+  QCOMPARE(out.animation->frames,glide.frames);
+  for(int i=0;i<glide.valuesPerFrame;i++) QVERIFY(std::fabs(out.animation->value(0,i)-glide.value(0,i))<1e-3f);
+  for(int f=0;f<glide.frames;f++)
+    for(int c=0;c<glide.joints[0].channels.size();c++)
+      QVERIFY(std::fabs(out.animation->value(f,glide.joints[0].firstValue+c)-glide.value(f,glide.joints[0].firstValue+c))<1e-3f);
+  QVERIFY2(runTool({"--report",fixed}).out.contains("0 float, 0 sink"),"the fixed files are on the floor");
+}
+
 void TestMotion2Sl::badCommandLine()
 {
   QTemporaryDir dir;
@@ -165,6 +215,10 @@ void TestMotion2Sl::badCommandLine()
   QCOMPARE(runTool({"--report"}).code,2);
   QCOMPARE(runTool({"--report",dir.path(),dir.filePath("out")}).code,2);
   QCOMPARE(runTool({"--report",dir.filePath("missing")}).code,2);
+  QCOMPARE(runTool({"--feet-report"}).code,2);
+  QCOMPARE(runTool({"--feet-report",dir.filePath("missing")}).code,2);
+  QCOMPARE(runTool({"--feet-only","--floor-only",dir.path(),dir.filePath("out")}).code,2);
+  QCOMPARE(runTool({"--report","--feet-report",dir.path()}).code,2);
 }
 
 QTEST_GUILESS_MAIN(TestMotion2Sl)

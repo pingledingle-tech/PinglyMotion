@@ -1,6 +1,6 @@
 Branch: claude/kimodo-foot-slide-1796547663
-Status: active
-Pull request: pending
+Status: done
+Pull request: #791
 Files:
 - src/footlock.*
 - src/footlockopen.*

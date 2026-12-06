@@ -10,7 +10,9 @@
  *                     slower than CONTACT_SPEED. The floor is the lowest
  *                     ankle height of both feet in the clip (as in
  *                     describe_motion). Runs shorter than
- *                     MIN_CONTACT_FRAMES are not a contact.
+ *                     MIN_CONTACT_FRAMES are not a contact, and neither is
+ *                     one whose ankle strays more than MAX_CONTACT_DRIFT
+ *                     from its middle (a foot dragged on purpose).
  *  2. lockFeet()      pins the ankle at one world position for each contact
  *                     (the mean of where it was), solves the leg (thigh and
  *                     shin) with an exact two-bone IK (src/twobone.h) so it reaches the pin,
@@ -78,6 +80,10 @@ namespace FootLock
   constexpr double CONTACT_SPEED=0.2;      // ankle speed, m/s (below check_animation's 0.5 m/s slide)
   constexpr double METERS_PER_UNIT=0.0254; // Second Life BVH files are in inches
   constexpr int MIN_CONTACT_FRAMES=3;
+  // a stretch whose ankle strays further than this from its middle (m, about
+  // 3 inches) is a foot dragged on purpose (a crawl, a slide), not a planted
+  // foot: it is not held, because pinning it would pull the leg far away
+  constexpr double MAX_CONTACT_DRIFT=0.075;
   constexpr int DEFAULT_BLEND_FRAMES=4;    // on each side of a contact
   constexpr int MAX_BLEND_FRAMES=30;
   // a glide: heel and toe within this of their planted height (m, 3/4 inch) ...

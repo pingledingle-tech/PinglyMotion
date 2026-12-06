@@ -30,8 +30,9 @@
  *
  * --feet-only takes files already on the Second Life skeleton (a library
  * converted before foot lock was on) and only runs the foot lock from frame 2
- * on; frame 1, the start pose, is kept. A file with no planted foot that
- * strays and no gliding foot is copied unchanged. --feet-report writes
+ * on, then puts the body on the floor again (--floor-only) when holding a foot
+ * moved its lowest point; frame 1, the start pose, is kept. A file with no
+ * planted and no gliding foot is copied unchanged. --feet-report writes
  * nothing: per file the planted feet that stray more than 1 inch and the
  * glides, and a count at the end.
  *
@@ -381,8 +382,14 @@ int main(int argc,char** argv)
         else
         {
           const int locked=int(contacts.left.size()+contacts.right.size());
-          const MotionCleanup::Result fixed=(locked || glides.count()) ? FootLock::lockFeet(*parsed.animation,o)
-                                                                       : MotionCleanup::Result{*parsed.animation,QString()};
+          MotionCleanup::Result fixed=(locked || glides.count()) ? FootLock::lockFeet(*parsed.animation,o)
+                                                                 : MotionCleanup::Result{*parsed.animation,QString()};
+          // holding a foot can move the lowest point a little: on the floor again, as the conversion does
+          if(fixed.ok() && (locked || glides.count()))
+          {
+            const FloorFit::Measure m=FloorFit::measure(*fixed.animation,1);
+            if(m.ok() && std::abs(m.gap)>FloorFit::TOLERANCE) fixed=FloorFit::fit(*fixed.animation,1);
+          }
           if(!fixed.ok()) problem=fixed.error;
           else
           {

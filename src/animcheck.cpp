@@ -54,6 +54,7 @@ namespace
   const double PLANT_SPEED = 0.2 / 0.0254;
   const int PLANT_FRAMES = 3;
   const double STRAY_INCHES = 1.0;
+  const double MAX_DRIFT_INCHES = 0.075 / 0.0254;
   // a foot glides when heel and toe are both within GLIDE_HEIGHT (inches) of where
   // they stand when planted and it moves faster than GLIDE_SPEED (inches per
   // second, 0.25 m/s) over GLIDE_DISTANCE inches or more
@@ -565,9 +566,12 @@ QJsonObject AnimCheck::check(Animation* animation)
             for (int k = i; k <= e; k++) pin += p[played + k];
             pin /= float(e - i + 1);
             double drift = 0;
+            for (int k = i; k <= e; k++) drift = qMax(drift, flatStep(pin, p[played + k]));
+            // further than MAX_DRIFT_INCHES from the middle is a foot dragged on
+            // purpose (a crawl), which the foot lock leaves alone: not counted
+            if (drift > MAX_DRIFT_INCHES) { i = e + 1; continue; }
             for (int k = i; k <= e; k++)
             {
-              drift = qMax(drift, flatStep(pin, p[played + k]));
               ankleDown.push_back(p[played + k].y());
               toeDown.push_back(toe[played + k].y());
             }
