@@ -1,5 +1,5 @@
 Branch: claude/project-thread-jey6sm
-Status: active
+Status: done
 Pull request: #777
 Files:
 - src/scriptlab/lsl/expect.*
