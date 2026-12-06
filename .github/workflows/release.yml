@@ -132,6 +132,9 @@ jobs:
         shell: bash
         run: |
           python -m pip install --quiet --require-hashes --no-deps -r tools/ci/aqt-requirements.txt
+          # Python's UTF-8 mode for every later step, as Python 3.15 and newer have it by themselves: the tests read the
+          # tools' UTF-8 output (the Qt action's own Python, used before, was 3.15)
+          echo PYTHONUTF8=1 >> "$GITHUB_ENV"
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           setup-python: false
@@ -212,6 +215,9 @@ jobs:
         shell: bash
         run: |
           python -m pip install --quiet --require-hashes --no-deps -r tools/ci/aqt-requirements.txt
+          # Python's UTF-8 mode for every later step, as Python 3.15 and newer have it by themselves: the tests read the
+          # tools' UTF-8 output (the Qt action's own Python, used before, was 3.15)
+          echo PYTHONUTF8=1 >> "$GITHUB_ENV"
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           setup-python: false
