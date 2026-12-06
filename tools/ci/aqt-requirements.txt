@@ -1,5 +1,6 @@
 # Everything aqtinstall needs, pinned by version and SHA-256 (old finding R5-08, owner «6», 6 Dec 2026).
-# Installed with: pip install --require-hashes --no-deps -r tools/ci/aqt-requirements.txt (Python 3.12 to 3.14).
+# Installed with: pip install --require-hashes --no-deps -r tools/ci/aqt-requirements.txt (Python 3.10 to 3.14:
+# the Linux builds use the Python of Ubuntu 22.04, which is 3.10, so every part must still support it).
 # aqtinstall itself: tools/ci/aqt-web-requirements.txt (PyPI release, web builds) or the pinned commit in the
 # desktop workflows (aqtsource; Qt 6.12 needs it). Dependabot proposes updates. By hand: docs/THIRD_PARTY.md.
 backports-zstd==1.8.1 ; python_version < "3.14" \
@@ -424,9 +425,9 @@ charset-normalizer==3.5.3 \
 defusedxml==0.7.1 \
     --hash=sha256:1bb3032db185915b62d7c6209c5a8792be6a32ab2fedacc84e01b52c51aa3e69 \
     --hash=sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61
-humanize==4.17.0 \
-    --hash=sha256:02d0899527760efe18011944f882df4970943b4cdff7b5a0ba7fed43a576ef98 \
-    --hash=sha256:1d6a36c453dbfbb3f0b34601d2e0b4ce5d48d780305cd45714843f0068fde6ac
+humanize==4.16.0 \
+    --hash=sha256:353eb2f34c09d098b2880eee8bef21832eae6d174f48c5762fff7e5fcb74d01d \
+    --hash=sha256:7dc2244a2f84a4bfb1d36c37bac80cd78e35cdc5c119206d87b018e1445f3a3f
 idna==3.21 \
     --hash=sha256:13c8b14853c5c336eaab526f3390817e9c8fcd8fa175abdd1a7480a5c94f99cb \
     --hash=sha256:387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7
@@ -725,9 +726,9 @@ requests==2.34.2 \
 semantic-version==2.10.0 \
     --hash=sha256:bdabb6d336998cbb378d4b9db3a4b56a1e3235701dc05ea2690d9a997ed5041c \
     --hash=sha256:de78a3b8e0feda74cabc54aab2da702113e33ac9d9eb9d2389bcf1f58b7d9177
-soupsieve==4.1.4 \
-    --hash=sha256:03bbb16915c1e13a4746fdc84a97e5999888aae3208516604d7bfc786aba0aef \
-    --hash=sha256:9f12cb9fabef3bbde8eea07539412512960fe2320d67834b3c5be71d9aea522f
+soupsieve==2.10 \
+    --hash=sha256:49e9380d7d2905463583bafe285e818c7366a9ed7b3aee221c1ac79c905d8bc0 \
+    --hash=sha256:8596eb8967d744174820280fa62b4542a2e955bfaccca73ed8a13c6eb8e9b502
 texttable==1.7.4 \
     --hash=sha256:3ec756f1e7ecec163cbe17ccae24de1f39f3078c0bef6d331b709f42b543e23a \
     --hash=sha256:b5191c88819aa3a6ef1ffdc22cf80cec773692aee9368a8f44f3471902cab9a0
