@@ -1,6 +1,6 @@
 Branch: claude/project-thread-n2g5ns
-Status: active
-Pull request: pending
+Status: done
+Pull request: #792
 Files:
 - tools/ci/aqt-requirements.txt
 - docs/THIRD_PARTY.md
