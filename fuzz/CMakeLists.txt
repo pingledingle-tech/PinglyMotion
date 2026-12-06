@@ -1,7 +1,9 @@
 # PinglyMotion fuzz targets (libFuzzer). Needs clang:
 #   CC=clang CXX=clang++ cmake -S . -B build-fuzz -DPINGLYMOTION_FUZZ=ON
 #   cmake --build build-fuzz --target fuzz_prop fuzz_control fuzz_animfile fuzz_dingle fuzz_anim fuzz_gltf fuzz_retargetmapping \
-#     fuzz_openfile fuzz_retargetbvh fuzz_controlserver fuzz_rlv fuzz_lsl fuzz_recipe fuzz_updatemanifest
+#     fuzz_openfile fuzz_retargetbvh fuzz_controlserver fuzz_rlv fuzz_lsl fuzz_recipe fuzz_updatemanifest \
+#     fuzz_slua fuzz_bodyshape fuzz_scripttest
+# (add -DPINGLYMOTION_LUA=ON for SLua in fuzz_slua and fuzz_scripttest, as the Fuzz workflow does)
 # See fuzz/README.md for how to run them.
 #
 # The targets link the same libraries as the program and the automatic tests (src/CMakeLists.txt:
@@ -17,6 +19,17 @@ SET (FUZZ_LINK -fsanitize=fuzzer,address,undefined)
 FOREACH (lib pinglymotion_monocypher pinglymotion_core pinglymotion_shared)
   TARGET_COMPILE_OPTIONS (${lib} PRIVATE ${FUZZ_FLAGS})
 ENDFOREACH ()
+
+# Linden Lab's SLua engine (a build with PINGLYMOTION_LUA=ON): its parser, compiler and VM get coverage and
+# AddressSanitizer, so fuzz_slua can steer into them and a memory error behind our SLua host is caught where
+# it happens; not UndefinedBehaviorSanitizer, as the engine is not our code to change
+IF (PINGLYMOTION_LUA)
+  FOREACH (lib Luau.Ast Luau.Compiler Luau.VM)
+    IF (TARGET ${lib})
+      TARGET_COMPILE_OPTIONS (${lib} PRIVATE -fsanitize=fuzzer-no-link,address -fno-omit-frame-pointer)
+    ENDIF ()
+  ENDFOREACH ()
+ENDIF ()
 
 # one fuzz target: fuzz_<name>.cpp on top of the program's libraries; more files after the name only
 # for a file that is in the program itself and in no library
@@ -40,3 +53,12 @@ FOREACH (name prop control animfile dingle gltf retargetmapping openfile retarge
 ENDFOREACH ()
 # File > Import's conversion of an .anim is a file of the program only
 pinglymotion_fuzz_target (anim ${CMAKE_SOURCE_DIR}/src/animimportconvert.cpp)
+# audit 5 Dec finding 4: the readers that were not fuzzed yet. SLua scripts (WP-20; the SLua engine is only
+# in a build with PINGLYMOTION_LUA=ON, which the Fuzz workflow uses); the body shape from a shape XML file,
+# from Aurora and from body_shape.json (WP-26); pinglyscript's test files for run and crawl (WP-08, WP-29),
+# through the tool's own commands (cli/pinglyscript.cpp is in no library)
+FOREACH (name slua bodyshape)
+  pinglymotion_fuzz_target (${name})
+ENDFOREACH ()
+pinglymotion_fuzz_target (scripttest ${CMAKE_SOURCE_DIR}/src/cli/pinglyscript.cpp)
+TARGET_COMPILE_DEFINITIONS (fuzz_scripttest PRIVATE PINGLYSCRIPT_NO_MAIN "FUZZ_SCRIPT_DIR=\"${CMAKE_SOURCE_DIR}/tests/pinglyscript\"")

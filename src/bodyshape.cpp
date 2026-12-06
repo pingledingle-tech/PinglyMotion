@@ -141,21 +141,16 @@ namespace BodyShape
     return QString();
   }
 
-  bool recall(Shape& out, QString* error)
+  bool recallFrom(const QByteArray& bytes, Shape& out, QString* error)
   {
     auto failed = [error](const QString& why) {
       if (error) *error = tr("The body shape kept from last time could not be used: %1").arg(why);
       return false;
     };
     if (error) error->clear();
-    QFile file(rememberedPath());
-    if (!file.exists()) return false;
-    // the XML may be up to MAX_SHAPE_BYTES; JSON escaping can make it a little longer
-    const qint64 limit = AvatarProfile::MAX_SHAPE_BYTES * 2 + 4096;
-    if (file.size() > limit) return failed(tr("the file is too big."));
-    if (!file.open(QIODevice::ReadOnly)) return failed(file.errorString());
+    if (bytes.size() > RECALL_LIMIT) return failed(tr("the file is too big."));
     QJsonParseError parse;
-    const QJsonDocument document = QJsonDocument::fromJson(file.read(limit), &parse);
+    const QJsonDocument document = QJsonDocument::fromJson(bytes, &parse);
     if (parse.error != QJsonParseError::NoError || !document.isObject()) return failed(tr("the file is damaged."));
     const QJsonObject kept = document.object();
     if (kept.value("version").toInt() != 1) return failed(tr("it was kept by another version of PinglyMotion."));
@@ -172,6 +167,24 @@ namespace BodyShape
     shape.leftOut = qBound(0, kept.value("left_out").toInt(), 1000);
     out = shape;
     return true;
+  }
+
+  bool recall(Shape& out, QString* error)
+  {
+    if (error) error->clear();
+    QFile file(rememberedPath());
+    if (!file.exists()) return false;
+    if (file.size() > RECALL_LIMIT)
+    {
+      if (error) *error = tr("The body shape kept from last time could not be used: %1").arg(tr("the file is too big."));
+      return false;
+    }
+    if (!file.open(QIODevice::ReadOnly))
+    {
+      if (error) *error = tr("The body shape kept from last time could not be used: %1").arg(file.errorString());
+      return false;
+    }
+    return recallFrom(file.read(RECALL_LIMIT + 1), out, error);
   }
 
   void forget()

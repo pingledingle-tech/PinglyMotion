@@ -96,6 +96,10 @@ namespace BodyShape
   // reads the kept shape back; false when none is kept, with error set when one is kept but
   // cannot be used (the file is then left alone, so a newer version may still read it)
   bool recall(Shape& out, QString* error = nullptr);
+  // the file may be at most this big: the XML may be up to MAX_SHAPE_BYTES, and JSON escaping can make it a little longer
+  constexpr qint64 RECALL_LIMIT = qint64(AvatarProfile::MAX_SHAPE_BYTES) * 2 + 4096;
+  // what recall() does with the bytes of the file (also the fuzz target fuzz_bodyshape); false with error set when they cannot be used
+  bool recallFrom(const QByteArray& bytes, Shape& out, QString* error = nullptr);
   // forgets the kept shape (Default body shape)
   void forget();
   // the status line at start when the kept shape is put on the figure again
