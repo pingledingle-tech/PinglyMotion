@@ -586,6 +586,13 @@ void SelectedJointPanel::showPickJoint()
   m_pages->setCurrentIndex(1);
 }
 
+void SelectedJointPanel::setPickStepsShown(bool shown)
+{
+  if (m_pickStepsShown == shown) return;
+  m_pickStepsShown = shown;
+  for (QLabel* label : m_pickSteps) label->setVisible(shown);
+}
+
 bool SelectedJointPanel::Joint::operator==(const Joint& other) const
 {
   return name == other.name && slName == other.slName && area == other.area && keys == other.keys &&

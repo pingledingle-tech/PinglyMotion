@@ -412,6 +412,9 @@ void TimelineView::updateEmptyState()
 {
   const bool noKeys=!none_ && animation_ && !timeline->rows().anyChanged();
   noKeys_->setVisible(noKeys);
+  // audit 5 Dec 2026: the easing row has nothing to do before the first key, and its heading stood alone
+  // over the frame slider ("How the move feels" over an empty field); "No keys yet" says what to do instead
+  easingTiles_->setVisible(!none_ && !noKeys);
   const bool areaEmpty=!none_ && animation_ && timeline->rows().areaHidesChanges();
   if(areaEmpty) areaEmptyTitle_->setText(TimelineSpec::areaEmptyTitle(timeline->rows().filterArea()));
   areaEmpty_->setVisible(areaEmpty);

@@ -117,11 +117,11 @@ namespace Rlv
     // log; it never changes the real program.
     bool external = false;
     // free-form note on what the sandbox does with it (empty for most)
-    QString note;
+    QString note{};
     // An old name for another behaviour: the name of that behaviour. Both names
     // share one state (holding one counts as holding the other); getstatus shows
     // the name that was used. Empty for ordinary behaviours.
-    QString alias;
+    QString alias{};
     // ParamFlag bits that only RLVa accepts for a behaviour both families know
     // (the "does not work in Kokua" mark on a parameter type, e.g. fly=force);
     // plain RLV mode treats them as missing. 0 for most.

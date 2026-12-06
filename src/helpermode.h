@@ -159,6 +159,11 @@ class HelperMode : public QObject
     void setAnimationOpen(bool open);
     bool animationOpen() const { return m_open; }
 
+    // held: the panel and its ring step aside while another guide (the welcome card) is open, so only
+    // one guide shows at a time (audit 5 Dec 2026); the switch keeps its state
+    void setHeld(bool held);
+    bool held() const { return m_held; }
+
     // the lessons: -1 when none runs
     int lesson() const { return m_lesson; }
     int step() const { return m_step; }
@@ -183,6 +188,8 @@ class HelperMode : public QObject
     void offRequested();
     // a lesson step went on, a lesson started, stopped or was finished
     void lessonChanged();
+    // refresh() decided again what shows (the panel, the card in it, the ring)
+    void refreshed();
 
   protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -204,6 +211,7 @@ class HelperMode : public QObject
     QAction* m_switch;
     bool m_on = false;
     bool m_open = false;
+    bool m_held = false;
     int m_lesson = -1;
     int m_step = 0;
     bool m_done = false;

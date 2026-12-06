@@ -49,8 +49,8 @@ namespace
 
 LabWatcher::LabWatcher(QObject* parent) :
   QObject(parent),
-  m_world(new lsl::Session(this)),
-  m_watcher(new QFileSystemWatcher(this))
+  m_watcher(new QFileSystemWatcher(this)),
+  m_world(new lsl::Session(this))
 {
   m_debounce.setSingleShot(true);
   m_debounce.setInterval(DEBOUNCE_MS);

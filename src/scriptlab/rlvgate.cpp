@@ -116,8 +116,8 @@ QString sendchatFilter(const QString& text, bool emoteHeld, bool& changed)
       // cut after a dot that comes before character 20, else at 20 characters (whole characters, not bytes)
       const int dot = text.indexOf(QLatin1Char('.'));
       const int keep = (dot > 0 && dot < 20) ? dot + 1 : 20;
-      const QVector<uint> chars = text.toUcs4();
-      if (chars.size() > keep) out = QString::fromUcs4(chars.constData(), keep);
+      const QList<uint> chars = text.toUcs4();
+      if (chars.size() > keep) out = QString::fromUcs4(reinterpret_cast<const char32_t*>(chars.constData()), keep);
     }
   }
   else if (text.startsWith(QLatin1Char('/')))

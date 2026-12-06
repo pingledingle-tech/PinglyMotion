@@ -45,8 +45,6 @@ namespace
 
   QString mockup() { return readFile(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/docs/mockup/index.html")); }
 
-  QString tr2(const char* text, const char* context) { return QCoreApplication::translate(context, text); }
-
   // the mockup's CARDS: title, text and target in the order of the file
   struct MockCard { QString title, text, target; };
   QList<MockCard> mockupCards()

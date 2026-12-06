@@ -295,7 +295,7 @@ class Interpreter
       std::vector<Value> args;
       QString detectedKey;
       QString detectedName;
-      std::vector<Detected> detected;   // step 9b-7: what a sensor found
+      std::vector<Detected> detected{}; // step 9b-7: what a sensor found
       quint64 from = 0;                 // part b: the id() of the script that sent a link_message or listen (0: none)
     };
     struct Listen
@@ -338,7 +338,7 @@ class Interpreter
       Event event;
       Later what = Later::Event;
       int channel = 0;              // Hear: the channel; Permission: the mask granted
-      QString text;                 // Hear: the text; Permission: the avatar's key
+      QString text{};               // Hear: the text; Permission: the avatar's key
     };
     std::vector<LaterEvent> m_later;
     static constexpr int MAX_LATER_EVENTS = 64;

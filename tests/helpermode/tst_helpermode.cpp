@@ -155,6 +155,7 @@ class TestHelperMode : public QObject
     void panelNeverCoversTheTopBar();
     void cardInThePanelIsNeverCut();
     void panelIsDrawnInTheDesignSystemAtEveryTextSize();
+    void heldStepsAsideForAnotherGuide();
     void windowWiringIsInPlace();
 
   private:
@@ -703,6 +704,34 @@ void TestHelperMode::panelIsDrawnInTheDesignSystemAtEveryTextSize()
   }
 }
 
+// audit 5 Dec 2026: one guide at a time. While the welcome card is open the helper is held: the
+// panel, the card in it and the ring go, the switch stays on, and all come back when it is let go.
+void TestHelperMode::heldStepsAsideForAnotherGuide()
+{
+  Host host;
+  host.setOn(true);
+  host.open(true);
+  QVERIFY(host.helper->panelShown());
+  QVERIFY(host.cards->cardShown());
+  QSignalSpy refreshed(host.helper, &HelperMode::refreshed);
+  host.helper->setHeld(true);
+  QVERIFY(host.helper->held());
+  QVERIFY(refreshed.count() >= 1);
+  QVERIFY(!host.helper->panelShown());
+  QVERIFY(!host.cards->cardShown());
+  QVERIFY(!host.helper->highlight()->isVisible());
+  QVERIFY(host.helper->isOn());
+  QVERIFY(host.helper->switchAction()->isChecked());
+  // anything that asks again while held keeps it hidden
+  host.helper->refresh();
+  QVERIFY(!host.helper->panelShown());
+  host.helper->setHeld(false);
+  QVERIFY(host.helper->panelShown());
+  QVERIFY(host.cards->cardShown());
+  QCOMPARE(host.helper->highlight()->target(), host.view);
+  QVERIFY(host.helper->highlight()->isVisible());
+}
+
 // The window itself is built in the program only, so the wiring is checked in its source, as
 // tests/guidance does.
 void TestHelperMode::windowWiringIsInPlace()
@@ -720,6 +749,12 @@ void TestHelperMode::windowWiringIsInPlace()
   QCOMPARE(source.count(QStringLiteral("if(m_hintsAction) m_hintsAction->setChecked(on);")), 3);
   QVERIFY(source.contains(QStringLiteral("connect(m_helper,&HelperMode::switchClicked,this,[this](bool on)")));
   QVERIFY(source.contains(QStringLiteral("connect(m_helper,&HelperMode::offRequested,this,[this]()")));
+  // one guide at a time (audit 5 Dec 2026): held around the welcome card, and the Selected joint panel leaves
+  // out its three steps while the helper's "Pick a joint" card (the first) says them
+  QVERIFY(source.contains(QStringLiteral("if(m_helper) m_helper->setHeld(true);\n  dialog.exec();\n  if(m_helper) m_helper->setHeld(false);")));
+  QVERIFY(source.contains(QStringLiteral("connect(m_helper,&HelperMode::refreshed,this,[this]()")));
+  QVERIFY(source.contains(QStringLiteral("m_helper->panelShown() && m_hintCards->cardShown() && m_hintCards->index()==0;")));
+  QVERIFY(source.contains(QStringLiteral("m_selectedJoint->setPickStepsShown(!cardSaysIt);")));
   // the switch stands right of Animate / Script
   QVERIFY(source.contains(QStringLiteral("m_helper->addToBar(ui->toolBar,barActions.value(barActions.indexOf(m_workMode->scriptAction())+1));")));
   // every event of the lessons is sent where it happens

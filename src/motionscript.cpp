@@ -641,7 +641,8 @@ MotionScript::Merged MotionScript::merge(Animation* animation, const Script& scr
       const auto at = map.constFind(it.key());
       if (at == map.constBegin()) continue;
       // the same easing as now (what motion_script wrote) changes nothing, so a script sent back whole leaves every key as it was
-      const FrameData& start = std::prev(at).value();
+      const auto before = std::prev(at);
+      const FrameData& start = before.value();
       if (!start.customCurve() && Easing::segmentPreset(start.curve(), start.easeOut(), at.value().easeIn()) == it.value()) continue;
       setSegment(map, std::prev(at).key(), it.key(), it.value());
     }

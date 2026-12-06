@@ -46,7 +46,7 @@ namespace ChainLines
     bool locked = false;
     QString word;      // "Locked" or "Free"
     bool outside = false;   // WP-07: the chain ends at an anchor point, not at the prop "to"
-    QVector3D anchor;       // where, in scene units (inches; y up, +z in front of the figure)
+    QVector3D anchor{};     // where, in scene units (inches; y up, +z in front of the figure)
   };
 
   // WP-07: the anchor of outside key number index of count (0 based), in scene units: 1 m (39.37 in) in front,
