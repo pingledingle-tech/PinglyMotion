@@ -1,6 +1,6 @@
 Branch: claude/project-thread-0o4vas
-Status: active
-Pull request: pending
+Status: done
+Pull request: #793
 Files:
 - src/handplant.*
 - src/motionimport.*
@@ -14,6 +14,7 @@ Files:
 - CMakeLists.txt
 - docs/CONTROL.md
 - docs/ASSISTANT_GUIDE.md
+- translations/pinglymotion_en.ts
 - docs/packages/WISHES.md
 - docs/STATUS.md
 
