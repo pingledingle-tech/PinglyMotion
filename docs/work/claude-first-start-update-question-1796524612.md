@@ -1,5 +1,5 @@
 Branch: claude/first-start-update-question-1796524612
-Status: active
+Status: done
 Pull request: #783
 Files:
 - src/welcomedialog.cpp
