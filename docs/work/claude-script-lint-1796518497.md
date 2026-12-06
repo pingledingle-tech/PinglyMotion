@@ -6,6 +6,7 @@ Files:
 - src/controlapi.cpp
 - tools/mcp/commands.json
 - tests/tst_lsllint.cpp
+- tests/scriptlabpanel/tst_scriptlabpanel.cpp
 - docs/SCRIPT_CLI.md
 - docs/CONTROL.md
 - docs/packages/WP-08-script-test-cli.md
