@@ -12,6 +12,7 @@ Files:
 - tests/scriptlabpanel/tst_scriptlabpanel.cpp
 - tests/tst_lsl*.cpp
 - tests/tst_control.cpp
+- tests/data/scriptlab/scenarios.json
 - translations/pinglymotion_en.ts
 - docs/SCRIPT_CLI.md
 - docs/CONTROL.md
