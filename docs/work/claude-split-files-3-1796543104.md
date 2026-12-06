@@ -1,5 +1,5 @@
 Branch: claude/split-files-3-1796543104
-Status: active
+Status: done
 Pull request: #790
 Files:
 - src/pinglymotionwindow.cpp
