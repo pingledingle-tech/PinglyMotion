@@ -15,6 +15,7 @@ Files:
 - tools/kimodo/README.md
 - tools/mcp/commands.json
 - tests/floorfit/**
+- fuzz/fuzz_retargetbvh.cpp
 - tests/importoptions/tst_importoptions.cpp
 - tests/motionimport/tst_motionimport.cpp
 - tests/retargetsoma/tst_motion2sl.cpp
