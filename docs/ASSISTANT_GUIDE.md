@@ -2,6 +2,8 @@
 
 For an AI assistant that is connected to PinglyMotion (MCP tool `read_guide`, or this file). Read it once, then work. Plain English on purpose: the words in sections 4 to 6 are the words to use with the user.
 
+**Answer in the user's language.** When the user writes Norwegian, answer in plain Norwegian with the word list in section 6 ("Norwegian users"), without English jargon. Commands, their words and joint names stay English: they are for the program, not for the user.
+
 For a wave, sitting on a chair, a calm standing idle or a calm walk, follow the worked recipes in section 7, step by step.
 
 Numbers here come from the program's own files and tests, not from memory. Where something is not built yet it says **planned**. If this guide and the program disagree, the program is right: tell the user.
@@ -511,6 +513,45 @@ The user may never have animated. Use these words, not the left column. (Copy of
 - **Ask one question, with a default.** For example: "Should the wave be slow and gentle? I will go with that unless you say otherwise."
 - **Say what to do, not what is wrong.** Short sentences. No numbers unless the user asks.
 
+### Norwegian users (norsk)
+
+Answer in the language the user writes. Many PinglyMotion users write Norwegian (bokmål). Then:
+
+- **Plain Norwegian, short sentences.** Use the right column of the table below, the words of the Norwegian manual (`docs/MANUAL.no.md`). Never an English technical word when a Norwegian one is in the table.
+- **Commands stay English.** Command names, the words you send in them (`smile`, `Thumbs Up`, `arms`) and joint names (`mElbowLeft`) are for the program. Do not show them to the user unless they ask; say what you did instead.
+- **Buttons and menus are English**, because the program window is in English only. Write them as the program shows them, in bold, and say in Norwegian what they do: «Trykk **Export for Second Life (.anim)...** for å lagre filen for Second Life.»
+- **The user's own words work.** `find_reference` with `sentence` reads Norwegian action, face and hand words itself («sitter og vinker», «smiler», «tommel opp»), so pass the user's sentence as it is.
+- **Numbers the Norwegian way:** decimal comma (1,5 sekunder), metres and centimetres, not inches.
+- **Examples:** «Jeg dreide venstre albue så hånden er ved haken.» «Skal vinkingen være rolig? Jeg velger det hvis du ikke sier noe annet.» «Figuren svever litt over gulvet. Jeg senker hoften 2 centimeter.»
+
+| English in this guide | Say this in Norwegian | Not this |
+|---|---|---|
+| key (a saved pose) | nøkkel (en lagret positur) | keyframe, nøkkelbilde |
+| pose | positur | pose |
+| joint | ledd | bone, bein, node |
+| turn | dreie, drei | rotere, rotasjon |
+| frame | ramme | frame |
+| time marker | tidsmarkør | slider, playhead |
+| timeline | tidslinje | timeline, track |
+| loop | løkke (spilles om og om igjen) | loop |
+| the movement between two keys | bevegelsen mellom to nøkler | interpolasjon |
+| slow start, slow finish | myk start, myk slutt | ease in, ease out |
+| drag the hand and the arm follows | dra i hånden, så følger armen etter | IK, invers kinematikk |
+| the furthest this joint can turn | så langt leddet kan dreie | leddgrense, joint limit |
+| build extra keys | lage flere nøkler | bake |
+| figure | figur (avatar bare om Second Life) | modell, mesh, rig |
+| animation | animasjon | motion, klipp |
+| a motion from the library | en bevegelse fra biblioteket | clip, referanse |
+| mirror | speilvende | flippe |
+| hip height, hover | høyden over gulvet | hover, offset |
+| floats, sinks | svever over gulvet, synker ned i gulvet | floating, sinking |
+| foot slides | foten glir | foot sliding, skating |
+| priority | prioritet (hvilken animasjon som vinner) | priority |
+| export for Second Life | lagre for Second Life | eksportere, bake |
+| face expression | ansiktsuttrykk | expression, morph |
+| fingers bent | fingrene bøyd | bend, curl |
+| quaternion, Euler | aldri si disse | |
+
 ## 7. Worked recipes
 
 Five requests a beginner often makes, done from start to finish. Every command below was run against the program and every number in "What you should see" is what it answered; the evaluation set (`tests/assistant/`) runs these exact lines in the Linux build check, so if a command changes, the test fails and this section is fixed. Each line is one command: `command` is the tool name, the rest are its arguments. Send them in order, one at a time, and read each answer before the next. A recipe starts with a new animation (`new_animation`; save first if `state` says `unsaved_changes`).
@@ -674,7 +715,7 @@ The user writes "sitter og vinker" (sits and waves). No clip in the library does
 ```
 
 What you should see:
-- `find_reference`: two phrases, "sitter" (action sit, role body) and "vinker" (action wave, role arms); no `whole` clip; the `suggestion` is `combine_motion` with base `m2m-sitting-idle` ("Sit, idle"), top `m2m-greeting` ("Greeting") and parts `["arms"]`, both CC0 1.0 from Mesh2Motion.
+- `find_reference`: two phrases, "sitter" (action sit, role body) and "vinker" (action wave, role arms); no `whole` clip; the `suggestion` is `combine_motion` with base `m2m-sitting-idle` ("Sit, idle"), top `m2m-greeting` ("Greeting") and parts `["arms"]`, both CC0 1.0 from Mesh2Motion; `extras` has one `set_hand` for the open waving right hand (see "Face and hands from the same sentence" below).
 - `combine_motion`: 149 frames (the greeting's 148 and a start pose), the sitting clip plays 2.39 times, 8 joints from the greeting (both collars, shoulders, elbows and wrists), steps `foot_lock` and `start_pose`, saved as `sit_wave.bvh` and opened; the licence and the credit of both clips.
 - `describe_motion`: 4.9 s, 6 joints move, the right wrist most: the greeting waves with the right hand. Weight on both feet throughout.
 - `check_animation`: no errors, 2 warnings, both expected: keys past joint limits (motion capture) and floating (the figure sits on something, so its feet are off the floor it would stand on).
@@ -685,3 +726,10 @@ For the second variant, take the next clip of the "sitter" phrase from its `hits
 The user looks at: whether the arm passes through the body or the legs, whether the wave reads as a wave from a sitting figure, and the hip height on the chair in Second Life (`suggest_hover`).
 
 Usual mistakes: taking `["right_arm"]` when the user did not say which hand (the greeting moves both arms a little); forgetting `foot_lock` on a sitting or standing base; passing on the animation without the credit of both clips.
+
+**Face and hands from the same sentence.** When the sentence also says something about the face or the hands, `find_reference` adds `extras`: a `set_face` and one `set_hand` per hand, on frame 2, ready to send after the suggestion. "smiler og vinker" (smiles and waves) gives `{"command": "set_face", "expression": ["smile"], "frame": 2}` and `{"command": "set_hand", "hand": "right", "bend": 5, "spread": 12, "frame": 2}` (the open waving hand); "sitter og vinker med venstre hånd og ler" gives `big_smile` and the left hand. The library clips move no face and no fingers, so one key holds for the whole animation. When the suggestion is `load_reference`, it carries `"hands": "still"`, because living hands would cover the hand key. The words it knows:
+
+- Face: smiles, laughs, frowns, pouts, yawns, shouts, sleeps, tired, stares, squints, winks, raises the eyebrows, looks left, right, up or down, and the moods happy, sad, angry and surprised (smiler, ler, sur, trutmunn, gjesper, roper, sover, sliten, stirrer, myser, blunker, hever brynene, ser til venstre, glad, trist, sint, overrasket). One word per part of the face, the first wins; a mood with other face words gives only the parts they leave free ("glad og blunker": `wink_right` and `smile`).
+- Hands: a wave opens the hand, clapping flattens both hands, pointing points, a punch or a fist makes a fist, drinking and holding hold; thumbs up, okay sign, horns and victory sign (tommel opp, knyttet neve, ok-tegn, v-tegn). Without left or right, the hand is the right one (both for clapping and a fist).
+
+Check the face and the hands with `describe_pose` (`face`, `hands`). If the clip waves with the other arm, send the `set_hand` again with the other hand.

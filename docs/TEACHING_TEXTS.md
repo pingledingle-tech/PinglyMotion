@@ -50,6 +50,8 @@ The rules in `docs/TEACHING.md` (section 3) stand. They are short: say what to d
 | build extra keys | bake | Only if it must appear at all. | none |
 | (never shown) | quaternion, Euler | Ways to store a turn. Never shown to the user. | none |
 
+The same words in Norwegian, for an AI that answers a Norwegian user, are in `docs/ASSISTANT_GUIDE.md`, section 6, "Norwegian users" (from the Norwegian manual's own words).
+
 This is the one glossary. Other pages link here; the AI assistant guide keeps a short copy of the beginner rows ([ASSISTANT_GUIDE.md](ASSISTANT_GUIDE.md), section 6), because AI clients read it on its own. `tools/check_texts.py` has its own list of avoided words for the register in `docs/TEACHING.md`; change it too when a "Do not use" word is added here.
 
 ## 2. How to read the inventory
