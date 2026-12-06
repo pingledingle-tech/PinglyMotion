@@ -9,6 +9,8 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <algorithm>
+
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -117,6 +119,30 @@ void LslLintTest::checks_data()
                                             << QStringList{"3:13 rlv-unknown"};
   QTest::newRow("rlv constant parts joined") << "default { state_entry() {\n llOwnerSay(\"@detach=n,\" + \"nosuch=n\"); } }" << QStringList{"2:13 rlv-unknown"};
   QTest::newRow("plain owner say is no rlv") << "default { state_entry() { llOwnerSay(\"hello @detach\"); llSay(0, \"@nosuch=n\"); } }" << QStringList{};
+  // job 2 of the 6 Dec script checker list: common Second Life mistakes
+  QTest::newRow("dialog 13 buttons") << "default { touch_start(integer n) {\n llDialog(llDetectedKey(0), \"m\", [\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\"], 5); } }"
+                                     << QStringList{"2:34 dialog-buttons"};
+  QTest::newRow("dialog buttons in a fixed global") << "list B = [\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\"];\ndefault { touch_start(integer n) {\n llDialog(llDetectedKey(0), \"m\", B, 5); } }"
+                                                    << QStringList{"3:34 dialog-buttons"};
+  QTest::newRow("dialog buttons in a changed global are not judged") << "list B = [\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\"];\ndefault { touch_start(integer n) {\n B = [\"A\"]; llDialog(llDetectedKey(0), \"m\", B, 5); } }"
+                                                                     << QStringList{};
+  QTest::newRow("dialog 12 buttons and a space button") << "default { touch_start(integer n) { llDialog(llDetectedKey(0), \"m\", [\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\" \"], 5); } }"
+                                                        << QStringList{};
+  QTest::newRow("dialog bad labels") << "default { touch_start(integer n) {\n llDialog(llDetectedKey(0), \"m\", [\"OK\", \"A button name that is too long\"], 5);\n llDialog(llDetectedKey(0), \"m\", [\"\"], 5);\n llDialog(llDetectedKey(0), \"m\", [1], 5); } }"
+                                     << QStringList{"2:41 dialog-button-label", "3:35 dialog-button-label", "4:35 dialog-button-label"};
+  QTest::newRow("dialog empty message") << "default { touch_start(integer n) {\n llDialog(llDetectedKey(0), \"\", [\"OK\"], 5); } }" << QStringList{"2:29 dialog-message"};
+  QTest::newRow("listen on channel 0 without a filter") << "default { state_entry() {\n llListen(0, \"\", NULL_KEY, \"\");\n llListen(PUBLIC_CHANNEL, \"\", \"\", \"\"); } listen(integer c, string n, key i, string m) { } }"
+                                                        << QStringList{"2:2 listen-channel-zero", "3:2 listen-channel-zero"};
+  QTest::newRow("listen on channel 0 for the owner only") << "default { state_entry() { llListen(0, \"\", llGetOwner(), \"\"); llListen(5, \"\", NULL_KEY, \"\"); } listen(integer c, string n, key i, string m) { } }"
+                                                          << QStringList{};
+  QTest::newRow("listen opened on every touch") << "default { touch_start(integer n) {\n llListen(-5, \"\", llDetectedKey(0), \"\");\n llListen(-6, \"\", llDetectedKey(0), \"\"); } listen(integer c, string n, key i, string m) { } }"
+                                                << QStringList{"2:2 listen-leak"};
+  QTest::newRow("listen on touch that is removed") << "integer h;\ndefault { touch_start(integer n) { llListenRemove(h); h = llListen(-5, \"\", llDetectedKey(0), \"\"); } listen(integer c, string n, key i, string m) { } }"
+                                                   << QStringList{};
+  QTest::newRow("listen on touch freed by a state change") << "default { touch_start(integer n) { llListen(-5, \"\", llDetectedKey(0), \"\"); state menu; } }\nstate menu { state_entry() { state default; } }"
+                                                           << QStringList{};
+  QTest::newRow("timer and sensor too fast") << "default { state_entry() {\n llSetTimerEvent(0.01);\n llSensorRepeat(\"\", NULL_KEY, AGENT, 20.0, PI, 0.1);\n llSetTimerEvent(0.1); llSetTimerEvent(0.0); llSensorRepeat(\"\", NULL_KEY, AGENT, 20.0, PI, 2); } timer() { } sensor(integer n) { } }"
+                                             << QStringList{"2:2 timer-too-fast", "3:48 sensor-too-fast"};
 }
 
 void LslLintTest::checks()
@@ -188,7 +214,18 @@ default
 
   QCOMPARE(Lint::ids(), (QStringList{"unused-local", "unused-param", "unused-global", "unused-function", "shadowed", "unreachable",
                                      "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
-                                     "rlv-syntax", "rlv-unknown", "rlv-param"}));
+                                     "rlv-syntax", "rlv-unknown", "rlv-param", "dialog-buttons", "dialog-button-label", "dialog-message",
+                                     "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast"}));
+
+  // job 2 of the 6 Dec script checker list: the messages say what Second Life does and what to do
+  const Lint::Result d = Lint::lint("default { touch_start(integer n) { llDialog(llDetectedKey(0), \"m\", [\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\",\"A button name that is too long\"], 5); llListen(-5, \"\", llDetectedKey(0), \"\"); llSetTimerEvent(0.01); } listen(integer c, string n, key i, string m) { } timer() { } }");
+  QStringList texts;
+  for (const LintWarning& x : d.warnings) texts << x.id + ": " + x.message;
+  QCOMPARE(texts, (QStringList{
+    "dialog-buttons: llDialog gets 14 buttons; Second Life allows at most 12 and shows the error \"button list too long\" instead of the menu.",
+    "dialog-button-label: In llDialog the button \"A button name that is too long\" is 30 bytes long, more than 24: Second Life refuses the whole menu and shows a script error.",
+    "listen-leak: llListen in touch_start opens a new listener every time it runs, and the script never calls llListenRemove: after 65 listeners the script stops with an error. Keep the handle and remove it, or open the listener once in state_entry.",
+    "timer-too-fast: llSetTimerEvent(0.01): Second Life runs a script at most about 45 times a second, so a timer under 0.05 seconds cannot keep up and only adds load. Use 0.1 seconds or more if you can."}));
 }
 
 // common valid patterns that must give no warning
@@ -268,9 +305,14 @@ void LslLintTest::repositoryScripts()
     {
       QFile file(dir.filePath(name));
       QVERIFY(file.open(QIODevice::ReadOnly));
-      const Lint::Result r = Lint::lint(QString::fromUtf8(file.readAll()));
+      Lint::Result r = Lint::lint(QString::fromUtf8(file.readAll()));
       if (!r.valid()) continue;   // bad_syntax.lsl and the like
       ++linted;
+      // the fuzz corpus tries edge values on purpose (a sensor every 0.0001 seconds): the Second Life load warnings
+      // of job 2 of the 6 Dec script checker list are right there, so only those are allowed in it
+      if (folder.endsWith(QLatin1String("corpus/lsl")))
+        r.warnings.erase(std::remove_if(r.warnings.begin(), r.warnings.end(), [](const LintWarning& w) {
+          return w.id == QLatin1String("sensor-too-fast") || w.id == QLatin1String("timer-too-fast"); }), r.warnings.end());
       QVERIFY2(r.warnings.empty(), qPrintable(name + ": " + (r.warnings.empty() ? QString()
                                                     : QString("%1:%2 %3").arg(r.warnings[0].line).arg(r.warnings[0].column).arg(r.warnings[0].message))));
     }
