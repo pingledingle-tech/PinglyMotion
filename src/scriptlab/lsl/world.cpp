@@ -149,6 +149,11 @@ QString World::clip(const QString& text)
 void World::log(double time, QJsonObject entry, bool force)
 {
   ++m_actions;
+  if (m_srcLine > 0 && !entry.contains("line") && entry.value("type").toString() == QLatin1String("debug"))
+  {
+    entry["line"] = m_srcLine;
+    entry["column"] = m_srcColumn;
+  }
   if (m_target)
   {
     if (!m_tag.isEmpty()) entry["object"] = m_tag;

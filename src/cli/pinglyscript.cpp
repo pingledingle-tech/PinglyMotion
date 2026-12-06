@@ -777,6 +777,19 @@ namespace
                             .arg(e.value("input").toString(), compact(e.value("t")),
                                  e.contains("name") ? QStringLiteral(" for \"%1\"").arg(e.value("name").toString()) : QString(), e.value("error").toString())});
     }
+    // job 1 of the 6 Dec script checker list: an error shown on the debug channel (llDialog with 13 buttons) is a
+    // script error in Second Life, so it fails the run too
+    for (const QJsonValue& v : log)
+    {
+      const QJsonObject e = v.toObject();
+      if (!lsl::Expect::isDebugError(e) || e.value("error_expected").toBool()) continue;
+      QString file = scriptName;
+      if (e.contains("object")) file = QStringLiteral("%1 (object %2%3)").arg(testName, e.value("object").toString(),
+                                                                           e.contains("script") ? QStringLiteral(", script ") + e.value("script").toString() : QString());
+      findings.push_back({file, e.value("line").toInt(), e.value("column").toInt(), "error", "runtime-debug",
+                          QStringLiteral("At t=%1 the script showed an error on the debug channel: %2 If the test wants this, add the expectation {\"log\": {\"type\": \"debug\", \"text\": \"...\"}}.")
+                            .arg(compact(e.value("t")), e.value("text").toString().endsWith('.') ? e.value("text").toString() : e.value("text").toString() + '.')});
+    }
     for (const QJsonValue& v : answer.value("warnings").toArray())
     {
       const QJsonObject w = v.toObject();
