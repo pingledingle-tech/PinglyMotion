@@ -222,6 +222,7 @@ class ControlTest : public QObject
     void unusualNamesAreRefusedByText();
     void openFileAcceptsDingle();
     void importMotionOpensANewFile();
+    void putOnFloorMovesThePlayedFrames();
     void importMotionRefusesBadRequests();
     void importMotionReadsAUserFolder();
     void combineMotionSitsAndWaves();
@@ -1119,7 +1120,7 @@ void ControlTest::importMotionOpensANewFile()
   QCOMPARE(import["source_frames"].toInt(), 20);
   QCOMPARE(import["source_fps"].toDouble(), 20.0);
   QCOMPARE(import["fps"].toDouble(), 30.0);
-  QCOMPARE(import["steps"].toArray(), QJsonArray({"resample", "start_pose"}));
+  QCOMPARE(import["steps"].toArray(), QJsonArray({"resample", "start_pose", "floor"}));
   QVERIFY(import["matched"].toInt() >= 19);
   QVERIFY(answer["note"].toString().contains("check_animation"));
   QCOMPARE(QFileInfo(m_host->opened).fileName(), QString("wave_sl.bvh"));
@@ -1136,11 +1137,50 @@ void ControlTest::importMotionOpensANewFile()
   answer = run(R"({"command":"import_motion","path":"wave.bvh"})");
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   QCOMPARE(answer["import"].toObject()["saved_as"].toString(), QString("wave_sl_2.bvh"));
-  answer = run(R"({"command":"import_motion","path":"wave.bvh","save_as":"loop.bvh","resample":false,"start_pose":false,"loop_seam":true})");
+  answer = run(R"({"command":"import_motion","path":"wave.bvh","save_as":"loop.bvh","resample":false,"start_pose":false,"loop_seam":true,"floor":false})");
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   QCOMPARE(answer["import"].toObject()["steps"].toArray(), QJsonArray({"loop_seam"}));
   QCOMPARE(answer["import"].toObject()["frames"].toInt(), 20);
   QVERIFY(QFileInfo::exists(work + "/loop.bvh"));
+}
+
+// a clip whose played frames float 10 inches comes down; frame 1 and the turns stay (src/flooropen.*)
+void ControlTest::putOnFloorMovesThePlayedFrames()
+{
+  m_animation->setDirty(false);
+  QJsonObject answer = run(R"({"command":"put_on_floor"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["moved_inches"].toDouble(), 0.0);
+  QVERIFY(answer["note"].toString().contains("Already on the floor"));
+  QVERIFY(!m_animation->dirty());
+
+  m_animation->setFrame(0);
+  const QVector3D start = m_animation->getPosition();
+  for (int frame : {2, 30})
+    QVERIFY(m_api->execute(QJsonObject{{"command", "set_position"}, {"frame", frame}, {"x", start.x()}, {"y", start.y() + 10.0},
+                                       {"z", start.z()}})["ok"].toBool());
+  QVERIFY(run(R"({"command":"set_pose","frame":10,"joints":{"lShldr":[0,0,40]}})")["ok"].toBool());
+  BVHNode* shoulder = findNodeOrNull(m_animation, "lShldr");
+  QVERIFY(shoulder);
+  m_animation->setFrame(9);
+  const QVector3D turn = m_animation->getRotation(shoulder);
+  m_animation->setDirty(false);
+
+  answer = run(R"({"command":"put_on_floor"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QVERIFY2(qAbs(answer["gap_inches"].toDouble() - 10.0) < 0.2, qPrintable(QString::number(answer["gap_inches"].toDouble())));
+  QVERIFY2(qAbs(answer["moved_inches"].toDouble() + 10.0) < 0.2, qPrintable(QString::number(answer["moved_inches"].toDouble())));
+  QCOMPARE(answer["lowest_part"].toString(), QString("feet"));
+  QVERIFY(m_animation->dirty());
+  for (int frame : {0, 1, 14, 29})
+  {
+    m_animation->setFrame(frame);
+    QVERIFY2(qAbs(m_animation->getPosition().y() - start.y()) < 0.05, qPrintable(QString::number(frame)));
+  }
+  m_animation->setFrame(9);
+  QCOMPARE(m_animation->getRotation(shoulder), turn);
+  // and now it stands on the floor
+  QCOMPARE(run(R"({"command":"put_on_floor"})")["moved_inches"].toDouble(), 0.0);
 }
 
 void ControlTest::importMotionRefusesBadRequests()
@@ -1404,7 +1444,7 @@ void ControlTest::importMotionReadsAUserFolder()
   QVERIFY2(import["skeleton"].toString().contains("SOMA 77"), qPrintable(import["skeleton"].toString()));
   QVERIFY(import["left_out_count"].toInt() > 0);
   QCOMPARE(import["left_out"].toArray().size(), qMin(import["left_out_count"].toInt(), 40));
-  QCOMPARE(import["steps"].toArray(), QJsonArray({"resample", "in_place", "start_pose"}));
+  QCOMPARE(import["steps"].toArray(), QJsonArray({"resample", "in_place", "start_pose", "floor"}));
   QCOMPARE(QFileInfo(m_host->opened).absolutePath(), QFileInfo(work).canonicalFilePath());
   QCOMPARE(QDir(added).entryList(QDir::Files), QStringList{"walk.bvh"});
   // still nothing from the other folder

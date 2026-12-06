@@ -3058,6 +3058,14 @@ Pick the ones you want.</source>
         <source>A foot that stands on the floor stays put. Stops sliding feet.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>No floating or sinking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves the clip up or down so the body touches the floor.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>JointList</name>
@@ -10198,6 +10206,30 @@ Mesh hands ignore it and follow the finger joints.</source>
     </message>
     <message>
         <source>The top clip has none of the joints of the chosen body parts, so nothing would change.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only motion with a pose in every frame (BVH) can be put on the floor.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The animation needs frame 1 and at least one frame after it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The hip has no height channel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The legs (thigh, shin and foot by their Second Life names) were not found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open an animation first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The hip has no position in frame 1.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

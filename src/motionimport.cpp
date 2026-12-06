@@ -9,6 +9,8 @@
 
 #include "motionimport.h"
 
+#include "floorfit.h"
+
 #include "motioncleanup.h"
 
 #include <QObject>
@@ -73,7 +75,7 @@ namespace MotionImport
     struct Step { bool on; const char* name; };
     const Step steps[]={
       {options.resample,"resample"},{options.smooth,"smooth"},{options.footLock,"foot_lock"},
-      {options.inPlace,"in_place"},{options.loopSeam,"loop_seam"},{options.startPose,"start_pose"}};
+      {options.inPlace,"in_place"},{options.loopSeam,"loop_seam"},{options.startPose,"start_pose"},{options.floor,"floor"}};
     for(const Step& step : steps)
     {
       if(!step.on) continue;
@@ -89,6 +91,13 @@ namespace MotionImport
       }
       else if(name==QLatin1String("in_place")) next=MotionCleanup::inPlace(*current.animation);
       else if(name==QLatin1String("loop_seam")) next=MotionCleanup::blendLoopSeam(*current.animation);
+      else if(name==QLatin1String("floor"))
+      {
+        // the retarget puts the first frame of the source at standing height;
+        // move the played frames so the body touches the floor of frame 1
+        if(current.animation->frames<2) continue;
+        next=FloorFit::fit(*current.animation,1);
+      }
       else next=MotionCleanup::insertStartPose(*current.animation);
       if(!next.ok())
       {

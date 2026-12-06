@@ -34,6 +34,7 @@ namespace
     {"in_place", &MotionImport::Options::inPlace},
     {"loop_seam", &MotionImport::Options::loopSeam},
     {"start_pose", &MotionImport::Options::startPose},
+    {"floor", &MotionImport::Options::floor},
   };
 
   constexpr int MAX_IGNORED_LISTED = 40;
