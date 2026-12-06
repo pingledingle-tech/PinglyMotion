@@ -20,7 +20,7 @@ The facts about XR Animator were checked on 20 November 2026. Its menus can chan
 1. Go to the XR Animator project page: [github.com/ButzYung/SystemAnimatorOnline](https://github.com/ButzYung/SystemAnimatorOnline).
 2. Pick one of the two versions:
    - The **web app**: a link on that page opens it in your browser. Nothing to install.
-   - The **app for Windows, Linux or macOS**: download it from the project's **Releases** page, unpack it, and start it.
+   - XR Animator's own **app for Windows, Linux or macOS**: download it from the XR Animator project's **Releases** page, unpack it, and start it. This is XR Animator, not PinglyMotion: PinglyMotion itself is for Windows and Linux, or runs in the browser; there is no PinglyMotion for macOS (yet).
 3. Allow the webcam when your browser or computer asks.
 
 ## 2. Record yourself

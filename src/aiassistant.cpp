@@ -641,7 +641,10 @@ CodexConfig::Result CodexConfig::connect(const QString& configFile, const QStrin
     backup = base;
     for (int n = 2; QFileInfo::exists(backup); ++n) backup = base + QLatin1Char('-') + QString::number(n);
     QFile out(backup);
-    if (!out.open(QIODevice::WriteOnly | QIODevice::NewOnly) || out.write(before) != before.size() || !out.flush())
+    // only the user may read the copy: the settings file can hold keys of other tools (old finding R1b-03);
+    // the file is made with these rights, so it is never readable by others, not even for a moment
+    if (!out.open(QIODevice::WriteOnly | QIODevice::NewOnly, QFileDevice::ReadOwner | QFileDevice::WriteOwner)
+        || out.write(before) != before.size() || !out.flush())
     {
       out.close();
       QFile::remove(backup);

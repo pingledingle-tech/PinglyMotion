@@ -340,5 +340,21 @@ class CommandLine(unittest.TestCase):
                          ["code=false", "analyze=false", "site=false", "python=false", "actions=false"])
 
 
+
+class RuleFromBase(unittest.TestCase):
+    """Old finding R5-03 (owner «5 ja», 6 Dec 2026): the rule that may skip builds is read from the base
+    branch, never from the pull request, so a change cannot turn off its own checks by editing it."""
+
+    def test_workflows_run_the_rule_from_the_base_branch(self):
+        for name in ("build.yml", "codeql.yml"):
+            with open(os.path.join(HERE, "..", ".github", "workflows", name), encoding="utf-8") as f:
+                text = f.read()
+            self.assertIn('git show "$BASE:tools/ci/changes.py" > "$RUNNER_TEMP/changes.py"', text, name)
+            self.assertIn('python3 -I "$RUNNER_TEMP/changes.py"', text, name)
+            self.assertNotIn("| python3 tools/ci/changes.py", text, name)
+
+    def test_a_new_rule_gets_the_full_build(self):
+        self.assertTrue(c.classify(["tools/ci/changes.py"])["code"])
+
 if __name__ == "__main__":
     unittest.main()

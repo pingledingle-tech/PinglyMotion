@@ -20,6 +20,7 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 | [../README.md](../README.md) | What PinglyMotion is, what you can do, tests, credits | user, developer | current |
 | [../CLAUDE.md](../CLAUDE.md) | Rules for AI sessions: jobs, the job queue, pull requests, merging, commits, privacy, where notes go between chats | AI session | current guidance |
 | [DEV.md](DEV.md) | Build and test commands, tricks for sessions, how to test a visible change | developer, AI session | current guidance |
+| [THIRD_PARTY.md](THIRD_PARTY.md) | How third-party parts stay up to date: what Dependabot covers, what the nightly check reads, what a job does when a part is behind | developer, AI session | current guidance |
 | [PRODUCT.md](PRODUCT.md) | Product vision, user value, use cases, proposed direction | developer, AI session | plan |
 
 ## For users
