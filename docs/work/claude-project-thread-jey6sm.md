@@ -1,6 +1,6 @@
 Branch: claude/project-thread-jey6sm
 Status: active
-Pull request: pending
+Pull request: #777
 Files:
 - src/scriptlab/lsl/expect.*
 - src/scriptlab/lsl/world.*

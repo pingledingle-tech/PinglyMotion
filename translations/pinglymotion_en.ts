@@ -11646,6 +11646,17 @@ Error: %2</source>
         <source>Commands: type RLV lines for the viewer by hand</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Shown on the debug channel: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Error: %1 ran, but showed %n script error(s) on the debug channel (run %2). Second Life shows them too; see the list below.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>ScriptLabSection</name>

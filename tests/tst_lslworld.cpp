@@ -14,6 +14,7 @@
 #include <QTest>
 
 #include "scriptlab/lsl/control.h"
+#include "scriptlab/lsl/expect.h"
 #include "scriptlab/lsl/parser.h"
 #include "scriptlab/lsl/sandbox.h"
 #include "scriptlab/lsl/session.h"
@@ -27,6 +28,7 @@ class LslWorldTest : public QObject
 
   private slots:
     void twoObjectsTalkOnAChannel();
+    void debugEntryHasCallLine();
     void whisperOutOfRangeIsNotHeard();
     void timerOrderIsDeterministic();
     void touchEventInjected();
@@ -485,6 +487,36 @@ void LslWorldTest::examplesRun()
   QCOMPARE(a["dialog"].toObject()["buttons"].toArray(), QJsonArray({"Lock", "Unlock"}));
   // the button at 1.5 waits until the HUD's 1-second llDialog sleep ends at 2
   QCOMPARE(lines(a, {"owner_say"}), QStringList({"0 cuffs owner_say Cuffs worn.", "2 hud owner_say Cuffs: locked"}));
+}
+
+// job 1 of the 6 Dec script checker list: a message on the debug channel says which call wrote it, also in a world of
+// several objects, and the expectations count it as an error unless a log expectation names it
+void LslWorldTest::debugEntryHasCallLine()
+{
+  RlvState rlv;
+  const QString source = "default\n{\n  state_entry()\n  {\n    llOwnerSay(\"x\");\n    llDialog(llGetOwner(), \"m\", [\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\"], 5);\n  }\n}\n";
+  QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"source", source}, {"seconds", 1}}, &rlv);
+  QJsonObject debug;
+  for (const QJsonValue& v : a["log"].toArray())
+    if (v.toObject()["type"].toString() == "debug") debug = v.toObject();
+  QCOMPARE(debug["line"].toInt(), 6);
+  QCOMPARE(debug["column"].toInt(), 5);
+  // the line is only on debug entries: the owner_say before it has none
+  for (const QJsonValue& v : a["log"].toArray())
+    if (v.toObject()["type"].toString() == "owner_say") QVERIFY(!v.toObject().contains("line"));
+  a = run(QJsonArray{object("menu", source)}, 1, rlv);
+  for (const QJsonValue& v : a["log"].toArray())
+    if (v.toObject()["type"].toString() == "debug") debug = v.toObject();
+  QCOMPARE(debug["object"].toString(), QString("menu"));
+  QCOMPARE(debug["line"].toInt(), 6);
+  // no_errors fails on it; a log expectation that names it lets it pass
+  QString wrong;
+  QJsonObject checked = Expect::checkAll(QJsonArray{QJsonObject{{"no_errors", true}}}, a, wrong);
+  QVERIFY(wrong.isEmpty());
+  QCOMPARE(checked["expects_passed"].toInt(), 0);
+  QVERIFY(checked["expects"].toArray().at(0).toObject()["why"].toString().startsWith("a script error was shown on the debug channel at t=0 (line 6): llDialog: button list too long"));
+  checked = Expect::checkAll(QJsonArray{QJsonObject{{"log", QJsonObject{{"type", "debug"}, {"text", "too long"}}}}, QJsonObject{{"no_errors", true}}}, a, wrong);
+  QCOMPARE(checked["expects_passed"].toInt(), 2);
 }
 
 QTEST_APPLESS_MAIN(LslWorldTest)
