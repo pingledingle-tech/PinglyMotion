@@ -932,7 +932,7 @@ Life: test the final script there too.
   `%` by a literal 0), `deprecated` (once per function), and for `llOwnerSay` text that starts with `@`, checked
   with the sandbox's RLV parser and behaviour table (as `rlv_command` does): `rlv-syntax` (bad syntax),
   `rlv-unknown` (a behaviour unknown in both RLV and RLVa) and `rlv-param` (a parameter or option the behaviour
-  does not take, or an option value RLVa refuses; RLVa-only behaviours are judged as RLVa). Each RLV message starts with the command and says the fix in plain words, for example `@detach=x: x is not valid. Use n, y or force.` or `@detatch=n: detatch is not an RLV command. Did you mean detach?` (`Rlv::plainProblem()`, lane 1 job R3). Text built with `+` is checked as far as its constant
+  does not take, or an option value RLVa refuses; RLVa-only behaviours are judged as RLVa). Common Second Life mistakes (job 2 of the 6 Dec script checker list), judged only from values the script can never change (literals, LSL constants such as `PUBLIC_CHANNEL` and `NULL_KEY`, and globals that are never assigned after their start value): `dialog-buttons` (`llDialog` with more than 12 buttons: Second Life shows "button list too long" instead of the menu), `dialog-button-label` (the first button that is empty, not text, or over 24 bytes), `dialog-message` (an empty message), `listen-channel-zero` (`llListen` on channel 0 with an empty name and an empty or null key), `listen-leak` (once per script: `llListen` in an event other than `state_entry`, `state_exit`, `on_rez` and `attach`, in a script that never calls `llListenRemove` or `llResetScript` and has no state change, so listeners pile up to the limit of 65), `timer-too-fast` (`llSetTimerEvent` above 0 and under 0.05 seconds) and `sensor-too-fast` (`llSensorRepeat` above 0 and under 1 second). Each RLV message starts with the command and says the fix in plain words, for example `@detach=x: x is not valid. Use n, y or force.` or `@detatch=n: detatch is not an RLV command. Did you mean detach?` (`Rlv::plainProblem()`, lane 1 job R3). Text built with `+` is checked as far as its constant
   start goes: the complete commands, and the behaviour name of the last one when it ends before the changing part
   (`"@sit:" + (string)id + "=force"` checks `sit`).
 - `lsl_run {source, seconds, inputs, keep_rlv}` runs the script with a simulated clock: `state_entry` of the default
@@ -1002,7 +1002,7 @@ Every log entry has `t` (simulated seconds) and `type`:
 | `reply_delayed` | the `replies` option says this `dataserver` reply comes later | `kind` (`dataserver`), `query`, `delay`, `note` |
 | `animation_start`, `animation_stop` | `llStartAnimation`, `llStopAnimation` (the 3D view plays them while the Script Lab's "Show effects in 3D view" box is ticked; [SCRIPT_LAB.md](SCRIPT_LAB.md)) | `name` |
 | `input` | chat or a touch from `inputs` | `input`, `channel`, `name`, `text`; a held touch `hold`; `money`, `http_request` and `email`: "Money, web server and mail"; `remote_data`: "Obsolete functions and remote data" |
-| `debug` | what Second Life says on the debug channel without stopping the script (an animation without permission, `llRegionSay` on channel 0) | `channel`, `text` |
+| `debug` | what Second Life says on the debug channel without stopping the script (an animation without permission, `llRegionSay` on channel 0); a script error in Second Life's script warning window, so `no_errors` fails on it | `channel`, `text`, `line` and `column` (the call), `error_expected` (a `log` expectation names it) |
 | `event_dropped` | more than 64 events were waiting, as in Second Life | `name`, `message` |
 | `reset` | `llResetScript`, or `llResetOtherScript` from another script (then the reset script's entry) | |
 | `reset_other` | `llResetOtherScript` reset another script of the prim (its `reset` entry follows) | `target` (the script's name) |
@@ -2125,7 +2125,7 @@ in `open_dialog` and at the end of `error`.
 
 - `expect` (lab_watch, also lsl_run): a list of expectations in the shape of a pinglyscript test file
   ([SCRIPT_CLI.md](SCRIPT_CLI.md), "Test files"): `said`, `not_said`, `exact`, `log`, `no_log`, `state`, `stopped`,
-  `timer`, `listens`, `restriction`, `no_restriction`, `linkset_data`, `object`, `dialog_buttons`, `no_errors` (also fails when a test input was rejected, unless a `log` expectation with `"type": "input"` and `error` asks for it; issue 648), `max_memory` (a whole number of bytes: no script's `memory_peak` is higher), `no_memory_warning`
+  `timer`, `listens`, `restriction`, `no_restriction`, `linkset_data`, `object`, `dialog_buttons`, `no_errors` (also fails when a test input was rejected, unless a `log` expectation with `"type": "input"` and `error` asks for it, issue 648; and when a `debug` entry, an error Second Life shows on the debug channel, is in the log, unless a `log` expectation with `"type": "debug"` asks for it; such a `debug` entry has the `line` and `column` of the call), `max_memory` (a whole number of bytes: no script's `memory_peak` is higher), `no_memory_warning`
   (`true`: no script has a `memory_warning`), `note`.
   The answer of `lsl_run`, and every `lab_watch` and `lab_result` answer after a `lab_watch` with `expect` (checked
   against the newest run, the whole folder with `linkset: true`), has `expects` (each `{expect, ok, why}`),

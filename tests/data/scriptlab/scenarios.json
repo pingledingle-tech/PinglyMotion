@@ -2168,6 +2168,8 @@
               {"t":0,"text":"before","type":"owner_say"},
               {
                 "channel": 2147483647,
+                "column": 49,
+                "line": 1,
                 "t": 0,
                 "text": "You must call llCreateCharacter before llNavigateTo.",
                 "type": "debug"

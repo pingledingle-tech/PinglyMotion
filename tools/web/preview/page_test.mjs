@@ -2,6 +2,8 @@
 // Chromium: the four figures draw and move, the pause button stops and starts them with the right text, they start
 // stopped when the system asks for less motion, they stop when scrolled out of sight, both themes and a phone-wide
 // window work, every language page loads them, no errors, and nothing is fetched from another site.
+// It also tests the full-screen scenes at the top (design 13, docs/site.js): their figures draw and move, one button
+// pauses and plays them, less motion starts them still, and no figure covers a button on a wide or a phone-wide window.
 //
 //   node tools/web/preview/page_test.mjs <docs folder> [output folder]
 //
@@ -115,6 +117,75 @@ try {
     check(`${code}: no errors`, errors.length === 0, errors.join(' | '));
     await context.close();
   }
+  // ---- the full-screen scenes at the top (design 13) ----
+  {
+    const sceneFrames = (page) => page.$$eval('canvas[data-fig]', (cs) => cs.map((c) => c.getAttribute('data-frame') || '0').join(','));
+    const sceneInk = (page) => page.$eval('#top canvas[data-fig]', (c) => {
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 128) n++;
+      return n;
+    });
+    // no figure box overlaps a button or link of its own scene
+    const overlaps = (page) => page.$$eval('.scene', (ss) => {
+      const bad = [];
+      for (const s of ss) {
+        for (const f of s.querySelectorAll('.scene-fig')) {
+          const a = f.getBoundingClientRect();
+          for (const b of s.querySelectorAll('.scene-txt a, .scene-txt h1, .scene-txt h2')) {
+            const r = b.getBoundingClientRect();
+            if (a.left < r.right && r.left < a.right && a.top < r.bottom && r.top < a.bottom) bad.push(`${s.className}: ${b.textContent.trim()}`);
+          }
+        }
+      }
+      return bad;
+    });
+    for (const [label, opts] of [['wide', {}], ['phone', { viewport: { width: 375, height: 800 } }], ['tablet', { viewport: { width: 820, height: 1180 } }]]) {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...opts });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(url + '/index.html');
+      await page.waitForTimeout(300);
+      const bad = await overlaps(page);
+      check(`scenes (${label}): no figure covers a headline or button`, bad.length === 0, bad.join(' | '));
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+      check(`scenes (${label}): no sideways scrolling`, wide);
+      check(`scenes (${label}): no errors`, errors.length === 0, errors.join(' | '));
+      if (label === 'phone') await page.screenshot({ path: join(outDir, 'scenes-phone.png') });
+      await context.close();
+    }
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(url + '/index.html');
+    await page.waitForTimeout(300);
+    const btn = page.locator('#scene-toggle');
+    check('scenes: the figure at the top is drawn', (await sceneInk(page)) > 200, String(await sceneInk(page)));
+    check('scenes: pause button is shown', await btn.isVisible());
+    check('scenes: button says Pause while moving', (await btn.textContent()) === 'Pause the figures', await btn.textContent());
+    let a = await sceneFrames(page); await page.waitForTimeout(500); let b = await sceneFrames(page);
+    check('scenes: figures move', a !== b, `${a} -> ${b}`);
+    await page.screenshot({ path: join(outDir, 'scenes-top.png') });
+    await btn.click();
+    check('scenes: button says Play after pause', (await btn.textContent()) === 'Play the figures');
+    check('scenes: journey reports stopped', (await page.getAttribute('#journey', 'data-playing')) === 'false');
+    await page.waitForTimeout(100);
+    a = await sceneFrames(page); await page.waitForTimeout(500); b = await sceneFrames(page);
+    check('scenes: pause stops the figures', a === b, `${a} -> ${b}`);
+    await btn.focus(); await page.keyboard.press('Enter');
+    a = await sceneFrames(page); await page.waitForTimeout(500); b = await sceneFrames(page);
+    check('scenes: Enter plays them again', a !== b && (await btn.textContent()) === 'Pause the figures', `${a} -> ${b}`);
+    await context.close();
+    const still = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', colorScheme: 'dark' });
+    const sp = await still.newPage();
+    await sp.goto(url + '/index.html');
+    await sp.waitForTimeout(300);
+    check('scenes, less motion: starts stopped', (await sp.locator('#scene-toggle').textContent()) === 'Play the figures');
+    a = await sceneFrames(sp); await sp.waitForTimeout(500); b = await sceneFrames(sp);
+    check('scenes, less motion: figures stand still', a === b, `${a} -> ${b}`);
+    check('scenes, less motion: the still figure is drawn', (await sceneInk(sp)) > 200);
+    await still.close();
+  }
   // ---- without JavaScript: text only ----
   {
     const context = await browser.newContext({ javaScriptEnabled: false });
@@ -123,6 +194,9 @@ try {
     check('without JavaScript: the text is there', await page.locator('#moves-h').isVisible());
     check('without JavaScript: no empty figure boxes', !(await page.locator('.moves').isVisible()));
     check('without JavaScript: no dead button', !(await page.locator('#moves-toggle').isVisible()));
+    check('without JavaScript: the scenes show their text', await page.locator('#top-h').isVisible());
+    check('without JavaScript: no dead scene button', !(await page.locator('#scene-toggle').isVisible()));
+    check('without JavaScript: no empty figure boxes', !(await page.locator('.scene-fig').first().isVisible()));
     await context.close();
   }
 } catch (e) {

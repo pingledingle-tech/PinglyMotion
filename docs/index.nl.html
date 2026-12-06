@@ -15,6 +15,7 @@
 <body class="front">
 <a class="skip" href="#main">Naar de inhoud</a>
 
+<div class="band top-band">
 <div class="wrap">
 <header class="bar">
   <a class="brand" href="index.nl.html"><img src="logo.svg" alt="" width="32" height="32"> PinglyMotion</a>
@@ -52,83 +53,85 @@
   </div>
 </header>
 </div>
+</div>
 
 <main id="main">
 <div class="wrap"><p class="draft-note" role="note">Deze pagina is een eerste versie, met hulp van AI uit het Engels vertaald. Nog niemand met Nederlands als moedertaal heeft hem nagelezen. Zie je een fout, <a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">laat het ons weten</a>.</p></div>
-<div class="wrap">
-<section class="hero-grid" aria-labelledby="top-h">
-  <div>
-    <p class="eyebrow">Gemaakt voor Second Life · Gratis · Open source · Windows en Linux</p>
-    <h1 id="top-h">Maak Second Life-animaties. Probeer je scripts uit waar niets kan afbranden.</h1>
-    <p class="lead">Een gratis programma voor Windows en Linux om Second Life-animaties te maken en je scripts veilig te testen, met een AI-helper op je eigen computer als je dat wilt. Beginners zetten een avatar in een pose en slaan een animatie op. Wie scripts schrijft, krijgt een plek om te testen die Second Life nooit raakt.</p>
+<div class="journey" id="journey" data-playing="false">
+<div class="journey-ctl"><button type="button" class="scene-toggle" id="scene-toggle" hidden data-pause="Figuren pauzeren" data-play="Figuren afspelen">Figuren pauzeren</button></div>
+
+<section class="scene sc-space" id="top" aria-labelledby="top-h">
+  <div class="scene-deco" aria-hidden="true"><i class="stars"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#ffffff","motion":"jump","head":"fill","glow":16,"speed":0.5}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">Gemaakt voor Second Life · Gratis · Open source · Windows en Linux</p>
+    <h1 id="top-h">Laat je avatar bewegen</h1>
+    <p class="lead">Een gratis programma voor Windows en Linux om Second Life-animaties te maken en je scripts veilig te testen, met een AI-helper op je eigen computer als je dat wilt.</p>
     <div class="actions">
       <a class="btn" href="#download">Gratis downloaden</a>
-      <a class="btn quiet" href="#tools">Probeer het eerst in je browser</a>
+      <a class="btn quiet" href="app/?lang=nl">Probeer het eerst in je browser</a>
     </div>
     <p class="proof">531 gratis bewegingen · Scripts testen · AI-helper · Windows en Linux · Gratis en open source</p>
-    <p class="small" style="margin-top:var(--l)">Vroege testversie. Hij is veel uitgeprobeerd, maar er kan nog iets misgaan. Sla vaak op.</p>
   </div>
-  <figure class="shot">
-    <img src="manual/img/window.png" width="1280" height="800" fetchpriority="high" alt="Het PinglyMotion-venster: een grijze avatar in het midden, links de lijst met lichaamsdelen, onder de tijdlijn en rechts de schuifjes voor het gekozen lichaamsdeel.">
-    <figcaption>Het echte programma, geen tekening. Het grijze figuur wacht op orders.</figcaption>
-  </figure>
+</section>
+
+<div class="scenes" id="tools">
+<section class="scene sc-sea" aria-labelledby="sc2-h">
+  <div class="scene-deco" aria-hidden="true"><i class="rays"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#e6fbff","motion":"dance","head":"fill","speed":0.45}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">In het programma · als je wilt</p>
+    <h2 id="sc2-h">Een AI-helper, als je dat wilt</h2>
+    <p>Vraag het in gewone woorden, en hij zet poses, speelt af en slaat op voor je. Hij staat uit elke keer dat het programma start.</p>
+    <div class="actions"><a class="btn quiet" href="#ai">Wat hij kan</a></div>
+  </div>
+</section>
+
+<section class="scene sc-sunset" aria-labelledby="sc3-h">
+  <div class="scene-deco" aria-hidden="true"><i class="sun"></i><i class="isle"></i></div>
+  <div class="scene-fig pair" aria-hidden="true"><canvas data-fig='{"color":"#120a24","motion":"dance","head":"fill"}'></canvas><canvas data-fig='{"color":"#120a24","motion":"dance","head":"fill","speed":0.8}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">In je browser</p>
+    <h2 id="sc3-h">531 gratis bewegingen</h2>
+    <p>Lopen, dansen en groeten, klaar om te gebruiken of om er je eigen van te maken.</p>
+    <div class="actions"><a class="btn quiet" href="library.html#nl">Open de bibliotheek</a></div>
+  </div>
+</section>
+
+<section class="scene sc-blueprint" aria-labelledby="sc4-h">
+  <div class="scene-deco" aria-hidden="true"></div>
+  <div class="scene-fig framed" aria-hidden="true"><span class="fig-label">Script Lab</span><canvas data-fig='{"color":"#f5f9ff","motion":"wave","head":"ring","width":4}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">In je browser</p>
+    <h2 id="sc4-h">Test scripts waar niets kan afbranden</h2>
+    <p>Schrijf een Second Life-script, controleer het en laat het naast een figuur lopen, voordat iemand in Second Life het ziet.</p>
+    <div class="actions"><a class="btn quiet" href="scriptlab/">Open Script Lab</a></div>
+    <p class="scene-more"><a href="pinglyscript.html#nl">Typ je liever opdrachten? Lees over de scriptcontrole.</a></p>
+  </div>
+</section>
+
+<section class="scene sc-neon" aria-labelledby="sc5-h">
+  <div class="scene-deco" aria-hidden="true"><i class="floor"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#05d9e8","motion":"dance","head":"fill","glow":18}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">In je browser</p>
+    <h2 id="sc5-h">Stuur een beweging als link</h2>
+    <p>Je animatie speelt in de browser van wie de link opent. Niets te installeren.</p>
+    <div class="actions"><a class="btn quiet" href="share.html">Maak een link</a></div>
+  </div>
+</section>
+
+<section class="scene sc-aurora" aria-labelledby="sc6-h">
+  <div class="scene-deco" aria-hidden="true"><i class="lights"></i><i class="peaks"></i><i class="hills"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#06131f","motion":"wave","head":"fill"}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">Gemaakt voor Second Life</p>
+    <h2 id="sc6-h">Gratis, open en gemaakt voor Second Life</h2>
+    <p>Dezelfde botten als je avatar, ook voor vingers, gezicht, vleugels en staart. Gemaakt door Pingle samen met de dienstmeid en butler Claude.</p>
+    <div class="actions"><a class="btn quiet" href="#download">Gratis downloaden</a></div>
+  </div>
 </section>
 </div>
-
-<div class="wrap">
-<section class="block" id="tools" aria-labelledby="tools-h">
-  <p class="eyebrow">Wat je krijgt</p>
-  <h2 id="tools-h">Eén programma met alles, en een paar dingen om eerst te proberen</h2>
-  <p class="intro">Het programma op je computer heeft alle gereedschappen. In je browser kun je er eerst een paar proberen, zonder iets te installeren.</p>
-  <div class="cards tools">
-    <div class="card tool main-tool">
-      <p class="badge dl">Downloaden</p>
-      <h3>PinglyMotion voor Windows en Linux</h3>
-      <p>Het hele programma op je eigen computer. Hier zit alles in:</p>
-      <ul>
-        <li>Animaties maken en veranderen op het Second Life-skelet, en ze opslaan om te uploaden</li>
-        <li>Scripts veilig testen, naast de avatar</li>
-        <li>Een AI-helper op je eigen computer die kan poseren, afspelen en opslaan (uit elke keer dat het programma start)</li>
-        <li>De pose op je eigen avatar zien in Aurora (een experiment met onze eigen testversie)</li>
-      </ul>
-      <p><a class="btn" href="#download">Naar de download</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge dl">Downloaden</p>
-      <h3>Scriptcontrole</h3>
-      <p>Controleert je scripts als je een opdracht typt, zonder een venster te openen. AI-helpers kunnen hem ook gebruiken.</p>
-      <p><a href="pinglyscript.html#nl">Lees over de scriptcontrole</a></p>
-    </div>
-  </div>
-  <h3 class="tools-sub">Probeer eerst in je browser</h3>
-  <p class="small">Niets te installeren. Goed voor een eerste blik voordat je downloadt.</p>
-  <div class="cards tools web">
-    <div class="card tool">
-      <p class="badge web">In je browser</p>
-      <h3>PinglyMotion in je browser</h3>
-      <p>Het echte programma in een browsertabblad. Poseren, afspelen en opslaan zonder iets te installeren.</p>
-      <p><a href="app/?lang=nl">Het programma openen</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge web">In je browser</p>
-      <h3>Bibliotheek met 531 bewegingen</h3>
-      <p>Bekijk kant-en-klare bewegingen en download de bewegingen die je mooi vindt, gratis.</p>
-      <p><a href="library.html#nl">De bibliotheek openen</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge web">In je browser</p>
-      <h3>Script Lab</h3>
-      <p>Schrijf een Second Life-script, controleer het en voer het uit, allemaal op één pagina.</p>
-      <p><a href="scriptlab/">Script Lab openen</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge web">In je browser</p>
-      <h3>Delen als link</h3>
-      <p>Stuur een animatie als link. Hij speelt in de browser van wie hem opent.</p>
-      <p><a href="share.html">Een link maken</a></p>
-    </div>
-  </div>
-</section>
 </div>
 
 <div class="wrap">
@@ -175,6 +178,10 @@
   <p class="eyebrow">Zo werkt het</p>
   <h2 id="how-h">Drie stappen, geen ingenieursopleiding</h2>
   <p class="intro">Een animatie is een paar poses, en de beweging ertussen wordt ingevuld. De poses zijn het enige wat jij maakt.</p>
+  <figure class="shot how-shot">
+    <img src="manual/img/window.png" width="1280" height="800" loading="lazy" decoding="async" alt="Het PinglyMotion-venster: een grijze avatar in het midden, links de lijst met lichaamsdelen, onder de tijdlijn en rechts de schuifjes voor het gekozen lichaamsdeel.">
+    <figcaption>Het echte programma, geen tekening. Het grijze figuur wacht op orders.</figcaption>
+  </figure>
   <div class="cards">
     <div class="card">
       <p class="step">Stap 1</p>
@@ -263,6 +270,7 @@
       <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-linux-x86_64.AppImage">Downloaden voor Linux</a>
     </div>
     <p class="small" style="margin-top:var(--m)">Versie 0.3.0-beta.4, een vroege testversie. <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.4">Wat is nieuw, en alle bestanden</a> · <a href="download.html#nl">Welk bestand, hoe installeren, hoe we het veilig houden</a></p>
+    <p class="small">Vroege testversie. Hij is veel uitgeprobeerd, maar er kan nog iets misgaan. Sla vaak op.</p>
   </div>
   <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
     <li><b>Er wordt niets geïnstalleerd.</b>Het is gewoon een map. Verwijder de map en het is weg. Verder wordt er niets op je computer veranderd.</li>

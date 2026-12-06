@@ -1,0 +1,9 @@
+{
+  "note": "Job 1 of the 6 Dec script checker list: an error on the debug channel fails no_errors and the run.",
+  "seconds": 2,
+  "inputs": [{"at": 1, "type": "touch"}],
+  "expect": [
+    {"said": "Menu sent"},
+    {"no_errors": true}
+  ]
+}

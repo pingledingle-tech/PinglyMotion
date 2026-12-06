@@ -534,6 +534,13 @@ Value Interpreter::callBuiltinFamily(const QString& name, std::vector<Value>& a)
 
   // each family of functions has its own file; the one that knows the function runs it
   const Fn fn = *it;
+  // the call's line goes on every DEBUG_CHANNEL message the function writes (job 1 of the 6 Dec script checker list)
+  struct LineGuard
+  {
+    World& w; int line; int column;
+    LineGuard(World& world, int l, int c) : w(world), line(world.sourceLine()), column(world.sourceColumn()) { w.setSourceLine(l, c); }
+    ~LineGuard() { w.setSourceLine(line, column); }
+  } guard(m_world, m_line, m_column);
   bool handled = false;
   Value result;
   result = callBuiltinComm(fn, name, a, handled); if (handled) return result;

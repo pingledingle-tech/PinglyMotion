@@ -27,8 +27,11 @@ namespace Expect
   QJsonObject checkAll(const QJsonValue& list, const QJsonObject& answer, QString& problem);
   // an "input" log entry with "error": a test input the sandbox refused (issue 648)
   bool isRejectedInput(const QJsonObject& entry);
+  // a "debug" log entry: an error the sandbox shows on DEBUG_CHANNEL, as Second Life's script warning window does
+  bool isDebugError(const QJsonObject& entry);
   // the answer with "rejection_expected": true on each refused input that a "log" expectation of the list names
-  // ({"log": {"type": "input", "error": "..."}}); no_errors and pinglyscript's input-rejected finding skip those
+  // ({"log": {"type": "input", "error": "..."}}), and "error_expected": true on each debug channel error one names
+  // ({"log": {"type": "debug", "text": "..."}}); no_errors and pinglyscript's input-rejected and runtime-debug findings skip those
   QJsonObject markExpectedRejections(const QJsonArray& expects, const QJsonObject& answer);
   // a JSON value as short text: text without quotes, lists and objects as compact JSON
   QString compact(const QJsonValue& value);

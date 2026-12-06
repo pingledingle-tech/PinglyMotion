@@ -15,6 +15,7 @@
 <body class="front">
 <a class="skip" href="#main">Zum Inhalt springen</a>
 
+<div class="band top-band">
 <div class="wrap">
 <header class="bar">
   <a class="brand" href="index.de.html"><img src="logo.svg" alt="" width="32" height="32"> PinglyMotion</a>
@@ -52,83 +53,85 @@
   </div>
 </header>
 </div>
+</div>
 
 <main id="main">
 <div class="wrap"><p class="draft-note" role="note">Diese Seite ist ein erster Entwurf, mit Hilfe von KI aus dem Englischen übersetzt. Noch hat sie niemand mit Deutsch als Muttersprache gegengelesen. Wenn dir ein Fehler auffällt, <a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">sag uns gern Bescheid</a>.</p></div>
-<div class="wrap">
-<section class="hero-grid" aria-labelledby="top-h">
-  <div>
-    <p class="eyebrow">Für Second Life gemacht · Kostenlos · Open Source · Windows und Linux</p>
-    <h1 id="top-h">Mach Second-Life-Animationen. Probier deine Scripts aus, wo nichts abbrennen kann.</h1>
-    <p class="lead">Ein kostenloses Programm für Windows und Linux, um Second-Life-Animationen zu machen und deine Scripts sicher zu testen, mit einem KI-Helfer auf deinem eigenen Computer, wenn du willst. Wer neu ist, stellt einen Avatar in Pose und speichert eine Animation. Wer Scripts schreibt, bekommt einen Ort zum Testen, der Second Life nie berührt.</p>
+<div class="journey" id="journey" data-playing="false">
+<div class="journey-ctl"><button type="button" class="scene-toggle" id="scene-toggle" hidden data-pause="Figuren anhalten" data-play="Figuren abspielen">Figuren anhalten</button></div>
+
+<section class="scene sc-space" id="top" aria-labelledby="top-h">
+  <div class="scene-deco" aria-hidden="true"><i class="stars"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#ffffff","motion":"jump","head":"fill","glow":16,"speed":0.5}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">Für Second Life gemacht · Kostenlos · Open Source · Windows und Linux</p>
+    <h1 id="top-h">Bring deinen Avatar in Bewegung</h1>
+    <p class="lead">Ein kostenloses Programm für Windows und Linux, um Second-Life-Animationen zu machen und deine Scripts sicher zu testen, mit einem KI-Helfer auf deinem eigenen Computer, wenn du willst.</p>
     <div class="actions">
       <a class="btn" href="#download">Kostenlos herunterladen</a>
-      <a class="btn quiet" href="#tools">Erst im Browser ausprobieren</a>
+      <a class="btn quiet" href="app/?lang=de">Erst im Browser ausprobieren</a>
     </div>
     <p class="proof">531 kostenlose Bewegungen · Scripts testen · KI-Helfer · Windows und Linux · Kostenlos und Open Source</p>
-    <p class="small" style="margin-top:var(--l)">Frühe Testversion. Sie wurde viel ausprobiert, aber es kann noch etwas schiefgehen. Speichere oft.</p>
   </div>
-  <figure class="shot">
-    <img src="manual/img/window.png" width="1280" height="800" fetchpriority="high" alt="Das PinglyMotion-Fenster: ein grauer Avatar in der Mitte, links die Liste der Körperteile, unten die Zeitleiste und rechts die Schieberegler für den gewählten Körperteil.">
-    <figcaption>Das echte Programm, keine Zeichnung. Die graue Figur wartet auf Befehle.</figcaption>
-  </figure>
+</section>
+
+<div class="scenes" id="tools">
+<section class="scene sc-sea" aria-labelledby="sc2-h">
+  <div class="scene-deco" aria-hidden="true"><i class="rays"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#e6fbff","motion":"dance","head":"fill","speed":0.45}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">Im Programm · freiwillig</p>
+    <h2 id="sc2-h">Ein KI-Helfer, wenn du willst</h2>
+    <p>Frag in einfachen Worten, und er stellt Posen, spielt ab und speichert für dich. Bei jedem Programmstart ist er aus.</p>
+    <div class="actions"><a class="btn quiet" href="#ai">Was er kann</a></div>
+  </div>
+</section>
+
+<section class="scene sc-sunset" aria-labelledby="sc3-h">
+  <div class="scene-deco" aria-hidden="true"><i class="sun"></i><i class="isle"></i></div>
+  <div class="scene-fig pair" aria-hidden="true"><canvas data-fig='{"color":"#120a24","motion":"dance","head":"fill"}'></canvas><canvas data-fig='{"color":"#120a24","motion":"dance","head":"fill","speed":0.8}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">Im Browser</p>
+    <h2 id="sc3-h">531 kostenlose Bewegungen</h2>
+    <p>Gehen, Tänze und Grüße, fertig zum Benutzen oder zum Umbauen in deine eigenen.</p>
+    <div class="actions"><a class="btn quiet" href="library.html#de">Bibliothek öffnen</a></div>
+  </div>
+</section>
+
+<section class="scene sc-blueprint" aria-labelledby="sc4-h">
+  <div class="scene-deco" aria-hidden="true"></div>
+  <div class="scene-fig framed" aria-hidden="true"><span class="fig-label">Script Lab</span><canvas data-fig='{"color":"#f5f9ff","motion":"wave","head":"ring","width":4}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">Im Browser</p>
+    <h2 id="sc4-h">Scripts testen, wo nichts abbrennen kann</h2>
+    <p>Schreib ein Second-Life-Script, prüf es und lass es neben einer Figur laufen, bevor jemand in Second Life es sieht.</p>
+    <div class="actions"><a class="btn quiet" href="scriptlab/">Script Lab öffnen</a></div>
+    <p class="scene-more"><a href="pinglyscript.html#de">Lieber Befehle tippen? Mehr über den Script-Checker.</a></p>
+  </div>
+</section>
+
+<section class="scene sc-neon" aria-labelledby="sc5-h">
+  <div class="scene-deco" aria-hidden="true"><i class="floor"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#05d9e8","motion":"dance","head":"fill","glow":18}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">Im Browser</p>
+    <h2 id="sc5-h">Eine Bewegung als Link schicken</h2>
+    <p>Deine Animation läuft im Browser von dem, der den Link öffnet. Nichts zu installieren.</p>
+    <div class="actions"><a class="btn quiet" href="share.html">Link machen</a></div>
+  </div>
+</section>
+
+<section class="scene sc-aurora" aria-labelledby="sc6-h">
+  <div class="scene-deco" aria-hidden="true"><i class="lights"></i><i class="peaks"></i><i class="hills"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#06131f","motion":"wave","head":"fill"}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">Für Second Life gemacht</p>
+    <h2 id="sc6-h">Kostenlos, offen und für Second Life gemacht</h2>
+    <p>Dieselben Knochen wie dein Avatar, auch für Finger, Gesicht, Flügel und Schwanz. Gemacht von Pingle zusammen mit dem Hausmädchen und Butler Claude.</p>
+    <div class="actions"><a class="btn quiet" href="#download">Kostenlos herunterladen</a></div>
+  </div>
 </section>
 </div>
-
-<div class="wrap">
-<section class="block" id="tools" aria-labelledby="tools-h">
-  <p class="eyebrow">Das bekommst du</p>
-  <h2 id="tools-h">Ein Programm mit allem, und ein paar Dinge zum Ausprobieren</h2>
-  <p class="intro">Das Programm auf deinem Computer hat alle Werkzeuge. Im Browser kannst du einige davon zuerst ausprobieren, ohne etwas zu installieren.</p>
-  <div class="cards tools">
-    <div class="card tool main-tool">
-      <p class="badge dl">Herunterladen</p>
-      <h3>PinglyMotion für Windows und Linux</h3>
-      <p>Das ganze Programm auf deinem eigenen Computer. Hier ist alles:</p>
-      <ul>
-        <li>Animationen auf dem Second-Life-Skelett machen und ändern und zum Hochladen speichern</li>
-        <li>Scripts sicher testen, neben dem Avatar</li>
-        <li>Ein KI-Helfer auf deinem eigenen Computer, der Posen setzen, abspielen und speichern kann (bei jedem Programmstart aus)</li>
-        <li>Die Pose auf deinem eigenen Avatar in Aurora sehen (ein Experiment mit unserer eigenen Testversion)</li>
-      </ul>
-      <p><a class="btn" href="#download">Zum Download</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge dl">Herunterladen</p>
-      <h3>Script-Checker</h3>
-      <p>Prüft deine Scripts, wenn du einen Befehl eintippst, ohne ein Fenster zu öffnen. KI-Helfer können ihn auch nutzen.</p>
-      <p><a href="pinglyscript.html#de">Mehr über den Script-Checker</a></p>
-    </div>
-  </div>
-  <h3 class="tools-sub">Erst im Browser ausprobieren</h3>
-  <p class="small">Nichts zu installieren. Gut für einen ersten Blick vor dem Download.</p>
-  <div class="cards tools web">
-    <div class="card tool">
-      <p class="badge web">Im Browser</p>
-      <h3>PinglyMotion im Browser</h3>
-      <p>Das echte Programm in einem Browser-Tab. Posen setzen, abspielen und speichern, ohne etwas zu installieren.</p>
-      <p><a href="app/?lang=de">Das Programm öffnen</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge web">Im Browser</p>
-      <h3>Bibliothek mit 531 Bewegungen</h3>
-      <p>Schau dir fertige Bewegungen an und lade die herunter, die dir gefallen, kostenlos.</p>
-      <p><a href="library.html#de">Die Bibliothek öffnen</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge web">Im Browser</p>
-      <h3>Script Lab</h3>
-      <p>Schreib ein Second-Life-Script, prüf es und führ es aus, alles auf einer Seite.</p>
-      <p><a href="scriptlab/">Script Lab öffnen</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge web">Im Browser</p>
-      <h3>Als Link teilen</h3>
-      <p>Schick eine Animation als Link. Sie spielt im Browser von allen, die ihn öffnen.</p>
-      <p><a href="share.html">Einen Link machen</a></p>
-    </div>
-  </div>
-</section>
 </div>
 
 <div class="wrap">
@@ -175,6 +178,10 @@
   <p class="eyebrow">So funktioniert es</p>
   <h2 id="how-h">Drei Schritte, kein Ingenieurstudium</h2>
   <p class="intro">Eine Animation besteht aus ein paar Posen, die Bewegung dazwischen wird ergänzt. Die Posen sind alles, was du machst.</p>
+  <figure class="shot how-shot">
+    <img src="manual/img/window.png" width="1280" height="800" loading="lazy" decoding="async" alt="Das PinglyMotion-Fenster: ein grauer Avatar in der Mitte, links die Liste der Körperteile, unten die Zeitleiste und rechts die Schieberegler für den gewählten Körperteil.">
+    <figcaption>Das echte Programm, keine Zeichnung. Die graue Figur wartet auf Befehle.</figcaption>
+  </figure>
   <div class="cards">
     <div class="card">
       <p class="step">Schritt 1</p>
@@ -263,6 +270,7 @@
       <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v0.3.0-beta.4/PinglyMotion-v0.3.0-beta.4-linux-x86_64.AppImage">Für Linux herunterladen</a>
     </div>
     <p class="small" style="margin-top:var(--m)">Version 0.3.0-beta.4, eine frühe Testversion. <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v0.3.0-beta.4">Was ist neu, und alle Dateien</a> · <a href="download.html#de">Welche Datei, wie installieren, wie wir sie sicher halten</a></p>
+    <p class="small">Frühe Testversion. Sie wurde viel ausprobiert, aber es kann noch etwas schiefgehen. Speichere oft.</p>
   </div>
   <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
     <li><b>Nichts wird installiert.</b>Es ist nur ein Ordner. Lösch den Ordner, und es ist weg. Sonst wird nichts auf deinem Computer verändert.</li>

@@ -884,6 +884,13 @@ class World
     // Step 5: entries go to another World's log instead (the shared log of several objects), each with
     // "object" set to tag when tag is not empty, and "script" set to scriptTag when that is not empty
     // (step 9a). The target must outlive this World.
+    // the script line of the function call that runs now (Interpreter::callBuiltin); a "debug" entry (a message on
+    // DEBUG_CHANNEL, the error Second Life shows in the script warning window) gets it as line and column, so the
+    // test, pinglyscript and the Script Lab problem list can say where the error came from. 0: no line.
+    void setSourceLine(int line, int column) { m_srcLine = line; m_srcColumn = column; }
+    int sourceLine() const { return m_srcLine; }
+    int sourceColumn() const { return m_srcColumn; }
+
     void forwardLog(World* target, const QString& tag, const QString& scriptTag = QString())
     {
       m_target = target;
@@ -926,6 +933,8 @@ class World
     World* m_target = nullptr;
     QString m_tag;
     QString m_scriptTag;
+    int m_srcLine = 0;
+    int m_srcColumn = 0;
     LinksetData m_linksetData;
     float m_position[3] = {128.0f, 128.0f, 20.0f};
     float m_velocity[3] = {0.0f, 0.0f, 0.0f};

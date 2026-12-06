@@ -238,6 +238,17 @@ expect("run: forced delays", ["run", "forced_delay.lsl", "--test", "forced_delay
     'EXPECT ok expect 3 {"said":"Done after 3.2"}',
     'EXPECT ok expect 4 {"no_errors":true}',
     "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
+# ---- job 1 of the 6 Dec script checker list: an error on the debug channel is a script error ----
+expect("run: a debug channel error fails the run", ["run", "debug_menu.lsl", "--test", "debug_fail.json"], 1, [
+    'EXPECT ok expect 1 {"said":"Menu sent"}',
+    'debug_menu.lsl:9:9: error runtime-debug: At t=1 the script showed an error on the debug channel: llDialog: button list too long, must be 12 or fewer entries. If the test wants this, add the expectation {"log": {"type": "debug", "text": "..."}}.',
+    'debug_fail.json: error expect-failed: expect 2 {"no_errors":true}: a script error was shown on the debug channel at t=1 (line 9): llDialog: button list too long, must be 12 or fewer entries.',
+    "RESULT run: FAIL (1 of 2 expectations met, 2 errors) [simulated]",
+])
+expect("run: a debug channel error the test asks for", ["run", "debug_menu.lsl", "--test", "debug_expected.json"], 0, [
+    'EXPECT ok expect 1 {"log":{"text":"button list too long","type":"debug"}}',
+    'EXPECT ok expect 2 {"no_errors":true}',
+    "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
 ])
 # ---- crawl (WP-29, Pingle-Works issue 651): every button of every menu, each press in a fresh run ----
 expect("crawl: a HUD menu", ["crawl", "crawl_menu.lsl", "--test", "crawl_menu.json"], 1, [
