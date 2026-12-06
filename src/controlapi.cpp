@@ -15,6 +15,7 @@
 #include <QJsonValue>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QThread>
 #include <QStandardPaths>
 #include <QtMath>
 
@@ -2467,10 +2468,24 @@ QJsonObject ControlApi::saveScript(const QJsonObject& request)
       return fail("save_script: a file with this name already exists: " + relative + ". Nothing was written. Choose another name, or give \"replace\": true for a script you saved in this session.");
     if (!m_savedScripts.contains(target) || !info.isFile())
       return fail("save_script: " + relative + " was not saved by save_script since the program started, so it is not replaced. Choose another name.");
-    // written to a new file first and then put in place, so a half-written script is never run
-    QSaveFile out(target);
-    if (!out.open(QIODevice::WriteOnly) || out.write(bytes) != bytes.size() || !out.commit())
-      return fail("save_script: could not write " + relative + ": " + out.errorString());
+    // written to a new file first and then put in place, so a half-written script is never run. On Windows
+    // the folder watch (or a virus scanner) may still hold the old file open for a moment after reading it,
+    // and then putting the new one in place fails with "Access is denied": tried again a few times, a
+    // little later each time (about a third of a second in all), as the Script Lab editor's own save does
+    QString error;
+    for (int attempt = 1; attempt <= 5; ++attempt)
+    {
+      QSaveFile out(target);
+      if (out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size() && out.commit())
+      {
+        error.clear();
+        break;
+      }
+      error = out.errorString();
+      if (error.isEmpty()) error = QStringLiteral("the file could not be written");
+      if (attempt < 5) QThread::msleep(20u << (attempt - 1));   // 20, 40, 80, 160 ms
+    }
+    if (!error.isEmpty()) return fail("save_script: could not write " + relative + ": " + error);
   }
   else
   {

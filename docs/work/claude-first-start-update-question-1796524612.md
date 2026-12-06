@@ -7,6 +7,7 @@ Files:
 - src/guidancespec.h
 - src/updatersettings.cpp
 - src/pinglymotionwindow.cpp
+- src/controlapi.cpp
 - tests/guidance/tst_guidance.cpp
 - tests/updatecheck/tst_updatecheck.cpp
 - tests/guidance/CMakeLists.txt
