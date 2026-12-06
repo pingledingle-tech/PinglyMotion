@@ -1,6 +1,6 @@
 Branch: claude/forced-delays-1796519202
 Status: active
-Pull request: pending
+Pull request: #779
 Files:
 - src/scriptlab/lsl/builtins.cpp
 - src/scriptlab/lsl/builtins.h
