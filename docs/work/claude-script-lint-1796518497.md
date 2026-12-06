@@ -1,6 +1,6 @@
 Branch: claude/script-lint-1796518497
 Status: active
-Pull request: pending
+Pull request: #778
 Files:
 - src/scriptlab/lsl/lint.cpp
 - src/controlapi.cpp
