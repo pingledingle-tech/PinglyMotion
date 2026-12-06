@@ -1,5 +1,5 @@
 Branch: claude/ki-norsk-ansikt-hender-1796528837
-Status: active
+Status: done
 Pull request: #785
 Files:
 - docs/ASSISTANT_GUIDE.md

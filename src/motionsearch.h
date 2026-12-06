@@ -19,6 +19,13 @@
  * as a whole; otherwise, for one whole-body phrase and one arms or head
  * phrase, a combine_motion suggestion names the base, the top and the parts.
  *
+ * The same sentence may also say something about the face and the hands
+ * ("smiler og vinker", "happy, thumbs up"): face words (smile, laugh, wink,
+ * sad, surprised ...) become the expression words of set_face (faceWords),
+ * and hand words or actions (a wave opens the hand, pointing points, a punch
+ * makes a fist, "tommel opp" is Thumbs Up) become set_hand steps (handSteps).
+ * The library clips move no face and no fingers, so these come on top.
+ *
  * The program calculates, the AI chooses: this only reads the words and the
  * index, never a file, and the word list is data (tests/motionsearch checks
  * it with a fixed set of 20 sentences).
@@ -51,6 +58,8 @@ namespace MotionSearch
     QStringList words;     // English words a clip's name or description may have
     QString side;          // "left", "right" or empty
     QStringList unknown;   // words that were not understood (small words like "the" are not listed)
+    QStringList face;      // face words read from the phrase, in order: set_face expressions, a mood, or "wink"
+    QString hand;          // a hand word read from the phrase ("thumbs_up", "fist" ...), empty when none
   };
 
   QList<Phrase> split(const QString& sentence);
@@ -90,6 +99,25 @@ namespace MotionSearch
   };
   // one whole-body phrase and an arms or head phrase, each with a hit: base, top and parts
   Suggestion suggest(const QList<Phrase>& phrases,const QList<Clip>& clips);
+
+  // the expression words for set_face from every phrase, at most one per part of the face (mouth,
+  // eyes, brows, look), the first word of a part winning. A mood alone (happy, sad, angry,
+  // surprised) is kept as the mood; with other face words it gives only the parts they leave free
+  // ("happy, winks": smile and wink_right). "wink" is wink_left when the phrase says left, else wink_right.
+  QStringList faceWords(const QList<Phrase>& phrases);
+
+  // one set_hand step: which hand (left, right or both) and the set_hand words (preset, bend,
+  // spread, thumb), from the phrase's hand word or else its action (wave, clap, point, punch,
+  // drink, phone)
+  struct HandStep
+  {
+    QString key;       // "wave", "clap", "point", "thumbs_up", "fist", "okay", "horns", "victory", "hold"
+    QString hand;      // "left", "right" or "both": the phrase's side, else the word's usual hand
+    QJsonObject args;  // the set_hand words
+    int phrase=-1;
+  };
+  // at most one step per hand, the first phrase winning
+  QList<HandStep> handSteps(const QList<Phrase>& phrases);
 }
 
 #endif

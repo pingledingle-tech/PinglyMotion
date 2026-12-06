@@ -203,6 +203,15 @@ starting poses and motions on the Second Life skeleton. Start from one instead o
   `parts` (`arms`, `left_arm`, `right_arm` or `head`) for one body phrase and one arms or head phrase; it takes the
   best clip with a clear licence when there is one. A sentence with no action word understood has no suggestion and
   a `note`. The fixed test set of 20 sentences is `tests/motionsearch/sentences.json`.
+  The sentence may also name the face and the hands ("smiler og vinker", "happy, thumbs up"). A phrase then lists
+  the `face` words (set_face expressions, a mood, or `wink`) and the `hand` word it read, and the answer has
+  `extras`: a `set_face` with one expression per part of the face (the first word of a part wins; a mood alone is
+  the mood, with other face words it fills only the free parts; `wink` is `wink_left` when the phrase says left)
+  and one `set_hand` per hand (from a hand word such as thumbs up, fist, okay sign, horns, victory sign, holds, or
+  from the action: wave opens the hand, clap flattens both hands, point, punch makes a fist, drink and phone hold;
+  the phrase's side, else the right hand, both for clap and fist), each on frame 2 with a `why`. The library clips
+  move no face and no fingers, so one key holds; a `load_reference` suggestion then carries `"hands": "still"`, so
+  living hands do not cover the hand key. The words are in `src/motionsearch.cpp` (`FACE_WORDS`, `HAND_WORDS`).
 - `load_reference` takes an `id` from `find_reference` and opens the clip like `open_file` (it refuses while there
   are unsaved changes, and nothing changes on any error). It never takes a path: it opens only the file the
   index names, inside the library folder (or the download folder), refuses `..`, absolute paths, backslashes,
