@@ -6,6 +6,7 @@ FIND_PACKAGE (Qt6 REQUIRED COMPONENTS Test)
 
 ADD_EXECUTABLE (pinglymotion_guidance_tests tst_guidance.cpp
                 ${CMAKE_SOURCE_DIR}/src/welcomedialog.cpp
+                ${CMAKE_SOURCE_DIR}/src/updatersettings.cpp
                 ${CMAKE_SOURCE_DIR}/src/hintcard.cpp
                 ${CMAKE_SOURCE_DIR}/tests/uirender/uirender.cpp)
 TARGET_COMPILE_DEFINITIONS (pinglymotion_guidance_tests PRIVATE PINGLYMOTION_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
