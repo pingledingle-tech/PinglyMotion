@@ -11,6 +11,7 @@
  *
  * Licensed under the GNU General Public License version 2 or later.
  */
+#include <QCheckBox>
 #include <QFile>
 #include <QKeyEvent>
 #include <QLabel>
