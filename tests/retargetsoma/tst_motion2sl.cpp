@@ -51,6 +51,7 @@ class TestMotion2Sl : public QObject
   private slots:
     void convertsFolder();
     void reportAndFloorOnly();
+    void handsReportAndPlantOnly();
     void badCommandLine();
 };
 
@@ -154,6 +155,32 @@ void TestMotion2Sl::reportAndFloorOnly()
     QVERIFY(std::fabs(high.animation->values[i]-parsed.animation->values[i])<1e-3f);
 }
 
+void TestMotion2Sl::handsReportAndPlantOnly()
+{
+  // the Kimodo test clip waves while standing: never on all fours, so the
+  // hands step leaves it alone and says so (src/handplant.h; the crawl itself
+  // is tested in tests/handplant)
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  const QString in=dir.filePath("in");
+  QVERIFY(QDir().mkpath(in));
+  QVERIFY(writeFile(in+"/0001_wave.bvh",readFile(QStringLiteral(PINGLYMOTION_SOMA_FIXTURE))));
+  const QString sl=dir.filePath("sl");
+  QCOMPARE(runTool({in,sl}).code,0);
+  const Run report=runTool({"--hands-report",sl});
+  QCOMPARE(report.code,0);
+  QVERIFY2(report.out.contains("Finished: 0 on all fours (0 with the hands in the air), 1 never on all fours, 0 failed"),qPrintable(report.out));
+  const QString planted=dir.filePath("planted");
+  const Run plant=runTool({"--plant-hands-only",sl,planted});
+  QCOMPARE(plant.code,0);
+  QVERIFY2(plant.out.contains("made 0001_wave.bvh (hands not in the air on all fours, copied)"),qPrintable(plant.out));
+  QCOMPARE(readFile(planted+"/0001_wave.bvh"),readFile(sl+"/0001_wave.bvh"));
+  // without the step the conversion is the same for a clip that is never on all fours
+  const QString without=dir.filePath("without");
+  QCOMPARE(runTool({in,without,"--no-plant-hands"}).code,0);
+  QCOMPARE(readFile(without+"/0001_wave.bvh"),readFile(sl+"/0001_wave.bvh"));
+}
+
 void TestMotion2Sl::badCommandLine()
 {
   QTemporaryDir dir;
@@ -165,6 +192,9 @@ void TestMotion2Sl::badCommandLine()
   QCOMPARE(runTool({"--report"}).code,2);
   QCOMPARE(runTool({"--report",dir.path(),dir.filePath("out")}).code,2);
   QCOMPARE(runTool({"--report",dir.filePath("missing")}).code,2);
+  QCOMPARE(runTool({"--hands-report"}).code,2);
+  QCOMPARE(runTool({"--hands-report",dir.filePath("missing")}).code,2);
+  QCOMPARE(runTool({"--floor-only","--plant-hands-only",dir.path(),dir.filePath("out")}).code,2);
 }
 
 QTEST_GUILESS_MAIN(TestMotion2Sl)

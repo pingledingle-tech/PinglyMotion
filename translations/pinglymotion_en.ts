@@ -10232,6 +10232,18 @@ Mesh hands ignore it and follow the finger joints.</source>
         <source>The hip has no position in frame 1.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Only motion with a pose in every frame (BVH) can have its hands put on the floor.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The back, the arms or the legs (by their Second Life names) were not found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The legs are too short to measure.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RetargetDialog</name>
@@ -13321,6 +13333,18 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Close this card. Setup can show it again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look for new versions when PinglyMotion starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At most once a week PinglyMotion asks GitHub whether there is a newer version. GitHub then sees your IP address and which version you have. Change it later in Help &gt; About.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ticked: PinglyMotion asks GitHub about new versions at most once a week.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
