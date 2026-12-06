@@ -9,6 +9,7 @@ Files:
 - src/pinglymotionwindow.cpp
 - tests/guidance/tst_guidance.cpp
 - tests/updatecheck/tst_updatecheck.cpp
+- tests/guidance/CMakeLists.txt
 - docs/mockup/index.html
 - docs/SECURITY_PRIVACY.md
 - docs/privacy.html
