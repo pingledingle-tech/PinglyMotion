@@ -28,7 +28,8 @@ PINS = [
     ("ccache (Windows build)", ".github/workflows/build.yml", r"CCACHE_VERSION: '([0-9.]+)'", "github-release", "ccache/ccache"),
     ("Emscripten (web builds)", ".github/workflows/web.yml", r"EMSDK_VERSION: '([0-9.]+)'", "github-tag", "emscripten-core/emsdk"),
     ("SLua engine (commit)", "cmake/slua.cmake", r'PINGLYMOTION_SLUA_COMMIT "([0-9a-f]{40})"', "github-commit", "secondlife/slua"),
-    ("aqtinstall (Qt installer)", "tools/ci/aqt-requirements.txt", r"^aqtinstall==([0-9.]+)", "pypi", "aqtinstall"),
+    ("aqtinstall (web builds)", "tools/ci/aqt-web-requirements.txt", r"^aqtinstall==([0-9.]+)", "pypi", "aqtinstall"),
+    ("aqtinstall commit (desktop builds)", ".github/workflows/build.yml", r"aqtsource: 'git\+https://github\.com/miurahr/aqtinstall\.git@([0-9a-f]{40})'", "github-commit", "miurahr/aqtinstall"),
     ("Blender module bpy (test)", ".github/workflows/blender.yml", r'BPY_VERSION: "([0-9.]+)"', "pypi", "bpy"),
 ]
 
@@ -39,6 +40,8 @@ SAME_EVERYWHERE = [
     (r"version: '([0-9.]+)'\n\s+arch:", [".github/workflows/build.yml"]),
     (r"CCACHE_VERSION: '([0-9.]+)'", [".github/workflows/build.yml", ".github/workflows/latest.yml"]),
     (r"EMSDK_VERSION: '([0-9.]+)'", [".github/workflows/web.yml", ".github/workflows/scriptlab-web.yml"]),
+    (r"aqtsource: 'git\+https://github\.com/miurahr/aqtinstall\.git@([0-9a-f]{40})'",
+     [".github/workflows/build.yml", ".github/workflows/release.yml", ".github/workflows/latest.yml"]),
 ]
 
 

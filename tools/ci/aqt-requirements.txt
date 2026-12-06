@@ -1,10 +1,8 @@
-# aqtinstall and everything it needs, pinned by version and SHA-256 (old finding R5-08, owner «6», 6 Dec 2026).
-# Installed with: pip install --require-hashes --no-deps -r tools/ci/aqt-requirements.txt (Python 3.12).
-# Dependabot proposes updates (.github/dependabot.yml, pip). To redo by hand: docs/THIRD_PARTY.md.
-aqtinstall==3.3.0 \
-    --hash=sha256:9c7d85fbe7258be2d7d23fda33f8aff2e8b7536817255eaeaaf4226da8546a31 \
-    --hash=sha256:e88dbd87226f276fdd5d05347a44578d390d93a7f176e9476fbda0a7c9635f69
-backports-zstd==1.8.1 \
+# Everything aqtinstall needs, pinned by version and SHA-256 (old finding R5-08, owner «6», 6 Dec 2026).
+# Installed with: pip install --require-hashes --no-deps -r tools/ci/aqt-requirements.txt (Python 3.12 to 3.14).
+# aqtinstall itself: tools/ci/aqt-web-requirements.txt (PyPI release, web builds) or the pinned commit in the
+# desktop workflows (aqtsource; Qt 6.12 needs it). Dependabot proposes updates. By hand: docs/THIRD_PARTY.md.
+backports-zstd==1.8.1 ; python_version < "3.14" \
     --hash=sha256:00c73c9a60cc4e75d515b38afa516b9c6de5945f0ba8579d23959bebd311321f \
     --hash=sha256:04b2f99a3e03a8d2a431f668d681fc111c89bff859e3bc834230cabde4b8824b \
     --hash=sha256:055298158a3e35bc5f3fb19866c2cd80f6e1d7ef708f155a535aca15ea2aa8a3 \
@@ -532,9 +530,9 @@ psutil==7.2.2 \
     --hash=sha256:ed0cace939114f62738d808fdcecd4c869222507e266e574799e9c0faa17d486 \
     --hash=sha256:eed63d3b4d62449571547b60578c5b2c4bcccc5387148db46e0c2313dad0ee00 \
     --hash=sha256:fd04ef36b4a6d599bbdb225dd1d3f51e00105f6d48a28f006da7f9822f2606d8
-py7zr==1.1.0 \
-    --hash=sha256:087b1a94861ad9eb4d21604f6aaa0a8986a7e00580abd79fedd6f82fecf0592c \
-    --hash=sha256:5921bc30fb72b5453aafe3b2183664c08ef508cde2655988d5e9bd6078353ef7
+py7zr==1.1.4 \
+    --hash=sha256:7674697559bd06b697bf6e8249985cee6dc704a4b07b8e11f24d0b1695707c3e \
+    --hash=sha256:f6f868a457a6bd485b78d26e619045718bcd0b7720a6bf97d5fe86a1523423e8
 pybcj==1.0.8 \
     --hash=sha256:0074af187b1acce9e31717fc9aa42bc36b67f1a44088a8b44f4f4792af688ee6 \
     --hash=sha256:0657c9534d480a43b11743cad4209d140d09d417adaf19213ff395686ed08812 \

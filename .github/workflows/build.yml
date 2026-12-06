@@ -131,9 +131,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install aqtinstall, pinned by version and SHA-256
+      - name: Install the parts aqtinstall needs, pinned by version and SHA-256
         # every part checked against tools/ci/aqt-requirements.txt (old finding R5-08); install-qt-action
-        # below then finds it installed and downloads nothing of its own (setup-python false)
+        # below then finds them installed and adds only aqtinstall from its pinned commit
         shell: bash
         run: |
           py=python3; if [ "$RUNNER_OS" = "Windows" ]; then py=python; fi
@@ -142,8 +142,8 @@ jobs:
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           setup-python: false
-          aqtversion: '==3.3.0'   # the same as tools/ci/aqt-requirements.txt, already installed above
-          py7zrversion: '==1.1.0'
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7'  # Qt 6.12 repo layout; switch back to a PyPI release when one supports it
+          py7zrversion: '==1.1.4'   # the same as tools/ci/aqt-requirements.txt, already installed above
           version: '6.12.0'
           arch: win64_mingw
           tools: 'tools_mingw1310'
@@ -450,9 +450,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libgl1-mesa-dev libxkbcommon-dev
-      - name: Install aqtinstall, pinned by version and SHA-256
+      - name: Install the parts aqtinstall needs, pinned by version and SHA-256
         # every part checked against tools/ci/aqt-requirements.txt (old finding R5-08); install-qt-action
-        # below then finds it installed and downloads nothing of its own (setup-python false)
+        # below then finds them installed and adds only aqtinstall from its pinned commit
         shell: bash
         run: |
           py=python3; if [ "$RUNNER_OS" = "Windows" ]; then py=python; fi
@@ -461,8 +461,8 @@ jobs:
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           setup-python: false
-          aqtversion: '==3.3.0'   # the same as tools/ci/aqt-requirements.txt, already installed above
-          py7zrversion: '==1.1.0'
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7'  # Qt 6.12 repo layout; switch back to a PyPI release when one supports it
+          py7zrversion: '==1.1.4'   # the same as tools/ci/aqt-requirements.txt, already installed above
           version: '6.12.0'
           arch: linux_gcc_64
           cache: true

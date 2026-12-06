@@ -14,6 +14,7 @@ on:
     paths:
       - '.github/workflows/scriptlab-web.yml'
       - 'tools/ci/aqt-requirements.txt'
+      - 'tools/ci/aqt-web-requirements.txt'
       - 'src/scriptweb/**'
       - 'src/scriptlab/**'
       - 'src/cli/pinglyscript.*'
@@ -54,7 +55,7 @@ jobs:
       - name: Install Qt for WebAssembly (and the desktop Qt its tools need)
         run: |
           # aqtinstall and its parts, pinned by version and SHA-256 (old finding R5-08)
-          python3 -m pip install --quiet --require-hashes --no-deps -r tools/ci/aqt-requirements.txt
+          python3 -m pip install --quiet --require-hashes --no-deps -r tools/ci/aqt-requirements.txt -r tools/ci/aqt-web-requirements.txt
           python3 -m aqt install-qt all_os wasm "$QT_VERSION" wasm_singlethread --autodesktop -O "$RUNNER_TEMP/Qt"
           chmod +x "$RUNNER_TEMP/Qt/$QT_VERSION"/wasm_singlethread/bin/*
 

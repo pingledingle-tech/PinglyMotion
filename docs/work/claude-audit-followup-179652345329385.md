@@ -18,6 +18,7 @@ Files:
 - .github/workflows/weekly-report.yml
 - .github/dependabot.yml
 - tools/ci/aqt-requirements.txt
+- tools/ci/aqt-web-requirements.txt
 - tools/third_party_check.py
 - tests/test_ci_changes.py
 - tests/test_third_party.py
