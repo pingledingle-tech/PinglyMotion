@@ -151,6 +151,7 @@ class TestScriptLabPanel : public QObject
     void dockedAndHiddenRoundTrip();
     void liveTabAndEmptyState();
     void liveShowsErrorsAndRuns();
+    void liveShowsDebugChannelErrors();
     void liveFollowsControlCommands();
 };
 
@@ -534,6 +535,29 @@ void TestScriptLabPanel::liveShowsErrorsAndRuns()
   QVERIFY(!panel.unwatchButton()->isEnabled());
   QVERIFY(panel.liveStatus()->isHidden());
   QVERIFY(!panel.liveEmpty()->isHidden());
+}
+
+// job 1 of the 6 Dec script checker list: llDialog with 14 buttons writes an error on the debug channel. Second Life
+// shows it in the script warning window, so the panel says Error (not OK) and lists it with the line of the call
+void TestScriptLabPanel::liveShowsDebugChannelErrors()
+{
+  ScriptLabPanel panel;
+  LabWatcher watcher;
+  panel.setWatcher(&watcher);
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  QVERIFY(panel.watchFolder(dir.path()));
+  QVERIFY(writeScript(dir.filePath("menu.lsl"),
+                      "default\n{\n    state_entry()\n    {\n        llDialog(llGetOwner(), \"Pick\", [\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\",\"14\"], -5);\n    }\n}\n"));
+  watcher.rescan();
+  QTRY_COMPARE_WITH_TIMEOUT(watcher.runCount(), 1, 10000);
+  QCOMPARE(panel.liveStatusText(), QString("Error: menu.lsl ran, but showed 1 script error(s) on the debug channel (run 1). Second Life shows them too; see the list below."));
+  QCOMPARE(listTexts(panel.problemList()),
+           QStringList{"Error, line 5, column 9: Shown on the debug channel: llDialog: button list too long, must be 12 or fewer entries"});
+  const bool dark = ScriptLabPanel::isDark(panel.palette());
+  QCOMPARE(panel.problemList()->item(0)->foreground().color(), ScriptLabPanel::dangerColour(dark));
+  QCOMPARE(panel.liveStatus()->palette().color(QPalette::WindowText), ScriptLabPanel::dangerColour(dark));
+  panel.stopWatching();
 }
 
 // lab_watch and lab_unwatch from an AI client show up in the panel at once

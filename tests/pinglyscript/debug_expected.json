@@ -1,0 +1,9 @@
+{
+  "note": "A test that wants the debug channel error says so with a log expectation; then no_errors passes.",
+  "seconds": 2,
+  "inputs": [{"at": 1, "type": "touch"}],
+  "expect": [
+    {"log": {"type": "debug", "text": "button list too long"}},
+    {"no_errors": true}
+  ]
+}

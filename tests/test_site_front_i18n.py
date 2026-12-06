@@ -182,15 +182,17 @@ class OwnerRules(unittest.TestCase):
             self.assertNotIn("beta.3", words(p), code)
             self.assertIn("531", texts(code)["r_now"], code)
             self.assertIn("Pingly LSL/RLV Script Checker", texts(code)["w9"], code)
-            self.assertEqual(p.count('<a href="share.html">'), 4, code)  # menu, cards, moves, footer
+            self.assertEqual(p.count('<a href="share.html">'), 3, code)  # menu, moves, footer (the scene has a button)
+            self.assertIn('<a class="btn quiet" href="share.html">', p, code)
 
     def test_top_two_buttons_and_proof_line(self):
-        # front page job 3: the top leads to the tools first, then to the download, with one line of proof
+        # front page job 3, kept in design 13: the download button first, then the real program in the browser,
+        # with one line of proof
         for code in CODES:
             p = page(code)
-            top = re.search(r'<section class="hero-grid".*?</section>', p, re.S).group(0)
+            top = re.search(r'<section class="scene sc-space" id="top".*?</section>', p, re.S).group(0)
             buttons = re.findall(r'<a class="btn( quiet)?" href="([^"]+)">', top)
-            self.assertEqual(buttons, [("", "#download"), (" quiet", "#tools")], code)
+            self.assertEqual(buttons, [("", "#download"), (" quiet", "app/?lang=%s" % code)], code)
             self.assertIn('<p class="proof">%s</p>' % texts(code)["proof"], top, code)
             self.assertIn("531", texts(code)["proof"], code)
 
@@ -204,13 +206,17 @@ class OwnerRules(unittest.TestCase):
 
     def test_program_and_ai_first(self):
         # the project owner, 5 Dec 2026: the value is in the program with its AI helper, so the download button comes
-        # first, the program card is the first and largest card, and a short AI section follows the cards
+        # first, the program has the first and largest scene, the AI helper the next one, and a short AI section follows
         for code in CODES:
             p = page(code)
             t = texts(code)
-            sec = re.search(r'<section class="block" id="tools".*?</section>', p, re.S).group(0)
-            self.assertLess(sec.index('class="card tool main-tool"'), sec.index('<p class="badge web">'), code)
-            self.assertLess(sec.index('class="tools-sub"'), sec.index('<p class="badge web">'), code)
+            scenes = re.findall(r'<section class="scene (sc-\w+)".*?</section>', p, re.S)
+            self.assertEqual(scenes[:2], ["sc-space", "sc-sea"], code)
+            top = re.search(r'<section class="scene sc-space".*?</section>', p, re.S).group(0)
+            self.assertIn("<h1 ", top, code)
+            self.assertLess(top.index('href="#download"'), top.index('href="app/'), code)
+            sea = re.search(r'<section class="scene sc-sea".*?</section>', p, re.S).group(0)
+            self.assertIn('href="#ai"', sea, code)
             ai = re.search(r'<section class="block[^"]*" id="ai".*?</section>', p, re.S).group(0)
             self.assertEqual(ai.count("<li>"), 6, code)
             # design step D5: a real screenshot of the window, loaded only when the visitor scrolls to it
@@ -227,20 +233,21 @@ class OwnerRules(unittest.TestCase):
             # say only what is tested: ChatGPT and others are written but not tested by us
             self.assertIn("ChatGPT", t["ai_safe"], code)
 
-    def test_tool_cards_under_the_top(self):
-        # front page job 2: six tool cards right after the top, four in the browser and two to download
+    def test_every_tool_has_a_scene_under_the_top(self):
+        # front page job 2, in design 13 (6 Dec 2026): every tool gets a full-screen scene right after the top; the
+        # program on the computer and in the browser, the AI helper, the library, Script Lab with the script checker,
+        # sharing as a link, and the download
         for code in CODES:
             p = page(code)
-            sec = re.search(r'<section class="block" id="tools".*?</section>', p, re.S).group(0)
+            tools = re.search(r'<div class="scenes" id="tools">.*?\n</div>\n', p, re.S).group(0)
             self.assertLess(p.index('id="top-h"'), p.index('id="tools"'), code)
             self.assertLess(p.index('id="tools"'), p.index('id="moves"'), code)
-            self.assertEqual(sec.count('<p class="badge web">'), 4, code)
-            self.assertEqual(sec.count('<p class="badge dl">'), 2, code)
-            for href in ('app/?lang=%s' % code, 'library.html#%s' % code, 'scriptlab/', 'share.html', '#download',
-                         'pinglyscript.html#%s' % code):
-                self.assertIn('href="%s"' % href, sec, (code, href))
+            for href in ('#ai', 'library.html#%s' % code, 'scriptlab/', 'share.html', '#download', 'pinglyscript.html#%s' % code):
+                self.assertIn('href="%s"' % href, tools, (code, href))
+            self.assertIn('href="app/?lang=%s"' % code, p[:p.index('id="tools"')], code)
             self.assertIn(texts(code)["story_we"], p, code)
             self.assertIn("Claude", texts(code)["story_we"], code)
+            self.assertIn("Claude", texts(code)["sc6_p"], code)
 
     def test_clear_language_word_list(self):
         # clear language (the project owner, 5 Dec 2026): the main texts avoid short forms; the word list at the
