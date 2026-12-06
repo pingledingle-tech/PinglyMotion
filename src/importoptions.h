@@ -32,9 +32,12 @@ class QSettings;
 
 namespace ImportOptions
 {
-  // Defaults: resample and start pose ON. Second Life plays 30 frames a
-  // second, and it compares every frame with frame 1, so these two never
-  // change how the motion looks and make it work in Second Life. The other
+  // Defaults: resample, start pose and floor ON. Second Life plays 30 frames a
+  // second, and it compares every frame with frame 1, so the first two never
+  // change how the motion looks and make it work in Second Life. The floor
+  // step is on because the retarget puts the first frame of the file at
+  // standing height: a clip that starts crouched or on the floor would float
+  // without it (src/floorfit.h). The other
   // four change the motion itself (the walk stays in one place, the end is
   // bent towards the start, small movements are blurred, planted feet are
   // held still), so they are OFF until the user chooses them.
@@ -46,6 +49,7 @@ namespace ImportOptions
     bool loopSeam=false;     // ease the end into the first frame
     bool smooth=false;       // light smoothing against shake
     bool footLock=false;     // planted feet do not slide (src/footlock.h)
+    bool floor=true;         // the lowest point of the body on the floor (src/floorfit.h)
 
     bool operator==(const CleanupOptions& other) const;
     bool operator!=(const CleanupOptions& other) const { return !(*this==other); }
@@ -64,7 +68,7 @@ namespace ImportOptions
   const QList<Row>& rows();
 
   // run the chosen steps on a finished animation in the suggested order:
-  // resample, smooth, foot lock, in place, loop seam, start pose. With nothing chosen
+  // resample, smooth, foot lock, in place, loop seam, start pose, floor. With nothing chosen
   // the animation is returned unchanged. On the first step that fails the
   // result holds an error that says what to do, never half a result.
   MotionCleanup::Result apply(const AnimFile::Animation& anim,const CleanupOptions& options);

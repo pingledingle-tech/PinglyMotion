@@ -89,7 +89,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
   {
     check(imported.error.isEmpty());
     check(Retarget::validate(*imported.animation, true).isEmpty());
-    check(imported.steps.size() == 6);
+    check(imported.steps.size() == 7);   // the six chosen steps and the floor (on by default)
     check(imported.matched + imported.ignored.size() <= imported.sourceJoints);
 
     // combine_motion: the file (on any skeleton) and the import's result, both ways round

@@ -12,7 +12,9 @@
  *                                   (SOMA 77, SMPL 22) or the name match
  *  3. the chosen clean-up steps     in the order src/motioncleanup.h and
  *                                   src/footlock.h suggest: resample, smooth,
- *                                   foot lock, in place, loop seam, start pose
+ *                                   foot lock, in place, loop seam, start pose,
+                                   then the floor (src/floorfit.h: the body
+                                   touches the floor of frame 1; on by default)
  *
  * The program calculates, the AI chooses: every step is switched by the
  * caller, and the result says what was matched, left out and done. Nothing
@@ -51,6 +53,7 @@ namespace MotionImport
     bool inPlace=false;           // remove the travel of the hip over the ground
     bool loopSeam=false;          // ease the end into the first frame
     bool startPose=true;          // a start pose at frame 1
+    bool floor=true;              // the lowest point of the body on the floor of frame 1 (src/floorfit.h)
     FootLock::LimitTable limits;  // joint limits for foot lock (bin/data/SL.lim); empty: none
   };
 

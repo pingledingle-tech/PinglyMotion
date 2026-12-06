@@ -16,6 +16,8 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <cmath>
+
 namespace
 {
   QByteArray readFile(const QString& path)
@@ -48,6 +50,7 @@ class TestMotion2Sl : public QObject
 
   private slots:
     void convertsFolder();
+    void reportAndFloorOnly();
     void badCommandLine();
 };
 
@@ -99,6 +102,58 @@ void TestMotion2Sl::convertsFolder()
   QVERIFY2(second.out.contains("Finished: 0 made, 2 skipped, 0 failed"),qPrintable(second.out));
 }
 
+void TestMotion2Sl::reportAndFloorOnly()
+{
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  const QString in=dir.filePath("in");
+  QVERIFY(QDir().mkpath(in));
+  QVERIFY(writeFile(in+"/0001_wave.bvh",readFile(QStringLiteral(PINGLYMOTION_SOMA_FIXTURE))));
+  // the conversion puts the body on the floor
+  const QString sl=dir.filePath("sl");
+  QCOMPARE(runTool({in,sl}).code,0);
+  const QByteArray onFloor=readFile(sl+"/0001_wave.bvh");
+  const AnimFile::Result parsed=AnimFile::parseBvh(onFloor);
+  QVERIFY(parsed.ok());
+
+  // a copy whose played frames are 10 inches too high, and one 4 inches too low
+  auto moved=[&](float by)
+  {
+    AnimFile::Animation a=*parsed.animation;
+    int y=-1;
+    for(int c=0;c<a.joints[0].channels.size();c++)
+      if(a.joints[0].channels[c]==AnimFile::Channel::YPosition) y=a.joints[0].firstValue+c;
+    for(int f=1;f<a.frames;f++) a.values[size_t(f)*size_t(a.valuesPerFrame)+size_t(y)]+=by;
+    return AnimFile::write(a);
+  };
+  QVERIFY(writeFile(sl+"/0002_high.bvh",moved(10.0f)));
+  QVERIFY(writeFile(sl+"/0003_low.bvh",moved(-4.0f)));
+
+  const Run report=runTool({"--report",sl});
+  QCOMPARE(report.code,0);
+  QVERIFY2(report.out.contains("on the floor 0001_wave.bvh"),qPrintable(report.out));
+  QVERIFY2(report.out.contains("floats 0002_high.bvh: 10.0 inches above the floor"),qPrintable(report.out));
+  QVERIFY2(report.out.contains("sinks 0003_low.bvh: 4.0 inches under the floor"),qPrintable(report.out));
+  QVERIFY2(report.out.contains("Finished: 1 float, 1 sink, 1 on the floor, 0 failed"),qPrintable(report.out));
+  QVERIFY(!QFile::exists(sl+"/0001_wave.bvh.part"));
+
+  const QString fixed=dir.filePath("fixed");
+  const Run fix=runTool({"--floor-only",sl,fixed});
+  QCOMPARE(fix.code,0);
+  QVERIFY2(fix.out.contains("made 0001_wave.bvh (already on the floor, copied)"),qPrintable(fix.out));
+  QVERIFY2(fix.out.contains("made 0002_high.bvh (hip moved down 10.0 inches)"),qPrintable(fix.out));
+  QVERIFY2(fix.out.contains("made 0003_low.bvh (hip moved up 4.0 inches)"),qPrintable(fix.out));
+  QCOMPARE(readFile(fixed+"/0001_wave.bvh"),onFloor);
+  const Run again=runTool({"--report",fixed});
+  QVERIFY2(again.out.contains("Finished: 0 float, 0 sink, 3 on the floor, 0 failed"),qPrintable(again.out));
+  // the fixed files are the original within the rounding of the file
+  const AnimFile::Result high=AnimFile::parseBvh(readFile(fixed+"/0002_high.bvh"));
+  QVERIFY(high.ok());
+  QCOMPARE(high.animation->frames,parsed.animation->frames);
+  for(size_t i=0;i<high.animation->values.size();i++)
+    QVERIFY(std::fabs(high.animation->values[i]-parsed.animation->values[i])<1e-3f);
+}
+
 void TestMotion2Sl::badCommandLine()
 {
   QTemporaryDir dir;
@@ -107,6 +162,9 @@ void TestMotion2Sl::badCommandLine()
   QCOMPARE(runTool({dir.path(),dir.filePath("out"),"--no-such-option"}).code,2);
   QCOMPARE(runTool({dir.filePath("missing"),dir.filePath("out")}).code,2);
   QCOMPARE(runTool({dir.path(),dir.path()}).code,2);
+  QCOMPARE(runTool({"--report"}).code,2);
+  QCOMPARE(runTool({"--report",dir.path(),dir.filePath("out")}).code,2);
+  QCOMPARE(runTool({"--report",dir.filePath("missing")}).code,2);
 }
 
 QTEST_GUILESS_MAIN(TestMotion2Sl)

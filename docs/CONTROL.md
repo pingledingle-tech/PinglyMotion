@@ -100,7 +100,7 @@ Commands that only read still run:
 | `lsl_check`, `lsl_lint` | runs | check script text, change nothing |
 | `get_pose`, `describe_pose` | `503` | `frame` moves the current frame |
 | `screenshot` | `503` | draws the 3D view and may move the frame |
-| `set_pose`, `set_position`, `delete_key`, `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `set_figure`, `set_camera`, `dance_preview` | `503` | change the animation or the window |
+| `set_pose`, `set_position`, `delete_key`, `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `set_figure`, `set_camera`, `dance_preview`, `put_on_floor` | `503` | change the animation or the window |
 | `new_animation`, `open_file`, `load_reference`, `import_motion`, `load_motion_script`, `save_file`, `export_anim` | `503` | replace, change or write the animation |
 | `rlv_command`, `rlv_reset`, `lsl_run`, `lsl_event`, `lab_watch`, `lab_unwatch`, `lab_replay`, `save_script` | `503` | change the Script Lab state or write a script |
 | any other name | `503` | only what is known to be safe runs |
@@ -121,7 +121,7 @@ Commands: `state`, `joints`, `get_pose`, `set_pose`, `set_position`, `delete_key
 `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `new_animation`, `open_file`,
 `save_file`, `screenshot`, `set_figure`, `set_camera`, `describe_pose`, `describe_motion`, `describe_body`,
 `joint_positions`, `compare`, `avatar_profile`, `measure_clearance`, `check_balance`, `suggest_hover`,
-`motion_script`, `load_motion_script`, `check_animation`,
+`motion_script`, `load_motion_script`, `check_animation`, `put_on_floor`,
 `export_anim`, `dance_preview`, `find_reference`, `load_reference`, `import_motion`, `rlv_command`, `rlv_state`, `rlv_reset`, `lsl_check`, `lsl_lint`, `lsl_run`,
 `lab_watch`, `lab_unwatch`, `lab_result`, `lab_replay`, `save_script`. `screenshot` has options for several views, frames and labels (below).
 
@@ -253,9 +253,11 @@ their own account), and `import_motion` brings it in so the AI can check and fix
   (`src/importoptions.h`): `resample` (to 30 frames a second, default true), `smooth` (light smoothing against shake),
   `foot_lock` (planted feet do not slide; within the joint limits of `bin/data/SL.lim`), `in_place` (removes the travel
   of the hip over the ground, keeps the sway and the height), `loop_seam` (eases the last 8 frames into the first
-  frame), `start_pose` (a rest pose at frame 1, the motion from frame 2, default true). `first_frame_is_rest_pose`:
+  frame), `start_pose` (a rest pose at frame 1, the motion from frame 2, default true), `floor` (the body on the
+  floor, as `put_on_floor` below, default true: the retarget stands the first frame of the file at Second Life's
+  standing height, so without it a clip that starts crouched, kneeling or on the floor floats). `first_frame_is_rest_pose`:
   the file starts in a T-pose or A-pose, so its first frame is used as the rest pose (default false). The maths is in
-  `src/motionimport.*`, `src/retarget.*`, `src/motioncleanup.*` and `src/footlock.*`.
+  `src/motionimport.*`, `src/retarget.*`, `src/motioncleanup.*`, `src/footlock.*` and `src/floorfit.*`.
 - The result is written as a new BVH file in the PinglyMotion folder and then opened like `open_file`: `save_as` (a
   file name ending in `.bvh`), or the source name with `_sl.bvh` (`_sl_2.bvh` and so on up to `_sl_99.bvh` when the
   name is taken). It never replaces a file, also not the source. It fails before anything is written when there are
@@ -803,6 +805,24 @@ frame | joint | x | y | z | easing
   the bundled examples and motion-capture clips). A motion-capture clip has a key on every frame, so
   its script is long; ask for a few `joints`. A request to the program is at most 64 KB, which is
   about 1,500 rows.
+
+### put_on_floor
+
+`put_on_floor` puts the body on the floor of the open animation (`src/flooropen.*`, maths in `src/floorfit.*`). Second
+Life plays the hip of every frame relative to frame 1, which it stands at standing height; a clip whose played frames
+start lower or higher than that floats or sinks. The command moves the hip of frames 2 to the last up or down by one
+amount, the same for every frame, so the lowest point of the body touches the floor of frame 1 (the soles when the
+legs hang straight down from the hip of frame 1, the floor `check_animation` uses). The body points and how far each
+joint stays above the floor when it touches it: soles and toe tips 0, ankles 2 inches, knees 2, wrists 1.2, elbows
+1.5, the hip 3.5, the chest 4 and the head 3.5. A dip that lasts fewer than 3 frames is not taken as the floor. Turns
+are not changed; when the hip position has no key after frame 1, one is made at frame 2. A clip already within 1 inch
+of the floor is left as it is. No parameters. Not for a pose on a chair or other furniture, which floats on purpose.
+
+The answer: `gap_inches` (how far the lowest point was above the floor; negative: under it), `moved_inches` (+ is up,
+0 when nothing changed, with a `note`), `lowest_part` (feet, ankle, knee, hand, elbow, hip, chest or head) and
+`lowest_frame`. The animation is marked as changed, so one Undo takes it back. For a whole folder of converted
+files (a private library made before `import_motion` did this by itself) there is
+`motion2sl_bvh --floor-only <in> <out>` and `motion2sl_bvh --report <folder>` (`tools/motion2sl_bvh.cpp`).
 
 ### check_animation
 

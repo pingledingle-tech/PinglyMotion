@@ -238,6 +238,8 @@ class ControlApi
     QJsonObject motionScript(const QJsonObject&);
     QJsonObject loadMotionScript(const QJsonObject&);
     QJsonObject checkAnimation(const QJsonObject&);
+    // the body put on the floor of frame 1 (src/flooropen.*)
+    QJsonObject putOnFloor(const QJsonObject&);
     QJsonObject exportAnim(const QJsonObject&);
     QJsonObject dancePreview(const QJsonObject&);
     QJsonObject findReference(const QJsonObject&);

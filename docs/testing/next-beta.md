@@ -28,6 +28,10 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Keys on the beat:** Open a dance or `wave.dingle`, choose **Edit > Beat grid...**, play a song you know and press **Tap the beat** with it, then **Use this grid**. Are the beat lines easy to see in both themes without hiding the keys?
 - [ ] **Does it dance on the beat?** Choose **Edit > Put keys on the beat**, export the animation and play it in Second Life (or in Aurora with the live link) with the same song. Do the moves land on the beat?
 
+## Body on the floor after an import (optional)
+
+- [ ] **A crawl or a kneel on the floor:** Choose **File > Import BVH from another skeleton** with a text-to-motion file of a crawl, a kneel or a sit on the floor (leave **No floating or sinking** ticked). Do the knees, hands or feet touch the floor in the 3D view and in Aurora with the live link, instead of hanging in the air?
+
 ## WP-01 Part A (first start and Reset layout)
 
 - [ ] **First start window:** On a fresh start the bottom panel shows every control without a scroll bar, and the 3D view still feels big enough to work in.
