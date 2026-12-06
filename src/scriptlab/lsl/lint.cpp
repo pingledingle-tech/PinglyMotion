@@ -33,6 +33,14 @@ class Linter
     {
       for (const Function& f : m_script.functions) m_functions.insert(f.name, &f);
       for (const State& s : m_script.states) m_states.insert(s.name);
+      // what the whole script does, for the checks that need it (job 2 of the 6 Dec script checker list)
+      for (const Global& g : m_script.globals)
+        if (g.init) scanExpr(*g.init);
+      for (const Function& f : m_script.functions) scanStmt(*f.body);
+      for (const State& s : m_script.states)
+        for (const EventHandler& e : s.events) scanStmt(*e.body);
+      for (const Global& g : m_script.globals)
+        if (g.init && !m_assigned.contains(g.name)) m_constGlobals.insert(g.name, g.init.get());
 
       // globals: one scope under all others
       m_scopes.emplace_back();
@@ -56,10 +64,12 @@ class Linter
         for (const EventHandler& e : s.events)
         {
           m_scopes.emplace_back();
+          m_event = e.name;
           // event parameters are fixed by LSL, so an unused one is not a mistake
           for (const Param& p : e.params) declare(p.name, e.line, e.column, Kind::EventParam);
           block(*e.body, false);
           closeScope();
+          m_event.clear();
         }
 
       closeScope();   // the globals
@@ -96,6 +106,12 @@ class Linter
     QSet<QString> m_called;
     QSet<QString> m_deprecatedSeen;
     QString m_function;   // the function being looked at, empty in an event
+    QString m_event;      // the event being looked at, empty in a function
+    QSet<QString> m_assigned;                    // every variable name the script assigns somewhere
+    QSet<QString> m_calledAnywhere;              // every function name the script calls somewhere
+    bool m_changesState = false;                 // a "state x;" anywhere: a state change removes the listeners
+    QHash<QString, const Expr*> m_constGlobals;  // globals never assigned after their start value
+    bool m_listenLeakWarned = false;
     std::vector<std::vector<Variable>> m_scopes;
     std::vector<LintWarning> m_warnings;
 
@@ -220,6 +236,143 @@ class Linter
       if (e.kind == ExprKind::Assign && e.op == "=")
         warn(e.line, e.column, "assign-in-condition", "This condition assigns with =; write == to compare.");
       expr(e);
+    }
+
+    // ------------------------------------------------ the whole-script facts (pre-pass)
+
+    void scanExpr(const Expr& e)
+    {
+      if ((e.kind == ExprKind::Assign || e.kind == ExprKind::IncDec) && !e.args.empty()) m_assigned.insert(e.args[0]->name);
+      if (e.kind == ExprKind::Call) m_calledAnywhere.insert(e.name);
+      for (const auto& a : e.args) scanExpr(*a);
+    }
+
+    void scanStmt(const Stmt& s)
+    {
+      if (s.kind == StmtKind::State) m_changesState = true;
+      // a local of the same name as a global hides it; assigning the local must not make the global look changed,
+      // but a name that is declared again is simply not treated as a constant (safe side)
+      if (s.kind == StmtKind::Declare) m_assigned.insert(s.name);
+      if (s.expr) scanExpr(*s.expr);
+      for (const auto& e : s.init) scanExpr(*e);
+      for (const auto& e : s.step) scanExpr(*e);
+      for (const auto& b : s.body) scanStmt(*b);
+    }
+
+    // the value of an expression the script can never change: a literal, an LSL constant (PUBLIC_CHANNEL, NULL_KEY),
+    // a minus before one, or a global that is never assigned after its start value
+    bool constValue(const Expr& e, Value& out, int depth = 0) const
+    {
+      if (depth > 8) return false;
+      switch (e.kind)
+      {
+        case ExprKind::Literal:
+          out = e.value;
+          return true;
+        case ExprKind::Name:
+        {
+          if (const Variable* v = const_cast<Linter*>(this)->find(e.name))
+          {
+            if (v->kind != Kind::Global) return false;
+            const auto it = m_constGlobals.constFind(e.name);
+            return it != m_constGlobals.constEnd() && constValue(**it, out, depth + 1);
+          }
+          if (const BuiltinConstant* c = Builtins::constant(e.name)) { out = c->value; return true; }
+          return false;
+        }
+        case ExprKind::Unary:
+          if (e.op == "-" && constValue(*e.args[0], out, depth + 1))
+          {
+            if (out.type == Type::Integer) { out.i = -out.i; return true; }
+            if (out.type == Type::Float) { out.f[0] = -out.f[0]; return true; }
+          }
+          return false;
+        default:
+          return false;
+      }
+    }
+
+    // the entries of a list the script can never change: a [ ... ] literal, or a global that is one and is never assigned
+    const Expr* constList(const Expr& e) const
+    {
+      if (e.kind == ExprKind::ListLit) return &e;
+      if (e.kind != ExprKind::Name) return nullptr;
+      const Variable* v = const_cast<Linter*>(this)->find(e.name);
+      if (!v || v->kind != Kind::Global) return nullptr;
+      const auto it = m_constGlobals.constFind(e.name);
+      return it != m_constGlobals.constEnd() && (*it)->kind == ExprKind::ListLit ? *it : nullptr;
+    }
+
+    static double number(const Value& v) { return v.type == Type::Integer ? double(v.i) : double(v.f[0]); }
+
+    static QString numberText(double d) { return QString::number(d, 'g', 6); }
+
+    // ------------------------------------------------ the checks for common Second Life mistakes (job 2 of the 6 Dec list)
+
+    void dialogChecks(const Expr& e)
+    {
+      if (e.args.size() != 4) return;
+      Value message;
+      if (constValue(*e.args[1], message) && message.type == Type::String && message.s.isEmpty())
+        warn(e.args[1]->line, e.args[1]->column, "dialog-message",
+             "llDialog with an empty message: Second Life shows the error \"llDialog: must supply a message\" instead of the menu.");
+      const Expr* list = constList(*e.args[2]);
+      if (!list) return;
+      if (list->args.size() > 12)
+        warn(e.args[2]->line, e.args[2]->column, "dialog-buttons",
+             QString("llDialog gets %1 buttons; Second Life allows at most 12 and shows the error \"button list too long\" instead of the menu.")
+               .arg(list->args.size()));
+      for (size_t i = 0; i < list->args.size(); ++i)
+      {
+        const Expr& item = *list->args[i];
+        Value v;
+        if (!constValue(item, v)) continue;
+        QString why;
+        if (v.type != Type::String) why = QString("button %1 is not text").arg(i + 1);
+        else if (v.s.isEmpty()) why = QString("button %1 is empty").arg(i + 1);
+        else if (v.s.toUtf8().size() > 24)
+          why = QString("the button \"%1\" is %2 bytes long, more than 24").arg(shorten(v.s)).arg(v.s.toUtf8().size());
+        if (why.isEmpty()) continue;
+        warn(item.line, item.column, "dialog-button-label",
+             "In llDialog " + why + ": Second Life refuses the whole menu and shows a script error.");
+        break;   // Second Life stops at the first bad button too
+      }
+    }
+
+    void listenChecks(const Expr& e)
+    {
+      if (e.args.size() != 4) return;
+      Value channel, name, id;
+      if (constValue(*e.args[0], channel) && channel.type == Type::Integer && channel.i == 0 &&
+          constValue(*e.args[1], name) && name.s.isEmpty() &&
+          constValue(*e.args[2], id) && (id.s.isEmpty() || id.s == QLatin1String("00000000-0000-0000-0000-000000000000")))
+        warn(e.line, e.column, "listen-channel-zero",
+             "llListen on channel 0 (public chat) with no name or key filter hears every word said nearby, which costs the region time. "
+             "Use a private channel, or give the speaker's key.");
+      // a listener opened in an event that runs again and again, in a script that never removes one: each run adds one
+      // until the limit of 65, then the script stops with an error
+      static const QSet<QString> once = {"state_entry", "state_exit", "on_rez", "attach"};
+      if (m_listenLeakWarned || m_event.isEmpty() || once.contains(m_event)) return;
+      if (m_calledAnywhere.contains(QStringLiteral("llListenRemove")) || m_calledAnywhere.contains(QStringLiteral("llResetScript")) || m_changesState) return;
+      m_listenLeakWarned = true;
+      warn(e.line, e.column, "listen-leak",
+           "llListen in " + m_event + " opens a new listener every time it runs, and the script never calls llListenRemove: "
+           "after 65 listeners the script stops with an error. Keep the handle and remove it, or open the listener once in state_entry.");
+    }
+
+    void timerChecks(const Expr& e)
+    {
+      Value v;
+      if (e.name == QLatin1String("llSetTimerEvent") && e.args.size() == 1 && constValue(*e.args[0], v) &&
+          (v.type == Type::Integer || v.type == Type::Float) && number(v) > 0.0 && number(v) < 0.05)
+        warn(e.line, e.column, "timer-too-fast",
+             "llSetTimerEvent(" + numberText(number(v)) + "): Second Life runs a script at most about 45 times a second, so a timer under "
+             "0.05 seconds cannot keep up and only adds load. Use 0.1 seconds or more if you can.");
+      if (e.name == QLatin1String("llSensorRepeat") && e.args.size() == 6 && constValue(*e.args[5], v) &&
+          (v.type == Type::Integer || v.type == Type::Float) && number(v) > 0.0 && number(v) < 1.0)
+        warn(e.args[5]->line, e.args[5]->column, "sensor-too-fast",
+             "llSensorRepeat every " + numberText(number(v)) + " seconds: a sensor is one of the heaviest calls, and under 1 second it slows "
+             "the region. Use 1 second or more, or llGetAgentList to find avatars.");
     }
 
     void body(const Stmt& s, const QString& what)
@@ -360,6 +513,9 @@ class Linter
         warn(e.line, e.column, "deprecated", e.name + " is deprecated in Second Life.");
       }
       if (e.name == QLatin1String("llOwnerSay") && e.args.size() == 1) rlv(*e.args[0]);
+      if (e.name == QLatin1String("llDialog")) dialogChecks(e);
+      if (e.name == QLatin1String("llListen")) listenChecks(e);
+      if (e.name == QLatin1String("llSetTimerEvent") || e.name == QLatin1String("llSensorRepeat")) timerChecks(e);
     }
 
     // The constant start of a string expression: a literal, or literals joined with +.
@@ -471,7 +627,8 @@ QStringList ids()
 {
   return {"unused-local",   "unused-param", "unused-global", "unused-function", "shadowed",  "unreachable",
           "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
-          "rlv-syntax", "rlv-unknown", "rlv-param"};
+          "rlv-syntax", "rlv-unknown", "rlv-param", "dialog-buttons", "dialog-button-label", "dialog-message",
+          "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast"};
 }
 
 } // namespace Lint

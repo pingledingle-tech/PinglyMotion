@@ -553,7 +553,9 @@ void TestScriptLabPanel::liveShowsDebugChannelErrors()
   QTRY_COMPARE_WITH_TIMEOUT(watcher.runCount(), 1, 10000);
   QCOMPARE(panel.liveStatusText(), QString("Error: menu.lsl ran, but showed 1 script error(s) on the debug channel (run 1). Second Life shows them too; see the list below."));
   QCOMPARE(listTexts(panel.problemList()),
-           QStringList{"Error, line 5, column 9: Shown on the debug channel: llDialog: button list too long, must be 12 or fewer entries"});
+           (QStringList{"Error, line 5, column 9: Shown on the debug channel: llDialog: button list too long, must be 12 or fewer entries",
+                        // job 2 of the same list: lint warns before the script runs
+                        "Warning, line 5, column 40: llDialog gets 14 buttons; Second Life allows at most 12 and shows the error \"button list too long\" instead of the menu."}));
   const bool dark = ScriptLabPanel::isDark(panel.palette());
   QCOMPARE(panel.problemList()->item(0)->foreground().color(), ScriptLabPanel::dangerColour(dark));
   QCOMPARE(panel.liveStatus()->palette().color(QPalette::WindowText), ScriptLabPanel::dangerColour(dark));
