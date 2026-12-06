@@ -5,7 +5,8 @@
  * constructor), so nothing goes to the internet. Checked: the request (address, User-Agent,
  * Accept, not the computer's language, nothing else of the user's), an answer over 1 MB is ignored, a failed check is tried
  * again at the next start, What's new comes before the check on the first start of a version,
- * no check when the switch is off, and the two update switches are on by default.
+ * no check when the switch is off, the check is off until the user turns it on (asked on the welcome
+ * card) and the install offer is on by default.
  * The settings are written to a temporary folder.
  *
  * Licensed under the GNU General Public License version 2 or later.
@@ -120,7 +121,7 @@ class UpdateCheckTest : public QObject
   private slots:
     void initTestCase();
     void init();
-    void switchesAreOnByDefault();
+    void checkIsOffUntilAskedAndInstallOfferIsOn();
     void requestSendsOnlyNameVersionAndJson();
     void answerOverOneMegabyteIsIgnored();
     void answerWithoutLengthOverOneMegabyteIsIgnored();
@@ -145,6 +146,8 @@ void UpdateCheckTest::initTestCase()
 
 void UpdateCheckTest::init()
 {
+  // the first test reads the values a new program starts with, so nothing is set before it
+  if (QLatin1String(QTest::currentTestFunction()) == QLatin1String("checkIsOffUntilAskedAndInstallOfferIsOn")) return;
   // what UpdateChecker reads and writes: start every test from the stored state "never checked"
   UpdaterSettings::setLastSuccessfulCheck("Never");
   UpdaterSettings::setHasAutomaticUpdates(true);
@@ -160,20 +163,22 @@ bool UpdateCheckTest::runCheck(UpdateChecker& checker)
   return finished.wait(10000);
 }
 
-// "It is on by default": a program that never saved its settings checks for updates and offers
-// to install them; an older settings file without the install switch also gets it on
-void UpdateCheckTest::switchesAreOnByDefault()
+// a program that never saved its settings does not check for updates until the user says so (the welcome
+// card asks; old finding R2-02, 6 Dec 2026), and offers to install them when it does; an older settings
+// file without the install switch also gets the offer, and one that had the check on keeps it on
+void UpdateCheckTest::checkIsOffUntilAskedAndInstallOfferIsOn()
 {
-  // remove what init() wrote, so this is a program that never saved its settings
+  // no settings file: a program that never saved its settings
   QFile::remove(m_settingsDir.filePath(Constants::organizationName() + "/" + Constants::applicationName() + ".ini"));
   QSettings fresh(QSettings::IniFormat, QSettings::UserScope, Constants::organizationName(), Constants::applicationName());
   fresh.clear();
   fresh.sync();
-  // the defaults are the values the program starts with; reading an empty file keeps them
-  UpdaterSettings::setHasAutomaticUpdates(true);
-  UpdaterSettings::setInstallUpdates(true);
+  // the defaults are the values a new program starts with: read them before anything sets them
+  // (this test runs first in a program of its own, and init() skips it)
+  QVERIFY(!UpdaterSettings::hasAutomaticUpdates());
+  QVERIFY(UpdaterSettings::installUpdates());
   UpdaterSettings::readSettings();
-  QVERIFY(UpdaterSettings::hasAutomaticUpdates());
+  QVERIFY(!UpdaterSettings::hasAutomaticUpdates());
   QVERIFY(UpdaterSettings::installUpdates());
 
   // a settings file from before the install switch existed (WP-03)
@@ -187,6 +192,7 @@ void UpdateCheckTest::switchesAreOnByDefault()
   UpdaterSettings::setInstallUpdates(false);
   UpdaterSettings::readSettings();
   QVERIFY(UpdaterSettings::installUpdates());
+  QVERIFY(UpdaterSettings::hasAutomaticUpdates());   // the older file had the check on: it stays on
 }
 
 // the request goes to the releases list of this project, says only the program name and version

@@ -30,6 +30,10 @@ namespace GuidanceSpec
   inline constexpr const char* proChoice = QT_TRANSLATE_NOOP("WelcomeDialog", "Experienced");
   inline constexpr const char* cameraLabel = QT_TRANSLATE_NOOP("WelcomeDialog", "Camera and keys like");
   inline constexpr const char* skipButton = QT_TRANSLATE_NOOP("WelcomeDialog", "Skip");
+  // the update check is asked on the first start and off until ticked (old finding R2-02, owner «4 ja», 6 Dec 2026)
+  inline constexpr const char* updateCheckChoice = QT_TRANSLATE_NOOP("WelcomeDialog", "Look for new versions when PinglyMotion starts");
+  inline constexpr const char* updateCheckNote = QT_TRANSLATE_NOOP("WelcomeDialog",
+    "At most once a week PinglyMotion asks GitHub whether there is a newer version. GitHub then sees your IP address and which version you have. Change it later in Help > About.");
 
   // what the status line says after the card (the mockup's feedback lines)
   inline constexpr const char* skipMessage = QT_TRANSLATE_NOOP("WelcomeDialog",
