@@ -50,7 +50,9 @@ public:
 
 struct Limits
 {
-  qint64 maxSteps = 500000;        // statements and expressions run, whole run
+  // OpenCollar stress test, 6 Dec 2026, item 5: the step and real-time limits count per event, so a script that does a
+  // little work every second runs as long as the test asks; Second Life has no such limits, they catch endless loops
+  qint64 maxSteps = 500000;        // statements and expressions run in one event
   int maxCallDepth = 64;           // nested user function calls
   // nesting while running (statements, expressions and calls). The interpreter recurses on the native
   // stack, about 0.7 KB per level in release and unoptimised builds, so 600 levels stay well inside the
@@ -59,9 +61,10 @@ struct Limits
   qint64 maxMemoryBytes = 262144;  // all variables together, rough count (Second Life gives a script 64 KB)
   int maxStringChars = 65536;
   int maxListLength = 4096;
-  qint64 maxWallMs = 2000;         // real time for the whole run, from the interpreter's creation
+  qint64 maxWallMs = 2000;         // real time for one event
+  qint64 maxRunWallMs = 60000;     // real time for the whole run, from the interpreter's creation (or newBudget)
   qint64 slMemory = 0;             // > 0: run with Second Life's limit for a script (code and values together, 65536 for Mono); 0 is off
-  int maxEvents = 10000;           // events handled, whole run
+  int maxEvents = 100000;          // events handled, whole run
   int maxQueue = 64;               // events waiting (Second Life also keeps 64)
   int maxListens = 65;             // open listens (as in Second Life)
   // A rough estimate of the code a script takes in Second Life: this many bytes for each token of the source. Measured on
@@ -238,6 +241,8 @@ class Interpreter
     double now() const { return m_now; }
     QString currentState() const;
     qint64 steps() const { return m_steps; }
+    // most steps one event took so far (the step limit counts per event)
+    qint64 mostEventSteps() const { return qMax(m_mostEventSteps, m_eventSteps); }
     qint64 memoryBytes() const { return m_memory; }
     // rough estimate of the code's size (Limits::CODE_BYTES_PER_TOKEN for each token of the source)
     qint64 codeBytes() const { return qint64(m_script.tokens) * Limits::CODE_BYTES_PER_TOKEN; }
@@ -247,6 +252,10 @@ class Interpreter
     qint64 memoryPeak() const { return m_memoryPeak; }
     qint64 memoryPeakEstimate() const { return codeBytes() + m_memoryPeak; }
     int openListens() const;
+    // OpenCollar stress test, 6 Dec 2026 (new warning 2): the open listeners only grew in this run, none was closed,
+    // and there are at least LISTEN_GROWTH_WARN of them
+    bool listensOnlyGrew() const { return !m_listensClosed && int(m_listens.size()) >= LISTEN_GROWTH_WARN; }
+    static constexpr int LISTEN_GROWTH_WARN = 10;
     double timerInterval() const { return m_timerInterval; }
     // llGetMemoryLimit: 65536 unless llSetMemoryLimit set less (the memory Second Life keeps for the script)
     int memoryLimit() const { return m_memoryLimit; }
@@ -349,6 +358,8 @@ class Interpreter
     void queueDueLater();
     std::vector<Input> m_inputs;     // sorted by time
     std::vector<Listen> m_listens;
+    int m_listensOpened = 0;        // llListen calls of the run
+    bool m_listensClosed = false;   // a listener was closed (llListenRemove, a reset or a state change)
     int m_nextListen = 1;
     double m_now = 0.0;
     double m_timeBase = 0.0;         // llGetTime counts from here
@@ -418,8 +429,19 @@ class Interpreter
     int m_events = 0;
     quint32 m_random = 12345u;
     int m_keyCounter = 0;
-    qint64 m_clockStart = 0;          // WallClock::now() when the real-time budget began
-    qint64 elapsedMs() const { return WallClock::now() - m_clockStart; }
+    qint64 m_clockStart = 0;          // WallClock::now() when the real-time budget of the run began
+    qint64 m_eventStart = 0;          // WallClock::now() when the event that runs now began
+    qint64 m_eventSteps = 0;          // steps of the event that runs now (m_steps counts the whole run)
+    qint64 elapsedMs() const { return WallClock::now() - m_eventStart; }
+    qint64 runElapsedMs() const { return WallClock::now() - m_clockStart; }
+    qint64 m_mostEventSteps = 0;      // most steps one event took (fuzz and tests check the limit with it)
+    // work a built-in function did in one go: counts against the run and the event's step limit
+    void addSteps(qint64 n) { m_steps += n; m_eventSteps += n; }
+    void beginEvent() { m_eventStart = WallClock::now(); m_mostEventSteps = qMax(m_mostEventSteps, m_eventSteps); m_eventSteps = 0; }
+    // the limit messages (a limit of the sandbox, not of Second Life)
+    QString stepLimitText() const;
+    QString eventTimeText() const;
+    QString runTimeText() const;
 
     bool m_stopped = false;
     QString m_stopReason;

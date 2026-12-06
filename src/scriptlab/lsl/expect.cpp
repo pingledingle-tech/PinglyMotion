@@ -194,17 +194,24 @@ bool Expect::isDebugError(const QJsonObject& entry)
   return entry.value("type").toString() == QLatin1String("debug");
 }
 
+bool Expect::isRefusedRlv(const QJsonObject& entry)
+{
+  return entry.value("type").toString() == QLatin1String("rlv_command") && (entry.value("refused").toBool() || entry.value("limit").toBool());
+}
+
 QJsonObject Expect::markExpectedRejections(const QJsonArray& expects, const QJsonObject& answer)
 {
   QJsonArray wants;
   QJsonArray debugWants;
+  QJsonArray rlvWants;
   for (const QJsonValue& v : expects)
   {
     const QJsonObject want = v.toObject().value("log").toObject();
     if (want.value("type").toString() == QLatin1String("input") && want.contains("error")) wants.append(want);
     if (want.value("type").toString() == QLatin1String("debug")) debugWants.append(want);
+    if (want.value("type").toString() == QLatin1String("rlv_command")) rlvWants.append(want);
   }
-  if (wants.isEmpty() && debugWants.isEmpty()) return answer;
+  if (wants.isEmpty() && debugWants.isEmpty() && rlvWants.isEmpty()) return answer;
   QJsonArray log = answer.value("log").toArray();
   for (int i = 0; i < log.size(); ++i)
   {
@@ -218,6 +225,11 @@ QJsonObject Expect::markExpectedRejections(const QJsonArray& expects, const QJso
     {
       for (const QJsonValue& w : debugWants)
         if (matches(entry, w)) { entry["error_expected"] = true; log[i] = entry; break; }
+    }
+    else if (isRefusedRlv(entry))
+    {
+      for (const QJsonValue& w : rlvWants)
+        if (matches(entry, w)) { entry["refusal_expected"] = true; log[i] = entry; break; }
     }
   }
   QJsonObject marked = answer;
@@ -300,6 +312,16 @@ QString Expect::check(const QJsonObject& e, const QJsonObject& answer, QString& 
                          text.endsWith('.') ? text.chopped(1) : text);
       }
   }
+  // OpenCollar stress test, 6 Dec 2026, items 1 and 2: an RLV line the viewer refused, or one the sandbox's cap of
+  // RLV lines did not run, fails too, unless a "log" expectation of the same test names that rlv_command entry
+  if (e.contains("no_errors") && e.value("no_errors").toBool(true))
+    for (const QJsonValue& v : log)
+    {
+      const QJsonObject entry = v.toObject();
+      if (!isRefusedRlv(entry) || entry.value("refusal_expected").toBool()) continue;
+      failed << QStringLiteral("the RLV line \"%1\" at t=%2 was %3").arg(entry.value("text").toString().left(80), compact(entry.value("t")),
+                                                                       entry.value("limit").toBool() ? QStringLiteral("not run (too many RLV lines)") : QStringLiteral("refused"));
+    }
   if (e.contains("max_memory"))
   {
     any = true;

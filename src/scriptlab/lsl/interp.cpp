@@ -60,6 +60,7 @@ Interpreter::Interpreter(const Script& script, World& world, const Limits& limit
   static std::atomic<quint64> lastId{0};
   m_id = ++lastId;
   m_clockStart = WallClock::now();
+  m_eventStart = m_clockStart;
   if (script.slua)
   {
     m_slua = true;
@@ -99,10 +100,13 @@ void Interpreter::step(int line, int column)
   m_column = column;
   notePeak();
   if (m_profiling && m_memory > m_spPeak) m_spPeak = m_memory;
-  if (++m_steps > m_limits.maxSteps)
-    failAt("limit", QString("The script ran more than %1 steps and was stopped (an endless loop?).").arg(m_limits.maxSteps));
-  if ((m_steps & 1023) == 0 && elapsedMs() > m_limits.maxWallMs)
-    failAt("limit", QString("The script ran longer than %1 ms of real time and was stopped.").arg(m_limits.maxWallMs));
+  ++m_steps;
+  if (++m_eventSteps > m_limits.maxSteps) failAt("limit", stepLimitText());
+  if ((m_eventSteps & 1023) == 0)
+  {
+    if (elapsedMs() > m_limits.maxWallMs) failAt("limit", eventTimeText());
+    if (runElapsedMs() > m_limits.maxRunWallMs) failAt("limit", runTimeText());
+  }
   if (m_evalDepth > m_limits.maxEvalDepth)
     failAt("limit", "The script nests too deeply while running (deep recursion?) and was stopped.");
 }
@@ -260,6 +264,7 @@ void Interpreter::initGlobals()
 void Interpreter::enterState(int index)
 {
   m_state = index;
+  if (!m_listens.empty()) m_listensClosed = true;
   m_listens.clear();
   m_queue.clear();
   m_sensorActive = false;   // a state change removes the sensor
@@ -349,6 +354,8 @@ void Interpreter::copyStateFrom(const Interpreter& o)
   m_globals = o.m_globals;
   m_state = o.m_state;
   m_listens = o.m_listens;
+  m_listensOpened = o.m_listensOpened;
+  m_listensClosed = o.m_listensClosed;
   m_nextListen = o.m_nextListen;
   m_now = o.m_now;
   m_timeBase = o.m_timeBase;
@@ -395,6 +402,7 @@ void Interpreter::resetScript()
   m_world.log(m_now, entry);
   m_frames.clear();
   m_callDepth = 0;
+  if (!m_listens.empty()) m_listensClosed = true;
   m_listens.clear();
   m_queue.clear();
   m_timerInterval = 0.0;
@@ -477,9 +485,9 @@ void Interpreter::dispatch(const Event& event)
   if (!handler && !(m_lua && m_lua->handles(event.name))) return;
 
   if (++m_events > m_limits.maxEvents)
-    failAt("limit", QString("The script handled more than %1 events and was stopped.").arg(m_limits.maxEvents));
-  if (elapsedMs() > m_limits.maxWallMs)
-    failAt("limit", QString("The script ran longer than %1 ms of real time and was stopped.").arg(m_limits.maxWallMs));
+    failAt("limit", QString("The script handled more than %1 events and was stopped (a limit of the sandbox, not of Second Life).").arg(m_limits.maxEvents));
+  if (runElapsedMs() > m_limits.maxRunWallMs) failAt("limit", runTimeText());
+  beginEvent();
   // Second Life: a link message or a linkset_data value that does not fit in the receiving script's
   // free memory crashes that script with a Stack-Heap Collision (step 9a)
   if (event.name == "link_message" || event.name == "linkset_data")
@@ -1030,14 +1038,29 @@ void Interpreter::sense(const QString& name, const QString& id, int type, double
 
 bool Interpreter::checkRealTime()
 {
-  if (!m_stopped && elapsedMs() > m_limits.maxWallMs)
-    stopWith(Stop{"limit", QString("The script ran longer than %1 ms of real time and was stopped.").arg(m_limits.maxWallMs), 0, 0});
+  if (!m_stopped && runElapsedMs() > m_limits.maxRunWallMs) stopWith(Stop{"limit", runTimeText(), 0, 0});
   return m_stopped;
+}
+
+QString Interpreter::stepLimitText() const
+{
+  return QString("One event of the script ran more than %1 steps and was stopped (an endless loop? A limit of the sandbox, not of Second Life).").arg(m_limits.maxSteps);
+}
+
+QString Interpreter::eventTimeText() const
+{
+  return QString("One event of the script ran longer than %1 ms of real time and was stopped (a limit of the sandbox, not of Second Life).").arg(m_limits.maxWallMs);
+}
+
+QString Interpreter::runTimeText() const
+{
+  return QString("The run took longer than %1 ms of real time, so the sandbox stopped the script (a limit of the sandbox, not of Second Life).").arg(m_limits.maxRunWallMs);
 }
 
 void Interpreter::newBudget()
 {
   m_clockStart = WallClock::now();
+  beginEvent();
   m_steps = 0;
   m_events = 0;
 }
@@ -1050,9 +1073,9 @@ void Interpreter::runUntil(double seconds)
   {
     processQueue();
     if (m_stopped) break;
-    if (elapsedMs() > m_limits.maxWallMs)
+    if (runElapsedMs() > m_limits.maxRunWallMs)
     {
-      stopWith(Stop{"limit", QString("The script ran longer than %1 ms of real time and was stopped.").arg(m_limits.maxWallMs), 0, 0});
+      stopWith(Stop{"limit", runTimeText(), 0, 0});
       break;
     }
     double next = nextWake();   // a script that is not running waits for no timer or sensor

@@ -196,6 +196,15 @@ QJsonArray Sandbox::memoryReport() const
   return out;
 }
 
+QJsonArray Sandbox::listenGrowth() const
+{
+  QJsonArray out;
+  for (const Slot& slot : m_slots)
+    if (slot.interp && slot.interp->listensOnlyGrew())
+      out.append(QJsonObject{{"object", m_objects[size_t(slot.object)].spec.name}, {"script", slot.name}, {"open_listens", slot.interp->openListens()}});
+  return out;
+}
+
 void Sandbox::setStartDelay(int slot, double seconds)
 {
   if (m_started || slot < 0 || slot >= int(m_slots.size())) return;

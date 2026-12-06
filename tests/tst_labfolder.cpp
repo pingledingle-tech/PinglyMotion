@@ -100,7 +100,7 @@ class TestLabFolder : public QObject
     void nameUsedTwice();
     void nestedHiddenAndLinkedFolders();
     void endlessLoopsStopWithTheirSource();
-    void slowLoopsShareOneRealTimeCap();
+    void slowLoopsStopAtTheEventCap();
     void autoSecondsGrowWithScripts();
     void bigSetupGetsTimeToFinish();
     void foreverTimerStopsAtTheHardLimit();
@@ -111,7 +111,7 @@ class TestLabFolder : public QObject
 
   private:
     // the real-time cap is never reached by accident: a busy machine (tests side by side, a sanitizer
-    // build) must not stop a script before the limit a test checks; slowLoopsShareOneRealTimeCap
+    // build) must not stop a script before the limit a test checks; slowLoopsStopAtTheEventCap
     // puts in a clock of its own to test the cap
     std::unique_ptr<LslClock::Frozen> m_frozen;
 };
@@ -502,8 +502,8 @@ void TestLabFolder::endlessLoopsStopWithTheirSource()
     const QJsonObject e = v.toObject();
     if (e.value("type").toString() == "limit") stops.append(QJsonArray{e.value("script"), e.value("prim"), e.value("file"), e.value("message")});
   }
-  QCOMPARE(stops, QJsonArray({QJsonArray{"a", "Loops", "a.lsl", "The script ran more than 500000 steps and was stopped (an endless loop?)."},
-                              QJsonArray{"b", "B", "B/b.lsl", "The script ran more than 500000 steps and was stopped (an endless loop?)."},
+  QCOMPARE(stops, QJsonArray({QJsonArray{"a", "Loops", "a.lsl", "One event of the script ran more than 500000 steps and was stopped (an endless loop? A limit of the sandbox, not of Second Life)."},
+                              QJsonArray{"b", "B", "B/b.lsl", "One event of the script ran more than 500000 steps and was stopped (an endless loop? A limit of the sandbox, not of Second Life)."},
                               QJsonArray{"c", "C", "C/c.lsl", "Function calls nested deeper than 64 (endless recursion?); the script was stopped."}}));
   QCOMPARE(entries(run, "owner_say"), QJsonArray({QJsonArray{"still alive", "d", "D", "D/d.lsl"}}));
   QJsonArray stopped;
@@ -512,11 +512,11 @@ void TestLabFolder::endlessLoopsStopWithTheirSource()
   QCOMPARE(stopped, QJsonArray({QJsonArray{"a", "Loops", true}, QJsonArray{"b", "B", true}, QJsonArray{"c", "C", true}, QJsonArray{"d", "D", false}}));
 }
 
-// loops that never yield and are slow per step reach the real-time cap, not the step limit; the cap counts
-// from when the scripts are made, the same moment for all of them, so three such scripts together stop after
-// about one cap (2000 ms), not three. The clock moves on by 50 ms at each reading instead of in real time:
-// one shared cap is over after about 40 readings, three separate caps would take about 120 (6000 ms).
-void TestLabFolder::slowLoopsShareOneRealTimeCap()
+// loops that never yield and are slow per step reach the real-time cap, not the step limit. Since the OpenCollar
+// stress test (6 Dec 2026, item 5) the cap counts per event, so each of the three scripts stops after its own 2000 ms
+// and the folder after about three caps (6000 ms), well inside the 60 s cap of the whole run. The clock moves on by
+// 50 ms at each reading instead of in real time.
+void TestLabFolder::slowLoopsStopAtTheEventCap()
 {
   QTemporaryDir dir;
   QVERIFY(dir.isValid());
@@ -529,14 +529,14 @@ void TestLabFolder::slowLoopsShareOneRealTimeCap()
   const QJsonObject run = LabFolder::run(LabFolder::open(top), QJsonObject{{"seconds", 1}});
   const qint64 elapsed = LslClock::Stepping::now();
   QVERIFY2(run.value("ok").toBool(), qPrintable(run.value("error").toString()));
-  QVERIFY2(elapsed < 3000, qPrintable(QString::number(elapsed)));
+  QVERIFY2(elapsed < 7000, qPrintable(QString::number(elapsed)));
   QJsonArray stops;
   for (const QJsonValue& v : run.value("result").toObject().value("log").toArray())
   {
     const QJsonObject e = v.toObject();
     if (e.value("type").toString() == "limit") stops.append(QJsonArray{e.value("script"), e.value("prim"), e.value("message")});
   }
-  const QString cap = "The script ran longer than 2000 ms of real time and was stopped.";
+  const QString cap = "One event of the script ran longer than 2000 ms of real time and was stopped (a limit of the sandbox, not of Second Life).";
   QCOMPARE(stops, QJsonArray({QJsonArray{"a", "Slow", cap}, QJsonArray{"b", "B", cap}, QJsonArray{"c", "C", cap}}));
 }
 
@@ -599,7 +599,7 @@ void TestLabFolder::runawayLoopStillStopsWithAutoTime()
   QString message;
   for (const QJsonValue& v : run.value("result").toObject().value("log").toArray())
     if (v.toObject().value("type").toString() == "limit") message = v.toObject().value("message").toString();
-  QCOMPARE(message, QString("The script ran more than 500000 steps and was stopped (an endless loop?)."));
+  QCOMPARE(message, QString("One event of the script ran more than 500000 steps and was stopped (an endless loop? A limit of the sandbox, not of Second Life)."));
 }
 
 // Anafin HUD test: a folder watched as one object takes avatars, transfers, order, seed, permissions and replies, as lsl_run does

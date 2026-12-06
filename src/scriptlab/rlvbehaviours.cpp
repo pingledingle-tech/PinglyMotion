@@ -261,7 +261,7 @@ namespace Rlv
       {"temprun", AllowAddRemove, OptionUse::None, {}, {"temprun"}, "Cannot run for a moment (double-tap or run key)", Dialect::Rlv, Group::Interaction},
       {"alwaysrun", AllowAddRemove, OptionUse::None, {}, {"alwaysrun"}, "Cannot switch always run on", Dialect::Rlv, Group::Interaction},
       {"jump", AllowAddRemove, OptionUse::None, {}, {"jump"}, "Cannot jump", Dialect::RlvaOnly, Group::Interaction},
-      {"setrot", AllowForce, OptionUse::Required, {}, {}, "=force turns the avatar to an angle (option: radians); held nowhere, the sandbox has no avatar. In the RLV wiki, not in RLVa", Dialect::RlvOnly, Group::Interaction},
+      {"setrot", AllowForce, OptionUse::Required, {V::Unchecked, V::Number}, {}, "=force turns the avatar to an angle (option: radians); held nowhere, the sandbox has no avatar. RLVa has it in rlvextensions.cpp, not in its behaviour table", Dialect::Rlv, Group::Interaction},
       {"adjustheight", AllowForce, OptionUse::Required, {}, {}, "=force changes the avatar height offset (option: offset[;factor[;delta]])", Dialect::Rlv, Group::Interaction},
       {"tpto", AllowForce, OptionUse::Required, {}, {}, "=force teleports to a place (option: x/y/z or region/x/y/z, then an optional look-at)", Dialect::Rlv, Group::Core},
       {"standtp", AllowAddRemove, OptionUse::None, {}, {}, "Changes where the avatar ends up after it stands up; held as state, the sandbox has no avatar position", Dialect::Rlv, Group::Core},
@@ -833,9 +833,28 @@ namespace Rlv
       return QString("@%1 does not take =%2").arg(command.behaviour, command.param);
     if (behaviour->option == OptionUse::None && !command.option.isEmpty())
       return QString("@%1 takes no option").arg(command.behaviour);
-    if (behaviour->option == OptionUse::Required && command.option.isEmpty() && command.type != ParamType::Reply)
+    if (behaviour->option == OptionUse::Required && command.option.isEmpty() && command.type != ParamType::Reply && !emptyIsNullKey(*behaviour, command))
       return QString("@%1 needs an option").arg(command.behaviour);
     return QString();
+  }
+
+  const char* const NULL_KEY_TEXT = "00000000-0000-0000-0000-000000000000";
+
+  bool emptyIsNullKey(const Behaviour& behaviour, const Command& command)
+  {
+    return command.valid && command.option.isEmpty() && (command.type == ParamType::Add || command.type == ParamType::Remove) &&
+           behaviour.option == OptionUse::Required && behaviour.value.restriction == ValueType::Uuid;
+  }
+
+  QString nullKeyNote(const Command& command, Mode mode)
+  {
+    const Behaviour* behaviour = findBehaviour(command.behaviour, mode);
+    if (!behaviour || !emptyIsNullKey(*behaviour, command)) return QString();
+    const Help* help = findHelp(command.behaviour);
+    return QStringLiteral("@") + command.text + QStringLiteral(": ") +
+           QString("%1 without a key is accepted (the viewer reads it as the null key) but blocks nothing. Put the key of an avatar or object after \":\".")
+             .arg(command.behaviour) +
+           (help ? QString(" Example: %1").arg(help->example) : QString());
   }
 
   // ---- help for the script editor (lane 1, job R3) ----
@@ -985,7 +1004,7 @@ namespace Rlv
     }
     if (known->option == OptionUse::None && !command.option.isEmpty())
       return head + QString("%1 takes no option. Remove \":%2\".").arg(command.behaviour, command.option);
-    if (known->option == OptionUse::Required && command.option.isEmpty() && command.type != ParamType::Reply)
+    if (known->option == OptionUse::Required && command.option.isEmpty() && command.type != ParamType::Reply && !emptyIsNullKey(*known, command))
     {
       const Help* help = findHelp(command.behaviour);
       return head + QString("%1 needs an option after \":\".").arg(command.behaviour)

@@ -159,7 +159,7 @@ Code) edits in their own editor and sees the result in PinglyMotion at once. Sin
   So a user who starts with nothing can let an AI build a whole object, one script at a time, without copying.
 - Safety: the watch only reads the folder (only `save_script` writes, see above); at most 200 scripts of at most 262 144 bytes, 5 000 entries and 4 folder levels;
   names that start with a dot, such as `.git`, are skipped; links are not followed out of the folder; every run has the
-  interpreter's limits, including 2 seconds of real time.
+  interpreter's limits, including 2 seconds of real time per event.
 - `lab_watch` has an `inputs` option: the chat and touches given to every run. Each run starts fresh with a
   simulated clock. To send events to a world that keeps running between commands, use `lsl_run` and then
   `lsl_event` (step 5).
@@ -854,7 +854,7 @@ run the test and fix the table where it fails.
 
 - The mode is RLVa at start. In RLVa mode an `RLV only` behaviour (`camdrawmin`, `camdrawmax`, `camdrawalphamin`,
   `camdrawalphamax`, `camdrawcolor`, `defaultwear`, `denypermission`, `versionnumbl`, `getblacklist`, `getcam_zoommin`,
-  `getcam_zoommax`, `getcam_zoom`, `setrot`) answers as unknown, like any name the table does not have (it is also left out of `getcommand` there).
+  `getcam_zoommax`, `getcam_zoom`) answers as unknown, like any name the table does not have (it is also left out of `getcommand` there).
   Plain RLV mode (the Kokua check) works the other way round: an `RLVa only` behaviour answers as unknown and an
   RLVa-only parameter type answers "does not take". `rlv_state` lists `rlva_only`; the `RLV only` names are the ones
   in `behaviours` of plain mode that are missing in RLVa mode. Switching the mode removes every restriction and
@@ -917,10 +917,11 @@ run the test and fix the table where it fails.
   `shownametags`, `viewnote`, `viewscript`, `viewtexture`, `editworld`, `editattach` (and `editobj:<uuid>`), `buy`
   and `pay` (`buy` and `pay` are RLVa only). `acceptpermission` and `denypermission` (`RLV only`) are held as state: the sandbox grants every
   permission to a script anyway (unless `lsl_run`'s `permissions` option denies it or answers late).
-- Group, movement and teleport (all marked `RLV` except `setrot`): `setgroup` (restriction; `=force` with a group
+- Group, movement and teleport (all marked `RLV`): `setgroup` (restriction; `=force` with a group
   name or `none` is retained), `temprun`, `alwaysrun` and `jump` (RLVa only) block their own action, `standtp` and `accepttp` are
   held as state (the sandbox has no avatar position and no teleports), and `adjustheight`, `tpto`, `sitground` and
-  `setrot` are force commands, answered `retained` and not carried out. `setrot` is marked `RLV only`.
+  `setrot` are force commands, answered `retained` and not carried out. `setrot` is in both families: RLVa handles it
+  outside its behaviour table, in `rlvextensions.cpp` (OpenCollar stress test, 6 Dec 2026), and Aurora and Kokua have it too.
 - Questions with fixed sandbox answers. The RLV state has no group, clothing or inventory model yet:
   `getsitid` answers the null key (`00000000-0000-0000-0000-000000000000`), `getgroup` answers `none`, `getoutfit`
   answers 17 zeros (one per clothing layer, gloves to universal; with a layer name as option, one `0`, and empty for a
@@ -1027,7 +1028,7 @@ Not tested automatically (gaps):
   never leaves half a character. 1023 is Aurora's limit for one chat line; whether Second Life cuts at exactly the
   same place is still to be confirmed (WP-07, external review of 26 Nov 2026). Tests: `tests/tst_rlvstate.cpp`
   (`utf8Cut`, `replyCutInUtf8Bytes`) and `tests/tst_lslworld.cpp` (`textsAreCutInUtf8Bytes`).
-- LSL: up to 16 objects and 64 scripts (32 per object) in one run, at most 100 RLV lines per script and run, the
+- LSL: up to 16 objects and 64 scripts (32 per object) in one run, at most 1 000 RLV lines per script and run (a limit of the sandbox; a line over it is not run and gives the finding `rlv-line-limit`), the
   events `state_entry`, `state_exit`, `timer`, `listen`, `touch_start`, `touch`, `touch_end`, `run_time_permissions`, `attach`,
   `link_message`, `linkset_data`, `on_rez`, `changed` and the events of step 9b (`dataserver`, `object_rez`, `control`, `sensor`, `no_sensor`,
   `http_response`, `transaction_result`), `money`, `http_request` and `email` (second gap list, step 4), and 282 built-in functions; HTTP
@@ -1092,7 +1093,7 @@ Plan: [ROADMAP.md](ROADMAP.md), "Script Lab: folder, editor, converter".
 - A folder run lasts 10 simulated seconds plus 2 for each script, at most 60, unless the watch gives `seconds`, so a big setup such as a collar with many scripts finishes its start-up. The answer's `time_note` says how long it ran. The real-time and step limits of every script are unchanged.
 - A script's name is its file name without `.lsl`. A notecard is a `.txt` or `.notecard` file, named without the extension; `llGetNotecardLine` reads it.
 - All scripts are checked at once. Nothing runs while one script does not compile or a limit is broken; every error names its file, script and prim. Every line of the event log names its source: the script, the prim and the file, or the prim and `sandbox` for an input.
-- Limits for the whole folder: the path rules of Live (whole path, no network folder, at most 4 096 characters), at most 5 000 entries, 32 scripts and 256 prims, at most 262 144 bytes per file and 1 048 576 bytes in all (524 288 until 25 November 2026), paths inside the folder up to 255 characters, names up to 63 characters, and every script and notecard name used once. Endless loops are stopped by the interpreter's limits; the 2 seconds of real time are shared by all scripts of a run, so a folder of endless loops stops after about 2 seconds and the log says which script in which prim stopped.
+- Limits for the whole folder: the path rules of Live (whole path, no network folder, at most 4 096 characters), at most 5 000 entries, 32 scripts and 256 prims, at most 262 144 bytes per file and 1 048 576 bytes in all (524 288 until 25 November 2026), paths inside the folder up to 255 characters, names up to 63 characters, and every script and notecard name used once. Endless loops are stopped by the interpreter's limits (500 000 steps or 2 seconds of real time in one event, 60 seconds for the whole run), and the log says which script in which prim stopped.
 - Not as in Second Life (the sandbox's choices): one inventory per object, so a script or notecard name may be used only once in the whole object (Second Life allows the same name in different prims); `llGetLinkName` does not give the folder names yet; a folder inside a prim's folder is not read (Second Life prims are not nested either); the scripts run one after the other in a fixed order (link order, then file name).
 
 **Maker guide:**

@@ -54,7 +54,8 @@ class TestRlvTable : public QObject
     void debugAndEnvFamilies();
     void familiesAreBounded();
     void movementRestrictions();
-    void setrotIsRlvOnly();
+    void setrotIsInBothFamilies();
+    void exceptionWithoutKeyIsTheNullKey();
     void recordedRows_data();
     void recordedRows();
     void sphereAndOverlayForce();
@@ -271,7 +272,10 @@ void TestRlvTable::chatImRows()
   }
   else
   {
-    if (option == static_cast<int>(Rlv::OptionUse::Required))
+    // an exception behaviour without its key is the null key (OpenCollar stress test, 6 Dec 2026, item 13)
+    if (option == static_cast<int>(Rlv::OptionUse::Required) && Rlv::findBehaviour(name)->value.restriction == Rlv::ValueType::Uuid)
+      QCOMPARE(one(state, "@" + name + "=n").reason, Rlv::nullKeyNote(Rlv::parseCommand(name + "=n")));
+    else if (option == static_cast<int>(Rlv::OptionUse::Required))
       QCOMPARE(one(state, "@" + name + "=n").reason, QString("@%1 needs an option").arg(name));
     else
       QCOMPARE(one(state, "@" + name + "=n").result, Rlv::Result::Success);
@@ -489,7 +493,7 @@ static const Spec specs[] = {
   {"buy", AR, NO, "buy", RLVAONLY}, {"pay", AR, OP, "pay", RLVAONLY},
   {"acceptpermission", AR, NO, "", PLAIN}, {"denypermission", AR, NO, "", Rlv::Dialect::RlvOnly},
   {"setgroup", AR | FO, OP, "setgroup", PLAIN}, {"temprun", AR, NO, "temprun", PLAIN}, {"alwaysrun", AR, NO, "alwaysrun", PLAIN},
-  {"jump", AR, NO, "jump", RLVAONLY}, {"setrot", FO, RQ, "", Rlv::Dialect::RlvOnly}, {"adjustheight", FO, RQ, "", PLAIN},
+  {"jump", AR, NO, "jump", RLVAONLY}, {"setrot", FO, RQ, "", PLAIN}, {"adjustheight", FO, RQ, "", PLAIN},
   {"tpto", FO, RQ, "", PLAIN}, {"standtp", AR, NO, "", PLAIN}, {"accepttp", AR, OP, "", PLAIN}, {"sitground", FO, NO, "", PLAIN}};
 
 void TestRlvTable::everyActionOnce()
@@ -564,7 +568,13 @@ void TestRlvTable::rowsOfThisPart()
   if (spec.params & Rlv::AllowAddRemove)
   {
     const QString opt = spec.option == NO ? QString() : withOption;
-    if (spec.option == RQ) QCOMPARE(one(state, "@" + name + "=n").reason, QString("@%1 needs an option").arg(name));
+    // an exception behaviour without its key is the null key (OpenCollar stress test, 6 Dec 2026, item 13)
+    if (spec.option == RQ && Rlv::findBehaviour(name)->value.restriction == Rlv::ValueType::Uuid)
+    {
+      QCOMPARE(one(state, "@" + name + "=n").reason, Rlv::nullKeyNote(Rlv::parseCommand(name + "=n")));
+      state.reset();
+    }
+    else if (spec.option == RQ) QCOMPARE(one(state, "@" + name + "=n").reason, QString("@%1 needs an option").arg(name));
     if (spec.option == NO) QCOMPARE(one(state, "@" + name + withOption + "=n").reason, QString("@%1 takes no option").arg(name));
     QCOMPARE(one(state, "@" + name + opt + "=n").result, Rlv::Result::Success);
     QCOMPARE(one(state, "@" + name + opt + "=n").result, Rlv::Result::Duplicate);
@@ -829,14 +839,52 @@ void TestRlvTable::movementRestrictions()
   QCOMPARE(one(state, "@setgroup:none=force").result, Rlv::Result::Retained);
 }
 
-void TestRlvTable::setrotIsRlvOnly()
+void TestRlvTable::setrotIsInBothFamilies()
 {
-  QCOMPARE(Rlv::findBehaviour("setrot")->dialect, Rlv::Dialect::RlvOnly);
+  // OpenCollar stress test, 6 Dec 2026, item 4: RLVa (rlvextensions.cpp), Aurora and Kokua all take @setrot:<radians>=force
+  QCOMPARE(Rlv::findBehaviour("setrot")->dialect, Rlv::Dialect::Rlv);
   RlvState state;
   state.setMode(Rlv::Mode::Rlv);
   QCOMPARE(one(state, "@setrot:3.14=force").result, Rlv::Result::Retained);
   state.setMode(Rlv::Mode::Rlva);
-  QCOMPARE(one(state, "@setrot:3.14=force").reason, QString("unknown behaviour \"setrot\""));
+  QCOMPARE(one(state, "@setrot:3.14=force").result, Rlv::Result::Retained);
+  // RLVa reads the angle with convertToF32 and refuses anything else
+  QCOMPARE(one(state, "@setrot:left=force").result, Rlv::Result::Failed);
+}
+
+// OpenCollar stress test, 6 Dec 2026, item 13: an exception behaviour without a key is the null key in RLVa
+// (LLUUID::set("") is true), Aurora and Kokua; it is accepted and blocks nothing
+void TestRlvTable::exceptionWithoutKeyIsTheNullKey()
+{
+  const QStringList names = {"editobj", "showhovertext", "touchthis", "recvchatfrom", "recvemotefrom", "recvimfrom", "sendimto", "startimto"};
+  for (const Rlv::Mode mode : {Rlv::Mode::Rlva, Rlv::Mode::Rlv})
+    for (const QString& name : names)
+    {
+      const Rlv::Command c = Rlv::parseCommand(name + "=n");
+      QCOMPARE(Rlv::checkCommand(c, mode), QString());
+      QCOMPARE(Rlv::plainProblem(c, mode), QString());
+      QVERIFY2(Rlv::nullKeyNote(c, mode).startsWith("@" + name + "=n: " + name + " without a key is accepted"), qPrintable(Rlv::nullKeyNote(c, mode)));
+      RlvState state;
+      state.setMode(mode);
+      const QMap<QString, bool> before = state.actions();
+      QCOMPARE(one(state, "@" + name + "=n").result, Rlv::Result::Success);
+      QCOMPARE(state.actions(), before);   // blocks nothing
+      QCOMPARE(one(state, "@" + name + "=y").result, Rlv::Result::Success);
+      QVERIFY(state.restrictions().isEmpty());
+    }
+  // RLVa holds it under the null key, Kokua under the empty text
+  RlvState rlva;
+  one(rlva, "@editobj=n");
+  QCOMPARE(rlva.apply("obj", "@getstatus=2").replies.value(0).text, QString("/editobj:00000000-0000-0000-0000-000000000000"));
+  RlvState kokua;
+  kokua.setMode(Rlv::Mode::Rlv);
+  one(kokua, "@editobj=n");
+  QCOMPARE(kokua.apply("obj", "@getstatus=2").replies.value(0).text, QString("/editobj"));
+  // a behaviour whose option is optional, or a question, gets no note; a real key gets none either
+  QCOMPARE(Rlv::nullKeyNote(Rlv::parseCommand("sendim=n")), QString());
+  QCOMPARE(Rlv::nullKeyNote(Rlv::parseCommand("sendimto:0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0=n")), QString());
+  // a required option of another kind still needs one
+  QVERIFY(Rlv::checkCommand(Rlv::parseCommand("redirchat=n")).contains("needs an option"));
 }
 
 // the camera, sphere and overlay behaviours that are only recorded: name, parameter types, option use, mark
@@ -972,7 +1020,7 @@ void TestRlvTable::rlvOnlyNamesInRlvaMode_data()
   QTest::addColumn<QString>("line");
   for (const QString line : {"@camdrawmin:5=n", "@camdrawmax:5=n", "@camdrawalphamin:1=n", "@camdrawalphamax:1=n",
                              "@camdrawcolor:1/0/0=n", "@versionnumbl=5", "@getblacklist=5", "@getcam_zoommin=5", "@getcam_zoommax=5", "@getcam_zoom=5",
-                             "@defaultwear=n", "@denypermission=n", "@setrot:1=force"})
+                             "@defaultwear=n", "@denypermission=n"})
     QTest::newRow(qPrintable(line)) << line;
 }
 
@@ -1010,8 +1058,8 @@ void TestRlvTable::tableHasNoDuplicatesAndIsMarked()
   names.sort();
   QCOMPARE(names, QStringList({"camdrawalphamax", "camdrawalphamin", "camdrawcolor", "camdrawmax", "camdrawmin",
                                "defaultwear", "denypermission", "getblacklist", "getcam_zoom", "getcam_zoommax", "getcam_zoommin",
-                               "setrot", "versionnumbl"}));
-  QCOMPARE(rlvOnly, 13);
+                               "versionnumbl"}));
+  QCOMPARE(rlvOnly, 12);
 }
 
 QTEST_GUILESS_MAIN(TestRlvTable)

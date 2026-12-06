@@ -275,7 +275,7 @@ void LslWorldTest::limitStopsOneObjectOthersRun()
   QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
   const QJsonArray objects = a["objects"].toArray();
   QCOMPARE(objects[0].toObject()["stopped"].toBool(), true);
-  QCOMPARE(objects[0].toObject()["stop_reason"].toString(), QString("The script ran more than 500000 steps and was stopped (an endless loop?)."));
+  QCOMPARE(objects[0].toObject()["stop_reason"].toString(), QString("One event of the script ran more than 500000 steps and was stopped (an endless loop? A limit of the sandbox, not of Second Life)."));
   QCOMPARE(objects[1].toObject()["stopped"].toBool(), false);
   QCOMPARE(lines(a, {"owner_say", "limit"}),
            QStringList({"0 loop limit ", "1 clock owner_say tick", "2 clock owner_say tick", "3 clock owner_say tick"}));
@@ -301,7 +301,7 @@ void LslWorldTest::limitStopsOneObjectOthersRun()
   sandbox.runUntil(1.0);
   QCOMPARE(sandbox.truncated(), true);
   // ping reaches the limit first; pong then hears nothing more and keeps waiting
-  QCOMPARE(sandbox.interpreter(0).stopReason(), QString("The script handled more than 2000 events and was stopped."));
+  QCOMPARE(sandbox.interpreter(0).stopReason(), QString("The script handled more than 2000 events and was stopped (a limit of the sandbox, not of Second Life)."));
   QCOMPARE(sandbox.interpreter(1).stopped(), false);
   QCOMPARE(sandbox.allStopped(), false);
   QCOMPARE(sandbox.log().last().toObject()["type"].toString(), QString("limit"));

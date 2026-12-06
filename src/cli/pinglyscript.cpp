@@ -398,6 +398,8 @@ namespace
       }
       const QString problem = Rlv::optionProblem(c, mode);
       if (!problem.isEmpty()) out.push_back({file, line, column, "warning", "rlv-option", problem});
+      const QString noKey = Rlv::nullKeyNote(c, mode);
+      if (!noKey.isEmpty()) out.push_back({file, line, column, "warning", "rlv-no-key", noKey});
     }
     return out;
   }
@@ -426,7 +428,7 @@ namespace
         const lsl::Lint::Result lint = lsl::Lint::lint(text);
         for (const lsl::Diagnostic& d : lint.errors) all.push_back({name, d.line, d.column, "error", "compile", d.message});
         for (const lsl::LintWarning& w : lint.warnings)
-          if (w.id.startsWith(QLatin1String("rlv-"))) all.push_back({name, w.line, w.column, "error", w.id, w.message});
+          if (w.id.startsWith(QLatin1String("rlv-"))) all.push_back({name, w.line, w.column, w.id == QLatin1String("rlv-no-key") ? "warning" : "error", w.id, w.message});
         continue;
       }
       const QStringList rows = text.split(QLatin1Char('\n'));
@@ -696,6 +698,9 @@ namespace
     const QJsonObject ranAnswer = lsl::Control::run(request, &rlv, nullptr);
     // issue 648: refused test inputs that a "log" expectation asks for are marked, the others become findings
     const QJsonObject answer = lsl::Expect::markExpectedRejections(expects, ranAnswer);
+    // the name a finding of the whole run is under: the script, or the test file when it has several objects or no
+    // script was named (item 12 of the OpenCollar stress test: "memory-near-limit" was written with an empty name)
+    const QString runFile = (scriptName.isEmpty() || answer.value("objects").toArray().size() > 1) ? testName : scriptName;
     if (!answer.value("ok").toBool())
     {
       const QJsonArray errors = answer.value("errors").toArray();
@@ -736,6 +741,13 @@ namespace
         print(QStringLiteral("MEMORY %1%2 peak=%3 limit=%4 percent=%5 code=%6 values=%7 (an estimate, about 30 percent off)")
                 .arg(answer.value("objects").toArray().size() > 1 ? m.value("object").toString() + QLatin1Char('/') : QString(), m.value("script").toString(),
                      compact(m.value("memory_peak")), compact(m.value("limit")), compact(m.value("memory_percent")), compact(m.value("code")), compact(m.value("memory_peak_values"))));
+      }
+      // OpenCollar stress test, 6 Dec 2026 (new item 3): with several scripts, the one closest to its limit on one line
+      if (answer.value("memory").toArray().size() > 1 && answer.contains("memory_highest"))
+      {
+        const QJsonObject h = answer.value("memory_highest").toObject();
+        print(QStringLiteral("MEMORY highest %1%2 peak=%3 limit=%4 percent=%5").arg(answer.value("objects").toArray().size() > 1 ? h.value("object").toString() + QLatin1Char('/') : QString(),
+                                                                                  h.value("script").toString(), compact(h.value("memory_peak")), compact(h.value("limit")), compact(h.value("memory_percent"))));
       }
       // the L$ balances when the run counts them ("balance" options; Pingle-Works report after WP-14)
       for (const QJsonValue& v : answer.value("balances").toArray())
@@ -790,16 +802,38 @@ namespace
                           QStringLiteral("At t=%1 the script showed an error on the debug channel: %2 If the test wants this, add the expectation {\"log\": {\"type\": \"debug\", \"text\": \"...\"}}.")
                             .arg(compact(e.value("t")), e.value("text").toString().endsWith('.') ? e.value("text").toString() : e.value("text").toString() + '.')});
     }
+    // OpenCollar stress test, 6 Dec 2026, items 1 and 2: an RLV line the viewer refused, or one the sandbox's cap did not
+    // run, is a finding (a warning; no_errors fails on it), unless a "log" expectation names that rlv_command entry
+    for (const QJsonValue& v : log)
+    {
+      const QJsonObject e = v.toObject();
+      if (!lsl::Expect::isRefusedRlv(e) || e.value("refusal_expected").toBool()) continue;
+      const QString& file = runFile;
+      if (e.value("limit").toBool())
+      {
+        findings.push_back({file, 0, 0, "warning", "rlv-line-limit",
+                            QStringLiteral("At t=%1 %2").arg(compact(e.value("t")), e.value("error").toString())});
+        continue;
+      }
+      QStringList why;
+      if (e.contains("error")) why << e.value("error").toString();
+      for (const QJsonValue& r : e.value("results").toArray())
+        if (r.toObject().value("result").toString() == QLatin1String("failed"))
+          why << QStringLiteral("@%1: %2").arg(r.toObject().value("command").toString(), r.toObject().value("reason").toString());
+      findings.push_back({file, 0, 0, "warning", "rlv-refused",
+                          QStringLiteral("At t=%1 the viewer refused the RLV line \"%2\": %3. If the test wants this, add the expectation {\"log\": {\"type\": \"rlv_command\", \"text\": \"...\"}}.")
+                            .arg(compact(e.value("t")), e.value("text").toString().left(120), why.join(QStringLiteral("; ")))});
+    }
     for (const QJsonValue& v : answer.value("warnings").toArray())
     {
       const QJsonObject w = v.toObject();
-      findings.push_back({w.contains("object") ? testName : scriptName, w.value("line").toInt(), w.value("column").toInt(), "warning",
+      findings.push_back({w.contains("object") || scriptName.isEmpty() ? testName : scriptName, w.value("line").toInt(), w.value("column").toInt(), "warning",
                           w.contains("code") ? w.value("code").toString() : QStringLiteral("not-simulated"), w.value("message").toString()});
     }
     for (const QJsonValue& v : answer.value("memory_warnings").toArray())
     {
       const QJsonObject m = v.toObject();
-      findings.push_back({answer.value("objects").toArray().size() > 1 ? testName : scriptName, 0, 0, "warning", "memory-near-limit",
+      findings.push_back({runFile, 0, 0, "warning", "memory-near-limit",
                           QStringLiteral("%1: %2.").arg(m.value("script").toString(), m.value("memory_warning").toString())});
     }
     int met = 0;
@@ -1091,6 +1125,107 @@ namespace
     return passed ? 0 : 1;
   }
 
+  // ---- compare: two versions side by side (OpenCollar stress test, 6 Dec 2026, new item 4) ----
+
+  // the numbers compare shows for one run (the --json answer of run)
+  QJsonObject compareNumbers(const QJsonObject& ran)
+  {
+    const QJsonObject answer = ran.value("answer").toObject();
+    const QJsonArray log = answer.value("log").toArray();
+    // the first test input, if any: the start-up is what happens before it
+    double firstInput = -1.0;
+    for (const QJsonValue& v : log)
+      if (v.toObject().value("type").toString() == QLatin1String("input")) { firstInput = v.toObject().value("t").toDouble(); break; }
+    double startup = 0.0;
+    int events = 0, chat = 0, links = 0, rlv = 0, dialogs = 0;
+    static const QSet<QString> chatTypes = {"say", "shout", "whisper", "region_say", "region_say_to", "owner_say", "instant_message"};
+    for (const QJsonValue& v : log)
+    {
+      const QJsonObject e = v.toObject();
+      const QString type = e.value("type").toString();
+      const double t = e.value("t").toDouble();
+      // repeating timers and sensors never end, so they do not make the start-up longer
+      const bool repeating = type == QLatin1String("event") && (e.value("name").toString() == QLatin1String("timer") ||
+                                                                e.value("name").toString() == QLatin1String("sensor") ||
+                                                                e.value("name").toString() == QLatin1String("no_sensor"));
+      if ((firstInput < 0.0 || t < firstInput) && !repeating && type != QLatin1String("sleep")) startup = qMax(startup, t);
+      if (type == QLatin1String("event")) ++events;
+      else if (chatTypes.contains(type)) ++chat;
+      else if (type == QLatin1String("message_linked")) ++links;
+      else if (type == QLatin1String("rlv_command")) ++rlv;
+      else if (type == QLatin1String("dialog")) ++dialogs;
+    }
+    double total = 0.0;
+    for (const QJsonValue& m : answer.value("memory").toArray()) total += m.toObject().value("memory_peak").toDouble();
+    int errors = 0, warnings = 0;
+    for (const QJsonValue& f : ran.value("findings").toArray())
+      (f.toObject().value("severity").toString() == QLatin1String("error") ? errors : warnings)++;
+    const QJsonObject high = answer.value("memory_highest").toObject();
+    return QJsonObject{{"ran", ran.contains("answer")}, {"passed", ran.value("passed").toBool()}, {"startup_seconds", std::round(startup * 1000.0) / 1000.0},
+                       {"events", events}, {"chat_lines", chat}, {"link_messages", links}, {"rlv_lines", rlv}, {"dialogs", dialogs},
+                       {"scripts", answer.value("memory").toArray().size()}, {"memory_total", total},
+                       {"memory_highest", high.isEmpty() ? QJsonValue() : QJsonValue(QString("%1 %2% (%3 bytes)").arg(high.value("script").toString(), compact(high.value("memory_percent")), compact(high.value("memory_peak"))))},
+                       {"log_truncated", answer.value("log_truncated").toBool()}, {"errors", errors}, {"warnings", warnings}};
+  }
+
+  int commandCompare(const QStringList& args)
+  {
+    const Options o = readOptions(args, {"--json", "--seconds", "--mode", "--language"});
+    if (!o.error.isEmpty()) return usageError(o.error);
+    if (o.files.size() != 2) return usageError(QStringLiteral("compare needs two files: two .lsl scripts or two test files (.json), the old version first."));
+    QJsonObject sides[2];
+    for (int i = 0; i < 2; ++i)
+    {
+      const QString& file = o.files.at(i);
+      QStringList runArgs{QStringLiteral("--json")};
+      if (file.endsWith(QLatin1String(".json"), Qt::CaseInsensitive)) runArgs << QStringLiteral("--test") << file;
+      else runArgs << file;
+      if (o.seconds >= 0) runArgs << QStringLiteral("--seconds") << QString::number(o.seconds);
+      runArgs << QStringLiteral("--mode") << Rlv::modeName(o.mode);
+      if (!o.language.isEmpty()) runArgs << QStringLiteral("--language") << o.language;
+      QString text;
+      int code = 0;
+      {
+        QString* before = outputSink;
+        outputSink = &text;
+        code = commandRun(runArgs);
+        outputSink = before;
+      }
+      const QJsonDocument doc = QJsonDocument::fromJson(text.toUtf8());
+      if (code == 2 || !doc.isObject()) return usageError(displayName(file) + QStringLiteral(": ") + text.trimmed().left(300));
+      sides[i] = compareNumbers(doc.object());
+    }
+    const QString a = displayName(o.files.at(0)), b = displayName(o.files.at(1));
+    const bool ran = sides[0].value("ran").toBool() && sides[1].value("ran").toBool();
+    static const QStringList rows = {"startup_seconds", "events", "chat_lines", "link_messages", "rlv_lines", "dialogs", "scripts", "memory_total", "memory_highest", "errors", "warnings"};
+    if (o.json)
+    {
+      printJson(QJsonObject{{"command", "compare"}, {"level", LEVEL_SIMULATED}, {"simulation", QString::fromLatin1(SIMULATION_NOTE)},
+                            {"old", QJsonObject{{"file", a}, {"numbers", sides[0]}}}, {"new", QJsonObject{{"file", b}, {"numbers", sides[1]}}}, {"ran", ran}});
+    }
+    else
+    {
+      print(QString::fromLatin1(SIMULATION_NOTE));
+      print(QStringLiteral("COMPARE old=%1 new=%2").arg(a, b));
+      for (const QString& row : rows)
+      {
+        auto shown = [](const QJsonValue& v) { return v.isString() ? v.toString() : compact(v); };
+        const QString left = shown(sides[0].value(row)), right = shown(sides[1].value(row));
+        QString change;
+        if (sides[0].value(row).isDouble() && sides[1].value(row).isDouble())
+        {
+          const double d = sides[1].value(row).toDouble() - sides[0].value(row).toDouble();
+          change = d == 0.0 ? QStringLiteral(" (same)") : QStringLiteral(" (%1%2)").arg(d > 0 ? "+" : "").arg(compact(QJsonValue(std::round(d * 1000.0) / 1000.0)));
+        }
+        print(QStringLiteral("COMPARE %1: %2 | %3%4").arg(row, left.isEmpty() ? QStringLiteral("-") : left, right.isEmpty() ? QStringLiteral("-") : right, change));
+      }
+      for (int i = 0; i < 2; ++i)
+        if (sides[i].value("log_truncated").toBool()) print(QStringLiteral("NOTE %1: the log was cut, so the counts are too low; give a shorter \"seconds\".").arg(i == 0 ? a : b));
+      print(QStringLiteral("RESULT compare: %1 [%2]").arg(ran ? QStringLiteral("both ran") : QStringLiteral("a version did not run (see errors)"), LEVEL_SIMULATED));
+    }
+    return ran ? 0 : 1;
+  }
+
   // ---- capabilities: what this build can do, for a tool that calls it (job 2 of the plan) ----
 
   int commandCapabilities(const QStringList& args)
@@ -1100,7 +1235,7 @@ namespace
     if (!o.files.isEmpty()) return usageError(QStringLiteral("capabilities takes no file."));
     const int total = lsl::Builtins::functionCount();
     const int running = lsl::Builtins::supportedFunctions().size();
-    const QStringList codes = {"compile", "not-simulated", "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-option", "runtime-error",
+    const QStringList codes = {"compile", "not-simulated", "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-option", "rlv-no-key", "rlv-refused", "rlv-line-limit", "listen-growing", "runtime-error",
                                "runtime-limit", "runtime-unsupported", "memory-near-limit", "expect-failed", "input-rejected", "test-file", "scenario-file",
                                "scenario-empty", "scenario-not-run", "step-skipped", "file", "run",
                                "no-dialog", "dialog-no-close", "dialog-no-back", "button-silent", "blank-slot", "crawl-incomplete"};
@@ -1108,7 +1243,7 @@ namespace
     keys.removeAll(QStringLiteral("note"));
     QJsonObject answer{
       {"simulation", QString::fromLatin1(SIMULATION_NOTE)},
-      {"commands", QJsonArray{"check", "run", "rlv", "scenario", "crawl", "capabilities", "version", "help"}},
+      {"commands", QJsonArray{"check", "run", "rlv", "scenario", "crawl", "compare", "capabilities", "version", "help"}},
       {"codes", QJsonArray::fromStringList(codes)},
       {"lint_ids", QJsonArray::fromStringList(lsl::Lint::ids())},
       {"expect_keys", QJsonArray::fromStringList(keys)},
@@ -1192,6 +1327,9 @@ namespace
       "      starting from the entry input (default: a touch), and lists each DIALOG and these findings:\n"
       "      dialog-no-close, dialog-no-back, button-silent, blank-slot (warnings), input-rejected,\n"
       "      no-dialog and runtime-<kind> (errors), crawl-incomplete when a limit stopped it.\n"
+      "  pinglyscript compare <old> <new> [--seconds N] [--mode rlva|rlv] [--json]\n"
+      "      Runs two versions (two .lsl scripts or two test files) and shows them side by side:\n"
+      "      start-up time, events, chat lines, link messages, RLV lines, dialogs, memory, findings.\n"
       "  pinglyscript capabilities [--json]\n"
       "      What this build can do: version, codes, expect keys, how many LSL functions run.\n"
       "  pinglyscript version [--json]     (also --version)\n"
@@ -1205,7 +1343,7 @@ namespace
       "The level says how sure the answer is: syntax-checked (check), source-checked (rlv: the RLVa source and\n"
       "the RLV specification), simulated (run, scenario). Nothing is verified in Second Life yet.\n"
       "Codes: compile, not-simulated, a lint id (unused-local, unreachable, ...), rlv-syntax, rlv-unknown,\n"
-      "rlv-param, rlv-option, runtime-<kind>, expect-failed, test-file, scenario-file, file, and the crawl codes.\n"
+      "rlv-param, rlv-option, rlv-no-key, rlv-refused, rlv-line-limit, listen-growing, runtime-<kind>, expect-failed, test-file, scenario-file, file, and the crawl codes.\n"
       "With --json the answer is one JSON object with the same findings.\n"
       "Exit code: 0 passed, 1 errors or failed expectations, 2 the command line was wrong.\n"
       "--strict: warnings count as failures too.\n"
@@ -1233,9 +1371,10 @@ int pinglyscriptRun(const QStringList& arguments, QString* output)
   if (command == QLatin1String("rlv")) return commandRlv(args);
   if (command == QLatin1String("scenario")) return commandScenario(args);
   if (command == QLatin1String("crawl")) return commandCrawl(args);
+  if (command == QLatin1String("compare")) return commandCompare(args);
   if (command == QLatin1String("capabilities")) return commandCapabilities(args);
   if (command == QLatin1String("version") || command == QLatin1String("--version") || command == QLatin1String("-V")) return commandVersion(args);
-  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, crawl, capabilities, version, help.").arg(command.left(40)));
+  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, crawl, compare, capabilities, version, help.").arg(command.left(40)));
 }
 
 #ifndef PINGLYSCRIPT_NO_MAIN

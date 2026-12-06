@@ -24,10 +24,10 @@
  * sandbox's limit for one object), MAX_PRIMS prims, MAX_FILE_BYTES per file,
  * MAX_TOTAL_BYTES for all scripts and notecards together, MAX_RELATIVE_PATH
  * characters for a path inside the folder and MAX_NAME characters for a name.
- * Endless loops: every script has the interpreter's limits; the real-time
- * cap counts from when the scripts are made, which is the same moment for
- * all scripts of a run, so a whole folder of endless loops stops after about
- * Limits::maxWallMs and each stop is in the log with its script and prim.
+ * Endless loops: every script has the interpreter's limits (steps and real
+ * time per event, Limits::maxSteps and Limits::maxWallMs, and real time for
+ * the whole run, Limits::maxRunWallMs), so a whole folder of endless loops
+ * stops and each stop is in the log with its script and prim.
  *
  * Read only: the folder is never written. Hidden names (.git) are skipped
  * and links are never followed out of the folder. QtCore only.

@@ -123,6 +123,13 @@ namespace
       if (v.toObject().contains("memory_warning")) warnings.append(v);
     answer["memory"] = report;
     answer["memory_warnings"] = warnings;
+    // OpenCollar stress test, 6 Dec 2026 (new item 3): the script with the highest peak share of its limit, easy to find
+    QJsonObject highest;
+    for (const QJsonValue& v : report)
+      if (highest.isEmpty() || v.toObject().value("memory_percent").toDouble() > highest.value("memory_percent").toDouble()) highest = v.toObject();
+    if (!highest.isEmpty())
+      answer["memory_highest"] = QJsonObject{{"object", highest.value("object")}, {"script", highest.value("script")}, {"memory_peak", highest.value("memory_peak")},
+                                             {"limit", highest.value("limit")}, {"memory_percent", highest.value("memory_percent")}};
   }
 
   void addExperienceAnswer(QJsonObject& answer, const Sandbox& sandbox)
@@ -570,6 +577,18 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
       if (several) w["object"] = o.value("name").toString();
       warnings.append(w);
     }
+  }
+  // OpenCollar stress test, 6 Dec 2026 (new warning 2): a script whose open listeners only grew in the run
+  for (const QJsonValue& v : sandbox->listenGrowth())
+  {
+    const QJsonObject g = v.toObject();
+    QJsonObject w{{"code", "listen-growing"},
+                  {"message", QString("Script \"%1\"%2 opened %3 listeners and closed none in this run (llListenRemove, a reset or a state change). "
+                                      "If the number keeps growing, llListen fails at 65 in Second Life: remove the old listener before a new one.")
+                                .arg(g.value("script").toString(), several ? " in object \"" + g.value("object").toString() + "\"" : QString())
+                                .arg(g.value("open_listens").toInt())}};
+    if (several) w["object"] = g.value("object").toString();
+    warnings.append(w);
   }
   answer["warnings"] = warnings;
   addExperienceAnswer(answer, *sandbox);

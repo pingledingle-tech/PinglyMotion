@@ -10,6 +10,7 @@
 #include <QTest>
 
 #include "scriptlab/lsl/control.h"
+#include "scriptlab/lsl/rlvworld.h"
 #include "scriptlab/rlvbehaviours.h"
 #include "scriptlab/rlvstate.h"
 
@@ -162,15 +163,15 @@ void LslRlvTest::spamIsCapped()
       "default { state_entry() { integer i; for (i = 0; i < 100000; ++i) llOwnerSay(\"@version=5\"); } }", &rlv);
   QVERIFY(a["ok"].toBool());
   // the cap and the interpreter's limits both hold
-  QVERIFY(a["rlv"].toObject()["lines"].toInt() <= 100);
-  QCOMPARE(a["rlv"].toObject()["lines"].toInt(), 100);
+  QVERIFY(a["rlv"].toObject()["lines"].toInt() <= lsl::RlvWorld::MAX_RLV_LINES);
+  QCOMPARE(a["rlv"].toObject()["lines"].toInt(), lsl::RlvWorld::MAX_RLV_LINES);
   QVERIFY(a["rlv"].toObject()["refused"].toInt() > 0);
   QVERIFY(a["stopped"].toBool());
   int refused = 0;
   for (const QJsonValue& v : entries(a, "rlv_command"))
     if (v.toObject().contains("error")) ++refused;
-  QCOMPARE(refused, 1);
-  QVERIFY(entries(a, "rlv_command").size() <= 101);
+  QVERIFY(refused <= 1);   // the cap's one entry (it may come after the log's own limit)
+  QVERIFY(entries(a, "rlv_command").size() <= lsl::RlvWorld::MAX_RLV_LINES + 1);
 }
 
 void LslRlvTest::followsTheRlvMode()

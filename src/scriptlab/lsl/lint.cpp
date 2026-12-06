@@ -47,7 +47,7 @@ class Linter
       for (const Global& g : m_script.globals)
       {
         if (g.init) expr(*g.init);
-        declare(g.name, g.line, g.column, Kind::Global);
+        declare(g.name, g.line, g.column, Kind::Global, g.type == Type::Key && !g.init);
       }
 
       for (const Function& f : m_script.functions)
@@ -98,6 +98,8 @@ class Linter
       Kind kind = Kind::Local;
       bool read = false;
       bool written = false;
+      bool emptyKey = false;     // a key declared without a start value: it starts as "", not NULL_KEY
+      bool keyWarned = false;
     };
 
     const Script& m_script;
@@ -130,7 +132,7 @@ class Linter
       return nullptr;
     }
 
-    void declare(const QString& name, int line, int column, Kind kind)
+    void declare(const QString& name, int line, int column, Kind kind, bool emptyKey = false)
     {
       if (kind != Kind::Global)
       {
@@ -146,6 +148,7 @@ class Linter
       v.line = line;
       v.column = column;
       v.kind = kind;
+      v.emptyKey = emptyKey;
       m_scopes.back().push_back(v);
     }
 
@@ -391,7 +394,7 @@ class Linter
           break;
         case StmtKind::Declare:
           if (s.expr) expr(*s.expr);
-          declare(s.name, s.line, s.column, Kind::Local);
+          declare(s.name, s.line, s.column, Kind::Local, s.declType == Type::Key && !s.expr);
           if (s.expr) m_scopes.back().back().written = true;
           break;
         case StmtKind::Expression:
@@ -478,6 +481,7 @@ class Linter
           if ((e.op == "==" || e.op == "!=") && e.args[0]->type == Type::List && e.args[1]->type == Type::List &&
               !isEmptyList(*e.args[0]) && !isEmptyList(*e.args[1]))
             warn(e.line, e.column, "list-compare", e.op + " between two lists only compares their lengths, not what they hold.");
+          if (e.op == "==" || e.op == "!=") keyAgainstNull(e);
           if ((e.op == "/" || e.op == "%") && isZero(*e.args[1]) &&
               (e.args[0]->type == Type::Integer || e.args[0]->type == Type::Float || e.args[0]->type == Type::Vector ||
                e.args[0]->type == Type::Rotation))
@@ -494,6 +498,25 @@ class Linter
         case ExprKind::Cast:
           for (const auto& a : e.args) expr(*a);
           break;
+      }
+    }
+
+    // OpenCollar stress test, 6 Dec 2026 (new warning 1): "key k;" starts as the empty key "", not NULL_KEY, so
+    // k == NULL_KEY is FALSE and k != NULL_KEY is TRUE until k is set; "if (k)" is FALSE for both
+    void keyAgainstNull(const Expr& e)
+    {
+      for (int side = 0; side < 2; ++side)
+      {
+        const Expr& a = *e.args[size_t(side)];
+        const Expr& b = *e.args[size_t(1 - side)];
+        if (a.kind != ExprKind::Name || b.kind != ExprKind::Name || b.name != QLatin1String("NULL_KEY")) continue;
+        Variable* v = find(a.name);
+        if (!v || !v->emptyKey || v->keyWarned) continue;
+        v->keyWarned = true;
+        warn(e.line, e.column, "key-not-null",
+             QString("%1 has no start value, so it starts as an empty key (\"\"), not NULL_KEY: until it is set, %1 %2 NULL_KEY is %3. "
+                     "Declare it as key %1 = NULL_KEY; or test it with if (%1), which is FALSE for both.")
+               .arg(a.name, e.op, e.op == QLatin1String("==") ? QStringLiteral("FALSE") : QStringLiteral("TRUE")));
       }
     }
 
@@ -590,7 +613,13 @@ class Linter
       const Rlv::Mode mode = b && b->dialect == Rlv::Dialect::RlvOnly ? Rlv::Mode::Rlv : Rlv::Mode::Rlva;
       // plain words with a fix, starting with "@<command>: " (lane 1, job R3)
       QString message = Rlv::plainProblem(c, mode);
-      if (message.isEmpty()) return;
+      if (message.isEmpty())
+      {
+        // accepted as the null key, but it blocks nothing (OpenCollar stress test, 6 Dec 2026, item 13)
+        const QString noKey = Rlv::nullKeyNote(c, mode);
+        if (!noKey.isEmpty()) warn(line, column, "rlv-no-key", noKey);
+        return;
+      }
       const QString head = QStringLiteral("@") + c.text;
       if (c.text.size() > 60 && message.startsWith(head)) message = QStringLiteral("@") + shorten(c.text) + message.mid(head.size());
       const char* id = !c.valid ? "rlv-syntax" : !b ? "rlv-unknown" : "rlv-param";
@@ -627,8 +656,8 @@ QStringList ids()
 {
   return {"unused-local",   "unused-param", "unused-global", "unused-function", "shadowed",  "unreachable",
           "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
-          "rlv-syntax", "rlv-unknown", "rlv-param", "dialog-buttons", "dialog-button-label", "dialog-message",
-          "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast"};
+          "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-no-key", "dialog-buttons", "dialog-button-label", "dialog-message",
+          "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null"};
 }
 
 } // namespace Lint

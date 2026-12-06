@@ -222,10 +222,15 @@ RlvState::ApplyResult RlvState::apply(const QString& objectId, const QString& te
   return result;
 }
 
-RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& command, QVector<Reply>& replies, bool& anyChange)
+RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& given, QVector<Reply>& replies, bool& anyChange)
 {
   Outcome outcome;
-  outcome.command = command;
+  outcome.command = given;
+  // an exception behaviour without a key (@editobj=n): RLVa and Aurora hold it under the null key, Kokua under
+  // the empty text it got; it blocks nothing either way (OpenCollar stress test, 6 Dec 2026, item 13)
+  const QString nullKey = Rlv::nullKeyNote(given, m_mode);
+  Rlv::Command command = given;
+  if (!nullKey.isEmpty() && m_mode == Rlv::Mode::Rlva) command.option = QString::fromLatin1(Rlv::NULL_KEY_TEXT);
 
   const QString problem = Rlv::checkCommand(command, m_mode);
   if (!problem.isEmpty())
@@ -320,7 +325,7 @@ RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& com
       m_counts[entry.stateKey()] += 1;
       anyChange = true;
       outcome.result = Rlv::Result::Success;
-      outcome.reason = outsideNote(command.behaviour);
+      outcome.reason = nullKey.isEmpty() ? outsideNote(command.behaviour) : nullKey;
       notifyChange(objectId, entry, true, replies);
       return outcome;
     }

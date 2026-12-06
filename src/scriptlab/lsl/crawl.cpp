@@ -150,10 +150,19 @@ namespace
     for (const QJsonValue& v : s.baseInputs)
       last = qMax(last, v.toObject().value("at").toDouble(0.0));
     s.start = last + s.step;
+    // an "at" in an entry input is kept as its earliest time, so a big object can finish starting first (OpenCollar
+    // stress test, 6 Dec 2026, item 9: the collar needs about 33 simulated seconds before it answers a touch)
+    double entryEnd = s.start;
+    for (const QJsonValue& v : s.entry)
+    {
+      const QJsonValue at = v.toObject().value("at");
+      if (at.isDouble() && std::isfinite(at.toDouble())) entryEnd = qMax(entryEnd, at.toDouble());
+      entryEnd += s.step;
+    }
     const int most = Control::MAX_INPUTS - int(s.baseInputs.size()) - int(s.entry.size());
     if (most < 1) return QString("\"inputs\" and \"entry\" together leave no room for presses (at most %1 inputs in a run).").arg(Control::MAX_INPUTS);
     s.maxDepth = qMin(s.maxDepth, most);
-    const double end = s.start + (s.entry.size() + s.maxDepth) * s.step;
+    const double end = entryEnd + s.maxDepth * s.step;
     if (end > Control::MAX_SECONDS)
       return QString("the presses would end after %1 simulated seconds (at most %2): use a smaller \"step\" or \"max_depth\".").arg(end, 0, 'f', 0).arg(Control::MAX_SECONDS);
     return QString();
@@ -240,6 +249,7 @@ namespace
     for (const QJsonValue& v : s.entry)
     {
       QJsonObject in = v.toObject();
+      if (in.value("at").isDouble() && std::isfinite(in.value("at").toDouble())) at = qMax(at, in.value("at").toDouble());
       in["at"] = at;
       inputs.append(in);
       at += s.step;
@@ -334,6 +344,9 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
   double usedSeconds = 0.0;
   QElapsedTimer clock;
   clock.start();
+  // the real-time limit grows with max_runs (OpenCollar stress test, 6 Dec 2026, item 7: 20 seconds stopped a crawl of a
+  // big object after about 225 runs, whatever --max-runs said): 20 seconds, or 150 ms per allowed run, at most 15 minutes
+  const qint64 wallLimit = qBound(qint64(MAX_MILLISECONDS), qint64(s.maxRuns) * 150, qint64(MAX_WALL_MILLISECONDS));
   bool complete = true;
   QString limitNote;
   QSet<QString> visited;
@@ -396,13 +409,13 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
     }
     for (const Step& action : actions)
     {
-      if (runs >= s.maxRuns || usedSeconds >= MAX_TOTAL_SECONDS || limitRuns >= MAX_LIMIT_RUNS || clock.elapsed() >= MAX_MILLISECONDS)
+      if (runs >= s.maxRuns || usedSeconds >= MAX_TOTAL_SECONDS || limitRuns >= MAX_LIMIT_RUNS || clock.elapsed() >= wallLimit)
       {
         complete = false;
         if (runs >= s.maxRuns) limitNote = QString("the limit of %1 runs (max_runs)").arg(s.maxRuns);
         else if (usedSeconds >= MAX_TOTAL_SECONDS) limitNote = QString("the limit of %1 simulated seconds for all runs together").arg(MAX_TOTAL_SECONDS, 0, 'f', 0);
         else if (limitRuns >= MAX_LIMIT_RUNS) limitNote = QString("%1 runs that a limit stopped (an endless loop or too much memory)").arg(MAX_LIMIT_RUNS);
-        else limitNote = QString("the time limit of %1 seconds").arg(MAX_MILLISECONDS / 1000);
+        else limitNote = QString("the time limit of %1 seconds").arg(wallLimit / 1000);
         break;
       }
       QVector<Step> path = node.path;

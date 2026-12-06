@@ -50,6 +50,7 @@
 #include <memory>
 #include <vector>
 
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QString>
@@ -349,6 +350,8 @@ class Sandbox
     // peak is the estimated code plus the most the values used at any time, held against the script's limit. "warning" is
     // there when it reaches Limits::MEMORY_WARN_PERCENT of the limit. Script Lab's page and pinglyscript print these.
     QJsonArray memoryReport() const;
+    // the scripts whose open listeners only grew in the run (Interpreter::listensOnlyGrew): {object, script, open_listens}
+    QJsonArray listenGrowth() const;
     // the newest dialog shown by any object (empty when none)
     QJsonObject lastDialog() const { return m_lastDialog; }
     // F7: true holds the chat said while the scripts enter their default state and delivers it once every
@@ -398,6 +401,10 @@ class Sandbox
       ObjectSpec spec;
       QJsonObject dialog;          // the object's newest dialog
       QJsonObject textBox;         // the object's newest llTextBox (the textbox input answers it; F4 of the Script Lab test report)
+      // the newest dialog and text box shown to each avatar (by key, lower case): a press answers the one shown to the
+      // avatar who presses (OpenCollar stress test, 6 Dec 2026, item 3)
+      QHash<QString, QJsonObject> dialogTo;
+      QHash<QString, QJsonObject> textBoxTo;
       LinksetData data;            // step 9a: belongs to the object, not to a script
       PrimStore prims;             // step 9b-3: the simulated prims and the status flags of the object
       Inventory inventory;         // step 9b-4: the items and the object's scripts

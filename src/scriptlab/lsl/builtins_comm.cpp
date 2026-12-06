@@ -104,6 +104,7 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
       l.message = a[3].s;
       l.active = true;
       m_listens.push_back(l);
+      ++m_listensOpened;
       m_world.log(m_now, QJsonObject{{"type", "listen"}, {"handle", l.handle}, {"channel", l.channel},
                                      {"name", World::clip(l.name)}, {"id", World::clip(l.id)}, {"message", World::clip(l.message)}});
       return Value::integer(l.handle);
@@ -113,6 +114,7 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
         if (m_listens[i].handle == a[0].i)
         {
           m_listens.erase(m_listens.begin() + qint64(i));
+          m_listensClosed = true;
           m_world.log(m_now, QJsonObject{{"type", "listen_remove"}, {"handle", a[0].i}});
           break;
         }

@@ -26,7 +26,8 @@ namespace Crawl
   constexpr double MAX_TOTAL_SECONDS = 100000.0;
   // and at most this long on the real clock, and at most this many runs stopped by a limit (an endless loop costs
   // about a tenth of a second per run), so one crawl never hangs a caller
-  constexpr int MAX_MILLISECONDS = 20000;
+  constexpr int MAX_MILLISECONDS = 20000;           // the least; it grows with max_runs (150 ms a run)
+  constexpr int MAX_WALL_MILLISECONDS = 900000;     // and the most
   constexpr int MAX_LIMIT_RUNS = 25;
 
   // {"command":"lsl_crawl", <the fields of lsl_run>, "entry":[inputs], "textbox":[{"prompt","text"}],

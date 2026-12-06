@@ -988,7 +988,7 @@ Life: test the final script there too.
   `%` by a literal 0), `deprecated` (once per function), and for `llOwnerSay` text that starts with `@`, checked
   with the sandbox's RLV parser and behaviour table (as `rlv_command` does): `rlv-syntax` (bad syntax),
   `rlv-unknown` (a behaviour unknown in both RLV and RLVa) and `rlv-param` (a parameter or option the behaviour
-  does not take, or an option value RLVa refuses; RLVa-only behaviours are judged as RLVa). Common Second Life mistakes (job 2 of the 6 Dec script checker list), judged only from values the script can never change (literals, LSL constants such as `PUBLIC_CHANNEL` and `NULL_KEY`, and globals that are never assigned after their start value): `dialog-buttons` (`llDialog` with more than 12 buttons: Second Life shows "button list too long" instead of the menu), `dialog-button-label` (the first button that is empty, not text, or over 24 bytes), `dialog-message` (an empty message), `listen-channel-zero` (`llListen` on channel 0 with an empty name and an empty or null key), `listen-leak` (once per script: `llListen` in an event other than `state_entry`, `state_exit`, `on_rez` and `attach`, in a script that never calls `llListenRemove` or `llResetScript` and has no state change, so listeners pile up to the limit of 65), `timer-too-fast` (`llSetTimerEvent` above 0 and under 0.05 seconds) and `sensor-too-fast` (`llSensorRepeat` above 0 and under 1 second). Each RLV message starts with the command and says the fix in plain words, for example `@detach=x: x is not valid. Use n, y or force.` or `@detatch=n: detatch is not an RLV command. Did you mean detach?` (`Rlv::plainProblem()`, lane 1 job R3). Text built with `+` is checked as far as its constant
+  does not take, or an option value RLVa refuses; RLVa-only behaviours are judged as RLVa). Common Second Life mistakes (job 2 of the 6 Dec script checker list), judged only from values the script can never change (literals, LSL constants such as `PUBLIC_CHANNEL` and `NULL_KEY`, and globals that are never assigned after their start value): `dialog-buttons` (`llDialog` with more than 12 buttons: Second Life shows "button list too long" instead of the menu), `dialog-button-label` (the first button that is empty, not text, or over 24 bytes), `dialog-message` (an empty message), `listen-channel-zero` (`llListen` on channel 0 with an empty name and an empty or null key), `listen-leak` (once per script: `llListen` in an event other than `state_entry`, `state_exit`, `on_rez` and `attach`, in a script that never calls `llListenRemove` or `llResetScript` and has no state change, so listeners pile up to the limit of 65), `timer-too-fast` (`llSetTimerEvent` above 0 and under 0.05 seconds) and `sensor-too-fast` (`llSensorRepeat` above 0 and under 1 second). From the OpenCollar stress test (6 Dec 2026): `rlv-no-key` (an RLV exception behaviour such as `@editobj=n` without its key; Firestorm, Aurora and Kokua read it as the null key, so it is accepted and blocks nothing) and `key-not-null` (once per variable: a `key` declared without a start value and compared with `NULL_KEY`; it starts as the empty key `""`, so `k == NULL_KEY` is FALSE until it is set). Each RLV message starts with the command and says the fix in plain words, for example `@detach=x: x is not valid. Use n, y or force.` or `@detatch=n: detatch is not an RLV command. Did you mean detach?` (`Rlv::plainProblem()`, lane 1 job R3). Text built with `+` is checked as far as its constant
   start goes: the complete commands, and the behaviour name of the last one when it ends before the changing part
   (`"@sit:" + (string)id + "=force"` checks `sit`).
 - `lsl_run {source, seconds, inputs, keep_rlv}` runs the script with a simulated clock: `state_entry` of the default
@@ -1004,7 +1004,10 @@ Life: test the final script there too.
   per script (`object`, `script`, `limit`, `code`, `memory_peak`, `memory_peak_values`, `memory_percent`): `memory_peak` is
   the estimated code plus the most the values used at any time of the run (kept over resets; a link message that arrived
   counts on top of what was held), `memory_percent` is that against the limit. A script at 80 percent or more also has
-  `memory_warning` (plain words), and `memory_warnings` lists those entries. The same fields are on the scripts of `objects`.
+  `memory_warning` (plain words), and `memory_warnings` lists those entries. `memory_highest` names the script with the
+  highest share of its limit (`object`, `script`, `memory_peak`, `limit`, `memory_percent`). A script whose open listeners
+  only grew in the run (at least 10, none closed by `llListenRemove`, a reset or a state change) gets a `warnings` entry
+  with `code` `listen-growing` (OpenCollar stress test, 6 Dec 2026). The same fields are on the scripts of `objects`.
   The rough code estimate makes the peak about 30 percent uncertain. `lsl_send` answers the same. `inputs` (at most 200) are chat or touches at given times:
   `[{"at":1,"channel":7,"text":"dance"},{"at":2,"type":"touch"}]`; `name` and `id` default to the owner. A touch
   raises `touch_start`, `touch` and `touch_end`; `hold` is how long it is held ("Touches" below).
@@ -2151,12 +2154,14 @@ Limits (the input is untrusted, an AI tool writes it): the script at most 262 14
 tokens, nesting at most 100 levels, and one expression at most 200 levels deep (each operator, call, cast,
 list or vector adds a level, brackets alone do not, so a chain `a + b + c + ...` may have 200 terms; one
 more gives the error "This expression is too long or nested too deeply (more than 200 levels); split it
-into several statements." at the operator's line and column); while running at most 500 000 steps, 64
-nested function calls, 600 levels of nesting (statements, expressions and calls together), 10 000
-events, 65 open listens, 64 waiting events, strings of 65 536 characters, lists of 4 096 entries, about
+into several statements." at the operator's line and column); while running at most 500 000 steps in one event, 64
+nested function calls, 600 levels of nesting (statements, expressions and calls together), 100 000
+events in a run, 65 open listens, 64 waiting events, strings of 65 536 characters, lists of 4 096 entries, about
 256 KB for all variables together per script (Second Life gives a script 64 KB, code included; the sandbox's
 count is rough, 16 bytes per value plus 2 per character, so it keeps the larger limit, and `llGetFreeMemory` answers
-against 64 KB) and 2 seconds of real time; the log
+against 64 KB), 2 seconds of real time for one event and 60 seconds for the whole run (the step and real-time
+limits count per event since the OpenCollar stress test of 6 Dec 2026, so a script that does a little work every
+second runs as long as the test asks; they are limits of the sandbox, not of Second Life, and their messages say so); the log
 keeps 2 000 entries, each text at most 1 023 UTF-8 bytes (cut between whole characters, Aurora's limit for one chat
 line, still to be confirmed in Second Life; the avatar's chat and dialog answers in `inputs` are cut the same way). A limit stops the script; the last log entry and
 `stop_reason` say which.
@@ -2250,7 +2255,7 @@ Limits and safety (the folder may hold anything):
   skipped on every system.
 - Links are never followed out of the folder: a linked folder is not entered at all, and a linked file
   counts only when its target is inside the watched folder.
-- Each run has every limit of `lsl_run`, including its 2 seconds of real time, so a script that loops
+- Each run has every limit of `lsl_run`, including its 2 seconds of real time per event, so a script that loops
   forever is stopped and the program keeps answering. When several scripts change at once, at most 4
   are run in a row before the program draws and answers again; the rest follow.
 
@@ -2290,9 +2295,9 @@ stops with its own `limit` line.
   root prim without a `Root` folder has the object's name) and `file`; an entry no script made (an input,
   the sandbox itself) has `prim` (the prim an input went to, else the root) and `source: "sandbox"`. The
   scripts in the answer's `objects` have `file` and `prim` too.
-- Endless loops: every script has `lsl_run`'s limits. The 2 seconds of real time count from when the
-  scripts are made, which is the same moment for all scripts of a run, so a folder full of endless loops
-  stops after about 2 seconds, each stop in the log with its script and prim.
+- Endless loops: every script has `lsl_run`'s limits. An endless loop stops after 500 000 steps or 2 seconds of
+  real time in its event, so a folder full of endless loops stops after about 2 seconds per script at most (60 seconds
+  for the whole run), each stop in the log with its script and prim.
 - In `lab_result`, `linkset` is `true` and every script's result has `script`, `prim`, `link`, its own
   `valid`, `errors` and `warnings` (each with `file`, `script`, `prim` and `link` as well), and either
   `result` (the run of the whole folder, the same for every script) or `not_run` (why the folder did not

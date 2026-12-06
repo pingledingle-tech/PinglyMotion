@@ -1,0 +1,54 @@
+{
+  "note": "OpenCollar stress test, 6 Dec 2026 (new warning 2): twelve touches open twelve listeners and none is closed.",
+  "seconds": 14,
+  "inputs": [
+    {
+      "at": 1,
+      "type": "touch"
+    },
+    {
+      "at": 2,
+      "type": "touch"
+    },
+    {
+      "at": 3,
+      "type": "touch"
+    },
+    {
+      "at": 4,
+      "type": "touch"
+    },
+    {
+      "at": 5,
+      "type": "touch"
+    },
+    {
+      "at": 6,
+      "type": "touch"
+    },
+    {
+      "at": 7,
+      "type": "touch"
+    },
+    {
+      "at": 8,
+      "type": "touch"
+    },
+    {
+      "at": 9,
+      "type": "touch"
+    },
+    {
+      "at": 10,
+      "type": "touch"
+    },
+    {
+      "at": 11,
+      "type": "touch"
+    },
+    {
+      "at": 12,
+      "type": "touch"
+    }
+  ]
+}

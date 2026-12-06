@@ -29,6 +29,9 @@ namespace Expect
   bool isRejectedInput(const QJsonObject& entry);
   // a "debug" log entry: an error the sandbox shows on DEBUG_CHANNEL, as Second Life's script warning window does
   bool isDebugError(const QJsonObject& entry);
+  // an RLV line the viewer refused (a command failed, or the line could not be read) or that the sandbox's cap of
+  // RLV lines per script stopped (OpenCollar stress test, 6 Dec 2026, items 1 and 2)
+  bool isRefusedRlv(const QJsonObject& entry);
   // the answer with "rejection_expected": true on each refused input that a "log" expectation of the list names
   // ({"log": {"type": "input", "error": "..."}}), and "error_expected": true on each debug channel error one names
   // ({"log": {"type": "debug", "text": "..."}}); no_errors and pinglyscript's input-rejected and runtime-debug findings skip those

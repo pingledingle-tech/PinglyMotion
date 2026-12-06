@@ -1,0 +1,2 @@
+@editobj=n
+@setrot:1.57=force

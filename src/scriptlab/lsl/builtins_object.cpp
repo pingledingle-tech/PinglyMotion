@@ -618,7 +618,7 @@ Value Interpreter::callBuiltinObject(Fn fn, const QString& name, std::vector<Val
           }
           else out.push_back(objectDetail(d, p.i, made));
         }
-      m_steps += qint64(a[1].list.size());
+      addSteps(qint64(a[1].list.size()));
       Value result = Value::makeList(std::move(out));
       checkSize(result);
       return result;

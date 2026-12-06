@@ -74,7 +74,7 @@ Value Interpreter::callBuiltinPrims(Fn fn, const QString& name, std::vector<Valu
       if (!r.unsupported.isEmpty()) failAt("unsupported", r.unsupported);
       if (!r.problem.isEmpty())
         m_world.log(m_now, QJsonObject{{"type", "debug"}, {"channel", DEBUG_CHANNEL}, {"text", r.problem}});
-      m_steps += qint64(a[linkForm ? 1 : 0].list.size());
+      addSteps(qint64(a[linkForm ? 1 : 0].list.size()));
       return Value();
     }
     case Fn::GetPrimitiveParams:

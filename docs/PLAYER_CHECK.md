@@ -48,7 +48,7 @@ checks; this job did not run it. Nothing was tested in Second Life.
   keys are made from fixed seeds. `llGetUnixTime`, `llGetTimestamp` and `llGetDate` come from the simulated
   clock and the region's fixed start (`world.h`). No wall clock is read in the results.
 - **Timers and listeners:** they live in the interpreter and run on the simulated clock, so they repeat.
-- **Not deterministic: the real-time cap.** Each script may run 2000 ms of real time per command
+- **Not deterministic: the real-time cap.** Each event of a script may run 2000 ms of real time, and a script 60 000 ms per command
   (`Limits::maxWallMs`, `interp.cpp`). A heavy script can stop at a different place on a slower machine or under
   load. A replay must check this (compare its log with the stored log) and say so when they differ.
 - **Command edges:** `lsl_event` calls `newCommand()` (a fresh budget) and adds the input at `now()`. A replay must
