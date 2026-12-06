@@ -1,6 +1,6 @@
 Branch: claude/project-thread-fwz1lu
 Status: active
-Pull request: pending
+Pull request: #788
 Files:
 - src/scriptlab/lsl/sandbox*
 - src/scriptlab/lsl/builtins_internal.h
