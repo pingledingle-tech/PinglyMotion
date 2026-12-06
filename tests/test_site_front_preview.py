@@ -41,7 +41,8 @@ def read(*parts):
 
 
 def page(code):
-    return read("docs", "index.html" if code == "en" else "index.%s.html" % code)
+    # on the About page since the shorter front page (6 Dec 2026); the front page has the full-screen scenes instead
+    return read("docs", "about.html" if code == "en" else "about.%s.html" % code)
 
 
 class ClipFile(unittest.TestCase):
@@ -107,8 +108,9 @@ class FrontPages(unittest.TestCase):
             self.assertIn("/blob/main/CREDITS.md", sec)
             self.assertIn("CC0 1.0", sec)
             self.assertIn('<script src="preview/preview.js" defer></script>', p)
-            # straight after the top of the page, before "Made for Second Life"
-            self.assertLess(p.index('id="moves"'), p.index('id="sl"'), code)
+            # after the three steps, before trying it in the browser
+            self.assertLess(p.index('id="how"'), p.index('id="moves"'), code)
+            self.assertLess(p.index('id="moves"'), p.index('id="try"'), code)
 
 
 class Script(unittest.TestCase):

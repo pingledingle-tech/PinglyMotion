@@ -1,0 +1,80 @@
+
+<div class="band">
+<div class="wrap">
+<footer class="site-foot">
+  <div class="split">
+    <section aria-labelledby="std-h">
+      <h2 id="std-h">{{std_h}}</h2>
+      <p class="note">{{std_note}}</p>
+      <details class="std-more">
+        <summary>{{std_open}}</summary>
+        <ul>
+          <li>{{std_1}}</li>
+          <li>{{std_2}}</li>
+          <li>{{std_3}}</li>
+          <li>{{std_4}}</li>
+          <li>{{std_5}}</li>
+          <li>{{std_6}}</li>
+          <li>{{std_7}}</li>
+        </ul>
+        <p class="note">{{std_not}}</p>
+      </details>
+      <p style="margin-top:var(--m)"><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/SECURITY.md">{{sec_link}}</a> · <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SECURITY_PRIVACY.md">{{sec_more}}</a></p>
+    </section>
+    <nav aria-labelledby="more-h">
+      <h2 id="more-h">{{more_h}}</h2>
+      <ul class="links">
+        <li><a href="{{about}}">{{more_about}}</a></li>
+        <li><a href="{{manual}}">{{more_manual}}</a> · <a href="{{pdf}}" download>PDF</a></li>
+        <li><a href="download.html#{{code}}">{{more_dl}}</a></li>
+        <li><a href="library.html#{{code}}">{{more_library}}</a></li>
+        <li><a href="share.html">{{more_share}}</a></li>
+        <li><a href="privacy.html#{{code}}">{{more_privacy}}</a></li>
+        <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">{{more_bug}}</a></li>
+        <li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">{{more_idea}}</a></li>
+        <li><a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">{{more_credits}}</a></li>
+        <li><a href="https://github.com/pingledingle-tech/PinglyMotion">{{more_github}}</a></li>
+        <li>{{foot_langs}}</li>
+      </ul>
+    </nav>
+  </div>
+  <p class="fine">{{foot_credit}} <a href="{{about}}#thanks">{{foot_credit_link}}</a></p>
+  <p class="fine">{{fine}}</p>
+</footer>
+</div>
+</div>
+
+<script src="site.js"></script>
+<!--MARE--><script>
+// mare: Pingle's joke script, off by default. It only swaps the letters of the text on screen; the plain text stays
+// for screen readers, and nothing is loaded or sent anywhere.
+(function(){
+var A="abcdefghijklmnopqrstuvwxyz",B=Array.from("ᵄᵝᶝᶞᵋᶡᶢʱᶦᶨᶣᶪᶬᶯᵓᶲᵠʵᶳᶵᶶᶹʷᵡʸᶾ"),K={};
+for(var i=0;i<26;i++)K[A[i]]=B[i];
+var F={"ł":"l","ø":"o","æ":"ae","ß":"ss","đ":"d"};
+var READ={to:1,from:1,down:1,under:1,wrong:1,silly:1,you:1,go:1,pingle:1,pingledingle:1};
+var root=document.getElementById("main"),btn=document.getElementById("mare"),runs=[];
+function letters(w){var o="",l=w.toLowerCase();for(var j=0;j<l.length;j++){var c=F[l[j]]||l[j];for(var k=0;k<c.length;k++)o+=K[c[k]]||c[k];}return o;}
+function skip(n){for(var e=n.parentNode;e&&e!==root;e=e.parentNode){if(/^(CODE|SCRIPT|STYLE)$/.test(e.nodeName)||(e.classList&&e.classList.contains("sr")))return true;}return false;}
+function on(){
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),list=[],n;
+  while((n=w.nextNode())){if(/\S/.test(n.nodeValue)&&!skip(n))list.push(n);}
+  list.forEach(function(t){
+    var run=document.createElement("span"),vis=document.createElement("span"),sr=document.createElement("span");
+    run.className="mare-run";vis.setAttribute("aria-hidden","true");sr.className="sr";sr.textContent=t.nodeValue;
+    t.nodeValue.split(/([A-Za-zÀ-ɏ]+(?:['’][A-Za-z]+)?)/).forEach(function(p){
+      if(!p)return;
+      if(READ[p.toLowerCase()]){var a=document.createElement("span");a.className="aud";a.textContent=p;vis.appendChild(a);}
+      else vis.appendChild(document.createTextNode(letters(p)));
+    });
+    run.appendChild(vis);run.appendChild(sr);t.parentNode.replaceChild(run,t);runs.push([run,t]);
+  });
+}
+function off(){runs.forEach(function(r){if(r[0].parentNode)r[0].parentNode.replaceChild(r[1],r[0]);});runs=[];}
+function set(m){if(m&&!runs.length)on();if(!m)off();btn.setAttribute("aria-pressed",m?"true":"false");btn.textContent=m?"unmare":"mare";}
+btn.addEventListener("click",function(){set(!runs.length);});
+if(location.hash==="#mare")set(true);
+})();
+</script><!--/MARE-->
+</body>
+</html>

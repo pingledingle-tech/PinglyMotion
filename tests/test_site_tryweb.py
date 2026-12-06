@@ -53,8 +53,13 @@ def front(lang):
     return read("docs", "index.html" if lang == "en" else "index.%s.html" % lang)
 
 
+def about(lang):
+    return read("docs", "about.html" if lang == "en" else "about.%s.html" % lang)
+
+
 def try_section(lang):
-    return re.search(r'<section class="block split" id="try".*?</section>', front(lang), re.S).group(0)
+    # on the About page since the shorter front page (6 Dec 2026); the front page keeps its top button to app/
+    return re.search(r'<section class="block split" id="try".*?</section>', about(lang), re.S).group(0)
 
 
 class FrontPage(unittest.TestCase):

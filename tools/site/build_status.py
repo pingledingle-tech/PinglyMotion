@@ -33,9 +33,10 @@ MANUAL_LANGS = ["en", "no", "de", "pl", "nl"]
 MANUAL_FILES = ["manual.html" if c == "en" else "manual.%s.html" % c for c in MANUAL_LANGS] + ["manual.mare.html"] \
     + ["PinglyMotion-Manual.pdf" if c == "en" else "PinglyMotion-Manual.%s.pdf" % c for c in MANUAL_LANGS]
 EXTRA_FILES = ["download.html", "privacy.html", "pinglyscript.html", "library.html", "home.html"] + MANUAL_FILES + ["site.css", "site.js", "logo.svg"]
-# the front page in every language (tools/site/build_front.py); each gets the build section
+# the front page and the About page in every language (tools/site/build_front.py); the build section is on the
+# About page since the shorter front page (6 Dec 2026), and a page without the marks is copied as it is
 FRONT_LANGS = ["en", "no", "de", "pl", "nl", "ja"]
-FRONT_PAGES = ["index.html" if c == "en" else "index.%s.html" % c for c in FRONT_LANGS]
+FRONT_PAGES = ["%s.html" % b if c == "en" else "%s.%s.html" % (b, c) for b in ("index", "about") for c in FRONT_LANGS]
 
 
 def api(path, repo, token):

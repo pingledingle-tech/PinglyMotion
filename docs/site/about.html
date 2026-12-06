@@ -1,0 +1,125 @@
+{{>top}}<main id="main">
+<div class="wrap">
+<section class="block about-top" aria-labelledby="about-h">
+  <p class="eyebrow">{{about_eyebrow}}</p>
+  <h1 id="about-h">{{about_h}}</h1>
+  <p class="intro">{{about_intro}}</p>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block" id="how" aria-labelledby="how-h">
+  <p class="eyebrow">{{how_eyebrow}}</p>
+  <h2 id="how-h">{{how_h}}</h2>
+  <p class="intro">{{how_intro}}</p>
+  <figure class="shot how-shot">
+    <img src="manual/img/window.png" width="1280" height="800" loading="lazy" decoding="async" alt="{{shot1_alt}}">
+    <figcaption>{{shot1_cap}}</figcaption>
+  </figure>
+  <div class="cards">
+    <div class="card">
+      <p class="step">{{step1}}</p>
+      <h3>{{s1_h}}</h3>
+      <p>{{s1_p}}</p>
+      <p class="aside">{{s1_aside}}</p>
+    </div>
+    <div class="card">
+      <p class="step">{{step2}}</p>
+      <h3>{{s2_h}}</h3>
+      <p>{{s2_p}}</p>
+      <p class="aside">{{s2_aside}}</p>
+    </div>
+    <div class="card">
+      <p class="step">{{step3}}</p>
+      <h3>{{s3_h}}</h3>
+      <p>{{s3_p}}</p>
+      <p class="aside">{{s3_aside}}</p>
+    </div>
+  </div>
+  <p style="margin-top:var(--xl)"><a href="{{manual}}">{{how_manual}}</a> · <a href="{{pdf}}" download>{{how_pdf}}</a></p>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block" id="moves" aria-labelledby="moves-h">
+  <p class="eyebrow">{{mv_eyebrow}}</p>
+  <h2 id="moves-h">{{mv_h}}</h2>
+  <p class="intro">{{mv_intro}}</p>
+  <div class="moves" data-clips="preview/clips.json">
+    <figure class="move"><canvas data-clip="m2m-greeting" role="img" aria-label="{{mv1_alt}}"></canvas><figcaption>{{mv1}}</figcaption></figure>
+    <figure class="move"><canvas data-clip="m2m-dance-charleston" role="img" aria-label="{{mv2_alt}}"></canvas><figcaption>{{mv2}}</figcaption></figure>
+    <figure class="move"><canvas data-clip="m2m-jumping-jacks" role="img" aria-label="{{mv3_alt}}"></canvas><figcaption>{{mv3}}</figcaption></figure>
+    <figure class="move"><canvas data-clip="m2m-walk-happy" role="img" aria-label="{{mv4_alt}}"></canvas><figcaption>{{mv4}}</figcaption></figure>
+  </div>
+  <p class="moves-bar small"><button type="button" class="btn quiet" id="moves-toggle" hidden data-pause="{{mv_pause}}" data-play="{{mv_play}}">{{mv_pause}}</button> <span>{{mv_credit}}</span></p>
+  <p class="moves-share">{{mv_share}} <a href="share.html">{{mv_share_link}}</a></p>
+</section>
+</div>
+<script src="preview/preview.js" defer></script>
+
+<div class="wrap">
+<section class="block split" id="try" aria-labelledby="try-h">
+  <div>
+    <p class="eyebrow">{{try_eyebrow}}</p>
+    <h2 id="try-h">{{try_h}}</h2>
+    <p>{{try_app_p}}</p>
+    <p class="note" id="try-sent">{{try_app_sent}}</p>
+    <p class="note">{{try_app_needs}}</p>
+    <div class="actions"><a class="btn" href="app/?lang={{code}}">{{try_app_btn}}</a></div>
+    <p>{{try_p}}</p>
+    <p class="note">{{try_note}}</p>
+    <div class="actions"><a class="btn quiet" href="mockup/">{{try_btn}}</a></div>
+  </div>
+  <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
+    <li><b>{{try_f1_b}}</b>{{try_f1}}</li>
+    <li><b>{{try_f2_b}}</b>{{try_f2}}</li>
+    <li><b>{{try_f3_b}}</b>{{try_f3}}</li>
+  </ul>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block" id="aurora" aria-labelledby="aurora-h">
+  <h2 id="aurora-h">{{hl2_h}}</h2>
+  <p class="intro">{{hl2_p}}</p>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block" id="roadmap" aria-labelledby="road-h">
+  <p class="eyebrow">{{road_eyebrow}}</p>
+  <h2 id="road-h">{{road_h}}</h2>
+  <p class="intro">{{road_intro}}</p>
+  <ul class="road">
+    <li><b>{{r_now_b}}</b>{{r_now}}</li>
+    <li><b>{{r_next_b}}</b>{{r_next}}</li>
+    <li><b>{{r_later_b}}</b>{{r_later}}</li>
+    <li class="idea"><b>{{r_idea_b}}</b>{{r_idea}}</li>
+  </ul>
+</section>
+</div>
+
+<div class="wrap">
+<section class="block split" id="pingle" aria-labelledby="pingle-h">
+  <div class="prose">
+    <p class="eyebrow">{{story_eyebrow}}</p>
+    <h2 id="pingle-h">{{story_h}}</h2>
+    <p>{{story_p1}}</p>
+    <p>{{story_p2}}</p>
+    <p>{{story_p3}}</p>
+    <p>{{story_we}}</p>
+  </div>
+  <div class="prose" id="thanks">
+    <p class="eyebrow">{{thanks_eyebrow}}</p>
+    <h2>{{thanks_h}}</h2>
+    <p>{{thanks_p1}}</p>
+    <p>{{thanks_p2}}</p>
+    <p>{{thanks_p3}} <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md">CREDITS.md</a>{{thanks_end}}</p>
+  </div>
+</section>
+<!--BUILD--><!--/BUILD-->
+</div>
+
+</main>
+
+{{>foot}}

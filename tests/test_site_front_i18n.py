@@ -46,6 +46,10 @@ def page(code):
     return read("index.html" if code == "en" else "index.%s.html" % code)
 
 
+def about(code):
+    return read("about.html" if code == "en" else "about.%s.html" % code)
+
+
 def texts(code):
     with open(os.path.join(DOCS, "site", code + ".json"), encoding="utf-8") as f:
         return json.load(f)
@@ -78,6 +82,7 @@ class Build(unittest.TestCase):
     def test_no_place_left(self):
         for code in CODES:
             self.assertNotIn("{{", page(code), code)
+            self.assertNotIn("{{", about(code), code)
 
 
 class Pages(unittest.TestCase):
@@ -85,7 +90,7 @@ class Pages(unittest.TestCase):
         # sections, links and pictures, without the language-specific links
         ids = re.findall(r'\bid="([^"]+)"', p)
         hrefs = [h for h in re.findall(r'href="([^"]+)"', p)
-                 if not re.match(r"(index|manual)(\.\w\w)?\.html|PinglyMotion-Manual(\.\w\w)?\.pdf|(download|privacy|pinglyscript|library)\.html#|app/\?lang=", h)]
+                 if not re.match(r"(index|manual|about)(\.\w\w)?\.html|PinglyMotion-Manual(\.\w\w)?\.pdf|(download|privacy|pinglyscript|library)\.html#|app/\?lang=", h)]
         imgs = re.findall(r'<img src="([^"]+)"', p)
         return ids, sorted(hrefs), imgs
 
@@ -105,7 +110,7 @@ class Pages(unittest.TestCase):
             self.assertIn('<html lang="%s">' % HTML_LANG[code], p)
             self.assertIn('href="download.html#%s"' % code, p)
             self.assertIn('href="privacy.html#%s"' % code, p)
-            self.assertEqual(p.count("<!--BUILD--><!--/BUILD-->"), 1, code)
+            self.assertEqual(about(code).count("<!--BUILD--><!--/BUILD-->"), 1, code)
             self.assertIn('<link rel="stylesheet" href="site.css">', p)
             self.assertIn('<script src="site.js"></script>', p)
 
@@ -160,7 +165,7 @@ class OwnerRules(unittest.TestCase):
 
     def test_aurora_is_an_experiment_with_our_fork(self):
         for code in CODES:
-            w = words(page(code))
+            w = words(about(code))
             self.assertIn(self.NOT_OFFICIAL[code], w, code)
             self.assertIn(self.FORK[code], w, code)
 
@@ -176,13 +181,16 @@ class OwnerRules(unittest.TestCase):
                 self.assertNotIn(bad, w.lower(), (code, bad))
 
     def test_roadmap_is_current(self):
-        # the roadmap no longer talks about testing with beta.3 (beta.4 is out), and the share page is linked
+        # the roadmap (on the About page since 6 Dec 2026) no longer talks about testing with beta.3 (beta.4 is out),
+        # and the share page is linked
         for code in CODES:
             p = page(code)
             self.assertNotIn("beta.3", words(p), code)
+            self.assertNotIn("beta.3", words(about(code)), code)
+            self.assertIn('id="roadmap"', about(code), code)
             self.assertIn("531", texts(code)["r_now"], code)
             self.assertIn("Pingly LSL/RLV Script Checker", texts(code)["w9"], code)
-            self.assertEqual(p.count('<a href="share.html">'), 3, code)  # menu, moves, footer (the scene has a button)
+            self.assertEqual(p.count('<a href="share.html">'), 2, code)  # menu, footer (the scene has a button)
             self.assertIn('<a class="btn quiet" href="share.html">', p, code)
 
     def test_top_two_buttons_and_proof_line(self):
@@ -197,12 +205,19 @@ class OwnerRules(unittest.TestCase):
             self.assertIn("531", texts(code)["proof"], code)
 
     def test_front_page_order(self):
-        # front page job 5: the order of the message plan, the same in every language
-        want = ["tools", "ai", "moves", "how", "sl", "scripts", "try", "download", "helpers", "roadmap", "pingle", "words"]
+        # the shorter front page (the project owner, 6 Dec 2026: "still far too long"): the scenes, the AI helper, the
+        # download and the folded word list; the rest is on the About page, in this order, the same in every language
+        want = ["tools", "ai", "download", "words"]
+        rest = ["how", "moves", "try", "aurora", "roadmap", "pingle", "thanks"]
         for code in CODES:
             p = page(code)
             got = sorted(want, key=lambda i: p.index('id="%s"' % i))
             self.assertEqual(got, want, code)
+            for gone in rest + ["sl", "scripts", "helpers"]:
+                self.assertNotIn('id="%s"' % gone, p, (code, gone))
+            a = about(code)
+            got = sorted(rest, key=lambda i: a.index('id="%s"' % i))
+            self.assertEqual(got, rest, code)
 
     def test_program_and_ai_first(self):
         # the project owner, 5 Dec 2026: the value is in the program with its AI helper, so the download button comes
@@ -241,25 +256,26 @@ class OwnerRules(unittest.TestCase):
             p = page(code)
             tools = re.search(r'<div class="scenes" id="tools">.*?\n</div>\n', p, re.S).group(0)
             self.assertLess(p.index('id="top-h"'), p.index('id="tools"'), code)
-            self.assertLess(p.index('id="tools"'), p.index('id="moves"'), code)
+            self.assertLess(p.index('id="tools"'), p.index('id="ai"'), code)
             for href in ('#ai', 'library.html#%s' % code, 'scriptlab/', 'share.html', '#download', 'pinglyscript.html#%s' % code):
                 self.assertIn('href="%s"' % href, tools, (code, href))
             self.assertIn('href="app/?lang=%s"' % code, p[:p.index('id="tools"')], code)
-            self.assertIn(texts(code)["story_we"], p, code)
+            self.assertIn(texts(code)["story_we"], about(code), code)
             self.assertIn("Claude", texts(code)["story_we"], code)
             self.assertIn("Claude", texts(code)["sc6_p"], code)
 
     def test_clear_language_word_list(self):
         # clear language (the project owner, 5 Dec 2026): the main texts avoid short forms; the word list at the
         # bottom explains them for those who want to know
-        plain = ("lead", "sl_f1", "sl_f2", "sl_f3", "s3_p", "lab_h", "lab_p", "r_now", "r_next", "dl_f1", "dl_f2")
+        plain = ("lead", "s3_p", "r_now", "r_next", "dl_f1", "dl_f2", "sc2_p", "sc3_p", "sc4_p", "sc5_p", "sc6_p")
         for code in CODES:
             t = texts(code)
             for key in plain:
                 for short in ("LSL", "RLV", "BVH", ".anim", "Bento", "SLua", "AppImage", "telemetry"):
                     self.assertNotIn(short, t[key], (code, key, short))
             p = page(code)
-            self.assertLess(p.index('id="pingle"'), p.index('id="words"'), code)
+            self.assertLess(p.index('id="download"'), p.index('id="words"'), code)
+            self.assertIn('<details class="words">', p, code)  # folded: one line until opened
             self.assertLess(p.index('id="words"'), p.index("</main>"), code)
             self.assertEqual(re.findall(r'<li><b>[^<]+</b>', re.search(r'id="words".*?</section>', p, re.S).group(0)).__len__(), 9, code)
 
@@ -268,6 +284,57 @@ class OwnerRules(unittest.TestCase):
             p = page(code)
             self.assertIsNone(re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", p), code)
             self.assertIsNone(re.search(r"C:\\Users|/home/|/Users/", p), code)
+
+
+class ShortFrontAndAbout(unittest.TestCase):
+    """The shorter front page in the dark studio style (design C, the project owner's choice of 6 Dec 2026) and the
+    About page that holds what moved off it."""
+
+    def test_front_is_short(self):
+        # about half the old length: six scenes and at most three blocks (it had six scenes and twelve blocks)
+        for code in CODES:
+            main = re.search(r'<main id="main">.*?</main>', page(code), re.S).group(0)
+            self.assertEqual(len(re.findall(r'<section class="scene ', main)), 6, code)
+            self.assertLessEqual(len(re.findall(r'<section class="block', main)), 3, code)
+
+    def test_front_is_dark_and_about_follows_the_theme(self):
+        css = read("site.css")
+        tokens = css[:css.index("/* ---- Base ---- */")]
+        self.assertIn("body.front:not(.about){", tokens)
+        for code in CODES:
+            self.assertIn('<body class="front">', page(code), code)
+            self.assertNotIn("data-theme-choice", page(code), code)  # nothing to switch on a page that is always dark
+            self.assertIn('<body class="front about">', about(code), code)
+            self.assertIn('data-theme-choice="light"', about(code), code)
+
+    def test_about_page_languages_and_links(self):
+        for code in CODES:
+            a = about(code)
+            t = texts(code)
+            self.assertIn("<title>%s</title>" % t["about_title"], a, code)
+            self.assertIn('<html lang="%s">' % HTML_LANG[code], a, code)
+            picker = re.search(r'<ul class="langs small">(.*?)</ul>', a, re.S).group(1)
+            self.assertEqual(re.findall(r'<a href="([^"]+)"', picker),
+                             ["about.html"] + ["about.%s.html" % c for c in CODES[1:]], code)
+            self.assertIn('<a class="brand" href="%s">' % BF.page_name(code), a, code)
+            self.assertNotIn('aria-current="page"', a, code)  # not a menu entry of its own
+            self.assertNotIn("location.replace", a, code)
+            self.assertEqual(a.count("<h1 "), 1, code)
+            self.assertIn('<script src="preview/preview.js" defer></script>', a, code)
+
+    def test_footer_links_about_and_credits_qavimator(self):
+        # QAvimator (Zi Ree and team) stays visible: one line in every footer, the full thanks on the About page
+        for code in CODES:
+            t = texts(code)
+            self.assertIn("Zi Ree", t["foot_credit"], code)
+            self.assertIn("QAvimator", t["foot_credit"], code)
+            self.assertIn("Zi Ree", t["thanks_p1"], code)
+            for p in (page(code), about(code)):
+                self.assertIn('<a href="%s">%s</a>' % (BF.page_name(code, "about"), t["more_about"]), p, code)
+                self.assertIn(t["foot_credit"], p, code)
+                self.assertIn('<details class="std-more">', p, code)
+                self.assertIn(t["std_not"], p, code)
+            self.assertIn('id="thanks"', about(code), code)
 
 
 class DownloadAndPrivacy(unittest.TestCase):
