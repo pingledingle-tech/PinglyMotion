@@ -204,6 +204,8 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               pinglymotionwindowbuild.cpp
               pinglymotionwindowview.cpp
               pinglymotionwindowjoints.cpp
+              pinglymotionwindowfields.cpp
+              pinglymotionwindowscene.cpp
               pinglymotionwindowfile.cpp
               pinglymotionwindowprops.cpp
               pinglymotionwindowplayback.cpp

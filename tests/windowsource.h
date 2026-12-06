@@ -1,6 +1,6 @@
 // The main window's source is split into several files by what each part does
-// (pinglymotionwindow.cpp and pinglymotionwindow{build,view,joints}.cpp). The tests that
-// check the window's code by reading its text read all four through this header, in the
+// (pinglymotionwindow.cpp and pinglymotionwindow{build,view,joints,scene,fields}.cpp). The tests that
+// check the window's code by reading its text read all six through this header, in the
 // order below, so what they look for does not depend on which file a function is in.
 #pragma once
 
@@ -16,7 +16,7 @@ namespace WindowSource
     const QString folder = QFileInfo(mainFile).absolutePath();
     QString text;
     for (const char* name : {"pinglymotionwindow.cpp", "pinglymotionwindowbuild.cpp", "pinglymotionwindowview.cpp",
-                             "pinglymotionwindowjoints.cpp"})
+                             "pinglymotionwindowjoints.cpp", "pinglymotionwindowscene.cpp", "pinglymotionwindowfields.cpp"})
     {
       QFile file(folder + QLatin1Char('/') + QLatin1String(name));
       if (!file.open(QIODevice::ReadOnly)) return QString();

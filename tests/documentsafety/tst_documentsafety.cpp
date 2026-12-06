@@ -29,11 +29,15 @@
 #include "controlserver.h"
 #include "dialogguard.h"
 #include "documentwatch.h"
+#include "../windowsource.h"
 
 namespace
 {
   QString readSource(const char* name)
   {
+    // the window's code is spread over several files (tests/windowsource.h)
+    if (QLatin1String(name) == QLatin1String("pinglymotionwindow.cpp"))
+      return WindowSource::read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/pinglymotionwindow.cpp"));
     QFile file(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/") + QLatin1String(name));
     if (!file.open(QIODevice::ReadOnly)) return QString();
     return QString::fromUtf8(file.readAll());
