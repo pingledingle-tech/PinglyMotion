@@ -1,6 +1,6 @@
 Branch: claude/project-thread-fv7pej
-Status: active
-Pull request: pending
+Status: done
+Pull request: #781
 Files:
 - src/floorfit.*
 - src/flooropen.*
@@ -19,6 +19,7 @@ Files:
 - tests/motionimport/tst_motionimport.cpp
 - tests/retargetsoma/tst_motion2sl.cpp
 - tests/tst_control.cpp
+- tests/retargetdialog/tst_retargetdialog.cpp
 - translations/pinglymotion_en.ts
 - docs/CONTROL.md
 - docs/ASSISTANT_GUIDE.md
