@@ -212,6 +212,7 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               pinglymotionwindowfields.cpp
               pinglymotionwindowscene.cpp
               pinglymotionwindowfile.cpp
+              pinglymotionwindowimport.cpp
               pinglymotionwindowprops.cpp
               pinglymotionwindowplayback.cpp
               pinglymotionwindowundo.cpp

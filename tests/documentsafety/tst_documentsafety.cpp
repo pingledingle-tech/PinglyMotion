@@ -309,7 +309,8 @@ void DocumentSafetyTest::everyFilePickerOfTheWindowIsGuarded()
 {
   // a native file picker runs its own loop that Qt's modal check may not see: every one of the
   // window's file pickers is opened inside a DialogGuard
-  const QString file = readSource("pinglymotionwindowfile.cpp");
+  // the File menu and File > Import (split into two files)
+  const QString file = readSource("pinglymotionwindowfile.cpp") + readSource("pinglymotionwindowimport.cpp");
   const QRegularExpression picker(QStringLiteral("QFileDialog::get(Open|Save)FileName\\("));
   int found = 0;
   for (QRegularExpressionMatchIterator it = picker.globalMatch(file); it.hasNext(); )
