@@ -9,6 +9,7 @@
 
 #include "importoptions.h"
 
+#include "floorfit.h"
 #include "footlock.h"
 
 #include <QCoreApplication>
@@ -19,7 +20,8 @@ namespace ImportOptions
   bool CleanupOptions::operator==(const CleanupOptions& other) const
   {
     return resample==other.resample && startPose==other.startPose && inPlace==other.inPlace &&
-           loopSeam==other.loopSeam && smooth==other.smooth && footLock==other.footLock;
+           loopSeam==other.loopSeam && smooth==other.smooth && footLock==other.footLock &&
+           floor==other.floor;
   }
 
   static QString tr(const char* text)
@@ -39,6 +41,10 @@ namespace ImportOptions
        tr("Add a start pose at frame 1"),
        tr("Second Life does not play frame 1. This makes every moving joint count."),
        &CleanupOptions::startPose},
+      {QStringLiteral("floor"),
+       tr("No floating or sinking"),
+       tr("Moves the clip up or down so the body touches the floor."),
+       &CleanupOptions::floor},
       {QStringLiteral("in_place"),
        tr("Keep it in one place"),
        tr("Takes away the walk forward. The sway of the hips stays."),
@@ -78,6 +84,11 @@ namespace ImportOptions
       {options.inPlace,[](const AnimFile::Animation& a){ return MotionCleanup::inPlace(a); }},
       {options.loopSeam,[](const AnimFile::Animation& a){ return MotionCleanup::blendLoopSeam(a); }},
       {options.startPose,[](const AnimFile::Animation& a){ return MotionCleanup::insertStartPose(a); }},
+      {options.floor,[](const AnimFile::Animation& a)
+        {
+          if(a.frames<2) { MotionCleanup::Result same; same.animation=a; return same; }
+          return FloorFit::fit(a,1);
+        }},
     };
     for(const auto& step : steps)
     {

@@ -15,10 +15,26 @@
  * Usage: motion2sl_bvh input-folder output-folder [--skeleton skeleton.bvh]
  *                      [--limits SL.lim] [--smooth] [--foot-lock] [--in-place]
  *                      [--loop-seam] [--no-start-pose] [--first-frame-rest]
+ *                      [--no-floor]
+ *        motion2sl_bvh --floor-only input-folder output-folder
+ *        motion2sl_bvh --report folder
+ *
+ * The last step of a conversion puts the body on the floor (src/floorfit.h):
+ * the retarget stands the first frame of the source at standing height, so a
+ * clip that starts crouched, kneeling or on the floor would float without it.
+ * --no-floor leaves it out.
+ *
+ * --floor-only takes files that are already on the Second Life skeleton (for
+ * example a library converted before the floor step existed) and only puts
+ * the body on the floor; files already within FloorFit::TOLERANCE of the
+ * floor are copied unchanged. --report writes nothing: it measures every file
+ * of the folder and says whether it floats, sinks or stands on the floor, and
+ * counts each kind at the end.
  *
  * One line per file goes to stdout ("made", "skipped" or "FAILED" with the
- * reason), and a count at the end. The exit code is 0 when no file failed,
- * 1 when at least one failed and 2 for a bad command line.
+ * reason; with --report "floats", "sinks" or "on the floor"), and a count at
+ * the end. The exit code is 0 when no file failed, 1 when at least one failed
+ * and 2 for a bad command line.
  *
  * Licensed under the GNU General Public License version 2 or later.
  */
@@ -31,8 +47,10 @@
 #include <QTextStream>
 
 #include <algorithm>
+#include <cmath>
 
 #include "animfile.h"
+#include "floorfit.h"
 #include "footlock.h"
 #include "motionimport.h"
 #include "retarget.h"
@@ -47,7 +65,9 @@
 namespace
 {
   const char* USAGE="Usage: motion2sl_bvh input-folder output-folder [--skeleton skeleton.bvh] [--limits SL.lim]"
-                    " [--smooth] [--foot-lock] [--in-place] [--loop-seam] [--no-start-pose] [--first-frame-rest]\n";
+                    " [--smooth] [--foot-lock] [--in-place] [--loop-seam] [--no-start-pose] [--first-frame-rest] [--no-floor]\n"
+                    "       motion2sl_bvh --floor-only input-folder output-folder\n"
+                    "       motion2sl_bvh --report folder\n";
 
   bool readFile(const QString& path,QByteArray& bytes)
   {
@@ -71,6 +91,73 @@ namespace
     QFile::remove(path);
     return QFile::rename(part,path);
   }
+
+  // every .bvh file below a folder, in a fixed order
+  QStringList bvhFiles(const QDir& dir)
+  {
+    QStringList files;
+    QDirIterator it(dir.absolutePath(),QStringList() << "*.bvh" << "*.BVH",QDir::Files,QDirIterator::Subdirectories);
+    while(it.hasNext()) files.append(it.next());
+    std::sort(files.begin(),files.end());
+    files.erase(std::unique(files.begin(),files.end()),files.end());
+    return files;
+  }
+
+  // --report: floats, sinks or on the floor, per file and counted
+  int reportFolder(const QString& folder,QTextStream& out,QTextStream& err)
+  {
+    const QDir dir(folder);
+    if(!dir.exists())
+    {
+      err << "No such folder: " << folder << "\n";
+      return 2;
+    }
+    int floating=0,sinking=0,onFloor=0,failed=0;
+    QByteArray bytes;
+    for(const QString& file : bvhFiles(dir))
+    {
+      const QString relative=dir.relativeFilePath(file);
+      QString problem;
+      FloorFit::Measure m;
+      if(!readFile(file,bytes)) problem=QStringLiteral("cannot read the file");
+      else
+      {
+        const AnimFile::Result parsed=AnimFile::parseBvh(bytes);
+        if(!parsed.ok()) problem=QStringLiteral("not a BVH file that can be read: ")+parsed.error;
+        else
+        {
+          m=FloorFit::measure(*parsed.animation,1);
+          if(!m.ok()) problem=m.error;
+        }
+      }
+      if(!problem.isEmpty())
+      {
+        failed++;
+        out << "FAILED " << relative << ": " << problem << "\n";
+        continue;
+      }
+      const QString where=QStringLiteral(" (lowest: ")+m.lowestPart+QStringLiteral(", frame ")+QString::number(m.lowestFrame+1)+")";
+      if(m.floating())
+      {
+        floating++;
+        out << "floats " << relative << ": " << QString::number(m.gap,'f',1) << " inches above the floor" << where << "\n";
+      }
+      else if(m.sinking())
+      {
+        sinking++;
+        out << "sinks " << relative << ": " << QString::number(-m.gap,'f',1) << " inches under the floor" << where << "\n";
+      }
+      else
+      {
+        onFloor++;
+        out << "on the floor " << relative << where << "\n";
+      }
+      out.flush();
+    }
+    out << "Finished: " << floating << " float, " << sinking << " sink, " << onFloor << " on the floor, " << failed
+        << " failed (more than " << QString::number(FloorFit::TOLERANCE,'f',1) << " inch counts)\n";
+    return failed>0 ? 1 : 0;
+  }
 }
 
 int main(int argc,char** argv)
@@ -83,6 +170,7 @@ int main(int argc,char** argv)
   QString skeletonPath=QStringLiteral(PINGLYMOTION_DEFAULT_SKELETON);
   QString limitsPath=QStringLiteral(PINGLYMOTION_DEFAULT_LIMITS);
   MotionImport::Options options;
+  bool floorOnly=false,report=false;
   const QStringList args=app.arguments().mid(1);
   for(int i=0;i<args.size();i++)
   {
@@ -95,12 +183,24 @@ int main(int argc,char** argv)
     else if(a=="--loop-seam") options.loopSeam=true;
     else if(a=="--no-start-pose") options.startPose=false;
     else if(a=="--first-frame-rest") options.firstFrameAsRest=true;
+    else if(a=="--no-floor") options.floor=false;
+    else if(a=="--floor-only") floorOnly=true;
+    else if(a=="--report") report=true;
     else if(a.startsWith("--"))
     {
       err << "Bad option: " << a << "\n" << USAGE;
       return 2;
     }
     else positional.append(a);
+  }
+  if(report)
+  {
+    if(positional.size()!=1 || floorOnly)
+    {
+      err << USAGE;
+      return 2;
+    }
+    return reportFolder(positional[0],out,err);
   }
   if(positional.size()!=2 || skeletonPath.isEmpty())
   {
@@ -144,11 +244,7 @@ int main(int argc,char** argv)
   }
 
   // every .bvh file below the input folder, in a fixed order
-  QStringList files;
-  QDirIterator it(inDir.absolutePath(),QStringList() << "*.bvh" << "*.BVH",QDir::Files,QDirIterator::Subdirectories);
-  while(it.hasNext()) files.append(it.next());
-  std::sort(files.begin(),files.end());
-  files.erase(std::unique(files.begin(),files.end()),files.end());
+  QStringList files=bvhFiles(inDir);
   // never read back what this run writes, when the output folder is inside the input folder
   const QString outPrefix=QDir::cleanPath(outDir.absolutePath())+"/";
   files.erase(std::remove_if(files.begin(),files.end(),[&](const QString& f){ return f.startsWith(outPrefix); }),files.end());
@@ -166,6 +262,35 @@ int main(int argc,char** argv)
     }
     QString problem;
     if(!readFile(file,bytes)) problem=QStringLiteral("cannot read the file");
+    else if(floorOnly)
+    {
+      const AnimFile::Result parsed=AnimFile::parseBvh(bytes);
+      double shift=0.0;
+      MotionCleanup::Result fitted;
+      if(!parsed.ok()) problem=QStringLiteral("not a BVH file that can be read: ")+parsed.error;
+      else
+      {
+        const FloorFit::Measure m=FloorFit::measure(*parsed.animation,1);
+        if(!m.ok()) problem=m.error;
+        else if(std::abs(m.gap)<=FloorFit::TOLERANCE) fitted.animation=*parsed.animation;
+        else fitted=FloorFit::fit(*parsed.animation,1,&shift);
+        if(problem.isEmpty() && !fitted.ok()) problem=fitted.error;
+      }
+      if(problem.isEmpty())
+      {
+        const bool same=shift==0.0;
+        const QByteArray written=same ? bytes : AnimFile::write(*fitted.animation);
+        if(!QDir().mkpath(QFileInfo(target).absolutePath()) || !writeFile(target,written))
+          problem=QStringLiteral("cannot write ")+target;
+        else
+        {
+          made++;
+          if(same) out << "made " << relative << " (already on the floor, copied)\n";
+          else out << "made " << relative << " (hip moved " << (shift>0 ? "up " : "down ") << QString::number(std::abs(shift),'f',1)
+                   << " inches)\n";
+        }
+      }
+    }
     else
     {
       const MotionImport::Result result=MotionImport::convert(bytes,*skeleton.animation,options);

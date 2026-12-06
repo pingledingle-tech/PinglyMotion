@@ -546,7 +546,7 @@ class TestRetargetDialog : public QObject
 
       // all off: the animation is the retargeted one, unchanged
       ImportOptions::CleanupOptions off;
-      off.resample=off.startPose=off.inPlace=off.loopSeam=off.smooth=false;
+      off.resample=off.startPose=off.inPlace=off.loopSeam=off.smooth=off.floor=false;
       dialog.setCleanupOptions(off);
       QCOMPARE(dialog.result().animation->frames,retargeted.frames);
       QVERIFY(dialog.result().animation->values==retargeted.values);

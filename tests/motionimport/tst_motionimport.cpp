@@ -15,6 +15,7 @@
  */
 
 #include "animfile.h"
+#include "floorfit.h"
 #include "motionimport.h"
 
 #include <QFile>
@@ -88,6 +89,7 @@ namespace
     MotionImport::Options o;
     o.resample=false;
     o.startPose=false;
+    o.floor=false;
     return o;
   }
 }
@@ -103,6 +105,7 @@ class TestMotionImport : public QObject
     void inPlaceStopsTheTravel();
     void loopSeamMatchesEndAndStart();
     void footLockRuns();
+    void floorPutsTheBodyOnTheFloor();
     void badFilesGiveAReason();
     void resultSurvivesAWriteAndRead();
 };
@@ -117,7 +120,7 @@ void TestMotionImport::smplWithDefaults()
   QVERIFY(std::fabs(r.sourceFps-20.0)<1e-3);
   QCOMPARE(r.sourceJoints,22);
   QVERIFY2(r.matched>=19,qPrintable(QString::number(r.matched)));
-  QCOMPARE(r.steps,QStringList({"resample","start_pose"}));
+  QCOMPARE(r.steps,QStringList({"resample","start_pose","floor"}));
 
   const Animation& a=*r.animation;
   QVERIFY(std::fabs(a.frameTime-1.0/30.0)<1e-4);
@@ -166,7 +169,7 @@ void TestMotionImport::inPlaceStopsTheTravel()
   still.inPlace=true;
   const MotionImport::Result r=MotionImport::convert(travelling(),slSkeleton(),still);
   QVERIFY2(r.ok(),qPrintable(r.error));
-  QCOMPARE(r.steps,QStringList({"resample","in_place","start_pose"}));
+  QCOMPARE(r.steps,QStringList({"resample","in_place","start_pose","floor"}));
 
   const Animation& m=*moved.animation;
   const Animation& a=*r.animation;
@@ -185,7 +188,7 @@ void TestMotionImport::loopSeamMatchesEndAndStart()
   o.loopSeam=true;
   const MotionImport::Result r=MotionImport::convert(momaskBytes(),slSkeleton(),o);
   QVERIFY2(r.ok(),qPrintable(r.error));
-  QCOMPARE(r.steps,QStringList({"resample","loop_seam","start_pose"}));
+  QCOMPARE(r.steps,QStringList({"resample","loop_seam","start_pose","floor"}));
   const Animation& a=*r.animation;
   for(int j=0;j<a.joints.size();j++)
   {
@@ -201,7 +204,35 @@ void TestMotionImport::footLockRuns()
   o.footLock=true;
   const MotionImport::Result r=MotionImport::convert(momaskBytes(),slSkeleton(),o);
   QVERIFY2(r.ok(),qPrintable(r.error));
-  QCOMPARE(r.steps,QStringList({"resample","foot_lock","start_pose"}));
+  QCOMPARE(r.steps,QStringList({"resample","foot_lock","start_pose","floor"}));
+}
+
+void TestMotionImport::floorPutsTheBodyOnTheFloor()
+{
+  // the source's first frame stands at Second Life's standing height after the
+  // retarget; the floor step moves the played frames so the body touches the
+  // floor of frame 1, by one amount, and changes nothing else
+  MotionImport::Options off;
+  off.floor=false;
+  const MotionImport::Result raw=MotionImport::convert(somaBytes(),slSkeleton(),off);
+  QVERIFY2(raw.ok(),qPrintable(raw.error));
+  QCOMPARE(raw.steps,QStringList({"resample","start_pose"}));
+  const MotionImport::Result r=MotionImport::convert(somaBytes(),slSkeleton());
+  QVERIFY2(r.ok(),qPrintable(r.error));
+  QCOMPARE(r.steps,QStringList({"resample","start_pose","floor"}));
+  const FloorFit::Measure m=FloorFit::measure(*r.animation);
+  QVERIFY2(m.ok(),qPrintable(m.error));
+  QVERIFY2(std::fabs(m.gap)<1e-3,qPrintable(QString::number(m.gap)));
+  const double gap=FloorFit::measure(*raw.animation).gap;
+  const Animation& a=*raw.animation;
+  const Animation& b=*r.animation;
+  QCOMPARE(b.frames,a.frames);
+  for(int f=0;f<a.frames;f++)
+  {
+    const QVector3D pa=a.position(0,f),pb=b.position(0,f);
+    QVERIFY(std::fabs(pa.x()-pb.x())<1e-4f && std::fabs(pa.z()-pb.z())<1e-4f);
+    QVERIFY2(std::fabs(pb.y()-(f==0 ? pa.y() : pa.y()-float(gap)))<1e-3f,qPrintable(QString::number(f)));
+  }
 }
 
 void TestMotionImport::badFilesGiveAReason()
