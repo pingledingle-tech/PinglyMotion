@@ -1399,6 +1399,52 @@ void ControlTest::findReferenceBySentence()
   QVERIFY(answer["note"].toString().contains("No action word"));
   QCOMPARE(answer["phrases"].toArray()[0].toObject()["not_understood"].toArray(), QJsonArray({"juggles", "oranges"}));
 
+  // face and hands from the sentence: extras with set_face and set_hand on frame 2, which the program accepts
+  answer = run(R"({"command":"find_reference","sentence":"smiler og vinker"})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  QCOMPARE(answer["phrases"].toArray().size(), 1);
+  QCOMPARE(answer["phrases"].toArray()[0].toObject()["face"].toArray(), QJsonArray({"smile"}));
+  QCOMPARE(answer["suggestion"].toObject()["command"].toString(), QString("load_reference"));
+  QCOMPARE(answer["suggestion"].toObject()["hands"].toString(), QString("still"));   // living hands would cover the hand
+  QJsonArray extras = answer["extras"].toArray();
+  QCOMPARE(extras.size(), 2);
+  QCOMPARE(extras[0].toObject()["command"].toString(), QString("set_face"));
+  QCOMPARE(extras[0].toObject()["expression"].toArray(), QJsonArray({"smile"}));
+  QCOMPARE(extras[0].toObject()["frame"].toInt(), 2);
+  QCOMPARE(extras[1].toObject()["command"].toString(), QString("set_hand"));
+  QCOMPARE(extras[1].toObject()["hand"].toString(), QString("right"));
+  QCOMPARE(extras[1].toObject()["spread"].toInt(), 12);
+  QVERIFY(answer["note"].toString().contains("extras"));
+  for (const QJsonValue& extra : extras)
+  {
+    QJsonObject command = extra.toObject();
+    command.remove("why");
+    const QJsonObject done = run(QJsonDocument(command).toJson(QJsonDocument::Compact).constData());
+    QVERIFY2(done["ok"].toBool(), qPrintable(done["error"].toString()));
+  }
+  const QJsonObject pose = run(R"({"command":"describe_pose","frame":2})");
+  QCOMPARE(pose["face"].toObject()["mouth"].toObject()["expression"].toString(), QString("smile"));
+
+  // a combine_motion suggestion keeps its own form; the left hand waves, the figure laughs
+  answer = run(R"({"command":"find_reference","sentence":"sitter og vinker med venstre hånd og ler"})");
+  QCOMPARE(answer["suggestion"].toObject()["command"].toString(), QString("combine_motion"));
+  QVERIFY(!answer["suggestion"].toObject().contains("hands"));
+  extras = answer["extras"].toArray();
+  QCOMPARE(extras[0].toObject()["expression"].toArray(), QJsonArray({"big_smile"}));
+  QCOMPARE(extras[1].toObject()["hand"].toString(), QString("left"));
+  // every hand word gives a set_hand the program accepts
+  for (const char* sentence : {"klapper", "peker", "tommel opp", "knyttet neve", "ok-tegn", "horns", "v-tegn", "drikker"})
+  {
+    const QJsonObject found = run(QJsonDocument(QJsonObject{{"command", "find_reference"}, {"sentence", sentence}}).toJson(QJsonDocument::Compact).constData());
+    const QJsonArray steps = found["extras"].toArray();
+    QVERIFY2(steps.size() == 1, sentence);
+    QJsonObject command = steps[0].toObject();
+    command.remove("why");
+    const QJsonObject done = run(QJsonDocument(command).toJson(QJsonDocument::Compact).constData());
+    QVERIFY2(done["ok"].toBool(), qPrintable(QString(sentence) + ": " + done["error"].toString()));
+  }
+  QVERIFY(!run(R"({"command":"find_reference","sentence":"sits and nods"})").contains("extras"));
+
   // refused
   const struct { const char* request; const char* says; } cases[] = {
     {R"({"command":"find_reference","sentence":"sits","text":"sit"})", "cannot be used with"},

@@ -34,7 +34,8 @@ const INSTRUCTIONS =
   "First call read_guide: it has the Second Life rules, the joint names, which way each turn goes and the work rhythm. " +
   "Then call state and joints. Frame 1 is the reference pose and is protected: pose from frame 2. " +
   "Use screenshot to look at the result, and set_camera to see another side (never turn the hip). " +
-  "Save with save_file as .dingle (working file) or .bvh. Files are only in the PinglyMotion folder shown in state.";
+  "Save with save_file as .dingle (working file) or .bvh. Files are only in the PinglyMotion folder shown in state. " +
+  "Answer in the user's language: for Norwegian, use the plain Norwegian words of the guide (section 6); commands stay English.";
 
 // The assistant guide (docs/ASSISTANT_GUIDE.md). The Windows zip and the extension carry a copy next
 // to this file; in the source tree it is in docs/. It is a tool (read_guide) and an MCP resource.

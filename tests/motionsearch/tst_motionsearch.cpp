@@ -8,6 +8,7 @@
  */
 
 #include "motionsearch.h"
+#include "facepose.h"
 
 #include <QFile>
 #include <QJsonArray>
@@ -58,6 +59,7 @@ class MotionSearchTest : public QObject
     void ranksClips();
     void wholeAndSuggestion();
     void twentySentences();
+    void facesAndHands();
 };
 
 void MotionSearchTest::splitsIntoPhrases()
@@ -254,6 +256,84 @@ void MotionSearchTest::twentySentences()
     }
   }
   QVERIFY(norwegian >= 8);
+}
+
+// face and hands from the sentence: set_face words and set_hand steps (the clips move no face or fingers)
+void MotionSearchTest::facesAndHands()
+{
+  // "smiler og vinker": one phrase (the smile joins the wave), a smile and the open right hand
+  QList<Phrase> p = split("smiler og vinker");
+  QCOMPARE(p.size(), 1);
+  QCOMPARE(p[0].action, QString("wave"));
+  QCOMPARE(p[0].face, QStringList({"smile"}));
+  QVERIFY(p[0].unknown.isEmpty());
+  QCOMPARE(faceWords(p), QStringList({"smile"}));
+  QList<HandStep> hands = handSteps(p);
+  QCOMPARE(hands.size(), 1);
+  QCOMPARE(hands[0].key, QString("wave"));
+  QCOMPARE(hands[0].hand, QString("right"));
+  QCOMPARE(hands[0].args.value("spread").toInt(), 12);
+
+  // the other order: the smile joins the wave before it, so the sentence still has one phrase
+  p = split("waves and smiles");
+  QCOMPARE(p.size(), 1);
+  QCOMPARE(faceWords(p), QStringList({"smile"}));
+
+  // the body phrase keeps its own place: sits, waves with the left hand and laughs
+  p = split("sitter og vinker med venstre hånd og ler");
+  QCOMPARE(p.size(), 2);
+  QCOMPARE(p[1].side, QString("left"));
+  QCOMPARE(faceWords(p), QStringList({"big_smile"}));
+  hands = handSteps(p);
+  QCOMPARE(hands.size(), 1);
+  QCOMPARE(hands[0].hand, QString("left"));
+  QCOMPARE(hands[0].phrase, 1);
+
+  // a mood alone is the mood; with other face words it fills only the free parts
+  QCOMPARE(faceWords(split("går glad")), QStringList({"happy"}));
+  QCOMPARE(faceWords(split("glad og blunker")), QStringList({"wink_right", "smile"}));
+  QCOMPARE(faceWords(split("overrasket, ser til venstre")), QStringList({"look_left", "open_mouth", "wide_eyes", "brows_raised"}));
+  QCOMPARE(faceWords(split("blunker med venstre øye")), QStringList({"wink_left"}));
+  QCOMPARE(faceWords(split("smiles and laughs")), QStringList({"smile"}));   // one per part: the first wins
+  QCOMPARE(faceWords(split("ligger og sover")), QStringList({"eyes_closed"}));
+  QCOMPARE(faceWords(split("sits with closed eyes")), QStringList({"eyes_closed"}));
+  QCOMPARE(faceWords(split("hever brynene")), QStringList({"brows_raised"}));
+  QVERIFY(faceWords(split("sits and waves")).isEmpty());
+
+  // hand words beat the action's hand; groups are read as whole words only
+  hands = handSteps(split("står og gir tommel opp"));
+  QCOMPARE(hands.size(), 1);
+  QCOMPARE(hands[0].key, QString("thumbs_up"));
+  QCOMPARE(hands[0].args.value("preset").toString(), QString("Thumbs Up"));
+  hands = handSteps(split("klapper"));
+  QCOMPARE(hands[0].hand, QString("both"));
+  hands = handSteps(split("peker med venstre hånd"));
+  QCOMPARE(hands[0].key, QString("point"));
+  QCOMPARE(hands[0].hand, QString("left"));
+  QCOMPARE(handSteps(split("slår med knyttet neve"))[0].args.value("preset").toString(), QString("Tight Grip"));
+  QCOMPARE(handSteps(split("drikker"))[0].key, QString("hold"));
+  QCOMPARE(handSteps(split("viser v-tegn"))[0].key, QString("victory"));
+  QCOMPARE(handSteps(split("makes the okay sign"))[0].args.value("preset").toString(), QString("Okay"));
+  QVERIFY(handSteps(split("sits and nods")).isEmpty());
+  QVERIFY(split("løser opp")[0].face.isEmpty());   // "ser opp" is a look, not inside "løser opp"
+
+  // one step per hand: a clap takes both hands, so a later wave gets none
+  hands = handSteps(split("klapper, så vinker"));
+  QCOMPARE(hands.size(), 1);
+  QCOMPARE(hands[0].key, QString("clap"));
+
+  // only a face or a hand, no action: one phrase without an action, still read
+  p = split("smiler");
+  QCOMPARE(p.size(), 1);
+  QVERIFY(p[0].role == Role::None);
+  QCOMPARE(faceWords(p), QStringList({"smile"}));
+
+  // every face word the sentences can give is a set_face expression
+  for (const char* sentence : {"smiler ler sur trutmunn gjesper roper", "sover sliten stirrer myser", "blunker hever brynene",
+                               "ser til venstre", "ser til høyre", "ser opp", "ser ned", "glad", "trist", "sint", "overrasket",
+                               "sint og smiler", "trist og ser ned", "overrasket og smiler"})
+    for (const QString& word : faceWords(split(sentence)))
+      QVERIFY2(FacePose::indexOf(word) >= 0, qPrintable(word));
 }
 
 QTEST_GUILESS_MAIN(MotionSearchTest)

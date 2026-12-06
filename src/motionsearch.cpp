@@ -9,6 +9,7 @@
 #include "motionsearch.h"
 
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QRegularExpression>
 
 #include <algorithm>
@@ -83,7 +84,90 @@ namespace
     {"på kne", "kneler"}, {"på huk", "huker"}, {"armene i kors", "foldarms"}, {"armer i kors", "foldarms"},
     {"arms folded", "foldarms"}, {"folded arms", "foldarms"}, {"folds the arms", "foldarms"}, {"fold arms", "foldarms"},
     {"sits down", "sit"}, {"sitter ned", "sit"},
+    // face and hands (FACE_WORDS, HAND_WORDS)
+    {"tommel opp", "thumbsup"}, {"tommelen opp", "thumbsup"}, {"thumbs up", "thumbsup"}, {"thumb up", "thumbsup"},
+    {"ok-tegn", "okaysign"}, {"ok sign", "okaysign"}, {"okay sign", "okaysign"},
+    {"v-tegn", "victory"}, {"peace sign", "victory"}, {"fredstegn", "victory"},
+    {"lukkede øyne", "eyesclosed"}, {"lukker øynene", "eyesclosed"}, {"closed eyes", "eyesclosed"}, {"eyes closed", "eyesclosed"},
+    {"closes the eyes", "eyesclosed"}, {"closes her eyes", "eyesclosed"}, {"closes his eyes", "eyesclosed"},
+    {"hever brynene", "browsup"}, {"løfter brynene", "browsup"}, {"hever øyenbrynene", "browsup"}, {"løfter øyenbrynene", "browsup"},
+    {"raises the eyebrows", "browsup"}, {"raises the brows", "browsup"}, {"raised eyebrows", "browsup"}, {"raises eyebrows", "browsup"},
+    {"ser til venstre", "lookleft"}, {"ser mot venstre", "lookleft"}, {"looks to the left", "lookleft"}, {"looks left", "lookleft"},
+    {"ser til høyre", "lookright"}, {"ser mot høyre", "lookright"}, {"looks to the right", "lookright"}, {"looks right", "lookright"},
+    {"ser opp", "lookup"}, {"looks up", "lookup"}, {"ser ned", "lookdown"}, {"looks down", "lookdown"},
   };
+
+  // face words: the set_face expression (or "wink", or a mood) and the words that name it, space separated.
+  // part: mouth, eyes, brows, look, or mood (a mood sets mouth, eyes and brows at once)
+  const struct { const char* key; const char* part; const char* forms; } FACE_WORDS[] = {
+    {"smile", "mouth", "smile smiles smiling smiled smiler smile smilte smilende"},
+    {"big_smile", "mouth", "laugh laughs laughing laughed grin grins grinning ler lo flirer flire gliser glise"},
+    {"frown", "mouth", "frown frowns frowning sur furten"},
+    {"pout", "mouth", "pout pouts pouting trutmunn"},
+    {"open_mouth", "mouth", "yawn yawns yawning gasp gasps gasping gjesper gjespe gisper"},
+    {"shout", "mouth", "shout shouts shouting yell yells yelling scream screams screaming roper ropte skriker skrike skrek brøler brøle"},
+    {"eyes_closed", "eyes", "eyesclosed sleep sleeps sleeping asleep sover sove sovende"},
+    {"half_closed", "eyes", "tired sleepy drowsy sliten slitne trøtt trøtte søvnig"},
+    {"wide_eyes", "eyes", "stare stares staring stirrer stirre"},
+    {"squint", "eyes", "squint squints squinting myser myse"},
+    {"wink", "eyes", "wink winks winking winked blunker blunke blunket"},
+    {"brows_raised", "brows", "browsup"},
+    {"look_left", "look", "lookleft"},
+    {"look_right", "look", "lookright"},
+    {"look_up", "look", "lookup"},
+    {"look_down", "look", "lookdown"},
+    {"happy", "mood", "happy happily cheerful glad glade blid blide lykkelig fornøyd"},
+    {"sad", "mood", "sad sadly cry cries crying trist triste gråter gråte"},
+    {"angry", "mood", "angry angrily furious sint sinte rasende"},
+    {"surprised", "mood", "surprised shocked astonished amazed overrasket forbauset sjokkert"},
+  };
+
+  // the parts of the face a mood gives when other face words already set some parts
+  // (the mood's own eyes, as "smiling eyes", have no word of their own)
+  const struct { const char* mood; const char* mouth; const char* eyes; const char* brows; } MOOD_PARTS[] = {
+    {"happy", "smile", "", ""},
+    {"sad", "frown", "", "sad_brows"},
+    {"angry", "", "squint", "angry_brows"},
+    {"surprised", "open_mouth", "wide_eyes", "brows_raised"},
+  };
+
+  // hand words: the set_hand words (JSON), the hand it is usually done with, the words that name it and
+  // the actions (ENTRIES keys) that give it. The words are the measured recipes of the finger guide
+  // (docs/ASSISTANT_GUIDE.md, "Finger guide"); the open waving hand is recipe 4 a little less spread.
+  const struct { const char* key; const char* hand; const char* args; const char* forms; const char* actions; } HAND_WORDS[] = {
+    {"wave", "right", R"({"bend":5,"spread":12})", "", "wave"},
+    {"clap", "both", R"({"bend":0,"spread":-12})", "", "clap"},
+    {"point", "right", R"({"preset":"Pointing"})", "", "point"},
+    {"thumbs_up", "right", R"({"preset":"Thumbs Up"})", "thumbsup", ""},
+    {"fist", "both", R"({"preset":"Tight Grip"})", "fist fists neve neven nevene clench clenches clenched knytter knyttet", "punch"},
+    {"okay", "right", R"({"preset":"Okay"})", "okaysign", ""},
+    {"horns", "right", R"({"preset":"Horns"})", "horns djevelhorn", ""},
+    {"victory", "right", R"({"bend":{"index":0,"middle":0,"ring":90,"pinky":90},"thumb":"across","spread":18})", "victory peace", ""},
+    {"hold", "right", R"({"bend":45,"thumb":"close"})", "hold holds holding holder holde", "drink phone"},
+  };
+
+  bool hasForm(const char* forms, const QString& word)
+  {
+    return QString::fromUtf8(forms).split(' ', Qt::SkipEmptyParts).contains(word);
+  }
+
+  const char* faceKeyFor(const QString& word)
+  {
+    for (const auto& f : FACE_WORDS) if (hasForm(f.forms, word)) return f.key;
+    return nullptr;
+  }
+
+  QString facePart(const QString& key)
+  {
+    for (const auto& f : FACE_WORDS) if (key == QLatin1String(f.key)) return QString::fromLatin1(f.part);
+    return QString();
+  }
+
+  const char* handKeyFor(const QString& word)
+  {
+    for (const auto& h : HAND_WORDS) if (hasForm(h.forms, word)) return h.key;
+    return nullptr;
+  }
 
   // small words that are not reported as not understood
   const QStringList& smallWords()
@@ -91,7 +175,8 @@ namespace
     static const QStringList words = QString(
       "a an the with his her their its one both hand hands arm arms right left on in at to of up down while "
       "en ei et den det de med sin sitt sine hans hennes hånd hånden hender hendene arm armen armene høyre venstre "
-      "på i til av opp ned og and så then mens someone somebody person avatar he she they han hun hen noen er is are").split(' ');
+      "på i til av opp ned og and så then mens someone somebody person avatar he she they han hun hen noen er is are "
+      "eye eyes øye øyet øynene face ansikt ansiktet finger fingers fingrene").split(' ');
     return words;
   }
 
@@ -177,7 +262,11 @@ bool Clip::clearLicence() const
 QList<Phrase> split(const QString& sentence)
 {
   QString text = sentence.left(MAX_SENTENCE_CHARS).toLower().simplified();
-  for (const auto& g : GROUPS) text.replace(QString::fromUtf8(g.group), QString::fromUtf8(g.form));
+  // whole words only: "ser opp" is a look, but not inside "løser opp"
+  for (const auto& g : GROUPS)
+    text.replace(QRegularExpression("(?<![\\p{L}\\p{N}])" + QRegularExpression::escape(QString::fromUtf8(g.group)) + "(?![\\p{L}\\p{N}])",
+                                    QRegularExpression::UseUnicodePropertiesOption),
+                 QString::fromUtf8(g.form));
   // phrases end at and, og, while, mens, then, så, commas and the like
   const QStringList pieces = text.split(QRegularExpression("\\s*(?:[,;+&]|\\band\\b|\\bog\\b|\\bwhile\\b|\\bmens\\b|\\bthen\\b|\\bså\\b|\\bsamtidig som\\b)\\s*",
                                                              QRegularExpression::UseUnicodePropertiesOption),
@@ -194,10 +283,15 @@ QList<Phrase> split(const QString& sentence)
     {
       if (w == QLatin1String("left") || w == QStringLiteral("venstre")) { p.side = "left"; continue; }
       if (w == QLatin1String("right") || w == QStringLiteral("høyre")) { p.side = "right"; continue; }
+      // face and hand words are read beside the word list ("glad" is a mood for the clip and a happy face)
+      const char* faceKey = faceKeyFor(w);
+      if (faceKey && !p.face.contains(QLatin1String(faceKey))) p.face << QString::fromLatin1(faceKey);
+      const char* handKey = handKeyFor(w);
+      if (handKey && p.hand.isEmpty()) p.hand = QString::fromLatin1(handKey);
       const Entry* e = entryFor(w);
       if (!e)
       {
-        if (!smallWords().contains(w) && !p.unknown.contains(w)) p.unknown << w;
+        if (!faceKey && !handKey && !smallWords().contains(w) && !p.unknown.contains(w)) p.unknown << w;
         continue;
       }
       if (e->role == Role::None) { if (!modifiers.contains(e->key)) modifiers << e->key; }
@@ -213,10 +307,15 @@ QList<Phrase> split(const QString& sentence)
     };
     add(entryByKey(p.action));
     for (const QString& m : modifiers) add(entryByKey(m));
-    // a phrase with only a mood or place belongs to the phrase before it ("sits, happy")
-    if (p.action.isEmpty() && !phrases.isEmpty() && !modifiers.isEmpty())
+    // a phrase with only a mood, a place, a face or a hand belongs to the phrase before it ("sits, happy", "waves and smiles")
+    auto addFaceAndHand = [](Phrase& to, const Phrase& from) {
+      for (const QString& f : from.face) if (!to.face.contains(f)) to.face << f;
+      if (to.hand.isEmpty()) to.hand = from.hand;
+    };
+    if (p.action.isEmpty() && !phrases.isEmpty() && (!modifiers.isEmpty() || !p.face.isEmpty() || !p.hand.isEmpty()))
     {
       Phrase& last = phrases.last();
+      addFaceAndHand(last, p);
       last.text += ", " + p.text;
       for (const QString& t : p.tags) if (!last.tags.contains(t)) last.tags << t;
       for (const QString& w : p.words) if (!last.words.contains(w)) last.words << w;
@@ -231,6 +330,7 @@ QList<Phrase> split(const QString& sentence)
       for (const QString& w : p.words) if (!pending.words.contains(w)) pending.words << w;
       if (pending.side.isEmpty()) pending.side = p.side;
       pending.unknown << p.unknown;
+      addFaceAndHand(pending, p);
       continue;
     }
     if (phrases.isEmpty() && !pending.text.isEmpty())
@@ -240,6 +340,10 @@ QList<Phrase> split(const QString& sentence)
       for (const QString& w : pending.words) if (!p.words.contains(w)) p.words << w;
       if (p.side.isEmpty()) p.side = pending.side;
       p.unknown = pending.unknown + p.unknown;
+      QStringList face = pending.face;
+      for (const QString& f : p.face) if (!face.contains(f)) face << f;
+      p.face = face;
+      if (p.hand.isEmpty()) p.hand = pending.hand;
       pending = Phrase();
     }
     if (phrases.size() >= MAX_PHRASES) break;
@@ -355,5 +459,61 @@ Suggestion suggest(const QList<Phrase>& phrases, const QList<Clip>& clips)
   else s.parts = QStringList{"arms"};
   s.ok = true;
   return s;
+}
+
+QStringList faceWords(const QList<Phrase>& phrases)
+{
+  QStringList specific, usedParts;
+  QString mood;
+  for (const Phrase& p : phrases)
+    for (QString key : p.face)
+    {
+      const QString part = facePart(key);
+      if (part == QLatin1String("mood")) { if (mood.isEmpty()) mood = key; continue; }
+      if (usedParts.contains(part)) continue;
+      if (key == QLatin1String("wink")) key = p.side == QLatin1String("left") ? "wink_left" : "wink_right";
+      specific << key;
+      usedParts << part;
+    }
+  if (specific.isEmpty()) return mood.isEmpty() ? QStringList() : QStringList{mood};
+  for (const auto& m : MOOD_PARTS)
+  {
+    if (mood != QLatin1String(m.mood)) continue;
+    const struct { const char* part; const char* key; } parts[] = {{"mouth", m.mouth}, {"eyes", m.eyes}, {"brows", m.brows}};
+    for (const auto& part : parts)
+      if (*part.key && !usedParts.contains(QLatin1String(part.part))) { specific << QString::fromLatin1(part.key); usedParts << QString::fromLatin1(part.part); }
+  }
+  return specific;
+}
+
+QList<HandStep> handSteps(const QList<Phrase>& phrases)
+{
+  QList<HandStep> steps;
+  QStringList taken;   // "left", "right"
+  for (int i = 0; i < phrases.size(); i++)
+  {
+    const Phrase& p = phrases[i];
+    for (const auto& h : HAND_WORDS)
+    {
+      const bool byWord = p.hand == QLatin1String(h.key);
+      const bool byAction = p.hand.isEmpty() && !p.action.isEmpty() && hasForm(h.actions, p.action);
+      if (!byWord && !byAction) continue;
+      HandStep step;
+      step.key = QString::fromLatin1(h.key);
+      step.hand = p.side.isEmpty() ? QString::fromLatin1(h.hand) : p.side;
+      step.args = QJsonDocument::fromJson(QByteArray(h.args)).object();
+      step.phrase = i;
+      const QStringList sides = step.hand == QLatin1String("both") ? QStringList{"left", "right"} : QStringList{step.hand};
+      bool free = true;
+      for (const QString& side : sides) if (taken.contains(side)) free = false;
+      if (free)
+      {
+        taken << sides;
+        steps << step;
+      }
+      break;
+    }
+  }
+  return steps;
 }
 }

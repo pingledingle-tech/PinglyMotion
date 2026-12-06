@@ -282,6 +282,7 @@ def main():
         assert "PinglyMotion" in answer["result"]["instructions"]
         assert len(answer["result"]["instructions"]) < 1000, len(answer["result"]["instructions"])
         assert "read_guide" in answer["result"]["instructions"]
+        assert "user's language" in answer["result"]["instructions"]
         assert "resources" in answer["result"]["capabilities"], answer["result"]["capabilities"]
         mcp.process.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
         before = len(pinglymotion.posts)
