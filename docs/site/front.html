@@ -15,6 +15,7 @@
 <body class="front">
 <a class="skip" href="#main">{{skip}}</a>
 
+<div class="band top-band">
 <div class="wrap">
 <header class="bar">
   <a class="brand" href="{{self}}"><img src="logo.svg" alt="" width="32" height="32"> PinglyMotion</a>
@@ -40,82 +41,84 @@
   </div>
 </header>
 </div>
+</div>
 
 <main id="main">
-{{draft}}<div class="wrap">
-<section class="hero-grid" aria-labelledby="top-h">
-  <div>
-    <p class="eyebrow">{{hero_eyebrow}}</p>
+{{draft}}<div class="journey" id="journey" data-playing="false">
+<div class="journey-ctl"><button type="button" class="scene-toggle" id="scene-toggle" hidden data-pause="{{sc_pause}}" data-play="{{sc_play}}">{{sc_pause}}</button></div>
+
+<section class="scene sc-space" id="top" aria-labelledby="top-h">
+  <div class="scene-deco" aria-hidden="true"><i class="stars"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#ffffff","motion":"jump","head":"fill","glow":16,"speed":0.5}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">{{hero_eyebrow}}</p>
     <h1 id="top-h">{{h1}}</h1>
     <p class="lead">{{lead}}</p>
     <div class="actions">
       <a class="btn" href="#download">{{btn_download}}</a>
-      <a class="btn quiet" href="#tools">{{btn_try}}</a>
+      <a class="btn quiet" href="app/?lang={{code}}">{{btn_try}}</a>
     </div>
     <p class="proof">{{proof}}</p>
-    <p class="small" style="margin-top:var(--l)">{{beta_line}}</p>
   </div>
-  <figure class="shot">
-    <img src="manual/img/window.png" width="1280" height="800" fetchpriority="high" alt="{{shot1_alt}}">
-    <figcaption>{{shot1_cap}}</figcaption>
-  </figure>
+</section>
+
+<div class="scenes" id="tools">
+<section class="scene sc-sea" aria-labelledby="sc2-h">
+  <div class="scene-deco" aria-hidden="true"><i class="rays"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#e6fbff","motion":"dance","head":"fill","speed":0.45}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">{{sc2_kick}}</p>
+    <h2 id="sc2-h">{{sc2_h}}</h2>
+    <p>{{sc2_p}}</p>
+    <div class="actions"><a class="btn quiet" href="#ai">{{sc2_btn}}</a></div>
+  </div>
+</section>
+
+<section class="scene sc-sunset" aria-labelledby="sc3-h">
+  <div class="scene-deco" aria-hidden="true"><i class="sun"></i><i class="isle"></i></div>
+  <div class="scene-fig pair" aria-hidden="true"><canvas data-fig='{"color":"#120a24","motion":"dance","head":"fill"}'></canvas><canvas data-fig='{"color":"#120a24","motion":"dance","head":"fill","speed":0.8}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">{{sc3_kick}}</p>
+    <h2 id="sc3-h">{{sc3_h}}</h2>
+    <p>{{sc3_p}}</p>
+    <div class="actions"><a class="btn quiet" href="library.html#{{code}}">{{sc3_btn}}</a></div>
+  </div>
+</section>
+
+<section class="scene sc-blueprint" aria-labelledby="sc4-h">
+  <div class="scene-deco" aria-hidden="true"></div>
+  <div class="scene-fig framed" aria-hidden="true"><span class="fig-label">Script Lab</span><canvas data-fig='{"color":"#f5f9ff","motion":"wave","head":"ring","width":4}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">{{sc4_kick}}</p>
+    <h2 id="sc4-h">{{sc4_h}}</h2>
+    <p>{{sc4_p}}</p>
+    <div class="actions"><a class="btn quiet" href="scriptlab/">{{sc4_btn}}</a></div>
+    <p class="scene-more"><a href="pinglyscript.html#{{code}}">{{sc4_more}}</a></p>
+  </div>
+</section>
+
+<section class="scene sc-neon" aria-labelledby="sc5-h">
+  <div class="scene-deco" aria-hidden="true"><i class="floor"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#05d9e8","motion":"dance","head":"fill","glow":18}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">{{sc5_kick}}</p>
+    <h2 id="sc5-h">{{sc5_h}}</h2>
+    <p>{{sc5_p}}</p>
+    <div class="actions"><a class="btn quiet" href="share.html">{{sc5_btn}}</a></div>
+  </div>
+</section>
+
+<section class="scene sc-aurora" aria-labelledby="sc6-h">
+  <div class="scene-deco" aria-hidden="true"><i class="lights"></i><i class="peaks"></i><i class="hills"></i></div>
+  <div class="scene-fig" aria-hidden="true"><canvas data-fig='{"color":"#06131f","motion":"wave","head":"fill"}'></canvas></div>
+  <div class="scene-txt">
+    <p class="scene-kick">{{sc6_kick}}</p>
+    <h2 id="sc6-h">{{sc6_h}}</h2>
+    <p>{{sc6_p}}</p>
+    <div class="actions"><a class="btn quiet" href="#download">{{sc6_btn}}</a></div>
+  </div>
 </section>
 </div>
-
-<div class="wrap">
-<section class="block" id="tools" aria-labelledby="tools-h">
-  <p class="eyebrow">{{tools_eyebrow}}</p>
-  <h2 id="tools-h">{{tools_h}}</h2>
-  <p class="intro">{{tools_intro}}</p>
-  <div class="cards tools">
-    <div class="card tool main-tool">
-      <p class="badge dl">{{badge_dl}}</p>
-      <h3>{{t5_h}}</h3>
-      <p>{{t5_p}}</p>
-      <ul>
-        <li>{{t5_l1}}</li>
-        <li>{{t5_l2}}</li>
-        <li>{{t5_l3}}</li>
-        <li>{{t5_l4}}</li>
-      </ul>
-      <p><a class="btn" href="#download">{{t5_link}}</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge dl">{{badge_dl}}</p>
-      <h3>{{t6_h}}</h3>
-      <p>{{t6_p}}</p>
-      <p><a href="pinglyscript.html#{{code}}">{{t6_link}}</a></p>
-    </div>
-  </div>
-  <h3 class="tools-sub">{{tools_web_h}}</h3>
-  <p class="small">{{tools_web_p}}</p>
-  <div class="cards tools web">
-    <div class="card tool">
-      <p class="badge web">{{badge_web}}</p>
-      <h3>{{t1_h}}</h3>
-      <p>{{t1_p}}</p>
-      <p><a href="app/?lang={{code}}">{{t1_link}}</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge web">{{badge_web}}</p>
-      <h3>{{t2_h}}</h3>
-      <p>{{t2_p}}</p>
-      <p><a href="library.html#{{code}}">{{t2_link}}</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge web">{{badge_web}}</p>
-      <h3>{{t3_h}}</h3>
-      <p>{{t3_p}}</p>
-      <p><a href="scriptlab/">{{t3_link}}</a></p>
-    </div>
-    <div class="card tool">
-      <p class="badge web">{{badge_web}}</p>
-      <h3>{{t4_h}}</h3>
-      <p>{{t4_p}}</p>
-      <p><a href="share.html">{{t4_link}}</a></p>
-    </div>
-  </div>
-</section>
 </div>
 
 <div class="wrap">
@@ -162,6 +165,10 @@
   <p class="eyebrow">{{how_eyebrow}}</p>
   <h2 id="how-h">{{how_h}}</h2>
   <p class="intro">{{how_intro}}</p>
+  <figure class="shot how-shot">
+    <img src="manual/img/window.png" width="1280" height="800" loading="lazy" decoding="async" alt="{{shot1_alt}}">
+    <figcaption>{{shot1_cap}}</figcaption>
+  </figure>
   <div class="cards">
     <div class="card">
       <p class="step">{{step1}}</p>
@@ -250,6 +257,7 @@
       <a class="btn quiet" href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/v{{version}}/PinglyMotion-v{{version}}-linux-x86_64.AppImage">{{dl_linux}}</a>
     </div>
     <p class="small" style="margin-top:var(--m)">{{dl_version}} <a href="https://github.com/pingledingle-tech/PinglyMotion/releases/tag/v{{version}}">{{dl_notes}}</a> · <a href="download.html#{{code}}">{{dl_how}}</a></p>
+    <p class="small">{{beta_line}}</p>
   </div>
   <ul class="facts" style="grid-template-columns:minmax(0,1fr)">
     <li><b>{{dl_f1_b}}</b>{{dl_f1}}</li>
