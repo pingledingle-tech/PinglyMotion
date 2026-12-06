@@ -120,6 +120,7 @@ SET (PINGLYMOTION_SHARED_SRC
               motionsearch.cpp
               footlock.cpp
               floorfit.cpp
+              handplant.cpp
               footlockopen.cpp
               flooropen.cpp
               twobone.cpp

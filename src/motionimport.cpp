@@ -10,6 +10,7 @@
 #include "motionimport.h"
 
 #include "floorfit.h"
+#include "handplant.h"
 
 #include "motioncleanup.h"
 
@@ -75,7 +76,8 @@ namespace MotionImport
     struct Step { bool on; const char* name; };
     const Step steps[]={
       {options.resample,"resample"},{options.smooth,"smooth"},{options.footLock,"foot_lock"},
-      {options.inPlace,"in_place"},{options.loopSeam,"loop_seam"},{options.startPose,"start_pose"},{options.floor,"floor"}};
+      {options.inPlace,"in_place"},{options.loopSeam,"loop_seam"},{options.startPose,"start_pose"},{options.floor,"floor"},
+      {options.plantHands,"plant_hands"}};
     for(const Step& step : steps)
     {
       if(!step.on) continue;
@@ -97,6 +99,17 @@ namespace MotionImport
         // move the played frames so the body touches the floor of frame 1
         if(current.animation->frames<2) continue;
         next=FloorFit::fit(*current.animation,1);
+      }
+      else if(name==QLatin1String("plant_hands"))
+      {
+        // a crawl: the hands of the all-fours frames on the floor; a clip that
+        // is never on all fours is not changed and the step is not listed
+        if(current.animation->frames<2) continue;
+        const HandPlant::Measure m=HandPlant::measure(*current.animation,1);
+        if(!m.ok() || !m.onAllFours() || m.handGap<=FloorFit::TOLERANCE) continue;
+        HandPlant::Options plant;
+        plant.limits=options.limits;
+        next=HandPlant::plant(*current.animation,plant);
       }
       else next=MotionCleanup::insertStartPose(*current.animation);
       if(!next.ok())
