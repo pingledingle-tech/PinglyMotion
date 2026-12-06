@@ -50,7 +50,7 @@ ADD_LIBRARY (pinglymotion_script STATIC
              scriptlab/labeffects.cpp
              # the LSL interpreter (issue 289); the control commands lsl_check and lsl_run
              scriptlab/lsl/ast.cpp scriptlab/lsl/lexer.cpp scriptlab/lsl/parser.cpp scriptlab/lsl/lint.cpp
-             scriptlab/lsl/builtins.cpp scriptlab/lsl/interp.cpp scriptlab/lsl/world.cpp scriptlab/lsl/rlvworld.cpp scriptlab/lsl/control.cpp scriptlab/lsl/control_read.cpp scriptlab/lsl/control_read_world.cpp
+             scriptlab/lsl/builtins.cpp scriptlab/lsl/interp.cpp scriptlab/lsl/interp_eval.cpp scriptlab/lsl/world.cpp scriptlab/lsl/rlvworld.cpp scriptlab/lsl/control.cpp scriptlab/lsl/control_read.cpp scriptlab/lsl/control_read_world.cpp
              scriptlab/lsl/sandbox.cpp scriptlab/lsl/sandbox_input.cpp scriptlab/lsl/sandbox_scripts.cpp scriptlab/lsl/sandbox_objects.cpp scriptlab/lsl/sandbox_rez.cpp scriptlab/lsl/session.cpp scriptlab/lsl/relay.cpp
              scriptlab/lsl/builtins_comm.cpp scriptlab/lsl/builtins_region.cpp scriptlab/lsl/builtins_physics.cpp scriptlab/lsl/builtins_media.cpp scriptlab/lsl/builtins_object.cpp scriptlab/lsl/builtins_gap.cpp scriptlab/lsl/pathfinding.cpp scriptlab/lsl/rsa.cpp
              scriptlab/lsl/builtins_lists.cpp scriptlab/lsl/builtins_strings.cpp scriptlab/lsl/builtins_math.cpp scriptlab/lsl/builtins_prims.cpp
@@ -84,6 +84,9 @@ SET (PINGLYMOTION_SHARED_SRC
               animimport.cpp
               camera.cpp
               controlapi.cpp
+              controlapimotion.cpp
+              controlapilibrary.cpp
+              controlapiscriptlab.cpp
               controlindicator.cpp
               dialogfit.cpp
               controlserver.cpp
@@ -91,6 +94,8 @@ SET (PINGLYMOTION_SHARED_SRC
               easingtiles.cpp
               figures.cpp
               gltfimport.cpp
+              gltfmeshopt.cpp
+              gltfsource.cpp
               meshfile.cpp
               propmeshes.cpp
               wornmesh.cpp
@@ -99,6 +104,7 @@ SET (PINGLYMOTION_SHARED_SRC
               handmotion.cpp
               facepose.cpp
               handstab.cpp
+              handspanel.cpp
               facetab.cpp
               importoptions.cpp
               jointinfo.cpp
@@ -140,12 +146,13 @@ SET (PINGLYMOTION_SHARED_SRC
               controlapicombine.cpp
               handaxes.cpp
               retarget.cpp
+              retargetmotion.cpp
               retargetdialog.cpp
               retargetmapping.cpp
               screenshotsheet.cpp
               scriptlab/channelmapview.cpp
               scriptlab/labbeginner.cpp
-              scriptlab/labeditor.cpp
+              scriptlab/labeditor.cpp scriptlab/labcodeedit.cpp
               scriptlab/labguideview.cpp
               scriptlab/labhelpview.cpp
               scriptlab/labtree.cpp
@@ -159,7 +166,7 @@ SET (PINGLYMOTION_SHARED_SRC
               scriptlab/scriptlabpanel.cpp
               scriptlab/scriptlabpanelbeginner.cpp
               scriptlab/scriptlabpanelinput.cpp
-              scriptlab/scriptlabpanellive.cpp
+              scriptlab/scriptlabpanellive.cpp scriptlab/scriptlabpanelwatch.cpp
               scriptlab/scriptlabpanelview.cpp
               scriptlab/scriptlabpanelwindow.cpp
               scriptlab/scriptlabsection.cpp
@@ -189,6 +196,9 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               animimportconvert.cpp
               animationmanager.cpp
               animationview.cpp
+              animationviewinput.cpp
+              animationviewdraw.cpp
+              animationviewselect.cpp
               glsurfacewidget.cpp
               auroralink.cpp
               floor.cpp
@@ -204,7 +214,10 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               pinglymotionwindowbuild.cpp
               pinglymotionwindowview.cpp
               pinglymotionwindowjoints.cpp
+              pinglymotionwindowfields.cpp
+              pinglymotionwindowscene.cpp
               pinglymotionwindowfile.cpp
+              pinglymotionwindowimport.cpp
               pinglymotionwindowprops.cpp
               pinglymotionwindowplayback.cpp
               pinglymotionwindowundo.cpp

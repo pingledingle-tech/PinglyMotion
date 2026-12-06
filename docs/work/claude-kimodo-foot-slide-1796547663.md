@@ -9,6 +9,7 @@ Files:
 - src/controlapi.cpp
 - src/controlapi.h
 - src/controlapiimport.cpp
+- src/controlapimotion.cpp
 - tools/motion2sl_bvh.cpp
 - tools/mcp/commands.json
 - tools/kimodo/README.md
