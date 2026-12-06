@@ -1,0 +1,9 @@
+{
+  "note": "6 Dec script checker list, item 6: the test says who made the object, so llGetCreator and OBJECT_CREATOR answer that key.",
+  "creator": "11111111-2222-3333-4444-555555555555",
+  "seconds": 1,
+  "expect": [
+    {"said": "Genuine, serial ready"},
+    {"no_errors": true}
+  ]
+}
