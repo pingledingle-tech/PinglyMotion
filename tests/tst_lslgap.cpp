@@ -542,7 +542,7 @@ void LslGapTest::viewerAndWorld()
   QStringList said;
   for (const QJsonValue& v : a["log"].toArray())
     if (v.toObject()["type"].toString() == "owner_say") said << v.toObject()["text"].toString();
-  QCOMPARE(said, QStringList({"0", "0.000000, 0.000000, 0.000000 NOT FOUND", "20.000000", "NOT FOUND"}));
+  QCOMPARE(said, QStringList({"0", "0.000000, 0.000000, 0.000000 NOT FOUND", "21.200000", "NOT FOUND"}));   // forced delays: llMapBeacon 1 s, llOpenFloater 0.2 s, llTargetedEmail 20 s
   const QStringList recorded = entries(a, "recorded_only");
   QCOMPARE(recorded.size(), 3);
   QVERIFY(recorded[0].contains("llMapBeacon"));

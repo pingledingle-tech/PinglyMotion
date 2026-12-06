@@ -497,7 +497,36 @@ int Builtins::constantCount() { return int(tables().constants.size()); }
 
 // ---------------------------------------------------------------- calls
 
+// job 3 of the 6 Dec script checker list: the forced delay of each function in Second Life's Mono runtime, from
+// Linden Lab's lsl-definitions (tools/gen_lsl_delays.py)
+static const QHash<QString, double>& forcedDelays()
+{
+  static const QHash<QString, double> delays = {
+#define LSL_DELAY(name, seconds) {QStringLiteral(name), seconds},
+#include "forced_delays.inc"
+#undef LSL_DELAY
+  };
+  return delays;
+}
+
+double Builtins::forcedDelay(const QString& name) { return forcedDelays().value(name, 0.0); }
+
 Value Interpreter::callBuiltin(const QString& name, std::vector<Value>& a)
+{
+  Value result = callBuiltinFamily(name, a);
+  // the script sleeps after the call, as in Second Life. llDialog, llEmail and llTargetedEmail sleep in their own
+  // code (a refused dialog does not); a stopped script and a world past its end do not sleep
+  static const QSet<QString> ownSleep = {QStringLiteral("llDialog"), QStringLiteral("llEmail"), QStringLiteral("llTargetedEmail")};
+  const double delay = Builtins::forcedDelay(name);
+  if (delay > 0.0 && !m_stopped && !ownSleep.contains(name))
+  {
+    m_now = qMin(m_now + delay, 1.0e7);
+    m_world.log(m_now, QJsonObject{{"type", "sleep"}, {"seconds", delay}, {"forced", name}});
+  }
+  return result;
+}
+
+Value Interpreter::callBuiltinFamily(const QString& name, std::vector<Value>& a)
 {
   const auto& supported = tables().supported;
   auto it = supported.constFind(name);

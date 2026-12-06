@@ -385,7 +385,8 @@ void LslAnswersTest::dataserverReplies()
   const QJsonObject card{{"name", "card"}, {"type", "notecard"}, {"lines", QJsonArray{"one", "two", "three"}}};
   const QJsonObject a = run(source, QJsonObject{{"inventory", QJsonArray{card}},
                                                 {"replies", QJsonObject{{"dataserver", QJsonArray{QJsonObject{{"result", "none"}}, QJsonObject{{"delay", 1.5}}}}}}}, 3);
-  QCOMPARE(said(a), QStringList({"0.00 three", "1.50 two"}));
+  // each llGetNotecardLine sleeps 0.1 s (forced delay): the requests go at 0, 0.1 and 0.2 s
+  QCOMPARE(said(a), QStringList({"0.30 three", "1.60 two"}));
   QCOMPARE(entries(a, "reply_lost").size(), 1);
   QCOMPARE(entries(a, "reply_delayed").size(), 1);
   QJsonObject lost = QJsonDocument::fromJson(entries(a, "reply_lost").at(0).toUtf8()).object();
@@ -399,7 +400,7 @@ void LslAnswersTest::dataserverReplies()
   QCOMPARE(QString::fromUtf8(QJsonDocument(lost).toJson(QJsonDocument::Compact)),
            QString(R"({"kind":"dataserver","note":"Simulated: this dataserver reply never comes (the replies option).","t":0,"type":"reply_lost"})"));
   QCOMPARE(QString::fromUtf8(QJsonDocument(late).toJson(QJsonDocument::Compact)),
-           QString(R"({"delay":1.5,"kind":"dataserver","note":"Simulated: this dataserver reply comes later (the replies option).","t":0,"type":"reply_delayed"})"));
+           QString(R"({"delay":1.5,"kind":"dataserver","note":"Simulated: this dataserver reply comes later (the replies option).","t":0.1,"type":"reply_delayed"})"));
 }
 
 void LslAnswersTest::dataserverReplyForEveryKind()
@@ -410,7 +411,8 @@ void LslAnswersTest::dataserverReplyForEveryKind()
       dataserver(key q, string data) { llOwnerSay(llGetSubString((string)llGetTime(), 0, 3) + " " + data); }
     })lsl";
   const QJsonObject a = run(source, QJsonObject{{"replies", QJsonObject{{"dataserver", QJsonObject{{"delay", 4}}}}}}, 5);
-  QCOMPARE(said(a), QStringList({"4.00 Owner", "4.00 1"}));
+  // llRequestAgentData sleeps 0.1 s (forced delay), so the second request goes at 0.1 s
+  QCOMPARE(said(a), QStringList({"4.00 Owner", "4.10 1"}));
   const QJsonObject b = run(VERSION, QJsonObject{{"replies", QJsonObject{{"dataserver", QJsonObject{{"result", "none"}}}}}}, 1);
   QCOMPARE(said(b), QStringList({"0.00 heard"}));
 }

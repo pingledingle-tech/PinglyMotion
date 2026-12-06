@@ -462,6 +462,7 @@ class Interpreter
     Value call(const Expr& e);
     Value callUser(const Function& f, std::vector<Value>& args);
     Value callBuiltin(const QString& name, std::vector<Value>& args);
+    Value callBuiltinFamily(const QString& name, std::vector<Value>& args);   // callBuiltin without the forced delay
     // the built-in functions by family, one file each (builtins_<family>.cpp); handled is false when
     // the function is not one of that family's
     Value callBuiltinComm(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
