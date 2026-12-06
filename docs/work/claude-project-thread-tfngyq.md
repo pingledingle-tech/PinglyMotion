@@ -1,6 +1,6 @@
 Branch: claude/project-thread-tfngyq
-Status: active
-Pull request: pending
+Status: done
+Pull request: #794
 Files:
 - docs/site/**
 - docs/index*.html
@@ -17,6 +17,7 @@ Files:
 - docs/STATUS.md
 - docs/README.md
 - .github/workflows/pages.yml
+- .github/workflows/site-front-preview.yml
 - docs/work/claude-project-thread-tfngyq.md
 
 ## What

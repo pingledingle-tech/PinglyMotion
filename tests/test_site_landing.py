@@ -58,6 +58,9 @@ class FrontPage(unittest.TestCase):
         self.page = read("index.html")
         self.main = re.search(r"<main.*?</main>", self.page, re.S).group(0)
         self.words = text(self.page)
+        # what moved off the shorter front page (6 Dec 2026) is on the About page
+        self.about = read("about.html")
+        self.all_words = self.words + " " + text(self.about)
 
     def test_english_only_plain_first(self):
         self.assertIn('<html lang="en">', self.page)
@@ -67,7 +70,7 @@ class FrontPage(unittest.TestCase):
 
     def test_owner_content(self):
         for needle in ("Made for Second Life", "with an AI helper on your own computer if you want one",
-                       "Three steps", "Script Lab", "531 ready-made moves", "our own test version (a fork) of the Aurora viewer",
+                       "Three steps", "Script Lab", "531 free moves", "our own test version (a fork) of the Aurora viewer",
                        "It is not an official Aurora feature and has not been approved by the Aurora team",
                        "off every time the program starts", "Afraid to download? Fair.", "Where is this going?",
                        "Who is Pingle?", "A friend", "Made with AI help, checked by Pingle.", "No AI was harmed.",
@@ -75,7 +78,7 @@ class FrontPage(unittest.TestCase):
                        "We are hobbyists and have no certificate", "a code review with Antigravity has been done",
                        "In your browser: the program itself, a library of 531 free moves, Script Lab, and sharing an animation as a link",
                        "Linden Research, Inc."):
-            self.assertIn(needle, self.words, needle)
+            self.assertIn(needle, self.all_words, needle)
 
     def test_no_certificate_claims(self):
         # ISO and other frameworks only as themes we checked against, with the plain "not a certification" sentence
@@ -89,15 +92,18 @@ class FrontPage(unittest.TestCase):
         self.assertNotIn("hand-tested", self.words)
 
     def test_order_of_sections(self):
-        # the order of front page job 5 (5 Dec 2026)
-        order = ["top-h", 'id="tools"', 'id="how"', 'id="sl"', 'id="scripts"', 'id="download"', 'id="helpers"', 'id="roadmap"', 'id="pingle"',
-                 "<!--BUILD-->", 'id="std-h"']
+        # the shorter front page (6 Dec 2026), and the About page with what moved there
+        order = ["top-h", 'id="tools"', 'id="ai"', 'id="download"', 'id="words"', 'id="std-h"']
         where = [self.page.index(n) for n in order]
+        self.assertEqual(where, sorted(where))
+        order = ['id="about-h"', 'id="how"', 'id="moves"', 'id="try"', 'id="roadmap"', 'id="pingle"', "<!--BUILD-->", 'id="std-h"']
+        where = [self.about.index(n) for n in order]
         self.assertEqual(where, sorted(where))
 
     def test_build_section_kept_inside_main(self):
-        self.assertEqual(self.page.count("<!--BUILD--><!--/BUILD-->"), 1)
-        self.assertIn("<!--BUILD-->", self.main)
+        self.assertNotIn("<!--BUILD-->", self.page)
+        self.assertEqual(self.about.count("<!--BUILD--><!--/BUILD-->"), 1)
+        self.assertIn("<!--BUILD-->", re.search(r"<main.*?</main>", self.about, re.S).group(0))
 
     def test_download_links(self):
         self.assertEqual(self.main.count('href="%s"' % WINDOWS_ZIP), 1)
@@ -111,10 +117,11 @@ class FrontPage(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(ROOT, "SECURITY.md")))
 
     def test_working_links_kept(self):
-        for needle in ('href="download.html#en"', 'href="privacy.html#en"', 'href="mockup/"', 'href="manual.html"',
-                       '<a href="PinglyMotion-Manual.pdf" download>', "CREDITS.md",
+        for needle in ('href="download.html#en"', 'href="privacy.html#en"', 'href="manual.html"',
+                       '<a href="PinglyMotion-Manual.pdf" download>', "CREDITS.md", 'href="about.html"',
                        "issues/new?template=bug_report.yml", "issues/new?template=suggestion.yml"):
             self.assertIn(needle, self.page, needle)
+        self.assertIn('href="mockup/"', self.about)
         for name in ("download.html", "privacy.html", "mockup/index.html", "manual.html", "PinglyMotion-Manual.pdf", "home.html"):
             self.assertTrue(os.path.isfile(os.path.join(DOCS, name)), name)
 
@@ -126,7 +133,7 @@ class FrontPage(unittest.TestCase):
 
     def test_mockup_explained_before_the_link(self):
         """Website part 2b: the updated mockup gets its own short section with an honest explanation."""
-        sec = re.search(r'<section class="block split" id="try".*?</section>', self.page, re.S).group(0)
+        sec = re.search(r'<section class="block split" id="try".*?</section>', self.about, re.S).group(0)
         w = text(sec)
         for needle in ("Try it in your browser", "click-through drawing (we call it the mockup) shows every panel", "It is a drawing, not the program",
                        "nothing is saved", "can be a few days behind", "small i buttons"):
@@ -137,15 +144,15 @@ class FrontPage(unittest.TestCase):
         self.assertIn('<a class="btn quiet" href="mockup/">Open the click-through drawing</a>', sec)
         # after the three steps and the manual, before Script Lab; the top menu leads to the explanation first
         # front page job 5 (5 Dec 2026): make it move, Made for Second Life, test scripts, then try it in the browser
-        self.assertLess(self.page.index('id="how"'), self.page.index('id="scripts"'))
-        self.assertLess(self.page.index('id="scripts"'), self.page.index('id="try"'))
-        self.assertLess(self.page.index('id="try"'), self.page.index('id="download"'))
+        # on the About page since 6 Dec 2026, after the three steps and the moves
+        self.assertLess(self.about.index('id="how"'), self.about.index('id="try"'))
         # the one menu (front page job 4) leads to the real program; this section explains the mockup
         self.assertIn('<li><a href="app/?lang=en">Try in your browser</a></li>', self.page)
-        self.assertEqual(self.page.count('href="mockup/"'), 1)
+        self.assertEqual(self.about.count('href="mockup/"'), 1)
+        self.assertNotIn('href="mockup/"', self.page)
 
     def test_real_screenshots_with_text(self):
-        imgs = re.findall(r'<img src="([^"]+)"[^>]*alt="([^"]+)"', self.page)
+        imgs = re.findall(r'<img src="([^"]+)"[^>]*alt="([^"]+)"', self.page + self.about)
         self.assertGreaterEqual(len(imgs), 2)
         for src, alt in imgs:
             self.assertTrue(src.startswith("manual/img/"), src)
@@ -164,7 +171,8 @@ class FrontPage(unittest.TestCase):
         self.assertNotIn("<link", self.page.replace('<link rel="stylesheet" href="site.css">', "")
                          .replace('<link rel="icon" href="logo.svg" type="image/svg+xml">', ""))
         # the moving figures of the front page (tests/test_site_front_preview.py) are the only other script, from this site
-        self.assertEqual(re.findall(r'<script src="([^"]*)"', self.page), ["preview/preview.js", "site.js"])
+        self.assertEqual(re.findall(r'<script src="([^"]*)"', self.page), ["site.js"])
+        self.assertEqual(re.findall(r'<script src="([^"]*)"', self.about), ["preview/preview.js", "site.js"])
         self.assertNotIn("@import", self.page)
         self.assertNotIn("url(", self.page)
         for attr in re.findall(r'\b(?:src|action)="([^"]*)"', self.page):

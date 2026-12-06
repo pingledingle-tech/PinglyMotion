@@ -63,6 +63,17 @@
   --band-background:#16171A;
 }
 
+/* the front page is dark in both themes (design C "dark studio", the project owner's choice of 6 Dec 2026): the dark
+   theme's tested tokens, so contrast stays the pairs tests/test_contrast.py checks. The About page and the text pages
+   follow the theme, because long text reads easier in the light theme for many people. */
+body.front:not(.about){
+  color-scheme:dark;
+  --background:#1E1F22;--surface:#2A2B2F;--surface-raised:#35373C;--border:#7C818B;
+  --text:#E6E7EA;--text-muted:#AEB2BA;--accent:#3272DD;--on-accent:#FFFFFF;
+  --accent-text:#7FB0FF;--focus-ring:#9CC2FF;--selection:#3272DD;
+  --band-background:#16171A;
+}
+
 /* ---- Base ---- */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -259,6 +270,8 @@ nav.site a:not([aria-current]){background:transparent;border-color:var(--hairlin
 .scene-toggle[hidden]{display:none}
 .front .scene{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
   min-height:max(36rem,100vh);min-height:max(36rem,100svh);padding:0;color:var(--sc-text)}
+/* the scenes after the top one are shorter than a full screen, so the front page is about half as long (6 Dec 2026) */
+.front .scenes .scene{min-height:max(24rem,62vh);min-height:max(24rem,62svh)}
 .front .scene#top{min-height:max(36rem,calc(100vh - 4.5rem));min-height:max(36rem,calc(100svh - 4.5rem))}
 .scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60%;z-index:1;pointer-events:none;
   background:linear-gradient(transparent,var(--sc-shade))}
@@ -372,3 +385,13 @@ html:lang(ja) body{font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino
 :lang(ja){line-break:strict;word-break:auto-phrase}
 
 @media print{.skip,.themes,.bar .tools,.mare-btn,.scene-fig,.scene-deco,.journey-ctl{display:none}.journey,.scene{background:none;color:inherit;min-height:0}a{color:inherit}section,.card{border:0;padding:0}.band{background:none;color:inherit}}
+
+/* ---- Folded parts of the shorter front page (6 Dec 2026): the word list and the full standards list open on a click ---- */
+details.words>summary,details.std-more>summary{cursor:pointer;list-style-position:outside;min-height:var(--h-large)}
+details.words>summary h2{display:inline;margin:0}
+details.words[open]>summary{margin-bottom:var(--xl)}
+details.std-more{margin:var(--s) 0}
+details.std-more>summary{color:var(--accent-text);font-weight:600;display:list-item}
+details.std-more ul{margin-top:var(--s)}
+.about-top{padding-bottom:0}
+.about-top h1{font-size:var(--display);line-height:1.1;margin:0 0 var(--m)}
