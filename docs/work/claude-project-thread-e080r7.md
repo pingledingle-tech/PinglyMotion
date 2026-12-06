@@ -1,6 +1,6 @@
 Branch: claude/project-thread-e080r7
 Status: done
-Pull request: pending
+Pull request: #780
 Files:
 - docs/packages/WISHES.md
 
