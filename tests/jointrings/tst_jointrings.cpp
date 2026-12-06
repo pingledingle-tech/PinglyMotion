@@ -17,6 +17,7 @@
 #include "usersettings.h"
 #include "viewcolours.h"
 #include "viewprojection.h"
+#include "../windowsource.h"
 
 using Theme::Token;
 
@@ -52,6 +53,8 @@ class JointRingsTest : public QObject
 
 QString JointRingsTest::source(const QString& path)
 {
+  // the view's code is spread over several files (tests/windowsource.h)
+  if(path==QLatin1String("src/animationview.cpp")) return ViewSource::read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/animationview.cpp"));
   QFile file(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/")+path);
   if(!file.open(QIODevice::ReadOnly)) return QString();
   return QString::fromUtf8(file.readAll());

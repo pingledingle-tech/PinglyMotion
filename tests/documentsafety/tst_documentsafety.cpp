@@ -29,11 +29,15 @@
 #include "controlserver.h"
 #include "dialogguard.h"
 #include "documentwatch.h"
+#include "../windowsource.h"
 
 namespace
 {
   QString readSource(const char* name)
   {
+    // the window's code is spread over several files (tests/windowsource.h)
+    if (QLatin1String(name) == QLatin1String("pinglymotionwindow.cpp"))
+      return WindowSource::read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/pinglymotionwindow.cpp"));
     QFile file(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/") + QLatin1String(name));
     if (!file.open(QIODevice::ReadOnly)) return QString();
     return QString::fromUtf8(file.readAll());
@@ -305,7 +309,8 @@ void DocumentSafetyTest::everyFilePickerOfTheWindowIsGuarded()
 {
   // a native file picker runs its own loop that Qt's modal check may not see: every one of the
   // window's file pickers is opened inside a DialogGuard
-  const QString file = readSource("pinglymotionwindowfile.cpp");
+  // the File menu and File > Import (split into two files)
+  const QString file = readSource("pinglymotionwindowfile.cpp") + readSource("pinglymotionwindowimport.cpp");
   const QRegularExpression picker(QStringLiteral("QFileDialog::get(Open|Save)FileName\\("));
   int found = 0;
   for (QRegularExpressionMatchIterator it = picker.globalMatch(file); it.hasNext(); )

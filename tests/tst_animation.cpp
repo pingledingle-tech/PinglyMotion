@@ -16,6 +16,7 @@
 #include "bvh.h"
 #include "bvhnode.h"
 #include "usersettings.h"
+#include "windowsource.h"
 
 namespace
 {
@@ -229,9 +230,9 @@ void AnimationTest::standingLiftPutsFrameOneHipAtStandingHeight()
 // figure) right after the hip position, and nothing else adds its own lift
 void AnimationTest::theViewLiftsEveryFigureInOnePlace()
 {
-  QFile file(QStringLiteral("../src/animationview.cpp"));
-  QVERIFY(file.open(QIODevice::ReadOnly|QIODevice::Text));
-  const QString source=QString::fromUtf8(file.readAll());
+  // the view's code is spread over several files (tests/windowsource.h)
+  const QString source=ViewSource::read(QStringLiteral("../src/animationview.cpp"));
+  QVERIFY(!source.isEmpty());
   // the lift is the figure's own, or the dance's under a layer that does not move the hip (WP-11)
   const QString lift=QStringLiteral("SceneState::translate(0, lift, 0);");
   QCOMPARE(source.count(lift),1);
