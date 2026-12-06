@@ -47,10 +47,20 @@ namespace
   // LEAVE_HEIGHT (inches), as describe_motion decides contact
   const double CONTACT_HEIGHT = 2.0;
   const double LEAVE_HEIGHT = 3.0;
-  // a foot that is down slides when it moves along the floor faster than this
-  // (inches per second, 0.5 m/s) for at least SLIDE_STEPS frame steps in a row
-  const double SLIDE_SPEED = 20.0;
-  const int SLIDE_STEPS = 3;
+  // foot sliding, with the numbers of the foot lock (src/footlock.h): a foot is
+  // planted when its ankle is within CONTACT_HEIGHT of the lowest ankle and moves
+  // slower than PLANT_SPEED (inches per second, 0.2 m/s) for PLANT_FRAMES frames
+  // or more; it strays when it moves more than STRAY_INCHES while planted
+  const double PLANT_SPEED = 0.2 / 0.0254;
+  const int PLANT_FRAMES = 3;
+  const double STRAY_INCHES = 1.0;
+  const double MAX_DRIFT_INCHES = 0.075 / 0.0254;
+  // a foot glides when heel and toe are both within GLIDE_HEIGHT (inches) of where
+  // they stand when planted and it moves faster than GLIDE_SPEED (inches per
+  // second, 0.25 m/s) over GLIDE_DISTANCE inches or more
+  const double GLIDE_HEIGHT = 0.75;
+  const double GLIDE_SPEED = 0.25 / 0.0254;
+  const double GLIDE_DISTANCE = 2.0;
   // a jerk: one frame step of at least this many degrees (or inches for the hip)
   // that is also at least JERK_RATIO times both neighbouring steps
   const double JERK_DEGREES = 15.0;
@@ -518,49 +528,103 @@ QJsonObject AnimCheck::check(Animation* animation)
       else findings.passed << "floating";
     }
 
-    // foot sliding: contact relative to the lowest ankle of the played frames
+    // foot sliding, as the foot lock (src/footlock.h) holds and lifts it: a
+    // planted foot that strays from where it stands, or a foot that glides
+    // flat along the floor (heel and toe both down) instead of stepping
     {
       double floorY = s.position["lFoot"][played].y();
       for (int f = played; f <= last; f++)
         floorY = qMin(floorY, double(qMin(s.position["lFoot"][f].y(), s.position["rFoot"][f].y())));
       QJsonArray slides;
       QStringList where;
-      int total = 0;
+      int strays = 0, glides = 0;
+      double worstStray = 0, longestGlide = 0;
+      auto flatStep = [](const QVector3D& a, const QVector3D& b) { QVector3D d = b - a; d.setY(0); return double(d.length()); };
       for (const QString& side : {QStringLiteral("lFoot"), QStringLiteral("rFoot")})
       {
         const std::vector<QVector3D>& p = s.position[side];
-        std::vector<bool> down, sliding;
-        bool on = false;
+        const std::vector<QVector3D>& toe = s.toe.contains(side) ? s.toe[side] : p;
+        const QString foot = side == "lFoot" ? "left" : "right";
+        // planted: ankle down and nearly still, for PLANT_FRAMES frames or more
+        std::vector<bool> still;
         for (int f = played; f <= last; f++)
         {
-          const double h = p[f].y() - floorY;
-          on = on ? h <= LEAVE_HEIGHT : h <= CONTACT_HEIGHT;
-          down.push_back(on);
+          const int a = qMax(f - 1, played), b = qMin(f + 1, last);
+          const double speed = b > a ? double((p[b] - p[a]).length()) / ((b - a) * frameTime) : 0.0;
+          still.push_back(p[f].y() - floorY < CONTACT_HEIGHT && speed < PLANT_SPEED);
         }
-        // step i: frame played+i to played+i+1, sliding when the foot is down at both ends
-        for (int i = 0; i + 1 < int(down.size()); i++)
+        std::vector<double> ankleDown, toeDown;
+        int footStrays = 0, footGlides = 0;
+        for (int i = 0; i < int(still.size());)
         {
-          QVector3D step = p[played + i + 1] - p[played + i];
-          step.setY(0);
-          sliding.push_back(down[i] && down[i + 1] && step.length() / frameTime > SLIDE_SPEED);
+          if (!still[i]) { i++; continue; }
+          int e = i;
+          while (e + 1 < int(still.size()) && still[e + 1]) e++;
+          if (e - i + 1 >= PLANT_FRAMES)
+          {
+            QVector3D pin;
+            for (int k = i; k <= e; k++) pin += p[played + k];
+            pin /= float(e - i + 1);
+            double drift = 0;
+            for (int k = i; k <= e; k++) drift = qMax(drift, flatStep(pin, p[played + k]));
+            // further than MAX_DRIFT_INCHES from the middle is a foot dragged on
+            // purpose (a crawl), which the foot lock leaves alone: not counted
+            if (drift > MAX_DRIFT_INCHES) { i = e + 1; continue; }
+            for (int k = i; k <= e; k++)
+            {
+              ankleDown.push_back(p[played + k].y());
+              toeDown.push_back(toe[played + k].y());
+            }
+            // from the middle: first to last can be twice as far apart
+            if (2 * drift > STRAY_INCHES)
+            {
+              footStrays++;
+              worstStray = qMax(worstStray, 2 * drift);
+              if (slides.size() < MAX_LIST)
+                slides << QJsonObject{{"from", played + i + 1}, {"to", played + e + 1}, {"foot", foot}, {"what", "strays"}, {"inches", round1(2 * drift)}};
+            }
+          }
+          i = e + 1;
         }
-        int count = 0;
-        const QJsonArray spans = spansOf(sliding, played + 1, SLIDE_STEPS, &count);
-        for (const QJsonValue& v : spans)
+        // gliding: heel and toe within GLIDE_HEIGHT of where they stand when planted
+        if (!ankleDown.empty())
         {
-          QJsonObject o = v.toObject();
-          o["to"] = o["to"].toInt() + 1;   // a step ends on the next frame
-          o["foot"] = side == "lFoot" ? "left" : "right";
-          if (slides.size() < MAX_LIST) slides << o;
+          auto median = [](std::vector<double> v) { std::nth_element(v.begin(), v.begin() + long(v.size() / 2), v.end()); return v[v.size() / 2]; };
+          const double ankleLevel = median(ankleDown), toeLevel = median(toeDown);
+          auto flat = [&](int f) { return p[f].y() - ankleLevel < GLIDE_HEIGHT && toe[f].y() - toeLevel < GLIDE_HEIGHT; };
+          for (int f = played; f < last;)
+          {
+            const bool moving = flat(f) && flat(f + 1) && flatStep(p[f], p[f + 1]) / frameTime > GLIDE_SPEED;
+            if (!moving) { f++; continue; }
+            int e = f;
+            double distance = 0;
+            while (e < last && flat(e) && flat(e + 1) && flatStep(p[e], p[e + 1]) / frameTime > GLIDE_SPEED)
+            {
+              distance += flatStep(p[e], p[e + 1]);
+              e++;
+            }
+            if (distance >= GLIDE_DISTANCE)
+            {
+              footGlides++;
+              longestGlide = qMax(longestGlide, distance);
+              if (slides.size() < MAX_LIST)
+                slides << QJsonObject{{"from", f + 1}, {"to", e + 1}, {"foot", foot}, {"what", "glides"}, {"inches", round1(distance)}};
+            }
+            f = e;
+          }
         }
-        if (count) where << QString("%1 foot %2 time%3").arg(side == "lFoot" ? "left" : "right").arg(count).arg(count == 1 ? "" : "s");
-        total += count;
+        if (footStrays) where << QString("%1 foot strays while planted %2 time%3").arg(foot).arg(footStrays).arg(footStrays == 1 ? "" : "s");
+        if (footGlides) where << QString("%1 foot glides flat along the floor %2 time%3").arg(foot).arg(footGlides).arg(footGlides == 1 ? "" : "s");
+        strays += footStrays;
+        glides += footGlides;
       }
-      if (total)
+      if (strays + glides)
         findings.add("warning", "foot_sliding",
-                     QString("A foot that is down slides along the floor faster than %1 inches per second (%2). Keep a planted foot still: move the hip over it instead.")
-                       .arg(number(SLIDE_SPEED, 0)).arg(where.join(", ")),
-                     "foot sliding", QJsonObject{{"frames", slides}});
+                     QString("A foot slides (%1). Use keep_feet_still: it holds a planted foot where it stands and lifts a gliding foot into a low step.")
+                       .arg(where.join(", ")),
+                     "foot sliding",
+                     QJsonObject{{"frames", slides}, {"strays", strays}, {"glides", glides},
+                                 {"worst_stray_inches", round1(worstStray)}, {"longest_glide_inches", round1(longestGlide)}});
       else findings.passed << "foot_sliding";
     }
 

@@ -58,6 +58,9 @@ namespace MotionDescribe
     QHash<QString, std::vector<QVector3D>> rotation;
     QHash<QString, std::vector<QQuaternion>> orientation;
     QHash<QString, std::vector<QVector3D>> position;
+    // the toe tip of "lFoot" and "rFoot": the farthest point below the foot in
+    // the rest pose, carried by the foot's own turn (check_animation's foot sliding)
+    QHash<QString, std::vector<QVector3D>> toe;
     std::vector<QVector3D> hipForward, hipLeft;
   };
   // the animation must have the classic joints hip, head, lHand, rHand, lFoot and rFoot

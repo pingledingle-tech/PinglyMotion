@@ -1,6 +1,7 @@
 # Everything aqtinstall needs, pinned by version and SHA-256 (old finding R5-08, owner «6», 6 Dec 2026).
-# Installed with: pip install --require-hashes --no-deps -r tools/ci/aqt-requirements.txt (Python 3.10 to 3.14:
-# the Linux builds use the Python of Ubuntu 22.04, which is 3.10, so every part must still support it).
+# Installed with: pip install --require-hashes --no-deps -r tools/ci/aqt-requirements.txt (Python 3.12 to 3.14:
+# the desktop builds set up Python 3.12 with setup-python and the web runners use their own newer Python,
+# so every part must support 3.12; soupsieve 4.x needs 3.11.5 or newer).
 # aqtinstall itself: tools/ci/aqt-web-requirements.txt (PyPI release, web builds) or the pinned commit in the
 # desktop workflows (aqtsource; Qt 6.12 needs it). Dependabot proposes updates. By hand: docs/THIRD_PARTY.md.
 backports-zstd==1.8.1 ; python_version < "3.14" \
@@ -726,9 +727,9 @@ requests==2.34.2 \
 semantic-version==2.10.0 \
     --hash=sha256:bdabb6d336998cbb378d4b9db3a4b56a1e3235701dc05ea2690d9a997ed5041c \
     --hash=sha256:de78a3b8e0feda74cabc54aab2da702113e33ac9d9eb9d2389bcf1f58b7d9177
-soupsieve==2.10 \
-    --hash=sha256:49e9380d7d2905463583bafe285e818c7366a9ed7b3aee221c1ac79c905d8bc0 \
-    --hash=sha256:8596eb8967d744174820280fa62b4542a2e955bfaccca73ed8a13c6eb8e9b502
+soupsieve==4.1.4 \
+    --hash=sha256:03bbb16915c1e13a4746fdc84a97e5999888aae3208516604d7bfc786aba0aef \
+    --hash=sha256:9f12cb9fabef3bbde8eea07539412512960fe2320d67834b3c5be71d9aea522f
 texttable==1.7.4 \
     --hash=sha256:3ec756f1e7ecec163cbe17ccae24de1f39f3078c0bef6d331b709f42b543e23a \
     --hash=sha256:b5191c88819aa3a6ef1ffdc22cf80cec773692aee9368a8f44f3471902cab9a0

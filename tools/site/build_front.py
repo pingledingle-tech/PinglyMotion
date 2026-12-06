@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Builds the front page of the website in every language from one template.
+"""Builds the front page and the About page of the website in every language from two templates.
 
-docs/site/front.html is the page with {{key}} places; docs/site/<code>.json holds the texts of one language.
-The result is docs/index.html (English) and docs/index.<code>.html for the other languages. The pages are
+docs/site/front.html (the front page) and docs/site/about.html (About PinglyMotion: how it works, moves, trying it in
+the browser, the roadmap, Pingle's story and thanks) are pages with {{key}} places; {{>top}} and {{>foot}} put in the
+shared top and footer (docs/site/part_top.html, part_foot.html). docs/site/<code>.json holds the texts of one language.
+The result is docs/index.html and docs/about.html (English) and docs/index.<code>.html and docs/about.<code>.html for
+the other languages. The front page is dark in both themes (design C "dark studio", the project owner's choice of
+6 Dec 2026), so it has no theme switch (between <!--THEMES--> marks); the About page follows the theme. The pages are
 committed, so GitHub Pages and the tests read plain files; tests/test_site_front_i18n.py checks that they are
 up to date. The release version is in docs/site/release.json ({{version}}, and %VERSION% in the texts). The texts may hold simple markup (<b>, <strong>, links); they come from this repository only.
 
@@ -40,10 +44,14 @@ CODES = [c for c, _, _, _ in LANGS]
 MANUAL_LANGS = ["en", "no", "de", "pl", "nl"]
 PLACE = re.compile(r"\{\{(\w+)\}\}")
 MARE = re.compile(r"<!--MARE-->.*?<!--/MARE-->", re.S)
+THEMES = re.compile(r"<!--THEMES-->.*?<!--/THEMES-->", re.S)
+PART = re.compile(r"\{\{>(\w+)\}\}")
+# template, base name of the built page, body class
+PAGES = [("front.html", "index", "front"), ("about.html", "about", "front about")]
 
 
-def page_name(code):
-    return "index.html" if code == "en" else "index.%s.html" % code
+def page_name(code, base="index"):
+    return "%s.html" % base if code == "en" else "%s.%s.html" % (base, code)
 
 
 def version():
@@ -58,17 +66,17 @@ def texts(code):
     return dict((k, v.replace("%VERSION%", version()) if isinstance(v, str) else v) for k, v in raw.items())
 
 
-def lang_links(current):
+def lang_links(current, base="index"):
     rows = []
     for code, lang, short, name in LANGS:
         cur = ' aria-current="true"' if code == current else ""
         rows.append('      <li><a href="%s" hreflang="%s" lang="%s" aria-label="%s"%s>%s</a></li>'
-                    % (page_name(code), lang, lang, name, cur, short))
+                    % (page_name(code, base), lang, lang, name, cur, short))
     return "\n".join(rows)
 
 
-def foot_links(current):
-    return " · ".join('<a href="%s" hreflang="%s" lang="%s">%s</a>' % (page_name(c), l, l, n)
+def foot_links(current, base="index"):
+    return " · ".join('<a href="%s" hreflang="%s" lang="%s">%s</a>' % (page_name(c, base), l, l, n)
                       for c, l, _, n in LANGS if c != current)
 
 
@@ -79,9 +87,14 @@ def redirect():
     return 'var h=location.hash.slice(1);if(%s)location.replace("index."+h+".html");' % cond
 
 
-def build(code):
-    with open(os.path.join(SITE, "front.html"), encoding="utf-8") as f:
-        template = f.read()
+def template_text(name):
+    with open(os.path.join(SITE, name), encoding="utf-8") as f:
+        text = f.read()
+    return PART.sub(lambda m: template_text("part_%s.html" % m.group(1)), text)
+
+
+def build(code, name="front.html", base="index", body="front"):
+    template = template_text(name)
     t = dict(texts(code))
     lang = dict((c, l) for c, l, _, _ in LANGS)[code]
     note = t.get("draft_note", "")
@@ -89,18 +102,27 @@ def build(code):
         "lang": lang,
         "version": version(),
         "code": code,
-        "self": page_name(code),
-        "langs": lang_links(code),
-        "foot_langs": foot_links(code),
-        "menu": "\n".join("    " + i for i in build_menu.items(code, current="home")),
+        "self": page_name(code, base),
+        "home": page_name(code),
+        "about": page_name(code, "about"),
+        "body_class": body,
+        "langs": lang_links(code, base),
+        "foot_langs": foot_links(code, base),
+        "menu": "\n".join("    " + i for i in build_menu.items(code, current="home" if base == "index" else None)),
         "manual": "manual.html" if code not in MANUAL_LANGS or code == "en" else "manual.%s.html" % code,
         "pdf": "PinglyMotion-Manual.pdf" if code not in MANUAL_LANGS or code == "en"
         else "PinglyMotion-Manual.%s.pdf" % code,
-        "redirect": redirect() if code == "en" else "",
+        "redirect": redirect() if code == "en" and base == "index" else "",
         "draft": ('<div class="wrap"><p class="draft-note" role="note">%s</p></div>\n' % note) if note else "",
     })
+    if base == "about":
+        t["title"], t["desc"] = t["about_title"], t["about_desc"]
     if code != "en":
         template = MARE.sub("", template)
+    if base == "index":
+        template = THEMES.sub("", template)
+    else:
+        template = template.replace("<!--THEMES-->", "").replace("<!--/THEMES-->", "")
     missing = sorted(set(PLACE.findall(template)) - set(t))
     if missing:
         raise SystemExit("%s.json is missing: %s" % (code, ", ".join(missing)))
@@ -110,19 +132,20 @@ def build(code):
 def main(argv):
     check = "--check" in argv
     stale = []
-    for code in CODES:
-        out = build(code)
-        path = os.path.join(DOCS, page_name(code))
-        old = None
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as f:
-                old = f.read()
-        if old != out:
-            if check:
-                stale.append(page_name(code))
-            else:
-                with open(path, "w", encoding="utf-8") as f:
-                    f.write(out)
+    for name, base, body in PAGES:
+        for code in CODES:
+            out = build(code, name, base, body)
+            path = os.path.join(DOCS, page_name(code, base))
+            old = None
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as f:
+                    old = f.read()
+            if old != out:
+                if check:
+                    stale.append(page_name(code, base))
+                else:
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write(out)
     if stale:
         print("not up to date (run python3 tools/site/build_front.py): " + ", ".join(stale))
         return 1

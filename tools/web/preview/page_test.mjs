@@ -1,4 +1,4 @@
-// GUI test of the moving figures on the front page (docs/preview/preview.js, tools/site/build_preview.py) in headless
+// GUI test of the moving figures on the About page (docs/about.html since the shorter front page of 6 Dec 2026; docs/preview/preview.js, tools/site/build_preview.py) in headless
 // Chromium: the four figures draw and move, the pause button stops and starts them with the right text, they start
 // stopped when the system asks for less motion, they stop when scrolled out of sight, both themes and a phone-wide
 // window work, every language page loads them, no errors, and nothing is fetched from another site.
@@ -51,7 +51,7 @@ const inked = (page) => page.$$eval('canvas[data-clip]', (cs) => cs.map((c) => {
 try {
   // ---- English, light, normal motion ----
   {
-    const { context, page, errors, foreign } = await open('index.html', { colorScheme: 'light' });
+    const { context, page, errors, foreign } = await open('about.html', { colorScheme: 'light' });
     const ink = await inked(page);
     check('four figures are drawn', ink.length === 4 && ink.every((n) => n > 200), ink.join(','));
     const btn = page.locator('#moves-toggle');
@@ -83,7 +83,7 @@ try {
   }
   // ---- dark theme with less motion ----
   {
-    const { context, page, errors } = await open('index.html', { colorScheme: 'dark', reducedMotion: 'reduce' });
+    const { context, page, errors } = await open('about.html', { colorScheme: 'dark', reducedMotion: 'reduce' });
     const btn = page.locator('#moves-toggle');
     check('less motion: starts stopped', (await btn.textContent()) === 'Play the moves');
     const a = await frames(page); await page.waitForTimeout(600); const b = await frames(page);
@@ -99,7 +99,7 @@ try {
   }
   // ---- phone-wide window ----
   {
-    const { context, page, errors } = await open('index.html', { viewport: { width: 375, height: 800 } });
+    const { context, page, errors } = await open('about.html', { viewport: { width: 375, height: 800 } });
     const wide = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
     check('phone width: no sideways scrolling', wide);
     const ink = await inked(page);
@@ -110,7 +110,7 @@ try {
   }
   // ---- the other languages ----
   for (const code of ['no', 'de', 'pl', 'nl', 'ja']) {
-    const { context, page, errors } = await open(`index.${code}.html`);
+    const { context, page, errors } = await open(`about.${code}.html`);
     const btn = page.locator('#moves-toggle');
     const pause = await btn.getAttribute('data-pause');
     check(`${code}: figures load and the button has its text`, (await btn.textContent()) === pause && pause.length > 0);
@@ -186,14 +186,37 @@ try {
     check('scenes, less motion: the still figure is drawn', (await sceneInk(sp)) > 200);
     await still.close();
   }
+  // ---- the shorter, dark front page (design C, 6 Dec 2026) ----
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: 'light' });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(url + '/index.html');
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    check('front page: dark also when the system asks for light', bg === 'rgb(30, 31, 34)', bg);
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    check('front page: about half as long as before (under 7.5 screens)', height < 900 * 7.5, String(height));
+    check('front page: the word list is folded', !(await page.locator('#words .facts').isVisible()));
+    await page.locator('#words summary').click();
+    check('front page: the word list opens on a click', await page.locator('#words .facts').isVisible());
+    check('front page: no errors', errors.length === 0, errors.join(' | '));
+    await page.screenshot({ path: join(outDir, 'front-full.png'), fullPage: true });
+    const about = await context.newPage();
+    await about.goto(url + '/about.html');
+    const abg = await about.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    check('About page: follows the light theme', abg === 'rgb(243, 244, 246)', abg);
+    await context.close();
+  }
   // ---- without JavaScript: text only ----
   {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto(url + '/index.html');
+    await page.goto(url + '/about.html');
     check('without JavaScript: the text is there', await page.locator('#moves-h').isVisible());
     check('without JavaScript: no empty figure boxes', !(await page.locator('.moves').isVisible()));
     check('without JavaScript: no dead button', !(await page.locator('#moves-toggle').isVisible()));
+    await page.goto(url + '/index.html');
     check('without JavaScript: the scenes show their text', await page.locator('#top-h').isVisible());
     check('without JavaScript: no dead scene button', !(await page.locator('#scene-toggle').isVisible()));
     check('without JavaScript: no empty figure boxes', !(await page.locator('.scene-fig').first().isVisible()));

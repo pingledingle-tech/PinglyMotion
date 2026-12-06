@@ -14,6 +14,7 @@ on:
       - '.github/workflows/site-front-preview.yml'
       - 'docs/preview/**'
       - 'docs/index*.html'
+      - 'docs/about*.html'
       - 'docs/site/**'
       - 'docs/site.css'
       - 'docs/site.js'

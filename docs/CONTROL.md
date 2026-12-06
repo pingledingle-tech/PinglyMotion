@@ -100,7 +100,7 @@ Commands that only read still run:
 | `lsl_check`, `lsl_lint` | runs | check script text, change nothing |
 | `get_pose`, `describe_pose` | `503` | `frame` moves the current frame |
 | `screenshot` | `503` | draws the 3D view and may move the frame |
-| `set_pose`, `set_position`, `delete_key`, `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `set_figure`, `set_camera`, `dance_preview`, `put_on_floor` | `503` | change the animation or the window |
+| `set_pose`, `set_position`, `delete_key`, `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `set_figure`, `set_camera`, `dance_preview`, `put_on_floor`, `keep_feet_still` | `503` | change the animation or the window |
 | `new_animation`, `open_file`, `load_reference`, `import_motion`, `load_motion_script`, `save_file`, `export_anim` | `503` | replace, change or write the animation |
 | `rlv_command`, `rlv_reset`, `lsl_run`, `lsl_event`, `lab_watch`, `lab_unwatch`, `lab_replay`, `save_script` | `503` | change the Script Lab state or write a script |
 | any other name | `503` | only what is known to be safe runs |
@@ -121,7 +121,7 @@ Commands: `state`, `joints`, `get_pose`, `set_pose`, `set_position`, `delete_key
 `set_loop`, `set_frame`, `set_frame_count`, `set_fps`, `play`, `stop`, `new_animation`, `open_file`,
 `save_file`, `screenshot`, `set_figure`, `set_camera`, `describe_pose`, `describe_motion`, `describe_body`,
 `joint_positions`, `compare`, `avatar_profile`, `measure_clearance`, `check_balance`, `suggest_hover`,
-`motion_script`, `load_motion_script`, `check_animation`, `put_on_floor`,
+`motion_script`, `load_motion_script`, `check_animation`, `put_on_floor`, `keep_feet_still`,
 `export_anim`, `dance_preview`, `find_reference`, `load_reference`, `import_motion`, `rlv_command`, `rlv_state`, `rlv_reset`, `lsl_check`, `lsl_lint`, `lsl_run`,
 `lab_watch`, `lab_unwatch`, `lab_result`, `lab_replay`, `save_script`. `screenshot` has options for several views, frames and labels (below).
 
@@ -259,8 +259,10 @@ their own account), and `import_motion` brings it in so the AI can check and fix
   other HumanML3D tools), a file already on Second Life names, or the match by names and tree. Joints with no Second
   Life joint (fingers of SOMA, extra joints) are left out and listed. A file that cannot be matched fails and says why.
 - Clean-up switches (`true` or `false`), run in this order; the defaults are those of the import window
-  (`src/importoptions.h`): `resample` (to 30 frames a second, default true), `smooth` (light smoothing against shake),
-  `foot_lock` (planted feet do not slide; within the joint limits of `bin/data/SL.lim`), `in_place` (removes the travel
+  (`src/importoptions.h`), except `foot_lock`: `resample` (to 30 frames a second, default true), `smooth` (light smoothing against shake),
+  `foot_lock` (a planted foot stays where it stands and a foot that glides flat along the floor is lifted into a low
+  step, as `keep_feet_still` below; within the joint limits of `bin/data/SL.lim`; default true here, because the
+  retarget puts each bone's turn on Second Life bones of other lengths, so planted feet drift), `in_place` (removes the travel
   of the hip over the ground, keeps the sway and the height), `loop_seam` (eases the last 8 frames into the first
   frame), `start_pose` (a rest pose at frame 1, the motion from frame 2, default true), `floor` (the body on the
   floor, as `put_on_floor` below, default true: the retarget stands the first frame of the file at Second Life's
@@ -843,6 +845,21 @@ of the crawls in such a folder go on the floor with `motion2sl_bvh --plant-hands
 `motion2sl_bvh --hands-report <folder>` lists every file on all fours with how high its hands are and how fast a
 resting hand slides.
 
+### keep_feet_still
+
+`keep_feet_still` runs Edit > Keep the feet still on the open animation (`src/footlockopen.*`, maths in
+`src/footlock.*`), from frame 2 on; frame 1, the start pose, is kept. A foot is planted where its ankle is less than
+2 inches above the lowest ankle and moves slower than 0.2 m/s for 3 frames or more: it is held at one place with a
+two-bone IK of the thigh and shin, blended in and out over 4 frames. A foot glides where its heel and toe tip both stay
+within 3/4 inch of where they stand when planted while it moves faster than 0.25 m/s over 2 inches or more: it is
+lifted into a low arc (30 % of the distance, between 1 and 2.4 inches), highest where it has covered half the way, so
+it steps instead of skating. The sole keeps its turn in the world, the hip never moves, and every changed angle stays
+within `bin/data/SL.lim`. No parameters. Not for a walk made in place with `in_place`, whose feet slide on purpose.
+
+The answer: `held` (planted stretches of both feet), `lifted` (glides lifted) and `changed_joints`; a `note` when
+nothing changed. One Undo takes it back. For a folder of converted files there is
+`motion2sl_bvh --feet-only <in> <out>` and `motion2sl_bvh --feet-report <folder>` (`tools/motion2sl_bvh.cpp`).
+
 ### check_animation
 
 `check_animation` checks the whole animation against Second Life's rules and common mistakes, so an
@@ -861,7 +878,7 @@ frames, joints or numbers it is about), `passed` (the checks that found nothing)
 | `joint_limits` | warning | a key more than 0.5 degrees past the joint's natural limit (`joints`), even with the limits turned off |
 | `foot_under_floor` | warning | an ankle more than 2 inches below the floor Second Life stands the figure on (frame 1's hip at standing height, legs straight down) |
 | `floating` | warning | both ankles more than 3 inches above that floor for 1 s or more (a jump is shorter; sitting on something is expected) |
-| `foot_sliding` | warning | a foot that is down (within 2 inches of the lowest ankle, up again above 3, as `describe_motion`) moves along the floor faster than 20 inches per second for at least 3 frames |
+| `foot_sliding` | warning | with the numbers of `keep_feet_still`: a planted foot (ankle within 2 inches of the lowest ankle, slower than 0.2 m/s for 3 frames or more) that strays more than 1 inch, or a foot that glides flat along the floor (heel and toe within 3/4 inch of where they stand when planted, faster than 0.25 m/s, over 2 inches or more). Each entry of `frames` has `from`, `to`, `foot`, `what` (`strays` or `glides`) and `inches`; also `strays`, `glides`, `worst_stray_inches` and `longest_glide_inches`. Fix it with `keep_feet_still` |
 | `jerk` | warning | one frame in which a joint turns at least 15 degrees, or the hip moves at least 6 inches, and that is at least 3 times both neighbouring frames |
 | `dead_start` | warning | nothing moves (no joint faster than 10 degrees per second, the hip not faster than 2 inches per second) for at least 0.5 s from frame 2 |
 | `loop_seam` | warning, or note | the loop seam as `describe_motion` judges it: a `jump` is a warning, a `small jump` a note |

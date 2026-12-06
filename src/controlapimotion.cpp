@@ -36,6 +36,7 @@
 #include "bvhnode.h"
 #include "camera.h"
 #include "flooropen.h"
+#include "footlockopen.h"
 #include "handmotion.h"
 #include "jointpositions.h"
 #include "librarycard.h"
@@ -508,6 +509,21 @@ QJsonObject ControlApi::putOnFloor(const QJsonObject&)
   answer["lowest_part"] = outcome.lowestPart;
   answer["lowest_frame"] = outcome.lowestFrame;
   if (!outcome.changed()) answer["note"] = "Already on the floor (within 1 inch). Nothing changed.";
+  return answer;
+}
+
+QJsonObject ControlApi::keepFeetStill(const QJsonObject&)
+{
+  BVH bvh;
+  const FootLockOpen::Outcome outcome = FootLockOpen::apply(bvh, m_host->animation(), FootLock::programLimits());
+  if (!outcome.ok()) return fail(outcome.error);
+  if (outcome.changed()) m_host->refresh();
+  QJsonObject answer = ok();
+  answer["held"] = outcome.contacts;
+  answer["lifted"] = outcome.glides;
+  answer["changed_joints"] = int(outcome.joints.size());
+  if (outcome.contacts == 0) answer["note"] = "No foot stands still on the floor here, so nothing changed.";
+  else if (!outcome.changed()) answer["note"] = "The feet already stand still. Nothing changed.";
   return answer;
 }
 

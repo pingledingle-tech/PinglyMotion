@@ -81,6 +81,7 @@ MUST_RUN = {
 # keep in step with the push paths of .github/workflows/pages.yml
 PAGES_PATHS = (
     "docs/index*.html",
+    "docs/about*.html",
     "docs/home.html",
     "docs/download.html",
     "docs/privacy.html",
