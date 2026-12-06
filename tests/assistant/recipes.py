@@ -89,8 +89,9 @@ EXPECT = {
             {"type": "motion", "expect": "rhythm.arms == move in opposition"},
             NO_ERRORS,
         ],
-        # motion capture: past joint limits a little, feet slide in place, the clip's own last step
-        "warnings": ["foot_sliding", "joint_limits", "loop_seam"],
+        # motion capture: past joint limits a little, the clip's own last step (its feet
+        # stay put: foot_sliding counts only a planted foot that strays or a flat glide)
+        "warnings": ["joint_limits", "loop_seam"],
         "anim": {"priority": 3, "loop": True, "ease_in": 0.3, "ease_out": 0.3,
                  "joints": ["mHipLeft", "mHipRight", "mKneeLeft", "mKneeRight"]},
         "find": {"id": "m2m-walk-relaxed"},

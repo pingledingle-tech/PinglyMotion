@@ -286,6 +286,7 @@ class ControlTest : public QObject
     void checkAnimationFindsJointLimits();
     void checkAnimationFindsFeetUnderAndOverTheFloor();
     void checkAnimationFindsFootSliding();
+    void keepFeetStillLeavesStillFeet();
     void checkAnimationFindsHipOffset();
     void checkAnimationFindsJerkAndLoopSeam();
     void checkAnimationFindsDeadStart();
@@ -1120,7 +1121,7 @@ void ControlTest::importMotionOpensANewFile()
   QCOMPARE(import["source_frames"].toInt(), 20);
   QCOMPARE(import["source_fps"].toDouble(), 20.0);
   QCOMPARE(import["fps"].toDouble(), 30.0);
-  QCOMPARE(import["steps"].toArray(), QJsonArray({"resample", "start_pose", "floor"}));
+  QCOMPARE(import["steps"].toArray(), QJsonArray({"resample", "foot_lock", "start_pose", "floor"}));
   QVERIFY(import["matched"].toInt() >= 19);
   QVERIFY(answer["note"].toString().contains("check_animation"));
   QCOMPARE(QFileInfo(m_host->opened).fileName(), QString("wave_sl.bvh"));
@@ -1137,7 +1138,7 @@ void ControlTest::importMotionOpensANewFile()
   answer = run(R"({"command":"import_motion","path":"wave.bvh"})");
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   QCOMPARE(answer["import"].toObject()["saved_as"].toString(), QString("wave_sl_2.bvh"));
-  answer = run(R"({"command":"import_motion","path":"wave.bvh","save_as":"loop.bvh","resample":false,"start_pose":false,"loop_seam":true,"floor":false})");
+  answer = run(R"({"command":"import_motion","path":"wave.bvh","save_as":"loop.bvh","resample":false,"start_pose":false,"loop_seam":true,"floor":false,"foot_lock":false})");
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   QCOMPARE(answer["import"].toObject()["steps"].toArray(), QJsonArray({"loop_seam"}));
   QCOMPARE(answer["import"].toObject()["frames"].toInt(), 20);
@@ -1490,7 +1491,7 @@ void ControlTest::importMotionReadsAUserFolder()
   QVERIFY2(import["skeleton"].toString().contains("SOMA 77"), qPrintable(import["skeleton"].toString()));
   QVERIFY(import["left_out_count"].toInt() > 0);
   QCOMPARE(import["left_out"].toArray().size(), qMin(import["left_out_count"].toInt(), 40));
-  QCOMPARE(import["steps"].toArray(), QJsonArray({"resample", "in_place", "start_pose", "floor"}));
+  QCOMPARE(import["steps"].toArray(), QJsonArray({"resample", "foot_lock", "in_place", "start_pose", "floor"}));
   QCOMPARE(QFileInfo(m_host->opened).absolutePath(), QFileInfo(work).canonicalFilePath());
   QCOMPARE(QDir(added).entryList(QDir::Files), QStringList{"walk.bvh"});
   // still nothing from the other folder
@@ -3159,7 +3160,29 @@ void ControlTest::checkAnimationFindsFootSliding()
   const QJsonObject sliding = finding(answer, "foot_sliding");
   QCOMPARE(sliding["severity"].toString(), QString("warning"));
   QCOMPARE(sliding["frames"].toArray(),
-           (QJsonArray{QJsonObject{{"from", 2}, {"to", 10}, {"foot", "left"}}, QJsonObject{{"from", 2}, {"to", 10}, {"foot", "right"}}}));
+           (QJsonArray{QJsonObject{{"from", 2}, {"to", 10}, {"foot", "left"}, {"what", "glides"}, {"inches", 30}},
+                       QJsonObject{{"from", 2}, {"to", 10}, {"foot", "right"}, {"what", "glides"}, {"inches", 30}}}));
+  QCOMPARE(sliding["glides"].toInt(), 2);
+  QCOMPARE(sliding["strays"].toInt(), 0);
+
+  // keep_feet_still lifts both gliding feet into a low step; then the check passes
+  const QJsonObject kept = run(R"({"command":"keep_feet_still"})");
+  QVERIFY2(kept["ok"].toBool(), qPrintable(QJsonDocument(kept).toJson()));
+  QCOMPARE(kept["lifted"].toInt(), 2);
+  QVERIFY(kept["held"].toInt() >= 2);
+  QVERIFY(kept["changed_joints"].toInt() >= 2);
+  const QJsonObject again = run(R"({"command":"check_animation"})");
+  QVERIFY2(again["passed"].toArray().contains("foot_sliding"), qPrintable(QJsonDocument(again).toJson()));
+}
+
+// keep_feet_still on an animation where nothing slides changes nothing
+void ControlTest::keepFeetStillLeavesStillFeet()
+{
+  const QJsonObject kept = run(R"({"command":"keep_feet_still"})");
+  QVERIFY2(kept["ok"].toBool(), qPrintable(QJsonDocument(kept).toJson()));
+  QCOMPARE(kept["lifted"].toInt(), 0);
+  QCOMPARE(kept["changed_joints"].toInt(), 0);
+  QVERIFY(kept.contains("note"));
 }
 
 void ControlTest::checkAnimationFindsHipOffset()

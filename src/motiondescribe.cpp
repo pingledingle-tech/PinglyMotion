@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <climits>
 #include <cmath>
+#include <functional>
 #include <vector>
 
 #include <QJsonArray>
@@ -24,6 +25,8 @@
 #include "posedescribe.h"
 
 #include "motiondescribe.h"
+
+#include <functional>
 
 #include "facepose.h"
 #include "skeletonwalk.h"
@@ -259,6 +262,25 @@ namespace
       s.joints << name;
     }
 
+    // the toe tip of each foot, from the foot, in the rest pose (offsets only)
+    QHash<QString, QVector3D> toeTip;
+    for (const QString& name : {QStringLiteral("lFoot"), QStringLiteral("rFoot")})
+    {
+      if (!node.contains(name)) continue;
+      QVector3D best;
+      std::function<void(BVHNode*, QVector3D)> walk = [&](BVHNode* n, QVector3D at) {
+        for (int k = 0; k < n->numChildren(); k++)
+        {
+          BVHNode* c = n->child(k);
+          const QVector3D next = at + QVector3D(float(c->offset[0]), float(c->offset[1]), float(c->offset[2]));
+          if (next.length() > best.length()) best = next;
+          walk(c, next);
+        }
+      };
+      walk(node[name], QVector3D());
+      toeTip[name] = best;
+    }
+
     KeyCache cache;
     QHash<QString, std::vector<double>> raw[3];
     for (int f = from; f <= to; f++)
@@ -289,6 +311,7 @@ namespace
       }
       for (const QString& name : POINTS)
         if (node.contains(name)) s.position[name].push_back(world.value(node[name]).map(QVector3D()));
+      for (auto it = toeTip.cbegin(); it != toeTip.cend(); ++it) s.toe[it.key()].push_back(world.value(node[it.key()]).map(it.value()));
       const QMatrix4x4 hip = node.contains("hip") ? world.value(node["hip"]) : QMatrix4x4();
       s.hipForward.push_back(flat(hip.mapVector(QVector3D(0, 0, 1))));
       s.hipLeft.push_back(flat(hip.mapVector(QVector3D(1, 0, 0))));

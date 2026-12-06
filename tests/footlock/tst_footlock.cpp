@@ -89,6 +89,28 @@ namespace
   }
 }
 
+namespace
+{
+  // the walk skeleton standing in its rest pose; from frame 30 to 36 the hip
+  // moves 6 inches sideways with straight legs, so both feet glide flat along
+  // the floor, then it stands again until frame 60
+  Animation glideClip()
+  {
+    Animation a=walk();
+    a.frames=60;
+    a.loopOut=a.frames;
+    a.values.assign(static_cast<size_t>(a.frames)*a.valuesPerFrame,0.0f);
+    const int x=channel(a,"hip",Channel::XPosition);
+    const int y=channel(a,"hip",Channel::YPosition);
+    for(int f=0;f<a.frames;f++)
+    {
+      a.values[static_cast<size_t>(f)*a.valuesPerFrame+y]=43.0f;
+      a.values[static_cast<size_t>(f)*a.valuesPerFrame+x]=float(std::clamp(f-30,0,6));
+    }
+    return a;
+  }
+}
+
 class TestFootLock : public QObject
 {
   Q_OBJECT
@@ -98,6 +120,9 @@ class TestFootLock : public QObject
     void plantedFeetStayPut();
     void restUnchanged();
     void noContactUnchanged();
+    void glideFound();
+    void glideLifted();
+    void stillFeetHaveNoGlide();
     void jointLimits();
     void dingleRoundTrip();
     void limitsFile();
@@ -156,7 +181,8 @@ void TestFootLock::plantedFeetStayPut()
 void TestFootLock::restUnchanged()
 {
   const Animation a=walk();
-  const FootLock::Options o=withLimits();
+  FootLock::Options o=withLimits();
+  o.liftGlides=false;   // the lock on its own; the lift has its own tests
   const FootLock::Contacts c=FootLock::findContacts(a,o);
   const Animation out=*FootLock::lockFeet(a,o).animation;
   QCOMPARE(out.frames,a.frames);
@@ -229,6 +255,88 @@ void TestFootLock::noContactUnchanged()
   const MotionCleanup::Result out=FootLock::lockFeet(a,withLimits());
   QVERIFY(out.ok());
   QVERIFY(out.animation->values==a.values);
+}
+
+void TestFootLock::glideFound()
+{
+  const Animation a=glideClip();
+  const FootLock::Glides g=FootLock::findGlides(a);
+  QVERIFY2(g.ok(),qPrintable(g.error));
+  QCOMPARE(g.left.size(),1);
+  QCOMPARE(g.right.size(),1);
+  for(const FootLock::Glide& k : {g.left.first(),g.right.first()})
+  {
+    QCOMPARE(k.first,30);
+    QCOMPARE(k.last,36);
+    QVERIFY(std::abs(k.distance-6.0)<0.01);
+  }
+  // frames before firstFrame are not looked at
+  FootLock::Options late;
+  late.firstFrame=40;
+  QCOMPARE(FootLock::findGlides(a,late).count(),0);
+}
+
+void TestFootLock::glideLifted()
+{
+  const Animation a=glideClip();
+  const MotionCleanup::Result r=FootLock::liftGlides(a,withLimits());
+  QVERIFY2(r.ok(),qPrintable(r.error));
+  const Animation& out=*r.animation;
+  const int feet[2]={a.findJoint("lFoot"),a.findJoint("rFoot")};
+  const float top=float(std::clamp(FootLock::LIFT_SHARE*6.0,FootLock::LIFT_MIN/FootLock::METERS_PER_UNIT,
+                                   FootLock::LIFT_MAX/FootLock::METERS_PER_UNIT));
+  for(int s=0;s<2;s++)
+  {
+    float highest=0.0f;
+    for(int f=0;f<a.frames;f++)
+    {
+      const QVector3D was=FootLock::worldPosition(a,feet[s],f);
+      const QVector3D now=FootLock::worldPosition(out,feet[s],f);
+      const float lift=now.y()-was.y();
+      // along the floor the foot goes the same way; only up
+      QVERIFY2(std::abs(now.x()-was.x())<0.01f && std::abs(now.z()-was.z())<0.01f,qPrintable(QString("frame %1").arg(f)));
+      QVERIFY(lift>-0.01f && lift<=top+0.01f);
+      // outside the arc (the frame before the glide to the frame after it) nothing moves
+      if(f<30 || f>36) QVERIFY2(std::abs(lift)<0.001f,qPrintable(QString("frame %1 lifted %2").arg(f).arg(lift)));
+      highest=std::max(highest,lift);
+    }
+    // the middle of the arc is near its top
+    QVERIFY2(highest>0.8f*top,qPrintable(QString("highest lift %1 of %2 in").arg(highest).arg(top)));
+  }
+  // only the legs change, the hip never
+  for(const AnimFile::Joint& j : a.joints)
+    if(!legJoint(j.name) && j.name!="hip")
+      for(int ch=0;ch<j.channels.size();ch++)
+        for(int f=0;f<a.frames;f++) QCOMPARE(out.value(f,j.firstValue+ch),a.value(f,j.firstValue+ch));
+  const int hip=a.findJoint("hip");
+  for(int f=0;f<a.frames;f++) QCOMPARE(FootLock::worldPosition(out,hip,f),FootLock::worldPosition(a,hip,f));
+  // no glide is left, and lockFeet() lifts it too
+  QCOMPARE(FootLock::findGlides(out).count(),0);
+  QCOMPARE(FootLock::findGlides(*FootLock::lockFeet(a,withLimits()).animation).count(),0);
+  FootLock::Options off=withLimits();
+  off.liftGlides=false;
+  QCOMPARE(FootLock::findGlides(*FootLock::lockFeet(a,off).animation).count(),2);
+}
+
+void TestFootLock::stillFeetHaveNoGlide()
+{
+  // the hip moves only 1 inch: too short for a glide, nothing changes
+  Animation a=glideClip();
+  const int x=channel(a,"hip",Channel::XPosition);
+  for(int f=0;f<a.frames;f++) a.values[static_cast<size_t>(f)*a.valuesPerFrame+x]=f>=30 ? 1.0f : 0.0f;
+  QCOMPARE(FootLock::findGlides(a).count(),0);
+  QVERIFY(FootLock::liftGlides(a,withLimits()).animation->values==a.values);
+  // and a clip with no planted foot has no floor to measure a glide by
+  Animation noContact=a;
+  const int l=channel(noContact,"lThigh",Channel::XRotation);
+  const int r=channel(noContact,"rThigh",Channel::XRotation);
+  for(int f=0;f<noContact.frames;f++)
+  {
+    const float swing=float(40.0*std::sin(2.0*PI*f*noContact.frameTime));
+    noContact.values[static_cast<size_t>(f)*noContact.valuesPerFrame+l]=swing;
+    noContact.values[static_cast<size_t>(f)*noContact.valuesPerFrame+r]=-swing;
+  }
+  QCOMPARE(FootLock::findGlides(noContact).count(),0);
 }
 
 void TestFootLock::jointLimits()

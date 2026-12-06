@@ -13,11 +13,28 @@
  * and is not part of the program.
  *
  * Usage: motion2sl_bvh input-folder output-folder [--skeleton skeleton.bvh]
- *                      [--limits SL.lim] [--smooth] [--foot-lock] [--in-place]
+ *                      [--limits SL.lim] [--smooth] [--no-foot-lock] [--in-place]
  *                      [--loop-seam] [--no-start-pose] [--first-frame-rest]
  *                      [--no-floor]
  *        motion2sl_bvh --floor-only input-folder output-folder
+ *        motion2sl_bvh --feet-only input-folder output-folder [--limits SL.lim]
  *        motion2sl_bvh --report folder
+ *        motion2sl_bvh --feet-report folder
+ *
+ * Foot lock (src/footlock.h) is on by default: the retarget copies the turns
+ * of every bone onto Second Life bones of other lengths, so a planted foot
+ * drifts more than in the source (measured 6 Dec 2026 on 100STYLE motion
+ * capture: about half as much again), and a foot that glides flat along the
+ * floor is lifted into a low step. --no-foot-lock leaves it out (--foot-lock
+ * is still taken, for old command lines).
+ *
+ * --feet-only takes files already on the Second Life skeleton (a library
+ * converted before foot lock was on) and only runs the foot lock from frame 2
+ * on, then puts the body on the floor again (--floor-only) when holding a foot
+ * moved its lowest point; frame 1, the start pose, is kept. A file with no
+ * planted and no gliding foot is copied unchanged. --feet-report writes
+ * nothing: per file the planted feet that stray more than 1 inch and the
+ * glides, and a count at the end.
  *
  * The last step of a conversion puts the body on the floor (src/floorfit.h):
  * the retarget stands the first frame of the source at standing height, so a
@@ -65,9 +82,14 @@
 namespace
 {
   const char* USAGE="Usage: motion2sl_bvh input-folder output-folder [--skeleton skeleton.bvh] [--limits SL.lim]"
-                    " [--smooth] [--foot-lock] [--in-place] [--loop-seam] [--no-start-pose] [--first-frame-rest] [--no-floor]\n"
+                    " [--smooth] [--no-foot-lock] [--in-place] [--loop-seam] [--no-start-pose] [--first-frame-rest] [--no-floor]\n"
                     "       motion2sl_bvh --floor-only input-folder output-folder\n"
-                    "       motion2sl_bvh --report folder\n";
+                    "       motion2sl_bvh --feet-only input-folder output-folder [--limits SL.lim]\n"
+                    "       motion2sl_bvh --report folder\n"
+                    "       motion2sl_bvh --feet-report folder\n";
+
+  // a planted foot that strays more than this from where it stands counts in --feet-report (inches)
+  constexpr double STRAY_INCHES=1.0;
 
   bool readFile(const QString& path,QByteArray& bytes)
   {
@@ -158,6 +180,78 @@ namespace
         << " failed (more than " << QString::number(FloorFit::TOLERANCE,'f',1) << " inch counts)\n";
     return failed>0 ? 1 : 0;
   }
+
+  // --feet-report: planted feet that stray and feet that glide, per file and counted
+  int feetReportFolder(const QString& folder,QTextStream& out,QTextStream& err)
+  {
+    const QDir dir(folder);
+    if(!dir.exists())
+    {
+      err << "No such folder: " << folder << "\n";
+      return 2;
+    }
+    int straying=0,gliding=0,still=0,failed=0;
+    QByteArray bytes;
+    FootLock::Options o;
+    o.firstFrame=1;
+    for(const QString& file : bvhFiles(dir))
+    {
+      const QString relative=dir.relativeFilePath(file);
+      QString problem;
+      FootLock::Contacts contacts;
+      FootLock::Glides glides;
+      if(!readFile(file,bytes)) problem=QStringLiteral("cannot read the file");
+      else
+      {
+        const AnimFile::Result parsed=AnimFile::parseBvh(bytes);
+        if(!parsed.ok()) problem=QStringLiteral("not a BVH file that can be read: ")+parsed.error;
+        else if(parsed.animation->frames<2) problem=QStringLiteral("no frames after the start pose");
+        else
+        {
+          contacts=FootLock::findContacts(*parsed.animation,o);
+          glides=FootLock::findGlides(*parsed.animation,o);
+          if(!contacts.ok()) problem=contacts.error;
+          else if(!glides.ok()) problem=glides.error;
+        }
+      }
+      if(!problem.isEmpty())
+      {
+        failed++;
+        out << "FAILED " << relative << ": " << problem << "\n";
+        continue;
+      }
+      int strays=0;
+      double worst=0.0;
+      for(const QVector<FootLock::Contact>* list : {&contacts.left,&contacts.right})
+        for(const FootLock::Contact& c : *list)
+        {
+          // drift is from the middle; first to last can be twice that
+          if(2.0*c.drift>STRAY_INCHES) strays++;
+          worst=std::max(worst,2.0*c.drift);
+        }
+      double longest=0.0;
+      for(const QVector<FootLock::Glide>* list : {&glides.left,&glides.right})
+        for(const FootLock::Glide& g : *list) longest=std::max(longest,g.distance);
+      if(strays) straying++;
+      if(glides.count()) gliding++;
+      if(!strays && !glides.count())
+      {
+        still++;
+        out << "feet stay put " << relative << "\n";
+      }
+      else
+      {
+        out << "feet slide " << relative << ":";
+        if(strays) out << " " << strays << " planted foot stretch" << (strays==1 ? "" : "es") << " stray up to " << QString::number(worst,'f',1) << " inches;";
+        if(glides.count()) out << " " << glides.count() << " glide" << (glides.count()==1 ? "" : "s") << " along the floor, longest " << QString::number(longest,'f',1) << " inches;";
+        out << "\n";
+      }
+      out.flush();
+    }
+    out << "Finished: " << straying << " with a planted foot that strays, " << gliding << " with a gliding foot, " << still
+        << " with feet that stay put, " << failed << " failed\n";
+    return failed>0 ? 1 : 0;
+  }
 }
 
 int main(int argc,char** argv)
@@ -170,7 +264,8 @@ int main(int argc,char** argv)
   QString skeletonPath=QStringLiteral(PINGLYMOTION_DEFAULT_SKELETON);
   QString limitsPath=QStringLiteral(PINGLYMOTION_DEFAULT_LIMITS);
   MotionImport::Options options;
-  bool floorOnly=false,report=false;
+  options.footLock=true;
+  bool floorOnly=false,feetOnly=false,report=false,feetReport=false;
   const QStringList args=app.arguments().mid(1);
   for(int i=0;i<args.size();i++)
   {
@@ -179,6 +274,9 @@ int main(int argc,char** argv)
     else if(a=="--limits" && i+1<args.size()) limitsPath=args[++i];
     else if(a=="--smooth") options.smooth=true;
     else if(a=="--foot-lock") options.footLock=true;
+    else if(a=="--no-foot-lock") options.footLock=false;
+    else if(a=="--feet-only") feetOnly=true;
+    else if(a=="--feet-report") feetReport=true;
     else if(a=="--in-place") options.inPlace=true;
     else if(a=="--loop-seam") options.loopSeam=true;
     else if(a=="--no-start-pose") options.startPose=false;
@@ -193,14 +291,19 @@ int main(int argc,char** argv)
     }
     else positional.append(a);
   }
-  if(report)
+  if(int(floorOnly)+int(feetOnly)+int(report)+int(feetReport)>1)
   {
-    if(positional.size()!=1 || floorOnly)
+    err << USAGE;
+    return 2;
+  }
+  if(report || feetReport)
+  {
+    if(positional.size()!=1)
     {
       err << USAGE;
       return 2;
     }
-    return reportFolder(positional[0],out,err);
+    return report ? reportFolder(positional[0],out,err) : feetReportFolder(positional[0],out,err);
   }
   if(positional.size()!=2 || skeletonPath.isEmpty())
   {
@@ -233,11 +336,11 @@ int main(int argc,char** argv)
     err << "Not a valid skeleton: " << skeleton.error << "\n";
     return 2;
   }
-  if(options.footLock)
+  if((options.footLock && !floorOnly) || feetOnly)
   {
     if(limitsPath.isEmpty() || !readFile(limitsPath,bytes))
     {
-      err << "--foot-lock needs the joint limits file (--limits SL.lim).\n";
+      err << "Foot lock needs the joint limits file (--limits SL.lim), or leave it out with --no-foot-lock.\n";
       return 2;
     }
     options.limits=FootLock::parseLimits(bytes);
@@ -262,6 +365,49 @@ int main(int argc,char** argv)
     }
     QString problem;
     if(!readFile(file,bytes)) problem=QStringLiteral("cannot read the file");
+    else if(feetOnly)
+    {
+      const AnimFile::Result parsed=AnimFile::parseBvh(bytes);
+      if(!parsed.ok()) problem=QStringLiteral("not a BVH file that can be read: ")+parsed.error;
+      else if(parsed.animation->frames<2) problem=QStringLiteral("no frames after the start pose");
+      else
+      {
+        FootLock::Options o;
+        o.firstFrame=1;
+        o.limits=options.limits;
+        const FootLock::Contacts contacts=FootLock::findContacts(*parsed.animation,o);
+        const FootLock::Glides glides=FootLock::findGlides(*parsed.animation,o);
+        if(!contacts.ok()) problem=contacts.error;
+        else if(!glides.ok()) problem=glides.error;
+        else
+        {
+          const int locked=int(contacts.left.size()+contacts.right.size());
+          MotionCleanup::Result fixed=(locked || glides.count()) ? FootLock::lockFeet(*parsed.animation,o)
+                                                                 : MotionCleanup::Result{*parsed.animation,QString()};
+          // holding a foot can move the lowest point a little: on the floor again, as the conversion does
+          if(fixed.ok() && (locked || glides.count()))
+          {
+            const FloorFit::Measure m=FloorFit::measure(*fixed.animation,1);
+            if(m.ok() && std::abs(m.gap)>FloorFit::TOLERANCE) fixed=FloorFit::fit(*fixed.animation,1);
+          }
+          if(!fixed.ok()) problem=fixed.error;
+          else
+          {
+            const bool same=!locked && !glides.count();
+            const QByteArray written=same ? bytes : AnimFile::write(*fixed.animation);
+            if(!QDir().mkpath(QFileInfo(target).absolutePath()) || !writeFile(target,written))
+              problem=QStringLiteral("cannot write ")+target;
+            else
+            {
+              made++;
+              if(same) out << "made " << relative << " (no planted or gliding foot, copied)\n";
+              else out << "made " << relative << " (" << locked << " planted foot stretch" << (locked==1 ? "" : "es") << " held, "
+                       << glides.count() << " glide" << (glides.count()==1 ? "" : "s") << " lifted)\n";
+            }
+          }
+        }
+      }
+    }
     else if(floorOnly)
     {
       const AnimFile::Result parsed=AnimFile::parseBvh(bytes);
