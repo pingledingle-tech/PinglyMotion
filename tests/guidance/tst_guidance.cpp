@@ -11,6 +11,7 @@
  *
  * Licensed under the GNU General Public License version 2 or later.
  */
+#include <QCheckBox>
 #include <QFile>
 #include <QKeyEvent>
 #include <QLabel>
@@ -31,6 +32,7 @@
 #include "theme.h"
 #include "uirender.h"
 #include "usersettings.h"
+#include "updatersettings.h"
 #include "welcomedialog.h"
 #include "../windowsource.h"
 
@@ -125,6 +127,7 @@ class TestGuidance : public QObject
     void welcomeSkipAndEscAreSkip();
     void welcomeShowsOnlyOnceAndRemembersTheChoice();
     void welcomeCanBeAnsweredAgain();
+    void welcomeAsksAboutTheUpdateCheck();
 
     // the hint cards
     void cardTextsAreTheMockupsWordForWord();
@@ -166,6 +169,7 @@ void TestGuidance::init()
   UserSettings::setTipsOn(true);
   UserSettings::setHintCard(0);
   UserSettings::setTextSizePercent(100);
+  UpdaterSettings::setHasAutomaticUpdates(false);   // a new program
 }
 
 // ---------------------------------------------------------------- the welcome card
@@ -183,6 +187,12 @@ void TestGuidance::welcomeTextsAreTheMockups()
   QCOMPARE(QString::fromLatin1(proChoice), QStringLiteral("Experienced"));
   QCOMPARE(QString::fromLatin1(cameraLabel), QStringLiteral("Camera and keys like"));
   QCOMPARE(QString::fromLatin1(skipButton), QStringLiteral("Skip"));
+  QCOMPARE(QString::fromLatin1(updateCheckChoice), QStringLiteral("Look for new versions when PinglyMotion starts"));
+  QCOMPARE(QString::fromUtf8(updateCheckNote),
+           QStringLiteral("At most once a week PinglyMotion asks GitHub whether there is a newer version. "
+                          "GitHub then sees your IP address and which version you have. Change it later in Help > About."));
+  QVERIFY(html.contains(QStringLiteral("<span class=\"track\"></span>Look for new versions when PinglyMotion starts<span class=\"st\"></span>")));
+  QVERIFY(html.contains(QString::fromUtf8(updateCheckNote).replace(QLatin1Char('>'), QStringLiteral("&gt;"))));
   QCOMPARE(QString::fromLatin1(skipMessage), QStringLiteral("Welcome card closed. Setup (top right) or Help brings it back."));
   QCOMPARE(QString::fromLatin1(readyMessage), QStringLiteral("Ready. Click a joint on the figure to pick it."));
   // every one of them is in the mockup, word for word
@@ -202,6 +212,8 @@ void TestGuidance::welcomeTextsAreTheMockups()
   QCOMPARE(dialog.newRadio()->text(), QStringLiteral("New to animation"));
   QCOMPARE(dialog.proRadio()->text(), QStringLiteral("Experienced"));
   QCOMPARE(dialog.skipButton()->text(), QStringLiteral("Skip"));
+  QCOMPARE(dialog.updateCheck()->text(), QString::fromLatin1(updateCheckChoice));
+  QCOMPARE(dialog.updateNote()->text(), QString::fromUtf8(updateCheckNote));
   // the three choices say the empty state's words (the mockup's lines claim notes the clips lack)
   QCOMPARE(dialog.startButtons().size(), 3);
   QCOMPARE(dialog.startButtons().at(0)->text(),
@@ -361,6 +373,44 @@ void TestGuidance::welcomeCanBeAnsweredAgain()
   settings.sync();
   UserSettings::readSettings();
   QVERIFY(WelcomeDialog::due());
+}
+
+// old finding R2-02 (owner «4 ja», 6 Dec 2026): the first start asks whether PinglyMotion may look for new
+// versions; it is off until ticked, Skip keeps what the box says, and the card shown again shows the setting
+void TestGuidance::welcomeAsksAboutTheUpdateCheck()
+{
+  {
+    WelcomeDialog dialog;   // first start: not ticked
+    QVERIFY(dialog.updateCheck());
+    QVERIFY(!dialog.updateCheck()->isChecked());
+    dialog.startButtons().at(0)->click();
+    QVERIFY(!dialog.answer().checkForUpdates);
+    WelcomeDialog::apply(dialog.answer());
+    QVERIFY(!UpdaterSettings::hasAutomaticUpdates());
+  }
+  {
+    WelcomeDialog dialog;   // ticked, then a start choice: on, and written
+    dialog.show();
+    dialog.updateCheck()->click();
+    dialog.startButtons().at(2)->click();
+    QVERIFY(dialog.answer().checkForUpdates);
+    WelcomeDialog::apply(dialog.answer());
+    QVERIFY(UpdaterSettings::hasAutomaticUpdates());
+    UpdaterSettings::setHasAutomaticUpdates(false);
+    UpdaterSettings::readSettings();
+    QVERIFY(UpdaterSettings::hasAutomaticUpdates());
+  }
+  {
+    WelcomeDialog dialog;   // shown again: it shows the setting; unticked and Esc turns it off
+    dialog.show();
+    QVERIFY(dialog.updateCheck()->isChecked());
+    dialog.updateCheck()->click();
+    QTest::keyClick(&dialog, Qt::Key_Escape);
+    QVERIFY(dialog.answer().skipped);
+    QVERIFY(!dialog.answer().checkForUpdates);
+    WelcomeDialog::apply(dialog.answer());
+    QVERIFY(!UpdaterSettings::hasAutomaticUpdates());
+  }
 }
 
 // ---------------------------------------------------------------- the hint cards

@@ -31,7 +31,9 @@ const QString UpdaterSettings::m_updaterSettingsVersionGroup = "1.0";
 
 QString UpdaterSettings::m_lastSuccessfulCheck = "Never";
 const QString UpdaterSettings::m_lastSuccessfulCheckKey = "last_successful_check";
-bool UpdaterSettings::m_hasAutomaticUpdates = true;
+// off until the user ticks it on the welcome card or in Help > About (old finding R2-02, 6 Dec 2026);
+// a program that saved it before keeps what it saved
+bool UpdaterSettings::m_hasAutomaticUpdates = false;
 const QString UpdaterSettings::m_hasAutomaticUpdatesKey = "has_automatic_updates";
 bool UpdaterSettings::m_installUpdates = true;
 const QString UpdaterSettings::m_installUpdatesKey = "install_updates";

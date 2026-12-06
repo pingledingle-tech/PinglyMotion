@@ -404,6 +404,7 @@ struct ObjectDetails
   QString name;
   QString description;
   QString owner;
+  QString creator;                  // an object: who made it (OBJECT_CREATOR; empty: its owner)
   float position[3] = {0.0f, 0.0f, 0.0f};
   float rotation[4] = {0.0f, 0.0f, 0.0f, 1.0f};
   float velocity[3] = {0.0f, 0.0f, 0.0f};
@@ -645,6 +646,8 @@ class World
     // fixed names and keys, so runs are repeatable
     virtual QString ownerKey() const { return "a2e76fcd-9360-4f6d-a924-000000000001"; }
     virtual QString ownerName() const { return "Owner"; }
+    // 6 Dec script checker list, item 6: who made the object (llGetCreator); the owner unless a test gives "creator"
+    virtual QString creatorKey() const { return ownerKey(); }
     virtual QString objectKey() const { return "c0ffee00-0000-4000-8000-000000000002"; }
     virtual QString objectName() const { return m_objectName; }
 

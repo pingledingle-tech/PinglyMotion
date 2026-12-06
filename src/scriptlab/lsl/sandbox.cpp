@@ -47,6 +47,11 @@ class ObjectWorld : public RlvWorld
       const ObjectSpec& s = spec();
       return s.ownerKey.isEmpty() ? QString(Sandbox::OWNER_KEY) : s.ownerKey;
     }
+    QString creatorKey() const override
+    {
+      const ObjectSpec& s = spec();
+      return s.creatorKey.isEmpty() ? ownerKey() : s.creatorKey;
+    }
     QString ownerName() const override
     {
       const ObjectSpec& s = spec();
@@ -2606,6 +2611,7 @@ bool Sandbox::details(int from, const QString& key, ObjectDetails& out) const
     out.name = o.name;
     out.description = o.description;
     out.owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+    out.creator = o.spec.creatorKey;
     out.rezzer = o.rezzer;
     out.perms = o.spec.perms;   // WP-09 parts 3 and 4
     where(int(i), out.position);
@@ -3041,6 +3047,7 @@ int Sandbox::makeObject(const InventoryItem& item, double time, const QString& k
   spec.key = key;
   spec.ownerKey = ownerKey == OWNER_KEY ? QString() : ownerKey;
   spec.ownerName = ownerKey == OWNER_KEY ? QString() : nameOf(ownerKey);
+  spec.creatorKey = item.creator;   // the item's "creator" made the object it holds (empty: its owner, as before)
   for (int k = 0; k < 3; ++k) spec.position[k] = pos[k];
   spec.prims = c.prims;
   spec.description = c.description.isEmpty() ? item.description : c.description;
@@ -3086,6 +3093,7 @@ int Sandbox::rezStored(const InventoryItem& item, const std::function<void(int)>
   o.name = item.name;   // a rezzed object has its item's name ("Carrot 1")
   o.spec.perms = item.perms;
   const QString oldOwner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+  if (o.spec.creatorKey.isEmpty()) o.spec.creatorKey = item.creator.isEmpty() ? oldOwner : item.creator;   // a new owner did not make it
   o.spec.ownerKey = ownerKey == OWNER_KEY ? QString() : ownerKey;
   o.spec.ownerName = ownerKey == OWNER_KEY ? QString() : nameOf(ownerKey);
   reviveObject(index, time, key, pos, param, startString, rezzerKey, by);
@@ -3173,6 +3181,8 @@ QString Sandbox::takeObject(int index, double time, int into, const QString& by,
   item.description = o.description;
   item.storedObject = index;
   item.perms = o.spec.perms;
+  // the item names who made the object (llGetInventoryCreator), also after it changes hands
+  item.creator = !o.spec.creatorKey.isEmpty() ? o.spec.creatorKey : (o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey);
   const bool added = target.add(item, into < 0 ? avatarKey : m_objects[size_t(into)].spec.key);
   const QString to = into < 0 ? (avatarKey == OWNER_KEY ? QString("owner") : nameOf(avatarKey)) : by;
   QJsonObject entry{{"type", "take"}, {"object", o.spec.name}, {"key", o.spec.key}, {"item", World::clip(name)}, {"to", to}};
@@ -3498,6 +3508,7 @@ void Sandbox::ownerChangedEvent(int index, double time)
 void Sandbox::changeOwner(int index, double time, const QString& key, const QString& how)
 {
   Object& o = m_objects[size_t(index)];
+  if (o.spec.creatorKey.isEmpty()) o.spec.creatorKey = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;   // still its maker
   o.spec.ownerKey = key == OWNER_KEY ? QString() : key;
   o.spec.ownerName = key == OWNER_KEY ? QString() : nameOf(key);
   o.spec.perms.passToNextOwner();
@@ -3694,7 +3705,9 @@ bool Sandbox::applyTransfers()
     if (t.flags & 0x2)
     {
       // TRANSFER_FLAG_TAKE: the object goes into the new owner's inventory; its scripts get changed(CHANGED_OWNER) when rezzed
-      m_objects[size_t(t.object)].spec.ownerKey = t.agent == OWNER_KEY ? QString() : t.agent;
+      ObjectSpec& moved = m_objects[size_t(t.object)].spec;
+      if (moved.creatorKey.isEmpty()) moved.creatorKey = moved.ownerKey.isEmpty() ? QString(OWNER_KEY) : moved.ownerKey;   // still its maker
+      moved.ownerKey = t.agent == OWNER_KEY ? QString() : t.agent;
       m_objects[size_t(t.object)].spec.ownerName = t.agent == OWNER_KEY ? QString() : agentName;
       m_objects[size_t(t.object)].spec.perms.passToNextOwner();
       if (!m_log.logFull())
