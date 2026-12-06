@@ -1415,7 +1415,7 @@ namespace
     return QString();
   }
 
-  // step 9b-1: "description", "scale" and "start_parameter" of an object (and, step 9b-4, "inventory"); empty when fine
+  // step 9b-1: "description", "scale" and "start_parameter" of an object (and, step 9b-4, "inventory"; "creator"); empty when fine
   QString readObjectState(const QJsonObject& o, const QString& where, ObjectSpec& spec)
   {
     if (o.contains("description"))
@@ -1438,6 +1438,14 @@ namespace
     }
     if (o.contains("start_parameter") && !wholeNumber(o.value("start_parameter"), -2147483648.0, 2147483647.0, spec.startParameter))
       return where + "\"start_parameter\" must be a whole number (what llGetStartParameter answers; 0 when rezzed by an avatar).";
+    if (o.contains("creator"))
+    {
+      // 6 Dec script checker list, item 6: who made the object, so a script that checks llGetCreator (a copy guard, a
+      // serial number tied to its maker) can be tested without a stand-in; default the object's owner
+      if (!o.value("creator").isString() || !validKey(o.value("creator").toString()))
+        return where + "\"creator\" must be a key: 1 to 36 letters, digits or \"-\" (who made the object, as llGetCreator answers).";
+      spec.creatorKey = o.value("creator").toString();
+    }
     if (o.contains("inventory")) return readInventory(o.value("inventory"), where, spec.inventory);
     return QString();
   }
@@ -1471,7 +1479,7 @@ namespace
   {
     static const QStringList known = {"name", "source", "language", "scripts", "prims", "key", "owner", "owner_name", "position", "attached",
                                        "description", "scale", "start_parameter", "inventory", "meshes", "linkset_data", "running", "start_delay",
-                                       "copy", "modify", "transfer", "next_owner"};
+                                       "copy", "modify", "transfer", "next_owner", "creator"};
     for (auto it = o.begin(); it != o.end(); ++it)
       if (!known.contains(it.key())) return where + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + known.join(", ") + ".";
     if (!o.value("name").isString() || !validName(o.value("name").toString()))
@@ -1669,7 +1677,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     static const QStringList known = {"command", "source", "objects", "seconds", "inputs", "keep_rlv",
                                        "description", "scale", "start_parameter", "inventory", "avatars", "http", "region", "experience", "estate", "transfers",
                                        "order", "seed", "script_memory", "permissions", "replies", "relay", "startup", "rlv_folders",
-                                       "log_limit", "balance", "start_delay", "language"};
+                                       "log_limit", "balance", "start_delay", "language", "creator"};
     if (!known.contains(it.key()))
       return fail("Unknown option \"" + clip(it.key(), 40) + "\". Options: " + known.mid(1).join(", ") + ".");
   }
@@ -1677,7 +1685,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   if (several && request.contains("source"))
     return fail("Give either \"source\" (one script) or \"objects\" (several scripts), not both.");
   if (several)
-    for (const char* field : {"description", "scale", "start_parameter", "inventory", "start_delay", "language"})
+    for (const char* field : {"description", "scale", "start_parameter", "inventory", "start_delay", "language", "creator"})
       if (request.contains(field)) return fail(QString("With \"objects\", give \"%1\" inside each object, not at the top.").arg(field));
   if (!several)
   {

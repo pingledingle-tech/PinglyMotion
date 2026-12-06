@@ -1463,3 +1463,10 @@ Job 3 of the 6 Dec script checker list (the project owner: «start 1 2 og 3 når
 - **Not measured by us:** only the `llDialog` delay (1 second) was measured in Firestorm (4 Dec 2026). A refused `llDialog` does not sleep (kept from before); other refused calls sleep as if they worked.
 - **Test it:** `{"log": {"type": "sleep", "forced": "llInstantMessage"}}` in a test file, or `tests/pinglyscript/forced_delay.json`.
 
+## Who made the object, and new functions from Linden
+
+Items 6 and 7 of the 6 Dec script checker list (the project owner: «Kjør alt untatt lua tingene», 6 Dec 2026 04:44 Oslo).
+
+- **Who made the object:** `creator` (a key) at the top of a run or test file, or in an object of `objects`, is who made the object. `llGetCreator` and `OBJECT_CREATOR` answer it, so a copy guard or a serial number tied to its maker is tested without a stand-in (`tests/pinglyscript/creator_guard.lsl`). Without it the owner made the object, as before. The maker stays when the object is taken, given or sold; an object rezzed from an item is made by the item's `creator` ([CONTROL.md](CONTROL.md), "Who made the object").
+- **New functions from Linden:** the checker knows LSL from a pinned copy of Linden Lab's lsl-definitions. `tools/lsl_definitions_watch.py` asks GitHub for the newest commit and lists new, gone or changed functions, events, constants and forced delays, and new functions the sandbox does not run yet. The nightly report prints it under "Linden's LSL definitions". It only reports: updating the copy stays a normal job with tests (`tests/data/lsl-definitions/README.md`). SLua is left out.
+

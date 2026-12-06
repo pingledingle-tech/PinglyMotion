@@ -1,0 +1,8 @@
+{
+  "note": "Without creator the owner made the object, as before.",
+  "seconds": 1,
+  "expect": [
+    {"said": "Not genuine: made by a2e76fcd-9360-4f6d-a924-000000000001"},
+    {"no_errors": true}
+  ]
+}

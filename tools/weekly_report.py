@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import build_stats as numbers_of_build  # noqa: E402
+import lsl_definitions_watch  # noqa: E402
 import work  # noqa: E402
 
 DAYS = 7
@@ -91,7 +92,7 @@ def counts(mapping):
     return ", ".join("%s %d" % (k, mapping[k]) for k in sorted(mapping))
 
 
-def build_report(closed_pulls, open_pulls, runs, issues, jobs, now, numbers=None):
+def build_report(closed_pulls, open_pulls, runs, issues, jobs, now, numbers=None, definitions=None):
     out = ["# Weekly report", "", "Read %s UTC, covering the last %d days." % (now.strftime("%Y-%m-%d %H:%M"), DAYS), ""]
     merged = merged_this_week(closed_pulls, now)
     out.append("## Merged pull requests (%d)" % len(merged))
@@ -140,6 +141,11 @@ def build_report(closed_pulls, open_pulls, runs, issues, jobs, now, numbers=None
     out.append("## Job files still active (%d)" % len(active))
     out.append("")
     out.extend(["- %s (pull request %s)" % (j.branch, j.pull_request or "none") for j in active] or ["- none"])
+    out.append("")
+    # item 7 of the 6 Dec script checker list: has Linden Lab changed the LSL functions since our copy?
+    out.append("## Linden's LSL definitions (script checker)")
+    out.append("")
+    out.extend(definitions or ["- Not checked."])
     out.append("")
     return "\n".join(out)
 
@@ -206,7 +212,8 @@ def main():
         print("build numbers not available: %s" % e, file=sys.stderr)
         numbers = None
     root = os.path.join(HERE, "..")
-    print(build_report(closed, opened, runs, issues, work.local_jobs(root), now, numbers))
+    definitions = lsl_definitions_watch.report()   # never raises for a network problem
+    print(build_report(closed, opened, runs, issues, work.local_jobs(root), now, numbers, definitions))
     return 0
 
 

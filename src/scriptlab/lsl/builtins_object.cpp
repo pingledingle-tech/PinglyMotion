@@ -680,7 +680,7 @@ Value Interpreter::callBuiltinObject(Fn fn, const QString& name, std::vector<Val
         m_world.log(m_now, QJsonObject{{"type", "script_state"}, {"target", World::clip(target)}, {"running", run}});
       return Value();
     }
-    case Fn::GetCreator: return Value::key(m_world.ownerKey());   // the sandbox owner made every object
+    case Fn::GetCreator: return Value::key(m_world.creatorKey());   // the object's "creator" in the test, else its owner
     case Fn::GetUsername:
     {
       ObjectDetails d;
