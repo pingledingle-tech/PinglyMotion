@@ -1,0 +1,11 @@
+{
+  "note": "Job 3 of the 6 Dec script checker list: llInstantMessage sleeps 2 seconds and llSetPos 0.2, as in Second Life (Mono).",
+  "seconds": 5,
+  "inputs": [{"at": 1, "type": "touch"}],
+  "expect": [
+    {"log": {"type": "sleep", "forced": "llInstantMessage", "seconds": 2}},
+    {"log": {"type": "sleep", "forced": "llSetPos", "seconds": 0.2}},
+    {"said": "Done after 3.2"},
+    {"no_errors": true}
+  ]
+}

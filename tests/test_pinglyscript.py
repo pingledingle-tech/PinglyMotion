@@ -231,6 +231,14 @@ expect("run: a rejection the test asks for", ["run", "--test", "issue648_expecte
     'EXPECT ok expect 4 {"no_errors":true}',
     "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
 ])
+# ---- job 3 of the 6 Dec script checker list: Second Life's forced delays ----
+expect("run: forced delays", ["run", "forced_delay.lsl", "--test", "forced_delay.json"], 0, [
+    'EXPECT ok expect 1 {"log":{"forced":"llInstantMessage","seconds":2,"type":"sleep"}}',
+    'EXPECT ok expect 2 {"log":{"forced":"llSetPos","seconds":0.2,"type":"sleep"}}',
+    'EXPECT ok expect 3 {"said":"Done after 3.2"}',
+    'EXPECT ok expect 4 {"no_errors":true}',
+    "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
+])
 # ---- job 1 of the 6 Dec script checker list: an error on the debug channel is a script error ----
 expect("run: a debug channel error fails the run", ["run", "debug_menu.lsl", "--test", "debug_fail.json"], 1, [
     'EXPECT ok expect 1 {"said":"Menu sent"}',

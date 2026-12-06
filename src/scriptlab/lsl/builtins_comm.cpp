@@ -391,6 +391,7 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
                                        {"message", World::clip(a[2].s)}, {"bytes", double(bytes)}, {"result", tooLong ? "too_long" : "recorded"},
                                        {"note", "Simulated: no email was sent."}});
       m_now = qMin(m_now + EMAIL_DELAY, 1.0e7);
+      m_world.log(m_now, QJsonObject{{"type", "sleep"}, {"seconds", EMAIL_DELAY}, {"forced", "llEmail"}});
       return Value();
     }
     case Fn::GetNextEmail:
