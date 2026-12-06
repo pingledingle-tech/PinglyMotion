@@ -125,10 +125,12 @@ struct SluaBridge
     if (!host || host->m_pending) return;
     Interpreter& in = host->m_interp;
     ++in.m_steps;
-    if (in.m_steps > in.m_limits.maxSteps)
-      stopInside(L, host, Interpreter::Stop{"limit", QString("The script ran more than %1 steps and was stopped (an endless loop?).").arg(in.m_limits.maxSteps), currentLine(L), 1});
-    if ((in.m_steps & 1023) == 0 && in.elapsedMs() > in.m_limits.maxWallMs)
-      stopInside(L, host, Interpreter::Stop{"limit", QString("The script ran longer than %1 ms of real time and was stopped.").arg(in.m_limits.maxWallMs), currentLine(L), 1});
+    if (++in.m_eventSteps > in.m_limits.maxSteps)
+      stopInside(L, host, Interpreter::Stop{"limit", in.stepLimitText(), currentLine(L), 1});
+    if ((in.m_eventSteps & 1023) == 0 && in.elapsedMs() > in.m_limits.maxWallMs)
+      stopInside(L, host, Interpreter::Stop{"limit", in.eventTimeText(), currentLine(L), 1});
+    if ((in.m_eventSteps & 1023) == 0 && in.runElapsedMs() > in.m_limits.maxRunWallMs)
+      stopInside(L, host, Interpreter::Stop{"limit", in.runTimeText(), currentLine(L), 1});
   }
 
   // a hard cap while running, far above the limit, so a runaway script cannot take the machine's memory; the limit itself is

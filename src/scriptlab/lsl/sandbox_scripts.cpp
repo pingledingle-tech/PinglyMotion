@@ -147,8 +147,10 @@ void Sandbox::dialog(int from, double time, const QString& avatar, const QString
   {
     o.dialog["text_box"] = true;
     o.textBox = o.dialog;
+    o.textBoxTo.insert(avatar.toLower(), o.dialog);
     m_lastTextBoxObject = m_slots[size_t(from)].object;
   }
+  o.dialogTo.insert(avatar.toLower(), o.dialog);   // like o.dialog: the newest of either kind
   m_lastDialog = o.dialog;
 }
 

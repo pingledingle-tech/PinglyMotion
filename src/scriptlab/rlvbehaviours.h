@@ -177,6 +177,17 @@ namespace Rlv
   // RLV mode the RLVa-only ones and RLVa-only parameter types.
   QString checkCommand(const Command& command, Mode mode = Mode::Rlva);
 
+  // An exception behaviour that needs an avatar or object key (@sendimto, @editobj, @touchthis, ...;
+  // RLVa's RLV_OPTION_EXCEPTION) and was given none (@sendimto=n). Firestorm's RLVa and Aurora read the
+  // empty option as the null key (LLUUID::set("") is true) and Kokua keeps it as text: all three accept
+  // the command, and it blocks nothing because no avatar or object has the null key. The sandbox accepts
+  // it too (OpenCollar stress test, 6 Dec 2026, item 13), and the checks warn with nullKeyNote().
+  bool emptyIsNullKey(const Behaviour& behaviour, const Command& command);
+  // the warning for such a command ("@editobj=n: editobj without a key is accepted but blocks nothing ..."),
+  // empty for every other command
+  QString nullKeyNote(const Command& command, Mode mode = Mode::Rlva);
+  extern const char* const NULL_KEY_TEXT;   // "00000000-0000-0000-0000-000000000000"
+
   // The option value type for this form of the behaviour (Unchecked for questions,
   // @clear and unknown behaviours).
   ValueType valueType(const Behaviour& behaviour, ParamType type);

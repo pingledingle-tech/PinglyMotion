@@ -138,6 +138,11 @@ void TestRlvSources::initTestCase()
     QVERIFY2(!wiki.contains(QString(name)), "the wiki lists it now: take it off the measured list");
     m_wiki.insert(QString(name), SourceRow{Rlv::AllowReply, {QStringLiteral("measured in Kokua")}});
   }
+  // RLVa handles @setrot outside its behaviour table, in rlvextensions.cpp (RlvExtGetSet::processCommand, =force with
+  // a float in radians), so rlv_sources.py does not see it; Aurora and Kokua have it too (OpenCollar stress test,
+  // 6 Dec 2026, item 4). It counts as an RLVa name.
+  QVERIFY2(!m_rlva.contains(QStringLiteral("setrot")), "rlva.tsv lists setrot now: take it off this list");
+  m_rlva.insert(QStringLiteral("setrot"), SourceRow{Rlv::AllowForce, {QStringLiteral("value-float"), QStringLiteral("rlvextensions.cpp")}});
   // the files are not empty or cut short
   QVERIFY(m_rlva.size() > 150);
   QVERIFY(m_wiki.size() > 150);

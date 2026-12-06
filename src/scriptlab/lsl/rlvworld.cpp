@@ -38,8 +38,8 @@ void RlvWorld::ownerSay(double time, const QString& text)
   if (m_lines >= MAX_RLV_LINES)
   {
     if (m_refused++ == 0)
-      log(time, QJsonObject{{"type", "rlv_command"}, {"object", objectKey()}, {"text", line},
-                            {"error", QString("Too many RLV lines in one run (at most %1); this and later ones were not run.").arg(MAX_RLV_LINES)}});
+      log(time, QJsonObject{{"type", "rlv_command"}, {"object", objectKey()}, {"text", line}, {"limit", true},
+                            {"error", QString("Too many RLV lines from this script in one run (at most %1, a limit of the sandbox, not of Second Life); this and later ones were not run.").arg(MAX_RLV_LINES)}});
     return;
   }
   ++m_lines;
@@ -54,6 +54,7 @@ void RlvWorld::ownerSay(double time, const QString& text)
   if (!result.ok())
   {
     entry["error"] = result.error;
+    entry["refused"] = true;
     log(time, entry);
     return;
   }
@@ -67,6 +68,7 @@ void RlvWorld::ownerSay(double time, const QString& text)
     r["type"] = Rlv::paramTypeName(outcome.command.type);
     r["result"] = Rlv::resultName(outcome.result);
     if (!outcome.reason.isEmpty()) r["reason"] = outcome.reason;
+    if (outcome.result == Rlv::Result::Failed) entry["refused"] = true;   // pinglyscript: rlv-refused, and no_errors counts it
     results << r;
   }
   // Anafin HUD test, gap 6: each reply comes as the replies option says (default: at once); a lost or late reply says so

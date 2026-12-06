@@ -330,7 +330,7 @@ void LslLinkTest::endlessLoopBetweenScripts()
   sandbox.runUntil(5.0);
   // the scripts take turns at one moment; pong handled its state_entry and the first message in the first
   // round, so it is one event ahead and reaches the event limit first; ping then waits for an answer forever
-  QCOMPARE(sandbox.scriptInterpreter(1).stopReason(), QString("The script handled more than 1000 events and was stopped."));
+  QCOMPARE(sandbox.scriptInterpreter(1).stopReason(), QString("The script handled more than 1000 events and was stopped (a limit of the sandbox, not of Second Life)."));
   QCOMPARE(sandbox.scriptInterpreter(0).stopped(), false);
   // about 2 entries per event (the event and its message_linked): the log is full at 2000 entries, and the
   // entry that says why a script stopped always comes last

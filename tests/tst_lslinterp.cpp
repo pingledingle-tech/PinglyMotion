@@ -576,7 +576,7 @@ void LslInterpTest::runawayLoopIsStopped()
   const QJsonObject a = run("default {\n state_entry() {\n  integer i;\n  while (TRUE) { i++; }\n }\n}");
   QCOMPARE(a["stopped"].toBool(), true);
   QCOMPARE(last(a)["type"].toString(), QString("limit"));
-  QCOMPARE(last(a)["message"].toString(), QString("The script ran more than 500000 steps and was stopped (an endless loop?)."));
+  QCOMPARE(last(a)["message"].toString(), QString("One event of the script ran more than 500000 steps and was stopped (an endless loop? A limit of the sandbox, not of Second Life)."));
   QCOMPARE(last(a)["line"].toInt(), 4);
 
   // a tight timer cannot run forever either
@@ -595,7 +595,7 @@ void LslInterpTest::realTimeLimitStopsAScript()
   const QJsonObject a = run("default {\n state_entry() {\n  integer i;\n  while (TRUE) { i++; }\n }\n}");
   QCOMPARE(a["stopped"].toBool(), true);
   QCOMPARE(last(a)["type"].toString(), QString("limit"));
-  QCOMPARE(last(a)["message"].toString(), QString("The script ran longer than 2000 ms of real time and was stopped."));
+  QCOMPARE(last(a)["message"].toString(), QString("One event of the script ran longer than 2000 ms of real time and was stopped (a limit of the sandbox, not of Second Life)."));
   QCOMPARE(last(a)["line"].toInt(), 4);
   QVERIFY2(LslClock::Stepping::now() < 3000, qPrintable(QString::number(LslClock::Stepping::now())));
 }

@@ -30,7 +30,7 @@ class RlvWorld : public World
 {
   public:
     // at most this many "@" lines per run; later ones are refused (the interpreter's own limits also apply)
-    static constexpr int MAX_RLV_LINES = 100;
+    static constexpr int MAX_RLV_LINES = 1000;   // a limit of the sandbox, not of Second Life (OpenCollar stress test item 2)
 
     // rlv: the restriction state the script works on; the object id used is objectKey()
     explicit RlvWorld(RlvState& rlv);

@@ -50,7 +50,9 @@ public:
 
 struct Limits
 {
-  qint64 maxSteps = 500000;        // statements and expressions run, whole run
+  // OpenCollar stress test, 6 Dec 2026, item 5: the step and real-time limits count per event, so a script that does a
+  // little work every second runs as long as the test asks; Second Life has no such limits, they catch endless loops
+  qint64 maxSteps = 500000;        // statements and expressions run in one event
   int maxCallDepth = 64;           // nested user function calls
   // nesting while running (statements, expressions and calls). The interpreter recurses on the native
   // stack, about 0.7 KB per level in release and unoptimised builds, so 600 levels stay well inside the
@@ -59,9 +61,10 @@ struct Limits
   qint64 maxMemoryBytes = 262144;  // all variables together, rough count (Second Life gives a script 64 KB)
   int maxStringChars = 65536;
   int maxListLength = 4096;
-  qint64 maxWallMs = 2000;         // real time for the whole run, from the interpreter's creation
+  qint64 maxWallMs = 2000;         // real time for one event
+  qint64 maxRunWallMs = 60000;     // real time for the whole run, from the interpreter's creation (or newBudget)
   qint64 slMemory = 0;             // > 0: run with Second Life's limit for a script (code and values together, 65536 for Mono); 0 is off
-  int maxEvents = 10000;           // events handled, whole run
+  int maxEvents = 100000;          // events handled, whole run
   int maxQueue = 64;               // events waiting (Second Life also keeps 64)
   int maxListens = 65;             // open listens (as in Second Life)
   // A rough estimate of the code a script takes in Second Life: this many bytes for each token of the source. Measured on
@@ -418,8 +421,16 @@ class Interpreter
     int m_events = 0;
     quint32 m_random = 12345u;
     int m_keyCounter = 0;
-    qint64 m_clockStart = 0;          // WallClock::now() when the real-time budget began
-    qint64 elapsedMs() const { return WallClock::now() - m_clockStart; }
+    qint64 m_clockStart = 0;          // WallClock::now() when the real-time budget of the run began
+    qint64 m_eventStart = 0;          // WallClock::now() when the event that runs now began
+    qint64 m_eventSteps = 0;          // steps of the event that runs now (m_steps counts the whole run)
+    qint64 elapsedMs() const { return WallClock::now() - m_eventStart; }
+    qint64 runElapsedMs() const { return WallClock::now() - m_clockStart; }
+    void beginEvent() { m_eventStart = WallClock::now(); m_eventSteps = 0; }
+    // the limit messages (a limit of the sandbox, not of Second Life)
+    QString stepLimitText() const;
+    QString eventTimeText() const;
+    QString runTimeText() const;
 
     bool m_stopped = false;
     QString m_stopReason;

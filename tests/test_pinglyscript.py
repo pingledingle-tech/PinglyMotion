@@ -489,6 +489,38 @@ expect("seconds out of range", ["run", "hud.lsl", "--seconds", "99999"], 2, [
     "usage error: --seconds must be a number from 0 to 3600 (simulated seconds).",
     "Run \"pinglyscript help\" for the commands.",
 ])
+# ---- the OpenCollar stress test of 6 Dec 2026 (items 1, 3, 4, 12 and 13) ----
+expect("run: each avatar answers its own dialog", ["run", "--test", "oc_two_menus.json"], 0, [
+    'EXPECT ok expect 1 {"said":"Owner pressed Lock on -100"}',
+    'EXPECT ok expect 2 {"said":"Guest pressed Hello on -200"}',
+    'EXPECT ok expect 3 {"log":{"error":"showed no dialog to Stranger","type":"input"}}',
+    'EXPECT ok expect 4 {"no_errors":true}',
+    "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
+])
+expect("run: refused RLV lines fail no_errors", ["run", "--test", "oc_rlv_refused.json"], 1, [
+    'oc_rlv_refused.json: warning rlv-refused: At t=0 the viewer refused the RLV line "@4=n": @4=n: unknown behaviour "4". If the test wants this, add the expectation {"log": {"type": "rlv_command", "text": "..."}}.',
+    'oc_rlv_refused.json: warning rlv-refused: At t=0 the viewer refused the RLV line "@detach=yes": @detach=yes: parameter must be n, add, y, rem, force or a channel number from 1 to 2147483647. If the test wants this, add the expectation {"log": {"type": "rlv_command", "text": "..."}}.',
+    'oc_rlv_refused.json: error expect-failed: expect 1 {"no_errors":true}: the RLV line "@4=n" at t=0 was refused; the RLV line "@detach=yes" at t=0 was refused.',
+    "RESULT run: FAIL (0 of 1 expectations met, 1 error) [simulated]",
+])
+expect("run: refused RLV lines the test wants", ["run", "--test", "oc_rlv_refused_expected.json"], 0, [
+    'EXPECT ok expect 1 {"log":{"text":"@4=n","type":"rlv_command"}}',
+    'EXPECT ok expect 2 {"log":{"text":"@detach=yes","type":"rlv_command"}}',
+    'EXPECT ok expect 3 {"restriction":"editobj:00000000-0000-0000-0000-000000000000"}',
+    'EXPECT ok expect 4 {"no_errors":true}',
+    "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
+])
+expect("rlv: an exception without a key and setrot in RLVa", ["rlv", "oc_rlv_lines.txt"], 0, [
+    'oc_rlv_lines.txt:1:2: warning rlv-no-key: @editobj=n: editobj without a key is accepted (the viewer reads it as the null key) but blocks nothing. Put the key of an avatar or object after ":". Example: @editobj:a1b2c3d4-0000-4000-8000-000000000001=n',
+    "RESULT rlv (rlva): PASS (0 errors, 1 warning in 1 file) [source-checked]",
+])
+expect("rlv on a script: the missing key stays a warning", ["rlv", "oc_rlv_refused.lsl"], 1, [
+    'oc_rlv_refused.lsl:6:20: warning rlv-no-key: @editobj=n: editobj without a key is accepted (the viewer reads it as the null key) but blocks nothing. Put the key of an avatar or object after ":". Example: @editobj:a1b2c3d4-0000-4000-8000-000000000001=n',
+    "oc_rlv_refused.lsl:7:20: error rlv-unknown: @4=n: 4 is not an RLV command. Check the spelling.",
+    "oc_rlv_refused.lsl:8:20: error rlv-syntax: @detach=yes: yes is not valid. Use n, y or force.",
+    "RESULT rlv (rlva): FAIL (2 errors, 1 warning in 1 file) [source-checked]",
+])
+
 code, out = run("capabilities", "--json")
 data = json.loads(out)
 fn = data["lsl_functions"]

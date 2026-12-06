@@ -1,0 +1,11 @@
+{
+  "note": "The same script; the test says that it wants the two refused lines, so the run passes.",
+  "seconds": 1,
+  "objects": [{"name": "Collar", "file": "oc_rlv_refused.lsl", "attached": 39}],
+  "expect": [
+    {"log": {"type": "rlv_command", "text": "@4=n"}},
+    {"log": {"type": "rlv_command", "text": "@detach=yes"}},
+    {"restriction": "editobj:00000000-0000-0000-0000-000000000000"},
+    {"no_errors": true}
+  ]
+}

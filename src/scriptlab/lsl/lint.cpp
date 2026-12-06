@@ -590,7 +590,13 @@ class Linter
       const Rlv::Mode mode = b && b->dialect == Rlv::Dialect::RlvOnly ? Rlv::Mode::Rlv : Rlv::Mode::Rlva;
       // plain words with a fix, starting with "@<command>: " (lane 1, job R3)
       QString message = Rlv::plainProblem(c, mode);
-      if (message.isEmpty()) return;
+      if (message.isEmpty())
+      {
+        // accepted as the null key, but it blocks nothing (OpenCollar stress test, 6 Dec 2026, item 13)
+        const QString noKey = Rlv::nullKeyNote(c, mode);
+        if (!noKey.isEmpty()) warn(line, column, "rlv-no-key", noKey);
+        return;
+      }
       const QString head = QStringLiteral("@") + c.text;
       if (c.text.size() > 60 && message.startsWith(head)) message = QStringLiteral("@") + shorten(c.text) + message.mid(head.size());
       const char* id = !c.valid ? "rlv-syntax" : !b ? "rlv-unknown" : "rlv-param";
@@ -627,7 +633,7 @@ QStringList ids()
 {
   return {"unused-local",   "unused-param", "unused-global", "unused-function", "shadowed",  "unreachable",
           "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
-          "rlv-syntax", "rlv-unknown", "rlv-param", "dialog-buttons", "dialog-button-label", "dialog-message",
+          "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-no-key", "dialog-buttons", "dialog-button-label", "dialog-message",
           "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast"};
 }
 

@@ -2141,12 +2141,14 @@ Limits (the input is untrusted, an AI tool writes it): the script at most 262 14
 tokens, nesting at most 100 levels, and one expression at most 200 levels deep (each operator, call, cast,
 list or vector adds a level, brackets alone do not, so a chain `a + b + c + ...` may have 200 terms; one
 more gives the error "This expression is too long or nested too deeply (more than 200 levels); split it
-into several statements." at the operator's line and column); while running at most 500 000 steps, 64
-nested function calls, 600 levels of nesting (statements, expressions and calls together), 10 000
-events, 65 open listens, 64 waiting events, strings of 65 536 characters, lists of 4 096 entries, about
+into several statements." at the operator's line and column); while running at most 500 000 steps in one event, 64
+nested function calls, 600 levels of nesting (statements, expressions and calls together), 100 000
+events in a run, 65 open listens, 64 waiting events, strings of 65 536 characters, lists of 4 096 entries, about
 256 KB for all variables together per script (Second Life gives a script 64 KB, code included; the sandbox's
 count is rough, 16 bytes per value plus 2 per character, so it keeps the larger limit, and `llGetFreeMemory` answers
-against 64 KB) and 2 seconds of real time; the log
+against 64 KB), 2 seconds of real time for one event and 60 seconds for the whole run (the step and real-time
+limits count per event since the OpenCollar stress test of 6 Dec 2026, so a script that does a little work every
+second runs as long as the test asks; they are limits of the sandbox, not of Second Life, and their messages say so); the log
 keeps 2 000 entries, each text at most 1 023 UTF-8 bytes (cut between whole characters, Aurora's limit for one chat
 line, still to be confirmed in Second Life; the avatar's chat and dialog answers in `inputs` are cut the same way). A limit stops the script; the last log entry and
 `stop_reason` say which.
@@ -2240,7 +2242,7 @@ Limits and safety (the folder may hold anything):
   skipped on every system.
 - Links are never followed out of the folder: a linked folder is not entered at all, and a linked file
   counts only when its target is inside the watched folder.
-- Each run has every limit of `lsl_run`, including its 2 seconds of real time, so a script that loops
+- Each run has every limit of `lsl_run`, including its 2 seconds of real time per event, so a script that loops
   forever is stopped and the program keeps answering. When several scripts change at once, at most 4
   are run in a row before the program draws and answers again; the rest follow.
 
@@ -2280,9 +2282,9 @@ stops with its own `limit` line.
   root prim without a `Root` folder has the object's name) and `file`; an entry no script made (an input,
   the sandbox itself) has `prim` (the prim an input went to, else the root) and `source: "sandbox"`. The
   scripts in the answer's `objects` have `file` and `prim` too.
-- Endless loops: every script has `lsl_run`'s limits. The 2 seconds of real time count from when the
-  scripts are made, which is the same moment for all scripts of a run, so a folder full of endless loops
-  stops after about 2 seconds, each stop in the log with its script and prim.
+- Endless loops: every script has `lsl_run`'s limits. An endless loop stops after 500 000 steps or 2 seconds of
+  real time in its event, so a folder full of endless loops stops after about 2 seconds per script at most (60 seconds
+  for the whole run), each stop in the log with its script and prim.
 - In `lab_result`, `linkset` is `true` and every script's result has `script`, `prim`, `link`, its own
   `valid`, `errors` and `warnings` (each with `file`, `script`, `prim` and `link` as well), and either
   `result` (the run of the whole folder, the same for every script) or `not_run` (why the folder did not

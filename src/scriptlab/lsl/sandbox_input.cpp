@@ -673,11 +673,23 @@ void Sandbox::deliver(const SandboxInput& input)
     // dialog: the avatar presses a button; the button text is said on the dialog's channel.
     // textbox: the avatar types text into the object's newest llTextBox; it is said on that channel
     const bool answersTextBox = input.type == "textbox";
-    const QJsonObject& shown = answersTextBox ? o.textBox : o.dialog;
-    if (shown.isEmpty())
+    const QJsonObject& newest = answersTextBox ? o.textBox : o.dialog;
+    if (newest.isEmpty())
     {
       entry["error"] = answersTextBox ? "The object has not shown a text box (llTextBox), so there is nothing to answer."
                                       : "The object has not shown a dialog, so there is no button to press.";
+      m_log.log(t, entry);
+      return;
+    }
+    // the press answers the dialog shown to this avatar, as in Second Life, not the object's newest one when that went
+    // to someone else (OpenCollar stress test, 6 Dec 2026, item 3)
+    const QHash<QString, QJsonObject>& byAvatar = answersTextBox ? o.textBoxTo : o.dialogTo;
+    const QJsonObject shown = byAvatar.value(key.toLower());
+    if (shown.isEmpty())
+    {
+      entry["error"] = QString(answersTextBox ? "The object showed no text box to %1 (its newest one went to %2), so there is nothing to answer."
+                                              : "The object showed no dialog to %1 (its newest one went to %2), so there is no button to press.")
+                         .arg(name.isEmpty() ? QStringLiteral("this avatar") : name, newest.value("to").toString());
       m_log.log(t, entry);
       return;
     }

@@ -655,6 +655,11 @@ void Sandbox::avatar(const SandboxInput& input, QString& name, QString& key) con
   if (input.name.isEmpty() && !input.id.isEmpty())
     for (const AvatarSpec& a : m_avatars)
       if (a.key == input.id) { name = a.name; break; }
+  // and the other way round: only the name of an avatar of the list gives that avatar's key, not the owner's
+  // (OpenCollar stress test, 6 Dec 2026: a guest's touch and press came with the owner's key)
+  if (!input.name.isEmpty() && input.id.isEmpty())
+    for (const AvatarSpec& a : m_avatars)
+      if (a.name == input.name) { key = a.key; break; }
 }
 
 double Sandbox::distance(const float a[3], const float b[3])

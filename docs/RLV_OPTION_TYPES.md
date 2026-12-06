@@ -124,12 +124,17 @@ the inventory or another part the sandbox does not have, or the rule was not con
   hex floats inside a vector, numbers out of range inside a vector (`sscanf` is
   undefined there). The sandbox reads numbers like `strtof`, without the locale.
 
+## Fixed since
+
+- An empty option for `RLV_OPTION_EXCEPTION` behaviours (`@sendimto=n`, `@editobj=n`, ...): RLVa accepts it as the
+  null key (`LLUUID::set("")` is true), and so do Aurora and Kokua. Since the OpenCollar stress test of 6 Dec 2026 the
+  sandbox accepts it too: RLVa mode holds it under the null key, plain RLV mode under the empty text, it blocks nothing,
+  and the checks warn with `rlv-no-key`.
+
 ## Known differences
 
 Found while reading the source; not changed in this job:
 
-- An empty option for `RLV_OPTION_EXCEPTION` behaviours (`@sendimto=n`): RLVa accepts it
-  as the null key, the sandbox says the option is needed.
 - `touchattach`: RLVa takes no option or a key (an exception); the sandbox table takes no
   option.
 - `fly=force`: RLVa takes `true` or `false` (or 1 or 0) as option; the sandbox table takes no option.

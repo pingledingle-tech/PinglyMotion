@@ -1,6 +1,6 @@
 Branch: claude/project-thread-hfy98l
 Status: active
-Pull request: pending
+Pull request: #796
 Files:
 - src/scriptlab/rlvbehaviours.*
 - src/scriptlab/rlvhelp_plain.inc
@@ -11,6 +11,13 @@ Files:
 - src/controlapi*.cpp
 - tools/mcp/commands.json
 - tests/tst_rlvtable.cpp
+- tests/tst_rlvsources.cpp
+- tests/tst_rlva.cpp
+- tests/tst_lsl*.cpp
+- tests/tst_labfolder.cpp
+- src/scriptlab/labfolder.h
+- docs/CONTROL.md
+- docs/PLAYER_CHECK.md
 - tests/tst_rlvstate.cpp
 - tests/pinglyscript/**
 - tests/test_pinglyscript.py

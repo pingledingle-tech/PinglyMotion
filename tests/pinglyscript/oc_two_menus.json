@@ -1,0 +1,20 @@
+{
+  "note": "OpenCollar stress test, 6 Dec 2026, item 3: the owner and a guest each open a menu; the owner's press answers the owner's menu, although the guest's menu came last. A press from an avatar who got no menu is lost.",
+  "seconds": 6,
+  "avatars": [{"name": "Guest", "key": "b0b00000-0000-4000-8000-000000000002", "position": [129, 128, 20]},
+              {"name": "Stranger", "key": "b0b00000-0000-4000-8000-000000000003", "position": [129, 129, 20]}],
+  "objects": [{"name": "Collar", "file": "oc_two_menus.lsl"}],
+  "inputs": [
+    {"at": 1, "type": "touch", "object": "Collar"},
+    {"at": 2, "type": "touch", "object": "Collar", "name": "Guest"},
+    {"at": 3, "type": "dialog", "object": "Collar", "button": "Lock"},
+    {"at": 4, "type": "dialog", "object": "Collar", "button": "Hello", "name": "Guest"},
+    {"at": 5, "type": "dialog", "object": "Collar", "button": "Hello", "name": "Stranger"}
+  ],
+  "expect": [
+    {"said": "Owner pressed Lock on -100"},
+    {"said": "Guest pressed Hello on -200"},
+    {"log": {"type": "input", "error": "showed no dialog to Stranger"}},
+    {"no_errors": true}
+  ]
+}
