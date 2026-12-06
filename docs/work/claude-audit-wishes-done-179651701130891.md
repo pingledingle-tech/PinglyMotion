@@ -1,6 +1,6 @@
 Branch: claude/audit-wishes-done-179651701130891
 Status: done
-Pull request: pending
+Pull request: #775
 Files:
 - docs/packages/WISHES.md
 - docs/STATUS.md
