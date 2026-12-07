@@ -2,7 +2,6 @@
 
 Not started and not in a work package. Do not start anything here unless the project owner explicitly asks. Each line says who parked it and when; "owner" means the project owner, "carried over" means copied from the old list on 28 Nov 2026 without a recorded decision.
 
-- Easing tile overshoot icon polish (carried over)
 - Simpler 3D body option (carried over)
 - Additional UI languages and language switcher (carried over). The language choice in Setup, Japanese (`ja`) and Chinese, Simplified (`zh_CN`) were started by the owner on 7 Dec 2026 («1 Ja») and are now [WP-35](WP-35-program-languages.md); Chinese, Traditional (`zh_TW`) and other languages stay parked. Notes in [TRANSLATION.md](../TRANSLATION.md)
 - Windows code signing via SignPath Foundation, issue #146 (carried over)

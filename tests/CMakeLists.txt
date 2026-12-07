@@ -236,6 +236,8 @@ SET_TESTS_PROPERTIES (rlvsources PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscre
 FIND_PACKAGE (Python3 COMPONENTS Interpreter QUIET)
 IF (Python3_Interpreter_FOUND)
   ADD_TEST (NAME rlvsources_tool COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_rlv_sources.py)
+  # the program icon: its sizes, 256 px first for the Linux builds, a white figure on a dark square (tools/make_app_icon.py)
+  ADD_TEST (NAME app_icon COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_app_icon.py)
   # tools/get_pinglyscript.sh takes the other way to GitHub when one is blocked (fake curl, no network)
   ADD_TEST (NAME get_pinglyscript COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_get_pinglyscript.py)
   # the Script Lab interpreter against Linden Lab's lsl-definitions (tools/lsl_definition_check.py, docs/LSL_DEFINITION_CHECK.md)
