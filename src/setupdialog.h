@@ -2,8 +2,8 @@
  * PinglyMotion - the Setup dialog (docs/UX_DECISIONS.md, section 6c;
  * docs/mockup/index.html, #dlgSetup), UX phase 1d
  *
- * Beginner or experienced, mouse and keys habit, theme, text size and hints
- * in one dialog, reachable from the gear button in the top bar, View > Setup
+ * Beginner or experienced, mouse and keys habit, theme, text size, hints
+ * and the language in one dialog, reachable from the gear button in the top bar, View > Setup
  * and Help > Setup, so the welcome choices can be found and changed at any
  * time. Every choice applies at once and is remembered (src/usersettings.*);
  * nothing here moves the panels. The dialog only shows and changes the
@@ -24,6 +24,7 @@
 #include <QDialog>
 
 class QCheckBox;
+class QComboBox;
 class QLabel;
 class QPushButton;
 class QRadioButton;
@@ -61,6 +62,13 @@ namespace SetupText
   inline constexpr const char* aiAssistantChoice = QT_TRANSLATE_NOOP("SetupDialog", "AI Assistant");
   inline constexpr const char* auroraChoice = QT_TRANSLATE_NOOP("SetupDialog", "Live link to Aurora");
   inline constexpr const char* doneButton = QT_TRANSLATE_NOOP("SetupDialog", "Done");
+  // Language (docs/TRANSLATION.md): "system" first, then English, then every language with a file
+  inline constexpr const char* languageLabel = QT_TRANSLATE_NOOP("SetupDialog", "Language");
+  inline constexpr const char* languageSystem = QT_TRANSLATE_NOOP("SetupDialog", "Same as this computer");
+  inline constexpr const char* languageTip = QT_TRANSLATE_NOOP("SetupDialog",
+    "The language of menus, buttons and help. The translations are first drafts and can have mistakes.");
+  inline constexpr const char* languageCaption = QT_TRANSLATE_NOOP("SetupDialog",
+    "A new language is used the next time PinglyMotion starts.");
 
   // the five text size choices (docs/UX_DECISIONS.md, section 8: 100 to 200, steps of 25)
   inline constexpr int sizes[] = {100, 125, 150, 175, 200};
@@ -93,6 +101,10 @@ class SetupDialog : public QDialog
     bool auroraLinkChecked() const;
     QCheckBox* aiAssistantBox() const { return m_aiCheck; }
     QCheckBox* auroraLinkBox() const { return m_auroraCheck; }
+
+    // Language: the setting's value of the chosen entry ("system", "en", "ja", ...)
+    QString languageChecked() const;
+    QComboBox* languageBox() const { return m_languageCombo; }
     QString aiAssistantStatus() const;
     QString auroraLinkStatus() const;
 
@@ -112,6 +124,8 @@ class SetupDialog : public QDialog
     // use (setRemoteControl, the Aurora action) and then shows the real state again.
     void aiAssistantRequested(bool on);
     void auroraLinkRequested(bool on);
+    // Language: the user picked another entry; the window stores it, the next start uses it
+    void languageRequested(const QString& code);
     // "Show the welcome card again": the window closes Setup and shows the card (UX phase 6a)
     void welcomeRequested();
 
@@ -130,6 +144,7 @@ class SetupDialog : public QDialog
     QCheckBox* m_auroraCheck = nullptr;
     QLabel* m_aiStatus = nullptr;
     QLabel* m_auroraStatus = nullptr;
+    QComboBox* m_languageCombo = nullptr;
 };
 
 #endif

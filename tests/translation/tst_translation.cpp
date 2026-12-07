@@ -28,6 +28,10 @@ class TestTranslation : public QObject
     void unknownLanguageStaysEnglish();
     void anotherInstallReplacesTheFirst();
     void sourceFileHasTheTextsOfTheTest();
+    void availableListsTheFilesInTheFolders();
+    void nativeNamesOfTheLanguages();
+    void japaneseAndChineseTranslateKnownTexts();
+    void systemLanguageFindsChinese();
 };
 
 static const QString programFolder = QStringLiteral(PINGLYMOTION_TEST_QM_DIR);
@@ -112,6 +116,62 @@ void TestTranslation::sourceFileHasTheTextsOfTheTest()
                                 QStringLiteral("The prop file is larger than %1 KB."),
                                 QStringLiteral("Checking for updates...")})
     QVERIFY2(text.contains(QStringLiteral("<source>") + source + QStringLiteral("</source>")), qPrintable(source));
+}
+
+void TestTranslation::availableListsTheFilesInTheFolders()
+{
+  QList<Translation::Language> list = Translation::available({programFolder});
+  QStringList codes;
+  for (const Translation::Language& language : list) codes << language.code;
+  QCOMPARE(codes, (QStringList{"ja", "qaa", "zh_CN"}));
+  QCOMPARE(list.at(0).name, QStringLiteral("日本語"));
+  QCOMPARE(list.at(2).name, QStringLiteral("简体中文"));
+  // a folder that does not exist gives nothing, and the same folder twice lists a code once
+  QVERIFY(Translation::available({"/this/folder/does/not/exist"}).isEmpty());
+  QCOMPARE(Translation::available({programFolder, programFolder}).size(), 3);
+  // a file whose code a setting could not name is not offered
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  QFile::copy(programFolder + "/pinglymotion_ja.qm", dir.filePath("pinglymotion_en.qm"));
+  QFile::copy(programFolder + "/pinglymotion_ja.qm", dir.filePath("pinglymotion_a b.qm"));
+  QVERIFY(Translation::available({dir.path()}).isEmpty());
+}
+
+void TestTranslation::nativeNamesOfTheLanguages()
+{
+  QCOMPARE(Translation::nativeName("ja"), QStringLiteral("日本語"));
+  QCOMPARE(Translation::nativeName("zh_CN"), QStringLiteral("简体中文"));
+  QCOMPARE(Translation::nativeName("zh_TW"), QStringLiteral("繁體中文"));
+  QCOMPARE(Translation::nativeName("de"), QStringLiteral("Deutsch"));
+  QCOMPARE(Translation::nativeName("qaa"), QStringLiteral("qaa"));
+}
+
+// a few texts, asserted exactly, from the files the program carries: the Setup dialog's language
+// choice and words from the main menus. When a translation is changed on purpose, change it here too.
+void TestTranslation::japaneseAndChineseTranslateKnownTexts()
+{
+  const auto setup = [](const char* text) { return QCoreApplication::translate("SetupDialog", text); };
+  QCOMPARE(Translation::install(*QCoreApplication::instance(), "ja", {programFolder}), QString("ja"));
+  QCOMPARE(setup("Language"), QStringLiteral("言語"));
+  QCOMPARE(setup("Same as this computer"), QStringLiteral("このコンピューターと同じ"));
+  QCOMPARE(setup("Theme"), QStringLiteral("テーマ"));
+  QCOMPARE(Translation::install(*QCoreApplication::instance(), "zh_CN", {programFolder}), QString("zh_CN"));
+  QCOMPARE(setup("Language"), QStringLiteral("语言"));
+  QCOMPARE(setup("Same as this computer"), QStringLiteral("与本机相同"));
+  QCOMPARE(setup("Theme"), QStringLiteral("主题"));
+}
+
+void TestTranslation::systemLanguageFindsChinese()
+{
+  // a Chinese computer says "zh-Hans-CN" or "zh-CN"; both find the Simplified Chinese file
+  QCOMPARE(Translation::install(*QCoreApplication::instance(), "system", {programFolder}, {"zh-CN"}), QString("zh_CN"));
+  QCOMPARE(Translation::install(*QCoreApplication::instance(), "system", {programFolder}, {"zh-Hans-CN"}), QString("zh_CN"));
+  QCOMPARE(Translation::install(*QCoreApplication::instance(), "system", {programFolder}, {"zh"}), QString("zh_CN"));
+  QCOMPARE(Translation::install(*QCoreApplication::instance(), "system", {programFolder}, {"ja-JP"}), QString("ja_JP"));   // QTranslator finds pinglymotion_ja.qm for ja_JP
+  QCOMPARE(Translation::candidates("system", {"zh-Hant-TW"}), (QStringList{"zh_Hant_TW", "zh_Hant", "zh", "zh_TW"}));
+  QCOMPARE(Translation::candidates("zh_HK", {}), (QStringList{"zh_HK", "zh", "zh_TW"}));
+  // a Traditional Chinese computer never gets the Simplified file: no zh_TW file here, so English
+  QCOMPARE(Translation::install(*QCoreApplication::instance(), "system", {programFolder}, {"zh-Hant-TW"}), QString());
 }
 
 QTEST_MAIN(TestTranslation)

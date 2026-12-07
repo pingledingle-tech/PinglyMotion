@@ -304,7 +304,9 @@ ENDIF (WIN32)
 # (cmake --build <dir> --target update_translations); the program carries the compiled files
 # (:/i18n/pinglymotion_<language>.qm). Add a language by adding its .ts file to the list.
 IF (Qt6LinguistTools_FOUND)
-  SET (PINGLYMOTION_TS_FILES ${CMAKE_SOURCE_DIR}/translations/pinglymotion_en.ts)
+  SET (PINGLYMOTION_TS_FILES ${CMAKE_SOURCE_DIR}/translations/pinglymotion_en.ts
+                            ${CMAKE_SOURCE_DIR}/translations/pinglymotion_ja.ts
+                            ${CMAKE_SOURCE_DIR}/translations/pinglymotion_zh_CN.ts)
   # lupdate reads every source and .ui file of the program, the core library included
   FILE (GLOB_RECURSE PINGLYMOTION_TR_SOURCES CONFIGURE_DEPENDS
         ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp ${CMAKE_CURRENT_SOURCE_DIR}/*.h ${CMAKE_CURRENT_SOURCE_DIR}/*.ui)

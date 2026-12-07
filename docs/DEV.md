@@ -67,7 +67,7 @@ After changing the control commands: `PINGLYMOTION_UPDATE_COMMANDS=1` and run `p
 
 ## Translations
 
-Every text the user reads is in `tr()`; the English source file is `translations/pinglymotion_en.ts`. After adding or changing a text: `cmake --build /tmp/build --target update_translations` and commit the file. `python3 tools/check_tr.py` lists texts without `tr()`. Everything about adding a language: `docs/TRANSLATION.md`. Needs `qt6-tools-dev qt6-l10n-tools` (`tools/dev_setup.sh` installs them).
+Every text the user reads is in `tr()`; the English source file is `translations/pinglymotion_en.ts`. After adding or changing a text: `cmake --build /tmp/build --target update_translations` and commit the file. `python3 tools/check_tr.py` lists texts without `tr()`. The Japanese and Chinese files are kept up to date with `python3 tools/translations.py status|export|import|check` (`docs/TRANSLATION.md`, "When the texts change"). Everything about adding a language: `docs/TRANSLATION.md`. Needs `qt6-tools-dev qt6-l10n-tools` (`tools/dev_setup.sh` installs them).
 
 ## Tests of the real main window
 

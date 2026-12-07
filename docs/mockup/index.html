@@ -1139,11 +1139,14 @@ body.xl-off .xlb, body.xl-off .xlintro, body.xl-off .xlpop { display:none !impor
   <div class="setupsec"><div class="label">Script editor</div>
     <button class="switch" role="switch" id="suSuggest" data-cmd="suggestswitch" aria-checked="false" data-name="Show suggestions only when I press Ctrl+Space" data-tipline="Off: suggestions come up while you type. Enter never picks one by itself."><span class="track"></span>Show suggestions only when I press Ctrl+Space<span class="st"></span></button>
     <button class="switch" role="switch" id="suLua" data-cmd="luaswitch" aria-checked="false" data-name="Lua (trial)" data-tipline="Shows the language choice and the Convert to SLua button in the Script Lab editor."><span class="track"></span>Lua (trial): show the language choice in the editor<span class="st"></span></button></div>
-  <div class="setupsec" style="border:0;padding:0"><div class="label">Connections</div>
+  <div class="setupsec"><div class="label">Connections</div>
     <button class="switch" role="switch" id="suAi" data-cmd="aiswitch" aria-checked="false" data-name="AI Assistant" data-tipline="Lets an AI app on this PC help. Off each time PinglyMotion starts."><span class="track"></span>AI Assistant<span class="st"></span></button>
     <span class="cap" id="suAiSt">AI Assistant off</span>
     <button class="switch" role="switch" id="suAurora" data-cmd="auroraswitch" aria-checked="false" data-name="Live link to Aurora" data-tipline="Shows your animation live on your avatar in Aurora."><span class="track"></span>Live link to Aurora<span class="st"></span></button>
     <span class="cap" id="suAuroraSt">Aurora off</span></div>
+  <div class="setupsec" style="border:0;padding:0"><label class="label" for="suLang">Language</label>
+    <select class="m2sel" id="suLang" data-name="Language" data-tipline="The language of menus, buttons and help. The translations are first drafts and can have mistakes." style="align-self:flex-start"><option value="system" selected>Same as this computer</option><option value="en">English</option><option value="ja">日本語</option><option value="zh_CN">简体中文</option></select>
+    <span class="cap">A new language is used the next time PinglyMotion starts.</span></div>
   <div class="actions"><button class="btn main" data-cmd="dlgclose">Done</button></div>
 </div></div>
 
