@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ymmvva
 Status: active
-Pull request: pending
+Pull request: #802
 Files:
 - src/translation.*
 - src/setupdialog.*
