@@ -9,6 +9,9 @@ Files:
 - src/scriptlab/lsl/sandbox_objects.cpp
 - src/scriptlab/lsl/sandbox_scripts.cpp
 - src/cli/pinglyscript.cpp
+- fuzz/fuzz_rlv.cpp
+- fuzz/fuzz_lsl.cpp
+- fuzz/fuzz_slua.cpp
 - tests/tst_rlvstate.cpp
 - tests/tst_rlvtable.cpp
 - tests/tst_lsllint.cpp
