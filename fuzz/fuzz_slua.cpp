@@ -114,7 +114,7 @@ extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data, size_t size)
   check(world.entries().size() <= World::MAX_LOG_ENTRIES + 1);
   check(interp.now() <= 1.0e7);
   check(world.rlvLines() <= RlvWorld::MAX_RLV_LINES);
-  check(rlv.restrictions().size() <= RlvState::MAX_OBJECTS * RlvState::MAX_RESTRICTIONS_PER_OBJECT);
+  check(rlv.restrictions().size() <= RlvState::MAX_RESTRICTIONS);
   check(!RlvWorld::stateJson(rlv).isEmpty());
 
   // two objects in one sandbox: the same script worn and nearby, sharing one clock and one RLV state
@@ -148,6 +148,6 @@ extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data, size_t size)
   check(sandbox.now() <= 1.0e7);
   check(sandbox.rlvLines() <= 2 * RlvWorld::MAX_RLV_LINES);
   check(sandbox.objectsJson().size() == 2);
-  check(shared.restrictions().size() <= RlvState::MAX_OBJECTS * RlvState::MAX_RESTRICTIONS_PER_OBJECT);
+  check(shared.restrictions().size() <= RlvState::MAX_RESTRICTIONS);
   return 0;
 }

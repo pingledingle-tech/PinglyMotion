@@ -1,0 +1,10 @@
+// OpenCollar test round 2, gap 5 (as in oc_capture): a key tested for both start values gives no key-not-null
+key g_kCaptor;
+default
+{
+    touch_start(integer n)
+    {
+        if (g_kCaptor == NULL_KEY || g_kCaptor == "") g_kCaptor = llDetectedKey(0);
+        else llOwnerSay("Captured by " + (string)g_kCaptor);
+    }
+}

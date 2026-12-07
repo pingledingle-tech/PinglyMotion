@@ -83,6 +83,7 @@ struct Input
   QString name;                    // speaker or toucher name (empty: the owner)
   QString id;                      // speaker or toucher key (empty: the owner)
   QString text;
+  bool viewer = false;             // an answer of the RLV viewer (hear), logged with "from": "viewer"
 };
 
 class Interpreter
@@ -150,7 +151,7 @@ class Interpreter
     enum class TouchPhase { Start, Held, End };
     void touch(const QString& id, const QString& name, int link = 0, TouchPhase phase = TouchPhase::Start);
     // several avatars in one event: (key, name) pairs, the first one is llDetected*(0); num_detected is their count
-    void touch(const std::vector<std::pair<QString, QString>>& touchers, int link, TouchPhase phase);
+    void touch(const std::vector<std::pair<QString, QString>>& touchers, int link, TouchPhase phase, const TouchHit& hit = TouchHit());
     // queues attach (with the key, NULL_KEY on detach)
     void attachEvent(const QString& id);
     // WP-09: queues object_rez(id) once the object this script rezzed exists in the sandbox
@@ -259,6 +260,8 @@ class Interpreter
     double timerInterval() const { return m_timerInterval; }
     // llGetMemoryLimit: 65536 unless llSetMemoryLimit set less (the memory Second Life keeps for the script)
     int memoryLimit() const { return m_memoryLimit; }
+    // true when the run holds Second Life's memory limit ("script_memory"): above it the script stops
+    bool memoryLimitEnforced() const { return m_limits.slMemory > 0; }
 
     // Queue 1 item 5, part b (the weight view). What this script sent: llMessageLinked and chat (llSay, llWhisper,
     // llShout, llRegionSay, llRegionSayTo); what it got: the link_message and listen events it handled; unused: those it

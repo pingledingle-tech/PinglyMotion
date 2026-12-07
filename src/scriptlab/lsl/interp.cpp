@@ -609,6 +609,7 @@ void Interpreter::hear(int channel, const QString& name, const QString& id, cons
   in.name = name;
   in.id = id;
   in.text = text;
+  in.viewer = true;
   deliverInput(in);
 }
 
@@ -626,7 +627,10 @@ void Interpreter::deliverInput(const Input& input)
     return;
   }
   const QString text = World::clip(input.text);
-  m_world.log(m_now, QJsonObject{{"type", "input"}, {"input", "chat"}, {"channel", input.channel}, {"name", name}, {"text", text}});
+  QJsonObject entry{{"type", "input"}, {"input", "chat"}, {"channel", input.channel}, {"name", name}, {"text", text}};
+  // OpenCollar test round 2, gap 4: a viewer answer is not a test input (compare took it as the end of the start-up)
+  if (input.viewer) entry["from"] = "viewer";
+  m_world.log(m_now, entry);
   receive(input.channel, name, id, text);
 }
 
@@ -651,7 +655,7 @@ void Interpreter::touch(const QString& id, const QString& name, int link, TouchP
   touch(std::vector<std::pair<QString, QString>>{{id, name}}, link, phase);
 }
 
-void Interpreter::touch(const std::vector<std::pair<QString, QString>>& touchers, int link, TouchPhase phase)
+void Interpreter::touch(const std::vector<std::pair<QString, QString>>& touchers, int link, TouchPhase phase, const TouchHit& hit)
 {
   if (touchers.empty()) return;
   std::vector<Detected> list;   // the touchers and the prim touched
@@ -662,6 +666,7 @@ void Interpreter::touch(const std::vector<std::pair<QString, QString>>& touchers
     d.name = who.second;
     d.link = link;
     d.touch = true;
+    d.hit = hit;   // every avatar of one touch event hit the same place (the input names one)
     // issue 649: llDetectedPos, llDetectedRot and llDetectedVel are the touching avatar's, as in Second Life (the
     // owner stands at <128, 128, 20>; an avatar of the "avatars" list has its own values); anyone else stays at zero
     ObjectDetails details;

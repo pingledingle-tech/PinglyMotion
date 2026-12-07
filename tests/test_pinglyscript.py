@@ -555,6 +555,91 @@ expect("compare two versions", ["compare", "oc_boot_old.lsl", "oc_boot_new.lsl",
     "COMPARE warnings: 0 | 0 (same)",
     "RESULT compare: both ran [simulated]",
 ])
+# ---- OpenCollar test round 2 (7 Dec 2026): the checker's own gaps ----
+# gap 1: llRegionSayTo to the avatar on a channel other than 0 reaches what the avatar wears (an RLV relay)
+expect("run: llRegionSayTo to the avatar reaches the worn relay", ["run", "--test", "relay_worn.json"], 0, [
+    "EXPECT ok expect 1 {\"log\":{\"object\":\"relay\",\"text\":\"relay heard trap\",\"type\":\"owner_say\"}}",
+    "EXPECT ok expect 2 {\"no_errors\":true}",
+    "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
+])
+# 7 Dec 2026, the owner's four gaps (pinglyscript 0.3.0-beta.4-102)
+# gap 1: a touch input says where it hit (face, st, uv, normal, touch_pos); face -1 gives the invalid values
+expect("run: a touch hits a face at a place", ["run", "touch_face.lsl", "--test", "touch_face.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"face 0 left st <0.50000, 0.50000, 0.00000> uv <0.50000, 0.50000, 0.00000> pos <128.00000, 128.00000, 20.00000> normal <0.00000, 0.00000, 1.00000>\"}",
+    "EXPECT ok expect 2 {\"said\":\"face 3 right st <0.75000, 0.25000, 0.00000> uv <1.50000, 0.25000, 0.00000> pos <128.50000, 127.75000, 21.00000> normal <0.00000, -1.00000, 0.00000>\"}",
+    "EXPECT ok expect 3 {\"said\":\"no face\"}",
+    "EXPECT ok expect 4 {\"log\":{\"face\":3,\"input\":\"touch\",\"type\":\"input\"}}",
+    "EXPECT ok expect 5 {\"no_errors\":true}",
+    "RESULT run: PASS (5 of 5 expectations met, 0 errors) [simulated]",
+])
+# gap 2: in RLVa mode @versionnew names RLVa, word for word as Firestorm
+expect("run: @versionnew names RLVa in rlva mode", ["run", "rlva_version.lsl", "--test", "rlva_version.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"RLVa found: RestrainedLove viewer v3.4.3 (RLVa 2.4.2)\"}",
+    "EXPECT ok expect 2 {\"no_errors\":true}",
+    "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
+])
+# gap 3: llRegionSayTo to an avatar reaches what that avatar wears, and nobody else's attachments
+expect("run: llRegionSayTo reaches the attachments of the avatar spoken to", ["run", "--test", "worn_feed.json"], 0, [
+    "EXPECT ok expect 1 {\"log\":{\"object\":\"Bob belly\",\"text\":\"Bob belly heard Feeder: feed Bob\",\"type\":\"owner_say\"}}",
+    "EXPECT ok expect 2 {\"no_log\":{\"object\":\"Own belly\",\"type\":\"owner_say\"}}",
+    "EXPECT ok expect 3 {\"no_errors\":true}",
+    "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
+])
+# gap 4: "mode" in the test file picks the dialect; --mode on the command line wins; a wrong value is a test-file error
+expect("run: the test file's mode rlv answers as Kokua", ["run", "rlva_version.lsl", "--test", "rlv_mode.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"plain RLV: RestrainedLove viewer v2.09.35.00 (26.4.0)\"}",
+    "EXPECT ok expect 2 {\"no_errors\":true}",
+    "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
+])
+expect("run: --mode wins over the test file's mode", ["run", "rlva_version.lsl", "--test", "rlv_mode.json", "--mode", "rlva"], 1, [
+    "EXPECT ok expect 2 {\"no_errors\":true}",
+    "rlv_mode.json: error expect-failed: expect 1 {\"said\":\"plain RLV: RestrainedLove viewer v2.09.35.00 (26.4.0)\"}: no chat line containing \"plain RLV: RestrainedLove viewer v2.09.35.00 (26.4.0)\".",
+    "RESULT run: FAIL (1 of 2 expectations met, 1 error) [simulated]",
+])
+expect("run: a wrong mode in the test file", ["run", "rlva_version.lsl", "--test", "rlv_mode_bad.json"], 1, [
+    "rlv_mode_bad.json: error test-file: \"mode\" must be \"rlva\" (RLVa as in Firestorm, the default) or \"rlv\" (the RLV specification and Kokua).",
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+])
+# gap 4: the viewer's answer to @versionnew at t=0 is not a test input, so the start-up runs on to "ready"
+expect("compare: a viewer answer does not end the start-up", ["compare", "oc_boot_rlv.lsl", "oc_boot_new.lsl", "--seconds", "10"], 0, [
+    "COMPARE old=oc_boot_rlv.lsl new=oc_boot_new.lsl",
+    "COMPARE startup_seconds: 4 | 0 (-4)",
+    "COMPARE events: 4 | 1 (-3)",
+    "COMPARE chat_lines: 1 | 1 (same)",
+    "COMPARE link_messages: 1 | 0 (-1)",
+    "COMPARE rlv_lines: 1 | 0 (-1)",
+    "COMPARE dialogs: 0 | 0 (same)",
+    "COMPARE scripts: 1 | 1 (same)",
+    "COMPARE memory_total: 1009 | 117 (-892)",
+    "COMPARE memory_highest: Script 2% (1009 bytes) | Script 0% (117 bytes)",
+    "COMPARE errors: 0 | 0 (same)",
+    "COMPARE warnings: 0 | 0 (same)",
+    "RESULT compare: both ran [simulated]",
+])
+code, out = run("run", "oc_boot_rlv.lsl", "--seconds", "1")
+if 'from="viewer"' not in out:
+    problems.append("run: the viewer's answer must be logged with from=\"viewer\":\n" + out)
+# gap 3: far over the limit without "script_memory" is not "close to the limit"
+expect("run: memory over the limit without script_memory", ["run", "memory_over.lsl", "--test", "memory_over.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"done\"}",
+    "memory_over.lsl: warning memory-near-limit: Script: about 197482 of 65536 bytes (301 percent) at its highest: over the limit, so Second Life would stop it "
+    "with a Stack-Heap Collision; this run did not stop it, so what came after may not happen in Second Life. Add \"script_memory\": 65536 to the test "
+    "to stop it as Second Life does (the code size is a rough estimate, about 30 percent off).",
+    "RESULT run: PASS (1 of 1 expectations met, 0 errors) [simulated]",
+])
+# gap 6: @sit:=force without a key is a ground sit in RLVa
+expect("rlv: sit without a key", ["rlv", "oc_sit_nokey.txt"], 0, [
+    'oc_sit_nokey.txt:1:2: warning rlv-no-key: @sit:=force: sit without a key (or with the null key) makes the avatar sit on the ground in RLVa (Firestorm), '
+    'not on an object. Put the key of the object after ":", or use @sitground=force for a ground sit.',
+    'oc_sit_nokey.txt:2:2: warning rlv-no-key: @sit:00000000-0000-0000-0000-000000000000=force: sit without a key (or with the null key) makes the avatar sit '
+    'on the ground in RLVa (Firestorm), not on an object. Put the key of the object after ":", or use @sitground=force for a ground sit.',
+    "RESULT rlv (rlva): PASS (0 errors, 2 warnings in 1 file) [source-checked]",
+])
+# gap 5: a key tested for both start values is not a key-not-null mistake
+expect("check: key tested for NULL_KEY and empty", ["check", "oc_key_both.lsl"], 0, [
+    "RESULT check: PASS (0 errors, 0 warnings in 1 file) [syntax-checked]",
+])
+
 expect("compare needs two files", ["compare", "oc_boot_old.lsl"], 2, [
     "usage error: compare needs two files: two .lsl scripts or two test files (.json), the old version first.",
     'Run "pinglyscript help" for the commands.',

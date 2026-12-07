@@ -43,12 +43,13 @@ static void checkState(const RlvState& state)
   {
     check(RlvState::validObjectId(it.key()));
     check(!it.value().isEmpty());
-    check(it.value().size() <= RlvState::MAX_RESTRICTIONS_PER_OBJECT);
+    check(it.value().size() <= RlvState::MAX_RESTRICTIONS);
     check(it.value().size() == QSet<QString>(it.value().begin(), it.value().end()).size());   // no duplicates in one object
     for (const QString& key : it.value()) counts[key] += 1;
     total += it.value().size();
   }
   check(total == list.size());
+  check(total <= RlvState::MAX_RESTRICTIONS);
   for (const RlvState::Restriction& r : list)
   {
     // only known behaviours that accept add/remove are ever held

@@ -1,4 +1,4 @@
-# Beta Test Checklist (next build after `v0.3.0-beta.4`)
+# Beta Test Checklist (`v0.3.0-beta.9`, the next build after `v0.3.0-beta.4`)
 
 Short, disposable checklist for features that need human eyes in the Windows build. Archive this file under `docs/testing/archive/` when a beta cycle is completed.
 
@@ -151,3 +151,10 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 ## WP-35 (Japanese and Chinese, optional)
 
 - [ ] **Another language:** Open Setup, choose **日本語** under Language, close and start PinglyMotion again. Do menus, buttons and the Setup window fit, with no cut-off text or empty boxes instead of letters? Do the same with **简体中文**, then go back to **Same as this computer**.
+
+## New in beta.9 (optional)
+
+- [ ] **The new program icon:** After unpacking beta.9, look at PinglyMotion on the taskbar, in the window corner and on the Start menu or desktop shortcut. Is the glowing stick figure easy to see on a light and on a dark background, also small?
+- [ ] **Update from beta.4:** Start beta.4 with the update check ticked in Setup. Does it offer beta.9 (the numbers 5 to 8 were skipped on purpose) and install it?
+- [ ] **The script checker on your own scripts:** Run `pinglyscript check` on an OpenCollar or restraint script you use in Second Life. Are the new warnings (an RLV line without a key, a key compared with NULL_KEY before it was set, a listen that keeps growing) useful, or do they shout about things that are fine?
+- [ ] **Two prims that talk:** In Script Lab, put a script that uses `llRegionSayTo` to a child prim's key into a linked object. Does only that prim hear it, as in Second Life?

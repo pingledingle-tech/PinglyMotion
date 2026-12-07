@@ -132,6 +132,8 @@ namespace Rlv
   const int VERSION_MAJOR = 3;
   const int VERSION_MINOR = 4;
   const int VERSION_PATCH = 3;
+  // the RLVa version named in the @version and @versionnew answers in RLVa mode (Firestorm, 4 Dec 2026)
+  const char* const RLVA_VERSION = "2.4.2";
   // In plain RLV mode the sandbox answers as Kokua 26.4.0 did on 3 Dec 2026 (RLV 2.9.35.0, measured by the
   // project owner with RLV on; reference/rlv/kokua_2026-12-03.rlvref holds the answers).
   const int KOKUA_RLV_MAJOR = 2;
@@ -139,7 +141,7 @@ namespace Rlv
   const int KOKUA_RLV_PATCH = 35;
   const int KOKUA_RLV_BUILD = 0;
   extern const char* const KOKUA_VIEWER_VERSION;   // "26.4.0", in brackets after the version
-  // @version (legacy) and @versionnew. RLVa mode: "RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)";
+  // @version (legacy) and @versionnew. RLVa mode: "RestrainedLife viewer v3.4.3 (RLVa 2.4.2)";
   // plain RLV mode: "RestrainedLife viewer v2.09.35.00 (26.4.0)", letter for letter as Kokua.
   QString versionText(bool legacy, Mode mode = Mode::Rlva);
   // @versionnum: "3040300" (RLVa mode) or "2093500" (plain RLV mode, Kokua)
@@ -184,7 +186,8 @@ namespace Rlv
   // it too (OpenCollar stress test, 6 Dec 2026, item 13), and the checks warn with nullKeyNote().
   bool emptyIsNullKey(const Behaviour& behaviour, const Command& command);
   // the warning for such a command ("@editobj=n: editobj without a key is accepted but blocks nothing ..."),
-  // empty for every other command
+  // and for @sit:=force without a key or with the null key (a ground sit in RLVa, nothing in Kokua); empty for
+  // every other command
   QString nullKeyNote(const Command& command, Mode mode = Mode::Rlva);
   extern const char* const NULL_KEY_TEXT;   // "00000000-0000-0000-0000-000000000000"
 

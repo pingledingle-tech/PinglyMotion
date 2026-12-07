@@ -166,6 +166,8 @@ struct SandboxInput
   int edges = 0;                  // control: the CONTROL_* flags that changed
   double skip = 0.0;              // time_jump: the seconds the simulated clock moves forward at once
   double hold = 0.0;              // touch (gap list 2, step 1): seconds the touch is held (0: a click)
+  TouchHit touchHit;              // touch (7 Dec 2026): where it hit: face, st, uv, normal, binormal, touch_pos
+  bool hasTouchHit = false;       // the input gave at least one of those (logged then)
   // touch: more avatars touching in the same event (name, key); with the first one (name/id) num_detected is their count
   std::vector<std::pair<QString, QString>> alsoTouching;
   // gap list 2, step 4: money (the L$ paid; link: the prim paid), http_request (a request from outside to a URL a script
@@ -616,6 +618,8 @@ class Sandbox
     // the avatar that sends an input: name and key
     void avatar(const SandboxInput& input, QString& name, QString& key) const;
     // job 23: the relay hears a line on its channel (targeted: llRegionSayTo to the owner); its answers go to the speaker
+    // llRegionSayTo to an avatar on a channel other than 0: every prim of what the avatar wears hears it
+    void chatToWorn(int from, double time, const QString& avatar, int channel, const QString& text);
     void relayHears(int from, double time, const QString& kind, const QString& text, bool targeted);
     // job 23: lines of the relay (or of the viewer, as the owner) to the controller objects
     void relaySend(double time, const QVector<RlvRelay::Message>& messages);

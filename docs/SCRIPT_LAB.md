@@ -1022,7 +1022,7 @@ Not tested automatically (gaps):
 ## Limits
 
 - Only the behaviours in the table; others parse but are reported as unknown.
-- `force` commands are accepted (`retained`) but not carried out: there is no world to teleport in or sit on.
+- `force` commands are accepted (`retained`) but not carried out: there is no world to teleport in, and `@sit:<key>=force` does not sit the avatar. Sitting itself can be tested: the `sit` and `stand` inputs of `lsl_run` and pinglyscript sit an avatar on an object ([CONTROL.md](CONTROL.md), "Sitting and pose balls").
 - Lengths of chat lines are counted in UTF-8 bytes, as Second Life counts them, not in characters: an RLV answer and a
   text in the log are cut at 1023 bytes ("æ" is 2 bytes, an emoji 4), always between whole characters, so a cut
   never leaves half a character. 1023 is Aurora's limit for one chat line; whether Second Life cuts at exactly the

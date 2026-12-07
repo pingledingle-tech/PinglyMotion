@@ -384,9 +384,10 @@ void LabWeightTest::openCollar()
   QCOMPARE(LabWeight::summary(w).first(), QString("21 scripts. Second Life keeps 64 KB for each, less for a script with a smaller limit: 1319 KB in all."));
   // the counts come from the sandbox, not the log (which is full long before the click)
   QVERIFY(answer.value("result").toObject().value("log_truncated").toBool());
-  QCOMPARE(w.sent(), qint64(148));
-  QCOMPARE(w.received(), qint64(2669));
-  QCOMPARE(w.unused(), qint64(2488));
+  // 149 since 7 Dec 2026: @versionnew names RLVa as Firestorm does, and OpenCollar's RLV start sends one link message more (heard by 20 scripts)
+  QCOMPARE(w.sent(), qint64(149));
+  QCOMPARE(w.received(), qint64(2689));
+  QCOMPARE(w.unused(), qint64(2508));
   // what can be better: the long lists and text, the messages, joining and memory limits, unused globals
   QStringList kinds;
   for (const LabImprove::Suggestion& s : LabImprove::suggest(ls, w)) kinds << s.kind;

@@ -206,8 +206,8 @@ void TestRlvCommand::table()
   QCOMPARE(blocked, ids);
 
   QCOMPARE(Rlv::versionNumber(), QString("3040300"));
-  QCOMPARE(Rlv::versionText(true), QString("RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)"));
-  QCOMPARE(Rlv::versionText(false), QString("RestrainedLove viewer v3.4.3 (PinglyMotion Script Lab)"));
+  QCOMPARE(Rlv::versionText(true), QString("RestrainedLife viewer v3.4.3 (RLVa 2.4.2)"));
+  QCOMPARE(Rlv::versionText(false), QString("RestrainedLove viewer v3.4.3 (RLVa 2.4.2)"));
 }
 
 QTEST_GUILESS_MAIN(TestRlvCommand)

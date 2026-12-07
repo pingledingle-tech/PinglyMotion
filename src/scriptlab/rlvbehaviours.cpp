@@ -32,7 +32,9 @@ namespace Rlv
           .arg(KOKUA_RLV_PATCH, 2, 10, QLatin1Char('0'))
           .arg(KOKUA_RLV_BUILD, 2, 10, QLatin1Char('0'))
           .arg(QLatin1String(KOKUA_VIEWER_VERSION));
-    return QString("%1 viewer v%2.%3.%4 (PinglyMotion Script Lab)").arg(name).arg(VERSION_MAJOR).arg(VERSION_MINOR).arg(VERSION_PATCH);
+    // 7 Dec 2026 (owner's script checker gap 2): word for word as Firestorm answered on 4 Dec 2026
+    // (reference/rlv/firestorm_2026-12-04.rlvref), so radar and collar scripts that look for "RLVa" in the answer find it
+    return QString("%1 viewer v%2.%3.%4 (RLVa %5)").arg(name).arg(VERSION_MAJOR).arg(VERSION_MINOR).arg(VERSION_PATCH).arg(QLatin1String(RLVA_VERSION));
   }
 
   QString versionNumber(Mode mode)
@@ -848,6 +850,15 @@ namespace Rlv
 
   QString nullKeyNote(const Command& command, Mode mode)
   {
+    // OpenCollar test round 2, gap 6: @sit:=force without a key. RLVa (Firestorm, RlvForceHandler<RLV_BHVR_SIT>)
+    // turns the empty or null key into a ground sit; Marine's RLV (Kokua, force_sit) finds no object and does nothing
+    if (command.valid && command.type == ParamType::Force && command.behaviour == QLatin1String("sit") &&
+        (command.option.isEmpty() || command.option == QLatin1String(NULL_KEY_TEXT)))
+      return QStringLiteral("@") + command.text + QStringLiteral(": ") +
+             (mode == Mode::Rlva
+                ? QStringLiteral("sit without a key (or with the null key) makes the avatar sit on the ground in RLVa (Firestorm), not on an object.")
+                : QStringLiteral("sit without a key (or with the null key) does nothing in RLV (Kokua), and makes the avatar sit on the ground in RLVa (Firestorm).")) +
+             QStringLiteral(" Put the key of the object after \":\", or use @sitground=force for a ground sit.");
     const Behaviour* behaviour = findBehaviour(command.behaviour, mode);
     if (!behaviour || !emptyIsNullKey(*behaviour, command)) return QString();
     const Help* help = findHelp(command.behaviour);

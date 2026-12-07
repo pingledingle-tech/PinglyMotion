@@ -243,17 +243,72 @@ void EasingTile::leaveEvent(QEvent*)
   update();
 }
 
-// a small stick figure standing on the point (x, y)
+double EasingTile::startX() const
+{
+  return 10;
+}
+
+double EasingTile::endX() const
+{
+  return startX()+(width()-2*startX())/(1+OvershootRoom);
+}
+
+double EasingTile::groundY() const
+{
+  return PictureHeight-6;
+}
+
+bool EasingTile::goesPastTheEnd(Easing::Preset preset)
+{
+  return preset==Easing::Preset::OvershootThenSettle;
+}
+
+// a small stick figure standing on the point (x, y), in the style of the
+// program icon: a big round head, arms hanging out from the shoulders with a
+// soft bend, straight legs, round line ends and a soft glow around it (the
+// glow is the figure's own colour, faint and wider, so it is a light halo in
+// the dark theme and a soft shadow in the light one)
 static void drawFigure(QPainter& painter,double x,double y,const QColor& color)
 {
-  painter.setPen(QPen(color,1.4,Qt::SolidLine,Qt::RoundCap));
-  painter.setBrush(color);
-  painter.drawEllipse(QPointF(x,y-9.5),2.2,2.2);
+  const QPointF head(x,y-10.6);
+  const double headRadius=2.5;
+  const QPointF shoulder(x,y-7.4);
+  const QPointF hip(x,y-2.6);
+  QPainterPath body;
+  body.moveTo(shoulder);
+  body.lineTo(hip);
+  // the arms: shoulder, elbow, hand, on each side
+  body.moveTo(x-3.5,y-3.4);
+  body.lineTo(x-1.5,y-5.3);
+  body.lineTo(shoulder);
+  body.lineTo(x+1.5,y-5.3);
+  body.lineTo(x+3.5,y-3.4);
+  // the legs, almost together, as in the icon
+  body.moveTo(x-1.1,y+2.6);
+  body.lineTo(hip);
+  body.lineTo(x+1.1,y+2.6);
+
+  // the glow: two faint, wider strokes under the figure
+  const struct { double width; int alpha; } glow[]={{4.6,28},{3.2,55}};
+  for(const auto& g : glow)
+  {
+    QColor halo=color;
+    halo.setAlpha(color.alpha()*g.alpha/255);
+    painter.setPen(QPen(halo,g.width,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
+    painter.setBrush(Qt::NoBrush);
+    painter.drawPath(body);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(halo);
+    painter.drawEllipse(head,headRadius+g.width/2-0.6,headRadius+g.width/2-0.6);
+  }
+
+  // the figure itself
+  painter.setPen(QPen(color,1.6,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
   painter.setBrush(Qt::NoBrush);
-  painter.drawLine(QPointF(x,y-7),QPointF(x,y-2));
-  painter.drawLine(QPointF(x-3,y-3.5),QPointF(x+3,y-5.5));
-  painter.drawLine(QPointF(x,y-2),QPointF(x-2.5,y+2.5));
-  painter.drawLine(QPointF(x,y-2),QPointF(x+2.5,y+2.5));
+  painter.drawPath(body);
+  painter.setPen(Qt::NoPen);
+  painter.setBrush(color);
+  painter.drawEllipse(head,headRadius,headRadius);
 }
 
 void EasingTile::paintEvent(QPaintEvent*)
@@ -285,19 +340,32 @@ void EasingTile::paintEvent(QPaintEvent*)
   painter.drawRoundedRect(frame,5,5);
 
   // the way of the figure, left to right, with room past the end for the overshoot
-  const double x0=10;
-  const double x1=x0+(width()-2*x0)/(1+OvershootRoom);
-  const double y=PictureHeight-6;
+  const double x0=startX();
+  const double x1=endX();
+  const double y=groundY();
 
-  // the trail: one dot per equal time step; their spacing shows the speed
+  // the choice that goes past the end pose: a thin dashed line at the end
+  // pose, so "past it" can be seen (the mockup's End line)
+  const bool pastTheEnd=goesPastTheEnd(m_preset);
+  if(pastTheEnd)
+  {
+    QColor endLine=text;
+    endLine.setAlpha(enabled ? 120 : 60);
+    painter.setPen(QPen(endLine,1,Qt::DashLine,Qt::FlatCap));
+    painter.drawLine(QPointF(x1,y-13),QPointF(x1,y+3));
+  }
+
+  // the trail: one dot per equal time step; their spacing shows the speed;
+  // a dot past the end pose is a little bigger and in the selection colour
   QColor trail=text;
   trail.setAlpha(enabled ? 110 : 60);
   painter.setPen(Qt::NoPen);
-  painter.setBrush(trail);
   for(int i=0;i<=TrailSteps;i++)
   {
     const double s=Easing::s(m_preset,static_cast<double>(i)/TrailSteps);
-    painter.drawEllipse(QPointF(x0+s*(x1-x0),y),1.6,1.6);
+    const bool past=pastTheEnd && s>1.001;
+    painter.setBrush(past ? mark : trail);
+    painter.drawEllipse(QPointF(x0+s*(x1-x0),y),past ? 2.0 : 1.6,past ? 2.0 : 1.6);
   }
 
   // the moving figure

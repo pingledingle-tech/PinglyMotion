@@ -188,7 +188,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     static const QStringList known = {"command", "source", "objects", "seconds", "inputs", "keep_rlv",
                                        "description", "scale", "start_parameter", "inventory", "avatars", "http", "region", "experience", "estate", "transfers",
                                        "order", "seed", "script_memory", "permissions", "replies", "relay", "startup", "rlv_folders",
-                                       "log_limit", "balance", "start_delay", "language", "creator"};
+                                       "log_limit", "balance", "start_delay", "language", "creator", "rlv_mode"};
     if (!known.contains(it.key()))
       return fail("Unknown option \"" + clip(it.key(), 40) + "\". Options: " + known.mid(1).join(", ") + ".");
   }
@@ -232,6 +232,16 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
 
   if (request.contains("keep_rlv") && !request.value("keep_rlv").isBool()) return fail("\"keep_rlv\" must be true or false.");
   const bool keepRlv = request.value("keep_rlv").toBool(false);
+  // 7 Dec 2026 (owner's script checker gap 4): the RLV dialect of the owner's viewer for this run, as the Viewer rules
+  // switch of Script Lab and pinglyscript --mode: "rlva" (Firestorm) or "rlv" (the RLV specification, Kokua)
+  bool hasRlvMode = false;
+  Rlv::Mode rlvMode = Rlv::Mode::Rlva;
+  if (request.contains("rlv_mode"))
+  {
+    if (!request.value("rlv_mode").isString() || !Rlv::parseMode(request.value("rlv_mode").toString(), rlvMode))
+      return fail("\"rlv_mode\" must be \"rlva\" (RLVa as in Firestorm) or \"rlv\" (the RLV specification and Kokua).");
+    hasRlvMode = true;
+  }
 
   // Anafin HUD test, gap 3: the order the scripts run in; shuffle without a seed picks one, and the answer says which
   RunOrder order = RunOrder::Fixed;
@@ -392,7 +402,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     if (!request.value("inputs").isArray()) return fail("\"inputs\" must be a list of objects.");
     const QJsonArray list = request.value("inputs").toArray();
     if (list.size() > MAX_INPUTS) return fail(QString("At most %1 inputs.").arg(MAX_INPUTS));
-    static const QStringList known = {"at", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "change", "levels", "edges",
+    static const QStringList known = {"at", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "face", "st", "uv", "normal", "binormal", "touch_pos", "change", "levels", "edges",
                                        "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip", "to"};
     for (int i = 0; i < list.size(); ++i)
     {
@@ -471,6 +481,8 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   std::unique_ptr<RlvState> ownState;
   if (!rlv) ownState.reset(new RlvState);
   RlvState& state = rlv ? *rlv : *ownState;
+  // a change of dialect clears what is held, as the Viewer rules switch does
+  if (hasRlvMode) state.setMode(rlvMode);
   if (!keepRlv) state.reset();
   std::unique_ptr<Sandbox> sandbox(new Sandbox(state, several));
   for (size_t i = 0; i < specs.size(); ++i)
@@ -612,7 +624,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
 QJsonObject event(const QJsonObject& request, Session* session)
 {
   Sandbox* sandbox = session ? session->sandbox() : nullptr;
-  static const QStringList known = {"command", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "change", "levels", "edges",
+  static const QStringList known = {"command", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "face", "st", "uv", "normal", "binormal", "touch_pos", "change", "levels", "edges",
                                     "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip", "to"};
   SandboxInput in;
   const QString problem = readInput(request, known, QString(), in);

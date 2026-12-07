@@ -165,6 +165,7 @@ namespace
     QString objects;
     double seconds = -1.0;
     Rlv::Mode mode = Rlv::Mode::Rlva;
+    bool modeGiven = false;   // --mode was on the command line (it wins over the test file's "mode")
     QString language;   // WP-20: "lsl" or "slua" for every file; empty: from the file name (.luau and .slua are SLua)
     QStringList files;
     QString error;
@@ -255,6 +256,7 @@ namespace
           o.error = QStringLiteral("--mode must be rlva (Firestorm, the default) or rlv (the RLV specification, Kokua).");
           return o;
         }
+        o.modeGiven = true;
       }
       else o.files << a;
     }
@@ -553,6 +555,23 @@ namespace
     return QString();
   }
 
+  // 7 Dec 2026 (owner's script checker gap 4): "mode" in a test file ("rlva" or "rlv") picks the RLV dialect, as
+  // --mode does; --mode on the command line wins. It becomes lsl_run's "rlv_mode". Empty when fine.
+  QString takeTestMode(QJsonObject& request, const Options& o)
+  {
+    if (request.contains("mode"))
+    {
+      const QJsonValue v = request.take("mode");
+      Rlv::Mode mode = Rlv::Mode::Rlva;
+      if (!v.isString() || !Rlv::parseMode(v.toString(), mode))
+        return QStringLiteral("\"mode\" must be \"rlva\" (RLVa as in Firestorm, the default) or \"rlv\" (the RLV specification and Kokua).");
+      if (request.contains("rlv_mode")) return QStringLiteral("Give \"mode\" or \"rlv_mode\", not both.");
+      request["rlv_mode"] = Rlv::modeName(mode);
+    }
+    if (o.modeGiven) request["rlv_mode"] = Rlv::modeName(o.mode);
+    return QString();
+  }
+
   int commandRun(const QStringList& args)
   {
     const Options o = readOptions(args, {"--json", "--test", "--seconds", "--mode", "--language"});
@@ -654,6 +673,14 @@ namespace
         return finish(QJsonObject(), 0, false);
       }
       request.remove("note");
+      {
+        const QString why = takeTestMode(request, o);
+        if (!why.isEmpty())
+        {
+          findings.push_back({testName, 0, 0, "error", "test-file", why});
+          return finish(QJsonObject(), 0, false);
+        }
+      }
       for (const char* key : {"command", "source"})
         if (request.contains(key))
         {
@@ -1034,6 +1061,10 @@ namespace
       request = doc.object();
       // a run test file can be crawled as it is: what only run reads is left out
       for (const char* key : {"note", "expect", "log_types", "rlv"}) request.remove(key);
+      {
+        const QString why = takeTestMode(request, o);
+        if (!why.isEmpty()) return stop(QStringLiteral("test-file"), why);
+      }
       for (const char* key : {"command", "source"})
         if (request.contains(key))
           return stop(QStringLiteral("test-file"), QStringLiteral("The test file cannot give \"%1\"; the script comes from the command line or \"objects\".").arg(key));
@@ -1132,13 +1163,19 @@ namespace
   {
     const QJsonObject answer = ran.value("answer").toObject();
     const QJsonArray log = answer.value("log").toArray();
-    // the first test input, if any: the start-up is what happens before it
+    // the first test input, if any: the start-up is what happens before it (an answer of the RLV viewer is not a
+    // test input: OpenCollar test round 2, gap 4, where @versionnew's answer at t=12.5 cut a start-up that ran to t=33)
     double firstInput = -1.0;
     for (const QJsonValue& v : log)
-      if (v.toObject().value("type").toString() == QLatin1String("input")) { firstInput = v.toObject().value("t").toDouble(); break; }
+      if (v.toObject().value("type").toString() == QLatin1String("input") && v.toObject().value("from").toString() != QLatin1String("viewer"))
+      {
+        firstInput = v.toObject().value("t").toDouble();
+        break;
+      }
     double startup = 0.0;
     int events = 0, chat = 0, links = 0, rlv = 0, dialogs = 0;
     static const QSet<QString> chatTypes = {"say", "shout", "whisper", "region_say", "region_say_to", "owner_say", "instant_message"};
+    QHash<QString, double> timerSeconds;   // the last time set by each script ("<object>/<script>")
     for (const QJsonValue& v : log)
     {
       const QJsonObject e = v.toObject();
@@ -1148,7 +1185,17 @@ namespace
       const bool repeating = type == QLatin1String("event") && (e.value("name").toString() == QLatin1String("timer") ||
                                                                 e.value("name").toString() == QLatin1String("sensor") ||
                                                                 e.value("name").toString() == QLatin1String("no_sensor"));
-      if ((firstInput < 0.0 || t < firstInput) && !repeating && type != QLatin1String("sleep")) startup = qMax(startup, t);
+      // a timer set again to the time it already had is a heartbeat, not start-up work (OpenCollar's oc_states
+      // sets its 15-second timer again on every tick: OpenCollar test round 2, gap 4)
+      bool rearm = false;
+      if (type == QLatin1String("timer_set"))
+      {
+        const QString who = e.value("object").toString() + QLatin1Char('/') + e.value("script").toString();
+        const double seconds = e.value("seconds").toDouble();
+        rearm = timerSeconds.contains(who) && timerSeconds.value(who) == seconds && seconds > 0.0;
+        timerSeconds.insert(who, seconds);
+      }
+      if ((firstInput < 0.0 || t < firstInput) && !repeating && !rearm && type != QLatin1String("sleep")) startup = qMax(startup, t);
       if (type == QLatin1String("event")) ++events;
       else if (chatTypes.contains(type)) ++chat;
       else if (type == QLatin1String("message_linked")) ++links;
@@ -1181,7 +1228,7 @@ namespace
       if (file.endsWith(QLatin1String(".json"), Qt::CaseInsensitive)) runArgs << QStringLiteral("--test") << file;
       else runArgs << file;
       if (o.seconds >= 0) runArgs << QStringLiteral("--seconds") << QString::number(o.seconds);
-      runArgs << QStringLiteral("--mode") << Rlv::modeName(o.mode);
+      if (o.modeGiven) runArgs << QStringLiteral("--mode") << Rlv::modeName(o.mode);
       if (!o.language.isEmpty()) runArgs << QStringLiteral("--language") << o.language;
       QString text;
       int code = 0;

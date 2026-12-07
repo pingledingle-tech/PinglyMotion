@@ -1,0 +1,16 @@
+{
+  "note": "Where a touch hit: face, st, uv, normal, touch_pos in a touch input; without them the middle of face 0.",
+  "seconds": 4,
+  "inputs": [
+    {"at": 1, "type": "touch"},
+    {"at": 2, "type": "touch", "face": 3, "st": [0.75, 0.25], "uv": [1.5, 0.25], "normal": [0, -1, 0], "touch_pos": [128.5, 127.75, 21]},
+    {"at": 3, "type": "touch", "face": -1}
+  ],
+  "expect": [
+    {"said": "face 0 left st <0.50000, 0.50000, 0.00000> uv <0.50000, 0.50000, 0.00000> pos <128.00000, 128.00000, 20.00000> normal <0.00000, 0.00000, 1.00000>"},
+    {"said": "face 3 right st <0.75000, 0.25000, 0.00000> uv <1.50000, 0.25000, 0.00000> pos <128.50000, 127.75000, 21.00000> normal <0.00000, -1.00000, 0.00000>"},
+    {"said": "no face"},
+    {"log": {"type": "input", "input": "touch", "face": 3}},
+    {"no_errors": true}
+  ]
+}

@@ -76,7 +76,7 @@ class FrontPage(unittest.TestCase):
                        "Who is Pingle?", "A friend", "Made with AI help, checked by Pingle.", "No AI was harmed.",
                        "QAvimator, by Zi Ree and the QAvimator team", "Friends in Second Life", "Standards and checks",
                        "We are hobbyists and have no certificate", "a code review with Antigravity has been done",
-                       "In your browser: the program itself, a library of 531 free moves, Script Lab, and sharing an animation as a link",
+                       "In your browser: the program itself, a library of 531 free moves, Script Lab with a moving figure, and sharing an animation as a link",
                        "Linden Research, Inc."):
             self.assertIn(needle, self.all_words, needle)
 

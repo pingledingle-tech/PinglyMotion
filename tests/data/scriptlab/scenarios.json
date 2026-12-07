@@ -242,7 +242,7 @@
               },
               {
                 "object": "c0ffee00-0000-4000-8000-000000000002",
-                "replies": [{"channel":2222,"text":"RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)"}],
+                "replies": [{"channel":2222,"text":"RestrainedLife viewer v3.4.3 (RLVa 2.4.2)"}],
                 "restrictions": 2,
                 "results": [{"behaviour":"version","command":"version=2222","param":"2222","result":"success","type":"reply"}],
                 "t": 0,
@@ -251,19 +251,20 @@
               },
               {
                 "channel": 2222,
+                "from": "viewer",
                 "input": "chat",
                 "name": "Owner",
                 "t": 0,
-                "text": "RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)",
+                "text": "RestrainedLife viewer v3.4.3 (RLVa 2.4.2)",
                 "type": "input"
               },
               {
-                "args": ["2222","Owner","a2e76fcd-9360-4f6d-a924-000000000001","RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)"],
+                "args": ["2222","Owner","a2e76fcd-9360-4f6d-a924-000000000001","RestrainedLife viewer v3.4.3 (RLVa 2.4.2)"],
                 "name": "listen",
                 "t": 0,
                 "type": "event"
               },
-              {"t":0,"text":"RLV says: RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)","type":"owner_say"}
+              {"t":0,"text":"RLV says: RestrainedLife viewer v3.4.3 (RLVa 2.4.2)","type":"owner_say"}
             ],
             "ok": true,
             "rlv.lines": 2,
@@ -325,7 +326,7 @@
                 "text": "@getstatus=3333",
                 "type": "rlv_command"
               },
-              {"channel":3333,"input":"chat","name":"Owner","t":0,"text":"","type":"input"},
+              {"channel":3333,"from":"viewer","input":"chat","name":"Owner","t":0,"text":"","type":"input"},
               {"args":["3333","Owner","a2e76fcd-9360-4f6d-a924-000000000001",""],"name":"listen","t":0,"type":"event"},
               {"t":0,"text":"Status: ","type":"owner_say"}
             ],
@@ -353,7 +354,7 @@
                 "text": "@getstatus=3333",
                 "type": "rlv_command"
               },
-              {"channel":3333,"input":"chat","name":"Owner","t":0,"text":"/detach/sendim","type":"input"},
+              {"channel":3333,"from":"viewer","input":"chat","name":"Owner","t":0,"text":"/detach/sendim","type":"input"},
               {"args":["3333","Owner","a2e76fcd-9360-4f6d-a924-000000000001","/detach/sendim"],"name":"listen","t":0,"type":"event"},
               {"t":0,"text":"Status: /detach/sendim","type":"owner_say"}
             ],
@@ -738,8 +739,8 @@
           "expect": {
             "ok": true,
             "replies": [
-              {"channel":2222,"text":"RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)"},
-              {"channel":2223,"text":"RestrainedLove viewer v3.4.3 (PinglyMotion Script Lab)"},
+              {"channel":2222,"text":"RestrainedLife viewer v3.4.3 (RLVa 2.4.2)"},
+              {"channel":2223,"text":"RestrainedLove viewer v3.4.3 (RLVa 2.4.2)"},
               {"channel":2224,"text":"3040300"},
               {"channel":2225,"text":"/detach/sendim:11111111-2222-3333-4444-555555555555"},
               {"channel":2226,"text":"/sendim:11111111-2222-3333-4444-555555555555"},
@@ -1182,7 +1183,7 @@
                 "text": "@getstatus=9000",
                 "type": "rlv_command"
               },
-              {"channel":9000,"input":"chat","name":"Owner","t":0,"text":"/tplm","type":"input"},
+              {"channel":9000,"from":"viewer","input":"chat","name":"Owner","t":0,"text":"/tplm","type":"input"},
               {"seconds":1,"t":0,"type":"timer_set"},
               {"args":["9000","Owner","a2e76fcd-9360-4f6d-a924-000000000001","/tplm"],"name":"listen","t":0,"type":"event"},
               {"t":0,"text":"heard [/tplm] from Owner","type":"owner_say"},
@@ -1206,7 +1207,7 @@
                 "text": "@getstatus=9000",
                 "type": "rlv_command"
               },
-              {"channel":9000,"input":"chat","name":"Owner","t":1,"text":"","type":"input"},
+              {"channel":9000,"from":"viewer","input":"chat","name":"Owner","t":1,"text":"","type":"input"},
               {"args":["9000","Owner","a2e76fcd-9360-4f6d-a924-000000000001",""],"name":"listen","t":1,"type":"event"},
               {"t":1,"text":"heard [] from Owner","type":"owner_say"}
             ],
@@ -2244,7 +2245,7 @@
         },
         {
           "expect": {
-            "error": "Unknown option \"colour\". Options: source, objects, seconds, inputs, keep_rlv, description, scale, start_parameter, inventory, avatars, http, region, experience, estate, transfers, order, seed, script_memory, permissions, replies, relay, startup, rlv_folders, log_limit, balance, start_delay, language, creator.",
+            "error": "Unknown option \"colour\". Options: source, objects, seconds, inputs, keep_rlv, description, scale, start_parameter, inventory, avatars, http, region, experience, estate, transfers, order, seed, script_memory, permissions, replies, relay, startup, rlv_folders, log_limit, balance, start_delay, language, creator, rlv_mode.",
             "ok": false
           },
           "request": {"colour":1,"command":"lsl_run","source":"default { }"}

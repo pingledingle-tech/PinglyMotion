@@ -343,7 +343,7 @@ RLV 3.4.3; it is never identical to Second Life.
   `failed` (bad syntax, an unknown behaviour, a parameter type the behaviour does not take, an option on a behaviour
   without options, or a limit); `retained` (a `force` command was accepted but is not carried out in the sandbox).
   `replies` lists what a script listening on the channel would hear (`channel`, `text`): `@version` gives
-  `RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)`, `@versionnew` the same with `RestrainedLove`,
+  `RestrainedLife viewer v3.4.3 (RLVa 2.4.2)`, `@versionnew` the same with `RestrainedLove` (word for word as Firestorm since 7 Dec 2026, so scripts that look for "RLVa" find it; before, the sandbox named itself),
   `@versionnum` gives `3040300`, `@getstatus[:<filter>[;<separator>]]` this object's restrictions as
   `/detach/sendim:<uuid>` and `@getstatusall` those of all objects; a reply is at most 1023 UTF-8 bytes (Aurora's
   limit for one chat line; "æ" counts 2, an emoji 4), cut between whole characters, never inside one; whether
@@ -374,7 +374,9 @@ RLV 3.4.3; it is never identical to Second Life.
   source and the RLV wiki, see [SCRIPT_LAB.md](SCRIPT_LAB.md), "RLV and RLVa mode"). The names known in the current mode are in `behaviours` of `rlv_state`; the
   groups and the camera, sky and debug behaviours that are only recorded are described in
   [SCRIPT_LAB.md](SCRIPT_LAB.md). Other names parse but fail as unknown.
-- Limits: at most 64 objects hold restrictions at a time, and each at most 128. An object without restrictions is
+- Limits: the sandbox keeps at most 65536 restrictions in all and at most 1024 objects that hold them, to guard its memory.
+  These are not viewer limits: Firestorm and Kokua keep every restriction, Aurora guards its memory at 65536 rules per
+  object (OpenCollar test round 2, 7 Dec 2026; the old 128 per object refused real OpenCollar lines). An object without restrictions is
   dropped. The text comes from scripts and AI clients, so it is treated as data: it is checked, never run.
 
 ### describe_pose
@@ -838,7 +840,7 @@ of the floor is left as it is. No parameters. Not for a pose on a chair or other
 The answer: `gap_inches` (how far the lowest point was above the floor; negative: under it), `moved_inches` (+ is up,
 0 when nothing changed, with a `note`), `lowest_part` (feet, ankle, knee, hand, elbow, hip, chest or head) and
 `lowest_frame`. The animation is marked as changed, so one Undo takes it back. For a whole folder of converted
-files (a private library made before `import_motion` did this by itself) there is
+files (files converted before `import_motion` did this by itself) there is
 `motion2sl_bvh --floor-only <in> <out>` and `motion2sl_bvh --report <folder>` (`tools/motion2sl_bvh.cpp`). The hands
 of the crawls in such a folder go on the floor with `motion2sl_bvh --plant-hands-only <in> <out>` (the step
 `plant_hands` of `import_motion`; files never on all fours are copied unchanged), and
@@ -1016,7 +1018,7 @@ Life: test the final script there too.
   RLV state (the one `rlv_state` shows) gets it from the script's object (its key, as `llGetKey` returns), and
   the reply lines of `@version=<channel>`, `@getstatus=<channel>` and the like arrive in the script's `listen`
   event on that channel, as a viewer would answer (spoken by the owner). Other `llOwnerSay` text stays an `owner_say`
-  line. The script runs in the mode the sandbox is in (plain RLV or RLVa, set with `rlv_reset`'s `mode`; a run never changes it). The RLV state is emptied before each run unless `keep_rlv` is `true`; what the script set stays in the
+  line. The script runs in the mode the sandbox is in (plain RLV or RLVa, set with `rlv_reset`'s `mode`), unless `rlv_mode` (`"rlva"` or `"rlv"`) sets it for this run; the sandbox then stays in that mode, as after `rlv_reset`, and a change of mode empties the RLV state, also with `keep_rlv` (7 Dec 2026, the project owner's script checker gap 4; in a pinglyscript test file it is `mode`). The RLV state is emptied before each run unless `keep_rlv` is `true`; what the script set stays in the
   state after the run, so `rlv_state` shows it. At most 100 `@` lines per run.
 
 **Log size** (WP-15): the log keeps 2000 entries; the `lsl_run` option `log_limit` (2000 to 200000) keeps more for a long run (`pinglyscript run` asks for 200000
@@ -1186,6 +1188,9 @@ together are at most 1 048 576 characters (524 288 until 25 November 2026); noth
   prim can answer a client prim of the same linkset with the key it heard it from. `llKey2Name`, `llGetOwnerKey` and
   `llGetObjectDetails` know a child prim's key and answer for its object (with the object's name; parked item 5,
   7 Dec 2026). RLV lines from any prim stay held under the object's key.
+- `llRegionSayTo` to an avatar's key on a channel other than 0 reaches every prim of every object that avatar wears, HUDs
+  too, as the Second Life wiki says ("the message can be heard by any attachment on the avatar"); that is how RLV relay
+  controllers speak to a relay. On channel 0 it reaches the avatar only (OpenCollar test round 2, 7 Dec 2026).
 - Every script has its own `llFrand` sequence (the first script of the world keeps the numbers a single script always
   had; the same request gives the same numbers), so two scripts that pick a random channel get different channels, as
   in Second Life. Second Life's own numbers are not repeatable, so the sandbox's numbers are never Second Life's. The speaker's name is the object's and its key is the speaking prim's, so `llListen` filters on name, key and message work.
@@ -1996,7 +2001,7 @@ Canned answers and record-only functions; nothing is fetched, played or shown. W
 - **`llRequestSimulatorData(region, data)`** returns a query key and writes a `dataserver_request` entry (`function`, `region`, `data`, `query`). Only the sandbox's own region is known (name compared without regard to case): `DATA_SIM_POS` gives its corner as a vector text, `DATA_SIM_STATUS` `up`, `DATA_SIM_RATING` `PG`. For another region the status is `unknown` and the rating `UNKNOWN` (the wiki), and `DATA_SIM_POS` gets no event. Any other number gets no event.
 - **`llGetGMTclock()`** gives whole seconds since midnight UTC of the simulated clock (the region's start time plus the simulated seconds). **`llGetEnv(key)`** gives the wiki's keys with canned values (for example `sim_channel` `Second Life Server`, `sim_version` `10.11.30.215699`, `dynamic_pathfinding` `enabled`, `agent_limit` `40`, `region_start_time` the region's `unix_start`, `frame_number` 1 plus 45 per simulated second); `""` for any other key (`region_name` is not on the wiki's list). **`llSetContentType`** writes a `recorded_only` entry.
 - **Link media:** `llSetLinkMedia(link, face, params)`, `llGetLinkMedia(link, face, params)` and `llClearLinkMedia(link, face)` use the storage and the rules of `llSetPrimMediaParams`, `llGetPrimMediaParams` and `llClearPrimMedia`, so media set with one family reads back with the other. `llSetLinkMedia` and `llClearLinkMedia` take a link number, `LINK_THIS` or a set of links, and `ALL_SIDES`; no such link gives `STATUS_NOT_FOUND` (1003), a face outside 0 to 5 `STATUS_BOUNDS_ERROR`. A whitelist that refuses the address changes no face. `llGetLinkMedia` takes one link and one face (`ALL_SIDES` is `STATUS_BOUNDS_ERROR`); a set of links gives the empty list, a missing link `[STATUS_NOT_FOUND]`. A `prim_media` entry with `op` `set`, `get` or `clear` and the `link` as given.
-- **Touch data:** inside `touch_start`, `touch` and `touch_end`, `llDetectedTouchFace` gives 0, `llDetectedTouchUV` and `llDetectedTouchST` `<0.5, 0.5, 0>`, `llDetectedTouchNormal` `<0, 0, 1>`, `llDetectedTouchBinormal` `<1, 0, 0>` and `llDetectedTouchPos` the touched prim's position (a sandbox choice: where a click lands is not simulated). Anywhere else, and for an index with nobody, they give `TOUCH_INVALID_FACE`, `TOUCH_INVALID_TEXCOORD` or `TOUCH_INVALID_VECTOR`.
+- **Touch data:** inside `touch_start`, `touch` and `touch_end`, `llDetectedTouchFace`, `llDetectedTouchST`, `llDetectedTouchUV`, `llDetectedTouchNormal`, `llDetectedTouchBinormal` and `llDetectedTouchPos` answer where the touch input says it hit: `face` (0 to 8, or -1 for `TOUCH_INVALID_FACE`), `st` and `uv` (`[x, y]` or `[x, y, z]`; ST from 0 to 1), `normal` and `binormal` (`[x, y, z]`, each -1 to 1) and `touch_pos` (the region position). What the input leaves out is the middle of face 0: face 0, UV and ST `<0.5, 0.5, 0>`, normal `<0, 0, 1>`, binormal `<1, 0, 0>`, position the touched prim's position (a sandbox choice). A touch with `face` -1 gives `TOUCH_INVALID_TEXCOORD` and `TOUCH_INVALID_VECTOR` too, as Second Life does when the viewer sends no face. Anywhere else, and for an index with nobody, they give `TOUCH_INVALID_FACE`, `TOUCH_INVALID_TEXCOORD` or `TOUCH_INVALID_VECTOR`. A touch with any of these fields has `face` and `st` in its `input` log entry (7 Dec 2026, the project owner's script checker gap 1; test `tests/pinglyscript/touch_face.json`).
 - **`llGetObjectDetails` flags 50 to 56:** `OBJECT_HEALTH` and `OBJECT_DAMAGE` 0.0, `OBJECT_DAMAGE_TYPE` 0 (`DAMAGE_TYPE_GENERIC`), `OBJECT_LOCKED` and `OBJECT_VOLUME_DETECT` 0 (`llVolumeDetect` is record only). `OBJECT_PERMS` and `OBJECT_PERMS_COMBINED` give five integers each (base, owner, group, everyone, next owner), the same as `llGetObjectPermMask` (`2147483647, 2147483647, 0, 0, 532480`), five zeros for an avatar.
 - Not done: a display name that differs from the user name, `DATA_SIM_RELEASE`, other regions in `llRequestSimulatorData`.
 

@@ -99,7 +99,7 @@ def run_mcp(mcp, check):
     is_error, text = mcp.text("lsl_run", source=source, seconds=1)
     answer = json.loads(text) if not is_error else {}
     said = [e["text"] for e in answer.get("log", []) if e.get("type") == "owner_say"]
-    check("lsl_run through MCP runs rlv_lock.lsl", not is_error and said == ["RLV says: RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)"], text[:300])
+    check("lsl_run through MCP runs rlv_lock.lsl", not is_error and said == ["RLV says: RestrainedLife viewer v3.4.3 (RLVa 2.4.2)"], text[:300])
     is_error, text = mcp.text("rlv_state")
     check("rlv_state through MCP shows the script's locks", not is_error and json.loads(text)["blocked"] == ["detach", "sendim"], text[:300])
     is_error, text = mcp.text("lsl_check", source="default { state_entry() { llOwnerSay(1); } }")
