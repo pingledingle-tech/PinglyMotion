@@ -64,7 +64,7 @@ class GetPinglyscript(unittest.TestCase):
         for name, body in (("curl", FAKE_CURL), ("gh", "#!/bin/sh\nexit 1\n")):
             with open(os.path.join(self.bin, name), "w") as f:
                 f.write(body)
-            os.chmod(os.path.join(self.bin, name), 0o755)
+            os.chmod(os.path.join(self.bin, name), 0o700)
         self.tar = tarball()
         digest = hashlib.sha256(self.tar).hexdigest()
         # the test build "latest": latest-cli.txt as the workflow writes it

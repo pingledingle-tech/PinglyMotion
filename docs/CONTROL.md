@@ -838,7 +838,7 @@ of the floor is left as it is. No parameters. Not for a pose on a chair or other
 The answer: `gap_inches` (how far the lowest point was above the floor; negative: under it), `moved_inches` (+ is up,
 0 when nothing changed, with a `note`), `lowest_part` (feet, ankle, knee, hand, elbow, hip, chest or head) and
 `lowest_frame`. The animation is marked as changed, so one Undo takes it back. For a whole folder of converted
-files (a private library made before `import_motion` did this by itself) there is
+files (files converted before `import_motion` did this by itself) there is
 `motion2sl_bvh --floor-only <in> <out>` and `motion2sl_bvh --report <folder>` (`tools/motion2sl_bvh.cpp`). The hands
 of the crawls in such a folder go on the floor with `motion2sl_bvh --plant-hands-only <in> <out>` (the step
 `plant_hands` of `import_motion`; files never on all fours are copied unchanged), and

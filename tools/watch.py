@@ -15,6 +15,8 @@ What it does, every run, for every open pull request and for `main`:
   - a pull request with no push and no comment for 3 hours: one short comment
   - `main` red (the newest finished Build run with event=push failed): a comment on the newest merged
     pull request and a line in the run summary
+  - the newest nightly CodeQL run failed or was stopped by its time limit (audit 7 Dec 2026, H1: it
+    hit the limit on 6 Dec and nobody heard of it): a line in the same comment and in the run summary
 
 It keeps ONE comment per pull request, found by a fixed first line, and edits it instead of adding
 new ones. What it did is also printed and written to the job summary.
@@ -156,6 +158,17 @@ def main_is_red(build_runs):
         return None
     newest = max(pushes, key=lambda r: r.get("created_at") or "")
     return newest if newest.get("conclusion") in FAILED else None
+
+
+def nightly_codeql_failed(codeql_runs):
+    """The newest finished nightly (event=schedule) CodeQL run, if it failed or was stopped; else None.
+    A run stopped by its time limit ends as "cancelled"; nightly runs are never cancelled otherwise
+    (each has a concurrency group of its own, codeql.yml)."""
+    nightly = [r for r in codeql_runs if r.get("event") == "schedule" and r.get("status") == "completed"]
+    if not nightly:
+        return None
+    newest = max(nightly, key=lambda r: r.get("created_at") or "")
+    return newest if newest.get("conclusion") in FAILED + ("cancelled",) else None
 
 
 def idle_since(head_date, comments, own_marker=MARKER):
@@ -386,6 +399,11 @@ class Watch:
             self.look_at_checks(sha, limits, state, findings, actions)
         if red:
             findings.append("main is red: the Build run %d on main (%s) failed." % (red["id"], red.get("html_url", "")))
+        nightly = nightly_codeql_failed((self.gh.get("actions/workflows/codeql.yml/runs?event=schedule&per_page=5") or {})
+                                        .get("workflow_runs", []))
+        if nightly:
+            findings.append("the nightly CodeQL run %d (%s) did not finish green (%s): main has no fresh full scan."
+                            % (nightly["id"], nightly.get("html_url", ""), nightly.get("conclusion")))
         for text in findings:
             self.report.add("main: " + text)
         self.take(actions, state, findings, "main: ")

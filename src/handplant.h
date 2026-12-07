@@ -5,8 +5,8 @@
  * on the Second Life skeleton with the knees on the floor and the hands in
  * the air: the arms of Second Life are short for its legs and back, so a
  * back that stays level leaves the wrists 12 to 16 inches above the floor
- * (measured on every crawl of a 1632-clip text-to-motion library, 6 Dec
- * 2026). plant() fixes that on the data model of the parser
+ * (measured on test crawls, 6 Dec 2026). plant() fixes that on the data
+ * model of the parser
  * (src/animfile.h), with no window and no disk:
  *
  *  1. allFours        the frames where the body is on all fours: the back
