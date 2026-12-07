@@ -1184,6 +1184,9 @@ together are at most 1 048 576 characters (524 288 until 25 November 2026); noth
   the object's key in the sandbox, so `llRegionSayTo` to the object's own key reaches the other prims of that object
   (a server prim and a client prim can be tested in one linkset; not yet compared with Second Life, where each prim has
   its own key).
+- `llRegionSayTo` to an avatar's key on a channel other than 0 reaches every prim of every object that avatar wears, HUDs
+  too, as the Second Life wiki says ("the message can be heard by any attachment on the avatar"); that is how RLV relay
+  controllers speak to a relay. On channel 0 it reaches the avatar only (OpenCollar test round 2, 7 Dec 2026).
 - Every script has its own `llFrand` sequence (the first script of the world keeps the numbers a single script always
   had; the same request gives the same numbers), so two scripts that pick a random channel get different channels, as
   in Second Life. Second Life's own numbers are not repeatable, so the sandbox's numbers are never Second Life's. The speaker's name and key are the object's, so `llListen` filters on name, key and message work.

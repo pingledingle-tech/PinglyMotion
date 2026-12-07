@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ou7jkj
 Status: active
-Pull request: pending
+Pull request: #804
 Files:
 - src/scriptlab/rlvstate.*
 - src/scriptlab/rlvbehaviours.*
@@ -15,6 +15,8 @@ Files:
 - tests/tst_lsllink.cpp
 - tests/test_pinglyscript.py
 - tests/pinglyscript/**
+- tests/data/scriptlab/scenarios.json
+- src/scriptlab/lsl/sandbox.h
 - docs/SCRIPT_CLI.md
 - docs/CONTROL.md
 - docs/SCRIPT_LAB.md

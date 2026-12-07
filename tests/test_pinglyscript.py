@@ -556,6 +556,12 @@ expect("compare two versions", ["compare", "oc_boot_old.lsl", "oc_boot_new.lsl",
     "RESULT compare: both ran [simulated]",
 ])
 # ---- OpenCollar test round 2 (7 Dec 2026): the checker's own gaps ----
+# gap 1: llRegionSayTo to the avatar on a channel other than 0 reaches what the avatar wears (an RLV relay)
+expect("run: llRegionSayTo to the avatar reaches the worn relay", ["run", "--test", "relay_worn.json"], 0, [
+    "EXPECT ok expect 1 {\"log\":{\"object\":\"relay\",\"text\":\"relay heard trap\",\"type\":\"owner_say\"}}",
+    "EXPECT ok expect 2 {\"no_errors\":true}",
+    "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
+])
 # gap 4: the viewer's answer to @versionnew at t=0 is not a test input, so the start-up runs on to "ready"
 expect("compare: a viewer answer does not end the start-up", ["compare", "oc_boot_rlv.lsl", "oc_boot_new.lsl", "--seconds", "10"], 0, [
     "COMPARE old=oc_boot_rlv.lsl new=oc_boot_new.lsl",

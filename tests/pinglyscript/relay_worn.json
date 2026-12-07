@@ -1,0 +1,11 @@
+{
+  "seconds": 3,
+  "objects": [
+    {"name": "trap", "file": "relay_trap.lsl"},
+    {"name": "relay", "file": "relay_worn.lsl", "attached": 39}
+  ],
+  "expect": [
+    {"log": {"type": "owner_say", "object": "relay", "text": "relay heard trap"}},
+    {"no_errors": true}
+  ]
+}

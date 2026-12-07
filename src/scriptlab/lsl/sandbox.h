@@ -611,6 +611,8 @@ class Sandbox
     // the avatar that sends an input: name and key
     void avatar(const SandboxInput& input, QString& name, QString& key) const;
     // job 23: the relay hears a line on its channel (targeted: llRegionSayTo to the owner); its answers go to the speaker
+    // llRegionSayTo to an avatar on a channel other than 0: every prim of what the avatar wears hears it
+    void chatToWorn(int from, double time, const QString& avatar, int channel, const QString& text);
     void relayHears(int from, double time, const QString& kind, const QString& text, bool targeted);
     // job 23: lines of the relay (or of the viewer, as the owner) to the controller objects
     void relaySend(double time, const QVector<RlvRelay::Message>& messages);
