@@ -7,6 +7,9 @@
 //   change is selected.
 // - The six names are on the tiles as text, and only the tile under the mouse
 //   moves its figure (UX step 3); without a hover the row is still.
+// - The Overshoot tile has a line at the end pose and its dots past it in the
+//   selection colour; the figure has a round head and a soft glow (PARKED
+//   "easing tile overshoot icon polish", the owner's style of 7 Dec 2026).
 #include <QLayout>
 #include <QtTest>
 #include <QTemporaryDir>
@@ -83,6 +86,8 @@ class EasingTilesTest : public QObject
     void editCurveWindowStaysOnTheScreen();
     void editCurveWindowAtDoubleText();
     void pictures();
+    void overshootTileShowsTheEndPose();
+    void figureHasAHeadAndAGlow();
     void choiceIsPerJoint();
 
   private:
@@ -1139,6 +1144,78 @@ void EasingTilesTest::pictures()
     QVERIFY2(clippedWindow.isEmpty(), qPrintable(v.name() + ": " + clippedWindow.join("; ")));
   }
   UserSettings::setExpertMode(false);
+}
+
+// the Overshoot tile: a dashed line at the end pose, and the trail dots past
+// it in the selection colour; the other tiles have neither (PARKED item
+// "Easing tile overshoot icon polish")
+void EasingTilesTest::overshootTileShowsTheEndPose()
+{
+  QVERIFY(EasingTile::goesPastTheEnd(Easing::Preset::OvershootThenSettle));
+  for (int i = 0; i < Easing::PresetCount; i++)
+    if (static_cast<Easing::Preset>(i) != Easing::Preset::OvershootThenSettle)
+      QVERIFY(!EasingTile::goesPastTheEnd(static_cast<Easing::Preset>(i)));
+
+  for (const UiRender::Variant& v : UiRender::variants())
+  {
+    UiRender::Scope scope(v);
+    EasingTiles row;
+    row.setChoice(Easing::Preset::Even);
+    const QImage image = UiRender::render(&row);
+    EasingTile* over = row.tile(Easing::Preset::OvershootThenSettle);
+    const QColor base = over->palette().color(QPalette::Base);
+    const QColor mark = over->palette().color(QPalette::Highlight);
+
+    // the end line, above the dots, where nothing else is drawn
+    bool lineFound = false;
+    for (int dy = 6; dy <= 12 && !lineFound; dy++)
+    {
+      const QPoint at(qRound(over->endX()), qRound(over->groundY()) - dy);
+      if (UiRender::colourAt(image, &row, over, at) != base) lineFound = true;
+    }
+    QVERIFY2(lineFound, qPrintable(v.name() + ": no end line on the Overshoot tile"));
+    // a tile that stops at the end pose has no line there
+    EasingTile* slow = row.tile(Easing::Preset::SlowFinish);
+    const QPoint slowAt(qRound(slow->endX()), qRound(slow->groundY()) - 9);
+    QCOMPARE(UiRender::colourAt(image, &row, slow, slowAt), slow->palette().color(QPalette::Base));
+
+    // the dot farthest past the end is in the selection colour
+    double farthest = 0;
+    for (int step = 0; step <= 8; step++)
+      farthest = qMax(farthest, Easing::s(Easing::Preset::OvershootThenSettle, step / 8.0));
+    QVERIFY(farthest > 1.0);
+    const double x = over->startX() + farthest * (over->endX() - over->startX());
+    const QPoint dot(qRound(x), qRound(over->groundY()));
+    const QString why = UiRender::expectColour(image, &row, over, dot, mark, QStringLiteral("dot past the end"), 40);
+    QVERIFY2(why.isEmpty(), qPrintable(v.name() + ": " + why));
+  }
+}
+
+// the figure in the program icon's style: a filled round head over the body,
+// and a faint glow just outside its lines (a pixel between the full colour of
+// the line and the tile's background)
+void EasingTilesTest::figureHasAHeadAndAGlow()
+{
+  for (const UiRender::Variant& v : UiRender::variants())
+  {
+    UiRender::Scope scope(v);
+    EasingTiles row;
+    row.setChoice(Easing::Preset::Even);
+    const QImage image = UiRender::render(&row);
+    EasingTile* tile = row.tile(Easing::Preset::SlowStart);
+    const QColor text = tile->palette().color(QPalette::Text);
+    const QColor base = tile->palette().color(QPalette::Base);
+    // the figure stands at the start; the middle of its head
+    const QPoint head(qRound(tile->startX()), qRound(tile->groundY() - 10.6));
+    const QString why = UiRender::expectColour(image, &row, tile, head, text, QStringLiteral("head"), 40);
+    QVERIFY2(why.isEmpty(), qPrintable(v.name() + ": " + why));
+    // the glow: just above the head the colour lies between the background and the line
+    const QColor halo = UiRender::colourAt(image, &row, tile, QPoint(head.x(), head.y() - 4));
+    const auto between = [](int a, int b, int c) { return (c > qMin(a, b)) && (c < qMax(a, b)); };
+    QVERIFY2(between(base.lightness(), text.lightness(), halo.lightness()),
+             qPrintable(QStringLiteral("%1: no glow (%2, line %3, background %4)")
+                          .arg(v.name(), halo.name(), text.name(), base.name())));
+  }
 }
 
 // roadmap item 5, "Easing per joint": a choice changes only the selected
