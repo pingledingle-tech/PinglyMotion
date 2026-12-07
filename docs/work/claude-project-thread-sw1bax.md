@@ -1,6 +1,6 @@
 Branch: claude/project-thread-sw1bax
-Status: active
-Pull request: pending
+Status: done
+Pull request: #801
 Files:
 - src/easingtiles.*
 - tests/easingtiles/**
