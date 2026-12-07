@@ -231,6 +231,9 @@ nav.site a:not([aria-current]){background:transparent;border-color:var(--hairlin
 .site-foot li{margin:var(--xs) 0;color:var(--text-muted)}
 .site-foot li b{color:var(--text)}
 .site-foot .links{list-style:none;padding:0}
+.thanks-foot{margin:0 0 var(--xxl);padding:0 0 var(--xl);border-bottom:1px solid var(--hairline);max-width:70em}
+.thanks-foot p{margin:0 0 var(--s);font-size:var(--title);line-height:1.55;color:var(--text)}
+.thanks-list{grid-template-columns:minmax(0,1fr);margin:var(--l) 0 var(--xl)}
 .fine{margin-top:var(--xxl);font-size:var(--caption);color:var(--text-muted);max-width:70em}
 :where(.front) section{background:none;border:0;border-radius:0;padding:0;margin:0}
 .front #build{background:var(--surface);border:var(--bw) solid var(--hairline);border-radius:var(--r-panel);padding:var(--xl);margin:0 0 var(--x3)}

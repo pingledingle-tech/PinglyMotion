@@ -336,6 +336,38 @@ class ShortFrontAndAbout(unittest.TestCase):
                 self.assertIn(t["std_not"], p, code)
             self.assertIn('id="thanks"', about(code), code)
 
+    def test_thanks_easy_to_see(self):
+        # the project owner, 7 Dec 2026: the thanks came out too little on the site. Now: a line with a link in the
+        # last scene of the front page, an open (not folded) thank-you section at the top of every footer, and on the
+        # About page a list of who gave what
+        for code in CODES:
+            t = texts(code)
+            link = '<a href="%s#thanks">%s</a>' % (BF.page_name(code, "about"), t["foot_credit_link"])
+            scene = re.search(r'<section class="scene sc-aurora".*?</section>', page(code), re.S).group(0)
+            self.assertIn(t["sc6_thanks"], scene, code)
+            self.assertIn(link, scene, code)
+            self.assertIn("Zi Ree", t["sc6_thanks"], code)
+            for p in (page(code), about(code)):
+                foot = re.search(r'<footer class="site-foot">.*?</footer>', p, re.S).group(0)
+                strip = re.search(r'<section class="thanks-foot".*?</section>', foot, re.S).group(0)
+                self.assertLess(foot.index("thanks-foot"), foot.index("<details"), code)  # first, and never folded
+                self.assertIn(t["foot_credit"], strip, code)
+                self.assertIn(link, strip, code)
+                self.assertIn("CREDITS.md", strip, code)
+            for name in ("QAvimator", "Zi Ree", "Mesh2Motion", "CMU", "RuthAndRoth", "Firestorm", "Qt"):
+                self.assertIn(name, t["foot_credit"], (code, name))
+            thanks = re.search(r'<div class="prose" id="thanks">.*?</div>', about(code), re.S).group(0)
+            self.assertEqual(thanks.count("<li><b>"), 6, code)
+            listed = " ".join(t["th%d" % i] for i in range(1, 7))
+            for name in ("Mesh2Motion", "mocap.cs.cmu.edu", "NSF EIA-0196217", "RuthAndRoth", "Linden Lab", "Firestorm",
+                         "Kitty Barnett", "Qt", "CodeMirror", "Lucide", "Monocypher", "SLua", "OpenCollar", "rezless", "Aurora"):
+                self.assertIn(name, listed, (code, name))
+            self.assertIn("Aurora", t["th6"], code)
+            # private material is never named
+            for p in (page(code), about(code)):
+                for private in ("Kimodo", "100STYLE", "training data", "AO framework"):
+                    self.assertNotIn(private, words(p), (code, private))
+
 
 class DownloadAndPrivacy(unittest.TestCase):
     def test_six_languages(self):
