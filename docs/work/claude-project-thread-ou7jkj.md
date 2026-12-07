@@ -1,5 +1,5 @@
 Branch: claude/project-thread-ou7jkj
-Status: active
+Status: done
 Pull request: #804
 Files:
 - src/scriptlab/rlvstate.*

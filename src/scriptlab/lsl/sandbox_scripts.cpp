@@ -88,7 +88,7 @@ void Sandbox::chatToWorn(int from, double time, const QString& avatar, int chann
     if ((o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey) != avatar) continue;
     if (slot.object == speakerSlot.object && slot.link == speakerSlot.link) continue;
     slot.interp->syncTo(time);
-    slot.interp->receive(channel, speaker.name, speaker.spec.key, text, speakerSlot.interp->id());
+    slot.interp->receive(channel, speaker.name, primKey(from), text, speakerSlot.interp->id());
   }
 }
 
