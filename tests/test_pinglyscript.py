@@ -584,7 +584,7 @@ if 'from="viewer"' not in out:
 # gap 3: far over the limit without "script_memory" is not "close to the limit"
 expect("run: memory over the limit without script_memory", ["run", "memory_over.lsl", "--test", "memory_over.json"], 0, [
     "EXPECT ok expect 1 {\"said\":\"done\"}",
-    "memory_over.lsl: warning memory-near-limit: Script: about 144667 of 65536 bytes (221 percent) at its highest: over the limit, so Second Life would stop it "
+    "memory_over.lsl: warning memory-near-limit: Script: about 197482 of 65536 bytes (301 percent) at its highest: over the limit, so Second Life would stop it "
     "with a Stack-Heap Collision; this run did not stop it, so what came after may not happen in Second Life. Add \"script_memory\": 65536 to the test "
     "to stop it as Second Life does (the code size is a rough estimate, about 30 percent off).",
     "RESULT run: PASS (1 of 1 expectations met, 0 errors) [simulated]",
