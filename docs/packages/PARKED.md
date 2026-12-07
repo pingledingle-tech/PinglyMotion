@@ -8,11 +8,12 @@ Not started and not in a work package. Do not start anything here unless the pro
 - Project homepage text polish, issue #147 (carried over)
 - Separate RLV tools repository, issue #294 (carried over)
 - `llRegionSayTo` between prims in sandbox (carried over; the `relay` line in `.rlvtest` was built on 3 Dec 2026, WP-08 task 11)
-- "Connect another AI", issue #414 (carried over)
 - Bring the avatar's body shape and outfit from Aurora into PinglyMotion: the body shape was started by the owner on 5 Dec 2026 («5 og 1») and is now [WP-26](WP-26-aurora-body-shape.md). The outfit stays out: meshes and clothes are other creators' assets and Aurora never sends them.
 - Video to animation with our own helper program, issue #17 ([WP-31](WP-31-video-to-animation.md)): parked by the owner on 5 Dec 2026 16:41 («A»). The measured test said stop: the helper would use the same pose model as the free XR Animator and was no better (limbs about 17 degrees off, forearm twist wrong in a third of the frames, feet slide four times as much; [VIDEO_TO_MOTION.md](../research/VIDEO_TO_MOTION.md), section 12). Users keep the XR Animator route of [VIDEO_GUIDE.md](../VIDEO_GUIDE.md).
 
 Moved out on 28 Nov 2026: `measure_clearance`, shape-XML avatar profile reader and the library clip mismatch fix (now WP-02; they were set aside on 26 Nov by a chat when the owner asked for fewer jobs, not by the owner), and AI animation explanations, issue #129 (done: assistant guide, `describe_pose`, `describe_motion`, `check_animation` are merged).
+
+Moved out on 7 Dec 2026, closed by the owner after a check («det har vi, det kan du sjekke og lukke»): "Connect another AI" (issue #414) is built. The **AI Assistant** button in the status bar opens **Connect an AI** with Claude, ChatGPT and Other ([UX_DECISIONS.md, 6j](../UX_DECISIONS.md#6j-the-ai-assistant-button-and-connect-an-ai-built-issue-7-23-november-2026); `src/aiconnectdialog.cpp`). Issue #414 stays open only to collect what users report from other AI tools.
 
 Also moved out on 28 Nov 2026: reference library expansion, issue #19 (now WP-02 Part E), and the Aurora joint limits proposal (dropped by the owner; it was a suggestion from a chat, not the owner's, and the issue number 61 on the old list was wrong).
 
