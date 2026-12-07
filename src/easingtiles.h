@@ -94,6 +94,16 @@ class EasingTile : public QAbstractButton
     QSize sizeHint() const override;
     QSize minimumSizeHint() const override { return sizeHint(); }
 
+    // The picture's way, in tile pixels: the figure starts at startX(), and
+    // the end pose is at endX(); Overshoot then settle goes past it, which its
+    // tile shows with a thin line at the end pose and the dots past it in the
+    // selection colour. y of the ground line (the trail dots).
+    double startX() const;
+    double endX() const;
+    double groundY() const;
+    // true for the choice that goes past the end pose (its tile has the end line)
+    static bool goesPastTheEnd(Easing::Preset preset);
+
   signals:
     void hovered(Easing::Preset preset);
     void left();
