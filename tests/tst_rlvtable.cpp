@@ -56,6 +56,7 @@ class TestRlvTable : public QObject
     void movementRestrictions();
     void setrotIsInBothFamilies();
     void exceptionWithoutKeyIsTheNullKey();
+    void sitWithoutKeyWarns();
     void recordedRows_data();
     void recordedRows();
     void sphereAndOverlayForce();
@@ -885,6 +886,28 @@ void TestRlvTable::exceptionWithoutKeyIsTheNullKey()
   QCOMPARE(Rlv::nullKeyNote(Rlv::parseCommand("sendimto:0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0=n")), QString());
   // a required option of another kind still needs one
   QVERIFY(Rlv::checkCommand(Rlv::parseCommand("redirchat=n")).contains("needs an option"));
+}
+
+// OpenCollar test round 2, gap 6: @sit:=force without a key is a ground sit in RLVa (Firestorm,
+// RlvForceHandler<RLV_BHVR_SIT> passes the null key to SITGROUND) and nothing in Kokua (force_sit finds no object)
+void TestRlvTable::sitWithoutKeyWarns()
+{
+  for (const QString& text : {QString("sit:=force"), QString("sit=force"), QString("sit:00000000-0000-0000-0000-000000000000=force")})
+  {
+    const Rlv::Command c = Rlv::parseCommand(text);
+    const QString rlva = Rlv::nullKeyNote(c, Rlv::Mode::Rlva);
+    QCOMPARE(rlva, "@" + text + ": sit without a key (or with the null key) makes the avatar sit on the ground in RLVa (Firestorm), not on an object. "
+                   "Put the key of the object after \":\", or use @sitground=force for a ground sit.");
+    QVERIFY(Rlv::nullKeyNote(c, Rlv::Mode::Rlv).contains("does nothing in RLV (Kokua)"));
+    RlvState state;
+    const RlvState::Outcome o = one(state, "@" + text);
+    QCOMPARE(o.result, Rlv::Result::Retained);
+    QVERIFY2(o.reason.endsWith(rlva), qPrintable(o.reason));
+  }
+  // a real key and @sitground get no note
+  QCOMPARE(Rlv::nullKeyNote(Rlv::parseCommand("sit:0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0=force")), QString());
+  QCOMPARE(Rlv::nullKeyNote(Rlv::parseCommand("sitground=force")), QString());
+  QCOMPARE(Rlv::nullKeyNote(Rlv::parseCommand("sit=n")), QString());
 }
 
 // the camera, sphere and overlay behaviours that are only recorded: name, parameter types, option use, mark

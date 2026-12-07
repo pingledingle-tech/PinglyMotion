@@ -114,6 +114,9 @@ class Linter
     bool m_changesState = false;                 // a "state x;" anywhere: a state change removes the listeners
     QHash<QString, const Expr*> m_constGlobals;  // globals never assigned after their start value
     bool m_listenLeakWarned = false;
+    // OpenCollar test round 2, gap 5: names compared with "" in the || or && chain being looked at; such a key is
+    // tested for both start values (k == NULL_KEY || k == ""), so key-not-null stays quiet for it there
+    QSet<QString> m_emptyGuarded;
     std::vector<std::vector<Variable>> m_scopes;
     std::vector<LintWarning> m_warnings;
 
@@ -477,7 +480,16 @@ class Linter
           target(*e.args[0], true);
           break;
         case ExprKind::Binary:
+        {
+          QSet<QString> saved;
+          const bool chain = e.op == "||" || e.op == "&&";
+          if (chain)
+          {
+            saved = m_emptyGuarded;
+            collectEmptyCompared(e, e.op);
+          }
           for (const auto& a : e.args) expr(*a);
+          if (chain) m_emptyGuarded = saved;
           if ((e.op == "==" || e.op == "!=") && e.args[0]->type == Type::List && e.args[1]->type == Type::List &&
               !isEmptyList(*e.args[0]) && !isEmptyList(*e.args[1]))
             warn(e.line, e.column, "list-compare", e.op + " between two lists only compares their lengths, not what they hold.");
@@ -487,6 +499,7 @@ class Linter
                e.args[0]->type == Type::Rotation))
             warn(e.line, e.column, "divide-by-zero", "Dividing by zero stops the script with a math error.");
           break;
+        }
         case ExprKind::Call:
           for (const auto& a : e.args) expr(*a);
           call(e);
@@ -501,6 +514,27 @@ class Linter
       }
     }
 
+    static bool isEmptyText(const Expr& e)
+    {
+      return e.kind == ExprKind::Literal && (e.value.type == Type::String || e.value.type == Type::Key) && e.value.s.isEmpty();
+    }
+
+    // the names compared with "" (== or !=) anywhere in this chain of the same || or && operator
+    void collectEmptyCompared(const Expr& e, const QString& chainOp)
+    {
+      if (e.kind != ExprKind::Binary || e.args.size() != 2) return;
+      if (e.op == chainOp)
+      {
+        collectEmptyCompared(*e.args[0], chainOp);
+        collectEmptyCompared(*e.args[1], chainOp);
+        return;
+      }
+      if (e.op != "==" && e.op != "!=") return;
+      for (int side = 0; side < 2; ++side)
+        if (e.args[size_t(side)]->kind == ExprKind::Name && isEmptyText(*e.args[size_t(1 - side)]))
+          m_emptyGuarded.insert(e.args[size_t(side)]->name);
+    }
+
     // OpenCollar stress test, 6 Dec 2026 (new warning 1): "key k;" starts as the empty key "", not NULL_KEY, so
     // k == NULL_KEY is FALSE and k != NULL_KEY is TRUE until k is set; "if (k)" is FALSE for both
     void keyAgainstNull(const Expr& e)
@@ -511,7 +545,7 @@ class Linter
         const Expr& b = *e.args[size_t(1 - side)];
         if (a.kind != ExprKind::Name || b.kind != ExprKind::Name || b.name != QLatin1String("NULL_KEY")) continue;
         Variable* v = find(a.name);
-        if (!v || !v->emptyKey || v->keyWarned) continue;
+        if (!v || !v->emptyKey || v->keyWarned || m_emptyGuarded.contains(a.name)) continue;
         v->keyWarned = true;
         warn(e.line, e.column, "key-not-null",
              QString("%1 has no start value, so it starts as an empty key (\"\"), not NULL_KEY: until it is set, %1 %2 NULL_KEY is %3. "

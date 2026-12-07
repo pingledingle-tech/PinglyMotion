@@ -374,7 +374,9 @@ RLV 3.4.3; it is never identical to Second Life.
   source and the RLV wiki, see [SCRIPT_LAB.md](SCRIPT_LAB.md), "RLV and RLVa mode"). The names known in the current mode are in `behaviours` of `rlv_state`; the
   groups and the camera, sky and debug behaviours that are only recorded are described in
   [SCRIPT_LAB.md](SCRIPT_LAB.md). Other names parse but fail as unknown.
-- Limits: at most 64 objects hold restrictions at a time, and each at most 128. An object without restrictions is
+- Limits: the sandbox keeps at most 65536 restrictions in all and at most 1024 objects that hold them, to guard its memory.
+  These are not viewer limits: Firestorm and Kokua keep every restriction, Aurora guards its memory at 65536 rules per
+  object (OpenCollar test round 2, 7 Dec 2026; the old 128 per object refused real OpenCollar lines). An object without restrictions is
   dropped. The text comes from scripts and AI clients, so it is treated as data: it is checked, never run.
 
 ### describe_pose
@@ -1186,6 +1188,9 @@ together are at most 1 048 576 characters (524 288 until 25 November 2026); noth
   prim can answer a client prim of the same linkset with the key it heard it from. `llKey2Name`, `llGetOwnerKey` and
   `llGetObjectDetails` know a child prim's key and answer for its object (with the object's name; parked item 5,
   7 Dec 2026). RLV lines from any prim stay held under the object's key.
+- `llRegionSayTo` to an avatar's key on a channel other than 0 reaches every prim of every object that avatar wears, HUDs
+  too, as the Second Life wiki says ("the message can be heard by any attachment on the avatar"); that is how RLV relay
+  controllers speak to a relay. On channel 0 it reaches the avatar only (OpenCollar test round 2, 7 Dec 2026).
 - Every script has its own `llFrand` sequence (the first script of the world keeps the numbers a single script always
   had; the same request gives the same numbers), so two scripts that pick a random channel get different channels, as
   in Second Life. Second Life's own numbers are not repeatable, so the sandbox's numbers are never Second Life's. The speaker's name is the object's and its key is the speaking prim's, so `llListen` filters on name, key and message work.

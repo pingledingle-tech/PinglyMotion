@@ -184,7 +184,8 @@ namespace Rlv
   // it too (OpenCollar stress test, 6 Dec 2026, item 13), and the checks warn with nullKeyNote().
   bool emptyIsNullKey(const Behaviour& behaviour, const Command& command);
   // the warning for such a command ("@editobj=n: editobj without a key is accepted but blocks nothing ..."),
-  // empty for every other command
+  // and for @sit:=force without a key or with the null key (a ground sit in RLVa, nothing in Kokua); empty for
+  // every other command
   QString nullKeyNote(const Command& command, Mode mode = Mode::Rlva);
   extern const char* const NULL_KEY_TEXT;   // "00000000-0000-0000-0000-000000000000"
 

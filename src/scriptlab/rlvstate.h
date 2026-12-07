@@ -17,6 +17,7 @@
 #ifndef RLVSTATE_H
 #define RLVSTATE_H
 
+#include <QHash>
 #include <QMap>
 #include <QObject>
 #include <QSet>
@@ -34,9 +35,14 @@ class RlvState : public QObject
   Q_OBJECT
 
   public:
-    // bounds so that a script or a control client cannot make the state grow without end
-    static constexpr int MAX_OBJECTS = 64;
-    static constexpr int MAX_RESTRICTIONS_PER_OBJECT = 128;
+    // bounds so that a script or a control client cannot make the state grow without end. They are the sandbox's
+    // memory guard, not a viewer limit: Firestorm's RLVa (RlvObject::addCommand) and Kokua (RRInterface::add) keep
+    // every restriction and every object; Aurora guards its memory at 65536 issuers and 65536 rules per issuer
+    // (world/rlva.rs, "Memory bounds the Legacy Viewer does not have"). OpenCollar test round 2, gap 2: the old 128
+    // per object refused real OpenCollar lines (about 6 exceptions per trusted name), so the guard is now far above
+    // what scripts do: 65536 restrictions in all, as Aurora's bound for one issuer.
+    static constexpr int MAX_OBJECTS = 1024;
+    static constexpr int MAX_RESTRICTIONS = 65536;
     static constexpr int MAX_OBJECT_ID_LENGTH = 64;
     static constexpr int MAX_RECORDED_LENGTH = 128;
     // one line never makes more answers than this (notify messages included)
@@ -210,6 +216,11 @@ class RlvState : public QObject
 
     // object id -> its restrictions, in the order they were set; objects without any are removed
     QMap<QString, QVector<Entry>> m_objects;
+    // the stateKey of every entry of each object, and how many of them are @notify, so that adding one is not a walk
+    // over all of them (up to MAX_RESTRICTIONS)
+    QHash<QString, QSet<QString>> m_objectKeys;
+    QHash<QString, int> m_notifies;
+    int m_total = 0;
     // "behaviour" or "behaviour:option" -> how many objects hold it
     QMap<QString, int> m_counts;
     Rlv::Mode m_mode = Rlv::Mode::Rlva;

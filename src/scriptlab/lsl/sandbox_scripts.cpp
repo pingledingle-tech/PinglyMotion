@@ -71,6 +71,25 @@ void Sandbox::chatTo(int from, double time, const QString& target, int channel, 
   }
   // llRegionSayTo to the avatar reaches what she wears, the relay too
   if (m_relay && channel == RlvRelay::CHANNEL && (target == OWNER_KEY || target == RlvRelay::KEY)) relayHears(from, time, QString(), text, true);
+  if (channel != 0) chatToWorn(from, time, target, channel, text);
+}
+
+void Sandbox::chatToWorn(int from, double time, const QString& avatar, int channel, const QString& text)
+{
+  // OpenCollar test round 2, gap 1: "If id is an avatar and channel is nonzero, the message can be heard by any
+  // attachment on the avatar" (Second Life wiki, llRegionSayTo). Every prim of every object the avatar wears, HUDs
+  // too, hears it; that is how RLV relays are spoken to. A prim never hears itself; channel 0 goes to the avatar only.
+  const Slot& speakerSlot = m_slots[size_t(from)];
+  const Object& speaker = m_objects[size_t(speakerSlot.object)];
+  for (Slot& slot : m_slots)
+  {
+    const Object& o = m_objects[size_t(slot.object)];
+    if (o.gone() || o.spec.attached <= 0) continue;
+    if ((o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey) != avatar) continue;
+    if (slot.object == speakerSlot.object && slot.link == speakerSlot.link) continue;
+    slot.interp->syncTo(time);
+    slot.interp->receive(channel, speaker.name, primKey(from), text, speakerSlot.interp->id());
+  }
 }
 
 QString Sandbox::setRelay(const RlvRelay::Settings& settings)
