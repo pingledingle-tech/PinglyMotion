@@ -274,7 +274,8 @@ def load_manifest(path):
 
 def zip_skipped(name):
     """Packing leftovers from a Mac, never data."""
-    return name.startswith("__MACOSX/") or name.rsplit("/", 1)[-1].startswith("._")
+    base = name.rsplit("/", 1)[-1]
+    return name.startswith("__MACOSX/") or base.startswith("._") or base == ".DS_Store"
 
 
 def extract_zip(zpath, outdir, policy, strip=""):
@@ -589,8 +590,9 @@ def compute_zip_hash(sid, s, policy):
                 unpacked += zi.file_size
                 names.append(zi.filename)
                 members += zi.filename.endswith(suffixes)
-        print("%s: %d bytes, %d members unpacked to %d bytes, %d included; first 20: %s"
-              % (sid, size, len(names), unpacked, members, ", ".join(sorted(names)[:20])))
+        biggest = max((z.getinfo(n).file_size for n in names), default=0)
+        print("%s: %d bytes, sha256 %s, %d members unpacked to %d bytes (largest %d), %d included; first 20: %s"
+              % (sid, size, h.hexdigest(), len(names), unpacked, biggest, members, ", ".join(sorted(names)[:20])), flush=True)
     s["sha256"] = h.hexdigest()
     s["size"] = size
     s["unpacked_size"] = unpacked

@@ -286,7 +286,8 @@ class TestZipSource(Base):
                                "TOP/Run_BR.bvh": b"HIERARCHY r\n" * 30,
                                "TOP/Readme.txt": b"read me",
                                "__MACOSX/TOP/._Run_BR.bvh": b"junk",
-                               "TOP/._Hidden.bvh": b"junk"})
+                               "TOP/._Hidden.bvh": b"junk",
+                               "TOP/.DS_Store": b"junk"})
 
     zip_bytes = TestSafety.zip_bytes
 
