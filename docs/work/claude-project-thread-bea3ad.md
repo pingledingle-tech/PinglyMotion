@@ -1,6 +1,6 @@
 Branch: claude/project-thread-bea3ad
-Status: active
-Pull request: pending
+Status: done
+Pull request: #810
 Files:
 - docs/work/claude-project-thread-bea3ad.md
 - docs/work/archive/**
