@@ -848,6 +848,15 @@ namespace Rlv
 
   QString nullKeyNote(const Command& command, Mode mode)
   {
+    // OpenCollar test round 2, gap 6: @sit:=force without a key. RLVa (Firestorm, RlvForceHandler<RLV_BHVR_SIT>)
+    // turns the empty or null key into a ground sit; Marine's RLV (Kokua, force_sit) finds no object and does nothing
+    if (command.valid && command.type == ParamType::Force && command.behaviour == QLatin1String("sit") &&
+        (command.option.isEmpty() || command.option == QLatin1String(NULL_KEY_TEXT)))
+      return QStringLiteral("@") + command.text + QStringLiteral(": ") +
+             (mode == Mode::Rlva
+                ? QStringLiteral("sit without a key (or with the null key) makes the avatar sit on the ground in RLVa (Firestorm), not on an object.")
+                : QStringLiteral("sit without a key (or with the null key) does nothing in RLV (Kokua), and makes the avatar sit on the ground in RLVa (Firestorm).")) +
+             QStringLiteral(" Put the key of the object after \":\", or use @sitground=force for a ground sit.");
     const Behaviour* behaviour = findBehaviour(command.behaviour, mode);
     if (!behaviour || !emptyIsNullKey(*behaviour, command)) return QString();
     const Help* help = findHelp(command.behaviour);

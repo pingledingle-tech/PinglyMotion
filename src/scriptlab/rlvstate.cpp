@@ -230,7 +230,7 @@ RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& giv
   // the empty text it got; it blocks nothing either way (OpenCollar stress test, 6 Dec 2026, item 13)
   const QString nullKey = Rlv::nullKeyNote(given, m_mode);
   Rlv::Command command = given;
-  if (!nullKey.isEmpty() && m_mode == Rlv::Mode::Rlva) command.option = QString::fromLatin1(Rlv::NULL_KEY_TEXT);
+  if (!nullKey.isEmpty() && m_mode == Rlv::Mode::Rlva && given.type != Rlv::ParamType::Force) command.option = QString::fromLatin1(Rlv::NULL_KEY_TEXT);
 
   const QString problem = Rlv::checkCommand(command, m_mode);
   if (!problem.isEmpty())
@@ -304,25 +304,32 @@ RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& giv
           return outcome;
         }
       }
-      if (m_objects.contains(objectId))
+      const QString stateKey = entry.stateKey();
+      if (m_objects.contains(objectId) && m_objectKeys.value(objectId).contains(stateKey))
       {
-        for (const Entry& held : m_objects.value(objectId))
-          if (held.stateKey() == entry.stateKey()) { outcome.result = Rlv::Result::Duplicate; return outcome; }
-        if (m_objects.value(objectId).size() >= MAX_RESTRICTIONS_PER_OBJECT)
-        {
-          outcome.result = Rlv::Result::Failed;
-          outcome.reason = QString("this object already holds %1 restrictions (the most allowed)").arg(MAX_RESTRICTIONS_PER_OBJECT);
-          return outcome;
-        }
+        outcome.result = Rlv::Result::Duplicate;
+        return outcome;
       }
-      else if (m_objects.size() >= MAX_OBJECTS)
+      // the sandbox's memory guard; Firestorm and Kokua have no such limit (OpenCollar test round 2, gap 2)
+      if (m_total >= MAX_RESTRICTIONS)
       {
         outcome.result = Rlv::Result::Failed;
-        outcome.reason = QString("%1 objects already hold restrictions (the most allowed)").arg(MAX_OBJECTS);
+        outcome.reason = QString("the sandbox already holds %1 restrictions, the most it keeps to guard its memory; this is not a viewer limit (Firestorm and Kokua have none)")
+                           .arg(MAX_RESTRICTIONS);
+        return outcome;
+      }
+      if (!m_objects.contains(objectId) && m_objects.size() >= MAX_OBJECTS)
+      {
+        outcome.result = Rlv::Result::Failed;
+        outcome.reason = QString("%1 objects already hold restrictions, the most the sandbox keeps to guard its memory; this is not a viewer limit (Firestorm and Kokua have none)")
+                           .arg(MAX_OBJECTS);
         return outcome;
       }
       m_objects[objectId].append(entry);
-      m_counts[entry.stateKey()] += 1;
+      m_objectKeys[objectId].insert(stateKey);
+      if (entry.behaviour == QLatin1String("notify")) m_notifies[objectId] += 1;
+      ++m_total;
+      m_counts[stateKey] += 1;
       anyChange = true;
       outcome.result = Rlv::Result::Success;
       outcome.reason = nullKey.isEmpty() ? outsideNote(command.behaviour) : nullKey;
@@ -359,6 +366,7 @@ RlvState::Outcome RlvState::run(const QString& objectId, const Rlv::Command& giv
       if (folderForce(objectId, command, outcome, anyChange)) return outcome;
       outcome.result = Rlv::Result::Retained;
       outcome.reason = QStringLiteral("accepted; force commands are not carried out in the sandbox");
+      if (!nullKey.isEmpty()) outcome.reason += QStringLiteral(". ") + nullKey;
       const Rlv::Behaviour* behaviour = Rlv::findBehaviour(command.behaviour, m_mode);
       if (behaviour && behaviour->external)
       {
@@ -508,7 +516,7 @@ void RlvState::notifyChange(const QString& objectId, const Entry& changed, bool 
   // RLVa announces a new @notify too, to itself as well: "/notify:2222=add" (measured in Firestorm, RLVa 2.4.2,
   // 4 Dec 2026). Plain RLV mode and the removal of a notification stay unannounced (not measured).
   const bool isNotify = changed.behaviour == QLatin1String("notify");
-  if ((isNotify && !(added && m_mode == Rlv::Mode::Rlva)) || !m_objects.contains(objectId)) return;
+  if ((isNotify && !(added && m_mode == Rlv::Mode::Rlva)) || !m_objects.contains(objectId) || m_notifies.value(objectId) <= 0) return;
   const QString text = changed.key() + (isNotify ? QStringLiteral("=add") : added ? QStringLiteral("=n") : QStringLiteral("=y"));
   for (const Entry& entry : m_objects.value(objectId))
   {
@@ -783,9 +791,17 @@ void RlvState::removeEntry(const QString& objectId, int index)
 {
   QVector<Entry>& list = m_objects[objectId];
   const QString key = list.at(index).stateKey();
+  if (list.at(index).behaviour == QLatin1String("notify") && --m_notifies[objectId] <= 0) m_notifies.remove(objectId);
   list.removeAt(index);
+  m_objectKeys[objectId].remove(key);
+  --m_total;
   if (--m_counts[key] <= 0) m_counts.remove(key);
-  if (list.isEmpty()) m_objects.remove(objectId);
+  if (list.isEmpty())
+  {
+    m_objects.remove(objectId);
+    m_objectKeys.remove(objectId);
+    m_notifies.remove(objectId);
+  }
 }
 
 bool RlvState::has(const QString& behaviour, const QString& option) const
@@ -833,6 +849,9 @@ void RlvState::reset()
 {
   const bool had = !m_objects.isEmpty() || !m_recorded.isEmpty();
   m_objects.clear();
+  m_objectKeys.clear();
+  m_notifies.clear();
+  m_total = 0;
   m_counts.clear();
   m_recorded.clear();
   m_recordedBy.clear();

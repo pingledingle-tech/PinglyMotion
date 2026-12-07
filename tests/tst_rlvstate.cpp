@@ -304,10 +304,25 @@ void TestRlvState::limits()
   QCOMPARE(state.objects().size(), RlvState::MAX_OBJECTS);
   state.reset();
 
-  for (int i = 0; i < RlvState::MAX_RESTRICTIONS_PER_OBJECT; i++)
-    state.apply("collar", QString("@sendim:%1=n").arg(i));
-  QCOMPARE(state.restrictions().size(), RlvState::MAX_RESTRICTIONS_PER_OBJECT);
-  QCOMPARE(results(state.apply("collar", "@fly=n")), QList<Rlv::Result>{Rlv::Result::Failed});
+  // OpenCollar test round 2, gap 2: no viewer limits one object to 128; the sandbox's memory guard is 65536 in all
+  QVERIFY(RlvState::MAX_RESTRICTIONS >= 65536);
+  for (int i = 0; i < 1200; i++)
+    QCOMPARE(results(state.apply("collar", QString("@sendim:%1=n").arg(i))), QList<Rlv::Result>{Rlv::Result::Success});
+  QCOMPARE(state.restrictions().size(), 1200);
+  QCOMPARE(results(state.apply("collar", "@sendim:5=n")), QList<Rlv::Result>{Rlv::Result::Duplicate});
+  for (int i = 1200; i < RlvState::MAX_RESTRICTIONS; i++)
+    state.apply(QString("obj%1").arg(i % 8), QString("@sendim:%1=n").arg(i));
+  QCOMPARE(state.restrictions().size(), RlvState::MAX_RESTRICTIONS);
+  const RlvState::ApplyResult full = state.apply("collar", "@fly=n");
+  QCOMPARE(results(full), QList<Rlv::Result>{Rlv::Result::Failed});
+  QCOMPARE(full.outcomes[0].reason, QString("the sandbox already holds 65536 restrictions, the most it keeps to guard its memory; this is not a viewer limit (Firestorm and Kokua have none)"));
+  // lifting one makes room again, and @clear keeps the count right
+  QCOMPARE(results(state.apply("collar", "@sendim:5=y")), QList<Rlv::Result>{Rlv::Result::Success});
+  QCOMPARE(results(state.apply("collar", "@fly=n")), QList<Rlv::Result>{Rlv::Result::Success});
+  state.apply("collar", "@clear");
+  QCOMPARE(results(state.apply("collar", "@sendim:5=n")), QList<Rlv::Result>{Rlv::Result::Success});
+  state.reset();
+  for (int i = 0; i < 128; i++) state.apply("collar", QString("@sendim:%1=n").arg(i));
 
   // a long answer is cut to one chat message
   const RlvState::ApplyResult status = state.apply("collar", "@getstatus=9");
@@ -366,12 +381,12 @@ void TestRlvState::replyCutInUtf8Bytes()
   // an answer longer than one chat line is cut at 1023 UTF-8 bytes, between whole characters:
   // getstatus with the separator "\u20ac" (3 bytes) and 128 restrictions makes an answer far over the limit
   RlvState state;
-  for (int i = 0; i < RlvState::MAX_RESTRICTIONS_PER_OBJECT; i++) state.apply("collar", QString("@sendim:%1=n").arg(i));
+  for (int i = 0; i < 128; i++) state.apply("collar", QString("@sendim:%1=n").arg(i));
   const QString euro(QChar(0x20AC));
   const RlvState::ApplyResult status = state.apply("collar", "@getstatus:;" + euro + "=9");
   QCOMPARE(status.replies.size(), 1);
   QString whole;
-  for (int i = 0; i < RlvState::MAX_RESTRICTIONS_PER_OBJECT; i++) whole += euro + QString("sendim:%1").arg(i);
+  for (int i = 0; i < 128; i++) whole += euro + QString("sendim:%1").arg(i);
   // the expected start, worked out character by character with toUtf8
   QString expected;
   for (const QChar c : whole)

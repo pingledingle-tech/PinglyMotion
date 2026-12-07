@@ -374,7 +374,9 @@ RLV 3.4.3; it is never identical to Second Life.
   source and the RLV wiki, see [SCRIPT_LAB.md](SCRIPT_LAB.md), "RLV and RLVa mode"). The names known in the current mode are in `behaviours` of `rlv_state`; the
   groups and the camera, sky and debug behaviours that are only recorded are described in
   [SCRIPT_LAB.md](SCRIPT_LAB.md). Other names parse but fail as unknown.
-- Limits: at most 64 objects hold restrictions at a time, and each at most 128. An object without restrictions is
+- Limits: the sandbox keeps at most 65536 restrictions in all and at most 1024 objects that hold them, to guard its memory.
+  These are not viewer limits: Firestorm and Kokua keep every restriction, Aurora guards its memory at 65536 rules per
+  object (OpenCollar test round 2, 7 Dec 2026; the old 128 per object refused real OpenCollar lines). An object without restrictions is
   dropped. The text comes from scripts and AI clients, so it is treated as data: it is checked, never run.
 
 ### describe_pose

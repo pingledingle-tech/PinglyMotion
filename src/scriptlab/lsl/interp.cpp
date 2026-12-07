@@ -609,6 +609,7 @@ void Interpreter::hear(int channel, const QString& name, const QString& id, cons
   in.name = name;
   in.id = id;
   in.text = text;
+  in.viewer = true;
   deliverInput(in);
 }
 
@@ -626,7 +627,10 @@ void Interpreter::deliverInput(const Input& input)
     return;
   }
   const QString text = World::clip(input.text);
-  m_world.log(m_now, QJsonObject{{"type", "input"}, {"input", "chat"}, {"channel", input.channel}, {"name", name}, {"text", text}});
+  QJsonObject entry{{"type", "input"}, {"input", "chat"}, {"channel", input.channel}, {"name", name}, {"text", text}};
+  // OpenCollar test round 2, gap 4: a viewer answer is not a test input (compare took it as the end of the start-up)
+  if (input.viewer) entry["from"] = "viewer";
+  m_world.log(m_now, entry);
   receive(input.channel, name, id, text);
 }
 

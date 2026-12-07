@@ -1132,13 +1132,19 @@ namespace
   {
     const QJsonObject answer = ran.value("answer").toObject();
     const QJsonArray log = answer.value("log").toArray();
-    // the first test input, if any: the start-up is what happens before it
+    // the first test input, if any: the start-up is what happens before it (an answer of the RLV viewer is not a
+    // test input: OpenCollar test round 2, gap 4, where @versionnew's answer at t=12.5 cut a start-up that ran to t=33)
     double firstInput = -1.0;
     for (const QJsonValue& v : log)
-      if (v.toObject().value("type").toString() == QLatin1String("input")) { firstInput = v.toObject().value("t").toDouble(); break; }
+      if (v.toObject().value("type").toString() == QLatin1String("input") && v.toObject().value("from").toString() != QLatin1String("viewer"))
+      {
+        firstInput = v.toObject().value("t").toDouble();
+        break;
+      }
     double startup = 0.0;
     int events = 0, chat = 0, links = 0, rlv = 0, dialogs = 0;
     static const QSet<QString> chatTypes = {"say", "shout", "whisper", "region_say", "region_say_to", "owner_say", "instant_message"};
+    QHash<QString, double> timerSeconds;   // the last time set by each script ("<object>/<script>")
     for (const QJsonValue& v : log)
     {
       const QJsonObject e = v.toObject();
@@ -1148,7 +1154,17 @@ namespace
       const bool repeating = type == QLatin1String("event") && (e.value("name").toString() == QLatin1String("timer") ||
                                                                 e.value("name").toString() == QLatin1String("sensor") ||
                                                                 e.value("name").toString() == QLatin1String("no_sensor"));
-      if ((firstInput < 0.0 || t < firstInput) && !repeating && type != QLatin1String("sleep")) startup = qMax(startup, t);
+      // a timer set again to the time it already had is a heartbeat, not start-up work (OpenCollar's oc_states
+      // sets its 15-second timer again on every tick: OpenCollar test round 2, gap 4)
+      bool rearm = false;
+      if (type == QLatin1String("timer_set"))
+      {
+        const QString who = e.value("object").toString() + QLatin1Char('/') + e.value("script").toString();
+        const double seconds = e.value("seconds").toDouble();
+        rearm = timerSeconds.contains(who) && timerSeconds.value(who) == seconds && seconds > 0.0;
+        timerSeconds.insert(who, seconds);
+      }
+      if ((firstInput < 0.0 || t < firstInput) && !repeating && !rearm && type != QLatin1String("sleep")) startup = qMax(startup, t);
       if (type == QLatin1String("event")) ++events;
       else if (chatTypes.contains(type)) ++chat;
       else if (type == QLatin1String("message_linked")) ++links;

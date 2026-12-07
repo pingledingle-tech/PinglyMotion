@@ -226,6 +226,12 @@ default
     "dialog-button-label: In llDialog the button \"A button name that is too long\" is 30 bytes long, more than 24: Second Life refuses the whole menu and shows a script error.",
     "listen-leak: llListen in touch_start opens a new listener every time it runs, and the script never calls llListenRemove: after 65 listeners the script stops with an error. Keep the handle and remove it, or open the listener once in state_entry.",
     "timer-too-fast: llSetTimerEvent(0.01): Second Life runs a script at most about 45 times a second, so a timer under 0.05 seconds cannot keep up and only adds load. Use 0.1 seconds or more if you can."}));
+
+  // OpenCollar test round 2, gap 5: "" next to NULL_KEY quiets key-not-null only for that key
+  const Lint::Result k = Lint::lint("key gA; key gB; default { touch_start(integer n) { if (gA == NULL_KEY || gB == \"\") llOwnerSay(\"x\"); gA = gB = llDetectedKey(0); } }");
+  QCOMPARE(int(k.warnings.size()), 1);
+  QCOMPARE(k.warnings[0].id, QString("key-not-null"));
+  QVERIFY(k.warnings[0].message.startsWith("gA has no start value"));
 }
 
 // common valid patterns that must give no warning
@@ -267,6 +273,17 @@ default
 state done
 {
     state_entry() { llSetTimerEvent(0.0); }
+}
+)lsl";
+  // OpenCollar test round 2, gap 5 (oc_capture, oc_cuff_resizer): a key tested for both start values is fine
+  QTest::newRow("key tested for NULL_KEY and empty") << R"lsl(key gCaptor;
+default
+{
+    touch_start(integer n)
+    {
+        if (gCaptor == NULL_KEY || gCaptor == "") gCaptor = llDetectedKey(0);
+        else if (gCaptor != NULL_KEY && gCaptor != "") llOwnerSay((string)gCaptor);
+    }
 }
 )lsl";
   QTest::newRow("label at the end of a block") << R"lsl(default

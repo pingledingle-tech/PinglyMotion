@@ -555,6 +555,47 @@ expect("compare two versions", ["compare", "oc_boot_old.lsl", "oc_boot_new.lsl",
     "COMPARE warnings: 0 | 0 (same)",
     "RESULT compare: both ran [simulated]",
 ])
+# ---- OpenCollar test round 2 (7 Dec 2026): the checker's own gaps ----
+# gap 4: the viewer's answer to @versionnew at t=0 is not a test input, so the start-up runs on to "ready"
+expect("compare: a viewer answer does not end the start-up", ["compare", "oc_boot_rlv.lsl", "oc_boot_new.lsl", "--seconds", "10"], 0, [
+    "COMPARE old=oc_boot_rlv.lsl new=oc_boot_new.lsl",
+    "COMPARE startup_seconds: 4 | 0 (-4)",
+    "COMPARE events: 4 | 1 (-3)",
+    "COMPARE chat_lines: 1 | 1 (same)",
+    "COMPARE link_messages: 1 | 0 (-1)",
+    "COMPARE rlv_lines: 1 | 0 (-1)",
+    "COMPARE dialogs: 0 | 0 (same)",
+    "COMPARE scripts: 1 | 1 (same)",
+    "COMPARE memory_total: 1035 | 117 (-918)",
+    "COMPARE memory_highest: Script 2% (1035 bytes) | Script 0% (117 bytes)",
+    "COMPARE errors: 0 | 0 (same)",
+    "COMPARE warnings: 0 | 0 (same)",
+    "RESULT compare: both ran [simulated]",
+])
+code, out = run("run", "oc_boot_rlv.lsl", "--seconds", "1")
+if 'from="viewer"' not in out:
+    problems.append("run: the viewer's answer must be logged with from=\"viewer\":\n" + out)
+# gap 3: far over the limit without "script_memory" is not "close to the limit"
+expect("run: memory over the limit without script_memory", ["run", "memory_over.lsl", "--test", "memory_over.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"done\"}",
+    "memory_over.lsl: warning memory-near-limit: Script: about 144667 of 65536 bytes (221 percent) at its highest: over the limit, so Second Life would stop it "
+    "with a Stack-Heap Collision; this run did not stop it, so what came after may not happen in Second Life. Add \"script_memory\": 65536 to the test "
+    "to stop it as Second Life does (the code size is a rough estimate, about 30 percent off).",
+    "RESULT run: PASS (1 of 1 expectations met, 0 errors) [simulated]",
+])
+# gap 6: @sit:=force without a key is a ground sit in RLVa
+expect("rlv: sit without a key", ["rlv", "oc_sit_nokey.txt"], 0, [
+    'oc_sit_nokey.txt:1:2: warning rlv-no-key: @sit:=force: sit without a key (or with the null key) makes the avatar sit on the ground in RLVa (Firestorm), '
+    'not on an object. Put the key of the object after ":", or use @sitground=force for a ground sit.',
+    'oc_sit_nokey.txt:2:2: warning rlv-no-key: @sit:00000000-0000-0000-0000-000000000000=force: sit without a key (or with the null key) makes the avatar sit '
+    'on the ground in RLVa (Firestorm), not on an object. Put the key of the object after ":", or use @sitground=force for a ground sit.',
+    "RESULT rlv (rlva): PASS (0 errors, 2 warnings in 1 file) [source-checked]",
+])
+# gap 5: a key tested for both start values is not a key-not-null mistake
+expect("check: key tested for NULL_KEY and empty", ["check", "oc_key_both.lsl"], 0, [
+    "RESULT check: PASS (0 errors, 0 warnings in 1 file) [syntax-checked]",
+])
+
 expect("compare needs two files", ["compare", "oc_boot_old.lsl"], 2, [
     "usage error: compare needs two files: two .lsl scripts or two test files (.json), the old version first.",
     'Run "pinglyscript help" for the commands.',
