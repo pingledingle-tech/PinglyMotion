@@ -56,7 +56,7 @@
  "dl_f1_b": "Ingenting installeres.",
  "dl_f1": "Det er bare en mappe. Slett mappen, så er den borte. Ingenting annet på datamaskinen din blir endret.",
  "dl_f2_b": "Ingen sporing.",
- "dl_f2": "Den samler ingen data om deg og trenger ingen konto. Den virker uten internett. Det eneste den spør internett om, er nyeste versjonsnummer, og det kan du slå av.",
+ "dl_f2": "Den samler ingen data om deg og trenger ingen konto. Den virker uten internett. Det eneste den kan spørre internett om, er nyeste versjonsnummer. Ved første oppstart spør den om du vil det, og det er av hvis du ikke krysser av.",
  "dl_f3_b": "Åpen kildekode.",
  "dl_f3": "Alle kan lese koden til programmet og se nøyaktig hva det gjør.",
  "dl_f4_b": "Windows kan advare deg.",

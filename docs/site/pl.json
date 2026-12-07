@@ -56,7 +56,7 @@
  "dl_f1_b": "Nic się nie instaluje.",
  "dl_f1": "To po prostu folder. Usuń folder i już go nie ma. Nic innego na twoim komputerze się nie zmienia.",
  "dl_f2_b": "Bez śledzenia.",
- "dl_f2": "Nie zbiera żadnych danych o tobie i nie wymaga konta. Działa bez internetu. Jedyne, o co pyta internet, to numer najnowszej wersji, i możesz to wyłączyć.",
+ "dl_f2": "Nie zbiera żadnych danych o tobie i nie wymaga konta. Działa bez internetu. Jedyne, o co może pytać internet, to numer najnowszej wersji. Przy pierwszym uruchomieniu pyta, czy tego chcesz, i pozostaje to wyłączone, dopóki tego nie zaznaczysz.",
  "dl_f3_b": "Otwarty kod.",
  "dl_f3": "Każdy może przeczytać kod programu i zobaczyć dokładnie, co robi.",
  "dl_f4_b": "Windows może cię ostrzec.",

@@ -56,7 +56,7 @@
  "dl_f1_b": "Er wordt niets geïnstalleerd.",
  "dl_f1": "Het is gewoon een map. Verwijder de map en het is weg. Verder wordt er niets op je computer veranderd.",
  "dl_f2_b": "Geen tracking.",
- "dl_f2": "Het verzamelt geen gegevens over jou en heeft geen account nodig. Het werkt zonder internet. Het enige wat het internet vraagt, is het nieuwste versienummer, en dat kun je uitzetten.",
+ "dl_f2": "Het verzamelt geen gegevens over jou en heeft geen account nodig. Het werkt zonder internet. Het enige wat het internet kan vragen, is het nieuwste versienummer. Bij de eerste start vraagt het of je dat wilt, en het blijft uit tenzij je het aanvinkt.",
  "dl_f3_b": "Open source.",
  "dl_f3": "Iedereen kan de code van het programma lezen en precies zien wat het doet.",
  "dl_f4_b": "Windows waarschuwt je misschien.",
