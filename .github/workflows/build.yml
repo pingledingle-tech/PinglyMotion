@@ -245,7 +245,7 @@ jobs:
           bash tools/ci/package_examples.sh dist
           # the mcp folder: the Claude extension, the Node server for other AI tools and the README with all guides (issue #7)
           bash tools/ci/package_mcp.sh dist
-          "$QT_ROOT_DIR/bin/windeployqt.exe" --release --no-translations dist/PinglyMotion.exe
+          "$QT_ROOT_DIR/bin/windeployqt.exe" --release --translations ja,zh_CN dist/PinglyMotion.exe
           cp "$IQTA_TOOLS"/mingw1310_64/bin/{libgcc_s_seh-1,libstdc++-6,libwinpthread-1}.dll dist/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

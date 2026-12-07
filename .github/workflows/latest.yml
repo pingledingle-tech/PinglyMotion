@@ -179,7 +179,7 @@ jobs:
           cp bin/NEWS LICENSE "$DIR/"
           bash tools/ci/package_examples.sh "$DIR"
           bash tools/ci/package_mcp.sh "$DIR"
-          "$QT_ROOT_DIR/bin/windeployqt.exe" --release --no-translations "$DIR/PinglyMotion.exe"
+          "$QT_ROOT_DIR/bin/windeployqt.exe" --release --translations ja,zh_CN "$DIR/PinglyMotion.exe"
           cp "$IQTA_TOOLS"/mingw1310_64/bin/{libgcc_s_seh-1,libstdc++-6,libwinpthread-1}.dll "$DIR/"
           printf 'Test build from main, commit %s. Not signed, not a release: https://github.com/%s/releases\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" > "$DIR/TEST-BUILD.txt"
           "$DIR/pinglyscript.exe" help | head -3

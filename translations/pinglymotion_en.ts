@@ -12385,6 +12385,22 @@ Error: %2</source>
         <source>Lua is a trial. With this on, SLua script files (.luau, .slua) in the watched folder are checked and run.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Same as this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The language of menus, buttons and help. The translations are first drafts and can have mistakes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A new language is used the next time PinglyMotion starts.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SphereControls</name>

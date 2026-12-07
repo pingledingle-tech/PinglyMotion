@@ -7,6 +7,7 @@
 #ifndef TRANSLATION_H
 #define TRANSLATION_H
 
+#include <QList>
 #include <QString>
 #include <QStringList>
 
@@ -32,6 +33,21 @@ namespace Translation
   QString install(QCoreApplication& application, const QString& setting,
                   const QStringList& folders = defaultFolders(),
                   const QStringList& systemLanguages = QStringList());
+
+  // A language the program can be shown in: its code (the setting's value) and its name in
+  // that language itself, as the Setup dialog lists it.
+  struct Language
+  {
+    QString code;
+    QString name;
+  };
+
+  // The languages that have a translation file in the folders, sorted by code; English, the
+  // source text, is not in the list. A new .ts file in src/CMakeLists.txt shows up here by itself.
+  QList<Language> available(const QStringList& folders = defaultFolders());
+
+  // The name of a language in that language ("ja" gives 日本語), for the Setup dialog.
+  QString nativeName(const QString& code);
 }
 
 #endif

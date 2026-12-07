@@ -8,6 +8,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QTranslator>
@@ -35,6 +36,17 @@ namespace
   bool isEnglish(const QString& code)
   {
     return code == QLatin1String("en") || code.startsWith(QLatin1String("en_"));
+  }
+
+  // the Chinese file for a Chinese language code, or nothing: Traditional for the Hant script,
+  // Taiwan, Hong Kong and Macao, Simplified for everything else
+  QString chineseFile(const QString& code)
+  {
+    if (code != QLatin1String("zh") && !code.startsWith(QLatin1String("zh_"))) return QString();
+    const QStringList parts = code.split(QLatin1Char('_'));
+    for (const char* traditional : {"Hant", "TW", "HK", "MO"})
+      if (parts.contains(QLatin1String(traditional))) return QStringLiteral("zh_TW");
+    return QStringLiteral("zh_CN");
   }
 
   // true and the translator filled when <base>_<code>.qm is in one of the folders
@@ -76,6 +88,10 @@ QStringList Translation::candidates(const QString& setting, const QStringList& s
       if (cut <= 0) break;
       part.truncate(cut);
     }
+    // Chinese is two written languages, and computers name them by script ("zh_Hans_CN") or by
+    // country ("zh_TW"); the files are named by country: Simplified zh_CN, Traditional zh_TW
+    const QString chinese = chineseFile(language);
+    if (!chinese.isEmpty() && !result.contains(chinese)) result << chinese;
   }
   return result;
 }
@@ -112,7 +128,9 @@ QString Translation::install(QCoreApplication& application, const QString& setti
     auto* qt = new QTranslator;
     QStringList qtFolders = folders;
     qtFolders << QLibraryInfo::path(QLibraryInfo::TranslationsPath);
-    if (loadFrom(*qt, qtBase, code, qtFolders))
+    // windeployqt puts Qt's texts into one file qt_<code>.qm next to the program; an
+    // installed Qt has qtbase_<code>.qm
+    if (loadFrom(*qt, qtBase, code, qtFolders) || loadFrom(*qt, QStringLiteral("qt"), code, qtFolders))
     {
       qtTranslator = qt;
       application.installTranslator(qtTranslator);
@@ -122,4 +140,42 @@ QString Translation::install(QCoreApplication& application, const QString& setti
     return code;
   }
   return QString();
+}
+
+QString Translation::nativeName(const QString& code)
+{
+  // names Qt writes in another way than a reader of the language expects; everything else comes
+  // from Qt's own language data
+  if (code == QLatin1String("zh_CN")) return QStringLiteral("简体中文");
+  if (code == QLatin1String("zh_TW")) return QStringLiteral("繁體中文");
+  if (code == QLatin1String("pt_BR")) return QStringLiteral("Português (Brasil)");
+  const QLocale locale(code);
+  if (locale.language() == QLocale::C) return code;
+  QString name = locale.nativeLanguageName();
+  if (name.isEmpty()) return code;
+  // "norsk bokmål" and "español" start with a small letter in Qt's data; a list entry should not
+  name[0] = name.at(0).toUpper();
+  return name;
+}
+
+QList<Translation::Language> Translation::available(const QStringList& folders)
+{
+  QStringList codes;
+  const QString prefix = programBase + QLatin1Char('_');
+  for (const QString& folder : folders)
+  {
+    const QStringList files = QDir(folder).entryList({prefix + QStringLiteral("*.qm")}, QDir::Files, QDir::Name);
+    for (const QString& file : files)
+    {
+      const QString code = QFileInfo(file).completeBaseName().mid(prefix.size());
+      // the same rules as a setting: a code that candidates() would drop is not offered
+      if (candidates(code, {}).value(0) != code || codes.contains(code)) continue;
+      codes << code;
+    }
+  }
+  codes.sort();
+  QList<Language> result;
+  for (const QString& code : codes)
+    result.append({code, nativeName(code)});
+  return result;
 }

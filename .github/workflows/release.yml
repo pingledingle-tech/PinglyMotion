@@ -166,7 +166,7 @@ jobs:
           # the mcp folder in the zip (extension, Node server, README with all guides), and the extension as its own download (issue #7)
           bash tools/ci/package_mcp.sh "$DIR"
           cp "$DIR/mcp/PinglyMotion.mcpb" PinglyMotion.mcpb
-          "$QT_ROOT_DIR/bin/windeployqt.exe" --release --no-translations "$DIR/PinglyMotion.exe"
+          "$QT_ROOT_DIR/bin/windeployqt.exe" --release --translations ja,zh_CN "$DIR/PinglyMotion.exe"
           cp "$IQTA_TOOLS"/mingw1310_64/bin/{libgcc_s_seh-1,libstdc++-6,libwinpthread-1}.dll "$DIR/"
           7z a "$DIR.zip" "$DIR"
           sha256sum "$DIR.zip" PinglyMotion.mcpb > SHA256SUMS-windows && cat SHA256SUMS-windows
