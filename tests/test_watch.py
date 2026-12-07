@@ -129,6 +129,7 @@ class StuckRun(unittest.TestCase):
             "actions?": {},
             "actions/runs?branch=main&event=push&per_page=20": {"workflow_runs": []},
             "pulls?state=closed&sort=updated&direction=desc&per_page=30": [],
+            "actions/workflows/codeql.yml/runs?event=schedule&per_page=5": {"workflow_runs": []},
         }
 
     def run_watch(self, data, dry=False):
@@ -273,6 +274,40 @@ class MainRed(unittest.TestCase):
         self.assertEqual([(m, p) for m, p, _ in gh.writes], [("POST", "issues/4/comments")])
         self.assertIn("main is red", gh.writes[0][2]["body"])
         self.assertTrue(any("main is red" in l for l in report.lines))
+
+
+class NightlyCodeQL(unittest.TestCase):
+    """Audit 7 Dec 2026, H1: the nightly CodeQL run hit its time limit and nobody heard of it."""
+
+    def run_(self, conclusion, created, event="schedule", status="completed", id_=1):
+        return {"id": id_, "event": event, "status": status, "conclusion": conclusion, "created_at": created,
+                "html_url": "https://example/%d" % id_}
+
+    def test_stopped_or_failed_newest_nightly_counts(self):
+        for conclusion in ("cancelled", "failure", "timed_out"):
+            self.assertEqual(watch.nightly_codeql_failed([self.run_(conclusion, "2026-12-06T12:00:00Z")])["id"], 1)
+
+    def test_green_running_or_older_failure_does_not(self):
+        self.assertIsNone(watch.nightly_codeql_failed([self.run_("success", "2026-12-06T12:00:00Z")]))
+        self.assertIsNone(watch.nightly_codeql_failed([self.run_(None, "2026-12-06T12:00:00Z", status="in_progress")]))
+        self.assertIsNone(watch.nightly_codeql_failed([self.run_("cancelled", "2026-12-05T12:00:00Z"),
+                                                       self.run_("success", "2026-12-06T12:00:00Z", id_=2)]))
+        self.assertIsNone(watch.nightly_codeql_failed([self.run_("failure", "2026-12-06T12:00:00Z", event="pull_request")]))
+
+    def test_watch_says_it_on_the_newest_merged_pull_request(self):
+        t = StuckRun()
+        data = t.data()
+        data["pulls?state=open&per_page=100"] = []
+        data["pulls?state=closed&sort=updated&direction=desc&per_page=30"] = [{"number": 4, "merged_at": "2026-11-25T08:00:00Z"}]
+        data["issues/4/comments?per_page=100"] = []
+        data["branches/main"] = {"commit": {"sha": "mmm"}}
+        data["commits/mmm/check-runs?per_page=100"] = {"check_runs": []}
+        data["actions/workflows/codeql.yml/runs?event=schedule&per_page=5"] = {
+            "workflow_runs": [self.run_("cancelled", "2026-11-25T03:17:00Z", id_=47)]}
+        gh, report = t.run_watch(data)
+        self.assertEqual([(m, p) for m, p, _ in gh.writes], [("POST", "issues/4/comments")])
+        self.assertIn("nightly CodeQL run 47", gh.writes[0][2]["body"])
+        self.assertTrue(any("nightly CodeQL" in l for l in report.lines))
 
 
 class Idle(unittest.TestCase):

@@ -35,7 +35,8 @@ on:
     types: [submitted, edited]
   pull_request_review_comment:
     types: [created, edited]
-  # every open pull request with its comments and reviews, once an hour
+  # every open pull request, and every one closed in the last 48 hours (a closed pull
+  # request starts no pull_request run), with its comments and reviews, once an hour
   schedule:
     - cron: '23 * * * *'
   # the same by hand; with numbers (e.g. 707-767) those pull requests, also closed ones

@@ -33,7 +33,10 @@ Modes:
       when the text holds such lines, fetches the current text from the
       GitHub API, cleans it and saves it (needs GH_TOKEN, GITHUB_REPOSITORY)
   python3 tools/strip_ai_lines.py --sweep [--numbers 707-767,770]
-      the same for every open pull request and its comments and reviews; with
+      the same for every open pull request, and every pull request closed or
+      merged in the last 48 hours (a tool can add the line at the merge, and a
+      closed pull request starts no workflow run), with their comments and
+      reviews; with
       --numbers for the pull requests with those numbers instead, open or
       closed (numbers that are issues are skipped)
   python3 tools/strip_ai_lines.py --sweep --all
@@ -51,6 +54,7 @@ The log names the place (pull request, comment id) and how many lines went,
 never the text itself. Tests: tests/test_strip_ai_lines.py.
 """
 
+import datetime
 import json
 import os
 import re
@@ -282,11 +286,34 @@ def _pulls_by_number(r, numbers):
                 raise
 
 
-def run_sweep(dry_run, numbers=None):
+# the hourly sweep also takes pull requests closed this recently (audit 7 Dec 2026, M1: the line
+# was added at a merge, 20 seconds after it, and stayed because only open ones were swept)
+RECENT_CLOSED_HOURS = 48
+
+
+def _recently_closed(r, now=None):
+    """pull requests closed (or merged) in the last RECENT_CLOSED_HOURS, newest update first"""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    cutoff = now - datetime.timedelta(hours=RECENT_CLOSED_HOURS)
+    for pr in _pages(f"{r}/pulls?state=closed&sort=updated&direction=desc"):
+        updated = datetime.datetime.fromisoformat((pr.get("updated_at") or "1970-01-01T00:00:00Z").replace("Z", "+00:00"))
+        if updated < cutoff:
+            return  # sorted by update: every later one is older
+        closed = pr.get("closed_at")
+        if closed and datetime.datetime.fromisoformat(closed.replace("Z", "+00:00")) >= cutoff:
+            yield pr
+
+
+def _open_and_recently_closed(r, now=None):
+    yield from _pages(f"{r}/pulls?state=open")
+    yield from _recently_closed(r, now)
+
+
+def run_sweep(dry_run, numbers=None, now=None):
     repo = os.environ["GITHUB_REPOSITORY"]
     r = f"/repos/{repo}"
     changed = 0
-    pulls = _pulls_by_number(r, numbers) if numbers else _pages(f"{r}/pulls?state=open")
+    pulls = _pulls_by_number(r, numbers) if numbers else _open_and_recently_closed(r, now)
     for pr in pulls:
         n = pr["number"]
         found = []
