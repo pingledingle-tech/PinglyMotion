@@ -238,6 +238,8 @@ void UpdateVerifyTest::downgradeIsRefused_data()
   QTest::newRow("same beta") << QByteArray("0.3.0-beta.2") << QString("0.3.0-beta.2") << false;
   QTest::newRow("newer patch") << QByteArray("0.3.1") << QString("0.3.0") << true;
   QTest::newRow("newer beta") << QByteArray("0.3.0-beta.3") << QString("0.3.0-beta.2") << true;
+  QTest::newRow("skipped beta numbers") << QByteArray("0.3.0-beta.9") << QString("0.3.0-beta.4") << true;
+  QTest::newRow("back to a skipped-over beta") << QByteArray("0.3.0-beta.4") << QString("0.3.0-beta.9") << false;
   QTest::newRow("release after its beta") << QByteArray("0.3.0") << QString("0.3.0-beta.2") << true;
   QTest::newRow("beta of a newer version") << QByteArray("0.4.0-beta.1") << QString("0.3.0") << true;
   QTest::newRow("ten after nine") << QByteArray("0.10.0") << QString("0.9.0") << true;
