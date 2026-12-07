@@ -1,6 +1,6 @@
 Branch: claude/project-thread-qzuj15
-Status: active
-Pull request: pending
+Status: done
+Pull request: #803
 Files:
 - docs/site/**
 - docs/site.css
