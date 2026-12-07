@@ -1,6 +1,6 @@
 Branch: claude/audit-privacy-text-7des-1796612470
-Status: active
-Pull request: (draft; waits for the owner to read the privacy texts)
+Status: done
+Pull request: #807
 Files:
 - docs/site/**
 - docs/index*.html
