@@ -1,6 +1,6 @@
 Branch: claude/project-thread-n10um2
-Status: active
-Pull request: pending
+Status: done
+Pull request: #811
 Files:
 - src/scriptlab/lsl/**
 - src/scriptlab/rlvbehaviours.*
@@ -14,6 +14,8 @@ Files:
 - docs/packages/WP-08-script-test-cli.md
 - docs/packages/WISHES.md
 - docs/STATUS.md
+- src/controlapi.cpp
+- tools/mcp/commands.json
 
 ## What
 

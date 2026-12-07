@@ -313,6 +313,20 @@ class Inventory
     std::vector<InventoryItem> m_items;
 };
 
+// Where a touch hit the prim (7 Dec 2026, owner's script checker gap 1). Without values from the test the touch hits
+// the middle of face 0: UV and ST <0.5, 0.5, 0>, normal <0, 0, 1>, binormal <1, 0, 0>, position the prim's position.
+struct TouchHit
+{
+  int face = 0;                     // llDetectedTouchFace; -1 is TOUCH_INVALID_FACE (Second Life gives it when the viewer sent no face)
+  float st[3] = {0.5f, 0.5f, 0.0f};
+  float uv[3] = {0.5f, 0.5f, 0.0f};
+  float normal[3] = {0.0f, 0.0f, 1.0f};
+  float binormal[3] = {1.0f, 0.0f, 0.0f};
+  bool hasPos = false;              // false: llDetectedTouchPos is the touched prim's position
+  float pos[3] = {0.0f, 0.0f, 0.0f};
+  static constexpr int MAX_FACE = 8;  // a prim has at most 9 faces (0 to 8)
+};
+
 // Step 9b-7: something a sensor found or a touch came from: an avatar or an object
 struct Detected
 {
@@ -325,7 +339,8 @@ struct Detected
   int type = 1;                     // AGENT (1) for an avatar, SCRIPTED (8) for an object
   int group = 0;                    // llDetectedGroup: 1 when it shares the active group of the sensing object
   int link = 0;
-  bool touch = false;               // made by a touch event: llDetectedTouchFace and friends answer with canned values
+  bool touch = false;               // made by a touch event: llDetectedTouchFace and friends answer from hit
+  TouchHit hit;                     // where the touch hit (the test input's face, st, uv ...; else the middle of face 0)
   // group 4: a damage event (on_damage, final_damage): llDetectedDamage answers [damage, type, original damage]
   bool damageEvent = false;
   float damage = 0.0f;

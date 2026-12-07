@@ -32,7 +32,9 @@ namespace Rlv
           .arg(KOKUA_RLV_PATCH, 2, 10, QLatin1Char('0'))
           .arg(KOKUA_RLV_BUILD, 2, 10, QLatin1Char('0'))
           .arg(QLatin1String(KOKUA_VIEWER_VERSION));
-    return QString("%1 viewer v%2.%3.%4 (PinglyMotion Script Lab)").arg(name).arg(VERSION_MAJOR).arg(VERSION_MINOR).arg(VERSION_PATCH);
+    // 7 Dec 2026 (owner's script checker gap 2): word for word as Firestorm answered on 4 Dec 2026
+    // (reference/rlv/firestorm_2026-12-04.rlvref), so radar and collar scripts that look for "RLVa" in the answer find it
+    return QString("%1 viewer v%2.%3.%4 (RLVa %5)").arg(name).arg(VERSION_MAJOR).arg(VERSION_MINOR).arg(VERSION_PATCH).arg(QLatin1String(RLVA_VERSION));
   }
 
   QString versionNumber(Mode mode)

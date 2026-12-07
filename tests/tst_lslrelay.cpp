@@ -130,7 +130,7 @@ void LslRelayTest::rlvCommandsAndViewerAnswer()
     "-1812221819 RLV Relay trap,ME,@sendim=n,ok",
     "-1812221819 RLV Relay trap,ME,@version=2222,ok",
     "-1812221819 RLV Relay trap,ME,@nosuchthing=n,ko",
-    "2222 Owner RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)"}));
+    "2222 Owner RestrainedLife viewer v3.4.3 (RLVa 2.4.2)"}));
   const QString me = controllerKey(a);
   QVERIFY(!me.isEmpty());
   // the RLV core holds the restrictions under the controller's key
@@ -220,7 +220,7 @@ void LslRelayTest::denyMode()
 {
   const QJsonObject a = run(trap("!version|@detach=n|@version=2222"), QJsonObject{{"mode", "deny"}});
   QCOMPARE(said(a), QStringList({"-1812221819 RLV Relay trap,ME,!version,1100", "-1812221819 RLV Relay trap,ME,@detach=n,ko",
-                                 "-1812221819 RLV Relay trap,ME,@version=2222,ok", "2222 Owner RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)"}));
+                                 "-1812221819 RLV Relay trap,ME,@version=2222,ok", "2222 Owner RestrainedLife viewer v3.4.3 (RLVa 2.4.2)"}));
 }
 
 void LslRelayTest::liftingNeverAsks()

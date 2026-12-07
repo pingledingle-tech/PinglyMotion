@@ -70,9 +70,9 @@ void Sandbox::touchPhase(const SandboxInput& input, double t)
   {
     Interpreter& interp = *m_slots[size_t(i)].interp;
     interp.syncTo(t);
-    if (input.phase == 0) interp.touch(touchers, link, Interpreter::TouchPhase::Start);
-    if (input.phase <= 1) interp.touch(touchers, link, Interpreter::TouchPhase::Held);
-    if (input.phase == 2 || (input.phase == 0 && input.hold <= 0.0)) interp.touch(touchers, link, Interpreter::TouchPhase::End);
+    if (input.phase == 0) interp.touch(touchers, link, Interpreter::TouchPhase::Start, input.touchHit);
+    if (input.phase <= 1) interp.touch(touchers, link, Interpreter::TouchPhase::Held, input.touchHit);
+    if (input.phase == 2 || (input.phase == 0 && input.hold <= 0.0)) interp.touch(touchers, link, Interpreter::TouchPhase::End, input.touchHit);
   }
   if (input.phase == 2 || (input.phase == 0 && input.hold <= 0.0)) return;
   // the next phase: another touch while still held, else touch_end when the touch is let go
@@ -220,6 +220,12 @@ void Sandbox::deliver(const SandboxInput& input)
         return;
       }
       if (input.hold > 0.0) entry["hold"] = input.hold;
+      if (input.hasTouchHit)
+      {
+        const TouchHit& h = input.touchHit;
+        entry["face"] = h.face;
+        entry["st"] = QJsonArray{rnd5(h.st[0]), rnd5(h.st[1])};
+      }
       // the RLV restrictions of the avatar who wears the viewer can stop the touch
       const QString blocked = rlvBlocksTouch(key, target);
       if (!blocked.isEmpty())

@@ -151,7 +151,7 @@ class Interpreter
     enum class TouchPhase { Start, Held, End };
     void touch(const QString& id, const QString& name, int link = 0, TouchPhase phase = TouchPhase::Start);
     // several avatars in one event: (key, name) pairs, the first one is llDetected*(0); num_detected is their count
-    void touch(const std::vector<std::pair<QString, QString>>& touchers, int link, TouchPhase phase);
+    void touch(const std::vector<std::pair<QString, QString>>& touchers, int link, TouchPhase phase, const TouchHit& hit = TouchHit());
     // queues attach (with the key, NULL_KEY on detach)
     void attachEvent(const QString& id);
     // WP-09: queues object_rez(id) once the object this script rezzed exists in the sandbox

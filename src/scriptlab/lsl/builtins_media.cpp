@@ -89,7 +89,7 @@ Value Interpreter::callBuiltinMedia(Fn fn, const QString& name, std::vector<Valu
       return Value::integer(code);
     }
 
-    // -------------------------------------------- where a touch hit (canned: the sandbox does not simulate the click's position)
+    // -------------------------------------------- where a touch hit (the touch input's face, st, uv ...; else the middle of face 0)
     case Fn::DetectedTouchFace:
     case Fn::DetectedTouchUV:
     case Fn::DetectedTouchST:
@@ -97,20 +97,29 @@ Value Interpreter::callBuiltinMedia(Fn fn, const QString& name, std::vector<Valu
     case Fn::DetectedTouchBinormal:
     case Fn::DetectedTouchPos:
     {
-      // inside touch_start, touch and touch_end the touch hit the middle of face 0 of the prim touched: UV and ST
-      // <0.5, 0.5, 0>, normal <0, 0, 1>, binormal <1, 0, 0>, position the prim's position. Anywhere else (a sensor, a
-      // collision, an index with nobody) the answer is TOUCH_INVALID_FACE, TOUCH_INVALID_TEXCOORD or TOUCH_INVALID_VECTOR
+      // inside touch_start, touch and touch_end: where the touch input says it hit (face, st, uv, normal, binormal,
+      // touch_pos); without those the middle of face 0 of the prim touched: UV and ST <0.5, 0.5, 0>, normal <0, 0, 1>,
+      // binormal <1, 0, 0>, position the prim's position. Anywhere else (a sensor, a collision, an index with nobody)
+      // the answer is TOUCH_INVALID_FACE, TOUCH_INVALID_TEXCOORD or TOUCH_INVALID_VECTOR. A touch with face -1
+      // (TOUCH_INVALID_FACE) has invalid texture coordinates too, as in Second Life.
       const bool valid = a[0].i >= 0 && a[0].i < qint32(m_detected.size()) && m_detected[size_t(a[0].i)].touch;
+      const TouchHit hit = valid ? m_detected[size_t(a[0].i)].hit : TouchHit();
+      const bool noFace = valid && hit.face < 0;
       switch (fn)
       {
-        case Fn::DetectedTouchFace: return Value::integer(valid ? 0 : -1);
+        case Fn::DetectedTouchFace: return Value::integer(valid ? hit.face : -1);
         case Fn::DetectedTouchUV:
-        case Fn::DetectedTouchST: return valid ? Value::vector(0.5f, 0.5f, 0.0f) : Value::vector(-1.0f, -1.0f, 0.0f);
-        case Fn::DetectedTouchNormal: return valid ? Value::vector(0.0f, 0.0f, 1.0f) : Value::vector(0.0f, 0.0f, 0.0f);
-        case Fn::DetectedTouchBinormal: return valid ? Value::vector(1.0f, 0.0f, 0.0f) : Value::vector(0.0f, 0.0f, 0.0f);
+          return valid && !noFace ? Value::vector(hit.uv[0], hit.uv[1], hit.uv[2]) : Value::vector(-1.0f, -1.0f, 0.0f);
+        case Fn::DetectedTouchST:
+          return valid && !noFace ? Value::vector(hit.st[0], hit.st[1], hit.st[2]) : Value::vector(-1.0f, -1.0f, 0.0f);
+        case Fn::DetectedTouchNormal:
+          return valid && !noFace ? Value::vector(hit.normal[0], hit.normal[1], hit.normal[2]) : Value::vector(0.0f, 0.0f, 0.0f);
+        case Fn::DetectedTouchBinormal:
+          return valid && !noFace ? Value::vector(hit.binormal[0], hit.binormal[1], hit.binormal[2]) : Value::vector(0.0f, 0.0f, 0.0f);
         default:
         {
-          if (!valid) return Value::vector(0.0f, 0.0f, 0.0f);
+          if (!valid || noFace) return Value::vector(0.0f, 0.0f, 0.0f);
+          if (hit.hasPos) return Value::vector(hit.pos[0], hit.pos[1], hit.pos[2]);
           float p[3];
           const int link = m_detected[size_t(a[0].i)].link;
           primWorldPosition(m_world, link > 0 ? link : qMax(1, m_world.linkNumber()), p);

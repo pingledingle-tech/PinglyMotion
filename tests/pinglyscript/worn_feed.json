@@ -1,0 +1,20 @@
+{
+  "note": "llRegionSayTo to an avatar reaches the attachments that avatar wears, and only hers.",
+  "seconds": 3,
+  "objects": [
+    {"name": "Feeder", "file": "worn_feeder.lsl"},
+    {"name": "Own belly", "file": "worn_belly.lsl", "attached": 28},
+    {"name": "Bob belly", "file": "worn_belly.lsl", "attached": 28, "owner": "bob-key", "owner_name": "Bob"}
+  ],
+  "avatars": [
+    {"name": "Bob", "key": "bob-key"}
+  ],
+  "inputs": [
+    {"at": 1, "type": "touch", "object": "Feeder", "id": "bob-key", "name": "Bob"}
+  ],
+  "expect": [
+    {"log": {"type": "owner_say", "object": "Bob belly", "text": "Bob belly heard Feeder: feed Bob"}},
+    {"no_log": {"type": "owner_say", "object": "Own belly"}},
+    {"no_errors": true}
+  ]
+}

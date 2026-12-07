@@ -562,6 +562,44 @@ expect("run: llRegionSayTo to the avatar reaches the worn relay", ["run", "--tes
     "EXPECT ok expect 2 {\"no_errors\":true}",
     "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
 ])
+# 7 Dec 2026, the owner's four gaps (pinglyscript 0.3.0-beta.4-102)
+# gap 1: a touch input says where it hit (face, st, uv, normal, touch_pos); face -1 gives the invalid values
+expect("run: a touch hits a face at a place", ["run", "touch_face.lsl", "--test", "touch_face.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"face 0 left st <0.50000, 0.50000, 0.00000> uv <0.50000, 0.50000, 0.00000> pos <128.00000, 128.00000, 20.00000> normal <0.00000, 0.00000, 1.00000>\"}",
+    "EXPECT ok expect 2 {\"said\":\"face 3 right st <0.75000, 0.25000, 0.00000> uv <1.50000, 0.25000, 0.00000> pos <128.50000, 127.75000, 21.00000> normal <0.00000, -1.00000, 0.00000>\"}",
+    "EXPECT ok expect 3 {\"said\":\"no face\"}",
+    "EXPECT ok expect 4 {\"log\":{\"face\":3,\"input\":\"touch\",\"type\":\"input\"}}",
+    "EXPECT ok expect 5 {\"no_errors\":true}",
+    "RESULT run: PASS (5 of 5 expectations met, 0 errors) [simulated]",
+])
+# gap 2: in RLVa mode @versionnew names RLVa, word for word as Firestorm
+expect("run: @versionnew names RLVa in rlva mode", ["run", "rlva_version.lsl", "--test", "rlva_version.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"RLVa found: RestrainedLove viewer v3.4.3 (RLVa 2.4.2)\"}",
+    "EXPECT ok expect 2 {\"no_errors\":true}",
+    "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
+])
+# gap 3: llRegionSayTo to an avatar reaches what that avatar wears, and nobody else's attachments
+expect("run: llRegionSayTo reaches the attachments of the avatar spoken to", ["run", "--test", "worn_feed.json"], 0, [
+    "EXPECT ok expect 1 {\"log\":{\"object\":\"Bob belly\",\"text\":\"Bob belly heard Feeder: feed Bob\",\"type\":\"owner_say\"}}",
+    "EXPECT ok expect 2 {\"no_log\":{\"object\":\"Own belly\",\"type\":\"owner_say\"}}",
+    "EXPECT ok expect 3 {\"no_errors\":true}",
+    "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
+])
+# gap 4: "mode" in the test file picks the dialect; --mode on the command line wins; a wrong value is a test-file error
+expect("run: the test file's mode rlv answers as Kokua", ["run", "rlva_version.lsl", "--test", "rlv_mode.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"plain RLV: RestrainedLove viewer v2.09.35.00 (26.4.0)\"}",
+    "EXPECT ok expect 2 {\"no_errors\":true}",
+    "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
+])
+expect("run: --mode wins over the test file's mode", ["run", "rlva_version.lsl", "--test", "rlv_mode.json", "--mode", "rlva"], 1, [
+    "EXPECT ok expect 2 {\"no_errors\":true}",
+    "rlv_mode.json: error expect-failed: expect 1 {\"said\":\"plain RLV: RestrainedLove viewer v2.09.35.00 (26.4.0)\"}: no chat line containing \"plain RLV: RestrainedLove viewer v2.09.35.00 (26.4.0)\".",
+    "RESULT run: FAIL (1 of 2 expectations met, 1 error) [simulated]",
+])
+expect("run: a wrong mode in the test file", ["run", "rlva_version.lsl", "--test", "rlv_mode_bad.json"], 1, [
+    "rlv_mode_bad.json: error test-file: \"mode\" must be \"rlva\" (RLVa as in Firestorm, the default) or \"rlv\" (the RLV specification and Kokua).",
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+])
 # gap 4: the viewer's answer to @versionnew at t=0 is not a test input, so the start-up runs on to "ready"
 expect("compare: a viewer answer does not end the start-up", ["compare", "oc_boot_rlv.lsl", "oc_boot_new.lsl", "--seconds", "10"], 0, [
     "COMPARE old=oc_boot_rlv.lsl new=oc_boot_new.lsl",
@@ -572,8 +610,8 @@ expect("compare: a viewer answer does not end the start-up", ["compare", "oc_boo
     "COMPARE rlv_lines: 1 | 0 (-1)",
     "COMPARE dialogs: 0 | 0 (same)",
     "COMPARE scripts: 1 | 1 (same)",
-    "COMPARE memory_total: 1035 | 117 (-918)",
-    "COMPARE memory_highest: Script 2% (1035 bytes) | Script 0% (117 bytes)",
+    "COMPARE memory_total: 1009 | 117 (-892)",
+    "COMPARE memory_highest: Script 2% (1009 bytes) | Script 0% (117 bytes)",
     "COMPARE errors: 0 | 0 (same)",
     "COMPARE warnings: 0 | 0 (same)",
     "RESULT compare: both ran [simulated]",
