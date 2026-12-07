@@ -1,6 +1,6 @@
 Branch: claude/project-thread-5pe33g
-Status: active
-Pull request: (draft, opened right after the first push)
+Status: done
+Pull request: #805
 Files:
 - .github/workflows/codeql.yml
 - .github/workflows/strip-ai-lines.yml
