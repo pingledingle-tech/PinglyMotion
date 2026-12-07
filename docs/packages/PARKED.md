@@ -2,7 +2,6 @@
 
 Not started and not in a work package. Do not start anything here unless the project owner explicitly asks. Each line says who parked it and when; "owner" means the project owner, "carried over" means copied from the old list on 28 Nov 2026 without a recorded decision.
 
-- Easing tile overshoot icon polish (carried over)
 - Simpler 3D body option (carried over)
 - Additional UI languages and language switcher, waiting for stable texts (carried over). Japanese (`ja`) and Chinese, Simplified (`zh_CN`) and Traditional (`zh_TW`), added as ideas (owner, 29 Nov 2026). Notes in [TRANSLATION.md](../TRANSLATION.md), "Ideas: Japanese and Chinese"
 - Windows code signing via SignPath Foundation, issue #146 (carried over)
