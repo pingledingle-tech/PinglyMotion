@@ -217,6 +217,21 @@ int Sandbox::linkNumber(int slot) const
   return s.link <= 1 ? s.link : s.link + children;
 }
 
+QString Sandbox::primKey(int slot) const
+{
+  const Slot& s = m_slots[size_t(slot)];
+  const Object& o = m_objects[size_t(s.object)];
+  return s.link <= 1 ? o.spec.key : Inventory::derivedKey(o.spec.key, "link/" + QString::number(s.link));
+}
+
+bool Sandbox::hasPrimKey(const Object& o, const QString& key) const
+{
+  if (o.spec.key == key) return true;
+  for (int link = 2; link <= o.ownPrims; ++link)
+    if (Inventory::derivedKey(o.spec.key, "link/" + QString::number(link)) == key) return true;
+  return false;
+}
+
 int Sandbox::linkOffset(int object) const
 {
   const Object& o = m_objects[size_t(object)];
