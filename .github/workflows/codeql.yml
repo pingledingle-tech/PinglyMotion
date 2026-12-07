@@ -1,7 +1,7 @@
 name: CodeQL
 # Pull requests: the program's C++ code, the Python tools, the JavaScript (the MCP bridge) and the workflows.
-# The nightly run and releases also analyse the C++ test code (the test
-# programs compile the same sources again, once per test program).
+# The nightly run and releases also analyse the C++ test code (about a hundred
+# test programs; they link the shared libraries, but each test file is large).
 on:
   pull_request:
     branches: [main]
@@ -29,9 +29,12 @@ jobs:
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     # Pull requests build only the program (longest green run 22 minutes: 45 is about twice that).
-    # Nightly, manual and release runs also build the test code (longest green run 37 minutes, and
-    # growing): 90 is more than twice that. Rule: docs/DEV.md, "Time limits".
-    timeout-minutes: ${{ github.event_name == 'pull_request' && 45 || 90 }}
+    # Nightly, manual and release runs also build the test code: 71 minutes on 5 Dec 2026 (build 43,
+    # analysis 27) and stopped at the old limit of 90 on 6 Dec (build 63, analysis not finished), after
+    # the split of the big source files added many files. 150 is 1.5 times the expected ~95 minutes and
+    # leaves room to grow; nothing is analysed less. The watch (tools/watch.py) says so when a nightly
+    # run fails or is stopped. Rule: docs/DEV.md, "Time limits".
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 45 || 150 }}
     permissions:
       contents: read
       security-events: write
