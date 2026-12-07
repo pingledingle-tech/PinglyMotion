@@ -29,7 +29,7 @@ with open(os.path.join(DOCS, "site", "release.json"), encoding="utf-8") as _f:
 RELEASE = REPO + "/releases/tag/v" + VERSION
 WINDOWS_ZIP = REPO + "/releases/download/v%s/PinglyMotion-v%s-windows.zip" % (VERSION, VERSION)
 LINUX_APPIMAGE = REPO + "/releases/download/v%s/PinglyMotion-v%s-linux-x86_64.AppImage" % (VERSION, VERSION)
-SIGNED = "Signed updates are new: we are testing them with beta.3."
+SIGNED = "Updates have been signed since beta.3."
 
 
 def read(*parts):

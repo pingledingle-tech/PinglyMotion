@@ -55,7 +55,7 @@
  "dl_f1_b": "Nothing is installed.",
  "dl_f1": "It is just a folder. Delete the folder and it is gone. Nothing else on your computer is changed.",
  "dl_f2_b": "No tracking.",
- "dl_f2": "It collects no data about you and needs no account. It works without internet. The only thing it asks the internet for is the newest version number, and you can switch that off.",
+ "dl_f2": "It collects no data about you and needs no account. It works without internet. The only thing it can ask the internet for is the newest version number. On the first start it asks whether you want that, and it stays off unless you tick it.",
  "dl_f3_b": "Open source.",
  "dl_f3": "Anyone can read the program's code and see exactly what it does.",
  "dl_f4_b": "Windows may warn you.",

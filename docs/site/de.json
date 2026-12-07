@@ -56,7 +56,7 @@
  "dl_f1_b": "Nichts wird installiert.",
  "dl_f1": "Es ist nur ein Ordner. Lösch den Ordner, und es ist weg. Sonst wird nichts auf deinem Computer verändert.",
  "dl_f2_b": "Kein Tracking.",
- "dl_f2": "Es sammelt keine Daten über dich und braucht kein Konto. Es funktioniert ohne Internet. Das Einzige, was es im Internet fragt, ist die neueste Versionsnummer, und das kannst du abschalten.",
+ "dl_f2": "Es sammelt keine Daten über dich und braucht kein Konto. Es funktioniert ohne Internet. Das Einzige, was es im Internet fragen kann, ist die neueste Versionsnummer. Beim ersten Start fragt es, ob du das willst, und es bleibt aus, solange du es nicht ankreuzt.",
  "dl_f3_b": "Open Source.",
  "dl_f3": "Alle können den Code des Programms lesen und genau sehen, was es tut.",
  "dl_f4_b": "Windows warnt dich vielleicht.",
