@@ -166,6 +166,8 @@ struct SandboxInput
   int edges = 0;                  // control: the CONTROL_* flags that changed
   double skip = 0.0;              // time_jump: the seconds the simulated clock moves forward at once
   double hold = 0.0;              // touch (gap list 2, step 1): seconds the touch is held (0: a click)
+  TouchHit touchHit;              // touch (7 Dec 2026): where it hit: face, st, uv, normal, binormal, touch_pos
+  bool hasTouchHit = false;       // the input gave at least one of those (logged then)
   // touch: more avatars touching in the same event (name, key); with the first one (name/id) num_detected is their count
   std::vector<std::pair<QString, QString>> alsoTouching;
   // gap list 2, step 4: money (the L$ paid; link: the prim paid), http_request (a request from outside to a URL a script

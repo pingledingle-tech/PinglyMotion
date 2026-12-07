@@ -195,8 +195,8 @@ void TestRlvState::version()
   RlvState state;
   const RlvState::ApplyResult r = state.apply("collar", "@version=1,versionnew=2,versionnum=3");
   QCOMPARE(r.replies.size(), 3);
-  QCOMPARE(r.replies[0].text, QString("RestrainedLife viewer v3.4.3 (PinglyMotion Script Lab)"));
-  QCOMPARE(r.replies[1].text, QString("RestrainedLove viewer v3.4.3 (PinglyMotion Script Lab)"));
+  QCOMPARE(r.replies[0].text, QString("RestrainedLife viewer v3.4.3 (RLVa 2.4.2)"));
+  QCOMPARE(r.replies[1].text, QString("RestrainedLove viewer v3.4.3 (RLVa 2.4.2)"));
   QCOMPARE(r.replies[2].text, QString("3040300"));
   QVERIFY(state.restrictions().isEmpty());   // questions hold nothing
 }

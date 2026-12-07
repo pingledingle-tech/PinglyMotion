@@ -165,6 +165,7 @@ namespace
     QString objects;
     double seconds = -1.0;
     Rlv::Mode mode = Rlv::Mode::Rlva;
+    bool modeGiven = false;   // --mode was on the command line (it wins over the test file's "mode")
     QString language;   // WP-20: "lsl" or "slua" for every file; empty: from the file name (.luau and .slua are SLua)
     QStringList files;
     QString error;
@@ -255,6 +256,7 @@ namespace
           o.error = QStringLiteral("--mode must be rlva (Firestorm, the default) or rlv (the RLV specification, Kokua).");
           return o;
         }
+        o.modeGiven = true;
       }
       else o.files << a;
     }
@@ -553,6 +555,23 @@ namespace
     return QString();
   }
 
+  // 7 Dec 2026 (owner's script checker gap 4): "mode" in a test file ("rlva" or "rlv") picks the RLV dialect, as
+  // --mode does; --mode on the command line wins. It becomes lsl_run's "rlv_mode". Empty when fine.
+  QString takeTestMode(QJsonObject& request, const Options& o)
+  {
+    if (request.contains("mode"))
+    {
+      const QJsonValue v = request.take("mode");
+      Rlv::Mode mode = Rlv::Mode::Rlva;
+      if (!v.isString() || !Rlv::parseMode(v.toString(), mode))
+        return QStringLiteral("\"mode\" must be \"rlva\" (RLVa as in Firestorm, the default) or \"rlv\" (the RLV specification and Kokua).");
+      if (request.contains("rlv_mode")) return QStringLiteral("Give \"mode\" or \"rlv_mode\", not both.");
+      request["rlv_mode"] = Rlv::modeName(mode);
+    }
+    if (o.modeGiven) request["rlv_mode"] = Rlv::modeName(o.mode);
+    return QString();
+  }
+
   int commandRun(const QStringList& args)
   {
     const Options o = readOptions(args, {"--json", "--test", "--seconds", "--mode", "--language"});
@@ -654,6 +673,14 @@ namespace
         return finish(QJsonObject(), 0, false);
       }
       request.remove("note");
+      {
+        const QString why = takeTestMode(request, o);
+        if (!why.isEmpty())
+        {
+          findings.push_back({testName, 0, 0, "error", "test-file", why});
+          return finish(QJsonObject(), 0, false);
+        }
+      }
       for (const char* key : {"command", "source"})
         if (request.contains(key))
         {
@@ -1034,6 +1061,10 @@ namespace
       request = doc.object();
       // a run test file can be crawled as it is: what only run reads is left out
       for (const char* key : {"note", "expect", "log_types", "rlv"}) request.remove(key);
+      {
+        const QString why = takeTestMode(request, o);
+        if (!why.isEmpty()) return stop(QStringLiteral("test-file"), why);
+      }
       for (const char* key : {"command", "source"})
         if (request.contains(key))
           return stop(QStringLiteral("test-file"), QStringLiteral("The test file cannot give \"%1\"; the script comes from the command line or \"objects\".").arg(key));
@@ -1197,7 +1228,7 @@ namespace
       if (file.endsWith(QLatin1String(".json"), Qt::CaseInsensitive)) runArgs << QStringLiteral("--test") << file;
       else runArgs << file;
       if (o.seconds >= 0) runArgs << QStringLiteral("--seconds") << QString::number(o.seconds);
-      runArgs << QStringLiteral("--mode") << Rlv::modeName(o.mode);
+      if (o.modeGiven) runArgs << QStringLiteral("--mode") << Rlv::modeName(o.mode);
       if (!o.language.isEmpty()) runArgs << QStringLiteral("--language") << o.language;
       QString text;
       int code = 0;

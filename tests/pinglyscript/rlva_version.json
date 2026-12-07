@@ -1,0 +1,8 @@
+{
+  "note": "No mode: RLVa as in Firestorm; the answer names RLVa 2.4.2 as Firestorm's does.",
+  "seconds": 2,
+  "expect": [
+    {"said": "RLVa found: RestrainedLove viewer v3.4.3 (RLVa 2.4.2)"},
+    {"no_errors": true}
+  ]
+}

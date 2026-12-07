@@ -380,6 +380,48 @@ QString readInput(const QJsonObject& o, const QStringList& known, const QString&
     if (!o.value("hold").isDouble() || !std::isfinite(in.hold) || in.hold < 0.0 || in.hold > Sandbox::MAX_TOUCH_HOLD)
       return where + QString("\"hold\" must be a number of seconds from 0 to %1 (how long the touch is held; 0 is a click).").arg(Sandbox::MAX_TOUCH_HOLD);
   }
+  // 7 Dec 2026 (owner's script checker gap 1): where the touch hit, for llDetectedTouchFace, llDetectedTouchST,
+  // llDetectedTouchUV, llDetectedTouchNormal, llDetectedTouchBinormal and llDetectedTouchPos
+  for (const char* field : {"face", "st", "uv", "normal", "binormal", "touch_pos"})
+  {
+    if (!o.contains(field)) continue;
+    if (in.type != "touch") return where + "\"" + field + "\" is only for touch (where the touch hit the prim).";
+    in.hasTouchHit = true;
+  }
+  if (o.contains("face"))
+  {
+    int face = 0;
+    if (!wholeNumber(o.value("face"), -1, TouchHit::MAX_FACE, face))
+      return where + QString("\"face\" must be a whole number from 0 to %1 (the face touched), or -1 (TOUCH_INVALID_FACE).").arg(TouchHit::MAX_FACE);
+    in.touchHit.face = face;
+  }
+  // st and uv: two numbers (the third is 0) or three; ST is 0 to 1 on the face, UV may repeat past 1 (texture repeats)
+  struct TexField { const char* name; float* out; double low; double high; const char* what; };
+  for (const TexField& f : {TexField{"st", in.touchHit.st, 0.0, 1.0, "from 0 to 1 (the place on the face, <0.5, 0.5> is the middle)"},
+                            TexField{"uv", in.touchHit.uv, -1000.0, 1000.0, "(the texture coordinates touched)"}})
+  {
+    if (!o.contains(f.name)) continue;
+    const QJsonArray list = o.value(f.name).toArray();
+    float v[3] = {0.0f, 0.0f, 0.0f};
+    if (!o.value(f.name).isArray() || (list.size() != 2 && list.size() != 3) || !readNumbers(o.value(f.name), int(list.size()), f.low, f.high, v))
+      return where + QString("\"%1\" must be a list of two or three numbers %2.").arg(f.name, f.what);
+    for (int k = 0; k < 3; ++k) f.out[k] = v[k];
+  }
+  for (const char* field : {"normal", "binormal"})
+  {
+    if (!o.contains(field)) continue;
+    float v[3];
+    if (!readNumbers(o.value(field), 3, -1.0, 1.0, v))
+      return where + "\"" + field + "\" must be a list of three numbers from -1 to 1 (a direction).";
+    float* out = std::string(field) == "normal" ? in.touchHit.normal : in.touchHit.binormal;
+    for (int k = 0; k < 3; ++k) out[k] = v[k];
+  }
+  if (o.contains("touch_pos"))
+  {
+    if (!readNumbers(o.value("touch_pos"), 3, -4096.0, 4096.0, in.touchHit.pos))
+      return where + "\"touch_pos\" must be a list of three numbers (the place in the region that was touched).";
+    in.touchHit.hasPos = true;
+  }
   // several avatars touching at once: "with" lists the other avatars (name and/or id) that touch in the same event
   if (o.contains("with"))
   {

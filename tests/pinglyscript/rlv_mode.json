@@ -1,0 +1,9 @@
+{
+  "note": "The RLV mode in the test file: rlv (the RLV specification, Kokua) answers as Kokua did.",
+  "mode": "rlv",
+  "seconds": 2,
+  "expect": [
+    {"said": "plain RLV: RestrainedLove viewer v2.09.35.00 (26.4.0)"},
+    {"no_errors": true}
+  ]
+}

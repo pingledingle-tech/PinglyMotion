@@ -157,7 +157,7 @@ static const QSet<QString>& logFields()
   "removed", "replaced", "replies", "reply", "reply_delayed", "reply_lost", "request", "reset", "reset_other",
   "restrictions", "result", "results", "reverse", "rez", "rlv_command", "root", "rotation", "running", "say",
   "script", "script_state", "scripts", "sdata", "seconds", "secure", "send", "sense", "sensor", "sensor_remove",
-  "sensor_set", "sent", "separated", "set", "set_region", "sit_target", "sit_text", "size", "size_m", "sleep",
+  "sensor_set", "sent", "separated", "set", "set_region", "sit_target", "sit_text", "size", "st", "size_m", "sleep",
   "start", "state", "status", "stop", "subject", "t", "take", "target", "temp_on_rez", "text", "texture",
   "throttled", "timed_out", "timer_set", "to", "too_far", "too_long", "too_many_scripts", "transaction",
   "transfers", "truncated_at", "type", "unknown_channel", "unknown_message", "unknown_request", "unknown_target",

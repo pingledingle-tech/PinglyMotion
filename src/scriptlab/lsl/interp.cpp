@@ -655,7 +655,7 @@ void Interpreter::touch(const QString& id, const QString& name, int link, TouchP
   touch(std::vector<std::pair<QString, QString>>{{id, name}}, link, phase);
 }
 
-void Interpreter::touch(const std::vector<std::pair<QString, QString>>& touchers, int link, TouchPhase phase)
+void Interpreter::touch(const std::vector<std::pair<QString, QString>>& touchers, int link, TouchPhase phase, const TouchHit& hit)
 {
   if (touchers.empty()) return;
   std::vector<Detected> list;   // the touchers and the prim touched
@@ -666,6 +666,7 @@ void Interpreter::touch(const std::vector<std::pair<QString, QString>>& touchers
     d.name = who.second;
     d.link = link;
     d.touch = true;
+    d.hit = hit;   // every avatar of one touch event hit the same place (the input names one)
     // issue 649: llDetectedPos, llDetectedRot and llDetectedVel are the touching avatar's, as in Second Life (the
     // owner stands at <128, 128, 20>; an avatar of the "avatars" list has its own values); anyone else stays at zero
     ObjectDetails details;
