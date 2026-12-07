@@ -62,7 +62,7 @@ bool Sandbox::details(int from, const QString& key, ObjectDetails& out) const
   for (size_t i = 0; i < m_objects.size(); ++i)
   {
     const Object& o = m_objects[i];
-    if (o.spec.key != key || o.gone()) continue;
+    if (o.gone() || !hasPrimKey(o, key)) continue;   // parked item 5: a child prim's key finds its object too
     Object& w = const_cast<Object&>(o);   // PrimStore makes its prims on first use
     out.name = o.name;
     out.description = o.description;

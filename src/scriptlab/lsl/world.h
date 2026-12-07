@@ -649,6 +649,9 @@ class World
     // 6 Dec script checker list, item 6: who made the object (llGetCreator); the owner unless a test gives "creator"
     virtual QString creatorKey() const { return ownerKey(); }
     virtual QString objectKey() const { return "c0ffee00-0000-4000-8000-000000000002"; }
+    // the key of the prim the script is in (llGetKey): the root has the object's key, a child prim its own key, the
+    // same one llGetLinkKey gives it. llRegionSayTo to it reaches only that prim (Second Life wiki, llRegionSayTo).
+    virtual QString primKey() const { return objectKey(); }
     virtual QString objectName() const { return m_objectName; }
 
     // llSay, llWhisper, llShout, llRegionSay: kind is "say", "whisper", "shout" or "region_say"
