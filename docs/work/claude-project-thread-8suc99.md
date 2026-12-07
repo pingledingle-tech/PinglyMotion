@@ -1,6 +1,6 @@
 Branch: claude/project-thread-8suc99
-Status: active
-Pull request: pending
+Status: done
+Pull request: #798
 Files:
 - docs/packages/PARKED.md
 
