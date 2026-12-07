@@ -6375,86 +6375,93 @@ It is still there. You can delete it yourself.</source>
     </message>
     <message>
         <source>Second Life animation (*.anim)</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life アニメーション (*.anim)</translation>
     </message>
     <message>
         <source>The file could not be written: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを書き込めませんでした：%1</translation>
     </message>
     <message>
         <source>Saved as:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>保存先：
+%1</translation>
     </message>
     <message>
         <source>Please note:</source>
-        <translation type="unfinished"></translation>
+        <translation>注意：</translation>
     </message>
     <message>
         <source>The skeleton of the program could not be read.
 Reinstall the program, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>プログラムのスケルトンを読み込めませんでした。
+プログラムを再インストールして、もう一度試してください。</translation>
     </message>
     <message>
         <source>The animation could not be opened.
 Free some disk space, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションを開けませんでした。
+ディスクの空きを増やして、もう一度試してください。</translation>
     </message>
     <message>
         <source>Load Props</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を読み込む</translation>
     </message>
     <message>
         <source>A mesh file cannot be read, so its prop shows a box: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュファイルを読み込めないので、その小物は箱で表示されます：%1</translation>
     </message>
     <message>
         <source>Save Props</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を保存</translation>
     </message>
     <message>
         <source>File Exists</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルがあります</translation>
     </message>
     <message>
         <source>A file with the name &quot;%1&quot; does already exist. Do you want to overwrite it?</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; という名前のファイルはすでにあります。上書きしますか？</translation>
     </message>
     <message>
         <source>Import Second Life .anim</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life の .anim を読み込む</translation>
     </message>
     <message>
         <source>This file could not be opened.
 %1
 Check that the file is still there, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルを開けませんでした。
+%1
+ファイルがまだあるか確認して、もう一度試してください。</translation>
     </message>
     <message>
         <source>This file is too big for an animation.
 Pick a Second Life .anim file, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルはアニメーションとしては大きすぎます。
+Second Life の .anim ファイルを選んで、もう一度試してください。</translation>
     </message>
     <message>
         <source>Opened %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を開きました。</translation>
     </message>
     <message>
         <source>What could not be imported:</source>
-        <translation type="unfinished"></translation>
+        <translation>読み込めなかったもの：</translation>
     </message>
     <message>
         <source>Import a BVH from another skeleton</source>
-        <translation type="unfinished"></translation>
+        <translation>別のスケルトンの BVH を読み込む</translation>
     </message>
     <message>
         <source>BVH files (*.bvh)</source>
-        <translation type="unfinished"></translation>
+        <translation>BVH ファイル (*.bvh)</translation>
     </message>
     <message>
         <source>This file is too big for an animation.
 Pick a smaller BVH file, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルはアニメーションとしては大きすぎます。
+もっと小さい BVH ファイルを選んで、もう一度試してください。</translation>
     </message>
     <message>
         <source>Line %1: %2</source>
@@ -6464,7 +6471,9 @@ Pick a smaller BVH file, then try again.</source>
         <source>This file could not be read.
 %1
 Check that it is a BVH file, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルを読み込めませんでした。
+%1
+BVH ファイルか確認して、もう一度試してください。</translation>
     </message>
     <message>
         <source>Import glTF animation</source>
@@ -6472,36 +6481,37 @@ Check that it is a BVH file, then try again.</source>
     </message>
     <message>
         <source>glTF files (*.glb *.gltf)</source>
-        <translation type="unfinished"></translation>
+        <translation>glTF ファイル (*.glb *.gltf)</translation>
     </message>
     <message>
         <source>This file is too big for an animation.
 Pick a smaller file, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルはアニメーションとしては大きすぎます。
+もっと小さいファイルを選んで、もう一度試してください。</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>左</translation>
     </message>
     <message>
         <source>Left side only</source>
-        <translation type="unfinished"></translation>
+        <translation>左側だけ</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>右</translation>
     </message>
     <message>
         <source>Right side only</source>
-        <translation type="unfinished"></translation>
+        <translation>右側だけ</translation>
     </message>
     <message>
         <source>Mirror</source>
-        <translation type="unfinished"></translation>
+        <translation>左右対称</translation>
     </message>
     <message>
         <source>Mirror: turning one side turns the other side too</source>
-        <translation type="unfinished"></translation>
+        <translation>左右対称：片側を回すともう片側も回ります</translation>
     </message>
     <message>
         <source>Face</source>
@@ -6509,7 +6519,7 @@ Pick a smaller file, then try again.</source>
     </message>
     <message>
         <source>Hands</source>
-        <translation type="unfinished"></translation>
+        <translation>手</translation>
     </message>
     <message>
         <source>Other</source>
@@ -6517,187 +6527,188 @@ Pick a smaller file, then try again.</source>
     </message>
     <message>
         <source>The joints of the body: head, back, arms and legs.</source>
-        <translation type="unfinished"></translation>
+        <translation>体の関節：頭、背中、腕、脚。</translation>
     </message>
     <message>
         <source>The joints of the face: eyes, brows, mouth and more.</source>
-        <translation type="unfinished"></translation>
+        <translation>顔の関節：目、眉、口など。</translation>
     </message>
     <message>
         <source>The joints of the fingers on both hands.</source>
-        <translation type="unfinished"></translation>
+        <translation>両手の指の関節。</translation>
     </message>
     <message>
         <source>Extra joints: wings, tail and hind legs.</source>
-        <translation type="unfinished"></translation>
+        <translation>追加の関節：翼、しっぽ、後ろ足。</translation>
     </message>
     <message>
         <source>Search joints</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を検索</translation>
     </message>
     <message>
         <source>Type part of a joint name, for example &quot;elbow&quot; or &quot;left hand&quot;.
 Finds joints on all tabs. Press Enter to pick the first one.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節名の一部を入力します。たとえば &quot;elbow&quot; や &quot;left hand&quot;。
+すべてのタブの関節を探します。Enter で最初のものを選びます。</translation>
     </message>
     <message>
         <source>Joint</source>
-        <translation type="unfinished"></translation>
+        <translation>関節</translation>
     </message>
     <message>
         <source>Flip</source>
-        <translation type="unfinished"></translation>
+        <translation>反転</translation>
     </message>
     <message>
         <source>Flip the whole pose left to right</source>
-        <translation type="unfinished"></translation>
+        <translation>ポーズ全体を左右反転</translation>
     </message>
     <message>
         <source>T-pose</source>
-        <translation type="unfinished"></translation>
+        <translation>T ポーズ</translation>
     </message>
     <message>
         <source>T-pose: arms straight out to the sides</source>
-        <translation type="unfinished"></translation>
+        <translation>T ポーズ：腕を横にまっすぐ伸ばす</translation>
     </message>
     <message>
         <source>Reset all</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてリセット</translation>
     </message>
     <message>
         <source>Reset all joints of this frame</source>
-        <translation type="unfinished"></translation>
+        <translation>このフレームのすべての関節をリセット</translation>
     </message>
     <message>
         <source>Second Life name: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life での名前：%1</translation>
     </message>
     <message>
         <source>Name in the file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル内の名前：%1</translation>
     </message>
     <message>
         <source>Moves the whole figure.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア全体を動かします。</translation>
     </message>
     <message>
         <source>This file is too big for an animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルはアニメーションとしては大きすぎます。</translation>
     </message>
     <message>
         <source>The skeleton of the program could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>プログラムのスケルトンを読み込めませんでした。</translation>
     </message>
     <message>
         <source>The file has no animation in it.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルにアニメーションが入っていません。</translation>
     </message>
     <message>
         <source>hip position</source>
-        <translation type="unfinished"></translation>
+        <translation>腰の位置</translation>
     </message>
     <message>
         <source>Script Lab: the 3D view uses the Second Life camera and edit keys. Alt + drag looks around, Alt + click focuses, Ctrl turns a prop.</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab：3D ビューは Second Life のカメラと編集のキーを使います。Alt + ドラッグで見回し、Alt + クリックで焦点を合わせ、Ctrl で小物を回します。</translation>
     </message>
     <message>
         <source>The example is in Script Lab now, with its props in the scene.</source>
-        <translation type="unfinished"></translation>
+        <translation>例が Script Lab に入り、その小物がシーンに置かれました。</translation>
     </message>
     <message>
         <source>Open folder in Script Lab...</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab でフォルダーを開く...</translation>
     </message>
     <message>
         <source>Watch a whole folder of scripts in Script Lab. Its sub-folders are the parts of one object.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトのフォルダー全体を Script Lab で監視します。サブフォルダーは 1 つのオブジェクトの各部分です。</translation>
     </message>
     <message>
         <source>Do you want to save the changes to &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; への変更を保存しますか？</translation>
     </message>
     <message>
         <source>%1 animations have unsaved changes. Do you want to save them?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のアニメーションに保存していない変更があります。保存しますか？</translation>
     </message>
     <message>
         <source>Unsaved Changes</source>
-        <translation type="unfinished"></translation>
+        <translation>保存していない変更</translation>
     </message>
     <message>
         <source>If you don&apos;t save, your changes will be lost.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存しないと、変更は失われます。</translation>
     </message>
     <message>
         <source>Don&apos;t Save</source>
-        <translation type="unfinished"></translation>
+        <translation>保存しない</translation>
     </message>
     <message>
         <source>Layout reset. The panels are back where they were at the first start.</source>
-        <translation type="unfinished"></translation>
+        <translation>レイアウトをリセットしました。パネルは最初に起動したときの場所に戻りました。</translation>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>ライト</translation>
     </message>
     <message>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>ダーク</translation>
     </message>
     <message>
         <source>Bright</source>
-        <translation type="unfinished"></translation>
+        <translation>明るい</translation>
     </message>
     <message>
         <source>Matt</source>
-        <translation type="unfinished"></translation>
+        <translation>マット</translation>
     </message>
     <message>
         <source>Shiny</source>
-        <translation type="unfinished"></translation>
+        <translation>つやあり</translation>
     </message>
     <message>
         <source>Cool</source>
-        <translation type="unfinished"></translation>
+        <translation>寒色</translation>
     </message>
     <message>
         <source>Warm</source>
-        <translation type="unfinished"></translation>
+        <translation>暖色</translation>
     </message>
     <message>
         <source>Brightness:</source>
-        <translation type="unfinished"></translation>
+        <translation>明るさ：</translation>
     </message>
     <message>
         <source>Shine:</source>
-        <translation type="unfinished"></translation>
+        <translation>つや：</translation>
     </message>
     <message>
         <source>Warmth:</source>
-        <translation type="unfinished"></translation>
+        <translation>暖かさ：</translation>
     </message>
     <message>
         <source>Shadow on the floor</source>
-        <translation type="unfinished"></translation>
+        <translation>床の影</translation>
     </message>
     <message>
         <source>The 3D view needs OpenGL 3.3, which this computer does not have.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューには OpenGL 3.3 が必要ですが、このコンピューターにはありません。</translation>
     </message>
 </context>
 <context>
     <name>PropDelete</name>
     <message>
         <source>Delete %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を削除しますか？</translation>
     </message>
     <message>
         <source>A script in Script Lab uses %1: it is a part of the object Script Lab watches. While Show effects in 3D view is on, it comes back the next time the script runs.</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab のスクリプトが %1 を使っています：それは Script Lab が監視するオブジェクトの一部です。「3D ビューに効果を表示」がオンの間は、次にスクリプトが動くときに戻ってきます。</translation>
     </message>
     <message>
         <source>Delete prop</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を削除</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -6705,22 +6716,22 @@ Finds joints on all tabs. Press Enter to pick the first one.</source>
     </message>
     <message>
         <source>%1 deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を削除しました。</translation>
     </message>
     <message>
         <source>%1 kept. Nothing was deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を残しました。何も削除していません。</translation>
     </message>
 </context>
 <context>
     <name>PropEdit</name>
     <message>
         <source>Edit prop: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を編集：%1</translation>
     </message>
     <message>
         <source>Move</source>
-        <translation type="unfinished"></translation>
+        <translation>移動</translation>
     </message>
     <message>
         <source>Turn</source>
@@ -6736,474 +6747,486 @@ Finds joints on all tabs. Press Enter to pick the first one.</source>
     </message>
     <message>
         <source>Ctrl+Shift</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Shift</translation>
     </message>
     <message>
         <source>Ctrl turns it, Ctrl+Shift changes its size. This works as in Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl で回し、Ctrl+Shift で大きさを変えます。Second Life と同じ操作です。</translation>
     </message>
     <message>
         <source>Keys: arrows for X and Y, comma and period for Z.</source>
-        <translation type="unfinished"></translation>
+        <translation>キー：矢印で X と Y、カンマとピリオドで Z。</translation>
     </message>
     <message>
         <source>Moving %1 along %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を %2 に沿って動かしています。</translation>
     </message>
     <message>
         <source>Turning %1 around %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を %2 の周りに回しています。</translation>
     </message>
     <message>
         <source>Changing the size of %1 along %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 の大きさを %2 に沿って変えています。</translation>
     </message>
     <message>
         <source>Release: keep it · Esc: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>離す：確定 · Esc：取り消し</translation>
     </message>
     <message>
         <source>%1 moved. Ctrl+Z undoes it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を動かしました。Ctrl+Z で元に戻せます。</translation>
     </message>
     <message>
         <source>%1 turned. Ctrl+Z undoes it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を回しました。Ctrl+Z で元に戻せます。</translation>
     </message>
     <message>
         <source>%1 changed size. Ctrl+Z undoes it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 の大きさを変えました。Ctrl+Z で元に戻せます。</translation>
     </message>
     <message>
         <source>Change cancelled. Nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>変更を取り消しました。何も変わっていません。</translation>
     </message>
     <message>
         <source>Drag an arrow to move the prop.</source>
-        <translation type="unfinished"></translation>
+        <translation>矢印をドラッグして小物を動かします。</translation>
     </message>
     <message>
         <source>Drag a ring to turn the prop.</source>
-        <translation type="unfinished"></translation>
+        <translation>リングをドラッグして小物を回します。</translation>
     </message>
     <message>
         <source>Drag a small square to change the size.</source>
-        <translation type="unfinished"></translation>
+        <translation>小さな四角をドラッグして大きさを変えます。</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>Animation file</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションファイル</translation>
     </message>
     <message>
         <source>&lt;qt&gt;%1 could not be read:&lt;br&gt;%2&lt;/qt&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;qt&gt;%1 を読み込めませんでした：&lt;br&gt;%2&lt;/qt&gt;</translation>
     </message>
     <message>
         <source>There is no animation to export.</source>
-        <translation type="unfinished"></translation>
+        <translation>書き出すアニメーションがありません。</translation>
     </message>
     <message>
         <source>The animation has no length.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションに長さがありません。</translation>
     </message>
     <message>
         <source>The animation is %1 seconds long. Second Life accepts at most %2 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションの長さは %1 秒です。Second Life が受け付けるのは最大 %2 秒です。</translation>
     </message>
     <message>
         <source>The priority was changed to %1 (the range is 0 to %2).</source>
-        <translation type="unfinished"></translation>
+        <translation>優先度を %1 に変えました（範囲は 0～%2）。</translation>
     </message>
     <message>
         <source>The hand pose must be between 0 and %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>手のポーズは 0～%1 でなければなりません。</translation>
     </message>
     <message>
         <source>The emote name is not valid.</source>
-        <translation type="unfinished"></translation>
+        <translation>エモート名が正しくありません。</translation>
     </message>
     <message>
         <source>The ease times were shortened to fit the animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>イーズの時間をアニメーションに合うように短くしました。</translation>
     </message>
     <message>
         <source>The joint %1 was left out: Second Life does not accept it.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節 %1 は除外しました：Second Life が受け付けません。</translation>
     </message>
     <message>
         <source>The joint %1 is in the animation twice.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節 %1 がアニメーションに 2 回あります。</translation>
     </message>
     <message>
         <source>The joint %1 is not a Second Life joint name. Second Life will refuse the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節 %1 は Second Life の関節名ではありません。Second Life はこのファイルを拒否します。</translation>
     </message>
     <message>
         <source>There is no joint to export.</source>
-        <translation type="unfinished"></translation>
+        <translation>書き出す関節がありません。</translation>
     </message>
     <message>
         <source>The animation has %1 joints. Second Life accepts at most %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションには %1 個の関節があります。Second Life が受け付けるのは最大 %2 個です。</translation>
     </message>
     <message>
         <source>The file would be %1 bytes, more than the %2 bytes Second Life accepts, even with fewer keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>キーを減らしても、ファイルは %1 バイトになり、Second Life が受け付ける %2 バイトを超えます。</translation>
     </message>
     <message>
         <source>Keys were removed to keep the file under %1 bytes.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを %1 バイト未満にするため、キーを削除しました。</translation>
     </message>
     <message>
         <source>Length: %1 seconds. Second Life accepts up to %2 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>長さ：%1 秒。Second Life が受け付けるのは最大 %2 秒です。</translation>
     </message>
     <message>
         <source>There is nothing to export yet.
 Open a file or make a pose, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだ書き出すものがありません。
+ファイルを開くかポーズを作って、もう一度試してください。</translation>
     </message>
     <message>
         <source>The animation has no length.
 Add more frames, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションに長さがありません。
+フレームを増やして、もう一度試してください。</translation>
     </message>
     <message>
         <source>This animation is too long to export.
 It is %1 seconds. Second Life accepts up to %2.
 Shorten it, or delete keys at the end.</source>
-        <translation type="unfinished"></translation>
+        <translation>このアニメーションは長すぎて書き出せません。
+%1 秒あります。Second Life が受け付けるのは最大 %2 秒です。
+短くするか、最後のキーを削除してください。</translation>
     </message>
     <message>
         <source>The file was not saved.
 %1
 Check the animation, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは保存されませんでした。
+%1
+アニメーションを確認して、もう一度試してください。</translation>
     </message>
     <message>
         <source>Fingers spread</source>
-        <translation type="unfinished"></translation>
+        <translation>指を広げる</translation>
     </message>
     <message>
         <source>Relaxed</source>
-        <translation type="unfinished"></translation>
+        <translation>リラックス</translation>
     </message>
     <message>
         <source>Pointing</source>
-        <translation type="unfinished"></translation>
+        <translation>指さし</translation>
     </message>
     <message>
         <source>Fist</source>
-        <translation type="unfinished"></translation>
+        <translation>こぶし</translation>
     </message>
     <message>
         <source>Relaxed, left hand only</source>
-        <translation type="unfinished"></translation>
+        <translation>リラックス、左手だけ</translation>
     </message>
     <message>
         <source>Pointing, left hand only</source>
-        <translation type="unfinished"></translation>
+        <translation>指さし、左手だけ</translation>
     </message>
     <message>
         <source>Fist, left hand only</source>
-        <translation type="unfinished"></translation>
+        <translation>こぶし、左手だけ</translation>
     </message>
     <message>
         <source>Relaxed, right hand only</source>
-        <translation type="unfinished"></translation>
+        <translation>リラックス、右手だけ</translation>
     </message>
     <message>
         <source>Pointing, right hand only</source>
-        <translation type="unfinished"></translation>
+        <translation>指さし、右手だけ</translation>
     </message>
     <message>
         <source>Fist, right hand only</source>
-        <translation type="unfinished"></translation>
+        <translation>こぶし、右手だけ</translation>
     </message>
     <message>
         <source>Salute, right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>敬礼、右手</translation>
     </message>
     <message>
         <source>Typing</source>
-        <translation type="unfinished"></translation>
+        <translation>タイピング</translation>
     </message>
     <message>
         <source>Peace sign, right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>ピースサイン、右手</translation>
     </message>
     <message>
         <source>Flat hand, right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>平らな手、右手</translation>
     </message>
     <message>
         <source>Only for the classic Second Life hands.
 Mesh hands ignore it and follow the finger joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>従来の Second Life の手だけに使われます。
+メッシュの手はこれを無視し、指の関節に従います。</translation>
     </message>
     <message>
         <source>&quot;%1&quot; expected, found &quot;%2&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; のはずが &quot;%2&quot; がありました</translation>
     </message>
     <message>
         <source>%1 must be a whole number of at least %2, found &quot;%3&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は %2 以上の整数でなければなりません。&quot;%3&quot; がありました</translation>
     </message>
     <message>
         <source>%1 must be a whole number from %2 to %3, found &quot;%4&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は %2～%3 の整数でなければなりません。&quot;%4&quot; がありました</translation>
     </message>
     <message>
         <source>%1 must be a number, found &quot;%2&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は数値でなければなりません。&quot;%2&quot; がありました</translation>
     </message>
     <message>
         <source>The file has more than %1 joints, or they are nested more than %2 deep.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルの関節が %1 個を超えているか、%2 段より深く入れ子になっています。</translation>
     </message>
     <message>
         <source>Unknown channel &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>不明なチャンネル &quot;%1&quot;。</translation>
     </message>
     <message>
         <source>The file has no joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルに関節がありません。</translation>
     </message>
     <message>
         <source>Unknown joint type &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>不明な関節の種類 &quot;%1&quot;。</translation>
     </message>
     <message>
         <source>Frame Time must be from 0.001 to 10 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>Frame Time は 0.001～10 秒でなければなりません。</translation>
     </message>
     <message>
         <source>The file says it has %1 frames, but has fewer motion values.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルには %1 フレームあると書かれていますが、動きの値が足りません。</translation>
     </message>
     <message>
         <source>A motion value</source>
-        <translation type="unfinished"></translation>
+        <translation>動きの値</translation>
     </message>
     <message>
         <source>A motion value is too large.</source>
-        <translation type="unfinished"></translation>
+        <translation>動きの値が大きすぎます。</translation>
     </message>
     <message>
         <source>The number of key frames</source>
-        <translation type="unfinished"></translation>
+        <translation>キーフレームの数</translation>
     </message>
     <message>
         <source>A key frame number</source>
-        <translation type="unfinished"></translation>
+        <translation>キーフレームの番号</translation>
     </message>
     <message>
         <source>The file says a joint has %1 key frames, but has fewer key frame numbers.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルには関節に %1 個のキーフレームがあると書かれていますが、キーフレームの番号が足りません。</translation>
     </message>
     <message>
         <source>The number of key frame properties</source>
-        <translation type="unfinished"></translation>
+        <translation>キーフレームのプロパティの数</translation>
     </message>
     <message>
         <source>A key frame property</source>
-        <translation type="unfinished"></translation>
+        <translation>キーフレームのプロパティ</translation>
     </message>
     <message>
         <source>The joint &quot;%1&quot; has %2 key frame properties, but only %3 key frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節 &quot;%1&quot; には %2 個のキーフレームのプロパティがありますが、キーフレームは %3 個だけです。</translation>
     </message>
     <message>
         <source>Bad number of position key frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>位置のキーフレームの数が正しくありません。</translation>
     </message>
     <message>
         <source>A position key frame number</source>
-        <translation type="unfinished"></translation>
+        <translation>位置のキーフレームの番号</translation>
     </message>
     <message>
         <source>Bad number of position key frame properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>位置のキーフレームのプロパティの数が正しくありません。</translation>
     </message>
     <message>
         <source>The file has %1 position key frame properties, but only %2 position key frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルには %1 個の位置のキーフレームのプロパティがありますが、位置のキーフレームは %2 個だけです。</translation>
     </message>
     <message>
         <source>A position key frame property</source>
-        <translation type="unfinished"></translation>
+        <translation>位置のキーフレームのプロパティ</translation>
     </message>
     <message>
         <source>The file is larger than %1 MB.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが %1 MB より大きいです。</translation>
     </message>
     <message>
         <source>The file is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが空です。</translation>
     </message>
     <message>
         <source>The file is cut off or damaged.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが途中で切れているか、壊れています。</translation>
     </message>
     <message>
         <source>The file is too big for an animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルはアニメーションとしては大きすぎます。</translation>
     </message>
     <message>
         <source>This is an old animation format (version 0.1) that is not supported.</source>
-        <translation type="unfinished"></translation>
+        <translation>これは対応していない古いアニメーション形式（バージョン 0.1）です。</translation>
     </message>
     <message>
         <source>This is not a Second Life animation file (version %1.%2).</source>
-        <translation type="unfinished"></translation>
+        <translation>これは Second Life のアニメーションファイルではありません（バージョン %1.%2）。</translation>
     </message>
     <message>
         <source>The animation has a priority that is not valid.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションの優先度が正しくありません。</translation>
     </message>
     <message>
         <source>The priority %1 was changed to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>優先度 %1 を %2 に変えました。</translation>
     </message>
     <message>
         <source>The animation length is not valid. It must be above 0 and at most %1 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションの長さが正しくありません。0 より大きく、%1 秒以下でなければなりません。</translation>
     </message>
     <message>
         <source>The emote name is too long.</source>
-        <translation type="unfinished"></translation>
+        <translation>エモート名が長すぎます。</translation>
     </message>
     <message>
         <source>The loop or ease times are not valid numbers.</source>
-        <translation type="unfinished"></translation>
+        <translation>ループまたはイーズの時間が正しい数値ではありません。</translation>
     </message>
     <message>
         <source>The loop points were moved inside the animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ点をアニメーションの内側に移しました。</translation>
     </message>
     <message>
         <source>A negative ease time was changed to 0.</source>
-        <translation type="unfinished"></translation>
+        <translation>負のイーズ時間を 0 に変えました。</translation>
     </message>
     <message>
         <source>The hand pose %1 is not valid.</source>
-        <translation type="unfinished"></translation>
+        <translation>手のポーズ %1 は正しくありません。</translation>
     </message>
     <message>
         <source>The animation has %1 joints. It must have between 1 and %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションには %1 個の関節があります。1～%2 個でなければなりません。</translation>
     </message>
     <message>
         <source>A joint name is too long.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節名が長すぎます。</translation>
     </message>
     <message>
         <source>A joint has no name.</source>
-        <translation type="unfinished"></translation>
+        <translation>名前のない関節があります。</translation>
     </message>
     <message>
         <source>The joint %1 cannot be animated.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節 %1 はアニメーションできません。</translation>
     </message>
     <message>
         <source>The joint %1 is in the file twice.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節 %1 がファイルに 2 回あります。</translation>
     </message>
     <message>
         <source>The joint %1 has a priority that is not valid.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節 %1 の優先度が正しくありません。</translation>
     </message>
     <message>
         <source>The priority of %1 was changed to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 の優先度を %2 に変えました。</translation>
     </message>
     <message>
         <source>The joint %1 has a key count that is not valid.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節 %1 のキーの数が正しくありません。</translation>
     </message>
     <message>
         <source>The joint %1 had keys at the same time; only the last of each was kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節 %1 には同じ時刻のキーがありました。それぞれ最後のものだけを残しました。</translation>
     </message>
     <message>
         <source>The joint %1 had position keys at the same time; only the last of each was kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節 %1 には同じ時刻の位置のキーがありました。それぞれ最後のものだけを残しました。</translation>
     </message>
     <message>
         <source>The constraints in the file were ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル内の制約は無視しました。</translation>
     </message>
     <message>
         <source>A constraint is not valid.</source>
-        <translation type="unfinished"></translation>
+        <translation>制約が正しくありません。</translation>
     </message>
     <message>
         <source>%1 bytes after the end of the animation were ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションの終わりの後にある %1 バイトは無視しました。</translation>
     </message>
     <message>
         <source>%1 and %2 more</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ほか %2 個</translation>
     </message>
     <message>
         <source>%1 and %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 と %2</translation>
     </message>
     <message>
         <source>The skeleton of the program could not be used.
 Reinstall the program, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>プログラムのスケルトンを使えませんでした。
+プログラムを再インストールして、もう一度試してください。</translation>
     </message>
     <message>
         <source>This animation is too long to open.
 Shorten it in the program that made it, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>このアニメーションは長すぎて開けません。
+作ったプログラムで短くしてから、もう一度試してください。</translation>
     </message>
     <message>
         <source>No joint in this file fits the skeleton of the program.
 Check that it is an animation for a Second Life avatar.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルには、プログラムのスケルトンに合う関節がありません。
+Second Life のアバター用のアニメーションか確認してください。</translation>
     </message>
     <message>
         <source>These joints are not on the skeleton and were left out: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>次の関節はスケルトンにないので除外しました：%1。</translation>
     </message>
     <message>
         <source>Only the hip can move. The moves of %1 were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>動けるのは腰だけです。%1 の動きは除外しました。</translation>
     </message>
     <message>
         <source>The holds that pin a joint to something were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を何かに固定するホールドは除外しました。</translation>
     </message>
     <message>
         <source>Priority, slow start and finish, and hands are not kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>優先度、ゆっくり開始と終了、手は保持されません。</translation>
     </message>
     <message>
         <source>This file could not be opened.
 %1
 Check that it is a Second Life .anim file.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルを開けませんでした。
+%1
+Second Life の .anim ファイルか確認してください。</translation>
     </message>
     <message>
         <source>Missing Limits File</source>
-        <translation type="unfinished"></translation>
+        <translation>制限ファイルがありません</translation>
     </message>
     <message>
         <source>&lt;qt&gt;Limits file not found at:&lt;br&gt;%1&lt;/qt&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;qt&gt;制限ファイルが見つかりません：&lt;br&gt;%1&lt;/qt&gt;</translation>
     </message>
     <message>
         <source>Error reading limits file</source>
-        <translation type="unfinished"></translation>
+        <translation>制限ファイルの読み込みエラー</translation>
     </message>
     <message>
         <source>Error reading limits file.</source>
-        <translation type="unfinished"></translation>
+        <translation>制限ファイルの読み込みエラーです。</translation>
     </message>
     <message>
         <source>The file could not be read.</source>
@@ -7211,15 +7234,15 @@ Check that it is a Second Life .anim file.</source>
     </message>
     <message>
         <source>Only .dingle, .bvh and .avm files can be opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>開けるのは .dingle、.bvh、.avm ファイルだけです。</translation>
     </message>
     <message>
         <source>The file could not be opened: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを開けませんでした：%1</translation>
     </message>
     <message>
         <source>The file could not be read: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを読み込めませんでした：%1</translation>
     </message>
     <message>
         <source>Line %1: %2</source>
@@ -7227,383 +7250,383 @@ Check that it is a Second Life .anim file.</source>
     </message>
     <message>
         <source>Could not write %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を書き込めませんでした：%2</translation>
     </message>
     <message>
         <source>Old .avm files are not saved any more. Save as .dingle instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>古い .avm ファイルにはもう保存しません。代わりに .dingle で保存してください。</translation>
     </message>
     <message>
         <source>The file name must end in .dingle or .bvh.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル名は .dingle か .bvh で終わらなければなりません。</translation>
     </message>
     <message>
         <source>%1 must be a number.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は数値でなければなりません。</translation>
     </message>
     <message>
         <source>%1 must be a whole number from %2 to %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は %2～%3 の整数でなければなりません。</translation>
     </message>
     <message>
         <source>%1 must be a finite number.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は有限の数値でなければなりません。</translation>
     </message>
     <message>
         <source>%1 is too large.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 が大きすぎます。</translation>
     </message>
     <message>
         <source>%1 must be text.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 はテキストでなければなりません。</translation>
     </message>
     <message>
         <source>%1 is longer than %2 bytes.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 が %2 バイトより長いです。</translation>
     </message>
     <message>
         <source>The file has no &quot;timing&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルに &quot;timing&quot; がありません。</translation>
     </message>
     <message>
         <source>The number of frames</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム数</translation>
     </message>
     <message>
         <source>The frame time</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム時間</translation>
     </message>
     <message>
         <source>The frame time must be from %1 to %2 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム時間は %1～%2 秒でなければなりません。</translation>
     </message>
     <message>
         <source>The figure must be &quot;male&quot; or &quot;female&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアは &quot;male&quot; か &quot;female&quot; でなければなりません。</translation>
     </message>
     <message>
         <source>The scale</source>
-        <translation type="unfinished"></translation>
+        <translation>スケール</translation>
     </message>
     <message>
         <source>The scale must be above 0 and at most %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>スケールは 0 より大きく、%1 以下でなければなりません。</translation>
     </message>
     <message>
         <source>&quot;loop&quot; must be an object.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;loop&quot; はオブジェクトでなければなりません。</translation>
     </message>
     <message>
         <source>The loop start</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ開始</translation>
     </message>
     <message>
         <source>The loop end</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ終了</translation>
     </message>
     <message>
         <source>&quot;extensions&quot; must be an object.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;extensions&quot; はオブジェクトでなければなりません。</translation>
     </message>
     <message>
         <source>&quot;extensions&quot; is larger than 1 MB.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;extensions&quot; が 1 MB より大きいです。</translation>
     </message>
     <message>
         <source>&quot;generator&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;generator&quot;</translation>
     </message>
     <message>
         <source>&quot;props&quot; must be a list.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;props&quot; はリストでなければなりません。</translation>
     </message>
     <message>
         <source>The file has more than %1 props.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルの小物が %1 個を超えています。</translation>
     </message>
     <message>
         <source>Prop %1</source>
-        <translation type="unfinished"></translation>
+        <translation>小物 %1</translation>
     </message>
     <message>
         <source>%1 must be an object.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 はオブジェクトでなければなりません。</translation>
     </message>
     <message>
         <source>The name of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 の名前</translation>
     </message>
     <message>
         <source>%1 has no type.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に種類がありません。</translation>
     </message>
     <message>
         <source>The mesh file of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のメッシュファイル</translation>
     </message>
     <message>
         <source>%1 is a mesh but names no mesh file.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 はメッシュですが、メッシュファイルの名前がありません。</translation>
     </message>
     <message>
         <source>The mesh file of %1 must be a .glb, .gltf or .obj file.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のメッシュファイルは .glb、.gltf、.obj ファイルでなければなりません。</translation>
     </message>
     <message>
         <source>The %1 of %2 must be 3 numbers.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 の %1 は 3 つの数値でなければなりません。</translation>
     </message>
     <message>
         <source>The %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 の %1</translation>
     </message>
     <message>
         <source>The %1 of %2 is too large.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 の %1 が大きすぎます。</translation>
     </message>
     <message>
         <source>The attachment of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 の装着先</translation>
     </message>
     <message>
         <source>&quot;worn&quot; of %1 must be true or false.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 の &quot;worn&quot; は true か false でなければなりません。</translation>
     </message>
     <message>
         <source>The file has no &quot;skeleton&quot; list.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルに &quot;skeleton&quot; リストがありません。</translation>
     </message>
     <message>
         <source>The skeleton has no joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトンに関節がありません。</translation>
     </message>
     <message>
         <source>The skeleton has more than %1 joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトンの関節が %1 個を超えています。</translation>
     </message>
     <message>
         <source>Joint %1</source>
-        <translation type="unfinished"></translation>
+        <translation>関節 %1</translation>
     </message>
     <message>
         <source>: the name</source>
-        <translation type="unfinished"></translation>
+        <translation>：名前</translation>
     </message>
     <message>
         <source>%1 has no name.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に名前がありません。</translation>
     </message>
     <message>
         <source>%1: the name has a control character.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：名前に制御文字があります。</translation>
     </message>
     <message>
         <source>%1: the kind must be &quot;root&quot;, &quot;joint&quot; or &quot;endsite&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：種類は &quot;root&quot;、&quot;joint&quot;、&quot;endsite&quot; のいずれかでなければなりません。</translation>
     </message>
     <message>
         <source>: the parent</source>
-        <translation type="unfinished"></translation>
+        <translation>：親</translation>
     </message>
     <message>
         <source>The first joint must be the root, with parent -1.</source>
-        <translation type="unfinished"></translation>
+        <translation>最初の関節はルートで、親は -1 でなければなりません。</translation>
     </message>
     <message>
         <source>%1: only the first joint is the root.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：ルートは最初の関節だけです。</translation>
     </message>
     <message>
         <source>%1: the joints must be in depth first order, a parent before its children.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：関節は深さ優先の順で、親が子より前になければなりません。</translation>
     </message>
     <message>
         <source>%1: an end site cannot have children.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：エンドサイトは子を持てません。</translation>
     </message>
     <message>
         <source>The joints are nested deeper than %1 levels.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節が %1 段より深く入れ子になっています。</translation>
     </message>
     <message>
         <source>%1: the offset must be 3 numbers.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：オフセットは 3 つの数値でなければなりません。</translation>
     </message>
     <message>
         <source>: the offset</source>
-        <translation type="unfinished"></translation>
+        <translation>：オフセット</translation>
     </message>
     <message>
         <source>%1: &quot;channels&quot; must be a list.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：&quot;channels&quot; はリストでなければなりません。</translation>
     </message>
     <message>
         <source>%1 has more than %2 channels.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のチャンネルが %2 個を超えています。</translation>
     </message>
     <message>
         <source>%1: an end site has no channels.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：エンドサイトにはチャンネルがありません。</translation>
     </message>
     <message>
         <source>%1: a channel name must be text.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：チャンネル名はテキストでなければなりません。</translation>
     </message>
     <message>
         <source>%1: the channel %2 is listed twice.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：チャンネル %2 が 2 回書かれています。</translation>
     </message>
     <message>
         <source>%1: unknown channel.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：不明なチャンネル。</translation>
     </message>
     <message>
         <source>%1 must be a list of keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 はキーのリストでなければなりません。</translation>
     </message>
     <message>
         <source>%1 has no keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 にキーがありません。</translation>
     </message>
     <message>
         <source>%1 has more keys than frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のキーがフレームより多いです。</translation>
     </message>
     <message>
         <source>%1: a key must be an object.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：キーはオブジェクトでなければなりません。</translation>
     </message>
     <message>
         <source>: a key frame</source>
-        <translation type="unfinished"></translation>
+        <translation>：キーフレーム</translation>
     </message>
     <message>
         <source>%1: the first key must be at frame 0.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：最初のキーはフレーム 0 になければなりません。</translation>
     </message>
     <message>
         <source>%1: the key frames must be in rising order, none twice.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：キーフレームは昇順で、重複してはいけません。</translation>
     </message>
     <message>
         <source>%1: &quot;%2&quot; must be true or false.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：&quot;%2&quot; は true か false でなければなりません。</translation>
     </message>
     <message>
         <source>%1: a key must have %2 values.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：キーには %2 個の値が必要です。</translation>
     </message>
     <message>
         <source>: a value</source>
-        <translation type="unfinished"></translation>
+        <translation>：値</translation>
     </message>
     <message>
         <source>The file has no &quot;tracks&quot; list.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルに &quot;tracks&quot; リストがありません。</translation>
     </message>
     <message>
         <source>There are more tracks than joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>トラックが関節より多いです。</translation>
     </message>
     <message>
         <source>Track %1</source>
-        <translation type="unfinished"></translation>
+        <translation>トラック %1</translation>
     </message>
     <message>
         <source>: the joint</source>
-        <translation type="unfinished"></translation>
+        <translation>：関節</translation>
     </message>
     <message>
         <source>%1: the joint %2 has two tracks.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：関節 %2 に 2 つのトラックがあります。</translation>
     </message>
     <message>
         <source> rotation</source>
-        <translation type="unfinished"></translation>
+        <translation> 回転</translation>
     </message>
     <message>
         <source>%1: the joint has no position channels.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：関節に位置のチャンネルがありません。</translation>
     </message>
     <message>
         <source> position</source>
-        <translation type="unfinished"></translation>
+        <translation> 位置</translation>
     </message>
     <message>
         <source>The joint &quot;%1&quot; has no rotation keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節 &quot;%1&quot; に回転のキーがありません。</translation>
     </message>
     <message>
         <source>The joint &quot;%1&quot; has no position keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節 &quot;%1&quot; に位置のキーがありません。</translation>
     </message>
     <message>
         <source>All joints with position channels must have their position keys at the same frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>位置のチャンネルを持つすべての関節は、同じフレームに位置のキーを持たなければなりません。</translation>
     </message>
     <message>
         <source>The file starts with a byte order mark; .dingle files are plain UTF-8.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルがバイトオーダーマークで始まっています。.dingle ファイルはプレーンな UTF-8 です。</translation>
     </message>
     <message>
         <source>The file is not valid UTF-8 text.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは正しい UTF-8 テキストではありません。</translation>
     </message>
     <message>
         <source>The file is nested deeper than %1 levels.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが %1 段より深く入れ子になっています。</translation>
     </message>
     <message>
         <source>The file is not a .dingle file: %1 (at byte %2).</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは .dingle ファイルではありません：%1（%2 バイト目）。</translation>
     </message>
     <message>
         <source>The file is not a .dingle file.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは .dingle ファイルではありません。</translation>
     </message>
     <message>
         <source>The file uses the same key twice in one object.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルの 1 つのオブジェクトで同じキーが 2 回使われています。</translation>
     </message>
     <message>
         <source>The file has no version number.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルにバージョン番号がありません。</translation>
     </message>
     <message>
         <source>The version number must be a whole number, 1 or higher.</source>
-        <translation type="unfinished"></translation>
+        <translation>バージョン番号は 1 以上の整数でなければなりません。</translation>
     </message>
     <message>
         <source>This file was made by a newer version of PinglyMotion. Please update.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルは新しいバージョンの PinglyMotion で作られました。アップデートしてください。</translation>
     </message>
     <message>
         <source>The file cannot be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを読み込めません。</translation>
     </message>
     <message>
         <source>Only motion with a pose in every frame (BVH) can be put on the floor.</source>
-        <translation type="unfinished"></translation>
+        <translation>床に置けるのは、すべてのフレームにポーズがある動き（BVH）だけです。</translation>
     </message>
     <message>
         <source>The animation has no frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションにフレームがありません。</translation>
     </message>
     <message>
         <source>The animation holds a number that is not valid.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションに正しくない数値があります。</translation>
     </message>
     <message>
         <source>The animation needs frame 1 and at least one frame after it.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションにはフレーム 1 と、その後に少なくとも 1 フレームが必要です。</translation>
     </message>
     <message>
         <source>The hip has no height channel.</source>
-        <translation type="unfinished"></translation>
+        <translation>腰に高さのチャンネルがありません。</translation>
     </message>
     <message>
         <source>The legs (thigh, shin and foot by their Second Life names) were not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>脚（Second Life の名前で太もも、すね、足）が見つかりませんでした。</translation>
     </message>
     <message>
         <source>Open an animation first.</source>
@@ -7611,949 +7634,953 @@ Check that it is a Second Life .anim file.</source>
     </message>
     <message>
         <source>The hip has no position in frame 1.</source>
-        <translation type="unfinished"></translation>
+        <translation>腰にフレーム 1 の位置がありません。</translation>
     </message>
     <message>
         <source>Only motion with a pose in every frame (BVH) can be cleaned up.</source>
-        <translation type="unfinished"></translation>
+        <translation>整えられるのは、すべてのフレームにポーズがある動き（BVH）だけです。</translation>
     </message>
     <message>
         <source>The foot lock thresholds must be above zero.</source>
-        <translation type="unfinished"></translation>
+        <translation>足のロックのしきい値は 0 より大きくなければなりません。</translation>
     </message>
     <message>
         <source>A contact needs at least one frame.</source>
-        <translation type="unfinished"></translation>
+        <translation>接地には少なくとも 1 フレームが必要です。</translation>
     </message>
     <message>
         <source>The foot lock blend must be between 0 and %1 frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>足のロックのブレンドは 0～%1 フレームでなければなりません。</translation>
     </message>
     <message>
         <source>The first frame is not part of the animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>最初のフレームがアニメーションの中にありません。</translation>
     </message>
     <message>
         <source>The legs (thigh, shin and foot on both sides) were not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>脚（両側の太もも、すね、足）が見つかりませんでした。</translation>
     </message>
     <message>
         <source>%1 is missing or not a number.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 がないか、数値ではありません。</translation>
     </message>
     <message>
         <source>%1 is out of range.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 が範囲外です。</translation>
     </message>
     <message>
         <source>%1 must have %2 numbers.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 には %2 個の数値が必要です。</translation>
     </message>
     <message>
         <source>%1 has a number that is not usable.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に使えない数値があります。</translation>
     </message>
     <message>
         <source>%1 is not a list.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 はリストではありません。</translation>
     </message>
     <message>
         <source>The file has more than %1 %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルの %2 が %1 個を超えています。</translation>
     </message>
     <message>
         <source>The GLB file is cut off.</source>
-        <translation type="unfinished"></translation>
+        <translation>GLB ファイルが途中で切れています。</translation>
     </message>
     <message>
         <source>Only glTF version 2 is supported.</source>
-        <translation type="unfinished"></translation>
+        <translation>対応しているのは glTF バージョン 2 だけです。</translation>
     </message>
     <message>
         <source>The GLB file is cut off or has extra bytes (its length does not match).</source>
-        <translation type="unfinished"></translation>
+        <translation>GLB ファイルが途中で切れているか、余分なバイトがあります（長さが合いません）。</translation>
     </message>
     <message>
         <source>A GLB chunk is longer than the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>GLB のチャンクがファイルより長いです。</translation>
     </message>
     <message>
         <source>The GLB file does not start with its JSON part.</source>
-        <translation type="unfinished"></translation>
+        <translation>GLB ファイルが JSON 部分で始まっていません。</translation>
     </message>
     <message>
         <source>The JSON part of the file is too big.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルの JSON 部分が大きすぎます。</translation>
     </message>
     <message>
         <source>The GLB file has no JSON part.</source>
-        <translation type="unfinished"></translation>
+        <translation>GLB ファイルに JSON 部分がありません。</translation>
     </message>
     <message>
         <source>The JSON part is nested too deeply.</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON 部分の入れ子が深すぎます。</translation>
     </message>
     <message>
         <source>This is not a glTF file (it has no asset version).</source>
-        <translation type="unfinished"></translation>
+        <translation>これは glTF ファイルではありません（asset のバージョンがありません）。</translation>
     </message>
     <message>
         <source>Only glTF version 2 is supported (the file says %1).</source>
-        <translation type="unfinished"></translation>
+        <translation>対応しているのは glTF バージョン 2 だけです（ファイルには %1 とあります）。</translation>
     </message>
     <message>
         <source>The file needs a newer glTF reader (version %1).</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルには新しい glTF リーダー（バージョン %1）が必要です。</translation>
     </message>
     <message>
         <source>required extensions</source>
-        <translation type="unfinished"></translation>
+        <translation>必須の拡張機能</translation>
     </message>
     <message>
         <source>The file uses compressed data (%1), which is not supported. Export it again without compression.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは対応していない圧縮データ（%1）を使っています。圧縮なしで書き出し直してください。</translation>
     </message>
     <message>
         <source>The file needs the glTF extension %1, which is not supported.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルには対応していない glTF 拡張機能 %1 が必要です。</translation>
     </message>
     <message>
         <source>buffers</source>
-        <translation type="unfinished"></translation>
+        <translation>バッファー</translation>
     </message>
     <message>
         <source>The length of buffer %1</source>
-        <translation type="unfinished"></translation>
+        <translation>バッファー %1 の長さ</translation>
     </message>
     <message>
         <source>Buffer %1 has no data.</source>
-        <translation type="unfinished"></translation>
+        <translation>バッファー %1 にデータがありません。</translation>
     </message>
     <message>
         <source>Buffer %1 is longer than the binary part of the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>バッファー %1 がファイルのバイナリ部分より長いです。</translation>
     </message>
     <message>
         <source>Buffer %1 has embedded data of an unknown kind.</source>
-        <translation type="unfinished"></translation>
+        <translation>バッファー %1 に不明な種類の埋め込みデータがあります。</translation>
     </message>
     <message>
         <source>The file points to another file or a web address for its data (%1). Only data inside the file is read: export it again as GLB, or as glTF Embedded.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルはデータを別のファイルかウェブアドレス（%1）に置いています。読み込むのはファイル内のデータだけです：GLB か glTF Embedded として書き出し直してください。</translation>
     </message>
     <message>
         <source>The embedded data is too big.</source>
-        <translation type="unfinished"></translation>
+        <translation>埋め込みデータが大きすぎます。</translation>
     </message>
     <message>
         <source>The embedded data of buffer %1 is broken.</source>
-        <translation type="unfinished"></translation>
+        <translation>バッファー %1 の埋め込みデータが壊れています。</translation>
     </message>
     <message>
         <source>Buffer %1 is shorter than it says.</source>
-        <translation type="unfinished"></translation>
+        <translation>バッファー %1 が書かれている長さより短いです。</translation>
     </message>
     <message>
         <source>A list of numbers names a buffer view that does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>数値のリストが存在しないバッファービューを指しています。</translation>
     </message>
     <message>
         <source>Buffer view %1</source>
-        <translation type="unfinished"></translation>
+        <translation>バッファービュー %1</translation>
     </message>
     <message>
         <source>: the buffer</source>
-        <translation type="unfinished"></translation>
+        <translation>：バッファー</translation>
     </message>
     <message>
         <source>: the length</source>
-        <translation type="unfinished"></translation>
+        <translation>：長さ</translation>
     </message>
     <message>
         <source> is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation> は空です。</translation>
     </message>
     <message>
         <source>: the stride</source>
-        <translation type="unfinished"></translation>
+        <translation>：ストライド</translation>
     </message>
     <message>
         <source> has a stride that is not allowed.</source>
-        <translation type="unfinished"></translation>
+        <translation> のストライドは許可されていません。</translation>
     </message>
     <message>
         <source>The file uses compressed data (meshopt) in a form that is not supported.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは対応していない形式の圧縮データ（meshopt）を使っています。</translation>
     </message>
     <message>
         <source> has no data.</source>
-        <translation type="unfinished"></translation>
+        <translation> にデータがありません。</translation>
     </message>
     <message>
         <source> ends outside its buffer.</source>
-        <translation type="unfinished"></translation>
+        <translation> がバッファーの外で終わっています。</translation>
     </message>
     <message>
         <source>: the compressed buffer</source>
-        <translation type="unfinished"></translation>
+        <translation>：圧縮バッファー</translation>
     </message>
     <message>
         <source>: the compressed offset</source>
-        <translation type="unfinished"></translation>
+        <translation>：圧縮オフセット</translation>
     </message>
     <message>
         <source>: the compressed length</source>
-        <translation type="unfinished"></translation>
+        <translation>：圧縮長さ</translation>
     </message>
     <message>
         <source>: the count</source>
-        <translation type="unfinished"></translation>
+        <translation>：個数</translation>
     </message>
     <message>
         <source>The file uses compressed data in a mode that is not supported (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは対応していないモードの圧縮データ（%1）を使っています。</translation>
     </message>
     <message>
         <source>The file uses a compressed data filter that is not supported (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは対応していない圧縮データフィルター（%1）を使っています。</translation>
     </message>
     <message>
         <source>: the compressed data ends outside its buffer.</source>
-        <translation type="unfinished"></translation>
+        <translation>：圧縮データがバッファーの外で終わっています。</translation>
     </message>
     <message>
         <source>The compressed data is too big.</source>
-        <translation type="unfinished"></translation>
+        <translation>圧縮データが大きすぎます。</translation>
     </message>
     <message>
         <source>The compressed data is broken.</source>
-        <translation type="unfinished"></translation>
+        <translation>圧縮データが壊れています。</translation>
     </message>
     <message>
         <source>A list of numbers (accessor) does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>数値のリスト（アクセサー）が存在しません。</translation>
     </message>
     <message>
         <source>Accessor %1</source>
-        <translation type="unfinished"></translation>
+        <translation>アクセサー %1</translation>
     </message>
     <message>
         <source>The file uses sparse lists of numbers, which are not supported.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは対応していないスパースな数値リストを使っています。</translation>
     </message>
     <message>
         <source>: the buffer view</source>
-        <translation type="unfinished"></translation>
+        <translation>：バッファービュー</translation>
     </message>
     <message>
         <source> has the wrong type (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation> の型が違います（%1）。</translation>
     </message>
     <message>
         <source> has the wrong type.</source>
-        <translation type="unfinished"></translation>
+        <translation> の型が違います。</translation>
     </message>
     <message>
         <source>: the number type</source>
-        <translation type="unfinished"></translation>
+        <translation>：数値の型</translation>
     </message>
     <message>
         <source> has a number type that is not supported.</source>
-        <translation type="unfinished"></translation>
+        <translation> の数値の型は対応していません。</translation>
     </message>
     <message>
         <source> has a number type that is not allowed here.</source>
-        <translation type="unfinished"></translation>
+        <translation> の数値の型はここでは許可されていません。</translation>
     </message>
     <message>
         <source> has a count that does not fit.</source>
-        <translation type="unfinished"></translation>
+        <translation> の個数が合いません。</translation>
     </message>
     <message>
         <source> overlaps itself (the stride is too small).</source>
-        <translation type="unfinished"></translation>
+        <translation> が自分自身と重なっています（ストライドが小さすぎます）。</translation>
     </message>
     <message>
         <source> ends outside its buffer view.</source>
-        <translation type="unfinished"></translation>
+        <translation> がバッファービューの外で終わっています。</translation>
     </message>
     <message>
         <source>The animation data is too big (more than %1 numbers).</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションのデータが大きすぎます（%1 個を超える数値）。</translation>
     </message>
     <message>
         <source> has a number that is not finite.</source>
-        <translation type="unfinished"></translation>
+        <translation> に有限でない数値があります。</translation>
     </message>
     <message>
         <source>nodes</source>
-        <translation type="unfinished"></translation>
+        <translation>ノード</translation>
     </message>
     <message>
         <source>Node %1 is not an object.</source>
-        <translation type="unfinished"></translation>
+        <translation>ノード %1 はオブジェクトではありません。</translation>
     </message>
     <message>
         <source>Node %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ノード %1</translation>
     </message>
     <message>
         <source>: the matrix</source>
-        <translation type="unfinished"></translation>
+        <translation>：行列</translation>
     </message>
     <message>
         <source> has a matrix that is not a plain move, turn and scale.</source>
-        <translation type="unfinished"></translation>
+        <translation> の行列は、単純な移動・回転・スケールではありません。</translation>
     </message>
     <message>
         <source> has a scale that is not usable.</source>
-        <translation type="unfinished"></translation>
+        <translation> のスケールは使えません。</translation>
     </message>
     <message>
         <source> is mirrored, which is not supported.</source>
-        <translation type="unfinished"></translation>
+        <translation> は鏡像になっていますが、対応していません。</translation>
     </message>
     <message>
         <source>: the translation</source>
-        <translation type="unfinished"></translation>
+        <translation>：移動</translation>
     </message>
     <message>
         <source>: the rotation</source>
-        <translation type="unfinished"></translation>
+        <translation>：回転</translation>
     </message>
     <message>
         <source>: the scale</source>
-        <translation type="unfinished"></translation>
+        <translation>：スケール</translation>
     </message>
     <message>
         <source> has a turn of length zero.</source>
-        <translation type="unfinished"></translation>
+        <translation> の回転の長さが 0 です。</translation>
     </message>
     <message>
         <source>children of one node</source>
-        <translation type="unfinished"></translation>
+        <translation>1 つのノードの子</translation>
     </message>
     <message>
         <source>A child of node %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ノード %1 の子</translation>
     </message>
     <message>
         <source>Node %1 is its own child.</source>
-        <translation type="unfinished"></translation>
+        <translation>ノード %1 が自分自身の子になっています。</translation>
     </message>
     <message>
         <source>Node %1 has more than one parent.</source>
-        <translation type="unfinished"></translation>
+        <translation>ノード %1 に親が複数あります。</translation>
     </message>
     <message>
         <source>The nodes are nested too deeply or form a loop.</source>
-        <translation type="unfinished"></translation>
+        <translation>ノードの入れ子が深すぎるか、ループになっています。</translation>
     </message>
     <message>
         <source>skins</source>
-        <translation type="unfinished"></translation>
+        <translation>スキン</translation>
     </message>
     <message>
         <source>Skin %1</source>
-        <translation type="unfinished"></translation>
+        <translation>スキン %1</translation>
     </message>
     <message>
         <source>joints in one skin</source>
-        <translation type="unfinished"></translation>
+        <translation>1 つのスキンの関節</translation>
     </message>
     <message>
         <source> has no joints.</source>
-        <translation type="unfinished"></translation>
+        <translation> に関節がありません。</translation>
     </message>
     <message>
         <source>: a joint</source>
-        <translation type="unfinished"></translation>
+        <translation>：関節</translation>
     </message>
     <message>
         <source> has a joint twice.</source>
-        <translation type="unfinished"></translation>
+        <translation> に同じ関節が 2 回あります。</translation>
     </message>
     <message>
         <source>: the skeleton root</source>
-        <translation type="unfinished"></translation>
+        <translation>：スケルトンのルート</translation>
     </message>
     <message>
         <source>: the bind matrices</source>
-        <translation type="unfinished"></translation>
+        <translation>：バインド行列</translation>
     </message>
     <message>
         <source> has a bind matrix that is not usable.</source>
-        <translation type="unfinished"></translation>
+        <translation> のバインド行列は使えません。</translation>
     </message>
     <message>
         <source>The skin of node %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ノード %1 のスキン</translation>
     </message>
     <message>
         <source>Unknown interpolation %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>不明な補間 %1。</translation>
     </message>
     <message>
         <source>The key times of a sampler</source>
-        <translation type="unfinished"></translation>
+        <translation>サンプラーのキー時刻</translation>
     </message>
     <message>
         <source>The values of a sampler</source>
-        <translation type="unfinished"></translation>
+        <translation>サンプラーの値</translation>
     </message>
     <message>
         <source>A key time is below zero or too large.</source>
-        <translation type="unfinished"></translation>
+        <translation>キー時刻が 0 未満か、大きすぎます。</translation>
     </message>
     <message>
         <source>The key times do not rise.</source>
-        <translation type="unfinished"></translation>
+        <translation>キー時刻が増えていません。</translation>
     </message>
     <message>
         <source>An animation value is too large.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションの値が大きすぎます。</translation>
     </message>
     <message>
         <source>An animation has a turn of length zero.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションに長さ 0 の回転があります。</translation>
     </message>
     <message>
         <source>animations</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーション</translation>
     </message>
     <message>
         <source>samplers in one animation</source>
-        <translation type="unfinished"></translation>
+        <translation>1 つのアニメーションのサンプラー</translation>
     </message>
     <message>
         <source>channels in one animation</source>
-        <translation type="unfinished"></translation>
+        <translation>1 つのアニメーションのチャンネル</translation>
     </message>
     <message>
         <source>The sampler of a channel</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネルのサンプラー</translation>
     </message>
     <message>
         <source>Channels without a node (for example material animation) are ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>ノードのないチャンネル（マテリアルアニメーションなど）は無視します。</translation>
     </message>
     <message>
         <source>The node of a channel</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネルのノード</translation>
     </message>
     <message>
         <source>Scale animation is ignored (Second Life cannot store joint scale).</source>
-        <translation type="unfinished"></translation>
+        <translation>スケールのアニメーションは無視します（Second Life は関節のスケールを保存できません）。</translation>
     </message>
     <message>
         <source>Shape key (morph target) animation is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>シェイプキー（モーフターゲット）のアニメーションは無視します。</translation>
     </message>
     <message>
         <source>Animation of &quot;%1&quot; is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; のアニメーションは無視します。</translation>
     </message>
     <message>
         <source>Two channels of one animation move the same node in the same way.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 つのアニメーションの 2 つのチャンネルが、同じノードを同じ方法で動かしています。</translation>
     </message>
     <message>
         <source>This is not a glTF file (the JSON part cannot be read).</source>
-        <translation type="unfinished"></translation>
+        <translation>これは glTF ファイルではありません（JSON 部分を読み込めません）。</translation>
     </message>
     <message>
         <source>buffer views</source>
-        <translation type="unfinished"></translation>
+        <translation>バッファービュー</translation>
     </message>
     <message>
         <source>accessors</source>
-        <translation type="unfinished"></translation>
+        <translation>アクセサー</translation>
     </message>
     <message>
         <source>The file has no skeleton weights, so it cannot bend with the skeleton. In Blender, give the mesh an Armature modifier with the Second Life skeleton and export again.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルにスケルトンのウェイトがないので、スケルトンに合わせて曲がれません。Blender でメッシュに Second Life スケルトンの Armature モディファイアーを付けて、書き出し直してください。</translation>
     </message>
     <message>
         <source> has not one set of joints per corner.</source>
-        <translation type="unfinished"></translation>
+        <translation> は頂点ごとに 1 組の関節を持っていません。</translation>
     </message>
     <message>
         <source>The mesh data is too big (more than %1 numbers).</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュのデータが大きすぎます（%1 個を超える数値）。</translation>
     </message>
     <message>
         <source> names a joint that the skin does not have.</source>
-        <translation type="unfinished"></translation>
+        <translation> がスキンにない関節を指しています。</translation>
     </message>
     <message>
         <source> names a corner that does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation> が存在しない頂点を指しています。</translation>
     </message>
     <message>
         <source>meshes</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュ</translation>
     </message>
     <message>
         <source>The file has no mesh.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルにメッシュがありません。</translation>
     </message>
     <message>
         <source>scenes</source>
-        <translation type="unfinished"></translation>
+        <translation>シーン</translation>
     </message>
     <message>
         <source>The scene</source>
-        <translation type="unfinished"></translation>
+        <translation>シーン</translation>
     </message>
     <message>
         <source>nodes of the scene</source>
-        <translation type="unfinished"></translation>
+        <translation>シーンのノード</translation>
     </message>
     <message>
         <source>A node of the scene</source>
-        <translation type="unfinished"></translation>
+        <translation>シーンのノード</translation>
     </message>
     <message>
         <source>Node %1 is in the scene but is not a root node.</source>
-        <translation type="unfinished"></translation>
+        <translation>ノード %1 はシーンにありますが、ルートノードではありません。</translation>
     </message>
     <message>
         <source>Node %1 is in the scene twice.</source>
-        <translation type="unfinished"></translation>
+        <translation>ノード %1 がシーンに 2 回あります。</translation>
     </message>
     <message>
         <source>The mesh of node %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ノード %1 のメッシュ</translation>
     </message>
     <message>
         <source>parts of one mesh</source>
-        <translation type="unfinished"></translation>
+        <translation>1 つのメッシュの部分</translation>
     </message>
     <message>
         <source>Part %1 of mesh %2</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュ %2 の部分 %1</translation>
     </message>
     <message>
         <source> is not an object.</source>
-        <translation type="unfinished"></translation>
+        <translation> はオブジェクトではありません。</translation>
     </message>
     <message>
         <source>The mesh is compressed with Draco, which is not supported. In Blender, export again with Compression switched off.</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュは対応していない Draco で圧縮されています。Blender で Compression をオフにして書き出し直してください。</translation>
     </message>
     <message>
         <source>: the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>：モード</translation>
     </message>
     <message>
         <source> has no corner positions.</source>
-        <translation type="unfinished"></translation>
+        <translation> に頂点の位置がありません。</translation>
     </message>
     <message>
         <source>: the positions</source>
-        <translation type="unfinished"></translation>
+        <translation>：位置</translation>
     </message>
     <message>
         <source> has a corner too far away.</source>
-        <translation type="unfinished"></translation>
+        <translation> に遠すぎる頂点があります。</translation>
     </message>
     <message>
         <source>: the normals</source>
-        <translation type="unfinished"></translation>
+        <translation>：法線</translation>
     </message>
     <message>
         <source> has not one normal per corner.</source>
-        <translation type="unfinished"></translation>
+        <translation> は頂点ごとに 1 つの法線を持っていません。</translation>
     </message>
     <message>
         <source> has no joint weights (JOINTS_0 and WEIGHTS_0).</source>
-        <translation type="unfinished"></translation>
+        <translation> に関節のウェイト（JOINTS_0 と WEIGHTS_0）がありません。</translation>
     </message>
     <message>
         <source>: the joints</source>
-        <translation type="unfinished"></translation>
+        <translation>：関節</translation>
     </message>
     <message>
         <source>: the weights</source>
-        <translation type="unfinished"></translation>
+        <translation>：ウェイト</translation>
     </message>
     <message>
         <source> has not one set of weights per corner.</source>
-        <translation type="unfinished"></translation>
+        <translation> は頂点ごとに 1 組のウェイトを持っていません。</translation>
     </message>
     <message>
         <source>: the corner list</source>
-        <translation type="unfinished"></translation>
+        <translation>：頂点リスト</translation>
     </message>
     <message>
         <source> has a corner list that is not whole triangles.</source>
-        <translation type="unfinished"></translation>
+        <translation> の頂点リストが三角形の組になっていません。</translation>
     </message>
     <message>
         <source>The meshes have more than %1 triangles. Make them simpler in Blender (for example with the Decimate modifier).</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュの三角形が %1 個を超えています。Blender で簡単にしてください（たとえば Decimate モディファイアーで）。</translation>
     </message>
     <message>
         <source>No mesh in the file is bound to a skeleton, so nothing can bend with it.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルにはスケルトンにバインドされたメッシュがないので、何もそれに合わせて曲がれません。</translation>
     </message>
     <message>
         <source>The file has no triangles to show.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルに表示できる三角形がありません。</translation>
     </message>
     <message>
         <source>A mesh that is not bound to the skeleton was left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトンにバインドされていないメッシュを除外しました。</translation>
     </message>
     <message>
         <source>Corners that follow more than four joints follow only the first four.</source>
-        <translation type="unfinished"></translation>
+        <translation>4 個を超える関節に従う頂点は、最初の 4 個だけに従います。</translation>
     </message>
     <message>
         <source>Some corners had no weight and follow their first joint.</source>
-        <translation type="unfinished"></translation>
+        <translation>ウェイトのない頂点があり、それらは最初の関節に従います。</translation>
     </message>
     <message>
         <source>Points and lines were skipped; only surfaces are shown.</source>
-        <translation type="unfinished"></translation>
+        <translation>点と線は飛ばしました。表示するのは面だけです。</translation>
     </message>
     <message>
         <source>Shape keys were skipped; the base shape is shown.</source>
-        <translation type="unfinished"></translation>
+        <translation>シェイプキーは飛ばしました。基本の形を表示しています。</translation>
     </message>
     <message>
         <source>A mesh is made to bend with a skeleton; it is shown standing still, in the pose it was made in.</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュはスケルトンに合わせて曲がるように作られています。作られたときのポーズで止まった状態で表示します。</translation>
     </message>
     <message>
         <source>Animation %1</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーション %1</translation>
     </message>
     <message>
         <source>%1 (%2 seconds)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（%2 秒）</translation>
     </message>
     <message>
         <source>Skeleton %1</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトン %1</translation>
     </message>
     <message>
         <source>This file could not be read.
 %1
 Check that it is a glTF or GLB file with an animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルを読み込めませんでした。
+%1
+アニメーションの入った glTF か GLB ファイルか確認してください。</translation>
     </message>
     <message>
         <source>This animation could not be used.
 %1
 Pick another animation or another file.</source>
-        <translation type="unfinished"></translation>
+        <translation>このアニメーションは使えませんでした。
+%1
+別のアニメーションか別のファイルを選んでください。</translation>
     </message>
     <message>
         <source>The compressed data has a size that is not allowed.</source>
-        <translation type="unfinished"></translation>
+        <translation>圧縮データの大きさが許可されていません。</translation>
     </message>
     <message>
         <source>The compressed data uses a filter that is not supported (OCTAHEDRAL).</source>
-        <translation type="unfinished"></translation>
+        <translation>圧縮データは対応していないフィルター（OCTAHEDRAL）を使っています。</translation>
     </message>
     <message>
         <source>The compressed data is broken (wrong start).</source>
-        <translation type="unfinished"></translation>
+        <translation>圧縮データが壊れています（始まりが違います）。</translation>
     </message>
     <message>
         <source>The compressed data uses a newer format version, which is not supported.</source>
-        <translation type="unfinished"></translation>
+        <translation>圧縮データは対応していない新しい形式のバージョンを使っています。</translation>
     </message>
     <message>
         <source>The compressed data is too short.</source>
-        <translation type="unfinished"></translation>
+        <translation>圧縮データが短すぎます。</translation>
     </message>
     <message>
         <source>The compressed data is broken (it ends too early).</source>
-        <translation type="unfinished"></translation>
+        <translation>圧縮データが壊れています（早く終わりすぎています）。</translation>
     </message>
     <message>
         <source>The compressed data is broken (wrong length).</source>
-        <translation type="unfinished"></translation>
+        <translation>圧縮データが壊れています（長さが違います）。</translation>
     </message>
     <message>
         <source>The file has too many nodes.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルのノードが多すぎます。</translation>
     </message>
     <message>
         <source>The node tree is broken.</source>
-        <translation type="unfinished"></translation>
+        <translation>ノードのツリーが壊れています。</translation>
     </message>
     <message>
         <source>A skin has no joints or too many.</source>
-        <translation type="unfinished"></translation>
+        <translation>スキンに関節がないか、多すぎます。</translation>
     </message>
     <message>
         <source>A skin names a node that does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>スキンが存在しないノードを指しています。</translation>
     </message>
     <message>
         <source>A skin has the wrong number of bind matrices.</source>
-        <translation type="unfinished"></translation>
+        <translation>スキンのバインド行列の数が違います。</translation>
     </message>
     <message>
         <source>An animation has too many channels.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションのチャンネルが多すぎます。</translation>
     </message>
     <message>
         <source>An animation moves a node that does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションが存在しないノードを動かしています。</translation>
     </message>
     <message>
         <source>An animation channel has the wrong number of values.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションのチャンネルの値の数が違います。</translation>
     </message>
     <message>
         <source>An animation value is not finite.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションの値が有限ではありません。</translation>
     </message>
     <message>
         <source>The file has no animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルにアニメーションがありません。</translation>
     </message>
     <message>
         <source>The chosen animation does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだアニメーションは存在しません。</translation>
     </message>
     <message>
         <source>The frame rate must be from %1 to %2 frames per second.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレームレートは 1 秒あたり %1～%2 フレームでなければなりません。</translation>
     </message>
     <message>
         <source>The animation has no turn or move keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションに回転や移動のキーがありません。</translation>
     </message>
     <message>
         <source>The chosen skin does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだスキンは存在しません。</translation>
     </message>
     <message>
         <source>The file has no skin; the animated nodes are used as the skeleton.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルにスキンがありません。アニメーションするノードをスケルトンとして使います。</translation>
     </message>
     <message>
         <source>The file has no bind pose (no inverse bind matrices).</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルにバインドポーズ（逆バインド行列）がありません。</translation>
     </message>
     <message>
         <source>The skeleton is broken.</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトンが壊れています。</translation>
     </message>
     <message>
         <source>The joints of the skin do not form one tree.</source>
-        <translation type="unfinished"></translation>
+        <translation>スキンの関節が 1 つのツリーになっていません。</translation>
     </message>
     <message numerus="yes">
         <source>%n animation channel(s) move nodes outside the skeleton and are ignored.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個のアニメーションチャンネルがスケルトンの外のノードを動かしているので無視します。</numerusform>
         </translation>
     </message>
     <message>
         <source>The animation does not move any joint of the skeleton.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションはスケルトンのどの関節も動かしません。</translation>
     </message>
     <message>
         <source>The animation is too long: more than %1 frames at %2 frames per second.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションが長すぎます：1 秒 %2 フレームで %1 フレームを超えます。</translation>
     </message>
     <message>
         <source>The animation is longer than %1 seconds; Second Life does not accept that on upload.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションが %1 秒より長いです。Second Life はアップロード時にそれを受け付けません。</translation>
     </message>
     <message>
         <source>A bind matrix of the skin is not usable.</source>
-        <translation type="unfinished"></translation>
+        <translation>スキンのバインド行列が使えません。</translation>
     </message>
     <message>
         <source>The rest pose has positions that are not usable.</source>
-        <translation type="unfinished"></translation>
+        <translation>レストポーズに使えない位置があります。</translation>
     </message>
     <message>
         <source>The joints are nested too deeply.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節の入れ子が深すぎます。</translation>
     </message>
     <message>
         <source>The animation has positions that are not usable.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションに使えない位置があります。</translation>
     </message>
     <message>
         <source>The animation cannot be used: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションを使えません：%1</translation>
     </message>
     <message>
         <source>Only motion with a pose in every frame (BVH) can have its hands put on the floor.</source>
-        <translation type="unfinished"></translation>
+        <translation>手を床に置けるのは、すべてのフレームにポーズがある動き（BVH）だけです。</translation>
     </message>
     <message>
         <source>The back, the arms or the legs (by their Second Life names) were not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>背中、腕、脚（Second Life の名前）が見つかりませんでした。</translation>
     </message>
     <message>
         <source>The legs are too short to measure.</source>
-        <translation type="unfinished"></translation>
+        <translation>脚が短すぎて測れません。</translation>
     </message>
     <message>
         <source>Mesh files (*.glb *.gltf *.obj)</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュファイル (*.glb *.gltf *.obj)</translation>
     </message>
     <message>
         <source>Line %1: %2 needs three numbers.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：%2 には 3 つの数値が必要です。</translation>
     </message>
     <message>
         <source>Line %1: &quot;%2&quot; is not a usable number.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：&quot;%2&quot; は使える数値ではありません。</translation>
     </message>
     <message>
         <source>The file has more than %1 corners.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルの頂点が %1 個を超えています。</translation>
     </message>
     <message>
         <source>Line %1: a face needs at least three corners.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：面には少なくとも 3 つの頂点が必要です。</translation>
     </message>
     <message>
         <source>Line %1: a face has more than %2 corners.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：面の頂点が %2 個を超えています。</translation>
     </message>
     <message>
         <source>Line %1: the face uses a corner that does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：面が存在しない頂点を使っています。</translation>
     </message>
     <message>
         <source>Line %1: the face uses a normal that does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：面が存在しない法線を使っています。</translation>
     </message>
     <message>
         <source>The mesh has more than %1 triangles. Make it simpler in Blender (for example with the Decimate modifier).</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュの三角形が %1 個を超えています。Blender で簡単にしてください（たとえば Decimate モディファイアーで）。</translation>
     </message>
     <message>
         <source>The file has no faces to show.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルに表示できる面がありません。</translation>
     </message>
     <message>
         <source>Lines the program does not use (for example lines, points or curves) were skipped.</source>
-        <translation type="unfinished"></translation>
+        <translation>プログラムが使わない行（線、点、曲線など）は飛ばしました。</translation>
     </message>
     <message>
         <source>The mesh has more than %1 triangles.</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュの三角形が %1 個を超えています。</translation>
     </message>
     <message>
         <source>The file was not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが見つかりませんでした。</translation>
     </message>
     <message>
         <source>This is not an ordinary file.</source>
-        <translation type="unfinished"></translation>
+        <translation>これは通常のファイルではありません。</translation>
     </message>
     <message>
         <source>The file cannot be opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを開けません。</translation>
     </message>
     <message>
         <source>The animation has no valid frame time.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションに正しいフレーム時間がありません。</translation>
     </message>
     <message>
         <source>The frame rate must be between 1 and 120 frames per second.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレームレートは 1 秒あたり 1～120 フレームでなければなりません。</translation>
     </message>
     <message>
         <source>At %1 frames per second the animation would have more than %2 frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 秒 %1 フレームでは、アニメーションが %2 フレームを超えてしまいます。</translation>
     </message>
     <message>
         <source>The animation already has %1 frames, the most there can be.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションはすでに上限の %1 フレームです。</translation>
     </message>
     <message>
         <source>The blend needs at least one frame.</source>
-        <translation type="unfinished"></translation>
+        <translation>ブレンドには少なくとも 1 フレームが必要です。</translation>
     </message>
     <message>
         <source>The smoothing must be between 1 and %1 frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>スムージングは 1～%1 フレームでなければなりません。</translation>
     </message>
     <message>
         <source>The %1 clip has key frames, not a pose in every frame (BVH).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のクリップはキーフレームで、すべてのフレームにポーズがある（BVH）ものではありません。</translation>
     </message>
     <message>
         <source>The %1 clip is not a valid animation: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のクリップは正しいアニメーションではありません：%2</translation>
     </message>
     <message>
         <source>The %1 clip has no valid frame time.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のクリップに正しいフレーム時間がありません。</translation>
     </message>
     <message>
         <source>The %1 clip holds a number that is not valid.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のクリップに正しくない数値があります。</translation>
     </message>
     <message>
         <source>The %1 clip is not on the Second Life skeleton (its first joint is not hip or mPelvis). Use import_motion first.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のクリップは Second Life のスケルトンではありません（最初の関節が hip でも mPelvis でもありません）。先に import_motion を使ってください。</translation>
     </message>
     <message>
         <source>Choose at least one body part to take from the top clip.</source>
-        <translation type="unfinished"></translation>
+        <translation>上のクリップから取る体の部分を少なくとも 1 つ選んでください。</translation>
     </message>
     <message>
         <source>The soft seam must be from 0 to %1 frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>ソフトな継ぎ目は 0～%1 フレームでなければなりません。</translation>
     </message>
     <message>
         <source>The length must be from %1 to %2 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>長さは %1～%2 秒でなければなりません。</translation>
     </message>
     <message>
         <source>The base clip could not be set to 30 frames a second: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ベースのクリップを 1 秒 30 フレームにできませんでした：%1</translation>
     </message>
     <message>
         <source>The top clip could not be set to 30 frames a second: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>上のクリップを 1 秒 30 フレームにできませんでした：%1</translation>
     </message>
     <message>
         <source>The soft seam of a repeating clip failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>繰り返しクリップのソフトな継ぎ目に失敗しました：%1</translation>
     </message>
     <message>
         <source>The top clip has none of the joints of the chosen body parts, so nothing would change.</source>
-        <translation type="unfinished"></translation>
+        <translation>上のクリップには選んだ体の部分の関節が 1 つもないので、何も変わりません。</translation>
     </message>
     <message>
         <source>The step %1 failed: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>ステップ %1 に失敗しました：%2</translation>
     </message>
     <message>
         <source>The result is not a valid animation: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>結果は正しいアニメーションではありません：%1</translation>
     </message>
     <message>
         <source>The file is not a BVH file that can be read (line %1: %2).</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは読み込める BVH ファイルではありません（%1 行目：%2）。</translation>
     </message>
     <message>
         <source>The file is not a BVH file that can be read (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは読み込める BVH ファイルではありません（%1）。</translation>
     </message>
     <message>
         <source>The file has no frames of motion.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルに動きのフレームがありません。</translation>
     </message>
     <message>
         <source>The skeleton could not be matched to Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトンを Second Life に合わせられませんでした。</translation>
     </message>
     <message>
         <source>Load Animation File</source>
@@ -8561,7 +8588,7 @@ Pick another animation or another file.</source>
     </message>
     <message>
         <source>&lt;qt&gt;Animation file not found:&lt;br /&gt;%1&lt;/qt&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;qt&gt;アニメーションファイルが見つかりません：&lt;br /&gt;%1&lt;/qt&gt;</translation>
     </message>
     <message>
         <source>Export for Second Life</source>
@@ -8570,131 +8597,132 @@ Pick another animation or another file.</source>
     <message>
         <source>Animation was exported for Second Life as:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションを Second Life 用に書き出しました：
+%1</translation>
     </message>
     <message>
         <source>The prop file is larger than %1 KB.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物ファイルが %1 KB より大きいです。</translation>
     </message>
     <message>
         <source>Line %1 has %2 values, expected 11.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目に %2 個の値があります。11 個のはずです。</translation>
     </message>
     <message>
         <source>Line %1: unknown prop type &quot;%2&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：不明な小物の種類 &quot;%2&quot;。</translation>
     </message>
     <message>
         <source>Line %1: bad attachment point &quot;%2&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：正しくない装着位置 &quot;%2&quot;。</translation>
     </message>
     <message>
         <source>No mesh file was given.</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュファイルが指定されていません。</translation>
     </message>
     <message>
         <source>no usable name</source>
-        <translation type="unfinished"></translation>
+        <translation>使える名前がない</translation>
     </message>
     <message>
         <source>both sides in the name</source>
-        <translation type="unfinished"></translation>
+        <translation>名前に両側がある</translation>
     </message>
     <message>
         <source>twist bone</source>
-        <translation type="unfinished"></translation>
+        <translation>ねじりボーン</translation>
     </message>
     <message>
         <source>control bone</source>
-        <translation type="unfinished"></translation>
+        <translation>コントロールボーン</translation>
     </message>
     <message>
         <source>end bone</source>
-        <translation type="unfinished"></translation>
+        <translation>末端ボーン</translation>
     </message>
     <message>
         <source>palm bone</source>
-        <translation type="unfinished"></translation>
+        <translation>手のひらのボーン</translation>
     </message>
     <message>
         <source>finger bone without a finger name</source>
-        <translation type="unfinished"></translation>
+        <translation>指の名前のない指のボーン</translation>
     </message>
     <message>
         <source>unknown bone</source>
-        <translation type="unfinished"></translation>
+        <translation>不明なボーン</translation>
     </message>
     <message>
         <source>no side (left or right) in the name</source>
-        <translation type="unfinished"></translation>
+        <translation>名前に側（左か右）がない</translation>
     </message>
     <message>
         <source>a side on a bone of the middle of the body</source>
-        <translation type="unfinished"></translation>
+        <translation>体の中央のボーンに側がある</translation>
     </message>
     <message>
         <source>wrapper joint at the origin, not a bone of the body</source>
-        <translation type="unfinished"></translation>
+        <translation>原点にあるラッパー関節で、体のボーンではない</translation>
     </message>
     <message>
         <source>end joint, no bone follows it</source>
-        <translation type="unfinished"></translation>
+        <translation>末端の関節で、後に続くボーンがない</translation>
     </message>
     <message>
         <source>face joint, not part of the body</source>
-        <translation type="unfinished"></translation>
+        <translation>顔の関節で、体の一部ではない</translation>
     </message>
     <message>
         <source>wrapper joint above the pelvis, not a bone of the body</source>
-        <translation type="unfinished"></translation>
+        <translation>骨盤の上のラッパー関節で、体のボーンではない</translation>
     </message>
     <message>
         <source>not one of the 22 SMPL body joints (SMPL has no fingers)</source>
-        <translation type="unfinished"></translation>
+        <translation>SMPL の 22 個の体の関節に含まれない（SMPL には指がない）</translation>
     </message>
     <message>
         <source>SOMA 77 (NVIDIA Kimodo)</source>
-        <translation type="unfinished"></translation>
+        <translation>SOMA 77 (NVIDIA Kimodo)</translation>
     </message>
     <message>
         <source>SMPL 22 (HumanML3D, MoMask)</source>
-        <translation type="unfinished"></translation>
+        <translation>SMPL 22 (HumanML3D, MoMask)</translation>
     </message>
     <message>
         <source>a usable skeleton</source>
-        <translation type="unfinished"></translation>
+        <translation>使えるスケルトン</translation>
     </message>
     <message>
         <source>end site</source>
-        <translation type="unfinished"></translation>
+        <translation>エンドサイト</translation>
     </message>
     <message>
         <source>not in the target skeleton</source>
-        <translation type="unfinished"></translation>
+        <translation>対象のスケルトンにない</translation>
     </message>
     <message>
         <source>hip offset bone</source>
-        <translation type="unfinished"></translation>
+        <translation>腰のオフセットのボーン</translation>
     </message>
     <message>
         <source>a second bone for the same place</source>
-        <translation type="unfinished"></translation>
+        <translation>同じ場所の 2 本目のボーン</translation>
     </message>
     <message>
         <source>the target skeleton has no joint for it</source>
-        <translation type="unfinished"></translation>
+        <translation>対象のスケルトンにはそれに対応する関節がない</translation>
     </message>
     <message>
         <source>an extra bone in the chain; its turn is passed on</source>
-        <translation type="unfinished"></translation>
+        <translation>チェーンの余分なボーン。その回転は引き継がれる</translation>
     </message>
     <message>
         <source>pelvis</source>
-        <translation type="unfinished"></translation>
+        <translation>骨盤</translation>
     </message>
     <message>
         <source>spine</source>
-        <translation type="unfinished"></translation>
+        <translation>背骨</translation>
     </message>
     <message>
         <source>neck</source>
@@ -8706,657 +8734,663 @@ Pick another animation or another file.</source>
     </message>
     <message>
         <source>collar</source>
-        <translation type="unfinished"></translation>
+        <translation>鎖骨</translation>
     </message>
     <message>
         <source>upper arm</source>
-        <translation type="unfinished"></translation>
+        <translation>上腕</translation>
     </message>
     <message>
         <source>lower arm</source>
-        <translation type="unfinished"></translation>
+        <translation>前腕</translation>
     </message>
     <message>
         <source>hand</source>
-        <translation type="unfinished"></translation>
+        <translation>手</translation>
     </message>
     <message>
         <source>thigh</source>
-        <translation type="unfinished"></translation>
+        <translation>太もも</translation>
     </message>
     <message>
         <source>lower leg</source>
-        <translation type="unfinished"></translation>
+        <translation>すね</translation>
     </message>
     <message>
         <source>foot</source>
-        <translation type="unfinished"></translation>
+        <translation>足</translation>
     </message>
     <message>
         <source>toe</source>
-        <translation type="unfinished"></translation>
+        <translation>つま先</translation>
     </message>
     <message>
         <source>left</source>
-        <translation type="unfinished"></translation>
+        <translation>左</translation>
     </message>
     <message>
         <source>right</source>
-        <translation type="unfinished"></translation>
+        <translation>右</translation>
     </message>
     <message>
         <source>%1 finger</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 の指</translation>
     </message>
     <message>
         <source>Matched</source>
-        <translation type="unfinished"></translation>
+        <translation>対応済み</translation>
     </message>
     <message>
         <source>Left out</source>
-        <translation type="unfinished"></translation>
+        <translation>除外</translation>
     </message>
     <message>
         <source>Left out (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>除外（%1）</translation>
     </message>
     <message>
         <source>Changed by you</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたが変更</translation>
     </message>
     <message>
         <source>Left out by you</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたが除外</translation>
     </message>
     <message>
         <source>%1 of %2 joints matched. %3 were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 個中 %1 個の関節が対応しました。%3 個は除外しました。</translation>
     </message>
     <message>
         <source>You changed %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたは %1 を変更しました。</translation>
     </message>
     <message>
         <source>(leave out)</source>
-        <translation type="unfinished"></translation>
+        <translation>（除外する）</translation>
     </message>
     <message>
         <source>These avatar joints need a joint from your file: %1.
 Pick one in the list, or use the automatic match.</source>
-        <translation type="unfinished"></translation>
+        <translation>これらのアバターの関節には、あなたのファイルの関節が必要です：%1。
+一覧から選ぶか、自動の対応を使ってください。</translation>
     </message>
     <message>
         <source>Your changes do not work for this file.
 %1
 Change them, or use the automatic match.</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたの変更はこのファイルでは使えません。
+%1
+変更するか、自動の対応を使ってください。</translation>
     </message>
     <message>
         <source>Your file has no joints for: %1.
 Pick a file for a skeleton with a body, arms and legs.</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたのファイルには次の関節がありません：%1。
+体、腕、脚のあるスケルトンのファイルを選んでください。</translation>
     </message>
     <message>
         <source>This file could not be moved onto the avatar.
 %1
 Try a BVH file for a person with arms and legs.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルをアバターに移せませんでした。
+%1
+腕と脚のある人の BVH ファイルを試してください。</translation>
     </message>
     <message>
         <source>The version number must be from 1 to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>バージョン番号は 1～%1 でなければなりません。</translation>
     </message>
     <message>
         <source>The skeleton fingerprint must be %1 hex characters.</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトンの指紋は 16 進数 %1 文字でなければなりません。</translation>
     </message>
     <message>
         <source>The joint count must be from 0 to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節の数は 0～%1 でなければなりません。</translation>
     </message>
     <message>
         <source>The root joint name is too long or has control characters.</source>
-        <translation type="unfinished"></translation>
+        <translation>ルート関節の名前が長すぎるか、制御文字があります。</translation>
     </message>
     <message>
         <source>The generator text is too long or has control characters.</source>
-        <translation type="unfinished"></translation>
+        <translation>generator のテキストが長すぎるか、制御文字があります。</translation>
     </message>
     <message>
         <source>The mapping has more than %1 entries.</source>
-        <translation type="unfinished"></translation>
+        <translation>対応表の項目が %1 個を超えています。</translation>
     </message>
     <message>
         <source>Entry %1</source>
-        <translation type="unfinished"></translation>
+        <translation>項目 %1</translation>
     </message>
     <message>
         <source>%1: the source joint name is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：元の関節名が空です。</translation>
     </message>
     <message>
         <source>%1: the source joint name is longer than %2 bytes.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：元の関節名が %2 バイトより長いです。</translation>
     </message>
     <message>
         <source>%1: the source joint name has control characters.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：元の関節名に制御文字があります。</translation>
     </message>
     <message>
         <source>%1: the source joint %2 is listed twice.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：元の関節 %2 が 2 回書かれています。</translation>
     </message>
     <message>
         <source>%1: %2 is not a joint of the Second Life skeleton.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2 は Second Life のスケルトンの関節ではありません。</translation>
     </message>
     <message>
         <source>%1: the Second Life joint %2 is used twice.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：Second Life の関節 %2 が 2 回使われています。</translation>
     </message>
     <message>
         <source>The file is larger than %1 KB.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが %1 KB より大きいです。</translation>
     </message>
     <message>
         <source>The file starts with a byte order mark; mapping files are plain UTF-8.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルがバイトオーダーマークで始まっています。対応表ファイルはプレーンな UTF-8 です。</translation>
     </message>
     <message>
         <source>The file is not a joint mapping file: %1 (at byte %2).</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは関節の対応表ファイルではありません：%1（%2 バイト目）。</translation>
     </message>
     <message>
         <source>The file is not a joint mapping file.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは関節の対応表ファイルではありません。</translation>
     </message>
     <message>
         <source>The file is not a joint mapping file (&quot;format&quot; must be &quot;%1&quot;).</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは関節の対応表ファイルではありません（&quot;format&quot; は &quot;%1&quot; でなければなりません）。</translation>
     </message>
     <message>
         <source>Unknown key &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>不明なキー &quot;%1&quot;。</translation>
     </message>
     <message>
         <source>This mapping file was made by a newer version of PinglyMotion. Please update.</source>
-        <translation type="unfinished"></translation>
+        <translation>この対応表ファイルは新しいバージョンの PinglyMotion で作られました。アップデートしてください。</translation>
     </message>
     <message>
         <source>&quot;generator&quot; must be text.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;generator&quot; はテキストでなければなりません。</translation>
     </message>
     <message>
         <source>&quot;skeleton&quot; must be an object.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;skeleton&quot; はオブジェクトでなければなりません。</translation>
     </message>
     <message>
         <source>Unknown key &quot;%1&quot; in &quot;skeleton&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;skeleton&quot; の中の不明なキー &quot;%1&quot;。</translation>
     </message>
     <message>
         <source>&quot;fingerprint&quot; must be text.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;fingerprint&quot; はテキストでなければなりません。</translation>
     </message>
     <message>
         <source>&quot;joints&quot; must be a whole number from 0 to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;joints&quot; は 0～%1 の整数でなければなりません。</translation>
     </message>
     <message>
         <source>&quot;root&quot; must be text.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;root&quot; はテキストでなければなりません。</translation>
     </message>
     <message>
         <source>The file has no &quot;mapping&quot; list.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルに &quot;mapping&quot; リストがありません。</translation>
     </message>
     <message>
         <source>%1: not an object.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：オブジェクトではありません。</translation>
     </message>
     <message>
         <source>%1: unknown key &quot;%2&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：不明なキー &quot;%2&quot;。</translation>
     </message>
     <message>
         <source>%1: &quot;source&quot; must be text.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：&quot;source&quot; はテキストでなければなりません。</translation>
     </message>
     <message>
         <source>%1: &quot;target&quot; must be text (empty or null to leave the joint out).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：&quot;target&quot; はテキストでなければなりません（関節を除外するには空か null）。</translation>
     </message>
     <message>
         <source>%1: the target joint name is too long or has control characters.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：対象の関節名が長すぎるか、制御文字があります。</translation>
     </message>
     <message>
         <source>The hand-made mapping was not used: the skeleton is not usable.</source>
-        <translation type="unfinished"></translation>
+        <translation>手で作った対応表は使いませんでした：スケルトンが使えません。</translation>
     </message>
     <message>
         <source>The animation has no joint named %1; that entry was skipped.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションに %1 という関節がないので、その項目は飛ばしました。</translation>
     </message>
     <message>
         <source>left out by hand</source>
-        <translation type="unfinished"></translation>
+        <translation>手で除外</translation>
     </message>
     <message>
         <source>The avatar skeleton has no joint %1; the entry for %2 was skipped.</source>
-        <translation type="unfinished"></translation>
+        <translation>アバターのスケルトンに関節 %1 がないので、%2 の項目は飛ばしました。</translation>
     </message>
     <message>
         <source>its joint was given to %1 by hand</source>
-        <translation type="unfinished"></translation>
+        <translation>その関節は手で %1 に割り当てられました</translation>
     </message>
     <message>
         <source>The skeleton fingerprint is not valid.</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトンの指紋が正しくありません。</translation>
     </message>
     <message>
         <source>The saved mapping could not be read: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>保存した対応表を読み込めませんでした：%1</translation>
     </message>
     <message>
         <source>The saved mapping is larger than %1 KB.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存した対応表が %1 KB より大きいです。</translation>
     </message>
     <message>
         <source>The saved mapping belongs to another skeleton.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存した対応表は別のスケルトンのものです。</translation>
     </message>
     <message>
         <source>The mapping has no skeleton fingerprint, so it cannot be saved for a skeleton.</source>
-        <translation type="unfinished"></translation>
+        <translation>対応表にスケルトンの指紋がないので、スケルトン用に保存できません。</translation>
     </message>
     <message>
         <source>The folder for saved mappings could not be created: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>保存した対応表用のフォルダーを作れませんでした：%1</translation>
     </message>
     <message>
         <source>The mapping could not be saved: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>対応表を保存できませんでした：%1</translation>
     </message>
     <message>
         <source>This skeleton cannot be remembered.</source>
-        <translation type="unfinished"></translation>
+        <translation>このスケルトンは覚えておけません。</translation>
     </message>
     <message>
         <source>The saved mapping could not be deleted: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>保存した対応表を削除できませんでした：%1</translation>
     </message>
     <message>
         <source>No joint of the animation matches the target skeleton.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションのどの関節も対象のスケルトンに合いません。</translation>
     </message>
     <message>
         <source>The joint mapping has too many rows.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節の対応表の行が多すぎます。</translation>
     </message>
     <message>
         <source>The joint mapping names a joint that does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節の対応表が存在しない関節を指しています。</translation>
     </message>
     <message>
         <source>The joint mapping uses an End Site.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節の対応表がエンドサイトを使っています。</translation>
     </message>
     <message>
         <source>The joint mapping uses a joint twice.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節の対応表が同じ関節を 2 回使っています。</translation>
     </message>
     <message>
         <source>It has no joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節がありません。</translation>
     </message>
     <message>
         <source>It has more than %1 joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節が %1 個を超えています。</translation>
     </message>
     <message>
         <source>The first joint is not a root.</source>
-        <translation type="unfinished"></translation>
+        <translation>最初の関節がルートではありません。</translation>
     </message>
     <message>
         <source>The joint tree is broken.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節のツリーが壊れています。</translation>
     </message>
     <message>
         <source>An End Site has children.</source>
-        <translation type="unfinished"></translation>
+        <translation>エンドサイトに子があります。</translation>
     </message>
     <message>
         <source>A joint has too many channels.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節のチャンネルが多すぎます。</translation>
     </message>
     <message>
         <source>An End Site has channels.</source>
-        <translation type="unfinished"></translation>
+        <translation>エンドサイトにチャンネルがあります。</translation>
     </message>
     <message>
         <source>A joint has the same channel twice.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節に同じチャンネルが 2 つあります。</translation>
     </message>
     <message>
         <source>The channels of the joints do not add up.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節のチャンネルの合計が合いません。</translation>
     </message>
     <message>
         <source>A joint offset is not a usable number.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節のオフセットが使える数値ではありません。</translation>
     </message>
     <message>
         <source>It has more than %1 frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレームが %1 個を超えています。</translation>
     </message>
     <message>
         <source>It has no frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレームがありません。</translation>
     </message>
     <message>
         <source>The frame time must be from 0.001 to 10 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム時間は 0.001～10 秒でなければなりません。</translation>
     </message>
     <message>
         <source>The number of motion values is wrong.</source>
-        <translation type="unfinished"></translation>
+        <translation>動きの値の数が違います。</translation>
     </message>
     <message>
         <source>A motion value is not a usable number.</source>
-        <translation type="unfinished"></translation>
+        <translation>動きの値が使える数値ではありません。</translation>
     </message>
     <message>
         <source>The target skeleton cannot be used: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>対象のスケルトンを使えません：%1</translation>
     </message>
     <message>
         <source>The target skeleton has no joints for: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>対象のスケルトンには次の関節がありません：%1。</translation>
     </message>
     <message>
         <source>The animation has no bones for: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションには次のボーンがありません：%1。</translation>
     </message>
     <message>
         <source>The target joint %1 does not have three rotation channels.</source>
-        <translation type="unfinished"></translation>
+        <translation>対象の関節 %1 に回転のチャンネルが 3 つありません。</translation>
     </message>
     <message>
         <source>The target joint %1 has no rotation channels.</source>
-        <translation type="unfinished"></translation>
+        <translation>対象の関節 %1 に回転のチャンネルがありません。</translation>
     </message>
     <message>
         <source>The pelvis, head, thighs and feet must be matched.</source>
-        <translation type="unfinished"></translation>
+        <translation>骨盤、頭、太もも、足は対応させなければなりません。</translation>
     </message>
     <message>
         <source>The animation&apos;s skeleton has no clear up and side direction (the head is on the pelvis or the hips are in one place).</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションのスケルトンには、はっきりした上と横の方向がありません（頭が骨盤の上にあるか、腰が 1 点にあります）。</translation>
     </message>
     <message>
         <source>The target skeleton has no clear up and side direction.</source>
-        <translation type="unfinished"></translation>
+        <translation>対象のスケルトンには、はっきりした上と横の方向がありません。</translation>
     </message>
     <message>
         <source>The legs of the animation&apos;s skeleton have no length.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションのスケルトンの脚に長さがありません。</translation>
     </message>
     <message>
         <source>The legs of the target skeleton have no length.</source>
-        <translation type="unfinished"></translation>
+        <translation>対象のスケルトンの脚に長さがありません。</translation>
     </message>
     <message>
         <source>The animation&apos;s skeleton is far too big or too small.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションのスケルトンが大きすぎるか小さすぎます。</translation>
     </message>
     <message>
         <source>The retargeted animation is not usable: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>リターゲットしたアニメーションは使えません：%1</translation>
     </message>
     <message>
         <source>The example objects are not next to the program.</source>
-        <translation type="unfinished"></translation>
+        <translation>例のオブジェクトがプログラムの横にありません。</translation>
     </message>
     <message>
         <source>The example folder is not there any more.</source>
-        <translation type="unfinished"></translation>
+        <translation>例のフォルダーはもうありません。</translation>
     </message>
     <message>
         <source>Only an example folder in %1 is moved to the bin.</source>
-        <translation type="unfinished"></translation>
+        <translation>ごみ箱に移すのは %1 にある例のフォルダーだけです。</translation>
     </message>
     <message>
         <source>This folder is not an example project, so it stays where it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>このフォルダーは例のプロジェクトではないので、そのままにします。</translation>
     </message>
     <message>
         <source>The folder could not go to the bin. It stays in %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーをごみ箱に移せませんでした。%1 に残っています。</translation>
     </message>
     <message>
         <source>Type a name for the folder first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にフォルダーの名前を入力してください。</translation>
     </message>
     <message>
         <source>The name is too long. Use at most %1 characters.</source>
-        <translation type="unfinished"></translation>
+        <translation>名前が長すぎます。%1 文字以下にしてください。</translation>
     </message>
     <message>
         <source>Use only letters, digits, spaces, - and _ in the name.</source>
-        <translation type="unfinished"></translation>
+        <translation>名前には英字、数字、スペース、- と _ だけを使ってください。</translation>
     </message>
     <message>
         <source>Windows keeps this name for itself. Pick another name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Windows がこの名前を自分用に使っています。別の名前を選んでください。</translation>
     </message>
     <message>
         <source>The folder path would be too long. Use a shorter name.</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーのパスが長くなりすぎます。もっと短い名前を使ってください。</translation>
     </message>
     <message>
         <source>A folder with this name is already there. Pick another name.</source>
-        <translation type="unfinished"></translation>
+        <translation>この名前のフォルダーはすでにあります。別の名前を選んでください。</translation>
     </message>
     <message>
         <source>Could not make the folder. Check that Documents can be written.</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーを作れませんでした。ドキュメントに書き込めるか確認してください。</translation>
     </message>
     <message>
         <source>The example could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>例を読み込めませんでした。</translation>
     </message>
     <message>
         <source>Prim</source>
-        <translation type="unfinished"></translation>
+        <translation>プリム</translation>
     </message>
     <message>
         <source>One part of an object. Each folder is one prim.</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクトの 1 つの部分。各フォルダーが 1 つのプリムです。</translation>
     </message>
     <message>
         <source>Root prim</source>
-        <translation type="unfinished"></translation>
+        <translation>ルートプリム</translation>
     </message>
     <message>
         <source>The main part of the object. It is the folder Root.</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクトの主な部分。Root フォルダーです。</translation>
     </message>
     <message>
         <source>Notecard</source>
-        <translation type="unfinished"></translation>
+        <translation>ノートカード</translation>
     </message>
     <message>
         <source>A text file that a script can read. Here it is a .txt file.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトが読めるテキストファイル。ここでは .txt ファイルです。</translation>
     </message>
     <message>
         <source>Sandbox</source>
-        <translation type="unfinished"></translation>
+        <translation>サンドボックス</translation>
     </message>
     <message>
         <source>A safe place to test. Nothing here reaches Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>安全にテストする場所。ここから Second Life には何も届きません。</translation>
     </message>
     <message>
         <source>Viewer rules</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューアーのルール</translation>
     </message>
     <message>
         <source>Which kind of RLV the test viewer follows.</source>
-        <translation type="unfinished"></translation>
+        <translation>テスト用ビューアーが従う RLV の種類。</translation>
     </message>
     <message>
         <source>RLV</source>
-        <translation type="unfinished"></translation>
+        <translation>RLV</translation>
     </message>
     <message>
         <source>Rules a script sends to your viewer, like no detaching.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトがビューアーに送るルール。たとえば「外せない」。</translation>
     </message>
     <message>
         <source>RLVa</source>
-        <translation type="unfinished"></translation>
+        <translation>RLVa</translation>
     </message>
     <message>
         <source>A newer kind of RLV, used in Firestorm and other viewers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Firestorm などのビューアーで使われる、新しい種類の RLV。</translation>
     </message>
     <message>
         <source>N held</source>
-        <translation type="unfinished"></translation>
+        <translation>N 個保持</translation>
     </message>
     <message>
         <source>How many RLV rules hold the avatar right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>今アバターを拘束している RLV のルールの数。</translation>
     </message>
     <message>
         <source>Channel</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル</translation>
     </message>
     <message>
         <source>A number that scripts talk on. Only listeners on it hear.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトが話す番号。そのチャンネルを聞いているものだけが聞こえます。</translation>
     </message>
     <message>
         <source>Listener</source>
-        <translation type="unfinished"></translation>
+        <translation>リスナー</translation>
     </message>
     <message>
         <source>A script that waits for messages on one channel.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 つのチャンネルでメッセージを待つスクリプト。</translation>
     </message>
     <message>
         <source>Locked</source>
-        <translation type="unfinished"></translation>
+        <translation>ロック中</translation>
     </message>
     <message>
         <source>Free</source>
-        <translation type="unfinished"></translation>
+        <translation>自由</translation>
     </message>
     <message>
         <source>%1 (hub)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（ハブ）</translation>
     </message>
     <message>
         <source>You, the avatar. You see menus and open chat, and you click.</source>
-        <translation type="unfinished"></translation>
+        <translation>あなた、つまりアバター。メニューやオープンチャットを見て、クリックします。</translation>
     </message>
     <message>
         <source>Your viewer. It gets the RLV lines a script sends.</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたのビューアー。スクリプトが送る RLV の行を受け取ります。</translation>
     </message>
     <message>
         <source>A web server outside Second Life. The sandbox never goes online.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life の外のウェブサーバー。サンドボックスはオンラインになりません。</translation>
     </message>
     <message>
         <source>This part listens and passes messages on, like a server.</source>
-        <translation type="unfinished"></translation>
+        <translation>この部分はサーバーのように、聞いてメッセージを渡します。</translation>
     </message>
     <message>
         <source>A part of the object (prim %1).</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクトの部分（プリム %1）。</translation>
     </message>
     <message>
         <source>An object in the run.</source>
-        <translation type="unfinished"></translation>
+        <translation>実行中のオブジェクト。</translation>
     </message>
     <message>
         <source>whisper on channel %1</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル %1 でささやく</translation>
     </message>
     <message>
         <source>shout on channel %1</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル %1 で叫ぶ</translation>
     </message>
     <message>
         <source>region say on channel %1</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル %1 でリージョンに話す</translation>
     </message>
     <message>
         <source>say to one on channel %1</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル %1 で 1 人に話す</translation>
     </message>
     <message>
         <source>say on channel %1</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル %1 で話す</translation>
     </message>
     <message>
         <source>link message %1</source>
-        <translation type="unfinished"></translation>
+        <translation>リンクメッセージ %1</translation>
     </message>
     <message>
         <source>menu on channel %1</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル %1 のメニュー</translation>
     </message>
     <message>
         <source>menu answer on channel %1</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル %1 のメニューの答え</translation>
     </message>
     <message>
         <source>you say on channel %1</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたがチャンネル %1 で話す</translation>
     </message>
     <message>
         <source>click</source>
-        <translation type="unfinished"></translation>
+        <translation>クリック</translation>
     </message>
     <message>
         <source>message to you</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたへのメッセージ</translation>
     </message>
     <message>
         <source>owner say</source>
-        <translation type="unfinished"></translation>
+        <translation>オーナーへの発言</translation>
     </message>
     <message>
         <source>RLV line</source>
-        <translation type="unfinished"></translation>
+        <translation>RLV の行</translation>
     </message>
     <message>
         <source>answer on channel %1</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル %1 での答え</translation>
     </message>
     <message>
         <source>web request</source>
-        <translation type="unfinished"></translation>
+        <translation>ウェブリクエスト</translation>
     </message>
     <message>
         <source>web request in</source>
-        <translation type="unfinished"></translation>
+        <translation>受信したウェブリクエスト</translation>
     </message>
     <message>
         <source>%1: &quot;%2&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：&quot;%2&quot;</translation>
     </message>
     <message>
         <source>%1 (%2 times)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（%2 回）</translation>
     </message>
     <message>
         <source>Object</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクト</translation>
     </message>
     <message>
         <source>You</source>
@@ -9364,55 +9398,55 @@ Try a BVH file for a person with arms and legs.</source>
     </message>
     <message>
         <source>Nobody with that key listens on channel %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>そのキーでチャンネル %1 を聞いている人はいません。</translation>
     </message>
     <message>
         <source>Nobody listens on channel %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル %1 を聞いている人はいません。</translation>
     </message>
     <message>
         <source>No script gets link message %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>リンクメッセージ %1 を受け取るスクリプトはありません。</translation>
     </message>
     <message>
         <source>Your viewer (RLV)</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたのビューアー（RLV）</translation>
     </message>
     <message>
         <source>Your viewer refused this line: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたのビューアーはこの行を拒否しました：%1</translation>
     </message>
     <message>
         <source>Web server</source>
-        <translation type="unfinished"></translation>
+        <translation>ウェブサーバー</translation>
     </message>
     <message>
         <source>Nobody listens on channel %1, so the menu answer is lost.</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル %1 を聞いている人がいないので、メニューの答えは失われます。</translation>
     </message>
     <message>
         <source>The guide and the props of this example. The program reads it. You do not change it.</source>
-        <translation type="unfinished"></translation>
+        <translation>この例のガイドと小物です。プログラムが読みます。あなたは変更しません。</translation>
     </message>
     <message>
         <source>The script. It changes the colour of its prim. Open it and change a number.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトです。そのプリムの色を変えます。開いて数字を変えてみてください。</translation>
     </message>
     <message>
         <source>A script. It runs on its prim.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトです。そのプリムで動きます。</translation>
     </message>
     <message>
         <source>A notecard. A text file that a script can read.</source>
-        <translation type="unfinished"></translation>
+        <translation>ノートカードです。スクリプトが読めるテキストファイルです。</translation>
     </message>
     <message>
         <source>The object. One folder is one object. Script Lab watches this folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクトです。1 つのフォルダーが 1 つのオブジェクトです。Script Lab はこのフォルダーを監視します。</translation>
     </message>
     <message>
         <source>A prim, one part of the object. It has a prop of the same name in 3D view.</source>
-        <translation type="unfinished"></translation>
+        <translation>プリム、つまりオブジェクトの 1 つの部分です。3D ビューに同じ名前の小物があります。</translation>
     </message>
     <message>
         <source>The example is not next to the program.</source>
@@ -9420,567 +9454,567 @@ Try a BVH file for a person with arms and legs.</source>
     </message>
     <message>
         <source>Too many folders with this name are there. Pick another place.</source>
-        <translation type="unfinished"></translation>
+        <translation>この名前のフォルダーが多すぎます。別の場所を選んでください。</translation>
     </message>
     <message>
         <source>%1: the list %2 is written with %3 entries. A long list fills the script&apos;s memory all the time. Keep it in Linkset Data or a notecard and read the part you need.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：リスト %2 は %3 個の項目で書かれています。長いリストは常にスクリプトのメモリを埋めます。Linkset Data かノートカードに置いて、必要な部分を読んでください。</translation>
     </message>
     <message>
         <source>%1: the text %2 has %3 characters. Keep a long text in a notecard or Linkset Data instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：テキスト %2 は %3 文字あります。長いテキストはノートカードか Linkset Data に置いてください。</translation>
     </message>
     <message>
         <source>the global variable %1</source>
-        <translation type="unfinished"></translation>
+        <translation>グローバル変数 %1</translation>
     </message>
     <message>
         <source>%1 global variables (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のグローバル変数（%2）</translation>
     </message>
     <message>
         <source>the function %1</source>
-        <translation type="unfinished"></translation>
+        <translation>関数 %1</translation>
     </message>
     <message>
         <source>%1 functions (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個の関数（%2）</translation>
     </message>
     <message>
         <source>%1 never uses %2. Remove what is not used: it takes memory for nothing.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は %2 を一度も使いません。使わないものは消してください：無駄にメモリを使います。</translation>
     </message>
     <message>
         <source> and </source>
-        <translation type="unfinished"></translation>
+        <translation> と </translation>
     </message>
     <message>
         <source>%1 (%2 sent, %3 not used)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（送信 %2、未使用 %3）</translation>
     </message>
     <message>
         <source>Messages that the script getting them did nothing with: %1. Send each message only where it is needed: to one prim&apos;s link number instead of LINK_SET, or to fewer scripts that have a link_message event.</source>
-        <translation type="unfinished"></translation>
+        <translation>受け取ったスクリプトが何もしなかったメッセージ：%1。各メッセージは必要な所にだけ送ってください：LINK_SET ではなく 1 つのプリムのリンク番号へ、または link_message イベントを持つスクリプトを減らして。</translation>
     </message>
     <message>
         <source>%1 uses %2 of its %3 for its values. Split it in two before it runs out of memory.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は値に %3 のうち %2 を使っています。メモリが足りなくなる前に 2 つに分けてください。</translation>
     </message>
     <message>
         <source>%1 scripts use less than 4 KB each for their values: %2. Second Life keeps 64 KB for each script, so joining some of them saves 64 KB for every script fewer.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のスクリプトが、値にそれぞれ 4 KB 未満しか使っていません：%2。Second Life は各スクリプトに 64 KB を確保するので、いくつかをまとめるとスクリプトが 1 つ減るごとに 64 KB 節約できます。</translation>
     </message>
     <message>
         <source>%1 uses less than 16 KB for its values, but Second Life keeps 64 KB for it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は値に 16 KB 未満しか使っていませんが、Second Life はそれに 64 KB を確保しています。</translation>
     </message>
     <message>
         <source>%1 scripts use less than 16 KB each for their values, but Second Life keeps 64 KB for each: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のスクリプトが値にそれぞれ 16 KB 未満しか使っていませんが、Second Life はそれぞれに 64 KB を確保しています：%2。</translation>
     </message>
     <message>
         <source>llSetMemoryLimit can keep less. The memory the code itself takes is not counted here, so measure in Second Life (llGetUsedMemory) before you set a limit.</source>
-        <translation type="unfinished"></translation>
+        <translation>llSetMemoryLimit で確保量を減らせます。コード自体が使うメモリはここでは数えていないので、上限を設定する前に Second Life で測ってください（llGetUsedMemory）。</translation>
     </message>
     <message>
         <source>It calls no built-in function.</source>
-        <translation type="unfinished"></translation>
+        <translation>組み込み関数を呼んでいません。</translation>
     </message>
     <message>
         <source>%1 of the %2 built-in functions it calls run here.</source>
-        <translation type="unfinished"></translation>
+        <translation>呼び出す組み込み関数 %2 個のうち %1 個がここで動きます。</translation>
     </message>
     <message>
         <source>Not in the sandbox yet: %1. The script stops if it calls one.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだサンドボックスにないもの：%1。スクリプトがこれを呼ぶと止まります。</translation>
     </message>
     <message>
         <source>Only recorded, nothing is shown: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>記録するだけで、何も表示しません：%1。</translation>
     </message>
     <message>
         <source>The object did not run: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクトが動きませんでした：%1</translation>
     </message>
     <message>
         <source>It stopped: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>停止しました：%1</translation>
     </message>
     <message>
         <source>It handled these events, at least: %1 (the log was full, so there may be more).</source>
-        <translation type="unfinished"></translation>
+        <translation>少なくとも次のイベントを処理しました：%1（ログがいっぱいだったので、もっとあるかもしれません）。</translation>
     </message>
     <message>
         <source>It handled these events: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>次のイベントを処理しました：%1。</translation>
     </message>
     <message>
         <source>It removed itself from the object, as it does in Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life と同じように、自分自身をオブジェクトから削除しました。</translation>
     </message>
     <message>
         <source>Its web requests get no answer: the sandbox never goes on the internet.</source>
-        <translation type="unfinished"></translation>
+        <translation>ウェブリクエストに答えは返りません：サンドボックスはインターネットに出ません。</translation>
     </message>
     <message>
         <source>Runs here.</source>
-        <translation type="unfinished"></translation>
+        <translation>ここで動きます。</translation>
     </message>
     <message>
         <source>Runs here, with notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>ここで動きます（注意あり）。</translation>
     </message>
     <message>
         <source>Stops here.</source>
-        <translation type="unfinished"></translation>
+        <translation>ここで止まります。</translation>
     </message>
     <message>
         <source>Does not compile.</source>
-        <translation type="unfinished"></translation>
+        <translation>コンパイルできません。</translation>
     </message>
     <message>
         <source>Did not run.</source>
-        <translation type="unfinished"></translation>
+        <translation>実行されませんでした。</translation>
     </message>
     <message>
         <source>%1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 秒</translation>
     </message>
     <message>
         <source>Locked: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ロック：%1</translation>
     </message>
     <message>
         <source>Blocked: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>禁止：%1</translation>
     </message>
     <message>
         <source>Free: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>自由：%1</translation>
     </message>
     <message>
         <source>Allowed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>許可：%1</translation>
     </message>
     <message>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>開始</translation>
     </message>
     <message>
         <source>Step %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>ステップ %1：%2</translation>
     </message>
     <message>
         <source> Not done.</source>
-        <translation type="unfinished"></translation>
+        <translation> 未完了。</translation>
     </message>
     <message>
         <source>No replay yet. Press Record what I do, click your props, then stop recording.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだ再生がありません。「操作を記録」を押し、小物をクリックしてから、記録を止めてください。</translation>
     </message>
     <message>
         <source>Start, at %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>開始、%1。</translation>
     </message>
     <message>
         <source>Step %1 of %2, at %3: %4</source>
-        <translation type="unfinished"></translation>
+        <translation>ステップ %1 / %2、%3：%4</translation>
     </message>
     <message>
         <source> It could not be done.</source>
-        <translation type="unfinished"></translation>
+        <translation> 実行できませんでした。</translation>
     </message>
     <message>
         <source>Nothing locked, coloured or said yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだ何もロック、色付け、発言されていません。</translation>
     </message>
     <message>
         <source>--- Step %1: %2 ---</source>
-        <translation type="unfinished"></translation>
+        <translation>--- ステップ %1：%2 ---</translation>
     </message>
     <message>
         <source>Facts: lock:&lt;part&gt;, colour:&lt;part&gt;, said:&lt;part&gt;, blocked:&lt;action&gt;, step:&lt;number&gt;, menu, run, stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>事実：lock:&lt;part&gt;、colour:&lt;part&gt;、said:&lt;part&gt;、blocked:&lt;action&gt;、step:&lt;number&gt;、menu、run、stopped。</translation>
     </message>
     <message>
         <source>&quot;%1&quot; has no name after the colon. %2</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; のコロンの後に名前がありません。%2</translation>
     </message>
     <message>
         <source>&quot;%1&quot; needs the name of an object or part after the colon, at most %2 characters. Example: %1:Root</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; にはコロンの後にオブジェクトか部分の名前（最大 %2 文字）が必要です。例：%1:Root</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is not an action that can be blocked. Some actions: %2 ...</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; は禁止できる動作ではありません。動作の例：%2 ...</translation>
     </message>
     <message>
         <source>&quot;step&quot; needs the number of a step, from 1 to %1. Example: step:2</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;step&quot; には 1～%1 のステップ番号が必要です。例：step:2</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is not a fact the replay knows. %2</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; は再生が知っている事実ではありません。%2</translation>
     </message>
     <message>
         <source>The recipe is larger than %1 characters.</source>
-        <translation type="unfinished"></translation>
+        <translation>レシピが %1 文字より大きいです。</translation>
     </message>
     <message>
         <source>Line %1 is longer than %2 characters.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目が %2 文字より長いです。</translation>
     </message>
     <message>
         <source>Line %1: &quot;object&quot; needs a name of 1 to 64 letters, digits, spaces, dots, - or _.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：&quot;object&quot; には 1～64 文字の英字、数字、スペース、ドット、- または _ の名前が必要です。</translation>
     </message>
     <message>
         <source>Line %1: &quot;touch&quot; needs the name of a part, at most %2 characters.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：&quot;touch&quot; には部分の名前（最大 %2 文字）が必要です。</translation>
     </message>
     <message>
         <source>Line %1: &quot;menu&quot; needs the button&apos;s text, at most %2 characters.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：&quot;menu&quot; にはボタンの文字（最大 %2 文字）が必要です。</translation>
     </message>
     <message>
         <source>Line %1: &quot;send&quot; needs an RLV line that starts with @.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：&quot;send&quot; には @ で始まる RLV の行が必要です。</translation>
     </message>
     <message>
         <source>Line %1: &quot;wait&quot; needs seconds from 0.1 to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：&quot;wait&quot; には 0.1～%2 の秒数が必要です。</translation>
     </message>
     <message>
         <source>Line %1: &quot;skip&quot; needs a time from 1 second to 100 days. Examples: skip 3600, skip 90m, skip 12h, skip 1d</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：&quot;skip&quot; には 1 秒～100 日の時間が必要です。例：skip 3600、skip 90m、skip 12h、skip 1d</translation>
     </message>
     <message>
         <source>Line %1: &quot;say&quot; needs a channel (a whole number) and then the text. Example: say -77 Lock</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：&quot;say&quot; にはチャンネル（整数）とテキストが必要です。例：say -77 Lock</translation>
     </message>
     <message>
         <source>Line %1: &quot;say&quot; needs the text to say after the channel, at most %2 characters.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：&quot;say&quot; にはチャンネルの後に話すテキスト（最大 %2 文字）が必要です。</translation>
     </message>
     <message>
         <source>Line %1: &quot;relay %2&quot; needs a &quot;relay auto&quot;, &quot;relay ask&quot; or &quot;relay deny&quot; line before it and nothing after it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：&quot;relay %2&quot; の前には &quot;relay auto&quot;、&quot;relay ask&quot;、&quot;relay deny&quot; のいずれかの行が必要で、後には何も置けません。</translation>
     </message>
     <message>
         <source>Line %1: use &quot;relay auto&quot;, &quot;relay deny&quot;, &quot;relay ask accept decline ...&quot;, &quot;relay release&quot; or &quot;relay ping&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：&quot;relay auto&quot;、&quot;relay deny&quot;、&quot;relay ask accept decline ...&quot;、&quot;relay release&quot;、&quot;relay ping&quot; のいずれかを使ってください。</translation>
     </message>
     <message>
         <source>Line %1: the recipe already has a relay line; only one is allowed.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：レシピにはすでに relay の行があります。1 つだけ使えます。</translation>
     </message>
     <message>
         <source>Line %1: the relay line comes before the first step.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：relay の行は最初のステップの前に置きます。</translation>
     </message>
     <message>
         <source>Line %1: &quot;expect&quot; needs a fact, for example expect blocked:sendim or expect not lock:Cuffs.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：&quot;expect&quot; には事実が必要です。たとえば expect blocked:sendim や expect not lock:Cuffs。</translation>
     </message>
     <message>
         <source>Line %1: the text of &quot;expect&quot; is longer than %2 characters.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：&quot;expect&quot; のテキストが %2 文字より長いです。</translation>
     </message>
     <message>
         <source>The recipe has more than %1 expect lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>レシピの expect の行が %1 行を超えています。</translation>
     </message>
     <message>
         <source>Line %1: unknown word &quot;%2&quot;. Use touch, menu, send, say, expect, object, wait, skip or relay.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：不明な言葉 &quot;%2&quot;。touch、menu、send、say、expect、object、wait、skip、relay のいずれかを使ってください。</translation>
     </message>
     <message>
         <source>The recipe has more than %1 steps.</source>
-        <translation type="unfinished"></translation>
+        <translation>レシピのステップが %1 個を超えています。</translation>
     </message>
     <message>
         <source>Click %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 をクリック。</translation>
     </message>
     <message>
         <source>Press &quot;%1&quot; in the menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>メニューで &quot;%1&quot; を押す。</translation>
     </message>
     <message>
         <source>%1 sends %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 が %2 を送る。</translation>
     </message>
     <message>
         <source>Wait %1 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 秒待つ。</translation>
     </message>
     <message>
         <source>Skip ahead %1 seconds at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>一気に %1 秒先へ進む。</translation>
     </message>
     <message>
         <source>You say &quot;%1&quot; on channel %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル %2 で &quot;%1&quot; と話す。</translation>
     </message>
     <message>
         <source>The relay checks that its objects are still there.</source>
-        <translation type="unfinished"></translation>
+        <translation>リレーが、自分のオブジェクトがまだあるか確認します。</translation>
     </message>
     <message>
         <source>You free yourself from the relay&apos;s menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>リレーのメニューから自分を解放します。</translation>
     </message>
     <message>
         <source>not locked</source>
-        <translation type="unfinished"></translation>
+        <translation>ロックされていない</translation>
     </message>
     <message>
         <source>without a colour from a script</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトによる色なし</translation>
     </message>
     <message>
         <source>allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>許可</translation>
     </message>
     <message>
         <source>silent</source>
-        <translation type="unfinished"></translation>
+        <translation>無言</translation>
     </message>
     <message>
         <source>closed</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じている</translation>
     </message>
     <message>
         <source>running</source>
-        <translation type="unfinished"></translation>
+        <translation>動作中</translation>
     </message>
     <message>
         <source>done</source>
-        <translation type="unfinished"></translation>
+        <translation>完了</translation>
     </message>
     <message>
         <source>gone</source>
-        <translation type="unfinished"></translation>
+        <translation>消えた</translation>
     </message>
     <message>
         <source>black</source>
-        <translation type="unfinished"></translation>
+        <translation>黒</translation>
     </message>
     <message>
         <source>white</source>
-        <translation type="unfinished"></translation>
+        <translation>白</translation>
     </message>
     <message>
         <source>grey</source>
-        <translation type="unfinished"></translation>
+        <translation>灰色</translation>
     </message>
     <message>
         <source>red</source>
-        <translation type="unfinished"></translation>
+        <translation>赤</translation>
     </message>
     <message>
         <source>green</source>
-        <translation type="unfinished"></translation>
+        <translation>緑</translation>
     </message>
     <message>
         <source>blue</source>
-        <translation type="unfinished"></translation>
+        <translation>青</translation>
     </message>
     <message>
         <source>yellow</source>
-        <translation type="unfinished"></translation>
+        <translation>黄</translation>
     </message>
     <message>
         <source>cyan</source>
-        <translation type="unfinished"></translation>
+        <translation>シアン</translation>
     </message>
     <message>
         <source>pink</source>
-        <translation type="unfinished"></translation>
+        <translation>ピンク</translation>
     </message>
     <message>
         <source>orange</source>
-        <translation type="unfinished"></translation>
+        <translation>オレンジ</translation>
     </message>
     <message>
         <source>purple</source>
-        <translation type="unfinished"></translation>
+        <translation>紫</translation>
     </message>
     <message>
         <source>dark green</source>
-        <translation type="unfinished"></translation>
+        <translation>濃い緑</translation>
     </message>
     <message>
         <source>dark blue</source>
-        <translation type="unfinished"></translation>
+        <translation>濃い青</translation>
     </message>
     <message>
         <source>dark red</source>
-        <translation type="unfinished"></translation>
+        <translation>濃い赤</translation>
     </message>
     <message>
         <source>light blue</source>
-        <translation type="unfinished"></translation>
+        <translation>水色</translation>
     </message>
     <message>
         <source>brown</source>
-        <translation type="unfinished"></translation>
+        <translation>茶色</translation>
     </message>
     <message>
         <source>locked</source>
-        <translation type="unfinished"></translation>
+        <translation>ロック</translation>
     </message>
     <message>
         <source>blocked</source>
-        <translation type="unfinished"></translation>
+        <translation>禁止</translation>
     </message>
     <message>
         <source>invisible</source>
-        <translation type="unfinished"></translation>
+        <translation>見えない</translation>
     </message>
     <message>
         <source>see-through</source>
-        <translation type="unfinished"></translation>
+        <translation>半透明</translation>
     </message>
     <message>
         <source>solid</source>
-        <translation type="unfinished"></translation>
+        <translation>不透明</translation>
     </message>
     <message>
         <source>saying &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; と言っている</translation>
     </message>
     <message>
         <source>open: &quot;%1&quot; with a text field</source>
-        <translation type="unfinished"></translation>
+        <translation>開いている：&quot;%1&quot;、テキスト欄あり</translation>
     </message>
     <message>
         <source>open: &quot;%1&quot; with %2</source>
-        <translation type="unfinished"></translation>
+        <translation>開いている：&quot;%1&quot;、%2</translation>
     </message>
     <message>
         <source>the menu</source>
-        <translation type="unfinished"></translation>
+        <translation>メニュー</translation>
     </message>
     <message>
         <source>every script</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのスクリプト</translation>
     </message>
     <message>
         <source>stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>停止</translation>
     </message>
     <message>
         <source>Line %1: expected %2, but it is not true here.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：%2 を期待しましたが、ここでは成り立ちません。</translation>
     </message>
     <message>
         <source>Line %1: expected %2, but %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：%2 を期待しましたが、%3</translation>
     </message>
     <message>
         <source>Line %1: expected %2 not to be true, but %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：%2 が成り立たないことを期待しましたが、%3</translation>
     </message>
     <message>
         <source>The object did not run.</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクトが動きませんでした。</translation>
     </message>
     <message>
         <source>the object</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクト</translation>
     </message>
     <message>
         <source>not running: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>動作していない：%1</translation>
     </message>
     <message>
         <source>there is no part called %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 という部分はありません</translation>
     </message>
     <message>
         <source>no menu was open</source>
-        <translation type="unfinished"></translation>
+        <translation>メニューは開いていませんでした</translation>
     </message>
     <message>
         <source>step %1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>ステップ %1（%2）</translation>
     </message>
     <message>
         <source>not done: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>未完了：%1</translation>
     </message>
     <message>
         <source>Before: the object ran. Now: it is %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>前：オブジェクトは動きました。今：%1 です。</translation>
     </message>
     <message>
         <source>Before: the object did not run. Now: it runs again.</source>
-        <translation type="unfinished"></translation>
+        <translation>前：オブジェクトは動きませんでした。今：また動きます。</translation>
     </message>
     <message>
         <source>Before: %1 was %2. Now: it is %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>前：%1 は %2 でした。今：%3 です。</translation>
     </message>
     <message>
         <source>Start.</source>
-        <translation type="unfinished"></translation>
+        <translation>開始。</translation>
     </message>
     <message>
         <source>The sandbox does not know this action.</source>
-        <translation type="unfinished"></translation>
+        <translation>サンドボックスはこの動作を知りません。</translation>
     </message>
     <message>
         <source>No RLV line blocks this on its own.</source>
-        <translation type="unfinished"></translation>
+        <translation>これを単独で禁止する RLV の行はありません。</translation>
     </message>
     <message>
         <source>Only RLVa has this. Switch Viewer rules to RLVa.</source>
-        <translation type="unfinished"></translation>
+        <translation>これは RLVa だけにあります。ビューアーのルールを RLVa に切り替えてください。</translation>
     </message>
     <message>
         <source>Only plain RLV has this. Switch Viewer rules to RLV.</source>
-        <translation type="unfinished"></translation>
+        <translation>これは通常の RLV だけにあります。ビューアーのルールを RLV に切り替えてください。</translation>
     </message>
     <message>
         <source>Type a distance in metres, such as 1.5.</source>
-        <translation type="unfinished"></translation>
+        <translation>メートル単位の距離を入力します。たとえば 1.5。</translation>
     </message>
     <message>
         <source>Type a channel number from 1, such as 5.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 以上のチャンネル番号を入力します。たとえば 5。</translation>
     </message>
     <message>
         <source>This line blocks: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>この行が禁止するもの：%1。</translation>
     </message>
     <message>
         <source>@ starts an RLV line, and %1 is the command.</source>
-        <translation type="unfinished"></translation>
+        <translation>@ で RLV の行が始まり、%1 がコマンドです。</translation>
     </message>
     <message>
         <source>:%1 is the distance in metres.</source>
-        <translation type="unfinished"></translation>
+        <translation>:%1 はメートル単位の距離です。</translation>
     </message>
     <message>
         <source>=n means no: the avatar may not do this.</source>
-        <translation type="unfinished"></translation>
+        <translation>=n はいいえの意味です：アバターはこれをしてはいけません。</translation>
     </message>
     <message>
         <source>%1:%2=add keeps channel %2 open.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1:%2=add はチャンネル %2 を開いたままにします。</translation>
     </message>
     <message>
         <source>This line lifts the block again.</source>
-        <translation type="unfinished"></translation>
+        <translation>この行は禁止を再び解除します。</translation>
     </message>
     <message>
         <source>=y means yes: the avatar may do this again.</source>
-        <translation type="unfinished"></translation>
+        <translation>=y ははいの意味です：アバターはまたこれをしてもかまいません。</translation>
     </message>
     <message>
         <source>=rem closes a channel that was kept open.</source>
-        <translation type="unfinished"></translation>
+        <translation>=rem は開いたままにしていたチャンネルを閉じます。</translation>
     </message>
     <message>
         <source>%1 KB</source>
@@ -9988,39 +10022,39 @@ Try a BVH file for a person with arms and legs.</source>
     </message>
     <message>
         <source>1 script.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト 1 個。</translation>
     </message>
     <message>
         <source>%1 scripts.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト %1 個。</translation>
     </message>
     <message>
         <source>Second Life keeps 64 KB for each: %1 in all.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life はそれぞれに 64 KB を確保します：合計 %1。</translation>
     </message>
     <message>
         <source>Second Life keeps 64 KB for each, less for a script with a smaller limit: %1 in all.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life はそれぞれに 64 KB を確保し、上限を小さくしたスクリプトにはそれより少なく確保します：合計 %1。</translation>
     </message>
     <message>
         <source>1 script sets a smaller limit with llSetMemoryLimit.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 個のスクリプトが llSetMemoryLimit で小さい上限を設定しています。</translation>
     </message>
     <message>
         <source>%1 scripts set a smaller limit with llSetMemoryLimit.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のスクリプトが llSetMemoryLimit で小さい上限を設定しています。</translation>
     </message>
     <message>
         <source>Messages: %1 sent, %2 got, %3 not used (the script that got it did nothing with it).</source>
-        <translation type="unfinished"></translation>
+        <translation>メッセージ：送信 %1、受信 %2、未使用 %3（受け取ったスクリプトが何もしなかったもの）。</translation>
     </message>
     <message>
         <source>%1 (%2 percent of %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（%3 の %2 パーセント）</translation>
     </message>
     <message>
         <source>Memory warning: at its highest, %1 came close to the limit: %2. A little more in Second Life can stop a script with a Stack-Heap Collision. The code size is a rough estimate, about 30 percent off.</source>
-        <translation type="unfinished"></translation>
+        <translation>メモリの警告：最大時、%1 は上限に近づきました：%2。Second Life ではもう少し増えると Stack-Heap Collision でスクリプトが止まることがあります。コードの大きさは約 30 パーセントずれる大まかな見積もりです。</translation>
     </message>
     <message>
         <source>1 script</source>
@@ -10032,335 +10066,339 @@ Try a BVH file for a person with arms and legs.</source>
     </message>
     <message>
         <source>Before: %1 kept for %2 scripts. Now: %3 for %4 scripts.</source>
-        <translation type="unfinished"></translation>
+        <translation>前：スクリプト %2 個に %1 を確保。今：スクリプト %4 個に %3。</translation>
     </message>
     <message>
         <source>Before: %1 messages sent. Now: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>前：送信したメッセージ %1。今：%2。</translation>
     </message>
     <message>
         <source>Before: %1 messages got, %2 not used. Now: %3 got, %4 not used.</source>
-        <translation type="unfinished"></translation>
+        <translation>前：受信したメッセージ %1、未使用 %2。今：受信 %3、未使用 %4。</translation>
     </message>
     <message>
         <source>New: %1 (%2 kept).</source>
-        <translation type="unfinished"></translation>
+        <translation>新規：%1（確保 %2）。</translation>
     </message>
     <message>
         <source>kept %1, now %2</source>
-        <translation type="unfinished"></translation>
+        <translation>確保 %1、今は %2</translation>
     </message>
     <message>
         <source>sent %1, now %2</source>
-        <translation type="unfinished"></translation>
+        <translation>送信 %1、今は %2</translation>
     </message>
     <message>
         <source>did nothing with %1, now %2</source>
-        <translation type="unfinished"></translation>
+        <translation>何もしなかったもの %1、今は %2</translation>
     </message>
     <message>
         <source>%1: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2。</translation>
     </message>
     <message>
         <source>Gone: %1 (it kept %2).</source>
-        <translation type="unfinished"></translation>
+        <translation>消えた：%1（確保していたのは %2）。</translation>
     </message>
     <message>
         <source>PinglyMotion is not in its own folder from the download, so it cannot update itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion がダウンロードしたときのフォルダーにないので、自分でアップデートできません。</translation>
     </message>
     <message>
         <source>PinglyMotion&apos;s folder cannot be changed with your user rights.</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたのユーザー権限では PinglyMotion のフォルダーを変更できません。</translation>
     </message>
     <message>
         <source>Only the AppImage of PinglyMotion can update itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>自分でアップデートできるのは PinglyMotion の AppImage だけです。</translation>
     </message>
     <message>
         <source>The AppImage&apos;s folder cannot be changed with your user rights.</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたのユーザー権限では AppImage のフォルダーを変更できません。</translation>
     </message>
     <message>
         <source>This version of PinglyMotion cannot update itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>このバージョンの PinglyMotion は自分でアップデートできません。</translation>
     </message>
     <message>
         <source>Installing updates from PinglyMotion is turned off in Help, About.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion からのアップデートのインストールは、ヘルプ、バージョン情報でオフになっています。</translation>
     </message>
     <message>
         <source>This build of PinglyMotion has no key to check updates with.</source>
-        <translation type="unfinished"></translation>
+        <translation>このビルドの PinglyMotion には、アップデートを確認するためのキーがありません。</translation>
     </message>
     <message>
         <source>This release is not signed, so it can only be downloaded by hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>このリリースは署名されていないので、手でダウンロードするしかありません。</translation>
     </message>
     <message>
         <source>The update description is for version %1, not for version %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明はバージョン %2 ではなく、バージョン %1 用です。</translation>
     </message>
     <message>
         <source>This update has no file for your system.</source>
-        <translation type="unfinished"></translation>
+        <translation>このアップデートにはあなたのシステム用のファイルがありません。</translation>
     </message>
     <message>
         <source>The release does not have the file the update description names.</source>
-        <translation type="unfinished"></translation>
+        <translation>リリースに、アップデートの説明が指すファイルがありません。</translation>
     </message>
     <message>
         <source>The file to replace is missing.</source>
-        <translation type="unfinished"></translation>
+        <translation>置き換えるファイルがありません。</translation>
     </message>
     <message>
         <source>The update could not be copied next to PinglyMotion.</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートを PinglyMotion の横にコピーできませんでした。</translation>
     </message>
     <message>
         <source>PinglyMotion could not be replaced. The old version is kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion を置き換えられませんでした。古いバージョンを残しています。</translation>
     </message>
     <message>
         <source>The update description is too large.</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明が大きすぎます。</translation>
     </message>
     <message>
         <source>The update description is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明が空です。</translation>
     </message>
     <message>
         <source>line %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目</translation>
     </message>
     <message>
         <source>The update description is not in the expected format (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明が期待した形式ではありません（%1）。</translation>
     </message>
     <message>
         <source>This is not an update description of PinglyMotion.</source>
-        <translation type="unfinished"></translation>
+        <translation>これは PinglyMotion のアップデートの説明ではありません。</translation>
     </message>
     <message>
         <source>The update description names the version twice.</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明にバージョンが 2 回書かれています。</translation>
     </message>
     <message>
         <source>The update description has no usable version number (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明に使えるバージョン番号がありません（%1）。</translation>
     </message>
     <message>
         <source>The update description names an unknown platform (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明が不明なプラットフォームを指しています（%1）。</translation>
     </message>
     <message>
         <source>The update description names a platform twice (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明にプラットフォームが 2 回書かれています（%1）。</translation>
     </message>
     <message>
         <source>The update description names too many files.</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明が指すファイルが多すぎます。</translation>
     </message>
     <message>
         <source>The update description has a file name that is not allowed (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明に許可されていないファイル名があります（%1）。</translation>
     </message>
     <message>
         <source>The update description has a file size that is not allowed (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明に許可されていないファイルサイズがあります（%1）。</translation>
     </message>
     <message>
         <source>The update description has a checksum that is not allowed (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明に許可されていないチェックサムがあります（%1）。</translation>
     </message>
     <message>
         <source>The update description has no version number.</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明にバージョン番号がありません。</translation>
     </message>
     <message>
         <source>The update description names no file.</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの説明がファイルを指していません。</translation>
     </message>
     <message>
         <source>The update has no usable signature.</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートに使える署名がありません。</translation>
     </message>
     <message>
         <source>The update&apos;s signature is not valid. It may have been changed on the way.</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートの署名が正しくありません。途中で変えられた可能性があります。</translation>
     </message>
     <message>
         <source>The version of this PinglyMotion is not known, so no update is installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>この PinglyMotion のバージョンがわからないので、アップデートはインストールしません。</translation>
     </message>
     <message>
         <source>The update (version %1) is not newer than this PinglyMotion (version %2).</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデート（バージョン %1）は、この PinglyMotion（バージョン %2）より新しくありません。</translation>
     </message>
     <message>
         <source>The update description of this file is not usable.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルのアップデートの説明は使えません。</translation>
     </message>
     <message>
         <source>The downloaded file cannot be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードしたファイルを読み込めません。</translation>
     </message>
     <message>
         <source>The downloaded file has the wrong size (%1 bytes, expected %2).</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードしたファイルの大きさが違います（%1 バイト、期待値 %2）。</translation>
     </message>
     <message>
         <source>The downloaded file&apos;s checksum does not match. It may be damaged or changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードしたファイルのチェックサムが一致しません。壊れているか、変えられた可能性があります。</translation>
     </message>
     <message>
         <source>The mesh data is not complete.</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュのデータが完全ではありません。</translation>
     </message>
     <message>
         <source>The skeleton in this file does not use Second Life joint names (mPelvis, mTorso, mShoulderLeft ...). Rig the mesh in Blender to the Second Life skeleton (for example with Avastar or Bento Buddy) and export again.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルのスケルトンは Second Life の関節名（mPelvis、mTorso、mShoulderLeft ...）を使っていません。Blender でメッシュを Second Life のスケルトンにリグして（たとえば Avastar や Bento Buddy で）、書き出し直してください。</translation>
     </message>
     <message numerus="yes">
         <source>%n joint(s) with names the program does not know follow the nearest known joint above them.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>プログラムが知らない名前の関節 %n 個は、上にある一番近い既知の関節に従います。</numerusform>
         </translation>
     </message>
     <message>
         <source>The mesh faced another way and was turned to face the front.</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュが別の方向を向いていたので、正面を向くように回しました。</translation>
     </message>
     <message>
         <source>The mesh was moved to fit the figure&apos;s pelvis.</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュをフィギュアの骨盤に合わせて動かしました。</translation>
     </message>
     <message>
         <source>The skeleton has too many joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトンの関節が多すぎます。</translation>
     </message>
     <message>
         <source>Mesh %1</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュ %1</translation>
     </message>
     <message>
         <source>The mesh has a corner that is not a number.</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュに数値でない頂点があります。</translation>
     </message>
     <message>
         <source>Some corners follow no known joint and follow the pelvis.</source>
-        <translation type="unfinished"></translation>
+        <translation>既知の関節に従わない頂点があり、それらは骨盤に従います。</translation>
     </message>
     <message>
         <source>An .obj file has no skeleton weights. Export the mesh from Blender as .glb.</source>
-        <translation type="unfinished"></translation>
+        <translation>.obj ファイルにはスケルトンのウェイトがありません。Blender からメッシュを .glb で書き出してください。</translation>
     </message>
     <message>
         <source>The file does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが存在しません。</translation>
     </message>
     <message>
         <source>The file is too big (more than %1 MB).</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが大きすぎます（%1 MB を超えています）。</translation>
     </message>
     <message>
         <source>The file cannot be opened: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを開けません：%1</translation>
     </message>
 </context>
 <context>
     <name>RetargetDialog</name>
     <message>
         <source>Import a BVH from another skeleton</source>
-        <translation type="unfinished"></translation>
+        <translation>別のスケルトンの BVH を読み込む</translation>
     </message>
     <message>
         <source>%1 has its own skeleton.
 The program matched its joints to the avatar&apos;s joints.
 Is a match wrong? Pick another avatar joint in the list.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 には独自のスケルトンがあります。
+プログラムがその関節をアバターの関節に対応させました。
+対応が間違っていますか？一覧で別のアバターの関節を選んでください。</translation>
     </message>
     <message>
         <source>Joint in your file</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたのファイルの関節</translation>
     </message>
     <message>
         <source>Joint on the avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>アバターの関節</translation>
     </message>
     <message>
         <source>What happens</source>
-        <translation type="unfinished"></translation>
+        <translation>どうなるか</translation>
     </message>
     <message>
         <source>My file starts in a T-pose or A-pose</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが T ポーズか A ポーズで始まる</translation>
     </message>
     <message>
         <source>Tick this if the first frame is a standing pose with the arms out.</source>
-        <translation type="unfinished"></translation>
+        <translation>最初のフレームが腕を広げた立ちポーズなら、チェックを入れます。</translation>
     </message>
     <message>
         <source>Clean up the movement</source>
-        <translation type="unfinished"></translation>
+        <translation>動きを整える</translation>
     </message>
     <message>
         <source>Remember my changes for files with this skeleton</source>
-        <translation type="unfinished"></translation>
+        <translation>このスケルトンのファイルには変更を覚えておく</translation>
     </message>
     <message>
         <source>The next file from the same skeleton gets your changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>同じスケルトンの次のファイルにも、あなたの変更が使われます。</translation>
     </message>
     <message>
         <source>Use the automatic match</source>
-        <translation type="unfinished"></translation>
+        <translation>自動の対応を使う</translation>
     </message>
     <message>
         <source>Undo all your changes in this list.</source>
-        <translation type="unfinished"></translation>
+        <translation>この一覧での変更をすべて取り消します。</translation>
     </message>
     <message>
         <source>Open the animation</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションを開く</translation>
     </message>
     <message>
         <source>Open the animation with the joints matched as shown.</source>
-        <translation type="unfinished"></translation>
+        <translation>表示どおりに関節を対応させてアニメーションを開きます。</translation>
     </message>
     <message>
         <source>Please note:</source>
-        <translation type="unfinished"></translation>
+        <translation>注意：</translation>
     </message>
     <message>
         <source>Your saved changes for this skeleton could not be used:</source>
-        <translation type="unfinished"></translation>
+        <translation>このスケルトン用に保存した変更を使えませんでした：</translation>
     </message>
     <message>
         <source>Your saved changes for this skeleton were used.</source>
-        <translation type="unfinished"></translation>
+        <translation>このスケルトン用に保存した変更を使いました。</translation>
     </message>
     <message>
         <source>The avatar joint that %1 moves.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 が動かすアバターの関節。</translation>
     </message>
     <message>
         <source>Your changes could not be remembered.
 %1
 The animation opens anyway.</source>
-        <translation type="unfinished"></translation>
+        <translation>変更を覚えておけませんでした。
+%1
+それでもアニメーションは開きます。</translation>
     </message>
 </context>
 <context>
     <name>ScriptLabObjectsView</name>
     <message>
         <source>Objects</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクト</translation>
     </message>
     <message>
         <source>Object</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクト</translation>
     </message>
     <message>
         <source>Where</source>
@@ -10372,23 +10410,23 @@ The animation opens anyway.</source>
     </message>
     <message>
         <source>Restrictions</source>
-        <translation type="unfinished"></translation>
+        <translation>制限</translation>
     </message>
     <message>
         <source>The objects of the last script run: where each one is, its script&apos;s state, and the RLV restrictions it holds</source>
-        <translation type="unfinished"></translation>
+        <translation>最後のスクリプト実行のオブジェクト：それぞれの場所、スクリプトの状態、持っている RLV の制限</translation>
     </message>
     <message>
         <source>Dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>ダイアログ</translation>
     </message>
     <message>
         <source>The newest dialog (llDialog) an object showed. An AI assistant answers it with lsl_event.</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクトが表示した最新のダイアログ（llDialog）。AI アシスタントは lsl_event でこれに答えます。</translation>
     </message>
     <message>
         <source>Worn (point %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>着用中（位置 %1）</translation>
     </message>
     <message>
         <source>Stopped: %1</source>
@@ -10396,75 +10434,76 @@ The animation opens anyway.</source>
     </message>
     <message>
         <source>Running</source>
-        <translation type="unfinished"></translation>
+        <translation>動作中</translation>
     </message>
     <message>
         <source>Running (state %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>動作中（ステート %1）</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>なし</translation>
     </message>
     <message>
         <source>No dialog yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだダイアログはありません。</translation>
     </message>
     <message>
         <source>From %1: %2
 Buttons: %3 (channel %4)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 から：%2
+ボタン：%3（チャンネル %4）</translation>
     </message>
 </context>
 <context>
     <name>ScriptLabPanel</name>
     <message>
         <source>Drag to change the size of the Script Lab window</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラッグして Script Lab のウィンドウの大きさを変えます</translation>
     </message>
     <message>
         <source>A safe sandbox for RLV and LSL scripts. Nothing here reaches Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>RLV と LSL のスクリプト用の安全なサンドボックス。ここから Second Life には何も届きません。</translation>
     </message>
     <message>
         <source>Viewer rules</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューアーのルール</translation>
     </message>
     <message>
         <source>Switching removes every restriction, as after a relog.</source>
-        <translation type="unfinished"></translation>
+        <translation>切り替えると、再ログインしたときのようにすべての制限が外れます。</translation>
     </message>
     <message>
         <source>RLV: the rules a script can give the viewer, as the RLV wiki lists them.</source>
-        <translation type="unfinished"></translation>
+        <translation>RLV：RLV wiki の一覧にある、スクリプトがビューアーに出せるルール。</translation>
     </message>
     <message>
         <source>RLVa, as in Firestorm and other viewers.</source>
-        <translation type="unfinished"></translation>
+        <translation>RLVa、Firestorm などのビューアーと同じ。</translation>
     </message>
     <message>
         <source>How many RLV restrictions are held now, by every object together</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのオブジェクトを合わせて、今かかっている RLV の制限の数</translation>
     </message>
     <message>
         <source>Help for Script Lab</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab のヘルプ</translation>
     </message>
     <message>
         <source>Explanations, the words and every example, in a bigger view.</source>
-        <translation type="unfinished"></translation>
+        <translation>説明、用語、すべての例を大きな画面で。</translation>
     </message>
     <message>
         <source>Script Lab pages</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab のページ</translation>
     </message>
     <message>
         <source>Object</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクト</translation>
     </message>
     <message>
         <source>The object that sends the line, as a script in it would with llOwnerSay. Each object holds its own restrictions.</source>
-        <translation type="unfinished"></translation>
+        <translation>その行を送るオブジェクト。中のスクリプトが llOwnerSay で送るのと同じです。各オブジェクトは自分の制限を持ちます。</translation>
     </message>
     <message>
         <source>Command</source>
@@ -10472,111 +10511,111 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>A script sends RLV lines to the viewer, such as @detach=n or @clear. Press Enter to run it.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトは @detach=n や @clear のような RLV の行をビューアーに送ります。Enter で実行します。</translation>
     </message>
     <message>
         <source>Run</source>
-        <translation type="unfinished"></translation>
+        <translation>実行</translation>
     </message>
     <message>
         <source>Run the line (Enter)</source>
-        <translation type="unfinished"></translation>
+        <translation>行を実行（Enter）</translation>
     </message>
     <message>
         <source>Reset all</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてリセット</translation>
     </message>
     <message>
         <source>Reset: remove every restriction of every object</source>
-        <translation type="unfinished"></translation>
+        <translation>リセット：すべてのオブジェクトのすべての制限を外す</translation>
     </message>
     <message>
         <source>Try:</source>
-        <translation type="unfinished"></translation>
+        <translation>試す：</translation>
     </message>
     <message>
         <source>Put this line in the command field and run it</source>
-        <translation type="unfinished"></translation>
+        <translation>この行をコマンド欄に入れて実行します</translation>
     </message>
     <message>
         <source>Restrictions</source>
-        <translation type="unfinished"></translation>
+        <translation>制限</translation>
     </message>
     <message>
         <source>Every restriction that is held, and which object holds it</source>
-        <translation type="unfinished"></translation>
+        <translation>かかっているすべての制限と、それを持っているオブジェクト</translation>
     </message>
     <message>
         <source>What the avatar may do</source>
-        <translation type="unfinished"></translation>
+        <translation>アバターができること</translation>
     </message>
     <message>
         <source>Every action, Allowed or Blocked, and a choice to change it</source>
-        <translation type="unfinished"></translation>
+        <translation>すべての動作（許可または禁止）と、それを変える選択肢</translation>
     </message>
     <message>
         <source>Show in 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューに表示</translation>
     </message>
     <message>
         <source>Camera limits, environment, vision sphere and view modes in the 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューでのカメラの制限、環境、視界の球、表示モード</translation>
     </message>
     <message>
         <source>Replies and messages</source>
-        <translation type="unfinished"></translation>
+        <translation>返答とメッセージ</translation>
     </message>
     <message>
         <source>The lines you ran and the replies a script would hear</source>
-        <translation type="unfinished"></translation>
+        <translation>実行した行と、スクリプトが聞く返答</translation>
     </message>
     <message>
         <source>No restrictions. Type a line above, for example @detach=n, and press Enter.</source>
-        <translation type="unfinished"></translation>
+        <translation>制限はありません。上に行を入力して（たとえば @detach=n）、Enter を押してください。</translation>
     </message>
     <message>
         <source>Action</source>
-        <translation type="unfinished"></translation>
+        <translation>動作</translation>
     </message>
     <message>
         <source>Now</source>
-        <translation type="unfinished"></translation>
+        <translation>現在</translation>
     </message>
     <message>
         <source>What the avatar may do now. Choose Allowed or Blocked, or press Space on a row.</source>
-        <translation type="unfinished"></translation>
+        <translation>アバターが今できること。許可か禁止を選ぶか、行で Space を押します。</translation>
     </message>
     <message>
         <source>Show camera limits in 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューにカメラの制限を表示</translation>
     </message>
     <message>
         <source>Let the script&apos;s camera limits change the 3D view: distance, focus and field of view. Untick to get your own camera back exactly as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトのカメラの制限で 3D ビューを変えます：距離、焦点、視野角。チェックを外すと自分のカメラが元どおりに戻ります。</translation>
     </message>
     <message>
         <source>Show environment in 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューに環境を表示</translation>
     </message>
     <message>
         <source>Show the sky colour and view distance the script asks for, as a rough hint. Untick to get the 3D view&apos;s own look back exactly as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトが求める空の色と見える距離を、大まかな目安として表示します。チェックを外すと 3D ビュー本来の見た目に元どおり戻ります。</translation>
     </message>
     <message>
         <source>Vision sphere</source>
-        <translation type="unfinished"></translation>
+        <translation>視界の球</translation>
     </message>
     <message>
         <source>Show view modes in 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューに表示モードを表示</translation>
     </message>
     <message>
         <source>Let the script&apos;s view limits change the 3D view, such as hiding your own avatar. Untick to get the 3D view&apos;s own look back exactly as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトの表示の制限で 3D ビューを変えます（自分のアバターを隠すなど）。チェックを外すと 3D ビュー本来の見た目に元どおり戻ります。</translation>
     </message>
     <message>
         <source>The lines you ran, what happened, and the replies a script would hear on its channel</source>
-        <translation type="unfinished"></translation>
+        <translation>実行した行、起きたこと、スクリプトがそのチャンネルで聞く返答</translation>
     </message>
     <message>
         <source>Pop out</source>
@@ -10584,7 +10623,7 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Pop out this tab</source>
-        <translation type="unfinished"></translation>
+        <translation>このタブを切り離す</translation>
     </message>
     <message>
         <source>Reset view</source>
@@ -10592,84 +10631,84 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Reset the Script Lab view</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab の表示をリセット</translation>
     </message>
     <message>
         <source>Put every tab and part of Script Lab back in this window. Only Script Lab: the rest of the window stays as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab のすべてのタブと部分をこのウィンドウに戻します。Script Lab だけで、ウィンドウのほかの部分はそのままです。</translation>
     </message>
     <message>
         <source>Behaviour</source>
-        <translation type="unfinished"></translation>
+        <translation>動作</translation>
     </message>
     <message>
         <source>Option</source>
-        <translation type="unfinished"></translation>
+        <translation>オプション</translation>
     </message>
     <message numerus="yes">
         <source>Viewer rules: %1. %n restriction(s) removed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>ビューアーのルール：%1。%n 個の制限を外しました。</numerusform>
         </translation>
     </message>
     <message>
         <source>Viewer rules: RLV</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューアーのルール：RLV</translation>
     </message>
     <message>
         <source>Viewer rules: RLVa</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューアーのルール：RLVa</translation>
     </message>
     <message>
         <source>Chosen.</source>
-        <translation type="unfinished"></translation>
+        <translation>選択中。</translation>
     </message>
     <message>
         <source>Not chosen.</source>
-        <translation type="unfinished"></translation>
+        <translation>未選択。</translation>
     </message>
     <message numerus="yes">
         <source>%n held</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個保持</numerusform>
         </translation>
     </message>
     <message>
         <source>Allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>許可</translation>
     </message>
     <message>
         <source>Blocked</source>
-        <translation type="unfinished"></translation>
+        <translation>禁止</translation>
     </message>
     <message>
         <source>Allowed now. Choose Blocked to try it: the RLV line tells the viewer to block it.</source>
-        <translation type="unfinished"></translation>
+        <translation>今は許可されています。試すには「禁止」を選びます：RLV の行がビューアーにそれを禁止させます。</translation>
     </message>
     <message>
         <source>Blocked now. Choose Allowed to lift it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>今は禁止されています。再び解除するには「許可」を選びます。</translation>
     </message>
     <message>
         <source>Type a line first, for example @detach=n.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に行を入力してください。たとえば @detach=n。</translation>
     </message>
     <message>
         <source>Script Lab is not ready yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab はまだ準備ができていません。</translation>
     </message>
     <message>
         <source>  Refused: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>  拒否：%1</translation>
     </message>
     <message>
         <source>  Reply on channel %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>  チャンネル %1 での返答：%2</translation>
     </message>
     <message numerus="yes">
         <source>Reset: %n restriction(s) removed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>リセット：%n 個の制限を外しました。</numerusform>
         </translation>
     </message>
     <message>
@@ -10678,15 +10717,15 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Test RLV commands: type a line such as @detach=n and see what the avatar may still do</source>
-        <translation type="unfinished"></translation>
+        <translation>RLV コマンドをテスト：@detach=n のような行を入力して、アバターにまだ何ができるか見ます</translation>
     </message>
     <message>
         <source>On: the 3D view shows what the scripts do.</source>
-        <translation type="unfinished"></translation>
+        <translation>オン：3D ビューにスクリプトのすることが表示されます。</translation>
     </message>
     <message>
         <source>Off.</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ。</translation>
     </message>
     <message>
         <source>Error: %1</source>
@@ -10694,105 +10733,105 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Recording stopped. No steps were recorded, so the recipe stays as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>記録を止めました。ステップが記録されなかったので、レシピはそのままです。</translation>
     </message>
     <message>
         <source>Stop recording</source>
-        <translation type="unfinished"></translation>
+        <translation>記録を止める</translation>
     </message>
     <message>
         <source>Record what I do</source>
-        <translation type="unfinished"></translation>
+        <translation>操作を記録</translation>
     </message>
     <message>
         <source>Recording.</source>
-        <translation type="unfinished"></translation>
+        <translation>記録中。</translation>
     </message>
     <message>
         <source>Not recording.</source>
-        <translation type="unfinished"></translation>
+        <translation>記録していません。</translation>
     </message>
     <message>
         <source>Recording. Click props and menu buttons. Steps so far: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>記録中。小物とメニューのボタンをクリックしてください。ここまでのステップ：%1。</translation>
     </message>
     <message>
         <source>Turn on Show effects in 3D view to click props.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物をクリックするには「3D ビューに効果を表示」をオンにしてください。</translation>
     </message>
     <message>
         <source>The object did not run, so your steps were not replayed.</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクトが動かなかったので、ステップを再生していません。</translation>
     </message>
     <message numerus="yes">
         <source>Replayed your %n step(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個のステップを再生しました。</numerusform>
         </translation>
     </message>
     <message>
         <source>Replayed %1 of %2 steps.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 個中 %1 個のステップを再生しました。</translation>
     </message>
     <message>
         <source>This is the first time, so there is nothing to compare.</source>
-        <translation type="unfinished"></translation>
+        <translation>初めてなので、比べるものがありません。</translation>
     </message>
     <message>
         <source>Now:</source>
-        <translation type="unfinished"></translation>
+        <translation>現在：</translation>
     </message>
     <message>
         <source>Nothing changed since last time.</source>
-        <translation type="unfinished"></translation>
+        <translation>前回から何も変わっていません。</translation>
     </message>
     <message>
         <source>What changed since last time:</source>
-        <translation type="unfinished"></translation>
+        <translation>前回から変わったこと：</translation>
     </message>
     <message>
         <source>The recipe is replayed after the next save.</source>
-        <translation type="unfinished"></translation>
+        <translation>次に保存したあと、レシピが再生されます。</translation>
     </message>
     <message>
         <source>No recipe yet. Press Record what I do, then click your props.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだレシピがありません。「操作を記録」を押してから、小物をクリックしてください。</translation>
     </message>
     <message>
         <source>File: %1 in the object folder. %2 is kept next to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル：オブジェクトのフォルダーの %1。%2 がその横にあります。</translation>
     </message>
     <message>
         <source>No recipe file yet. Recording makes %1 in the object folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだレシピのファイルはありません。記録するとオブジェクトのフォルダーに %1 ができます。</translation>
     </message>
     <message>
         <source>Repeats the recipe&apos;s steps now, without a save.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存せずに、今レシピのステップを繰り返します。</translation>
     </message>
     <message>
         <source>Stop recording first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に記録を止めてください。</translation>
     </message>
     <message>
         <source>Record what you do first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に操作を記録してください。</translation>
     </message>
     <message>
         <source>The example could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>例を読み込めませんでした。</translation>
     </message>
     <message>
         <source>Remove the example project?</source>
-        <translation type="unfinished"></translation>
+        <translation>例のプロジェクトを削除しますか？</translation>
     </message>
     <message>
         <source>Remove the example project %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>例のプロジェクト %1 を削除しますか？</translation>
     </message>
     <message>
         <source>Script Lab stops watching it, its props leave the scene and its folder goes to the bin, where you can get it back. Make example project or More examples... makes it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab はその監視をやめ、小物はシーンから消え、フォルダーはごみ箱に移ります（取り戻せます）。「例のプロジェクトを作る」か「その他の例...」でまた作れます。</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -10800,91 +10839,91 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Remove example project</source>
-        <translation type="unfinished"></translation>
+        <translation>例のプロジェクトを削除</translation>
     </message>
     <message>
         <source>The example project %1 stays. Nothing was removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>例のプロジェクト %1 はそのままです。何も削除していません。</translation>
     </message>
     <message>
         <source>Example project %1 removed. Its folder is in the bin.</source>
-        <translation type="unfinished"></translation>
+        <translation>例のプロジェクト %1 を削除しました。フォルダーはごみ箱にあります。</translation>
     </message>
     <message>
         <source>Example project %1 removed from Script Lab. %2</source>
-        <translation type="unfinished"></translation>
+        <translation>例のプロジェクト %1 を Script Lab から外しました。%2</translation>
     </message>
     <message>
         <source>New folder</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいフォルダー</translation>
     </message>
     <message>
         <source>Name of the new folder. It goes in %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいフォルダーの名前。%1 の中に作られます。</translation>
     </message>
     <message>
         <source>My object</source>
-        <translation type="unfinished"></translation>
+        <translation>マイオブジェクト</translation>
     </message>
     <message>
         <source>Script Lab steps</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab のステップ</translation>
     </message>
     <message>
         <source>Show the steps of the example project again.</source>
-        <translation type="unfinished"></translation>
+        <translation>例のプロジェクトのステップをもう一度表示します。</translation>
     </message>
     <message>
         <source>This step does not work in the program yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>このステップはまだプログラムで動きません。</translation>
     </message>
     <message>
         <source>Add the props</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を追加</translation>
     </message>
     <message>
         <source>Show Props</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を表示</translation>
     </message>
     <message>
         <source>Show Live scripts</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブスクリプトを表示</translation>
     </message>
     <message>
         <source>Watch the folder</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーを監視</translation>
     </message>
     <message>
         <source>Show effects</source>
-        <translation type="unfinished"></translation>
+        <translation>効果を表示</translation>
     </message>
     <message>
         <source>Press Watch the folder and Show effects first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に「フォルダーを監視」と「効果を表示」を押してください。</translation>
     </message>
     <message>
         <source>Touch the plate first. The menu opens over the 3D view.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にプレートにタッチしてください。メニューが 3D ビューの上に開きます。</translation>
     </message>
     <message>
         <source>To object</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクトへ</translation>
     </message>
     <message>
         <source>The object that is touched. Chat is heard by every object within range of the avatar.</source>
-        <translation type="unfinished"></translation>
+        <translation>タッチされるオブジェクト。チャットはアバターの範囲内のすべてのオブジェクトが聞きます。</translation>
     </message>
     <message>
         <source>Touch</source>
-        <translation type="unfinished"></translation>
+        <translation>タッチ</translation>
     </message>
     <message>
         <source>Channel</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル</translation>
     </message>
     <message>
         <source>The chat channel. 0 is open chat; scripts and HUDs (controls on your screen) usually listen on a number.</source>
-        <translation type="unfinished"></translation>
+        <translation>チャットのチャンネル。0 はオープンチャット。スクリプトや HUD（画面上のコントロール）は普通、番号のチャンネルを聞きます。</translation>
     </message>
     <message>
         <source>Name</source>
@@ -10892,95 +10931,95 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Owner</source>
-        <translation type="unfinished"></translation>
+        <translation>オーナー</translation>
     </message>
     <message>
         <source>Who says it. Leave empty for the owner&apos;s avatar.</source>
-        <translation type="unfinished"></translation>
+        <translation>誰が話すか。オーナーのアバターなら空欄にします。</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="unfinished"></translation>
+        <translation>テキスト</translation>
     </message>
     <message>
         <source>The chat line to say. Press Enter to say it.</source>
-        <translation type="unfinished"></translation>
+        <translation>話すチャットの行。Enter で話します。</translation>
     </message>
     <message>
         <source>Say</source>
-        <translation type="unfinished"></translation>
+        <translation>話す</translation>
     </message>
     <message>
         <source>What each input sent from here made the scripts do. Times are simulated seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>ここから送った各入力で、スクリプトが何をしたか。時間はシミュレーション上の秒です。</translation>
     </message>
     <message>
         <source>Nothing to send to yet: no script has run. An AI assistant starts one with lsl_run; the buttons work then.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだ送る相手がいません：どのスクリプトも動いていません。AI アシスタントが lsl_run で開始すると、ボタンが使えます。</translation>
     </message>
     <message>
         <source>Every script has stopped, so nothing can hear an input. Run the script again.</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのスクリプトが止まっているので、入力を聞くものがありません。スクリプトをもう一度実行してください。</translation>
     </message>
     <message>
         <source>Say is off: type the chat text first. Touch and the dialog buttons work.</source>
-        <translation type="unfinished"></translation>
+        <translation>「話す」はオフです：先にチャットのテキストを入力してください。タッチとダイアログのボタンは使えます。</translation>
     </message>
     <message>
         <source>Touch the object, as an avatar clicking it</source>
-        <translation type="unfinished"></translation>
+        <translation>アバターがクリックするように、オブジェクトにタッチします</translation>
     </message>
     <message>
         <source>Say the line on the channel (Enter)</source>
-        <translation type="unfinished"></translation>
+        <translation>その行をチャンネルで話す（Enter）</translation>
     </message>
     <message>
         <source>Type the chat text first</source>
-        <translation type="unfinished"></translation>
+        <translation>先にチャットのテキストを入力してください</translation>
     </message>
     <message>
         <source>Ready: input goes to the world of the last run, which then runs one more simulated second.</source>
-        <translation type="unfinished"></translation>
+        <translation>準備完了：入力は最後の実行の世界に送られ、その後シミュレーションがもう 1 秒進みます。</translation>
     </message>
     <message>
         <source>No dialog yet. When a script shows one, its buttons appear here.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだダイアログはありません。スクリプトがダイアログを表示すると、そのボタンがここに出ます。</translation>
     </message>
     <message>
         <source>Dialog from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 からのダイアログ</translation>
     </message>
     <message>
         <source>&quot;%1&quot; on channel %2</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル %2 の &quot;%1&quot;</translation>
     </message>
     <message>
         <source>Press this button in the dialog, as the owner&apos;s avatar (channel %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>オーナーのアバターとして、ダイアログのこのボタンを押します（チャンネル %1）</translation>
     </message>
     <message>
         <source>1 item</source>
-        <translation type="unfinished"></translation>
+        <translation>1 個のアイテム</translation>
     </message>
     <message>
         <source>%1 items</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のアイテム</translation>
     </message>
     <message>
         <source>Texture</source>
-        <translation type="unfinished"></translation>
+        <translation>テクスチャ</translation>
     </message>
     <message>
         <source>Sound</source>
-        <translation type="unfinished"></translation>
+        <translation>サウンド</translation>
     </message>
     <message>
         <source>Landmark</source>
-        <translation type="unfinished"></translation>
+        <translation>ランドマーク</translation>
     </message>
     <message>
         <source>Clothing</source>
-        <translation type="unfinished"></translation>
+        <translation>衣服</translation>
     </message>
     <message>
         <source>Notecard, 1 line</source>
@@ -10996,11 +11035,11 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Body part</source>
-        <translation type="unfinished"></translation>
+        <translation>身体部位</translation>
     </message>
     <message>
         <source>Animation</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーション</translation>
     </message>
     <message>
         <source>Gesture</source>
@@ -11008,286 +11047,287 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>設定</translation>
     </message>
     <message>
         <source>Material</source>
-        <translation type="unfinished"></translation>
+        <translation>マテリアル</translation>
     </message>
     <message>
         <source>Type %1</source>
-        <translation type="unfinished"></translation>
+        <translation>種類 %1</translation>
     </message>
     <message>
         <source>Inventory</source>
-        <translation type="unfinished"></translation>
+        <translation>持ち物</translation>
     </message>
     <message>
         <source>none</source>
-        <translation type="unfinished"></translation>
+        <translation>なし</translation>
     </message>
     <message>
         <source>Inventory of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 の持ち物</translation>
     </message>
     <message>
         <source>Error: %1 was not sent. No script world is connected to this panel.</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：%1 は送られませんでした。このパネルにはスクリプトの世界がつながっていません。</translation>
     </message>
     <message>
         <source>Error: %1 was not sent. %2</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：%1 は送られませんでした。%2</translation>
     </message>
     <message>
         <source>&gt; %1
 Error: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>&gt; %1
+エラー：%2</translation>
     </message>
     <message>
         <source>&gt; %1</source>
-        <translation type="unfinished"></translation>
+        <translation>&gt; %1</translation>
     </message>
     <message>
         <source>(the log was cut here: the input made more lines than it keeps)</source>
-        <translation type="unfinished"></translation>
+        <translation>（ログはここで切れています：入力で、残せる以上の行ができました）</translation>
     </message>
     <message numerus="yes">
         <source>Sent: %1 (%n log line(s)).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>送信：%1（ログ %n 行）。</numerusform>
         </translation>
     </message>
     <message>
         <source>Touch on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 へのタッチ</translation>
     </message>
     <message>
         <source>Chat on channel %1 from %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 からチャンネル %1 のチャット：%3</translation>
     </message>
     <message>
         <source>Error: %1 was not sent. Type the chat text first.</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：%1 は送られませんでした。先にチャットのテキストを入力してください。</translation>
     </message>
     <message>
         <source>Chat</source>
-        <translation type="unfinished"></translation>
+        <translation>チャット</translation>
     </message>
     <message>
         <source>Error: the dialog answer was not sent. No script has shown a dialog yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：ダイアログの答えは送られませんでした。まだどのスクリプトもダイアログを表示していません。</translation>
     </message>
     <message>
         <source>Dialog answer &quot;%1&quot; to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 へのダイアログの答え &quot;%1&quot;</translation>
     </message>
     <message>
         <source>Error: the menu answer &quot;%1&quot; was not sent. %2</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：メニューの答え &quot;%1&quot; は送られませんでした。%2</translation>
     </message>
     <message>
         <source>Watch a folder as one object on Live scripts. Then this page shows who talks to whom.</source>
-        <translation type="unfinished"></translation>
+        <translation>「ライブスクリプト」でフォルダーを 1 つのオブジェクトとして監視してください。するとこのページに、誰が誰に話したかが表示されます。</translation>
     </message>
     <message>
         <source>Each box is a part of your object. Each arrow is a message from one part to another.</source>
-        <translation type="unfinished"></translation>
+        <translation>各ボックスはオブジェクトの部分です。各矢印は、ある部分から別の部分へのメッセージです。</translation>
     </message>
     <message>
         <source>Example: the arrow from Root to Collar says link message 7002: lock.</source>
-        <translation type="unfinished"></translation>
+        <translation>例：Root から Collar への矢印には「リンクメッセージ 7002：lock」とあります。</translation>
     </message>
     <message>
         <source>Root told Collar to lock, using the number 7002.</source>
-        <translation type="unfinished"></translation>
+        <translation>Root は番号 7002 を使って、Collar にロックするよう伝えました。</translation>
     </message>
     <message>
         <source>A channel is a number scripts talk on, like a radio channel.</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネルは、ラジオのチャンネルのようにスクリプトが話す番号です。</translation>
     </message>
     <message>
         <source>Only scripts that listen on that channel hear the message.</source>
-        <translation type="unfinished"></translation>
+        <translation>そのチャンネルを聞いているスクリプトだけがメッセージを聞きます。</translation>
     </message>
     <message>
         <source>An arrow with a cross reached nobody. It says why.</source>
-        <translation type="unfinished"></translation>
+        <translation>× の付いた矢印は誰にも届きませんでした。理由が書いてあります。</translation>
     </message>
     <message>
         <source>Watch a folder as one object on Live scripts. Then press Record what I do here, and watch your steps again.</source>
-        <translation type="unfinished"></translation>
+        <translation>「ライブスクリプト」でフォルダーを 1 つのオブジェクトとして監視してください。それからここで「操作を記録」を押し、手順をもう一度見てください。</translation>
     </message>
     <message>
         <source>No folder watched</source>
-        <translation type="unfinished"></translation>
+        <translation>監視しているフォルダーはありません</translation>
     </message>
     <message>
         <source>Script Lab shows your scripts from a folder on your PC. Choose a folder to see them here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab はあなたの PC のフォルダーにあるスクリプトを表示します。フォルダーを選ぶとここに表示されます。</translation>
     </message>
     <message>
         <source>Make example project</source>
-        <translation type="unfinished"></translation>
+        <translation>例のプロジェクトを作る</translation>
     </message>
     <message>
         <source>Copies a working example to your folder and shows it in 3D.</source>
-        <translation type="unfinished"></translation>
+        <translation>動く例をあなたのフォルダーにコピーして、3D で表示します。</translation>
     </message>
     <message>
         <source>Makes an empty folder for your scripts and watches it.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト用の空のフォルダーを作って監視します。</translation>
     </message>
     <message>
         <source>Watch folder...</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーを監視...</translation>
     </message>
     <message>
         <source>Choose the folder with your .lsl scripts. Each time you save one, it is checked and run again here.</source>
-        <translation type="unfinished"></translation>
+        <translation>.lsl スクリプトのあるフォルダーを選びます。保存するたびに、ここでチェックされて再び実行されます。</translation>
     </message>
     <message>
         <source>More examples...</source>
-        <translation type="unfinished"></translation>
+        <translation>その他の例...</translation>
     </message>
     <message>
         <source>Shows every example toy with props in the Library, under Examples. Pick one and press Make this example.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物付きのおもちゃの例を、ライブラリの「例」にすべて表示します。1 つ選んで「この例を作る」を押します。</translation>
     </message>
     <message>
         <source>Try the example scripts</source>
-        <translation type="unfinished"></translation>
+        <translation>例のスクリプトを試す</translation>
     </message>
     <message>
         <source>Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダー</translation>
     </message>
     <message>
         <source>The folder with your .lsl scripts. It is only read, never changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>.lsl スクリプトのあるフォルダー。読むだけで、変更はしません。</translation>
     </message>
     <message>
         <source>Stop watching</source>
-        <translation type="unfinished"></translation>
+        <translation>監視をやめる</translation>
     </message>
     <message>
         <source>Open folder...</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーを開く...</translation>
     </message>
     <message>
         <source>Open another folder of scripts. Its sub-folders are the parts of one object; all of it is watched.</source>
-        <translation type="unfinished"></translation>
+        <translation>別のスクリプトのフォルダーを開きます。サブフォルダーは 1 つのオブジェクトの各部分で、全体が監視されます。</translation>
     </message>
     <message>
         <source>Stops the example project, takes its props away and moves its folder to the bin. Asks first.</source>
-        <translation type="unfinished"></translation>
+        <translation>例のプロジェクトを止め、その小物を取り除き、フォルダーをごみ箱に移します。先に確認します。</translation>
     </message>
     <message>
         <source>Run again</source>
-        <translation type="unfinished"></translation>
+        <translation>もう一度実行</translation>
     </message>
     <message>
         <source>Open in editor</source>
-        <translation type="unfinished"></translation>
+        <translation>エディターで開く</translation>
     </message>
     <message>
         <source>Show effects in 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューに効果を表示</translation>
     </message>
     <message>
         <source>Play the animation the script started on a preview figure and show worn objects and locks. Your animation is not changed; untick to see it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトが開始したアニメーションをプレビュー用のフィギュアで再生し、着用物とロックを表示します。あなたのアニメーションは変わりません。チェックを外すと再び表示されます。</translation>
     </message>
     <message>
         <source>Records your clicks on props, menu buttons and RLV lines for the viewer. After every save, the program repeats them and says what changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物、メニューのボタン、ビューアーへの RLV の行のクリックを記録します。保存のたびに、プログラムがそれを繰り返して、何が変わったかを伝えます。</translation>
     </message>
     <message>
         <source>Recipe</source>
-        <translation type="unfinished"></translation>
+        <translation>レシピ</translation>
     </message>
     <message>
         <source>The recipe file. You may edit it in your own editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>レシピのファイル。自分のエディターで編集してもかまいません。</translation>
     </message>
     <message>
         <source>Replay now</source>
-        <translation type="unfinished"></translation>
+        <translation>今すぐ再生</translation>
     </message>
     <message>
         <source>Object and Script</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクトとスクリプト</translation>
     </message>
     <message>
         <source>The tree of your object beside the script you picked in it</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたのオブジェクトのツリーと、その中で選んだスクリプト</translation>
     </message>
     <message>
         <source>Errors and warnings</source>
-        <translation type="unfinished"></translation>
+        <translation>エラーと警告</translation>
     </message>
     <message>
         <source>What is wrong in the script, with line and column</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトの間違い（行と列付き）</translation>
     </message>
     <message>
         <source>Event log</source>
-        <translation type="unfinished"></translation>
+        <translation>イベントログ</translation>
     </message>
     <message>
         <source>What the script did in the last run</source>
-        <translation type="unfinished"></translation>
+        <translation>最後の実行でスクリプトがしたこと</translation>
     </message>
     <message>
         <source>RLV restrictions now</source>
-        <translation type="unfinished"></translation>
+        <translation>今の RLV の制限</translation>
     </message>
     <message>
         <source>The restrictions the scripts hold now</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトが今かけている制限</translation>
     </message>
     <message>
         <source>Objects</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクト</translation>
     </message>
     <message>
         <source>The objects of the last run and the newest menu</source>
-        <translation type="unfinished"></translation>
+        <translation>最後の実行のオブジェクトと最新のメニュー</translation>
     </message>
     <message>
         <source>Send input</source>
-        <translation type="unfinished"></translation>
+        <translation>入力を送る</translation>
     </message>
     <message>
         <source>A touch, a chat line or a menu answer</source>
-        <translation type="unfinished"></translation>
+        <translation>タッチ、チャットの行、またはメニューの答え</translation>
     </message>
     <message>
         <source>What the object holds in the run</source>
-        <translation type="unfinished"></translation>
+        <translation>実行中にオブジェクトが持っているもの</translation>
     </message>
     <message>
         <source>This tree is your object. Each folder in it is one prim.</source>
-        <translation type="unfinished"></translation>
+        <translation>このツリーがあなたのオブジェクトです。中の各フォルダーが 1 つのプリムです。</translation>
     </message>
     <message>
         <source>Follow selection in 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューで選択に追従</translation>
     </message>
     <message>
         <source>Click a piece here to light up its prop in 3D view. Click a prop and its row is picked here.</source>
-        <translation type="unfinished"></translation>
+        <translation>ここで部分をクリックすると、3D ビューのその小物が光ります。小物をクリックすると、ここでその行が選ばれます。</translation>
     </message>
     <message>
         <source>Script: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト：%1</translation>
     </message>
     <message>
         <source>Click a line, or press Enter, to show it in the script</source>
-        <translation type="unfinished"></translation>
+        <translation>行をクリックするか Enter を押すと、スクリプト内に表示されます</translation>
     </message>
     <message>
         <source>What the script did in the last run, in simulated seconds. Click an error or RLV line to show it in the script.</source>
-        <translation type="unfinished"></translation>
+        <translation>最後の実行でスクリプトがしたこと（シミュレーション上の秒）。エラーか RLV の行をクリックすると、スクリプト内に表示されます。</translation>
     </message>
     <message>
         <source>Who talks to whom</source>
@@ -11295,23 +11335,23 @@ Error: %2</source>
     </message>
     <message>
         <source>Each box is a part. Each arrow is a message, with its channel.</source>
-        <translation type="unfinished"></translation>
+        <translation>各ボックスは部分です。各矢印はメッセージで、チャンネル付きです。</translation>
     </message>
     <message>
         <source>Click a box to pick it in the tree. Click an arrow to see the line that sent it.</source>
-        <translation type="unfinished"></translation>
+        <translation>ボックスをクリックするとツリーで選ばれます。矢印をクリックすると、送った行が見られます。</translation>
     </message>
     <message>
         <source>No restrictions. A script that says @detach=n holds one.</source>
-        <translation type="unfinished"></translation>
+        <translation>制限はありません。@detach=n と言うスクリプトは 1 つの制限を持ちます。</translation>
     </message>
     <message>
         <source>No inventory yet. An AI assistant gives one with lsl_run.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだ持ち物はありません。AI アシスタントが lsl_run で渡します。</translation>
     </message>
     <message>
         <source>Item</source>
-        <translation type="unfinished"></translation>
+        <translation>アイテム</translation>
     </message>
     <message>
         <source>Type</source>
@@ -11319,171 +11359,171 @@ Error: %2</source>
     </message>
     <message>
         <source>What the object holds in the run: its scripts and the items given with it</source>
-        <translation type="unfinished"></translation>
+        <translation>実行中にオブジェクトが持っているもの：そのスクリプトと、一緒に渡されたアイテム</translation>
     </message>
     <message>
         <source>Simulated: given with the run, nothing is read from Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>シミュレーション：実行と一緒に渡されたもので、Second Life からは何も読みません。</translation>
     </message>
     <message>
         <source>Error: the touch on %1 was not sent. %2</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：%1 へのタッチは送られませんでした。%2</translation>
     </message>
     <message>
         <source>sliders on</source>
-        <translation type="unfinished"></translation>
+        <translation>スライダー オン</translation>
     </message>
     <message>
         <source>The RLV line that was made and run</source>
-        <translation type="unfinished"></translation>
+        <translation>作られて実行された RLV の行</translation>
     </message>
     <message>
         <source>Type the number for this limit, then press Apply.</source>
-        <translation type="unfinished"></translation>
+        <translation>この上限の数値を入力して、「適用」を押します。</translation>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>適用</translation>
     </message>
     <message>
         <source>Make the line again with this value, and run it (Enter)</source>
-        <translation type="unfinished"></translation>
+        <translation>この値で行を作り直して実行します（Enter）</translation>
     </message>
     <message>
         <source>Use in script</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトで使う</translation>
     </message>
     <message>
         <source>%1: not available</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：使用できません</translation>
     </message>
     <message>
         <source>%1: Blocked</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：禁止</translation>
     </message>
     <message>
         <source>%1: Allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：許可</translation>
     </message>
     <message>
         <source>Farther than (metres)</source>
-        <translation type="unfinished"></translation>
+        <translation>この距離より遠く（メートル）</translation>
     </message>
     <message>
         <source>Empty: the viewer&apos;s own limit</source>
-        <translation type="unfinished"></translation>
+        <translation>空欄：ビューアー自身の上限</translation>
     </message>
     <message>
         <source>Blocks it only farther away than this. Empty uses the viewer&apos;s own limit.</source>
-        <translation type="unfinished"></translation>
+        <translation>これより遠い所だけを禁止します。空欄ならビューアー自身の上限を使います。</translation>
     </message>
     <message>
         <source>Still allow channel</source>
-        <translation type="unfinished"></translation>
+        <translation>まだ許可するチャンネル</translation>
     </message>
     <message>
         <source>Empty: none</source>
-        <translation type="unfinished"></translation>
+        <translation>空欄：なし</translation>
     </message>
     <message>
         <source>This channel stays open while the others are blocked.</source>
-        <translation type="unfinished"></translation>
+        <translation>ほかのチャンネルが禁止されている間も、このチャンネルは開いたままです。</translation>
     </message>
     <message>
         <source>There is no line to use yet. Choose Blocked first.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだ使える行はありません。先に「禁止」を選んでください。</translation>
     </message>
     <message>
         <source>Open a script on the Live scripts page first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に「ライブスクリプト」のページでスクリプトを開いてください。</translation>
     </message>
     <message>
         <source>Put %1 into the script, so the script sends this line.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトがこの行を送るように、%1 をスクリプトに入れます。</translation>
     </message>
     <message>
         <source>Ran from %1. Blocked now.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 から実行しました。今は禁止されています。</translation>
     </message>
     <message>
         <source>Refused. Replies and messages says why.</source>
-        <translation type="unfinished"></translation>
+        <translation>拒否されました。「返答とメッセージ」に理由があります。</translation>
     </message>
     <message>
         <source>Still blocked, because %1 holds it too.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 も持っているので、まだ禁止されています。</translation>
     </message>
     <message>
         <source>Nothing to lift. %1 held nothing of it.</source>
-        <translation type="unfinished"></translation>
+        <translation>解除するものはありません。%1 はそれを何も持っていませんでした。</translation>
     </message>
     <message>
         <source>Ran from %1. Allowed now.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 から実行しました。今は許可されています。</translation>
     </message>
     <message>
         <source>Put in the script at line %1. Save to run it.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトの %1 行目に入れました。保存すると実行されます。</translation>
     </message>
     <message>
         <source>Error: the example scripts are not next to the program.</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：例のスクリプトがプログラムの横にありません。</translation>
     </message>
     <message>
         <source>Error: watching a script folder needs the desktop program. A web page cannot read the folders on your computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：スクリプトのフォルダーの監視にはデスクトップのプログラムが必要です。ウェブページはあなたのコンピューターのフォルダーを読めません。</translation>
     </message>
     <message>
         <source>Choose the folder with your scripts</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトのあるフォルダーを選びます</translation>
     </message>
     <message>
         <source>Error: opening a script in your editor needs the desktop program.</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：スクリプトをエディターで開くにはデスクトップのプログラムが必要です。</translation>
     </message>
     <message>
         <source>Error: no program on this computer opens .lsl files. Open %1 in your editor yourself, or choose a program for .lsl files in the system settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：このコンピューターには .lsl ファイルを開くプログラムがありません。%1 を自分でエディターで開くか、システムの設定で .lsl ファイル用のプログラムを選んでください。</translation>
     </message>
     <message>
         <source>You clicked &quot;%1&quot; in the menu (channel %2).</source>
-        <translation type="unfinished"></translation>
+        <translation>メニューで &quot;%1&quot; をクリックしました（チャンネル %2）。</translation>
     </message>
     <message>
         <source>You clicked %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 をクリックしました。</translation>
     </message>
     <message>
         <source>force command %1 was accepted but is not carried out in the Script Lab sandbox</source>
-        <translation type="unfinished"></translation>
+        <translation>強制コマンド %1 は受け付けられましたが、Script Lab のサンドボックスでは実行されません</translation>
     </message>
     <message>
         <source>(lost: the script never hears it)</source>
-        <translation type="unfinished"></translation>
+        <translation>（失われました：スクリプトには届きません）</translation>
     </message>
     <message>
         <source>(comes after %1 s)</source>
-        <translation type="unfinished"></translation>
+        <translation>（%1 秒後に来ます）</translation>
     </message>
     <message>
         <source>no folder is watched.</source>
-        <translation type="unfinished"></translation>
+        <translation>監視しているフォルダーはありません。</translation>
     </message>
     <message>
         <source>the folder watch did not find the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーの監視でファイルが見つかりませんでした。</translation>
     </message>
     <message>
         <source>Stop running the scripts when they change</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトが変わったときの実行をやめる</translation>
     </message>
     <message>
         <source>Not watching a folder. Choose one with Watch folder first.</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーを監視していません。先に「フォルダーを監視」で選んでください。</translation>
     </message>
     <message>
         <source>Watch the example scripts that come with the program. One runs at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>プログラムに付属する例のスクリプトを監視します。1 つがすぐに動きます。</translation>
     </message>
     <message>
         <source>The example scripts are not next to the program.</source>
@@ -11491,23 +11531,23 @@ Error: %2</source>
     </message>
     <message>
         <source>No script yet. Watch a folder and save a .lsl file in it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだスクリプトはありません。先にフォルダーを監視して、そこに .lsl ファイルを保存してください。</translation>
     </message>
     <message>
         <source>Runs the last saved script again from the start, with a fresh clock.</source>
-        <translation type="unfinished"></translation>
+        <translation>最後に保存したスクリプトを、新しい時計で最初からもう一度実行します。</translation>
     </message>
     <message>
         <source>The script is not in the folder any more.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトはもうフォルダーにありません。</translation>
     </message>
     <message>
         <source>Open the script in the program your computer uses for .lsl files</source>
-        <translation type="unfinished"></translation>
+        <translation>コンピューターが .lsl ファイルに使うプログラムでスクリプトを開きます</translation>
     </message>
     <message>
         <source>%1, %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1、%2：%3</translation>
     </message>
     <message>
         <source>%1: %2</source>
@@ -11515,31 +11555,31 @@ Error: %2</source>
     </message>
     <message>
         <source>Error, line %1, column %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー、%1 行 %2 列：%3</translation>
     </message>
     <message>
         <source>Warning, line %1, column %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>警告、%1 行 %2 列：%3</translation>
     </message>
     <message>
         <source>Shown on the debug channel: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>デバッグチャンネルに表示：%1</translation>
     </message>
     <message>
         <source>Folder error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーのエラー：%1</translation>
     </message>
     <message>
         <source>Folder note: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーの注意：%1</translation>
     </message>
     <message>
         <source>Folder error, %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーのエラー、%1：%2</translation>
     </message>
     <message>
         <source>Folder note, %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーの注意、%1：%2</translation>
     </message>
     <message>
         <source>1 error</source>
@@ -11559,153 +11599,153 @@ Error: %2</source>
     </message>
     <message>
         <source>(the log was cut here: the run wrote more than it keeps)</source>
-        <translation type="unfinished"></translation>
+        <translation>（ログはここで切れています：実行で、残せる以上の行が書かれました）</translation>
     </message>
     <message>
         <source>not run</source>
-        <translation type="unfinished"></translation>
+        <translation>未実行</translation>
     </message>
     <message>
         <source>1 line</source>
-        <translation type="unfinished"></translation>
+        <translation>1 行</translation>
     </message>
     <message>
         <source>%1 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行</translation>
     </message>
     <message>
         <source>No folder is watched. Choose the folder with your .lsl scripts: each time you save one, it is checked and run again here.</source>
-        <translation type="unfinished"></translation>
+        <translation>監視しているフォルダーはありません。.lsl スクリプトのあるフォルダーを選んでください：保存するたびに、ここでチェックされて再び実行されます。</translation>
     </message>
     <message>
         <source>Watching. No .lsl file in this folder yet: save one here and it runs at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>監視中。このフォルダーにはまだ .lsl ファイルがありません：ここに保存するとすぐに動きます。</translation>
     </message>
     <message numerus="yes">
         <source>Watching %n script(s). Save one to run it.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個のスクリプトを監視中。保存すると実行されます。</numerusform>
         </translation>
     </message>
     <message>
         <source>the object %1</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクト %1</translation>
     </message>
     <message>
         <source>Error: %1 was not run (run %2). %3</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：%1 は実行されませんでした（実行 %2）。%3</translation>
     </message>
     <message numerus="yes">
         <source>Error: %1 has %n error(s) and was not run (run %2). Fix the line shown below and save.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>エラー：%1 には %n 件のエラーがあり、実行されませんでした（実行 %2）。下に表示された行を直して保存してください。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Error: the object %1 was not run (run %2): it breaks %n limit(s) or rule(s), listed under Errors and warnings.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>エラー：オブジェクト %1 は実行されませんでした（実行 %2）：「エラーと警告」にある %n 個の上限またはルールに違反しています。</numerusform>
         </translation>
     </message>
     <message>
         <source>Error: the object %1 was not run (run %2): %3 does not compile. Pick it in the tree to see why.</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：オブジェクト %1 は実行されませんでした（実行 %2）：%3 がコンパイルできません。ツリーで選ぶと理由が見られます。</translation>
     </message>
     <message>
         <source>Error: the object %1 was not run (run %2). %3</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：オブジェクト %1 は実行されませんでした（実行 %2）。%3</translation>
     </message>
     <message>
         <source> No RLV restrictions at the end.</source>
-        <translation type="unfinished"></translation>
+        <translation> 終わりに RLV の制限はありません。</translation>
     </message>
     <message>
         <source> RLV restrictions at the end: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation> 終わりの RLV の制限：%1。</translation>
     </message>
     <message>
         <source>Error: %1 ran and was stopped (run %2): %3</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：%1 は動いて、止められました（実行 %2）：%3</translation>
     </message>
     <message numerus="yes">
         <source>Error: %1 ran, but showed %n script error(s) on the debug channel (run %2). Second Life shows them too; see the list below.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>エラー：%1 は動きましたが、デバッグチャンネルに %n 件のスクリプトエラーを表示しました（実行 %2）。Second Life でも表示されます。下の一覧を見てください。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>OK: %1 ran without errors (run %2), %n log line(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>OK：%1 はエラーなしで動きました（実行 %2）、ログ %n 行。</numerusform>
         </translation>
     </message>
     <message>
         <source>1 message</source>
-        <translation type="unfinished"></translation>
+        <translation>1 件のメッセージ</translation>
     </message>
     <message>
         <source>%1 messages</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 件のメッセージ</translation>
     </message>
     <message>
         <source>%1, %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1、%2</translation>
     </message>
     <message>
         <source>1 problem</source>
-        <translation type="unfinished"></translation>
+        <translation>1 件の問題</translation>
     </message>
     <message>
         <source>%1 problems</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 件の問題</translation>
     </message>
     <message>
         <source>1 arrow reached nobody. It has a cross and says why.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 本の矢印が誰にも届きませんでした。× が付いていて、理由が書いてあります。</translation>
     </message>
     <message>
         <source>%1 arrows reached nobody. Each has a cross and says why.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 本の矢印が誰にも届きませんでした。それぞれ × が付いていて、理由が書いてあります。</translation>
     </message>
     <message>
         <source>The map shows the first %1 arrows only.</source>
-        <translation type="unfinished"></translation>
+        <translation>マップには最初の %1 本の矢印だけを表示しています。</translation>
     </message>
     <message>
         <source>Live scripts</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブスクリプト</translation>
     </message>
     <message>
         <source>Type commands</source>
-        <translation type="unfinished"></translation>
+        <translation>コマンドを入力</translation>
     </message>
     <message>
         <source>Player</source>
-        <translation type="unfinished"></translation>
+        <translation>プレイヤー</translation>
     </message>
     <message>
         <source>Improve a setup</source>
-        <translation type="unfinished"></translation>
+        <translation>セットアップを改良</translation>
     </message>
     <message>
         <source>Live: your .lsl scripts run each time you save them</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブ：.lsl スクリプトは保存するたびに動きます</translation>
     </message>
     <message>
         <source>Commands: type RLV lines for the viewer by hand</source>
-        <translation type="unfinished"></translation>
+        <translation>コマンド：ビューアー用の RLV の行を手で入力します</translation>
     </message>
     <message>
         <source>Arrows between the parts: who sends what to whom.</source>
-        <translation type="unfinished"></translation>
+        <translation>部分間の矢印：誰が誰に何を送るか。</translation>
     </message>
     <message>
         <source>Step back and forth through your recorded steps.</source>
-        <translation type="unfinished"></translation>
+        <translation>記録したステップを行ったり来たりします。</translation>
     </message>
     <message>
         <source>Check a setup you made before and see what can be better.</source>
-        <translation type="unfinished"></translation>
+        <translation>前に作ったセットアップをチェックして、何を良くできるかを見ます。</translation>
     </message>
     <message>
         <source>Pop out &quot;%1&quot; into a window of its own. Close that window, or press Put back, to bring it back.</source>
@@ -11713,33 +11753,33 @@ Error: %2</source>
     </message>
     <message>
         <source>The last tab stays in Script Lab. Put another tab back first.</source>
-        <translation type="unfinished"></translation>
+        <translation>最後のタブは Script Lab に残ります。先に別のタブを戻してください。</translation>
     </message>
 </context>
 <context>
     <name>ScriptLabSection</name>
     <message>
         <source>Hide this part (Space)</source>
-        <translation type="unfinished"></translation>
+        <translation>この部分を隠す（Space）</translation>
     </message>
     <message>
         <source>Show this part (Space)</source>
-        <translation type="unfinished"></translation>
+        <translation>この部分を表示（Space）</translation>
     </message>
 </context>
 <context>
     <name>SelectedJointPanel</name>
     <message>
         <source>%1, %2, in degrees</source>
-        <translation type="unfinished"></translation>
+        <translation>%1、%2（度）</translation>
     </message>
     <message>
         <source>Nothing to turn yet</source>
-        <translation type="unfinished"></translation>
+        <translation>まだ回すものがありません</translation>
     </message>
     <message>
         <source>Open an animation first. Then pick a joint to turn it here.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にアニメーションを開いてください。それから関節を選んでここで回します。</translation>
     </message>
     <message>
         <source>Pick a joint</source>
@@ -11747,43 +11787,43 @@ Error: %2</source>
     </message>
     <message>
         <source>This panel turns one joint at a time.</source>
-        <translation type="unfinished"></translation>
+        <translation>このパネルでは一度に 1 つの関節を回します。</translation>
     </message>
     <message>
         <source>Click a joint on the figure, or in the Joints list.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアか関節リストで関節をクリックします。</translation>
     </message>
     <message>
         <source>Turn it with the coloured sliders here.</source>
-        <translation type="unfinished"></translation>
+        <translation>ここの色付きスライダーで回します。</translation>
     </message>
     <message>
         <source>Turning it sets a key at this frame.</source>
-        <translation type="unfinished"></translation>
+        <translation>回すと、このフレームにキーが設定されます。</translation>
     </message>
     <message>
         <source>Pick the right shoulder for me</source>
-        <translation type="unfinished"></translation>
+        <translation>右肩を選んで</translation>
     </message>
     <message>
         <source>Picks the right shoulder for you, so you can try the sliders.</source>
-        <translation type="unfinished"></translation>
+        <translation>スライダーを試せるように、右肩を選びます。</translation>
     </message>
     <message>
         <source>Second Life name: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life での名前：%1</translation>
     </message>
     <message>
         <source>no keys yet</source>
-        <translation type="unfinished"></translation>
+        <translation>まだキーなし</translation>
     </message>
     <message>
         <source>1 key</source>
-        <translation type="unfinished"></translation>
+        <translation>キー 1 個</translation>
     </message>
     <message>
         <source>%1 keys</source>
-        <translation type="unfinished"></translation>
+        <translation>キー %1 個</translation>
     </message>
     <message>
         <source>Body</source>
@@ -11795,7 +11835,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Hands</source>
-        <translation type="unfinished"></translation>
+        <translation>手</translation>
     </message>
     <message>
         <source>Other</source>
@@ -11803,7 +11843,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Turn this joint with the three sliders. Turning it sets a key.</source>
-        <translation type="unfinished"></translation>
+        <translation>3 つのスライダーでこの関節を回します。回すとキーが設定されます。</translation>
     </message>
     <message>
         <source>Turn</source>
@@ -11811,111 +11851,111 @@ Error: %2</source>
     </message>
     <message>
         <source>Move</source>
-        <translation type="unfinished"></translation>
+        <translation>移動</translation>
     </message>
     <message>
         <source>Tilt forward or back</source>
-        <translation type="unfinished"></translation>
+        <translation>前後に傾ける</translation>
     </message>
     <message>
         <source>Left or right</source>
-        <translation type="unfinished"></translation>
+        <translation>左右</translation>
     </message>
     <message>
         <source>red</source>
-        <translation type="unfinished"></translation>
+        <translation>赤</translation>
     </message>
     <message>
         <source>Turn left or right</source>
-        <translation type="unfinished"></translation>
+        <translation>左右に回す</translation>
     </message>
     <message>
         <source>Up or down</source>
-        <translation type="unfinished"></translation>
+        <translation>上下</translation>
     </message>
     <message>
         <source>green</source>
-        <translation type="unfinished"></translation>
+        <translation>緑</translation>
     </message>
     <message>
         <source>Lean to the side</source>
-        <translation type="unfinished"></translation>
+        <translation>横に傾ける</translation>
     </message>
     <message>
         <source>Forward or back</source>
-        <translation type="unfinished"></translation>
+        <translation>前後</translation>
     </message>
     <message>
         <source>blue</source>
-        <translation type="unfinished"></translation>
+        <translation>青</translation>
     </message>
     <message>
         <source>Arrow keys: one degree. Page Up and Page Down: ten.</source>
-        <translation type="unfinished"></translation>
+        <translation>矢印キー：1 度。Page Up と Page Down：10 度。</translation>
     </message>
     <message>
         <source>Arrow keys: a small step. Page Up and Page Down: ten steps.</source>
-        <translation type="unfinished"></translation>
+        <translation>矢印キー：小さく 1 ステップ。Page Up と Page Down：10 ステップ。</translation>
     </message>
     <message>
         <source>Type how far to turn, in degrees, and press Enter.</source>
-        <translation type="unfinished"></translation>
+        <translation>回す量を度で入力して、Enter を押します。</translation>
     </message>
     <message>
         <source>Type how far to move and press Enter.</source>
-        <translation type="unfinished"></translation>
+        <translation>動かす量を入力して、Enter を押します。</translation>
     </message>
     <message>
         <source>allowed range</source>
-        <translation type="unfinished"></translation>
+        <translation>許容範囲</translation>
     </message>
     <message>
         <source>no limits</source>
-        <translation type="unfinished"></translation>
+        <translation>制限なし</translation>
     </message>
     <message>
         <source> (near its limit)</source>
-        <translation type="unfinished"></translation>
+        <translation> （上限に近い）</translation>
     </message>
     <message>
         <source>Near its limit: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>上限に近い：%1。</translation>
     </message>
     <message>
         <source>This joint is almost at the furthest it can turn. Turn it back a little, or pick another joint.</source>
-        <translation type="unfinished"></translation>
+        <translation>この関節は回せる限界近くまで来ています。少し戻すか、別の関節を選んでください。</translation>
     </message>
     <message>
         <source>Turn limits off</source>
-        <translation type="unfinished"></translation>
+        <translation>回転の制限をオフ</translation>
     </message>
     <message>
         <source>Let this joint turn further than a real body can. Second Life allows it.</source>
-        <translation type="unfinished"></translation>
+        <translation>この関節を実際の体より大きく回せるようにします。Second Life ではそれが可能です。</translation>
     </message>
     <message>
         <source>Warn near the joint&apos;s limits</source>
-        <translation type="unfinished"></translation>
+        <translation>関節の制限に近いと警告</translation>
     </message>
     <message>
         <source>Second Life has no limits. Turn them off for odd poses on purpose.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life には制限がありません。わざと変わったポーズにするときはオフにします。</translation>
     </message>
     <message>
         <source>Reset joint</source>
-        <translation type="unfinished"></translation>
+        <translation>関節をリセット</translation>
     </message>
     <message>
         <source>Reset this joint to how it is in the first frame.</source>
-        <translation type="unfinished"></translation>
+        <translation>この関節を最初のフレームの状態に戻します。</translation>
     </message>
     <message>
         <source>This joint is not changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>この関節は変わっていません。</translation>
     </message>
     <message>
         <source>Pull with keys</source>
-        <translation type="unfinished"></translation>
+        <translation>キーで引っぱる</translation>
     </message>
     <message>
         <source>Pull with the keyboard</source>
@@ -11923,174 +11963,174 @@ Error: %2</source>
     </message>
     <message>
         <source>Enter in the 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューで Enter</translation>
     </message>
     <message>
         <source>Pick the joint up and move it with the arrow keys. Enter sets a key. Esc cancels.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節をつかんで矢印キーで動かします。Enter でキーを設定。Esc で取り消し。</translation>
     </message>
     <message>
         <source>When you drag this joint in the 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューでこの関節をドラッグしたとき</translation>
     </message>
     <message>
         <source>Pull the limb</source>
-        <translation type="unfinished"></translation>
+        <translation>手足を引っぱる</translation>
     </message>
     <message>
         <source>Turn only this joint</source>
-        <translation type="unfinished"></translation>
+        <translation>この関節だけを回す</translation>
     </message>
     <message>
         <source>Pull the limb (IK)</source>
-        <translation type="unfinished"></translation>
+        <translation>手足を引っぱる（IK）</translation>
     </message>
     <message>
         <source>Shift when you press: the other one</source>
-        <translation type="unfinished"></translation>
+        <translation>押すときに Shift：もう一方</translation>
     </message>
     <message>
         <source>the joints above bend, so the limb follows your pointer</source>
-        <translation type="unfinished"></translation>
+        <translation>上の関節が曲がり、手足がポインターについてきます</translation>
     </message>
     <message>
         <source>The joints above it bend, so the limb follows your pointer. This is called IK.</source>
-        <translation type="unfinished"></translation>
+        <translation>上の関節が曲がり、手足がポインターについてきます。これを IK といいます。</translation>
     </message>
     <message>
         <source>Only this joint turns; the rest of the body stays still.</source>
-        <translation type="unfinished"></translation>
+        <translation>この関節だけが回り、体のほかの部分は止まったままです。</translation>
     </message>
     <message>
         <source>Hold Shift when you press to get the other one.</source>
-        <translation type="unfinished"></translation>
+        <translation>押すときに Shift を押したままにすると、もう一方になります。</translation>
     </message>
     <message>
         <source>Dragging a joint pulls the limb (IK).</source>
-        <translation type="unfinished"></translation>
+        <translation>関節をドラッグすると手足を引っぱります（IK）。</translation>
     </message>
     <message>
         <source>Dragging a joint turns only that joint.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節をドラッグすると、その関節だけが回ります。</translation>
     </message>
     <message>
         <source>More options</source>
-        <translation type="unfinished"></translation>
+        <translation>その他のオプション</translation>
     </message>
     <message>
         <source>turn or move</source>
-        <translation type="unfinished"></translation>
+        <translation>回すか動かすか</translation>
     </message>
     <message>
         <source>Change</source>
-        <translation type="unfinished"></translation>
+        <translation>変更</translation>
     </message>
     <message>
         <source>Show or hide the choice to turn or to move this joint.</source>
-        <translation type="unfinished"></translation>
+        <translation>この関節を回すか動かすかの選択を表示または非表示にします。</translation>
     </message>
     <message>
         <source>The sliders turn the joint.</source>
-        <translation type="unfinished"></translation>
+        <translation>スライダーで関節を回します。</translation>
     </message>
     <message>
         <source>The sliders move the joint to another place.</source>
-        <translation type="unfinished"></translation>
+        <translation>スライダーで関節を別の場所に動かします。</translation>
     </message>
     <message>
         <source>Only the pelvis and the Avatar Position can be moved.</source>
-        <translation type="unfinished"></translation>
+        <translation>動かせるのは骨盤とアバターの位置だけです。</translation>
     </message>
     <message>
         <source>The Avatar Position can only be moved.</source>
-        <translation type="unfinished"></translation>
+        <translation>アバターの位置は動かすことしかできません。</translation>
     </message>
     <message>
         <source>On your avatar in Aurora</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora のあなたのアバターで</translation>
     </message>
     <message>
         <source>Show this joint in Aurora</source>
-        <translation type="unfinished"></translation>
+        <translation>この関節を Aurora に表示</translation>
     </message>
     <message>
         <source>Off: the animation playing on your avatar in Aurora moves it.</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ：Aurora のあなたのアバターで再生中のアニメーションがそれを動かします。</translation>
     </message>
     <message>
         <source>Only this limb</source>
-        <translation type="unfinished"></translation>
+        <translation>この手足だけ</translation>
     </message>
     <message>
         <source>Shows only this joint and the joints below it. The rest plays on in Aurora.</source>
-        <translation type="unfinished"></translation>
+        <translation>この関節とその下の関節だけを表示します。残りは Aurora で再生が続きます。</translation>
     </message>
     <message>
         <source>All joints in Aurora</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora ですべての関節</translation>
     </message>
     <message>
         <source>Shows every joint in Aurora again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora ですべての関節を再び表示します。</translation>
     </message>
     <message>
         <source>Every joint shows in Aurora already.</source>
-        <translation type="unfinished"></translation>
+        <translation>すべての関節はすでに Aurora に表示されています。</translation>
     </message>
     <message>
         <source>Turn a joint off to let the animation in Aurora move it.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節をオフにすると、Aurora のアニメーションがそれを動かします。</translation>
     </message>
     <message>
         <source>1 joint moves with the animation in Aurora.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 個の関節が Aurora のアニメーションで動きます。</translation>
     </message>
     <message>
         <source>%1 joints move with the animation in Aurora.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個の関節が Aurora のアニメーションで動きます。</translation>
     </message>
     <message>
         <source>%1 now moves with the animation in Aurora.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は今、Aurora のアニメーションで動きます。</translation>
     </message>
     <message>
         <source>%1 shows in Aurora again.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 が Aurora に再び表示されます。</translation>
     </message>
     <message>
         <source>Only %1 and the joints below it show in Aurora.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora には %1 とその下の関節だけが表示されます。</translation>
     </message>
     <message>
         <source>Every joint shows in Aurora again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora ですべての関節が再び表示されます。</translation>
     </message>
     <message>
         <source>Off in Aurora: the animation there moves it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora でオフ：そこでのアニメーションがそれを動かします。</translation>
     </message>
     <message>
         <source>(off in Aurora)</source>
-        <translation type="unfinished"></translation>
+        <translation>（Aurora でオフ）</translation>
     </message>
 </context>
 <context>
     <name>SelectedPropPanel</name>
     <message>
         <source>Selected prop</source>
-        <translation type="unfinished"></translation>
+        <translation>選択中の小物</translation>
     </message>
     <message>
         <source>Pick a prop in the 3D view or in the list.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューか一覧で小物を選びます。</translation>
     </message>
     <message>
         <source>Shape</source>
-        <translation type="unfinished"></translation>
+        <translation>形</translation>
     </message>
     <message>
         <source>Place</source>
-        <translation type="unfinished"></translation>
+        <translation>配置</translation>
     </message>
     <message>
         <source>Turn</source>
@@ -12102,7 +12142,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Box</source>
-        <translation type="unfinished"></translation>
+        <translation>箱</translation>
     </message>
     <message>
         <source>Ring</source>
@@ -12110,71 +12150,71 @@ Error: %2</source>
     </message>
     <message>
         <source>Cone</source>
-        <translation type="unfinished"></translation>
+        <translation>円すい</translation>
     </message>
     <message>
         <source>Ball</source>
-        <translation type="unfinished"></translation>
+        <translation>球</translation>
     </message>
     <message>
         <source>Make the prop a box.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を箱にします。</translation>
     </message>
     <message>
         <source>Make the prop a ring, like a hoop or a bracelet.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を、輪やブレスレットのようなリングにします。</translation>
     </message>
     <message>
         <source>Make the prop a cone.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を円すいにします。</translation>
     </message>
     <message>
         <source>Make the prop a ball.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を球にします。</translation>
     </message>
     <message>
         <source>Mesh</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュ</translation>
     </message>
     <message>
         <source>Choose file</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを選択</translation>
     </message>
     <message>
         <source>File: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル：%1</translation>
     </message>
     <message>
         <source>File: %1 (cannot be read; shown as a box)</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル：%1（読み込めないので箱で表示）</translation>
     </message>
     <message>
         <source>Pick a .glb, .gltf or .obj file, for example from Blender.</source>
-        <translation type="unfinished"></translation>
+        <translation>.glb、.gltf、.obj ファイルを選びます。たとえば Blender から。</translation>
     </message>
     <message>
         <source>Choose a mesh file</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュファイルを選択</translation>
     </message>
     <message>
         <source>%1 cannot be used as a mesh: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 はメッシュとして使えません：%2</translation>
     </message>
     <message>
         <source>Bends with the skeleton</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトンに合わせて曲がる</translation>
     </message>
     <message>
         <source>Worn by the figure like rigged clothes in Second Life: it bends with the joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life のリグ付きの服のようにフィギュアが着ます：関節に合わせて曲がります。</translation>
     </message>
     <message>
         <source>Place, Turn and Size are not used while it bends with the skeleton.</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトンに合わせて曲がる間は、配置、回転、大きさは使われません。</translation>
     </message>
     <message>
         <source>%1 added.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を追加しました。</translation>
     </message>
     <message>
         <source>Mesh file</source>
@@ -12182,51 +12222,51 @@ Error: %2</source>
     </message>
     <message>
         <source>Left or right</source>
-        <translation type="unfinished"></translation>
+        <translation>左右</translation>
     </message>
     <message>
         <source>Up or down</source>
-        <translation type="unfinished"></translation>
+        <translation>上下</translation>
     </message>
     <message>
         <source>Forward or back</source>
-        <translation type="unfinished"></translation>
+        <translation>前後</translation>
     </message>
     <message>
         <source>Tilt forward or back</source>
-        <translation type="unfinished"></translation>
+        <translation>前後に傾ける</translation>
     </message>
     <message>
         <source>Turn left or right</source>
-        <translation type="unfinished"></translation>
+        <translation>左右に回す</translation>
     </message>
     <message>
         <source>Lean to the side</source>
-        <translation type="unfinished"></translation>
+        <translation>横に傾ける</translation>
     </message>
     <message>
         <source>Width</source>
-        <translation type="unfinished"></translation>
+        <translation>幅</translation>
     </message>
     <message>
         <source>Height</source>
-        <translation type="unfinished"></translation>
+        <translation>高さ</translation>
     </message>
     <message>
         <source>Depth</source>
-        <translation type="unfinished"></translation>
+        <translation>奥行き</translation>
     </message>
     <message>
         <source>Move the prop to the left or right, in metres.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を左右に動かします（メートル）。</translation>
     </message>
     <message>
         <source>Move the prop up or down, in metres.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を上下に動かします（メートル）。</translation>
     </message>
     <message>
         <source>Move the prop forward or back, in metres.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を前後に動かします（メートル）。</translation>
     </message>
     <message>
         <source>Tip the prop forward or back, in degrees.</source>
@@ -12242,66 +12282,66 @@ Error: %2</source>
     </message>
     <message>
         <source>How wide the prop is, in metres.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物の幅（メートル）。</translation>
     </message>
     <message>
         <source>How tall the prop is, in metres.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物の高さ（メートル）。</translation>
     </message>
     <message>
         <source>How deep the prop is, from front to back, in metres.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物の前から後ろまでの奥行き（メートル）。</translation>
     </message>
     <message>
         <source> m</source>
-        <translation type="unfinished"></translation>
+        <translation> m</translation>
     </message>
     <message>
         <source>°</source>
-        <translation type="unfinished"></translation>
+        <translation>°</translation>
     </message>
 </context>
 <context>
     <name>SetupDialog</name>
     <message>
         <source>Fewer buttons and more help. Good for your first animations.</source>
-        <translation type="unfinished"></translation>
+        <translation>ボタンが少なく、ヘルプが多めです。最初のアニメーションに向いています。</translation>
     </message>
     <message>
         <source>All tools at once, such as curves and the finger grid.</source>
-        <translation type="unfinished"></translation>
+        <translation>カーブや指のグリッドなど、すべてのツールを一度に。</translation>
     </message>
     <message>
         <source>Show a list of every mouse move and key for the camera.</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラのためのマウス操作とキーをすべて一覧で表示します。</translation>
     </message>
     <message>
         <source>Light text on a dark background.</source>
-        <translation type="unfinished"></translation>
+        <translation>暗い背景に明るい文字。</translation>
     </message>
     <message>
         <source>Dark text on a light background.</source>
-        <translation type="unfinished"></translation>
+        <translation>明るい背景に暗い文字。</translation>
     </message>
     <message>
         <source>Make all text in PinglyMotion this big. 100% is the normal size.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion のすべての文字をこの大きさにします。100% が普通の大きさです。</translation>
     </message>
     <message>
         <source>Short help cards and a line that says what to do next.</source>
-        <translation type="unfinished"></translation>
+        <translation>短いヘルプカードと、次にすることを伝える行。</translation>
     </message>
     <message>
         <source>Open the first welcome card again, with its start choices.</source>
-        <translation type="unfinished"></translation>
+        <translation>最初のようこそカードを、開始の選択肢と一緒にもう一度開きます。</translation>
     </message>
     <message>
         <source>Let an AI app on this PC pose and play the animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>この PC の AI アプリがアニメーションのポーズ付けと再生をできるようにします。</translation>
     </message>
     <message>
         <source>Show the pose on your avatar in Aurora, a viewer for Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life のビューアー Aurora のあなたのアバターにポーズを表示します。</translation>
     </message>
     <message>
         <source>Setup</source>
@@ -12309,43 +12349,43 @@ Error: %2</source>
     </message>
     <message>
         <source>Change these any time. PinglyMotion remembers them. Nothing here moves the panels.</source>
-        <translation type="unfinished"></translation>
+        <translation>いつでも変えられます。PinglyMotion は覚えています。ここで変えてもパネルは動きません。</translation>
     </message>
     <message>
         <source>Have you made animations before?</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションを作ったことはありますか？</translation>
     </message>
     <message>
         <source>New to animation (Beginner mode)</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションは初めて（初心者モード）</translation>
     </message>
     <message>
         <source>Experienced (Expert mode)</source>
-        <translation type="unfinished"></translation>
+        <translation>経験あり（エキスパートモード）</translation>
     </message>
     <message>
         <source>Expert mode shows more controls (curves, Paste mirrored). Beginner mode keeps the screen calm.</source>
-        <translation type="unfinished"></translation>
+        <translation>エキスパートモードではコントロールが増えます（カーブ、左右反転して貼り付け）。初心者モードは画面を落ち着いた状態に保ちます。</translation>
     </message>
     <message>
         <source>Mouse and keys like</source>
-        <translation type="unfinished"></translation>
+        <translation>マウスとキーの操作</translation>
     </message>
     <message>
         <source>Show all mouse and keys</source>
-        <translation type="unfinished"></translation>
+        <translation>マウスとキーをすべて表示</translation>
     </message>
     <message>
         <source>Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>テーマ</translation>
     </message>
     <message>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>ダーク</translation>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>ライト</translation>
     </message>
     <message>
         <source>Text size</source>
@@ -12353,11 +12393,11 @@ Error: %2</source>
     </message>
     <message>
         <source>Guidance</source>
-        <translation type="unfinished"></translation>
+        <translation>ガイド</translation>
     </message>
     <message>
         <source>Show hints, tips and the next-step line</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒント、tips、次のステップの行を表示</translation>
     </message>
     <message>
         <source>Show the welcome card again</source>
@@ -12365,27 +12405,27 @@ Error: %2</source>
     </message>
     <message>
         <source>Script editor</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトエディター</translation>
     </message>
     <message>
         <source>Show suggestions only when I press Ctrl+Space</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Space を押したときだけ候補を表示</translation>
     </message>
     <message>
         <source>Off: suggestions come up while you type. Enter never picks one by itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ：入力中に候補が出ます。Enter が勝手に候補を選ぶことはありません。</translation>
     </message>
     <message>
         <source>Lua (trial): show the language choice in the editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Lua（試用）：エディターに言語の選択を表示</translation>
     </message>
     <message>
         <source>Lua is a trial. With this on, SLua script files (.luau, .slua) in the watched folder are checked and run.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lua は試用です。オンにすると、監視中のフォルダーの SLua スクリプトファイル（.luau、.slua）がチェックされ実行されます。</translation>
     </message>
     <message>
         <source>Connections</source>
-        <translation type="unfinished"></translation>
+        <translation>接続</translation>
     </message>
     <message>
         <source>AI Assistant</source>
@@ -12405,30 +12445,30 @@ Error: %2</source>
     </message>
     <message>
         <source>Same as this computer</source>
-        <translation type="unfinished"></translation>
+        <translation>このコンピューターと同じ</translation>
     </message>
     <message>
         <source>The language of menus, buttons and help. The translations are first drafts and can have mistakes.</source>
-        <translation type="unfinished"></translation>
+        <translation>メニュー、ボタン、ヘルプの言語です。翻訳は下書きなので、間違いがあるかもしれません。</translation>
     </message>
     <message>
         <source>A new language is used the next time PinglyMotion starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>新しい言語は、次に PinglyMotion を起動したときに使われます。</translation>
     </message>
 </context>
 <context>
     <name>SphereControls</name>
     <message>
         <source>Vision sphere colour</source>
-        <translation type="unfinished"></translation>
+        <translation>視界の球の色</translation>
     </message>
     <message>
         <source>Tick Show environment in 3D view to try the sphere.</source>
-        <translation type="unfinished"></translation>
+        <translation>球を試すには「3D ビューに環境を表示」にチェックを入れます。</translation>
     </message>
     <message>
         <source>%1 m</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 m</translation>
     </message>
     <message>
         <source>%1%</source>
@@ -12436,23 +12476,23 @@ Error: %2</source>
     </message>
     <message>
         <source>Inner distance</source>
-        <translation type="unfinished"></translation>
+        <translation>内側の距離</translation>
     </message>
     <message>
         <source>Outer distance</source>
-        <translation type="unfinished"></translation>
+        <translation>外側の距離</translation>
     </message>
     <message>
         <source>Darkness</source>
-        <translation type="unfinished"></translation>
+        <translation>暗さ</translation>
     </message>
     <message>
         <source>Colour</source>
-        <translation type="unfinished"></translation>
+        <translation>色</translation>
     </message>
     <message>
         <source>RLV line</source>
-        <translation type="unfinished"></translation>
+        <translation>RLV の行</translation>
     </message>
     <message>
         <source>Copy</source>
@@ -12460,55 +12500,55 @@ Error: %2</source>
     </message>
     <message>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>クリア</translation>
     </message>
     <message>
         <source>RLVa only. Paste the line into llOwnerSay in your script.</source>
-        <translation type="unfinished"></translation>
+        <translation>RLVa のみ。スクリプトの llOwnerSay にこの行を貼り付けてください。</translation>
     </message>
     <message>
         <source>Copied</source>
-        <translation type="unfinished"></translation>
+        <translation>コピーしました</translation>
     </message>
     <message>
         <source>%1...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1...</translation>
     </message>
     <message>
         <source>Colour %1. Opens the colour picker.</source>
-        <translation type="unfinished"></translation>
+        <translation>色 %1。色の選択画面を開きます。</translation>
     </message>
     <message>
         <source>Inside this distance the view stays clear (Left and Right arrows: half a metre)</source>
-        <translation type="unfinished"></translation>
+        <translation>この距離の内側では視界ははっきりしたままです（左右の矢印：0.5 メートル）</translation>
     </message>
     <message>
         <source>At this distance the darkness is full (Left and Right arrows: half a metre)</source>
-        <translation type="unfinished"></translation>
+        <translation>この距離で暗さが最大になります（左右の矢印：0.5 メートル）</translation>
     </message>
     <message>
         <source>How dark it gets at the outer distance</source>
-        <translation type="unfinished"></translation>
+        <translation>外側の距離でどれだけ暗くなるか</translation>
     </message>
     <message>
         <source>Pick the colour the view fades to</source>
-        <translation type="unfinished"></translation>
+        <translation>視界がフェードする色を選びます</translation>
     </message>
     <message>
         <source>The line for your script, made from the values above</source>
-        <translation type="unfinished"></translation>
+        <translation>上の値から作った、スクリプト用の行</translation>
     </message>
     <message>
         <source>Copy the line to the clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>行をクリップボードにコピー</translation>
     </message>
     <message>
         <source>Take the sliders&apos; sphere off the 3D view. A sphere the script holds shows again.</source>
-        <translation type="unfinished"></translation>
+        <translation>スライダーの球を 3D ビューから外します。スクリプトが持つ球が再び表示されます。</translation>
     </message>
     <message>
         <source>Move a slider first: then its sphere shows in the 3D view.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にスライダーを動かしてください：するとその球が 3D ビューに表示されます。</translation>
     </message>
 </context>
 <context>
@@ -12522,62 +12562,62 @@ Error: %2</source>
     <name>TimelineNotes</name>
     <message>
         <source>Hide notes</source>
-        <translation type="unfinished"></translation>
+        <translation>メモを隠す</translation>
     </message>
     <message>
         <source>Hide the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>メモを隠します</translation>
     </message>
     <message>
         <source>Notes hidden. Help &gt; Show hints shows them again.</source>
-        <translation type="unfinished"></translation>
+        <translation>メモを隠しました。ヘルプ &gt; ヒントを表示で再び表示されます。</translation>
     </message>
 </context>
 <context>
     <name>TimelineView</name>
     <message>
         <source>Copy a stretch of the timeline first (select keys, then Ctrl+C).</source>
-        <translation type="unfinished"></translation>
+        <translation>先にタイムラインの範囲をコピーしてください（キーを選んで Ctrl+C）。</translation>
     </message>
     <message>
         <source>Nothing to copy yet. Set a key first.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだコピーするものがありません。先にキーを設定してください。</translation>
     </message>
     <message>
         <source>Selected frames %1 to %2 on %3. Ctrl+C copies them.</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 のフレーム %1～%2 を選びました。Ctrl+C でコピーします。</translation>
     </message>
     <message>
         <source>Copied frames %1 to %2 of %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 のフレーム %1～%2 をコピーしました。</translation>
     </message>
     <message>
         <source>Copied frame %1 of %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 のフレーム %1 をコピーしました。</translation>
     </message>
     <message>
         <source>Cut frames %1 to %2 of %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 のフレーム %1～%2 を切り取りました。</translation>
     </message>
     <message>
         <source>Cut frame %1 of %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 のフレーム %1 を切り取りました。</translation>
     </message>
     <message>
         <source>Pasted at frame %1 on %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 のフレーム %1 に貼り付けました。</translation>
     </message>
     <message>
         <source>Pasted mirrored at frame %1 on %2. Left and right are swapped.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 のフレーム %1 に左右反転して貼り付けました。左右が入れ替わっています。</translation>
     </message>
     <message>
         <source>1 key went past the last frame and was left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 個のキーが最後のフレームを超えたので除外しました。</translation>
     </message>
     <message>
         <source>%1 keys went past the last frame and were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のキーが最後のフレームを超えたので除外しました。</translation>
     </message>
     <message>
         <source>1 joint</source>
@@ -12593,7 +12633,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Paste the copied keys here with left and right swapped.</source>
-        <translation type="unfinished"></translation>
+        <translation>コピーしたキーを、左右を入れ替えてここに貼り付けます。</translation>
     </message>
     <message>
         <source>Body</source>
@@ -12605,7 +12645,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Hands</source>
-        <translation type="unfinished"></translation>
+        <translation>手</translation>
     </message>
     <message>
         <source>Other</source>
@@ -12613,19 +12653,19 @@ Error: %2</source>
     </message>
     <message>
         <source>The timeline shows your keys over time. Open an animation first.</source>
-        <translation type="unfinished"></translation>
+        <translation>タイムラインは時間に沿ってキーを表示します。先にアニメーションを開いてください。</translation>
     </message>
     <message>
         <source>No keys yet</source>
-        <translation type="unfinished"></translation>
+        <translation>まだキーはありません</translation>
     </message>
     <message>
         <source>Set a key to save your first pose.</source>
-        <translation type="unfinished"></translation>
+        <translation>キーを設定して最初のポーズを保存します。</translation>
     </message>
     <message>
         <source>Set the first key</source>
-        <translation type="unfinished"></translation>
+        <translation>最初のキーを設定</translation>
     </message>
     <message>
         <source>Set key</source>
@@ -12633,59 +12673,59 @@ Error: %2</source>
     </message>
     <message>
         <source>Save the pose of the picked joint at this frame. The animation moves between keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ関節のポーズをこのフレームに保存します。アニメーションはキーの間を動きます。</translation>
     </message>
     <message>
         <source>Key set at frame %1 for %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム %1 に %2 のキーを設定しました。</translation>
     </message>
     <message>
         <source>This frame has a key already. Turning the joint changes it.</source>
-        <translation type="unfinished"></translation>
+        <translation>このフレームにはすでにキーがあります。関節を回すとそれが変わります。</translation>
     </message>
     <message>
         <source>Show rows for</source>
-        <translation type="unfinished"></translation>
+        <translation>表示する行</translation>
     </message>
     <message>
         <source>All body areas</source>
-        <translation type="unfinished"></translation>
+        <translation>体のすべての部位</translation>
     </message>
     <message>
         <source>Show only the joints of one body area.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 つの体の部位の関節だけを表示します。</translation>
     </message>
     <message>
         <source>Only changed joints</source>
-        <translation type="unfinished"></translation>
+        <translation>変更した関節だけ</translation>
     </message>
     <message>
         <source>Show only the joints you have turned or keyed. Off: every joint gets a row.</source>
-        <translation type="unfinished"></translation>
+        <translation>回したりキーを付けたりした関節だけを表示します。オフ：すべての関節に行があります。</translation>
     </message>
     <message>
         <source>The timeline shows all body areas.</source>
-        <translation type="unfinished"></translation>
+        <translation>タイムラインは体のすべての部位を表示しています。</translation>
     </message>
     <message>
         <source>The timeline shows the %1 joints only.</source>
-        <translation type="unfinished"></translation>
+        <translation>タイムラインは %1 の関節だけを表示しています。</translation>
     </message>
     <message>
         <source>The timeline shows only the changed joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>タイムラインは変更した関節だけを表示しています。</translation>
     </message>
     <message>
         <source>The timeline shows every joint.</source>
-        <translation type="unfinished"></translation>
+        <translation>タイムラインはすべての関節を表示しています。</translation>
     </message>
     <message>
         <source>No changed joints in %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 には変更した関節がありません。</translation>
     </message>
     <message>
         <source>Choose All body areas to see the other rows.</source>
-        <translation type="unfinished"></translation>
+        <translation>ほかの行を見るには「体のすべての部位」を選びます。</translation>
     </message>
 </context>
 <context>
@@ -12693,69 +12733,70 @@ Error: %2</source>
     <message>
         <source>Help tips: short help when the mouse rests on a control.
 Click to turn them on or off.</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘルプの tips：マウスをコントロールに置くと短いヘルプが出ます。
+クリックでオン／オフします。</translation>
     </message>
     <message>
         <source>Tips on</source>
-        <translation type="unfinished"></translation>
+        <translation>tips オン</translation>
     </message>
     <message>
         <source>Tips off</source>
-        <translation type="unfinished"></translation>
+        <translation>tips オフ</translation>
     </message>
 </context>
 <context>
     <name>TopBar</name>
     <message>
         <source>Quick actions</source>
-        <translation type="unfinished"></translation>
+        <translation>クイック操作</translation>
     </message>
 </context>
 <context>
     <name>TransportBar</name>
     <message>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>開始</translation>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>停止</translation>
     </message>
     <message>
         <source>Replay from start</source>
-        <translation type="unfinished"></translation>
+        <translation>最初から再生</translation>
     </message>
     <message>
         <source>Go back to the first frame and play</source>
-        <translation type="unfinished"></translation>
+        <translation>最初のフレームに戻って再生</translation>
     </message>
     <message>
         <source>Frame back</source>
-        <translation type="unfinished"></translation>
+        <translation>1 フレーム戻る</translation>
     </message>
     <message>
         <source>Go one frame back (Left arrow key)</source>
-        <translation type="unfinished"></translation>
+        <translation>1 フレーム戻ります（左矢印キー）</translation>
     </message>
     <message>
         <source>Frame forward</source>
-        <translation type="unfinished"></translation>
+        <translation>1 フレーム進む</translation>
     </message>
     <message>
         <source>Go one frame forward (Right arrow key)</source>
-        <translation type="unfinished"></translation>
+        <translation>1 フレーム進みます（右矢印キー）</translation>
     </message>
     <message>
         <source>Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ</translation>
     </message>
     <message>
         <source>Play the animation again and again between the loop points</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ点の間でアニメーションを繰り返し再生します</translation>
     </message>
     <message>
         <source>Play the animation from where the playhead is</source>
-        <translation type="unfinished"></translation>
+        <translation>再生ヘッドの位置からアニメーションを再生します</translation>
     </message>
     <message>
         <source>It is already playing. Click Stop to stop it.</source>
@@ -12763,7 +12804,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Stop playing; the playhead stays on this frame</source>
-        <translation type="unfinished"></translation>
+        <translation>再生を止めます。再生ヘッドはこのフレームにとどまります</translation>
     </message>
     <message>
         <source>It is not playing. Click Start to play it.</source>
@@ -12774,69 +12815,69 @@ Click to turn them on or off.</source>
     <name>UpdateChecker</name>
     <message>
         <source>Downloading version %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>バージョン %1 をダウンロードしています...</translation>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>停止</translation>
     </message>
     <message>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデート</translation>
     </message>
     <message>
         <source>Version %1 is downloaded and its signature is checked.</source>
-        <translation type="unfinished"></translation>
+        <translation>バージョン %1 をダウンロードし、署名を確認しました。</translation>
     </message>
     <message>
         <source>It is installed when PinglyMotion closes. Your work is not changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion を閉じるときにインストールされます。作業中のものは変わりません。</translation>
     </message>
     <message>
         <source>Close and update now</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じて今すぐアップデート</translation>
     </message>
     <message>
         <source>When I close PinglyMotion</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion を閉じるとき</translation>
     </message>
     <message>
         <source>The update was not installed. Your PinglyMotion is unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートはインストールされませんでした。PinglyMotion は変わっていません。</translation>
     </message>
 </context>
 <context>
     <name>UpdateInstaller</name>
     <message>
         <source>The update could not be saved on this PC.</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートをこの PC に保存できませんでした。</translation>
     </message>
     <message>
         <source>The download was larger than the update description says.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードがアップデートの説明より大きくなりました。</translation>
     </message>
     <message>
         <source>The download was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードを止めました。</translation>
     </message>
     <message>
         <source>The update could not be downloaded. Check the internet connection and try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートをダウンロードできませんでした。インターネット接続を確認して、あとでもう一度試してください。</translation>
     </message>
 </context>
 <context>
     <name>UpdateNotificationDialog</name>
     <message>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデート</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;A new version is available.&lt;/span&gt;&lt;/p&gt;&lt;p align=&quot;center&quot;&gt;&lt;a href=&quot;https://github.com/pingledingle-tech/PinglyMotion/releases/latest&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;Download the new version from GitHub&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;新しいバージョンがあります。&lt;/span&gt;&lt;/p&gt;&lt;p align=&quot;center&quot;&gt;&lt;a href=&quot;https://github.com/pingledingle-tech/PinglyMotion/releases/latest&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;GitHub から新しいバージョンをダウンロード&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>What&apos;s new</source>
-        <translation type="unfinished"></translation>
+        <translation>新機能</translation>
     </message>
     <message>
         <source>Look for a new version of PinglyMotion each time it starts.</source>
@@ -12848,98 +12889,98 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Version %1 is available.</source>
-        <translation type="unfinished"></translation>
+        <translation>バージョン %1 があります。</translation>
     </message>
     <message>
         <source>Open the download page</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードページを開く</translation>
     </message>
     <message>
         <source>PinglyMotion downloads the new version, checks its signature, and installs it when PinglyMotion closes.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion が新しいバージョンをダウンロードし、署名を確認して、PinglyMotion を閉じるときにインストールします。</translation>
     </message>
     <message>
         <source>Update now</source>
-        <translation type="unfinished"></translation>
+        <translation>今すぐアップデート</translation>
     </message>
     <message>
         <source>Later</source>
-        <translation type="unfinished"></translation>
+        <translation>あとで</translation>
     </message>
 </context>
 <context>
     <name>UserSettingsDialog</name>
     <message>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>環境設定</translation>
     </message>
     <message>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <source>Alt+O</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt+O</translation>
     </message>
     <message>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル(&amp;C)</translation>
     </message>
     <message>
         <source>Alt+C</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt+C</translation>
     </message>
     <message>
         <source>&amp;Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>適用(&amp;A)</translation>
     </message>
     <message>
         <source>Alt+A</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt+A</translation>
     </message>
     <message>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translation>全般</translation>
     </message>
     <message>
         <source>Default for new keys</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいキーの初期設定</translation>
     </message>
     <message>
         <source>New keys start their move slowly, then speed up.</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいキーはゆっくり動き始め、だんだん速くなります。</translation>
     </message>
     <message>
         <source>Ease In</source>
-        <translation type="unfinished"></translation>
+        <translation>イーズイン</translation>
     </message>
     <message>
         <source>New keys end their move slowly, so it stops softly.</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいキーはゆっくり動き終わるので、やわらかく止まります。</translation>
     </message>
     <message>
         <source>Ease Out</source>
-        <translation type="unfinished"></translation>
+        <translation>イーズアウト</translation>
     </message>
     <message>
         <source>Graphics</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフィックス</translation>
     </message>
     <message>
         <source>Fade the far part of the 3D view into the background colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューの遠くの部分を背景の色にぼかします。</translation>
     </message>
     <message>
         <source>Use fog</source>
-        <translation type="unfinished"></translation>
+        <translation>霧を使う</translation>
     </message>
     <message>
         <source>Floor see-through:</source>
-        <translation type="unfinished"></translation>
+        <translation>床の透け具合：</translation>
     </message>
     <message>
         <source>How much you can see through the floor, in percent.</source>
-        <translation type="unfinished"></translation>
+        <translation>床をどれだけ透かして見られるか（パーセント）。</translation>
     </message>
     <message>
         <source>%</source>
@@ -12950,59 +12991,59 @@ Click to turn them on or off.</source>
     <name>ViewModesOverride</name>
     <message>
         <source>Not shown: showselfhead (the figure&apos;s head cannot be hidden on its own).</source>
-        <translation type="unfinished"></translation>
+        <translation>表示されません：showselfhead（フィギュアの頭だけを隠すことはできません）。</translation>
     </message>
     <message>
         <source>Not shown: viewwireframe blocks the wireframe view, which the 3D view does not have.</source>
-        <translation type="unfinished"></translation>
+        <translation>表示されません：viewwireframe はワイヤーフレーム表示を禁止しますが、3D ビューにはこの表示がありません。</translation>
     </message>
     <message>
         <source>Not shown: viewtransparent blocks highlighting transparent objects, which the 3D view does not have.</source>
-        <translation type="unfinished"></translation>
+        <translation>表示されません：viewtransparent は透明なオブジェクトの強調表示を禁止しますが、3D ビューにはこの機能がありません。</translation>
     </message>
     <message>
         <source>Not shown: setoverlay without setoverlay_texture (an overlay without a picture shows nothing).</source>
-        <translation type="unfinished"></translation>
+        <translation>表示されません：setoverlay_texture のない setoverlay（画像のないオーバーレイは何も表示しません）。</translation>
     </message>
     <message>
         <source>Not shown: setoverlay_tween:%1 (the overlay changes at once).</source>
-        <translation type="unfinished"></translation>
+        <translation>表示されません：setoverlay_tween:%1（オーバーレイはすぐに変わります）。</translation>
     </message>
     <message>
         <source>your own avatar hidden (showself)</source>
-        <translation type="unfinished"></translation>
+        <translation>自分のアバターを非表示（showself）</translation>
     </message>
     <message>
         <source>textures replaced (setcam_textures)</source>
-        <translation type="unfinished"></translation>
+        <translation>テクスチャを置き換え（setcam_textures）</translation>
     </message>
     <message>
         <source>textures replaced by %1 (setcam_textures)</source>
-        <translation type="unfinished"></translation>
+        <translation>テクスチャを %1 に置き換え（setcam_textures）</translation>
     </message>
     <message>
         <source>overlay %1 with tint %2 at alpha %3</source>
-        <translation type="unfinished"></translation>
+        <translation>オーバーレイ %1、色 %2、アルファ %3</translation>
     </message>
     <message>
         <source>The script changes no view mode that the 3D view can show.</source>
-        <translation type="unfinished"></translation>
+        <translation>このスクリプトは、3D ビューで表示できる表示モードを変更しません。</translation>
     </message>
     <message>
         <source>View changed by the script: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトによって表示が変更されました：%1。</translation>
     </message>
     <message>
         <source>The figure and its shadow are not drawn.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアとその影は描画されません。</translation>
     </message>
     <message>
         <source>The floor is drawn in one plain colour; a texture cannot be loaded here.</source>
-        <translation type="unfinished"></translation>
+        <translation>床は単色で描画されます。ここではテクスチャを読み込めません。</translation>
     </message>
     <message>
         <source>The overlay picture cannot be loaded here: the 3D view is covered by its tint at its alpha.</source>
-        <translation type="unfinished"></translation>
+        <translation>ここではオーバーレイ画像を読み込めません。3D ビューはその色とアルファで覆われます。</translation>
     </message>
     <message>
         <source>Set by: %1.</source>
@@ -13014,7 +13055,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>The script changes the view: %1. Tick the box to see it in the 3D view.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトが表示を変更します：%1。3D ビューで見るにはボックスにチェックを入れてください。</translation>
     </message>
     <message>
         <source>Not used: %1 is not a value the 3D view can use.</source>
@@ -13025,31 +13066,31 @@ Click to turn them on or off.</source>
     <name>ViewToolSpec</name>
     <message>
         <source>View tools</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューツール</translation>
     </message>
     <message>
         <source>Pick and pull</source>
-        <translation type="unfinished"></translation>
+        <translation>選んで引っぱる</translation>
     </message>
     <message>
         <source>Click a joint to pick it, drag it to pull the limb.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節をクリックして選び、ドラッグして手足を引っぱります。</translation>
     </message>
     <message>
         <source>Look around</source>
-        <translation type="unfinished"></translation>
+        <translation>見回す</translation>
     </message>
     <message>
         <source>Drag anywhere to turn the view around the figure.</source>
-        <translation type="unfinished"></translation>
+        <translation>どこでもドラッグすると、フィギュアの周りで表示を回せます。</translation>
     </message>
     <message>
         <source>Move the view</source>
-        <translation type="unfinished"></translation>
+        <translation>表示を移動</translation>
     </message>
     <message>
         <source>Drag to slide the view sideways or up and down.</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラッグすると表示を横や上下にずらせます。</translation>
     </message>
     <message>
         <source>Zoom</source>
@@ -13057,39 +13098,39 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Drag up to come closer, down to go back. The mouse wheel zooms too.</source>
-        <translation type="unfinished"></translation>
+        <translation>上にドラッグすると近づき、下にドラッグすると離れます。マウスホイールでもズームできます。</translation>
     </message>
     <message>
         <source>Pick and pull: click a joint to pick it, drag it to pull the limb.</source>
-        <translation type="unfinished"></translation>
+        <translation>選んで引っぱる：関節をクリックして選び、ドラッグして手足を引っぱります。</translation>
     </message>
     <message>
         <source>Look around: drag anywhere to turn the view.</source>
-        <translation type="unfinished"></translation>
+        <translation>見回す：どこでもドラッグすると表示を回せます。</translation>
     </message>
     <message>
         <source>Move the view: drag to slide the view.</source>
-        <translation type="unfinished"></translation>
+        <translation>表示を移動：ドラッグして表示をずらします。</translation>
     </message>
     <message>
         <source>Zoom: drag up to come closer, down to go back.</source>
-        <translation type="unfinished"></translation>
+        <translation>ズーム：上にドラッグすると近づき、下にドラッグすると離れます。</translation>
     </message>
     <message>
         <source>Look around: drag anywhere. V goes back to picking joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>見回す：どこでもドラッグ。V で関節の選択に戻ります。</translation>
     </message>
     <message>
         <source>Move the view: drag. V goes back to picking joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>表示を移動：ドラッグ。V で関節の選択に戻ります。</translation>
     </message>
     <message>
         <source>Zoom: drag up or down. V goes back to picking joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>ズーム：上下にドラッグ。V で関節の選択に戻ります。</translation>
     </message>
     <message>
         <source>Picked joint</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ関節</translation>
     </message>
     <message>
         <source>Focus on the picked joint</source>
@@ -13097,7 +13138,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Whole figure</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア全体</translation>
     </message>
     <message>
         <source>Frame the whole figure</source>
@@ -13109,23 +13150,23 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Home view: front, normal size</source>
-        <translation type="unfinished"></translation>
+        <translation>ホーム表示：正面、標準サイズ</translation>
     </message>
     <message>
         <source>Home view: front, normal size.</source>
-        <translation type="unfinished"></translation>
+        <translation>ホーム表示：正面、標準サイズ。</translation>
     </message>
     <message>
         <source>The whole figure fits the view.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア全体が表示に収まります。</translation>
     </message>
     <message>
         <source>Camera turns around %1 now.</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラは今 %1 の周りを回ります。</translation>
     </message>
     <message>
         <source>Focus: Pick a joint first.</source>
-        <translation type="unfinished"></translation>
+        <translation>フォーカス：先に関節を選んでください。</translation>
     </message>
     <message>
         <source>Look from</source>
@@ -13133,7 +13174,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Look from: front, side, top or back</source>
-        <translation type="unfinished"></translation>
+        <translation>見る方向：正面、横、上、または後ろ</translation>
     </message>
     <message>
         <source>Show</source>
@@ -13141,7 +13182,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Show or hide parts of the 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューの一部を表示または非表示</translation>
     </message>
     <message>
         <source>Front</source>
@@ -13157,7 +13198,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>後ろ</translation>
     </message>
     <message>
         <source>Floor grid</source>
@@ -13173,223 +13214,223 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Tool names in this toolbar</source>
-        <translation type="unfinished"></translation>
+        <translation>このツールバーのツール名</translation>
     </message>
     <message>
         <source>Showing: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>表示中：%1。</translation>
     </message>
     <message>
         <source>Hiding: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>非表示：%1。</translation>
     </message>
     <message>
         <source>View direction: click an axis end to look from there</source>
-        <translation type="unfinished"></translation>
+        <translation>表示の向き：軸の端をクリックするとそこから見ます</translation>
     </message>
     <message>
         <source>Drag to look around</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラッグして見回す</translation>
     </message>
     <message>
         <source>Look from the left side (+X)</source>
-        <translation type="unfinished"></translation>
+        <translation>左側から見る（+X）</translation>
     </message>
     <message>
         <source>Look from the right side (−X)</source>
-        <translation type="unfinished"></translation>
+        <translation>右側から見る（−X）</translation>
     </message>
     <message>
         <source>Look from the top (+Y)</source>
-        <translation type="unfinished"></translation>
+        <translation>上から見る（+Y）</translation>
     </message>
     <message>
         <source>Look from below (−Y)</source>
-        <translation type="unfinished"></translation>
+        <translation>下から見る（−Y）</translation>
     </message>
     <message>
         <source>Look from the front (+Z)</source>
-        <translation type="unfinished"></translation>
+        <translation>正面から見る（+Z）</translation>
     </message>
     <message>
         <source>Look from the back (−Z)</source>
-        <translation type="unfinished"></translation>
+        <translation>後ろから見る（−Z）</translation>
     </message>
     <message>
         <source>Looking from: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>見ている方向：%1。</translation>
     </message>
     <message>
         <source>Left side</source>
-        <translation type="unfinished"></translation>
+        <translation>左側</translation>
     </message>
     <message>
         <source>Right side</source>
-        <translation type="unfinished"></translation>
+        <translation>右側</translation>
     </message>
     <message>
         <source>Below</source>
-        <translation type="unfinished"></translation>
+        <translation>下</translation>
     </message>
     <message>
         <source>Free</source>
-        <translation type="unfinished"></translation>
+        <translation>自由</translation>
     </message>
     <message>
         <source>Drag the red X ring to turn the joint: tilt forward or back.</source>
-        <translation type="unfinished"></translation>
+        <translation>赤い X リングをドラッグして関節を回します：前後に傾けます。</translation>
     </message>
     <message>
         <source>Drag the green Y ring to turn the joint: turn left or right.</source>
-        <translation type="unfinished"></translation>
+        <translation>緑の Y リングをドラッグして関節を回します：左右に回します。</translation>
     </message>
     <message>
         <source>Drag the blue Z ring to turn the joint: lean to the side.</source>
-        <translation type="unfinished"></translation>
+        <translation>青い Z リングをドラッグして関節を回します：横に傾けます。</translation>
     </message>
     <message>
         <source>Click to pick this joint. Press and drag to pull the limb.</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックするとこの関節を選びます。押したままドラッグすると手足を引っぱります。</translation>
     </message>
     <message>
         <source>Pulling %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を引っぱっています</translation>
     </message>
     <message>
         <source>Turning only %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 だけを回しています</translation>
     </message>
     <message>
         <source>Turning only %1 (it holds the body)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 だけを回しています（体を支えています）</translation>
     </message>
     <message>
         <source>Release: set key · Esc: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>離す：キーを設定 · Esc：キャンセル</translation>
     </message>
     <message>
         <source>Arrow keys move it · Enter: set key · Esc: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>矢印キーで動かす · Enter：キーを設定 · Esc：キャンセル</translation>
     </message>
     <message>
         <source>Shift when you press: turn only this joint</source>
-        <translation type="unfinished"></translation>
+        <translation>押すときに Shift：この関節だけを回す</translation>
     </message>
     <message>
         <source>Pulled %1. Key set at frame %2 for %3 and %1. Ctrl+Z undoes it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を引っぱりました。フレーム %2 で %3 と %1 にキーを設定しました。Ctrl+Z で元に戻せます。</translation>
     </message>
     <message>
         <source>Turned %1. Key set at frame %2 for %1. Ctrl+Z undoes it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を回しました。フレーム %2 で %1 にキーを設定しました。Ctrl+Z で元に戻せます。</translation>
     </message>
     <message>
         <source>Pull cancelled. Nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>引っぱりをキャンセルしました。何も変わっていません。</translation>
     </message>
     <message>
         <source>Pull a joint: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を引っぱる：%1</translation>
     </message>
     <message>
         <source>Pull with keys: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>キーで引っぱる：%1</translation>
     </message>
     <message>
         <source>Pull with keys: Pick a joint first. Click it on the figure or in the Joints list.</source>
-        <translation type="unfinished"></translation>
+        <translation>キーで引っぱる：先に関節を選んでください。フィギュアか関節リストでクリックします。</translation>
     </message>
     <message>
         <source>Finish or cancel the pull first: Esc cancels.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に引っぱりを終えるかキャンセルしてください：Esc でキャンセルします。</translation>
     </message>
 </context>
 <context>
     <name>WebFiles</name>
     <message>
         <source>This file is too big to open in the browser.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルは大きすぎてブラウザーで開けません。</translation>
     </message>
     <message>
         <source>The browser has no room for the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>ブラウザーにこのファイルを入れる空きがありません。</translation>
     </message>
 </context>
 <context>
     <name>WelcomeDialog</name>
     <message>
         <source>Make your first animation</source>
-        <translation type="unfinished"></translation>
+        <translation>最初のアニメーションを作る</translation>
     </message>
     <message>
         <source>Pick a pose to start. You can change everything later in &lt;b&gt;Setup&lt;/b&gt; (the gear button at the top right).</source>
-        <translation type="unfinished"></translation>
+        <translation>まずポーズを選んでください。あとで &lt;b&gt;設定&lt;/b&gt;（右上の歯車ボタン）ですべて変更できます。</translation>
     </message>
     <message>
         <source>Have you made animations before?</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションを作ったことはありますか？</translation>
     </message>
     <message>
         <source>New to animation</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションは初めて</translation>
     </message>
     <message>
         <source>Experienced</source>
-        <translation type="unfinished"></translation>
+        <translation>経験あり</translation>
     </message>
     <message>
         <source>Camera and keys like</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラとキーの操作</translation>
     </message>
     <message>
         <source>Skip</source>
-        <translation type="unfinished"></translation>
+        <translation>スキップ</translation>
     </message>
     <message>
         <source>Look for new versions when PinglyMotion starts</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion の起動時に新しいバージョンを探す</translation>
     </message>
     <message>
         <source>At most once a week PinglyMotion asks GitHub whether there is a newer version. GitHub then sees your IP address and which version you have. Change it later in Help &gt; About.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion は週に 1 回まで、新しいバージョンがあるか GitHub に問い合わせます。このとき GitHub にはあなたの IP アドレスと使っているバージョンが見えます。あとで ヘルプ &gt; バージョン情報 で変更できます。</translation>
     </message>
     <message>
         <source>Welcome card closed. Setup (top right) or Help brings it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>ようこそカードを閉じました。設定（右上）またはヘルプで再び表示できます。</translation>
     </message>
     <message>
         <source>Ready. Click a joint on the figure to pick it.</source>
-        <translation type="unfinished"></translation>
+        <translation>準備完了。フィギュアの関節をクリックして選んでください。</translation>
     </message>
     <message>
         <source>Fewer buttons and more help. Good for your first animations.</source>
-        <translation type="unfinished"></translation>
+        <translation>ボタンが少なく、ヘルプが多めです。最初のアニメーションに向いています。</translation>
     </message>
     <message>
         <source>All tools at once, such as curves and the finger grid.</source>
-        <translation type="unfinished"></translation>
+        <translation>カーブや指のグリッドなど、すべてのツールを一度に。</translation>
     </message>
     <message>
         <source>Ticked: PinglyMotion asks GitHub about new versions at most once a week.</source>
-        <translation type="unfinished"></translation>
+        <translation>チェックあり：PinglyMotion は週に 1 回まで GitHub に新しいバージョンを問い合わせます。</translation>
     </message>
     <message>
         <source>Close this card. Setup can show it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>このカードを閉じます。設定で再び表示できます。</translation>
     </message>
 </context>
 <context>
     <name>WhatsNewDialog</name>
     <message>
         <source>What&apos;s new</source>
-        <translation type="unfinished"></translation>
+        <translation>新機能</translation>
     </message>
 </context>
 <context>
     <name>WorkMode</name>
     <message>
         <source>Animate</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメート</translation>
     </message>
     <message>
         <source>Script</source>
@@ -13397,15 +13438,15 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Animate: the figure, the joints and the timeline.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメート：フィギュア、関節、タイムライン。</translation>
     </message>
     <message>
         <source>Script: the Script Lab window, big. Animate brings the animation panels back as you left them.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト：Script Lab ウィンドウを大きく表示。アニメートで、アニメーションのパネルが前のとおりに戻ります。</translation>
     </message>
     <message>
         <source>Layout reset. The Script Lab has most of the window; Animate brings the animation panels back.</source>
-        <translation type="unfinished"></translation>
+        <translation>レイアウトをリセットしました。Script Lab がウィンドウの大部分を使います。アニメートでアニメーションのパネルが戻ります。</translation>
     </message>
 </context>
 </TS>

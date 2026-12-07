@@ -1,5 +1,5 @@
 Branch: claude/project-thread-ymmvva
-Status: active
+Status: done
 Pull request: #802
 Files:
 - src/translation.*
