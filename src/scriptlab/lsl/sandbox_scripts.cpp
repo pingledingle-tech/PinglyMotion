@@ -41,7 +41,8 @@ void Sandbox::chat(int from, double time, const QString& kind, int channel, cons
     where(slot.object, p);
     if (range >= 0.0 && distance(here, p) > range) continue;
     slot.interp->syncTo(time);
-    slot.interp->receive(channel, speaker.name, speaker.spec.key, text, speakerSlot.interp->id());
+    // the listen event gets the key of the prim that spoke (llGetKey there)
+    slot.interp->receive(channel, speaker.name, primKey(from), text, speakerSlot.interp->id());
   }
   if (m_relay && channel == RlvRelay::CHANNEL) relayHears(from, time, kind, text, false);
 }
@@ -55,15 +56,18 @@ void Sandbox::chatTo(int from, double time, const QString& target, int channel, 
   }
   const Slot& speakerSlot = m_slots[size_t(from)];
   const Object& speaker = m_objects[size_t(speakerSlot.object)];
-  for (Slot& slot : m_slots)
+  const QString speakerKey = primKey(from);
+  for (size_t i = 0; i < m_slots.size(); ++i)
   {
-    // F2 of the Script Lab test report: every prim of an object shares the object's key in the sandbox, so
-    // llRegionSayTo to that key reaches the other prims of the speaker's object too (never the speaking prim);
-    // not yet compared with Second Life, where each prim has its own key
-    if (m_objects[size_t(slot.object)].spec.key != target) continue;
+    // parked item 5 (7 Dec 2026): each prim has its own key (llGetKey, llGetLinkKey), and llRegionSayTo to a prim's
+    // key reaches only the scripts of that prim: "Script in tasks other than target can neither listen for, nor
+    // receive these text messages" (Second Life wiki, llRegionSayTo). The object's key is the root prim's key, so
+    // it reaches the root only. A prim never hears itself.
+    Slot& slot = m_slots[i];
+    if (primKey(int(i)) != target) continue;
     if (slot.object == speakerSlot.object && slot.link == speakerSlot.link) continue;
     slot.interp->syncTo(time);
-    slot.interp->receive(channel, speaker.name, speaker.spec.key, text, speakerSlot.interp->id());
+    slot.interp->receive(channel, speaker.name, speakerKey, text, speakerSlot.interp->id());
   }
   // llRegionSayTo to the avatar reaches what she wears, the relay too
   if (m_relay && channel == RlvRelay::CHANNEL && (target == OWNER_KEY || target == RlvRelay::KEY)) relayHears(from, time, QString(), text, true);
@@ -831,7 +835,7 @@ QString Sandbox::nameOf(const QString& key, int from) const
       if (sitter.key == key) return sitter.name;
   for (const Object& o : m_objects)
   {
-    if (o.spec.key == key) return o.gone() ? QString() : o.name;
+    if (hasPrimKey(o, key)) return o.gone() ? QString() : o.name;
     if (!o.spec.ownerKey.isEmpty() && o.spec.ownerKey == key && !o.spec.ownerName.isEmpty()) return o.spec.ownerName;
   }
   return QString();
@@ -840,7 +844,7 @@ QString Sandbox::nameOf(const QString& key, int from) const
 QString Sandbox::ownerOf(const QString& key) const
 {
   for (const Object& o : m_objects)
-    if (o.spec.key == key && !o.gone()) return o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+    if (!o.gone() && hasPrimKey(o, key)) return o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
   return QString();
 }
 

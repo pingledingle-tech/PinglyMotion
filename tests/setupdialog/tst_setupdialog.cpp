@@ -5,6 +5,8 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 #include <QCheckBox>
+#include <QComboBox>
+#include <QLabel>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QSettings>
@@ -61,6 +63,13 @@ class TestSetupDialog : public QObject
     void connectionsStringsAreTheStatusBarsOwn();
     void windowConnectsSetupToTheSameCodeAsTheStatusBar();
 
+    // Language (docs/TRANSLATION.md): "Same as this computer", English, then each language in its
+    // own name; a pick emits the code, the window stores it for the next start; the section is last
+    void languageOpensWithTheSetting();
+    void languagePickEmitsTheCode();
+    void languageStaysAfterEverythingElse();
+    void windowStoresTheLanguage();
+
     // the Camera and keys dialog: one radio per habit, the table matches the habit exactly,
     // switching the radio switches the table and remembers the choice
     void cameraKeysDialogMatchesSpec();
@@ -98,6 +107,7 @@ void TestSetupDialog::init()
   UserSettings::setDarkTheme(true);
   UserSettings::setSuggestOnRequestOnly(false);
   UserSettings::setLuaSwitch(false);
+  UserSettings::setLanguage(QStringLiteral("system"));
 }
 
 void TestSetupDialog::opensWithCurrentSettings()
@@ -547,6 +557,79 @@ void TestSetupDialog::windowConnectsSetupToTheSameCodeAsTheStatusBar()
   QVERIFY(body.contains(QStringLiteral("ControlServer::contact")));
   // and the switches never turn on by themselves: setRemoteControl(true) only for --control
   QCOMPARE(body.count(QStringLiteral("setRemoteControl(true)")), 0);
+}
+
+void TestSetupDialog::languageOpensWithTheSetting()
+{
+  {
+    SetupDialog dialog;
+    QComboBox* box = dialog.languageBox();
+    QVERIFY(box);
+    QVERIFY(box->count() >= 2);
+    QCOMPARE(box->itemText(0), QStringLiteral("Same as this computer"));
+    QCOMPARE(box->itemData(0).toString(), QStringLiteral("system"));
+    QCOMPARE(box->itemText(1), QStringLiteral("English"));
+    QCOMPARE(box->itemData(1).toString(), QStringLiteral("en"));
+    QCOMPARE(dialog.languageChecked(), QStringLiteral("system"));
+    QCOMPARE(box->toolTip(), QStringLiteral("The language of menus, buttons and help. The translations are first drafts and can have mistakes."));
+    QLabel* caption = dialog.findChild<QLabel*>(QStringLiteral("setupLanguageCaption"));
+    QVERIFY(caption);
+    QCOMPARE(caption->text(), QStringLiteral("A new language is used the next time PinglyMotion starts."));
+  }
+  UserSettings::setLanguage(QStringLiteral("en"));
+  {
+    SetupDialog dialog;
+    QCOMPARE(dialog.languageChecked(), QStringLiteral("en"));
+  }
+  // a code with no file (an old setting, a hand-edited file) shows the first entry
+  UserSettings::setLanguage(QStringLiteral("qab"));
+  {
+    SetupDialog dialog;
+    QCOMPARE(dialog.languageChecked(), QStringLiteral("system"));
+  }
+}
+
+void TestSetupDialog::languagePickEmitsTheCode()
+{
+  SetupDialog dialog;
+  QSignalSpy spy(&dialog, &SetupDialog::languageRequested);
+  QSignalSpy hintsSpy(&dialog, &SetupDialog::hintsRequested);
+  dialog.languageBox()->setCurrentIndex(1);
+  QCOMPARE(spy.count(), 1);
+  QCOMPARE(spy.at(0).at(0).toString(), QStringLiteral("en"));
+  dialog.languageBox()->setCurrentIndex(0);
+  QCOMPARE(spy.count(), 2);
+  QCOMPARE(spy.at(1).at(0).toString(), QStringLiteral("system"));
+  QCOMPARE(hintsSpy.count(), 0);
+}
+
+void TestSetupDialog::languageStaysAfterEverythingElse()
+{
+  SetupDialog dialog;
+  dialog.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+  QWidget* box = dialog.languageBox();
+  QVERIFY(box->mapTo(&dialog, QPoint(0, 0)).y() > dialog.auroraLinkBox()->mapTo(&dialog, QPoint(0, dialog.auroraLinkBox()->height())).y());
+  QVERIFY(!box->toolTip().isEmpty());
+  const QRect screen = QGuiApplication::primaryScreen()->availableGeometry();
+  QVERIFY(dialog.height() <= screen.height());
+}
+
+void TestSetupDialog::windowStoresTheLanguage()
+{
+  const QString source = WindowSource::read(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/pinglymotionwindow.cpp"));
+  const int begin = source.indexOf(QStringLiteral("void PinglyMotionWindow::openSetupDialog()"));
+  QVERIFY(begin > 0);
+  const QString body = source.mid(begin, source.indexOf(QStringLiteral("\n}\n"), begin) - begin);
+  QVERIFY(body.contains(QStringLiteral("&SetupDialog::languageRequested")));
+  QVERIFY(body.contains(QStringLiteral("UserSettings::setLanguage(code);")));
+  QVERIFY(body.contains(QStringLiteral("UserSettings::writeSettings();")));
+  // the stored setting comes back after a restart
+  UserSettings::setLanguage(QStringLiteral("ja"));
+  UserSettings::writeSettings();
+  UserSettings::setLanguage(QStringLiteral("system"));
+  UserSettings::readSettings();
+  QCOMPARE(UserSettings::language(), QStringLiteral("ja"));
 }
 
 QTEST_MAIN(TestSetupDialog)

@@ -119,7 +119,7 @@ void TestLabChains::lockedWithDetach()
   QTemporaryDir dir;
   const QString top = dir.path() + "/Set";
   QVERIFY(writeFile(top + "/Root/lock.lsl", "default { state_entry() { llOwnerSay(\"@detach=n\"); } }\n"));
-  QVERIFY(writeFile(top + "/Cuff/cuff.lsl", "default { state_entry() { llParticleSystem([PSYS_SRC_TARGET_KEY, llGetKey()]); } }\n"));
+  QVERIFY(writeFile(top + "/Cuff/cuff.lsl", "default { state_entry() { llParticleSystem([PSYS_SRC_TARGET_KEY, llGetLinkKey(LINK_ROOT)]); } }\n"));
   RlvState rlv;
   const QJsonObject result = LabFolder::run(LabFolder::open(top), QJsonObject(), &rlv);
   QVERIFY(result.value("ok").toBool());

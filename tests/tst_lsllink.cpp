@@ -39,6 +39,8 @@ class LslLinkTest : public QObject
     void stackHeapCollision();
     void primDoesNotHearItself();
     void regionSayToOwnObjectReachesOtherPrims();
+    void regionSayToReachesOnlyThatPrim();
+    void regionSayToChildPrimFromAnotherObject();
     void scriptsGetTheirOwnRandomNumbers();
     void settleStartupDeliversStateEntryChat();
     void endlessLoopBetweenScripts();
@@ -250,9 +252,8 @@ void LslLinkTest::primDoesNotHearItself()
 
 void LslLinkTest::regionSayToOwnObjectReachesOtherPrims()
 {
-  // F2 of the Script Lab test report: the prims share the object's key in the sandbox, so llRegionSayTo to the key
-  // the server prim heard as the sender reaches the other prims of the object, never the speaking prim
-  // (not yet compared with Second Life)
+  // F2 of the Script Lab test report: the server prim answers the key it heard the client say from (the root's key, the
+  // object's key), so the answer reaches the client in the root prim and never the speaking prim
   RlvState rlv;
   const QString client = "default { state_entry() { llListen(-5, \"\", NULL_KEY, \"\"); llRegionSay(-5, \"WHO\"); }"
                          " listen(integer c, string n, key id, string m) { if (m != \"WHO\") llOwnerSay(\"client heard \" + m); } }";
@@ -262,6 +263,55 @@ void LslLinkTest::regionSayToOwnObjectReachesOtherPrims()
   const QJsonObject r = run({o}, 1, rlv);
   QVERIFY2(r["ok"].toBool(), qPrintable(r["error"].toString()));
   QCOMPARE(lines(r["log"].toArray(), {"owner_say"}), QStringList({"0 Client owner_say client heard HERE"}));
+}
+
+void LslLinkTest::regionSayToReachesOnlyThatPrim()
+{
+  // parked item 5 (7 Dec 2026): each prim has its own key, and llRegionSayTo to it reaches only the scripts of that prim
+  // ("Script in tasks other than target can neither listen for, nor receive these text messages", Second Life wiki,
+  // llRegionSayTo). The object's key is the root prim's key.
+  RlvState rlv;
+  // every prim listens and tells what it heard and from which link
+  const QString ear = "default { state_entry() { llListen(-9, \"\", NULL_KEY, \"\"); }"
+                      " listen(integer c, string n, key id, string m) {"
+                      "   integer from = -1; integer i; for (i = 1; i <= llGetNumberOfPrims(); ++i) if (llGetLinkKey(i) == id) from = i;"
+                      "   llOwnerSay((string)llGetLinkNumber() + \" heard \" + m + \" from link \" + (string)from); } }";
+  // the root says to prim 3 only; prim 3 answers the object's key, which reaches the root only
+  const QString root = "default { state_entry() { llSleep(0.1); llRegionSayTo(llGetLinkKey(3), -9, \"to3\"); } }";
+  const QString three = "default { state_entry() { llListen(-9, \"\", NULL_KEY, \"to3\"); }"
+                        " listen(integer c, string n, key id, string m) { llRegionSayTo(llGetLinkKey(LINK_ROOT), -9, \"back\"); } }";
+  // llGetKey in each prim is the key llGetLinkKey gives that prim
+  const QString keys = "default { state_entry() { llOwnerSay(\"key \" + (string)llGetLinkNumber() + \" \" + (string)(llGetKey() == llGetLinkKey(llGetLinkNumber()))"
+                       " + \" \" + llKey2Name(llGetKey())); } }";
+  const QJsonObject o{{"name", "box"}, {"prims", 3},
+                      {"scripts", QJsonArray{script("ear1", ear, 1), script("ear2", ear, 2), script("ear3", ear, 3), script("three", three, 3),
+                                             script("keys2", keys, 2), script("keys3", keys, 3), script("root", root, 1)}}};
+  const QJsonObject r = run({o}, 1, rlv);
+  QVERIFY2(r["ok"].toBool(), qPrintable(r["error"].toString()));
+  QCOMPARE(lines(r["log"].toArray(), {"owner_say"}),
+           QStringList({"0 keys2 owner_say key 2 1 box", "0 keys3 owner_say key 3 1 box",
+                        "0.1 ear3 owner_say 3 heard to3 from link 1", "0.1 ear1 owner_say 1 heard back from link 3"}));
+}
+
+void LslLinkTest::regionSayToChildPrimFromAnotherObject()
+{
+  // parked item 5: an object that knows the key of another object's child prim (here sent by that prim) reaches it alone
+  RlvState rlv;
+  const QString child = "default { state_entry() { llListen(-3, \"\", NULL_KEY, \"\"); llSetTimerEvent(0.2); }"
+                        " timer() { llSetTimerEvent(0.0); llRegionSay(-4, (string)llGetKey()); }"
+                        " listen(integer c, string n, key id, string m) { llOwnerSay(\"child heard \" + m + \" from \" + llKey2Name(id)); } }";
+  const QString rootEar = "default { state_entry() { llListen(-3, \"\", NULL_KEY, \"\"); }"
+                          " listen(integer c, string n, key id, string m) { llOwnerSay(\"root heard \" + m); } }";
+  const QString caller = "default { state_entry() { llListen(-4, \"\", NULL_KEY, \"\"); }"
+                         " listen(integer c, string n, key id, string m) {"
+                         "   llOwnerSay(\"caller got \" + llKey2Name((key)m) + \" \" + llList2String(llGetObjectDetails((key)m, [OBJECT_NAME]), 0));"
+                         "   llRegionSayTo((key)m, -3, \"hi\"); } }";
+  const QJsonArray objects{QJsonObject{{"name", "chair"}, {"prims", 2}, {"scripts", QJsonArray{script("root", rootEar, 1), script("child", child, 2)}}},
+                           QJsonObject{{"name", "caller"}, {"source", caller}}};
+  const QJsonObject r = Control::run(QJsonObject{{"command", "lsl_run"}, {"objects", objects}, {"seconds", 1}}, &rlv);
+  QVERIFY2(r["ok"].toBool(), qPrintable(r["error"].toString()));
+  QCOMPARE(lines(r["log"].toArray(), {"owner_say"}),
+           QStringList({"0.2  owner_say caller got chair chair", "0.2 child owner_say child heard hi from caller"}));
 }
 
 void LslLinkTest::scriptsGetTheirOwnRandomNumbers()

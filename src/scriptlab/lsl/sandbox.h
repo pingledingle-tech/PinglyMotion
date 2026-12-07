@@ -591,6 +591,11 @@ class Sandbox
     bool hasAttachments() const;
     QStringList attachedKeys(const QString& avatar) const;
     int linkNumber(int slot) const;
+    // parked item 5 (7 Dec 2026): the key of the prim a script is in. The root prim has the object's key, a child prim
+    // a key made from the object's key and its own link number (as llGetLinkKey); it stays when objects are linked.
+    QString primKey(int slot) const;
+    // true when key is the object's key or the key of one of its child prims (llKey2Name, llGetObjectDetails)
+    bool hasPrimKey(const Object& o, const QString& key) const;
     // WP-08: raises path_update in the scripts of the object's root prim
     void pathUpdateToRoot(int object, int type);
     void where(int index, float out[3]) const;
