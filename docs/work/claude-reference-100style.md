@@ -1,5 +1,5 @@
 Branch: claude/reference-100style
-Status: active
+Status: done
 Pull request: pending
 Files:
 - tools/fetch_reference.py
