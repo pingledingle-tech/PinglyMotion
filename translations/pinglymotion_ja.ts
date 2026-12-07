@@ -5,613 +5,618 @@
     <name>AboutCredits</name>
     <message>
         <source>Thank you to everyone whose work PinglyMotion uses or learned from: QAvimator and Avimator, the Second Life and Firestorm viewers, the RuthAndRoth bodies, the CMU motion capture database, Mesh2Motion and Aurora. The full list is in CREDITS.md: github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md. Avatar body: Ruth2 v4 by Shin Ingen, Ada Radius and the RuthAndRoth contributors (github.com/RuthAndRoth/Ruth2). The mesh is licensed under the GNU Affero General Public License 3 or later; the UV map is CC BY Linden Lab and the rig parts are CC BY 3.0 Machinimatrix.org. Converted to PinglyMotion&apos;s own format. Licences and the full list of contributors: data/character/ruth2/. Male body: Roth2 v2 by Shin Ingen, Ada Radius and the RuthAndRoth contributors (github.com/RuthAndRoth/Roth2), AGPL 3 or later; the head is CC BY Linden Lab. Licences: data/character/roth2/. Optional Bento body: &quot;Maxine&quot; from the Max Avatar Project, Creative Commons Attribution 4.0 License, see data/character/max/LICENSE.txt. Test motions and reference library: CC0 clips from Mesh2Motion (github.com/Mesh2Motion/mesh2motion-app), CC0 1.0. Thank you to the Mesh2Motion project. Motion capture clips in the reference library and the test motions: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. CMU Graphics Lab Motion Capture Database.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion が使っている、または学んだすべての作品の作者に感謝します：QAvimator と Avimator、Second Life と Firestorm のビューアー、RuthAndRoth のボディ、CMU モーションキャプチャデータベース、Mesh2Motion、Aurora。完全な一覧は CREDITS.md にあります：github.com/pingledingle-tech/PinglyMotion/blob/main/CREDITS.md。アバターのボディ：Ruth2 v4（Shin Ingen、Ada Radius と RuthAndRoth の貢献者による。github.com/RuthAndRoth/Ruth2）。メッシュのライセンスは GNU Affero General Public License 3 以降。UV マップは CC BY Linden Lab、リグの一部は CC BY 3.0 Machinimatrix.org。PinglyMotion 独自の形式に変換しています。ライセンスと貢献者の完全な一覧：data/character/ruth2/。男性のボディ：Roth2 v2（Shin Ingen、Ada Radius と RuthAndRoth の貢献者による。github.com/RuthAndRoth/Roth2）、AGPL 3 以降。頭部は CC BY Linden Lab。ライセンス：data/character/roth2/。オプションの Bento ボディ：Max Avatar Project の &quot;Maxine&quot;、Creative Commons Attribution 4.0 License、data/character/max/LICENSE.txt を参照。テスト用モーションとリファレンスライブラリ：Mesh2Motion（github.com/Mesh2Motion/mesh2motion-app）の CC0 クリップ、CC0 1.0。Mesh2Motion プロジェクトに感謝します。リファレンスライブラリとテスト用モーションのモーションキャプチャクリップ：このプロジェクトで使用したデータは mocap.cs.cmu.edu から取得しました。このデータベースは NSF EIA-0196217 の資金で作成されました。CMU Graphics Lab Motion Capture Database。</translation>
     </message>
 </context>
 <context>
     <name>AboutDialog</name>
     <message>
         <source>About PinglyMotion</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion について</translation>
     </message>
     <message>
         <source>PinglyMotion</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Website: &lt;a href=&quot;https://github.com/pingledingle-tech/PinglyMotion&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;PinglyMotion on GitHub&lt;/span&gt;&lt;/a&gt; – based on QAvimator&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ウェブサイト：&lt;a href=&quot;https://github.com/pingledingle-tech/PinglyMotion&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;GitHub の PinglyMotion&lt;/span&gt;&lt;/a&gt; – QAvimator をもとに作成&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>Updates</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデート</translation>
     </message>
     <message>
         <source>Look for a new version of PinglyMotion now.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion の新しいバージョンを今すぐ探します。</translation>
     </message>
     <message>
         <source>Check now</source>
-        <translation type="unfinished"></translation>
+        <translation>今すぐ確認</translation>
     </message>
     <message>
         <source>Look for a new version of PinglyMotion each time it starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>起動するたびに PinglyMotion の新しいバージョンを探します。</translation>
     </message>
     <message>
         <source>Check for updates automatically</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートを自動で確認</translation>
     </message>
     <message>
         <source>When there is a new version, offer to download and install it for you.</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいバージョンがあるとき、ダウンロードとインストールを提案します。</translation>
     </message>
     <message>
         <source>Offer to download and install updates</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートのダウンロードとインストールを提案</translation>
     </message>
     <message>
         <source>Checking for updates...</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートを確認しています...</translation>
     </message>
     <message>
         <source>Last Checked: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>最終確認：%1</translation>
     </message>
 </context>
 <context>
     <name>AddFigureDialog</name>
     <message>
         <source>Pick a ready-made move from the Library for the second figure.</source>
-        <translation type="unfinished"></translation>
+        <translation>2 体目のフィギュアに、ライブラリから既製の動きを選びます。</translation>
     </message>
     <message>
         <source>Open an animation file of your own for the second figure.</source>
-        <translation type="unfinished"></translation>
+        <translation>2 体目のフィギュアに、自分のアニメーションファイルを開きます。</translation>
     </message>
 </context>
 <context>
     <name>AiAssistant</name>
     <message>
         <source>A program</source>
-        <translation type="unfinished"></translation>
+        <translation>プログラム</translation>
     </message>
     <message>
         <source>%1 s ago</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 秒前</translation>
     </message>
     <message>
         <source>%1 min ago</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 分前</translation>
     </message>
     <message>
         <source>%1 h ago</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 時間前</translation>
     </message>
     <message>
         <source>Turn off (locks every AI out)</source>
-        <translation type="unfinished"></translation>
+        <translation>オフにする（すべての AI を締め出します）</translation>
     </message>
     <message>
         <source>Turn on</source>
-        <translation type="unfinished"></translation>
+        <translation>オンにする</translation>
     </message>
     <message>
         <source>No AI has connected yet</source>
-        <translation type="unfinished"></translation>
+        <translation>まだ AI は接続していません</translation>
     </message>
     <message>
         <source>%1: connected, active %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：接続中、最終操作 %2</translation>
     </message>
     <message>
         <source>%1: last active %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：最終操作 %2</translation>
     </message>
     <message>
         <source>Connect another AI...</source>
-        <translation type="unfinished"></translation>
+        <translation>別の AI を接続...</translation>
     </message>
 </context>
 <context>
     <name>AiConnectDialog</name>
     <message>
         <source>Connect an AI</source>
-        <translation type="unfinished"></translation>
+        <translation>AI を接続</translation>
     </message>
     <message>
         <source>An AI assistant on this PC can pose, play, look at and save your animation in PinglyMotion.</source>
-        <translation type="unfinished"></translation>
+        <translation>この PC の AI アシスタントが、PinglyMotion でアニメーションのポーズ付け、再生、確認、保存をできます。</translation>
     </message>
     <message>
         <source>Which AI do you use?</source>
-        <translation type="unfinished"></translation>
+        <translation>どの AI を使っていますか？</translation>
     </message>
     <message>
         <source>Claude</source>
-        <translation type="unfinished"></translation>
+        <translation>Claude</translation>
     </message>
     <message>
         <source>Show the steps for the Claude app.</source>
-        <translation type="unfinished"></translation>
+        <translation>Claude アプリの手順を表示します。</translation>
     </message>
     <message>
         <source>ChatGPT</source>
-        <translation type="unfinished"></translation>
+        <translation>ChatGPT</translation>
     </message>
     <message>
         <source>Show the steps for the ChatGPT app.</source>
-        <translation type="unfinished"></translation>
+        <translation>ChatGPT アプリの手順を表示します。</translation>
     </message>
     <message>
         <source>Other</source>
-        <translation type="unfinished"></translation>
+        <translation>その他</translation>
     </message>
     <message>
         <source>Show the steps for another AI tool.</source>
-        <translation type="unfinished"></translation>
+        <translation>ほかの AI ツールの手順を表示します。</translation>
     </message>
     <message>
         <source>Pick your AI to see its steps.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI を選ぶと手順が表示されます。</translation>
     </message>
     <message>
         <source>How it&apos;s kept safe</source>
-        <translation type="unfinished"></translation>
+        <translation>安全を守るしくみ</translation>
     </message>
     <message>
         <source>It only works on your own PC. Nothing on the network or the internet can reach it.</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたの PC の中だけで動きます。ネットワークやインターネットからは届きません。</translation>
     </message>
     <message>
         <source>It is off each time PinglyMotion starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion を起動するたびにオフになります。</translation>
     </message>
     <message>
         <source>There is a new secret key each time you turn it on.</source>
-        <translation type="unfinished"></translation>
+        <translation>オンにするたびに新しい秘密のキーが作られます。</translation>
     </message>
     <message>
         <source>Requests from web pages are refused.</source>
-        <translation type="unfinished"></translation>
+        <translation>ウェブページからのリクエストは拒否されます。</translation>
     </message>
     <message>
         <source>Turn off locks every AI out and deletes the key.</source>
-        <translation type="unfinished"></translation>
+        <translation>オフにすると、すべての AI が締め出され、キーが削除されます。</translation>
     </message>
     <message>
         <source>What an AI can see and do</source>
-        <translation type="unfinished"></translation>
+        <translation>AI が見られることとできること</translation>
     </message>
     <message>
         <source>When it is on, an AI app on this PC can help.</source>
-        <translation type="unfinished"></translation>
+        <translation>オンのとき、この PC の AI アプリが手伝えます。</translation>
     </message>
     <message>
         <source>It can read and change the animation that is open.</source>
-        <translation type="unfinished"></translation>
+        <translation>開いているアニメーションを読んだり変えたりできます。</translation>
     </message>
     <message>
         <source>It can take pictures of the 3D view.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューの画像を撮れます。</translation>
     </message>
     <message>
         <source>It can save animations in the PinglyMotion folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion フォルダーにアニメーションを保存できます。</translation>
     </message>
     <message>
         <source>It can read scripts in the folders you allow, and save new ones there.</source>
-        <translation type="unfinished"></translation>
+        <translation>許可したフォルダーのスクリプトを読み、新しいスクリプトをそこに保存できます。</translation>
     </message>
     <message>
         <source>It never changes scripts it did not make.</source>
-        <translation type="unfinished"></translation>
+        <translation>自分が作っていないスクリプトは決して変えません。</translation>
     </message>
     <message>
         <source>Your AI app may send what it sees to its company.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アプリは見たものをその会社に送ることがあります。</translation>
     </message>
     <message>
         <source>That company&apos;s privacy rules apply.</source>
-        <translation type="unfinished"></translation>
+        <translation>その会社のプライバシールールが適用されます。</translation>
     </message>
     <message>
         <source>PinglyMotion itself sends nothing to any AI company.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion 自体は AI 企業に何も送りません。</translation>
     </message>
     <message>
         <source>The status bar shows which AI is connected.</source>
-        <translation type="unfinished"></translation>
+        <translation>ステータスバーに、接続中の AI が表示されます。</translation>
     </message>
     <message>
         <source>The name comes from the AI app itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>名前は AI アプリ自身が伝えたものです。</translation>
     </message>
     <message>
         <source>PinglyMotion only goes online to look for updates.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion がオンラインになるのはアップデートを探すときだけです。</translation>
     </message>
     <message>
         <source>Turn that off in Help, About.</source>
-        <translation type="unfinished"></translation>
+        <translation>それはヘルプ、バージョン情報でオフにできます。</translation>
     </message>
     <message>
         <source>Folders an AI may read scripts from</source>
-        <translation type="unfinished"></translation>
+        <translation>AI がスクリプトを読めるフォルダー</translation>
     </message>
     <message>
         <source>It has been through a security review and is tested automatically on every change: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>セキュリティ審査を受けており、変更のたびに自動でテストされています：%1。</translation>
     </message>
     <message>
         <source>security report</source>
-        <translation type="unfinished"></translation>
+        <translation>セキュリティレポート</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <source>Click &lt;b&gt;Show the file&lt;/b&gt;. A folder opens with PinglyMotion.mcpb selected.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Show the file&lt;/b&gt; をクリックします。PinglyMotion.mcpb が選ばれた状態でフォルダーが開きます。</translation>
     </message>
     <message>
         <source>In the Claude app, open &lt;b&gt;Settings &amp;gt; Desktop app&lt;/b&gt; and click &lt;b&gt;Manage&lt;/b&gt; next to &lt;b&gt;Extensions&lt;/b&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Claude アプリで &lt;b&gt;Settings &amp;gt; Desktop app&lt;/b&gt; を開き、&lt;b&gt;Extensions&lt;/b&gt; の横の &lt;b&gt;Manage&lt;/b&gt; をクリックします。</translation>
     </message>
     <message>
         <source>Click &lt;b&gt;Advanced settings&lt;/b&gt;, then &lt;b&gt;Install Extension...&lt;/b&gt;, and pick PinglyMotion.mcpb. Follow the prompts to finish.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Advanced settings&lt;/b&gt;、次に &lt;b&gt;Install Extension...&lt;/b&gt; をクリックし、PinglyMotion.mcpb を選びます。案内に従って完了します。</translation>
     </message>
     <message>
         <source>Click &lt;b&gt;Turn on AI Assistant&lt;/b&gt; below. It is off each time PinglyMotion starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>下の &lt;b&gt;AI アシスタントをオン&lt;/b&gt; をクリックします。PinglyMotion を起動するたびにオフになります。</translation>
     </message>
     <message>
         <source>In Claude, start a new chat and ask, for example: &quot;Raise the avatar&apos;s right arm and show me a picture.&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Claude で新しいチャットを始めて、たとえば「アバターの右腕を上げて、画像を見せて」と頼みます。</translation>
     </message>
     <message>
         <source>Older layout of the Claude app: Settings &amp;gt; Extensions &amp;gt; Advanced settings &amp;gt; Install Extension...</source>
-        <translation type="unfinished"></translation>
+        <translation>Claude アプリの古い画面：Settings &amp;gt; Extensions &amp;gt; Advanced settings &amp;gt; Install Extension...</translation>
     </message>
     <message>
         <source>In some versions the installed extension is listed under Settings &amp;gt; Plugins.</source>
-        <translation type="unfinished"></translation>
+        <translation>バージョンによっては、インストールした拡張機能は Settings &amp;gt; Plugins にあります。</translation>
     </message>
     <message>
         <source>Show the file</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを表示</translation>
     </message>
     <message>
         <source>Opens the mcp folder next to PinglyMotion with PinglyMotion.mcpb selected.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion の横の mcp フォルダーを、PinglyMotion.mcpb を選んだ状態で開きます。</translation>
     </message>
     <message>
         <source>Anthropic&apos;s help page: local MCP servers and extensions in Claude</source>
-        <translation type="unfinished"></translation>
+        <translation>Anthropic のヘルプページ：Claude のローカル MCP サーバーと拡張機能</translation>
     </message>
     <message>
         <source>Add folder...</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーを追加...</translation>
     </message>
     <message>
         <source>Pick a folder. An AI may then read scripts in it and in its subfolders.</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーを選びます。AI はそのフォルダーとサブフォルダーのスクリプトを読めるようになります。</translation>
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>削除</translation>
     </message>
     <message>
         <source>PinglyMotion folder (always allowed)</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion フォルダー（常に許可）</translation>
     </message>
     <message>
         <source>Add a folder an AI may read scripts from</source>
-        <translation type="unfinished"></translation>
+        <translation>AI がスクリプトを読めるフォルダーを追加</translation>
     </message>
     <message>
         <source>Takes the selected folder off the list. An AI can no longer read scripts there.</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだフォルダーを一覧から外します。AI はそこのスクリプトを読めなくなります。</translation>
     </message>
     <message>
         <source>The PinglyMotion folder is always allowed and cannot be removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion フォルダーは常に許可され、削除できません。</translation>
     </message>
     <message>
         <source>Select a folder you added to remove it.</source>
-        <translation type="unfinished"></translation>
+        <translation>削除するには、追加したフォルダーを選びます。</translation>
     </message>
     <message>
         <source>Node is installed on this PC.</source>
-        <translation type="unfinished"></translation>
+        <translation>この PC には Node がインストールされています。</translation>
     </message>
     <message>
         <source>Node is not installed on this PC. ChatGPT needs it to start PinglyMotion&apos;s helper. Install the LTS version from %1, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>この PC には Node がインストールされていません。ChatGPT が PinglyMotion のヘルパーを起動するには Node が必要です。%1 から LTS 版をインストールして、もう一度試してください。</translation>
     </message>
     <message>
         <source>Not yet tested</source>
-        <translation type="unfinished"></translation>
+        <translation>まだテストしていません</translation>
     </message>
     <message>
         <source>ChatGPT&apos;s &quot;Add a custom MCP server&quot; form only takes a web address or a tunnel, so it cannot be used: PinglyMotion only works on your own PC.</source>
-        <translation type="unfinished"></translation>
+        <translation>ChatGPT の「Add a custom MCP server」フォームはウェブアドレスかトンネルしか受け付けないため使えません：PinglyMotion はあなたの PC の中だけで動きます。</translation>
     </message>
     <message>
         <source>&lt;b&gt;Connect ChatGPT&lt;/b&gt; adds PinglyMotion to the settings file that the ChatGPT desktop app reads (config.toml in the .codex folder in your user folder). It makes a backup first and changes nothing else in the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;ChatGPT を接続&lt;/b&gt;は、ChatGPT デスクトップアプリが読む設定ファイル（ユーザーフォルダーの .codex フォルダーにある config.toml）に PinglyMotion を追加します。最初にバックアップを作り、ファイルのほかの部分は変えません。</translation>
     </message>
     <message>
         <source>Connect ChatGPT</source>
-        <translation type="unfinished"></translation>
+        <translation>ChatGPT を接続</translation>
     </message>
     <message>
         <source>Adds PinglyMotion to ChatGPT&apos;s settings file. A backup is made first.</source>
-        <translation type="unfinished"></translation>
+        <translation>ChatGPT の設定ファイルに PinglyMotion を追加します。先にバックアップを作ります。</translation>
     </message>
     <message>
         <source>Then restart the ChatGPT app, click &lt;b&gt;Turn on AI Assistant&lt;/b&gt; below and ask ChatGPT, for example: &quot;Raise the avatar&apos;s right arm and show me a picture.&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>次に ChatGPT アプリを再起動し、下の &lt;b&gt;AI アシスタントをオン&lt;/b&gt; をクリックして、ChatGPT にたとえば「アバターの右腕を上げて、画像を見せて」と頼みます。</translation>
     </message>
     <message>
         <source>OpenAI&apos;s page about MCP servers (see &quot;Configure with config.toml&quot;)</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP サーバーに関する OpenAI のページ（「Configure with config.toml」を参照）</translation>
     </message>
     <message>
         <source>Not tested by us</source>
-        <translation type="unfinished"></translation>
+        <translation>私たちはテストしていません</translation>
     </message>
     <message>
         <source>Most AI tools that can start a local MCP server need a command and a file:</source>
-        <translation type="unfinished"></translation>
+        <translation>ローカルの MCP サーバーを起動できる AI ツールの多くは、コマンドとファイルが必要です：</translation>
     </message>
     <message>
         <source>Command: &lt;b&gt;node&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>コマンド：&lt;b&gt;node&lt;/b&gt;</translation>
     </message>
     <message>
         <source>Argument: the file &lt;b&gt;pinglymotion_mcp.js&lt;/b&gt; in the mcp folder next to PinglyMotion</source>
-        <translation type="unfinished"></translation>
+        <translation>引数：PinglyMotion の横の mcp フォルダーにあるファイル &lt;b&gt;pinglymotion_mcp.js&lt;/b&gt;</translation>
     </message>
     <message>
         <source>&lt;b&gt;Copy the command&lt;/b&gt; puts the whole line, with the file&apos;s full place on your PC, on the clipboard, ready to paste into your AI tool&apos;s settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;コマンドをコピー&lt;/b&gt;は、PC 上のファイルの完全な場所を含む 1 行全体をクリップボードに入れます。AI ツールの設定に貼り付けられます。</translation>
     </message>
     <message>
         <source>Copy the command</source>
-        <translation type="unfinished"></translation>
+        <translation>コマンドをコピー</translation>
     </message>
     <message>
         <source>Put the whole command on the clipboard, ready to paste into your AI tool.</source>
-        <translation type="unfinished"></translation>
+        <translation>コマンド全体をクリップボードに入れます。AI ツールに貼り付けられます。</translation>
     </message>
     <message>
         <source>Opens the mcp folder next to PinglyMotion with pinglymotion_mcp.js selected.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion の横の mcp フォルダーを、pinglymotion_mcp.js を選んだ状態で開きます。</translation>
     </message>
     <message>
         <source>pinglymotion_mcp.js was not found in the mcp folder next to PinglyMotion. Download PinglyMotion again.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion の横の mcp フォルダーに pinglymotion_mcp.js が見つかりません。PinglyMotion をもう一度ダウンロードしてください。</translation>
     </message>
     <message>
         <source>Copied. Paste it into your AI tool&apos;s settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>コピーしました。AI ツールの設定に貼り付けてください。</translation>
     </message>
     <message>
         <source>Did it work, or not? %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>うまくいきましたか？%1。</translation>
     </message>
     <message>
         <source>Tell us what worked</source>
-        <translation type="unfinished"></translation>
+        <translation>うまくいったことを教えてください</translation>
     </message>
     <message>
         <source>%1 was not found in the mcp folder next to PinglyMotion. Download PinglyMotion again.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion の横の mcp フォルダーに %1 が見つかりません。PinglyMotion をもう一度ダウンロードしてください。</translation>
     </message>
     <message>
         <source>pinglymotion_mcp.js was not found in the mcp folder next to PinglyMotion. Download PinglyMotion again. Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion の横の mcp フォルダーに pinglymotion_mcp.js が見つかりません。PinglyMotion をもう一度ダウンロードしてください。何も変更していません。</translation>
     </message>
     <message>
         <source>Done. PinglyMotion was added to ChatGPT&apos;s settings file. Restart the ChatGPT app.</source>
-        <translation type="unfinished"></translation>
+        <translation>完了しました。ChatGPT の設定ファイルに PinglyMotion を追加しました。ChatGPT アプリを再起動してください。</translation>
     </message>
     <message>
         <source>Done. PinglyMotion was added to ChatGPT&apos;s settings file. A backup of the old file was saved next to it. Restart the ChatGPT app.</source>
-        <translation type="unfinished"></translation>
+        <translation>完了しました。ChatGPT の設定ファイルに PinglyMotion を追加しました。古いファイルのバックアップをその横に保存しました。ChatGPT アプリを再起動してください。</translation>
     </message>
     <message>
         <source>Done. The PinglyMotion entry in ChatGPT&apos;s settings file was updated. A backup of the old file was saved next to it. Restart the ChatGPT app.</source>
-        <translation type="unfinished"></translation>
+        <translation>完了しました。ChatGPT の設定ファイルの PinglyMotion の項目を更新しました。古いファイルのバックアップをその横に保存しました。ChatGPT アプリを再起動してください。</translation>
     </message>
     <message>
         <source>PinglyMotion is already in ChatGPT&apos;s settings file. Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion はすでに ChatGPT の設定ファイルにあります。何も変更していません。</translation>
     </message>
     <message>
         <source>Nothing was changed. The README in the mcp folder shows the lines to add by hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>何も変更していません。mcp フォルダーの README に、手で追加する行が書いてあります。</translation>
     </message>
     <message>
         <source>AI Assistant is on</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタントはオンです</translation>
     </message>
     <message>
         <source>Turn on AI Assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタントをオン</translation>
     </message>
     <message>
         <source>The AI Assistant is on already. Turn it off in its menu in the status bar.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタントはすでにオンです。オフにするにはステータスバーのメニューを使います。</translation>
     </message>
     <message>
         <source>Turns on the AI Assistant until you turn it off or close PinglyMotion.</source>
-        <translation type="unfinished"></translation>
+        <translation>オフにするか PinglyMotion を閉じるまで、AI アシスタントをオンにします。</translation>
     </message>
 </context>
 <context>
     <name>AnimExportDialog</name>
     <message>
         <source>Export as Second Life .anim</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life の .anim として書き出す</translation>
     </message>
     <message>
         <source>When two animations move the same joint,
 the higher number wins.</source>
-        <translation type="unfinished"></translation>
+        <translation>2 つのアニメーションが同じ関節を動かすとき、
+数字が大きいほうが勝ちます。</translation>
     </message>
     <message>
         <source>Priority (0 to 6):</source>
-        <translation type="unfinished"></translation>
+        <translation>優先度（0～6）：</translation>
     </message>
     <message>
         <source>Same as Priority</source>
-        <translation type="unfinished"></translation>
+        <translation>優先度と同じ</translation>
     </message>
     <message>
         <source>Priority for the finger joints only.
 Hand animations from your body or its screen controls win when their number is higher.</source>
-        <translation type="unfinished"></translation>
+        <translation>指の関節だけの優先度です。
+ボディやその画面上のコントロールによる手のアニメーションは、数字が大きいときに勝ちます。</translation>
     </message>
     <message>
         <source>Finger priority:</source>
-        <translation type="unfinished"></translation>
+        <translation>指の優先度：</translation>
     </message>
     <message>
         <source> seconds</source>
-        <translation type="unfinished"></translation>
+        <translation> 秒</translation>
     </message>
     <message>
         <source>How long the animation takes to fade in.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションがフェードインにかかる時間です。</translation>
     </message>
     <message>
         <source>Slow start:</source>
-        <translation type="unfinished"></translation>
+        <translation>ゆっくり開始：</translation>
     </message>
     <message>
         <source>How long the animation takes to fade out.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションがフェードアウトにかかる時間です。</translation>
     </message>
     <message>
         <source>Slow finish:</source>
-        <translation type="unfinished"></translation>
+        <translation>ゆっくり終了：</translation>
     </message>
     <message>
         <source>Play again and again</source>
-        <translation type="unfinished"></translation>
+        <translation>繰り返し再生</translation>
     </message>
     <message>
         <source>The loop points of the animation are used.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションのループ点が使われます。</translation>
     </message>
     <message>
         <source>How the fingers look while it plays.</source>
-        <translation type="unfinished"></translation>
+        <translation>再生中の指の形です。</translation>
     </message>
     <message>
         <source>Hands:</source>
-        <translation type="unfinished"></translation>
+        <translation>手：</translation>
     </message>
     <message>
         <source>Choose file...</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを選択...</translation>
     </message>
     <message>
         <source>Pick where to save the .anim file, then upload it in Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>.anim ファイルの保存先を選び、それを Second Life でアップロードします。</translation>
     </message>
 </context>
 <context>
     <name>AnimLayer</name>
     <message>
         <source>Preview on top of a dance...</source>
-        <translation type="unfinished"></translation>
+        <translation>ダンスに重ねてプレビュー...</translation>
     </message>
     <message>
         <source>Plays your animation on top of another one, as in Second Life. The joints you move come from it, the rest from the dance.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life と同じように、別のアニメーションに重ねて再生します。あなたが動かす関節はあなたのアニメーションから、残りはダンスから来ます。</translation>
     </message>
     <message>
         <source>Stop the dance preview</source>
-        <translation type="unfinished"></translation>
+        <translation>ダンスのプレビューを止める</translation>
     </message>
     <message>
         <source>Shows your animation alone again.</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたのアニメーションだけを再び表示します。</translation>
     </message>
     <message>
         <source>No dance is playing under your animation. Use Preview on top of a dance first.</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたのアニメーションの下でダンスは再生されていません。先に「ダンスに重ねてプレビュー」を使ってください。</translation>
     </message>
     <message>
         <source>Choose the dance to play under your animation</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたのアニメーションの下で再生するダンスを選びます</translation>
     </message>
     <message>
         <source>Animations (*.dingle *.bvh *.avm *.anim)</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーション (*.dingle *.bvh *.avm *.anim)</translation>
     </message>
     <message>
         <source>Playing on top of %1. Your animation moves: %2. The dance moves the rest.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に重ねて再生中。あなたのアニメーションが動かすもの：%2。残りはダンスが動かします。</translation>
     </message>
     <message>
         <source>Playing on top of %1. Your animation moves no joint yet, so you see only the dance. Set keys on the joints you want to change.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に重ねて再生中。あなたのアニメーションはまだどの関節も動かさないので、ダンスだけが見えます。変えたい関節にキーを設定してください。</translation>
     </message>
     <message>
         <source>The dance preview is off. Your animation plays alone.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダンスのプレビューはオフです。あなたのアニメーションだけが再生されます。</translation>
     </message>
     <message>
         <source>The dance could not be read.
 %1
 Pick another file, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダンスを読み込めませんでした。
+%1
+別のファイルを選んで、もう一度試してください。</translation>
     </message>
     <message>
         <source>Only the joints this animation moves (a layer)</source>
-        <translation type="unfinished"></translation>
+        <translation>このアニメーションが動かす関節だけ（レイヤー）</translation>
     </message>
     <message>
         <source>For a small motion on top of a dance. The file holds only the joints you changed.
 Give it a higher priority than the dance.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダンスに重ねる小さな動き用です。ファイルにはあなたが変えた関節だけが入ります。
+ダンスより高い優先度にしてください。</translation>
     </message>
     <message>
         <source>Writes %1: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を書き出します：%2。</translation>
     </message>
     <message>
         <source>1 joint</source>
-        <translation type="unfinished"></translation>
+        <translation>1 個の関節</translation>
     </message>
     <message>
         <source>%1 joints</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個の関節</translation>
     </message>
     <message>
         <source>This animation moves no joint yet, so there is nothing to write.</source>
-        <translation type="unfinished"></translation>
+        <translation>このアニメーションはまだどの関節も動かさないので、書き出すものがありません。</translation>
     </message>
     <message>
         <source>Priority %1 beats most dances, which use 3 or 4.</source>
-        <translation type="unfinished"></translation>
+        <translation>優先度 %1 は、3 か 4 を使うほとんどのダンスに勝ちます。</translation>
     </message>
     <message>
         <source>Priority %1 may lose to the dance. Most dances use 3 or 4. Choose 5 or 6.</source>
-        <translation type="unfinished"></translation>
+        <translation>優先度 %1 はダンスに負けるかもしれません。ほとんどのダンスは 3 か 4 を使います。5 か 6 を選んでください。</translation>
     </message>
 </context>
 <context>
     <name>AnimationView</name>
     <message>
         <source>OpenGL 3.3 needed</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenGL 3.3 が必要です</translation>
     </message>
     <message>
         <source>PinglyMotion needs a graphics card and driver with OpenGL 3.3 or newer to show the 3D view.
@@ -619,7 +624,11 @@ Give it a higher priority than the dance.</source>
 Please update the graphics driver.
 
 (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion で 3D ビューを表示するには、OpenGL 3.3 以降に対応したグラフィックカードとドライバーが必要です。
+
+グラフィックドライバーを更新してください。
+
+(%1)</translation>
     </message>
 </context>
 <context>
@@ -629,70 +638,73 @@ Please update the graphics driver.
 Grey: off
 Yellow: waiting for Aurora. Turn the preview on in Aurora.
 Green: live, the pose shows on your avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life のビューアー Aurora とのライブリンクです。クリックでオン／オフします。
+灰色：オフ
+黄色：Aurora を待っています。Aurora でプレビューをオンにしてください。
+緑：ライブ、ポーズがあなたのアバターに表示されます</translation>
     </message>
     <message>
         <source>Aurora off</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora オフ</translation>
     </message>
     <message>
         <source>Waiting for Aurora</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora を待っています</translation>
     </message>
     <message>
         <source>Aurora live</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora ライブ</translation>
     </message>
 </context>
 <context>
     <name>AuroraLink</name>
     <message>
         <source>Aurora&apos;s LiveMesh preview is not on. In Aurora: Build &gt; LiveMesh &gt; Enable preview.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora の LiveMesh プレビューがオンではありません。Aurora で：Build &gt; LiveMesh &gt; Enable preview。</translation>
     </message>
     <message>
         <source>This Aurora version cannot show live poses. Use an Aurora build with live poses (Aurora-Viewer-Fork).</source>
-        <translation type="unfinished"></translation>
+        <translation>この Aurora のバージョンではライブポーズを表示できません。ライブポーズに対応した Aurora のビルド（Aurora-Viewer-Fork）を使ってください。</translation>
     </message>
     <message>
         <source>Aurora&apos;s LiveMesh is on, but it cannot show live poses right now (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora の LiveMesh はオンですが、今はライブポーズを表示できません（%1）。</translation>
     </message>
     <message>
         <source>The program on the LiveMesh port cannot prove that it is Aurora. The link was closed.</source>
-        <translation type="unfinished"></translation>
+        <translation>LiveMesh ポートのプログラムが Aurora であることを証明できません。リンクを閉じました。</translation>
     </message>
     <message>
         <source>Aurora refused the key. Turn LiveMesh&apos;s preview off and on in Aurora, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora がキーを拒否しました。Aurora で LiveMesh のプレビューをオフにしてからオンにし、もう一度試してください。</translation>
     </message>
     <message>
         <source>The program on the LiveMesh port did not prove that it is Aurora. The link was closed.</source>
-        <translation type="unfinished"></translation>
+        <translation>LiveMesh ポートのプログラムは Aurora であることを証明しませんでした。リンクを閉じました。</translation>
     </message>
     <message>
         <source>Aurora sent no pose back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora からポーズが返ってきませんでした。</translation>
     </message>
     <message>
         <source>Aurora sent no body shape back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora から体型が返ってきませんでした。</translation>
     </message>
 </context>
 <context>
     <name>AuroraPose</name>
     <message>
         <source>Aurora sent a pose PinglyMotion cannot read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora から、PinglyMotion が読めないポーズが届きました。</translation>
     </message>
     <message>
         <source>The pose from Aurora is the same as this frame. Nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora のポーズはこのフレームと同じです。何も変わっていません。</translation>
     </message>
     <message numerus="yes">
         <source>The pose from Aurora is on this frame: %n joint(s) changed. Undo takes it back.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Aurora のポーズをこのフレームに適用しました：%n 個の関節が変わりました。元に戻すで取り消せます。</numerusform>
         </translation>
     </message>
 </context>
@@ -700,631 +712,631 @@ Green: live, the pose shows on your avatar</source>
     <name>AvatarSkin</name>
     <message>
         <source>Could not open %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を開けませんでした：%2</translation>
     </message>
     <message>
         <source>The skeleton is not loaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトンが読み込まれていません。</translation>
     </message>
     <message>
         <source>the mesh</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュ</translation>
     </message>
 </context>
 <context>
     <name>BVH</name>
     <message>
         <source>The file could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを読み込めませんでした。</translation>
     </message>
 </context>
 <context>
     <name>BeatGrid</name>
     <message>
         <source>Turn on the beat grid first: Edit &gt; Beat grid...</source>
-        <translation type="unfinished"></translation>
+        <translation>先にビートグリッドをオンにしてください：編集 &gt; ビートグリッド...</translation>
     </message>
     <message>
         <source>All keys are already on the beat.</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのキーはすでにビート上にあります。</translation>
     </message>
 </context>
 <context>
     <name>BeatGridDialog</name>
     <message>
         <source>Show a line on the timeline for each beat of the music.</source>
-        <translation type="unfinished"></translation>
+        <translation>音楽の各ビートごとにタイムラインに線を表示します。</translation>
     </message>
     <message>
         <source>How fast the music is, in beats per minute. Tap finds it for you.</source>
-        <translation type="unfinished"></translation>
+        <translation>音楽の速さ（1 分あたりのビート数）。タップで見つけられます。</translation>
     </message>
     <message>
         <source>How many beats make one bar. Most dance music has 4.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 小節のビート数。ほとんどのダンス音楽は 4 です。</translation>
     </message>
     <message>
         <source>The frame where the first beat falls.</source>
-        <translation type="unfinished"></translation>
+        <translation>最初のビートがあるフレームです。</translation>
     </message>
     <message>
         <source>A key you move lands on the nearest beat.</source>
-        <translation type="unfinished"></translation>
+        <translation>動かしたキーは一番近いビートに置かれます。</translation>
     </message>
     <message>
         <source>Keep these beat settings for this animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>このアニメーションにこのビート設定を残します。</translation>
     </message>
 </context>
 <context>
     <name>BeatGridSpec</name>
     <message>
         <source>Beat grid</source>
-        <translation type="unfinished"></translation>
+        <translation>ビートグリッド</translation>
     </message>
     <message>
         <source>Set the tempo of the music. The timeline shows each beat, and keys can snap to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>音楽のテンポを設定します。タイムラインに各ビートが表示され、キーをそれに合わせられます。</translation>
     </message>
     <message>
         <source>Show beats on the timeline</source>
-        <translation type="unfinished"></translation>
+        <translation>タイムラインにビートを表示</translation>
     </message>
     <message>
         <source>Beats per minute</source>
-        <translation type="unfinished"></translation>
+        <translation>1 分あたりのビート数</translation>
     </message>
     <message>
         <source>Tap the beat</source>
-        <translation type="unfinished"></translation>
+        <translation>ビートをタップ</translation>
     </message>
     <message>
         <source>Play the music and press Tap the beat with it, four times or more.</source>
-        <translation type="unfinished"></translation>
+        <translation>音楽を流しながら、それに合わせて「ビートをタップ」を 4 回以上押します。</translation>
     </message>
     <message>
         <source>Beats in a bar</source>
-        <translation type="unfinished"></translation>
+        <translation>1 小節のビート数</translation>
     </message>
     <message>
         <source>First beat at frame</source>
-        <translation type="unfinished"></translation>
+        <translation>最初のビートのフレーム</translation>
     </message>
     <message>
         <source>Keys snap to the beat</source>
-        <translation type="unfinished"></translation>
+        <translation>キーをビートに合わせる</translation>
     </message>
     <message>
         <source>A key you drag lands on the nearest beat. Hold Alt to place it freely.</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラッグしたキーは一番近いビートに置かれます。Alt を押したままだと自由に置けます。</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <source>Use this grid</source>
-        <translation type="unfinished"></translation>
+        <translation>このグリッドを使う</translation>
     </message>
 </context>
 <context>
     <name>BeginnerView</name>
     <message>
         <source>Show all joints</source>
-        <translation type="unfinished"></translation>
+        <translation>すべての関節を表示</translation>
     </message>
     <message>
         <source>Open the Joints list with every joint, the Hands tab and the Avatar / Props switch. View &gt; Joints does the same.</source>
-        <translation type="unfinished"></translation>
+        <translation>すべての関節がある関節リスト、手タブ、アバター／小物の切り替えを開きます。表示 &gt; 関節も同じです。</translation>
     </message>
     <message>
         <source>Show curves and finger grid</source>
-        <translation type="unfinished"></translation>
+        <translation>カーブと指のグリッドを表示</translation>
     </message>
     <message>
         <source>Turn on Expert mode: Edit curve, the finger grid and more. View &gt; Expert mode turns it off again.</source>
-        <translation type="unfinished"></translation>
+        <translation>エキスパートモードをオンにします：カーブ編集、指のグリッドなど。表示 &gt; エキスパートモードで再びオフにできます。</translation>
     </message>
     <message>
         <source>The Joints list is closed, so the figure has more room. Show all joints opens it.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節リストが閉じているので、フィギュアの場所が広くなります。「すべての関節を表示」で開きます。</translation>
     </message>
     <message>
         <source>The panels are as you left them in Expert mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>パネルはエキスパートモードで最後にしたときのままです。</translation>
     </message>
     <message>
         <source>Layout reset. All panels are back, the Joints list on the left too.</source>
-        <translation type="unfinished"></translation>
+        <translation>レイアウトをリセットしました。すべてのパネルが戻り、左の関節リストも戻りました。</translation>
     </message>
 </context>
 <context>
     <name>BodyShape</name>
     <message>
         <source>Your avatar in Aurora has the default body shape, so the figure stays as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora のあなたのアバターは標準の体型なので、フィギュアはそのままです。</translation>
     </message>
     <message>
         <source>%1 has the default body shape, so the figure stays as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は標準の体型なので、フィギュアはそのままです。</translation>
     </message>
     <message>
         <source>The figure now has the body shape of your avatar in Aurora: %1 m tall (the default is %2 m).</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアが Aurora のあなたのアバターの体型になりました：身長 %1 m（標準は %2 m）。</translation>
     </message>
     <message>
         <source>The figure now has the body shape from %1: %2 m tall (the default is %3 m).</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアが %1 の体型になりました：身長 %2 m（標準は %3 m）。</translation>
     </message>
     <message>
         <source>Aurora left out 1 worn item you may not modify.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora は、あなたが変更できない着用アイテム 1 個を除外しました。</translation>
     </message>
     <message>
         <source>Aurora left out %1 worn items you may not modify.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora は、あなたが変更できない着用アイテム %1 個を除外しました。</translation>
     </message>
     <message>
         <source>The body shape is too big to be kept for the next start.</source>
-        <translation type="unfinished"></translation>
+        <translation>体型が大きすぎるため、次回の起動用に残せません。</translation>
     </message>
     <message>
         <source>The body shape could not be kept for the next start: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>体型を次回の起動用に残せませんでした：%1</translation>
     </message>
     <message>
         <source>The body shape kept from last time could not be used: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>前回残した体型を使えませんでした：%1</translation>
     </message>
     <message>
         <source>the file is too big.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが大きすぎます。</translation>
     </message>
     <message>
         <source>the file is damaged.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが壊れています。</translation>
     </message>
     <message>
         <source>it was kept by another version of PinglyMotion.</source>
-        <translation type="unfinished"></translation>
+        <translation>別のバージョンの PinglyMotion が残したものです。</translation>
     </message>
     <message>
         <source>The figure has the body shape of your avatar in Aurora from last time: %1 m tall. View &gt; Body &gt; Default body shape goes back.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアは前回の Aurora のあなたのアバターの体型です：身長 %1 m。表示 &gt; ボディ &gt; 標準の体型で元に戻せます。</translation>
     </message>
     <message>
         <source>The figure has the body shape from %1 from last time: %2 m tall. View &gt; Body &gt; Default body shape goes back.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアは前回の %1 の体型です：身長 %2 m。表示 &gt; ボディ &gt; 標準の体型で元に戻せます。</translation>
     </message>
 </context>
 <context>
     <name>CameraHabitSpec</name>
     <message>
         <source>PinglyMotion</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion</translation>
     </message>
     <message>
         <source>Look around (orbit)</source>
-        <translation type="unfinished"></translation>
+        <translation>見回す（オービット）</translation>
     </message>
     <message>
         <source>Drag empty space</source>
-        <translation type="unfinished"></translation>
+        <translation>何もない所をドラッグ</translation>
     </message>
     <message>
         <source>Move the view (pan)</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューを動かす（パン）</translation>
     </message>
     <message>
         <source>Right-drag</source>
-        <translation type="unfinished"></translation>
+        <translation>右ドラッグ</translation>
     </message>
     <message>
         <source>Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation>ズーム</translation>
     </message>
     <message>
         <source>Mouse wheel</source>
-        <translation type="unfinished"></translation>
+        <translation>マウスホイール</translation>
     </message>
     <message>
         <source>Pick a joint</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を選ぶ</translation>
     </message>
     <message>
         <source>Click it, or its row</source>
-        <translation type="unfinished"></translation>
+        <translation>関節かその行をクリック</translation>
     </message>
     <message>
         <source>Focus on the picked joint</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ関節に注目</translation>
     </message>
     <message>
         <source>F, or double-click it</source>
-        <translation type="unfinished"></translation>
+        <translation>F、またはダブルクリック</translation>
     </message>
     <message>
         <source>Maya</source>
-        <translation type="unfinished"></translation>
+        <translation>Maya</translation>
     </message>
     <message>
         <source>Alt + left-drag</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt + 左ドラッグ</translation>
     </message>
     <message>
         <source>Alt + middle-drag</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt + 中ドラッグ</translation>
     </message>
     <message>
         <source>Alt + right-drag, or wheel</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt + 右ドラッグ、またはホイール</translation>
     </message>
     <message>
         <source>Click</source>
-        <translation type="unfinished"></translation>
+        <translation>クリック</translation>
     </message>
     <message>
         <source>F</source>
-        <translation type="unfinished"></translation>
+        <translation>F</translation>
     </message>
     <message>
         <source>Blender</source>
-        <translation type="unfinished"></translation>
+        <translation>Blender</translation>
     </message>
     <message>
         <source>Middle-drag</source>
-        <translation type="unfinished"></translation>
+        <translation>中ドラッグ</translation>
     </message>
     <message>
         <source>Shift + middle-drag</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift + 中ドラッグ</translation>
     </message>
     <message>
         <source>Ctrl + middle-drag, or wheel</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl + 中ドラッグ、またはホイール</translation>
     </message>
     <message>
         <source>Numpad .</source>
-        <translation type="unfinished"></translation>
+        <translation>テンキー .</translation>
     </message>
     <message>
         <source>Second Life</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life</translation>
     </message>
     <message>
         <source>Alt + drag (sideways), Ctrl + Alt + drag</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt + ドラッグ（横）、Ctrl + Alt + ドラッグ</translation>
     </message>
     <message>
         <source>Ctrl + Alt + Shift + drag</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl + Alt + Shift + ドラッグ</translation>
     </message>
     <message>
         <source>Alt + drag up or down, or wheel</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt + 上下にドラッグ、またはホイール</translation>
     </message>
     <message>
         <source>Alt + click</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt + クリック</translation>
     </message>
     <message>
         <source>Pull a limb</source>
-        <translation type="unfinished"></translation>
+        <translation>手足を引っぱる</translation>
     </message>
     <message>
         <source>Press a joint and drag. Let go to set a key. Esc cancels.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を押してドラッグします。離すとキーが設定されます。Esc で取り消します。</translation>
     </message>
     <message>
         <source>Turn only that joint</source>
-        <translation type="unfinished"></translation>
+        <translation>その関節だけを回す</translation>
     </message>
     <message>
         <source>Hold Shift when you press the joint (or choose Turn only this joint)</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を押すときに Shift を押したまま（または「この関節だけを回す」を選ぶ）</translation>
     </message>
     <message>
         <source>Turn on one axis</source>
-        <translation type="unfinished"></translation>
+        <translation>1 つの軸で回す</translation>
     </message>
     <message>
         <source>Drag the red X, green Y or blue Z ring around the picked joint</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ関節の周りの赤い X、緑の Y、青い Z のリングをドラッグ</translation>
     </message>
     <message>
         <source>Pull with the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードで引っぱる</translation>
     </message>
     <message>
         <source>Enter on the picked joint, arrow keys, Enter to set a key, Esc cancels</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ関節で Enter、矢印キー、Enter でキー設定、Esc で取り消し</translation>
     </message>
     <message>
         <source>View tools: pick, look around, move the view, zoom</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューのツール：選ぶ、見回す、ビューを動かす、ズーム</translation>
     </message>
     <message>
         <source>V, O, M, Z</source>
-        <translation type="unfinished"></translation>
+        <translation>V、O、M、Z</translation>
     </message>
     <message>
         <source>Frame the picked joint, the whole figure, home view</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ関節、フィギュア全体、ホームビューを画面に収める</translation>
     </message>
     <message>
         <source>F, Shift+F, 0</source>
-        <translation type="unfinished"></translation>
+        <translation>F、Shift+F、0</translation>
     </message>
     <message>
         <source>Front, side, top view</source>
-        <translation type="unfinished"></translation>
+        <translation>正面、横、上からのビュー</translation>
     </message>
     <message>
         <source>Numpad 1, 3, 7 (or 1, 3, 7 in the 3D view), or click an end of the axis widget</source>
-        <translation type="unfinished"></translation>
+        <translation>テンキー 1、3、7（3D ビューでは 1、3、7 でも可）、または軸ウィジェットの端をクリック</translation>
     </message>
     <message>
         <source>Look around with keys</source>
-        <translation type="unfinished"></translation>
+        <translation>キーで見回す</translation>
     </message>
     <message>
         <source>Alt + arrow keys in the 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューで Alt + 矢印キー</translation>
     </message>
     <message>
         <source>Zoom with keys</source>
-        <translation type="unfinished"></translation>
+        <translation>キーでズーム</translation>
     </message>
     <message>
         <source>Page Up, Page Down</source>
-        <translation type="unfinished"></translation>
+        <translation>Page Up、Page Down</translation>
     </message>
     <message>
         <source>Camera and keys like %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラとキーを %1 風に。</translation>
     </message>
     <message>
         <source>Turn and move the camera with the mouse the way %1 does.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 と同じようにマウスでカメラを回したり動かしたりします。</translation>
     </message>
 </context>
 <context>
     <name>CameraKeysDialog</name>
     <message>
         <source>Camera and keys</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラとキー</translation>
     </message>
     <message>
         <source>Pick the habits you know. PinglyMotion remembers your choice.</source>
-        <translation type="unfinished"></translation>
+        <translation>慣れている操作を選びます。PinglyMotion は選んだものを覚えます。</translation>
     </message>
     <message>
         <source>Done</source>
-        <translation type="unfinished"></translation>
+        <translation>完了</translation>
     </message>
     <message>
         <source>What it does</source>
-        <translation type="unfinished"></translation>
+        <translation>すること</translation>
     </message>
     <message>
         <source>Mouse or key</source>
-        <translation type="unfinished"></translation>
+        <translation>マウスまたはキー</translation>
     </message>
 </context>
 <context>
     <name>CameraOverride</name>
     <message>
         <source>min distance %1 m</source>
-        <translation type="unfinished"></translation>
+        <translation>最小距離 %1 m</translation>
     </message>
     <message>
         <source>max distance %1 m</source>
-        <translation type="unfinished"></translation>
+        <translation>最大距離 %1 m</translation>
     </message>
     <message>
         <source>min field of view %1 degrees</source>
-        <translation type="unfinished"></translation>
+        <translation>最小視野角 %1 度</translation>
     </message>
     <message>
         <source>max field of view %1 degrees</source>
-        <translation type="unfinished"></translation>
+        <translation>最大視野角 %1 度</translation>
     </message>
     <message>
         <source>field of view forced to %1 degrees</source>
-        <translation type="unfinished"></translation>
+        <translation>視野角を %1 度に固定</translation>
     </message>
     <message>
         <source>focus kept on the avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>アバターに焦点を保つ</translation>
     </message>
     <message>
         <source>focus forced on the avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>アバターに焦点を固定</translation>
     </message>
     <message>
         <source> (forced)</source>
-        <translation type="unfinished"></translation>
+        <translation> （固定）</translation>
     </message>
     <message>
         <source>focus offset %1 m</source>
-        <translation type="unfinished"></translation>
+        <translation>焦点のオフセット %1 m</translation>
     </message>
     <message>
         <source>eye offset %1 m</source>
-        <translation type="unfinished"></translation>
+        <translation>目のオフセット %1 m</translation>
     </message>
     <message>
         <source>eye offset scale %1</source>
-        <translation type="unfinished"></translation>
+        <translation>目のオフセットの倍率 %1</translation>
     </message>
     <message>
         <source>The script does not limit the camera now.</source>
-        <translation type="unfinished"></translation>
+        <translation>今はスクリプトはカメラを制限していません。</translation>
     </message>
     <message>
         <source>Camera limited by the script: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトによるカメラの制限：%1。</translation>
     </message>
     <message>
         <source>The max distance is below the min distance, so the max distance wins.</source>
-        <translation type="unfinished"></translation>
+        <translation>最大距離が最小距離より小さいので、最大距離が優先されます。</translation>
     </message>
     <message>
         <source>The 3D view goes as close as it can.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューはできるだけ近づきます。</translation>
     </message>
     <message>
         <source>The max field of view is below the min field of view, so the max wins.</source>
-        <translation type="unfinished"></translation>
+        <translation>最大視野角が最小視野角より小さいので、最大が優先されます。</translation>
     </message>
     <message>
         <source>The 3D view keeps its field of view of %1 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューは視野角 %1 度のままです。</translation>
     </message>
     <message>
         <source>The 3D view shows a field of view of %1 degrees instead of %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューは視野角 %2 度ではなく %1 度で表示します。</translation>
     </message>
     <message>
         <source>The camera is held at the eye offset, looking at the %1: turning and zooming do nothing.</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラは目のオフセットに固定され、%1 を見ています：回転やズームは効きません。</translation>
     </message>
     <message>
         <source>focus offset</source>
-        <translation type="unfinished"></translation>
+        <translation>焦点のオフセット</translation>
     </message>
     <message>
         <source>avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>アバター</translation>
     </message>
     <message>
         <source>The camera turns around the avatar. Held by: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラはアバターの周りを回ります。固定元：%1。</translation>
     </message>
     <message>
         <source>Held by: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>固定元：%1。</translation>
     </message>
     <message>
         <source>Untick the box to get your own camera back.</source>
-        <translation type="unfinished"></translation>
+        <translation>自分のカメラに戻すには、チェックを外します。</translation>
     </message>
     <message>
         <source>The script limits the camera: %1. Tick the box to see it in the 3D view.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトがカメラを制限しています：%1。3D ビューで見るにはチェックを入れます。</translation>
     </message>
     <message>
         <source>Not shown: setcam_mode:%1=force. The 3D view always looks from outside the avatar.</source>
-        <translation type="unfinished"></translation>
+        <translation>表示しません：setcam_mode:%1=force。3D ビューは常にアバターの外から見ます。</translation>
     </message>
     <message>
         <source>Not used: setcam_eyeoffsetscale changes nothing without setcam_eyeoffset.</source>
-        <translation type="unfinished"></translation>
+        <translation>使いません：setcam_eyeoffsetscale は setcam_eyeoffset がないと何も変えません。</translation>
     </message>
     <message>
         <source>Not shown: %1. The 3D view has only the avatar to focus on.</source>
-        <translation type="unfinished"></translation>
+        <translation>表示しません：%1。3D ビューで焦点を合わせられるのはアバターだけです。</translation>
     </message>
     <message>
         <source>Not used: %1 is not an angle in radians.</source>
-        <translation type="unfinished"></translation>
+        <translation>使いません：%1 はラジアンの角度ではありません。</translation>
     </message>
     <message>
         <source>Not used: %1 is not an offset x/y/z in metres.</source>
-        <translation type="unfinished"></translation>
+        <translation>使いません：%1 はメートル単位の x/y/z オフセットではありません。</translation>
     </message>
     <message>
         <source>Not used: %1 is not a scale.</source>
-        <translation type="unfinished"></translation>
+        <translation>使いません：%1 は倍率ではありません。</translation>
     </message>
     <message>
         <source>Not used: %1 is not a zoom multiplier.</source>
-        <translation type="unfinished"></translation>
+        <translation>使いません：%1 はズーム倍率ではありません。</translation>
     </message>
     <message>
         <source>Not used: %1 is not a distance in metres.</source>
-        <translation type="unfinished"></translation>
+        <translation>使いません：%1 はメートル単位の距離ではありません。</translation>
     </message>
 </context>
 <context>
     <name>ChannelMapView</name>
     <message>
         <source>Who talks to whom</source>
-        <translation type="unfinished"></translation>
+        <translation>誰が誰に話したか</translation>
     </message>
     <message>
         <source>You</source>
-        <translation type="unfinished"></translation>
+        <translation>あなた</translation>
     </message>
     <message>
         <source>Nothing talked yet. Save a script or click a prop.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだ何も話していません。スクリプトを保存するか、小物をクリックしてください。</translation>
     </message>
     <message>
         <source>%1. %2 Click to pick it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1。%2 クリックで選びます。</translation>
     </message>
     <message>
         <source>nobody</source>
-        <translation type="unfinished"></translation>
+        <translation>誰もいない</translation>
     </message>
     <message>
         <source>%1 to %2: %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 から %2 へ：%3。</translation>
     </message>
     <message>
         <source>It came from outside the scripts.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトの外から来ました。</translation>
     </message>
     <message>
         <source>Click to see the script line that sent it.</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックすると、送ったスクリプトの行が見られます。</translation>
     </message>
 </context>
 <context>
     <name>CodexConfig</name>
     <message>
         <source>ChatGPT&apos;s settings file already names PinglyMotion, or its MCP servers, in a form this button cannot change safely.</source>
-        <translation type="unfinished"></translation>
+        <translation>ChatGPT の設定ファイルには、このボタンでは安全に変えられない形で PinglyMotion またはその MCP サーバーがすでに書かれています。</translation>
     </message>
     <message>
         <source>ChatGPT&apos;s settings file could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>ChatGPT の設定ファイルを読み込めませんでした。</translation>
     </message>
     <message>
         <source>The folder for ChatGPT&apos;s settings file could not be made.</source>
-        <translation type="unfinished"></translation>
+        <translation>ChatGPT の設定ファイル用のフォルダーを作れませんでした。</translation>
     </message>
     <message>
         <source>A backup of ChatGPT&apos;s settings file could not be made, so nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>ChatGPT の設定ファイルのバックアップを作れなかったので、何も変更していません。</translation>
     </message>
     <message>
         <source>ChatGPT&apos;s settings file could not be written. It was left as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>ChatGPT の設定ファイルを書き込めませんでした。元のままです。</translation>
     </message>
 </context>
 <context>
     <name>ControlIndicator</name>
     <message>
         <source>AI Assistant off</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタント オフ</translation>
     </message>
     <message>
         <source>AI Assistant on, waiting for an AI</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタント オン、AI を待っています</translation>
     </message>
     <message>
         <source>AI Assistant: a wrong key was refused</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタント：間違ったキーを拒否しました</translation>
     </message>
     <message>
         <source>AI Assistant: %1 AI connected</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタント：%1 個の AI が接続中</translation>
     </message>
     <message>
         <source>AI Assistant: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタント：%1</translation>
     </message>
     <message>
         <source>AI Assistant: lets an AI on this PC pose and play the animation.
@@ -1333,783 +1345,788 @@ Grey: off (it is off each time PinglyMotion starts)
 Yellow: on, waiting for an AI
 Green: an AI is connected
 Red: a request with a wrong key was refused</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタント：この PC の AI がアニメーションのポーズ付けと再生をできるようにします。
+クリックで設定、またはオン／オフします。
+灰色：オフ（PinglyMotion を起動するたびにオフになります）
+黄色：オン、AI を待っています
+緑：AI が接続しています
+赤：間違ったキーのリクエストを拒否しました</translation>
     </message>
     <message>
         <source>Last command: %1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>最後のコマンド：%1（%2）</translation>
     </message>
     <message>
         <source>%1 failed</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に失敗しました</translation>
     </message>
 </context>
 <context>
     <name>ControlServer</name>
     <message>
         <source>The old connection file %1 could not be removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>古い接続ファイル %1 を削除できませんでした。</translation>
     </message>
     <message>
         <source>The server could not start listening.</source>
-        <translation type="unfinished"></translation>
+        <translation>サーバーが待ち受けを開始できませんでした。</translation>
     </message>
     <message>
         <source>The connection file %1 could not be written safely: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>接続ファイル %1 を安全に書き込めませんでした：%2</translation>
     </message>
     <message>
         <source>the server is not running</source>
-        <translation type="unfinished"></translation>
+        <translation>サーバーが動いていません</translation>
     </message>
     <message>
         <source>its folder could not be created</source>
-        <translation type="unfinished"></translation>
+        <translation>そのフォルダーを作れませんでした</translation>
     </message>
     <message>
         <source>its permissions could not be set (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>そのアクセス権を設定できませんでした（%1）</translation>
     </message>
     <message>
         <source>other users could read it</source>
-        <translation type="unfinished"></translation>
+        <translation>ほかのユーザーが読めてしまいます</translation>
     </message>
 </context>
 <context>
     <name>CurveEditor</name>
     <message>
         <source>Speed curve</source>
-        <translation type="unfinished"></translation>
+        <translation>速度カーブ</translation>
     </message>
 </context>
 <context>
     <name>CurveEditorDialog</name>
     <message>
         <source>Edit curve</source>
-        <translation type="unfinished"></translation>
+        <translation>カーブ編集</translation>
     </message>
     <message>
         <source>Drag the two round handles. Steep parts move fast, flat parts slowly.</source>
-        <translation type="unfinished"></translation>
+        <translation>2 つの丸いハンドルをドラッグします。急な部分は速く、平らな部分はゆっくり動きます。</translation>
     </message>
     <message>
         <source>Keys: the arrow keys move a handle (Shift: bigger steps), Space picks the other handle.</source>
-        <translation type="unfinished"></translation>
+        <translation>キー：矢印キーでハンドルを動かし（Shift：大きく）、Space でもう一方のハンドルを選びます。</translation>
     </message>
     <message>
         <source>Start again</source>
-        <translation type="unfinished"></translation>
+        <translation>やり直す</translation>
     </message>
     <message>
         <source>Put the curve back as it was when this window opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>このウィンドウを開いたときのカーブに戻します。</translation>
     </message>
 </context>
 <context>
     <name>DocumentWatch</name>
     <message>
         <source>The animation changed while a window was open. Nothing was done. Try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>ウィンドウを開いている間にアニメーションが変わりました。何もしていません。もう一度試してください。</translation>
     </message>
 </context>
 <context>
     <name>EasingTiles</name>
     <message>
         <source>Even</source>
-        <translation type="unfinished"></translation>
+        <translation>一定</translation>
     </message>
     <message>
         <source>Slow start</source>
-        <translation type="unfinished"></translation>
+        <translation>ゆっくり開始</translation>
     </message>
     <message>
         <source>Slow finish</source>
-        <translation type="unfinished"></translation>
+        <translation>ゆっくり終了</translation>
     </message>
     <message>
         <source>Slow both ends</source>
-        <translation type="unfinished"></translation>
+        <translation>両端をゆっくり</translation>
     </message>
     <message>
         <source>Overshoot, then settle</source>
-        <translation type="unfinished"></translation>
+        <translation>行き過ぎて、戻る</translation>
     </message>
     <message>
         <source>Hold, then snap</source>
-        <translation type="unfinished"></translation>
+        <translation>止まって、パッと変わる</translation>
     </message>
     <message>
         <source>Same speed all the way. Use it for machines or a steady spin.</source>
-        <translation type="unfinished"></translation>
+        <translation>最初から最後まで同じ速さ。機械や一定の回転に使います。</translation>
     </message>
     <message>
         <source>Starts gently, then speeds up. Pick it for lifting an arm.</source>
-        <translation type="unfinished"></translation>
+        <translation>やさしく始まり、速くなります。腕を上げるときに選びます。</translation>
     </message>
     <message>
         <source>Moves at speed, then settles into the new pose. Good for putting a hand down.</source>
-        <translation type="unfinished"></translation>
+        <translation>速く動いてから、新しいポーズに落ち着きます。手を下ろすときに向いています。</translation>
     </message>
     <message>
         <source>Starts and stops softly. Good for most arm and head moves.</source>
-        <translation type="unfinished"></translation>
+        <translation>やわらかく始まり、やわらかく止まります。ほとんどの腕や頭の動きに向いています。</translation>
     </message>
     <message>
         <source>Goes a little past the pose, then comes back. Good for a lively wave.</source>
-        <translation type="unfinished"></translation>
+        <translation>ポーズを少し行き過ぎてから戻ります。元気な手振りに向いています。</translation>
     </message>
     <message>
         <source>Stays in the old pose, then jumps to the new one. Good for a blink.</source>
-        <translation type="unfinished"></translation>
+        <translation>前のポーズのまま止まり、新しいポーズにパッと変わります。まばたきに向いています。</translation>
     </message>
     <message>
         <source>How the move feels</source>
-        <translation type="unfinished"></translation>
+        <translation>動きの感じ</translation>
     </message>
     <message>
         <source>Edit curve...</source>
-        <translation type="unfinished"></translation>
+        <translation>カーブ編集...</translation>
     </message>
     <message>
         <source>Edit curve</source>
-        <translation type="unfinished"></translation>
+        <translation>カーブ編集</translation>
     </message>
     <message>
         <source>Open an animation first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にアニメーションを開いてください。</translation>
     </message>
     <message>
         <source>Pick a joint first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に関節を選んでください。</translation>
     </message>
     <message>
         <source>Select a key on the timeline. The first key has no move before it.</source>
-        <translation type="unfinished"></translation>
+        <translation>タイムラインでキーを選んでください。最初のキーの前には動きがありません。</translation>
     </message>
     <message>
         <source>Select a key on the timeline first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にタイムラインでキーを選んでください。</translation>
     </message>
     <message>
         <source>Easing choice</source>
-        <translation type="unfinished"></translation>
+        <translation>イージングの選択</translation>
     </message>
     <message>
         <source>Draw your own speed for this pose change.</source>
-        <translation type="unfinished"></translation>
+        <translation>このポーズの変化に、自分の速度を描きます。</translation>
     </message>
     <message>
         <source>Select a key on the timeline</source>
-        <translation type="unfinished"></translation>
+        <translation>タイムラインでキーを選んでください</translation>
     </message>
     <message>
         <source>This pose change uses your own curve. Click a tile to go back.</source>
-        <translation type="unfinished"></translation>
+        <translation>このポーズの変化は自分のカーブを使っています。タイルをクリックすると戻ります。</translation>
     </message>
 </context>
 <context>
     <name>EffectsPreview</name>
     <message>
         <source>The script did not run, so the 3D view shows your animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトが動かなかったので、3D ビューにはあなたのアニメーションが表示されています。</translation>
     </message>
     <message>
         <source>Animation &quot;%1&quot; has no frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーション &quot;%1&quot; にはフレームがありません。</translation>
     </message>
     <message>
         <source>Animation &quot;%1&quot; could not be read: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーション &quot;%1&quot; を読み込めませんでした：%2</translation>
     </message>
     <message>
         <source>Playing in the 3D view: %1 (started at %2 s).</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューで再生中：%1（%2 秒に開始）。</translation>
     </message>
     <message>
         <source>Error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：%1</translation>
     </message>
     <message>
         <source>Also playing, not shown (the 3D view shows the newest only): %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>同時に再生中ですが表示されていません（3D ビューは最新のものだけを表示します）：%1。</translation>
     </message>
     <message>
         <source>%1 on HUD %2 (not on the avatar)</source>
-        <translation type="unfinished"></translation>
+        <translation>HUD %2 の %1（アバター上ではありません）</translation>
     </message>
     <message>
         <source>%1 on %2, locked</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 の %1、ロック中</translation>
     </message>
     <message>
         <source>%1 on %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 の %1</translation>
     </message>
     <message>
         <source>Worn: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>着用中：%1。</translation>
     </message>
     <message>
         <source>Locked points: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>ロックされた位置：%1。</translation>
     </message>
     <message>
         <source>Holds @detach=n but is not worn, so nothing is locked on the avatar: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>@detach=n を持っていますが着用されていないので、アバターでは何もロックされていません：%1。</translation>
     </message>
     <message>
         <source>Not an attachment point, not shown: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>装着位置ではないので表示しません：%1。</translation>
     </message>
     <message>
         <source>The event log was cut, so some effects may be missing.</source>
-        <translation type="unfinished"></translation>
+        <translation>イベントログが切り詰められたので、一部の効果が抜けているかもしれません。</translation>
     </message>
     <message>
         <source>Nothing to show: no animation, worn object or lock at the end of the run.</source>
-        <translation type="unfinished"></translation>
+        <translation>表示するものがありません：実行の終わりにアニメーション、着用物、ロックがありません。</translation>
     </message>
 </context>
 <context>
     <name>EmptyState</name>
     <message>
         <source>No animation open</source>
-        <translation type="unfinished"></translation>
+        <translation>開いているアニメーションはありません</translation>
     </message>
     <message>
         <source>Pick a pose to start. You can change it later.</source>
-        <translation type="unfinished"></translation>
+        <translation>始めるポーズを選びます。あとで変えられます。</translation>
     </message>
     <message>
         <source>New animation</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいアニメーション</translation>
     </message>
     <message>
         <source>Start with an empty animation. The figure stands still until you turn a joint.</source>
-        <translation type="unfinished"></translation>
+        <translation>空のアニメーションから始めます。関節を回すまでフィギュアは静止しています。</translation>
     </message>
     <message>
         <source>Start from this pose. You can change every part of it later.</source>
-        <translation type="unfinished"></translation>
+        <translation>このポーズから始めます。あとですべての部分を変えられます。</translation>
     </message>
     <message>
         <source>Standing</source>
-        <translation type="unfinished"></translation>
+        <translation>立ち</translation>
     </message>
     <message>
         <source>A calm standing pose. A good start for most moves.</source>
-        <translation type="unfinished"></translation>
+        <translation>落ち着いた立ちポーズ。ほとんどの動きの出発点に向いています。</translation>
     </message>
     <message>
         <source>Sitting</source>
-        <translation type="unfinished"></translation>
+        <translation>座り</translation>
     </message>
     <message>
         <source>A calm seated pose. Good for a quiet scene.</source>
-        <translation type="unfinished"></translation>
+        <translation>落ち着いた座りポーズ。静かな場面に向いています。</translation>
     </message>
     <message>
         <source>Dance example</source>
-        <translation type="unfinished"></translation>
+        <translation>ダンスの例</translation>
     </message>
     <message>
         <source>A short, simple dance. Change it to learn.</source>
-        <translation type="unfinished"></translation>
+        <translation>短くて簡単なダンス。変えながら学べます。</translation>
     </message>
 </context>
 <context>
     <name>EnvironmentOverride</name>
     <message>
         <source>Not shown: %1 (the 3D view has no sun, moon, clouds or water).</source>
-        <translation type="unfinished"></translation>
+        <translation>表示しません：%1（3D ビューには太陽、月、雲、水がありません）。</translation>
     </message>
     <message>
         <source>Not shown: camdrawmin:%1 (the fog starts at the camera).</source>
-        <translation type="unfinished"></translation>
+        <translation>表示しません：camdrawmin:%1（霧はカメラから始まります）。</translation>
     </message>
     <message>
         <source>Not shown: camdrawalphamin:%1 (the fog starts at the camera).</source>
-        <translation type="unfinished"></translation>
+        <translation>表示しません：camdrawalphamin:%1（霧はカメラから始まります）。</translation>
     </message>
     <message>
         <source>Not shown: the camdraw values, because camdrawmax is not set (nothing to fade to).</source>
-        <translation type="unfinished"></translation>
+        <translation>表示しません：camdrawmax が設定されていないので camdraw の値（フェード先がありません）。</translation>
     </message>
     <message>
         <source>Not shown: setsphere_mode:3, the colour split (only the colour fade 0, blur 1 and 2, and pixel 4 are shown).</source>
-        <translation type="unfinished"></translation>
+        <translation>表示しません：setsphere_mode:3、色の分割（表示するのは色のフェード 0、ぼかし 1 と 2、ピクセル 4 だけです）。</translation>
     </message>
     <message>
         <source>Not shown: setsphere_tween:%1 (the 3D view changes at once).</source>
-        <translation type="unfinished"></translation>
+        <translation>表示しません：setsphere_tween:%1（3D ビューはすぐに変わります）。</translation>
     </message>
     <message>
         <source>colour fade to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 への色のフェード</translation>
     </message>
     <message>
         <source>blur</source>
-        <translation type="unfinished"></translation>
+        <translation>ぼかし</translation>
     </message>
     <message>
         <source>blur of %1 pixels</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ピクセルのぼかし</translation>
     </message>
     <message>
         <source>pixel blocks of %1 x %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 x %2 のピクセルブロック</translation>
     </message>
     <message>
         <source>camera</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラ</translation>
     </message>
     <message>
         <source>avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>アバター</translation>
     </message>
     <message>
         <source>%1, strength %2 at %3 m to %4 at %5 m from the %6</source>
-        <translation type="unfinished"></translation>
+        <translation>%1、強さ %3 m で %2 から %5 m で %4 まで（%6 から）</translation>
     </message>
     <message>
         <source>sky colour %1 from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 からの空の色 %1</translation>
     </message>
     <message>
         <source>%1 fog of colour %2 reaching %3 at %4 m</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 に %4 m で達する色 %2 の %1 霧</translation>
     </message>
     <message>
         <source>vision sphere (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>視界の球（%1）</translation>
     </message>
     <message>
         <source>The script asks nothing of the sky that the 3D view can show.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトは、3D ビューで表示できる空について何も求めていません。</translation>
     </message>
     <message>
         <source>Environment set by the script: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトによる環境設定：%1。</translation>
     </message>
     <message>
         <source>The 3D view has no sky: it shows this as the background colour and the fog. A rough hint only.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューには空がありません：これを背景色と霧として表示します。大まかな目安です。</translation>
     </message>
     <message>
         <source>Vision sphere from the sliders: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>スライダーによる視界の球：%1。</translation>
     </message>
     <message>
         <source>The whole picture changes by the distance from the %1. A rough look only: check it in Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>画像全体が %1 からの距離で変わります。大まかな見た目だけです：Second Life で確認してください。</translation>
     </message>
     <message>
         <source>The sliders&apos; sphere is shown instead of the script&apos;s. Press Clear to show the script&apos;s again.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトの代わりにスライダーの球を表示しています。クリアを押すとスクリプトのものに戻ります。</translation>
     </message>
     <message>
         <source>Vision sphere set by the script: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトによる視界の球：%1。</translation>
     </message>
     <message>
         <source>Pixel blocks of 1 x 1 change nothing: the block size comes from setsphere_param:&lt;width&gt;/&lt;height&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 x 1 のピクセルブロックは何も変えません：ブロックの大きさは setsphere_param:&lt;width&gt;/&lt;height&gt; で決まります。</translation>
     </message>
     <message>
         <source>Set by: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>設定元：%1。</translation>
     </message>
     <message>
         <source>Untick the box to get the 3D view&apos;s own look back.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビュー本来の見た目に戻すには、チェックを外します。</translation>
     </message>
     <message>
         <source>The script changes the environment: %1. Tick the box to see a hint in the 3D view.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトが環境を変えます：%1。3D ビューで目安を見るにはチェックを入れます。</translation>
     </message>
     <message>
         <source>An alpha of 1 never ends in fog: the 3D view shows %1 at that distance.</source>
-        <translation type="unfinished"></translation>
+        <translation>アルファ 1 は決して霧で終わりません：3D ビューはその距離で %1 を表示します。</translation>
     </message>
     <message>
         <source>Not used: %1 is not a value the 3D view can use.</source>
-        <translation type="unfinished"></translation>
+        <translation>使いません：%1 は 3D ビューで使える値ではありません。</translation>
     </message>
 </context>
 <context>
     <name>FacePanel</name>
     <message>
         <source>Face</source>
-        <translation type="unfinished"></translation>
+        <translation>顔</translation>
     </message>
     <message>
         <source>Both sides of the face change together.</source>
-        <translation type="unfinished"></translation>
+        <translation>顔の両側が一緒に変わります。</translation>
     </message>
     <message>
         <source>Mouth</source>
-        <translation type="unfinished"></translation>
+        <translation>口</translation>
     </message>
     <message>
         <source>Eyes</source>
-        <translation type="unfinished"></translation>
+        <translation>目</translation>
     </message>
     <message>
         <source>Brows</source>
-        <translation type="unfinished"></translation>
+        <translation>眉</translation>
     </message>
     <message>
         <source>Look</source>
-        <translation type="unfinished"></translation>
+        <translation>視線</translation>
     </message>
     <message>
         <source>Whole face</source>
-        <translation type="unfinished"></translation>
+        <translation>顔全体</translation>
     </message>
     <message>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2</translation>
     </message>
     <message>
         <source>%1, %2 percent</source>
-        <translation type="unfinished"></translation>
+        <translation>%1、%2 パーセント</translation>
     </message>
     <message>
         <source>neutral</source>
-        <translation type="unfinished"></translation>
+        <translation>ニュートラル</translation>
     </message>
     <message>
         <source>open</source>
-        <translation type="unfinished"></translation>
+        <translation>開く</translation>
     </message>
     <message>
         <source>ahead</source>
-        <translation type="unfinished"></translation>
+        <translation>前</translation>
     </message>
     <message>
         <source>your own</source>
-        <translation type="unfinished"></translation>
+        <translation>自分で作ったもの</translation>
     </message>
     <message>
         <source>Pick an expression for each part of the face. Parts add up: a smile and closed eyes can stand on the same frame.</source>
-        <translation type="unfinished"></translation>
+        <translation>顔の各部分に表情を選びます。部分は組み合わさります：笑顔と閉じた目を同じフレームに置けます。</translation>
     </message>
     <message>
         <source>Open an animation first. Then shape the face here.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にアニメーションを開いてください。それからここで顔を作ります。</translation>
     </message>
     <message>
         <source>Open an animation first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にアニメーションを開いてください。</translation>
     </message>
     <message>
         <source>Expressions</source>
-        <translation type="unfinished"></translation>
+        <translation>表情</translation>
     </message>
     <message>
         <source>Changes that part of the face on this frame. A key is set at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>このフレームの顔のその部分を変えます。キーがすぐに設定されます。</translation>
     </message>
     <message>
         <source>Enter or Space</source>
-        <translation type="unfinished"></translation>
+        <translation>Enter または Space</translation>
     </message>
     <message>
         <source>Arrow keys move. Enter or Space picks.</source>
-        <translation type="unfinished"></translation>
+        <translation>矢印キーで移動。Enter または Space で選択。</translation>
     </message>
     <message>
         <source>%1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（%2）</translation>
     </message>
     <message>
         <source>Strength</source>
-        <translation type="unfinished"></translation>
+        <translation>強さ</translation>
     </message>
     <message>
         <source>Strength: from neutral to the full expression</source>
-        <translation type="unfinished"></translation>
+        <translation>強さ：ニュートラルから完全な表情まで</translation>
     </message>
     <message>
         <source>Moving it changes the expression you picked last on this frame.</source>
-        <translation type="unfinished"></translation>
+        <translation>動かすと、このフレームで最後に選んだ表情が変わります。</translation>
     </message>
     <message>
         <source>Arrow keys</source>
-        <translation type="unfinished"></translation>
+        <translation>矢印キー</translation>
     </message>
     <message>
         <source>%1 percent</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 パーセント</translation>
     </message>
     <message>
         <source>Neutral</source>
-        <translation type="unfinished"></translation>
+        <translation>ニュートラル</translation>
     </message>
     <message>
         <source>Full</source>
-        <translation type="unfinished"></translation>
+        <translation>最大</translation>
     </message>
     <message>
         <source>The face over time</source>
-        <translation type="unfinished"></translation>
+        <translation>時間による顔の変化</translation>
     </message>
     <message>
         <source>Frames %1 to %2: the loop.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム %1～%2：ループ。</translation>
     </message>
     <message>
         <source>Blink here</source>
-        <translation type="unfinished"></translation>
+        <translation>ここでまばたき</translation>
     </message>
     <message>
         <source>One blink that starts at this frame: closed, then open again.</source>
-        <translation type="unfinished"></translation>
+        <translation>このフレームで始まる 1 回のまばたき：閉じて、また開きます。</translation>
     </message>
     <message>
         <source>Too close to the end for a blink.</source>
-        <translation type="unfinished"></translation>
+        <translation>終わりに近すぎてまばたきできません。</translation>
     </message>
     <message>
         <source>Blink every few seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>数秒ごとにまばたき</translation>
     </message>
     <message>
         <source>Blinks about every 4 seconds in the loop, a little irregular so the face looks alive.</source>
-        <translation type="unfinished"></translation>
+        <translation>ループの中で約 4 秒ごとに、少し不規則にまばたきして、顔が生きているように見せます。</translation>
     </message>
     <message>
         <source>The loop is too short for blinks spread over time.</source>
-        <translation type="unfinished"></translation>
+        <translation>ループが短すぎて、時間に分けたまばたきを入れられません。</translation>
     </message>
     <message>
         <source>Look at the camera</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラを見る</translation>
     </message>
     <message>
         <source>The eyes stay on a point straight ahead in the loop, also when the head turns.</source>
-        <translation type="unfinished"></translation>
+        <translation>ループの中で、頭が回っても目はまっすぐ前の一点を見続けます。</translation>
     </message>
     <message>
         <source>Reset face</source>
-        <translation type="unfinished"></translation>
+        <translation>顔をリセット</translation>
     </message>
     <message>
         <source>Every face joint of this frame back to neutral. Undo brings it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>このフレームの顔の関節をすべてニュートラルに戻します。元に戻すで戻せます。</translation>
     </message>
     <message>
         <source>The face is not changed on this frame.</source>
-        <translation type="unfinished"></translation>
+        <translation>このフレームでは顔は変わっていません。</translation>
     </message>
     <message>
         <source>%1, %2 percent.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1、%2 パーセント。</translation>
     </message>
     <message>
         <source>%1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1。</translation>
     </message>
     <message>
         <source>Face back to neutral.</source>
-        <translation type="unfinished"></translation>
+        <translation>顔をニュートラルに戻しました。</translation>
     </message>
     <message>
         <source>Blink at frames %1 to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム %1～%2 でまばたき。</translation>
     </message>
     <message>
         <source>%1 blinks from frame %2 to %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム %2～%3 で %1 回のまばたき。</translation>
     </message>
     <message>
         <source>The eyes look at the camera from frame %1 to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム %1～%2 で目がカメラを見ます。</translation>
     </message>
     <message>
         <source>On %1 of the keys the camera is further to the side than the eyes can turn.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のキーで、カメラが目の回れる範囲より横にあります。</translation>
     </message>
     <message>
         <source>%1 keys set.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のキーを設定しました。</translation>
     </message>
     <message>
         <source>Smile</source>
-        <translation type="unfinished"></translation>
+        <translation>笑顔</translation>
     </message>
     <message>
         <source>Big smile</source>
-        <translation type="unfinished"></translation>
+        <translation>大きな笑顔</translation>
     </message>
     <message>
         <source>Frown</source>
-        <translation type="unfinished"></translation>
+        <translation>しかめっ面</translation>
     </message>
     <message>
         <source>Open mouth</source>
-        <translation type="unfinished"></translation>
+        <translation>口を開ける</translation>
     </message>
     <message>
         <source>Shout</source>
-        <translation type="unfinished"></translation>
+        <translation>叫ぶ</translation>
     </message>
     <message>
         <source>Pout</source>
-        <translation type="unfinished"></translation>
+        <translation>口をとがらせる</translation>
     </message>
     <message>
         <source>Neutral mouth</source>
-        <translation type="unfinished"></translation>
+        <translation>口をニュートラルに</translation>
     </message>
     <message>
         <source>Eyes closed</source>
-        <translation type="unfinished"></translation>
+        <translation>目を閉じる</translation>
     </message>
     <message>
         <source>Half closed</source>
-        <translation type="unfinished"></translation>
+        <translation>半目</translation>
     </message>
     <message>
         <source>Wide eyes</source>
-        <translation type="unfinished"></translation>
+        <translation>目を見開く</translation>
     </message>
     <message>
         <source>Squint</source>
-        <translation type="unfinished"></translation>
+        <translation>目を細める</translation>
     </message>
     <message>
         <source>Wink left</source>
-        <translation type="unfinished"></translation>
+        <translation>左目でウインク</translation>
     </message>
     <message>
         <source>Wink right</source>
-        <translation type="unfinished"></translation>
+        <translation>右目でウインク</translation>
     </message>
     <message>
         <source>Eyes open</source>
-        <translation type="unfinished"></translation>
+        <translation>目を開ける</translation>
     </message>
     <message>
         <source>Brows raised</source>
-        <translation type="unfinished"></translation>
+        <translation>眉を上げる</translation>
     </message>
     <message>
         <source>Angry brows</source>
-        <translation type="unfinished"></translation>
+        <translation>怒った眉</translation>
     </message>
     <message>
         <source>Sad brows</source>
-        <translation type="unfinished"></translation>
+        <translation>悲しい眉</translation>
     </message>
     <message>
         <source>Neutral brows</source>
-        <translation type="unfinished"></translation>
+        <translation>眉をニュートラルに</translation>
     </message>
     <message>
         <source>Look left</source>
-        <translation type="unfinished"></translation>
+        <translation>左を見る</translation>
     </message>
     <message>
         <source>Look right</source>
-        <translation type="unfinished"></translation>
+        <translation>右を見る</translation>
     </message>
     <message>
         <source>Look up</source>
-        <translation type="unfinished"></translation>
+        <translation>上を見る</translation>
     </message>
     <message>
         <source>Look down</source>
-        <translation type="unfinished"></translation>
+        <translation>下を見る</translation>
     </message>
     <message>
         <source>Look ahead</source>
-        <translation type="unfinished"></translation>
+        <translation>前を見る</translation>
     </message>
     <message>
         <source>Happy</source>
-        <translation type="unfinished"></translation>
+        <translation>うれしい</translation>
     </message>
     <message>
         <source>Sad</source>
-        <translation type="unfinished"></translation>
+        <translation>悲しい</translation>
     </message>
     <message>
         <source>Angry</source>
-        <translation type="unfinished"></translation>
+        <translation>怒り</translation>
     </message>
     <message>
         <source>Surprised</source>
-        <translation type="unfinished"></translation>
+        <translation>驚き</translation>
     </message>
 </context>
 <context>
     <name>FigureHold</name>
     <message>
         <source>Only motion with a pose in every frame (BVH) can be held.</source>
-        <translation type="unfinished"></translation>
+        <translation>つかめるのは、すべてのフレームにポーズがある動き（BVH）だけです。</translation>
     </message>
     <message>
         <source>The other figure has no frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>もう 1 体のフィギュアにはフレームがありません。</translation>
     </message>
     <message>
         <source>A figure&apos;s place in the scene is not a number.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアのシーン内の位置が数値ではありません。</translation>
     </message>
     <message>
         <source>The hold&apos;s blend must be between 0 and %1 frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>つかみのブレンドは 0～%1 フレームでなければなりません。</translation>
     </message>
     <message>
         <source>The frames to hold are not part of the animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>つかむフレームがアニメーションの中にありません。</translation>
     </message>
     <message>
         <source>The frame the hand is measured in is not part of the animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>手を測るフレームがアニメーションの中にありません。</translation>
     </message>
     <message>
         <source>The left arm (upper arm, forearm and hand) was not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>左腕（上腕、前腕、手）が見つかりませんでした。</translation>
     </message>
     <message>
         <source>The right arm (upper arm, forearm and hand) was not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>右腕（上腕、前腕、手）が見つかりませんでした。</translation>
     </message>
     <message>
         <source>The other figure has no joint called %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>もう 1 体のフィギュアには %1 という関節がありません。</translation>
     </message>
 </context>
 <context>
     <name>FigureHoldOpen</name>
     <message>
         <source>The scene needs two figures.</source>
-        <translation type="unfinished"></translation>
+        <translation>シーンには 2 体のフィギュアが必要です。</translation>
     </message>
     <message>
         <source>The animation is too short. It needs at least two frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションが短すぎます。少なくとも 2 フレーム必要です。</translation>
     </message>
     <message>
         <source>The hand could not be held: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>手をつかませられませんでした：%1</translation>
     </message>
     <message>
         <source>The hand is already there. Nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>手はすでにそこにあります。何も変わっていません。</translation>
     </message>
     <message numerus="yes">
         <source>The hand holds on in %n frame(s), but %1 are out of reach: move the figures closer. Undo takes it back.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>手は %n フレームでつかんでいますが、%1 は届きません：フィギュアを近づけてください。元に戻すで取り消せます。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>The hand holds on in %n frame(s). Undo takes it back.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>手は %n フレームでつかんでいます。元に戻すで取り消せます。</numerusform>
         </translation>
     </message>
 </context>
@@ -2117,298 +2134,298 @@ Red: a request with a wrong key was refused</source>
     <name>FigureHoldSpec</name>
     <message>
         <source>Add a second figure first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に 2 体目のフィギュアを追加してください。</translation>
     </message>
     <message>
         <source>Hold a hand on the other figure</source>
-        <translation type="unfinished"></translation>
+        <translation>もう 1 体のフィギュアに手を添える</translation>
     </message>
     <message>
         <source>The active figure&apos;s hand follows a joint of the other figure. Only its arm moves.</source>
-        <translation type="unfinished"></translation>
+        <translation>アクティブなフィギュアの手が、もう 1 体のフィギュアの関節についていきます。動くのはその腕だけです。</translation>
     </message>
     <message>
         <source>Hand</source>
-        <translation type="unfinished"></translation>
+        <translation>手</translation>
     </message>
     <message>
         <source>Right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>右手</translation>
     </message>
     <message>
         <source>Left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>左手</translation>
     </message>
     <message>
         <source>Hold on to</source>
-        <translation type="unfinished"></translation>
+        <translation>つかむ先</translation>
     </message>
     <message>
         <source>Where</source>
-        <translation type="unfinished"></translation>
+        <translation>場所</translation>
     </message>
     <message>
         <source>Where the hand is now</source>
-        <translation type="unfinished"></translation>
+        <translation>今の手の場所</translation>
     </message>
     <message>
         <source>The spot moves and turns with the joint.</source>
-        <translation type="unfinished"></translation>
+        <translation>その点は関節と一緒に動いて回ります。</translation>
     </message>
     <message>
         <source>On the joint</source>
-        <translation type="unfinished"></translation>
+        <translation>関節の上</translation>
     </message>
     <message>
         <source>Frames</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム</translation>
     </message>
     <message>
         <source>All frames</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのフレーム</translation>
     </message>
     <message>
         <source>From frame</source>
-        <translation type="unfinished"></translation>
+        <translation>開始フレーム</translation>
     </message>
     <message>
         <source>to</source>
-        <translation type="unfinished"></translation>
+        <translation>～</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <source>Hold the hand</source>
-        <translation type="unfinished"></translation>
+        <translation>手を添える</translation>
     </message>
     <message>
         <source>Right forearm</source>
-        <translation type="unfinished"></translation>
+        <translation>右前腕</translation>
     </message>
     <message>
         <source>Left forearm</source>
-        <translation type="unfinished"></translation>
+        <translation>左前腕</translation>
     </message>
     <message>
         <source>Right upper arm</source>
-        <translation type="unfinished"></translation>
+        <translation>右上腕</translation>
     </message>
     <message>
         <source>Left upper arm</source>
-        <translation type="unfinished"></translation>
+        <translation>左上腕</translation>
     </message>
     <message>
         <source>Right collar</source>
-        <translation type="unfinished"></translation>
+        <translation>右鎖骨</translation>
     </message>
     <message>
         <source>Left collar</source>
-        <translation type="unfinished"></translation>
+        <translation>左鎖骨</translation>
     </message>
     <message>
         <source>Chest</source>
-        <translation type="unfinished"></translation>
+        <translation>胸</translation>
     </message>
     <message>
         <source>Neck</source>
-        <translation type="unfinished"></translation>
+        <translation>首</translation>
     </message>
     <message>
         <source>Head</source>
-        <translation type="unfinished"></translation>
+        <translation>頭</translation>
     </message>
     <message>
         <source>Belly</source>
-        <translation type="unfinished"></translation>
+        <translation>おなか</translation>
     </message>
     <message>
         <source>Hip</source>
-        <translation type="unfinished"></translation>
+        <translation>腰</translation>
     </message>
     <message>
         <source>Right thigh</source>
-        <translation type="unfinished"></translation>
+        <translation>右太もも</translation>
     </message>
     <message>
         <source>Left thigh</source>
-        <translation type="unfinished"></translation>
+        <translation>左太もも</translation>
     </message>
     <message>
         <source>Right knee</source>
-        <translation type="unfinished"></translation>
+        <translation>右ひざ</translation>
     </message>
     <message>
         <source>Left knee</source>
-        <translation type="unfinished"></translation>
+        <translation>左ひざ</translation>
     </message>
 </context>
 <context>
     <name>FigureSpec</name>
     <message>
         <source>Add a second figure...</source>
-        <translation type="unfinished"></translation>
+        <translation>2 体目のフィギュアを追加...</translation>
     </message>
     <message>
         <source>The scene has two figures. Remove one first.</source>
-        <translation type="unfinished"></translation>
+        <translation>シーンにはすでに 2 体のフィギュアがいます。先に 1 体を削除してください。</translation>
     </message>
     <message>
         <source>Add a second figure</source>
-        <translation type="unfinished"></translation>
+        <translation>2 体目のフィギュアを追加</translation>
     </message>
     <message>
         <source>The second figure plays next to the first, in the same scene.</source>
-        <translation type="unfinished"></translation>
+        <translation>2 体目のフィギュアは、同じシーンで 1 体目の横で再生されます。</translation>
     </message>
     <message>
         <source>From the library</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリから</translation>
     </message>
     <message>
         <source>Pick a ready-made move, then press Add as a second figure.</source>
-        <translation type="unfinished"></translation>
+        <translation>既製の動きを選び、「2 体目のフィギュアとして追加」を押します。</translation>
     </message>
     <message>
         <source>From a file...</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルから...</translation>
     </message>
     <message>
         <source>A .dingle, BVH or .avm file.</source>
-        <translation type="unfinished"></translation>
+        <translation>.dingle、BVH、または .avm ファイル。</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <source>Figures</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア</translation>
     </message>
     <message>
         <source>This figure is active. Its joints and keys show.</source>
-        <translation type="unfinished"></translation>
+        <translation>このフィギュアがアクティブです。その関節とキーが表示されます。</translation>
     </message>
     <message>
         <source>Click to make this figure active.</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックでこのフィギュアをアクティブにします。</translation>
     </message>
     <message>
         <source>Figure %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア %1：%2</translation>
     </message>
     <message>
         <source>Added figure %1: %2. Click a figure to make it active.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア %1 を追加しました：%2。フィギュアをクリックするとアクティブになります。</translation>
     </message>
     <message>
         <source>Figure %1 is active: %2. Its joints and keys show now.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア %1 がアクティブです：%2。その関節とキーが表示されています。</translation>
     </message>
     <message>
         <source>Switching figures is in Expert mode. View &gt; Expert mode turns it on.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアの切り替えはエキスパートモードにあります。表示 &gt; エキスパートモードでオンにします。</translation>
     </message>
     <message>
         <source>Active</source>
-        <translation type="unfinished"></translation>
+        <translation>アクティブ</translation>
     </message>
     <message>
         <source>Make active</source>
-        <translation type="unfinished"></translation>
+        <translation>アクティブにする</translation>
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>削除</translation>
     </message>
     <message>
         <source>Its file is not changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>そのファイルは変更されません。</translation>
     </message>
     <message>
         <source>Make figure %1 active</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア %1 をアクティブにする</translation>
     </message>
     <message>
         <source>Remove figure %1 from the scene</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア %1 をシーンから削除</translation>
     </message>
     <message>
         <source>Remove figure %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア %1 を削除しますか？</translation>
     </message>
     <message>
         <source>%1 has changes that are not saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 には保存していない変更があります。</translation>
     </message>
     <message>
         <source>Remove without saving</source>
-        <translation type="unfinished"></translation>
+        <translation>保存せずに削除</translation>
     </message>
     <message>
         <source>Save, then remove</source>
-        <translation type="unfinished"></translation>
+        <translation>保存してから削除</translation>
     </message>
     <message>
         <source>Figure %1 removed from the scene. Its file is not changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア %1 をシーンから削除しました。そのファイルは変更されていません。</translation>
     </message>
     <message>
         <source>%1 is figure 1 now.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 が今はフィギュア 1 です。</translation>
     </message>
     <message>
         <source>Figure %1</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア %1</translation>
     </message>
     <message>
         <source>figure %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 体中のフィギュア %1</translation>
     </message>
     <message>
         <source>Pick a move, then press Add as a second figure.</source>
-        <translation type="unfinished"></translation>
+        <translation>動きを選び、「2 体目のフィギュアとして追加」を押します。</translation>
     </message>
     <message>
         <source>Click to make figure %1 active and pick this joint.</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックでフィギュア %1 をアクティブにし、この関節を選びます。</translation>
     </message>
     <message>
         <source>Add as a second figure</source>
-        <translation type="unfinished"></translation>
+        <translation>2 体目のフィギュアとして追加</translation>
     </message>
     <message>
         <source>Puts this move on a second figure in the same scene.</source>
-        <translation type="unfinished"></translation>
+        <translation>この動きを、同じシーンの 2 体目のフィギュアに付けます。</translation>
     </message>
 </context>
 <context>
     <name>FootLockOpen</name>
     <message>
         <source>Open an animation first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にアニメーションを開いてください。</translation>
     </message>
     <message>
         <source>The animation is too short. It needs at least three frames.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションが短すぎます。少なくとも 3 フレーム必要です。</translation>
     </message>
     <message>
         <source>The feet could not be kept still: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>足を止めておけませんでした：%1</translation>
     </message>
     <message>
         <source>No foot stands still on the floor here, so nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>ここでは床の上で止まっている足がないので、何も変わっていません。</translation>
     </message>
     <message>
         <source>The feet already stand still. Nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>足はすでに止まっています。何も変わっていません。</translation>
     </message>
     <message numerus="yes">
         <source>The feet stand still now in %n place(s). Undo takes it back.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>足が %n か所で止まるようになりました。元に戻すで取り消せます。</numerusform>
         </translation>
     </message>
 </context>
@@ -2416,1701 +2433,1702 @@ Red: a request with a wrong key was refused</source>
     <name>GltfImportDialog</name>
     <message>
         <source>Import glTF animation</source>
-        <translation type="unfinished"></translation>
+        <translation>glTF アニメーションを読み込む</translation>
     </message>
     <message>
         <source>This file holds more than one choice.
 Pick the ones you want.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルには複数の選択肢があります。
+使いたいものを選んでください。</translation>
     </message>
     <message>
         <source>The file holds more than one animation. Pick the one to open.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルに複数のアニメーションがあります。開くものを選んでください。</translation>
     </message>
     <message>
         <source>Animation:</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーション：</translation>
     </message>
     <message>
         <source>The set of joints in the file that the animation moves.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションが動かす、ファイル内の関節のセットです。</translation>
     </message>
     <message>
         <source>Skeleton:</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトン：</translation>
     </message>
 </context>
 <context>
     <name>GuidanceSpec</name>
     <message>
         <source>Expert mode: more controls, nothing moved.</source>
-        <translation type="unfinished"></translation>
+        <translation>エキスパートモード：コントロールが増えます。何も動いていません。</translation>
     </message>
     <message>
         <source>Beginner mode: expert controls hidden.</source>
-        <translation type="unfinished"></translation>
+        <translation>初心者モード：エキスパート用のコントロールを隠しています。</translation>
     </message>
 </context>
 <context>
     <name>HandsPanel</name>
     <message>
         <source>Left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>左手</translation>
     </message>
     <message>
         <source>Right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>右手</translation>
     </message>
     <message>
         <source>The other hand copies it.</source>
-        <translation type="unfinished"></translation>
+        <translation>もう一方の手がこれをまねします。</translation>
     </message>
     <message>
         <source>Only this hand changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>この手だけが変わります。</translation>
     </message>
     <message>
         <source>Pose: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ポーズ：%1</translation>
     </message>
     <message>
         <source>Pose: open, nothing changed</source>
-        <translation type="unfinished"></translation>
+        <translation>ポーズ：開いた手、何も変えていません</translation>
     </message>
     <message>
         <source>Pose: changed from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ポーズ：%1 から変更</translation>
     </message>
     <message>
         <source>Pose: your own</source>
-        <translation type="unfinished"></translation>
+        <translation>ポーズ：自分で作ったもの</translation>
     </message>
     <message>
         <source>Pick a ready-made pose. Then bend each finger below.</source>
-        <translation type="unfinished"></translation>
+        <translation>既製のポーズを選びます。それから下で指を 1 本ずつ曲げます。</translation>
     </message>
     <message>
         <source>Open an animation first. Then shape the hands here.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にアニメーションを開いてください。それからここで手を作ります。</translation>
     </message>
     <message>
         <source>Open an animation first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にアニメーションを開いてください。</translation>
     </message>
     <message>
         <source>Ready-made finger poses</source>
-        <translation type="unfinished"></translation>
+        <translation>既製の指のポーズ</translation>
     </message>
     <message>
         <source>Enter or Space</source>
-        <translation type="unfinished"></translation>
+        <translation>Enter または Space</translation>
     </message>
     <message>
         <source>Shapes the fingers of both hands.</source>
-        <translation type="unfinished"></translation>
+        <translation>両手の指の形を作ります。</translation>
     </message>
     <message>
         <source>Shapes the fingers of the left hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>左手の指の形を作ります。</translation>
     </message>
     <message>
         <source>Shapes the fingers of the right hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>右手の指の形を作ります。</translation>
     </message>
     <message>
         <source>Arrow keys move. Enter or Space picks.</source>
-        <translation type="unfinished"></translation>
+        <translation>矢印キーで移動。Enter または Space で選択。</translation>
     </message>
     <message>
         <source>Bend each finger</source>
-        <translation type="unfinished"></translation>
+        <translation>指を 1 本ずつ曲げる</translation>
     </message>
     <message>
         <source>Thumb</source>
-        <translation type="unfinished"></translation>
+        <translation>親指</translation>
     </message>
     <message>
         <source>Index</source>
-        <translation type="unfinished"></translation>
+        <translation>人差し指</translation>
     </message>
     <message>
         <source>Middle</source>
-        <translation type="unfinished"></translation>
+        <translation>中指</translation>
     </message>
     <message>
         <source>Ring</source>
-        <translation type="unfinished"></translation>
+        <translation>薬指</translation>
     </message>
     <message>
         <source>Pinky</source>
-        <translation type="unfinished"></translation>
+        <translation>小指</translation>
     </message>
     <message>
         <source>%1: from open to closed</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：開いた状態から閉じた状態まで</translation>
     </message>
     <message>
         <source>Arrow keys</source>
-        <translation type="unfinished"></translation>
+        <translation>矢印キー</translation>
     </message>
     <message>
         <source>%1 percent closed</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 パーセント閉じています</translation>
     </message>
     <message>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>開く</translation>
     </message>
     <message>
         <source>Closed</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <source>Spread the fingers</source>
-        <translation type="unfinished"></translation>
+        <translation>指を広げる</translation>
     </message>
     <message>
         <source>Fingers: from together to spread wide</source>
-        <translation type="unfinished"></translation>
+        <translation>指：そろえた状態から大きく広げた状態まで</translation>
     </message>
     <message>
         <source>Fingers</source>
-        <translation type="unfinished"></translation>
+        <translation>指</translation>
     </message>
     <message>
         <source>%1 degrees</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 度</translation>
     </message>
     <message>
         <source>Together</source>
-        <translation type="unfinished"></translation>
+        <translation>そろえる</translation>
     </message>
     <message>
         <source>Wide</source>
-        <translation type="unfinished"></translation>
+        <translation>広く</translation>
     </message>
     <message>
         <source>This figure&apos;s fingers cannot be spread.</source>
-        <translation type="unfinished"></translation>
+        <translation>このフィギュアの指は広げられません。</translation>
     </message>
     <message>
         <source>Fingers spread: %1 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>指の広がり：%1 度。</translation>
     </message>
     <message>
         <source>Copy to the right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>右手にコピー</translation>
     </message>
     <message>
         <source>Copy to the left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>左手にコピー</translation>
     </message>
     <message>
         <source>Gives the other hand the same finger pose, mirrored.</source>
-        <translation type="unfinished"></translation>
+        <translation>もう一方の手に、左右反転した同じ指のポーズを付けます。</translation>
     </message>
     <message>
         <source>The other hand already has this pose.</source>
-        <translation type="unfinished"></translation>
+        <translation>もう一方の手はすでにこのポーズです。</translation>
     </message>
     <message>
         <source>Left hand copied to the right hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>左手を右手にコピーしました。</translation>
     </message>
     <message>
         <source>Right hand copied to the left hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>右手を左手にコピーしました。</translation>
     </message>
     <message>
         <source>Make the fingers move</source>
-        <translation type="unfinished"></translation>
+        <translation>指を動かす</translation>
     </message>
     <message>
         <source>Gives both hands small, natural finger movements over the whole animation, following the arms. Replaces the finger keys after frame 1.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーション全体にわたって、腕に合わせた小さく自然な指の動きを両手に付けます。フレーム 1 より後の指のキーは置き換えられます。</translation>
     </message>
     <message>
         <source>The fingers now move over the whole animation (%1 key frames, %2 hands).</source>
-        <translation type="unfinished"></translation>
+        <translation>指がアニメーション全体で動くようになりました（キーフレーム %1 個、手 %2 本）。</translation>
     </message>
     <message>
         <source>relaxed</source>
-        <translation type="unfinished"></translation>
+        <translation>リラックス</translation>
     </message>
     <message>
         <source>firm</source>
-        <translation type="unfinished"></translation>
+        <translation>しっかり</translation>
     </message>
     <message>
         <source>open</source>
-        <translation type="unfinished"></translation>
+        <translation>開く</translation>
     </message>
     <message>
         <source>Reset hand</source>
-        <translation type="unfinished"></translation>
+        <translation>手をリセット</translation>
     </message>
     <message>
         <source>Reset both hands</source>
-        <translation type="unfinished"></translation>
+        <translation>両手をリセット</translation>
     </message>
     <message>
         <source>Reset left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>左手をリセット</translation>
     </message>
     <message>
         <source>Reset right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>右手をリセット</translation>
     </message>
     <message>
         <source>Back to the open hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>開いた手に戻します。</translation>
     </message>
     <message>
         <source>This hand is not changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>この手は変わっていません。</translation>
     </message>
     <message>
         <source>Each joint, in degrees</source>
-        <translation type="unfinished"></translation>
+        <translation>各関節（度）</translation>
     </message>
     <message>
         <source>Index Finger</source>
-        <translation type="unfinished"></translation>
+        <translation>人差し指</translation>
     </message>
     <message>
         <source>Middle Finger</source>
-        <translation type="unfinished"></translation>
+        <translation>中指</translation>
     </message>
     <message>
         <source>Ring Finger</source>
-        <translation type="unfinished"></translation>
+        <translation>薬指</translation>
     </message>
     <message>
         <source>Pinky Finger</source>
-        <translation type="unfinished"></translation>
+        <translation>小指</translation>
     </message>
     <message>
         <source>Base</source>
-        <translation type="unfinished"></translation>
+        <translation>付け根</translation>
     </message>
     <message>
         <source>Mid</source>
-        <translation type="unfinished"></translation>
+        <translation>中間</translation>
     </message>
     <message>
         <source>Tip</source>
-        <translation type="unfinished"></translation>
+        <translation>先端</translation>
     </message>
     <message>
         <source>Type a number, or drag a cell sideways. Page Up and Page Down change it by 5.</source>
-        <translation type="unfinished"></translation>
+        <translation>数字を入力するか、セルを横にドラッグします。Page Up と Page Down で 5 ずつ変わります。</translation>
     </message>
     <message>
         <source>Each finger joint, X, Y and Z in degrees</source>
-        <translation type="unfinished"></translation>
+        <translation>指の各関節の X、Y、Z（度）</translation>
     </message>
     <message>
         <source>Type a number, or Page Up / Page Down</source>
-        <translation type="unfinished"></translation>
+        <translation>数字を入力、または Page Up / Page Down</translation>
     </message>
     <message>
         <source>Expert mode shows every finger joint as numbers.</source>
-        <translation type="unfinished"></translation>
+        <translation>エキスパートモードでは、指のすべての関節を数字で表示します。</translation>
     </message>
     <message>
         <source>%1 on both hands.</source>
-        <translation type="unfinished"></translation>
+        <translation>両手に %1。</translation>
     </message>
     <message>
         <source>%1 on the left hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>左手に %1。</translation>
     </message>
     <message>
         <source>%1 on the right hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>右手に %1。</translation>
     </message>
     <message>
         <source>%1: %2 percent closed.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2 パーセント閉じています。</translation>
     </message>
     <message>
         <source>%1, %2: %3 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1、%2：%3 度。</translation>
     </message>
     <message>
         <source>Type a number, for example -40.</source>
-        <translation type="unfinished"></translation>
+        <translation>数字を入力します。たとえば -40。</translation>
     </message>
     <message>
         <source>Both hands back to open.</source>
-        <translation type="unfinished"></translation>
+        <translation>両手を開いた状態に戻しました。</translation>
     </message>
     <message>
         <source>Left hand back to open.</source>
-        <translation type="unfinished"></translation>
+        <translation>左手を開いた状態に戻しました。</translation>
     </message>
     <message>
         <source>Right hand back to open.</source>
-        <translation type="unfinished"></translation>
+        <translation>右手を開いた状態に戻しました。</translation>
     </message>
     <message>
         <source>Key set at frame %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム %1 にキーを設定しました。</translation>
     </message>
     <message>
         <source>Key set at frame %1 for %2 joints.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム %1 に %2 個の関節のキーを設定しました。</translation>
     </message>
 </context>
 <context>
     <name>HelperMode</name>
     <message>
         <source>Helper</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘルパー</translation>
     </message>
     <message>
         <source>Helper is on: tips and short lessons beside the tool. Click to turn it off.</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘルパーはオンです：ツールの横にヒントと短いレッスン。クリックでオフにします。</translation>
     </message>
     <message>
         <source>Helper is off: a clean tool. Click to turn on tips and short lessons.</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘルパーはオフです：すっきりしたツール。クリックでヒントと短いレッスンをオンにします。</translation>
     </message>
     <message>
         <source>Helper on. Tips and lessons are in the helper at the bottom right.</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘルパーをオンにしました。ヒントとレッスンは右下のヘルパーにあります。</translation>
     </message>
     <message>
         <source>Helper off. The Helper button at the top turns it on again.</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘルパーをオフにしました。上のヘルパーボタンで再びオンにできます。</translation>
     </message>
     <message>
         <source>Turn the helper off</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘルパーをオフにする</translation>
     </message>
     <message>
         <source>Lessons</source>
-        <translation type="unfinished"></translation>
+        <translation>レッスン</translation>
     </message>
     <message>
         <source>Step %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>ステップ %1 / %2</translation>
     </message>
     <message>
         <source>Stop lesson</source>
-        <translation type="unfinished"></translation>
+        <translation>レッスンを止める</translation>
     </message>
     <message>
         <source>Stop this lesson and go back to the lessons (Esc)</source>
-        <translation type="unfinished"></translation>
+        <translation>このレッスンを止めてレッスン一覧に戻ります（Esc）</translation>
     </message>
     <message>
         <source>Lesson done</source>
-        <translation type="unfinished"></translation>
+        <translation>レッスン完了</translation>
     </message>
     <message>
         <source>Back to lessons</source>
-        <translation type="unfinished"></translation>
+        <translation>レッスン一覧に戻る</translation>
     </message>
     <message>
         <source>Go back to the list of short lessons and pick another one.</source>
-        <translation type="unfinished"></translation>
+        <translation>短いレッスンの一覧に戻って、別のものを選びます。</translation>
     </message>
     <message>
         <source>Open an animation first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にアニメーションを開いてください。</translation>
     </message>
     <message>
         <source>This part is not on screen now. View &gt; Reset layout brings it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>この部分は今画面にありません。表示 &gt; レイアウトをリセットで戻ります。</translation>
     </message>
     <message>
         <source>Click a joint on the figure to pick it.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアの関節をクリックして選びます。</translation>
     </message>
     <message>
         <source>Turn the picked joint: drag one of the coloured rings around it, or move a slider in Selected joint.</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ関節を回します：周りの色付きリングのどれかをドラッグするか、「選択中の関節」のスライダーを動かします。</translation>
     </message>
     <message>
         <source>Press Set key. It saves the pose you see now as a key.</source>
-        <translation type="unfinished"></translation>
+        <translation>「キーを設定」を押します。今見えているポーズがキーとして保存されます。</translation>
     </message>
     <message>
         <source>Press Start to watch your animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>「再生」を押してアニメーションを見ます。</translation>
     </message>
     <message>
         <source>Press Library at the top. The ready-made moves open in a window.</source>
-        <translation type="unfinished"></translation>
+        <translation>上の「ライブラリ」を押します。既製の動きがウィンドウで開きます。</translation>
     </message>
     <message>
         <source>Press Reset layout at the top. Every window goes back to its first place and the Library closes.</source>
-        <translation type="unfinished"></translation>
+        <translation>上の「レイアウトをリセット」を押します。すべてのウィンドウが最初の場所に戻り、ライブラリが閉じます。</translation>
     </message>
     <message>
         <source>Press Script at the top (F8). The Script Lab gets most of the window.</source>
-        <translation type="unfinished"></translation>
+        <translation>上の「スクリプト」（F8）を押します。Script Lab がウィンドウの大部分を使います。</translation>
     </message>
     <message>
         <source>Press Animate (F7). Your animation panels come back as you left them.</source>
-        <translation type="unfinished"></translation>
+        <translation>「アニメート」（F7）を押します。アニメーションのパネルが元のとおりに戻ります。</translation>
     </message>
     <message>
         <source>Make your first move</source>
-        <translation type="unfinished"></translation>
+        <translation>最初の動きを作る</translation>
     </message>
     <message>
         <source>Pick a joint, turn it, save a key and watch it.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を選んで回し、キーを保存して見てみます。</translation>
     </message>
     <message>
         <source>Your first key is saved. Go to another frame and make more keys to build a move.</source>
-        <translation type="unfinished"></translation>
+        <translation>最初のキーを保存しました。別のフレームに移ってキーを増やすと、動きができます。</translation>
     </message>
     <message>
         <source>Arrange the windows</source>
-        <translation type="unfinished"></translation>
+        <translation>ウィンドウを並べる</translation>
     </message>
     <message>
         <source>Open the Library, then put every window back.</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリを開いてから、すべてのウィンドウを元に戻します。</translation>
     </message>
     <message>
         <source>You can move and resize every window. Reset layout always puts them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>どのウィンドウも動かしたり大きさを変えたりできます。「レイアウトをリセット」でいつでも元に戻ります。</translation>
     </message>
     <message>
         <source>Try the Script Lab</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab を試す</translation>
     </message>
     <message>
         <source>Switch to Script and back to Animate.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトに切り替えて、アニメートに戻ります。</translation>
     </message>
     <message>
         <source>Switch any time. Each side keeps its own layout.</source>
-        <translation type="unfinished"></translation>
+        <translation>いつでも切り替えられます。それぞれが自分のレイアウトを保ちます。</translation>
     </message>
 </context>
 <context>
     <name>HintCard</name>
     <message>
         <source>Pick a joint</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を選ぶ</translation>
     </message>
     <message>
         <source>Click a joint on the figure to pick it. You can also use the Joints list.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアの関節をクリックして選びます。関節リストも使えます。</translation>
     </message>
     <message>
         <source>Pull a limb</source>
-        <translation type="unfinished"></translation>
+        <translation>手足を引っぱる</translation>
     </message>
     <message>
         <source>Press a joint and drag. The limb follows your pointer. Let go to set a key. Esc cancels. Hold Shift when you press to turn only that joint. No mouse? Press Enter on the picked joint and use the arrow keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を押してドラッグします。手足がポインターについてきます。離すとキーが設定されます。Esc で取り消します。押すときに Shift を押したままだと、その関節だけを回します。マウスがない場合は、選んだ関節で Enter を押して矢印キーを使います。</translation>
     </message>
     <message>
         <source>Turn it</source>
-        <translation type="unfinished"></translation>
+        <translation>回す</translation>
     </message>
     <message>
         <source>Drag one of the coloured rings around the picked joint, or use the sliders on the right.</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ関節の周りの色付きリングのどれかをドラッグするか、右のスライダーを使います。</translation>
     </message>
     <message>
         <source>Red, green, blue = X, Y, Z</source>
-        <translation type="unfinished"></translation>
+        <translation>赤、緑、青 = X、Y、Z</translation>
     </message>
     <message>
         <source>Everywhere in PinglyMotion, X is red, Y is green and Z is blue: the rings, the sliders and the axis widget. The letters are always shown too.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion のどこでも、X は赤、Y は緑、Z は青です：リング、スライダー、軸ウィジェット。文字も常に表示されます。</translation>
     </message>
     <message>
         <source>Save the pose</source>
-        <translation type="unfinished"></translation>
+        <translation>ポーズを保存</translation>
     </message>
     <message>
         <source>Saves the pose you see now as a key. A key is a saved pose.</source>
-        <translation type="unfinished"></translation>
+        <translation>今見えているポーズをキーとして保存します。キーとは保存したポーズのことです。</translation>
     </message>
     <message>
         <source>Watch it</source>
-        <translation type="unfinished"></translation>
+        <translation>見る</translation>
     </message>
     <message>
         <source>Plays your animation from the start. Press it again to stop.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションを最初から再生します。もう一度押すと止まります。</translation>
     </message>
     <message>
         <source>Change how it moves</source>
-        <translation type="unfinished"></translation>
+        <translation>動き方を変える</translation>
     </message>
     <message>
         <source>Pick a key on the timeline, then an easing choice. Each tile draws the move: a curve from Start to End.</source>
-        <translation type="unfinished"></translation>
+        <translation>タイムラインでキーを選び、次にイージングを選びます。各タイルは動きを描きます：開始から終了までのカーブです。</translation>
     </message>
     <message>
         <source>Move the panels</source>
-        <translation type="unfinished"></translation>
+        <translation>パネルを動かす</translation>
     </message>
     <message>
         <source>Every panel has a pop-out button in its title. Pop it out to move it anywhere, even to a second screen. View &gt; Reset layout puts everything back.</source>
-        <translation type="unfinished"></translation>
+        <translation>どのパネルにもタイトルに切り離しボタンがあります。切り離すとどこにでも、2 台目の画面にも動かせます。表示 &gt; レイアウトをリセットですべて元に戻ります。</translation>
     </message>
     <message>
         <source>Setup any time</source>
-        <translation type="unfinished"></translation>
+        <translation>いつでも設定</translation>
     </message>
     <message>
         <source>Beginner or experienced, mouse habits, theme and text size are all in Setup, the gear button at the top right.</source>
-        <translation type="unfinished"></translation>
+        <translation>初心者か経験者か、マウスの癖、テーマ、文字の大きさは、すべて右上の歯車ボタンの「設定」にあります。</translation>
     </message>
     <message>
         <source>Turn hints off</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒントをオフにする</translation>
     </message>
     <message>
         <source>Turn all hints off (Help &gt; Show hints)</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのヒントをオフにする（ヘルプ &gt; ヒントを表示）</translation>
     </message>
     <message>
         <source>Next</source>
-        <translation type="unfinished"></translation>
+        <translation>次へ</translation>
     </message>
     <message>
         <source>Next hint</source>
-        <translation type="unfinished"></translation>
+        <translation>次のヒント</translation>
     </message>
     <message>
         <source>Close this hint</source>
-        <translation type="unfinished"></translation>
+        <translation>このヒントを閉じる</translation>
     </message>
     <message>
         <source>Close this hint (Esc). The other hints stay on.</source>
-        <translation type="unfinished"></translation>
+        <translation>このヒントを閉じます（Esc）。ほかのヒントはオンのままです。</translation>
     </message>
     <message>
         <source>Hint %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒント %1 / %2</translation>
     </message>
     <message>
         <source>Hints off. Turn them on again in Setup or Help &gt; Show hints.</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒントをオフにしました。設定またはヘルプ &gt; ヒントを表示で再びオンにできます。</translation>
     </message>
     <message>
         <source>Hint closed. Turn Help &gt; Show hints off and on for the next one.</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒントを閉じました。次のヒントを見るには、ヘルプ &gt; ヒントを表示をオフにしてからオンにします。</translation>
     </message>
 </context>
 <context>
     <name>ImportOptions</name>
     <message>
         <source>Make it 30 frames a second</source>
-        <translation type="unfinished"></translation>
+        <translation>1 秒 30 フレームにする</translation>
     </message>
     <message>
         <source>Second Life plays 30 frames a second. The movement looks the same.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life は 1 秒 30 フレームで再生します。動きの見た目は同じです。</translation>
     </message>
     <message>
         <source>Add a start pose at frame 1</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム 1 に開始ポーズを追加</translation>
     </message>
     <message>
         <source>Second Life does not play frame 1. This makes every moving joint count.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life はフレーム 1 を再生しません。これで動くすべての関節が反映されます。</translation>
     </message>
     <message>
         <source>No floating or sinking</source>
-        <translation type="unfinished"></translation>
+        <translation>浮きも沈みもなし</translation>
     </message>
     <message>
         <source>Moves the clip up or down so the body touches the floor.</source>
-        <translation type="unfinished"></translation>
+        <translation>体が床に触れるように、クリップを上下に動かします。</translation>
     </message>
     <message>
         <source>Keep it in one place</source>
-        <translation type="unfinished"></translation>
+        <translation>1 か所にとどめる</translation>
     </message>
     <message>
         <source>Takes away the walk forward. The sway of the hips stays.</source>
-        <translation type="unfinished"></translation>
+        <translation>前に歩く動きを取り除きます。腰の揺れは残ります。</translation>
     </message>
     <message>
         <source>Make the end match the start</source>
-        <translation type="unfinished"></translation>
+        <translation>終わりを始まりに合わせる</translation>
     </message>
     <message>
         <source>Helps a loop run without a jump. The last frames change a little.</source>
-        <translation type="unfinished"></translation>
+        <translation>ループが跳ばずに流れるようにします。最後のフレームが少し変わります。</translation>
     </message>
     <message>
         <source>Smooth out the shake</source>
-        <translation type="unfinished"></translation>
+        <translation>震えをなめらかにする</translation>
     </message>
     <message>
         <source>Light smoothing for video capture. Fast small movements get softer.</source>
-        <translation type="unfinished"></translation>
+        <translation>ビデオキャプチャー向けの軽いスムージング。速くて小さな動きがやわらかくなります。</translation>
     </message>
     <message>
         <source>Keep the feet on the floor</source>
-        <translation type="unfinished"></translation>
+        <translation>足を床につけておく</translation>
     </message>
     <message>
         <source>A foot that stands on the floor stays put. Stops sliding feet.</source>
-        <translation type="unfinished"></translation>
+        <translation>床に立っている足はその場にとどまります。足のすべりを止めます。</translation>
     </message>
 </context>
 <context>
     <name>JointList</name>
     <message>
         <source>Avatar Position</source>
-        <translation type="unfinished"></translation>
+        <translation>アバターの位置</translation>
     </message>
     <message>
         <source>Body</source>
-        <translation type="unfinished"></translation>
+        <translation>ボディ</translation>
     </message>
     <message>
         <source>Other joints</source>
-        <translation type="unfinished"></translation>
+        <translation>その他の関節</translation>
     </message>
     <message>
         <source>Head</source>
-        <translation type="unfinished"></translation>
+        <translation>頭</translation>
     </message>
 </context>
 <context>
     <name>KeysMouseDialog</name>
     <message>
         <source>Keys and mouse</source>
-        <translation type="unfinished"></translation>
+        <translation>キーとマウス</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <source>What it does</source>
-        <translation type="unfinished"></translation>
+        <translation>すること</translation>
     </message>
     <message>
         <source>Mouse or key</source>
-        <translation type="unfinished"></translation>
+        <translation>マウスまたはキー</translation>
     </message>
     <message>
         <source>Pick a joint</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を選ぶ</translation>
     </message>
     <message>
         <source>Click it, or its row in the Joints panel</source>
-        <translation type="unfinished"></translation>
+        <translation>関節か、関節パネルのその行をクリック</translation>
     </message>
     <message>
         <source>Frame the whole figure</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア全体を画面に収める</translation>
     </message>
     <message>
         <source>Shift+F</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift+F</translation>
     </message>
     <message>
         <source>Look around with keys</source>
-        <translation type="unfinished"></translation>
+        <translation>キーで見回す</translation>
     </message>
     <message>
         <source>Alt + arrow keys in the 3D view</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューで Alt + 矢印キー</translation>
     </message>
     <message>
         <source>Zoom with keys</source>
-        <translation type="unfinished"></translation>
+        <translation>キーでズーム</translation>
     </message>
     <message>
         <source>Page Up, Page Down</source>
-        <translation type="unfinished"></translation>
+        <translation>Page Up、Page Down</translation>
     </message>
     <message>
         <source>Pull a limb</source>
-        <translation type="unfinished"></translation>
+        <translation>手足を引っぱる</translation>
     </message>
     <message>
         <source>Press a joint and drag. Let go to set a key. Esc cancels.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を押してドラッグします。離すとキーが設定されます。Esc で取り消します。</translation>
     </message>
     <message>
         <source>Turn only that joint</source>
-        <translation type="unfinished"></translation>
+        <translation>その関節だけを回す</translation>
     </message>
     <message>
         <source>Hold Shift when you press the joint (or choose Turn only this joint)</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を押すときに Shift を押したまま（または「この関節だけを回す」を選ぶ）</translation>
     </message>
     <message>
         <source>Turn on one axis</source>
-        <translation type="unfinished"></translation>
+        <translation>1 つの軸で回す</translation>
     </message>
     <message>
         <source>Drag the red X, green Y or blue Z ring around the picked joint</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ関節の周りの赤い X、緑の Y、青い Z のリングをドラッグ</translation>
     </message>
     <message>
         <source>Pull with the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードで引っぱる</translation>
     </message>
     <message>
         <source>Enter on the picked joint, arrow keys, Enter to set a key, Esc cancels</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ関節で Enter、矢印キー、Enter でキー設定、Esc で取り消し</translation>
     </message>
     <message>
         <source>View tools: pick, look around, move the view, zoom</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューのツール：選ぶ、見回す、ビューを動かす、ズーム</translation>
     </message>
     <message>
         <source>V, O, M, Z</source>
-        <translation type="unfinished"></translation>
+        <translation>V、O、M、Z</translation>
     </message>
     <message>
         <source>Front view</source>
-        <translation type="unfinished"></translation>
+        <translation>正面ビュー</translation>
     </message>
     <message>
         <source>Numpad 1</source>
-        <translation type="unfinished"></translation>
+        <translation>テンキー 1</translation>
     </message>
     <message>
         <source>Side view</source>
-        <translation type="unfinished"></translation>
+        <translation>横からのビュー</translation>
     </message>
     <message>
         <source>Numpad 3</source>
-        <translation type="unfinished"></translation>
+        <translation>テンキー 3</translation>
     </message>
     <message>
         <source>Top view</source>
-        <translation type="unfinished"></translation>
+        <translation>上からのビュー</translation>
     </message>
     <message>
         <source>Numpad 7</source>
-        <translation type="unfinished"></translation>
+        <translation>テンキー 7</translation>
     </message>
     <message>
         <source>Home view</source>
-        <translation type="unfinished"></translation>
+        <translation>ホームビュー</translation>
     </message>
     <message>
         <source>0</source>
-        <translation type="unfinished"></translation>
+        <translation>0</translation>
     </message>
     <message>
         <source>Step one frame back or forward</source>
-        <translation type="unfinished"></translation>
+        <translation>1 フレーム戻る／進む</translation>
     </message>
     <message>
         <source>Left, Right arrow keys</source>
-        <translation type="unfinished"></translation>
+        <translation>左右の矢印キー</translation>
     </message>
     <message>
         <source>Set key</source>
-        <translation type="unfinished"></translation>
+        <translation>キーを設定</translation>
     </message>
     <message>
         <source>K</source>
-        <translation type="unfinished"></translation>
+        <translation>K</translation>
     </message>
     <message>
         <source>Switch theme</source>
-        <translation type="unfinished"></translation>
+        <translation>テーマを切り替え</translation>
     </message>
     <message>
         <source>T</source>
-        <translation type="unfinished"></translation>
+        <translation>T</translation>
     </message>
     <message>
         <source>Expert mode</source>
-        <translation type="unfinished"></translation>
+        <translation>エキスパートモード</translation>
     </message>
     <message>
         <source>Shift+E</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift+E</translation>
     </message>
     <message>
         <source>Show hints</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒントを表示</translation>
     </message>
     <message>
         <source>Shift+H</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift+H</translation>
     </message>
     <message>
         <source>Text size</source>
-        <translation type="unfinished"></translation>
+        <translation>文字の大きさ</translation>
     </message>
     <message>
         <source>Ctrl++ bigger, Ctrl+- smaller, Ctrl+0 back to 100%</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl++ で大きく、Ctrl+- で小さく、Ctrl+0 で 100% に戻す</translation>
     </message>
     <message>
         <source>Hide panels</source>
-        <translation type="unfinished"></translation>
+        <translation>パネルを隠す</translation>
     </message>
     <message>
         <source>Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Tab</translation>
     </message>
     <message>
         <source>Script Lab</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab</translation>
     </message>
     <message>
         <source>Ctrl+Shift+L</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Shift+L</translation>
     </message>
     <message>
         <source>Library</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリ</translation>
     </message>
     <message>
         <source>Ctrl+Shift+B</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Shift+B</translation>
     </message>
     <message>
         <source>Animate side, Script side</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメート側、スクリプト側</translation>
     </message>
     <message>
         <source>F7, F8</source>
-        <translation type="unfinished"></translation>
+        <translation>F7、F8</translation>
     </message>
 </context>
 <context>
     <name>LabCodeEdit</name>
     <message>
         <source>Suggestions</source>
-        <translation type="unfinished"></translation>
+        <translation>候補</translation>
     </message>
     <message>
         <source>Press Down to pick, then Enter or Tab. Esc closes the list.</source>
-        <translation type="unfinished"></translation>
+        <translation>下キーで選び、Enter か Tab で決定します。Esc で一覧を閉じます。</translation>
     </message>
     <message>
         <source>%1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（%2）</translation>
     </message>
     <message>
         <source>Ctrl+Enter puts in the example: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Enter で例を入れます：%1</translation>
     </message>
 </context>
 <context>
     <name>LabDialogBox</name>
     <message>
         <source>Menu from a script</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトからのメニュー</translation>
     </message>
     <message>
         <source>Type your answer</source>
-        <translation type="unfinished"></translation>
+        <translation>答えを入力</translation>
     </message>
     <message>
         <source>Your answer</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたの答え</translation>
     </message>
     <message>
         <source>The script asks for words. Type your answer and press Send.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトが言葉を求めています。答えを入力して「送信」を押してください。</translation>
     </message>
     <message>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>送信</translation>
     </message>
     <message>
         <source>Send the text, as the owner&apos;s avatar types it in the box</source>
-        <translation type="unfinished"></translation>
+        <translation>オーナーのアバターがボックスに入力したものとして、テキストを送ります</translation>
     </message>
     <message>
         <source>Ignore</source>
-        <translation type="unfinished"></translation>
+        <translation>無視</translation>
     </message>
     <message>
         <source>Close the menu and send nothing (Esc)</source>
-        <translation type="unfinished"></translation>
+        <translation>メニューを閉じて何も送りません（Esc）</translation>
     </message>
     <message>
         <source>Menu from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 からのメニュー</translation>
     </message>
     <message>
         <source>What you type is said on channel %1. Only the script hears it.</source>
-        <translation type="unfinished"></translation>
+        <translation>入力したものはチャンネル %1 で話されます。スクリプトだけが聞きます。</translation>
     </message>
     <message>
         <source>A button says its text on channel %1. Only the script hears it.</source>
-        <translation type="unfinished"></translation>
+        <translation>ボタンはチャンネル %1 でその文字を話します。スクリプトだけが聞きます。</translation>
     </message>
     <message>
         <source>Press this button, as the owner&apos;s avatar (channel %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>オーナーのアバターとしてこのボタンを押します（チャンネル %1）</translation>
     </message>
 </context>
 <context>
     <name>LabEditor</name>
     <message>
         <source>No script open</source>
-        <translation type="unfinished"></translation>
+        <translation>開いているスクリプトはありません</translation>
     </message>
     <message>
         <source>Start from an example, or save a .lsl file in the folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>例から始めるか、フォルダーに .lsl ファイルを保存してください。</translation>
     </message>
     <message>
         <source>New from example</source>
-        <translation type="unfinished"></translation>
+        <translation>例から新規作成</translation>
     </message>
     <message>
         <source>What is an RLV line?</source>
-        <translation type="unfinished"></translation>
+        <translation>RLV の行とは？</translation>
     </message>
     <message>
         <source>A script sends an RLV line to the viewer. It starts with @, like @detach=n. The viewer then blocks or allows one thing.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトは RLV の行をビューアーに送ります。@ で始まり、@detach=n のようになります。ビューアーはそれで 1 つのことを禁止または許可します。</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>保存</translation>
     </message>
     <message>
         <source>Find</source>
-        <translation type="unfinished"></translation>
+        <translation>検索</translation>
     </message>
     <message>
         <source>Find text in the script (Ctrl+F)</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト内の文字を検索（Ctrl+F）</translation>
     </message>
     <message>
         <source>Go to line</source>
-        <translation type="unfinished"></translation>
+        <translation>行へ移動</translation>
     </message>
     <message>
         <source>Jump to a line by its number (Ctrl+G)</source>
-        <translation type="unfinished"></translation>
+        <translation>番号で行へ移動（Ctrl+G）</translation>
     </message>
     <message>
         <source>● unsaved changes</source>
-        <translation type="unfinished"></translation>
+        <translation>● 保存していない変更</translation>
     </message>
     <message>
         <source>Convert to SLua</source>
-        <translation type="unfinished"></translation>
+        <translation>SLua に変換</translation>
     </message>
     <message>
         <source>Show this script as SLua text. Your script is not changed and nothing is run.</source>
-        <translation type="unfinished"></translation>
+        <translation>このスクリプトを SLua のテキストとして表示します。スクリプトは変更されず、何も実行されません。</translation>
     </message>
     <message>
         <source>Language</source>
-        <translation type="unfinished"></translation>
+        <translation>言語</translation>
     </message>
     <message>
         <source>SLua (Lua, trial)</source>
-        <translation type="unfinished"></translation>
+        <translation>SLua（Lua、試用）</translation>
     </message>
     <message>
         <source>The script language. Lua is a trial. Save SLua as .luau or .slua to check and run it.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトの言語です。Lua は試用です。SLua をチェックして実行するには .luau か .slua で保存します。</translation>
     </message>
     <message>
         <source>Lua is a trial. This file is checked and run as SLua when you save it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lua は試用です。このファイルは保存すると SLua としてチェックされ、実行されます。</translation>
     </message>
     <message>
         <source>Lua is a trial. Only .luau and .slua files are checked and run as SLua. This file stays LSL.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lua は試用です。SLua としてチェックされ実行されるのは .luau と .slua ファイルだけです。このファイルは LSL のままです。</translation>
     </message>
     <message>
         <source>Enter finds the next match, Shift+Enter the one before. Esc closes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Enter で次の一致、Shift+Enter で前の一致を探します。Esc で閉じます。</translation>
     </message>
     <message>
         <source>Next</source>
-        <translation type="unfinished"></translation>
+        <translation>次へ</translation>
     </message>
     <message>
         <source>Next match (Enter or F3)</source>
-        <translation type="unfinished"></translation>
+        <translation>次の一致（Enter または F3）</translation>
     </message>
     <message>
         <source>Previous</source>
-        <translation type="unfinished"></translation>
+        <translation>前へ</translation>
     </message>
     <message>
         <source>Match before (Shift+Enter)</source>
-        <translation type="unfinished"></translation>
+        <translation>前の一致（Shift+Enter）</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <source>Close the find row (Esc)</source>
-        <translation type="unfinished"></translation>
+        <translation>検索の行を閉じる（Esc）</translation>
     </message>
     <message>
         <source>Type a line number and press Enter. Esc closes.</source>
-        <translation type="unfinished"></translation>
+        <translation>行番号を入力して Enter を押します。Esc で閉じます。</translation>
     </message>
     <message>
         <source>Go</source>
-        <translation type="unfinished"></translation>
+        <translation>移動</translation>
     </message>
     <message>
         <source>Jump to the line number you typed (Enter)</source>
-        <translation type="unfinished"></translation>
+        <translation>入力した行番号へ移動（Enter）</translation>
     </message>
     <message>
         <source>Close the go to line row (Esc)</source>
-        <translation type="unfinished"></translation>
+        <translation>行へ移動の行を閉じる（Esc）</translation>
     </message>
     <message>
         <source>The file changed outside.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが外部で変更されました。</translation>
     </message>
     <message>
         <source>Keep my changes</source>
-        <translation type="unfinished"></translation>
+        <translation>自分の変更を残す</translation>
     </message>
     <message>
         <source>Keep your text. Saving then writes it over the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたのテキストを残します。保存すると、それがファイルに上書きされます。</translation>
     </message>
     <message>
         <source>Load the new one</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいほうを読み込む</translation>
     </message>
     <message>
         <source>Show the file as it is now. Ctrl+Z brings your changes back.</source>
-        <translation type="unfinished"></translation>
+        <translation>今のファイルを表示します。Ctrl+Z であなたの変更が戻ります。</translation>
     </message>
     <message>
         <source>Show the difference</source>
-        <translation type="unfinished"></translation>
+        <translation>違いを表示</translation>
     </message>
     <message>
         <source>Lines with - are yours, lines with + are in the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>- の行はあなたのもの、+ の行はファイルのものです。</translation>
     </message>
     <message>
         <source>The converted SLua text. It is only shown: your script is not changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>変換した SLua のテキストです。表示するだけで、スクリプトは変更されません。</translation>
     </message>
     <message>
         <source>Copy SLua</source>
-        <translation type="unfinished"></translation>
+        <translation>SLua をコピー</translation>
     </message>
     <message>
         <source>Copy the converted SLua script text</source>
-        <translation type="unfinished"></translation>
+        <translation>変換した SLua スクリプトのテキストをコピー</translation>
     </message>
     <message>
         <source>Close the SLua script text</source>
-        <translation type="unfinished"></translation>
+        <translation>SLua スクリプトのテキストを閉じる</translation>
     </message>
     <message>
         <source>The SLua text is copied.</source>
-        <translation type="unfinished"></translation>
+        <translation>SLua のテキストをコピーしました。</translation>
     </message>
     <message>
         <source>Type to change the script. Ctrl+S saves and runs it.</source>
-        <translation type="unfinished"></translation>
+        <translation>入力してスクリプトを変えます。Ctrl+S で保存して実行します。</translation>
     </message>
     <message>
         <source>Tab adds an indent. To move on, press Esc, then Tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tab でインデントを追加します。次へ移るには Esc、次に Tab を押します。</translation>
     </message>
     <message>
         <source>Press Tab to move on, or keep typing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tab で次へ移るか、入力を続けます。</translation>
     </message>
     <message>
         <source>This script cannot be converted yet: it has errors.</source>
-        <translation type="unfinished"></translation>
+        <translation>このスクリプトにはエラーがあるため、まだ変換できません。</translation>
     </message>
     <message>
         <source>Line %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：%2</translation>
     </message>
     <message>
         <source>Converted to SLua. Nothing needs a closer look.</source>
-        <translation type="unfinished"></translation>
+        <translation>SLua に変換しました。詳しく見る必要のある箇所はありません。</translation>
     </message>
     <message numerus="yes">
         <source>Converted to SLua. %n note(s) need a closer look.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>SLua に変換しました。%n 件の注意を詳しく見てください。</numerusform>
         </translation>
     </message>
     <message>
         <source>Line %1: %2 What to do: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：%2 すること：%3</translation>
     </message>
     <message>
         <source>The SLua text is only shown. Your script is not changed, and nothing is run. It is not tested in Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>SLua のテキストは表示するだけです。スクリプトは変更されず、何も実行されません。Second Life ではテストしていません。</translation>
     </message>
     <message>
         <source>This file is larger than 4 MB. Only its start is shown, and it cannot be saved here.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルは 4 MB より大きいです。最初の部分だけを表示し、ここでは保存できません。</translation>
     </message>
     <message>
         <source>Loaded the changed file. Ctrl+Z brings the old text back.</source>
-        <translation type="unfinished"></translation>
+        <translation>変更されたファイルを読み込みました。Ctrl+Z で古いテキストが戻ります。</translation>
     </message>
     <message>
         <source>Your changes are kept. Save to write them to the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたの変更は残っています。ファイルに書き込むには保存してください。</translation>
     </message>
     <message>
         <source>Loaded the new file. Ctrl+Z brings your changes back.</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいファイルを読み込みました。Ctrl+Z であなたの変更が戻ります。</translation>
     </message>
     <message>
         <source>the file could not be written</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを書き込めませんでした</translation>
     </message>
     <message>
         <source>Nothing to save. Open a script first.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存するものがありません。先にスクリプトを開いてください。</translation>
     </message>
     <message>
         <source>Not saved: the file is larger than 4 MB, and saving would cut off its end.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存していません：ファイルが 4 MB より大きく、保存すると末尾が切れてしまいます。</translation>
     </message>
     <message>
         <source>Not saved: %1. Check the folder and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存していません：%1。フォルダーを確認して、もう一度試してください。</translation>
     </message>
     <message>
         <source>Saved %1. Running it now.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を保存しました。今から実行します。</translation>
     </message>
     <message>
         <source>Saved %1. Not run: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を保存しました。実行していません：%2</translation>
     </message>
     <message>
         <source>1 error</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー 1 件</translation>
     </message>
     <message>
         <source>%1 errors</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー %1 件</translation>
     </message>
     <message>
         <source>, 1 warning</source>
-        <translation type="unfinished"></translation>
+        <translation>、警告 1 件</translation>
     </message>
     <message>
         <source>, %1 warnings</source>
-        <translation type="unfinished"></translation>
+        <translation>、警告 %1 件</translation>
     </message>
     <message>
         <source>Saved and run %1. %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を保存して実行しました。%2。</translation>
     </message>
     <message>
         <source>There is no line %1. The script has 1 line.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目はありません。スクリプトは 1 行です。</translation>
     </message>
     <message>
         <source>There is no line %1. The script has %2 lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目はありません。スクリプトは %2 行です。</translation>
     </message>
     <message>
         <source>Not found: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>見つかりません：%1</translation>
     </message>
     <message>
         <source>Match %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>一致 %1 / %2</translation>
     </message>
     <message>
         <source>Save or undo your changes first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に変更を保存するか元に戻してください。</translation>
     </message>
     <message>
         <source>Watch a folder first. The new script is saved there.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にフォルダーを監視してください。新しいスクリプトはそこに保存されます。</translation>
     </message>
     <message>
         <source>The example %1 cannot be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>例 %1 を読み込めません。</translation>
     </message>
     <message>
         <source>New script %1 from an example. Press Ctrl+S to save and run it.</source>
-        <translation type="unfinished"></translation>
+        <translation>例から新しいスクリプト %1 を作りました。Ctrl+S で保存して実行します。</translation>
     </message>
     <message>
         <source>Open an example script as a new file in this folder</source>
-        <translation type="unfinished"></translation>
+        <translation>例のスクリプトを、このフォルダーの新しいファイルとして開きます</translation>
     </message>
     <message>
         <source>The example scripts are not next to the program.</source>
-        <translation type="unfinished"></translation>
+        <translation>例のスクリプトがプログラムの横にありません。</translation>
     </message>
     <message>
         <source>Save the script and run it (Ctrl+S)</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトを保存して実行（Ctrl+S）</translation>
     </message>
     <message>
         <source>Nothing to save. Change the script first.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存するものがありません。先にスクリプトを変えてください。</translation>
     </message>
 </context>
 <context>
     <name>LabFolderTree</name>
     <message>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>名前</translation>
     </message>
     <message>
         <source>Kind</source>
-        <translation type="unfinished"></translation>
+        <translation>種類</translation>
     </message>
     <message>
         <source>State</source>
-        <translation type="unfinished"></translation>
+        <translation>状態</translation>
     </message>
     <message>
         <source>Memory</source>
-        <translation type="unfinished"></translation>
+        <translation>メモリ</translation>
     </message>
     <message>
         <source>The folder as one object: each subfolder is a prim. Click a script to show it.</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーを 1 つのオブジェクトとして扱います：各サブフォルダーがプリムです。スクリプトをクリックすると表示されます。</translation>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Not run</source>
-        <translation type="unfinished"></translation>
+        <translation>実行していません</translation>
     </message>
     <message>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>警告</translation>
     </message>
     <message>
         <source>Stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>停止</translation>
     </message>
     <message>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー</translation>
     </message>
     <message>
         <source>No scripts</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトなし</translation>
     </message>
     <message>
         <source>%1 KB</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 KB</translation>
     </message>
     <message>
         <source>1 error</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー 1 件</translation>
     </message>
     <message>
         <source>%1 errors</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー %1 件</translation>
     </message>
     <message>
         <source>1 stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>1 個停止</translation>
     </message>
     <message>
         <source>%1 stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個停止</translation>
     </message>
     <message>
         <source>1 warning</source>
-        <translation type="unfinished"></translation>
+        <translation>警告 1 件</translation>
     </message>
     <message>
         <source>%1 warnings</source>
-        <translation type="unfinished"></translation>
+        <translation>警告 %1 件</translation>
     </message>
     <message>
         <source>1 not run</source>
-        <translation type="unfinished"></translation>
+        <translation>1 個未実行</translation>
     </message>
     <message>
         <source>%1 not run</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個未実行</translation>
     </message>
     <message>
         <source>%1 OK</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個 OK</translation>
     </message>
     <message>
         <source>Object, 1 prim</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクト、プリム 1 個</translation>
     </message>
     <message>
         <source>Object, %1 prims</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクト、プリム %1 個</translation>
     </message>
     <message>
         <source>The top folder is one object, named after the folder</source>
-        <translation type="unfinished"></translation>
+        <translation>一番上のフォルダーが 1 つのオブジェクトで、フォルダー名が付きます</translation>
     </message>
     <message>
         <source>Root prim, link 1</source>
-        <translation type="unfinished"></translation>
+        <translation>ルートプリム、リンク 1</translation>
     </message>
     <message>
         <source>Prim, link %1</source>
-        <translation type="unfinished"></translation>
+        <translation>プリム、リンク %1</translation>
     </message>
     <message>
         <source>The files right in the top folder</source>
-        <translation type="unfinished"></translation>
+        <translation>一番上のフォルダーに直接あるファイル</translation>
     </message>
     <message>
         <source>The folder %1</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダー %1</translation>
     </message>
     <message>
         <source>1 error. Click to show it in the script.</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー 1 件。クリックでスクリプト内に表示します。</translation>
     </message>
     <message>
         <source>%1 errors. Click to show them in the script.</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー %1 件。クリックでスクリプト内に表示します。</translation>
     </message>
     <message>
         <source>Not run: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>実行していません：%1</translation>
     </message>
     <message>
         <source>Stopped: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>停止：%1</translation>
     </message>
     <message>
         <source>1 warning. Click to see it.</source>
-        <translation type="unfinished"></translation>
+        <translation>警告 1 件。クリックで見られます。</translation>
     </message>
     <message>
         <source>%1 warnings. Click to see them.</source>
-        <translation type="unfinished"></translation>
+        <translation>警告 %1 件。クリックで見られます。</translation>
     </message>
     <message>
         <source>Ran without errors.</source>
-        <translation type="unfinished"></translation>
+        <translation>エラーなしで実行しました。</translation>
     </message>
     <message>
         <source>LSL script</source>
-        <translation type="unfinished"></translation>
+        <translation>LSL スクリプト</translation>
     </message>
     <message>
         <source>Memory of the script&apos;s values at the end of the run, a rough count. Code is not counted. A script may use up to 64 KB.</source>
-        <translation type="unfinished"></translation>
+        <translation>実行の終わりのスクリプトの値のメモリ（大まかな数）。コードは数えていません。スクリプトは最大 64 KB まで使えます。</translation>
     </message>
     <message>
         <source>Notecard, 1 line</source>
-        <translation type="unfinished"></translation>
+        <translation>ノートカード、1 行</translation>
     </message>
     <message>
         <source>Notecard, %1 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>ノートカード、%1 行</translation>
     </message>
     <message>
         <source>1 script</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト 1 個</translation>
     </message>
     <message>
         <source>%1 scripts</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト %1 個</translation>
     </message>
     <message>
         <source>in 1 prim</source>
-        <translation type="unfinished"></translation>
+        <translation>プリム 1 個の中</translation>
     </message>
     <message>
         <source>in %1 prims</source>
-        <translation type="unfinished"></translation>
+        <translation>プリム %1 個の中</translation>
     </message>
 </context>
 <context>
     <name>LabGuideView</name>
     <message>
         <source>Guide page</source>
-        <translation type="unfinished"></translation>
+        <translation>ガイドページ</translation>
     </message>
     <message>
         <source>Making the example folder needs the desktop program: a web page cannot write to the folders on your computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>例のフォルダーを作るにはデスクトップのプログラムが必要です：ウェブページはあなたのコンピューターのフォルダーに書き込めません。</translation>
     </message>
     <message>
         <source>Choose where to make the example folder</source>
-        <translation type="unfinished"></translation>
+        <translation>例のフォルダーを作る場所を選びます</translation>
     </message>
     <message>
         <source>Start here</source>
-        <translation type="unfinished"></translation>
+        <translation>ここから始める</translation>
     </message>
     <message>
         <source>This page is for you if you are new to animation and to scripts.</source>
-        <translation type="unfinished"></translation>
+        <translation>このページは、アニメーションとスクリプトが初めての人向けです。</translation>
     </message>
     <message>
         <source>Animation: you pose a figure at a few moments. The program fills in the rest.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーション：いくつかの瞬間にフィギュアのポーズを付けます。残りはプログラムが補います。</translation>
     </message>
     <message>
         <source>Script Lab: you test a Second Life script on your PC. Nothing reaches Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab：Second Life のスクリプトをあなたの PC でテストします。Second Life には何も届きません。</translation>
     </message>
     <message>
         <source>Animate in five steps</source>
-        <translation type="unfinished"></translation>
+        <translation>5 つのステップでアニメーション</translation>
     </message>
     <message>
         <source>Choose File &gt; New. A figure appears.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル &gt; 新規 を選びます。フィギュアが現れます。</translation>
     </message>
     <message>
         <source>Drag the time marker to the middle of the timeline.</source>
-        <translation type="unfinished"></translation>
+        <translation>時間マーカーをタイムラインの真ん中にドラッグします。</translation>
     </message>
     <message>
         <source>Click an arm. Drag a coloured ring to turn it. A key is saved at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>腕をクリックします。色付きリングをドラッグして回します。キーはすぐに保存されます。</translation>
     </message>
     <message>
         <source>Drag the time marker to a later frame. Turn the arm again.</source>
-        <translation type="unfinished"></translation>
+        <translation>時間マーカーを後のフレームにドラッグします。腕をもう一度回します。</translation>
     </message>
     <message>
         <source>Press Start. The arm moves between your two keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>「再生」を押します。腕が 2 つのキーの間を動きます。</translation>
     </message>
     <message>
         <source>Samples to look at: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>見てみるサンプル：%1。</translation>
     </message>
     <message>
         <source>Choose File &gt; Open. The dialog starts in the examples folder next to the program.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル &gt; 開く を選びます。ダイアログはプログラムの横の examples フォルダーで開きます。</translation>
     </message>
     <message>
         <source>Script Lab in five steps</source>
-        <translation type="unfinished"></translation>
+        <translation>5 つのステップで Script Lab</translation>
     </message>
     <message>
         <source>Make the example folder below, or press Make example project in Script Lab.</source>
-        <translation type="unfinished"></translation>
+        <translation>下で例のフォルダーを作るか、Script Lab で「例のプロジェクトを作る」を押します。</translation>
     </message>
     <message>
         <source>Open the folder in Script Lab. It watches the folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab でそのフォルダーを開きます。Script Lab がフォルダーを監視します。</translation>
     </message>
     <message>
         <source>Press Show effects in 3D view, so it shows a tick.</source>
-        <translation type="unfinished"></translation>
+        <translation>「3D ビューに効果を表示」を押して、チェックが付くようにします。</translation>
     </message>
     <message>
         <source>Click a prop in the 3D view. Its script runs.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューの小物をクリックします。そのスクリプトが動きます。</translation>
     </message>
     <message>
         <source>Change a number in the script and save. Look at the 3D view.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトの数字を変えて保存します。3D ビューを見ます。</translation>
     </message>
     <message>
         <source>The example folder</source>
-        <translation type="unfinished"></translation>
+        <translation>例のフォルダー</translation>
     </message>
     <message>
         <source>The example is not next to the program.</source>
-        <translation type="unfinished"></translation>
+        <translation>例がプログラムの横にありません。</translation>
     </message>
     <message>
         <source>This is the folder the button makes. Every file has a label.</source>
-        <translation type="unfinished"></translation>
+        <translation>これはボタンが作るフォルダーです。各ファイルにラベルがあります。</translation>
     </message>
     <message>
         <source>Folder %1</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダー %1</translation>
     </message>
     <message>
         <source>Data file %1</source>
-        <translation type="unfinished"></translation>
+        <translation>データファイル %1</translation>
     </message>
     <message>
         <source>File %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル %1</translation>
     </message>
     <message>
         <source>Make the example folder</source>
-        <translation type="unfinished"></translation>
+        <translation>例のフォルダーを作る</translation>
     </message>
     <message>
         <source>Choose a place. The program makes the folder there. It never replaces a folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>場所を選びます。プログラムがそこにフォルダーを作ります。フォルダーを置き換えることはありません。</translation>
     </message>
     <message>
         <source>Result of making the folder</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダー作成の結果</translation>
     </message>
     <message>
         <source>Open it in Script Lab</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab で開く</translation>
     </message>
     <message>
         <source>Make the folder first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にフォルダーを作ってください。</translation>
     </message>
     <message>
         <source>More help</source>
-        <translation type="unfinished"></translation>
+        <translation>その他のヘルプ</translation>
     </message>
     <message>
         <source>The Help view has the words, the hints and a guide for every example.</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘルプビューには、用語、ヒント、すべての例のガイドがあります。</translation>
     </message>
     <message>
         <source>Press Esc to close this page.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esc でこのページを閉じます。</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <source>Error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：%1</translation>
     </message>
     <message>
         <source>Made the folder %1. Nothing was replaced.</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダー %1 を作りました。何も置き換えていません。</translation>
     </message>
     <message>
         <source>Watches the folder in Script Lab.</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab でそのフォルダーを監視します。</translation>
     </message>
 </context>
 <context>
     <name>LabHelpView</name>
     <message>
         <source>Script Lab help</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab のヘルプ</translation>
     </message>
     <message>
         <source>Help topics</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘルプの項目</translation>
     </message>
     <message>
         <source>Guide page</source>
-        <translation type="unfinished"></translation>
+        <translation>ガイドページ</translation>
     </message>
     <message>
         <source>A page with steps, samples and the example folder, in plain words.</source>
-        <translation type="unfinished"></translation>
+        <translation>ステップ、サンプル、例のフォルダーをわかりやすく説明したページです。</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <source>Start here</source>
-        <translation type="unfinished"></translation>
+        <translation>ここから始める</translation>
     </message>
     <message>
         <source>How to lay out a folder</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーの並べ方</translation>
     </message>
     <message>
         <source>Words</source>
-        <translation type="unfinished"></translation>
+        <translation>用語</translation>
     </message>
     <message>
         <source>Hints</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒント</translation>
     </message>
     <message>
         <source>Examples</source>
-        <translation type="unfinished"></translation>
+        <translation>例</translation>
     </message>
     <message>
         <source>Example: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>例：%1</translation>
     </message>
     <message>
         <source>Script Lab tests Second Life scripts safely on your PC.</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab は Second Life のスクリプトをあなたの PC で安全にテストします。</translation>
     </message>
     <message>
         <source>Make the example project first. It shows a result at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に例のプロジェクトを作ってください。すぐに結果が見られます。</translation>
     </message>
     <message>
         <source>Then follow the steps of an example.</source>
-        <translation type="unfinished"></translation>
+        <translation>次に、例のステップに従います。</translation>
     </message>
     <message>
         <source>Press Make example project on the Live scripts tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>「ライブスクリプト」タブで「例のプロジェクトを作る」を押します。</translation>
     </message>
     <message>
         <source>Press Show effects in 3D view, so it shows a tick.</source>
-        <translation type="unfinished"></translation>
+        <translation>「3D ビューに効果を表示」を押して、チェックが付くようにします。</translation>
     </message>
     <message>
         <source>Click a prop in the 3D view.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューの小物をクリックします。</translation>
     </message>
     <message>
         <source>Help, Script Lab steps shows the steps of the example again.</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘルプ、Script Lab のステップで、例のステップをもう一度表示します。</translation>
     </message>
     <message>
         <source>Rules</source>
-        <translation type="unfinished"></translation>
+        <translation>ルール</translation>
     </message>
     <message>
         <source>One folder is one object. Each subfolder is one prim.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 つのフォルダーが 1 つのオブジェクトです。各サブフォルダーが 1 つのプリムです。</translation>
     </message>
     <message>
         <source>Files in the top folder or in Root form the root prim.</source>
-        <translation type="unfinished"></translation>
+        <translation>一番上のフォルダーか Root にあるファイルがルートプリムになります。</translation>
     </message>
     <message>
         <source>Put scripts (.lsl) and notecards (.txt) in their prim&apos;s folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト（.lsl）とノートカード（.txt）は、そのプリムのフォルダーに入れます。</translation>
     </message>
     <message>
         <source>Give every script and notecard its own name.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトとノートカードには、それぞれ別の名前を付けます。</translation>
     </message>
     <message>
         <source>Warnings</source>
-        <translation type="unfinished"></translation>
+        <translation>注意</translation>
     </message>
     <message>
         <source>Copy scripts from Second Life by hand: select all, copy, paste.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life からスクリプトを手でコピーします：すべて選択、コピー、貼り付け。</translation>
     </message>
     <message>
         <source>The sandbox is never the same as Second Life. Test there last.</source>
-        <translation type="unfinished"></translation>
+        <translation>サンドボックスは Second Life と同じにはなりません。最後は Second Life でテストしてください。</translation>
     </message>
     <message>
         <source>Example</source>
-        <translation type="unfinished"></translation>
+        <translation>例</translation>
     </message>
     <message>
         <source>MyObject/        one object
@@ -4119,2228 +4137,2241 @@ Pick the ones you want.</source>
     settings.txt   a notecard
   Cuff_left/     another prim
     cuff.lsl</source>
-        <translation type="unfinished"></translation>
+        <translation>MyObject/        1 つのオブジェクト
+  Root/          ルートプリム
+    main.lsl
+    settings.txt   ノートカード
+  Cuff_left/     別のプリム
+    cuff.lsl</translation>
     </message>
     <message>
         <source>The words Script Lab uses, in plain words.</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab で使う用語を、わかりやすい言葉で。</translation>
     </message>
     <message>
         <source>Hints are small cards next to the part they talk about.</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒントは、説明している部分の横に出る小さなカードです。</translation>
     </message>
     <message>
         <source>The cross closes a hint. Turn Help &gt; Show hints off and on for the next one.</source>
-        <translation type="unfinished"></translation>
+        <translation>× でヒントを閉じます。次のヒントを見るには、ヘルプ &gt; ヒントを表示をオフにしてからオンにします。</translation>
     </message>
     <message>
         <source>A closed word tip in Script Lab does not come back. All the words are under Words here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab で閉じた用語のヒントは戻ってきません。すべての用語はここの「用語」にあります。</translation>
     </message>
     <message>
         <source>What it is</source>
-        <translation type="unfinished"></translation>
+        <translation>これは何か</translation>
     </message>
     <message>
         <source>Steps</source>
-        <translation type="unfinished"></translation>
+        <translation>ステップ</translation>
     </message>
     <message>
         <source>The pieces</source>
-        <translation type="unfinished"></translation>
+        <translation>構成要素</translation>
     </message>
     <message>
         <source>New words</source>
-        <translation type="unfinished"></translation>
+        <translation>新しい用語</translation>
     </message>
     <message>
         <source>You should see</source>
-        <translation type="unfinished"></translation>
+        <translation>見えるはずのもの</translation>
     </message>
     <message>
         <source>Then try</source>
-        <translation type="unfinished"></translation>
+        <translation>次に試すこと</translation>
     </message>
 </context>
 <context>
     <name>LabImproveView</name>
     <message>
         <source>Improve a finished setup</source>
-        <translation type="unfinished"></translation>
+        <translation>完成したセットアップを改良する</translation>
     </message>
     <message>
         <source>1. Watch the folder as one object on Live scripts.
 2. Record what it does today on Player.
 3. Read below what can be better.</source>
-        <translation type="unfinished"></translation>
+        <translation>1. 「ライブスクリプト」でフォルダーを 1 つのオブジェクトとして監視します。
+2. 「プレイヤー」で今の動作を記録します。
+3. 下で何を良くできるかを読みます。</translation>
     </message>
     <message>
         <source>Import a setup</source>
-        <translation type="unfinished"></translation>
+        <translation>セットアップを読み込む</translation>
     </message>
     <message>
         <source>Pick the folder of a setup you made before. It is watched as one object.</source>
-        <translation type="unfinished"></translation>
+        <translation>前に作ったセットアップのフォルダーを選びます。1 つのオブジェクトとして監視されます。</translation>
     </message>
     <message>
         <source>Record today&apos;s behaviour</source>
-        <translation type="unfinished"></translation>
+        <translation>今の動作を記録</translation>
     </message>
     <message>
         <source>Weight</source>
-        <translation type="unfinished"></translation>
+        <translation>重さ</translation>
     </message>
     <message>
         <source>Memory and messages per script</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトごとのメモリとメッセージ</translation>
     </message>
     <message>
         <source>Script</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト</translation>
     </message>
     <message>
         <source>Kept</source>
-        <translation type="unfinished"></translation>
+        <translation>確保</translation>
     </message>
     <message>
         <source>Values</source>
-        <translation type="unfinished"></translation>
+        <translation>値</translation>
     </message>
     <message>
         <source>Sent</source>
-        <translation type="unfinished"></translation>
+        <translation>送信</translation>
     </message>
     <message>
         <source>Got</source>
-        <translation type="unfinished"></translation>
+        <translation>受信</translation>
     </message>
     <message>
         <source>Not used</source>
-        <translation type="unfinished"></translation>
+        <translation>未使用</translation>
     </message>
     <message>
         <source>Estimate</source>
-        <translation type="unfinished"></translation>
+        <translation>見積もり</translation>
     </message>
     <message>
         <source>Peak</source>
-        <translation type="unfinished"></translation>
+        <translation>最大</translation>
     </message>
     <message>
         <source>The memory Second Life keeps for the script: 64 KB, or the limit it set with llSetMemoryLimit</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life がスクリプトのために確保するメモリ：64 KB、または llSetMemoryLimit で設定した上限</translation>
     </message>
     <message>
         <source>The memory of the script&apos;s values at the end, a rough count. Code is not counted.</source>
-        <translation type="unfinished"></translation>
+        <translation>終わりのスクリプトの値のメモリ（大まかな数）。コードは数えていません。</translation>
     </message>
     <message>
         <source>Link messages and chat the script sent</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトが送ったリンクメッセージとチャット</translation>
     </message>
     <message>
         <source>Link messages and chat the script got and handled</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトが受け取って処理したリンクメッセージとチャット</translation>
     </message>
     <message>
         <source>Messages the script got and did nothing with</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトが受け取ったが何もしなかったメッセージ</translation>
     </message>
     <message>
         <source>A rough estimate of the memory the script needs in Second Life: its code (9 bytes for each token of the source) plus its values at the end. Compare it with Kept; it can be about 30 percent off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life でスクリプトが必要とするメモリの大まかな見積もり：コード（ソースのトークンごとに 9 バイト）と終わりの値の合計。「確保」と比べてください。約 30 パーセントずれることがあります。</translation>
     </message>
     <message>
         <source>The most memory the script needed at any time of the run: its code estimate plus the most its values used. A script near its limit is marked and named in the warning above.</source>
-        <translation type="unfinished"></translation>
+        <translation>実行中にスクリプトが必要とした最大のメモリ：コードの見積もりと、値が使った最大量の合計。上限に近いスクリプトには印が付き、上の警告で名前が挙がります。</translation>
     </message>
     <message>
         <source>Second Life gives each script 64 KB. Estimate is the code plus the values, a rough estimate that can be about 30 percent off: measure in Second Life (llGetUsedMemory) before you trust it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life は各スクリプトに 64 KB を与えます。「見積もり」はコードと値の合計で、約 30 パーセントずれることがある大まかな見積もりです：信頼する前に Second Life で測ってください（llGetUsedMemory）。</translation>
     </message>
     <message>
         <source>Before and after</source>
-        <translation type="unfinished"></translation>
+        <translation>前と後</translation>
     </message>
     <message>
         <source>What can be better</source>
-        <translation type="unfinished"></translation>
+        <translation>良くできる点</translation>
     </message>
     <message>
         <source>Press Enter or double-click a line about a script to see it in the editor</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトに関する行で Enter を押すかダブルクリックすると、エディターで見られます</translation>
     </message>
     <message>
         <source>Can this run here?</source>
-        <translation type="unfinished"></translation>
+        <translation>ここで実行できますか？</translation>
     </message>
     <message>
         <source>Open a script&apos;s row to see what works here and what is missing</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトの行を開くと、ここで動くものと足りないものが見られます</translation>
     </message>
     <message>
         <source>Import a setup first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にセットアップを読み込んでください。</translation>
     </message>
     <message>
         <source>Recording now: stop it on Player.</source>
-        <translation type="unfinished"></translation>
+        <translation>記録中です：「プレイヤー」で止めてください。</translation>
     </message>
     <message>
         <source>Go to Player and record what the setup does today. Every later save replays it and compares.</source>
-        <translation type="unfinished"></translation>
+        <translation>「プレイヤー」に移って、セットアップの今の動作を記録します。以後の保存のたびにそれを再生して比べます。</translation>
     </message>
     <message>
         <source>Watch a folder as one object on Live scripts, or press Import a setup. Then this page shows how heavy it is and what can be better.</source>
-        <translation type="unfinished"></translation>
+        <translation>「ライブスクリプト」でフォルダーを 1 つのオブジェクトとして監視するか、「セットアップを読み込む」を押します。するとこのページに、どれだけ重いかと何を良くできるかが表示されます。</translation>
     </message>
     <message>
         <source>The object did not run, so nothing was measured: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクトが動かなかったので、何も測れませんでした：%1</translation>
     </message>
     <message>
         <source>?</source>
-        <translation type="unfinished"></translation>
+        <translation>?</translation>
     </message>
     <message>
         <source>%1 (%2 percent, near the limit)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（%2 パーセント、上限に近い）</translation>
     </message>
     <message>
         <source>%1, in %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1、%2 の中。</translation>
     </message>
     <message>
         <source>%1 of its messages were not used by the script that got them.</source>
-        <translation type="unfinished"></translation>
+        <translation>受け取ったスクリプトが使わなかったメッセージ：%1。</translation>
     </message>
     <message>
         <source>It stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>停止しました。</translation>
     </message>
     <message>
         <source>Its memory came close to the limit (%1 percent at its highest).</source>
-        <translation type="unfinished"></translation>
+        <translation>メモリが上限に近づきました（最大で %1 パーセント）。</translation>
     </message>
     <message>
         <source>Record what the setup does on Player. Every later save replays it and shows the weight before and after.</source>
-        <translation type="unfinished"></translation>
+        <translation>「プレイヤー」でセットアップの動作を記録します。以後の保存のたびにそれを再生し、前と後の重さを表示します。</translation>
     </message>
     <message>
         <source>This is the first replay with the weight, so there is nothing to compare yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>重さを含む最初の再生なので、まだ比べるものがありません。</translation>
     </message>
     <message>
         <source>Nothing changed in the weight since the last replay.</source>
-        <translation type="unfinished"></translation>
+        <translation>前回の再生から重さは何も変わっていません。</translation>
     </message>
     <message>
         <source>Nothing found. The setup looks fine by these rules.</source>
-        <translation type="unfinished"></translation>
+        <translation>何も見つかりませんでした。これらのルールでは、セットアップに問題はないようです。</translation>
     </message>
     <message>
         <source>%1, line %2. Press Enter to see it in the editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1、%2 行目。Enter を押すとエディターで見られます。</translation>
     </message>
     <message>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2</translation>
     </message>
     <message>
         <source>Works: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>動く：%1</translation>
     </message>
     <message>
         <source>Missing: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>不足：%1</translation>
     </message>
     <message>
         <source>The event log was full, so a list of events may be short. Stops and calls are counted in full.</source>
-        <translation type="unfinished"></translation>
+        <translation>イベントログがいっぱいだったので、イベントの一覧が短いかもしれません。停止と呼び出しはすべて数えています。</translation>
     </message>
 </context>
 <context>
     <name>LabPlayer</name>
     <message>
         <source>Player: watch your steps again</source>
-        <translation type="unfinished"></translation>
+        <translation>プレイヤー：手順をもう一度見る</translation>
     </message>
     <message>
         <source>Step back</source>
-        <translation type="unfinished"></translation>
+        <translation>1 ステップ戻る</translation>
     </message>
     <message>
         <source>Step forward</source>
-        <translation type="unfinished"></translation>
+        <translation>1 ステップ進む</translation>
     </message>
     <message>
         <source>Moments of the replay</source>
-        <translation type="unfinished"></translation>
+        <translation>再生の各時点</translation>
     </message>
     <message>
         <source>Pick a moment to see what was true then. The arrow keys move one step.</source>
-        <translation type="unfinished"></translation>
+        <translation>時点を選ぶと、そのときの状態が見られます。矢印キーで 1 ステップ動きます。</translation>
     </message>
     <message>
         <source>Go to first difference</source>
-        <translation type="unfinished"></translation>
+        <translation>最初の違いへ移動</translation>
     </message>
     <message>
         <source>Show now</source>
-        <translation type="unfinished"></translation>
+        <translation>現在を表示</translation>
     </message>
     <message>
         <source>True at this moment:</source>
-        <translation type="unfinished"></translation>
+        <translation>この時点での状態：</translation>
     </message>
     <message>
         <source>True at this moment</source>
-        <translation type="unfinished"></translation>
+        <translation>この時点での状態</translation>
     </message>
     <message>
         <source>Log up to this moment:</source>
-        <translation type="unfinished"></translation>
+        <translation>この時点までのログ：</translation>
     </message>
     <message>
         <source>Log up to this moment</source>
-        <translation type="unfinished"></translation>
+        <translation>この時点までのログ</translation>
     </message>
     <message>
         <source> First difference.</source>
-        <translation type="unfinished"></translation>
+        <translation> 最初の違い。</translation>
     </message>
     <message>
         <source>The props in the 3D view show this moment. Press Show now to see now again.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューの小物はこの時点を表示しています。「現在を表示」を押すと現在に戻ります。</translation>
     </message>
     <message>
         <source>The props in the 3D view show now. Pick a moment to see it there.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューの小物は現在を表示しています。時点を選ぶとそこに表示されます。</translation>
     </message>
     <message>
         <source>No replay yet. Record what you do first.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだ再生がありません。先に操作を記録してください。</translation>
     </message>
     <message>
         <source>Play the steps one by one, one each second</source>
-        <translation type="unfinished"></translation>
+        <translation>ステップを 1 秒に 1 つずつ再生します</translation>
     </message>
     <message>
         <source>It is already playing. Click Stop to stop it.</source>
-        <translation type="unfinished"></translation>
+        <translation>すでに再生中です。止めるには「停止」をクリックします。</translation>
     </message>
     <message>
         <source>Stop playing; the player stays on this step</source>
-        <translation type="unfinished"></translation>
+        <translation>再生を止めます。プレイヤーはこのステップにとどまります</translation>
     </message>
     <message>
         <source>It is not playing. Click Start to play it.</source>
-        <translation type="unfinished"></translation>
+        <translation>再生していません。再生するには「再生」をクリックします。</translation>
     </message>
     <message>
         <source>Go back to the start and play the steps</source>
-        <translation type="unfinished"></translation>
+        <translation>最初に戻ってステップを再生します</translation>
     </message>
     <message>
         <source>Go to the step before</source>
-        <translation type="unfinished"></translation>
+        <translation>前のステップへ移動</translation>
     </message>
     <message>
         <source>This is the start. There is no step before it.</source>
-        <translation type="unfinished"></translation>
+        <translation>ここが最初です。前のステップはありません。</translation>
     </message>
     <message>
         <source>Go to the next step</source>
-        <translation type="unfinished"></translation>
+        <translation>次のステップへ移動</translation>
     </message>
     <message>
         <source>This is the last step. Click Replay from start to see it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>これが最後のステップです。もう一度見るには「最初から再生」をクリックします。</translation>
     </message>
     <message>
         <source>Go to the start: it already differed from the replay before</source>
-        <translation type="unfinished"></translation>
+        <translation>最初へ移動：すでに前回の再生と違っていました</translation>
     </message>
     <message>
         <source>Go to step %1, where this replay first differed</source>
-        <translation type="unfinished"></translation>
+        <translation>この再生が最初に違ったステップ %1 へ移動します</translation>
     </message>
     <message>
         <source>This is the first replay, so there is nothing to compare with.</source>
-        <translation type="unfinished"></translation>
+        <translation>これは最初の再生なので、比べるものがありません。</translation>
     </message>
     <message>
         <source>Every step gave the same as the replay before.</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのステップが前回の再生と同じ結果になりました。</translation>
     </message>
     <message>
         <source>Show the props as they are now, not at this moment</source>
-        <translation type="unfinished"></translation>
+        <translation>この時点ではなく、今の小物を表示します</translation>
     </message>
     <message>
         <source>The 3D view already shows now.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビューはすでに現在を表示しています。</translation>
     </message>
     <message>
         <source>%1 (changed at this step)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（このステップで変化）</translation>
     </message>
 </context>
 <context>
     <name>LabPopWindow</name>
     <message>
         <source>Script Lab: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab：%1</translation>
     </message>
     <message>
         <source>Put back</source>
-        <translation type="unfinished"></translation>
+        <translation>元に戻す</translation>
     </message>
     <message>
         <source>Put this tab back into Script Lab</source>
-        <translation type="unfinished"></translation>
+        <translation>このタブを Script Lab に戻します</translation>
     </message>
     <message>
         <source>Put this tab back into Script Lab. Closing this window does the same.</source>
-        <translation type="unfinished"></translation>
+        <translation>このタブを Script Lab に戻します。このウィンドウを閉じても同じです。</translation>
     </message>
 </context>
 <context>
     <name>LabStepCard</name>
     <message>
         <source>Close the steps. Help, Script Lab steps shows them again.</source>
-        <translation type="unfinished"></translation>
+        <translation>ステップを閉じます。ヘルプ、Script Lab のステップで再び表示されます。</translation>
     </message>
     <message>
         <source>You should see</source>
-        <translation type="unfinished"></translation>
+        <translation>見えるはずのもの</translation>
     </message>
     <message>
         <source>Then try</source>
-        <translation type="unfinished"></translation>
+        <translation>次に試すこと</translation>
     </message>
     <message>
         <source>Steps: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ステップ：%1</translation>
     </message>
     <message>
         <source>%1. %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1. %2</translation>
     </message>
     <message>
         <source>Done</source>
-        <translation type="unfinished"></translation>
+        <translation>完了</translation>
     </message>
     <message>
         <source>Not done</source>
-        <translation type="unfinished"></translation>
+        <translation>未完了</translation>
     </message>
     <message>
         <source>%1 of %2 done</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 中 %1 完了</translation>
     </message>
 </context>
 <context>
     <name>LabSubTabs</name>
     <message>
         <source>Parts of this tab</source>
-        <translation type="unfinished"></translation>
+        <translation>このタブの部分</translation>
     </message>
     <message>
         <source>Pick a part to show it on the right. Up and Down keys move between them.</source>
-        <translation type="unfinished"></translation>
+        <translation>部分を選ぶと右に表示されます。上下キーで移動します。</translation>
     </message>
     <message>
         <source>Pop out</source>
-        <translation type="unfinished"></translation>
+        <translation>切り離す</translation>
     </message>
     <message>
         <source>Pop out %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を切り離す</translation>
     </message>
     <message>
         <source>Pop out &quot;%1&quot; alone into a window of its own. Close that window, or press Put back, to bring it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; だけを専用のウィンドウに切り離します。戻すには、そのウィンドウを閉じるか「元に戻す」を押します。</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is in a window of its own.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; は専用のウィンドウにあります。</translation>
     </message>
     <message>
         <source>Put back</source>
-        <translation type="unfinished"></translation>
+        <translation>元に戻す</translation>
     </message>
     <message>
         <source>Put %1 back</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を元に戻す</translation>
     </message>
     <message>
         <source>Put &quot;%1&quot; back here. Closing its window does the same.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; をここに戻します。そのウィンドウを閉じても同じです。</translation>
     </message>
     <message>
         <source>Put %1 back into Script Lab</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を Script Lab に戻す</translation>
     </message>
     <message>
         <source>Put &quot;%1&quot; back into Script Lab. Closing this window does the same.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; を Script Lab に戻します。このウィンドウを閉じても同じです。</translation>
     </message>
     <message>
         <source>%1 (window)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（ウィンドウ）</translation>
     </message>
     <message>
         <source>Nothing to pop out here yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>ここにはまだ切り離せるものがありません。</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is in a window of its own already. Put back brings it here.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; はすでに専用のウィンドウにあります。「元に戻す」でここに戻ります。</translation>
     </message>
     <message>
         <source>Pop out &quot;%1&quot; into a window of its own. Close that window, or press Put back, to bring it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; を専用のウィンドウに切り離します。戻すには、そのウィンドウを閉じるか「元に戻す」を押します。</translation>
     </message>
     <message>
         <source>Pop out this part</source>
-        <translation type="unfinished"></translation>
+        <translation>この部分を切り離す</translation>
     </message>
 </context>
 <context>
     <name>LabSuggest</name>
     <message>
         <source>returns nothing</source>
-        <translation type="unfinished"></translation>
+        <translation>何も返しません</translation>
     </message>
     <message>
         <source>returns %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を返します</translation>
     </message>
     <message>
         <source>value %1</source>
-        <translation type="unfinished"></translation>
+        <translation>値 %1</translation>
     </message>
     <message>
         <source>Function</source>
-        <translation type="unfinished"></translation>
+        <translation>関数</translation>
     </message>
     <message>
         <source>Event</source>
-        <translation type="unfinished"></translation>
+        <translation>イベント</translation>
     </message>
     <message>
         <source>Constant</source>
-        <translation type="unfinished"></translation>
+        <translation>定数</translation>
     </message>
     <message>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>型</translation>
     </message>
     <message>
         <source>Keyword</source>
-        <translation type="unfinished"></translation>
+        <translation>キーワード</translation>
     </message>
     <message>
         <source>Made in this script</source>
-        <translation type="unfinished"></translation>
+        <translation>このスクリプトで作成</translation>
     </message>
     <message>
         <source>Command</source>
-        <translation type="unfinished"></translation>
+        <translation>コマンド</translation>
     </message>
 </context>
 <context>
     <name>LabSuggest::RlvProvider</name>
     <message>
         <source>A key (UUID): 36 letters and digits with dashes.</source>
-        <translation type="unfinished"></translation>
+        <translation>キー（UUID）：ダッシュで区切った 36 文字の英数字。</translation>
     </message>
     <message>
         <source>A key (UUID), or a distance in metres.</source>
-        <translation type="unfinished"></translation>
+        <translation>キー（UUID）、またはメートル単位の距離。</translation>
     </message>
     <message>
         <source>A key (UUID), or a number.</source>
-        <translation type="unfinished"></translation>
+        <translation>キー（UUID）、または数値。</translation>
     </message>
     <message>
         <source>A number, such as 1.5.</source>
-        <translation type="unfinished"></translation>
+        <translation>数値。たとえば 1.5。</translation>
     </message>
     <message>
         <source>A whole number, such as 2.</source>
-        <translation type="unfinished"></translation>
+        <translation>整数。たとえば 2。</translation>
     </message>
     <message>
         <source>A chat channel number, 1 or higher.</source>
-        <translation type="unfinished"></translation>
+        <translation>チャットのチャンネル番号（1 以上）。</translation>
     </message>
     <message>
         <source>Three numbers with slashes, such as 0/0/1.</source>
-        <translation type="unfinished"></translation>
+        <translation>スラッシュで区切った 3 つの数値。たとえば 0/0/1。</translation>
     </message>
     <message>
         <source>Four numbers with slashes, such as 8/6/0/0.</source>
-        <translation type="unfinished"></translation>
+        <translation>スラッシュで区切った 4 つの数値。たとえば 8/6/0/0。</translation>
     </message>
     <message>
         <source>An attachment point on the avatar.</source>
-        <translation type="unfinished"></translation>
+        <translation>アバターの装着位置。</translation>
     </message>
     <message>
         <source>A clothing layer.</source>
-        <translation type="unfinished"></translation>
+        <translation>衣服のレイヤー。</translation>
     </message>
     <message>
         <source>A camera mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラのモード。</translation>
     </message>
     <message>
         <source>A channel number. Add ; and part of a rule name to filter.</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル番号。絞り込むには ; とルール名の一部を加えます。</translation>
     </message>
     <message>
         <source>An example value. Change it to what you need.</source>
-        <translation type="unfinished"></translation>
+        <translation>例の値です。必要な値に変えてください。</translation>
     </message>
     <message>
         <source>Restriction</source>
-        <translation type="unfinished"></translation>
+        <translation>制限</translation>
     </message>
     <message>
         <source>Force</source>
-        <translation type="unfinished"></translation>
+        <translation>強制</translation>
     </message>
     <message>
         <source>force</source>
-        <translation type="unfinished"></translation>
+        <translation>強制</translation>
     </message>
     <message>
         <source>Reply</source>
-        <translation type="unfinished"></translation>
+        <translation>返答</translation>
     </message>
     <message>
         <source>reply</source>
-        <translation type="unfinished"></translation>
+        <translation>返答</translation>
     </message>
     <message>
         <source>RLV and RLVa</source>
-        <translation type="unfinished"></translation>
+        <translation>RLV と RLVa</translation>
     </message>
     <message>
         <source>RLVa only</source>
-        <translation type="unfinished"></translation>
+        <translation>RLVa のみ</translation>
     </message>
     <message>
         <source>RLV only</source>
-        <translation type="unfinished"></translation>
+        <translation>RLV のみ</translation>
     </message>
     <message>
         <source> (=force RLVa only)</source>
-        <translation type="unfinished"></translation>
+        <translation> （=force は RLVa のみ）</translation>
     </message>
     <message>
         <source>Group: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>グループ：%1</translation>
     </message>
     <message>
         <source>text</source>
-        <translation type="unfinished"></translation>
+        <translation>テキスト</translation>
     </message>
     <message>
         <source>Option: %1, needed</source>
-        <translation type="unfinished"></translation>
+        <translation>オプション：%1、必須</translation>
     </message>
     <message>
         <source>Option: %1, optional</source>
-        <translation type="unfinished"></translation>
+        <translation>オプション：%1、省略可</translation>
     </message>
     <message>
         <source>&lt;setting&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;setting&gt;</translation>
     </message>
     <message>
         <source>Lifts every rule this object holds.</source>
-        <translation type="unfinished"></translation>
+        <translation>このオブジェクトが持つすべてのルールを解除します。</translation>
     </message>
     <message>
         <source>Clear · RLV and RLVa · @clear=&lt;part of a name&gt; lifts only those</source>
-        <translation type="unfinished"></translation>
+        <translation>クリア · RLV と RLVa · @clear=&lt;part of a name&gt; はそれらだけを解除します</translation>
     </message>
     <message>
         <source>Option of %1 · %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のオプション · %2</translation>
     </message>
     <message>
         <source>Turns the rule on.</source>
-        <translation type="unfinished"></translation>
+        <translation>ルールをオンにします。</translation>
     </message>
     <message>
         <source>Lifts the rule again.</source>
-        <translation type="unfinished"></translation>
+        <translation>ルールを再び解除します。</translation>
     </message>
     <message>
         <source>The same as n: turns the rule on.</source>
-        <translation type="unfinished"></translation>
+        <translation>n と同じ：ルールをオンにします。</translation>
     </message>
     <message>
         <source>The same as y: lifts the rule again.</source>
-        <translation type="unfinished"></translation>
+        <translation>y と同じ：ルールを再び解除します。</translation>
     </message>
     <message>
         <source>Does it once, right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>今すぐ 1 回実行します。</translation>
     </message>
     <message>
         <source>A channel number. The answer comes back on it.</source>
-        <translation type="unfinished"></translation>
+        <translation>チャンネル番号。答えはそこに返ってきます。</translation>
     </message>
     <message>
         <source>Reply · any channel from 1, here 2222</source>
-        <translation type="unfinished"></translation>
+        <translation>返答 · 1 以上の任意のチャンネル、ここでは 2222</translation>
     </message>
     <message>
         <source>Form of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 の形式</translation>
     </message>
 </context>
 <context>
     <name>LabSuggest::ScriptNamesProvider</name>
     <message>
         <source>A function made in this script.</source>
-        <translation type="unfinished"></translation>
+        <translation>このスクリプトで作った関数。</translation>
     </message>
     <message>
         <source>A variable made in this script.</source>
-        <translation type="unfinished"></translation>
+        <translation>このスクリプトで作った変数。</translation>
     </message>
     <message>
         <source>function</source>
-        <translation type="unfinished"></translation>
+        <translation>関数</translation>
     </message>
     <message>
         <source>function, returns %1</source>
-        <translation type="unfinished"></translation>
+        <translation>関数、%1 を返します</translation>
     </message>
 </context>
 <context>
     <name>LabTipCard</name>
     <message>
         <source>Close this tip. It does not come back.</source>
-        <translation type="unfinished"></translation>
+        <translation>このヒントを閉じます。再び表示されることはありません。</translation>
     </message>
 </context>
 <context>
     <name>LabWatcher</name>
     <message>
         <source>Give the folder to watch.</source>
-        <translation type="unfinished"></translation>
+        <translation>監視するフォルダーを指定してください。</translation>
     </message>
     <message>
         <source>The folder path is too long (at most %1 characters).</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーのパスが長すぎます（最大 %1 文字）。</translation>
     </message>
     <message>
         <source>Network folders cannot be watched. Use a folder on this computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>ネットワーク上のフォルダーは監視できません。このコンピューターのフォルダーを使ってください。</translation>
     </message>
     <message>
         <source>Give the whole path of the folder, not a relative one.</source>
-        <translation type="unfinished"></translation>
+        <translation>相対パスではなく、フォルダーの完全なパスを指定してください。</translation>
     </message>
     <message>
         <source>The folder does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーが存在しません。</translation>
     </message>
     <message>
         <source>That is a file, not a folder. Give the folder that holds the .lsl scripts.</source>
-        <translation type="unfinished"></translation>
+        <translation>それはフォルダーではなくファイルです。.lsl スクリプトが入っているフォルダーを指定してください。</translation>
     </message>
     <message>
         <source>The folder cannot be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーを読み込めません。</translation>
     </message>
     <message>
         <source>The file is larger than %1 bytes, so it was not read.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが %1 バイトより大きいため、読み込みませんでした。</translation>
     </message>
     <message>
         <source>The file cannot be read: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを読み込めません：%1</translation>
     </message>
     <message>
         <source>No folder is watched as one object.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 つのオブジェクトとして監視しているフォルダーはありません。</translation>
     </message>
     <message>
         <source>The object did not run, so it cannot be touched. Fix it and save.</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクトが動かなかったので、タッチできません。直して保存してください。</translation>
     </message>
     <message>
         <source>The object has no prim with link %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクトにはリンク %1 のプリムがありません。</translation>
     </message>
     <message>
         <source>No menu is open. Click a part that shows one first.</source>
-        <translation type="unfinished"></translation>
+        <translation>開いているメニューはありません。先にメニューを出す部分をクリックしてください。</translation>
     </message>
     <message>
         <source>There is no recipe yet. Record what you do first.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだレシピがありません。先に操作を記録してください。</translation>
     </message>
     <message>
         <source>The recipe cannot be read: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>レシピを読み込めません：%1</translation>
     </message>
     <message>
         <source>The recipe is larger than %1 bytes.</source>
-        <translation type="unfinished"></translation>
+        <translation>レシピが %1 バイトより大きいです。</translation>
     </message>
     <message>
         <source>The recipe has a mistake. %1</source>
-        <translation type="unfinished"></translation>
+        <translation>レシピに誤りがあります。%1</translation>
     </message>
     <message>
         <source>The recipe has no steps. Record what you do first.</source>
-        <translation type="unfinished"></translation>
+        <translation>レシピにステップがありません。先に操作を記録してください。</translation>
     </message>
     <message>
         <source>The result could not be kept in %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>結果を %1 に保存できませんでした。</translation>
     </message>
 </context>
 <context>
     <name>LibraryPanel</name>
     <message>
         <source>Library</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリ</translation>
     </message>
     <message>
         <source>Ready-made moves to start from. Pick one, then press Use this.</source>
-        <translation type="unfinished"></translation>
+        <translation>出発点にする既製の動きです。1 つ選んで「これを使う」を押します。</translation>
     </message>
     <message>
         <source>Search the library</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリを検索</translation>
     </message>
     <message>
         <source>Type words like walk, wave or sit.</source>
-        <translation type="unfinished"></translation>
+        <translation>walk、wave、sit などの言葉を入力します。</translation>
     </message>
     <message>
         <source>Kind of move</source>
-        <translation type="unfinished"></translation>
+        <translation>動きの種類</translation>
     </message>
     <message>
         <source>%1 clips</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のクリップ</translation>
     </message>
     <message>
         <source>%1 of %2 clips</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 個中 %1 個のクリップ</translation>
     </message>
     <message>
         <source>No clip found</source>
-        <translation type="unfinished"></translation>
+        <translation>クリップが見つかりません</translation>
     </message>
     <message>
         <source>Try another word, or show all clips.</source>
-        <translation type="unfinished"></translation>
+        <translation>別の言葉を試すか、すべてのクリップを表示してください。</translation>
     </message>
     <message>
         <source>Show all clips</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのクリップを表示</translation>
     </message>
     <message>
         <source>No library found</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリが見つかりません</translation>
     </message>
     <message>
         <source>The library folder next to PinglyMotion is missing. Install PinglyMotion again to get it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion の横の library フォルダーがありません。PinglyMotion をもう一度インストールすると戻ります。</translation>
     </message>
     <message>
         <source>Play preview</source>
-        <translation type="unfinished"></translation>
+        <translation>プレビューを再生</translation>
     </message>
     <message>
         <source>Stop preview</source>
-        <translation type="unfinished"></translation>
+        <translation>プレビューを停止</translation>
     </message>
     <message>
         <source>Clear the search and show every move in the library.</source>
-        <translation type="unfinished"></translation>
+        <translation>検索を消して、ライブラリのすべての動きを表示します。</translation>
     </message>
     <message>
         <source>Play the picked move in the small picture. Your animation is not changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ動きを小さな画面で再生します。あなたのアニメーションは変わりません。</translation>
     </message>
     <message>
         <source>Pick a move in the list first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に一覧から動きを選んでください。</translation>
     </message>
     <message>
         <source>Length</source>
-        <translation type="unfinished"></translation>
+        <translation>長さ</translation>
     </message>
     <message>
         <source>Skeleton</source>
-        <translation type="unfinished"></translation>
+        <translation>スケルトン</translation>
     </message>
     <message>
         <source>From</source>
-        <translation type="unfinished"></translation>
+        <translation>出典</translation>
     </message>
     <message>
         <source>Licence</source>
-        <translation type="unfinished"></translation>
+        <translation>ライセンス</translation>
     </message>
     <message>
         <source>%1 s, %2 frames</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 秒、%2 フレーム</translation>
     </message>
     <message>
         <source>Second Life, %1 joints</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life、関節 %1 個</translation>
     </message>
     <message>
         <source>CMU motion capture database</source>
-        <translation type="unfinished"></translation>
+        <translation>CMU モーションキャプチャデータベース</translation>
     </message>
     <message>
         <source>No restrictions on use. No formal licence text.</source>
-        <translation type="unfinished"></translation>
+        <translation>使用に制限はありません。正式なライセンス文はありません。</translation>
     </message>
     <message>
         <source>Mesh2Motion</source>
-        <translation type="unfinished"></translation>
+        <translation>Mesh2Motion</translation>
     </message>
     <message>
         <source>CC0 1.0: free to use for anything.</source>
-        <translation type="unfinished"></translation>
+        <translation>CC0 1.0：どんな用途にも自由に使えます。</translation>
     </message>
     <message>
         <source>Use this</source>
-        <translation type="unfinished"></translation>
+        <translation>これを使う</translation>
     </message>
     <message>
         <source>Opens this move as your animation. Save it under your own name.</source>
-        <translation type="unfinished"></translation>
+        <translation>この動きをあなたのアニメーションとして開きます。自分の名前で保存してください。</translation>
     </message>
     <message>
         <source>This move is open now.</source>
-        <translation type="unfinished"></translation>
+        <translation>この動きは今開いています。</translation>
     </message>
     <message>
         <source>Open now</source>
-        <translation type="unfinished"></translation>
+        <translation>開いています</translation>
     </message>
     <message>
         <source>Open %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を開きますか？</translation>
     </message>
     <message>
         <source>Your animation has changes that are not saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>あなたのアニメーションには保存していない変更があります。</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <source>Open without saving</source>
-        <translation type="unfinished"></translation>
+        <translation>保存せずに開く</translation>
     </message>
     <message>
         <source>Save, then open</source>
-        <translation type="unfinished"></translation>
+        <translation>保存してから開く</translation>
     </message>
     <message>
         <source>Opened %1 from the library. Save it under your own name.</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリから %1 を開きました。自分の名前で保存してください。</translation>
     </message>
     <message>
         <source>Library: ready-made moves to start from</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリ：出発点にする既製の動き</translation>
     </message>
     <message>
         <source>Library open. It shares the right side with Selected joint: switch with the tabs.</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリを開きました。右側を「選択中の関節」と共有しています：タブで切り替えます。</translation>
     </message>
     <message>
         <source>Library closed. View &gt; Library opens it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリを閉じました。表示 &gt; ライブラリで再び開きます。</translation>
     </message>
     <message>
         <source>Showing all %1 clips.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のクリップをすべて表示しています。</translation>
     </message>
     <message>
         <source>Clips</source>
-        <translation type="unfinished"></translation>
+        <translation>クリップ</translation>
     </message>
     <message>
         <source>Preview of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のプレビュー</translation>
     </message>
     <message>
         <source>%1: %2 clips</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2 個のクリップ</translation>
     </message>
     <message>
         <source>Close the library</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリを閉じる</translation>
     </message>
     <message>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて</translation>
     </message>
     <message>
         <source>Walk</source>
-        <translation type="unfinished"></translation>
+        <translation>歩く</translation>
     </message>
     <message>
         <source>Dance</source>
-        <translation type="unfinished"></translation>
+        <translation>ダンス</translation>
     </message>
     <message>
         <source>Sit</source>
-        <translation type="unfinished"></translation>
+        <translation>座る</translation>
     </message>
     <message>
         <source>Stand</source>
-        <translation type="unfinished"></translation>
+        <translation>立つ</translation>
     </message>
     <message>
         <source>Gesture</source>
-        <translation type="unfinished"></translation>
+        <translation>ジェスチャー</translation>
     </message>
     <message>
         <source>Idle</source>
-        <translation type="unfinished"></translation>
+        <translation>待機</translation>
     </message>
     <message>
         <source>Wave</source>
-        <translation type="unfinished"></translation>
+        <translation>手を振る</translation>
     </message>
     <message>
         <source>Examples</source>
-        <translation type="unfinished"></translation>
+        <translation>例</translation>
     </message>
     <message>
         <source>Examples: %1 example toys with props</source>
-        <translation type="unfinished"></translation>
+        <translation>例：小物付きのおもちゃの例 %1 個</translation>
     </message>
     <message>
         <source>%1 example toys</source>
-        <translation type="unfinished"></translation>
+        <translation>おもちゃの例 %1 個</translation>
     </message>
     <message>
         <source>%1 of %2 example toys</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 個中 %1 個のおもちゃの例</translation>
     </message>
     <message>
         <source>Example toys</source>
-        <translation type="unfinished"></translation>
+        <translation>おもちゃの例</translation>
     </message>
     <message>
         <source>%1 props</source>
-        <translation type="unfinished"></translation>
+        <translation>小物 %1 個</translation>
     </message>
     <message>
         <source>%1 props · works now</source>
-        <translation type="unfinished"></translation>
+        <translation>小物 %1 個 · 今すぐ動く</translation>
     </message>
     <message>
         <source>Props</source>
-        <translation type="unfinished"></translation>
+        <translation>小物</translation>
     </message>
     <message>
         <source>Works now</source>
-        <translation type="unfinished"></translation>
+        <translation>今すぐ動く</translation>
     </message>
     <message>
         <source>Yes. Every step works in the program today.</source>
-        <translation type="unfinished"></translation>
+        <translation>はい。今日のプログラムですべてのステップが動きます。</translation>
     </message>
     <message>
         <source>Partly. Some steps need parts that are not built yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>一部。まだ作られていない部分が必要なステップがあります。</translation>
     </message>
     <message>
         <source>Make this example</source>
-        <translation type="unfinished"></translation>
+        <translation>この例を作る</translation>
     </message>
     <message>
         <source>Copies this example to your scripts folder, watches it in Script Lab and puts its props in the scene.</source>
-        <translation type="unfinished"></translation>
+        <translation>この例をスクリプトフォルダーにコピーし、Script Lab で監視して、その小物をシーンに置きます。</translation>
     </message>
     <message>
         <source>Example toys with props for Script Lab. Pick one, then press Make this example.</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab 用の小物付きおもちゃの例です。1 つ選んで「この例を作る」を押します。</translation>
     </message>
 </context>
 <context>
     <name>MenuSpec</name>
     <message>
         <source>New animation</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいアニメーション</translation>
     </message>
     <message>
         <source>Export for Second Life (.anim)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life 用に書き出す (.anim)...</translation>
     </message>
     <message>
         <source>Close animation</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションを閉じる</translation>
     </message>
     <message>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>元に戻す</translation>
     </message>
     <message>
         <source>Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>やり直し</translation>
     </message>
     <message>
         <source>Nothing to undo yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>元に戻すものはまだありません。</translation>
     </message>
     <message>
         <source>Nothing to redo. Redo works after Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>やり直すものはありません。やり直しは元に戻したあとに使えます。</translation>
     </message>
     <message>
         <source>Undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>元に戻しました。</translation>
     </message>
     <message>
         <source>Redone.</source>
-        <translation type="unfinished"></translation>
+        <translation>やり直しました。</translation>
     </message>
     <message>
         <source>Finish the change you are making first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に、今している変更を終えてください。</translation>
     </message>
     <message>
         <source>Set key</source>
-        <translation type="unfinished"></translation>
+        <translation>キーを設定</translation>
     </message>
     <message>
         <source>Paste mirrored</source>
-        <translation type="unfinished"></translation>
+        <translation>左右反転して貼り付け</translation>
     </message>
     <message>
         <source>Keep the feet still</source>
-        <translation type="unfinished"></translation>
+        <translation>足を止めておく</translation>
     </message>
     <message>
         <source>Hold a hand on the other figure...</source>
-        <translation type="unfinished"></translation>
+        <translation>もう 1 体のフィギュアに手を添える...</translation>
     </message>
     <message>
         <source>Take the pose from Aurora</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora からポーズを取り込む</translation>
     </message>
     <message>
         <source>Beat grid...</source>
-        <translation type="unfinished"></translation>
+        <translation>ビートグリッド...</translation>
     </message>
     <message>
         <source>Put keys on the beat</source>
-        <translation type="unfinished"></translation>
+        <translation>キーをビートに合わせる</translation>
     </message>
     <message>
         <source>Turn on the live link to Aurora first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に Aurora とのライブリンクをオンにしてください。</translation>
     </message>
     <message>
         <source>This Aurora build cannot send poses back.</source>
-        <translation type="unfinished"></translation>
+        <translation>この Aurora のビルドはポーズを送り返せません。</translation>
     </message>
     <message>
         <source>Take the body shape from Aurora</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora から体型を取り込む</translation>
     </message>
     <message>
         <source>Open a shape file...</source>
-        <translation type="unfinished"></translation>
+        <translation>体型ファイルを開く...</translation>
     </message>
     <message>
         <source>Default body shape</source>
-        <translation type="unfinished"></translation>
+        <translation>標準の体型</translation>
     </message>
     <message>
         <source>Gives the figure your Aurora avatar&apos;s height and limb lengths.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアに、Aurora のあなたのアバターの身長と手足の長さを付けます。</translation>
     </message>
     <message>
         <source>Reads a shape saved in a viewer with Appearance to XML.</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューアーで「Appearance to XML」を使って保存した体型を読み込みます。</translation>
     </message>
     <message>
         <source>The figure gets the default Second Life body shape again.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアを Second Life の標準の体型に戻します。</translation>
     </message>
     <message>
         <source>This Aurora build cannot send the body shape.</source>
-        <translation type="unfinished"></translation>
+        <translation>この Aurora のビルドは体型を送れません。</translation>
     </message>
     <message>
         <source>The figure has the default body shape already.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアはすでに標準の体型です。</translation>
     </message>
     <message>
         <source>Asking Aurora for your body shape...</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora にあなたの体型を問い合わせています...</translation>
     </message>
     <message>
         <source>The figure has the default body shape again.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアを標準の体型に戻しました。</translation>
     </message>
     <message>
         <source>Open a shape file</source>
-        <translation type="unfinished"></translation>
+        <translation>体型ファイルを開く</translation>
     </message>
     <message>
         <source>Shape XML (*.xml)</source>
-        <translation type="unfinished"></translation>
+        <translation>体型 XML (*.xml)</translation>
     </message>
     <message>
         <source>Open an animation first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にアニメーションを開いてください。</translation>
     </message>
     <message>
         <source>Pick a joint first. Click it on the figure or in the list.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に関節を選んでください。フィギュアか一覧でクリックします。</translation>
     </message>
     <message>
         <source>Stop playing first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に再生を止めてください。</translation>
     </message>
     <message>
         <source>The first frame is locked. Turn off Lock the first frame to set a key.</source>
-        <translation type="unfinished"></translation>
+        <translation>最初のフレームはロックされています。キーを設定するには「最初のフレームをロック」をオフにしてください。</translation>
     </message>
     <message>
         <source>Front</source>
-        <translation type="unfinished"></translation>
+        <translation>正面</translation>
     </message>
     <message>
         <source>Side</source>
-        <translation type="unfinished"></translation>
+        <translation>横</translation>
     </message>
     <message>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>上</translation>
     </message>
     <message>
         <source>Home view</source>
-        <translation type="unfinished"></translation>
+        <translation>ホームビュー</translation>
     </message>
     <message>
         <source>Look from</source>
-        <translation type="unfinished"></translation>
+        <translation>見る方向</translation>
     </message>
     <message>
         <source>Panels</source>
-        <translation type="unfinished"></translation>
+        <translation>パネル</translation>
     </message>
     <message>
         <source>Script Lab</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab</translation>
     </message>
     <message>
         <source>Library</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリ</translation>
     </message>
     <message>
         <source>Hide panels</source>
-        <translation type="unfinished"></translation>
+        <translation>パネルを隠す</translation>
     </message>
     <message>
         <source>Reset layout</source>
-        <translation type="unfinished"></translation>
+        <translation>レイアウトをリセット</translation>
     </message>
     <message>
         <source>Next area</source>
-        <translation type="unfinished"></translation>
+        <translation>次の領域</translation>
     </message>
     <message>
         <source>Next area is not built yet. For now use Tab to move between the fields.</source>
-        <translation type="unfinished"></translation>
+        <translation>「次の領域」はまだ作られていません。今は Tab でフィールド間を移動してください。</translation>
     </message>
     <message>
         <source>Light theme</source>
-        <translation type="unfinished"></translation>
+        <translation>ライトテーマ</translation>
     </message>
     <message>
         <source>Expert mode</source>
-        <translation type="unfinished"></translation>
+        <translation>エキスパートモード</translation>
     </message>
     <message>
         <source>Text size: %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>文字の大きさ：%1%</translation>
     </message>
     <message>
         <source>Smaller text</source>
-        <translation type="unfinished"></translation>
+        <translation>文字を小さく</translation>
     </message>
     <message>
         <source>Text size back to 100%</source>
-        <translation type="unfinished"></translation>
+        <translation>文字の大きさを 100% に戻す</translation>
     </message>
     <message>
         <source>Setup...</source>
-        <translation type="unfinished"></translation>
+        <translation>設定...</translation>
     </message>
     <message>
         <source>Setup: beginner or experienced, mouse and keys...</source>
-        <translation type="unfinished"></translation>
+        <translation>設定：初心者か経験者か、マウスとキー...</translation>
     </message>
     <message>
         <source>Show the welcome card again</source>
-        <translation type="unfinished"></translation>
+        <translation>ようこそカードをもう一度表示</translation>
     </message>
     <message>
         <source>Show hints</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒントを表示</translation>
     </message>
     <message>
         <source>Keys and mouse</source>
-        <translation type="unfinished"></translation>
+        <translation>キーとマウス</translation>
     </message>
     <message>
         <source>Camera and keys...</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラとキー...</translation>
     </message>
     <message>
         <source>Show charter principles</source>
-        <translation type="unfinished"></translation>
+        <translation>憲章の原則を表示</translation>
     </message>
     <message>
         <source>The charter overlay is not built yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>憲章のオーバーレイはまだ作られていません。</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>保存</translation>
     </message>
     <message>
         <source>Saves your animation to a file. You can open it again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションをファイルに保存します。あとで再び開けます。</translation>
     </message>
     <message>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>書き出す</translation>
     </message>
     <message>
         <source>Export for Second Life</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life 用に書き出す</translation>
     </message>
     <message>
         <source>Saves an .anim file that you upload in Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life でアップロードする .anim ファイルを保存します。</translation>
     </message>
     <message>
         <source>Script Lab: test RLV and LSL scripts</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab：RLV と LSL のスクリプトをテスト</translation>
     </message>
     <message>
         <source>Scripts are small programs in Second Life objects. RLV lets them limit the viewer.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトは Second Life のオブジェクトの中の小さなプログラムです。RLV を使うとビューアーを制限できます。</translation>
     </message>
     <message>
         <source>Library: ready-made moves to start from</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリ：出発点にする既製の動き</translation>
     </message>
     <message>
         <source>Puts all panels back where they were at the first start.</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのパネルを、最初に起動したときの場所に戻します。</translation>
     </message>
     <message>
         <source>Setup</source>
-        <translation type="unfinished"></translation>
+        <translation>設定</translation>
     </message>
     <message>
         <source>Beginner or experienced, mouse and keys habits, theme, text size and hints.</source>
-        <translation type="unfinished"></translation>
+        <translation>初心者か経験者か、マウスとキーの癖、テーマ、文字の大きさ、ヒント。</translation>
     </message>
     <message>
         <source>Switch theme</source>
-        <translation type="unfinished"></translation>
+        <translation>テーマを切り替え</translation>
     </message>
     <message>
         <source>Switch to the light theme</source>
-        <translation type="unfinished"></translation>
+        <translation>ライトテーマに切り替え</translation>
     </message>
     <message>
         <source>Switch to the dark theme</source>
-        <translation type="unfinished"></translation>
+        <translation>ダークテーマに切り替え</translation>
     </message>
     <message>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>表示</translation>
     </message>
     <message>
         <source>Floor grid</source>
-        <translation type="unfinished"></translation>
+        <translation>床のグリッド</translation>
     </message>
     <message>
         <source>Rotation rings</source>
-        <translation type="unfinished"></translation>
+        <translation>回転リング</translation>
     </message>
     <message>
         <source>Joint dots</source>
-        <translation type="unfinished"></translation>
+        <translation>関節の点</translation>
     </message>
     <message>
         <source>Tool names in the view toolbar</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューツールバーのツール名</translation>
     </message>
     <message>
         <source>Click and bend on the figure</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアをクリックして曲げる</translation>
     </message>
     <message>
         <source>Joint groups</source>
-        <translation type="unfinished"></translation>
+        <translation>関節のグループ</translation>
     </message>
     <message>
         <source>Wings</source>
-        <translation type="unfinished"></translation>
+        <translation>翼</translation>
     </message>
     <message>
         <source>Tail</source>
-        <translation type="unfinished"></translation>
+        <translation>しっぽ</translation>
     </message>
     <message>
         <source>Hind limbs</source>
-        <translation type="unfinished"></translation>
+        <translation>後ろ足</translation>
     </message>
     <message>
         <source>Face</source>
-        <translation type="unfinished"></translation>
+        <translation>顔</translation>
     </message>
     <message>
         <source>Fingers and toes</source>
-        <translation type="unfinished"></translation>
+        <translation>手足の指</translation>
     </message>
     <message>
         <source>Hide in lists</source>
-        <translation type="unfinished"></translation>
+        <translation>一覧で隠す</translation>
     </message>
     <message>
         <source>Body</source>
-        <translation type="unfinished"></translation>
+        <translation>ボディ</translation>
     </message>
     <message>
         <source>Lighting...</source>
-        <translation type="unfinished"></translation>
+        <translation>ライティング...</translation>
     </message>
     <message>
         <source>Fog</source>
-        <translation type="unfinished"></translation>
+        <translation>霧</translation>
     </message>
     <message>
         <source>Floor transparency</source>
-        <translation type="unfinished"></translation>
+        <translation>床の透明度</translation>
     </message>
     <message>
         <source>A dot on each joint you can pick. Off: you can still click them.</source>
-        <translation type="unfinished"></translation>
+        <translation>選べる各関節に点を表示します。オフでもクリックはできます。</translation>
     </message>
     <message>
         <source>Pick and bend joints by clicking them on the figure. Off: use the Joints list and the sliders.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアの関節をクリックして選んだり曲げたりします。オフ：関節リストとスライダーを使います。</translation>
     </message>
     <message>
         <source>Show or hide groups of extra joints. Hiding changes only what you see.</source>
-        <translation type="unfinished"></translation>
+        <translation>追加の関節のグループを表示または非表示にします。非表示にしても見え方が変わるだけです。</translation>
     </message>
     <message>
         <source>Leaves hidden joints out of the timeline and the joint list. Off: they show dimmed.</source>
-        <translation type="unfinished"></translation>
+        <translation>隠した関節をタイムラインと関節リストから外します。オフ：薄く表示されます。</translation>
     </message>
     <message>
         <source>Fades the far end of the floor into the background. Off at the start.</source>
-        <translation type="unfinished"></translation>
+        <translation>床の遠い端を背景に溶け込ませます。起動時はオフです。</translation>
     </message>
     <message>
         <source>How much you see through the floor. 0% is solid.</source>
-        <translation type="unfinished"></translation>
+        <translation>床がどれだけ透けて見えるか。0% は不透明です。</translation>
     </message>
     <message>
         <source>Change the light on the body: brightness, shine, warmth, floor shadow.</source>
-        <translation type="unfinished"></translation>
+        <translation>体に当たる光を変えます：明るさ、つや、暖かさ、床の影。</translation>
     </message>
     <message>
         <source>Click and bend is on. Click a joint to pick it, drag to bend.</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックして曲げるがオンです。関節をクリックで選び、ドラッグで曲げます。</translation>
     </message>
     <message>
         <source>Click and bend is off. Clicks on the figure do nothing now.</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックして曲げるがオフです。今はフィギュアをクリックしても何も起きません。</translation>
     </message>
     <message>
         <source>Click and bend is off. Press B or use the View menu to turn it on.</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックして曲げるがオフです。オンにするには B を押すか、表示メニューを使います。</translation>
     </message>
 </context>
 <context>
     <name>PMMesh</name>
     <message>
         <source>Could not open %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を開けませんでした：%2</translation>
     </message>
     <message>
         <source>%1 is too big</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 が大きすぎます</translation>
     </message>
 </context>
 <context>
     <name>PanelTitleBar</name>
     <message>
         <source>Close this panel (bring it back from the View menu)</source>
-        <translation type="unfinished"></translation>
+        <translation>このパネルを閉じる（表示メニューから戻せます）</translation>
     </message>
     <message>
         <source>The window is too small to float panels. Make it bigger or the text smaller.</source>
-        <translation type="unfinished"></translation>
+        <translation>ウィンドウが小さすぎてパネルを浮かせられません。ウィンドウを大きくするか、文字を小さくしてください。</translation>
     </message>
     <message>
         <source>Put this panel back into the main window</source>
-        <translation type="unfinished"></translation>
+        <translation>このパネルをメインウィンドウに戻す</translation>
     </message>
     <message>
         <source>Make this panel a window of its own</source>
-        <translation type="unfinished"></translation>
+        <translation>このパネルを専用のウィンドウにする</translation>
     </message>
 </context>
 <context>
     <name>PinglyMotionWindow</name>
     <message>
         <source>MainWindow</source>
-        <translation type="unfinished"></translation>
+        <translation>MainWindow</translation>
     </message>
     <message>
         <source>Set key</source>
-        <translation type="unfinished"></translation>
+        <translation>キーを設定</translation>
     </message>
     <message>
         <source>Avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>アバター</translation>
     </message>
     <message>
         <source>Animation:</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーション：</translation>
     </message>
     <message>
         <source>The animations you have open. Pick one to work on it.</source>
-        <translation type="unfinished"></translation>
+        <translation>開いているアニメーションです。作業するものを 1 つ選びます。</translation>
     </message>
     <message>
         <source>Figure:</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア：</translation>
     </message>
     <message>
         <source>The figure the animation is shown on: female or male.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションを表示するフィギュア：女性か男性。</translation>
     </message>
     <message>
         <source>female</source>
-        <translation type="unfinished"></translation>
+        <translation>女性</translation>
     </message>
     <message>
         <source>male</source>
-        <translation type="unfinished"></translation>
+        <translation>男性</translation>
     </message>
     <message>
         <source>Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>大きさ：</translation>
     </message>
     <message>
         <source>The figure&apos;s size, in percent. 100 is the normal size.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアの大きさ（パーセント）。100 が普通の大きさです。</translation>
     </message>
     <message>
         <source>%</source>
-        <translation type="unfinished"></translation>
+        <translation>%</translation>
     </message>
     <message>
         <source>Turn</source>
-        <translation type="unfinished"></translation>
+        <translation>回転</translation>
     </message>
     <message>
         <source>Turn Y:</source>
-        <translation type="unfinished"></translation>
+        <translation>Y 回転：</translation>
     </message>
     <message>
         <source>Alt</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt</translation>
     </message>
     <message>
         <source>Turn Z:</source>
-        <translation type="unfinished"></translation>
+        <translation>Z 回転：</translation>
     </message>
     <message>
         <source>Ctrl</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl</translation>
     </message>
     <message>
         <source>Turn X:</source>
-        <translation type="unfinished"></translation>
+        <translation>X 回転：</translation>
     </message>
     <message>
         <source>Shift</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift</translation>
     </message>
     <message>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>位置</translation>
     </message>
     <message>
         <source>X Position:</source>
-        <translation type="unfinished"></translation>
+        <translation>X 位置：</translation>
     </message>
     <message>
         <source>Y Position:</source>
-        <translation type="unfinished"></translation>
+        <translation>Y 位置：</translation>
     </message>
     <message>
         <source>Z Position:</source>
-        <translation type="unfinished"></translation>
+        <translation>Z 位置：</translation>
     </message>
     <message>
         <source>Props</source>
-        <translation type="unfinished"></translation>
+        <translation>小物</translation>
     </message>
     <message>
         <source>Mesh file</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュファイル</translation>
     </message>
     <message>
         <source>Prop:</source>
-        <translation type="unfinished"></translation>
+        <translation>小物：</translation>
     </message>
     <message>
         <source>The props in the scene. Pick one to change it.</source>
-        <translation type="unfinished"></translation>
+        <translation>シーンの小物です。変えるものを 1 つ選びます。</translation>
     </message>
     <message>
         <source>Attach to:</source>
-        <translation type="unfinished"></translation>
+        <translation>付ける先：</translation>
     </message>
     <message>
         <source>The joint the prop follows, such as a hand. Not attached: it stays in place.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物がついていく関節（手など）。付けない場合：その場にとどまります。</translation>
     </message>
     <message>
         <source>(not attached)</source>
-        <translation type="unfinished"></translation>
+        <translation>（付けない）</translation>
     </message>
     <message>
         <source>hip</source>
-        <translation type="unfinished"></translation>
+        <translation>hip</translation>
     </message>
     <message>
         <source>abdomen</source>
-        <translation type="unfinished"></translation>
+        <translation>abdomen</translation>
     </message>
     <message>
         <source>chest</source>
-        <translation type="unfinished"></translation>
+        <translation>chest</translation>
     </message>
     <message>
         <source>neck</source>
-        <translation type="unfinished"></translation>
+        <translation>neck</translation>
     </message>
     <message>
         <source>head</source>
-        <translation type="unfinished"></translation>
+        <translation>head</translation>
     </message>
     <message>
         <source>-</source>
-        <translation type="unfinished"></translation>
+        <translation>-</translation>
     </message>
     <message>
         <source>lCollar</source>
-        <translation type="unfinished"></translation>
+        <translation>lCollar</translation>
     </message>
     <message>
         <source>lShldr</source>
-        <translation type="unfinished"></translation>
+        <translation>lShldr</translation>
     </message>
     <message>
         <source>lForeArm</source>
-        <translation type="unfinished"></translation>
+        <translation>lForeArm</translation>
     </message>
     <message>
         <source>lHand</source>
-        <translation type="unfinished"></translation>
+        <translation>lHand</translation>
     </message>
     <message>
         <source>rCollar</source>
-        <translation type="unfinished"></translation>
+        <translation>rCollar</translation>
     </message>
     <message>
         <source>rShldr</source>
-        <translation type="unfinished"></translation>
+        <translation>rShldr</translation>
     </message>
     <message>
         <source>rForeArm</source>
-        <translation type="unfinished"></translation>
+        <translation>rForeArm</translation>
     </message>
     <message>
         <source>rHand</source>
-        <translation type="unfinished"></translation>
+        <translation>rHand</translation>
     </message>
     <message>
         <source>lThigh</source>
-        <translation type="unfinished"></translation>
+        <translation>lThigh</translation>
     </message>
     <message>
         <source>lShin</source>
-        <translation type="unfinished"></translation>
+        <translation>lShin</translation>
     </message>
     <message>
         <source>lFoot</source>
-        <translation type="unfinished"></translation>
+        <translation>lFoot</translation>
     </message>
     <message>
         <source>rThigh</source>
-        <translation type="unfinished"></translation>
+        <translation>rThigh</translation>
     </message>
     <message>
         <source>rShin</source>
-        <translation type="unfinished"></translation>
+        <translation>rShin</translation>
     </message>
     <message>
         <source>rFoot</source>
-        <translation type="unfinished"></translation>
+        <translation>rFoot</translation>
     </message>
     <message>
         <source>Move the prop to the left or right.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を左右に動かします。</translation>
     </message>
     <message>
         <source>Move the prop up or down.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を上下に動かします。</translation>
     </message>
     <message>
         <source>Move the prop forward or back.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を前後に動かします。</translation>
     </message>
     <message>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation>大きさ</translation>
     </message>
     <message>
         <source>Size X:</source>
-        <translation type="unfinished"></translation>
+        <translation>X の大きさ：</translation>
     </message>
     <message>
         <source>How wide the prop is.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物の幅です。</translation>
     </message>
     <message>
         <source>Size Y:</source>
-        <translation type="unfinished"></translation>
+        <translation>Y の大きさ：</translation>
     </message>
     <message>
         <source>How tall the prop is.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物の高さです。</translation>
     </message>
     <message>
         <source>Size Z:</source>
-        <translation type="unfinished"></translation>
+        <translation>Z の大きさ：</translation>
     </message>
     <message>
         <source>How deep the prop is, from front to back.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物の前から後ろまでの奥行きです。</translation>
     </message>
     <message>
         <source>Tip the prop forward or back, in degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を前後に傾けます（度）。</translation>
     </message>
     <message>
         <source>Turn the prop to the left or right, in degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を左右に回します（度）。</translation>
     </message>
     <message>
         <source>Tip the prop to one side, in degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を横に傾けます（度）。</translation>
     </message>
     <message>
         <source>Loop starts at:</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ開始：</translation>
     </message>
     <message>
         <source>The frame where the loop starts. Second Life repeats the animation from here.</source>
-        <translation type="unfinished"></translation>
+        <translation>ループが始まるフレームです。Second Life はここからアニメーションを繰り返します。</translation>
     </message>
     <message>
         <source>(10%)</source>
-        <translation type="unfinished"></translation>
+        <translation>(10%)</translation>
     </message>
     <message>
         <source>Loop ends at:</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ終了：</translation>
     </message>
     <message>
         <source>The frame where the loop ends. Then it goes back to the loop start.</source>
-        <translation type="unfinished"></translation>
+        <translation>ループが終わるフレームです。そこからループ開始に戻ります。</translation>
     </message>
     <message>
         <source>(20%)</source>
-        <translation type="unfinished"></translation>
+        <translation>(20%)</translation>
     </message>
     <message>
         <source>Frame</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム</translation>
     </message>
     <message>
         <source>0</source>
-        <translation type="unfinished"></translation>
+        <translation>0</translation>
     </message>
     <message>
         <source>of</source>
-        <translation type="unfinished"></translation>
+        <translation>/</translation>
     </message>
     <message>
         <source>How many frames the animation has. More frames make it longer.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションのフレーム数です。フレームが多いほど長くなります。</translation>
     </message>
     <message>
         <source>Frames per second:</source>
-        <translation type="unfinished"></translation>
+        <translation>1 秒あたりのフレーム数：</translation>
     </message>
     <message>
         <source>Frames per second: how many frames play each second. More is smoother.</source>
-        <translation type="unfinished"></translation>
+        <translation>1 秒あたりのフレーム数：1 秒間に再生されるフレームの数です。多いほどなめらかです。</translation>
     </message>
     <message>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル</translation>
     </message>
     <message>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>編集</translation>
     </message>
     <message>
         <source>View</source>
-        <translation type="unfinished"></translation>
+        <translation>表示</translation>
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘルプ</translation>
     </message>
     <message>
         <source>toolBar</source>
-        <translation type="unfinished"></translation>
+        <translation>toolBar</translation>
     </message>
     <message>
         <source>New animation</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいアニメーション</translation>
     </message>
     <message>
         <source>Ctrl+N</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+N</translation>
     </message>
     <message>
         <source>Open...</source>
-        <translation type="unfinished"></translation>
+        <translation>開く...</translation>
     </message>
     <message>
         <source>Ctrl+O</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+O</translation>
     </message>
     <message>
         <source>Add a second figure...</source>
-        <translation type="unfinished"></translation>
+        <translation>2 体目のフィギュアを追加...</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>保存</translation>
     </message>
     <message>
         <source>Ctrl+S</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+S</translation>
     </message>
     <message>
         <source>Save as...</source>
-        <translation type="unfinished"></translation>
+        <translation>名前を付けて保存...</translation>
     </message>
     <message>
         <source>Ctrl+A</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+A</translation>
     </message>
     <message>
         <source>Open props...</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を開く...</translation>
     </message>
     <message>
         <source>Save props...</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を保存...</translation>
     </message>
     <message>
         <source>Exit</source>
-        <translation type="unfinished"></translation>
+        <translation>終了</translation>
     </message>
     <message>
         <source>Ctrl+Q</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Q</translation>
     </message>
     <message>
         <source>Cut</source>
-        <translation type="unfinished"></translation>
+        <translation>切り取り</translation>
     </message>
     <message>
         <source>Ctrl+X</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+X</translation>
     </message>
     <message>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>コピー</translation>
     </message>
     <message>
         <source>Ctrl+C</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+C</translation>
     </message>
     <message>
         <source>Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>貼り付け</translation>
     </message>
     <message>
         <source>Ctrl+V</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+V</translation>
     </message>
     <message>
         <source>Stop joints at their furthest turn</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を最大の回転で止める</translation>
     </message>
     <message>
         <source>Loop playback</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ再生</translation>
     </message>
     <message>
         <source>Lock the first frame</source>
-        <translation type="unfinished"></translation>
+        <translation>最初のフレームをロック</translation>
     </message>
     <message>
         <source>Keeps frame 0 as it is, so the loop has no jump.</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム 0 をそのままにして、ループが跳ばないようにします。</translation>
     </message>
     <message>
         <source>Show timeline</source>
-        <translation type="unfinished"></translation>
+        <translation>タイムラインを表示</translation>
     </message>
     <message>
         <source>Open log</source>
-        <translation type="unfinished"></translation>
+        <translation>ログを開く</translation>
     </message>
     <message>
         <source>Clear log</source>
-        <translation type="unfinished"></translation>
+        <translation>ログを消去</translation>
     </message>
     <message>
         <source>About...</source>
-        <translation type="unfinished"></translation>
+        <translation>バージョン情報...</translation>
     </message>
     <message>
         <source>Reset view</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューをリセット</translation>
     </message>
     <message>
         <source>Puts the camera back where it started.</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラを最初の位置に戻します。</translation>
     </message>
     <message>
         <source>Ctrl+0</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+0</translation>
     </message>
     <message>
         <source>Export BVH</source>
-        <translation type="unfinished"></translation>
+        <translation>BVH を書き出す</translation>
     </message>
     <message>
         <source>Makes a BVH file. For Second Life use Export for Second Life (.anim).</source>
-        <translation type="unfinished"></translation>
+        <translation>BVH ファイルを作ります。Second Life 用には「Second Life 用に書き出す (.anim)」を使います。</translation>
     </message>
     <message>
         <source>Import glTF animation...</source>
-        <translation type="unfinished"></translation>
+        <translation>glTF アニメーションを読み込む...</translation>
     </message>
     <message>
         <source>Import BVH from another skeleton...</source>
-        <translation type="unfinished"></translation>
+        <translation>別のスケルトンの BVH を読み込む...</translation>
     </message>
     <message>
         <source>Fits a BVH made for another skeleton onto this figure.</source>
-        <translation type="unfinished"></translation>
+        <translation>別のスケルトン用に作られた BVH を、このフィギュアに合わせます。</translation>
     </message>
     <message>
         <source>Import Second Life .anim...</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life の .anim を読み込む...</translation>
     </message>
     <message>
         <source>Export for Second Life (.anim)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life 用に書き出す (.anim)...</translation>
     </message>
     <message>
         <source>Ctrl+Shift+E</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Shift+E</translation>
     </message>
     <message>
         <source>Close animation</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションを閉じる</translation>
     </message>
     <message>
         <source>Ctrl+W</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+W</translation>
     </message>
     <message>
         <source>What&apos;s new...</source>
-        <translation type="unfinished"></translation>
+        <translation>新機能...</translation>
     </message>
     <message>
         <source>New box prop</source>
-        <translation type="unfinished"></translation>
+        <translation>新しい箱の小物</translation>
     </message>
     <message>
         <source>Add a box to the scene, for the figure to sit on or hold.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアが座ったり持ったりする箱をシーンに追加します。</translation>
     </message>
     <message>
         <source>New sphere prop</source>
-        <translation type="unfinished"></translation>
+        <translation>新しい球の小物</translation>
     </message>
     <message>
         <source>Add a ball to the scene, for the figure to hold or throw.</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュアが持ったり投げたりするボールをシーンに追加します。</translation>
     </message>
     <message>
         <source>New cone prop</source>
-        <translation type="unfinished"></translation>
+        <translation>新しい円すいの小物</translation>
     </message>
     <message>
         <source>Add a cone to the scene, as a stand-in for a thing.</source>
-        <translation type="unfinished"></translation>
+        <translation>何かの代わりとして円すいをシーンに追加します。</translation>
     </message>
     <message>
         <source>New torus prop</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいトーラスの小物</translation>
     </message>
     <message>
         <source>Add a ring to the scene, like a hoop or a bracelet.</source>
-        <translation type="unfinished"></translation>
+        <translation>輪やブレスレットのようなリングをシーンに追加します。</translation>
     </message>
     <message>
         <source>New prop from a mesh file (.glb, .gltf or .obj, for example from Blender)</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュファイルから新しい小物（.glb、.gltf、.obj。たとえば Blender から）</translation>
     </message>
     <message>
         <source>Delete the selected prop</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ小物を削除</translation>
     </message>
     <message>
         <source>Current frame</source>
-        <translation type="unfinished"></translation>
+        <translation>現在のフレーム</translation>
     </message>
     <message>
         <source>Drag to pick a moment in the animation. The figure shows the pose there.</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラッグしてアニメーションの瞬間を選びます。フィギュアはそこでのポーズを表示します。</translation>
     </message>
     <message>
         <source>Timeline</source>
-        <translation type="unfinished"></translation>
+        <translation>タイムライン</translation>
     </message>
     <message>
         <source>Joints</source>
-        <translation type="unfinished"></translation>
+        <translation>関節</translation>
     </message>
     <message>
         <source>Selected joint</source>
-        <translation type="unfinished"></translation>
+        <translation>選択中の関節</translation>
     </message>
     <message>
         <source>Animation and Prop Files (*.dingle *.avm *.bvh *.prp)</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションと小物のファイル (*.dingle *.avm *.bvh *.prp)</translation>
     </message>
     <message>
         <source>PinglyMotion animation (*.dingle)</source>
-        <translation type="unfinished"></translation>
+        <translation>PinglyMotion アニメーション (*.dingle)</translation>
     </message>
     <message>
         <source>Props (*.prp)</source>
-        <translation type="unfinished"></translation>
+        <translation>小物 (*.prp)</translation>
     </message>
     <message>
         <source>Ruth2</source>
-        <translation type="unfinished"></translation>
+        <translation>Ruth2</translation>
     </message>
     <message>
         <source>The open source Ruth2 avatar, with fingers and a face that follow the extra Second Life bones.</source>
-        <translation type="unfinished"></translation>
+        <translation>オープンソースのアバター Ruth2。指と顔が Second Life の追加ボーンに従います。</translation>
     </message>
     <message>
         <source>Max</source>
-        <translation type="unfinished"></translation>
+        <translation>Max</translation>
     </message>
     <message>
         <source>The open source Max avatar, with fingers and a face that follow the extra Second Life bones.</source>
-        <translation type="unfinished"></translation>
+        <translation>オープンソースのアバター Max。指と顔が Second Life の追加ボーンに従います。</translation>
     </message>
     <message>
         <source>Body</source>
-        <translation type="unfinished"></translation>
+        <translation>ボディ</translation>
     </message>
     <message>
         <source>The avatar could not be loaded. Showing %1 instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>アバターを読み込めませんでした。代わりに %1 を表示しています。</translation>
     </message>
     <message>
         <source>Live link to Aurora</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora とのライブリンク</translation>
     </message>
     <message>
         <source>Shows the pose on your avatar in the Aurora viewer while you work. In Aurora, open LiveMesh and click Enable preview.</source>
-        <translation type="unfinished"></translation>
+        <translation>作業中、Aurora ビューアーのあなたのアバターにポーズを表示します。Aurora で LiveMesh を開き、Enable preview をクリックします。</translation>
     </message>
     <message>
         <source>The live link to Aurora needs the desktop program: a web page cannot connect to Aurora.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora とのライブリンクにはデスクトップのプログラムが必要です：ウェブページは Aurora に接続できません。</translation>
     </message>
     <message>
         <source>Aurora link: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora リンク：%1</translation>
     </message>
     <message>
         <source>AI Assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタント</translation>
     </message>
     <message>
         <source>The AI Assistant needs the desktop program: in a web browser, AI tools cannot connect to PinglyMotion.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタントにはデスクトップのプログラムが必要です：ウェブブラウザーでは AI ツールが PinglyMotion に接続できません。</translation>
     </message>
     <message>
         <source>&lt;your user folder&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;your user folder&gt;</translation>
     </message>
     <message>
         <source>The AI Assistant could not be turned on:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタントをオンにできませんでした：
+%1</translation>
     </message>
     <message>
         <source>AI Assistant on. AI tools on this PC can now pose and play the animation.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタントをオンにしました。この PC の AI ツールがアニメーションのポーズ付けと再生をできるようになりました。</translation>
     </message>
     <message>
         <source>AI Assistant off. Every AI is locked out and the key is deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタントをオフにしました。すべての AI が締め出され、キーは削除されました。</translation>
     </message>
     <message>
         <source> - AI Assistant on</source>
-        <translation type="unfinished"></translation>
+        <translation> - AI アシスタント オン</translation>
     </message>
     <message>
         <source>Asking Aurora for the pose...</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora にポーズを問い合わせています...</translation>
     </message>
     <message>
         <source>This file could not be opened: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルを開けませんでした：%1</translation>
     </message>
     <message>
         <source>%1: the file is too big to be a shape XML.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：体型 XML としては大きすぎるファイルです。</translation>
     </message>
     <message>
         <source>Hide panels</source>
-        <translation type="unfinished"></translation>
+        <translation>パネルを隠す</translation>
     </message>
     <message>
         <source>Hide all panels to see only the figure. Tab again brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのパネルを隠してフィギュアだけを見ます。もう一度 Tab で戻ります。</translation>
     </message>
     <message>
         <source>Reset layout</source>
-        <translation type="unfinished"></translation>
+        <translation>レイアウトをリセット</translation>
     </message>
     <message>
         <source>Put the panels back where they were at the first start.</source>
-        <translation type="unfinished"></translation>
+        <translation>パネルを、最初に起動したときの場所に戻します。</translation>
     </message>
     <message>
         <source>%1%</source>
-        <translation type="unfinished"></translation>
+        <translation>%1%</translation>
     </message>
     <message>
         <source>The Joints list is open. View &gt; Joints closes it.</source>
-        <translation type="unfinished"></translation>
+        <translation>関節リストは開いています。表示 &gt; 関節で閉じます。</translation>
     </message>
     <message>
         <source>Opening the log needs the desktop program.</source>
-        <translation type="unfinished"></translation>
+        <translation>ログを開くにはデスクトップのプログラムが必要です。</translation>
     </message>
     <message>
         <source>The log could not be opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>ログを開けませんでした。</translation>
     </message>
     <message>
         <source>The log is empty now.</source>
-        <translation type="unfinished"></translation>
+        <translation>ログは空になりました。</translation>
     </message>
     <message>
         <source>The log could not be cleared.</source>
-        <translation type="unfinished"></translation>
+        <translation>ログを消去できませんでした。</translation>
     </message>
     <message>
         <source>Select Animation File to Load</source>
-        <translation type="unfinished"></translation>
+        <translation>読み込むアニメーションファイルを選択</translation>
     </message>
     <message>
         <source>Animation file not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションファイルが見つかりません。</translation>
     </message>
     <message>
         <source>Load Animation File</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションファイルを読み込む</translation>
     </message>
     <message>
         <source>&lt;qt&gt;%1&lt;br&gt;&lt;br&gt;%2&lt;/qt&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;qt&gt;%1&lt;br&gt;&lt;br&gt;%2&lt;/qt&gt;</translation>
     </message>
     <message>
         <source>Open Animation File</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションファイルを開く</translation>
     </message>
     <message>
         <source>This file comes from a newer version of PinglyMotion.
 Some parts of it are not shown here.
 Saving it will remove those parts. Save under another name to keep the original.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルは PinglyMotion の新しいバージョンで作られました。
+一部はここでは表示されません。
+保存するとそれらの部分は消えます。元のファイルを残すには別の名前で保存してください。</translation>
     </message>
     <message>
         <source>Save Animation File</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションファイルを保存</translation>
     </message>
     <message>
         <source>Your animation was saved, but the new file did not pass the check.
 The old file %1 was left where it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションは保存されましたが、新しいファイルがチェックに通りませんでした。
+古いファイル %1 はそのまま残してあります。</translation>
     </message>
     <message>
         <source>Your animation was saved.
 The old file %1 could not be moved to the recycle bin.
 It is still there. You can delete it yourself.</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションは保存されました。
+古いファイル %1 をごみ箱に移せませんでした。
+まだそこにあります。自分で削除できます。</translation>
     </message>
     <message>
         <source>Export as Second Life .anim</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life の .anim として書き出す</translation>
     </message>
     <message>
         <source>Second Life animation (*.anim)</source>
@@ -6427,7 +6458,7 @@ Pick a smaller BVH file, then try again.</source>
     </message>
     <message>
         <source>Line %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：%2</translation>
     </message>
     <message>
         <source>This file could not be read.
@@ -6437,7 +6468,7 @@ Check that it is a BVH file, then try again.</source>
     </message>
     <message>
         <source>Import glTF animation</source>
-        <translation type="unfinished"></translation>
+        <translation>glTF アニメーションを読み込む</translation>
     </message>
     <message>
         <source>glTF files (*.glb *.gltf)</source>
@@ -6474,7 +6505,7 @@ Pick a smaller file, then try again.</source>
     </message>
     <message>
         <source>Face</source>
-        <translation type="unfinished"></translation>
+        <translation>顔</translation>
     </message>
     <message>
         <source>Hands</source>
@@ -6482,7 +6513,7 @@ Pick a smaller file, then try again.</source>
     </message>
     <message>
         <source>Other</source>
-        <translation type="unfinished"></translation>
+        <translation>その他</translation>
     </message>
     <message>
         <source>The joints of the body: head, back, arms and legs.</source>
@@ -6670,7 +6701,7 @@ Finds joints on all tabs. Press Enter to pick the first one.</source>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <source>%1 deleted.</source>
@@ -6693,15 +6724,15 @@ Finds joints on all tabs. Press Enter to pick the first one.</source>
     </message>
     <message>
         <source>Turn</source>
-        <translation type="unfinished"></translation>
+        <translation>回転</translation>
     </message>
     <message>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation>大きさ</translation>
     </message>
     <message>
         <source>Ctrl</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl</translation>
     </message>
     <message>
         <source>Ctrl+Shift</source>
@@ -7176,7 +7207,7 @@ Check that it is a Second Life .anim file.</source>
     </message>
     <message>
         <source>The file could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを読み込めませんでした。</translation>
     </message>
     <message>
         <source>Only .dingle, .bvh and .avm files can be opened.</source>
@@ -7192,7 +7223,7 @@ Check that it is a Second Life .anim file.</source>
     </message>
     <message>
         <source>Line %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目：%2</translation>
     </message>
     <message>
         <source>Could not write %1: %2</source>
@@ -7576,7 +7607,7 @@ Check that it is a Second Life .anim file.</source>
     </message>
     <message>
         <source>Open an animation first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にアニメーションを開いてください。</translation>
     </message>
     <message>
         <source>The hip has no position in frame 1.</source>
@@ -8526,7 +8557,7 @@ Pick another animation or another file.</source>
     </message>
     <message>
         <source>Load Animation File</source>
-        <translation type="unfinished"></translation>
+        <translation>アニメーションファイルを読み込む</translation>
     </message>
     <message>
         <source>&lt;qt&gt;Animation file not found:&lt;br /&gt;%1&lt;/qt&gt;</source>
@@ -8534,7 +8565,7 @@ Pick another animation or another file.</source>
     </message>
     <message>
         <source>Export for Second Life</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Life 用に書き出す</translation>
     </message>
     <message>
         <source>Animation was exported for Second Life as:
@@ -8667,11 +8698,11 @@ Pick another animation or another file.</source>
     </message>
     <message>
         <source>neck</source>
-        <translation type="unfinished"></translation>
+        <translation>neck</translation>
     </message>
     <message>
         <source>head</source>
-        <translation type="unfinished"></translation>
+        <translation>head</translation>
     </message>
     <message>
         <source>collar</source>
@@ -9329,7 +9360,7 @@ Try a BVH file for a person with arms and legs.</source>
     </message>
     <message>
         <source>You</source>
-        <translation type="unfinished"></translation>
+        <translation>あなた</translation>
     </message>
     <message>
         <source>Nobody with that key listens on channel %1.</source>
@@ -9385,7 +9416,7 @@ Try a BVH file for a person with arms and legs.</source>
     </message>
     <message>
         <source>The example is not next to the program.</source>
-        <translation type="unfinished"></translation>
+        <translation>例がプログラムの横にありません。</translation>
     </message>
     <message>
         <source>Too many folders with this name are there. Pick another place.</source>
@@ -9953,7 +9984,7 @@ Try a BVH file for a person with arms and legs.</source>
     </message>
     <message>
         <source>%1 KB</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 KB</translation>
     </message>
     <message>
         <source>1 script.</source>
@@ -9993,11 +10024,11 @@ Try a BVH file for a person with arms and legs.</source>
     </message>
     <message>
         <source>1 script</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト 1 個</translation>
     </message>
     <message>
         <source>%1 scripts</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト %1 個</translation>
     </message>
     <message>
         <source>Before: %1 kept for %2 scripts. Now: %3 for %4 scripts.</source>
@@ -10333,11 +10364,11 @@ The animation opens anyway.</source>
     </message>
     <message>
         <source>Where</source>
-        <translation type="unfinished"></translation>
+        <translation>場所</translation>
     </message>
     <message>
         <source>Script</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト</translation>
     </message>
     <message>
         <source>Restrictions</source>
@@ -10361,7 +10392,7 @@ The animation opens anyway.</source>
     </message>
     <message>
         <source>Stopped: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>停止：%1</translation>
     </message>
     <message>
         <source>Running</source>
@@ -10437,7 +10468,7 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Command</source>
-        <translation type="unfinished"></translation>
+        <translation>コマンド</translation>
     </message>
     <message>
         <source>A script sends RLV lines to the viewer, such as @detach=n or @clear. Press Enter to run it.</source>
@@ -10549,7 +10580,7 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Pop out</source>
-        <translation type="unfinished"></translation>
+        <translation>切り離す</translation>
     </message>
     <message>
         <source>Pop out this tab</source>
@@ -10557,7 +10588,7 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Reset view</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューをリセット</translation>
     </message>
     <message>
         <source>Reset the Script Lab view</source>
@@ -10643,7 +10674,7 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Script Lab</source>
-        <translation type="unfinished"></translation>
+        <translation>Script Lab</translation>
     </message>
     <message>
         <source>Test RLV commands: type a line such as @detach=n and see what the avatar may still do</source>
@@ -10659,7 +10690,7 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー：%1</translation>
     </message>
     <message>
         <source>Recording stopped. No steps were recorded, so the recipe stays as it was.</source>
@@ -10765,7 +10796,7 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <source>Remove example project</source>
@@ -10857,7 +10888,7 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>名前</translation>
     </message>
     <message>
         <source>Owner</source>
@@ -10953,15 +10984,15 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Notecard, 1 line</source>
-        <translation type="unfinished"></translation>
+        <translation>ノートカード、1 行</translation>
     </message>
     <message>
         <source>Notecard, %1 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>ノートカード、%1 行</translation>
     </message>
     <message>
         <source>Script</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト</translation>
     </message>
     <message>
         <source>Body part</source>
@@ -10973,7 +11004,7 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Gesture</source>
-        <translation type="unfinished"></translation>
+        <translation>ジェスチャー</translation>
     </message>
     <message>
         <source>Setting</source>
@@ -11260,7 +11291,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Who talks to whom</source>
-        <translation type="unfinished"></translation>
+        <translation>誰が誰に話したか</translation>
     </message>
     <message>
         <source>Each box is a part. Each arrow is a message, with its channel.</source>
@@ -11284,7 +11315,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>型</translation>
     </message>
     <message>
         <source>What the object holds in the run: its scripts and the items given with it</source>
@@ -11456,7 +11487,7 @@ Error: %2</source>
     </message>
     <message>
         <source>The example scripts are not next to the program.</source>
-        <translation type="unfinished"></translation>
+        <translation>例のスクリプトがプログラムの横にありません。</translation>
     </message>
     <message>
         <source>No script yet. Watch a folder and save a .lsl file in it first.</source>
@@ -11480,7 +11511,7 @@ Error: %2</source>
     </message>
     <message>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2</translation>
     </message>
     <message>
         <source>Error, line %1, column %2: %3</source>
@@ -11512,19 +11543,19 @@ Error: %2</source>
     </message>
     <message>
         <source>1 error</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー 1 件</translation>
     </message>
     <message>
         <source>%1 errors</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー %1 件</translation>
     </message>
     <message>
         <source>1 warning</source>
-        <translation type="unfinished"></translation>
+        <translation>警告 1 件</translation>
     </message>
     <message>
         <source>%1 warnings</source>
-        <translation type="unfinished"></translation>
+        <translation>警告 %1 件</translation>
     </message>
     <message>
         <source>(the log was cut here: the run wrote more than it keeps)</source>
@@ -11678,7 +11709,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Pop out &quot;%1&quot; into a window of its own. Close that window, or press Put back, to bring it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; を専用のウィンドウに切り離します。戻すには、そのウィンドウを閉じるか「元に戻す」を押します。</translation>
     </message>
     <message>
         <source>The last tab stays in Script Lab. Put another tab back first.</source>
@@ -11712,7 +11743,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Pick a joint</source>
-        <translation type="unfinished"></translation>
+        <translation>関節を選ぶ</translation>
     </message>
     <message>
         <source>This panel turns one joint at a time.</source>
@@ -11756,11 +11787,11 @@ Error: %2</source>
     </message>
     <message>
         <source>Body</source>
-        <translation type="unfinished"></translation>
+        <translation>ボディ</translation>
     </message>
     <message>
         <source>Face</source>
-        <translation type="unfinished"></translation>
+        <translation>顔</translation>
     </message>
     <message>
         <source>Hands</source>
@@ -11768,7 +11799,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Other</source>
-        <translation type="unfinished"></translation>
+        <translation>その他</translation>
     </message>
     <message>
         <source>Turn this joint with the three sliders. Turning it sets a key.</source>
@@ -11776,7 +11807,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Turn</source>
-        <translation type="unfinished"></translation>
+        <translation>回転</translation>
     </message>
     <message>
         <source>Move</source>
@@ -11888,7 +11919,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Pull with the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードで引っぱる</translation>
     </message>
     <message>
         <source>Enter in the 3D view</source>
@@ -12063,11 +12094,11 @@ Error: %2</source>
     </message>
     <message>
         <source>Turn</source>
-        <translation type="unfinished"></translation>
+        <translation>回転</translation>
     </message>
     <message>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation>大きさ</translation>
     </message>
     <message>
         <source>Box</source>
@@ -12075,7 +12106,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Ring</source>
-        <translation type="unfinished"></translation>
+        <translation>薬指</translation>
     </message>
     <message>
         <source>Cone</source>
@@ -12147,7 +12178,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Mesh file</source>
-        <translation type="unfinished"></translation>
+        <translation>メッシュファイル</translation>
     </message>
     <message>
         <source>Left or right</source>
@@ -12199,15 +12230,15 @@ Error: %2</source>
     </message>
     <message>
         <source>Tip the prop forward or back, in degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を前後に傾けます（度）。</translation>
     </message>
     <message>
         <source>Turn the prop to the left or right, in degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を左右に回します（度）。</translation>
     </message>
     <message>
         <source>Tip the prop to one side, in degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>小物を横に傾けます（度）。</translation>
     </message>
     <message>
         <source>How wide the prop is, in metres.</source>
@@ -12274,7 +12305,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Setup</source>
-        <translation type="unfinished"></translation>
+        <translation>設定</translation>
     </message>
     <message>
         <source>Change these any time. PinglyMotion remembers them. Nothing here moves the panels.</source>
@@ -12318,7 +12349,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Text size</source>
-        <translation type="unfinished"></translation>
+        <translation>文字の大きさ</translation>
     </message>
     <message>
         <source>Guidance</source>
@@ -12330,7 +12361,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Show the welcome card again</source>
-        <translation type="unfinished"></translation>
+        <translation>ようこそカードをもう一度表示</translation>
     </message>
     <message>
         <source>Script editor</source>
@@ -12358,19 +12389,19 @@ Error: %2</source>
     </message>
     <message>
         <source>AI Assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AI アシスタント</translation>
     </message>
     <message>
         <source>Live link to Aurora</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora とのライブリンク</translation>
     </message>
     <message>
         <source>Done</source>
-        <translation type="unfinished"></translation>
+        <translation>完了</translation>
     </message>
     <message>
         <source>Language</source>
-        <translation type="unfinished"></translation>
+        <translation>言語</translation>
     </message>
     <message>
         <source>Same as this computer</source>
@@ -12401,7 +12432,7 @@ Error: %2</source>
     </message>
     <message>
         <source>%1%</source>
-        <translation type="unfinished"></translation>
+        <translation>%1%</translation>
     </message>
     <message>
         <source>Inner distance</source>
@@ -12425,7 +12456,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>コピー</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -12484,7 +12515,7 @@ Error: %2</source>
     <name>Timeline</name>
     <message>
         <source>Timeline</source>
-        <translation type="unfinished"></translation>
+        <translation>タイムライン</translation>
     </message>
 </context>
 <context>
@@ -12550,15 +12581,15 @@ Error: %2</source>
     </message>
     <message>
         <source>1 joint</source>
-        <translation type="unfinished"></translation>
+        <translation>1 個の関節</translation>
     </message>
     <message>
         <source>%1 joints</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個の関節</translation>
     </message>
     <message>
         <source>Paste mirrored</source>
-        <translation type="unfinished"></translation>
+        <translation>左右反転して貼り付け</translation>
     </message>
     <message>
         <source>Paste the copied keys here with left and right swapped.</source>
@@ -12566,11 +12597,11 @@ Error: %2</source>
     </message>
     <message>
         <source>Body</source>
-        <translation type="unfinished"></translation>
+        <translation>ボディ</translation>
     </message>
     <message>
         <source>Face</source>
-        <translation type="unfinished"></translation>
+        <translation>顔</translation>
     </message>
     <message>
         <source>Hands</source>
@@ -12578,7 +12609,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Other</source>
-        <translation type="unfinished"></translation>
+        <translation>その他</translation>
     </message>
     <message>
         <source>The timeline shows your keys over time. Open an animation first.</source>
@@ -12598,7 +12629,7 @@ Error: %2</source>
     </message>
     <message>
         <source>Set key</source>
-        <translation type="unfinished"></translation>
+        <translation>キーを設定</translation>
     </message>
     <message>
         <source>Save the pose of the picked joint at this frame. The animation moves between keys.</source>
@@ -12728,7 +12759,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>It is already playing. Click Stop to stop it.</source>
-        <translation type="unfinished"></translation>
+        <translation>すでに再生中です。止めるには「停止」をクリックします。</translation>
     </message>
     <message>
         <source>Stop playing; the playhead stays on this frame</source>
@@ -12736,7 +12767,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>It is not playing. Click Start to play it.</source>
-        <translation type="unfinished"></translation>
+        <translation>再生していません。再生するには「再生」をクリックします。</translation>
     </message>
 </context>
 <context>
@@ -12809,11 +12840,11 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Look for a new version of PinglyMotion each time it starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>起動するたびに PinglyMotion の新しいバージョンを探します。</translation>
     </message>
     <message>
         <source>Check for updates automatically</source>
-        <translation type="unfinished"></translation>
+        <translation>アップデートを自動で確認</translation>
     </message>
     <message>
         <source>Version %1 is available.</source>
@@ -12912,7 +12943,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>%</source>
-        <translation type="unfinished"></translation>
+        <translation>%</translation>
     </message>
 </context>
 <context>
@@ -12975,11 +13006,11 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Set by: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>設定元：%1。</translation>
     </message>
     <message>
         <source>Untick the box to get the 3D view&apos;s own look back.</source>
-        <translation type="unfinished"></translation>
+        <translation>3D ビュー本来の見た目に戻すには、チェックを外します。</translation>
     </message>
     <message>
         <source>The script changes the view: %1. Tick the box to see it in the 3D view.</source>
@@ -12987,7 +13018,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Not used: %1 is not a value the 3D view can use.</source>
-        <translation type="unfinished"></translation>
+        <translation>使いません：%1 は 3D ビューで使える値ではありません。</translation>
     </message>
 </context>
 <context>
@@ -13022,7 +13053,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation>ズーム</translation>
     </message>
     <message>
         <source>Drag up to come closer, down to go back. The mouse wheel zooms too.</source>
@@ -13062,7 +13093,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Focus on the picked joint</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ関節に注目</translation>
     </message>
     <message>
         <source>Whole figure</source>
@@ -13070,11 +13101,11 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Frame the whole figure</source>
-        <translation type="unfinished"></translation>
+        <translation>フィギュア全体を画面に収める</translation>
     </message>
     <message>
         <source>Home view</source>
-        <translation type="unfinished"></translation>
+        <translation>ホームビュー</translation>
     </message>
     <message>
         <source>Home view: front, normal size</source>
@@ -13098,7 +13129,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Look from</source>
-        <translation type="unfinished"></translation>
+        <translation>見る方向</translation>
     </message>
     <message>
         <source>Look from: front, side, top or back</source>
@@ -13106,7 +13137,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>表示</translation>
     </message>
     <message>
         <source>Show or hide parts of the 3D view</source>
@@ -13114,15 +13145,15 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Front</source>
-        <translation type="unfinished"></translation>
+        <translation>正面</translation>
     </message>
     <message>
         <source>Side</source>
-        <translation type="unfinished"></translation>
+        <translation>横</translation>
     </message>
     <message>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>上</translation>
     </message>
     <message>
         <source>Back</source>
@@ -13130,15 +13161,15 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Floor grid</source>
-        <translation type="unfinished"></translation>
+        <translation>床のグリッド</translation>
     </message>
     <message>
         <source>Rotation rings</source>
-        <translation type="unfinished"></translation>
+        <translation>回転リング</translation>
     </message>
     <message>
         <source>Joint dots</source>
-        <translation type="unfinished"></translation>
+        <translation>関節の点</translation>
     </message>
     <message>
         <source>Tool names in this toolbar</source>
@@ -13362,7 +13393,7 @@ Click to turn them on or off.</source>
     </message>
     <message>
         <source>Script</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプト</translation>
     </message>
     <message>
         <source>Animate: the figure, the joints and the timeline.</source>
