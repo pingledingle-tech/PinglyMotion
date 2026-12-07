@@ -80,8 +80,8 @@ class TheFiles(unittest.TestCase):
 
     def test_windows_zip_carries_qts_own_texts(self):
         # standard buttons and file dialogs come from Qt's qtbase_<code>.qm (docs/TRANSLATION.md)
-        for name in ("build.yml", "latest.yml", "release.yml"):
-            with open(os.path.join(ROOT, ".github", "workflows", name), encoding="utf-8") as f:
+        for name in (".github/workflows/build.yml", ".github/workflows/latest.yml", ".github/workflows/release.yml"):
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
                 text = f.read()
             self.assertNotIn("--no-translations", text, name)
             self.assertIn("--translations", text, name)
