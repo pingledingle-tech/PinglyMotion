@@ -65,7 +65,7 @@ Jede Seite merkt sich ihr eigenes Layout. Die 3D-Ansicht ist gemeinsam. Eine Req
 
 Weitere Teile:
 
-- Die **Library** enthält 531 fertige Bewegungen. Du kannst mit einer davon beginnen.
+- Die **Library** enthält 631 fertige Bewegungen. Du kannst mit einer davon beginnen.
 - **Requisiten** sind einfache Formen, die du in der Szene platzieren kannst.
 - Der Ordner **examples** neben dem Programm enthält Dateien, die du öffnen und mit diesem Handbuch nachvollziehen kannst.
 - Der **AI Assistant** ist ein Schalter unten rechts. Er ist bei jedem Start aus.
@@ -122,7 +122,7 @@ Die Daten stammen aus den Projektdokumenten vom 25. November 2026.
 | Speichern als `.dingle`, `.dingle`, `.bvh`, `.avm` öffnen | Built | Alte `.avm`-Dateien lassen sich öffnen und werden als `.dingle` gespeichert. |
 | Export für Second Life (`.anim`) | Built | Export, Upload und Wiedergabe einer Testanimation wurden in Second Life ausprobiert. |
 | `.anim` importieren, BVH von einem anderen Skelett, glTF | Built | Fußsperre (ein Fuß, der auf dem Boden steht, bleibt stehen) ist eine Wahl im Importfenster und **Edit > Keep the feet still**. **Not tested in Second Life.** |
-| Bibliothek mit 531 Bewegungen | Built | Die Bewegungen stammen aus offenen Quellen. Ihre Lizenzen werden im Bereich angezeigt. |
+| Bibliothek mit 631 Bewegungen | Built | Die Bewegungen stammen aus offenen Quellen. Ihre Lizenzen werden im Bereich angezeigt. |
 | Requisiten (Quader, Kugel, Kegel, Torus, Mesh-Datei) | Built | Einfache Formen oder die Form eines Meshes aus Blender (.glb, .gltf, .obj). Eine Requisite lässt sich noch nicht umbenennen. |
 | Zwei Figuren in einer Szene (Expert-Modus) | Built | Nur im Expert-Modus. **Edit > Hold a hand on the other figure...** hält die Hand einer Figur an einem Gelenk der anderen. **Not tested in Second Life.** |
 | Gesichtsausdrücke (Bento-Gesicht) | Built | Der Reiter Face: 28 fertige Ausdrücke, Blinzeln und Augen zur Kamera. **Not tested in Second Life.** Jeder Bento-Kopf ist von seinem Hersteller gewichtet, darum wirkt ein Ausdruck auf jedem Kopf stärker oder schwächer. |
@@ -590,7 +590,7 @@ Eine **Requisite** (Prop) ist eine einfache 3D-Form in der Szene. Sie steht für
 
 ## Kapitel 8: Die Bibliothek
 
-Die Bibliothek enthält 531 fertige Bewegungen. Benutze eine als Anfang.
+Die Bibliothek enthält 631 fertige Bewegungen. Benutze eine als Anfang.
 
 ![Der Bereich Library: ein Suchfeld, Arten von Bewegungen, die Liste der Clips und eine Vorschau mit Länge, Skelett, Quelle und Lizenz.](manual/img/library-panel.png)
 

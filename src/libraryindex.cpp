@@ -15,7 +15,7 @@
 
 namespace
 {
-  // the index is small (about 400 kB for 531 clips); a much larger file is not ours
+  // the index is small (about 400 kB for 631 clips); a much larger file is not ours
   const qint64 MaxIndexBytes = 8 * 1024 * 1024;
 
   QStringList words(const QString& text)

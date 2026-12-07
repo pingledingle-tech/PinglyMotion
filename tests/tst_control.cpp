@@ -3793,10 +3793,10 @@ void ControlTest::findReferenceSearchesTheLibrary()
   const QJsonObject firstAnswer = answer;
   QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
   QCOMPARE(hitIds(answer), (QStringList{"cmu-13-04", "cmu-14-30", "cmu-13-01", "cmu-14-29", "cmu-15-10", "cmu-82-05",
-                                        "cmu-22-03", "m2m-sitting-enter", "m2m-sitting-exit", "m2m-sitting-talking"}));
-  QCOMPARE(answer["matches"].toInt(), 17);
-  QCOMPARE(answer["note"].toString(), QString("7 more match; narrow the search or raise limit."));
-  QCOMPARE(answer["library_clips"].toInt(), 531);
+                                        "cmu-22-03", "cmu-141-17", "cmu-143-18", "cmu-79-18"}));
+  QCOMPARE(answer["matches"].toInt(), 22);
+  QCOMPARE(answer["note"].toString(), QString("12 more match; narrow the search or raise limit."));
+  QCOMPARE(answer["library_clips"].toInt(), 631);
   QCOMPARE(answer["downloaded_clips"].toInt(), 0);
   const QJsonObject first = answer["hits"].toArray().at(0).toObject();
   QCOMPARE(first["downloaded"].toBool(), false);
@@ -3823,8 +3823,8 @@ void ControlTest::findReferenceSearchesTheLibrary()
            (QStringList{"cmu-07-04", "cmu-37-01", "cmu-17-03", "cmu-20-08", "cmu-77-14", "cmu-77-15",
                         "cmu-77-29", "cmu-77-30", "cmu-77-32", "cmu-77-33", "cmu-77-34", "cmu-139-11",
                         "cmu-139-29", "cmu-139-31", "cmu-139-32", "cmu-139-33", "cmu-139-34", "cmu-21-08",
-                        "cmu-120-22", "m2m-walk-cautious", "m2m-walk-injured", "m2m-tightrope-walk", "m2m-walk-stealth", "m2m-zombie-walk",
-                        "m2m-zombie-walk-2"}));
+                        "cmu-120-22", "cmu-142-05", "cmu-142-07", "cmu-142-12", "cmu-91-10", "cmu-91-14",
+                        "cmu-91-18"}));
   QCOMPARE(hitIds(run(R"({"command":"find_reference","tags":["dance"]})")),
            (QStringList{"cmu-05-03", "cmu-05-06", "cmu-05-12", "cmu-60-01", "cmu-55-02", "cmu-18-15",
                         "cmu-05-02", "cmu-49-09", "cmu-19-15", "cmu-20-01"}));
@@ -3833,13 +3833,13 @@ void ControlTest::findReferenceSearchesTheLibrary()
   // limit and the note about the rest
   answer = run(R"({"command":"find_reference","text":"sit","limit":3})");
   QCOMPARE(hitIds(answer), (QStringList{"cmu-13-04", "cmu-14-30", "cmu-13-01"}));
-  QCOMPARE(answer["matches"].toInt(), 17);
-  QCOMPARE(answer["note"].toString(), QString("14 more match; narrow the search or raise limit."));
+  QCOMPARE(answer["matches"].toInt(), 22);
+  QCOMPARE(answer["note"].toString(), QString("19 more match; narrow the search or raise limit."));
 
   // no search: the first ten, at most; the allowed tags come with it
   answer = run(R"({"command":"find_reference"})");
   QCOMPARE(answer["hits"].toArray().size(), 10);
-  QCOMPARE(answer["matches"].toInt(), 531);
+  QCOMPARE(answer["matches"].toInt(), 631);
   QVERIFY(answer["tags"].toArray().contains("sit"));
 
   // length

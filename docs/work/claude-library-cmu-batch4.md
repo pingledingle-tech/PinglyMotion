@@ -8,13 +8,25 @@ Files:
 - README.md
 - docs/PRODUCT.md
 - docs/REFERENCE_LIBRARY_SCHEMA.md
-- docs/REFERENCE_LIBRARY_PLAN.md
-- docs/UX_DECISIONS.md
 - docs/library.html
-- docs/site/**
-- tests/**
-- docs/packages/WISHES.md
-- docs/STATUS.md
+- docs/site/*.json
+- tests/test_reference_library.py
+- tests/test_site_library.py
+- tests/test_site_landing.py
+- tests/test_site_front_i18n.py
+- tests/test_site_mockup_library.py
+- tests/tst_control.cpp
+- tests/librarypanel/tst_librarypanel.cpp
+- docs/IDEAS.md
+- docs/ROADMAP.md
+- docs/MANUAL*.md
+- docs/manual*.html
+- docs/index*.html
+- docs/about*.html
+- docs/mockup/index.html
+- docs/mockup/library.js
+- docs/library_page/clips.json
+- src/libraryindex.cpp
 
 ## What
 
