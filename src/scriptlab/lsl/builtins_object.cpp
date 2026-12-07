@@ -25,7 +25,7 @@ Value Interpreter::callBuiltinObject(Fn fn, const QString& name, std::vector<Val
   {
     // -------------------------------------------- object and owner
     case Fn::GetOwner: return Value::key(m_world.ownerKey());
-    case Fn::GetKey: return Value::key(m_world.objectKey());
+    case Fn::GetKey: return Value::key(m_world.primKey());
     case Fn::Key2Name: return Value::string(m_world.nameOf(a[0].s));
     case Fn::GetObjectName: return Value::string(m_world.objectName());
     case Fn::GetScriptName: return Value::string(m_world.scriptName());

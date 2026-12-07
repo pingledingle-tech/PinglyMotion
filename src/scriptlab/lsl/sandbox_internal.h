@@ -52,6 +52,7 @@ class ObjectWorld : public RlvWorld
       return s.ownerKey.isEmpty() || s.ownerKey == Sandbox::OWNER_KEY ? QString(Sandbox::OWNER_NAME) : QString();
     }
     QString objectKey() const override { return spec().key; }
+    QString primKey() const override { return m_sandbox.primKey(m_slot); }
     QString objectName() const override { return state().name; }
     void setObjectName(const QString& name) override { state().name = name; }
     QString objectDesc() const override { return state().description; }
