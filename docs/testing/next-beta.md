@@ -147,3 +147,7 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 - [ ] **Hands that live:** Open the Library, pick **Slow walk**, then **Greeting**, then **Jog**, and press **Use this** on each. Do the fingers move in a natural way (soft while walking, open while waving, firmer while running), without twitching?
 - [ ] **Make the fingers move:** Open one of your own animations without finger keys, go to the Hands tab and press **Make the fingers move**. Does it look better than stiff hands, and does **Undo** take it away?
+
+## WP-35 (Japanese and Chinese, optional)
+
+- [ ] **Another language:** Open Setup, choose **日本語** under Language, close and start PinglyMotion again. Do menus, buttons and the Setup window fit, with no cut-off text or empty boxes instead of letters? Do the same with **简体中文**, then go back to **Same as this computer**.

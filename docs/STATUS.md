@@ -78,6 +78,8 @@ Each line: ID, package, status, owner approval, ticked items, reason.
 
 - **WP-33** [A Plain Tip on Every Button, Tab and Slider](packages/WP-33-beginner-tips.md) · done · approved: yes · 4 / 4 · The project owner, 5 Dec 2026 16:19 Oslo, answered «2 ja» to the job chat's list of waiting items, where item 2 was "Texts for beginners: every button gets a simple explanation". Gain: a beginner can rest the mouse on any control and read in plain words what it does, without short forms or Second Life words left unexplained.
 
+- **WP-35** [The Program in More Languages (Japanese and Simplified Chinese first)](packages/WP-35-program-languages.md) · done · approved: yes · 4 / 4 · Parked item "Additional UI languages and language switcher" ([PARKED.md](PARKED.md); Japanese and Chinese added as ideas by the project owner on 29 Nov 2026). The project owner answered «1 Ja» on 7 Dec 2026 01:27 Oslo to the job chat's list, where item 1 was more languages in the program, also Japanese and Chinese. Gain: people who read Japanese or Chinese better than English can use every menu, button and help text in their own language, and pick it in Setup.
+
 ## Other Lists
 
 - **Beta test checklist:** [`docs/testing/next-beta.md`](testing/next-beta.md)

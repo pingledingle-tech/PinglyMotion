@@ -7,6 +7,7 @@
 
 #include <QButtonGroup>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
@@ -18,6 +19,7 @@
 #include "dialogfit.h"
 #include "lucideicons.h"
 #include "theme.h"
+#include "translation.h"
 #include "usersettings.h"
 
 namespace
@@ -204,6 +206,28 @@ SetupDialog::SetupDialog(QWidget* parent) :
   m_auroraStatus->setObjectName(QStringLiteral("setupAuroraLinkStatus"));
   outer->addWidget(m_auroraStatus);
 
+  // Language (docs/TRANSLATION.md): added last, so nothing above moves (charter P12). Each language
+  // is written in its own name, so a user who cannot read the current one still finds theirs.
+  outer->addWidget(sectionLabel(this, tr2(SetupText::languageLabel)));
+  m_languageCombo = new QComboBox(this);
+  m_languageCombo->setObjectName(QStringLiteral("setupLanguage"));
+  m_languageCombo->setAccessibleName(tr2(SetupText::languageLabel));
+  m_languageCombo->setToolTip(tr2(SetupText::languageTip));
+  m_languageCombo->addItem(tr2(SetupText::languageSystem), QStringLiteral("system"));
+  m_languageCombo->addItem(QStringLiteral("English"), QStringLiteral("en"));   // tr-ok: a language in its own name
+  for (const Translation::Language& language : Translation::available())
+    m_languageCombo->addItem(language.name, language.code);
+  const int current = m_languageCombo->findData(UserSettings::language());
+  m_languageCombo->setCurrentIndex(current < 0 ? 0 : current);
+  connect(m_languageCombo, &QComboBox::currentIndexChanged, this, [this](int index)
+  {
+    emit languageRequested(m_languageCombo->itemData(index).toString());
+  });
+  outer->addWidget(m_languageCombo, 0, Qt::AlignLeft);
+  QLabel* languageCaption = captionLabel(this, tr2(SetupText::languageCaption));
+  languageCaption->setObjectName(QStringLiteral("setupLanguageCaption"));
+  outer->addWidget(languageCaption);
+
   QHBoxLayout* actions = new QHBoxLayout();
   actions->addStretch(1);
   QPushButton* done = new QPushButton(tr2(SetupText::doneButton), this);
@@ -252,4 +276,9 @@ void SetupDialog::setAuroraLink(bool enabled, const QString& statusText)
 bool SetupDialog::aiAssistantChecked() const { return m_aiCheck && m_aiCheck->isChecked(); }
 bool SetupDialog::auroraLinkChecked() const { return m_auroraCheck && m_auroraCheck->isChecked(); }
 QString SetupDialog::aiAssistantStatus() const { return m_aiStatus ? m_aiStatus->text() : QString(); }
+QString SetupDialog::languageChecked() const
+{
+  return m_languageCombo ? m_languageCombo->currentData().toString() : QStringLiteral("system");
+}
+
 QString SetupDialog::auroraLinkStatus() const { return m_auroraStatus ? m_auroraStatus->text() : QString(); }

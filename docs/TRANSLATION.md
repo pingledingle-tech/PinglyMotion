@@ -1,44 +1,54 @@
 # Translating PinglyMotion
 
-The program's texts are English in the source code. The program can load a translation file, but there is no translation yet and no language menu: translations come when the texts are stable after the new design (see `DECISIONS.md`, 22 Nov 2026).
+The program's texts are English in the source code. It comes in Japanese (`ja`) and Simplified Chinese (`zh_CN`) too, since 7 Dec 2026 ([WP-35](packages/WP-35-program-languages.md)): first drafts made by Claude, which a person who reads the language should check. The texts still change, so the files are kept up to date with `tools/translations.py` (below).
 
 ## How it works
 
 - Every text the user reads is written `tr("...")` (in a class without `Q_OBJECT`: `QObject::tr` or `QCoreApplication::translate("Context", "...")`). Menus, labels and dialogs made in `src/*.ui` are translated the same way. The English wording in the code is the source text; never change a wording only to fix a translation.
-- `translations/pinglymotion_en.ts` is the English source file: the list of every text, made by `lupdate` from the code. One file per language is added next to it: `translations/pinglymotion_<code>.ts` (`nb`, `de`, `pt_BR`).
+- `translations/pinglymotion_en.ts` is the English source file: the list of every text, made by `lupdate` from the code. One file per language is next to it: `translations/pinglymotion_<code>.ts` (`ja`, `zh_CN`; later perhaps `nb`, `de`, `pt_BR`).
 - The build compiles the `.ts` files to `.qm` files and puts them into the program (`:/i18n/pinglymotion_<code>.qm`). A `.qm` file in a folder `translations` next to the program is found too.
-- At start (`src/main.cpp`, `src/translation.*`) the program reads the setting `language` (`UserSettings::language()`): `system` (the default) means the computer's languages, in order; anything else is one language code. The first code with a file wins; `nb_NO` is tried as `nb_NO`, then `nb`. If nothing matches, or the computer's first language is English, the program stays English. Qt's own texts (standard buttons, file dialogs) come from `qtbase_<code>.qm`, loaded the same way, but only when a program translation was found.
+- At start (`src/main.cpp`, `src/translation.*`) the program reads the setting `language` (`UserSettings::language()`): `system` (the default) means the computer's languages, in order; anything else is one language code. The first code with a file wins; `nb_NO` is tried as `nb_NO`, then `nb`. Chinese is named by script or by country: `zh-Hans-CN`, `zh-CN`, `zh-SG` and a plain `zh` find `zh_CN`; `zh-Hant`, `zh-TW`, `zh-HK` and `zh-MO` look only for `zh_TW`, never for the Simplified file. If nothing matches, or the computer's first language is English, the program stays English. Qt's own texts (standard buttons, file dialogs) come from `qtbase_<code>.qm` (an installed Qt) or `qt_<code>.qm` (what `windeployqt` puts next to the program), loaded the same way, but only when a program translation was found.
+- The user picks the language in **Setup > Language** (last section): "Same as this computer", English, then each language in its own name. The list is made from the `.qm` files the program finds (`Translation::available`), so a new language needs no code; its name comes from Qt (`Translation::nativeName`, with a few names written by hand). The choice is stored at once and used at the next start.
 - Needs `lupdate` and `lrelease` (Qt LinguistTools; Debian/Ubuntu: `qt6-tools-dev qt6-l10n-tools`). Without them the program still builds, English only, and the translation test is skipped.
 
 ## Add a language
 
 1. Add the file to `PINGLYMOTION_TS_FILES` in `src/CMakeLists.txt`, then run `cmake --build <build folder> --target update_translations`. This creates `translations/pinglymotion_<code>.ts` with every text empty ("unfinished").
-2. Translate the texts: open the file in Qt Linguist, or edit the XML (`<translation>` under each `<source>`). Keep `%1`, `%2` and line breaks as they are; do not translate the words of control commands, file formats or Second Life terms that the viewer shows in English.
-3. Build, start the program with the setting `language` set to the code (key `user_settings/1.0/language` in the program's settings file) and look at every window.
-4. Where the choice goes: Settings gets one entry "Language" (System, then each language in its own name) when the second language exists. It is not added before, because it would list only English. The text of that entry must itself be in `tr()`.
-5. Windows zip: `windeployqt` is run with `--no-translations` today. When a second language ships, copy Qt's `qtbase_<code>.qm` next to the program (folder `translations`) or drop that option.
+2. Translate the texts (see "When the texts change" below, or Qt Linguist). Keep `%1`, `%2` and line breaks as they are; do not translate the words of control commands, file formats or Second Life terms that the viewer shows in English.
+3. Add the code to `--translations` of `windeployqt` in `.github/workflows/build.yml`, `latest.yml` and `release.yml` (`tests/test_translations.py` checks this), and to the language list of `tests/test_translations.py` if the test names it.
+4. Build, start the program, pick the language in Setup > Language, start it again and look at every window.
+
+## When the texts change
+
+The English texts still change. After a change in the code:
+
+1. `cmake --build <build folder> --target update_translations`: lupdate adds the new texts to every language file as "unfinished", and drops the ones that are gone.
+2. `python3 tools/translations.py status` says how many texts each language has done.
+3. `python3 tools/translations.py export ja > ja.tsv` writes one line per English text that needs a translation, even when the text is used in many places: `<id> TAB <English> TAB <empty>`. Line breaks are written `\n`.
+4. Fill in the third column (Claude can do it: give it the file and the rules of the next section), then `python3 tools/translations.py import ja ja.tsv`. Every place that uses the text gets it. A line that loses a placeholder (`%1`, `%n`), a line break, an `&` key or an HTML tag is refused and named; fix it and import again.
+5. `python3 tools/translations.py check` (also a test, `translation_files`) checks every finished translation of every language.
+
+The id is made from the English text, so an export made before a code change still fits; a line whose English text is gone is skipped. Japanese and Chinese have no plural forms: a text with `%n` gets one form.
 
 ## How Claude can do a first translation
 
 Give Claude `translations/pinglymotion_<code>.ts` and ask it to fill in every `<translation>` and remove `type="unfinished"` from the ones it finished. Claude must keep placeholders and punctuation, use the glossary in `TEACHING_TEXTS.md` for the English words and keep the same plain, short style in the target language. It is a first draft: a person who reads the language must check it, because a wrong word in a dialog is worse than an English one. Then run the build and the test below.
 
-## Ideas: Japanese and Chinese
+## Japanese and Chinese
 
-Status: parked, together with all other languages, until the texts are stable (the project owner added the idea on 29 Nov 2026; nothing is started).
-
-- Languages: Japanese `ja`, Chinese Simplified `zh_CN`, Chinese Traditional `zh_TW`. Chinese is two separate languages here, not one.
-- Today the program has no translation at all: every text is English, and `translations/pinglymotion_en.ts` lists about 2750 texts. The plumbing (`tr()`, automatic choice of the computer's language) is built.
-- Missing before any language ships: the language choice in Settings (see "Add a language", step 4) and Qt's own texts in the Windows zip (built with `--no-translations`, step 5).
-- Not tested: whether buttons, panels and dialogs are wide and tall enough for Japanese and Chinese text, and whether the font used shows these characters. Check every window when the first file exists.
+- Japanese `ja` and Chinese Simplified `zh_CN` are in the program since 7 Dec 2026 ([WP-35](packages/WP-35-program-languages.md); the project owner added the idea on 29 Nov 2026 and said «1 Ja» on 7 Dec). Chinese Traditional `zh_TW` stays parked: Chinese is two separate written languages here, not one.
+- Words kept in English in both: PinglyMotion, Second Life, Aurora, Firestorm, Script Lab, LSL, SLua, RLV, BVH, `.anim`, Bento, Animesh, joint names, file names and control commands, so they match the viewer, the files and the manuals. Keyboard keys (`Ctrl+S`) stay as they are.
+- Menu key letters follow the custom of both languages: the English letter in brackets at the end, `ファイル(&F)`, `文件(&F)`.
+- Not tested by a person yet: whether buttons, panels and dialogs are wide enough for every text, and how the fonts look; Windows has Japanese and Chinese fonts, a Linux computer needs a font such as Noto Sans CJK. A beta test step.
 - The manuals (`docs/MANUAL*.md` and the PDFs) are translated separately from the program texts.
-- Translations are first drafts by Claude; a person who reads the language must check them (see above).
 
 ## The checks
 
 - `python3 tools/check_tr.py` finds texts in calls that put text on the screen (`setText`, `setToolTip`, `QLabel(...)`, `QMessageBox::...` and so on) that are not inside `tr()`. A text that is not for the user (a key, a file format, a command word) is allowed with `// tr-ok` and a reason on the same line. `python3 tests/test_check_tr.py` tests the checker.
 - `python3 tools/check_tr.py --ts-sync <build folder>` runs `lupdate` through the build and reports texts that are missing from, or left over in, `translations/pinglymotion_en.ts`. To fix it: `cmake --build <build folder> --target update_translations`, then commit the file. The `.ts` files hold no line numbers, so they change only when a text changes.
 - Both run in the Linux job of every pull request as a warning (the step never fails the build). Fix the warnings in the same pull request.
-- `pinglymotion_translation_tests` (folder `tests/translation`) loads a tiny pseudo-language (`qaa`, reserved for local use) and checks exact texts, the order of the languages, that a language code can never point outside the translation folders, and that the texts the pseudo-language translates are in the English source file.
+- `pinglymotion_translation_tests` (folder `tests/translation`) loads a tiny pseudo-language (`qaa`, reserved for local use) and the real Japanese and Chinese files and checks exact texts, the order of the languages, the Chinese script and country names, the list Setup shows, that a language code can never point outside the translation folders, and that the texts the pseudo-language translates are in the English source file.
+- `translation_files` (`tests/test_translations.py`) runs `tools/translations.py check`, checks that every `.ts` file is in `PINGLYMOTION_TS_FILES` and in the Windows packaging, and tests the export and import.
 
 ## Not translated
 

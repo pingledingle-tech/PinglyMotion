@@ -657,6 +657,12 @@ void PinglyMotionWindow::openSetupDialog()
   // the Script Lab editor follows these through UserSettings::watchScriptEditor (lane 1, F2 and F3)
   connect(&dialog,&SetupDialog::suggestOnRequestRequested,this,[](bool on) { UserSettings::setSuggestOnRequestOnly(on); });
   connect(&dialog,&SetupDialog::luaSwitchRequested,this,[](bool on) { UserSettings::setLuaSwitch(on); });
+  // the language: stored now, used at the next start (main.cpp installs it before any window)
+  connect(&dialog,&SetupDialog::languageRequested,this,[](const QString& code)
+  {
+    UserSettings::setLanguage(code);
+    UserSettings::writeSettings();
+  });
   connect(&dialog,&SetupDialog::cameraHabitRequested,this,&PinglyMotionWindow::chooseCameraHabit);
   connect(&dialog,&SetupDialog::showCameraKeysRequested,this,&PinglyMotionWindow::openCameraKeysDialog);
   // AI Assistant and Aurora link (docs/UX_DECISIONS.md 6h): the same code as the status bar
