@@ -4,7 +4,7 @@ Not started and not in a work package. Do not start anything here unless the pro
 
 - Easing tile overshoot icon polish (carried over)
 - Simpler 3D body option (carried over)
-- Additional UI languages and language switcher, waiting for stable texts (carried over). Japanese (`ja`) and Chinese, Simplified (`zh_CN`) and Traditional (`zh_TW`), added as ideas (owner, 29 Nov 2026). Notes in [TRANSLATION.md](../TRANSLATION.md), "Ideas: Japanese and Chinese"
+- Additional UI languages and language switcher (carried over). The language choice in Setup, Japanese (`ja`) and Chinese, Simplified (`zh_CN`) were started by the owner on 7 Dec 2026 («1 Ja») and are now [WP-35](WP-35-program-languages.md); Chinese, Traditional (`zh_TW`) and other languages stay parked. Notes in [TRANSLATION.md](../TRANSLATION.md)
 - Windows code signing via SignPath Foundation, issue #146 (carried over)
 - Project homepage text polish, issue #147 (carried over)
 - Separate RLV tools repository, issue #294 (carried over)
