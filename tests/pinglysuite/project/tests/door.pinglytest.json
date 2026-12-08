@@ -1,0 +1,5 @@
+{
+  "seconds": 3,
+  "inputs": [{"at": 1, "channel": 7, "text": "open"}],
+  "expect": [{"said": "Ready"}, {"said": "Opening"}, {"no_errors": true}]
+}

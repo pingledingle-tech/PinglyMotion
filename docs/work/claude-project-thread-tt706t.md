@@ -7,7 +7,9 @@ Files:
 - src/CMakeLists.txt
 - tests/pinglyscript/CMakeLists.txt
 - tests/test_pinglyscript_suite.py
-- tests/pinglyscript/suite/**
+- tests/pinglysuite/**
+- rlv-tools-template/pinglysuite.json
+- rlv-tools-template/README.md
 
 ## What
 
