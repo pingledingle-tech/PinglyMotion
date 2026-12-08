@@ -2,8 +2,10 @@
 """Download the reference motion sets for the reference library (issue 19).
 
 Fetches the full CMU BVH set and the Mesh2Motion clips (the sets of
-docs/REFERENCE_LIBRARY_PLAN.md) into a folder on your machine. Nothing is
-stored in the repository. Never fetched: Mixamo, LAFAN1, AMASS, Linden
+docs/REFERENCE_LIBRARY_PLAN.md) into a folder on your machine, and on request
+the 100STYLE set (CC BY 4.0, one zip archive from Zenodo; an "optional" source
+is only fetched when it is named with --source). Nothing is stored in the
+repository. Never fetched: Mixamo, LAFAN1, AMASS, Linden
 animations, Marketplace content (licences do not allow it).
 
 Every file is checked against a pinned SHA-256 in tools/reference_manifest.json
@@ -52,6 +54,7 @@ ALLOWED_HOSTS = frozenset({
     "raw.githubusercontent.com",
     "codeload.github.com",
     "api.github.com",
+    "zenodo.org",  # the 100STYLE archive (CC BY 4.0), see the manifest
 })
 MAX_FILE_MB = 100
 MAX_TOTAL_MB = 5000
@@ -157,11 +160,14 @@ def sha256_file(path):
     return h.hexdigest()
 
 
-def download(url, final, sha256, size, dest, policy, budget):
+def download(url, final, sha256, size, dest, policy, budget, limit=None):
     """Download url to final, verified. budget is a one-item list: bytes left.
-    Resumes DEST/.partial/<hash>.part. Returns True if it wrote the file."""
-    if size > policy.max_file:
-        raise FetchError("%s is larger than the file limit (%d bytes)" % (final, policy.max_file))
+    Resumes DEST/.partial/<hash>.part. Returns True if it wrote the file.
+    limit: the largest allowed size (default the per-file limit; a pinned zip
+    archive uses the total limit, its members still get the per-file limit)."""
+    limit = policy.max_file if limit is None else limit
+    if size > limit:
+        raise FetchError("%s is larger than the file limit (%d bytes)" % (final, limit))
     if os.path.isfile(final) and os.path.getsize(final) == size and sha256_file(final) == sha256:
         return False
     if size > budget[0]:
@@ -242,10 +248,16 @@ def check_manifest(m):
                 raise FetchError("manifest: bad size for %s/%s" % (sid, f["path"]))
             if "companion" in f and not isinstance(f["companion"], bool):
                 raise FetchError("manifest: companion must be true or false for %s/%s" % (sid, f["path"]))
+        if "optional" in s and not isinstance(s["optional"], bool):
+            raise FetchError("manifest: optional must be true or false for %s" % sid)
         if s.get("type") == "zip":
             h = s.get("sha256", "")
-            if len(h) != 64 or not s.get("url") or not isinstance(s.get("size"), int):
+            # an empty hash means "not pinned yet": the manifest loads, but run() refuses the source
+            if (h and (len(h) != 64 or any(c not in "0123456789abcdef" for c in h))) \
+                    or not s.get("url") or not isinstance(s.get("size"), int) or s["size"] < 0:
                 raise FetchError("manifest: zip source %s needs url, size, sha256" % sid)
+            if not isinstance(s.get("unpacked_size", 0), int):
+                raise FetchError("manifest: bad unpacked_size for %s" % sid)
 
 
 def load_manifest(path):
@@ -260,8 +272,15 @@ def load_manifest(path):
 
 # ---------------------------------------------------------------- zip
 
-def extract_zip(zpath, outdir, policy):
-    """Safe extraction. Returns the list of relative paths written."""
+def zip_skipped(name):
+    """Packing leftovers from a Mac, never data."""
+    base = name.rsplit("/", 1)[-1]
+    return name.startswith("__MACOSX/") or base.startswith("._") or base == ".DS_Store"
+
+
+def extract_zip(zpath, outdir, policy, strip=""):
+    """Safe extraction. Returns the list of relative paths written.
+    strip: a leading folder taken off every member name."""
     written = []
     total = 0
     with zipfile.ZipFile(zpath) as z:
@@ -270,8 +289,10 @@ def extract_zip(zpath, outdir, policy):
             raise FetchError("archive has too many entries")
         for zi in infos:
             name = zi.filename
-            if name.endswith("/"):
+            if name.endswith("/") or zip_skipped(name):
                 continue
+            if strip and name.startswith(strip):
+                name = name[len(strip):]
             rel = safe_relpath(name)
             if (zi.external_attr >> 16) & 0o170000 == 0o120000:
                 raise FetchError("archive holds a symbolic link: %r" % name)
@@ -357,14 +378,17 @@ def run(manifest, dest, only=None, policy=None, progress=None):
     policy = policy or Policy()
     say = progress or (lambda msg: None)
     sources = manifest["sources"]
-    ids = list(only) if only else sorted(sources)
+    ids = list(only) if only else sorted(i for i in sources if not sources[i].get("optional"))
     for i in ids:
         if i not in sources:
             raise FetchError("unknown source: %s (known: %s)" % (i, ", ".join(sorted(sources))))
     os.makedirs(dest, exist_ok=True)
     need = sum(f["size"] for i in ids for f in sources[i].get("files", []) + sources[i].get("docs", []))
-    if sources and any(sources[i].get("type") == "zip" for i in ids):
-        need += sum(sources[i]["size"] for i in ids if sources[i].get("type") == "zip")
+    for i in ids:
+        if sources[i].get("type") == "zip":
+            if not sources[i].get("sha256"):
+                raise FetchError("source %s has no pinned hash yet (run --compute-hashes)" % i)
+            need += sources[i]["size"] + sources[i].get("unpacked_size", 0)
     if need > policy.max_total:
         raise FetchError("selected sources need %d bytes, over the total limit %d" % (need, policy.max_total))
     if shutil.disk_usage(dest).free < need * 1.1:
@@ -377,12 +401,31 @@ def run(manifest, dest, only=None, policy=None, progress=None):
         base = source_base_url(s)
         sdir = os.path.join(os.path.realpath(dest), *s["dest"].split("/"))
         if s["type"] == "zip":
-            zfinal = target_path(dest, PARTIAL_DIR + "/" + sid + ".zip")
-            os.makedirs(os.path.dirname(zfinal), exist_ok=True)
-            download(s["url"], zfinal, s["sha256"], s["size"], dest, policy, budget)
-            for rel in extract_zip(zfinal, sdir, policy):
-                full = target_path(sdir, rel)
-                entries.append(index_entry(sid, s, rel, sha256_file(full), os.path.getsize(full), s["url"]))
+            # DEST/<set>/.unpacked holds the archive hash of the last full unpack, so a second
+            # run neither downloads nor unpacks again; the archive itself is deleted after unpacking
+            marker = os.path.join(sdir, ".unpacked")
+            suffixes = tuple(s.get("include", {}).get("suffixes", [""]))
+            done = os.path.isfile(marker) and open(marker, encoding="utf-8").read().strip() == s["sha256"]
+            if done:
+                rels = []
+                for root, _dirs, names in os.walk(sdir):
+                    for n in names:
+                        rels.append(os.path.relpath(os.path.join(root, n), sdir).replace(os.sep, "/"))
+                kept += 1
+            else:
+                zfinal = target_path(dest, PARTIAL_DIR + "/" + sid + ".zip")
+                os.makedirs(os.path.dirname(zfinal), exist_ok=True)
+                say("%s: downloading the archive (%d MB)" % (sid, s["size"] // 1048576))
+                download(s["url"], zfinal, s["sha256"], s["size"], dest, policy, budget,
+                         limit=policy.max_total)
+                rels = extract_zip(zfinal, sdir, policy, s.get("strip", ""))
+                os.remove(zfinal)
+                write_text_atomic(marker, s["sha256"] + "\n")
+                new += 1
+            for rel in sorted(rels):
+                if rel.endswith(suffixes) and not rel.startswith("source-docs/") and rel != ".unpacked":
+                    full = target_path(sdir, rel)
+                    entries.append(index_entry(sid, s, rel, sha256_file(full), os.path.getsize(full), s["url"]))
             say("%s: archive unpacked" % sid)
         else:
             files = s.get("files", [])
@@ -449,6 +492,9 @@ def compute_hashes(manifest, out, policy=None, token=None):
     if token:
         hdr["Authorization"] = "Bearer " + token
     for sid, s in sorted(manifest["sources"].items()):
+        if s.get("type") == "zip":
+            compute_zip_hash(sid, s, policy)
+            continue
         if s.get("type") != "github":
             continue
         url = "https://api.github.com/repos/%s/git/trees/%s?recursive=1" % (s["repo"], s["commit"])
@@ -508,15 +554,55 @@ def compute_hashes(manifest, out, policy=None, token=None):
     print("wrote " + out)
     if os.environ.get("PIN_PRINT"):  # CI: the log is the way out of the runner
         for sid, s in sorted(manifest["sources"].items()):
+            if s.get("type") == "zip":
+                print("PIN %s zip %s %d %d %d %s" % (sid, s["sha256"], s["size"], s["unpacked_size"],
+                                                   s.get("members", 0), s["url"]))
             for kind in ("files", "docs"):
                 for f in s.get(kind, []):
                     print("PIN %s %s %s %d %s" % (sid, kind, f["sha256"], f["size"], f["path"]))
 
 
+def compute_zip_hash(sid, s, policy):
+    """Maintainers: download a zip source once, pin its hash and size, and
+    record the unpacked size and the number of included members."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        zpath = os.path.join(tmp, "a.zip")
+        h = hashlib.sha256()
+        size = 0
+        with open_url(s["url"], policy) as r, open(zpath, "wb") as out:
+            while True:
+                chunk = r.read(1 << 20)
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > policy.max_total:
+                    raise FetchError("%s is over the total limit" % s["url"])
+                h.update(chunk)
+                out.write(chunk)
+        suffixes = tuple(s.get("include", {}).get("suffixes", [""]))
+        unpacked = members = 0
+        with zipfile.ZipFile(zpath) as z:
+            names = []
+            for zi in z.infolist():
+                if zi.filename.endswith("/") or zip_skipped(zi.filename):
+                    continue
+                unpacked += zi.file_size
+                names.append(zi.filename)
+                members += zi.filename.endswith(suffixes)
+        biggest = max((z.getinfo(n).file_size for n in names), default=0)
+        print("%s: %d bytes, sha256 %s, %d members unpacked to %d bytes (largest %d), %d included; first 20: %s"
+              % (sid, size, h.hexdigest(), len(names), unpacked, biggest, members, ", ".join(sorted(names)[:20])), flush=True)
+    s["sha256"] = h.hexdigest()
+    s["size"] = size
+    s["unpacked_size"] = unpacked
+    s["members"] = members
+
+
 # ---------------------------------------------------------------- main
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Download the reference motion sets (CMU BVH, Mesh2Motion).")
+    ap = argparse.ArgumentParser(description="Download the reference motion sets (CMU BVH, Mesh2Motion; 100STYLE on request).")
     ap.add_argument("--dest", default=DEFAULT_DEST, help="target folder (default: %(default)s)")
     ap.add_argument("--manifest", default=DEFAULT_MANIFEST)
     ap.add_argument("--source", action="append", help="only this source id (repeatable)")
@@ -537,7 +623,9 @@ def main(argv=None):
             for sid, s in sorted(m["sources"].items()):
                 files = s.get("files", [])
                 mb = sum(f["size"] for f in files) / 1048576.0 if files else s.get("size", 0) / 1048576.0
-                print("%s: %s | %s | %d files | %.1f MB | %s" % (sid, s["name"], s["licence"], len(files), mb, s.get("homepage", "")))
+                count = len(files) if files else s.get("members", 0)
+                extra = " | optional: only with --source %s" % sid if s.get("optional") else ""
+                print("%s: %s | %s | %d files | %.1f MB | %s%s" % (sid, s["name"], s["licence"], count, mb, s.get("homepage", ""), extra))
             return 0
         if a.verify_only:
             probs = verify_only(m, a.dest, a.source)

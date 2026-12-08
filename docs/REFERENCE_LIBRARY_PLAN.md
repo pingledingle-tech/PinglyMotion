@@ -22,13 +22,14 @@ A searchable set of starting poses and motions for users and AI assistants (issu
 | Linden Lab built-in SL animations | The viewer's own animations (walk, stand, sit, hand poses). The SL wiki links only a "default pose" BVH inside `avatar_mesh.zip`; no set of Linden animation BVH files is offered there. | No licence for the BVH or ZIP is stated. The wiki text is CC BY-SA 3.0; that covers the wiki, not the ZIP. The viewer code is LGPL-2.1; the page does not say how the character assets are licensed. | **Do not bundle.** **UNCERTAIN** | Do not redistribute | Do not rely on it | The issue text ("licence to check") is answered: not confirmed. Link to the wiki only. Our own reference frame comes from `bin/data/Relaxed.bvh`, already in the repo. |
 | Mixamo (Adobe) | Thousands of clips, auto-rigging | Adobe forum FAQ (2022 post about the free preview, so check current Adobe terms): free commercial use inside your own project, but redistributing raw character or animation files is not allowed. Training machine-learning models on it is excluded. | **No.** | **No** | Using a Mixamo clip as the base of an SL animation sold in-world is **UNCERTAIN** (derived work, not raw redistribution). Not our call. | Not applicable |
 | Ruth2 / Roth2 repositories | Body meshes; no animation set found | AGPL for the repository unless noted | Already used as bodies; nothing to add for the library | Per AGPL | n/a | Already credited |
+| 100STYLE locomotion dataset (Zenodo record 8127870, version v1) | Walking, running and standing in 100 styles, over four million frames, BVH in one 1.5 GB zip (plus 14.8 GB of labelled feature data we do not fetch) | CC BY 4.0, as stated on the Zenodo record (read 7 December 2026) | **No** (too large); an optional source of `tools/fetch_reference.py` (`--source 100style`), downloaded on the user's machine | Yes, with the credit line | Yes, CC BY 4.0 allows commercial use; keep the credit and say the motion was changed | Required: the authors, the paper title, the licence and the link (the `credit` text in `tools/reference_manifest.json`, written to `ATTRIBUTION.txt` and to every index entry). |
 | Bandai Namco Research motion dataset | About 420 000 frames, stylised BVH | CC BY-NC 4.0 (README) | **No** (non-commercial; our users may sell animations) | Only non-commercially | No | n/a |
 | Ubisoft LAFAN1 | BVH, 137 MB zip | CC BY-NC-ND 4.0 | **No** (non-commercial, no derivatives; retargeting is a derivative) | No | No | n/a |
 | AMASS and similar academic sets | Large SMPL data | Non-commercial; may not be made available to third parties without permission | **No** | **No** | No | n/a |
 | Community poses (issue 20) | Poses written by SL animators | CC0, contributor confirms they are their own or openly licensed | Yes, after owner review | Yes | Yes | Contributor credit optional |
 | Marketplace poses, closed bodies | Locked inside SL | No open licence | No | No | No | Only with written permission from the creator |
 
-Not checked: KIT Whole-Body Motion Database, HDM05, the 100STYLE set, Truebones free packs. Check each before use.
+Not checked: KIT Whole-Body Motion Database, HDM05, Truebones free packs (100STYLE was checked on 7 December 2026, row above). Check each before use.
 
 ## Recommendation
 
@@ -39,7 +40,8 @@ Not checked: KIT Whole-Body Motion Database, HDM05, the 100STYLE set, Truebones 
 
 **Link or download on demand** (not stored in the repository):
 - the full CMU set through a download script that fetches the cgspeed BVH files and converts them with `tools/cmu_to_sl.py`; the user's machine downloads it, we do not host it,
-- the rest of the Mesh2Motion clips, fetched by the same script by commit hash, with a check of the file's SHA-256.
+- the rest of the Mesh2Motion clips, fetched by the same script by commit hash, with a check of the file's SHA-256,
+- the 100STYLE set (CC BY 4.0), only when asked for (`--source 100style`), by the same script with a pinned SHA-256 of the archive.
 
 **Do not use:** Mixamo, Bandai Namco, LAFAN1, AMASS, Linden built-in animations (until Linden states terms), Marketplace content.
 
