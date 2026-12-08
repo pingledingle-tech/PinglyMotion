@@ -1,6 +1,6 @@
 Branch: claude/project-thread-jcu08b
 Status: active
-Pull request: pending
+Pull request: #838
 Files:
 - src/cli/suite.cpp
 - src/cli/pinglyscript.cpp
@@ -22,4 +22,4 @@ template sets the goals (70 % lines, 80 % mutants killed).
 
 ## Wishes
 
-| 2026-12-08 | owner | One solid test method and process for all tests («Men jeg mener generelt for alle tester. Metode og prosess», «Lag en skikkelig solid og god oppsett») | Every script gets tests that are measured, so weak tests are found before a fault reaches Second Life | Done: six rules in CLAUDE.md and docs/SCRIPT_CLI.md; `pinglyscript suite` fails when the coverage or mutation goals in `pinglysuite.json` are missed (pull request pending) | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-08 | owner | One solid test method and process for all tests («Men jeg mener generelt for alle tester. Metode og prosess», «Lag en skikkelig solid og god oppsett») | Every script gets tests that are measured, so weak tests are found before a fault reaches Second Life | Done: six rules in CLAUDE.md and docs/SCRIPT_CLI.md; `pinglyscript suite` fails when the coverage or mutation goals in `pinglysuite.json` are missed (pull request 838) | [WP-08](../packages/WP-08-script-test-cli.md) |
