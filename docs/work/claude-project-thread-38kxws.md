@@ -1,6 +1,6 @@
 Branch: claude/project-thread-38kxws
-Status: active
-Pull request: pending
+Status: done
+Pull request: #817
 Files:
 - src/libraryindex.cpp
 - src/controlapilibrary.cpp
