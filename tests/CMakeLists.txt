@@ -275,11 +275,11 @@ TARGET_LINK_LIBRARIES (pinglymotion_lslrest_tests pinglymotion_core Qt6::Core Qt
 ADD_TEST (NAME lslrest COMMAND pinglymotion_lslrest_tests)
 
 # pinglyscript cover, mutate and states: code coverage, mutants and the state graph of LSL scripts (task 4 of the plan
-# "pinglyscript as test platform", WP-08 item 31), on the files in tests/pinglyscript/cover/
+# "pinglyscript as test platform", WP-08 item 31), on the files tests/pinglyscript/cover_*
 IF (TARGET pinglyscript_webapi)
   ADD_EXECUTABLE (pinglymotion_lslcoverage_tests tst_lslcoverage.cpp)
   TARGET_INCLUDE_DIRECTORIES (pinglymotion_lslcoverage_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/cli ${CMAKE_CURRENT_BINARY_DIR})
-  TARGET_COMPILE_DEFINITIONS (pinglymotion_lslcoverage_tests PRIVATE PINGLYMOTION_COVER_DATA="${CMAKE_SOURCE_DIR}/tests/pinglyscript/cover")
+  TARGET_COMPILE_DEFINITIONS (pinglymotion_lslcoverage_tests PRIVATE PINGLYMOTION_COVER_DATA="${CMAKE_SOURCE_DIR}/tests/pinglyscript")
   TARGET_LINK_LIBRARIES (pinglymotion_lslcoverage_tests pinglyscript_webapi Qt6::Core Qt6::Test)
   ADD_TEST (NAME lslcoverage COMMAND pinglymotion_lslcoverage_tests)
 ENDIF ()

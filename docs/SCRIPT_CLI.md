@@ -333,7 +333,7 @@ or the one above). Several `--test` files add up.
 **`cover`** prints a `TEST` line per test file (PASS or FAIL with the first error), then per script:
 
 ```
-COVER door.lsl: lines 6 of 14 (42.9 %), branches 2 of 4, handlers 2 of 5, functions 1 of 1, states 1 of 3, state changes 0 of 2
+COVER cover_door.lsl: lines 6 of 14 (42.9 %), branches 2 of 4, handlers 2 of 5, functions 1 of 1, states 1 of 3, state changes 0 of 2
   NOT RUN lines 22-23, 27, 35, 40-42, 50
   NOT RUN handler state locked, timer (line 38)
   BRANCH line 20: the if was never true
@@ -356,7 +356,7 @@ coverage. Then it makes mutants, one small change each, only on lines the tests 
 number changed (1 to 0, others one up), `TRUE` to `FALSE`, an `if` that tests the opposite, a `!` left out, and a
 statement taken away (a function call, an assignment, a `state x;`). The changes come from the syntax tree, so the
 `<` of a vector is never changed. Each mutant runs every test file: a test that fails "kills" it; a mutant that every
-test passes is printed as `SURVIVED door.lsl:42:9 removed: state default; (no test failed)`, a fault no test would
+test passes is printed as `SURVIVED cover_door.lsl:42:9 removed: state default; (no test failed)`, a fault no test would
 notice. The last line counts killed, survived, `did not compile` (left out), mutants on lines no test runs (not tried)
 and those over `--max N` (default 40, at most 500, spread evenly over the scripts). `--min-score P` gives exit 1 below
 P % killed. A surviving mutant can also be a change that makes no difference (an "equivalent mutant"); read the line
@@ -369,8 +369,8 @@ and line. A change in `state_exit` is marked `IGNORED` (LSL changes no state the
 a `NOTE` (it does nothing). With `--test` the tests run and each change says `taken N` or `NEVER TAKEN` (`simulated`).
 `--dot` writes Graphviz DOT (`dot -Tsvg`): unreachable states grey, changes never taken dashed red.
 
-The example files are in `tests/pinglyscript/cover/` (`door.lsl`, a weak test `door_once.json` and a fuller one
-`door_full.json`).
+The example files are in `tests/pinglyscript/` (`cover_door.lsl`, a weak test `cover_door_once.json` and a fuller one
+`cover_door_full.json`).
 
 ## Limits
 

@@ -3,7 +3,7 @@
  *
  * Task 4 of the plan "pinglyscript as test platform" (8 Dec 2026, WP-08 item 31): src/scriptlab/lsl/coverage.h,
  * mutate.h, stategraph.h and the commands pinglyscript cover, mutate and states (src/cli/cover_cmd.h) on the door
- * in tests/pinglyscript/cover/.
+ * in tests/pinglyscript/cover_*.
  *
  * Licensed under the GNU General Public License version 2 or later.
  */
@@ -47,7 +47,7 @@ class LslCoverageTest : public QObject
     void commandLineMistakes();
 
   private:
-    static QString data(const QString& name) { return QStringLiteral(PINGLYMOTION_COVER_DATA "/") + name; }
+    static QString data(const QString& name) { return QStringLiteral(PINGLYMOTION_COVER_DATA "/cover_") + name; }
     // runs one script in the sandbox (inputs: touches at the given seconds)
     static void run(const QString& source, const QList<double>& touches, double seconds = 5);
 };

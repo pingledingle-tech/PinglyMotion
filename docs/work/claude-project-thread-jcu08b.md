@@ -11,7 +11,7 @@ Files:
 - src/cli/cover_cmd.*
 - tests/tst_lslcoverage.cpp
 - tests/CMakeLists.txt
-- tests/pinglyscript/cover/**
+- tests/pinglyscript/cover_*
 - tests/test_pinglyscript_cover.py
 - docs/packages/WP-08-script-test-cli.md
 - src/cli/pinglyscript.cpp

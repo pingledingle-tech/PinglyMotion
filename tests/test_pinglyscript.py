@@ -586,13 +586,13 @@ expect("scenario failing", ["scenario", FAILING], 1, [
 ], cwd=ROOT)
 
 # ---- cover, mutate and states (WP-08 item 31; the details are in tests/tst_lslcoverage.cpp) ----
-code, out = run("cover", "--test", "cover/door_once.json")
+code, out = run("cover", "--test", "cover_door_once.json")
 if code != 0 or out.splitlines()[-1] != "RESULT cover: lines 6 of 14 (42.9 %) in 1 script [simulated]":
     problems.append("cover: exit %d\n%s" % (code, out))
-code, out = run("mutate", "--test", "cover/door_once.json", "--max", "5")
+code, out = run("mutate", "--test", "cover_door_once.json", "--max", "5")
 if code != 0 or not out.splitlines()[-1].startswith("RESULT mutate: ") or "not tried (--max 5)" not in out:
     problems.append("mutate: exit %d\n%s" % (code, out))
-code, out = run("states", "cover/door.lsl")
+code, out = run("states", "cover_door.lsl")
 if code != 0 or out.splitlines()[-1] != "RESULT states: 1 script, 1 unreachable state [source-checked]":
     problems.append("states: exit %d\n%s" % (code, out))
 

@@ -1,7 +1,7 @@
 {
   "note": "Touches until the door locks, then waits for the timer that opens the lock again",
   "seconds": 12,
-  "objects": [{"name": "Door", "file": "door.lsl"}],
+  "objects": [{"name": "Door", "file": "cover_door.lsl"}],
   "inputs": [
     {"at": 1, "type": "touch"},
     {"at": 2, "type": "touch"},
