@@ -1,6 +1,6 @@
 Branch: claude/project-thread-u0bjeg
-Status: active
-Pull request: pending
+Status: done
+Pull request: #821
 Files:
 - src/scriptlab/lsl/sandbox.*
 - src/scriptlab/lsl/sandbox_rez.cpp
@@ -21,6 +21,7 @@ Files:
 - tests/tst_lslinventory.cpp
 - tests/tst_labfolder.cpp
 - tests/tst_lslsteps789.cpp
+- tests/tst_lslimprove.cpp
 - docs/CONTROL.md
 - docs/SCRIPT_LAB.md
 - docs/SCRIPT_CLI.md
