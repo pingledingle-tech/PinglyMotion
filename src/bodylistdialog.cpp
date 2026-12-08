@@ -7,6 +7,7 @@
 #include "bodylistdialog.h"
 
 #include <QClipboard>
+#include <QDoubleSpinBox>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -14,6 +15,8 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
+#include <QRegularExpressionValidator>
+#include <QStyledItemDelegate>
 #include <QTableWidget>
 #include <QVBoxLayout>
 
@@ -81,6 +84,37 @@ namespace
     label->setStyleSheet(QStringLiteral("QLabel { color: %1; }").arg(hex(Token::TextMuted)));
     return label;
   }
+
+  // the editors of the hover table take only what is kept: a pose name of at most MAX_POSE_NAME
+  // characters without | (the notecard's column mark) and a hover from MIN_HOVER_CM to MAX_HOVER_CM
+  // in steps of 0.1 cm, so a value is never changed without a word when the dialog keeps it (charter P6)
+  class HoverDelegate : public QStyledItemDelegate
+  {
+    public:
+      using QStyledItemDelegate::QStyledItemDelegate;
+
+      QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const override
+      {
+        if (index.column() == 1)
+        {
+          QDoubleSpinBox* box = new QDoubleSpinBox(parent);
+          box->setObjectName(QStringLiteral("bodyListHoverEditor"));
+          box->setRange(BodyList::MIN_HOVER_CM, BodyList::MAX_HOVER_CM);
+          box->setDecimals(1);
+          box->setSingleStep(0.1);
+          box->setAccelerated(true);
+          return box;
+        }
+        QWidget* editor = QStyledItemDelegate::createEditor(parent, option, index);
+        if (QLineEdit* line = qobject_cast<QLineEdit*>(editor); line && index.column() == 0)
+        {
+          line->setObjectName(QStringLiteral("bodyListPoseEditor"));
+          line->setMaxLength(BodyList::MAX_POSE_NAME);
+          line->setValidator(new QRegularExpressionValidator(QRegularExpression(QStringLiteral("[^|]*")), line));
+        }
+        return editor;
+      }
+  };
 
   QLabel* sectionLabel(const char* text, QWidget* parent)
   {
@@ -171,6 +205,7 @@ BodyListDialog::BodyListDialog(const BodyList::List& list, int selected, QWidget
   m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
   m_table->setSelectionMode(QAbstractItemView::SingleSelection);
   m_table->setTabKeyNavigation(false);
+  m_table->setItemDelegate(new HoverDelegate(m_table));
   m_table->setMinimumSize(TextSize::scaled(360), TextSize::scaled(200));
   right->addWidget(m_table, 1);
 

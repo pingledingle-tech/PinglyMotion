@@ -128,6 +128,10 @@ struct LibraryClip
   int frames = 0;
   int joints = 0;
   double seconds = 0.0;
+  // id, name, description and tags in lower case, every other character than a-z and 0-9 made a
+  // space, with a space first: made once when the index is read, so a search only looks for
+  // " <word>" (6000 clips with long descriptions took 0.7 s a key before)
+  QString searchText;
 };
 
 class LibraryIndex
@@ -153,6 +157,8 @@ class LibraryIndex
 
     // find_reference's rule: every word of the text begins a word of the clip's id, name, description or tags
     static bool matches(const LibraryClip& clip, const QString& text);
+    // the text a search looks in (searchText when the index made it)
+    static QString searchTextOf(const LibraryClip& clip);
 
     // the second line of a list row: "1.4 s · walk, calm, loop"
     static QString rowLine(const LibraryClip& clip);
