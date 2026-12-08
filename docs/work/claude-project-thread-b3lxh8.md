@@ -1,6 +1,6 @@
 Branch: claude/project-thread-b3lxh8
-Status: active
-Pull request: pending
+Status: done
+Pull request: #828
 Files:
 - docs/MANUAL*.md
 - docs/manual*.html
