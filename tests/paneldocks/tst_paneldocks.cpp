@@ -800,10 +800,16 @@ void TestPanelDocks::selectedJointAndLibraryTabsStandOnTop()
   w.window.tabifyDockWidget(w.jointCard,w.library);
   w.jointCard->raise();
   QCoreApplication::processEvents();
+  // QMainWindow makes and shows its tab bar after the layout settles (later on some Qt versions)
   QTabBar* tabs=nullptr;
-  for (QTabBar* bar : w.window.findChildren<QTabBar*>())
-    if (bar->isVisible() && bar->count()==2) tabs=bar;
-  QVERIFY(tabs);
+  const auto findTabs=[&]()
+  {
+    tabs=nullptr;
+    for (QTabBar* bar : w.window.findChildren<QTabBar*>())
+      if (bar->isVisible() && bar->count()==2) tabs=bar;
+    return tabs!=nullptr;
+  };
+  QTRY_VERIFY(findTabs());
   QTRY_VERIFY(ReflowWindow::showsOnScreen(w.jointCard));
   const int tabsBottom=tabs->mapTo(&w.window,QPoint(0,tabs->height())).y();
   const int panelTop=w.jointCard->mapTo(&w.window,QPoint(0,0)).y();
