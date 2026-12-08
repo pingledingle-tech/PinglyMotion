@@ -165,7 +165,7 @@
  "ai_link": "Read how to switch it on (manual)",
  "ai_anchor": "chapter-11-ai-assistants",
  "ai_shot_alt": "The Connect an AI window in the program: choose Claude, ChatGPT or Other, a short list of how it is kept safe, and the button Turn on AI Assistant.",
- "ai_shot_cap": "The real window. The program itself is in English.",
+ "ai_shot_cap": "The real window, here in English. On a computer set to Japanese or Chinese, the program speaks that language by itself (change it in Setup > Language).",
  "sc_pause": "Pause the figures",
  "sc_play": "Play the figures",
  "sc2_kick": "In the program · optional",

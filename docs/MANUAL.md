@@ -598,7 +598,7 @@ The library holds 631 ready-made moves. Use one as a start.
 4. It also shows length, skeleton, where it came from and its licence.
 5. Press **Use this**. The clip opens as your animation. The program asks first if you have unsaved changes. The status line says "Opened Slow walk from the library. Save it under your own name." The clip's own name is the name of the animation until you save it.
 
-The Library shares the right side with Selected joint. Switch with the tabs at the bottom. In Expert mode, **Add as a second figure** puts a clip next to your figure instead.
+The Library shares the right side with Selected joint. Switch with the tabs at the top of the panel. In Expert mode, **Add as a second figure** puts a clip next to your figure instead.
 
 **Example.** Press **Library**. Pick **Slow walk**. Press **Use this**. Press **Start**. The Timeline then shows 114 frames.
 

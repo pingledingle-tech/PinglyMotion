@@ -166,7 +166,7 @@
  "ai_link": "オンにする方法を読む(マニュアル、英語)",
  "ai_anchor": "chapter-11-ai-assistants",
  "ai_shot_alt": "プログラムの Connect an AI ウィンドウ:Claude、ChatGPT、Other から選び、安全を守る方法の短いリストと、Turn on AI Assistant ボタンがあります。",
- "ai_shot_cap": "本物のウィンドウです。プログラムは英語です。",
+ "ai_shot_cap": "本物のウィンドウです（ここでは英語）。日本語または中国語のコンピューターでは、プログラムは自動的にその言語で表示されます（設定 > 言語 で変更できます）。",
  "sc_pause": "人形を止める",
  "sc_play": "人形を動かす",
  "sc2_kick": "プログラムの中 · 使うかは自由",

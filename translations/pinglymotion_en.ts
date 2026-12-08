@@ -1027,6 +1027,14 @@ Green: live, the pose shows on your avatar</source>
         <source>Keep these bodies</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>No poses yet. Press Add pose to start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Double-click a cell to change it.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>BodyShape</name>

@@ -600,7 +600,7 @@ Biblioteket inneholder 631 ferdige bevegelser. Bruk en som start.
 4. Det viser også lengde, skjelett, hvor det kommer fra og lisensen.
 5. Trykk **Use this**. Klippet åpnes som din animasjon. Programmet spør først hvis du har ulagrede endringer. Statuslinjen sier «Opened Slow walk from the library. Save it under your own name.» Klippets eget navn er navnet på animasjonen til du lagrer.
 
-Library deler høyre side med Selected joint. Bytt med fanene nederst. I Expert-modus setter **Add as a second figure** et klipp ved siden av figuren din i stedet.
+Library deler høyre side med Selected joint. Bytt med fanene øverst i panelet. I Expert-modus setter **Add as a second figure** et klipp ved siden av figuren din i stedet.
 
 **Eksempel.** Trykk **Library**. Velg **Slow walk**. Trykk **Use this**. Trykk **Start**. Timeline viser da 114 rammer.
 

@@ -173,7 +173,7 @@ themes (lowest: `function` light 5.1:1, `event` light 5.2:1).
 | `border_width` | 1 px | All borders |
 
 Every button has the same shape: `radius.control`, `border_width`, height
-from `control_height`. There are three kinds, plus the two transport colours
+from `control_height`. There are three kinds (the danger kind has a quiet form), plus the two transport colours
 below, and no others:
 
 - **Main button** (one per screen or dialog at most): `accent` fill,
@@ -181,6 +181,11 @@ below, and no others:
 - **Normal button**: `surface_raised` fill, `border`, `text`.
 - **Danger button** (delete, stop, remove): `danger_fill` fill, `on_accent`
   text, and always an icon or word that says what it does (charter P10).
+  A removal that is not the task of the screen (for example **Remove body**
+  beside a list in a dialog whose task is editing) is a **quiet danger
+  button** instead: a normal button with `danger` text, only as wide as its
+  words, so it never becomes the most visible control (charter P1; audit
+  8 Dec 2026, M4).
 
 - **Transport buttons** (only in the playback row under the timeline, decided
   by the project owner on 22 November 2026): **Start** has a `go_fill` fill,
@@ -276,7 +281,9 @@ moves on its own unless the user asked for it.
   a title, one or two lines of `body` text and a close button. Never more than
   one at a time.
 - Empty states (no animation open, no keys yet) show a `heading`, one line
-  saying what to do and a large main button.
+  saying what to do and a large main button. An empty list or table inside a
+  dialog shows only the one `text_muted` line under it (for example "No poses
+  yet. Press Add pose to start.").
 - One switch, Help > Show hints, turns all guidance on or off; it is
   remembered (charter P4).
 

@@ -52,6 +52,9 @@ namespace BodyListSpec
   inline constexpr const char* tableFull = QT_TRANSLATE_NOOP("BodyListSpec", "The table is full: remove a pose first.");
   inline constexpr const char* pickPose = QT_TRANSLATE_NOOP("BodyListSpec", "Pick a pose in the table first.");
   inline constexpr const char* emptyTable = QT_TRANSLATE_NOOP("BodyListSpec", "Add a pose to the table first.");
+  // the line under an empty hover table, and under a filled one (audit 8 Dec, M4)
+  inline constexpr const char* noPoses = QT_TRANSLATE_NOOP("BodyListSpec", "No poses yet. Press Add pose to start.");
+  inline constexpr const char* editHint = QT_TRANSLATE_NOOP("BodyListSpec", "Double-click a cell to change it.");
   inline constexpr const char* cancel = QT_TRANSLATE_NOOP("BodyListSpec", "Cancel");
   inline constexpr const char* keep = QT_TRANSLATE_NOOP("BodyListSpec", "Keep these bodies");
   QString tr(const char* source);
@@ -81,6 +84,7 @@ class BodyListDialog : public QDialog
     QPushButton* copyButton() const { return m_copy; }
     QPushButton* removeBodyButton() const { return m_removeBody; }
     QLabel* statusLabel() const { return m_status; }
+    QLabel* tableHint() const { return m_tableHint; }
     QPushButton* keepButton() const { return m_keep; }
     QPushButton* cancelButton() const { return m_cancel; }
 
@@ -111,6 +115,7 @@ class BodyListDialog : public QDialog
     QPushButton* m_copy = nullptr;
     QPushButton* m_removeBody = nullptr;
     QLabel* m_status = nullptr;
+    QLabel* m_tableHint = nullptr;
     QPushButton* m_keep = nullptr;
     QPushButton* m_cancel = nullptr;
 };

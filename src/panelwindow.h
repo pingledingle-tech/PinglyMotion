@@ -105,6 +105,12 @@ namespace PanelWindow
     window->resizeDocks({timeline},{timelineWantedHeight(window,timeline)},Qt::Vertical);
   }
 
+  // Tabs of panels that share a place stand above the panels on every side.
+  inline void setTabsOnTop(QMainWindow* window)
+  {
+    window->setTabPosition(Qt::AllDockWidgetAreas,QTabWidget::North);
+  }
+
   // The default layout, built in code (not a state taken at start-up): Joints
   // on the left, Selected joint on the right, Timeline at the bottom between
   // them, all three docked and shown, none tabbed. A panel that was floating
@@ -113,6 +119,9 @@ namespace PanelWindow
                                  QDockWidget* timeline)
   {
     for (QDockWidget* dock : {joints,jointCard,timeline}) dock->setFloating(false);
+    // tabbed panels show their tabs on top, at the panel's title, as in the clickable mockup
+    // (audit 8 Dec, M3: at the bottom the Library tab sat far from its panel, near Frames per second)
+    setTabsOnTop(window);
     // addDockWidget takes a panel out of its old place (and out of a tab group) first
     window->addDockWidget(Qt::LeftDockWidgetArea,joints);
     window->addDockWidget(Qt::RightDockWidgetArea,jointCard);
@@ -241,7 +250,7 @@ namespace PanelWindow
           if (dock && !dock->isFloating() && window->dockWidgetArea(dock)==Qt::RightDockWidgetArea)
           { partner=dock; break; }
       // the tabs above the panels, as in the clickable mockup
-      window->setTabPosition(Qt::RightDockWidgetArea,QTabWidget::North);
+      setTabsOnTop(window);
       if (!partner) { window->addDockWidget(Qt::RightDockWidgetArea,docks.joints); return; }
       window->tabifyDockWidget(partner,docks.joints);
       // Selected joint in front, as in the first layout of the right side
@@ -276,7 +285,7 @@ namespace PanelWindow
   // usual sides and pop-out. Their places come back with the saved layout.
   inline void restoreUsual(QMainWindow* window,const Docks& docks)
   {
-    window->setTabPosition(Qt::RightDockWidgetArea,QTabWidget::South);
+    setTabsOnTop(window);
     for (QDockWidget* dock : docks.all())
     {
       dock->setAllowedAreas(usualAreas(docks,dock));
