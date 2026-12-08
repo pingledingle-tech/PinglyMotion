@@ -325,7 +325,7 @@ LabFolder::Linkset LabFolder::open(const QString& folder, bool slua)
       continue;
     }
     if (f.script && ++scriptCount == MAX_SCRIPTS + 1)
-      ls.problems.push_back({QString("The object has more than %1 scripts; the sandbox runs at most %1 in one object.").arg(MAX_SCRIPTS), QString(), QString(), 0});
+      ls.problems.push_back({QString("The object has more than %1 scripts; the sandbox runs at most %1 in one object%2").arg(MAX_SCRIPTS).arg(lsl::Sandbox::GUARD_NOTE), QString(), QString(), 0});
     if (!f.script && ++notecardCount == MAX_NOTECARDS + 1)
       ls.problems.push_back({QString("The object has more than %1 notecards.").arg(MAX_NOTECARDS), QString(), QString(), 0});
     if (names.contains(name))
@@ -357,7 +357,7 @@ LabFolder::Linkset LabFolder::open(const QString& folder, bool slua)
     if (total > MAX_TOTAL_BYTES && !totalReported)
     {
       totalReported = true;
-      ls.problems.push_back({QString("The scripts and notecards together are larger than %1 bytes.").arg(MAX_TOTAL_BYTES), QString(), QString(), 0});
+      ls.problems.push_back({QString("The scripts and notecards together are larger than %1 bytes%2").arg(MAX_TOTAL_BYTES).arg(lsl::Sandbox::GUARD_NOTE), QString(), QString(), 0});
     }
     const QString text = QString::fromUtf8(bytes);
     if (f.script)

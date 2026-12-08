@@ -383,16 +383,16 @@ void TestLabFolder::tooManyScripts()
   QTemporaryDir dir;
   QVERIFY(dir.isValid());
   const QString top = dir.filePath("Many");
-  for (int i = 0; i < LabFolder::MAX_SCRIPTS + 1; ++i) QVERIFY(writeFile(top + QString("/s%1.lsl").arg(i, 2, 10, QChar('0')), Quiet));
+  for (int i = 0; i < LabFolder::MAX_SCRIPTS + 1; ++i) QVERIFY(writeFile(top + QString("/s%1.lsl").arg(i, 3, 10, QChar('0')), Quiet));
   const LabFolder::Linkset ls = LabFolder::open(top);
   QVERIFY(!ls.ok());
-  QCOMPARE(problems(ls.problems), QJsonArray({QJsonArray{"The object has more than 32 scripts; the sandbox runs at most 32 in one object.", "", "", 0}}));
+  QCOMPARE(problems(ls.problems), QJsonArray({QJsonArray{"The object has more than 256 scripts; the sandbox runs at most 256 in one object; the sandbox's own guard for its memory, not a Second Life limit.", "", "", 0}}));
   const QJsonObject run = LabFolder::run(ls);
   QCOMPARE(run.value("ok").toBool(), false);
   QCOMPARE(run.value("error").toString(),
            QString("The folder was not run: it breaks 1 limit(s) or rule(s), listed in \"problems\" with the file and prim of each."));
   QCOMPARE(run.value("linkset").toObject().value("problems").toArray(),
-           QJsonArray({QJsonObject{{"message", "The object has more than 32 scripts; the sandbox runs at most 32 in one object."}}}));
+           QJsonArray({QJsonObject{{"message", "The object has more than 256 scripts; the sandbox runs at most 256 in one object; the sandbox's own guard for its memory, not a Second Life limit."}}}));
   QVERIFY(!run.contains("result"));
 }
 
@@ -403,16 +403,14 @@ void TestLabFolder::fileAndTotalSize()
   const QString top = dir.filePath("Big");
   // a comment fills a script up to an exact size
   auto padded = [](int bytes) { QByteArray b = Quiet + "\n//"; b.append(QByteArray(bytes - b.size(), 'x')); return b; };
+  // 22 scripts of 200000 bytes: more than the 4194304 bytes the sandbox takes in all (WP-08 task 25)
   QVERIFY(writeFile(top + "/one.lsl", padded(200000)));
   QVERIFY(writeFile(top + "/Arm/two.lsl", padded(200000)));
-  QVERIFY(writeFile(top + "/Leg/three.lsl", padded(200000)));
-  QVERIFY(writeFile(top + "/Leg/four.lsl", padded(200000)));
-  QVERIFY(writeFile(top + "/Leg/five.lsl", padded(200000)));
-  QVERIFY(writeFile(top + "/Leg/six.lsl", padded(200000)));
+  for (int i = 0; i < 20; ++i) QVERIFY(writeFile(top + QString("/Leg/s%1.lsl").arg(i, 2, 10, QChar('0')), padded(200000)));
   QVERIFY(writeFile(top + "/Leg/huge.lsl", padded(LabFolder::MAX_FILE_BYTES + 1)));
   const LabFolder::Linkset ls = LabFolder::open(top);
   QCOMPARE(problems(ls.problems), QJsonArray({QJsonArray{"The file is larger than 262144 bytes, so it was not read.", "Leg/huge.lsl", "Leg", 3},
-                                              QJsonArray{"The scripts and notecards together are larger than 1048576 bytes.", "", "", 0}}));
+                                              QJsonArray{"The scripts and notecards together are larger than 4194304 bytes; the sandbox's own guard for its memory, not a Second Life limit.", "", "", 0}}));
 }
 
 void TestLabFolder::pathAndNameLength()
@@ -578,7 +576,7 @@ void TestLabFolder::foreverTimerStopsAtTheHardLimit()
   QVERIFY(dir.isValid());
   const QString top = dir.filePath("Busy");
   for (int i = 0; i < 26; ++i)
-    QVERIFY(writeFile(top + QString("/s%1.lsl").arg(i, 2, 10, QChar('0')), i == 0 ? "default { state_entry() { llSetTimerEvent(1.0); } timer() { } }" : Quiet));
+    QVERIFY(writeFile(top + QString("/s%1.lsl").arg(i, 3, 10, QChar('0')), i == 0 ? "default { state_entry() { llSetTimerEvent(1.0); } timer() { } }" : Quiet));
   const QJsonObject run = LabFolder::run(LabFolder::open(top), QJsonObject());
   QVERIFY2(run.value("ok").toBool(), qPrintable(run.value("error").toString()));
   QCOMPARE(run.value("seconds").toInt(), 60);

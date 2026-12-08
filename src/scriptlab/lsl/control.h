@@ -30,7 +30,7 @@ namespace Control
   static constexpr int MIN_SCRIPT_MEMORY = 1024;   // lowest "script_memory" (bytes)
   static constexpr int DEFAULT_EVENT_SECONDS = 1;
   // all scripts of one lsl_run together (each one also at most Lexer::MAX_SOURCE_CHARS)
-  static constexpr int MAX_TOTAL_SOURCE_CHARS = 1048576;
+  static constexpr int MAX_TOTAL_SOURCE_CHARS = 4194304;   // WP-08 task 25: a big collar (30 scripts of 30 KB) fits; a sandbox guard
   // "seed" of lsl_run with "order": "shuffle" (Anafin HUD test, gap 3): 0 to 2^32 - 1
   static constexpr unsigned int MAX_SEED = 4294967295u;
 

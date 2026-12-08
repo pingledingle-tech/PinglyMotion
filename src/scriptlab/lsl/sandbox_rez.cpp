@@ -398,7 +398,7 @@ int Sandbox::cloneObject(int index, double time, bool taken, QString& problem)
   const Object& src = m_objects[size_t(index)];
   if (int(m_objects.size()) + 1 > MAX_WORLD_OBJECTS || int(m_slots.size()) + src.slotCount > MAX_WORLD_SCRIPTS)
   {
-    problem = QString("The sandbox holds at most %1 objects and %2 scripts in all, the deleted and taken ones too.").arg(MAX_WORLD_OBJECTS).arg(MAX_WORLD_SCRIPTS);
+    problem = QString("The sandbox holds at most %1 objects and %2 scripts in all, the deleted and taken ones too%3").arg(MAX_WORLD_OBJECTS).arg(MAX_WORLD_SCRIPTS).arg(GUARD_NOTE);
     return -1;
   }
   // objects held inside its inventory are copied too (each item needs its own object); they count against the limits
@@ -407,7 +407,7 @@ int Sandbox::cloneObject(int index, double time, bool taken, QString& problem)
     if (item.storedObject >= 0) ++nested;
   if (int(m_objects.size()) + 1 + nested > MAX_WORLD_OBJECTS)
   {
-    problem = QString("The sandbox holds at most %1 objects in all, the deleted and taken ones too.").arg(MAX_WORLD_OBJECTS);
+    problem = QString("The sandbox holds at most %1 objects in all, the deleted and taken ones too%2").arg(MAX_WORLD_OBJECTS).arg(GUARD_NOTE);
     return -1;
   }
   std::vector<ScriptEntry> scripts;
