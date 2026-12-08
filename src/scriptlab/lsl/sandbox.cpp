@@ -121,6 +121,7 @@ int Sandbox::createObject(const ObjectSpec& s, const std::vector<ScriptEntry>& s
     InventoryItem script;
     script.name = entry.name;
     script.type = 10;
+    script.perms = entry.hasPerms ? entry.perms : s.perms;   // 8 Dec 2026: the object's permissions unless the script has its own
     o.inventory.add(script, s.key);   // a script with the name of a listed item is not added twice
   }
   for (const ObjectSpec::Mesh& mesh : s.meshes)
@@ -577,6 +578,7 @@ void Sandbox::runQueues()
   while (again)
   {
     again = false;
+    for (Slot& slot : m_slots) slot.interp->setEnd(m_end);   // a script rezzed or loaded in the last round too
     for (int i : orderedSlots())
     {
       // the slot list only changes in applyLoads, after this loop
@@ -612,11 +614,24 @@ void Sandbox::newCommand()
   for (Slot& slot : m_slots) slot.interp->newBudget();
 }
 
+void Sandbox::setEnd(double seconds)
+{
+  m_end = std::isfinite(seconds) ? qBound(0.0, seconds, MAX_TIME) : 0.0;
+}
+
+int Sandbox::waitingEvents() const
+{
+  int n = 0;
+  for (const Slot& slot : m_slots) n += slot.interp->waitingEvents();
+  return n;
+}
+
 void Sandbox::runUntil(double seconds)
 {
+  setEnd(seconds);
+  const double end = m_end;
   if (!m_started) start();
   const AvatarScope scope(m_rlv, m_avatarView.get());
-  const double end = std::isfinite(seconds) ? qBound(0.0, seconds, MAX_TIME) : 0.0;
   while (true)
   {
     runQueues();

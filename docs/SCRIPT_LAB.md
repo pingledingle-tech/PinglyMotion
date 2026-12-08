@@ -1463,6 +1463,7 @@ Job 3 of the 6 Dec script checker list (the project owner: «start 1 2 og 3 når
 - **The same code everywhere:** the Script Lab window, `lsl_run`, `lab_watch` and `pinglyscript run` (also SLua scripts, which call the same functions; SLua's delays are taken to be the same, not measured).
 - **Not measured by us:** only the `llDialog` delay (1 second) was measured in Firestorm (4 Dec 2026). A refused `llDialog` does not sleep (kept from before); other refused calls sleep as if they worked.
 - **Test it:** `{"log": {"type": "sleep", "forced": "llInstantMessage"}}` in a test file, or `tests/pinglyscript/forced_delay.json`.
+- **The end of the run (8 Dec 2026):** a run stops at its seconds. Events that wait in the queue then (60 quick clicks, each answered with an `llDialog` second) stay waiting, and the answer counts them (`events_waiting`; `pinglyscript` prints `waiting=` on its `END` line). Only an event that started before the end runs on to its end, so the run can end up to one sleep after its seconds. Before, the waiting events ran on, and a test that asked for 80 seconds ended at t=98.6 (OpenCollar stress test, round 2).
 
 ## Who made the object, and new functions from Linden
 

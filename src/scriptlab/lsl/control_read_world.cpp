@@ -667,11 +667,18 @@ QString readObject(const QJsonObject& o, const QString& where, ObjectSpec& spec,
       const QString at = where + QString("script %1: ").arg(i + 1);
       if (!list[i].isObject()) return at + "must be an object with name and source.";
       const QJsonObject e = list[i].toObject();
-      static const QStringList fields = {"name", "source", "link", "running", "start_delay", "language"};
+      static const QStringList fields = {"name", "source", "link", "running", "start_delay", "language", "copy", "modify", "transfer", "next_owner"};
       for (auto it = e.begin(); it != e.end(); ++it)
         if (!fields.contains(it.key())) return at + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + fields.join(", ") + ".";
       if (e.contains("running") && !e.value("running").isBool()) return at + "\"running\" must be true or false.";
       ScriptSource script;
+      // 8 Dec 2026 (sandbox gap item 3): the script's own permissions; without them it has the object's
+      if (e.contains("copy") || e.contains("modify") || e.contains("transfer") || e.contains("next_owner"))
+      {
+        const QString problem = readPerms(e, at, script.perms);
+        if (!problem.isEmpty()) return problem;
+        script.hasPerms = true;
+      }
       script.running = e.value("running").toBool(true);
       const QString languageProblem = readLanguage(e, at, script.slua);
       if (!languageProblem.isEmpty()) return languageProblem;

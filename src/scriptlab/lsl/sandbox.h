@@ -44,6 +44,7 @@
 #ifndef LSL_SANDBOX_H
 #define LSL_SANDBOX_H
 
+#include <limits>
 #include <deque>
 #include <functional>
 #include <map>
@@ -133,6 +134,10 @@ struct ScriptEntry
   int link = 1;                   // the prim it is in: 1 (the root) to the object's prims
   std::shared_ptr<const Script> script;
   bool running = true;            // false: the script sits in the object without running (llSetScriptState FALSE), until another script sets it running
+  // 8 Dec 2026 (sandbox gap item 3): the script's own permissions (llGetInventoryPermMask on it); without them the script has
+  // the permissions of its object, so a test that makes the object full permission makes its scripts full permission too
+  bool hasPerms = false;
+  Perms perms;
 };
 
 // WP-09 parts 1 and 2: what an object item in an inventory holds (the inventory entry of a test file with "scripts").
@@ -332,6 +337,12 @@ class Sandbox
     void newCommand();
 
     double now() const { return m_now; }
+    // 8 Dec 2026 (sandbox gap item 3): the end of the run before start() (runUntil sets it too). An event that would start
+    // after it waits; one that started before it runs to its end. The log and "time" then end at the asked seconds, or
+    // at most one event's own time (a sleep or a forced delay in it) later.
+    void setEnd(double seconds);
+    // the events that wait in the scripts' queues at the end of the run (they run if the test asks for more seconds)
+    int waitingEvents() const;
     int objectCount() const { return int(m_objects.size()); }
     // every script of every object, objects in order, each object's scripts in order
     int scriptCount() const { return int(m_slots.size()); }
@@ -671,6 +682,7 @@ class Sandbox
     int m_requestCounter = 0;
     std::vector<SandboxInput> m_inputs;   // sorted by time, stable
     double m_now = 0.0;
+    double m_end = std::numeric_limits<double>::infinity();   // setEnd
     QJsonObject m_lastDialog;
     int m_lastTextBoxObject = -1;
     bool m_settleStartup = false;
