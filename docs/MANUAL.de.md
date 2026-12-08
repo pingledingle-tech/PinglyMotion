@@ -543,15 +543,15 @@ Jede Einstellung gibt es auch im Menü **View**.
 
 ![Das Menü View: Look from, Show, Panels und die Anzeigeoptionen.](manual/img/menu-view.png)
 
-- **Look from:** Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
+- **Look from** (ein Untermenü): Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
 - **Show:** Floor grid, Rotation rings, Joint dots, Tool names in the view toolbar, **Click and bend on the figure** (B), Joint groups, Body, Lighting..., Fog, Floor transparency.
 - **Joint groups** zeigt oder verbirgt Gruppen zusätzlicher Gelenke: Wings, Tail, Hind limbs, Face und Fingers and toes. Das Verbergen ändert nur, was du siehst. **Hide in lists** lässt verborgene Gelenke aus der Zeitleiste und der Gelenkliste weg. Ist es aus, werden sie abgedunkelt angezeigt.
 - **Body** wählt das Körpernetz: **Ruth2** oder **Max**. Es ändert nur, wie die Figur aussieht. Unter einer Linie geben **Take the body shape from Aurora** und **Open a shape file...** der Figur die Größe und die Arm- und Beinlängen deines eigenen Avatars. **Default body shape** geht zurück. Unter einer weiteren Linie stehen deine eigenen Körper mit Namen: Ein Klick setzt die Form dieses Körpers auf die Figur. **Keep this shape as a body...** fügt die Form auf der Figur hinzu, und **Bodies and hover...** benennt Körper um, entfernt sie und enthält die Hover-Tabelle jedes Körpers.
 - **Lighting...** öffnet ein kleines Fenster mit den Reglern **Brightness** (Dark bis Bright), **Shine** (Matt bis Shiny) und **Warmth** (Cool bis Warm), einem Häkchen **Shadow on the floor** und den Schaltflächen **Reset** und **Close**.
 - **Fog** blendet das ferne Ende des Bodens aus. Zu Beginn ist es aus.
 - **Floor transparency:** 0, 25, 33, 50 oder 75 Prozent.
-- **Panels:** Joints, Selected joint, Show timeline, Script Lab, Library, Hide panels (Tab), Reset layout, Next area (F6).
-- **Light theme** (T), **Expert mode** (Shift+E), Textgröße und **Setup...**.
+- **Panels:** Joints, Selected joint, Timeline, Script Lab, Library, Hide panels (Tab), Reset layout, Next area (F6).
+- **Light theme** (T), **Expert mode** (Shift+E), **Text size** (ein Untermenü: größer, kleiner, zurück auf 100 %) und **Setup...**.
 
 **Beispiel.** Bewege den Zeiger über die 3D-Ansicht. Drücke **O** (look around) und ziehe. Drücke **M** und ziehe, um die Ansicht zu verschieben. Drücke **V**, um zum Wählen von Gelenken zurückzukehren. Drücke **0**, um nach Hause zu kommen.
 

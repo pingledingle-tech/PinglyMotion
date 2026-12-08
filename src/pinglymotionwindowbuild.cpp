@@ -348,7 +348,11 @@ void PinglyMotionWindow::buildMenus()
   ui->menuView->clear();
   ui->menuView->setToolTipsVisible(true);
 
-  ui->menuView->addSection(QCoreApplication::translate("MenuSpec",lookFromHeading));
+  // Look from and Text size are submenus, so the View menu stays short for a beginner (audit 8 Dec, L1);
+  // their keys work as before
+  QMenu* lookFromMenu=ui->menuView->addMenu(QCoreApplication::translate("MenuSpec",lookFromHeading));
+  lookFromMenu->setObjectName(QStringLiteral("viewLookFromMenu"));
+  lookFromMenu->setToolTipsVisible(true);
   struct Look { const Item* item; float height; float angle; };
   for(const Look& look : {Look{&viewFront,0.0f,0.0f},Look{&viewSide,0.0f,90.0f},Look{&viewTop,90.0f,0.0f}})
   {
@@ -359,12 +363,12 @@ void PinglyMotionWindow::buildMenus()
       ui->animationView->camera()->setView(height,angle);
       ui->animationView->update();
     });
-    ui->menuView->addAction(action);
+    lookFromMenu->addAction(action);
   }
   QAction* homeAction=specAction(this,viewHome,false);
   keyInView(homeAction,view);
   connect(homeAction,&QAction::triggered,this,&PinglyMotionWindow::on_resetCameraAction_triggered);
-  ui->menuView->addAction(homeAction);
+  lookFromMenu->addAction(homeAction);
 
   // UX job U2: every view setting in the View menu (src/viewmenuspec.h): the view toolbar's
   // Show items (the same settings), Click and bend, Joint groups, Body and Lighting
@@ -510,6 +514,10 @@ void PinglyMotionWindow::buildMenus()
                                          : TimelineSpec::changedOnlyMessage(changedOnly),5000);
   });
 
+  QMenu* textSizeMenu=new QMenu(QCoreApplication::translate("MenuSpec",textSizeHeading),this);
+  textSizeMenu->setObjectName(QStringLiteral("viewTextSizeMenu"));
+  textSizeMenu->setToolTipsVisible(true);
+  ui->menuView->addMenu(textSizeMenu);
   m_textSizeAction=specAction(this,viewTextSize,false,text(viewTextSize).arg(UserSettings::textSizePercent()));
   // every keyboard layout's keys (TextSize::biggerKeys: Ctrl and the plus key next to 0 on a
   // Nordic layout, Ctrl+= on a US layout, the number pad), the menu shows the first
@@ -518,18 +526,18 @@ void PinglyMotionWindow::buildMenus()
   {
     setTextSizePercent(TextSize::stepUp(UserSettings::textSizePercent()));
   });
-  ui->menuView->addAction(m_textSizeAction);
+  textSizeMenu->addAction(m_textSizeAction);
   QAction* textSmallerAction=specAction(this,viewTextSmaller,false);
   textSmallerAction->setShortcuts(TextSize::smallerKeys());
   connect(textSmallerAction,&QAction::triggered,this,[this]()
   {
     setTextSizePercent(TextSize::stepDown(UserSettings::textSizePercent()));
   });
-  ui->menuView->addAction(textSmallerAction);
+  textSizeMenu->addAction(textSmallerAction);
   QAction* textResetAction=specAction(this,viewTextReset,false);
   textResetAction->setShortcuts(TextSize::resetKeys());
   connect(textResetAction,&QAction::triggered,this,[this]() { setTextSizePercent(TextSize::Default); });
-  ui->menuView->addAction(textResetAction);
+  textSizeMenu->addAction(textResetAction);
   QAction* viewSetupAction=specAction(this,viewSetup,false);
   connect(viewSetupAction,&QAction::triggered,this,&PinglyMotionWindow::openSetupDialog);
   ui->menuView->addAction(viewSetupAction);

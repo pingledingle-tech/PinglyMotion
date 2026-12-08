@@ -5829,6 +5829,10 @@ Pick the ones you want.</source>
         <source>Keep a shape as a body first.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Text size</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PMMesh</name>
@@ -6184,10 +6188,6 @@ Pick the ones you want.</source>
     </message>
     <message>
         <source>Keeps frame 0 as it is, so the loop has no jump.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Show timeline</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6921,6 +6921,14 @@ Pick a smaller file, then try again.</source>
     </message>
     <message>
         <source>Your bodies and their hover tables are kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame 1 holds the start pose. Second Life does not play it. So the animation and its loop start at frame 2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame 1 is the start pose, so it begins at 2.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
