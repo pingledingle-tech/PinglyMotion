@@ -1,7 +1,7 @@
 {
   "note": "WP-08 task 29: llAdjustDamage in final_damage shows an error on the debug channel, so no_errors fails (was a false green).",
   "seconds": 1,
-  "objects": [{"name": "Worn", "attached": 2, "file": "adjust_outside.lsl"}],
+  "objects": [{"name": "Worn", "attached": 2, "file": "shared_adjust_outside.lsl"}],
   "expect": [
     {"said": "health 90.000000"},
     {"no_errors": true}

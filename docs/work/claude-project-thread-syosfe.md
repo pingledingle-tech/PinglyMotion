@@ -23,7 +23,7 @@ Files:
 - tests/tst_lslshared.cpp
 - tests/tst_lslrest.cpp
 - tests/CMakeLists.txt
-- tests/pinglyscript/sharedworld/**
+- tests/pinglyscript/shared_*
 - tests/test_pinglyscript.py
 - docs/SCRIPT_CLI.md
 - docs/SCRIPT_LAB.md

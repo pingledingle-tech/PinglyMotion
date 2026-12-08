@@ -1,4 +1,4 @@
 {
   "note": "A9 of the 8 Dec code review: a script two folders up is outside what a test file may read.",
-  "objects": [{"name": "H", "file": "../../../examples/sit/furniture.lsl"}]
+  "objects": [{"name": "H", "file": "../../examples/sit/furniture.lsl"}]
 }
