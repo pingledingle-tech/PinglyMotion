@@ -1,0 +1,15 @@
+{
+  "note": "For a script given on the command line: four touches lock the door",
+  "seconds": 6,
+  "inputs": [
+    {"at": 1, "type": "touch"},
+    {"at": 2, "type": "touch"},
+    {"at": 3, "type": "touch"},
+    {"at": 4, "type": "touch"}
+  ],
+  "expect": [
+    {"said": "locked", "exact": true},
+    {"state": "locked"},
+    {"no_errors": true}
+  ]
+}

@@ -58,6 +58,8 @@ ADD_LIBRARY (pinglymotion_script STATIC
              scriptlab/lsl/expect.cpp
              # the menu crawler (WP-29): lsl_crawl and pinglyscript crawl
              scriptlab/lsl/crawl.cpp
+             # code coverage, mutants and the state graph (WP-08 item 31): pinglyscript cover, mutate and states
+             scriptlab/lsl/coverage.cpp scriptlab/lsl/mutate.cpp scriptlab/lsl/stategraph.cpp
              # Script Lab lane 1, job G: the LSL-to-SLua converter, level 1 "LSL style" (docs/SLUA_RULES.md)
              scriptlab/lsl/luair.cpp scriptlab/lsl/luaprinter.cpp scriptlab/lsl/sluadata.cpp
              scriptlab/lsl/slualevel1.cpp scriptlab/lsl/lsl2slua.cpp
@@ -349,7 +351,7 @@ ENDIF ()
 # with the Script Lab core above (docs/SCRIPT_CLI.md). QtCore only; not for the web build.
 IF (NOT PINGLYMOTION_WEB)
   # a console program on Windows too (the program above is a window program in Release), so its answers reach the terminal
-  ADD_EXECUTABLE (pinglyscript cli/pinglyscript.cpp cli/suite.cpp cli/report_junit.cpp)
+  ADD_EXECUTABLE (pinglyscript cli/pinglyscript.cpp cli/suite.cpp cli/report_junit.cpp cli/cover_cmd.cpp)
   SET_TARGET_PROPERTIES (pinglyscript PROPERTIES WIN32_EXECUTABLE FALSE)
   # its version, commit and build time come from the generated header buildinfo.h (PINGLYMOTION_FULL_VERSION)
   TARGET_INCLUDE_DIRECTORIES (pinglyscript PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/scriptlab)
@@ -361,7 +363,7 @@ ENDIF ()
 # (cli/pinglyscript.cpp, without its main) plus the editor's suggestions and help. QtCore only. Built for
 # the web page and for its desktop test (tests/scriptweb); the desktop program does not use it.
 IF (PINGLYMOTION_WEB OR PINGLYMOTION_TESTS)
-  ADD_LIBRARY (pinglyscript_webapi STATIC scriptweb/scriptwebapi.cpp cli/pinglyscript.cpp cli/suite.cpp cli/report_junit.cpp)
+  ADD_LIBRARY (pinglyscript_webapi STATIC scriptweb/scriptwebapi.cpp cli/pinglyscript.cpp cli/suite.cpp cli/report_junit.cpp cli/cover_cmd.cpp)
   TARGET_COMPILE_DEFINITIONS (pinglyscript_webapi PRIVATE PINGLYSCRIPT_NO_MAIN)
   TARGET_INCLUDE_DIRECTORIES (pinglyscript_webapi PUBLIC ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/scriptweb
                               PRIVATE ${CMAKE_SOURCE_DIR}/src/scriptlab)
