@@ -185,6 +185,7 @@ class ObjectWorld : public RlvWorld
       return false;
     }
     std::deque<double>& httpTimes() override { return state().httpTimes; }
+    ChatThrottle& chatThrottle() override { return m_sandbox.m_chatThrottles[ownerKey().toLower()]; }
     bool httpResponse(double time, const QString& id, int status, int truncatedAt, const QString& body, double at) override
     {
       m_sandbox.httpResponse(m_slot, time, id, status, truncatedAt, body, at);

@@ -19,7 +19,6 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
   handled = true;
   [[maybe_unused]] const qint32 DEBUG_CHANNEL = 0x7FFFFFFF;
   [[maybe_unused]] const QString NULL_KEY = "00000000-0000-0000-0000-000000000000";
-  (void)name;
 
   switch (fn)
   {
@@ -33,6 +32,8 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
     {
       const char* kind = fn == Fn::Say ? "say" : (fn == Fn::Whisper ? "whisper" : "shout");
       ++m_messages.sent;
+      if ((a[0].i == 0 || a[0].i == DEBUG_CHANNEL) && !m_world.chatThrottle().allowChat(m_now))
+        return chatThrottled(name, ChatThrottle::Kind::Chat, QJsonObject{{"channel", a[0].i}, {"text", World::clip(a[1].s)}});
       m_world.chat(m_now, kind, a[0].i, a[1].s);
       return Value();
     }
@@ -43,13 +44,19 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
         return Value();
       }
       ++m_messages.sent;
+      if (a[0].i == DEBUG_CHANNEL && !m_world.chatThrottle().allowChat(m_now))
+        return chatThrottled(name, ChatThrottle::Kind::Chat, QJsonObject{{"channel", a[0].i}, {"text", World::clip(a[1].s)}});
       m_world.chat(m_now, "region_say", a[0].i, a[1].s);
       return Value();
     case Fn::RegionSayTo:
       ++m_messages.sent;
+      if (!m_world.chatThrottle().allowSayTo(m_now, a[0].s, a[1].i))
+        return chatThrottled(name, ChatThrottle::Kind::SayTo, QJsonObject{{"to", a[0].s}, {"channel", a[1].i}, {"text", World::clip(a[2].s)}});
       m_world.chatTo(m_now, a[0].s, a[1].i, a[2].s);
       return Value();
     case Fn::InstantMessage:
+      if (!m_world.chatThrottle().allowIm(m_now))
+        return chatThrottled(name, ChatThrottle::Kind::Im, QJsonObject{{"to", a[0].s}, {"text", World::clip(a[1].s)}});
       m_world.instantMessage(m_now, a[0].s, a[1].s);
       return Value();
     case Fn::Dialog:
@@ -519,6 +526,34 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
       break;
   }
   handled = false;
+  return Value();
+}
+
+// item 5 of the sandbox gap list: a message the chat throttle dropped is not delivered and nobody hears it; the log keeps
+// it as chat_throttled, and the first drop of each kind says why (chatthrottle.h has the wiki's rules)
+Value Interpreter::chatThrottled(const QString& function, ChatThrottle::Kind kind, QJsonObject entry)
+{
+  const ChatThrottle& throttle = m_world.chatThrottle();
+  if (m_world.logFull()) return Value();
+  entry["type"] = "chat_throttled";
+  entry["function"] = function;
+  if (throttle.droppedCount(kind) == 1)
+  {
+    if (kind == ChatThrottle::Kind::Chat)
+      entry["note"] = QString("Too much chat: the owner's objects sent %1 messages on channel 0 and DEBUG_CHANNEL in %2 seconds. Second Life drops "
+                              "every further one until fewer than %1 were sent in the %2 seconds before; dropped messages count too.")
+                        .arg(ChatThrottle::CHAT_LIMIT).arg(ChatThrottle::CHAT_WINDOW);
+    else if (kind == ChatThrottle::Kind::SayTo)
+      entry["note"] = QString("Too much llRegionSayTo: %1 messages on channel 0 to one destination in %2 seconds. Second Life then blocks every "
+                              "llRegionSayTo of all the owner's objects in the region, on every channel, apparently until the region restarts "
+                              "(in the sandbox: until the run ends).")
+                        .arg(ChatThrottle::SAY_TO_LIMIT).arg(ChatThrottle::SAY_TO_WINDOW);
+    else
+      entry["note"] = QString("Too many instant messages: the owner's objects sent %1 in half an hour. Second Life drops every further "
+                              "llInstantMessage until the count is lower; dropped messages count too.")
+                        .arg(ChatThrottle::IM_LIMIT);
+  }
+  m_world.log(m_now, entry);
   return Value();
 }
 

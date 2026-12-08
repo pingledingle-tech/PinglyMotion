@@ -26,6 +26,7 @@
 #include <QString>
 #include <QStringList>
 
+#include "chatthrottle.h"
 #include "pathfinding.h"
 
 namespace lsl
@@ -890,6 +891,9 @@ class World
     virtual bool avatarOnline(const QString& key) const { Q_UNUSED(key); return true; }
     virtual bool offlineAvatar(const QString& key, QString& name) const { Q_UNUSED(key); Q_UNUSED(name); return false; }
     virtual std::deque<double>& httpTimes() { return m_httpTimes; }
+    // item 5 of the sandbox gap list: Second Life's chat throttles of the object's owner (chatthrottle.h; the Sandbox keeps
+    // one per owner for the whole world)
+    virtual ChatThrottle& chatThrottle() { return m_chatThrottle; }
     virtual bool httpResponse(double time, const QString& id, int status, int truncatedAt, const QString& body, double at = -1.0)
     {
       Q_UNUSED(time); Q_UNUSED(id); Q_UNUSED(status); Q_UNUSED(truncatedAt); Q_UNUSED(body); Q_UNUSED(at);
@@ -1027,6 +1031,7 @@ class World
     size_t m_transferNext = 0;
     AnswerPlans m_answers[3];
     std::deque<double> m_httpTimes;
+    ChatThrottle m_chatThrottle;
     QString m_objectName = "Object";
     QString m_objectDesc;
     RegionSettings m_region;

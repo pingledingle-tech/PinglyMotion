@@ -1,0 +1,22 @@
+{
+  "note": "Sandbox gap item 5 (8 Dec 2026): 250 lines on channel 0 at once. Second Life (wiki, llSay) lets 200 through in 10 seconds and drops the rest; 11 seconds later chat gets through again.",
+  "seconds": 15,
+  "expect": [
+    {
+      "said": "line 200"
+    },
+    {
+      "not_said": "line 201"
+    },
+    {
+      "log": {
+        "type": "chat_throttled",
+        "function": "llSay",
+        "text": "line 250"
+      }
+    },
+    {
+      "said": "after the pause"
+    }
+  ]
+}
