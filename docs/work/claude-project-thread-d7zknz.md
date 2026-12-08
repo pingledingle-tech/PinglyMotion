@@ -1,5 +1,5 @@
 Branch: claude/project-thread-d7zknz
-Status: active
+Status: done
 Pull request: #825
 Files:
 - src/bodylistdialog.cpp
