@@ -11,7 +11,7 @@
 - [ ] `CREDITS.md` is updated if this uses or learns from a new outside project, dataset, paper or tool
 - [ ] The job file in `docs/work/` has `Status: done` and lists the files this pull request changes
 - [ ] The issue is closed with this pull request, or a status comment is written, and the test list (#47) and jobs list (#74) are updated; the final report goes as a comment on this pull request
-- [ ] `docs/packages/WISHES.md` is checked: new wishes are added, and wishes this pull request finished have their status updated
+- [ ] `docs/packages/WISHES.md` is checked: new wishes and the new status of wishes this pull request finished are rows under `## Wishes` in the job file (`work.py archive` folds them in after the merge)
 - [ ] Nothing personal in the text, the commits or the files (no names, emails, home paths)
 
 ## Does the user see a change on screen?

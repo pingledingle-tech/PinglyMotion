@@ -39,9 +39,41 @@ Files:
 ## What
 
 One or two sentences: what the job does and why.
+
+## Wishes
+
+| 2026-12-08 | owner | The wish | What the user gains | Running: pull request pending | - |
 ```
 
 You do not list your own job file. Do not list `docs/work/` for a normal job.
+
+### Wish rows (`## Wishes`)
+
+A job does not edit `docs/packages/WISHES.md` in its own pull request: that file was the cause of
+51 of the 75 updates from main between 5 and 8 December 2026, and every update costs a full CI run.
+Instead it writes the rows it adds or changes, exactly as they shall stand in `WISHES.md` (one row per
+line, starting with the date), under `## Wishes` at the end of its job file:
+
+```
+## Wishes
+
+| 2026-12-08 | owner | The wish in the owner's words | What the user gains | Done: what was done (pull request 830) | [WP-08](../packages/WP-08-script-test-cli.md) |
+```
+
+A row whose date, source and wish match a row in `WISHES.md` replaces it (a status change); any other
+row is added at the top of the table. `work.py archive` folds the rows of every job file it moves
+into `WISHES.md`, so they reach `main` with the first commit of the next job, without a pull request
+of their own. Two jobs that start at the same time fold the same rows the same way, so they do not
+conflict. `python3 tools/work.py wishes` shows the rows that still wait in job files.
+
+## Before a job starts
+
+`python3 tools/work.py preflight PATH...` takes the files the new job will claim and fails when an
+active job, or a job whose pull request is still open, claims one of them. The shared list files
+(`STATUS.md`, `WISHES.md`, `PARKED.md`, `next-beta.md`) never count as a conflict; it notes them.
+`python3 tools/work.py capacity` prints how many jobs may run now (`CLAUDE.md`, "Parallel jobs").
+`python3 tools/work.py gitslot -- git push -u origin BRANCH` runs a git network command while
+holding one of two slots, so at most two clones, fetches or pushes run at once in one session.
 
 ## The script
 

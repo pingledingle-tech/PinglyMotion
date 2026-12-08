@@ -376,5 +376,72 @@ class MergeLinesTests(unittest.TestCase):
             self.assertNotIn(path + " merge=", text)
 
 
+WISHES_TEXT = (
+    "# Wishes\n\nIntro.\n\n| Date | Source | Wish | Gain | Status | Where |\n|---|---|---|---|---|---|\n"
+    "| 2026-12-07 | owner | Old wish | gain | Running: pull request 1 | - |\n"
+    "| 2026-12-06 | owner | Older wish | gain | Waiting | - |\n")
+
+
+class ParallelJobTests(unittest.TestCase):
+    def test_wish_rows_come_from_the_wishes_section(self):
+        text = ("Branch: a/b\nStatus: done\nPull request: #5\nFiles:\n- src/x.cpp\n\n## What\n"
+                "| not | a | wish | row |\n\n## Wishes\n\n| Date | Source | Wish |\n|---|---|---|\n"
+                "| 2026-12-08 | owner | New wish | gain | Done (pull request 5) | - |\n\n## Notes\nx\n")
+        self.assertEqual(work.wish_rows(text),
+                         ["| 2026-12-08 | owner | New wish | gain | Done (pull request 5) | - |"])
+
+    def test_fold_replaces_a_known_row_and_adds_new_ones_on_top(self):
+        rows = ["| 2026-12-07 | owner | Old wish | gain | Done (pull request 1) | - |",
+                "| 2026-12-08 | owner | New wish | gain | Done (pull request 2) | - |",
+                "| 2026-12-08 | owner | New wish | gain | Done (pull request 2) | - |"]
+        text, changed, added = work.fold_rows(WISHES_TEXT, rows)
+        self.assertEqual((changed, added), (1, 1))
+        lines = text.split("\n")
+        sep = lines.index("|---|---|---|---|---|---|")
+        self.assertEqual(lines[sep + 1], rows[1])
+        self.assertEqual(lines[sep + 2], rows[0])
+        self.assertIn("| 2026-12-06 | owner | Older wish | gain | Waiting | - |", lines)
+        # folding the same rows again changes nothing (two jobs that start at once fold alike)
+        self.assertEqual(work.fold_rows(text, rows), (text, 0, 0))
+
+    def test_fold_skips_the_header_row(self):
+        text, changed, added = work.fold_rows(WISHES_TEXT, ["| Date | Source | Wish | Gain | Status | Where |"])
+        self.assertEqual((changed, added), (0, 0))
+        self.assertEqual(text, WISHES_TEXT)
+
+    def test_preflight_sees_open_pull_requests_and_skips_list_files(self):
+        planned = job("(planned)", ["src/foo.*", "docs/packages/WISHES.md"])
+        running = job("a/run", ["src/foo.cpp", "docs/packages/WISHES.md"], status="done")
+        running.source = "pull request #9"
+        merged = job("a/merged", ["src/foo.h"], status="done")
+        merged.source = "local a-merged.md"
+        overlaps, lists = work.preflight_problems(planned, [running, merged], REPO_FILES + ["docs/packages/WISHES.md"])
+        self.assertEqual([(j.branch, [f[2] for f in found]) for j, found in overlaps], [("a/run", ["src/foo.cpp"])])
+        self.assertEqual(lists, ["docs/packages/WISHES.md"])
+
+    def test_job_limit(self):
+        self.assertEqual(work.job_limit(10, 2, 1, 40, 0)[0], 5)     # few conflicts, few failures
+        self.assertEqual(work.job_limit(10, 7, 1, 40, 0)[0], 3)     # 0.7 updates per pull request
+        self.assertEqual(work.job_limit(10, 12, 1, 40, 0)[0], 2)    # more than one per pull request
+        self.assertEqual(work.job_limit(10, 2, 8, 40, 0)[0], 3)     # 20 % failed builds
+        self.assertEqual(work.job_limit(10, 2, 12, 40, 0)[0], 2)    # 30 % failed builds
+        self.assertEqual(work.job_limit(10, 2, 1, 40, 4)[0], 2)     # CI queue full
+        self.assertEqual(work.job_limit(2, 0, 0, 0, 0)[0], 4)       # too little data
+        self.assertEqual(work.job_limit(0, 0, 0, 0, 0)[0], 4)
+
+    def test_two_git_slots(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = work.acquire_git_slot(tmp, wait=0)
+            second = work.acquire_git_slot(tmp, wait=0)
+            self.assertIsNotNone(first)
+            self.assertIsNotNone(second)
+            self.assertIsNone(work.acquire_git_slot(tmp, wait=0.2, pause=0.05))
+            first.close()
+            third = work.acquire_git_slot(tmp, wait=0)
+            self.assertIsNotNone(third)
+            second.close()
+            third.close()
+
+
 if __name__ == "__main__":
     unittest.main()
