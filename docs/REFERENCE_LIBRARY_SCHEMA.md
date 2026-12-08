@@ -97,6 +97,7 @@ Default `PinglyMotion-reference` in the user's home folder (`%USERPROFILE%\Pingl
 PinglyMotion-reference/
   downloaded_index.json            the index of everything below (both tools write it)
   cmu/<subject>/<trial>.bvh        originals, unchanged (fetch_reference.py)
+  100style/<style>/<clip>.bvh      originals, unchanged, only with --source 100style (fetch_reference.py)
   cmu/ATTRIBUTION.txt              licence and credit of the source
   cmu/source-docs/...              the source's own readme and licence files
   mesh2motion/<clip>.glb
