@@ -1,6 +1,6 @@
 # AI test standard for Second Life scripts (pinglyscript)
 
-The shared rules every AI agent follows when it writes, changes, checks or tests a Second Life script (LSL, SLua, or RLV lines in one) with the Pingly LSL/RLV Script Checker, `pinglyscript`. They hold for every agent (Claude, Codex, Antigravity, others), in every project, public or private. Version 1, 8 Dec 2026 (WP-08 item 32, the AI agent kit). Set-up: [README.md](README.md). Command reference: [docs/SCRIPT_CLI.md](../../docs/SCRIPT_CLI.md).
+The shared rules every AI agent follows when it writes, changes, checks or tests a Second Life script (LSL, SLua, or RLV lines in one) with the Pingly LSL/RLV Script Checker, `pinglyscript`. They hold for every agent (Claude, Codex, Antigravity, others), in every project, public or private. Version 1.1, 8 Dec 2026 (WP-08 item 32, the AI agent kit). Set-up: [README.md](README.md). Command reference: [docs/SCRIPT_CLI.md](../../docs/SCRIPT_CLI.md).
 
 ## 1. Get the tool and name its version
 
@@ -22,7 +22,8 @@ The shared rules every AI agent follows when it writes, changes, checks or tests
 2. `rlv` when the script sends RLV lines (`llOwnerSay("@...")`).
 3. `run` with a test file: inputs a person would give, and what must be true afterwards.
 4. `crawl` when the script shows `llDialog` menus; read the coverage (`COVERAGE crawl: ...`) and the `NOT PRESSED` lines.
-5. `suite` on the whole folder last. It must end with `RESULT suite: PASS`.
+5. `cover`, then `mutate`, until the goals in section 5 are met.
+6. `suite` on the whole folder last. It must end with `RESULT suite: PASS`.
 
 ## 4. What every test file has
 
@@ -32,9 +33,15 @@ The shared rules every AI agent follows when it writes, changes, checks or tests
 - `seconds` long enough for every input and its answer (the `END` line says `waiting=` when events were still waiting).
 - No secrets, real avatar names, real keys or private text: use made-up names and keys.
 
-## 5. A bug gets a failing test first
+## 5. The test method (five rules)
 
-When you find a bug, write the test that shows it and see it fail, then fix the script and see the test pass. Keep the test. A crawl finding or a `suite-order` failure gives the inputs or the seed to put in that test.
+1. **The fault first.** When you find a bug, write the test that shows it and see it fail, then fix the script and see the test pass. Keep the test. A crawl finding or a `suite-order` failure gives the inputs or the seed to put in that test.
+2. **Coverage is a requirement.** `pinglyscript cover --test ...` (MCP: `pinglyscript_cover`) must show at least **70 % of the lines** of every script you wrote or changed run by its tests. Read the `NOT RUN`, `BRANCH` and `STATE` lines and add tests for what matters; say in your answer why a part stays untested.
+3. **Mutants before a job is done.** Before you call a job finished, run `pinglyscript mutate --test ...` (MCP: `pinglyscript_mutate`): at least **80 % of the mutants killed**. For each `SURVIVED` line add the expectation that would notice it, or say why the change makes no difference (an equivalent mutant).
+4. **Real Second Life answers win.** Where a recording from real Second Life exists (the reference answers in `reference/lsl/` and `reference/rlv/`, `known.txt`, chat logs from the question scripts in `tools/firestorm/`), the expectation follows the recording, not the sandbox or the wiki. When the sandbox differs from a recording, say so; never change a test to fit the sandbox against a recording.
+5. **One command at the end.** `pinglyscript suite <folder>` runs everything and must end with `RESULT suite: PASS`. The goal is that suite also shows the coverage and fails when a goal of rules 2 and 3 is not met; until the build you use can do that (`pinglyscript suite --help`), run `cover` and `mutate` yourself before `suite` and report their numbers.
+
+The numbers 70 and 80 are the project owner's starting goals (8 Dec 2026); a project may set others, and must then say so in its README.
 
 ## 6. Say how sure the answer is
 
@@ -52,4 +59,4 @@ When you find a bug, write the test that shows it and see it fail, then fix the 
 
 ## 8. Reporting
 
-One short block per task: the tool version, the commands run, the last `RESULT` line of each (or the suite counts), what failed and what you changed, the level, and the sentence that this is the sandbox, not Second Life.
+One short block per task: the tool version, the commands run, the last `RESULT` line of each (or the suite counts), the line coverage and mutation score, what failed and what you changed, the level, and the sentence that this is the sandbox, not Second Life.
