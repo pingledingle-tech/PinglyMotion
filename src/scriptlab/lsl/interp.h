@@ -18,6 +18,7 @@
 #define LSL_INTERP_H
 
 #include <deque>
+#include <limits>
 #include <memory>
 #include <vector>
 
@@ -137,8 +138,14 @@ class Interpreter
     void syncTo(double t);
     // runs the waiting events
     void runQueue() { processQueue(); }
-    // events are waiting
-    bool hasQueued() const { return !m_stopped && m_running && !m_away && !m_queue.empty(); }
+    // events are waiting and may start now (the script's clock has not passed the end of the run)
+    bool hasQueued() const { return !m_stopped && m_running && !m_away && !m_queue.empty() && !pastEnd(); }
+    // 8 Dec 2026 (sandbox gap item 3, OpenCollar stress test round 2): the end of the run ("seconds"). An event that would
+    // start after it waits in the queue: one that started before it still runs to its end (a sleep in it can end later).
+    // Without this a test that asked for 80 seconds ran its waiting events on, each llDialog a second, to t=98.6.
+    void setEnd(double t) { m_end = t; }
+    // how many events wait in the queue of a running script (they would run if the test asked for more seconds)
+    int waitingEvents() const { return (m_stopped || !m_running) ? 0 : int(m_queue.size()); }
     // stops the script when the real time limit is over; true when stopped
     bool checkRealTime();
     // a fresh real-time, step and event budget for the next command (lsl_event)
@@ -365,6 +372,8 @@ class Interpreter
     bool m_listensClosed = false;   // a listener was closed (llListenRemove, a reset or a state change)
     int m_nextListen = 1;
     double m_now = 0.0;
+    double m_end = std::numeric_limits<double>::infinity();   // setEnd
+    bool pastEnd() const { return m_now > m_end; }
     double m_timeBase = 0.0;         // llGetTime counts from here
     double m_timerInterval = 0.0;
     double m_nextTimer = 0.0;

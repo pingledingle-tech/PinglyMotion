@@ -1,0 +1,11 @@
+{
+  "note": "Sandbox gap item 3 (8 Dec 2026): the object is full permission for the next owner too, and its script has the object's permissions, so the start check is quiet.",
+  "next_owner": {"copy": true, "modify": true, "transfer": true},
+  "seconds": 1,
+  "expect": [
+    {"said": "check done"},
+    {"not_said": "not mod/copy/trans"},
+    {"not_said": "cannot modify"},
+    {"no_errors": true}
+  ]
+}

@@ -1,6 +1,6 @@
 Branch: claude/project-thread-o79mh8
-Status: active
-Pull request: pending
+Status: done
+Pull request: #822
 Files:
 - src/scriptlab/lsl/sandbox*
 - src/scriptlab/lsl/interp.*

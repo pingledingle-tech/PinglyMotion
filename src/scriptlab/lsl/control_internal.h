@@ -65,6 +65,8 @@ struct ScriptSource
   bool running = true;   // false: the script sits in the object without running until another script sets it running
   double startDelay = 0.0;   // simulated seconds before the script starts ("start_delay")
   bool slua = false;         // WP-20: "language": "slua"
+  bool hasPerms = false;     // 8 Dec 2026: "copy", "modify", "transfer" or "next_owner" in the script's entry
+  Perms perms;
 };
 
 // WP-09: the characters of the scripts inside object items of one lsl_run (all inventories together); run() sets it to 0

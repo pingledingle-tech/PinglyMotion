@@ -760,6 +760,8 @@ namespace
       QString end = QStringLiteral("END time=%1 stopped=%2").arg(answer.value("time").toDouble(), 0, 'f', 3).arg(compact(answer.value("stopped")));
       if (answer.contains("state")) end += QStringLiteral(" state=%1 timer=%2 listens=%3").arg(answer.value("state").toString(), compact(answer.value("timer")), compact(answer.value("open_listens")));
       if (answer.contains("stop_reason")) end += QStringLiteral(" stop_reason=") + compact(answer.value("stop_reason"));
+      // 8 Dec 2026: the run stopped at its seconds with events still waiting (more seconds would run them)
+      if (answer.contains("events_waiting")) end += QStringLiteral(" waiting=") + compact(answer.value("events_waiting"));
       print(end);
       // the sandbox's memory report (Script Lab shows the same numbers): code plus the most the values used, against the limit
       for (const QJsonValue& v : answer.value("memory").toArray())

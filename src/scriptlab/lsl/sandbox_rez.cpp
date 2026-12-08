@@ -419,6 +419,11 @@ int Sandbox::cloneObject(int index, double time, bool taken, QString& problem)
     entry.link = slot.link;
     entry.script = slot.script;
     entry.running = slot.startRunning;
+    if (const InventoryItem* item = src.inventory.find(slot.name))   // the copy's script has the original's permissions
+    {
+      entry.hasPerms = true;
+      entry.perms = item->perms;
+    }
     scripts.push_back(entry);
   }
   ObjectSpec spec = src.spec;
