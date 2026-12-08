@@ -21,11 +21,8 @@ Files:
 - fuzz/bodyshape.dict
 - fuzz/corpus/bodyshape/**
 - translations/*.ts
-- docs/MANUAL.md
-- docs/MANUAL.no.md
-- docs/manual.html
-- docs/manual.no.html
-- docs/manual.mare.html
+- docs/MANUAL*.md
+- docs/manual*.html
 - docs/mockup/index.html
 - docs/packages/WP-26-aurora-body-shape.md
 - docs/packages/WISHES.md
