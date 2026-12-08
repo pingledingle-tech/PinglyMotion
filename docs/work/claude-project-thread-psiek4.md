@@ -1,6 +1,6 @@
 Branch: claude/project-thread-psiek4
 Status: active
-Pull request: pending
+Pull request: #836
 Files:
 - tools/agent/**
 - tests/test_pinglyscript_mcp.py

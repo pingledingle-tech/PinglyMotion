@@ -1,0 +1,349 @@
+{
+  "note": "Plain explanations of pinglyscript's finding codes, for pinglyscript_explain in pinglyscript_mcp.py. Every code, lint id and SLua lint id that 'pinglyscript capabilities --json' lists must have an entry here (tests/test_pinglyscript_mcp.py checks it). The full table is in docs/SCRIPT_CLI.md, 'Output'.",
+  "codes": {
+    "compile": {
+      "severity": "error",
+      "commands": [
+        "check",
+        "run"
+      ],
+      "text": "The script does not compile, as Second Life would refuse it. Fix the line named in the finding.",
+      "fix": "Read the message: a wrong type, a missing semicolon or an unknown function name. Run check again until no error is left."
+    },
+    "not-simulated": {
+      "severity": "warning",
+      "commands": [
+        "check"
+      ],
+      "text": "Valid LSL that the sandbox does not run yet (a function or an event). A gap of the sandbox, not of the script.",
+      "fix": "Nothing to fix in the script; test that part in Second Life."
+    },
+    "rlv-syntax": {
+      "severity": "error",
+      "commands": [
+        "check",
+        "rlv"
+      ],
+      "text": "An RLV line that is badly formed (for example a missing = or a stray character).",
+      "fix": "Write the line as @behaviour[:option]=param, several lines joined with commas."
+    },
+    "rlv-unknown": {
+      "severity": "error",
+      "commands": [
+        "check",
+        "rlv"
+      ],
+      "text": "An RLV behaviour the viewer does not know in this mode (rlva for Firestorm, rlv for the RLV specification and Kokua).",
+      "fix": "Check the spelling, or run with --mode rlv / rlva to see which viewer knows it."
+    },
+    "rlv-param": {
+      "severity": "error",
+      "commands": [
+        "check",
+        "rlv"
+      ],
+      "text": "A parameter or option the RLV behaviour does not take (for example =force on a behaviour that only takes n/y).",
+      "fix": "Use a parameter the behaviour takes; the message lists them."
+    },
+    "rlv-option": {
+      "severity": "warning",
+      "commands": [
+        "rlv"
+      ],
+      "text": "An option value that does not fit (RLVa mode only), for example a word where a key belongs.",
+      "fix": "Give the option the viewer expects, such as a UUID."
+    },
+    "rlv-no-key": {
+      "severity": "warning",
+      "commands": [
+        "check",
+        "rlv",
+        "run"
+      ],
+      "text": "An exception behaviour that needs a key got none (for example @recvchatfrom=n, @sit:=force). Viewers take it as the null key, so it blocks or does nothing.",
+      "fix": "Add the avatar's or object's key as the option."
+    },
+    "rlv-refused": {
+      "severity": "warning",
+      "commands": [
+        "run"
+      ],
+      "text": "The viewer refused an RLV line a script sent while running. no_errors fails on it.",
+      "fix": "Fix the line, or name it in a log expectation {\"log\": {\"type\": \"rlv_command\", \"text\": \"...\"}} when the test wants the refusal."
+    },
+    "rlv-line-limit": {
+      "severity": "warning",
+      "commands": [
+        "run"
+      ],
+      "text": "A script sent more than 1 000 RLV lines in one run; the sandbox did not run the rest (a sandbox limit, not Second Life's). no_errors fails on it.",
+      "fix": "Send fewer lines, for example only when something changes."
+    },
+    "rlv-rezzed": {
+      "severity": "warning",
+      "commands": [
+        "run"
+      ],
+      "text": "An object sent RLV lines while rezzed (not worn). The lines run for the avatar's own object in the same region, but someone else's trap or furniture needs a relay the avatar wears.",
+      "fix": "Set attached on the object, or test through the relay (relay: true)."
+    },
+    "listen-growing": {
+      "severity": "warning",
+      "commands": [
+        "run"
+      ],
+      "text": "A script's open listeners only grew in the run (at least 10, none removed). In Second Life llListen fails at 65.",
+      "fix": "Keep the handle from llListen and call llListenRemove before opening a new one."
+    },
+    "chat-throttled": {
+      "severity": "warning",
+      "commands": [
+        "run"
+      ],
+      "text": "Second Life's chat throttle dropped messages (too many lines in 10 seconds, too many llRegionSayTo to one destination, or too many instant messages). Nobody hears a dropped line.",
+      "fix": "Say less often, or collect lines into one message."
+    },
+    "runtime-error": {
+      "severity": "error",
+      "commands": [
+        "run",
+        "scenario",
+        "crawl"
+      ],
+      "text": "The script stopped with a run-time error (for example a math error or a stack-heap collision).",
+      "fix": "Read the LOG lines before the error to see which event and values led to it."
+    },
+    "runtime-limit": {
+      "severity": "error",
+      "commands": [
+        "run",
+        "scenario",
+        "crawl"
+      ],
+      "text": "The script stopped at a limit: memory, list length, or the sandbox's time limits (500 000 steps or 2 s of real time per event, 60 s per run).",
+      "fix": "Look for an endless loop or a list that grows without bound."
+    },
+    "runtime-unsupported": {
+      "severity": "warning",
+      "commands": [
+        "run"
+      ],
+      "text": "The script reached a function the sandbox does not run yet. A gap of the sandbox, not of the script.",
+      "fix": "Nothing to fix in the script; test that part in Second Life."
+    },
+    "runtime-debug": {
+      "severity": "error",
+      "commands": [
+        "run",
+        "crawl"
+      ],
+      "text": "The script made an error Second Life shows on the debug channel (the script warning window), such as llDialog with more than 12 buttons or a missing inventory item.",
+      "fix": "Fix the call on the named line, or expect it with {\"log\": {\"type\": \"debug\", \"text\": \"...\"}} when the test wants the error."
+    },
+    "memory-near-limit": {
+      "severity": "warning",
+      "commands": [
+        "run"
+      ],
+      "text": "A script's peak memory reached 80 percent of its limit (64 KB unless llSetMemoryLimit set another). The code size is an estimate, about 30 percent off.",
+      "fix": "Free lists and strings you no longer need, or split the script; test in Second Life too."
+    },
+    "expect-failed": {
+      "severity": "error",
+      "commands": [
+        "run",
+        "scenario"
+      ],
+      "text": "An expectation of the test file or scenario was not met. The finding says which one and why.",
+      "fix": "Read the LOG lines to see what really happened; fix the script, or the expectation if it was wrong."
+    },
+    "input-rejected": {
+      "severity": "error",
+      "commands": [
+        "run",
+        "crawl"
+      ],
+      "text": "A test input never reached a script: a dialog answer with no dialog open, a text box answer to an object that showed none, a payment the avatar cannot afford.",
+      "fix": "Check the input's time (at) and the object or button name; or expect the rejection with {\"log\": {\"type\": \"input\", \"error\": \"...\"}}."
+    },
+    "test-file": {
+      "severity": "error",
+      "commands": [
+        "run",
+        "crawl",
+        "suite"
+      ],
+      "text": "The test file itself is wrong: bad JSON, an unknown key, a wrong value, or a script file outside the allowed folders.",
+      "fix": "Validate it with pinglyscript_validate_test (or the schema tools/agent/schemas/pinglytest.schema.json) and read the message."
+    },
+    "scenario-file": {
+      "severity": "error",
+      "commands": [
+        "scenario"
+      ],
+      "text": "The .rlvtest scenario file is wrong (an unknown step or a bad line).",
+      "fix": "Fix the line named in the message (docs/SCRIPT_LAB.md, scenarios)."
+    },
+    "scenario-empty": {
+      "severity": "error",
+      "commands": [
+        "scenario"
+      ],
+      "text": "A scenario without expect lines, so it tests nothing.",
+      "fix": "Add at least one expect line."
+    },
+    "scenario-not-run": {
+      "severity": "error",
+      "commands": [
+        "scenario"
+      ],
+      "text": "The scenario's object folder did not run (no scripts, or they do not compile).",
+      "fix": "Check the --objects folder and run check on its scripts."
+    },
+    "step-skipped": {
+      "severity": "warning",
+      "commands": [
+        "scenario"
+      ],
+      "text": "A scenario step could not be done (no prim of that name, no menu open, a refused RLV line).",
+      "fix": "Check the names and the order of the steps."
+    },
+    "file": {
+      "severity": "error",
+      "commands": [
+        "check",
+        "rlv",
+        "run",
+        "scenario",
+        "crawl",
+        "compare",
+        "suite"
+      ],
+      "text": "A file that cannot be read (missing, not allowed, or not text).",
+      "fix": "Check the path."
+    },
+    "run": {
+      "severity": "error",
+      "commands": [
+        "run",
+        "crawl",
+        "compare"
+      ],
+      "text": "The sandbox refused the run; the message says why (for example an unknown option or a value out of range).",
+      "fix": "Fix the option named in the message."
+    },
+    "no-dialog": {
+      "severity": "error",
+      "commands": [
+        "crawl"
+      ],
+      "text": "The crawl's entry inputs opened no dialog, so there was no menu to press.",
+      "fix": "Give the right entry (--entry touch:<object>, or a chat command), or an at time after the start-up."
+    },
+    "dialog-no-close": {
+      "severity": "warning",
+      "commands": [
+        "crawl"
+      ],
+      "text": "Dialogs have no button of their own that closes them, such as Close or Cancel. In Second Life the viewer's Ignore button still closes every dialog.",
+      "fix": "Add a Close button, or set no_close to off in the crawl file when that is on purpose."
+    },
+    "dialog-no-back": {
+      "severity": "warning",
+      "commands": [
+        "crawl"
+      ],
+      "text": "A dialog below the first one has no button back (such as Back).",
+      "fix": "Add a Back button to sub-menus."
+    },
+    "button-silent": {
+      "severity": "warning",
+      "commands": [
+        "crawl"
+      ],
+      "text": "Nothing was said or shown after the button was pressed.",
+      "fix": "Check that the button does something the user can notice."
+    },
+    "blank-slot": {
+      "severity": "warning",
+      "commands": [
+        "crawl"
+      ],
+      "text": "A blank button (spaces, dashes or dots) closes the menu or shows another dialog instead of showing the same dialog again.",
+      "fix": "Make blank buttons show the same menu again."
+    },
+    "crawl-incomplete": {
+      "severity": "warning",
+      "commands": [
+        "crawl"
+      ],
+      "text": "A limit stopped the crawl before every button was pressed (max_runs, max_depth, time).",
+      "fix": "Read the NOT PRESSED lines and the coverage; raise max_runs or crawl one sub-menu at a time."
+    },
+    "suite-empty": {
+      "severity": "error",
+      "commands": [
+        "suite"
+      ],
+      "text": "The folder holds nothing to test (no scripts, test files or scenarios).",
+      "fix": "Point suite at the project folder, or add <name>.pinglytest.json files."
+    },
+    "suite-order": {
+      "severity": "error",
+      "commands": [
+        "suite"
+      ],
+      "text": "A test gave a different answer when the scripts ran in another order (suite --repeat). The message names the seeds.",
+      "fix": "Run the named 'pinglyscript run ... --seed N' to see the failing order; usually a script expects another to be ready first."
+    },
+    "suite-expected-fail": {
+      "severity": "error",
+      "commands": [
+        "suite"
+      ],
+      "text": "A case listed in expect_fail of pinglysuite.json passed.",
+      "fix": "Remove it from expect_fail if it is fixed on purpose."
+    },
+    "suite-command": {
+      "severity": "error",
+      "commands": [
+        "suite"
+      ],
+      "text": "The command of one suite case was wrong (for example a broken test file or a script that is missing); the case shows ERROR.",
+      "fix": "Run the case's command by hand and read its message."
+    }
+  },
+  "lint": {
+    "unused-local": "A local variable that is never used.",
+    "unused-param": "An event or function parameter that is never used.",
+    "unused-global": "A global variable that is never used.",
+    "unused-function": "A user function that is never called.",
+    "shadowed": "A name that hides another of the same name (a local over a global, for example).",
+    "unreachable": "Code that can never run (after a return, a jump or a state change).",
+    "assign-in-condition": "An = inside if or while where == was most likely meant.",
+    "empty-body": "An if, while or for with an empty body (often a stray semicolon).",
+    "self-assign": "A variable assigned to itself.",
+    "list-compare": "Two lists compared with == or !=: LSL compares only their lengths.",
+    "divide-by-zero": "A division or modulo by a constant zero: a run-time error in Second Life.",
+    "deprecated": "A function Linden Lab marks as deprecated.",
+    "rlv-syntax": "An llOwnerSay(\"@...\") line that is badly formed (also the code rlv-syntax).",
+    "rlv-unknown": "An llOwnerSay(\"@...\") behaviour the viewer does not know.",
+    "rlv-param": "An llOwnerSay(\"@...\") parameter the behaviour does not take.",
+    "rlv-no-key": "An exception behaviour without a key.",
+    "dialog-buttons": "llDialog with more than 12 buttons: Second Life shows a script error.",
+    "dialog-button-label": "An llDialog button that is empty, not text, or over 24 bytes.",
+    "dialog-message": "llDialog with an empty message: Second Life shows a script error.",
+    "listen-channel-zero": "llListen on channel 0 without a name or key filter: hears all public chat, costly for the region.",
+    "listen-leak": "A new llListen in an event that runs again and again, never removed: listeners pile up until llListen fails at 65.",
+    "timer-too-fast": "llSetTimerEvent under 0.05 seconds.",
+    "sensor-too-fast": "llSensorRepeat under 1 second.",
+    "key-not-null": "A key declared without a start value and compared with NULL_KEY: it starts as \"\", so the comparison is FALSE until it is set."
+  },
+  "slua_lint": {
+    "slua-unknown-function": "An ll function name SLua does not have.",
+    "slua-removed": "A function or library SLua removed.",
+    "slua-arguments": "The wrong number of arguments to an ll function.",
+    "slua-unknown-event": "An event name Second Life does not raise.",
+    "slua-type": "A type error found by SLua's type check."
+  }
+}
