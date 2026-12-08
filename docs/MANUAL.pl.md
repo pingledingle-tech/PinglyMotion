@@ -65,7 +65,7 @@ Każda strona pamięta własny układ. Widok 3D jest wspólny. Rekwizyt (prosty 
 
 Inne części:
 
-- **Library** zawiera 531 gotowych ruchów. Możesz zacząć od jednego z nich.
+- **Library** zawiera 631 gotowych ruchów. Możesz zacząć od jednego z nich.
 - **Rekwizyty** to proste kształty, które możesz umieścić w scenie.
 - Folder **examples** obok programu zawiera pliki, które możesz otworzyć i śledzić razem z tym podręcznikiem.
 - **AI Assistant** to przełącznik w prawym dolnym rogu. Przy każdym uruchomieniu jest wyłączony.
@@ -122,7 +122,7 @@ Daty pochodzą z dokumentów projektu z 25 listopada 2026.
 | Zapis jako `.dingle`, otwieranie `.dingle`, `.bvh`, `.avm` | Built | Stare pliki `.avm` się otwierają i są zapisywane jako `.dingle`. |
 | Eksport dla Second Life (`.anim`) | Built | Eksport, wgranie i odtwarzanie animacji testowej wypróbowano w Second Life. |
 | Import `.anim`, BVH z innego szkieletu, glTF | Built | Blokada stóp (stopa, która stoi na podłodze, zostaje w miejscu) to opcja w oknie importu i **Edit > Keep the feet still**. **Not tested in Second Life.** |
-| Biblioteka 531 ruchów | Built | Ruchy pochodzą z otwartych źródeł. Ich licencje są pokazane w panelu. |
+| Biblioteka 631 ruchów | Built | Ruchy pochodzą z otwartych źródeł. Ich licencje są pokazane w panelu. |
 | Rekwizyty (pudełko, kula, stożek, torus, plik mesh) | Built | Proste kształty albo kształt mesha z Blendera (.glb, .gltf, .obj). Rekwizytu nie można jeszcze przemianować. |
 | Dwie postacie w jednej scenie (tryb Expert) | Built | Tylko w trybie Expert. **Edit > Hold a hand on the other figure...** trzyma dłoń jednej postaci na stawie drugiej. **Not tested in Second Life.** |
 | Wyrazy twarzy (twarz Bento) | Built | Karta Face: 28 gotowych wyrazów, mruganie i oczy na kamerę. **Not tested in Second Life.** Każda głowa Bento jest ważona przez swojego twórcę, więc wyraz wygląda na każdej głowie mocniej albo słabiej. |
@@ -546,7 +546,7 @@ Każde ustawienie jest też w menu **View**.
 - **Look from:** Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
 - **Show:** Floor grid, Rotation rings, Joint dots, Tool names in the view toolbar, **Click and bend on the figure** (B), Joint groups, Body, Lighting..., Fog, Floor transparency.
 - **Joint groups** pokazuje lub ukrywa grupy dodatkowych stawów: Wings, Tail, Hind limbs, Face oraz Fingers and toes. Ukrywanie zmienia tylko to, co widzisz. **Hide in lists** pomija ukryte stawy na osi czasu i na liście stawów. Jeśli jest wyłączone, są pokazane przygaszone.
-- **Body** wybiera siatkę ciała: **Ruth2** albo **Max**. Zmienia tylko wygląd postaci. Pod kreską **Take the body shape from Aurora** i **Open a shape file...** dają postaci wzrost i długość rąk i nóg twojego własnego awatara. **Default body shape** wraca do domyślnego.
+- **Body** wybiera siatkę ciała: **Ruth2** albo **Max**. Zmienia tylko wygląd postaci. Pod kreską **Take the body shape from Aurora** i **Open a shape file...** dają postaci wzrost i długość rąk i nóg twojego własnego awatara. **Default body shape** wraca do domyślnego. Pod kolejną kreską są twoje własne ciała z nazwami: jedno kliknięcie nakłada kształt tego ciała na postać. **Keep this shape as a body...** dodaje do nich kształt z postaci, a **Bodies and hover...** zmienia nazwy ciał, usuwa je i przechowuje tabelę hover każdego ciała.
 - **Lighting...** otwiera małe okienko z suwakami **Brightness** (Dark do Bright), **Shine** (Matt do Shiny) i **Warmth** (Cool do Warm), polem **Shadow on the floor** oraz przyciskami **Reset** i **Close**.
 - **Fog** zaciera daleki koniec podłogi. Na początku jest wyłączona.
 - **Floor transparency:** 0, 25, 33, 50 albo 75 procent.
@@ -590,7 +590,7 @@ Przy włączonym **Click and bend** (B) kliknięcie postaci wybiera staw, a prze
 
 ## Rozdział 8: Biblioteka
 
-Biblioteka zawiera 531 gotowych ruchów. Użyj jednego jako początku.
+Biblioteka zawiera 631 gotowych ruchów. Użyj jednego jako początku.
 
 ![Panel Library: pole wyszukiwania, rodzaje ruchów, lista klipów i podgląd z długością, szkieletem, źródłem i licencją.](manual/img/library-panel.png)
 
@@ -863,6 +863,8 @@ Aurora to viewer Second Life. PinglyMotion może pokazywać twoją pozę na twoi
 **Jedna ręka, gdy reszta gra.** Odtwórz taniec albo pozę AO na swoim awatarze w Aurorze. Wybierz staw w PinglyMotion. Na dole panelu Selected joint, pod **On your avatar in Aurora**, wyłącz **Show this joint in Aurora**. Wtedy animacja w Aurorze porusza tym stawem. **Only this limb** zostawia tylko wybrany staw i stawy pod nim. **All joints in Aurora** znowu wysyła wszystkie stawy.
 
 **Twój własny kształt ciała.** Wybierz **View > Body > Take the body shape from Aurora**. Postać dostaje wzrost i długość rąk i nóg twojego awatara. Bez forka Aurory zapisz swój kształt w viewerze przez **Develop > Avatar > Character Tests > Appearance to XML**, a potem wybierz **View > Body > Open a shape file...**. Zmienia się tylko to, co widzisz, nie animacja. Kształt wraca przy następnym uruchomieniu, a mierzenie ciała przez asystenta AI też go używa (**Default body shape** wyłącza jedno i drugie).
+
+**Kilka ciał.** Jeśli grasz kilkoma awatarami albo jednym awatarem z kilkoma ciałami mesh, zapisz każdy kształt jako ciało: otwórz jego plik kształtu i wybierz **View > Body > Keep this shape as a body...**. Otworzy się okno **Bodies and hover**. Tam nadajesz ciału nazwę (na przykład „Ciało A”) i wypełniasz jego tabelę hover: jeden wiersz na pozę z wartością hover w cm i zaznaczeniem, gdy poza siedzi lub leży na ziemi. **Copy as notecard** kopiuje tabelę jako tekst do notecarda w twoim AO (animation overrider). Potem ciała są wymienione z nazwami na końcu **View > Body**, a jedno kliknięcie przełącza między nimi; ciało na postaci jest zaznaczone. Lista, tabele hover i wybrane ciało wracają przy następnym uruchomieniu. Zostają na twoim własnym komputerze, w `bodies.json` obok pliku ustawień.
 
 Połączenie jest wyłączone przy każdym uruchomieniu.
 

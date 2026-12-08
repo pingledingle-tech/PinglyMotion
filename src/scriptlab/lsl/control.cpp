@@ -180,6 +180,14 @@ static void addLogCut(QJsonObject& answer, const Sandbox& sandbox)
   if (!log.isEmpty()) answer["log_cut_after"] = log.last().toObject().value("t");
 }
 
+// 8 Dec 2026 (sandbox gap item 3): the run stopped at its seconds with events still waiting; only then, so other answers
+// stay as they were
+static void addWaitingAnswer(QJsonObject& answer, const Sandbox& sandbox)
+{
+  const int waiting = sandbox.waitingEvents();
+  if (waiting > 0) answer["events_waiting"] = waiting;
+}
+
 QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
 {
   t_itemScriptChars = 0;
@@ -188,7 +196,8 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     static const QStringList known = {"command", "source", "objects", "seconds", "inputs", "keep_rlv",
                                        "description", "scale", "start_parameter", "inventory", "avatars", "http", "region", "experience", "estate", "transfers",
                                        "order", "seed", "script_memory", "permissions", "replies", "relay", "startup", "rlv_folders",
-                                       "log_limit", "balance", "start_delay", "language", "creator", "rlv_mode"};
+                                       "log_limit", "balance", "start_delay", "language", "creator", "rlv_mode",
+                                       "copy", "modify", "transfer", "next_owner"};
     if (!known.contains(it.key()))
       return fail("Unknown option \"" + clip(it.key(), 40) + "\". Options: " + known.mid(1).join(", ") + ".");
   }
@@ -196,7 +205,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   if (several && request.contains("source"))
     return fail("Give either \"source\" (one script) or \"objects\" (several scripts), not both.");
   if (several)
-    for (const char* field : {"description", "scale", "start_parameter", "inventory", "start_delay", "language", "creator"})
+    for (const char* field : {"description", "scale", "start_parameter", "inventory", "start_delay", "language", "creator", "copy", "modify", "transfer", "next_owner"})
       if (request.contains(field)) return fail(QString("With \"objects\", give \"%1\" inside each object, not at the top.").arg(field));
   if (!several)
   {
@@ -312,6 +321,9 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     ObjectSpec spec;
     const QString problem = readObjectState(request, "", spec);
     if (!problem.isEmpty()) return fail(problem);
+    // 8 Dec 2026 (sandbox gap item 3): the object's permissions, which its script has too
+    const QString permsProblem = readPerms(request, "", spec.perms);
+    if (!permsProblem.isEmpty()) return fail(permsProblem);
     specs.push_back(spec);
     ScriptSource script;
     script.source = request.value("source").toString();
@@ -472,6 +484,8 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
       entry.name = source.name;
       entry.link = source.link;
       entry.running = source.running;
+      entry.hasPerms = source.hasPerms;
+      entry.perms = source.perms;
       entry.script = std::shared_ptr<const Script>(std::move(parsed.script));
       entries.push_back(entry);
     }
@@ -539,6 +553,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   }
   if (relayOn) sandbox->setRelay(relay);
   for (const SandboxInput& in : inputs) sandbox->addInput(in);
+  sandbox->setEnd(seconds);   // 8 Dec 2026: the state_entry events of start() already stop at the end too
   sandbox->start();
   sandbox->runUntil(seconds);
 
@@ -565,6 +580,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     answer["stopped"] = sandbox->allStopped();
     answer["time"] = rounded(sandbox->now());
   }
+  addWaitingAnswer(answer, *sandbox);
   answer["objects"] = sandbox->objectsJson();
   addMemoryAnswer(answer, *sandbox);
   if (!sandbox->lastDialog().isEmpty()) answer["dialog"] = sandbox->lastDialog();
@@ -648,6 +664,9 @@ QJsonObject event(const QJsonObject& request, Session* session)
   }
   // a held touch without "seconds" runs on until it is let go, so its touch_end is in this answer
   else if (in.hold > seconds) seconds = in.hold;
+  // a time jump moves the clock by its skip first: the seconds count from where it lands (the run stops at its end since
+  // 8 Dec 2026, so the timer that fell due in the jump still fires in this answer)
+  if (in.type == "time_jump") seconds += in.skip;
   if (!sandbox) return fail("There is no running world to send the event to. Start one with lsl_run first (with \"source\" or \"objects\").");
   if (!in.object.isEmpty() && sandbox->indexOf(in.object) < 0)
     return fail("There is no object named \"" + clip(in.object, 63) + "\" in the world of the last lsl_run.");
@@ -666,6 +685,7 @@ QJsonObject event(const QJsonObject& request, Session* session)
   QJsonObject answer{{"ok", true}, {"log", sandbox->log()}, {"log_truncated", sandbox->truncated()},
                      {"stopped", sandbox->allStopped()}, {"time", rounded(sandbox->now())}, {"objects", sandbox->objectsJson()}};
   addLogCut(answer, *sandbox);
+  addWaitingAnswer(answer, *sandbox);
   if (sandbox->money().on) answer["balances"] = sandbox->balancesJson();
   {
     const QJsonArray inventories = sandbox->inventoriesJson();   // WP-09 parts 2 to 4: what the avatars hold

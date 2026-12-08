@@ -851,6 +851,195 @@ Green: live, the pose shows on your avatar</source>
     </message>
 </context>
 <context>
+    <name>BodyList</name>
+    <message>
+        <source>Give the body a name.</source>
+        <translation>请给身体起个名字。</translation>
+    </message>
+    <message>
+        <source>Another body has this name already.</source>
+        <translation>已有身体使用这个名字。</translation>
+    </message>
+    <message>
+        <source>Aurora body</source>
+        <translation>Aurora 身体</translation>
+    </message>
+    <message>
+        <source>Body</source>
+        <translation>身体</translation>
+    </message>
+    <message>
+        <source>The list is full: remove a body first.</source>
+        <translation>列表已满：请先删除一个身体。</translation>
+    </message>
+    <message>
+        <source>Open a shape file or take one from Aurora first.</source>
+        <translation>请先打开体形文件，或从 Aurora 获取体形。</translation>
+    </message>
+    <message>
+        <source>The body list kept from last time could not be used: %1</source>
+        <translation>无法使用上次保存的身体列表：%1</translation>
+    </message>
+    <message>
+        <source>the file is too big.</source>
+        <translation>文件太大。</translation>
+    </message>
+    <message>
+        <source>the file is damaged.</source>
+        <translation>文件已损坏。</translation>
+    </message>
+    <message>
+        <source>it was kept by another version of PinglyMotion.</source>
+        <translation>它由另一个版本的 PinglyMotion 保存。</translation>
+    </message>
+    <message>
+        <source>The body list is too big to be kept for the next start.</source>
+        <translation>身体列表太大，无法为下次启动保存。</translation>
+    </message>
+    <message>
+        <source>The body list could not be kept for the next start: %1</source>
+        <translation>无法为下次启动保存身体列表：%1</translation>
+    </message>
+</context>
+<context>
+    <name>BodyListDialog</name>
+    <message>
+        <source>Your bodies. Pick one to change its name or hover table.</source>
+        <translation>你的身体。选择一个可以修改名字或悬浮表。</translation>
+    </message>
+    <message>
+        <source>Bodies</source>
+        <translation>身体</translation>
+    </message>
+    <message>
+        <source>The name shown in View &gt; Body. Each body needs its own name.</source>
+        <translation>显示在 视图 &gt; 身体 中的名字。每个身体都需要自己的名字。</translation>
+    </message>
+    <message>
+        <source>The hover for each pose of this body, in cm. Hover lifts or lowers the avatar in Second Life.</source>
+        <translation>这个身体每个姿势的悬浮高度（厘米）。悬浮在 Second Life 中抬高或降低化身。</translation>
+    </message>
+    <message>
+        <source>Tick it when the pose sits or lies on the ground.</source>
+        <translation>姿势坐在或躺在地上时勾选。</translation>
+    </message>
+    <message>
+        <source>There is no body left in the list.</source>
+        <translation>列表中已没有身体。</translation>
+    </message>
+    <message>
+        <source>Adds a row for one more pose of this body.</source>
+        <translation>为这个身体再添加一行姿势。</translation>
+    </message>
+    <message>
+        <source>Takes the picked pose out of the table.</source>
+        <translation>从表中移除选中的姿势。</translation>
+    </message>
+    <message>
+        <source>Copies the table as text for a notecard in your AO (animation overrider).</source>
+        <translation>把表复制为文本，用于 AO（动画替换器）的记事卡。</translation>
+    </message>
+    <message>
+        <source>Takes this body out of the list. Its shape file stays where it is.</source>
+        <translation>从列表中移除这个身体。体形文件保留在原处。</translation>
+    </message>
+    <message>
+        <source>Fix the name first: %1</source>
+        <translation>请先修改名字：%1</translation>
+    </message>
+    <message>
+        <source>Keeps the bodies and their hover tables for this and later starts.</source>
+        <translation>为本次和以后的启动保存身体及其悬浮表。</translation>
+    </message>
+</context>
+<context>
+    <name>BodyListSpec</name>
+    <message>
+        <source>Bodies and hover</source>
+        <translation>身体和悬浮</translation>
+    </message>
+    <message>
+        <source>Each body keeps its own shape and its own hover table. Pick a body in View &gt; Body to put it on the figure.</source>
+        <translation>每个身体都有自己的体形和悬浮表。在 视图 &gt; 身体 中选择一个身体，把它放到人物上。</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>名字</translation>
+    </message>
+    <message>
+        <source>Hover table</source>
+        <translation>悬浮表</translation>
+    </message>
+    <message>
+        <source>Pose</source>
+        <translation>姿势</translation>
+    </message>
+    <message>
+        <source>Hover (cm)</source>
+        <translation>悬浮（厘米）</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>在地上</translation>
+    </message>
+    <message>
+        <source>Add pose</source>
+        <translation>添加姿势</translation>
+    </message>
+    <message>
+        <source>Remove pose</source>
+        <translation>删除姿势</translation>
+    </message>
+    <message>
+        <source>Copy as notecard</source>
+        <translation>复制为记事卡</translation>
+    </message>
+    <message>
+        <source>Remove body</source>
+        <translation>删除身体</translation>
+    </message>
+    <message>
+        <source>%1 (on the figure)</source>
+        <translation>%1（在人物上）</translation>
+    </message>
+    <message>
+        <source>Shape from %1</source>
+        <translation>体形来自 %1</translation>
+    </message>
+    <message>
+        <source>Shape from your avatar in Aurora</source>
+        <translation>体形来自你在 Aurora 中的化身</translation>
+    </message>
+    <message>
+        <source>No bodies left. Keep these bodies empties the list.</source>
+        <translation>没有剩下的身体。“保存这些身体”会清空列表。</translation>
+    </message>
+    <message>
+        <source>New pose</source>
+        <translation>新姿势</translation>
+    </message>
+    <message>
+        <source>The table is full: remove a pose first.</source>
+        <translation>表已满：请先删除一个姿势。</translation>
+    </message>
+    <message>
+        <source>Pick a pose in the table first.</source>
+        <translation>请先在表中选择一个姿势。</translation>
+    </message>
+    <message>
+        <source>Add a pose to the table first.</source>
+        <translation>请先向表中添加一个姿势。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Keep these bodies</source>
+        <translation>保存这些身体</translation>
+    </message>
+</context>
+<context>
     <name>BodyShape</name>
     <message>
         <source>Your avatar in Aurora has the default body shape, so the figure stays as it was.</source>
@@ -898,7 +1087,7 @@ Green: live, the pose shows on your avatar</source>
     </message>
     <message>
         <source>it was kept by another version of PinglyMotion.</source>
-        <translation>它是由另一个版本的 PinglyMotion 保留的。</translation>
+        <translation>它由另一个版本的 PinglyMotion 保存。</translation>
     </message>
     <message>
         <source>The figure has the body shape of your avatar in Aurora from last time: %1 m tall. View &gt; Body &gt; Default body shape goes back.</source>
@@ -3690,7 +3879,7 @@ Pick the ones you want.</source>
     <name>LabFolderTree</name>
     <message>
         <source>Name</source>
-        <translation>名称</translation>
+        <translation>名字</translation>
     </message>
     <message>
         <source>Kind</source>
@@ -5612,6 +5801,46 @@ Pick the ones you want.</source>
         <source>Click and bend is off. Press B or use the View menu to turn it on.</source>
         <translation>点击弯曲已关闭。按 B 或使用&quot;视图&quot;菜单开启。</translation>
     </message>
+    <message>
+        <source>Keep this shape as a body...</source>
+        <translation>把这个体形保存为身体...</translation>
+    </message>
+    <message>
+        <source>Bodies and hover...</source>
+        <translation>身体和悬浮...</translation>
+    </message>
+    <message>
+        <source>Adds this shape to your bodies, with its own hover table.</source>
+        <translation>把这个体形加入你的身体，并带有自己的悬浮表。</translation>
+    </message>
+    <message>
+        <source>Rename or remove bodies, and fill in each body&apos;s hover table.</source>
+        <translation>重命名或删除身体，并填写每个身体的悬浮表。</translation>
+    </message>
+    <message>
+        <source>Puts this body&apos;s shape on the figure.</source>
+        <translation>把这个身体的体形放到人物上。</translation>
+    </message>
+    <message>
+        <source>No bodies kept yet</source>
+        <translation>还没有保存的身体</translation>
+    </message>
+    <message>
+        <source>Open a shape file, then choose Keep this shape as a body.</source>
+        <translation>打开体形文件，然后选择“把这个体形保存为身体”。</translation>
+    </message>
+    <message>
+        <source>Open a shape file or take one from Aurora first.</source>
+        <translation>请先打开体形文件，或从 Aurora 获取体形。</translation>
+    </message>
+    <message>
+        <source>The list is full: remove a body in Bodies and hover first.</source>
+        <translation>列表已满：请先在“身体和悬浮”中删除一个身体。</translation>
+    </message>
+    <message>
+        <source>Keep a shape as a body first.</source>
+        <translation>请先把一个体形保存为身体。</translation>
+    </message>
 </context>
 <context>
     <name>PMMesh</name>
@@ -6694,6 +6923,34 @@ Finds joints on all tabs. Press Enter to pick the first one.</source>
     <message>
         <source>The 3D view needs OpenGL 3.3, which this computer does not have.</source>
         <translation>3D 视图需要 OpenGL 3.3，而本电脑不支持。</translation>
+    </message>
+    <message>
+        <source>The body %1 could not be put on the figure: %2</source>
+        <translation>无法把身体 %1 放到人物上：%2</translation>
+    </message>
+    <message>
+        <source>The figure now has the body %1: %2 m tall.</source>
+        <translation>人物现在是身体 %1：身高 %2 米。</translation>
+    </message>
+    <message>
+        <source>Its hover table has 1 pose.</source>
+        <translation>它的悬浮表有 1 个姿势。</translation>
+    </message>
+    <message>
+        <source>Its hover table has %1 poses.</source>
+        <translation>它的悬浮表有 %1 个姿势。</translation>
+    </message>
+    <message>
+        <source>The shape on the figure is kept as the body %1.</source>
+        <translation>人物上的体形已保存为身体 %1。</translation>
+    </message>
+    <message>
+        <source>The shape on the figure is the body %1 already.</source>
+        <translation>人物上的体形已经是身体 %1。</translation>
+    </message>
+    <message>
+        <source>Your bodies and their hover tables are kept.</source>
+        <translation>你的身体和悬浮表已保存。</translation>
     </message>
 </context>
 <context>
@@ -10927,7 +11184,7 @@ Buttons: %3 (channel %4)</source>
     </message>
     <message>
         <source>Name</source>
-        <translation>名称</translation>
+        <translation>名字</translation>
     </message>
     <message>
         <source>Owner</source>

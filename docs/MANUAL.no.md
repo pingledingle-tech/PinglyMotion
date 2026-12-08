@@ -65,7 +65,7 @@ Hver side husker sin egen oppsetting av paneler. 3D-visningen er felles. En rekv
 
 Andre deler:
 
-- **Library** inneholder 531 ferdige bevegelser. Du kan starte med en av dem.
+- **Library** inneholder 631 ferdige bevegelser. Du kan starte med en av dem.
 - **Rekvisitter** er enkle former du kan plassere i scenen.
 - Mappen **examples** ved siden av programmet inneholder filer du kan åpne og følge med på sammen med denne veiledningen.
 - **AI Assistant** er en bryter nederst til høyre. Den er av ved hver oppstart.
@@ -122,7 +122,7 @@ Datoene er fra prosjektets dokumenter per 25. november 2026.
 | Lagre som `.dingle`, åpne `.dingle`, `.bvh`, `.avm` | Built | Gamle `.avm`-filer åpnes og lagres som `.dingle`. |
 | Eksport til Second Life (`.anim`) | Built | Eksport, opplasting og avspilling av en testanimasjon er prøvd i Second Life. |
 | Importere `.anim`, BVH fra et annet skjelett, glTF | Built | Fotlås (en fot som står på gulvet, blir stående) er et valg i importvinduet og **Edit > Keep the feet still**. **Not tested in Second Life.** |
-| Bibliotek med 531 bevegelser | Built | Bevegelsene kommer fra åpne kilder. Lisensene vises i panelet. |
+| Bibliotek med 631 bevegelser | Built | Bevegelsene kommer fra åpne kilder. Lisensene vises i panelet. |
 | Rekvisitter (boks, kule, kjegle, ring, mesh-fil) | Built | Enkle former, eller formen til en mesh fra Blender (.glb, .gltf, .obj). En rekvisitt kan ikke gis nytt navn ennå. |
 | To figurer i én scene (Expert-modus) | Built | Bare i Expert-modus. **Edit > Hold a hand on the other figure...** holder den ene figurens hånd på et ledd på den andre. **Not tested in Second Life.** |
 | Ansiktsuttrykk (Bento-ansikt) | Built | Fanen Face: 28 ferdige uttrykk, blunking og øyne mot kameraet. **Not tested in Second Life.** Hvert Bento-hode er vektet av den som laget det, så et uttrykk ser sterkere eller svakere ut på hvert hode. |
@@ -546,7 +546,7 @@ Hver innstilling finnes også i menyen **View**.
 - **Look from:** Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
 - **Show:** Floor grid, Rotation rings, Joint dots, Tool names in the view toolbar, **Click and bend on the figure** (B), Joint groups, Body, Lighting..., Fog, Floor transparency.
 - **Joint groups** viser eller skjuler grupper av ekstra ledd: Wings, Tail, Hind limbs, Face og Fingers and toes. Å skjule endrer bare det du ser. **Hide in lists** utelater skjulte ledd fra tidslinjen og leddlisten. Hvis den er av, vises de dempet.
-- **Body** velger kroppsnettet: **Ruth2** eller **Max**. Det endrer bare hvordan figuren ser ut. Under en strek gir **Take the body shape from Aurora** og **Open a shape file...** figuren høyden og lengdene på armer og bein fra din egen avatar. **Default body shape** går tilbake.
+- **Body** velger kroppsnettet: **Ruth2** eller **Max**. Det endrer bare hvordan figuren ser ut. Under en strek gir **Take the body shape from Aurora** og **Open a shape file...** figuren høyden og lengdene på armer og bein fra din egen avatar. **Default body shape** går tilbake. Under enda en strek ligger dine egne kropper med navn: ett klikk setter den kroppens form på figuren. **Keep this shape as a body...** legger formen på figuren til blant dem, og **Bodies and hover...** gir kropper nytt navn, fjerner dem og har hover-tabellen til hver kropp.
 - **Lighting...** åpner en liten boks med glidere for **Brightness** (Dark til Bright), **Shine** (Matt til Shiny) og **Warmth** (Cool til Warm), et valg **Shadow on the floor**, og knappene **Reset** og **Close**.
 - **Fog** tåker bort den fjerne enden av gulvet. Den er av ved start.
 - **Floor transparency:** 0, 25, 33, 50 eller 75 prosent.
@@ -590,7 +590,7 @@ En **rekvisitt** (prop) er en enkel 3D-form i scenen. Den står for et objekt. E
 
 ## Kapittel 8: Biblioteket
 
-Biblioteket inneholder 531 ferdige bevegelser. Bruk en som start.
+Biblioteket inneholder 631 ferdige bevegelser. Bruk en som start.
 
 ![Library-panelet: en søkeboks, typer bevegelser, listen over klipp, og en forhåndsvisning med lengde, skjelett, kilde og lisens.](manual/img/library-panel.png)
 
@@ -863,6 +863,8 @@ Aurora er en Second Life-viser. PinglyMotion kan vise posituren din på din egen
 **Én arm mens resten spiller.** Spill en dans eller en AO-positur på avataren din i Aurora. Velg et ledd i PinglyMotion. Nederst i panelet Selected joint, under **On your avatar in Aurora**, slår du av **Show this joint in Aurora**. Da beveger animasjonen i Aurora det leddet. **Only this limb** beholder bare det valgte leddet og leddene under det. **All joints in Aurora** sender alle leddene igjen.
 
 **Din egen kroppsform.** Velg **View > Body > Take the body shape from Aurora**. Figuren får høyden og lengdene på armer og bein fra avataren din. Uten Aurora-forken lagrer du formen din i en viewer med **Develop > Avatar > Character Tests > Appearance to XML**, og velger så **View > Body > Open a shape file...**. Bare det du ser endres, ikke animasjonen. Formen kommer tilbake neste gang du starter, og KI-assistentens kroppsmåling bruker den også (**Default body shape** stopper begge).
+
+**Flere kropper.** Spiller du flere avatarer, eller én avatar med flere mesh-kropper, lagrer du hver form som en kropp: åpne formfilen og velg **View > Body > Keep this shape as a body...**. Vinduet **Bodies and hover** åpnes. Der gir du kroppen et navn (for eksempel «Kropp A») og fyller ut hover-tabellen: én rad per positur med hover i cm, og et kryss når posituren sitter eller ligger på bakken. **Copy as notecard** kopierer tabellen som tekst til et notecard i AO-en din (animation overrider). Etterpå står kroppene med navn nederst i **View > Body**, og ett klikk bytter mellom dem; kroppen på figuren har hake. Listen, hover-tabellene og valgt kropp kommer tilbake neste gang du starter. De blir på din egen maskin, i `bodies.json` ved siden av innstillingsfilen.
 
 Koblingen er av ved hver oppstart.
 

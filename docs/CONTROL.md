@@ -241,6 +241,8 @@ starting poses and motions on the Second Life skeleton. Start from one instead o
   (ids starting with `sl/`) that open (layout in `docs/REFERENCE_LIBRARY_SCHEMA.md`).
 - Folders: `library/` next to the program, or `PINGLYMOTION_LIBRARY_FOLDER`; the download folder is
   `PinglyMotion-reference` in the user's home folder (the script's default), or `PINGLYMOTION_REFERENCE_FOLDER`.
+- An own library in `PINGLYMOTION_LIBRARY_FOLDER` may be big: `index.json` and `cards.json` are read up to 64 MB each
+  (about 15000 clips with long descriptions); a larger file is not read, the same limit as the Library panel's.
 
 ### import_motion: motion from a text-to-motion tool (WP-02 task F1)
 
@@ -551,8 +553,10 @@ changes the animation or the current frame. The answer holds:
 - `contact`: the floor (the lowest ankle height in the range), for each foot the frames it is down,
   how often it lands and how fast it slides while down, the frames with both feet off the floor, and
   where the weight is (`both feet`, `left foot`, `right foot`, `in the air`).
-- `hip`: start, end, lowest and highest height, the bob (highest minus lowest), and how far it ends
-  forward, to the left and up, in the figure's own directions at the start of the range.
+- `hip`: start, end, lowest and highest height, the bob (highest minus lowest), how far it travels
+  `forward` and to the `left` in the figure's own directions frame by frame (each step against the way
+  the hip faces during that step, so a walk that turns or faces -Z still counts as forward), and how
+  far it ends `up`.
 - `rhythm`: whether the motion repeats, with the period in frames and seconds, the beats per minute
   and the number of cycles; whether the legs and the arms move in opposition or together (the right
   side mirrored); whether the feet land in turn.
@@ -995,7 +999,11 @@ Life: test the final script there too.
   (`"@sit:" + (string)id + "=force"` checks `sit`).
 - `lsl_run {source, seconds, inputs, keep_rlv}` runs the script with a simulated clock: `state_entry` of the default
   state first, then events until `seconds` (0 to 3600, default 10) have passed. Nothing waits for real
-  time. `script_memory` (a whole number of bytes, 1024 to 65536, off by default) runs every script with Second Life's
+  time. The run stops at `seconds` (8 Dec 2026): an event that would start later waits in the script's queue, and the
+  answer has `events_waiting` with how many (only when there are some; `lsl_event` runs them on). An event that started
+  before the end still runs to its end, so a sleep or a forced delay in it (`llDialog` holds the script a second) can end
+  `time` and the log up to that long after `seconds`. Before, the waiting events all ran on: a test of 80 seconds with
+  60 quick clicks ended at t=98.6. `script_memory` (a whole number of bytes, 1024 to 65536, off by default) runs every script with Second Life's
   memory limit: the estimated code (9 bytes for each token of the source, a rough estimate that can be about 30 percent
   off) plus the values must fit in it, else the script stops with a `limit` entry that starts "Stack-Heap Collision:
   with Second Life's memory limit on" and names the estimate, as Second Life crashes such a script. 65536 is
@@ -1335,12 +1343,24 @@ outside 0 to 5 changes nothing (as in Second Life, silently).
   `llSetLinkAlpha`, `llSetLinkColor`, `llSetLinkTexture`, `llSetPos`, `llSetRot`, `llSetStatus`, `llSetSitText`, and
   `llSetPrimitiveParams`, `llSetLinkPrimitiveParams`, `llSetLinkPrimitiveParamsFast` with the rules `PRIM_LINK_TARGET`, `PRIM_POSITION`, `PRIM_POS_LOCAL`,
   `PRIM_SIZE`, `PRIM_ROTATION`, `PRIM_ROT_LOCAL`, `PRIM_COLOR`, `PRIM_TEXTURE`, `PRIM_TEXT`, `PRIM_NAME`, `PRIM_DESC`, `PRIM_FULLBRIGHT`, `PRIM_GLOW`,
-  `PRIM_PHYSICS`, `PRIM_PHANTOM` and `PRIM_TEMP_ON_REZ` (and `PRIM_TYPE` on a mesh prim, which it skips; see "Mesh prims" below). Any other rule (for example `PRIM_TYPE` on a box, `PRIM_FLEXIBLE`, `PRIM_POINT_LIGHT`) stops the script with
-  "... is not supported yet". A malformed rule (a wrong type or a missing value) is a `debug` line on the debug channel; the rules before it are kept and the rest of the list is skipped.
+  `PRIM_PHYSICS`, `PRIM_PHANTOM` and `PRIM_TEMP_ON_REZ` (and `PRIM_TYPE` on a mesh prim, which it skips; see "Mesh prims" below), and the appearance rules below. Only `PRIM_TYPE` on a box (a new shape) and a rule number Second Life
+  does not know stop the script with "... is not supported yet". A malformed rule (a wrong type or a missing value) is a `debug` line on the debug channel; the rules before it are kept and the rest of the list is skipped.
+- **Appearance and other kept-only rules** (8 Dec 2026, item 10 of the OpenCollar stress test, round 2: theme scripts such as OpenCollar's Themes app): `PRIM_BUMP_SHINY`, `PRIM_TEXGEN`, `PRIM_NORMAL`, `PRIM_SPECULAR`,
+  `PRIM_ALPHA_MODE`, `PRIM_GLTF_BASE_COLOR`, `PRIM_GLTF_NORMAL`, `PRIM_GLTF_METALLIC_ROUGHNESS`, `PRIM_GLTF_EMISSIVE` and `PRIM_RENDER_MATERIAL` per face; `PRIM_POINT_LIGHT`, `PRIM_PROJECTOR`, `PRIM_REFLECTION_PROBE`, `PRIM_FLEXIBLE`,
+  `PRIM_OMEGA`, `PRIM_SLICE`, `PRIM_MATERIAL`, `PRIM_PHYSICS_SHAPE_TYPE`, `PRIM_CLICK_ACTION`, `PRIM_ALLOW_UNSIT`, `PRIM_SCRIPTED_SIT_ONLY`, `PRIM_SIT_FLAGS`, `PRIM_SIT_TARGET`, `PRIM_DAMAGE`, `PRIM_HEALTH`, `PRIM_COLLISION_SOUND`
+  and the deprecated `PRIM_CAST_SHADOWS` (does nothing, reads 0) per prim. Each is set and read back with the parameter lists of the Second Life wiki and Linden Lab's lsl-definitions, and each change is a `prim` entry
+  (`op` is the rule's name without `PRIM_` in lower case, for example `normal`, `point_light`, `gltf_base_color`). Nothing is drawn, lit, turned or cut. What a new prim reads: no maps (`NULL_KEY, <1,1,0>, ZERO_VECTOR, 0.0`, and for the
+  specular map `<1,1,1>, 51, 0`), alpha mode `[PRIM_ALPHA_MODE_BLEND, 0]`, light off with `<1,1,1>, 1.0, 10.0, 0.75`, flexible off with softness 2, gravity 0.3, friction 2.0, wind 0, tension 1.0, material wood (3), physics shape
+  prim (convex for a mesh prim), click action touch (0), health 0; a glTF value without an override reads `""`, and a projector and a probe read 0 and `NULL_KEY` (those three are not measured in Second Life). Values outside the
+  wiki's ranges are brought to the nearest end (light intensity 0 to 1, radius 0.1 to 20, falloff 0.01 to 2; map repeats -100 to 100 and offsets 0 to 1; glossiness and environment 0 to 255; mask cutoff 0 to 255, kept only in
+  mask mode; projector field of view 0 to 3, focus -20 to 20; probe ambiance 0 to 100, clip distance 0 to 1024; damage at most 100); shine keeps two bits and bump five, as the texture entry does. `NULL_KEY` as the texture of
+  `PRIM_NORMAL` or `PRIM_SPECULAR` clears the map, `""` in any glTF value clears that override, and `PRIM_RENDER_MATERIAL` (an inventory material by name or key, or a key) clears the glTF overrides except repeats, offsets and
+  rotation. `PRIM_ALLOW_UNSIT`, `PRIM_SCRIPTED_SIT_ONLY` and `PRIM_SIT_FLAGS` are the bits `llGetLinkSitFlags` reads, and `PRIM_SIT_TARGET` is `llSitTarget`'s target (it can make `<0, 0, 0>` a target). `llSetClickAction`,
+  `llTargetOmega` and `llCollisionSound` still write their `recorded_only` entry and now also keep their value for `PRIM_CLICK_ACTION`, `PRIM_OMEGA` and `PRIM_COLLISION_SOUND`. Tests: `tests/tst_lslappearance.cpp`.
 - **Read:** `llGetColor`, `llGetAlpha` (for `ALL_SIDES` the average of the faces), `llGetTexture`, `llGetPos`, `llGetLocalPos`, `llGetRootPosition`, `llGetRot`,
   `llGetLocalRot`, `llGetRootRotation`, `llGetStatus`, and `llGetPrimitiveParams` / `llGetLinkPrimitiveParams` with `PRIM_NAME`, `PRIM_DESC`, `PRIM_POSITION`,
   `PRIM_POS_LOCAL`, `PRIM_SIZE`, `PRIM_ROTATION`, `PRIM_ROT_LOCAL`, `PRIM_TEXT`, `PRIM_COLOR`, `PRIM_TEXTURE`, `PRIM_FULLBRIGHT`, `PRIM_GLOW`, `PRIM_PHYSICS`, `PRIM_PHANTOM`,
-  `PRIM_TEMP_ON_REZ`. A set of links (`LINK_SET` and so on) or a link the object does not have gives an empty list.
+  `PRIM_TEMP_ON_REZ`, `PRIM_TYPE` and the appearance rules below. A set of links (`LINK_SET` and so on) or a link the object does not have gives an empty list.
 - **Where the sandbox simplifies:** a new prim starts white, opaque, with Second Life's default plywood texture, size 0.5 m, and `STATUS_ROTATE_X`, `_Y` and `_Z` set. `llSetPos`
   moves a rezzed object at most 10 m per call and not at all when the target is outside the region (0 to 256 in x and y, 0 to 4096 in z); in a child prim it sets the offset from the root,
   and `PRIM_POSITION` in a child prim takes region coordinates. A worn object's `llSetPos` only records the offset (`llGetPos` stays at the avatar). Rotations multiply as in LSL
@@ -1399,7 +1419,7 @@ outside 0 to 5 changes nothing (as in Second Life, silently).
 - **Vehicle function stubs (second gap list, step 7):** `llSetVehicleType`, `llSetVehicleFloatParam`, `llSetVehicleVectorParam`, `llSetVehicleRotationParam`, `llSetVehicleFlags` and `llRemoveVehicleFlags`
   do nothing but write a `recorded_only` entry with the function and its exact arguments, the same way as the movement stubs above: no vehicle physics is simulated, and the object's position, rotation
   and velocity never change because of these calls. A test script's intent (vehicle type, parameter, value, flags) can still be read back from the log.
-- Not done: other `PRIM_*` rules, the prim's real shape and face count, touch text, sit targets, physics and everything that needs a 3D world; they say "not supported yet" where a function is involved.
+- Not done: setting `PRIM_TYPE` on a box, the prim's real shape and face count, touch text, physics and everything that needs a 3D world; they say "not supported yet" where a function is involved. `OBJECT_HEALTH`, `OBJECT_DAMAGE` and `OBJECT_DAMAGE_TYPE` of `llGetObjectDetails` stay 0 and do not read `PRIM_HEALTH` or `PRIM_DAMAGE`.
 
 #### HTTP requests with canned replies (Script Lab step 9b-9)
 
@@ -1674,7 +1694,10 @@ project owner's run of `tools/firestorm/lsl_questions_lifecycle.lsl` in Firestor
 to a second avatar). Test files: `tests/tst_lslgive.cpp` and `tests/pinglyscript/give.json`.
 
 - **Permissions.** An object of `objects` and any `inventory` item can give `copy`, `modify` and `transfer` (true or false, default true: what the owner
-  may do) and `next_owner`: `{"copy": false, "modify": false, "transfer": true}` (the default, as Second Life gives a new object). When the owner changes
+  may do) and `next_owner`: `{"copy": false, "modify": false, "transfer": true}` (the default, as Second Life gives a new object). So can a run with
+  one `source` (at the top) and a script in `scripts` of an object. A script without its own has the permissions of its object (8 Dec 2026), so
+  `"next_owner": {"copy": true, "modify": true, "transfer": true}` on the object makes a full-permission product such as OpenCollar, whose scripts
+  check `llGetInventoryPermMask(llGetScriptName(), MASK_NEXT)` at start, quiet (`tests/pinglyscript/perms_full.json`, `perms_scripts.json`). When the owner changes
   (a give to another avatar, `llTransferOwnership`), the owner keeps only what the next owner was allowed. `llGetObjectPermMask`,
   `llGetInventoryPermMask` and `OBJECT_PERMS` answer from them (`MASK_BASE` and `MASK_OWNER` the owner's, `MASK_NEXT` the next owner's with `PERM_MOVE`,
   `MASK_GROUP` and `MASK_EVERYONE` nothing).

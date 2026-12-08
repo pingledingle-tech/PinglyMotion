@@ -1253,7 +1253,7 @@ Pick the ones you want.</p>
   <h3 id="wnT"><svg class="i i24" data-i="sparkles"></svg>What's new</h3>
   <p class="muted" style="margin:0">In the program this window shows the release notes of the version you have. Some of what came lately:</p>
   <ul style="margin:0;padding-left:var(--xl);display:flex;flex-direction:column;gap:var(--xs)">
-    <li>The Library: 531 ready-made moves to start from.</li>
+    <li>The Library: 631 ready-made moves to start from.</li>
     <li>Script Lab: Player and Improve a setup.</li>
     <li>Two figures in one scene (Expert mode).</li>
     <li>The AI Assistant: optional, on your own PC, off at every start.</li></ul>
@@ -2082,7 +2082,7 @@ function labRun() { // a pretend run of cuffs.lsl after "save"
 function renderLab() { renderLab2(); }
 
 // ---------- Library panel (as built: the program's LibraryPanel) ----------
-// LIB, the 531 clips of library/index.json, comes from library.js (written by tools/site/mockup_library.py).
+// LIB, the 631 clips of library/index.json, comes from library.js (written by tools/site/mockup_library.py).
 const LIB_CATS = [["all", "All"], ["walk", "Walk"], ["dance", "Dance"], ["sit", "Sit"], ["stand", "Stand"], ["gesture", "Gesture"], ["idle", "Idle"], ["wave", "Wave"]];
 const LIB_SOURCE = { cmu: ["CMU motion capture database", "No restrictions on use. No formal licence text."], mesh2motion: ["Mesh2Motion", "CC0 1.0: free to use for anything."] };
 const START_CLIPS = { stand: "m2m-idle-a", sit: "m2m-sitting-idle", wave: "m2m-dance-simple" }; // the welcome card's three start choices open these clips, as in the program
@@ -2643,7 +2643,7 @@ const MENU_SAYS = {
   clearlog: "In the program this empties the log file.",
 };
 const MENU_SUBS = { groups: "Joint groups: Wings, Tail, Hind limbs, Face, Fingers and toes, and Hide in lists. Hiding changes only what you see.",
-  body: "Body: Ruth2 or Max, the open source avatars with fingers and a face. After a line: Take the body shape from Aurora, Open a shape file... and Default body shape (WP-26): the figure gets the height and limb lengths of your own avatar.",
+  body: "Body: Ruth2 or Max, the open source avatars with fingers and a face. After a line: Take the body shape from Aurora, Open a shape file... and Default body shape (WP-26): the figure gets the height and limb lengths of your own avatar. After one more line: your own bodies by name (one click puts one on the figure; No bodies kept yet while there are none), Keep this shape as a body... and Bodies and hover..., where each body gets a name and its own hover table.",
   floor: "Floor transparency: 0%, 25%, 33%, 50% or 75%. 0% is solid." };
 function runMenuItem(cmd, el) {
   if (MENU_SAYS[cmd]) { feedback(MENU_SAYS[cmd]); return true; }
@@ -2763,7 +2763,7 @@ const XL = {
   selected: ["Selected joint", "Turn the picked joint with the sliders. Set key keeps the pose at this frame."],
   timeline: ["Timeline", "Each diamond is a key: a pose at a frame. PinglyMotion moves smoothly from key to key."],
   scriptlab: ["Script Lab", "A safe sandbox for RLV and LSL scripts. Nothing here reaches Second Life."],
-  library: ["Library", "531 ready-made moves from free motion capture collections. Pick one to start from."],
+  library: ["Library", "631 ready-made moves from free motion capture collections. Pick one to start from."],
   ai: ["AI Assistant (optional)", "Lets an AI app on your own PC help with the animation. Off at every start; nothing is sent anywhere by PinglyMotion."],
   aurora: ["Live link to Aurora (an experiment)", "Shows the animation live on your avatar in the Aurora viewer. It needs our own Aurora build with live poses (Aurora-Viewer-Fork); it is not made or approved by the Aurora team."]
 };

@@ -67,7 +67,9 @@ namespace
   const int REFERENCE_DEFAULT_LIMIT = 10;
   const int REFERENCE_MAX_LIMIT = 25;
   const int SENTENCE_DEFAULT_LIMIT = 5;   // hits per phrase of a sentence
-  const qint64 REFERENCE_MAX_INDEX_BYTES = 20 * 1024 * 1024;
+  // index.json and cards.json: the bundled ones are small, but an own library of about 6000 clips
+  // (PINGLYMOTION_LIBRARY_FOLDER) has a 16 MB index and a 23 MB card file; 64 MB fits about 15000 clips
+  const qint64 REFERENCE_MAX_INDEX_BYTES = 64 * 1024 * 1024;
   const qint64 REFERENCE_MAX_CLIP_BYTES = 20 * 1024 * 1024;
 
   struct ReferenceClip

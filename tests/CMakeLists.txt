@@ -128,6 +128,8 @@ ADD_SUBDIRECTORY (applog)
 # body measuring for the AI (WP-02 part B): shape profile, clearance, balance, hover
 ADD_SUBDIRECTORY (bodymeasure)
 ADD_SUBDIRECTORY (bodyshape)
+# the named body list, each body with its own shape and hover table (src/bodylist.*, src/bodylistdialog.*)
+ADD_SUBDIRECTORY (bodylist)
 
 # fingers in the hand's own words for the AI (WP-02 part C): calibration, set_hand, describe_pose
 ADD_SUBDIRECTORY (handaxes)
@@ -258,7 +260,7 @@ IF (Python3_Interpreter_FOUND)
 ENDIF ()
 
 # Script Lab: the LSL interpreter (issue 289): lexer, parser and checker, running scripts
-FOREACH (LSL_TEST lsllexer lslparser lslinterp lslrlv lslworld lsllink lslpure lslevents lslprims lslinventory lslsitting lslcontrols lslsensors lslstubs lslhttp lslmovement lslcollision lslmotion lslland lslimprove labweight lslorder lslanswers lslnewfunctions lslgap lslpathfinding lslrelay lslrlvgate pingleao lsltimejump lslrez lslgive)
+FOREACH (LSL_TEST lsllexer lslparser lslinterp lslrlv lslworld lsllink lslpure lslevents lslprims lslappearance lslinventory lslsitting lslcontrols lslsensors lslstubs lslhttp lslmovement lslcollision lslmotion lslland lslimprove labweight lslorder lslanswers lslnewfunctions lslgap lslpathfinding lslrelay lslrlvgate pingleao lsltimejump lslrez lslgive)
   ADD_EXECUTABLE (pinglymotion_${LSL_TEST}_tests tst_${LSL_TEST}.cpp)
   TARGET_INCLUDE_DIRECTORIES (pinglymotion_${LSL_TEST}_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
   TARGET_COMPILE_DEFINITIONS (pinglymotion_${LSL_TEST}_tests PRIVATE PINGLYMOTION_EXAMPLES="${CMAKE_SOURCE_DIR}/examples")

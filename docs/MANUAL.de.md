@@ -65,7 +65,7 @@ Jede Seite merkt sich ihr eigenes Layout. Die 3D-Ansicht ist gemeinsam. Eine Req
 
 Weitere Teile:
 
-- Die **Library** enthält 531 fertige Bewegungen. Du kannst mit einer davon beginnen.
+- Die **Library** enthält 631 fertige Bewegungen. Du kannst mit einer davon beginnen.
 - **Requisiten** sind einfache Formen, die du in der Szene platzieren kannst.
 - Der Ordner **examples** neben dem Programm enthält Dateien, die du öffnen und mit diesem Handbuch nachvollziehen kannst.
 - Der **AI Assistant** ist ein Schalter unten rechts. Er ist bei jedem Start aus.
@@ -122,7 +122,7 @@ Die Daten stammen aus den Projektdokumenten vom 25. November 2026.
 | Speichern als `.dingle`, `.dingle`, `.bvh`, `.avm` öffnen | Built | Alte `.avm`-Dateien lassen sich öffnen und werden als `.dingle` gespeichert. |
 | Export für Second Life (`.anim`) | Built | Export, Upload und Wiedergabe einer Testanimation wurden in Second Life ausprobiert. |
 | `.anim` importieren, BVH von einem anderen Skelett, glTF | Built | Fußsperre (ein Fuß, der auf dem Boden steht, bleibt stehen) ist eine Wahl im Importfenster und **Edit > Keep the feet still**. **Not tested in Second Life.** |
-| Bibliothek mit 531 Bewegungen | Built | Die Bewegungen stammen aus offenen Quellen. Ihre Lizenzen werden im Bereich angezeigt. |
+| Bibliothek mit 631 Bewegungen | Built | Die Bewegungen stammen aus offenen Quellen. Ihre Lizenzen werden im Bereich angezeigt. |
 | Requisiten (Quader, Kugel, Kegel, Torus, Mesh-Datei) | Built | Einfache Formen oder die Form eines Meshes aus Blender (.glb, .gltf, .obj). Eine Requisite lässt sich noch nicht umbenennen. |
 | Zwei Figuren in einer Szene (Expert-Modus) | Built | Nur im Expert-Modus. **Edit > Hold a hand on the other figure...** hält die Hand einer Figur an einem Gelenk der anderen. **Not tested in Second Life.** |
 | Gesichtsausdrücke (Bento-Gesicht) | Built | Der Reiter Face: 28 fertige Ausdrücke, Blinzeln und Augen zur Kamera. **Not tested in Second Life.** Jeder Bento-Kopf ist von seinem Hersteller gewichtet, darum wirkt ein Ausdruck auf jedem Kopf stärker oder schwächer. |
@@ -546,7 +546,7 @@ Jede Einstellung gibt es auch im Menü **View**.
 - **Look from:** Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
 - **Show:** Floor grid, Rotation rings, Joint dots, Tool names in the view toolbar, **Click and bend on the figure** (B), Joint groups, Body, Lighting..., Fog, Floor transparency.
 - **Joint groups** zeigt oder verbirgt Gruppen zusätzlicher Gelenke: Wings, Tail, Hind limbs, Face und Fingers and toes. Das Verbergen ändert nur, was du siehst. **Hide in lists** lässt verborgene Gelenke aus der Zeitleiste und der Gelenkliste weg. Ist es aus, werden sie abgedunkelt angezeigt.
-- **Body** wählt das Körpernetz: **Ruth2** oder **Max**. Es ändert nur, wie die Figur aussieht. Unter einer Linie geben **Take the body shape from Aurora** und **Open a shape file...** der Figur die Größe und die Arm- und Beinlängen deines eigenen Avatars. **Default body shape** geht zurück.
+- **Body** wählt das Körpernetz: **Ruth2** oder **Max**. Es ändert nur, wie die Figur aussieht. Unter einer Linie geben **Take the body shape from Aurora** und **Open a shape file...** der Figur die Größe und die Arm- und Beinlängen deines eigenen Avatars. **Default body shape** geht zurück. Unter einer weiteren Linie stehen deine eigenen Körper mit Namen: Ein Klick setzt die Form dieses Körpers auf die Figur. **Keep this shape as a body...** fügt die Form auf der Figur hinzu, und **Bodies and hover...** benennt Körper um, entfernt sie und enthält die Hover-Tabelle jedes Körpers.
 - **Lighting...** öffnet ein kleines Fenster mit den Reglern **Brightness** (Dark bis Bright), **Shine** (Matt bis Shiny) und **Warmth** (Cool bis Warm), einem Häkchen **Shadow on the floor** und den Schaltflächen **Reset** und **Close**.
 - **Fog** blendet das ferne Ende des Bodens aus. Zu Beginn ist es aus.
 - **Floor transparency:** 0, 25, 33, 50 oder 75 Prozent.
@@ -590,7 +590,7 @@ Eine **Requisite** (Prop) ist eine einfache 3D-Form in der Szene. Sie steht für
 
 ## Kapitel 8: Die Bibliothek
 
-Die Bibliothek enthält 531 fertige Bewegungen. Benutze eine als Anfang.
+Die Bibliothek enthält 631 fertige Bewegungen. Benutze eine als Anfang.
 
 ![Der Bereich Library: ein Suchfeld, Arten von Bewegungen, die Liste der Clips und eine Vorschau mit Länge, Skelett, Quelle und Lizenz.](manual/img/library-panel.png)
 
@@ -863,6 +863,8 @@ Aurora ist ein Second-Life-Viewer. PinglyMotion kann deine Pose auf deinem eigen
 **Ein Arm, während der Rest spielt.** Spiele einen Tanz oder eine AO-Pose auf deinem Avatar in Aurora. Wähle ein Gelenk in PinglyMotion. Unten im Panel Selected joint, unter **On your avatar in Aurora**, schaltest du **Show this joint in Aurora** aus. Dann bewegt die Animation in Aurora dieses Gelenk. **Only this limb** behält nur das gewählte Gelenk und die Gelenke darunter. **All joints in Aurora** sendet wieder alle Gelenke.
 
 **Deine eigene Körperform.** Wähle **View > Body > Take the body shape from Aurora**. Die Figur bekommt die Größe und die Arm- und Beinlängen deines Avatars. Ohne den Aurora-Fork speicherst du deine Form in einem Viewer mit **Develop > Avatar > Character Tests > Appearance to XML** und wählst dann **View > Body > Open a shape file...**. Nur was du siehst, ändert sich, nicht die Animation. Die Form kommt beim nächsten Start wieder, und die Körpermessung des KI-Assistenten nutzt sie auch (**Default body shape** beendet beides).
+
+**Mehrere Körper.** Wenn du mehrere Avatare spielst oder einen Avatar mit mehreren Mesh-Körpern, speichere jede Form als Körper: Öffne ihre Formdatei und wähle **View > Body > Keep this shape as a body...**. Das Fenster **Bodies and hover** öffnet sich. Dort gibst du dem Körper einen Namen (zum Beispiel „Körper A“) und füllst seine Hover-Tabelle aus: eine Zeile pro Pose mit dem Hover in cm und einem Haken, wenn die Pose auf dem Boden sitzt oder liegt. **Copy as notecard** kopiert die Tabelle als Text für eine Notecard in deinem AO (Animation Overrider). Danach stehen die Körper mit Namen am Ende von **View > Body**, und ein Klick wechselt zwischen ihnen; der Körper auf der Figur hat einen Haken. Die Liste, die Hover-Tabellen und der gewählte Körper kommen beim nächsten Start wieder. Sie bleiben auf deinem eigenen Computer, in `bodies.json` neben der Einstellungsdatei.
 
 Die Verbindung ist bei jedem Start aus.
 

@@ -94,6 +94,7 @@ namespace BodyShape
     profile->source = source == Source::Aurora ? QStringLiteral("your avatar in Aurora (View > Body)")
                                                : name + QStringLiteral(" (View > Body)");
     shape.profile = profile;
+    shape.xml = xml;
     out = shape;
     return QString();
   }

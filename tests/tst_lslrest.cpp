@@ -166,11 +166,13 @@ void LslRestTest::simulatorData()
       }
       dataserver(key id, string data) { llOwnerSay((string)llListFindList(asked, [id]) + " " + data); }
     })lsl";
-  const QJsonObject a = runSource(source);
+  // eight requests of a second each (llRequestSimulatorData's forced delay): the answers come after t=8, so the run needs
+  // more seconds (since 8 Dec 2026 a run stops at its seconds)
+  const QJsonObject a = runSource(source, QJsonObject(), 10);
   // the position of Elsewhere and the numbers 99 and 128 get no answer
   QCOMPARE(said(a), QStringList({"8", "0 <256000.00000, 256000.00000, 0.00000>", "1 up", "2 PG", "4 unknown", "5 UNKNOWN"}));
   // another region name and corner: the asked name "Sandbox" is now another region, so status and rating say unknown
-  const QJsonObject b = runSource(source, QJsonObject{{"region", QJsonObject{{"name", "Hovly"}, {"corner", QJsonArray{256, 512, 0}}}}});
+  const QJsonObject b = runSource(source, QJsonObject{{"region", QJsonObject{{"name", "Hovly"}, {"corner", QJsonArray{256, 512, 0}}}}}, 10);
   QCOMPARE(said(b), QStringList({"8", "1 unknown", "2 UNKNOWN", "4 unknown", "5 UNKNOWN"}));
   const QJsonObject c = runSource(R"lsl(default {
       state_entry() { llRequestSimulatorData("Hovly", DATA_SIM_POS); }

@@ -102,6 +102,25 @@ struct MediaState
   int permsInteract = 7, permsControl = 0;   // PRIM_MEDIA_PERM_* flags
 };
 
+// a Blinn-Phong normal or specular map of a face; a face without a material reads NULL_KEY, <1,1,0>, ZERO_VECTOR, 0.0
+// and, for the specular map, <1,1,1>, 51, 0 (the wiki pages PRIM_NORMAL and PRIM_SPECULAR)
+struct MapState
+{
+  QString texture;
+  float repeats[2] = {1.0f, 1.0f};
+  float offsets[2] = {0.0f, 0.0f};
+  float rotation = 0.0f;
+  float color[3] = {1.0f, 1.0f, 1.0f};
+  int glossiness = 51, environment = 0;
+};
+
+// PRIM_POINT_LIGHT, PRIM_PROJECTOR, PRIM_REFLECTION_PROBE and PRIM_FLEXIBLE of a prim. The values of a new prim are the
+// viewer's defaults for a light and a flexible prim; the projector's and the probe's are not measured (0 and NULL_KEY).
+struct LightState { int on = 0; float color[3] = {1.0f, 1.0f, 1.0f}; float intensity = 1.0f, radius = 10.0f, falloff = 0.75f; };
+struct ProjectorState { QString texture; float fov = 0.0f, focus = 0.0f, ambiance = 0.0f; };
+struct ProbeState { int on = 0; float ambiance = 0.0f, clipDistance = 0.0f; int flags = 0; };
+struct FlexState { int on = 0, softness = 2; float gravity = 0.3f, friction = 2.0f, wind = 0.0f, tension = 1.0f; float force[3] = {0.0f, 0.0f, 0.0f}; };
+
 struct FaceState
 {
   MediaState media;
@@ -114,6 +133,13 @@ struct FaceState
   int fullbright = 0;
   float glow = 0.0f;
   QString renderMaterial;           // llSetRenderMaterial: the asset key of the PBR material (empty: none)
+  // appearance rules of llSetPrimitiveParams (builtins_detail_appearance.h); kept only, nothing is drawn
+  int shiny = 0, bump = 0;          // PRIM_BUMP_SHINY: PRIM_SHINY_*, PRIM_BUMP_*
+  int texgen = 0;                   // PRIM_TEXGEN: 0 default, 1 planar
+  MapState normal, specular;        // PRIM_NORMAL, PRIM_SPECULAR (texture empty: no map)
+  int alphaMode = 1, maskCutoff = 0;   // PRIM_ALPHA_MODE: a face without a material reads [PRIM_ALPHA_MODE_BLEND, 0] (the wiki)
+  // the glTF overrides, one value per slot after the face (null: no override, read as ""); empty array: none set
+  QJsonArray gltfNormal, gltfEmissive, gltfMetallicRoughness, gltfBaseColor;
 };
 
 struct PrimState
@@ -138,6 +164,22 @@ struct PrimState
   bool mesh = false;
   int faceCount = FACES;            // the faces the prim has: 6 for a box, 1 to MAX_FACES for a mesh
   FaceState faces[MAX_FACES];
+  // appearance and other kept-only rules of llSetPrimitiveParams (builtins_detail_appearance.h)
+  LightState light;
+  ProjectorState projector;
+  ProbeState probe;
+  FlexState flex;
+  float omegaAxis[3] = {0.0f, 0.0f, 0.0f};   // PRIM_OMEGA and llTargetOmega
+  float omegaRate = 0.0f, omegaGain = 0.0f;
+  float slice[3] = {0.0f, 1.0f, 0.0f};       // PRIM_SLICE of a whole box
+  int material = 3;                          // PRIM_MATERIAL: PRIM_MATERIAL_WOOD, as a new prim in Second Life
+  int physicsShape = -1;                     // PRIM_PHYSICS_SHAPE_TYPE; -1: the default (prim for a box, convex for a mesh)
+  int clickAction = 0;                       // PRIM_CLICK_ACTION and llSetClickAction: CLICK_ACTION_TOUCH
+  float damage = 0.0f;                       // PRIM_DAMAGE (at most 100) and its damage type
+  int damageType = 0;
+  float health = 0.0f;                       // PRIM_HEALTH: objects start at 0 (lsl-definitions)
+  QString collisionSound;                    // PRIM_COLLISION_SOUND and llCollisionSound (empty: the default sound)
+  float collisionVolume = 1.0f;
 };
 
 class PrimStore

@@ -175,6 +175,7 @@ void PinglyMotionWindow::updateBodyShapeActions()
   set(m_bodyShapeDefaultAction,
       ui->animationView->hasBodyShape() || m_bodyShapeProfile ? QString() : ViewMenuSpec::tr(MenuSpec::bodyShapeIsDefault),
       MenuSpec::bodyShapeDefaultTip);
+  updateBodyList();
 }
 
 void PinglyMotionWindow::bodyShapeFromAuroraFromMenu()
@@ -252,6 +253,8 @@ void PinglyMotionWindow::applyBodyShape(const BodyShape::Shape& shape)
   if(shape.isEmpty()) ui->animationView->clearBodyShape();
   else ui->animationView->setBodyShape(skinJoints(shape));
   m_bodyShapeProfile=shape.profile;
+  m_currentBodyShape=shape;
+  syncActiveBody();
   updateBodyShapeActions();
 }
 
@@ -266,6 +269,8 @@ void PinglyMotionWindow::restoreBodyShape()
   }
   else if(!error.isEmpty())
     statusBar()->showMessage(error,10000);
+  // a body chosen last time stays marked only when its shape came back
+  syncActiveBody();
 }
 
 void PinglyMotionWindow::bodyShapeDefaultFromMenu()
@@ -273,6 +278,8 @@ void PinglyMotionWindow::bodyShapeDefaultFromMenu()
   if(!ui->animationView->hasBodyShape() && !m_bodyShapeProfile) { updateBodyShapeActions(); return; }
   ui->animationView->clearBodyShape();
   m_bodyShapeProfile.reset();
+  m_currentBodyShape=BodyShape::Shape();
+  syncActiveBody();
   // not kept for the next start any more
   BodyShape::forget();
   updateBodyShapeActions();

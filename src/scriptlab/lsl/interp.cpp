@@ -441,7 +441,7 @@ void Interpreter::queueEvent(const Event& event)
   if (m_stopped || !m_running || m_away || m_state < 0 || m_state >= int(m_script.states.size())) return;
   const State& state = m_script.states[size_t(m_state)];
   bool handled = false;
-  if (m_lua) handled = m_lua->handles(event.name);
+  if (m_lua) handled = m_lua->handles(event.name) || m_lua->waitsForStart();
   else
     for (const EventHandler& h : state.events) if (h.name == event.name) handled = true;
   if (!handled) return;
@@ -458,7 +458,7 @@ void Interpreter::queueEvent(const Event& event)
 
 void Interpreter::processQueue()
 {
-  while (!m_queue.empty() && !m_stopped && m_running && !m_away)
+  while (!m_queue.empty() && !m_stopped && m_running && !m_away && !pastEnd())
   {
     const Event event = m_queue.front();
     m_queue.pop_front();
@@ -1072,8 +1072,9 @@ void Interpreter::newBudget()
 
 void Interpreter::runUntil(double seconds)
 {
-  if (!m_started) start();
   const double end = std::isfinite(seconds) ? qBound(0.0, seconds, MAX_TIME) : 0.0;
+  m_end = end;
+  if (!m_started) start();
   while (!m_stopped)
   {
     processQueue();
