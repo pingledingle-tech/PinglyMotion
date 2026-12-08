@@ -1,33 +1,25 @@
 Branch: claude/project-thread-jcu08b
-Status: done
-Pull request: #835
+Status: active
+Pull request: pending
 Files:
-- src/scriptlab/lsl/coverage.*
-- src/scriptlab/lsl/coverage_hook.h
-- src/scriptlab/lsl/mutate.*
-- src/scriptlab/lsl/stategraph.*
-- src/scriptlab/lsl/interp.h
-- src/scriptlab/lsl/interp_eval.cpp
-- src/cli/cover_cmd.*
-- tests/tst_lslcoverage.cpp
-- tests/CMakeLists.txt
-- tests/pinglyscript/cover_*
-- tests/test_pinglyscript_cover.py
-- docs/packages/WP-08-script-test-cli.md
+- src/cli/suite.cpp
 - src/cli/pinglyscript.cpp
-- src/CMakeLists.txt
-- tests/test_pinglyscript.py
+- tests/test_pinglyscript_suite.py
+- tests/pinglysuite/covered/**
+- rlv-tools-template/pinglysuite.json
+- rlv-tools-template/README.md
 - docs/SCRIPT_CLI.md
+- CLAUDE.md
 - docs/STATUS.md
 
 ## What
 
-Task 4 of the plan "pinglyscript as test platform" (8 Dec 2026): code coverage, mutation testing and a state graph
-for LSL scripts. Which lines, branches, event handlers and `state` changes a test reaches; `mutate` changes a script
-in small ways and says which changes no test noticed; the state graph shows every state and change, and which were
-taken. New code in its own files. The command lines in `src/cli/pinglyscript.cpp`, `src/CMakeLists.txt` and the
-section in `docs/SCRIPT_CLI.md` were added after the Test Center pull request (834) merged.
+The test method for every LSL script (owner, 8 Dec 2026: «Lag en skikkelig solid og god oppsett»). `pinglyscript suite`
+gets coverage and mutation goals from `"coverage"` in `pinglysuite.json` (and `--cover`, `--mutate`), so a project
+fails its suite when its tests reach too few lines or miss too many mutants. The six rules of the method stand in
+`docs/SCRIPT_CLI.md` ("The test method") and as one rule in `CLAUDE.md`, so every AI follows them. The RLV tools
+template sets the goals (70 % lines, 80 % mutants killed).
 
 ## Wishes
 
-| 2026-12-08 | owner | Code coverage, mutation testing and a state graph for LSL scripts (plan PLAN_pinglyscript_testplattform_8des task 4; «Start alle», 8 Dec 09:49) | Sees which lines, branches and states the tests never reach, and whether the tests would notice a fault | Done: `pinglyscript cover` (lines, branches, handlers, functions, states and state changes the tests never reach), `pinglyscript mutate` (small changes no test noticed) and `pinglyscript states` (state graph, unreachable states, DOT) for LSL scripts; coverage inside `suite` not done (pull request 835) | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-08 | owner | One solid test method and process for all tests («Men jeg mener generelt for alle tester. Metode og prosess», «Lag en skikkelig solid og god oppsett») | Every script gets tests that are measured, so weak tests are found before a fault reaches Second Life | Done: six rules in CLAUDE.md and docs/SCRIPT_CLI.md; `pinglyscript suite` fails when the coverage or mutation goals in `pinglysuite.json` are missed (pull request pending) | [WP-08](../packages/WP-08-script-test-cli.md) |
