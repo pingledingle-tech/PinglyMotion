@@ -1163,10 +1163,11 @@ namespace
       {
         QJsonObject f = findingJson(findings.at(i));
         if (i < raw.size()) f["path"] = raw.at(i).toObject().value("path");
+        if (i < raw.size() && raw.at(i).toObject().contains("run_path")) f["run_path"] = raw.at(i).toObject().value("run_path");
         list.append(f);
       }
       printJson(QJsonObject{{"command", "crawl"}, {"level", LEVEL_SIMULATED}, {"passed", passed}, {"simulation", QString::fromLatin1(SIMULATION_NOTE)},
-                            {"findings", list}, {"dialogs", dialogs}, {"runs", answer.value("runs")}, {"complete", answer.value("complete")}});
+                            {"findings", list}, {"dialogs", dialogs}, {"coverage", answer.value("coverage")}, {"runs", answer.value("runs")}, {"complete", answer.value("complete")}});
     }
     else
     {
@@ -1180,6 +1181,22 @@ namespace
                                                         compact(d.value("message")), d.value("text_box").toBool() ? QStringLiteral("text box") : buttons.join(QStringLiteral(", "))));
       }
       for (const Finding& f : findings) print(findingLine(f));
+      // crawler 2.0: which buttons were not pressed, and how many were
+      int notPressedLines = 0, notPressedMore = 0;
+      for (const QJsonValue& v : dialogs)
+      {
+        const QJsonObject d = v.toObject();
+        QStringList left;
+        for (const QJsonValue& b : d.value("not_pressed").toArray()) left << b.toString();
+        if (d.value("text_box").toBool() && !d.value("answered").toBool()) left << QStringLiteral("[text box]");
+        if (left.isEmpty()) continue;
+        if (notPressedLines++ < 20) print(QStringLiteral("NOT PRESSED %1: %2").arg(d.value("where").toString(), left.join(QStringLiteral(", "))));
+        else ++notPressedMore;
+      }
+      if (notPressedMore > 0) print(QStringLiteral("NOT PRESSED: %1 more (--json lists them all)").arg(plural(notPressedMore, "dialog")));
+      const QJsonObject buttons = answer.value("coverage").toObject().value("buttons").toObject();
+      print(QStringLiteral("COVERAGE crawl: %1 of %2 pressed (%3 %)")
+              .arg(buttons.value("pressed").toInt()).arg(plural(buttons.value("total").toInt(), "button")).arg(buttons.value("percent").toInt()));
       print(QStringLiteral("RESULT crawl: %1 (%2, %3, %4, %5%6) [%7]")
               .arg(passed ? "PASS" : "FAIL", plural(int(dialogs.size()), "dialog"), plural(answer.value("runs").toInt(), "run"), plural(errors, "error"), plural(warnings, "warning"),
                    answer.value("complete").toBool() ? QString() : QStringLiteral(", incomplete"), LEVEL_SIMULATED));

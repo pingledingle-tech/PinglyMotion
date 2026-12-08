@@ -325,36 +325,71 @@ expect("run: a test file reads no script two folders up", ["run", "--test", "sha
     'shared_path_outside.json: error test-file: objects 1: ../../examples/sit/furniture.lsl: "file" must be in the test file\'s folder or the folder above it, not elsewhere on the computer.',
     "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
 ])
-# ---- crawl (WP-29, Pingle-Works issue 651): every button of every menu, each press in a fresh run ----
+# ---- crawl (WP-29, Pingle-Works issue 651): every button of every menu; crawler 2.0 presses many in one run ----
+NO_CLOSE = "has no button of its own that closes it (such as Close or Cancel). The viewer's Ignore button still closes every dialog in Second Life."
 expect("crawl: a HUD menu", ["crawl", "crawl_menu.lsl", "--test", "crawl_menu.json"], 1, [
     'DIALOG (open): "Main menu" [Settings, Hover, Say hi, Silent,  , Crash, Close]',
     'DIALOG (open) > Settings: "Settings" [[ ] Sound, Name, ◀ Back]',
     'DIALOG (open) > Hover: "Hover 1.500000 cm" [+, -, Close]',
     'DIALOG (open) > Settings > Name: "Type your name" [text box]',
-    'crawl_menu.json: warning dialog-no-close: The dialog "Settings" [[ ] Sound, Name, ◀ Back] has no button that closes it (such as Close or Cancel). At: (open) > Settings',
     'crawl_menu.json: warning dialog-no-back: The dialog "Hover 1.500000 cm" [+, -, Close] is below the first menu but has no button back (such as Back). At: (open) > Hover',
     'crawl_menu.json: warning button-silent: The button "Silent" gives no answer: nothing is said or shown after it is pressed. At: (open) > Silent',
     'crawl_menu.json: warning blank-slot: The blank button " " closes the menu instead of showing the same dialog again. At: (open) > " "',
     'crawl_menu.json: error runtime-error: line 51: Math error: division by zero. At: (open) > Crash',
+    'crawl_menu.json: warning dialog-no-close: The dialog "Settings" [[ ] Sound, Name, ◀ Back] ' + NO_CLOSE + ' At: (open) > Settings',
+    "COVERAGE crawl: 14 of 14 buttons pressed (100 %)",
+    "RESULT crawl: FAIL (4 dialogs, 4 runs, 1 error, 4 warnings) [simulated]",
+])
+# "chain": 1 starts the world again for every press (15 runs, as before 2.0); "no_close": "each" names every dialog
+expect("crawl: one press per run", ["crawl", "crawl_menu.lsl", "--test", "crawl_menu_each.json"], 1, [
+    'DIALOG (open): "Main menu" [Settings, Hover, Say hi, Silent,  , Crash, Close]',
+    'DIALOG (open) > Settings: "Settings" [[ ] Sound, Name, ◀ Back]',
+    'DIALOG (open) > Hover: "Hover 1.500000 cm" [+, -, Close]',
+    'DIALOG (open) > Settings > Name: "Type your name" [text box]',
+    'crawl_menu_each.json: warning dialog-no-close: The dialog "Settings" [[ ] Sound, Name, ◀ Back] has no button that closes it (such as Close or Cancel). At: (open) > Settings',
+    'crawl_menu_each.json: warning dialog-no-back: The dialog "Hover 1.500000 cm" [+, -, Close] is below the first menu but has no button back (such as Back). At: (open) > Hover',
+    'crawl_menu_each.json: warning button-silent: The button "Silent" gives no answer: nothing is said or shown after it is pressed. At: (open) > Silent',
+    'crawl_menu_each.json: warning blank-slot: The blank button " " closes the menu instead of showing the same dialog again. At: (open) > " "',
+    'crawl_menu_each.json: error runtime-error: line 51: Math error: division by zero. At: (open) > Crash',
+    "COVERAGE crawl: 14 of 14 buttons pressed (100 %)",
     "RESULT crawl: FAIL (4 dialogs, 15 runs, 1 error, 4 warnings) [simulated]",
+])
+# a lock button changes the main menu and most buttons close it: still every button, in 11 runs instead of 16
+expect("crawl: a menu that changes", ["crawl", "crawl_lock.lsl"], 0, [
+    'DIALOG (open): "Collar menu, locked 0" [□ Lock, Bell, Poses, Wave, Close]',
+    'DIALOG (open) > □ Lock: "Collar menu, locked 1" [Weld, ■ Lock, Bell, Poses, Wave, Close]',
+    'DIALOG (open) > Poses: "Poses" [Sit, Kneel, Stand, Back]',
+    'crawl_lock.lsl: warning dialog-no-back: The dialog "Collar menu, locked 1" [Weld, ■ Lock, Bell, Poses, Wave, Close] is below the first menu but has no button back (such as Back). At: (open) > □ Lock',
+    'crawl_lock.lsl: warning dialog-no-close: The dialog "Poses" [Sit, Kneel, Stand, Back] ' + NO_CLOSE + ' At: (open) > Poses',
+    "COVERAGE crawl: 15 of 15 buttons pressed (100 %)",
+    "RESULT crawl: PASS (3 dialogs, 11 runs, 0 errors, 2 warnings) [simulated]",
 ])
 expect("crawl: two objects", ["crawl", "--test", "crawl_two.json"], 0, [
     'DIALOG (open): hud: "HUD" [Board, Close]',
     'DIALOG (open) > Board: board: "Board" [Start, Back, Close]',
     'crawl_two.json: warning button-silent: The button "Back" gives no answer: nothing is said or shown after it is pressed. At: (open) > Board > Back',
-    "RESULT crawl: PASS (2 dialogs, 6 runs, 0 errors, 1 warning) [simulated]",
+    "COVERAGE crawl: 5 of 5 buttons pressed (100 %)",
+    "RESULT crawl: PASS (2 dialogs, 5 runs, 0 errors, 1 warning) [simulated]",
 ])
-out = expect("crawl: the run limit", ["crawl", "crawl_menu.lsl", "--test", "crawl_menu.json", "--max-runs", "3"], 0, [
+out = expect("crawl: the run limit", ["crawl", "crawl_menu.lsl", "--test", "crawl_menu.json", "--max-runs", "2"], 1, [
     'DIALOG (open): "Main menu" [Settings, Hover, Say hi, Silent,  , Crash, Close]',
     'DIALOG (open) > Settings: "Settings" [[ ] Sound, Name, ◀ Back]',
     'DIALOG (open) > Hover: "Hover 1.500000 cm" [+, -, Close]',
-    'crawl_menu.json: warning dialog-no-close: The dialog "Settings" [[ ] Sound, Name, ◀ Back] has no button that closes it (such as Close or Cancel). At: (open) > Settings',
     'crawl_menu.json: warning dialog-no-back: The dialog "Hover 1.500000 cm" [+, -, Close] is below the first menu but has no button back (such as Back). At: (open) > Hover',
-    "crawl_menu.json: warning crawl-incomplete: The crawl stopped at the limit of 3 runs (max_runs); some buttons were not pressed.",
-    "RESULT crawl: PASS (3 dialogs, 3 runs, 0 errors, 3 warnings, incomplete) [simulated]",
+    'crawl_menu.json: warning button-silent: The button "Silent" gives no answer: nothing is said or shown after it is pressed. At: (open) > Silent',
+    'crawl_menu.json: warning blank-slot: The blank button " " closes the menu instead of showing the same dialog again. At: (open) > " "',
+    'crawl_menu.json: error runtime-error: line 51: Math error: division by zero. At: (open) > Crash',
+    "crawl_menu.json: warning crawl-incomplete: The crawl stopped at the limit of 2 runs (max_runs); some buttons were not pressed.",
+    'crawl_menu.json: warning dialog-no-close: The dialog "Settings" [[ ] Sound, Name, ◀ Back] ' + NO_CLOSE + ' At: (open) > Settings',
+    "NOT PRESSED (open): Close",
+    "NOT PRESSED (open) > Settings: [ ] Sound, Name, ◀ Back",
+    "NOT PRESSED (open) > Hover: +, -, Close",
+    "COVERAGE crawl: 6 of 13 buttons pressed (46 %)",
+    "RESULT crawl: FAIL (3 dialogs, 2 runs, 1 error, 5 warnings, incomplete) [simulated]",
 ])
 expect("crawl: no menu", ["crawl", "-"], 1, [
     "<stdin>: error no-dialog: The entry inputs opened no dialog (llDialog or llTextBox), so there is no menu to press. At: (open)",
+    "COVERAGE crawl: 0 of 0 buttons pressed (0 %)",
     "RESULT crawl: FAIL (0 dialogs, 1 run, 1 error, 0 warnings) [simulated]",
 ], stdin='default { touch_start(integer n) { llOwnerSay("no menu"); } }\n')
 expect("crawl: a wrong entry", ["crawl", "--entry", "bogus", "crawl_menu.lsl"], 2, [
@@ -366,10 +401,21 @@ try:
     data = json.loads(out)
 except ValueError:
     data = {}
-if code != 0 or not data.get("passed") or data.get("level") != "simulated" or data.get("runs") != 6 or len(data.get("dialogs", [])) != 2 \
+if code != 0 or not data.get("passed") or data.get("level") != "simulated" or data.get("runs") != 5 or len(data.get("dialogs", [])) != 2 \
         or [f["code"] for f in data.get("findings", [])] != ["button-silent"] \
-        or data["findings"][0]["path"] != [{"button": "Board", "object": "hud"}, {"button": "Back", "object": "board"}]:
+        or data["findings"][0]["path"] != [{"button": "Board", "object": "hud"}, {"button": "Back", "object": "board"}] \
+        or data.get("coverage", {}).get("buttons") != {"total": 5, "pressed": 5, "not_pressed": 0, "percent": 100} \
+        or data["dialogs"][1].get("pressed") != ["Start", "Back", "Close"] or data["dialogs"][1].get("not_pressed") != []:
     problems.append("crawl --json: wrong answer (exit %d):\n%s" % (code, out))
+# the inputs of the run that found it, when that run pressed other buttons first (the menu opened again in between)
+code, out = run("crawl", "--json", "crawl_menu.lsl", "--test", "crawl_menu.json")
+try:
+    silent = [f for f in json.loads(out).get("findings", []) if f["code"] == "button-silent"]
+except ValueError:
+    silent = []
+if code != 1 or len(silent) != 1 or silent[0]["path"] != [{"button": "Silent"}] \
+        or silent[0].get("run_path") != [{"button": "Settings"}, {"open": True}, {"button": "Hover"}, {"open": True}, {"button": "Say hi"}, {"open": True}, {"button": "Silent"}]:
+    problems.append("crawl --json run_path: wrong answer (exit %d):\n%s" % (code, out))
 
 for rlv, kept in (('"used"', False), ("false", False), ("true", True)):
     text = open(os.path.join(HERE, "issue650_rlv.json")).read().replace('"rlv": "used"', '"rlv": %s' % rlv)

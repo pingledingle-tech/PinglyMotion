@@ -4927,7 +4927,7 @@ void ControlTest::smallerRunAnswers()
   QVERIFY2(result["ok"].toBool(), qPrintable(result["error"].toString()));
 }
 
-// WP-29: lsl_crawl presses every button of every menu, each press in a fresh run, and names what it found
+// WP-29: lsl_crawl presses every button of every menu and names what it found (crawler 2.0: many presses in one run)
 void ControlTest::lslCrawlPressesEveryButton()
 {
   const QString source =
@@ -4943,7 +4943,14 @@ void ControlTest::lslCrawlPressesEveryButton()
   const QJsonArray dialogs = answer["dialogs"].toArray();
   QCOMPARE(dialogs.size(), 2);
   QCOMPARE(dialogs[1].toObject()["where"].toString(), QString("(open) > Sub"));
-  QCOMPARE(answer["runs"].toInt(), 1 + 4 + 2);
+  // crawler 2.0: one run opens the menu, one presses the four buttons of Main (the menu opened again after each),
+  // one presses the two of Sub; "chain": 1 starts the world again for every press, as before
+  QCOMPARE(answer["runs"].toInt(), 1 + 1 + 1);
+  const QJsonObject buttons = answer["coverage"].toObject()["buttons"].toObject();
+  QCOMPARE(buttons["pressed"].toInt(), 6);
+  QCOMPARE(buttons["total"].toInt(), 6);
+  QCOMPARE(dialogs[1].toObject()["not_pressed"].toArray().size(), 0);
+  QCOMPARE(m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", source}, {"entry", QJsonArray{QJsonObject{{"type", "touch"}}}}, {"chain", 1}})["runs"].toInt(), 1 + 4 + 2);
   QStringList codes;
   for (const QJsonValue& f : answer["findings"].toArray()) codes << f.toObject()["code"].toString() + " " + f.toObject()["where"].toString();
   QCOMPARE(codes, QStringList({"dialog-no-back (open) > Sub", "button-silent (open) > Quiet"}));
@@ -4955,6 +4962,10 @@ void ControlTest::lslCrawlPressesEveryButton()
   QVERIFY(!m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", source}})["ok"].toBool());
   QCOMPARE(m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", source}, {"entry", QJsonArray{QJsonObject{{"type", "touch"}}}}, {"max_runs", 0}})["error"].toString(),
            QString("lsl_crawl: \"max_runs\" must be a whole number from 1 to 5000."));
+  QCOMPARE(m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", source}, {"entry", QJsonArray{QJsonObject{{"type", "touch"}}}}, {"chain", 0}})["error"].toString(),
+           QString("lsl_crawl: \"chain\" must be a whole number from 1 to 100."));
+  QCOMPARE(m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", source}, {"entry", QJsonArray{QJsonObject{{"type", "touch"}}}}, {"no_close", "all"}})["error"].toString(),
+           QString("lsl_crawl: \"no_close\" must be \"summary\", \"each\" or \"off\"."));
   QVERIFY(!m_api->execute(QJsonObject{{"command", "lsl_crawl"}, {"source", "default {"}, {"entry", QJsonArray{QJsonObject{{"type", "touch"}}}}})["ok"].toBool());
 }
 
