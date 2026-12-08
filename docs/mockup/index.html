@@ -157,6 +157,7 @@ kbd { font-family:ui-monospace, monospace; font-size:var(--caption); border:var(
 .menu .chk { width:16px; display:inline-flex; }
 .menu hr { border:0; border-top:var(--bw) solid var(--border); margin:var(--xs) 0; }
 .menu .mh { font-size:var(--caption); color:var(--text_muted); padding:var(--xs) var(--s) 0; }
+.menu .mfold { padding-left:var(--l); } .menu [aria-expanded="true"] .chev { transform:rotate(90deg); }
 .menu [aria-disabled="true"] { background:transparent !important; }
 .filename { color:var(--text_muted); margin-left:var(--s); }
 .filename b { color:var(--text); font-weight:600; }
@@ -767,6 +768,11 @@ input.inp[type=number] { width:96px; }
 .rtable { border-collapse:collapse; width:100%; }
 .rtable th, .rtable td { text-align:left; padding:var(--xs) var(--s); border-bottom:var(--bw) solid var(--border); }
 .rtable th { color:var(--text_muted); font-weight:600; }
+.btn.quietdanger { color:var(--danger); align-self:flex-start; }
+.bodycols { display:grid; grid-template-columns:minmax(160px, 1fr) 2fr; gap:var(--l); }
+.bodylist { list-style:none; margin:0 0 var(--s); padding:0; border:var(--bw) solid var(--border); border-radius:var(--r-small); min-height:120px; }
+.bodylist li { padding:var(--xs) var(--s); } .bodylist li[aria-selected="true"] { background:var(--surface_raised); font-weight:600; }
+@media (max-width: 640px) { .bodycols { grid-template-columns:1fr; } }
 .rtable .left { color:var(--warning); }
 .rtable .ok { color:var(--success); }
 .dlgsplit { display:flex; justify-content:space-between; gap:var(--s); flex-wrap:wrap; }
@@ -828,11 +834,13 @@ body.xl-off .xlb, body.xl-off .xlintro, body.xl-off .xlpop { display:none !impor
       </div></li>
     <li role="none"><button class="mtitle" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="view">View</button>
       <div class="menu" role="menu" id="m-view" aria-label="View">
-        <div class="mh" role="presentation">Look from</div>
-        <button role="menuitem" data-cmd="vfront"><svg class="i" data-i="axis-3d"></svg><span class="grow">Front</span><kbd>Numpad 1</kbd></button>
+        <button role="menuitem" data-cmd="viewfold" data-fold="look" aria-haspopup="true" aria-expanded="false"><svg class="i" data-i="axis-3d"></svg><span class="grow">Look from</span><svg class="i chev" data-i="chevron-right"></svg></button>
+        <div class="mfold" id="fold-look" role="group" aria-label="Look from" hidden>
+        <button role="menuitem" data-cmd="vfront"><span class="chk"></span><span class="grow">Front</span><kbd>Numpad 1</kbd></button>
         <button role="menuitem" data-cmd="vside"><span class="chk"></span><span class="grow">Side</span><kbd>Numpad 3</kbd></button>
         <button role="menuitem" data-cmd="vtop"><span class="chk"></span><span class="grow">Top</span><kbd>Numpad 7</kbd></button>
         <button role="menuitem" data-cmd="home"><svg class="i" data-i="house"></svg><span class="grow">Home view</span><kbd>0</kbd></button>
+        </div>
         <hr><div class="mh" role="presentation">Show</div>
         <button role="menuitemcheckbox" data-cmd="viewshow" data-part="floor" aria-checked="true"><span class="chk"></span><span class="grow">Floor grid</span></button>
         <button role="menuitemcheckbox" data-cmd="viewshow" data-part="rings" aria-checked="true"><span class="chk"></span><span class="grow">Rotation rings</span></button>
@@ -841,6 +849,8 @@ body.xl-off .xlb, body.xl-off .xlintro, body.xl-off .xlpop { display:none !impor
         <button role="menuitemcheckbox" data-cmd="clickbend" aria-checked="true"><span class="chk"></span><span class="grow">Click and bend on the figure</span><kbd>B</kbd></button>
         <button role="menuitem" data-cmd="viewsub" data-sub="groups" aria-haspopup="true"><span class="chk"></span><span class="grow">Joint groups</span><svg class="i chev" data-i="chevron-right"></svg></button>
         <button role="menuitem" data-cmd="viewsub" data-sub="body" aria-haspopup="true"><span class="chk"></span><span class="grow">Body</span><svg class="i chev" data-i="chevron-right"></svg></button>
+        <button role="menuitem" data-cmd="bodykeep"><span class="chk"></span><span class="grow">Body &gt; Keep this shape as a body...</span></button>
+        <button role="menuitem" data-cmd="bodies"><span class="chk"></span><span class="grow">Body &gt; Bodies and hover...</span></button>
         <button role="menuitem" data-cmd="lighting"><svg class="i" data-i="sun"></svg><span class="grow">Lighting...</span></button>
         <button role="menuitemcheckbox" data-cmd="fog" aria-checked="false"><span class="chk"></span><span class="grow">Fog</span></button>
         <button role="menuitem" data-cmd="viewsub" data-sub="floor" aria-haspopup="true"><span class="chk"></span><span class="grow">Floor transparency</span><svg class="i chev" data-i="chevron-right"></svg></button>
@@ -855,9 +865,12 @@ body.xl-off .xlb, body.xl-off .xlintro, body.xl-off .xlpop { display:none !impor
         <button role="menuitem" data-cmd="nextregion"><span class="chk"></span><span class="grow">Next area</span><kbd>F6</kbd></button>
         <hr><button role="menuitemcheckbox" data-cmd="theme" aria-checked="false"><span class="chk"></span><span class="grow">Light theme</span><kbd>T</kbd></button>
         <button role="menuitemcheckbox" data-cmd="expert" aria-checked="false"><span class="chk"></span><span class="grow">Expert mode</span><kbd>Shift+E</kbd></button>
-        <button role="menuitem" data-cmd="scale"><svg class="i" data-i="sliders-horizontal"></svg><span class="grow">Text size: <span id="scaleNow">100</span>%</span><kbd>Ctrl++</kbd></button>
+        <button role="menuitem" data-cmd="viewfold" data-fold="text" aria-haspopup="true" aria-expanded="false"><svg class="i" data-i="sliders-horizontal"></svg><span class="grow">Text size</span><svg class="i chev" data-i="chevron-right"></svg></button>
+        <div class="mfold" id="fold-text" role="group" aria-label="Text size" hidden>
+        <button role="menuitem" data-cmd="scale"><span class="chk"></span><span class="grow">Text size: <span id="scaleNow">100</span>%</span><kbd>Ctrl++</kbd></button>
         <button role="menuitem" data-cmd="scaledown"><span class="chk"></span><span class="grow">Smaller text</span><kbd>Ctrl+-</kbd></button>
         <button role="menuitem" data-cmd="scalereset"><span class="chk"></span><span class="grow">Text size back to 100%</span><kbd>Ctrl+0</kbd></button>
+        </div>
         <button role="menuitem" data-cmd="setup"><svg class="i" data-i="settings"></svg><span class="grow">Setup...</span></button>
       </div></li>
     <li role="none"><button class="mtitle" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="help">Help</button>
@@ -1104,6 +1117,26 @@ body.xl-off .xlb, body.xl-off .xlintro, body.xl-off .xlpop { display:none !impor
     <button class="btn choice main" data-start="wave"><span>Dance example</span><small>A short loop with a note on each key. Change it to learn.</small></button>
   </div>
   <div class="actions"><button class="btn" data-start="skip">Skip</button></div>
+</div></div>
+
+<div class="scrim" id="dlgBodies"><div class="dialog m2wide" role="dialog" aria-modal="true" aria-labelledby="bdT" data-p="P1 P3 P4 P6">
+  <h3 id="bdT"><svg class="i i24" data-i="user"></svg>Bodies and hover</h3>
+  <p class="dlglead">Each body keeps its own shape and its own hover table. Pick a body in View &gt; Body to put it on the figure.</p>
+  <div class="bodycols">
+    <div class="col">
+      <ul class="bodylist" role="listbox" aria-label="Bodies"><li role="option" aria-selected="false">Body A (on the figure)</li><li role="option" aria-selected="true">Body B</li></ul>
+      <button class="btn quietdanger" data-cmd="bodyremove" data-name="Remove body" data-tipline="Takes this body out of the list. Its shape file stays where it is.">Remove body</button>
+    </div>
+    <div class="col">
+      <div class="label">Name</div><input class="inp" id="bdName" value="Body B" aria-label="Name">
+      <p class="muted" style="margin:var(--xs) 0">Shape from body-b.xml</p>
+      <div class="label">Hover table</div>
+      <table class="rtable" aria-label="Hover table"><thead><tr><th>Pose</th><th>Hover (cm)</th><th>On the ground</th></tr></thead><tbody id="bdRows"></tbody></table>
+      <p class="muted" id="bdHint" style="margin:var(--xs) 0" data-empty="No poses yet. Press Add pose to start." data-filled="Double-click a cell to change it.">No poses yet. Press Add pose to start.</p>
+      <div class="row tight"><button class="btn" data-cmd="bodyaddpose">Add pose</button><button class="btn" data-cmd="bodyremovepose">Remove pose</button><span class="grow"></span><button class="btn" data-cmd="bodycopy">Copy as notecard</button></div>
+    </div>
+  </div>
+  <div class="actions"><button class="btn" data-cmd="dlgclose">Cancel</button><button class="btn main" data-cmd="bodykeepall">Keep these bodies</button></div>
 </div></div>
 
 <div class="scrim" id="dlgAddFig"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="afT" data-p="P4 P5">
@@ -2724,11 +2757,25 @@ function syncConnections() {
   if ($("#dlgAi").classList.contains("open")) renderAiDialog();
   renderAll(); // WP-21: the Aurora section and the list marks follow the link
 }
+// the hover table of the Bodies and hover dialog: empty at first, so the line under it says what to do
+let bodyRows = 0;
+function renderBodies() {
+  const body = $("#bdRows"); if (!body) return;
+  body.innerHTML = Array.from({ length: bodyRows }, (_, i) => `<tr><td>New pose${i ? " " + (i + 1) : ""}</td><td>0.0</td><td><input type="checkbox" aria-label="On the ground"></td></tr>`).join("");
+  const hint = $("#bdHint"); hint.textContent = bodyRows ? hint.dataset.filled : hint.dataset.empty;
+}
 function flipSwitch(el) { if (!el) return; el.setAttribute("aria-checked", el.getAttribute("aria-checked") !== "true"); syncSwitches(el.parentElement); }
 function runDialogs(cmd, el) {
   switch (cmd) {
     case "importbvh": openRetarget(); return true;
     case "importgltf": openDialog("#dlgGltf"); return true;
+    case "bodies": bodyRows = 0; renderBodies(); openDialog("#dlgBodies"); return true;
+    case "bodykeep": feedback("The shape on the figure is kept as a body, and Bodies and hover opens to give it a name. (Mockup: no shape is open.)"); return true;
+    case "bodyaddpose": bodyRows = Math.min(bodyRows + 1, 20); renderBodies(); return true;
+    case "bodyremovepose": bodyRows = Math.max(bodyRows - 1, 0); renderBodies(); return true;
+    case "bodycopy": feedback(bodyRows ? "Copied " + bodyRows + (bodyRows === 1 ? " pose" : " poses") + " as notecard text." : "Add a pose to the table first."); return true;
+    case "bodyremove": feedback("Body B is out of the list. Its shape file stays where it is. (Mockup: nothing changes.)"); return true;
+    case "bodykeepall": closeDialogs(); feedback("Kept the bodies and their hover tables. (Mockup: nothing is written.)"); return true;
     case "about": openDialog("#dlgAbout"); return true;
     case "whatsnew": openDialog("#dlgWhatsNew"); return true;
     case "exportfile": closeDialogs(); feedback("In the program a save window opens and the .anim file is written. (Mockup: nothing is written.)"); return true;
@@ -2798,6 +2845,8 @@ function initXl() { document.body.classList.toggle("xl-off", !xlOn); $("#xlIntro
 function blocked(el) { return el && el.getAttribute("aria-disabled") === "true"; }
 function run(cmd, el) {
   if (blocked(el)) { const d = el.dataset.why; if (d) say((el.dataset.name || "") + ": " + d, "reason"); return; }
+  // View > Look from and Text size are submenus in the program (audit 8 Dec, L1); here they fold open in place
+  if (cmd === "viewfold") { const f = $("#fold-" + el.dataset.fold), open = f.hidden; f.hidden = !open; el.setAttribute("aria-expanded", open); if (open) $("[role^=menuitem]", f).focus(); return; }
   closeMenus(); closePops();
   if (m2Run(cmd, el)) return; // Mockup 2
   if (runExtra(cmd, el)) return;
@@ -2936,6 +2985,7 @@ function closeMenus(focusTitle) {
 }
 function openMenu(title, focusFirst) {
   closeMenus(); updateStates(); applyPrefs(); const m = title.nextElementSibling; m.classList.add("open"); title.setAttribute("aria-expanded", "true");
+  $$(".mfold", m).forEach(f => { f.hidden = true; f.previousElementSibling.setAttribute("aria-expanded", "false"); });
   $$("[role^=menuitem]", m).forEach(i => i.setAttribute("tabindex", "-1"));
   if (focusFirst) { const items = $$("[role^=menuitem]", m); items[0].focus(); }
 }
@@ -2948,7 +2998,7 @@ $$(".mtitle").forEach((t, idx, all) => {
     if (e.key === "ArrowLeft") { e.preventDefault(); all[(idx + all.length - 1) % all.length].focus(); }
   });
   t.nextElementSibling.addEventListener("keydown", e => {
-    const items = $$("[role^=menuitem]", t.nextElementSibling), i = items.indexOf(document.activeElement);
+    const items = $$("[role^=menuitem]", t.nextElementSibling).filter(x => !x.closest(".mfold[hidden]")), i = items.indexOf(document.activeElement);
     if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
     else if (e.key === "ArrowUp") { e.preventDefault(); items[(i + items.length - 1) % items.length].focus(); }
     else if (e.key === "ArrowRight") { e.preventDefault(); const n = all[(idx + 1) % all.length]; n.focus(); openMenu(n, true); }
