@@ -64,7 +64,7 @@ if not caps["slua"]:
     ])
 else:
     if caps["languages"] != ["lsl", "slua"] or len(caps["slua_engine"]) != 40 \
-            or caps["slua_lint_ids"] != ["slua-unknown-function", "slua-removed", "slua-arguments", "slua-unknown-event"]:
+            or caps["slua_lint_ids"] != ["slua-unknown-function", "slua-removed", "slua-arguments", "slua-unknown-event", "slua-type"]:
         problems.append("capabilities with SLua: wrong answer:\n" + out)
 
     # ---- check ----
@@ -96,6 +96,40 @@ else:
             "message": "ll.OwnerSay takes 1 argument (Text), but gets 2."}:
         problems.append("check --json: wrong answer (exit %d):\n%s" % (code, out))
 
+    # ---- the type check (Luau's own, with Linden Lab's definitions) ----
+    expect("type check", ["check", "slua_types.luau"], 0, [
+        "slua_types.luau:2:13: warning slua-type: Expected this to be 'string', but got 'number'",
+        "slua_types.luau:3:27: warning slua-type: Expected this to be 'string', but got 'boolean'",
+        "slua_types.luau:4:11: warning slua-type: Expected this to be 'vector', but got 'number'",
+        "slua_types.luau:5:11: warning slua-type: Expected this to be 'vector', but got 'number'",
+        "slua_types.luau:7:1: warning slua-type: Key 'a' not found in table 't'",
+        "slua_types.luau:8:11: warning slua-type: Unknown global 'cout'; consider assigning to it first",
+        "RESULT check: PASS (0 errors, 6 warnings in 1 file) [syntax-checked]",
+    ])
+    code, out = run("check", "--strict", "slua_types.luau")
+    if code != 1 or "RESULT check: FAIL" not in out:
+        problems.append("type check --strict: the warnings must fail it (exit %d):\n%s" % (code, out))
+    expect("type check, a script asks for no check", ["check", "--language", "slua", "-"], 0,
+           ["RESULT check: PASS (0 errors, 0 warnings in 1 file) [syntax-checked]"], stdin="--!nocheck\nll.OwnerSay(42)\n")
+    # the measured probes: every type warning must be on a call that Second Life (Aditi) answered with an error
+    code, out = run("check", "--json", "slua_measured.luau")
+    warned = {f["line"] for f in json.loads(out)["files"][0]["findings"] if f["code"] == "slua-type"}
+    with open(os.path.join(HERE, "slua_measured.json"), encoding="utf-8") as fh:
+        said = [e["said"] for e in json.load(fh)["expect"] if "said" in e]
+    with open(os.path.join(HERE, "slua_measured.luau"), encoding="utf-8") as fh:
+        source = fh.read().splitlines()
+    wrong = []
+    for number, text in enumerate(source, 1):
+        if not text.startswith('show("'):
+            continue
+        probe = text.split('"')[1] + (" compat " if text.rstrip().endswith(", true)") else " ")
+        answers = [x for x in said if x.startswith(probe)]
+        failed = any(x[len(probe):].startswith("!!") for x in answers)
+        if number in warned and not failed:
+            wrong.append("line %d (%s): a type warning, but Second Life ran it: %s" % (number, probe.strip(), answers))
+    if not warned or wrong:
+        problems.append("type check of the measured probes:\n  " + "\n  ".join(wrong or ["no type warning at all:\n" + out]))
+
     # ---- run ----
     out = expect_run("run hello", ["run", "slua_hello.luau", "--test", "slua_hello.json"], 8)
     for line in ['LOG t=1.000 event args=["1"] name="touch_start"', 'LOG t=1.000 say channel=0 text="Touched by Owner (1)"',
@@ -106,6 +140,9 @@ else:
     # 81 probes the rezless project measured in Second Life (Aditi) for SLua: the sandbox must answer each the same
     expect_run("run the measured probes", ["run", "slua_measured.luau", "--test", "slua_measured.json"], 82)
     expect_run("run LSL and SLua in one object", ["run", "--test", "slua_pair.json"], 5)
+    # a link message sent by an LSL script in the root as it starts reaches the SLua script of a child prim, which starts
+    # after it (the message waits until the SLua script's top-level code has registered its handler)
+    expect_run("run start order", ["run", "--test", "slua_order.json"], 4)
     expect_run("run reset", ["run", "slua_reset.luau", "--test", "slua_reset.json"], 4)
     expect("run error", ["run", "slua_error.luau", "--test", "slua_error.json"], 1, [
         "EXPECT ok expect 1 {\"said\":\"start\"}",
