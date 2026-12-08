@@ -66,8 +66,12 @@ namespace Slua
     bool ok() const { return program != nullptr; }
   };
 
-  // compiles the script and runs the lint
+  // compiles the script and runs the lint, and the type check when the program has one (setTypeCheck)
   CheckResult check(const QString& source);
+  // the type check (src/scriptlab/lua/sluatypes.cpp, Luau.Analysis) registers itself here when a program links it; the
+  // test programs that only need the core do not, so they stay small
+  using TypeCheck = std::vector<Finding> (*)(const QString& source);
+  void setTypeCheck(TypeCheck check);
   // the lint ids check() can give
   QStringList lintIds();
 
