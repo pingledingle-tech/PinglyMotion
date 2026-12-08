@@ -3,6 +3,8 @@ Status: active
 Pull request: #818
 Files:
 - src/scriptlab/lsl/builtins_detail_objects.h
+- src/scriptlab/lsl/builtins_detail_appearance.h
+- src/scriptlab/lsl/builtins_internal.h
 - src/scriptlab/lsl/builtins_detail_values.h
 - src/scriptlab/lsl/world.h
 - src/scriptlab/lsl/builtins.cpp
