@@ -1,6 +1,6 @@
 Branch: claude/project-thread-599tfl
-Status: active
-Pull request: pending
+Status: done
+Pull request: #824
 Files:
 - src/scriptlab/lsl/builtins_gap.cpp
 - src/scriptlab/lsl/sandbox_damage.cpp
