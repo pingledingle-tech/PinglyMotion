@@ -56,6 +56,7 @@ bool LibraryIndex::load(const QString& folder)
     c.frames = o.value(QStringLiteral("frames")).toInt();
     c.joints = o.value(QStringLiteral("joints")).toInt();
     c.seconds = o.value(QStringLiteral("duration_s")).toDouble();
+    c.searchText = searchTextOf(c);
     m_clips << c;
   }
   m_loaded = !m_clips.isEmpty();
@@ -83,30 +84,45 @@ const LibraryClip* LibraryIndex::findByPath(const QString& path) const
   return nullptr;
 }
 
+QString LibraryIndex::searchTextOf(const LibraryClip& clip)
+{
+  if (!clip.searchText.isEmpty()) return clip.searchText;
+  QString text = QLatin1Char(' ') + (clip.id + QLatin1Char(' ') + clip.name + QLatin1Char(' ') + clip.description +
+                                     QLatin1Char(' ') + clip.tags.join(QLatin1Char(' '))).toLower();
+  for (QChar& ch : text)
+  {
+    const char16_t u = ch.unicode();
+    if (!((u >= u'a' && u <= u'z') || (u >= u'0' && u <= u'9'))) ch = QLatin1Char(' ');
+  }
+  return text;
+}
+
+namespace
+{
+  // every wanted word is the start of one of the clip's words (the text has a space before each word)
+  bool hasAll(const QString& text, const QStringList& wanted)
+  {
+    for (const QString& word : wanted)
+      if (!text.contains(QLatin1Char(' ') + word)) return false;
+    return true;
+  }
+}
+
 bool LibraryIndex::matches(const LibraryClip& clip, const QString& text)
 {
   const QStringList wanted = words(text);
-  if (wanted.isEmpty()) return true;
-  const QStringList have = words(clip.id + QLatin1Char(' ') + clip.name + QLatin1Char(' ') + clip.description +
-                                 QLatin1Char(' ') + clip.tags.join(QLatin1Char(' ')));
-  for (const QString& word : wanted)
-  {
-    bool inside = false;
-    for (const QString& h : have)
-      if (h.startsWith(word)) { inside = true; break; }
-    if (!inside) return false;
-  }
-  return true;
+  return wanted.isEmpty() || hasAll(searchTextOf(clip), wanted);
 }
 
 QList<int> LibraryIndex::search(const QString& text, const QString& kind) const
 {
   QList<int> hits;
+  const QStringList wanted = words(text);
   for (int i = 0; i < m_clips.size(); i++)
   {
     const LibraryClip& c = m_clips.at(i);
     if (!kind.isEmpty() && !c.tags.contains(kind)) continue;
-    if (matches(c, text)) hits << i;
+    if (wanted.isEmpty() || hasAll(searchTextOf(c), wanted)) hits << i;
   }
   return hits;
 }

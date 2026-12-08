@@ -274,6 +274,42 @@ class TestLibraryPanel : public QObject
       QCOMPARE(panel.list()->item(0)->data(Qt::UserRole + 1).toString(), QString::fromUtf8("3.8 s · walk, slow, calm"));
     }
 
+    // a search looks for the start of a word; the index makes each clip's search text once when it
+    // is read (an own library of 6000 clips with long descriptions took 0.7 s a key before)
+    void searchLooksAtWordStarts()
+    {
+      LibraryClip c;
+      c.id = QStringLiteral("x-1");
+      c.name = QStringLiteral("Sit-down");
+      c.description = QStringLiteral("A tired, slow WALK.");
+      c.tags = {QStringLiteral("sit")};
+      QCOMPARE(LibraryIndex::searchTextOf(c), QStringLiteral(" x 1 sit down a tired  slow walk  sit"));
+      QVERIFY(LibraryIndex::matches(c, QStringLiteral("walk")));
+      QVERIFY(LibraryIndex::matches(c, QStringLiteral("wa")));
+      QVERIFY(!LibraryIndex::matches(c, QStringLiteral("alk")));
+      QVERIFY(LibraryIndex::matches(c, QStringLiteral("sit down")));
+      QVERIFY(LibraryIndex::matches(c, QStringLiteral("TIRED, slow")));
+      QVERIFY(LibraryIndex::matches(c, QStringLiteral("x 1")));
+      QVERIFY(!LibraryIndex::matches(c, QStringLiteral("walk run")));
+      QVERIFY(LibraryIndex::matches(c, QString()));
+      // the index made the text when it read the clips, and gives the same hits as a clip without it
+      LibraryIndex index;
+      QVERIFY(index.load(Library));
+      for (const QString& query : {QStringLiteral("slow walk"), QStringLiteral("wave"), QStringLiteral("sit"), QStringLiteral("m2m zombie"),
+                                   QStringLiteral("07 04"), QStringLiteral("dance"), QStringLiteral("nothing-like-this")})
+      {
+        QList<int> plain;
+        for (int i = 0; i < index.size(); i++)
+        {
+          LibraryClip bare = index.clips().at(i);
+          QVERIFY(!bare.searchText.isEmpty());
+          bare.searchText.clear();
+          if (LibraryIndex::matches(bare, query)) plain << i;
+        }
+        QCOMPARE(index.search(query, QString()), plain);
+      }
+    }
+
     void searchGivesTheRightHits()
     {
       LibraryPanel panel;
