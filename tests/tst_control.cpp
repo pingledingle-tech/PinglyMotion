@@ -228,6 +228,7 @@ class ControlTest : public QObject
     void combineMotionSitsAndWaves();
     void combineMotionRefusesBadRequests();
     void findReferenceBySentence();
+    void findReferenceReadsABigOwnLibrary();
     void easingIsSetAndRead();
     void unknownEasingMakesNoKey();
     void everyEasingKnownToTheProgramWorks();
@@ -3781,6 +3782,61 @@ static QJsonObject libraryEntry(const QString& id, const QString& file, const QB
   return QJsonObject{{"id", id}, {"name", "Clip " + id}, {"description", "A test clip."}, {"tags", QJsonArray{"sit"}},
                      {"source", "test"}, {"licence", "CC0 1.0"}, {"credit", "Test credit."}, {"skeleton", skeleton},
                      {"duration_s", 2.0}, {"file", file}, {"bytes", double(bytes)}, {"sha256", QString::fromLatin1(sha)}};
+}
+
+// an own library set with PINGLYMOTION_LIBRARY_FOLDER (thousands of clips) has a cards.json over
+// 20 MB: text to motion still gives each hit its use line and card (they were dropped silently)
+void ControlTest::findReferenceReadsABigOwnLibrary()
+{
+  QTemporaryDir nothing, own;
+  QVERIFY(own.isValid());
+  const QString library = QDir::cleanPath(QString(PINGLYMOTION_TOOLS) + "/../library");
+  QVERIFY(QFile::copy(library + "/index.json", own.filePath("index.json")));
+  QFile bundled(library + "/cards.json");
+  QVERIFY(bundled.open(QIODevice::ReadOnly));
+  QJsonObject root = QJsonDocument::fromJson(bundled.readAll()).object();
+  QJsonObject cards = root.value("cards").toObject();
+  QVERIFY(cards.contains("cmu-07-04"));
+  // cards of clips that are not in this index make the file as big as those of about 6000 clips
+  const QJsonObject card = cards.value("cmu-07-04").toObject();
+  const QString filler(3000, QLatin1Char('x'));
+  for (int i = 0; i < 7000; i++)
+  {
+    QJsonObject other = card;
+    other["use"] = filler;
+    cards[QString("other-%1").arg(i)] = other;
+  }
+  root["cards"] = cards;
+  QFile out(own.filePath("cards.json"));
+  QVERIFY(out.open(QIODevice::WriteOnly));
+  out.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
+  out.close();
+  QVERIFY2(out.size() > 21 * 1024 * 1024, qPrintable(QString::number(out.size())));
+
+  m_api->setLibraryFolder(own.path());
+  m_api->setReferenceFolder(nothing.path());
+  QJsonObject answer = run(R"({"command":"find_reference","text":"slow walk","card":true,"limit":25})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  bool found = false;
+  for (const QJsonValue& value : answer["hits"].toArray())
+  {
+    const QJsonObject hit = value.toObject();
+    if (hit["id"].toString() != "cmu-07-04") continue;
+    found = true;
+    QVERIFY(!hit["use"].toString().isEmpty());
+    QVERIFY(hit["card"].toString().startsWith("Steps:\n- "));
+  }
+  QVERIFY(found);
+
+  // and by sentence, the way text to motion asks
+  answer = run(R"({"command":"find_reference","sentence":"walks slowly","card":true})");
+  QVERIFY2(answer["ok"].toBool(), qPrintable(answer["error"].toString()));
+  bool withUse = false;
+  for (const QJsonValue& phrase : answer["phrases"].toArray())
+    for (const QJsonValue& value : phrase.toObject()["hits"].toArray())
+      if (!value.toObject()["use"].toString().isEmpty()) withUse = true;
+  QVERIFY(withUse);
+  m_api->setLibraryFolder(library);
 }
 
 void ControlTest::findReferenceSearchesTheLibrary()

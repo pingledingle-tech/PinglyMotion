@@ -494,6 +494,18 @@ PinglyMotionWindow::PinglyMotionWindow() :
   connect(m_bodyShapeFileAction,&QAction::triggered,this,&PinglyMotionWindow::bodyShapeFileFromMenu);
   connect(m_bodyShapeDefaultAction,&QAction::triggered,this,&PinglyMotionWindow::bodyShapeDefaultFromMenu);
   connect(bodyMenu,&QMenu::aboutToShow,this,&PinglyMotionWindow::updateBodyShapeActions);
+  // the named body list (src/bodylist.h): the bodies by name go in before Keep this shape as a body...
+  // (updateBodyList), so one click puts one on the figure
+  bodyMenu->addSeparator();
+  m_bodyNoneAction=bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::bodyNone));
+  m_bodyNoneAction->setObjectName(QStringLiteral("viewBodyNoneAction"));
+  m_bodyKeepAction=bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyKeep.text));
+  m_bodyKeepAction->setObjectName(QLatin1String(MenuSpec::viewBodyKeep.id));
+  m_bodyListAction=bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyList.text));
+  m_bodyListAction->setObjectName(QLatin1String(MenuSpec::viewBodyList.id));
+  connect(m_bodyKeepAction,&QAction::triggered,this,&PinglyMotionWindow::bodyKeepFromMenu);
+  connect(m_bodyListAction,&QAction::triggered,this,&PinglyMotionWindow::bodyListFromMenu);
+  restoreBodies();
 
   // View > Joint groups (Options > Joints before UX job U2): show or hide groups of Bento
   // joints (display only); buildMenus() puts it into the View menu

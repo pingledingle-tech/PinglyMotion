@@ -241,6 +241,8 @@ starting poses and motions on the Second Life skeleton. Start from one instead o
   (ids starting with `sl/`) that open (layout in `docs/REFERENCE_LIBRARY_SCHEMA.md`).
 - Folders: `library/` next to the program, or `PINGLYMOTION_LIBRARY_FOLDER`; the download folder is
   `PinglyMotion-reference` in the user's home folder (the script's default), or `PINGLYMOTION_REFERENCE_FOLDER`.
+- An own library in `PINGLYMOTION_LIBRARY_FOLDER` may be big: `index.json` and `cards.json` are read up to 64 MB each
+  (about 15000 clips with long descriptions); a larger file is not read, the same limit as the Library panel's.
 
 ### import_motion: motion from a text-to-motion tool (WP-02 task F1)
 
@@ -551,8 +553,10 @@ changes the animation or the current frame. The answer holds:
 - `contact`: the floor (the lowest ankle height in the range), for each foot the frames it is down,
   how often it lands and how fast it slides while down, the frames with both feet off the floor, and
   where the weight is (`both feet`, `left foot`, `right foot`, `in the air`).
-- `hip`: start, end, lowest and highest height, the bob (highest minus lowest), and how far it ends
-  forward, to the left and up, in the figure's own directions at the start of the range.
+- `hip`: start, end, lowest and highest height, the bob (highest minus lowest), how far it travels
+  `forward` and to the `left` in the figure's own directions frame by frame (each step against the way
+  the hip faces during that step, so a walk that turns or faces -Z still counts as forward), and how
+  far it ends `up`.
 - `rhythm`: whether the motion repeats, with the period in frames and seconds, the beats per minute
   and the number of cycles; whether the legs and the arms move in opposition or together (the right
   side mirrored); whether the feet land in turn.

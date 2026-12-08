@@ -14,6 +14,9 @@
 #include <QDir>
 #include <QDockWidget>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -156,6 +159,41 @@ class TestLibraryPanel : public QObject
       }
       QCOMPARE(LibrarySpec::tr(LibrarySpec::kinds[0].text), QStringLiteral("All"));
       QCOMPARE(LibrarySpec::tr(LibrarySpec::kinds[7].text), QStringLiteral("Wave"));
+    }
+
+    // an own library set with PINGLYMOTION_LIBRARY_FOLDER can hold thousands of clips with long
+    // measured descriptions: a 6000-clip index of about 16 MB is read whole (it was refused over 8 MB)
+    void bigOwnIndexLoads()
+    {
+      QFile bundled(QDir(Library).filePath(QStringLiteral("index.json")));
+      QVERIFY(bundled.open(QIODevice::ReadOnly));
+      QJsonObject root = QJsonDocument::fromJson(bundled.readAll()).object();
+      const QJsonArray clips = root.value(QStringLiteral("clips")).toArray();
+      QVERIFY(!clips.isEmpty());
+      const QString measured = QString(2200, QLatin1Char('m'));
+      QJsonArray many;
+      const int copies = 12;
+      for (int k = 0; k < copies; k++)
+        for (const QJsonValue& value : clips)
+        {
+          QJsonObject c = value.toObject();
+          c[QStringLiteral("id")] = c.value(QStringLiteral("id")).toString() + QStringLiteral("-copy%1").arg(k);
+          c[QStringLiteral("description")] = c.value(QStringLiteral("description")).toString() + QStringLiteral(" ") + measured;
+          many << c;
+        }
+      root[QStringLiteral("clips")] = many;
+      QTemporaryDir own;
+      QVERIFY(own.isValid());
+      QFile out(own.filePath(QStringLiteral("index.json")));
+      QVERIFY(out.open(QIODevice::WriteOnly));
+      out.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
+      out.close();
+      QVERIFY2(out.size() > 12 * 1024 * 1024, qPrintable(QString::number(out.size())));
+
+      LibraryIndex index;
+      QVERIFY(index.load(own.path()));
+      QCOMPARE(index.size(), copies * int(clips.size()));
+      QCOMPARE(LibraryIndex::countText(index.size(), index.size()), QStringLiteral("%1 clips").arg(copies * int(clips.size())));
     }
 
     void indexSearchRule()

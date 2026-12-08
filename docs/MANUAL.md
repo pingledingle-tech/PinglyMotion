@@ -544,7 +544,7 @@ Every setting is also in the **View** menu.
 - **Look from:** Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
 - **Show:** Floor grid, Rotation rings, Joint dots, Tool names in the view toolbar, **Click and bend on the figure** (B), Joint groups, Body, Lighting..., Fog, Floor transparency.
 - **Joint groups** shows or hides groups of extra joints: Wings, Tail, Hind limbs, Face, and Fingers and toes. Hiding changes only what you see. **Hide in lists** leaves hidden joints out of the timeline and the joint list. If it is off, they show dimmed.
-- **Body** picks the body mesh: **Ruth2** or **Max**. It changes only how the figure looks. Under a line, **Take the body shape from Aurora** and **Open a shape file...** give the figure the height and limb lengths of your own avatar. **Default body shape** goes back.
+- **Body** picks the body mesh: **Ruth2** or **Max**. It changes only how the figure looks. Under a line, **Take the body shape from Aurora** and **Open a shape file...** give the figure the height and limb lengths of your own avatar. **Default body shape** goes back. Under one more line are your own bodies by name: one click puts that body's shape on the figure. **Keep this shape as a body...** adds the shape on the figure to them, and **Bodies and hover...** renames or removes bodies and holds each body's own hover table.
 - **Lighting...** opens a small box with the sliders **Brightness** (Dark to Bright), **Shine** (Matt to Shiny) and **Warmth** (Cool to Warm), a tick **Shadow on the floor**, and the buttons **Reset** and **Close**.
 - **Fog** fades the far end of the floor. It is off at the start.
 - **Floor transparency:** 0, 25, 33, 50 or 75 percent.
@@ -861,6 +861,8 @@ Aurora is a Second Life viewer. PinglyMotion can show your pose on your own avat
 **One arm while the rest plays.** Play a dance or an AO pose on your avatar in Aurora. Pick a joint in PinglyMotion. At the bottom of the Selected joint panel, under **On your avatar in Aurora**, turn **Show this joint in Aurora** off. Then the animation in Aurora moves that joint. **Only this limb** keeps only the picked joint and the joints below it. **All joints in Aurora** sends every joint again.
 
 **Your own body shape.** Choose **View > Body > Take the body shape from Aurora**. The figure gets the height and limb lengths of your avatar. Without the Aurora fork, save your shape in a viewer with **Develop > Avatar > Character Tests > Appearance to XML**, then choose **View > Body > Open a shape file...**. Only what you see changes, not the animation. The shape comes back at the next start, and the AI assistant's body measuring uses it too (**Default body shape** stops both).
+
+**More than one body.** If you play more than one avatar, or one avatar with more than one mesh body, keep each shape as a body: open its shape file, then choose **View > Body > Keep this shape as a body...**. The window **Bodies and hover** opens, where you give the body a name (for example "Body A") and fill in its hover table: one row per pose with the hover in cm, and a tick when the pose sits or lies on the ground. **Copy as notecard** copies the table as text for a notecard in your AO (animation overrider). After that the bodies are listed by name at the end of **View > Body**, and one click switches between them; the body on the figure is ticked. The list, the hover tables and the chosen body come back at the next start. They stay on your own computer, in `bodies.json` next to the settings file.
 
 The link is off at every start.
 

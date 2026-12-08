@@ -112,6 +112,7 @@ class TestMenuTexts : public QObject
     // WP-26: the body shape items at the end of View > Body
     void wp26BodyShapeTexts();
     void wp26BodyShapeInTheWindow();
+    void bodyListTexts();
     void mainMenus();
     void mainMenuTips();
     void mainLabels();
@@ -729,6 +730,60 @@ void TestMenuTexts::wp26BodyShapeInTheWindow()
   QCOMPARE(aurora.count(QStringLiteral("applyBodyShape(shape);")), 3);
   QCOMPARE(aurora.count(QStringLiteral("if(shape.isEmpty()) ui->animationView->clearBodyShape();")), 1);
   QVERIFY(aurora.contains(QStringLiteral("m_auroraLink->requestShape();")));
+}
+
+// ---- the named body list, each body with its own hover table (src/bodylist.h) ----
+
+void TestMenuTexts::bodyListTexts()
+{
+  using namespace MenuSpec;
+  auto tr = [](const char* text) { return QCoreApplication::translate("MenuSpec", text); };
+  const struct { const Item* item; const char* id; const char* text; } items[] = {
+    {&viewBodyKeep, "viewBodyKeepAction", "Keep this shape as a body..."},
+    {&viewBodyList, "viewBodyListAction", "Bodies and hover..."}};
+  for (const auto& e : items)
+  {
+    QCOMPARE(QString::fromLatin1(e.item->id), QString::fromLatin1(e.id));
+    QCOMPARE(QString::fromLatin1(e.item->text), QString::fromLatin1(e.text));
+    QCOMPARE(QString::fromLatin1(e.item->key), QString());
+    QCOMPARE(QString::fromLatin1(e.item->reason), QString());
+  }
+  QCOMPARE(tr(bodyKeepTip), QStringLiteral("Adds this shape to your bodies, with its own hover table."));
+  QCOMPARE(tr(bodyListTip), QStringLiteral("Rename or remove bodies, and fill in each body's hover table."));
+  QCOMPARE(tr(bodyPickTip), QStringLiteral("Puts this body's shape on the figure."));
+  QCOMPARE(tr(bodyNone), QStringLiteral("No bodies kept yet"));
+  QCOMPARE(tr(bodyNoneTip), QStringLiteral("Open a shape file, then choose Keep this shape as a body."));
+  QCOMPARE(tr(bodyListEmpty), QStringLiteral("Keep a shape as a body first."));
+  // charter P3: tips of at most 12 words a sentence
+  for (const char* tip : {bodyKeepTip, bodyListTip, bodyPickTip, bodyNoneTip, bodyKeepNoShape, bodyKeepFull, bodyListEmpty})
+    QVERIFY2(QString::fromLatin1(tip).split(QLatin1Char(' ')).size() <= 12, tip);
+  // the reasons of Keep this shape as a body, in their order: a shape first, then room in the list
+  QCOMPARE(bodyKeepBlocked(false, false, false), QStringLiteral("Open a shape file or take one from Aurora first."));
+  QCOMPARE(bodyKeepBlocked(false, true, true), QStringLiteral("Open a shape file or take one from Aurora first."));
+  QCOMPARE(bodyKeepBlocked(true, false, true), QStringLiteral("The list is full: remove a body in Bodies and hover first."));
+  QCOMPARE(bodyKeepBlocked(true, true, true), QString());
+  QCOMPARE(bodyKeepBlocked(true, false, false), QString());
+  // the mockup names them in its Body submenu
+  const QString html = readMockup();
+  for (const auto& e : items)
+    QVERIFY2(html.contains(QString::fromLatin1(e.text)), e.text);
+  QVERIFY(html.contains(QStringLiteral("No bodies kept yet")));
+  // in the window: after the body shape items and one more line, in this order
+  const QString window = readSource("pinglymotionwindow.cpp");
+  int last = window.indexOf(QStringLiteral("connect(bodyMenu,&QMenu::aboutToShow,this,&PinglyMotionWindow::updateBodyShapeActions);"));
+  QVERIFY(last >= 0);
+  for (const char* marker : {"bodyMenu->addSeparator();",
+                             "bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::bodyNone))",
+                             "bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyKeep.text))",
+                             "bodyMenu->addAction(ViewMenuSpec::tr(MenuSpec::viewBodyList.text))",
+                             "restoreBodies();"})
+  {
+    const int at = window.indexOf(QLatin1String(marker), last + 1);
+    QVERIFY2(at > last, marker);
+    last = at;
+  }
+  // the list is read before the shape kept from last time comes back, so its body is ticked
+  QVERIFY(window.indexOf(QStringLiteral("restoreBodies();")) < window.indexOf(QStringLiteral("  restoreBodyShape();\n")));
 }
 
 QTEST_GUILESS_MAIN(TestMenuTexts)
