@@ -15,6 +15,7 @@
 #include <limits>
 
 #include "builtins.h"
+#include "coverage_hook.h"
 #include "interp.h"
 #include "../lua/sluahost.h"
 
@@ -70,6 +71,7 @@ Interpreter::Flow Interpreter::execBlock(const Stmt& block)
 {
   DepthGuard guard(m_evalDepth);
   step(block.line, block.column);
+  if (t_coverageSink) t_coverageSink->statement(m_script, block);
   m_frames.back().scopes.emplace_back();
   std::vector<size_t> declaredBefore(block.body.size(), 0);
   size_t i = 0;
@@ -110,6 +112,8 @@ Interpreter::Flow Interpreter::exec(const Stmt& s)
 {
   DepthGuard guard(m_evalDepth);
   step(s.line, s.column);
+  // a block reports itself in execBlock (a handler's body runs there without exec)
+  if (t_coverageSink && s.kind != StmtKind::Block) t_coverageSink->statement(m_script, s);
   switch (s.kind)
   {
     case StmtKind::Block:
@@ -127,14 +131,20 @@ Interpreter::Flow Interpreter::exec(const Stmt& s)
       m_discardResult = false;
       return Flow::Normal;
     case StmtKind::If:
-      if (isTrue(eval(*s.expr))) return exec(*s.body[0]);
+    {
+      const bool taken = isTrue(eval(*s.expr));
+      if (t_coverageSink) t_coverageSink->branch(m_script, s, taken);
+      if (taken) return exec(*s.body[0]);
       if (s.body.size() > 1) return exec(*s.body[1]);
       return Flow::Normal;
+    }
     case StmtKind::While:
       while (true)
       {
         step(s.line, s.column);
-        if (!isTrue(eval(*s.expr))) return Flow::Normal;
+        const bool taken = isTrue(eval(*s.expr));
+        if (t_coverageSink) t_coverageSink->branch(m_script, s, taken);
+        if (!taken) return Flow::Normal;
         const Flow flow = exec(*s.body[0]);
         if (flow != Flow::Normal) return flow;
       }
@@ -144,14 +154,21 @@ Interpreter::Flow Interpreter::exec(const Stmt& s)
         step(s.line, s.column);
         const Flow flow = exec(*s.body[0]);
         if (flow != Flow::Normal) return flow;
-        if (!isTrue(eval(*s.expr))) return Flow::Normal;
+        const bool taken = isTrue(eval(*s.expr));
+        if (t_coverageSink) t_coverageSink->branch(m_script, s, taken);
+        if (!taken) return Flow::Normal;
       }
     case StmtKind::For:
       for (const auto& e : s.init) eval(*e);
       while (true)
       {
         step(s.line, s.column);
-        if (s.expr && !isTrue(eval(*s.expr))) return Flow::Normal;
+        if (s.expr)
+        {
+          const bool taken = isTrue(eval(*s.expr));
+          if (t_coverageSink) t_coverageSink->branch(m_script, s, taken);
+          if (!taken) return Flow::Normal;
+        }
         const Flow flow = exec(*s.body[0]);
         if (flow != Flow::Normal) return flow;
         for (const auto& e : s.step) eval(*e);
@@ -160,6 +177,7 @@ Interpreter::Flow Interpreter::exec(const Stmt& s)
       m_returnValue = s.expr ? eval(*s.expr) : Value();
       return Flow::Return;
     case StmtKind::State:
+      if (t_coverageSink && s.name != currentState()) t_coverageSink->stateChange(m_script, currentState(), s.name);
       m_nextState = s.name;
       return Flow::State;
     case StmtKind::Jump:

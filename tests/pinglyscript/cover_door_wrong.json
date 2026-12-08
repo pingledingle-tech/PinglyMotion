@@ -1,0 +1,7 @@
+{
+  "note": "A test that fails on purpose: the door never says \"never\" (cover still measures; mutate refuses to start)",
+  "seconds": 3,
+  "objects": [{"name": "Door", "file": "cover_door.lsl"}],
+  "inputs": [{"at": 1, "type": "touch"}],
+  "expect": [{"said": "never"}]
+}
