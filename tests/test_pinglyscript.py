@@ -587,7 +587,7 @@ expect("scenario failing", ["scenario", FAILING], 1, [
 
 # ---- the command line itself ----
 expect("no such command", ["bogus"], 2, [
-    "usage error: unknown command \"bogus\". Commands: check, run, rlv, scenario, crawl, compare, capabilities, version, help.",
+    "usage error: unknown command \"bogus\". Commands: check, run, rlv, scenario, crawl, compare, suite, capabilities, version, help.",
     "Run \"pinglyscript help\" for the commands.",
 ])
 expect("unknown option", ["check", "--nope", "x.lsl"], 2, [

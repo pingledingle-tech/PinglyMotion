@@ -3,6 +3,11 @@ Status: active
 Pull request: #834
 Files:
 - src/cli/suite.*
+- src/cli/pinglyscript.cpp
+- tests/test_pinglyscript.py
+- docs/SCRIPT_CLI.md
+- docs/packages/WP-08-script-test-cli.md
+- docs/STATUS.md
 - src/cli/report_junit.*
 - src/CMakeLists.txt
 - tests/pinglyscript/CMakeLists.txt
@@ -13,7 +18,7 @@ Files:
 
 ## What
 
-Test Center core (task 2 of the 8 Dec test-platform plan, WP-08 item 30): `pinglyscript suite <folder>` finds every script and test file in a project, runs check, rlv, run, crawl and scenario, and keeps the results locally in `.pinglytest/` (one JSON per run, the last JUnit XML, a cache by file content), so `--changed` runs only what changed and `--repeat N` finds tests whose answer depends on the script order. No new program, no server, no GitHub Actions needed. The one dispatch line in `src/cli/pinglyscript.cpp`, the text in `docs/SCRIPT_CLI.md` and the WP-08 tick are added when pull requests 831 and 833 (which claim those files) have merged.
+Test Center core (task 2 of the 8 Dec test-platform plan, WP-08 item 30): `pinglyscript suite <folder>` finds every script and test file in a project, runs check, rlv, run, crawl and scenario, and keeps the results locally in `.pinglytest/` (one JSON per run, the last JUnit XML, a cache by file content), so `--changed` runs only what changed and `--repeat N` finds tests whose answer depends on the script order. No new program, no server, no GitHub Actions needed.
 
 ## Wishes
 

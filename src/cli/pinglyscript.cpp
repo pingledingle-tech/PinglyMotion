@@ -35,6 +35,7 @@
 
 #include "buildinfo.h"
 #include "cli/pinglyscript.h"
+#include "cli/suite.h"
 #include "scriptlab/labfolder.h"
 #include "scriptlab/labrecipe.h"
 #include "scriptlab/lsl/builtins.h"
@@ -173,6 +174,9 @@ namespace
     QString entry;
     QStringList textBox;
     int maxRuns = 0;
+    // run --seed (Test Center): the scripts run in a shuffled order with this seed, over the test file's order
+    bool seedGiven = false;
+    quint32 seed = 0;
   };
 
   // WP-20: the file is SLua (by --language, else by its name: .luau or .slua)
@@ -234,6 +238,16 @@ namespace
           o.error = QStringLiteral("--language must be lsl or slua (Second Life's Lua). Without it .luau and .slua files are SLua.");
           return o;
         }
+      }
+      else if (a == QLatin1String("--seed"))
+      {
+        QString text;
+        if (!value(text)) return o;
+        bool ok = false;
+        const qulonglong seed = text.toULongLong(&ok);
+        if (!ok || seed > 4294967295ULL) { o.error = QStringLiteral("--seed must be a whole number from 0 to 4294967295."); return o; }
+        o.seed = quint32(seed);
+        o.seedGiven = true;
       }
       else if (a == QLatin1String("--seconds"))
       {
@@ -603,7 +617,7 @@ namespace
 
   int commandRun(const QStringList& args)
   {
-    const Options o = readOptions(args, {"--json", "--test", "--seconds", "--mode", "--language"});
+    const Options o = readOptions(args, {"--json", "--test", "--seconds", "--mode", "--language", "--seed"});
     if (!o.error.isEmpty()) return usageError(o.error);
     if (o.files.size() > 1) return usageError(QStringLiteral("run takes one script; give several in the test file's \"objects\"."));
     if (o.files.isEmpty() && o.test.isEmpty()) return usageError(QStringLiteral("run needs a .lsl file, or --test with a test file that has \"objects\"."));
@@ -745,6 +759,11 @@ namespace
       if (isSlua(o, o.files.first())) request["language"] = QStringLiteral("slua");
     }
     if (o.seconds >= 0) request["seconds"] = o.seconds;
+    if (o.seedGiven)
+    {
+      request["order"] = QStringLiteral("shuffle");
+      request["seed"] = double(o.seed);
+    }
     // the whole log, unless the test file asks for less (Pingle-Works report after WP-14: a long run lost its end)
     if (!request.contains("log_limit")) request["log_limit"] = lsl::World::MAX_LOG_LIMIT;
     request["command"] = QStringLiteral("lsl_run");
@@ -1338,7 +1357,7 @@ namespace
     keys.removeAll(QStringLiteral("note"));
     QJsonObject answer{
       {"simulation", QString::fromLatin1(SIMULATION_NOTE)},
-      {"commands", QJsonArray{"check", "run", "rlv", "scenario", "crawl", "compare", "capabilities", "version", "help"}},
+      {"commands", QJsonArray{"check", "run", "rlv", "scenario", "crawl", "compare", "suite", "capabilities", "version", "help"}},
       {"codes", QJsonArray::fromStringList(codes)},
       {"lint_ids", QJsonArray::fromStringList(lsl::Lint::ids())},
       {"expect_keys", QJsonArray::fromStringList(keys)},
@@ -1395,9 +1414,9 @@ namespace
       "  pinglyscript check <file.lsl|file.luau> ... [--strict] [--language lsl|slua] [--json]\n"
       "      Compiles each script as Second Life does and adds lint warnings, without running it.\n"
       "      .luau and .slua files are SLua (Second Life's Lua), compiled by Linden Lab's SLua engine.\n"
-      "  pinglyscript run <file.lsl|file.luau> [--test <test.json>] [--seconds N] [--mode rlva|rlv] [--language lsl|slua] [--json]\n"
-      "  pinglyscript run --test <test.json> [--seconds N] [--mode rlva|rlv] [--json]\n"
-      "      Runs the script in the sandbox (default 10 simulated seconds) and prints the event log.\n"
+      "  pinglyscript run <file.lsl|file.luau> [--test <test.json>] [--seconds N] [--seed N] [--mode rlva|rlv] [--language lsl|slua] [--json]\n"
+      "  pinglyscript run --test <test.json> [--seconds N] [--seed N] [--mode rlva|rlv] [--json]\n"
+      "      Runs the script in the sandbox (default 10 simulated seconds) and prints the event log.\n"      "      --seed N runs the scripts in a shuffled order with that seed (order \"shuffle\" of the test file).\n"
       "      The test file is JSON: any lsl_run option (inputs, seconds, avatars, objects with \"file\", ...)\n"
       "      and \"expect\": a list such as [{\"said\":\"Ready\"}, {\"restriction\":\"detach\"}, {\"state\":\"locked\"}].\n"
       "      Expect keys: said, not_said (with exact), log, no_log, state, stopped, timer, listens,\n"
@@ -1425,6 +1444,14 @@ namespace
       "  pinglyscript compare <old> <new> [--seconds N] [--mode rlva|rlv] [--json]\n"
       "      Runs two versions (two .lsl scripts or two test files) and shows them side by side:\n"
       "      start-up time, events, chat lines, link messages, RLV lines, dialogs, memory, findings.\n"
+      "  pinglyscript suite [<folder>] [--changed] [--repeat N] [--seed N] [--junit <file>] [--store <folder>]\n"
+      "                     [--no-store] [--strict] [--mode rlva|rlv] [--json]\n"
+      "      Test Center: finds every script (.lsl, .luau, .slua), test file (<name>.pinglytest.json,\n"
+      "      <name>.pinglycrawl.json) and scenario (.rlvtest) below the folder and runs check, rlv, run, crawl\n"
+      "      and scenario on them. Keeps the results on this computer in <folder>/.pinglytest/ (one JSON per\n"
+      "      run, last.junit.xml, a cache by file content). --changed runs only what changed since a run\n"
+      "      before; --repeat N runs each test file N more times in shuffled script orders and fails a test\n"
+      "      whose answer changes. Optional pinglysuite.json: exclude, expect_fail, objects, strict, mode.\n"
       "  pinglyscript capabilities [--json]\n"
       "      What this build can do: version, codes, expect keys, how many LSL functions run.\n"
       "  pinglyscript version [--json]     (also --version)\n"
@@ -1467,9 +1494,10 @@ int pinglyscriptRun(const QStringList& arguments, QString* output)
   if (command == QLatin1String("scenario")) return commandScenario(args);
   if (command == QLatin1String("crawl")) return commandCrawl(args);
   if (command == QLatin1String("compare")) return commandCompare(args);
+  if (command == QLatin1String("suite")) return suite::run(args, [](const QString& line) { print(line); });
   if (command == QLatin1String("capabilities")) return commandCapabilities(args);
   if (command == QLatin1String("version") || command == QLatin1String("--version") || command == QLatin1String("-V")) return commandVersion(args);
-  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, crawl, compare, capabilities, version, help.").arg(command.left(40)));
+  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, crawl, compare, suite, capabilities, version, help.").arg(command.left(40)));
 }
 
 #ifndef PINGLYSCRIPT_NO_MAIN
