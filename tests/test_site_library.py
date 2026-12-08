@@ -47,7 +47,7 @@ class ClipList(unittest.TestCase):
 
     def test_every_clip_of_the_library_is_listed_once(self):
         self.assertEqual(sorted(c["id"] for c in self.data["clips"]), sorted(c["id"] for c in self.index["clips"]))
-        self.assertEqual(len(self.data["clips"]), 531)
+        self.assertEqual(len(self.data["clips"]), 631)
 
     def test_files_exist(self):
         for c in self.data["clips"]:
