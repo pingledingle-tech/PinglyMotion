@@ -618,6 +618,27 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
     if (several) w["object"] = g.value("object").toString();
     warnings.append(w);
   }
+  // item 5 of the sandbox gap list: chat Second Life's throttles dropped (chatthrottle.h), one warning per owner and kind
+  for (const auto& [owner, throttle] : sandbox->chatThrottles())
+  {
+    const QString who = several ? " of the owner " + owner : QString();
+    auto add = [&](ChatThrottle::Kind kind, const QString& text) {
+      const int n = throttle.droppedCount(kind);
+      if (n == 0) return;
+      warnings.append(QJsonObject{{"code", "chat-throttled"},
+                                  {"message", QString("%1 message%2 dropped, the first at t=%3: %4").arg(n).arg(n == 1 ? " was" : "s were")
+                                                .arg(rounded(throttle.firstDrop(kind))).arg(text)}});
+    };
+    add(ChatThrottle::Kind::Chat, QString("the objects%1 sent more than %2 messages on channel 0 or DEBUG_CHANNEL in %3 seconds, and Second Life "
+                                          "drops chat past that. Say less, or use another channel for messages between objects.")
+                                    .arg(who).arg(ChatThrottle::CHAT_LIMIT).arg(ChatThrottle::CHAT_WINDOW));
+    add(ChatThrottle::Kind::SayTo, QString("the objects%1 sent %2 llRegionSayTo messages on channel 0 to one destination in %3 seconds, so "
+                                           "Second Life blocks every llRegionSayTo of the owner in the region, on every channel, until the region "
+                                           "restarts. Use another channel, or llOwnerSay for debugging.")
+                                     .arg(who).arg(ChatThrottle::SAY_TO_LIMIT).arg(ChatThrottle::SAY_TO_WINDOW));
+    add(ChatThrottle::Kind::Im, QString("the objects%1 sent more than %2 instant messages in half an hour, and Second Life drops the rest.")
+                                  .arg(who).arg(ChatThrottle::IM_LIMIT));
+  }
   answer["warnings"] = warnings;
   addExperienceAnswer(answer, *sandbox);
   // only when the request gave "order", so an answer without it is the same as before

@@ -560,6 +560,15 @@ expect("run: listeners that only grow", ["run", "oc_listen_grow.lsl", "--test", 
     'oc_listen_grow.lsl: warning listen-growing: Script "Script" opened 12 listeners and closed none in this run (llListenRemove, a reset or a state change). If the number keeps growing, llListen fails at 65 in Second Life: remove the old listener before a new one.',
     "RESULT run: PASS (0 of 0 expectations met, 0 errors) [simulated]",
 ])
+# ---- sandbox gap item 5 (8 Dec 2026): Second Life's chat throttle ----
+expect("run: too much chat on channel 0 is dropped", ["run", "chat_spam.lsl", "--test", "chat_spam.json"], 0, [
+    'EXPECT ok expect 1 {"said":"line 200"}',
+    'EXPECT ok expect 2 {"not_said":"line 201"}',
+    'EXPECT ok expect 3 {"log":{"function":"llSay","text":"line 250","type":"chat_throttled"}}',
+    'EXPECT ok expect 4 {"said":"after the pause"}',
+    "chat_spam.lsl: warning chat-throttled: 50 messages were dropped, the first at t=0: the objects sent more than 200 messages on channel 0 or DEBUG_CHANNEL in 10 seconds, and Second Life drops chat past that. Say less, or use another channel for messages between objects.",
+    "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
+])
 code, out = run("run", "--test", "pair.json")
 if "MEMORY highest " not in out:
     problems.append("run with several scripts must print one MEMORY highest line:\n" + out)

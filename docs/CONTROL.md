@@ -1018,6 +1018,14 @@ Life: test the final script there too.
   highest share of its limit (`object`, `script`, `memory_peak`, `limit`, `memory_percent`). A script whose open listeners
   only grew in the run (at least 10, none closed by `llListenRemove`, a reset or a state change) gets a `warnings` entry
   with `code` `listen-growing` (OpenCollar stress test, 6 Dec 2026). The same fields are on the scripts of `objects`.
+  Chat throttles (item 5 of the sandbox gap list, 8 Dec 2026; the Second Life wiki's rules, `src/scriptlab/lsl/chatthrottle.h`,
+  not measured in Second Life): per owner, channel 0 and `DEBUG_CHANNEL` together allow 200 messages in 10 seconds
+  (`llSay`, `llWhisper`, `llShout`, `llRegionSay`; every try counts, dropped ones too); 200 `llRegionSayTo` on channel 0
+  to one destination in 10 seconds block every `llRegionSayTo` of the owner on every channel until the run ends; 2 500
+  `llInstantMessage` in a rolling half hour. A dropped message reaches nobody and is logged as
+  `{"type":"chat_throttled","function":"llSay","channel":0,"text":"..."}` (`to` for `llRegionSayTo` and
+  `llInstantMessage`; `note` on the first drop of each kind), and `warnings` gets one entry with `code` `chat-throttled`
+  per owner and kind. `llOwnerSay` and other channels are not counted (the wiki names no limit for them).
   The rough code estimate makes the peak about 30 percent uncertain. `lsl_send` answers the same. `inputs` (at most 200) are chat or touches at given times:
   `[{"at":1,"channel":7,"text":"dance"},{"at":2,"type":"touch"}]`; `name` and `id` default to the owner. A touch
   raises `touch_start`, `touch` and `touch_end`; `hold` is how long it is held ("Touches" below).
