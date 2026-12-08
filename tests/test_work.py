@@ -203,6 +203,13 @@ class ArchiveTests(unittest.TestCase):
             self.assertEqual(work.archive_name("a-taken.md", d, jobs), "a-taken-pr7.md")
             self.assertEqual(work.archive_name("a-free.md", d, jobs), "a-free.md")
 
+    def test_pull_for_branch_prefers_the_newest_merged(self):
+        merged = lambda n: {"number": n, "merged_at": "2026-12-08T08:00:00Z"}
+        other = lambda n: {"number": n, "merged_at": None}
+        self.assertEqual(work.pull_for_branch([merged(3), other(9), merged(5)]), 5)
+        self.assertEqual(work.pull_for_branch([other(4), other(7)]), 7)
+        self.assertIsNone(work.pull_for_branch([]))
+
     def test_archive_plan(self):
         jobs = [self.named("a/merged", "#1"), self.named("a/open", "#2"), self.named("a/closed", "#3"),
                 self.named("a/pending", "pending"), self.named("a/unknown", "#99"),

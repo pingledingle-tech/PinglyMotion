@@ -32,7 +32,7 @@
 namespace LabWeight
 {
   static constexpr qint64 SCRIPT_MEMORY = 65536;      // what Second Life keeps for a script (Mono), the most llSetMemoryLimit allows
-  static constexpr int MAX_SCRIPTS = 64;              // lsl::Sandbox::MAX_SCRIPTS: rows read from a result file
+  static constexpr int MAX_SCRIPTS = 512;              // lsl::Sandbox::MAX_SCRIPTS: rows read from a result file
 
   struct Script
   {

@@ -165,7 +165,7 @@ RlvRelay::Heard RlvRelay::hear(const QString& senderKey, const QString& senderNa
     else if (!command.startsWith(QLatin1Char('@')))
       r["reason"] = QStringLiteral("Not an RLV command (it must start with @) or a meta-command (it must start with !).");
     else if (full)
-      r["reason"] = QString("The relay holds %1 controllers already.").arg(MAX_CONTROLLERS);
+      r["reason"] = QString("The relay holds %1 controllers already; the sandbox's own guard for its memory, not a limit of the relay protocol.").arg(MAX_CONTROLLERS);
     else
     {
       Controller& c = m_controllers[senderKey];

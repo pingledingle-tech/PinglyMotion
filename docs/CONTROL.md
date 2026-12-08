@@ -1174,7 +1174,7 @@ but there it only shortens what is printed: its expectations read the whole log
 
 #### Several objects and lsl_event (Script Lab step 5, issue 291)
 
-`lsl_run` can run several scripts in one world: instead of `source` give `objects`, a list of 1 to 16 entries
+`lsl_run` can run several scripts in one world: instead of `source` give `objects`, a list of 1 to 256 entries
 `{name, source, key, owner, owner_name, position, attached}`. Only `name` (1 to 63 characters, each object its own) and
 `source` are needed. `key` and `owner` are keys (1 to 36 letters, digits or `-`; default: the object keys
 `c0ffee00-0000-4000-8000-000000000002`, `...03` and so on in list order, and the owner's key); `owner_name` needs
@@ -1253,11 +1253,11 @@ Examples: `examples/scriptlab/hud_cuffs_hud.lsl` and `hud_cuffs_cuffs.lsl`.
 
 #### Several scripts in one object: link messages and Linkset Data (Script Lab step 9a, issue 305)
 
-An entry of `objects` can give `scripts` instead of `source`: a list of 1 to 32 entries `{name, source, link}`
+An entry of `objects` can give `scripts` instead of `source`: a list of 1 to 256 entries `{name, source, link}`
 (`name` 1 to 63 characters, each script of the object its own, as `llGetScriptName` gives it; `link` the prim the
 script is in, 1 the root, default 1), and `prims`, how many prims the object has (1 to 256; default the highest
 `link`). Each script has its own interpreter: its own variables and memory, its own queue of 64 waiting events, its
-own listens and timer. At most 64 scripts in all objects together. An entry with `source` is one script named
+own listens and timer. At most 512 scripts in all objects together and 4194304 characters of source. These numbers are the sandbox's own guard for its memory, not Second Life's (Second Life has no fixed number of scripts in an object, and a region holds as many objects as its land allows); a message that refuses a run says so. The built-in relay holds up to 512 controllers. An entry with `source` is one script named
 `Script` in a single prim, as before.
 
 - `llMessageLinked(link, num, str, id)` queues `link_message(sender, num, str, id)` in every script of the prims the
@@ -1659,7 +1659,7 @@ An `inventory` item of type `object` can hold scripts. Then it becomes a live ob
 again. Every answer here is `simulated`; nothing was compared with Second Life yet.
 
 - **The item.** `{"name": "Carrot", "type": "object", "scripts": [{"name": "Carrot", "source": "..."}], "linkset_data": {"kind": "carrot"}}`. `scripts`
-  holds 1 to 32 scripts (`name`, `source` and optional `link`; in a pinglyscript test file `file` instead of `source`), at most 32 in the object items of one
+  holds 1 to 256 scripts (`name`, `source` and optional `link`; in a pinglyscript test file `file` instead of `source`), at most 256 in the object items of one
   inventory, all compiled before the run starts (a script that does not compile stops the request). Optional: `linkset_data` (names and text values, at
   most 131072 bytes), `prims` (default the highest `link`), `description` and `state_entry` (default false, see below); these are refused on any other
   item. Every item (WP-09 parts 3 and 4) can give its permissions: `copy` (default true; false: the item leaves the inventory when it is rezzed or
@@ -1692,7 +1692,7 @@ again. Every answer here is `simulated`; nothing was compared with Second Life y
   `take` entry is logged with `to`: the rezzer. Rezzing that item again brings the same object back with a new key and its state.
 - **Where the sandbox differs from Second Life** (written down, not guessed): the
   RLV restrictions of a taken object stay with its old key (a real viewer drops them when the object is gone). Nested items inside an object item, the
-  rotation and velocity of the rez, temporary objects and the region's object limit are not simulated. The sandbox holds at most 64 objects and 128
+  rotation and velocity of the rez, temporary objects and the region's object limit are not simulated. The sandbox holds at most 512 objects and 1024
   scripts in all, the deleted and taken ones too; past that a rez gives `result: sandbox_limit` with a `note` (Second Life would have rezzed it).
 
 #### Objects that are copied and given (WP-09 parts 3 and 4)
@@ -1766,7 +1766,7 @@ The forced delay is simulated (3 seconds after `llGiveInventoryList` and `llRemo
   `Task <this object> trying to illegally load script onto task <target>!`, Second Life's text). A target worn by another owner gives
   `other_owner_attachment` without a `debug` line (Second Life fails without a word there). The target's own key gives the `debug` line
   `Unable to add item!` and a name that is missing or not a script `Couldn't find script '<name>'` (the sandbox's own text; the wiki gives none);
-  neither writes a `remote_load` entry. A key the sandbox does not know gives `unknown_target`. More than 32 scripts in the target or 64 in the
+  neither writes a `remote_load` entry. A key the sandbox does not know gives `unknown_target`. More than 256 scripts in the target or 512 in the
   world give `too_many_scripts`. A loaded script goes into the target's root prim, after its other scripts, and appears in its inventory; a script
   of the same name is replaced (`replaced`: it starts again with fresh memory). It is added once the scripts running at that moment have finished,
   at the same simulated time. With `running` not 0 it gets `state_entry` (no `on_rez`); with 0 it waits until another script of the prim calls

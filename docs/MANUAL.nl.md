@@ -543,15 +543,15 @@ Elke instelling staat ook in het menu **View**.
 
 ![Het menu View: Look from, Show, Panels en de weergave-opties.](manual/img/menu-view.png)
 
-- **Look from:** Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
+- **Look from** (een submenu): Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
 - **Show:** Floor grid, Rotation rings, Joint dots, Tool names in the view toolbar, **Click and bend on the figure** (B), Joint groups, Body, Lighting..., Fog, Floor transparency.
 - **Joint groups** toont of verbergt groepen extra gewrichten: Wings, Tail, Hind limbs, Face en Fingers and toes. Verbergen verandert alleen wat je ziet. **Hide in lists** laat verborgen gewrichten weg uit de tijdlijn en de gewrichtenlijst. Staat het uit, dan worden ze gedimd getoond.
 - **Body** kiest het lichaamsraster: **Ruth2** of **Max**. Het verandert alleen hoe de figuur eruitziet. Onder een streep geven **Take the body shape from Aurora** en **Open a shape file...** de figuur de lengte en de arm- en beenlengtes van je eigen avatar. **Default body shape** gaat terug. Onder nog een streep staan je eigen lichamen met hun naam: één klik zet de vorm van dat lichaam op de figuur. **Keep this shape as a body...** voegt de vorm op de figuur eraan toe, en **Bodies and hover...** geeft lichamen een andere naam, verwijdert ze en bevat de hover-tabel van elk lichaam.
 - **Lighting...** opent een klein venster met de schuifregelaars **Brightness** (Dark tot Bright), **Shine** (Matt tot Shiny) en **Warmth** (Cool tot Warm), een vinkje **Shadow on the floor** en de knoppen **Reset** en **Close**.
 - **Fog** laat het verre eind van de vloer vervagen. Het staat bij de start uit.
 - **Floor transparency:** 0, 25, 33, 50 of 75 procent.
-- **Panels:** Joints, Selected joint, Show timeline, Script Lab, Library, Hide panels (Tab), Reset layout, Next area (F6).
-- **Light theme** (T), **Expert mode** (Shift+E), tekstgrootte en **Setup...**.
+- **Panels:** Joints, Selected joint, Timeline, Script Lab, Library, Hide panels (Tab), Reset layout, Next area (F6).
+- **Light theme** (T), **Expert mode** (Shift+E), **Text size** (een submenu: groter, kleiner, terug naar 100%) en **Setup...**.
 
 **Voorbeeld.** Beweeg de aanwijzer over de 3D-weergave. Druk op **O** (look around) en sleep. Druk op **M** en sleep om de weergave te verplaatsen. Druk op **V** om terug te gaan naar gewrichten kiezen. Druk op **0** om thuis te komen.
 
@@ -600,7 +600,7 @@ De bibliotheek bevat 631 kant-en-klare bewegingen. Gebruik er een als begin.
 4. Het toont ook lengte, skelet, waar het vandaan komt en de licentie.
 5. Druk op **Use this**. De clip opent als jouw animatie. Het programma vraagt eerst door als je niet-opgeslagen wijzigingen hebt. De statusregel zegt "Opened Slow walk from the library. Save it under your own name." De eigen naam van de clip is de naam van de animatie tot je opslaat.
 
-De Library deelt de rechterkant met Selected joint. Schakel met de tabbladen onderaan. In de Expert-modus zet **Add as a second figure** een clip in plaats daarvan naast je figuur.
+De Library deelt de rechterkant met Selected joint. Schakel met de tabbladen bovenaan het paneel. In de Expert-modus zet **Add as a second figure** een clip in plaats daarvan naast je figuur.
 
 **Voorbeeld.** Druk op **Library**. Kies **Slow walk**. Druk op **Use this**. Druk op **Start**. De Timeline toont dan 114 frames.
 

@@ -3836,6 +3836,25 @@ void ControlTest::findReferenceReadsABigOwnLibrary()
     for (const QJsonValue& value : phrase.toObject()["hits"].toArray())
       if (!value.toObject()["use"].toString().isEmpty()) withUse = true;
   QVERIFY(withUse);
+
+  // the cards are kept between searches (audit 8 Dec, L4), but a changed card file is read again
+  const auto useOf = [this](const QJsonObject& reply) {
+    for (const QJsonValue& value : reply["hits"].toArray())
+      if (value.toObject()["id"].toString() == "cmu-07-04") return value.toObject()["use"].toString();
+    return QString();
+  };
+  answer = run(R"({"command":"find_reference","text":"slow walk","limit":25})");
+  const QString before = useOf(answer);
+  QVERIFY(!before.isEmpty());
+  QCOMPARE(useOf(run(R"({"command":"find_reference","text":"slow walk","limit":25})")), before);
+  QJsonObject changed = cards.value("cmu-07-04").toObject();
+  changed["use"] = QStringLiteral("Changed use line for the cache test.");
+  cards["cmu-07-04"] = changed;
+  root["cards"] = cards;
+  QVERIFY(out.open(QIODevice::WriteOnly | QIODevice::Truncate));
+  out.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
+  out.close();
+  QCOMPARE(useOf(run(R"({"command":"find_reference","text":"slow walk","limit":25})")), QStringLiteral("Changed use line for the cache test."));
   m_api->setLibraryFolder(library);
 }
 

@@ -7,9 +7,11 @@
                             does not list
     work.py archive         git mv every job file with "Status: done" whose pull
                             request is merged (asked from GitHub) into
-                            docs/work/archive/. Skips "Pull request: pending"
-                            and numbers GitHub does not know. Option: --dry-run
-                            (only print what would move)
+                            docs/work/archive/. A job file that still says
+                            "Pull request: pending" gets the merged pull request
+                            of its branch (asked from GitHub). Skips numbers
+                            GitHub does not know. Option: --dry-run (only print
+                            what would move)
     work.py check-lists     check the queue in the jobs list (issue 74): warn
                             when the "## Queue" section is missing, or when a
                             queue entry names a pull request that is already
@@ -470,16 +472,38 @@ def archive_name(name, archive_dir, jobs):
     return "%s-pr%s%s" % (stem, number if number is not None else "x", ext)
 
 
+def pull_for_branch(pulls):
+    """The pull request number a done job file with "Pull request: pending" belongs to, from the
+    pull requests whose head is its branch: the newest merged one (the job file reached main through
+    it), else the newest one, else None. Branch names such as claude/project-thread-x come back,
+    so a newer open pull request of the same name must not hide the merged one."""
+    merged = [p for p in pulls if p.get("merged_at")]
+    pick = merged or list(pulls)
+    return max(p.get("number", 0) for p in pick) if pick else None
+
+
 def cmd_archive(dry_run):
     jobs = local_jobs()
     done = [j for j in jobs if j.status == "done"]
-    numbers = sorted({pr_number(j.pull_request) for j in done if pr_number(j.pull_request) is not None})
-    states = {}
     try:
         slug = repo_slug()
     except (RuntimeError, subprocess.CalledProcessError, FileNotFoundError) as error:
         print("cannot read owner/repo (%s): nothing moved" % error)
         return 1
+    for job in done:
+        if pr_number(job.pull_request) is not None or not job.branch:
+            continue
+        try:
+            pulls = json.loads(gh_api("repos/%s/pulls?state=all&per_page=100&head=%s:%s"
+                                      % (slug, slug.split("/")[0], job.branch)))
+        except (FileNotFoundError, subprocess.CalledProcessError, ValueError):
+            continue  # reported below as "no pull request number"
+        n = pull_for_branch(pulls)
+        if n is not None:
+            print("%s says %s; its branch's pull request is %d" % (job.source.split(" ", 1)[-1], job.pull_request or "nothing", n))
+            job.pull_request = "#%d" % n
+    numbers = sorted({pr_number(j.pull_request) for j in done if pr_number(j.pull_request) is not None})
+    states = {}
     for n in numbers:
         try:
             info = json.loads(gh_api("repos/%s/pulls/%d" % (slug, n), "--jq",

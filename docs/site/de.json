@@ -166,7 +166,7 @@
  "ai_link": "Lies, wie du ihn einschaltest (Handbuch)",
  "ai_anchor": "kapitel-11-ki-assistenten",
  "ai_shot_alt": "Das Fenster Connect an AI im Programm: Claude, ChatGPT oder Other wählen, eine kurze Liste, wie es sicher bleibt, und der Knopf Turn on AI Assistant.",
- "ai_shot_cap": "Das echte Fenster. Das Programm selbst ist auf Englisch.",
+ "ai_shot_cap": "Das echte Fenster, hier auf Englisch. Auf einem Computer mit Japanisch oder Chinesisch spricht das Programm von selbst diese Sprache (umstellen unter Setup > Language).",
  "sc_pause": "Figuren anhalten",
  "sc_play": "Figuren abspielen",
  "sc2_kick": "Im Programm · freiwillig",

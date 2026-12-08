@@ -108,7 +108,7 @@ page (step 6, below). Since step 4 (issue 290) scripts talk to the RLV core.
 
 Several scripts run in one world, so a HUD and a restraint can talk on a channel.
 
-- `src/scriptlab/lsl/sandbox.*`: up to 16 objects, each with its own script, key, name, owner, position or
+- `src/scriptlab/lsl/sandbox.*`: up to 256 objects, each with its own script, key, name, owner, position or
   attachment point, listens and timer, on one simulated clock. Chat between objects follows the Second Life ranges
   (whisper 10 m, say 20 m, shout 100 m, `llRegionSay` the region, `llRegionSayTo` one object); an object never hears
   itself. Things due at the same moment run in a fixed order (objects in list order, timers before inputs), so a run
@@ -211,8 +211,8 @@ An animation started in one command keeps playing through the `lsl_event` comman
 An object can hold several scripts in one or more prims, as Second Life objects usually do (a main script, a menu,
 an RLV relay, a store), and they talk to each other.
 
-- `lsl_run`'s `objects` entries take `scripts` (`[{name, source, link}]`, 1 to 32) and `prims` instead of `source`;
-  at most 64 scripts in all. Each script has its own interpreter: its own memory, its own queue of 64 events, its own
+- `lsl_run`'s `objects` entries take `scripts` (`[{name, source, link}]`, 1 to 256) and `prims` instead of `source`;
+  at most 512 scripts in all. Each script has its own interpreter: its own memory, its own queue of 64 events, its own
   listens and timer. Log entries name the `script`; the object entry in the answer has `prims`, `scripts` and
   `linkset_data`. The old shape is unchanged.
 - `llMessageLinked`, `link_message` and `llGetLinkNumber` with `LINK_SET`, `LINK_ROOT`, `LINK_ALL_OTHERS`,
@@ -1028,7 +1028,7 @@ Not tested automatically (gaps):
   never leaves half a character. 1023 is Aurora's limit for one chat line; whether Second Life cuts at exactly the
   same place is still to be confirmed (WP-07, external review of 26 Nov 2026). Tests: `tests/tst_rlvstate.cpp`
   (`utf8Cut`, `replyCutInUtf8Bytes`) and `tests/tst_lslworld.cpp` (`textsAreCutInUtf8Bytes`).
-- LSL: up to 16 objects and 64 scripts (32 per object) in one run, at most 1 000 RLV lines per script and run (a limit of the sandbox; a line over it is not run and gives the finding `rlv-line-limit`), the
+- LSL: up to 256 objects and 512 scripts (256 per object) in one run, 4 194 304 characters of source in all (the sandbox's own guard for its memory, not a Second Life limit; WP-08 task 25), at most 1 000 RLV lines per script and run (a limit of the sandbox; a line over it is not run and gives the finding `rlv-line-limit`), the
   events `state_entry`, `state_exit`, `timer`, `listen`, `touch_start`, `touch`, `touch_end`, `run_time_permissions`, `attach`,
   `link_message`, `linkset_data`, `on_rez`, `changed` and the events of step 9b (`dataserver`, `object_rez`, `control`, `sensor`, `no_sensor`,
   `http_response`, `transaction_result`), `money`, `http_request` and `email` (second gap list, step 4), and 282 built-in functions; HTTP

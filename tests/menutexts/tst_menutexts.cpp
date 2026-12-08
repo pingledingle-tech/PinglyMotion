@@ -149,7 +149,7 @@ void TestMenuTexts::mainMenus()
     {QStringLiteral("optionsProtectFirstFrameAction"), QStringLiteral("Lock the first frame")},        // A15
     {QStringLiteral("optionsLoopAction"), QStringLiteral("Loop playback")},                            // A16
     // A17 Show skeleton moved to View > Joint dots (UX job U2, src/viewmenuspec.h, tests/viewtimeline)
-    {QStringLiteral("optionsShowTimelineAction"), QStringLiteral("Show timeline")},                    // A18
+    {QStringLiteral("optionsShowTimelineAction"), QStringLiteral("Timeline")},                         // A18
     {QStringLiteral("resetCameraAction"), QStringLiteral("Reset view")},                               // A20
     {QStringLiteral("helpWhatsNewAction"), QStringLiteral("What's new...")},                           // A22
     // unchanged rows that the new wording must not have touched
@@ -201,13 +201,14 @@ void TestMenuTexts::mainLabels()
   QCOMPARE(ui.strings.count(QStringLiteral("Frames per second:")), 1);
 }
 
+// "Timeline" is the View menu item again since 8 Dec 2026 (audit L2): named like the panel, as in the mockup
 void TestMenuTexts::oldMainWordingIsGone()
 {
   const UiTexts ui = readUi("pinglymotionwindow.ui");
   QVERIFY(ui.ok);
   for (const char* old : {"Save As...", "Load Props...", "Save Props...", "Export as Second Life .anim...",
                           "Export For Second Life", "Optimize BVH", "Skeleton", "Joint Limits", "Loop",
-                          "Protect First Frame", "Timeline", "Configure PinglyMotion...", "Reset Camera",
+                          "Protect First Frame", "Configure PinglyMotion...", "Reset Camera",
                           "What's New...", "Mirror Animation or Track", "Rotation", "X Rotation:",
                           "Y Rotation:", "Z Rotation:", "Scale", "X Scale:", "Y Scale:", "Z Scale:",
                           "* not attached *", "Loop In:", "Loop Out:", "FPS:"})
@@ -387,7 +388,9 @@ void TestMenuTexts::phase1aMatchesMockup()
   // Ctrl++ stops at 200 and does not wrap; Ctrl+- and Ctrl+0 step back
   QVERIFY(html.contains(QStringLiteral("scale = Math.min(200, scale + 25)")));
   QVERIFY(html.contains(QStringLiteral("scale = Math.max(100, scale - 25)")));
-  QVERIFY(html.contains(QStringLiteral("<div class=\"mh\" role=\"presentation\">Look from</div>")));
+  // audit 8 Dec, L1: Look from and Text size are submenus (they fold open in the mockup)
+  QVERIFY(html.contains(QStringLiteral("data-fold=\"look\" aria-haspopup=\"true\" aria-expanded=\"false\"><svg class=\"i\" data-i=\"axis-3d\"></svg><span class=\"grow\">Look from</span>")));
+  QVERIFY(html.contains(QStringLiteral("data-fold=\"text\" aria-haspopup=\"true\" aria-expanded=\"false\"><svg class=\"i\" data-i=\"sliders-horizontal\"></svg><span class=\"grow\">Text size</span>")));
   QVERIFY(html.contains(QStringLiteral("<div class=\"mh\" role=\"presentation\">Panels</div>")));
   QVERIFY(html.contains(QStringLiteral("Export for Second Life...</span><kbd>Ctrl+Shift+E</kbd>")));
 }
@@ -469,6 +472,10 @@ void TestMenuTexts::phase1aOrder()
   }
   const int help = body.indexOf(QStringLiteral("ui->menuHelp->clear();"));
   QVERIFY(help > last);
+  // audit 8 Dec, L1: the four Look from items and the three text size items sit in submenus
+  for (const char* line : {"lookFromMenu->addAction(action);", "lookFromMenu->addAction(homeAction);", "textSizeMenu->addAction(m_textSizeAction);",
+                           "textSizeMenu->addAction(textSmallerAction);", "textSizeMenu->addAction(textResetAction);"})
+    QVERIFY2(body.left(help).contains(QLatin1String(line)), line);
   last = help;
   for (const char* marker : {"helpSetup", "helpWelcome", "m_hintsAction)", "helpKeys", "helpCamera", "helpCharter",
                              "whatsNew)", "helpOpenLogAction", "helpClearLogAction", "helpAboutAction"})

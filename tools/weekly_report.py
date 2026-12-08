@@ -19,6 +19,9 @@ from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+sys.path.insert(0, os.path.join(HERE, "ci"))
+
+import auto_merge  # noqa: E402  (tools/ci/auto_merge.py: which branches may be deleted)
 import build_stats as numbers_of_build  # noqa: E402
 import lsl_definitions_watch  # noqa: E402
 import work  # noqa: E402
@@ -27,6 +30,8 @@ DAYS = 7
 # GitHub gives at most 1,000 runs (10 pages of 100) for one query with created=
 MAX_PAGES = 10
 LISTS = ((47, "Owner test list"), (74, "Jobs list"))
+# an open pull request with a change in the last day counts as a running job
+JOB_HOURS = 24
 
 
 def parse_time(value):
@@ -86,13 +91,46 @@ def active_jobs(jobs):
     return [j for j in jobs if j.status == "active"]
 
 
+def done_not_archived(jobs):
+    """Done job files still in docs/work/: `tools/work.py archive` should have moved them."""
+    return [j for j in jobs if j.status == "done"]
+
+
+def running_jobs(open_pulls, now):
+    """Open pull requests changed in the last JOB_HOURS hours (a running job), oldest first."""
+    since = now - timedelta(hours=JOB_HOURS)
+    return [p for p in sorted(open_pulls, key=lambda p: p["number"])
+            if p.get("updated_at") and parse_time(p["updated_at"]) >= since]
+
+
+def branch_lines(branch_data, repo):
+    """Report lines for the branches besides main, from auto_merge.read_branches() data."""
+    if branch_data is None:
+        return ["- Could not be read."]
+    branches, open_prs, closed = branch_data
+    delete, keep = auto_merge.branches_to_delete(repo, branches, open_prs, closed)
+    out = []
+    look = [(n, r) for n, r in keep if r != "open pull request"]
+    out.append("- %d with an open pull request." % (len(keep) - len(look)))
+    if delete:
+        out.append("- Auto-merge deletes these on its next run (merged, nothing after): %s."
+                   % ", ".join("`%s`" % n for n, _ in delete))
+    if look:
+        out.append("- **Look at these** (kept, never deleted automatically):")
+        out.extend("  - `%s`: %s" % (n, r) for n, r in look)
+    else:
+        out.append("- No branch without an open pull request is left over.")
+    return out
+
+
 def counts(mapping):
     if not mapping:
         return "none"
     return ", ".join("%s %d" % (k, mapping[k]) for k in sorted(mapping))
 
 
-def build_report(closed_pulls, open_pulls, runs, issues, jobs, now, numbers=None, definitions=None):
+def build_report(closed_pulls, open_pulls, runs, issues, jobs, now, numbers=None, definitions=None,
+                 branch_data=None, repo=""):
     out = ["# Weekly report", "", "Read %s UTC, covering the last %d days." % (now.strftime("%Y-%m-%d %H:%M"), DAYS), ""]
     merged = merged_this_week(closed_pulls, now)
     out.append("## Merged pull requests (%d)" % len(merged))
@@ -106,6 +144,15 @@ def build_report(closed_pulls, open_pulls, runs, issues, jobs, now, numbers=None
         kind = "draft" if pull.get("draft") else "ready"
         rows.append("- #%d %s (%s, open %s)" % (pull["number"], pull["title"], kind, age_text(parse_time(pull["created_at"]), now)))
     out.extend(rows or ["- none"])
+    out.append("")
+    running = running_jobs(open_pulls, now)
+    out.append("## Jobs running (%d: open pull requests changed in the last %d hours)" % (len(running), JOB_HOURS))
+    out.append("")
+    out.extend(["- #%d %s" % (p["number"], p["title"]) for p in running] or ["- none"])
+    out.append("")
+    out.append("## Branches besides main")
+    out.append("")
+    out.extend(branch_lines(branch_data, repo))
     out.append("")
     total, ok, failed, reruns = build_stats(runs, now)
     out.append("## Build on main")
@@ -141,6 +188,13 @@ def build_report(closed_pulls, open_pulls, runs, issues, jobs, now, numbers=None
     out.append("## Job files still active (%d)" % len(active))
     out.append("")
     out.extend(["- %s (pull request %s)" % (j.branch, j.pull_request or "none") for j in active] or ["- none"])
+    out.append("")
+    stale = done_not_archived(jobs)
+    out.append("## Done job files not archived (%d)" % len(stale))
+    out.append("")
+    if stale:
+        out.append("- The next job's `python3 tools/work.py archive` moves them when their pull request is merged:")
+    out.extend(["- %s (pull request %s)" % (j.branch, j.pull_request or "none") for j in stale] or ["- none"])
     out.append("")
     # item 7 of the 6 Dec script checker list: has Linden Lab changed the LSL functions since our copy?
     out.append("## Linden's LSL definitions (script checker)")
@@ -213,7 +267,9 @@ def main():
         numbers = None
     root = os.path.join(HERE, "..")
     definitions = lsl_definitions_watch.report()   # never raises for a network problem
-    print(build_report(closed, opened, runs, issues, work.local_jobs(root), now, numbers, definitions))
+    branch_data = auto_merge.read_branches(slug)   # GET only; None when it cannot be read
+    print(build_report(closed, opened, runs, issues, work.local_jobs(root), now, numbers, definitions,
+                       branch_data, slug))
     return 0
 
 

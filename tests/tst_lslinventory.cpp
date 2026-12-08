@@ -342,7 +342,7 @@ void LslInventoryTest::limits()
   QCOMPARE(said(ok), QStringList({"225"}));
   many.append(QJsonObject{{"name", "one more"}, {"type", "texture"}});
   QCOMPARE(runWith("default { state_entry() {} }", many)["error"].toString(),
-           QString("\"inventory\" holds at most 224 items (an object holds 256 with its scripts)."));
+           QString("\"inventory\" holds at most 224 items (an object holds 480 with its scripts)."));
   QJsonArray lines;
   for (int i = 0; i < 2001; ++i) lines.append("x");
   QVERIFY(runWith("default { state_entry() {} }", QJsonArray{QJsonObject{{"name", "n"}, {"type", "notecard"}, {"lines", lines}}})["error"].toString()

@@ -1038,6 +1038,14 @@ Green: live, the pose shows on your avatar</source>
         <source>Keep these bodies</source>
         <translation>このボディを保存</translation>
     </message>
+    <message>
+        <source>No poses yet. Press Add pose to start.</source>
+        <translation>まだポーズがありません。「ポーズを追加」を押して始めます。</translation>
+    </message>
+    <message>
+        <source>Double-click a cell to change it.</source>
+        <translation>セルをダブルクリックすると変更できます。</translation>
+    </message>
 </context>
 <context>
     <name>BodyShape</name>
@@ -5841,6 +5849,10 @@ Pick the ones you want.</source>
         <source>Keep a shape as a body first.</source>
         <translation>先に体型をボディとして保存してください。</translation>
     </message>
+    <message>
+        <source>Text size</source>
+        <translation>文字の大きさ</translation>
+    </message>
 </context>
 <context>
     <name>PMMesh</name>
@@ -6285,10 +6297,6 @@ Pick the ones you want.</source>
     <message>
         <source>Keeps frame 0 as it is, so the loop has no jump.</source>
         <translation>フレーム 0 をそのままにして、ループが跳ばないようにします。</translation>
-    </message>
-    <message>
-        <source>Show timeline</source>
-        <translation>タイムラインを表示</translation>
     </message>
     <message>
         <source>Open log</source>
@@ -6951,6 +6959,14 @@ Finds joints on all tabs. Press Enter to pick the first one.</source>
     <message>
         <source>Your bodies and their hover tables are kept.</source>
         <translation>ボディとホバー表を保存しました。</translation>
+    </message>
+    <message>
+        <source>Frame 1 holds the start pose. Second Life does not play it. So the animation and its loop start at frame 2.</source>
+        <translation>フレーム1は開始ポーズです。Second Lifeでは再生されません。そのためアニメーションとループはフレーム2から始まります。</translation>
+    </message>
+    <message>
+        <source>Frame 1 is the start pose, so it begins at 2.</source>
+        <translation>フレーム1は開始ポーズなので、2から始まります。</translation>
     </message>
 </context>
 <context>

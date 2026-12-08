@@ -1038,6 +1038,14 @@ Green: live, the pose shows on your avatar</source>
         <source>Keep these bodies</source>
         <translation>保存这些身体</translation>
     </message>
+    <message>
+        <source>No poses yet. Press Add pose to start.</source>
+        <translation>还没有姿势。按“添加姿势”开始。</translation>
+    </message>
+    <message>
+        <source>Double-click a cell to change it.</source>
+        <translation>双击单元格即可修改。</translation>
+    </message>
 </context>
 <context>
     <name>BodyShape</name>
@@ -5841,6 +5849,10 @@ Pick the ones you want.</source>
         <source>Keep a shape as a body first.</source>
         <translation>请先把一个体形保存为身体。</translation>
     </message>
+    <message>
+        <source>Text size</source>
+        <translation>文字大小</translation>
+    </message>
 </context>
 <context>
     <name>PMMesh</name>
@@ -6285,10 +6297,6 @@ Pick the ones you want.</source>
     <message>
         <source>Keeps frame 0 as it is, so the loop has no jump.</source>
         <translation>保持第 0 帧不变，使循环没有跳跃。</translation>
-    </message>
-    <message>
-        <source>Show timeline</source>
-        <translation>显示时间轴</translation>
     </message>
     <message>
         <source>Open log</source>
@@ -6951,6 +6959,14 @@ Finds joints on all tabs. Press Enter to pick the first one.</source>
     <message>
         <source>Your bodies and their hover tables are kept.</source>
         <translation>你的身体和悬浮表已保存。</translation>
+    </message>
+    <message>
+        <source>Frame 1 holds the start pose. Second Life does not play it. So the animation and its loop start at frame 2.</source>
+        <translation>第1帧是起始姿势。Second Life 不会播放它。所以动画和循环从第2帧开始。</translation>
+    </message>
+    <message>
+        <source>Frame 1 is the start pose, so it begins at 2.</source>
+        <translation>第1帧是起始姿势，所以从2开始。</translation>
     </message>
 </context>
 <context>

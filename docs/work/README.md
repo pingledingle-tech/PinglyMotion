@@ -89,7 +89,7 @@ command; without it only local files are shown).
   file does not list. Fix it by adding the file to `Files:`, and run `check`
   again: another job may already have claimed it.
 
-`python3 tools/work.py archive` moves (with `git mv`) every job file in this folder that says `Status: done` and whose pull request is merged (asked from GitHub) into `docs/work/archive/`. It leaves files with `Pull request: pending` or a number GitHub does not know, and says why. `--dry-run` only prints what would move. Every job runs it in its first commit (`CLAUDE.md`, "Before you start", step 6); the moved files need no line in `Files:`, because `check` does not ask for files in `docs/work/archive/`.
+`python3 tools/work.py archive` moves (with `git mv`) every job file in this folder that says `Status: done` and whose pull request is merged (asked from GitHub) into `docs/work/archive/`. A file that still says `Pull request: pending` gets the merged pull request of its branch, asked from GitHub; a number GitHub does not know is left, with the reason. The nightly report lists done job files that are still here. `--dry-run` only prints what would move. Every job runs it in its first commit (`CLAUDE.md`, "Before you start", step 6); the moved files need no line in `Files:`, because `check` does not ask for files in `docs/work/archive/`.
 
 Options: `--no-remote` (do not ask GitHub), `--mine` (only fail for overlaps
 with the current branch's job; the pull request check uses this).

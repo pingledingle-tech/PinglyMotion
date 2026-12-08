@@ -543,15 +543,15 @@ Hver innstilling finnes også i menyen **View**.
 
 ![Menyen View: Look from, Show, Panels og visningsvalgene.](manual/img/menu-view.png)
 
-- **Look from:** Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
+- **Look from** (en undermeny): Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
 - **Show:** Floor grid, Rotation rings, Joint dots, Tool names in the view toolbar, **Click and bend on the figure** (B), Joint groups, Body, Lighting..., Fog, Floor transparency.
 - **Joint groups** viser eller skjuler grupper av ekstra ledd: Wings, Tail, Hind limbs, Face og Fingers and toes. Å skjule endrer bare det du ser. **Hide in lists** utelater skjulte ledd fra tidslinjen og leddlisten. Hvis den er av, vises de dempet.
 - **Body** velger kroppsnettet: **Ruth2** eller **Max**. Det endrer bare hvordan figuren ser ut. Under en strek gir **Take the body shape from Aurora** og **Open a shape file...** figuren høyden og lengdene på armer og bein fra din egen avatar. **Default body shape** går tilbake. Under enda en strek ligger dine egne kropper med navn: ett klikk setter den kroppens form på figuren. **Keep this shape as a body...** legger formen på figuren til blant dem, og **Bodies and hover...** gir kropper nytt navn, fjerner dem og har hover-tabellen til hver kropp.
 - **Lighting...** åpner en liten boks med glidere for **Brightness** (Dark til Bright), **Shine** (Matt til Shiny) og **Warmth** (Cool til Warm), et valg **Shadow on the floor**, og knappene **Reset** og **Close**.
 - **Fog** tåker bort den fjerne enden av gulvet. Den er av ved start.
 - **Floor transparency:** 0, 25, 33, 50 eller 75 prosent.
-- **Panels:** Joints, Selected joint, Show timeline, Script Lab, Library, Hide panels (Tab), Reset layout, Next area (F6).
-- **Light theme** (T), **Expert mode** (Shift+E), tekststørrelse og **Setup...**.
+- **Panels:** Joints, Selected joint, Timeline, Script Lab, Library, Hide panels (Tab), Reset layout, Next area (F6).
+- **Light theme** (T), **Expert mode** (Shift+E), **Text size** (en undermeny: større, mindre, tilbake til 100 %) og **Setup...**.
 
 **Eksempel.** Hold musepekeren over 3D-visningen. Trykk **O** (look around) og dra. Trykk **M** og dra for å flytte visningen. Trykk **V** for å gå tilbake til å velge ledd. Trykk **0** for å komme hjem.
 
@@ -600,7 +600,7 @@ Biblioteket inneholder 631 ferdige bevegelser. Bruk en som start.
 4. Det viser også lengde, skjelett, hvor det kommer fra og lisensen.
 5. Trykk **Use this**. Klippet åpnes som din animasjon. Programmet spør først hvis du har ulagrede endringer. Statuslinjen sier «Opened Slow walk from the library. Save it under your own name.» Klippets eget navn er navnet på animasjonen til du lagrer.
 
-Library deler høyre side med Selected joint. Bytt med fanene nederst. I Expert-modus setter **Add as a second figure** et klipp ved siden av figuren din i stedet.
+Library deler høyre side med Selected joint. Bytt med fanene øverst i panelet. I Expert-modus setter **Add as a second figure** et klipp ved siden av figuren din i stedet.
 
 **Eksempel.** Trykk **Library**. Velg **Slow walk**. Trykk **Use this**. Trykk **Start**. Timeline viser da 114 rammer.
 

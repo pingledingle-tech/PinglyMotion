@@ -541,15 +541,15 @@ Every setting is also in the **View** menu.
 
 ![The View menu: Look from, Show, Panels and the display options.](manual/img/menu-view.png)
 
-- **Look from:** Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
+- **Look from** (a submenu): Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
 - **Show:** Floor grid, Rotation rings, Joint dots, Tool names in the view toolbar, **Click and bend on the figure** (B), Joint groups, Body, Lighting..., Fog, Floor transparency.
 - **Joint groups** shows or hides groups of extra joints: Wings, Tail, Hind limbs, Face, and Fingers and toes. Hiding changes only what you see. **Hide in lists** leaves hidden joints out of the timeline and the joint list. If it is off, they show dimmed.
 - **Body** picks the body mesh: **Ruth2** or **Max**. It changes only how the figure looks. Under a line, **Take the body shape from Aurora** and **Open a shape file...** give the figure the height and limb lengths of your own avatar. **Default body shape** goes back. Under one more line are your own bodies by name: one click puts that body's shape on the figure. **Keep this shape as a body...** adds the shape on the figure to them, and **Bodies and hover...** renames or removes bodies and holds each body's own hover table.
 - **Lighting...** opens a small box with the sliders **Brightness** (Dark to Bright), **Shine** (Matt to Shiny) and **Warmth** (Cool to Warm), a tick **Shadow on the floor**, and the buttons **Reset** and **Close**.
 - **Fog** fades the far end of the floor. It is off at the start.
 - **Floor transparency:** 0, 25, 33, 50 or 75 percent.
-- **Panels:** Joints, Selected joint, Show timeline, Script Lab, Library, Hide panels (Tab), Reset layout, Next area (F6).
-- **Light theme** (T), **Expert mode** (Shift+E), text size, and **Setup...**.
+- **Panels:** Joints, Selected joint, Timeline, Script Lab, Library, Hide panels (Tab), Reset layout, Next area (F6).
+- **Light theme** (T), **Expert mode** (Shift+E), **Text size** (a submenu: bigger, smaller, back to 100%), and **Setup...**.
 
 **Example.** Hover over the 3D view. Press **O** (look around) and drag. Press **M** and drag to move the view. Press **V** to go back to picking joints. Press **0** to come home.
 
@@ -598,7 +598,7 @@ The library holds 631 ready-made moves. Use one as a start.
 4. It also shows length, skeleton, where it came from and its licence.
 5. Press **Use this**. The clip opens as your animation. The program asks first if you have unsaved changes. The status line says "Opened Slow walk from the library. Save it under your own name." The clip's own name is the name of the animation until you save it.
 
-The Library shares the right side with Selected joint. Switch with the tabs at the bottom. In Expert mode, **Add as a second figure** puts a clip next to your figure instead.
+The Library shares the right side with Selected joint. Switch with the tabs at the top of the panel. In Expert mode, **Add as a second figure** puts a clip next to your figure instead.
 
 **Example.** Press **Library**. Pick **Slow walk**. Press **Use this**. Press **Start**. The Timeline then shows 114 frames.
 

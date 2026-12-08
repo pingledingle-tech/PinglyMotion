@@ -160,21 +160,22 @@ void LslImproveTest::gltfOverridesAreRecorded()
 
 void LslImproveTest::scriptTextLimitHoldsACollar()
 {
-  // one run takes 1 MiB of script text in all (a whole collar is about 0.7 MB); each script still at most 256 KiB
-  QCOMPARE(lsl::Control::MAX_TOTAL_SOURCE_CHARS, 1048576);
-  QCOMPARE(LabFolder::MAX_TOTAL_BYTES, qint64(1048576));
+  // one run takes 4 MiB of script text in all (a whole collar is about 0.7 MB; WP-08 task 25: several big objects);
+  // each script still at most 256 KiB
+  QCOMPARE(lsl::Control::MAX_TOTAL_SOURCE_CHARS, 4194304);
+  QCOMPARE(LabFolder::MAX_TOTAL_BYTES, qint64(4194304));
   QCOMPARE(lsl::Lexer::MAX_SOURCE_CHARS, 262144);
   const QString pad = "default { state_entry() { } }\n//" + QString(200000, 'x');
   QJsonArray scripts;
-  for (int i = 0; i < 5; ++i) scripts.append(QJsonObject{{"name", QString("s%1").arg(i)}, {"source", pad}});
+  for (int i = 0; i < 20; ++i) scripts.append(QJsonObject{{"name", QString("s%1").arg(i)}, {"source", pad}});
   QJsonObject a = lsl::Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 1},
                                                 {"objects", QJsonArray{QJsonObject{{"name", "Big"}, {"scripts", scripts}}}}});
   QVERIFY2(a.value("ok").toBool(), qPrintable(a.value("error").toString()));
-  scripts.append(QJsonObject{{"name", "s5"}, {"source", pad}});
+  scripts.append(QJsonObject{{"name", "s20"}, {"source", pad}});
   a = lsl::Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 1},
                                     {"objects", QJsonArray{QJsonObject{{"name", "Big"}, {"scripts", scripts}}}}});
   QVERIFY(!a.value("ok").toBool());
-  QCOMPARE(a.value("error").toString(), QString("The scripts together are too long (at most 1048576 characters)."));
+  QCOMPARE(a.value("error").toString(), QString("The scripts together are too long (at most 4194304 characters); the sandbox's own guard for its memory, not a Second Life limit."));
 }
 
 void LslImproveTest::openCollarLoads()

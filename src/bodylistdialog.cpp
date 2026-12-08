@@ -45,13 +45,15 @@ namespace
 {
   QString hex(Token token) { return Theme::color(token).name(); }
 
-  enum class Kind { Main, Normal, Danger };
+  // QuietDanger: a normal button with danger text, for a removal that is not the dialog's task
+  // (docs/DESIGN_SYSTEM.md, Buttons)
+  enum class Kind { Main, Normal, Danger, QuietDanger };
 
   // the main, normal and danger button of docs/DESIGN_SYSTEM.md
   QString buttonStyle(Kind kind)
   {
     const QString focus = hex(Token::FocusRing);
-    if (kind != Kind::Normal)
+    if (kind == Kind::Main || kind == Kind::Danger)
       return QStringLiteral(
         "QPushButton { background: %1; color: %2; border: 1px solid %1; border-radius: %3px; padding: 0 %4px; }"
         "QPushButton:focus { border: 2px solid %5; }"
@@ -62,7 +64,7 @@ namespace
       "QPushButton { background: %1; color: %2; border: 1px solid %3; border-radius: %4px; padding: 0 %5px; }"
       "QPushButton:focus { border: 2px solid %6; }"
       "QPushButton:disabled { color: %7; }")
-      .arg(hex(Token::SurfaceRaised), hex(Token::Text), hex(Token::Border)).arg(Size::radiusControl).arg(Size::spacingM)
+      .arg(hex(Token::SurfaceRaised), hex(kind == Kind::QuietDanger ? Token::Danger : Token::Text), hex(Token::Border)).arg(Size::radiusControl).arg(Size::spacingM)
       .arg(focus, hex(Token::TextDisabled));
   }
 
@@ -157,7 +159,8 @@ BodyListDialog::BodyListDialog(const BodyList::List& list, int selected, QWidget
   QHBoxLayout* columns = new QHBoxLayout;
   columns->setSpacing(Size::spacingL);
 
-  // the bodies, and Remove body under them
+  // the bodies, and Remove body under them: a normal button with danger text, only as wide as
+  // its words, so the hover table stays the most visible part (audit 8 Dec, M4; charter P1)
   QVBoxLayout* left = new QVBoxLayout;
   left->setSpacing(Size::spacingS);
   m_list = new QListWidget(this);
@@ -166,8 +169,8 @@ BodyListDialog::BodyListDialog(const BodyList::List& list, int selected, QWidget
   m_list->setAccessibleName(tr("Bodies"));
   m_list->setMinimumWidth(TextSize::scaled(180));
   left->addWidget(m_list, 1);
-  m_removeBody = button(BodyListSpec::removeBody, QStringLiteral("bodyListRemoveBody"), Kind::Danger, this);
-  left->addWidget(m_removeBody);
+  m_removeBody = button(BodyListSpec::removeBody, QStringLiteral("bodyListRemoveBody"), Kind::QuietDanger, this);
+  left->addWidget(m_removeBody, 0, Qt::AlignLeft);
   columns->addLayout(left);
 
   // the chosen body
@@ -208,6 +211,9 @@ BodyListDialog::BodyListDialog(const BodyList::List& list, int selected, QWidget
   m_table->setItemDelegate(new HoverDelegate(m_table));
   m_table->setMinimumSize(TextSize::scaled(360), TextSize::scaled(200));
   right->addWidget(m_table, 1);
+  // what to do when the table is empty, and how to change a cell when it is not
+  m_tableHint = mutedLine(this, QStringLiteral("bodyListTableHint"));
+  right->addWidget(m_tableHint);
 
   QHBoxLayout* rowButtons = new QHBoxLayout;
   rowButtons->setSpacing(Size::spacingS);
@@ -367,6 +373,8 @@ void BodyListDialog::setReason(QPushButton* button, const QString& reason, const
 void BodyListDialog::updateState()
 {
   const bool has = m_current >= 0 && m_current < m_bodies.bodies.size();
+  m_tableHint->setText(!has ? QString() : BodyListSpec::tr(m_table->rowCount() == 0 ? BodyListSpec::noPoses : BodyListSpec::editHint));
+  m_tableHint->setVisible(has);
   const QString noBody = tr("There is no body left in the list.");
   setReason(m_addPose, !has ? noBody : m_table->rowCount() >= BodyList::MAX_HOVER_ROWS ? BodyListSpec::tr(BodyListSpec::tableFull) : QString(),
             tr("Adds a row for one more pose of this body."));
