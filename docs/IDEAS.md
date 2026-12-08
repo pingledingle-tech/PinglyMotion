@@ -10,7 +10,7 @@ Explore free, open source tools that estimate motion from ordinary video, so som
 
 ## Mesh2Motion
 
-Investigate [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) as a source of animations and inspiration. Its motion uses a different skeleton, so SL Bento retargeting is needed. Check the licence and provenance of each asset and any code before reuse or distribution. **Status: done.** 233 Mesh2Motion clips (CC0) are in the reference library, with the 298 CMU clips 531 in all, each with its licence and credit line; more clips from the same source can be added the same way ([REFERENCE_LIBRARY_PLAN.md](REFERENCE_LIBRARY_PLAN.md)). Clips from Quaternius were removed on 3 Dec 2026 because Quaternius now publishes them under its own licence, which does not allow passing the assets on (see `CREDITS.md`).
+Investigate [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) as a source of animations and inspiration. Its motion uses a different skeleton, so SL Bento retargeting is needed. Check the licence and provenance of each asset and any code before reuse or distribution. **Status: done.** 233 Mesh2Motion clips (CC0) are in the reference library, with the 398 CMU clips 631 in all, each with its licence and credit line; more clips from the same source can be added the same way ([REFERENCE_LIBRARY_PLAN.md](REFERENCE_LIBRARY_PLAN.md)). Clips from Quaternius were removed on 3 Dec 2026 because Quaternius now publishes them under its own licence, which does not allow passing the assets on (see `CREDITS.md`).
 
 ## A free bridge to Second Life
 

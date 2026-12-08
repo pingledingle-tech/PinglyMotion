@@ -43,13 +43,13 @@ A clip that is not bundled has `download` instead of `file`: `{"url": ..., "sha2
 
 ## Bundled content (November 2026)
 
-531 clips, about 37 MB (about 15 MB packed in a zip), 11.3 s at most:
+631 clips, about 46 MB (about 19 MB packed in a zip), 11.3 s at most:
 
-- `library/cmu/`: 299 clips from the CMU Graphics Lab Motion Capture Database, converted with `tools/cmu_to_sl.py`.
+- `library/cmu/`: 398 clips from the CMU Graphics Lab Motion Capture Database, converted with `tools/cmu_to_sl.py`.
 - `library/mesh2motion/`: 233 CC0 clips from Mesh2Motion, converted with `glb2sl_bvh`: every animation of the source except `rest-pose.glb`, a single rest pose.
 - Removed on 3 December 2026: 45 Quaternius clips, because Quaternius now uses a licence that does not allow passing on the assets themselves (see `CREDITS.md`). The Mesh2Motion clips that carry Quaternius names stay.
 
-Batches: the first 55 (3.8 MB) have reviewed tags; the second batch (51 clips, about 3.0 MB, 21 November 2026) and the third (470 clips, WP-02 part E, 29 November 2026: the rest of Mesh2Motion and Quaternius, and CMU floor and transition clips, crawling and creeping, and funny clips) have `tags_reviewed: false`. Third-batch CMU trials are cut to their first 10 s (floor, crawling and creeping) or 6 s (funny clips); the cut is in each clip's `origin`. Not bundled: the clips already in `tests/motions/` (they stay there).
+Batches: the first 55 (3.8 MB) have reviewed tags; the second batch (51 clips, about 3.0 MB, 21 November 2026) and the third (470 clips, WP-02 part E, 29 November 2026: the rest of Mesh2Motion and Quaternius, and CMU floor and transition clips, crawling and creeping, and funny clips) have `tags_reviewed: false`. Third-batch CMU trials are cut to their first 10 s (floor, crawling and creeping) or 6 s (funny clips); the cut is in each clip's `origin`. Not bundled: the clips already in `tests/motions/` (they stay there). The fourth batch (100 CMU clips, 7 December 2026: walk styles, emotions, gestures, sits and dances, the first 10 seconds of each trial) has unreviewed tags too.
 
 Limits: no source has fingers; CMU has no formal licence text (UNCERTAIN, see `docs/REFERENCE_LIBRARY_PLAN.md`); the CMU floor clips are mostly transitions, not poses that can be held; Mesh2Motion clips stay in place unless the name says "moving" (their `-rm` files); the quality of the CC0 game clips varies.
 
