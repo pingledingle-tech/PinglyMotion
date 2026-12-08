@@ -417,7 +417,12 @@ namespace suite
           {
             QStringList refs;
             fileRefs(QJsonDocument::fromJson(f.readAll()).object(), refs);
-            for (const QString& ref : refs) k.inputs << rel(root, QFileInfo(path).dir().filePath(ref));
+            // only files inside the tested folder go into the key: pinglyscript refuses a test file's "file" outside it anyway
+            for (const QString& ref : refs)
+            {
+              const QString r2 = rel(root, QFileInfo(path).dir().filePath(ref));
+              if (!r2.startsWith(QLatin1String("..")) && !QDir::isAbsolutePath(r2)) k.inputs << r2;
+            }
           }
           add(k);
         }
@@ -429,7 +434,8 @@ namespace suite
           else
           {
             const QString beside = QDir(QFileInfo(path).path()).filePath(QStringLiteral("../scripts"));
-            objects = QFileInfo(beside).isDir() ? QDir::cleanPath(beside) : QFileInfo(path).path();
+            const bool inside = !rel(root, beside).startsWith(QLatin1String(".."));   // never a folder above the tested one
+            objects = inside && QFileInfo(beside).isDir() ? QDir::cleanPath(beside) : QFileInfo(path).path();
           }
           Case k = simple(QStringLiteral("scenario"));
           const QString objRel = rel(root, objects);
