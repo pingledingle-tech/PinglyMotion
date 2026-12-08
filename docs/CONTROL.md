@@ -1740,7 +1740,7 @@ to a second avatar). Test files: `tests/tst_lslgive.cpp` and `tests/pinglyscript
 - **Expectations.** `owner` and `inventory` (pinglyscript test files and the `expect` option): [SCRIPT_CLI.md](SCRIPT_CLI.md), "Test files for `run`".
 - **Where the sandbox differs from Second Life:** the receiver never has to accept a give (only `accepts_objects` for `llTransferOwnership`); script
   permissions granted by the old owner are kept after an owner change; no-transfer items inside a transferred object are not removed; group
-  ownership, deeding, selling (`llSetClickAction` buy) and "take copy" are not simulated; `llGiveInventoryList` and `llGiveAgentInventory` still only log;
+  ownership, deeding, selling (`llSetClickAction` buy) and "take copy" are not simulated; `llGiveInventoryList` gives an avatar nothing it keeps (only logged), while `llGiveAgentInventory` gives the objects like `llGiveInventory` ([LSL_GAP_FUNCTIONS.md](LSL_GAP_FUNCTIONS.md));
   linked objects are not copied. Every copy counts against the 64 objects and 128 scripts of the sandbox (a copy left in an inventory too).
 
 #### Several objects: giving, remote script load and inventory drop (Script Lab gap list)
