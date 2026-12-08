@@ -1,6 +1,6 @@
 Branch: claude/project-thread-m2vxof
-Status: active
-Pull request: pending
+Status: done
+Pull request: #815
 Files:
 - src/motiondescribe.cpp
 - src/librarycard.cpp
