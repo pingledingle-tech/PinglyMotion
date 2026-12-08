@@ -162,6 +162,19 @@ with tempfile.TemporaryDirectory() as tmp:
     code, out = run(tmp, "run", "--seed", "x", "--test", "order/pair.pinglytest.json")
     want(code == 2 and out[0] == "usage error: --seed must be a whole number from 0 to 4294967295.", "run --seed x: %d %s" % (code, out[:1]))
 
+    # ---- a crawl test file: the menu crawler runs and the case says how many buttons it pressed ----
+    crawl = os.path.join(tmp, "crawl")
+    os.makedirs(crawl)
+    shutil.copy(os.path.join(ROOT, "tests", "pinglyscript", "crawl_menu.lsl"), crawl)
+    shutil.copy(os.path.join(ROOT, "tests", "pinglyscript", "crawl_menu.json"), os.path.join(crawl, "crawl_menu.pinglycrawl.json"))
+    code, out = run(tmp, "suite", "crawl", "--no-store", "--json")
+    answer = json.loads("\n".join(out))
+    crawled = [c for c in answer["cases"] if c["kind"] == "crawl"]
+    want(code == 1 and len(crawled) == 1 and crawled[0]["command"] == "pinglyscript crawl crawl/crawl_menu.lsl --test crawl/crawl_menu.pinglycrawl.json"
+         and crawled[0]["coverage"]["buttons"]["pressed"] == crawled[0]["coverage"]["buttons"]["total"] > 0
+         and crawled[0]["summary"].endswith("of %d buttons pressed" % crawled[0]["coverage"]["buttons"]["total"]),
+         "crawl case: %s" % crawled)
+
     # ---- pinglysuite.json and the RLV tools template ----
     template = os.path.join(tmp, "template")
     shutil.copytree(TEMPLATE, template, ignore=shutil.ignore_patterns(".pinglytest"))

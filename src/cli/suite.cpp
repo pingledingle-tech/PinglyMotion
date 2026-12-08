@@ -562,11 +562,16 @@ namespace suite
       QString summary = plural(errors, "error") + QStringLiteral(", ") + plural(warnings, "warning");
       if (k.expectFail) summary += exit == 1 ? QStringLiteral(", failed as expected") : QStringLiteral(", passed but must fail");
       if (!seeds.isEmpty()) summary += QStringLiteral(", %1 shuffled orders").arg(seeds.size());
+      // a crawl says how many of the buttons it found it pressed (Crawler 2.0, WP-29 item 2)
+      const QJsonObject buttons = a.json.value("coverage").toObject().value("buttons").toObject();
+      if (!buttons.isEmpty())
+        summary += QStringLiteral(", %1 of %2 buttons pressed").arg(buttons.value("pressed").toInt()).arg(buttons.value("total").toInt());
       QJsonObject c{{"kind", k.kind}, {"name", k.name}, {"command", QStringLiteral("pinglyscript ") + k.args.join(QLatin1Char(' '))},
                     {"result", result}, {"exit", exit}, {"errors", errors}, {"warnings", warnings}, {"summary", summary},
                     {"findings", findings}, {"seconds", double(timer.nsecsElapsed()) / 1e9}};
       if (a.json.contains("level")) c["level"] = a.json.value("level");
       else if (k.kind == QLatin1String("check")) c["level"] = QStringLiteral("syntax-checked");
+      if (a.json.contains("coverage")) c["coverage"] = a.json.value("coverage");
       if (k.expectFail) c["expect_fail"] = true;
       if (!seeds.isEmpty()) c["seeds"] = seeds;
       return c;
