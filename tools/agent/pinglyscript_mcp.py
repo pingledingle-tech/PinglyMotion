@@ -220,7 +220,7 @@ def result(cfg, command, code, answer, extra=None):
         "exit_code": code,
         "passed": code == 0,
         "meaning": {0: "passed", 1: "errors or failed expectations: read findings", 2: "the command line was wrong"}.get(code, "pinglyscript stopped"),
-        "simulation": SIMULATION if command in ("run", "scenario", "crawl", "compare", "suite") else None,
+        "simulation": SIMULATION if command in ("run", "scenario", "crawl", "compare", "suite", "cover", "mutate", "states") else None,
     }
     if extra:
         summary.update(extra)
@@ -466,6 +466,52 @@ def t_suite(cfg, args):
                                                "store": None if (cfg.read_only or arg_bool(args, "no_store")) else shown(cfg, os.path.join(folder, ".pinglytest"))})
 
 
+def coverage_args(cfg, args):
+    """[script] --test ... for cover and mutate (WP-08 task 31; builds before it answer that the command is unknown)."""
+    cmd = []
+    script = args.get("script")
+    if script is not None:
+        cmd.append(resolve(cfg, script, "script", kind="file"))
+    for test in arg_paths(cfg, args, "tests"):
+        check_refs(cfg, test)
+        cmd += ["--test", test]
+    seconds = arg_num(args, "seconds", 0, 3600)
+    if seconds is not None:
+        cmd += ["--seconds", repr(seconds)]
+    return cmd + mode_args(args)
+
+
+def t_cover(cfg, args):
+    cmd = ["cover"] + coverage_args(cfg, args)
+    low = arg_int(args, "min", 0, 100)
+    if low is not None:
+        cmd += ["--min", str(low)]
+    code, answer = json_answer(cfg, cmd)
+    return result(cfg, "cover", code, answer)
+
+
+def t_mutate(cfg, args):
+    cmd = ["mutate"] + coverage_args(cfg, args)
+    most = arg_int(args, "max", 1, 1000)
+    if most is not None:
+        cmd += ["--max", str(most)]
+    score = arg_int(args, "min_score", 0, 100)
+    if score is not None:
+        cmd += ["--min-score", str(score)]
+    code, answer = json_answer(cfg, cmd)
+    return result(cfg, "mutate", code, answer)
+
+
+def t_states(cfg, args):
+    cmd = ["states"] + arg_paths(cfg, args, "files")
+    test = args.get("test")
+    if test is not None:
+        cmd += ["--test", resolve(cfg, test, "test", kind="file")]
+        check_refs(cfg, cmd[-1])
+    code, answer = json_answer(cfg, cmd + mode_args(args))
+    return result(cfg, "states", code, answer)
+
+
 def t_last_results(cfg, args):
     folder = resolve(cfg, args.get("folder", "."), "folder", kind="folder")
     last = os.path.join(folder, ".pinglytest", "last.json")
@@ -681,6 +727,14 @@ TOOLS = [
              "repeat": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Also run every test file N times in shuffled script orders"},
              "seed": {"type": "integer", "minimum": 0}, "strict": {"type": "boolean"}, "no_store": {"type": "boolean"}}),
      {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}),
+    ("pinglyscript_cover", t_cover, "Code coverage of LSL scripts: runs the test files and shows which lines, branches, event handlers, functions, states and state changes they never reached (needs a build with the cover command).",
+     schema({"script": PATH, "tests": PATHS, "min": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Fail below this percent of lines run"},
+             "seconds": {"type": "number", "minimum": 0, "maximum": 3600}, "mode": MODE}, ["tests"]), READ),
+    ("pinglyscript_mutate", t_mutate, "Mutation test of LSL scripts: makes small changes on lines the tests run and lists the ones no test noticed (SURVIVED), so you can add the missing expectations. Slower: runs the tests once per change.",
+     schema({"script": PATH, "tests": PATHS, "max": {"type": "integer", "minimum": 1, "maximum": 1000, "description": "Changes to try (default 40)"},
+             "min_score": {"type": "integer", "minimum": 0, "maximum": 100}, "seconds": {"type": "number", "minimum": 0, "maximum": 3600}, "mode": MODE}, ["tests"]), READ),
+    ("pinglyscript_states", t_states, "The state graph of LSL scripts: every state and state change, unreachable states; with a test file how often each change was taken.",
+     schema({"files": PATHS, "test": PATH, "mode": MODE}, ["files"]), READ),
     ("pinglyscript_last_results", t_last_results, "Reads the newest stored suite result of a folder (.pinglytest/last.json) without running anything: which cases failed and with what command.",
      schema({"folder": PATH}), READ),
     ("pinglyscript_validate_test", t_validate_test, "Checks a test file (.pinglytest.json) or crawl file (.pinglycrawl.json) against the JSON Schema without running it: unknown keys, wrong types, missing script files.",

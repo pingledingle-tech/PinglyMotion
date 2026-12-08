@@ -268,6 +268,18 @@ with tempfile.TemporaryDirectory() as tmp:
     err, text = s.tool("pinglyscript_compare", old="hud.lsl", new="hud.lsl", seconds=3)
     want(not err and text.startswith("compare: PASS"), "compare: %s" % text[:300])
 
+    # cover, mutate and states (WP-08 task 31): only where this build has them
+    if "cover" in caps.get("commands", []):
+        err, text = s.tool("pinglyscript_cover", script="hud.lsl", tests=["hud.pinglytest.json"])
+        want(not err and text.startswith("cover: PASS"), "cover: %s" % text[:400])
+        err, text = s.tool("pinglyscript_states", files=["hud.lsl"])
+        want(not err and text.startswith("states: PASS"), "states: %s" % text[:400])
+        err, text = s.tool("pinglyscript_mutate", script="hud.lsl", tests="hud.pinglytest.json", max=5)
+        want(not err and text.startswith(("mutate: PASS", "mutate: FAIL (exit 1)")), "mutate: %s" % text[:400])
+    else:
+        err, text = s.tool("pinglyscript_cover", script="hud.lsl", tests=["hud.pinglytest.json"])
+        want(err and "refused the command line" in text, "cover on a build without it: %s" % text[:300])
+
     # suite: bad.lsl fails; the store is written; last_results reads it
     err, text = s.tool("pinglyscript_suite", folder=".")
     want(not err and text.startswith("suite: FAIL (exit 1)"), "suite with bad.lsl: %s" % text[:300])

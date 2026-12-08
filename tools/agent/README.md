@@ -73,6 +73,9 @@ Any other MCP client starts the same command and talks JSON-RPC over its standar
 | `pinglyscript_scenario` | Run `.rlvtest` scenarios |
 | `pinglyscript_compare` | Two versions side by side |
 | `pinglyscript_suite` | Test a whole folder; results in `<folder>/.pinglytest/` |
+| `pinglyscript_cover` | Lines, branches, handlers, states the tests never reach (`cover --json`; builds with WP-08 task 31) |
+| `pinglyscript_mutate` | Small changes to the script that no test noticed (`mutate --json`) |
+| `pinglyscript_states` | The state graph, unreachable states (`states --json`) |
 | `pinglyscript_last_results` | The newest stored suite result, without running anything |
 | `pinglyscript_validate_test` | Check a test or crawl file against the schema |
 | `pinglyscript_new_test` | A starter test for a script; `save` creates `<name>.pinglytest.json`, never over an existing file |
