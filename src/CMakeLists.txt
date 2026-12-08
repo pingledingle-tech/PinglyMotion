@@ -139,6 +139,8 @@ SET (PINGLYMOTION_SHARED_SRC
               animcompare.cpp
               avatarprofile.cpp
               bodyshape.cpp
+              bodylist.cpp
+              bodylistdialog.cpp
               bodymeasure.cpp
               controlapibody.cpp
               controlapihand.cpp
@@ -227,6 +229,7 @@ SET (PINGLYMOTION_SRC aboutcredits.cpp
               pinglymotionwindowhold.cpp
               pinglymotionwindowbeat.cpp
               pinglymotionwindowaurora.cpp
+              pinglymotionwindowbodies.cpp
               scriptlabcontroller.cpp
               scriptlabcontrollerview.cpp
               emptystate.cpp

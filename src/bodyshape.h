@@ -62,6 +62,8 @@ namespace BodyShape
     // the whole shape as the measuring commands of the control API use it (WP-26 part 2,
     // src/controlapibody.cpp); its source names where it came from
     std::shared_ptr<const AvatarProfile::Profile> profile;
+    // the shape XML it was read from (the named body list, src/bodylist.h, keeps it)
+    QByteArray xml;
     bool isEmpty() const { return joints.isEmpty(); }
   };
 
