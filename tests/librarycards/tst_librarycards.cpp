@@ -23,6 +23,7 @@
 #include "animation.h"
 #include "bvh.h"
 #include "librarycard.h"
+#include "rotation.h"
 
 namespace
 {
@@ -41,6 +42,51 @@ namespace
     BVH bvh;
     Animation animation(&bvh, file.fileName(), &data);
     return LibraryCard::make(&animation, clip.value("source").toString());
+  }
+
+  // the hip line of the card of the bundled slow walk (cmu-07-04), with the whole walk turned
+  // about the vertical axis: "startDegrees" at the first played frame, then "turnDegrees" more,
+  // evenly, by the last frame. Each step of the hip is turned with the figure, so the figure walks
+  // where it faces: a half turn makes it walk towards -Z, a full turn walks it in a circle.
+  QString hipLineOfTurnedWalk(double startDegrees, double turnDegrees)
+  {
+    QFile file(QStringLiteral(PINGLYMOTION_LIBRARY "/cmu/cmu_07_04.bvh"));
+    if (!file.open(QIODevice::ReadOnly)) return QString();
+    QStringList lines = QString::fromLatin1(file.readAll()).split('\n');
+    int first = lines.indexOf(QRegularExpression("^Frame Time:.*")) + 1;
+    int frames = 0;
+    for (int i = first; i < lines.size(); i++) if (!lines[i].trimmed().isEmpty()) frames++;
+    // the hip's channels: Xposition Yposition Zposition Xrotation Zrotation Yrotation
+    const int axes[3] = {0, 2, 1};
+    QVector3D previousOld, previousNew;
+    for (int f = 0; f < frames; f++)
+    {
+      QStringList v = lines[first + f].split(' ', Qt::SkipEmptyParts);
+      const QVector3D old(v[0].toFloat(), v[1].toFloat(), v[2].toFloat());
+      if (f == 0) { previousOld = previousNew = old; continue; }   // frame 0 is the rest pose
+      const double degrees = startDegrees + turnDegrees * (f - 1) / std::max(1, frames - 2);
+      const QQuaternion yaw = QQuaternion::fromAxisAndAngle(0, 1, 0, float(degrees));
+      const QVector3D now = f == 1 ? old : previousNew + yaw.rotatedVector(old - previousOld);
+      previousOld = old;
+      previousNew = now;
+      const QQuaternion turn = QQuaternion::fromAxisAndAngle(1, 0, 0, v[3].toFloat()) *
+                               QQuaternion::fromAxisAndAngle(0, 0, 1, v[4].toFloat()) *
+                               QQuaternion::fromAxisAndAngle(0, 1, 0, v[5].toFloat());
+      double angles[3];
+      Rotation::eulerFromAxes(yaw * turn, axes, angles);
+      v[0] = QString::number(now.x(), 'f', 4);
+      v[2] = QString::number(now.z(), 'f', 4);
+      v[3] = QString::number(angles[0], 'f', 4);
+      v[4] = QString::number(angles[1], 'f', 4);
+      v[5] = QString::number(angles[2], 'f', 4);
+      lines[first + f] = v.join(' ');
+    }
+    const QByteArray data = lines.join('\n').toLatin1();
+    BVH bvh;
+    Animation animation(&bvh, file.fileName(), &data);
+    for (const QJsonValue& step : LibraryCard::make(&animation, "cmu").value("steps").toArray())
+      if (step.toString().startsWith("Hip:")) return step.toString();
+    return QString();
   }
 }
 
@@ -155,6 +201,21 @@ private slots:
     QVERIFY(card.value("steps").toArray().contains(
         "Loop seam: the joints end 42 degrees from where they start (jump); the hip's travel is not counted."));
     QVERIFY(card.value("limits").toString().startsWith("No finger motion"));
+  }
+
+  // forward and back are the figure's own: a forward walk that faces -Z (as the 100STYLE clips do)
+  // or turns in a full circle still walks forward, and the distance stays that of the straight walk
+  void forwardIsTheWayTheFigureFaces()
+  {
+    static const QRegularExpression travel(QStringLiteral("\\(([0-9.]+) in \\([0-9.]+ m\\) (forward|back), "));
+    for (const auto& [start, turn] : std::vector<std::pair<double, double>>{{0, 0}, {180, 0}, {90, 0}, {0, 360}, {180, -360}})
+    {
+      const QString line = hipLineOfTurnedWalk(start, turn);
+      const QRegularExpressionMatch m = travel.match(line);
+      QVERIFY2(m.hasMatch(), qPrintable(line));
+      QCOMPARE(m.captured(2), QString("forward"));
+      QVERIFY2(m.captured(1).toDouble() > 150.0, qPrintable(QString("start %1, turn %2: %3").arg(start).arg(turn).arg(line)));
+    }
   }
 
   void textIsPlainLines()

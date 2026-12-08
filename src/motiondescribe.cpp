@@ -688,8 +688,23 @@ namespace
       if (i > 0) { QVector3D step = p[i] - p[i - 1]; step.setY(0); path += step.length(); }
     }
     const QVector3D move = p.back() - p.front();
-    const double forward = QVector3D::dotProduct(move, s.hipForward.front());
-    const double left = QVector3D::dotProduct(move, s.hipLeft.front());
+    // forward and left are the figure's own, frame by frame: each step of the hip over the floor
+    // is measured against the way the hip faces during that step, so a clip that turns (a walk in
+    // a circle, a figure that faces -Z) still walks "forward". The facing comes from the hip's
+    // left axis, which stays level when the figure bends or lies down.
+    double forward = 0, left = 0;
+    for (int i = 1; i < s.count; i++)
+    {
+      QVector3D step = p[i] - p[i - 1];
+      step.setY(0);
+      QVector3D side = s.hipLeft[i - 1] + s.hipLeft[i];
+      side.setY(0);
+      if (side.lengthSquared() < 1e-9) side = s.hipLeft[i];
+      side.normalize();
+      const QVector3D ahead = QVector3D::crossProduct(side, QVector3D(0, 1, 0));
+      forward += QVector3D::dotProduct(step, ahead);
+      left += QVector3D::dotProduct(step, side);
+    }
 
     QJsonObject out;
     out["start_height"] = round2(p.front().y());
@@ -706,7 +721,7 @@ namespace
     if (qAbs(forward) >= 3.0) parts << QString("%1 in %2").arg(wholeText(qAbs(forward))).arg(forward > 0 ? "forward" : "back");
     if (qAbs(left) >= 3.0) parts << QString("%1 in to the %2").arg(wholeText(qAbs(left))).arg(left > 0 ? "left" : "right");
     if (qAbs(move.y()) >= 3.0) parts << QString("%1 in %2").arg(wholeText(qAbs(move.y()))).arg(move.y() > 0 ? "up" : "down");
-    travelLine = parts.isEmpty() ? QString() : "the hip ends " + parts.join(", ");
+    travelLine = parts.isEmpty() ? QString() : "the hip travels " + parts.join(", ");
     return out;
   }
 
