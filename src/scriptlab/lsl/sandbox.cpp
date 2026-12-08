@@ -26,6 +26,7 @@ const char* const Sandbox::OWNER_NAME = "Owner";
 const char* const Sandbox::NULL_KEY = "00000000-0000-0000-0000-000000000000";
 const char* const Sandbox::REMOTE_IP = "192.0.2.10";
 const char* const Sandbox::DEFAULT_EMAIL_SENDER = "sender@sandbox";
+const char* const Sandbox::GUARD_NOTE = "; the sandbox's own guard for its memory, not a Second Life limit.";
 
 // ---------------------------------------------------------------- set up
 
@@ -70,12 +71,12 @@ QString Sandbox::addObject(const ObjectSpec& spec, const std::vector<ScriptEntry
 QString Sandbox::add(const ObjectSpec& spec, const std::vector<ScriptEntry>& scripts, const Limits& limits, bool tagScripts)
 {
   if (m_started) return "Objects can only be added before the run starts.";
-  if (int(m_objects.size()) >= MAX_OBJECTS) return QString("At most %1 objects.").arg(MAX_OBJECTS);
+  if (int(m_objects.size()) >= MAX_OBJECTS) return QString("At most %1 objects%2").arg(MAX_OBJECTS).arg(GUARD_NOTE);
   if (spec.attached < 0 || spec.attached > MAX_ATTACH_POINT) return QString("The attachment point must be 0 to %1.").arg(MAX_ATTACH_POINT);
   if (spec.prims < 1 || spec.prims > MAX_PRIMS) return QString("An object has 1 to %1 prims.").arg(MAX_PRIMS);
   if (scripts.empty()) return "The object has no script.";
-  if (int(scripts.size()) > MAX_SCRIPTS_PER_OBJECT) return QString("At most %1 scripts in one object.").arg(MAX_SCRIPTS_PER_OBJECT);
-  if (int(m_slots.size() + scripts.size()) > MAX_SCRIPTS) return QString("At most %1 scripts in all objects together.").arg(MAX_SCRIPTS);
+  if (int(scripts.size()) > MAX_SCRIPTS_PER_OBJECT) return QString("At most %1 scripts in one object%2").arg(MAX_SCRIPTS_PER_OBJECT).arg(GUARD_NOTE);
+  if (int(m_slots.size() + scripts.size()) > MAX_SCRIPTS) return QString("At most %1 scripts in all objects together%2").arg(MAX_SCRIPTS).arg(GUARD_NOTE);
   for (size_t i = 0; i < scripts.size(); ++i)
   {
     if (!scripts[i].script) return "The object has a script without code.";

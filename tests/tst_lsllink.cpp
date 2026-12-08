@@ -513,7 +513,7 @@ void LslLinkTest::refusesBadScripts()
   const QString ok = "default { state_entry() { } }";
   QCOMPARE(error(QJsonObject{{"name", "a"}, {"source", ok}, {"scripts", QJsonArray{script("s", ok)}}}),
            QString("Object 1: give either \"source\" (one script) or \"scripts\" (several scripts), not both."));
-  QCOMPARE(error(QJsonObject{{"name", "a"}, {"scripts", QJsonArray()}}), QString("Object 1: \"scripts\" must hold 1 to 32 scripts."));
+  QCOMPARE(error(QJsonObject{{"name", "a"}, {"scripts", QJsonArray()}}), QString("Object 1: \"scripts\" must hold 1 to 256 scripts; the sandbox's own guard for its memory, not a Second Life limit."));
   QCOMPARE(error(QJsonObject{{"name", "a"}, {"scripts", QJsonArray{script("s", ok), script("s", ok)}}}),
            QString("Object 1: script 2: two scripts are named \"s\"; each script of an object needs its own name."));
   QCOMPARE(error(QJsonObject{{"name", "a"}, {"prims", 2}, {"scripts", QJsonArray{script("s", ok, 3)}}}),
@@ -525,12 +525,15 @@ void LslLinkTest::refusesBadScripts()
   const QJsonObject bad = run({QJsonObject{{"name", "a"}, {"scripts", QJsonArray{script("good", ok), script("broken", "default {")}}}}, 1, rlv);
   QCOMPARE(bad["error"].toString(), QString("The script \"broken\" of object \"a\" does not compile, so nothing was run. The errors are listed (the same as lsl_check)."));
   QCOMPARE(bad["script"].toString(), QString("broken"));
-  // 64 scripts in all objects together
+  // 512 scripts in all objects together (WP-08 task 25: the sandbox's guard, not Second Life's)
   QJsonArray many;
-  for (int i = 0; i < 32; ++i) many.append(script(QString("s%1").arg(i), ok));
+  for (int i = 0; i < 256; ++i) many.append(script(QString("s%1").arg(i), ok));
   QCOMPARE(run({QJsonObject{{"name", "a"}, {"scripts", many}}, QJsonObject{{"name", "b"}, {"scripts", many}},
                 QJsonObject{{"name", "c"}, {"source", ok}}}, 1, rlv)["error"].toString(),
-           QString("At most 64 scripts in all objects together."));
+           QString("At most 512 scripts in all objects together; the sandbox's own guard for its memory, not a Second Life limit."));
+  // and 257 in one object
+  many.append(script("one more", ok));
+  QCOMPARE(error(QJsonObject{{"name", "a"}, {"scripts", many}}), QString("Object 1: \"scripts\" must hold 1 to 256 scripts; the sandbox's own guard for its memory, not a Second Life limit."));
   // a touch on a prim the object does not have
   QCOMPARE(run({QJsonObject{{"name", "a"}, {"source", ok}}}, 1, rlv, nullptr, QJsonArray{QJsonObject{{"type", "touch"}, {"link", 2}}})["error"].toString(),
            QString("Input 1: the object \"a\" has 1 prim(s); there is no link 2."));

@@ -71,7 +71,7 @@ class LabWatcher : public QObject
   Q_OBJECT
 
   public:
-    static constexpr int MAX_SCRIPTS = 200;
+    static constexpr int MAX_SCRIPTS = 512;
     static constexpr qint64 MAX_FILE_BYTES = 262144;
     static constexpr int MAX_ENTRIES = 5000;
     static constexpr int MAX_DEPTH = 4;

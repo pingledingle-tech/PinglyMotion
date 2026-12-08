@@ -229,13 +229,19 @@ struct SandboxInput
 class Sandbox
 {
   public:
-    static constexpr int MAX_OBJECTS = 16;
+    // WP-08 task 25: the object and script limits are the sandbox's own guard for its memory, not Second Life's (Second Life
+    // has no fixed number of scripts in an object, and a region holds as many objects as its land allows). Each script may
+    // take up to Limits::maxMemoryBytes (256 KiB) for its values, so MAX_SCRIPTS scripts take at most 128 MiB; the source
+    // of all scripts is capped by Control::MAX_TOTAL_SOURCE_CHARS. Every message that names one says it is not an SL limit.
+    static constexpr int MAX_OBJECTS = 256;
     // WP-09: objects rezzed while the world runs come on top of the given ones, up to these limits for the whole world (the
     // deleted and the taken objects count too); a sandbox limit, not Second Life's
-    static constexpr int MAX_WORLD_OBJECTS = 64;
-    static constexpr int MAX_WORLD_SCRIPTS = 128;
-    static constexpr int MAX_SCRIPTS_PER_OBJECT = 32;
-    static constexpr int MAX_SCRIPTS = 64;          // all objects together
+    static constexpr int MAX_WORLD_OBJECTS = 512;
+    static constexpr int MAX_WORLD_SCRIPTS = 1024;
+    static constexpr int MAX_SCRIPTS_PER_OBJECT = 256;
+    static constexpr int MAX_SCRIPTS = 512;         // all objects together
+    // the words every message about these limits ends with, so no one takes them for Second Life's
+    static const char* const GUARD_NOTE;
     static constexpr int MAX_PRIMS = 256;           // as a Second Life linkset
     static constexpr double MAX_LINK_DISTANCE = 64.0;   // metres between objects to link (the wiki: 54 m, 64 m since 27 June 2023)
     static constexpr int MAX_PENDING_INPUTS = 1000;
