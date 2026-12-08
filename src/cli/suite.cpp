@@ -3,6 +3,7 @@
  *
  *   pinglyscript suite [<folder>] [--changed] [--repeat N] [--seed N] [--junit <file>] [--store <folder>]
  *                      [--no-store] [--strict] [--mode rlva|rlv] [--json]
+ *   pinglyscript suite [<folder>] --install-hook|--remove-hook [--strict] [--mode rlva|rlv]
  *
  * What it finds below the folder (hidden folders such as .git and .pinglytest are skipped):
  *   - every .lsl, .luau and .slua file: "check" (and "rlv" when a .lsl file holds an RLV line, "@ in quotes);
@@ -20,6 +21,11 @@
  * last.junit.xml. --changed takes the result of a case whose key is in the cache instead of running it
  * again, so only what changed runs. --repeat N runs every test file N more times with the scripts in a
  * shuffled order (seeds --seed, --seed+1, ...) and fails a test whose answer changes with the order.
+ *
+ * --install-hook writes the optional git hook .git/hooks/pre-push of the working copy the folder is in (the
+ * owner's yes, 8 Dec 2026): before each push from that computer it runs "pinglyscript suite . --changed" in
+ * the folder and stops the push when a test fails. Nothing is installed by itself, an existing hook that
+ * pinglyscript did not write is never changed, and --remove-hook takes ours away.
  *
  * The sandbox is a simulation with a simulated clock, not Second Life.
  *
@@ -39,6 +45,7 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QCoreApplication>
 #include <QSet>
 
 #include <algorithm>
@@ -66,6 +73,8 @@ namespace suite
       bool strict = false;
       bool changed = false;
       bool noStore = false;
+      bool installHook = false;   // --install-hook: write the optional git pre-push hook, run nothing
+      bool removeHook = false;    // --remove-hook: take it away again
       QString store;
       QString junit;
       QString mode;
@@ -188,6 +197,8 @@ namespace suite
         else if (a == QLatin1String("--strict")) o.strict = true;
         else if (a == QLatin1String("--changed")) o.changed = true;
         else if (a == QLatin1String("--no-store")) o.noStore = true;
+        else if (a == QLatin1String("--install-hook")) o.installHook = true;
+        else if (a == QLatin1String("--remove-hook")) o.removeHook = true;
         else if (a == QLatin1String("--store")) { if (!value(o.store)) return o; }
         else if (a == QLatin1String("--junit")) { if (!value(o.junit)) return o; }
         else if (a == QLatin1String("--mode"))
@@ -212,7 +223,7 @@ namespace suite
         }
         else if (a.startsWith(QLatin1String("--")))
         {
-          o.error = QStringLiteral("Unknown option %1 for suite. Options: --changed, --repeat, --seed, --junit, --store, --no-store, --strict, --mode, --json.").arg(a.left(40));
+          o.error = QStringLiteral("Unknown option %1 for suite. Options: --changed, --repeat, --seed, --junit, --store, --no-store, --strict, --mode, --json, --install-hook, --remove-hook.").arg(a.left(40));
           return o;
         }
         else if (o.folder.isEmpty()) o.folder = a;
@@ -220,6 +231,9 @@ namespace suite
       }
       if (o.folder.isEmpty()) o.folder = QStringLiteral(".");
       if (o.noStore && (o.changed || !o.store.isEmpty())) o.error = QStringLiteral("--no-store cannot go with --changed or --store.");
+      if (o.installHook && o.removeHook) o.error = QStringLiteral("give either --install-hook or --remove-hook, not both.");
+      else if ((o.installHook || o.removeHook) && (o.changed || o.noStore || o.repeat > 0 || !o.store.isEmpty() || !o.junit.isEmpty() || o.json))
+        o.error = QStringLiteral("--install-hook and --remove-hook take only the folder (and --strict or --mode for the hook's runs).");
       return o;
     }
 
@@ -611,6 +625,107 @@ namespace suite
       const QStringList names = runs.entryList({QStringLiteral("*.json")}, QDir::Files, QDir::Name);
       for (int i = 0; i + KEEP_RUNS < names.size(); ++i) runs.remove(names.at(i));
     }
+
+    // ---- the optional git hook ----
+
+    const char* const HOOK_MARK = "pinglyscript-suite-hook";
+
+    // text in single quotes for sh: ' becomes '\''
+    QString shQuote(const QString& text) { return QLatin1Char('\'') + QString(text).replace(QLatin1String("'"), QLatin1String("'\\''")) + QLatin1Char('\''); }
+
+    // the hooks folder of the git working copy the folder is in (also a worktree, where .git is a file); empty when none
+    QString hooksFolder(const QDir& folder, QString& top)
+    {
+      QDir d(folder);
+      for (int depth = 0; depth < 64; ++depth)
+      {
+        const QFileInfo git(d.filePath(QStringLiteral(".git")));
+        if (git.isDir())
+        {
+          top = d.absolutePath();
+          return QDir(git.absoluteFilePath()).filePath(QStringLiteral("hooks"));
+        }
+        if (git.isFile())
+        {
+          QFile f(git.absoluteFilePath());
+          if (f.size() < 4096 && f.open(QIODevice::ReadOnly))
+          {
+            const QString line = QString::fromUtf8(f.readAll()).trimmed();
+            if (line.startsWith(QLatin1String("gitdir:")))
+            {
+              const QString gitdir = QDir::cleanPath(d.absoluteFilePath(line.mid(7).trimmed()));
+              top = d.absolutePath();
+              // a worktree's hooks are the main repository's: <main>/.git/worktrees/<name> -> <main>/.git/hooks
+              QFile common(QDir(gitdir).filePath(QStringLiteral("commondir")));
+              if (common.open(QIODevice::ReadOnly))
+                return QDir(QDir::cleanPath(QDir(gitdir).absoluteFilePath(QString::fromUtf8(common.readAll()).trimmed()))).filePath(QStringLiteral("hooks"));
+              return QDir(gitdir).filePath(QStringLiteral("hooks"));
+            }
+          }
+          return QString();
+        }
+        if (!d.cdUp()) break;
+      }
+      return QString();
+    }
+
+    QByteArray hookText(const QString& inside, const QString& tool, const QStringList& extra)
+    {
+      QString t;
+      t += QLatin1String("#!/bin/sh\n");
+      t += QStringLiteral("# %1: written by \"pinglyscript suite --install-hook\"; \"pinglyscript suite --remove-hook\" takes it away.\n").arg(QLatin1String(HOOK_MARK));
+      t += QLatin1String("# Before each git push from this computer it tests the scripts that changed (pinglyscript suite --changed).\n");
+      t += QLatin1String("# A failure stops the push; \"git push --no-verify\" pushes anyway. It runs only here, only when you push;\n");
+      t += QLatin1String("# nothing runs when the computer is off and nothing is sent anywhere. A pass is the sandbox, not Second Life.\n");
+      t += QStringLiteral("tool=%1\n").arg(shQuote(tool));
+      t += QLatin1String("[ -n \"$PINGLYSCRIPT\" ] && tool=\"$PINGLYSCRIPT\"\n");
+      t += QLatin1String("if ! command -v \"$tool\" >/dev/null 2>&1; then\n");
+      t += QLatin1String("  if command -v pinglyscript >/dev/null 2>&1; then tool=pinglyscript\n");
+      t += QLatin1String("  else echo \"pinglyscript was not found, so the push goes ahead without the Test Center check (set PINGLYSCRIPT to its path).\" >&2; exit 0; fi\n");
+      t += QLatin1String("fi\n");
+      t += QStringLiteral("cd \"$(git rev-parse --show-toplevel)\"/%1 || exit 0\n").arg(shQuote(inside.isEmpty() ? QStringLiteral(".") : inside));
+      t += QStringLiteral("\"$tool\" suite . --changed%1\n").arg(extra.isEmpty() ? QString() : QLatin1Char(' ') + extra.join(QLatin1Char(' ')));
+      t += QLatin1String("status=$?\n");
+      t += QLatin1String("if [ \"$status\" -ne 0 ]; then echo \"Test Center: the push was stopped because a test failed (see above). git push --no-verify pushes anyway.\" >&2; fi\n");
+      t += QLatin1String("exit $status\n");
+      return t.toUtf8();
+    }
+
+    int hookCommand(const Options& o, const QDir& root, const Print& print, const std::function<int(const QString&)>& usage)
+    {
+      QString top;
+      const QString hooks = hooksFolder(root, top);
+      if (hooks.isEmpty()) return usage(QStringLiteral("%1 is not inside a git working copy, so there is no hook to %2.").arg(o.folder, o.installHook ? QStringLiteral("install") : QStringLiteral("remove")));
+      const QString path = QDir(hooks).filePath(QStringLiteral("pre-push"));
+      QFile existing(path);
+      const bool exists = existing.exists();
+      bool ours = false;
+      if (exists && existing.open(QIODevice::ReadOnly)) ours = existing.read(4096).contains(HOOK_MARK);
+      existing.close();
+      const QString shownPath = QDir::cleanPath(QDir::current().relativeFilePath(path));
+      if (o.removeHook)
+      {
+        if (!exists) { print(QStringLiteral("No pre-push hook in %1: nothing to remove.").arg(shownPath)); return 0; }
+        if (!ours) return usage(QStringLiteral("%1 was not written by pinglyscript; it is left alone.").arg(shownPath));
+        if (!QFile::remove(path)) return usage(QStringLiteral("cannot remove ") + shownPath);
+        print(QStringLiteral("Removed the Test Center hook %1: git push no longer runs pinglyscript suite.").arg(shownPath));
+        return 0;
+      }
+      if (exists && !ours) return usage(QStringLiteral("%1 already holds another pre-push hook; it is left alone. Add the line \"pinglyscript suite . --changed\" to it yourself.").arg(shownPath));
+      QString inside = QDir(top).relativeFilePath(root.absolutePath());
+      if (inside == QLatin1String(".")) inside.clear();
+      // the tool that installs the hook is the one it runs (forward slashes, which git's sh understands on Windows too)
+      const QString tool = QCoreApplication::instance() ? QDir::fromNativeSeparators(QCoreApplication::applicationFilePath()) : QStringLiteral("pinglyscript");
+      QStringList extra;
+      if (o.strict) extra << QStringLiteral("--strict");
+      if (!o.mode.isEmpty()) extra << QStringLiteral("--mode") << o.mode;
+      if (!QDir().mkpath(hooks) || !writeFile(path, hookText(inside, tool, extra))) return usage(QStringLiteral("cannot write ") + shownPath);
+      QFile::setPermissions(path, QFile::permissions(path) | QFileDevice::ExeOwner | QFileDevice::ExeGroup | QFileDevice::ExeOther);
+      print(QStringLiteral("%1 the Test Center hook %2: each git push from this computer first runs \"pinglyscript suite . --changed\" in %3 and stops the push when a test fails.")
+              .arg(ours ? QStringLiteral("Updated") : QStringLiteral("Installed"), shownPath, inside.isEmpty() ? QStringLiteral("the top folder") : inside));
+      print(QStringLiteral("It runs only on this computer, only when you push. git push --no-verify pushes anyway; pinglyscript suite --remove-hook takes it away."));
+      return 0;
+    }
   }
 
   int run(const QStringList& args, const Print& print)
@@ -625,6 +740,7 @@ namespace suite
     const QFileInfo folderInfo(o.folder);
     if (!folderInfo.isDir()) return usage(QStringLiteral("%1 is not a folder.").arg(o.folder));
     const QDir root(folderInfo.absoluteFilePath());
+    if (o.installHook || o.removeHook) return hookCommand(o, root, print, usage);
     const Config config = readConfig(root);
     if (!config.error.isEmpty()) return usage(config.error);
     const QString shown = QDir::cleanPath(QDir::fromNativeSeparators(o.folder));
