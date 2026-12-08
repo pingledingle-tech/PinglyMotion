@@ -1,5 +1,5 @@
 Branch: claude/project-thread-psiek4
-Status: active
+Status: done
 Pull request: #836
 Files:
 - tools/agent/**
