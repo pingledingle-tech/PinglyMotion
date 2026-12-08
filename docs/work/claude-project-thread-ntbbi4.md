@@ -1,6 +1,6 @@
 Branch: claude/project-thread-ntbbi4
-Status: active
-Pull request: pending
+Status: done
+Pull request: #829
 Files:
 - CLAUDE.md
 - docs/work/README.md
@@ -15,4 +15,4 @@ Files:
 
 ## What
 
-Tidier branches and job files: the auto-merge workflow deletes the branch of a merged pull request (also old ones whose tip is the merged head), `work.py archive` finds the pull request of a done job file that still says "pending", and the nightly report lists branches without an open pull request, stale job files and how many jobs run. CLAUDE.md gets the branch rules (descriptive names, at most two jobs, status edits ride in an existing pull request).
+Tidier branches and job files: the auto-merge workflow deletes the branch of a merged pull request (also old ones whose tip is the merged head), `work.py archive` finds the pull request of a done job file that still says "pending", and the nightly report lists branches without an open pull request, stale job files and the jobs running. CLAUDE.md gets the branch rules (descriptive names, branches after the merge, status edits ride in an existing pull request).

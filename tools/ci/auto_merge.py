@@ -34,6 +34,12 @@ a merge this script starts the Build workflow on main (workflow_dispatch, with
 quick=true: only the Linux job, as for a push to main), and the Pages workflow
 when the pull request changed a website file.
 
+After the merges, every run tidies the branches (branches_to_delete): a branch
+is deleted only when no open pull request uses it and its newest closed pull
+request is merged with the branch's tip as head commit, so nothing on it is
+lost. Every other branch is kept and printed with the reason; the nightly
+report (tools/weekly_report.py) lists them too.
+
 The script does not update the owner test list or the jobs list (issues 47
 and 74); the session that labelled the pull request still does that.
 
@@ -194,6 +200,45 @@ def decide(pr, repo, required, check_runs, statuses, labeler, labeler_permission
     return "merge", "all required checks green, nothing failing or running"
 
 
+def branches_to_delete(repo, branches, open_prs, closed_by_branch):
+    """(delete, keep): which branches of this repository may go, each with a reason.
+
+    branches          [{"name", "protected", "commit": {"sha"}}] as GET /branches gives them
+    open_prs          the open pull requests (any base, any label)
+    closed_by_branch  {branch name: [closed pull requests whose head is that branch]}
+
+    A branch is deleted only when it is not main, not protected, no open pull request uses it,
+    and its newest closed pull request from this repository is merged with the branch's tip as
+    its head commit: everything on the branch is then in main (squash merge), and nothing was
+    pushed after the merge. Every other branch is kept and named with the reason, so the
+    nightly report and a session can look at it (a branch is never deleted on a guess)."""
+    def ours(p):  # owner/repo names are not case-sensitive on GitHub
+        return ((p.get("head", {}).get("repo") or {}).get("full_name") or "").lower() == repo.lower()
+    in_use = {p.get("head", {}).get("ref") for p in open_prs if ours(p)}
+    delete, keep = [], []
+    for branch in sorted(branches, key=lambda b: b.get("name", "")):
+        name = branch.get("name", "")
+        tip = (branch.get("commit") or {}).get("sha")
+        if name == BASE_BRANCH or branch.get("protected"):
+            continue
+        if name in in_use:
+            keep.append((name, "open pull request"))
+            continue
+        own = [p for p in closed_by_branch.get(name, []) if ours(p)]
+        if not own:
+            keep.append((name, "no pull request: a job that has not opened one yet, or left over"))
+            continue
+        newest = max(own, key=lambda p: p.get("number", 0))
+        number = newest.get("number")
+        if not newest.get("merged_at"):
+            keep.append((name, f"pull request {number} was closed without merging"))
+        elif newest.get("head", {}).get("sha") != tip:
+            keep.append((name, f"pull request {number} is merged, but the branch has commits after it"))
+        else:
+            delete.append((name, f"pull request {number} is merged and the branch has nothing after it"))
+    return delete, keep
+
+
 def needs_pages(files):
     """True when one of the changed files is published by the Pages workflow."""
     for path in files:
@@ -310,6 +355,50 @@ def handle(repo, pr, required, dry_run):
             print(f"  could not start {wf} on {BASE_BRANCH}; it runs again at night")
 
 
+def read_branches(repo):
+    """(branches, open pull requests, {branch: closed pull requests}) from the API, or None.
+    A branch whose closed pull requests cannot be read is treated as in use (kept).
+    Also used by the nightly report (tools/weekly_report.py)."""
+    branches = safe(api, f"repos/{repo}/branches?per_page=100", paginate=True)
+    open_prs = safe(api, f"repos/{repo}/pulls?state=open&per_page=100", paginate=True)
+    if branches is None or open_prs is None:
+        return None
+    owner = repo.split("/")[0]
+    in_use = {p.get("head", {}).get("ref") for p in open_prs}
+    closed = {}
+    for branch in branches:
+        name = branch.get("name", "")
+        if name == BASE_BRANCH or branch.get("protected") or name in in_use:
+            continue
+        found = safe(api, f"repos/{repo}/pulls?state=closed&head={owner}:{name}&per_page=100")
+        if found is None:
+            open_prs.append({"head": {"ref": name, "repo": {"full_name": repo}}})
+            continue
+        closed[name] = found
+    return branches, open_prs, closed
+
+
+def sweep_branches(repo, dry_run):
+    """Delete the branches that branches_to_delete() allows (GitHub's own setting "Automatically
+    delete head branches" did not delete the branches of pull requests 824, 826 and 828, merged
+    with the workflow token on 8 Dec 2026, although it is on)."""
+    read = read_branches(repo)
+    if read is None:
+        print("Branches: could not read the branches or open pull requests; nothing deleted")
+        return
+    branches, open_prs, closed = read
+    delete, keep = branches_to_delete(repo, branches, open_prs, closed)
+    for name, reason in keep:
+        print(f"Branch {name}: kept ({reason})")
+    for name, reason in delete:
+        if dry_run:
+            print(f"Branch {name}: would delete ({reason})")
+        elif safe(api, f"repos/{repo}/git/refs/heads/{name}", method="DELETE") is not None:
+            print(f"Branch {name}: deleted ({reason})")
+        else:
+            print(f"Branch {name}: GitHub refused the delete; kept")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--pr", type=int, help="only this pull request")
@@ -338,6 +427,7 @@ def main():
         print(f"No open pull request with the {LABEL} label.")
     for pr in prs:
         handle(repo, pr, required, args.dry_run)
+    sweep_branches(repo, args.dry_run)
     return 0
 
 
