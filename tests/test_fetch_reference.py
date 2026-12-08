@@ -268,6 +268,95 @@ class TestSafety(Base):
             fr.run(m, self.dest, policy=self.policy)
 
 
+class TestZipSource(Base):
+    """A pinned zip archive like 100STYLE: optional, top folder stripped, only the
+    included suffixes indexed, licence and credit on every entry, unpacked once."""
+
+    def zip_source(self, data, **kw):
+        Handler.docs["/style.zip"] = data
+        s = {"type": "zip", "url": "http://127.0.0.1:%d/style.zip" % self.port, "sha256": sha(data),
+             "size": len(data), "dest": "style", "name": "Style set", "licence": "CC BY 4.0",
+             "licence_url": "https://creativecommons.org/licenses/by/4.0/", "credit": "By the authors",
+             "skeleton": "sk", "format": "bvh", "strip": "TOP/", "include": {"suffixes": [".bvh"]}}
+        s.update(kw)
+        return s
+
+    def data(self):
+        return self.zip_bytes({"TOP/Walk/Walk_FW.bvh": b"HIERARCHY w\n" * 30,
+                               "TOP/Run_BR.bvh": b"HIERARCHY r\n" * 30,
+                               "TOP/Readme.txt": b"read me",
+                               "__MACOSX/TOP/._Run_BR.bvh": b"junk",
+                               "TOP/._Hidden.bvh": b"junk",
+                               "TOP/.DS_Store": b"junk"})
+
+    zip_bytes = TestSafety.zip_bytes
+
+    def index(self):
+        with open(os.path.join(self.dest, fr.INDEX_NAME), encoding="utf-8") as f:
+            return json.load(f)["entries"]
+
+    def test_optional_source_only_when_named(self):
+        m = self.manifest()
+        m["sources"]["style"] = self.zip_source(self.data(), optional=True)
+        fr.run(m, self.dest, policy=self.policy)
+        self.assertNotIn("/style.zip", Handler.hits)
+        self.assertFalse(os.path.exists(os.path.join(self.dest, "style")))
+        fr.run(m, self.dest, only=["style"], policy=self.policy)
+        self.assertIn("/style.zip", Handler.hits)
+        ids = [e["id"] for e in self.index()]
+        self.assertIn("style/Walk/Walk_FW", ids)
+        self.assertIn("t/two", ids)  # the earlier source stays in the index
+
+    def test_strip_filter_and_licence(self):
+        m = {"version": 1, "sources": {"style": self.zip_source(self.data())}}
+        fr.run(m, self.dest, policy=self.policy)
+        self.assertEqual(self.tree(), [fr.INDEX_NAME, "style/.unpacked", "style/ATTRIBUTION.txt",
+                                       "style/Readme.txt", "style/Run_BR.bvh", "style/Walk/Walk_FW.bvh"])
+        entries = self.index()
+        self.assertEqual([e["id"] for e in entries], ["style/Run_BR", "style/Walk/Walk_FW"])
+        for e in entries:
+            self.assertEqual(e["licence"], "CC BY 4.0")
+            self.assertEqual(e["credit"], "By the authors")
+        att = open(os.path.join(self.dest, "style", "ATTRIBUTION.txt"), encoding="utf-8").read()
+        self.assertIn("CC BY 4.0", att)
+        self.assertIn("https://creativecommons.org/licenses/by/4.0/", att)
+        self.assertIn("By the authors", att)
+
+    def test_second_run_does_not_download_again(self):
+        m = {"version": 1, "sources": {"style": self.zip_source(self.data())}}
+        fr.run(m, self.dest, policy=self.policy)
+        Handler.hits = []
+        new, kept = fr.run(m, self.dest, policy=self.policy)
+        self.assertEqual((new, kept), (0, 1))
+        self.assertEqual(Handler.hits, [])
+        self.assertEqual(len(self.index()), 2)
+        self.assertFalse(os.path.exists(os.path.join(self.dest, fr.PARTIAL_DIR)))
+
+    def test_archive_may_be_larger_than_the_file_limit(self):
+        data = self.data()
+        m = {"version": 1, "sources": {"style": self.zip_source(data)}}
+        pol = fr.Policy(("http",), {"127.0.0.1"}, max_file=400)
+        fr.run(m, self.dest, policy=pol)
+        self.assertGreater(len(data), 400)
+        with self.assertRaises(fr.FetchError):  # but a member over the file limit is still refused
+            fr.run({"version": 1, "sources": {"style": self.zip_source(
+                self.zip_bytes({"TOP/big.bvh": b"x" * 500}))}}, os.path.join(self.tmp.name, "o2"), policy=pol)
+
+    def test_unpinned_archive_is_refused(self):
+        m = {"version": 1, "sources": {"style": self.zip_source(self.data(), sha256="", size=0)}}
+        fr.check_manifest(m)
+        with self.assertRaises(fr.FetchError):
+            fr.run(m, self.dest, policy=self.policy)
+        self.assertNotIn("/style.zip", Handler.hits)
+
+    def test_compute_zip_hash(self):
+        data = self.data()
+        s = self.zip_source(data, sha256="", size=0)
+        fr.compute_zip_hash("style", s, self.policy)
+        self.assertEqual((s["sha256"], s["size"], s["members"]), (sha(data), len(data), 2))
+        self.assertEqual(s["unpacked_size"], 2 * len(b"HIERARCHY w\n" * 30) + len(b"read me"))
+
+
 class TestCompanion(unittest.TestCase):
     """A companion file (the .bin of a .gltf) is downloaded and checked, not indexed."""
 
@@ -301,15 +390,29 @@ class TestCompanion(unittest.TestCase):
 class TestRealManifest(unittest.TestCase):
     def test_shipped_manifest_is_valid(self):
         m = fr.load_manifest(fr.DEFAULT_MANIFEST)
-        for sid, s in m["sources"].items():
+        self.assertEqual(sorted(m["sources"]), ["100style", "cmu", "mesh2motion"])
+        gh = {k: v for k, v in m["sources"].items() if not v.get("optional")}
+        self.assertEqual(sorted(gh), ["cmu", "mesh2motion"])  # what a plain run fetches
+        for sid, s in gh.items():
             self.assertEqual(s["type"], "github", sid)
             fr.check_url(fr.source_base_url(s) + "x", fr.Policy())
-        self.assertEqual(sorted(m["sources"]), ["cmu", "mesh2motion"])
         self.assertGreater(len(m["sources"]["cmu"]["files"]), 2000)
         self.assertGreater(len(m["sources"]["mesh2motion"]["files"]), 200)
-        total = sum(f["size"] for s in m["sources"].values() for f in s["files"] + s["docs"])
+        total = sum(f["size"] for s in gh.values() for f in s["files"] + s["docs"])
         self.assertLess(total, fr.Policy().max_total)
-        self.assertTrue(all(f["size"] <= fr.Policy().max_file for s in m["sources"].values() for f in s["files"]))
+        self.assertTrue(all(f["size"] <= fr.Policy().max_file for s in gh.values() for f in s["files"]))
+
+    def test_100style_source(self):
+        s = fr.load_manifest(fr.DEFAULT_MANIFEST)["sources"]["100style"]
+        self.assertEqual((s["type"], s["optional"], s["format"]), ("zip", True, "bvh"))
+        fr.check_url(s["url"], fr.Policy())
+        self.assertTrue(s["licence"].startswith("CC BY 4.0"))
+        self.assertEqual(s["licence_url"], "https://creativecommons.org/licenses/by/4.0/")
+        self.assertIn("Mason", s["credit"])
+        self.assertIn("zenodo.org/records/8127870", s["credit"])
+        if s["sha256"]:  # pinned: the archive and its unpacked files fit the default total limit
+            self.assertLess(s["size"] + s["unpacked_size"], fr.Policy().max_total)
+            self.assertGreater(s["members"], 100)
 
 
 if __name__ == "__main__":
