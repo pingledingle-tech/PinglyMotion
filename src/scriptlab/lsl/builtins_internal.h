@@ -225,6 +225,7 @@ inline QString trim(const QString& s, bool head, bool tail)
 // the helpers of the function families, in this order (each part uses the ones before it)
 #include "builtins_detail_values.h"
 #include "builtins_detail_prims.h"
+#include "builtins_detail_appearance.h"
 #include "builtins_detail_physics.h"
 #include "builtins_detail_objects.h"
 

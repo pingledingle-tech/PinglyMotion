@@ -245,8 +245,15 @@ Value Interpreter::callBuiltinPrims(Fn fn, const QString& name, std::vector<Valu
       m_world.recordOnly(m_now, "llPreloadSound", QJsonArray{World::clip(a[0].s)});
       return Value();
     case Fn::TargetOmega:
+    {
       m_world.recordOnly(m_now, "llTargetOmega", QJsonArray{vecJson(a[0].f), rnd5(a[1].f[0]), rnd5(a[2].f[0])});
+      // kept for PRIM_OMEGA, which is the same setting (the wiki); the prim does not turn in the sandbox
+      PrimState& p = primOf(m_world, qMax(1, m_world.linkNumber()));
+      for (int k = 0; k < 3; ++k) p.omegaAxis[k] = a[0].f[k];
+      p.omegaRate = a[1].f[0];
+      p.omegaGain = a[2].f[0];
       return Value();
+    }
     case Fn::LoadURL:
       m_world.recordOnly(m_now, "llLoadURL", QJsonArray{a[0].s, World::clip(a[1].s), World::clip(a[2].s)});
       return Value();
