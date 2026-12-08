@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """pinglyscript suite (the Test Center core, WP-08 item 30): what it finds, the exact lines and exit codes, the store
 in .pinglytest/ (cache, run files, last.json, last.junit.xml, .gitignore), --changed, --repeat with shuffled orders,
---json, --junit, --no-store, pinglysuite.json (exclude, expect_fail, objects, strict, mode) and run --seed, on copies of
+--json, --junit, --no-store, pinglysuite.json (exclude, expect_fail, objects, strict, mode, coverage), --cover, --mutate
+(WP-08 item 31) and run --seed, on copies of
 the folders in tests/pinglysuite/ and rlv-tools-template/.
 Usage: test_pinglyscript_suite.py <path of pinglyscript>
 Licensed under the GNU General Public License version 2 or later."""
@@ -41,7 +42,7 @@ def without_results_line(out):
 
 
 with tempfile.TemporaryDirectory() as tmp:
-    for name in ("project", "order", "failing"):
+    for name in ("project", "order", "failing", "covered"):
         shutil.copytree(os.path.join(SRC, name), os.path.join(tmp, name))
 
     # ---- a project that passes: check, rlv for the script with an RLV line, run for the test file in tests/ ----
@@ -183,19 +184,82 @@ with tempfile.TemporaryDirectory() as tmp:
     want("PASS scenario examples/failing/tests_nothing.rlvtest (1 error, 0 warnings, failed as expected)" in out, "expect_fail:\n" + "\n".join(out))
     want("PASS scenario scenarios/cuffs_lock.rlvtest (0 errors, 0 warnings)" in out, "scenarios run against scripts/:\n" + "\n".join(out))
     want(not any(" template/" in l for l in out), "template/ is excluded:\n" + "\n".join(out))
+    want("PASS coverage LSL scripts (lines 225 of 313 (71.9 %), branches 146 of 242, states 5 of 5 in 5 LSL scripts)" in out,
+         "the template's scenarios reach its coverage goal (70 % of the lines):\n" + "\n".join(out))
     with open(os.path.join(template, "pinglysuite.json"), "w", encoding="utf-8") as f:
         json.dump({"expect_fail": ["examples/failing/**", "scenarios/cuffs_lock.rlvtest"], "exclude": ["template/"]}, f)
     code, out = run(template, "suite", "--no-store")
     want(code == 1 and "FAIL scenario scenarios/cuffs_lock.rlvtest (0 errors, 0 warnings, passed but must fail)" in out
          and "scenarios/cuffs_lock.rlvtest: error suite-expected-fail: This case is listed in expect_fail (pinglysuite.json) but it passed." in out,
          "a case in expect_fail that passes fails:\n" + "\n".join(out))
-    for bad, message in (('{"exclud": []}', "pinglysuite.json: unknown key \"exclud\". Keys: exclude, expect_fail, objects, strict, mode, note."),
+    for bad, message in (('{"exclud": []}', "pinglysuite.json: unknown key \"exclud\". Keys: exclude, expect_fail, objects, strict, mode, coverage, note."),
                          ('{"objects": "../x"}', "pinglysuite.json: \"objects\" must be a folder inside the tested folder."),
                          ('[1]', "pinglysuite.json is not a JSON object (not an object).")):
         with open(os.path.join(template, "pinglysuite.json"), "w", encoding="utf-8") as f:
             f.write(bad)
         code, out = run(template, "suite", "--no-store")
         want(code == 2 and out[:1] == ["usage error: " + message], "bad pinglysuite.json %s: %d %s" % (bad, code, out[:1]))
+
+    # ---- coverage and mutation goals (WP-08 item 31): the door's weak test misses them, the lamp has no test ----
+    code, out = run(tmp, "suite", "covered", "--no-store")
+    want(code == 1, "covered: exit %d" % code)
+    same(out, [
+        "PASS check door.lsl (0 errors, 0 warnings)",
+        "PASS run door.pinglytest.json (0 errors, 0 warnings)",
+        "PASS check lamp.lsl (0 errors, 0 warnings)",
+        "FAIL coverage LSL scripts (lines 6 of 16 (37.5 %), branches 2 of 4, states 1 of 4 in 2 LSL scripts, 1 untested)",
+        "covered/lamp.lsl: warning suite-untested: No test file runs this script (0 of 2 lines). Give it a <name>.pinglytest.json.",
+        "(all LSL scripts): error suite-coverage: Lines: 6 of 16 (37.5 %), below the goal of 40 % in pinglysuite.json.",
+        SIM,
+        "RESULT suite: FAIL (4 cases: 3 passed, 1 failed; 4 ran, 0 from the cache) [simulated, syntax-checked]",
+    ], "covered")
+    code, out = run(tmp, "suite", "covered", "--no-store", "--mutate")
+    want(code == 1 and "FAIL mutation test files (4 of 10 mutants killed (40.0 %), 6 survived, 9 on lines no test runs, 2 not tried, 1 test file)" in out
+         and "(all test files): error suite-mutation: 4 of 10 mutants killed (40.0 %), below the goal of 80 % in pinglysuite.json." in out
+         and not any("suite-mutant-survived" in l for l in out), "covered --mutate: %d\n%s" % (code, "\n".join(out)))
+    code, out = run(tmp, "suite", "covered", "--no-store", "--mutate", "--strict")
+    want(sum("warning suite-mutant-survived" in l for l in out) == 6, "covered --mutate --strict shows the 6 survivors:\n" + "\n".join(out))
+    code, out = run(tmp, "suite", "covered", "--no-store", "--mutate", "--json")
+    answer = json.loads("\n".join(out))
+    cov = [c for c in answer["cases"] if c["kind"] == "coverage"][0]
+    mut = [c for c in answer["cases"] if c["kind"] == "mutation"][0]
+    want(cov["coverage"]["lines"] == {"hit": 6, "total": 16} and cov["goals"]["lines"] == 40 and len(cov["coverage"]["scripts"]) == 2,
+         "coverage case JSON: %s" % cov)
+    want(mut["mutation"]["killed"] == 4 and mut["mutation"]["survived"] == 6 and mut["goals"] == {"mutation": 80}, "mutation case JSON: %s" % mut)
+    # better tests reach the goals: the door locks and opens again, the lamp is touched
+    os.makedirs(os.path.join(tmp, "covered", "tests"))
+    touches = [{"at": t, "type": "touch"} for t in (1, 2, 3, 4)]
+    with open(os.path.join(tmp, "covered", "tests", "door.pinglytest.json"), "w") as f:
+        json.dump({"seconds": 12, "inputs": touches, "expect": [{"said": "closed", "exact": True}, {"said": "locked", "exact": True},
+                                                               {"log": {"type": "state", "name": "locked"}}, {"no_errors": True}]}, f)
+    with open(os.path.join(tmp, "covered", "lamp.pinglytest.json"), "w") as f:
+        json.dump({"seconds": 2, "inputs": [{"at": 1, "type": "touch"}], "expect": [{"no_errors": True}]}, f)
+    code, out = run(tmp, "suite", "covered", "--no-store")
+    want(code == 0 and "PASS coverage LSL scripts (lines 15 of 16 (93.8 %), branches 4 of 4, states 3 of 4 in 2 LSL scripts)" in out,
+         "covered with better tests: %d\n%s" % (code, "\n".join(out)))
+    # --cover without goals measures and never fails; --changed runs the test files again when coverage is on
+    shutil.copytree(os.path.join(SRC, "project"), os.path.join(tmp, "project2"))
+    code, out = run(tmp, "suite", "project2", "--cover")
+    want(code == 0 and "PASS coverage LSL scripts (lines 3 of 4 (75.0 %), branches 1 of 2, states 1 of 2 in 2 LSL scripts, 1 untested)" in out, "project --cover: %d\n%s" % (code, "\n".join(out)))
+    code, out = run(tmp, "suite", "project2", "--cover", "--changed")
+    want(code == 0 and out[-1].endswith("(5 cases: 5 passed, 0 failed; 2 ran, 3 from the cache) [simulated, source-checked, syntax-checked]"),
+         "project --cover --changed: %d\n%s" % (code, "\n".join(out)))
+    # wrong goals
+    for goals, message in (({"lines": 120}, "pinglysuite.json: \"coverage\": \"lines\" must be a percentage from 0 to 100."),
+                           ({"mutants": 0}, "pinglysuite.json: \"coverage\": \"mutants\" must be a whole number from 1 to 500."),
+                           ({"speed": 1}, "pinglysuite.json: \"coverage\": unknown key \"speed\". Keys: lines, branches, states, mutation, mutants, untested, note."),
+                           ([70], "pinglysuite.json: \"coverage\" must be an object such as {\"lines\": 70, \"mutation\": 80}.")):
+        with open(os.path.join(tmp, "covered", "pinglysuite.json"), "w") as f:
+            json.dump({"coverage": goals}, f)
+        code, out = run(tmp, "suite", "covered", "--no-store")
+        want(code == 2 and out[:1] == ["usage error: " + message], "goals %s: %d %s" % (goals, code, out[:1]))
+    # "untested": "fail"
+    with open(os.path.join(tmp, "covered", "pinglysuite.json"), "w") as f:
+        json.dump({"coverage": {"untested": "fail"}}, f)
+    os.remove(os.path.join(tmp, "covered", "lamp.pinglytest.json"))
+    code, out = run(tmp, "suite", "covered", "--no-store")
+    want(code == 1 and "covered/lamp.lsl: error suite-untested: No test file runs this script (0 of 2 lines). Give it a <name>.pinglytest.json." in out,
+         "untested fail: %d\n%s" % (code, "\n".join(out)))
 
     # ---- wrong command lines and an empty folder ----
     os.makedirs(os.path.join(tmp, "empty"))
@@ -206,7 +270,7 @@ with tempfile.TemporaryDirectory() as tmp:
                           (["suite", "project", "--changed", "--no-store"], "--no-store cannot go with --changed or --store."),
                           (["suite", "project", "--repeat", "0"], "--repeat must be a whole number from 1 to 100."),
                           (["suite", "project", "failing"], "suite takes one folder."),
-                          (["suite", "project", "--fast"], "Unknown option --fast for suite. Options: --changed, --repeat, --seed, --junit, --store, --no-store, --strict, --mode, --json.")):
+                          (["suite", "project", "--fast"], "Unknown option --fast for suite. Options: --changed, --repeat, --seed, --cover, --mutate, --junit, --store, --no-store, --strict, --mode, --json.")):
         code, out = run(tmp, *args)
         want(code == 2 and out[:1] == ["usage error: " + message], "%s: %d %s" % (" ".join(args), code, out[:1]))
 

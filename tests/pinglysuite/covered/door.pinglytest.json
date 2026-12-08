@@ -1,0 +1,9 @@
+{
+  "note": "One touch opens the door (a weak test on purpose: the coverage and mutation goals show what it misses)",
+  "seconds": 3,
+  "inputs": [{"at": 1, "type": "touch"}],
+  "expect": [
+    {"said": "open", "exact": true},
+    {"no_errors": true}
+  ]
+}

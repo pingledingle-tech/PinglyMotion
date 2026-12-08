@@ -1,5 +1,6 @@
 {
   "note": "Settings for pinglyscript suite (PinglyMotion's Test Center, docs/SCRIPT_CLI.md): run it in this folder with: pinglyscript suite .",
   "exclude": ["template/"],
-  "expect_fail": ["examples/failing/**"]
+  "expect_fail": ["examples/failing/**"],
+  "coverage": {"note": "Goals for how much the tests reach (pinglyscript cover) and notice (pinglyscript mutate, with suite --mutate)", "lines": 70, "mutation": 80}
 }

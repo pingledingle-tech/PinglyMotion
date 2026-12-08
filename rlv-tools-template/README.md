@@ -16,7 +16,7 @@ The workflow runs the runner `pinglymotion_rlvtest` (built from PinglyMotion's s
 
 Locally, with a PinglyMotion build: `pinglymotion_rlvtest --objects scripts scenarios` and `pinglymotion_rlvref reference`.
 
-On your own computer, without GitHub: `pinglyscript suite .` in this folder checks every script, runs every scenario and keeps the results in `.pinglytest/` (ignored by git). `pinglysuite.json` tells it to skip `template/` and that `examples/failing/` must fail. `pinglyscript suite . --changed` runs only what changed since the last run.
+On your own computer, without GitHub: `pinglyscript suite .` in this folder checks every script, runs every scenario and keeps the results in `.pinglytest/` (ignored by git). `pinglysuite.json` tells it to skip `template/` and that `examples/failing/` must fail. `pinglyscript suite . --changed` runs only what changed since the last run. `pinglysuite.json` also sets goals: 70 % of the script lines reached by the tests and, with `pinglyscript suite . --mutate`, 80 % of small planted faults noticed (the test method in `docs/SCRIPT_CLI.md` of PinglyMotion, "The test method").
 
 ## A scenario
 

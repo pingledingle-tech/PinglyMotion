@@ -1,7 +1,7 @@
 /*
  * PinglyMotion - Pingly LSL/RLV Script Checker: "pinglyscript suite", the Test Center core (see suite.h)
  *
- *   pinglyscript suite [<folder>] [--changed] [--repeat N] [--seed N] [--junit <file>] [--store <folder>]
+ *   pinglyscript suite [<folder>] [--changed] [--repeat N] [--seed N] [--cover] [--mutate] [--junit <file>] [--store <folder>]
  *                      [--no-store] [--strict] [--mode rlva|rlv] [--json]
  *
  * What it finds below the folder (hidden folders such as .git and .pinglytest are skipped):
@@ -12,7 +12,10 @@
  *   - every .rlvtest: "scenario", against the folder named by "objects" in pinglysuite.json, else the
  *     scripts/ folder beside the scenario's folder (the RLV tools template), else the scenario's own folder.
  * An optional pinglysuite.json in the folder can give: exclude (paths or patterns to skip), expect_fail
- * (cases that must fail, such as teaching examples), objects, strict and mode.
+ * (cases that must fail, such as teaching examples), objects, strict, mode and coverage (goals in percent for lines,
+ * branches, states and killed mutants: WP-08 item 31). With goals or --cover a "coverage" case sums what every run,
+ * crawl and scenario case reached in all LSL scripts; --mutate adds a "mutation" case (pinglyscript mutate on each
+ * test file).
  *
  * The store (<folder>/.pinglytest/, ignored by git through its own .gitignore) holds cache.json (the
  * result of each case under a key made from the tool's version, the command and the SHA-256 of every file
@@ -43,8 +46,13 @@
 
 #include <algorithm>
 
+#include "cli/cover_cmd.h"
 #include "cli/pinglyscript.h"
 #include "cli/report_junit.h"
+#include "scriptlab/lsl/coverage.h"
+#include "scriptlab/lsl/lexer.h"
+#include "scriptlab/lsl/parser.h"
+#include "scriptlab/lsl/stategraph.h"
 
 namespace suite
 {
@@ -71,7 +79,18 @@ namespace suite
       QString mode;
       int repeat = 0;
       quint32 seed = 1;
+      bool cover = false;        // --cover: measure coverage even without goals in pinglysuite.json
+      bool mutate = false;       // --mutate: run the mutation test (slow; before a job is done, not at every save)
       QString error;
+    };
+
+    // "coverage" in pinglysuite.json: the goals in percent (-1: no goal)
+    struct Goals
+    {
+      bool any = false;
+      double lines = -1, branches = -1, states = -1, mutation = -1;
+      int mutants = 40;          // mutants per test file
+      bool untestedFails = false;   // "untested": "fail": a script no test runs fails the coverage case
     };
 
     struct Config
@@ -81,6 +100,7 @@ namespace suite
       QString objects;
       bool strict = false;
       QString mode;
+      Goals goals;
       QString error;
     };
 
@@ -188,6 +208,8 @@ namespace suite
         else if (a == QLatin1String("--strict")) o.strict = true;
         else if (a == QLatin1String("--changed")) o.changed = true;
         else if (a == QLatin1String("--no-store")) o.noStore = true;
+        else if (a == QLatin1String("--cover")) o.cover = true;
+        else if (a == QLatin1String("--mutate")) o.mutate = true;
         else if (a == QLatin1String("--store")) { if (!value(o.store)) return o; }
         else if (a == QLatin1String("--junit")) { if (!value(o.junit)) return o; }
         else if (a == QLatin1String("--mode"))
@@ -212,7 +234,7 @@ namespace suite
         }
         else if (a.startsWith(QLatin1String("--")))
         {
-          o.error = QStringLiteral("Unknown option %1 for suite. Options: --changed, --repeat, --seed, --junit, --store, --no-store, --strict, --mode, --json.").arg(a.left(40));
+          o.error = QStringLiteral("Unknown option %1 for suite. Options: --changed, --repeat, --seed, --cover, --mutate, --junit, --store, --no-store, --strict, --mode, --json.").arg(a.left(40));
           return o;
         }
         else if (o.folder.isEmpty()) o.folder = a;
@@ -264,6 +286,42 @@ namespace suite
             return c;
           }
         }
+        else if (k == QLatin1String("coverage"))
+        {
+          const QString at = QStringLiteral("pinglysuite.json: \"coverage\"");
+          if (!it.value().isObject()) { c.error = at + QStringLiteral(" must be an object such as {\"lines\": 70, \"mutation\": 80}."); return c; }
+          const QJsonObject g = it.value().toObject();
+          c.goals.any = true;
+          for (auto gi = g.begin(); gi != g.end(); ++gi)
+          {
+            const QString gk = gi.key();
+            const QJsonValue gv = gi.value();
+            auto percent = [&](double& out) {
+              if (!gv.isDouble() || gv.toDouble() < 0 || gv.toDouble() > 100) { c.error = at + QStringLiteral(": \"%1\" must be a percentage from 0 to 100.").arg(gk); return false; }
+              out = gv.toDouble();
+              return true;
+            };
+            if (gk == QLatin1String("lines")) { if (!percent(c.goals.lines)) return c; }
+            else if (gk == QLatin1String("branches")) { if (!percent(c.goals.branches)) return c; }
+            else if (gk == QLatin1String("states")) { if (!percent(c.goals.states)) return c; }
+            else if (gk == QLatin1String("mutation")) { if (!percent(c.goals.mutation)) return c; }
+            else if (gk == QLatin1String("mutants"))
+            {
+              if (!gv.isDouble() || gv.toInt() < 1 || gv.toInt() > 500 || gv.toDouble() != double(gv.toInt())) { c.error = at + QStringLiteral(": \"mutants\" must be a whole number from 1 to 500."); return c; }
+              c.goals.mutants = gv.toInt();
+            }
+            else if (gk == QLatin1String("untested"))
+            {
+              if (gv.toString() != QLatin1String("fail") && gv.toString() != QLatin1String("warn")) { c.error = at + QStringLiteral(": \"untested\" must be \"fail\" or \"warn\"."); return c; }
+              c.goals.untestedFails = gv.toString() == QLatin1String("fail");
+            }
+            else if (gk != QLatin1String("note"))
+            {
+              c.error = at + QStringLiteral(": unknown key \"%1\". Keys: lines, branches, states, mutation, mutants, untested, note.").arg(gk.left(40));
+              return c;
+            }
+          }
+        }
         else if (k == QLatin1String("strict"))
         {
           if (!it.value().isBool()) { c.error = QStringLiteral("pinglysuite.json: \"strict\" must be true or false."); return c; }
@@ -276,7 +334,7 @@ namespace suite
         }
         else
         {
-          c.error = QStringLiteral("pinglysuite.json: unknown key \"%1\". Keys: exclude, expect_fail, objects, strict, mode, note.").arg(k.left(40));
+          c.error = QStringLiteral("pinglysuite.json: unknown key \"%1\". Keys: exclude, expect_fail, objects, strict, mode, coverage, note.").arg(k.left(40));
           return c;
         }
       }
@@ -583,6 +641,132 @@ namespace suite
       return c;
     }
 
+    // ---- coverage and mutants (WP-08 item 31; the goals are "coverage" in pinglysuite.json) ----
+
+    QString pct(int hit, int total) { return lsl::coverage::percent(hit, total); }
+
+    // the lines not run, cut after about 100 characters ("4-7, 12, ... and 30 more lines")
+    QString shortRanges(const std::vector<int>& lines)
+    {
+      const QString all = lsl::coverage::lineRanges(lines);
+      if (all.size() <= 100) return all;
+      const int cut = all.lastIndexOf(QStringLiteral(", "), 100);
+      const QString head = all.left(cut);
+      int shown = 0;
+      for (const QString& part : head.split(QStringLiteral(", ")))
+        shown += part.contains(QLatin1Char('-')) ? part.section(QLatin1Char('-'), 1).toInt() - part.section(QLatin1Char('-'), 0, 0).toInt() + 1 : 1;
+      return head + QStringLiteral(", ... and %1 more lines").arg(int(lines.size()) - shown);
+    }
+
+    QJsonObject coverageCase(const QVector<Case>& cases, const QDir& root, const Goals& g, const lsl::coverage::Recorder& recorder)
+    {
+      QElapsedTimer timer;
+      timer.start();
+      int lines = 0, linesHit = 0, branches = 0, branchesHit = 0, states = 0, statesHit = 0, scripts = 0, untested = 0;
+      QJsonArray findings, perScript;
+      for (const Case& k : cases)
+      {
+        if (k.kind != QLatin1String("check") || QFileInfo(k.name).suffix().toLower() != QLatin1String("lsl")) continue;
+        QFile f(root.filePath(k.name));
+        if (!f.open(QIODevice::ReadOnly) || f.size() > qint64(lsl::Lexer::MAX_SOURCE_CHARS) * 4) continue;
+        const lsl::Parser::Result parsed = lsl::Parser::parse(QString::fromUtf8(f.readAll()));
+        if (!parsed.ok()) continue;   // its check case fails already
+        const lsl::coverage::Map map = lsl::coverage::buildMap(*parsed.script);
+        if (map.lines.empty()) continue;
+        const lsl::coverage::Report r = lsl::coverage::report(map, recorder.hits(map.fingerprint));
+        ++scripts;
+        lines += r.lines;
+        linesHit += r.linesHit;
+        branches += r.branches;
+        branchesHit += r.branchesHit;
+        states += r.states;
+        statesHit += r.statesHit;
+        QJsonObject one = lsl::coverage::reportJson(r);
+        one["file"] = k.shown;
+        perScript.append(one);
+        if (r.linesHit == 0)
+        {
+          ++untested;
+          findings.append(QJsonObject{{"file", k.shown}, {"severity", g.untestedFails ? "error" : "warning"}, {"code", "suite-untested"},
+                                      {"message", QStringLiteral("No test file runs this script (0 of %1 lines). Give it a <name>.pinglytest.json.").arg(r.lines)}});
+        }
+        else if (g.lines >= 0 && 100.0 * r.linesHit / r.lines + 1e-9 < g.lines)
+          findings.append(QJsonObject{{"file", k.shown}, {"severity", "warning"}, {"code", "suite-coverage"},
+                                      {"message", QStringLiteral("%1 of %2 lines run (%3 %), the goal is %4 %; not run: lines %5. Run pinglyscript cover to see which handlers and branches.")
+                                                    .arg(r.linesHit).arg(r.lines).arg(pct(r.linesHit, r.lines)).arg(g.lines).arg(shortRanges(r.missedLines))}});
+      }
+      auto gate = [&](const char* what, int hit, int total, double goal) {
+        if (goal < 0 || total == 0 || 100.0 * hit / total + 1e-9 >= goal) return;
+        findings.append(QJsonObject{{"file", QStringLiteral("(all LSL scripts)")}, {"severity", "error"}, {"code", "suite-coverage"},
+                                    {"message", QStringLiteral("%1: %2 of %3 (%4 %), below the goal of %5 % in pinglysuite.json.").arg(QLatin1String(what)).arg(hit).arg(total).arg(pct(hit, total)).arg(goal)}});
+      };
+      gate("Lines", linesHit, lines, g.lines);
+      gate("Branches", branchesHit, branches, g.branches);
+      gate("States", statesHit, states, g.states);
+      int errors = 0, warnings = 0;
+      for (const QJsonValue& f : findings) (f.toObject().value("severity").toString() == QLatin1String("error") ? errors : warnings)++;
+      QString summary = QStringLiteral("lines %1 of %2 (%3 %), branches %4 of %5, states %6 of %7 in %8")
+                          .arg(linesHit).arg(lines).arg(pct(linesHit, lines)).arg(branchesHit).arg(branches).arg(statesHit).arg(states).arg(plural(scripts, "LSL script"));
+      if (untested > 0) summary += QStringLiteral(", %1 untested").arg(untested);
+      QJsonObject c{{"kind", "coverage"}, {"name", "LSL scripts"}, {"command", "pinglyscript suite --cover"},
+                    {"result", errors == 0 ? "passed" : "failed"}, {"exit", errors == 0 ? 0 : 1}, {"errors", errors}, {"warnings", warnings},
+                    {"summary", summary}, {"findings", findings}, {"seconds", double(timer.nsecsElapsed()) / 1e9}, {"level", "simulated"},
+                    {"coverage", QJsonObject{{"lines", QJsonObject{{"hit", linesHit}, {"total", lines}}}, {"branches", QJsonObject{{"hit", branchesHit}, {"total", branches}}},
+                                             {"states", QJsonObject{{"hit", statesHit}, {"total", states}}}, {"scripts", perScript}}}};
+      if (g.lines >= 0 || g.branches >= 0 || g.states >= 0)
+        c["goals"] = QJsonObject{{"lines", g.lines}, {"branches", g.branches}, {"states", g.states}};
+      return c;
+    }
+
+    QJsonObject mutationCase(const QVector<Case>& cases, const Goals& g)
+    {
+      QElapsedTimer timer;
+      timer.start();
+      int killed = 0, survived = 0, notReached = 0, notTried = 0, files = 0;
+      QJsonArray findings;
+      for (const Case& k : cases)
+      {
+        if (k.kind != QLatin1String("run")) continue;
+        ++files;
+        QString out;
+        pinglyscriptMutate(k.args.mid(1) << QStringLiteral("--max") << QString::number(g.mutants) << QStringLiteral("--json"), &out);
+        const QJsonObject js = QJsonDocument::fromJson(out.toUtf8()).object();
+        if (js.isEmpty() || js.contains("error"))
+        {
+          QString why = js.value("error").toString();
+          if (why.isEmpty()) why = out.trimmed().section(QLatin1Char('\n'), 0, 0);
+          findings.append(QJsonObject{{"file", k.shown}, {"severity", "error"}, {"code", "suite-mutation"}, {"message", why}});
+          continue;
+        }
+        killed += js.value("killed").toInt();
+        survived += js.value("survived").toInt();
+        notReached += js.value("not_reached").toInt();
+        notTried += js.value("not_tried").toInt();
+        for (const QJsonValue& m : js.value("mutants").toArray())
+        {
+          const QJsonObject mo = m.toObject();
+          if (mo.value("result").toString() != QLatin1String("survived")) continue;
+          findings.append(QJsonObject{{"file", mo.value("file").toString()}, {"line", mo.value("line")}, {"column", mo.value("column")}, {"severity", "warning"},
+                                      {"code", "suite-mutant-survived"},
+                                      {"message", QStringLiteral("%1: no test noticed this change (test file %2). Add an expectation that checks what this line does.").arg(mo.value("change").toString(), k.shown)}});
+        }
+      }
+      const int judged = killed + survived;
+      if (g.mutation >= 0 && judged > 0 && 100.0 * killed / judged + 1e-9 < g.mutation)
+        findings.append(QJsonObject{{"file", QStringLiteral("(all test files)")}, {"severity", "error"}, {"code", "suite-mutation"},
+                                    {"message", QStringLiteral("%1 of %2 mutants killed (%3 %), below the goal of %4 % in pinglysuite.json.").arg(killed).arg(judged).arg(pct(killed, judged)).arg(g.mutation)}});
+      int errors = 0, warnings = 0;
+      for (const QJsonValue& f : findings) (f.toObject().value("severity").toString() == QLatin1String("error") ? errors : warnings)++;
+      const QString summary = QStringLiteral("%1 of %2 mutants killed (%3 %), %4 survived, %5 on lines no test runs, %6 not tried, %7")
+                                .arg(killed).arg(judged).arg(pct(killed, judged)).arg(survived).arg(notReached).arg(notTried).arg(plural(files, "test file"));
+      QJsonObject c{{"kind", "mutation"}, {"name", "test files"}, {"command", "pinglyscript suite --mutate"},
+                    {"result", errors == 0 ? "passed" : "failed"}, {"exit", errors == 0 ? 0 : 1}, {"errors", errors}, {"warnings", warnings},
+                    {"summary", summary}, {"findings", findings}, {"seconds", double(timer.nsecsElapsed()) / 1e9}, {"level", "simulated"},
+                    {"mutation", QJsonObject{{"killed", killed}, {"survived", survived}, {"not_reached", notReached}, {"not_tried", notTried}, {"max_per_test_file", g.mutants}}}};
+      if (g.mutation >= 0) c["goals"] = QJsonObject{{"mutation", g.mutation}};
+      return c;
+    }
+
     // ---- the store ----
 
     QJsonObject readCache(const QString& store)
@@ -648,17 +832,25 @@ namespace suite
     QJsonObject newCache;
     int passed = 0, failed = 0, fromCache = 0;
     QSet<QString> levels;
+    // coverage: every case that runs scripts runs again (a result from the cache has no counts); the counts add up over all of them
+    const bool covering = o.cover || o.mutate || config.goals.any;
+    lsl::coverage::Recorder recorder;
     for (const Case& k : cases)
     {
       const QString key = caseKey(k, version, root, o);
       QJsonObject c;
-      if (o.changed && cache.contains(key))
+      // the cases that run scripts: test files, crawls and scenarios
+      const bool runsScripts = k.kind == QLatin1String("run") || k.kind == QLatin1String("crawl") || k.kind == QLatin1String("scenario");
+      if (covering && runsScripts) recorder.start();
+      if (o.changed && cache.contains(key) && !(covering && runsScripts))
       {
         c = cache.value(key).toObject();
         c["cached"] = true;
         ++fromCache;
       }
       else c = runCase(k, o);
+      recorder.stop();
+      recorder.forgetScripts();
       QJsonObject stored = c;
       stored.remove("cached");
       newCache.insert(key, stored);
@@ -683,6 +875,31 @@ namespace suite
       }
     }
 
+    // the coverage case and (with --mutate) the mutation case, never from the cache
+    QVector<QJsonObject> extra;
+    if (covering && !cases.isEmpty()) extra.push_back(coverageCase(cases, root, config.goals, recorder));
+    if (o.mutate && !cases.isEmpty()) extra.push_back(mutationCase(cases, config.goals));
+    for (const QJsonObject& c : extra)
+    {
+      (c.value("result").toString() == QLatin1String("passed") ? passed : failed)++;
+      levels.insert(QStringLiteral("simulated"));
+      results.append(c);
+      if (!o.json)
+      {
+        const bool ok1 = c.value("result").toString() == QLatin1String("passed");
+        print(QStringLiteral("%1 %2 %3 (%4)").arg(ok1 ? QStringLiteral("PASS") : QStringLiteral("FAIL"), c.value("kind").toString(), c.value("name").toString(), c.value("summary").toString()));
+        for (const QJsonValue& f : c.value("findings").toArray())
+        {
+          const QJsonObject fo = f.toObject();
+          // a goal missed (error), an untested script and a script under the goal are always shown; each surviving mutant
+          // only with --strict (they are all in the JSON answer and the run file; pinglyscript mutate lists them too)
+          if (fo.value("severity").toString() == QLatin1String("error") || fo.value("code").toString() != QLatin1String("suite-mutant-survived") || o.strict || config.strict)
+            print(findingLine(fo));
+        }
+      }
+    }
+    const int totalCases = int(cases.size()) + int(extra.size());
+
     QStringList levelList(levels.begin(), levels.end());
     std::sort(levelList.begin(), levelList.end());
     const bool ok = failed == 0 && !cases.isEmpty();
@@ -694,7 +911,7 @@ namespace suite
       {"result", ok ? "passed" : "failed"},
       {"passed", ok},
       {"cases", results},
-      {"counts", QJsonObject{{"cases", int(cases.size())}, {"passed", passed}, {"failed", failed}, {"ran", int(cases.size()) - fromCache}, {"cached", fromCache}}},
+      {"counts", QJsonObject{{"cases", totalCases}, {"passed", passed}, {"failed", failed}, {"ran", totalCases - fromCache}, {"cached", fromCache}}},
       {"level", levelList.join(QStringLiteral(", "))},
       {"simulation", QString::fromLatin1(SIMULATION_NOTE)},
     };
@@ -735,8 +952,8 @@ namespace suite
       if (!saved.isEmpty()) print(QStringLiteral("Results: ") + saved.join(QStringLiteral(", ")));
       print(QString::fromLatin1(SIMULATION_NOTE));
       print(QStringLiteral("RESULT suite: %1 (%2: %3 passed, %4 failed; %5 ran, %6 from the cache)%7")
-              .arg(ok ? QStringLiteral("PASS") : QStringLiteral("FAIL"), plural(int(cases.size()), "case")).arg(passed).arg(failed)
-              .arg(int(cases.size()) - fromCache).arg(fromCache)
+              .arg(ok ? QStringLiteral("PASS") : QStringLiteral("FAIL"), plural(totalCases, "case")).arg(passed).arg(failed)
+              .arg(totalCases - fromCache).arg(fromCache)
               .arg(levelList.isEmpty() ? QString() : QStringLiteral(" [") + levelList.join(QStringLiteral(", ")) + QLatin1Char(']')));
     }
     return ok ? 0 : 1;
