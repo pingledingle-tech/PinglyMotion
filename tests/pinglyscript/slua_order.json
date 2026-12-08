@@ -1,0 +1,3 @@
+{"seconds": 3,
+ "objects": [{"name": "Box", "prims": 2, "scripts": [{"name": "ping", "file": "slua_ping.lsl", "link": 1}, {"name": "answer", "file": "slua_order.luau", "link": 2}]}],
+ "expect": [{"said": "got 41 ping"}, {"said": "LSL heard pong 42"}, {"said": "rezzed with 0"}, {"no_errors": true}]}

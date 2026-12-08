@@ -185,7 +185,16 @@ ADD_SUBDIRECTORY (src)
 OPTION (PINGLYMOTION_LUA "Fetch and build the Lua engine (SLua): SLua scripts are checked and run" OFF)
 IF (PINGLYMOTION_LUA)
   INCLUDE (${CMAKE_SOURCE_DIR}/cmake/slua.cmake)
-  TARGET_LINK_LIBRARIES (pinglymotion_script PUBLIC Luau.Compiler Luau.VM Luau.Ast)
+  TARGET_LINK_LIBRARIES (pinglymotion_script PUBLIC Luau.Compiler Luau.VM Luau.Ast Luau.Analysis)
+  # Linden Lab's type definitions of SLua (tests/data/lsl-definitions, the one copy in the repository) as bytes for the
+  # type check of src/scriptlab/lua/sluatypes.cpp; written again when the copy changes
+  SET (_slua_defs "${CMAKE_SOURCE_DIR}/tests/data/lsl-definitions/generated/secondlife.d.luau")
+  SET_PROPERTY (DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_slua_defs}")
+  FILE (READ "${_slua_defs}" _slua_defs_hex HEX)
+  STRING (REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," _slua_defs_hex "${_slua_defs_hex}")
+  FILE (WRITE "${CMAKE_BINARY_DIR}/generated/slua_definitions.inc.tmp" "${_slua_defs_hex}\n")
+  CONFIGURE_FILE ("${CMAKE_BINARY_DIR}/generated/slua_definitions.inc.tmp" "${CMAKE_BINARY_DIR}/generated/slua_definitions.inc" COPYONLY)
+  TARGET_INCLUDE_DIRECTORIES (pinglymotion_script PRIVATE "${CMAKE_BINARY_DIR}/generated")
   TARGET_COMPILE_DEFINITIONS (pinglymotion_script PRIVATE PINGLYMOTION_HAVE_SLUA "PINGLYMOTION_SLUA_COMMIT=\"${PINGLYMOTION_SLUA_COMMIT}\"")
 ENDIF (PINGLYMOTION_LUA)
 

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <mutex>
 
+#include "sluatypes.h"
 #include "../lsl/builtins.h"
 #include "../lsl/lexer.h"
 #include "../lsl/sluadata.h"
@@ -234,7 +235,7 @@ bool isSluaFileName(const QString& name)
 
 QStringList lintIds()
 {
-  return {"slua-unknown-function", "slua-removed", "slua-arguments", "slua-unknown-event"};
+  return {"slua-unknown-function", "slua-removed", "slua-arguments", "slua-unknown-event", "slua-type"};
 }
 
 QStringList llNames()
@@ -292,6 +293,14 @@ CheckResult check(const QString& source)
   Lint lint;
   parsed.root->visit(&lint);
   r.findings = lint.found;
+  // Luau's type check with Linden Lab's definitions: what would go wrong when the script runs (warnings)
+  // (a line the lint already reported, a removed name or an unknown ll function or event, is not reported twice: the lint
+  // says it in plainer words)
+  for (Finding& f : SluaTypes::check(source))
+  {
+    const bool twice = std::any_of(lint.found.begin(), lint.found.end(), [&](const Finding& l) { return l.line == f.line; });
+    if (!twice) r.findings.push_back(std::move(f));
+  }
   std::stable_sort(r.findings.begin(), r.findings.end(), [](const Finding& a, const Finding& b) {
     return a.line != b.line ? a.line < b.line : a.column < b.column;
   });
