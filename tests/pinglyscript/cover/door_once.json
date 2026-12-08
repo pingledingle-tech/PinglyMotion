@@ -1,0 +1,10 @@
+{
+  "note": "One touch opens the door; nothing else is tested (a weak test: cover shows what it misses)",
+  "seconds": 3,
+  "objects": [{"name": "Door", "file": "door.lsl"}],
+  "inputs": [{"at": 1, "type": "touch"}],
+  "expect": [
+    {"said": "open", "exact": true},
+    {"no_errors": true}
+  ]
+}

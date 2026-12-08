@@ -1,0 +1,18 @@
+{
+  "note": "Touches until the door locks, then waits for the timer that opens the lock again",
+  "seconds": 12,
+  "objects": [{"name": "Door", "file": "door.lsl"}],
+  "inputs": [
+    {"at": 1, "type": "touch"},
+    {"at": 2, "type": "touch"},
+    {"at": 3, "type": "touch"},
+    {"at": 4, "type": "touch"}
+  ],
+  "expect": [
+    {"said": "open", "exact": true},
+    {"said": "locked", "exact": true},
+    {"log": {"type": "state", "name": "locked"}},
+    {"log": {"type": "state", "name": "default"}},
+    {"no_errors": true}
+  ]
+}
