@@ -2,3 +2,6 @@ __pycache__/
 
 # the Script Lab web editor's build tools (WP-15; npm install in tools/web/scriptlab/editor)
 tools/web/scriptlab/editor/node_modules/
+
+# log file of aqtinstall (Qt download tool), written where it is run
+aqtinstall.log

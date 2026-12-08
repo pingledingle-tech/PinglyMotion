@@ -1,6 +1,6 @@
 Branch: claude/wishes-oc-round2-1796620154
 Status: done
-Pull request: pending
+Pull request: #809
 Files:
 - docs/packages/WISHES.md
 - docs/STATUS.md

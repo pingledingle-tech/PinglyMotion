@@ -15,6 +15,7 @@
 #include <QtTest>
 #include <QApplication>
 #include <QClipboard>
+#include <QDoubleSpinBox>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -80,6 +81,7 @@ class TestBodyList : public QObject
     void dialogCopiesTheNotecard();
     void dialogRemovesABody();
     void dialogTipsAndKeyboard();
+    void dialogEditorsTakeOnlyWhatIsKept();
 
   private:
     // the settings folder of this test (bodies.json is kept next to the settings file)
@@ -426,6 +428,35 @@ void TestBodyList::dialogTipsAndKeyboard()
   dialog.show();
   QTest::keyClick(&dialog, Qt::Key_Escape);
   QCOMPARE(dialog.result(), int(QDialog::Rejected));
+}
+
+void TestBodyList::dialogEditorsTakeOnlyWhatIsKept()
+{
+  // the hover editor cannot go past what the list keeps, so 999 is never shown and then kept as 200 without a word
+  BodyListDialog dialog(twoBodies(), 0);
+  QTableWidget* table = dialog.hoverTable();
+  QAbstractItemDelegate* delegate = table->itemDelegate();
+  QStyleOptionViewItem option;
+  QWidget* hoverEditor = delegate->createEditor(table->viewport(), option, table->model()->index(0, 1));
+  QDoubleSpinBox* box = qobject_cast<QDoubleSpinBox*>(hoverEditor);
+  QVERIFY(box);
+  QCOMPARE(box->minimum(), BodyList::MIN_HOVER_CM);
+  QCOMPARE(box->maximum(), BodyList::MAX_HOVER_CM);
+  QCOMPARE(box->decimals(), 1);
+  box->setValue(999.0);
+  delegate->setModelData(box, table->model(), table->model()->index(0, 1));
+  QCOMPARE(table->item(0, 1)->data(Qt::EditRole).toDouble(), BodyList::MAX_HOVER_CM);
+  QCOMPARE(dialog.list().bodies.at(0).hover.at(0).cm, BodyList::MAX_HOVER_CM);
+  delete hoverEditor;
+  // the pose name editor takes at most MAX_POSE_NAME characters and no | (the notecard's column mark)
+  QWidget* poseEditor = delegate->createEditor(table->viewport(), option, table->model()->index(0, 0));
+  QLineEdit* line = qobject_cast<QLineEdit*>(poseEditor);
+  QVERIFY(line);
+  QCOMPARE(line->maxLength(), BodyList::MAX_POSE_NAME);
+  line->clear();
+  QTest::keyClicks(line, QStringLiteral("Sit|Floor"));
+  QCOMPARE(line->text(), QStringLiteral("SitFloor"));
+  delete poseEditor;
 }
 
 QTEST_MAIN(TestBodyList)
