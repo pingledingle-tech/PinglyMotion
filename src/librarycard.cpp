@@ -189,7 +189,7 @@ QJsonObject LibraryCard::make(Animation* animation, const QString& source)
     const double path = hip.value("floor_path").toDouble();
     const double forward = hip.value("forward").toDouble(), left = hip.value("left").toDouble();
     if (path < STAYS_UNDER) line += "; stays in place";
-    else line += QString("; travels %1 along the floor (net %2, %3)")
+    else line += QString("; travels %1 along the floor (%2, %3, as the figure faces)")
         .arg(inches(path), forward >= 0 ? inches(forward) + " forward" : inches(-forward) + " back", left >= 0 ? inches(left) + " to the left" : inches(-left) + " to the right");
     steps << line + ".";
   }

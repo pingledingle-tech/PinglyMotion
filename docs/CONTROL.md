@@ -551,8 +551,10 @@ changes the animation or the current frame. The answer holds:
 - `contact`: the floor (the lowest ankle height in the range), for each foot the frames it is down,
   how often it lands and how fast it slides while down, the frames with both feet off the floor, and
   where the weight is (`both feet`, `left foot`, `right foot`, `in the air`).
-- `hip`: start, end, lowest and highest height, the bob (highest minus lowest), and how far it ends
-  forward, to the left and up, in the figure's own directions at the start of the range.
+- `hip`: start, end, lowest and highest height, the bob (highest minus lowest), how far it travels
+  `forward` and to the `left` in the figure's own directions frame by frame (each step against the way
+  the hip faces during that step, so a walk that turns or faces -Z still counts as forward), and how
+  far it ends `up`.
 - `rhythm`: whether the motion repeats, with the period in frames and seconds, the beats per minute
   and the number of cycles; whether the legs and the arms move in opposition or together (the right
   side mirrored); whether the feet land in turn.
