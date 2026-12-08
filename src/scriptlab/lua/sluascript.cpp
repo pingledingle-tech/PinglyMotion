@@ -7,6 +7,7 @@
 #include "sluascript.h"
 
 #include <algorithm>
+#include <atomic>
 #include <mutex>
 
 #include "../lsl/builtins.h"
@@ -199,6 +200,21 @@ Luau::CompileOptions compileOptions()
 namespace Slua
 {
 
+namespace
+{
+  std::atomic<TypeCheck>& typeCheckSlot()
+  {
+    static std::atomic<TypeCheck> slot{nullptr};
+    return slot;
+  }
+  TypeCheck registeredTypeCheck() { return typeCheckSlot().load(); }
+}
+
+void setTypeCheck(TypeCheck check)
+{
+  typeCheckSlot().store(check);
+}
+
 void initEngine()
 {
 #ifdef PINGLYMOTION_HAVE_SLUA
@@ -234,7 +250,7 @@ bool isSluaFileName(const QString& name)
 
 QStringList lintIds()
 {
-  return {"slua-unknown-function", "slua-removed", "slua-arguments", "slua-unknown-event"};
+  return {"slua-unknown-function", "slua-removed", "slua-arguments", "slua-unknown-event", "slua-type"};
 }
 
 QStringList llNames()
@@ -292,6 +308,15 @@ CheckResult check(const QString& source)
   Lint lint;
   parsed.root->visit(&lint);
   r.findings = lint.found;
+  // Luau's type check with Linden Lab's definitions: what would go wrong when the script runs (warnings)
+  // (a line the lint already reported, a removed name or an unknown ll function or event, is not reported twice: the lint
+  // says it in plainer words)
+  const TypeCheck typeCheck = registeredTypeCheck();
+  for (Finding& f : typeCheck ? typeCheck(source) : std::vector<Finding>())
+  {
+    const bool twice = std::any_of(lint.found.begin(), lint.found.end(), [&](const Finding& l) { return l.line == f.line; });
+    if (!twice) r.findings.push_back(std::move(f));
+  }
   std::stable_sort(r.findings.begin(), r.findings.end(), [](const Finding& a, const Finding& b) {
     return a.line != b.line ? a.line < b.line : a.column < b.column;
   });
