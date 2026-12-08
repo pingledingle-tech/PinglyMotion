@@ -475,8 +475,8 @@ void TestBodyList::dialogRemoveBodyIsQuietAndEmptyTableSaysWhatToDo()
   QVERIFY2(remove->width() < dialog.bodyList()->width(),
            qPrintable(QString("Remove body %1 px, list %2 px").arg(remove->width()).arg(dialog.bodyList()->width())));
   const QString style = remove->styleSheet();
-  QVERIFY2(style.contains(Theme::color(Token::Danger).name()), qPrintable(style));
-  QVERIFY2(!style.contains(Theme::color(Token::DangerFill).name()), qPrintable(style));
+  QVERIFY2(style.contains(Theme::color(Theme::Token::Danger).name()), qPrintable(style));
+  QVERIFY2(!style.contains(Theme::color(Theme::Token::DangerFill).name()), qPrintable(style));
   // Body B has no poses: the line says what to do
   QCOMPARE(dialog.hoverTable()->rowCount(), 0);
   QVERIFY(dialog.tableHint()->isVisible());

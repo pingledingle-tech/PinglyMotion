@@ -1038,6 +1038,14 @@ Green: live, the pose shows on your avatar</source>
         <source>Keep these bodies</source>
         <translation>このボディを保存</translation>
     </message>
+    <message>
+        <source>No poses yet. Press Add pose to start.</source>
+        <translation>まだポーズがありません。「ポーズを追加」を押して始めます。</translation>
+    </message>
+    <message>
+        <source>Double-click a cell to change it.</source>
+        <translation>セルをダブルクリックすると変更できます。</translation>
+    </message>
 </context>
 <context>
     <name>BodyShape</name>

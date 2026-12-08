@@ -600,7 +600,7 @@ Biblioteka zawiera 631 gotowych ruchów. Użyj jednego jako początku.
 4. Pokazuje też długość, szkielet, skąd pochodzi i jego licencję.
 5. Naciśnij **Use this**. Klip otwiera się jako twoja animacja. Program najpierw pyta, jeśli masz niezapisane zmiany. Wiersz stanu mówi „Opened Slow walk from the library. Save it under your own name.” Nazwa samego klipu jest nazwą animacji, dopóki nie zapiszesz.
 
-Library dzieli prawą stronę z Selected joint. Przełączaj kartami na dole. W trybie Expert **Add as a second figure** stawia klip obok twojej postaci.
+Library dzieli prawą stronę z Selected joint. Przełączaj kartami u góry panelu. W trybie Expert **Add as a second figure** stawia klip obok twojej postaci.
 
 **Przykład.** Naciśnij **Library**. Wybierz **Slow walk**. Naciśnij **Use this**. Naciśnij **Start**. Timeline pokazuje wtedy 114 klatek.
 

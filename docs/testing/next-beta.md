@@ -32,6 +32,11 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 - [ ] **A crawl or a kneel on the floor:** Choose **File > Import BVH from another skeleton** with a text-to-motion file of a crawl, a kneel or a sit on the floor (leave **No floating or sinking** ticked). Do the knees, hands or feet touch the floor in the 3D view and in Aurora with the live link, instead of hanging in the air?
 
+## Audit 8 Dec: tabs on top and Bodies and hover (optional)
+
+- [ ] **Tabs on top:** Open **View > Library**. Do the tabs **Selected joint | Library** stand at the top of the right panel, where you easily see them and switch back?
+- [ ] **Bodies and hover:** Open **View > Body > Bodies and hover...** with a body that has no poses. Does **Remove body** look calm next to the list (red text, not a big red block), and is the line "No poses yet. Press Add pose to start." easy to see, also in Japanese or Chinese?
+
 ## WP-01 Part A (first start and Reset layout)
 
 - [ ] **First start window:** On a fresh start the bottom panel shows every control without a scroll bar, and the 3D view still feels big enough to work in.

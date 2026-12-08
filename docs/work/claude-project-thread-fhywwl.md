@@ -1,6 +1,6 @@
 Branch: claude/project-thread-fhywwl
-Status: active
-Pull request: pending
+Status: done
+Pull request: #827
 Files:
 - docs/site/*.json
 - docs/index*.html
@@ -13,6 +13,7 @@ Files:
 - docs/mockup/**
 - docs/MANUAL*.md
 - docs/manual*.html
+- docs/PinglyMotion-Manual*.pdf
 - docs/testing/next-beta.md
 - docs/packages/WISHES.md
 - docs/STATUS.md

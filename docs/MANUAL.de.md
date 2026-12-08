@@ -600,7 +600,7 @@ Die Bibliothek enthält 631 fertige Bewegungen. Benutze eine als Anfang.
 4. Er zeigt auch Länge, Skelett, Herkunft und Lizenz.
 5. Drücke **Use this**. Der Clip öffnet sich als deine Animation. Das Programm fragt zuerst nach, wenn du ungespeicherte Änderungen hast. Die Statuszeile sagt „Opened Slow walk from the library. Save it under your own name.“ Der eigene Name des Clips ist der Name der Animation, bis du speicherst.
 
-Die Library teilt sich die rechte Seite mit Selected joint. Wechsle mit den Reitern unten. Im Expert-Modus stellt **Add as a second figure** einen Clip stattdessen neben deine Figur.
+Die Library teilt sich die rechte Seite mit Selected joint. Wechsle mit den Reitern oben am Bereich. Im Expert-Modus stellt **Add as a second figure** einen Clip stattdessen neben deine Figur.
 
 **Beispiel.** Drücke **Library**. Wähle **Slow walk**. Drücke **Use this**. Drücke **Start**. Die Timeline zeigt dann 114 Frames.
 
