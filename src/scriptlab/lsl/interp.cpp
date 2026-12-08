@@ -441,7 +441,7 @@ void Interpreter::queueEvent(const Event& event)
   if (m_stopped || !m_running || m_away || m_state < 0 || m_state >= int(m_script.states.size())) return;
   const State& state = m_script.states[size_t(m_state)];
   bool handled = false;
-  if (m_lua) handled = m_lua->handles(event.name);
+  if (m_lua) handled = m_lua->handles(event.name) || m_lua->waitsForStart();
   else
     for (const EventHandler& h : state.events) if (h.name == event.name) handled = true;
   if (!handled) return;
