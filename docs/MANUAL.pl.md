@@ -543,15 +543,15 @@ Każde ustawienie jest też w menu **View**.
 
 ![Menu View: Look from, Show, Panels i opcje wyświetlania.](manual/img/menu-view.png)
 
-- **Look from:** Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
+- **Look from** (podmenu): Front (Numpad 1), Side (Numpad 3), Top (Numpad 7), Home view (0).
 - **Show:** Floor grid, Rotation rings, Joint dots, Tool names in the view toolbar, **Click and bend on the figure** (B), Joint groups, Body, Lighting..., Fog, Floor transparency.
 - **Joint groups** pokazuje lub ukrywa grupy dodatkowych stawów: Wings, Tail, Hind limbs, Face oraz Fingers and toes. Ukrywanie zmienia tylko to, co widzisz. **Hide in lists** pomija ukryte stawy na osi czasu i na liście stawów. Jeśli jest wyłączone, są pokazane przygaszone.
 - **Body** wybiera siatkę ciała: **Ruth2** albo **Max**. Zmienia tylko wygląd postaci. Pod kreską **Take the body shape from Aurora** i **Open a shape file...** dają postaci wzrost i długość rąk i nóg twojego własnego awatara. **Default body shape** wraca do domyślnego. Pod kolejną kreską są twoje własne ciała z nazwami: jedno kliknięcie nakłada kształt tego ciała na postać. **Keep this shape as a body...** dodaje do nich kształt z postaci, a **Bodies and hover...** zmienia nazwy ciał, usuwa je i przechowuje tabelę hover każdego ciała.
 - **Lighting...** otwiera małe okienko z suwakami **Brightness** (Dark do Bright), **Shine** (Matt do Shiny) i **Warmth** (Cool do Warm), polem **Shadow on the floor** oraz przyciskami **Reset** i **Close**.
 - **Fog** zaciera daleki koniec podłogi. Na początku jest wyłączona.
 - **Floor transparency:** 0, 25, 33, 50 albo 75 procent.
-- **Panels:** Joints, Selected joint, Show timeline, Script Lab, Library, Hide panels (Tab), Reset layout, Next area (F6).
-- **Light theme** (T), **Expert mode** (Shift+E), rozmiar tekstu i **Setup...**.
+- **Panels:** Joints, Selected joint, Timeline, Script Lab, Library, Hide panels (Tab), Reset layout, Next area (F6).
+- **Light theme** (T), **Expert mode** (Shift+E), **Text size** (podmenu: większy, mniejszy, z powrotem 100%) i **Setup...**.
 
 **Przykład.** Najedź wskaźnikiem na widok 3D. Naciśnij **O** (look around) i przeciągnij. Naciśnij **M** i przeciągnij, żeby przesunąć widok. Naciśnij **V**, żeby wrócić do wybierania stawów. Naciśnij **0**, żeby wrócić do domu.
 

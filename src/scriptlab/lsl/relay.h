@@ -59,7 +59,9 @@ class RlvRelay
   public:
     static constexpr qint32 CHANNEL = -1812221819;
     static constexpr int PROTOCOL_VERSION = 1100;
-    static constexpr int MAX_CONTROLLERS = 64;          // more are refused (ko), so the state stays bounded
+    // more are refused (ko), so the state stays bounded; as many as the sandbox holds objects in all (Sandbox::MAX_WORLD_OBJECTS,
+    // WP-08 task 25), a guard of the sandbox, not of the relay protocol
+    static constexpr int MAX_CONTROLLERS = 512;
     static constexpr int MAX_COMMANDS = 64;             // per message; the rest of a longer message is ignored
     static constexpr int MAX_ANSWERS = 64;              // entries of the answers list
     static const char* const IMPL_VERSION;              // "PinglyMotion Script Lab relay 1"

@@ -291,7 +291,7 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
   {
     if (!request.value("objects").isArray()) return fail("\"objects\" must be a list of objects, each with name and source.");
     const QJsonArray list = request.value("objects").toArray();
-    if (list.isEmpty() || list.size() > Sandbox::MAX_OBJECTS) return fail(QString("\"objects\" must hold 1 to %1 objects.").arg(Sandbox::MAX_OBJECTS));
+    if (list.isEmpty() || list.size() > Sandbox::MAX_OBJECTS) return fail(QString("\"objects\" must hold 1 to %1 objects%2").arg(Sandbox::MAX_OBJECTS).arg(Sandbox::GUARD_NOTE));
     qint64 total = 0;
     int scriptCount = 0;
     for (int i = 0; i < list.size(); ++i)
@@ -308,9 +308,9 @@ QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session)
         if (!spec.key.isEmpty() && other.key == spec.key) return fail(where + "two objects have the key " + spec.key + "; each needs its own key.");
       }
       for (const ScriptSource& script : source) total += script.source.size();
-      if (total > MAX_TOTAL_SOURCE_CHARS) return fail(QString("The scripts together are too long (at most %1 characters).").arg(MAX_TOTAL_SOURCE_CHARS));
+      if (total > MAX_TOTAL_SOURCE_CHARS) return fail(QString("The scripts together are too long (at most %1 characters)%2").arg(MAX_TOTAL_SOURCE_CHARS).arg(Sandbox::GUARD_NOTE));
       scriptCount += int(source.size());
-      if (scriptCount > Sandbox::MAX_SCRIPTS) return fail(QString("At most %1 scripts in all objects together.").arg(Sandbox::MAX_SCRIPTS));
+      if (scriptCount > Sandbox::MAX_SCRIPTS) return fail(QString("At most %1 scripts in all objects together%2").arg(Sandbox::MAX_SCRIPTS).arg(Sandbox::GUARD_NOTE));
       specs.push_back(spec);
       severalScripts.push_back(list[i].toObject().contains("scripts"));
       sources.push_back(source);

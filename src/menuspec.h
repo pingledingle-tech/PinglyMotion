@@ -138,6 +138,9 @@ namespace MenuSpec
   inline constexpr Item viewNextArea = {"viewNextAreaAction", QT_TRANSLATE_NOOP("MenuSpec", "Next area"), "F6",
     QT_TRANSLATE_NOOP("MenuSpec", "Next area is not built yet. For now use Tab to move between the fields.")};
 
+  // View > Text size: the submenu that holds the three text size items (audit 8 Dec, L1)
+  inline constexpr const char* textSizeHeading = QT_TRANSLATE_NOOP("MenuSpec", "Text size");
+
   // View: look and feel
   inline constexpr Item viewLightTheme = {"viewLightThemeAction", QT_TRANSLATE_NOOP("MenuSpec", "Light theme"), "T", ""};
   inline constexpr Item viewExpertMode = {"viewExpertModeAction", QT_TRANSLATE_NOOP("MenuSpec", "Expert mode"), "Shift+E", ""};

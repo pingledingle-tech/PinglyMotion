@@ -10,6 +10,7 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <QElapsedTimer>
 #include <QJsonArray>
 #include <QTest>
 
@@ -103,6 +104,8 @@ class LslRelayTest : public QObject
     void noRelayByDefault();
     void refusedOptions();
     void relayExampleStillWorks();
+    void manyTrapsAtOnce();
+    void bigCollarManyScripts();
 };
 
 void LslRelayTest::metaCommands()
@@ -374,6 +377,76 @@ void LslRelayTest::relayExampleStillWorks()
   QVERIFY(Control::run(request)["ok"].toBool());
   request["relay"] = true;
   QVERIFY(Control::run(request)["ok"].toBool());
+}
+
+void LslRelayTest::manyTrapsAtOnce()
+{
+  // WP-08 task 25: far more objects than the old cap of 16; 200 traps grab the owner through the relay at the same moment.
+  // Each sends to the owner only (llRegionSayTo), so the traps do not hear each other, and each counts its own two answers.
+  const QString lean = R"lsl(
+integer RELAY = -1812221819;
+integer got;
+default
+{
+  state_entry()
+  {
+    llListen(RELAY, "", NULL_KEY, "");
+    llRegionSayTo(llGetOwner(), RELAY, "grab," + (string)llGetOwner() + ",@fly=n|@detach=n");
+  }
+  listen(integer c, string n, key id, string m)
+  {
+    if (llSubStringIndex(m, ",ok") > 0 && ++got == 2) llOwnerSay("held");
+  }
+}
+)lsl";
+  const int traps = 200;
+  QJsonArray objects;
+  for (int i = 0; i < traps; ++i)
+    objects.append(QJsonObject{{"name", QString("Trap %1").arg(i, 3, 10, QChar('0'))}, {"source", lean}});
+  QElapsedTimer clock;
+  clock.start();
+  const QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 2}, {"relay", true}, {"objects", objects}});
+  QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
+  QCOMPARE(said(a).size(), traps);
+  QCOMPARE(said(a).count("held"), traps);
+  QCOMPARE(a["relay"].toObject()["controllers"].toArray().size(), traps);
+  QCOMPARE(a["rlv"].toObject()["state"].toObject()["objects"].toObject().size(), traps);
+  QCOMPARE(a["objects"].toArray().size(), traps);
+  // kept cheap: well under a second in a release build; the bound leaves room for the slower sanitizer and debug builds
+  qInfo("200 traps: %lld ms", qint64(clock.elapsed()));
+  QVERIFY2(clock.elapsed() < 10000, qPrintable(QString("took %1 ms").arg(clock.elapsed())));
+}
+
+void LslRelayTest::bigCollarManyScripts()
+{
+  // WP-08 task 25: one object with 120 scripts (the old cap was 32), as a big collar with many plugins: the core asks
+  // every plugin with one link message and each plugin says its name. The plugins do not answer the core with link
+  // messages: 119 answers at once overflow its queue of 64 events, in the sandbox as in Second Life (event_dropped)
+  const QString core = R"lsl(
+default
+{
+  state_entry() { llMessageLinked(LINK_SET, 500, "menu", NULL_KEY); }
+}
+)lsl";
+  const QString plugin = R"lsl(
+default
+{
+  link_message(integer from, integer num, string str, key id)
+  {
+    if (num == 500) llOwnerSay(llGetScriptName());
+  }
+}
+)lsl";
+  QJsonArray scripts{QJsonObject{{"name", "oc_core"}, {"source", core}}};
+  for (int i = 1; i < 120; ++i) scripts.append(QJsonObject{{"name", QString("oc_plugin_%1").arg(i, 3, 10, QChar('0'))}, {"source", plugin}, {"link", 1 + i % 4}});
+  const QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 2}, {"startup", "settle"},
+                                                 {"objects", QJsonArray{QJsonObject{{"name", "Collar"}, {"prims", 4}, {"attached", 39}, {"scripts", scripts}}}}});
+  QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
+  const QStringList names = said(a);
+  QCOMPARE(names.size(), 119);
+  QCOMPARE(names.first(), QString("oc_plugin_001"));
+  QCOMPARE(names.last(), QString("oc_plugin_119"));
+  QCOMPARE(a["objects"].toArray()[0].toObject()["scripts"].toArray().size(), 120);
 }
 
 QTEST_GUILESS_MAIN(LslRelayTest)

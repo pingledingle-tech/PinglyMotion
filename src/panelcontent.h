@@ -200,6 +200,12 @@ public:
     // the stretch first: the frame and the speed stand on the right
     QHBoxLayout* framePart=new QHBoxLayout;
     framePart->addStretch(1);
+    // frame 1 is the reference pose, so a new animation opens on frame 2 and loops from 2 (audit 8 Dec, L3)
+    const QString frameOneTip=text(QT_TRANSLATE_NOOP("PinglyMotionWindow","Frame 1 holds the start pose. Second Life does not play it. So the animation and its loop start at frame 2."));
+    for(QWidget* part : {static_cast<QWidget*>(ui->frameLabel),static_cast<QWidget*>(ui->currentFrameLabel),static_cast<QWidget*>(ui->ofLabel)})
+      part->setToolTip(frameOneTip);
+    ui->loopInSpinBox->setToolTip(ui->loopInSpinBox->toolTip()+QLatin1Char(' ')+
+                                  text(QT_TRANSLATE_NOOP("PinglyMotionWindow","Frame 1 is the start pose, so it begins at 2.")));
     framePart->addWidget(ui->frameLabel);
     framePart->addWidget(ui->currentFrameLabel);
     framePart->addWidget(ui->ofLabel);

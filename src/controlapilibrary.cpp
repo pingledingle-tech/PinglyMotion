@@ -13,7 +13,9 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QDateTime>
 #include <QJsonDocument>
+#include <QMutex>
 #include <QJsonValue>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -106,9 +108,24 @@ namespace
     return card.value("from_sha256").toString() == c.sha256 ? card : QJsonObject();
   }
 
+  // the cards of cards.json, kept while the file is unchanged (same path, size and time): an own
+  // library's card file is over 20 MB, and reading and parsing it again for every find_reference
+  // took most of a search (audit 8 Dec, L4)
   QJsonObject readCards(const QString& folder)
   {
-    return QJsonDocument::fromJson(readSmallFile(QDir(folder).filePath("cards.json"))).object().value("cards").toObject();
+    struct Kept { QString path; qint64 size = -1; QDateTime modified; QJsonObject cards; };
+    static Kept kept;
+    static QMutex keptLock;
+    const QMutexLocker locker(&keptLock);
+    const QString path = QDir(folder).absoluteFilePath("cards.json");
+    const QFileInfo info(path);
+    if (!info.exists()) { kept = Kept(); return QJsonObject(); }
+    if (kept.path == path && kept.size == info.size() && kept.modified == info.lastModified()) return kept.cards;
+    kept.path = path;
+    kept.size = info.size();
+    kept.modified = info.lastModified();
+    kept.cards = QJsonDocument::fromJson(readSmallFile(path)).object().value("cards").toObject();
+    return kept.cards;
   }
 
   // the clips of library/index.json (bundled) or of downloaded_index.json (downloaded)

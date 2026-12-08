@@ -39,6 +39,11 @@ DIALOGS = [
     ("dlgAbout", "about", "src/aboutdialog.ui",
      ["About PinglyMotion", "PinglyMotion on GitHub", "Updates", "Check now", "Check for updates automatically", "Offer to download and install updates"]),
     ("dlgWhatsNew", "whatsnew", "src/whatsnewdialog.ui", ["What's new"]),
+    # audit 8 Dec, M5: Bodies and hover, with the quiet Remove body and the line under the empty table (M4)
+    ("dlgBodies", "bodies", "src/bodylistdialog.h",
+     ["Bodies and hover", "Each body keeps its own shape and its own hover table.", "Name", "Hover table", "Pose", "Hover (cm)",
+      "On the ground", "Add pose", "Remove pose", "Copy as notecard", "Remove body", "No poses yet. Press Add pose to start.",
+      "Double-click a cell to change it.", "Cancel", "Keep these bodies"]),
     ("dlgUpdate", "checknow", "src/updatenotificationdialog.ui", ["A new version is available.", "Check for updates automatically"]),
 ]
 
@@ -55,6 +60,13 @@ class MockupDialogs(unittest.TestCase):
                 self.assertIn(text, box, (scrim, text))
                 self.assertIn(text, program, (src, text))
             self.assertIn('case "%s":' % cmd, self.page, cmd)
+
+    def test_bodies_remove_is_quiet(self):
+        box = dialog(self.page, "dlgBodies")
+        self.assertIn('class="btn quietdanger" data-cmd="bodyremove"', box)
+        self.assertNotIn("btn danger", box)
+        for cmd in ("bodykeep", "bodies"):
+            self.assertIn('data-cmd="%s"' % cmd, self.page)
 
     def test_update_notice_buttons(self):
         box = dialog(self.page, "dlgUpdate")
