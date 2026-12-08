@@ -133,6 +133,47 @@ def shown(cfg, path):
     return path
 
 
+def file_refs(value):
+    """Every "file" value anywhere in a test file (objects, scripts, object items in inventories)."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key == "file" and isinstance(item, str):
+                yield item
+            else:
+                yield from file_refs(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from file_refs(item)
+
+
+def check_refs(cfg, test_path):
+    """pinglyscript lets a test file name scripts in its own folder or the folder above; the server also keeps those
+    inside its --root folders, so a test file at the top of a root cannot reach a script one folder above it."""
+    try:
+        with open(test_path, encoding="utf-8") as handle:
+            data = json.loads(handle.read(1024 * 1024 + 1))
+    except (OSError, ValueError):
+        return          # pinglyscript itself answers a broken test file
+    base = os.path.dirname(test_path)
+    for ref in file_refs(data):
+        target = os.path.realpath(os.path.join(base, os.path.expanduser(ref)))
+        if not any(inside(target, root) for root in cfg.roots):
+            raise ToolError("%s names the file %r, which is outside the folders this server may use." % (shown(cfg, test_path), ref))
+
+
+def check_folder_refs(cfg, folder):
+    """check_refs for every test and crawl file a suite would run below folder (folders starting with . are skipped)."""
+    seen = 0
+    for here, dirs, files in os.walk(folder):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        for name in files:
+            if name.endswith((".pinglytest.json", ".pinglycrawl.json")):
+                seen += 1
+                if seen > 5000:
+                    raise ToolError("More than 5000 test files below %s." % shown(cfg, folder))
+                check_refs(cfg, os.path.join(here, name))
+
+
 # ---------------------------------------------------------------------------------------------- running pinglyscript
 
 def run_tool(cfg, args, cwd=None, timeout=None):
@@ -329,6 +370,7 @@ def t_run(cfg, args):
         cmd.append(resolve(cfg, script, "script", kind="file"))
     if test is not None:
         cmd += ["--test", resolve(cfg, test, "test", kind="file")]
+        check_refs(cfg, cmd[-1])
     seconds = arg_num(args, "seconds", 0, 3600)
     if seconds is not None:
         cmd += ["--seconds", repr(seconds)]
@@ -357,6 +399,7 @@ def t_crawl(cfg, args):
         cmd.append(resolve(cfg, script, "script", kind="file"))
     if test is not None:
         cmd += ["--test", resolve(cfg, test, "test", kind="file")]
+        check_refs(cfg, cmd[-1])
     entry = args.get("entry")
     if entry is not None:
         if isinstance(entry, dict):
@@ -391,6 +434,9 @@ def t_compare(cfg, args):
     old = resolve(cfg, args.get("old"), "old", kind="file")
     new = resolve(cfg, args.get("new"), "new", kind="file")
     cmd = ["compare", old, new]
+    for path in (old, new):
+        if path.lower().endswith(".json"):
+            check_refs(cfg, path)
     seconds = arg_num(args, "seconds", 0, 3600)
     if seconds is not None:
         cmd += ["--seconds", repr(seconds)]
@@ -400,6 +446,7 @@ def t_compare(cfg, args):
 
 def t_suite(cfg, args):
     folder = resolve(cfg, args.get("folder", "."), "folder", kind="folder")
+    check_folder_refs(cfg, folder)
     cmd = ["suite", folder]
     if arg_bool(args, "changed"):
         cmd.append("--changed")
@@ -422,6 +469,8 @@ def t_suite(cfg, args):
 def t_last_results(cfg, args):
     folder = resolve(cfg, args.get("folder", "."), "folder", kind="folder")
     last = os.path.join(folder, ".pinglytest", "last.json")
+    if os.path.exists(last):
+        last = resolve(cfg, last, "the stored result", kind="file")
     if not os.path.isfile(last):
         raise ToolError("No stored suite result in %s: run pinglyscript_suite on that folder first." % shown(cfg, folder))
     with open(last, encoding="utf-8") as handle:
@@ -529,7 +578,9 @@ def t_validate_test(cfg, args):
     for i, item in enumerate(data.get("objects", []) if isinstance(data, dict) else []):
         if isinstance(item, dict) and "file" in item and isinstance(item["file"], str):
             target = os.path.realpath(os.path.join(os.path.dirname(path), item["file"]))
-            if not os.path.isfile(target):
+            if not any(inside(target, root) for root in cfg.roots):
+                problems.append("$.objects[%d].file: %s is outside the folders this server may use" % (i, item["file"]))
+            elif not os.path.isfile(target):
                 problems.append("$.objects[%d].file: %s is not there" % (i, item["file"]))
     answer = {"file": shown(cfg, path), "valid": not problems, "schema": "tools/agent/schemas/" + name, "problems": problems,
               "note": "The schema checks keys and types; pinglyscript checks the rest (ranges, names, script files) when it runs the test."}
