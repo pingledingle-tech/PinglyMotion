@@ -1038,6 +1038,14 @@ Green: live, the pose shows on your avatar</source>
         <source>Keep these bodies</source>
         <translation>保存这些身体</translation>
     </message>
+    <message>
+        <source>No poses yet. Press Add pose to start.</source>
+        <translation>还没有姿势。按“添加姿势”开始。</translation>
+    </message>
+    <message>
+        <source>Double-click a cell to change it.</source>
+        <translation>双击单元格即可修改。</translation>
+    </message>
 </context>
 <context>
     <name>BodyShape</name>

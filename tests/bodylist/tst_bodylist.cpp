@@ -31,6 +31,7 @@
 #include "bodylist.h"
 #include "bodylistdialog.h"
 #include "bodyshape.h"
+#include "theme.h"
 
 namespace
 {
@@ -82,6 +83,7 @@ class TestBodyList : public QObject
     void dialogRemovesABody();
     void dialogTipsAndKeyboard();
     void dialogEditorsTakeOnlyWhatIsKept();
+    void dialogRemoveBodyIsQuietAndEmptyTableSaysWhatToDo();
 
   private:
     // the settings folder of this test (bodies.json is kept next to the settings file)
@@ -457,6 +459,39 @@ void TestBodyList::dialogEditorsTakeOnlyWhatIsKept()
   QTest::keyClicks(line, QStringLiteral("Sit|Floor"));
   QCOMPARE(line->text(), QStringLiteral("SitFloor"));
   delete poseEditor;
+}
+
+
+// audit 8 Dec, M4: Remove body is a normal-sized button with danger text, not the most visible thing
+// in the dialog, and the hover table says what to do when it is empty and how to change a cell
+void TestBodyList::dialogRemoveBodyIsQuietAndEmptyTableSaysWhatToDo()
+{
+  BodyListDialog dialog(twoBodies(), 1);
+  dialog.resize(900, 600);
+  dialog.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+  QPushButton* remove = dialog.removeBodyButton();
+  // only as wide as its words, not the width of the body list
+  QVERIFY2(remove->width() < dialog.bodyList()->width(),
+           qPrintable(QString("Remove body %1 px, list %2 px").arg(remove->width()).arg(dialog.bodyList()->width())));
+  const QString style = remove->styleSheet();
+  QVERIFY2(style.contains(Theme::color(Theme::Token::Danger).name()), qPrintable(style));
+  QVERIFY2(!style.contains(Theme::color(Theme::Token::DangerFill).name()), qPrintable(style));
+  // Body B has no poses: the line says what to do
+  QCOMPARE(dialog.hoverTable()->rowCount(), 0);
+  QVERIFY(dialog.tableHint()->isVisible());
+  QCOMPARE(dialog.tableHint()->text(), QStringLiteral("No poses yet. Press Add pose to start."));
+  dialog.addPoseButton()->click();
+  QCOMPARE(dialog.tableHint()->text(), QStringLiteral("Double-click a cell to change it."));
+  dialog.removePoseButton()->click();
+  QCOMPARE(dialog.tableHint()->text(), QStringLiteral("No poses yet. Press Add pose to start."));
+  // Body A has poses
+  dialog.select(0);
+  QCOMPARE(dialog.tableHint()->text(), QStringLiteral("Double-click a cell to change it."));
+  // no body left: no line
+  dialog.removeBodyButton()->click();
+  dialog.removeBodyButton()->click();
+  QVERIFY(dialog.tableHint()->isHidden());
 }
 
 QTEST_MAIN(TestBodyList)
