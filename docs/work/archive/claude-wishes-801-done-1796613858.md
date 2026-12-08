@@ -1,6 +1,6 @@
 Branch: claude/wishes-801-done-1796613858
 Status: done
-Pull request: pending
+Pull request: #808
 Files:
 - docs/packages/WISHES.md
 - docs/work/**
