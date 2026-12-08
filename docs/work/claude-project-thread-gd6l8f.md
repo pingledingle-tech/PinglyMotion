@@ -1,5 +1,5 @@
 Branch: claude/project-thread-gd6l8f
-Status: active
+Status: done
 Pull request: #818
 Files:
 - src/scriptlab/lsl/builtins_detail_objects.h
