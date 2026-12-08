@@ -1,26 +1,27 @@
 Branch: claude/project-thread-fhywwl
-Status: done
-Pull request: #827
+Status: active
+Pull request: pending
 Files:
-- docs/site/*.json
-- docs/index*.html
-- src/panelwindow.h
-- src/bodylistdialog.*
-- tests/paneldocks/tst_paneldocks.cpp
-- tests/bodylist/tst_bodylist.cpp
+- src/controlapilibrary.cpp
+- src/pinglymotionwindowbuild.cpp
+- src/pinglymotionwindow.ui
+- src/menuspec.h
+- src/panelcontent.h
+- tests/tst_control.cpp
+- tests/menutexts/tst_menutexts.cpp
+- tests/test_site_mockup_dialogs.py
 - translations/*.ts
-- docs/DESIGN_SYSTEM.md
-- docs/mockup/**
+- docs/mockup/index.html
 - docs/MANUAL*.md
 - docs/manual*.html
+- docs/manual/img/menu-view.png
 - docs/PinglyMotion-Manual*.pdf
-- docs/testing/next-beta.md
-- docs/packages/WISHES.md
-- docs/STATUS.md
+- docs/TEACHING_TEXTS.md
+- docs/UX_DECISIONS.md
 
 ## What
 
-Audit 8 Dec, M1, M3 and M4 (the project owner said «Fiks m3 m4 m1»): the front page no longer says the
-program is only in English; the tabs Selected joint | Library stand on top of their panel; in
-Bodies and hover, Remove body is a normal-sized button with danger text, and the hover table says
-what to do when it is empty and how to change a cell.
+The rest of the 8 Dec usability audit (the project owner said «Fiks alt»): M5 the mockup gets Bodies and
+hover; L1 Look from and Text size become submenus of View; L2 Show timeline is called Timeline like the
+panel; L3 tips say frame 1 is the start pose; L4 find_reference keeps cards.json while it is unchanged.
+L5 needs nothing (the greyed Body items already say why).
