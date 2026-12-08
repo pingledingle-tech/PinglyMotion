@@ -27,6 +27,7 @@
 
 #include <QDockWidget>
 #include <QLabel>
+#include <QTabBar>
 #include <QMainWindow>
 #include <QToolButton>
 
@@ -197,6 +198,7 @@ class TestPanelDocks : public QObject
     // UX phase 0c: rearranging at large text or in a small window
     void startsWide();
     void mediumMakesJointsATabNextToSelectedJoint();
+    void selectedJointAndLibraryTabsStandOnTop();
     void mediumLeavesAFloatingJointsPanelFloating();
     void mediumUsesScriptLabWhenSelectedJointIsClosed();
     void narrowStacksEveryPanelInOneColumn();
@@ -786,6 +788,28 @@ void TestPanelDocks::doubleClickDoesNotFloatInNarrow()
   QCOMPARE(w.window.dockWidgetArea(w.timeline),Qt::BottomDockWidgetArea);
 }
 
+// audit 8 Dec, M3: the tabs Selected joint | Library stand at the top of their panel, not at the
+// bottom of the window next to Frames per second
+void TestPanelDocks::selectedJointAndLibraryTabsStandOnTop()
+{
+  ReflowWindow w;
+  QVERIFY(QTest::qWaitForWindowExposed(&w.window));
+  for (Qt::DockWidgetArea area : {Qt::LeftDockWidgetArea,Qt::RightDockWidgetArea,Qt::TopDockWidgetArea,Qt::BottomDockWidgetArea})
+    QCOMPARE(w.window.tabPosition(area),QTabWidget::North);
+  w.library->show();
+  w.window.tabifyDockWidget(w.jointCard,w.library);
+  w.jointCard->raise();
+  QCoreApplication::processEvents();
+  QTabBar* tabs=nullptr;
+  for (QTabBar* bar : w.window.findChildren<QTabBar*>())
+    if (bar->isVisible() && bar->count()==2) tabs=bar;
+  QVERIFY(tabs);
+  QTRY_VERIFY(ReflowWindow::showsOnScreen(w.jointCard));
+  const int tabsBottom=tabs->mapTo(&w.window,QPoint(0,tabs->height())).y();
+  const int panelTop=w.jointCard->mapTo(&w.window,QPoint(0,0)).y();
+  QVERIFY2(tabsBottom<=panelTop+2,qPrintable(QString("tabs end at %1, panel starts at %2").arg(tabsBottom).arg(panelTop)));
+}
+
 void TestPanelDocks::backToWideGivesTheUsersLayoutBack()
 {
   ReflowWindow w;
@@ -800,7 +824,7 @@ void TestPanelDocks::backToWideGivesTheUsersLayoutBack()
   QCOMPARE(w.window.dockWidgetArea(w.jointCard),Qt::LeftDockWidgetArea);
   QCOMPARE(w.window.dockWidgetArea(w.timeline),Qt::BottomDockWidgetArea);
   QCOMPARE(w.window.tabifiedDockWidgets(w.jointCard),QList<QDockWidget*>());
-  QCOMPARE(w.window.tabPosition(Qt::RightDockWidgetArea),QTabWidget::South);
+  QCOMPARE(w.window.tabPosition(Qt::RightDockWidgetArea),QTabWidget::North);
   QCOMPARE(w.joints->allowedAreas(),Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
   QCOMPARE(w.timeline->allowedAreas(),Qt::TopDockWidgetArea | Qt::BottomDockWidgetArea);
   QVERIFY(w.scriptLab->isHidden());
