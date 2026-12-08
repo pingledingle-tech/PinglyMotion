@@ -1,5 +1,5 @@
 Branch: claude/project-thread-v761zq
-Status: active
+Status: done
 Pull request: #830
 Files:
 - CLAUDE.md
