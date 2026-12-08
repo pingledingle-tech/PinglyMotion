@@ -1,6 +1,6 @@
 Branch: claude/project-thread-syosfe
 Status: active
-Pull request: pending
+Pull request: #831
 Files:
 - src/scriptlab/lsl/world.h
 - src/scriptlab/lsl/world.cpp
