@@ -1,0 +1,13 @@
+{
+  "note": "WP-08 task 29: more than 10 llDamage calls in 30 seconds on one receiver show an error and do nothing (was a false green).",
+  "seconds": 1,
+  "objects": [
+    {"name": "Gun", "file": "shared_rapid_gun.lsl"},
+    {"name": "Target", "key": "aaaaaaaa-0000-4000-8000-0000000000a2", "file": "shared_target.lsl"}
+  ],
+  "expect": [
+    {"said": "hit 10"},
+    {"not_said": "hit 11"},
+    {"no_errors": true}
+  ]
+}

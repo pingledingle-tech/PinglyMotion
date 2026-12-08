@@ -15,8 +15,9 @@
  *  - llGetLinkMedia with a set of links (LINK_SET and the like) gives the empty list, as llGetLinkPrimitiveParams.
  *  - The touch data (face 0, UV and ST <0.5, 0.5, 0>, normal <0, 0, 1>, binormal <1, 0, 0>, the prim's position) is
  *    the sandbox's choice: it does not simulate where on the face a click lands.
- *  - OBJECT_HEALTH, OBJECT_DAMAGE, OBJECT_DAMAGE_TYPE, OBJECT_LOCKED and OBJECT_VOLUME_DETECT are 0 (no damage,
- *    nothing locked, llVolumeDetect is record only).
+ *  - OBJECT_HEALTH is the object's PRIM_HEALTH (0 unless set) and an avatar's health (100 until damaged; WP-08 task 29).
+ *    OBJECT_DAMAGE, OBJECT_DAMAGE_TYPE, OBJECT_LOCKED and OBJECT_VOLUME_DETECT are 0 (nothing locked, llVolumeDetect is
+ *    record only).
  *
  * Licensed under the GNU General Public License version 2 or later.
  */
@@ -422,7 +423,7 @@ void LslRestTest::objectDetails50to56()
     "flags 0, 0",
     "order 0, " + perms + ", Object, -1",
     "mask " + perms,
-    "avatar 0.000000, 0.000000, 0, 0, 0, 0, 0, 0, 0, 0",
+    "avatar 100.000000, 0.000000, 0, 0, 0, 0, 0, 0, 0, 0",
     "nobody 0"}));
 }
 

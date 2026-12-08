@@ -764,6 +764,13 @@ std::vector<Detected> Sandbox::sense(int from, const QString& name, const QStrin
     d.name = o.name;
     d.owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
     d.type = 8;   // SCRIPTED
+    // A10 of the 8 Dec code review: DAMAGEABLE (0x20) is an object with a script that has on_damage or final_damage (the
+    // lsl-definitions). Avatars are not marked: the sandbox region has damage off in its flags (llGetRegionFlags).
+    for (int k = 0; k < o.slotCount; ++k)
+    {
+      const Interpreter& in = *m_slots[size_t(o.firstSlot + k)].interp;
+      if (!in.stopped() && (in.handles("on_damage") || in.handles("final_damage"))) d.type |= 0x20;
+    }
     float p[3];
     where(int(i), p);
     for (int k = 0; k < 3; ++k) d.position[k] = p[k];
@@ -817,7 +824,7 @@ QStringList Sandbox::attachedKeys(const QString& avatar) const
   for (const Object& o : m_objects)
   {
     const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
-    if (o.gone() || owner != avatar || o.spec.attached <= 0) continue;
+    if (o.gone() || owner.compare(avatar, Qt::CaseInsensitive) != 0 || o.spec.attached <= 0) continue;
     if (o.spec.attached >= 31 && o.spec.attached <= 38) continue;   // HUDs are never listed
     out << o.spec.key;
   }
@@ -830,7 +837,7 @@ std::vector<std::pair<QString, int>> Sandbox::attachmentsOf(const QString& avata
   for (const Object& o : m_objects)
   {
     const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
-    if (!o.gone() && owner == avatar && o.spec.attached > 0) out.emplace_back(o.spec.key, o.spec.attached);
+    if (!o.gone() && owner.compare(avatar, Qt::CaseInsensitive) == 0 && o.spec.attached > 0) out.emplace_back(o.spec.key, o.spec.attached);
   }
   return out;
 }
