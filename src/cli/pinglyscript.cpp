@@ -34,6 +34,7 @@
 #include <cstdio>
 
 #include "buildinfo.h"
+#include "cli/cover_cmd.h"
 #include "cli/pinglyscript.h"
 #include "cli/suite.h"
 #include "scriptlab/labfolder.h"
@@ -1357,7 +1358,7 @@ namespace
     keys.removeAll(QStringLiteral("note"));
     QJsonObject answer{
       {"simulation", QString::fromLatin1(SIMULATION_NOTE)},
-      {"commands", QJsonArray{"check", "run", "rlv", "scenario", "crawl", "compare", "suite", "capabilities", "version", "help"}},
+      {"commands", QJsonArray{"check", "run", "rlv", "scenario", "crawl", "compare", "suite", "cover", "mutate", "states", "capabilities", "version", "help"}},
       {"codes", QJsonArray::fromStringList(codes)},
       {"lint_ids", QJsonArray::fromStringList(lsl::Lint::ids())},
       {"expect_keys", QJsonArray::fromStringList(keys)},
@@ -1452,6 +1453,17 @@ namespace
       "      run, last.junit.xml, a cache by file content). --changed runs only what changed since a run\n"
       "      before; --repeat N runs each test file N more times in shuffled script orders and fails a test\n"
       "      whose answer changes. Optional pinglysuite.json: exclude, expect_fail, objects, strict, mode.\n"
+      "  pinglyscript cover [<file.lsl>] --test <test.json> [--test ...] [--min P] [--json]\n"
+      "      Runs the tests and shows which lines, branches (an if true and false), event handlers, functions,\n"
+      "      states and state changes of each LSL script they reached (NOT RUN, BRANCH, STATE lines).\n"
+      "      --min P: exit 1 when fewer than P % of the lines ran.\n"
+      "  pinglyscript mutate [<file.lsl>] --test <test.json> [--test ...] [--max N] [--min-score P] [--json]\n"
+      "      Mutation test: makes small changes to the scripts (< to <=, + to -, TRUE to FALSE, a statement\n"
+      "      removed, ...) on lines the tests run, runs the tests on each and lists the SURVIVED ones no test\n"
+      "      noticed. --max N mutants (default 40); --min-score P: exit 1 below P % killed.\n"
+      "  pinglyscript states <file.lsl> ... [--test <test.json>] [--dot] [--json]\n"
+      "      The state graph: every state and \"state x;\" change, unreachable states; with --test how often\n"
+      "      each change was taken. --dot writes Graphviz DOT.\n"
       "  pinglyscript capabilities [--json]\n"
       "      What this build can do: version, codes, expect keys, how many LSL functions run.\n"
       "  pinglyscript version [--json]     (also --version)\n"
@@ -1495,9 +1507,12 @@ int pinglyscriptRun(const QStringList& arguments, QString* output)
   if (command == QLatin1String("crawl")) return commandCrawl(args);
   if (command == QLatin1String("compare")) return commandCompare(args);
   if (command == QLatin1String("suite")) return suite::run(args, [](const QString& line) { print(line); });
+  if (command == QLatin1String("cover")) return pinglyscriptCover(args, outputSink);
+  if (command == QLatin1String("mutate")) return pinglyscriptMutate(args, outputSink);
+  if (command == QLatin1String("states")) return pinglyscriptStates(args, outputSink);
   if (command == QLatin1String("capabilities")) return commandCapabilities(args);
   if (command == QLatin1String("version") || command == QLatin1String("--version") || command == QLatin1String("-V")) return commandVersion(args);
-  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, crawl, compare, suite, capabilities, version, help.").arg(command.left(40)));
+  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, crawl, compare, suite, cover, mutate, states, capabilities, version, help.").arg(command.left(40)));
 }
 
 #ifndef PINGLYSCRIPT_NO_MAIN

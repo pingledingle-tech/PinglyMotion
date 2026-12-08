@@ -71,6 +71,9 @@ The second line gives the commit, the build time in UTC and where it was built (
 | `pinglyscript compare <old> <new> [--seconds N] [--mode rlva\|rlv] [--json]` | Runs two versions (two `.lsl` scripts or two test files) and shows them side by side (see "Compare two versions: compare"). |
 | `pinglyscript crawl <file.lsl> [--test <test.json>] [--entry touch\|touch:<object>\|<input JSON>] [--textbox "<part>=<answer>"] [--max-runs N] [--mode rlva\|rlv] [--json]` | Presses every button of every menu (`llDialog`) the script shows, many presses in one run of the whole world, and lists each dialog, what is wrong with the menus and which buttons were not pressed (see "Press every menu button: crawl"). |
 | `pinglyscript suite [<folder>] [--changed] [--repeat N] [--seed N] [--junit <file>] [--store <folder>] [--no-store] [--strict] [--mode rlva\|rlv] [--json]` | Test Center: tests every script, test file and scenario below the folder and keeps the results on this computer in `.pinglytest/` (see "Test a whole project: suite"). |
+| `pinglyscript cover [<file.lsl>] --test <test.json> [--test ...] [--min P] [--json]` | Code coverage: runs the tests and shows which lines, branches, event handlers, functions, states and state changes of each LSL script they never reached (see "Coverage, mutants and states"). |
+| `pinglyscript mutate [<file.lsl>] --test <test.json> [--test ...] [--max N] [--min-score P] [--json]` | Mutation test: makes small changes to the scripts and lists the ones no test noticed. |
+| `pinglyscript states <file.lsl> ... [--test <test.json>] [--dot] [--json]` | The state graph: every state and state change, the unreachable states, and with `--test` how often each change was taken. |
 | `pinglyscript capabilities [--json]` | What this build can do: version (with commit and build time), commands, codes, lint ids, expect keys, the levels, and how many LSL functions run in the sandbox. |
 | `pinglyscript version [--json]` (also `--version`, `-V`) | Which build this is: the full version, the commit, the build time and where it was built (see "Which version is this?"). |
 | `pinglyscript help` | The short help, which also says that the sandbox is a simulation. |
@@ -316,6 +319,58 @@ The store: `<folder>/.pinglytest/` (another folder with `--store <folder>`; noth
 An optional `pinglysuite.json` in the folder: `exclude` (paths or patterns to skip: `*` and `?` stay in one folder, `**` crosses folders, a path ending in `/` is everything below it), `expect_fail` (cases that must fail, such as teaching examples; one that passes fails with `suite-expected-fail`), `objects` (the scenario folder, inside the tested folder), `strict` (true or false), `mode` (`rlva` or `rlv`) and `note`. Another key is a usage error. `rlv-tools-template/pinglysuite.json` skips `template/` and expects `examples/failing/` to fail, so `pinglyscript suite .` in a copy of the template passes.
 
 A pass is a result in the sandbox, not in Second Life. Not done yet (plan, task 2): a stored golden log to compare against (`--baseline`) and an optional git hook.
+
+## Coverage, mutants and states (WP-08 task 31)
+
+Three commands say how good the tests are (task 4 of the plan "pinglyscript as test platform", 8 Dec 2026). They run the
+test files exactly as `run` does, in the same process, and read the scripts' syntax trees
+(`src/scriptlab/lsl/coverage.h`, `mutate.h`, `stategraph.h`; commands in `src/cli/cover_cmd.cpp`). LSL scripts only: an
+SLua script in a test runs as usual but is not measured. Everything is measured in the sandbox, not in Second Life.
+A script is given on the command line (with a test file without `objects`) or named by the test files (`"file"` in
+`objects`, their `scripts` and the scripts of their inventory items, with the same rule as `run`: the test file's folder
+or the one above). Several `--test` files add up.
+
+**`cover`** prints a `TEST` line per test file (PASS or FAIL with the first error), then per script:
+
+```
+COVER door.lsl: lines 6 of 14 (42.9 %), branches 2 of 4, handlers 2 of 5, functions 1 of 1, states 1 of 3, state changes 0 of 2
+  NOT RUN lines 22-23, 27, 35, 40-42, 50
+  NOT RUN handler state locked, timer (line 38)
+  BRANCH line 20: the if was never true
+  STATE broken never entered
+  STATE CHANGE default --touch_start--> locked (line 23) never taken
+RESULT cover: lines 6 of 14 (42.9 %) in 1 script [simulated]
+```
+
+- A line counts when a statement that starts on it ran (blocks, labels and empty statements are not counted).
+- A branch is one way of a condition: an `if` has two (true and false); a `while`, `do` or `for` condition counts true
+  (the loop ran) and false (it stopped). LSL has no short-circuit `&&`/`||`, so they are not branches.
+- A handler or a function counts when its body started; a state counts when the script was in it.
+- Exit code 1 when a test failed (the coverage is still printed) or with `--min P` when fewer than P % of the lines ran.
+- `--json`: `scripts[]` with `lines`, `statements`, `branches`, `handlers`, `functions`, `states` (each `hit`, `total`,
+  `percent`), the `missed_*` lists and `state_graph` (as `states --json`, with `taken`).
+
+**`mutate`** first runs the tests on the unchanged scripts (they must pass, else exit 1 and nothing more), with
+coverage. Then it makes mutants, one small change each, only on lines the tests ran: a comparison turned around
+(`<` to `<=`, `==` to `!=`), `+`/`-`/`*`/`/` and their assignments between numbers, `&&` to `||`, `++` to `--`, a whole
+number changed (1 to 0, others one up), `TRUE` to `FALSE`, an `if` that tests the opposite, a `!` left out, and a
+statement taken away (a function call, an assignment, a `state x;`). The changes come from the syntax tree, so the
+`<` of a vector is never changed. Each mutant runs every test file: a test that fails "kills" it; a mutant that every
+test passes is printed as `SURVIVED door.lsl:42:9 removed: state default; (no test failed)`, a fault no test would
+notice. The last line counts killed, survived, `did not compile` (left out), mutants on lines no test runs (not tried)
+and those over `--max N` (default 40, at most 500, spread evenly over the scripts). `--min-score P` gives exit 1 below
+P % killed. A surviving mutant can also be a change that makes no difference (an "equivalent mutant"); read the line
+before adding a test. Mutants run one after another: the 23-script OpenCollar copy boot test took about 1 second per
+mutant (8 Dec 2026).
+
+**`states`** reads the state graph from the script alone (`source-checked`): a `STATE` line per state (changes in and
+out, `UNREACHABLE` when no change leads there from `default`) and a `CHANGE` line per `state x;` with its event handler
+and line. A change in `state_exit` is marked `IGNORED` (LSL changes no state there), and `state x;` inside state `x` is
+a `NOTE` (it does nothing). With `--test` the tests run and each change says `taken N` or `NEVER TAKEN` (`simulated`).
+`--dot` writes Graphviz DOT (`dot -Tsvg`): unreachable states grey, changes never taken dashed red.
+
+The example files are in `tests/pinglyscript/cover/` (`door.lsl`, a weak test `door_once.json` and a fuller one
+`door_full.json`).
 
 ## Limits
 
