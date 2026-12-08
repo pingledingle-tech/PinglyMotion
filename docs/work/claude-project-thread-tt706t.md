@@ -1,6 +1,6 @@
 Branch: claude/project-thread-tt706t
 Status: active
-Pull request: pending
+Pull request: #834
 Files:
 - src/cli/suite.*
 - src/cli/report_junit.*
@@ -15,4 +15,4 @@ Test Center core (task 2 of the 8 Dec test-platform plan, WP-08 item 30): `pingl
 
 ## Wishes
 
-| 2026-12-08 | owner | Test Center: one local command that tests a whole script project, with stored results, JUnit and JSON, a cache and "run only what changed", no new app or server and no GitHub Actions (plan PLAN_pinglyscript_testplattform_8des task 2; «Start alle», 8 Dec 09:49) | One command tests every script and test file of a project on the owner's own machine; only what changed runs again; VS Code and other tools read the JUnit file | Running: pull request pending | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-08 | owner | Test Center: one local command that tests a whole script project, with stored results, JUnit and JSON, a cache and "run only what changed", no new app or server and no GitHub Actions (plan PLAN_pinglyscript_testplattform_8des task 2; «Start alle», 8 Dec 09:49) | One command tests every script and test file of a project on the owner's own machine; only what changed runs again; VS Code and other tools read the JUnit file | Running: pull request 834 | [WP-08](../packages/WP-08-script-test-cli.md) |
