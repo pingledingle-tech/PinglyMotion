@@ -787,11 +787,34 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     }
     case Fn::GetAttachedListFiltered:
     {
-      // the filter is not applied: the sandbox does not know the attachment point of the objects an avatar wears, so the
-      // answer is the whole list, as llGetAttachedList gives it
+      // the wiki: [FILTER_INCLUDE, point] (may repeat; ATTACH_ANY_HUD -1 is every HUD point; none: every point) and
+      // [FILTER_FLAGS, FILTER_FLAG_HUDS]. HUDs come back only with that flag, and only when the script has an experience
+      // that is on in the region and the avatar has accepted it (the sandbox takes it that the HUD has a script of the
+      // same experience). A pair it does not know is skipped (guessed: the wiki does not say what happens)
       if (!m_world.agents().contains(a[0].s)) return Value::makeList({Value::string("NOT FOUND")});
+      const std::vector<Value>& rules = a[1].list;
+      QList<int> include;
+      int flags = 0;
+      bool unknown = false;
+      for (size_t i = 0; i < rules.size(); i += 2)
+      {
+        const bool pair = i + 1 < rules.size() && rules[i].type == Type::Integer && rules[i + 1].type == Type::Integer;
+        if (pair && rules[i].i == 1) include << rules[i + 1].i;
+        else if (pair && rules[i].i == 2) flags |= rules[i + 1].i;
+        else unknown = true;
+      }
+      const ExperienceState& x = m_world.experience();
+      const bool huds = (flags & 1) && x.present && x.state == ExperienceState::None && x.members.contains(a[0].s);
       std::vector<Value> out;
-      for (const QString& key : m_world.attachedKeys(a[0].s)) out.push_back(Value::key(key));
+      for (const auto& worn : m_world.attachmentsOf(a[0].s))
+      {
+        const bool hud = worn.second >= 31 && worn.second <= 38;
+        if (hud && !huds) continue;
+        if (!include.isEmpty() && !include.contains(worn.second) && !(hud && include.contains(-1))) continue;
+        out.push_back(Value::key(worn.first));
+      }
+      if (unknown && !m_world.logFull())
+        m_world.log(m_now, QJsonObject{{"type", "attached_list"}, {"note", "llGetAttachedListFiltered: an option pair the sandbox does not know was skipped (the wiki does not say what Second Life does)."}});
       Value result = Value::makeList(std::move(out));
       checkSize(result);
       return result;
@@ -836,20 +859,61 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     }
     case Fn::GiveAgentInventory:
     {
-      // TRANSFER_OK 0, _BAD_OPTS -1, _NO_TARGET -2, _NO_ITEMS -4 (the lsl-definitions list); options are [TRANSFER_DEST, text,
-      // TRANSFER_FLAGS, integer]
+      // TRANSFER_OK 0, _BAD_OPTS -1, _NO_TARGET -2, _NO_ITEMS -4, _BAD_ROOT -5 (the lsl-definitions list); options are
+      // [TRANSFER_DEST, text, TRANSFER_FLAGS, integer]. The wiki: no-copy items are left out, no-transfer items too when
+      // the agent is not the owner, missing items fail without an error, a destination has at most four levels split by
+      // "|" and may not be a system folder such as the Trash. Each item is given like llGiveInventory gives it, so an
+      // avatar of the sandbox keeps the objects (the folder and other items are logged)
       const std::vector<Value>& rules = a[3].list;
+      QStringList dest;
+      bool hasDest = false;
       for (size_t i = 0; i < rules.size(); i += 2)
+      {
         if (i + 1 >= rules.size() || rules[i].type != Type::Integer || !(rules[i].i == 0 || rules[i].i == 1) ||
             rules[i + 1].type != (rules[i].i == 0 ? Type::String : Type::Integer))
           return Value::integer(-1);
+        if (rules[i].i != 0) continue;
+        hasDest = true;
+        dest.clear();
+        for (const QString& part : rules[i + 1].s.split('|'))
+          if (!part.trimmed().isEmpty()) dest << part.trimmed();
+      }
+      if (hasDest)
+      {
+        // guessed: which system folders are refused, and whether five levels are refused or cut (refused here)
+        static const QStringList refused{"trash", "lost and found", "current outfit", "my outfits", "received items", "marketplace listings", "inbox"};
+        if (dest.isEmpty() || dest.size() > 4 || refused.contains(dest.first().toLower())) return Value::integer(-5);
+      }
       if (!m_world.agents().contains(a[0].s)) return Value::integer(-2);
-      QJsonArray given;
+      const bool toOwner = a[0].s.toLower() == m_world.ownerKey().toLower();
+      QJsonArray given, skipped;
+      QStringList seen;
       for (const Value& v : a[2].list)
-        if (v.type == Type::String && m_world.inventory().find(v.s)) given.append(World::clip(v.s));
+      {
+        if (v.type != Type::String && v.type != Type::Key) continue;
+        const InventoryItem* found = m_world.inventory().find(v.s);
+        if (!found || seen.contains(found->name)) continue;
+        seen << found->name;
+        if (!found->perms.copy || (!toOwner && !found->perms.transfer))
+        {
+          skipped.append(World::clip(found->name));
+          continue;
+        }
+        InventoryItem item = *found;
+        if (item.creator.isEmpty()) item.creator = m_world.ownerKey();
+        const QString result = m_world.giveInventory(m_now, a[0].s, item);
+        if (result == "given") given.append(World::clip(item.name));
+        else skipped.append(World::clip(item.name));
+      }
       if (given.isEmpty()) return Value::integer(-4);
-      m_world.log(m_now, QJsonObject{{"type", "inventory"}, {"op", "give_folder"}, {"agent", a[0].s}, {"folder", World::clip(a[1].s)}, {"items", given},
-                                     {"note", "Simulated: nothing arrives in a real inventory."}});
+      if (!m_world.logFull())
+      {
+        QJsonObject entry{{"type", "inventory"}, {"op", "give_folder"}, {"agent", a[0].s}, {"folder", World::clip(a[1].s)}, {"items", given},
+                          {"note", "Simulated: an avatar of the sandbox keeps the objects; the folder and other items are only logged."}};
+        if (hasDest) entry["destination"] = dest.join('|');
+        if (!skipped.isEmpty()) entry["left_out"] = skipped;
+        m_world.log(m_now, entry);
+      }
       return Value::integer(0);
     }
     case Fn::TransferOwnership:
@@ -985,6 +1049,9 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       const QString target = a[0].s.toLower();
       const double amount = double(a[1].f[0]);
       if (!(amount > 0.0)) return Value();
+      // an object of the sandbox with scripts (this one too), a seated avatar's seat, or an avatar that wears scripted objects:
+      // their scripts get the events (Sandbox::damageOther)
+      if (m_world.damageOther(m_now, a[0].s, amount, a[2].i)) return Value();
       const bool self = target == m_world.objectKey().toLower() || (target == m_world.ownerKey().toLower() && m_world.attachPoint() > 0);
       if (self) damageEvent(m_world.objectKey(), m_world.objectName(), amount, a[2].i);
       else if (target == m_world.ownerKey().toLower() || m_world.gap().rezzed.contains(a[0].s))
@@ -1015,6 +1082,8 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     case Fn::GetHealth:
     {
       const QString k = a[0].s.toLower();
+      double kept = 100.0;
+      if (k != m_world.objectKey().toLower() && m_world.healthOf(a[0].s, kept)) return Value::number(float(kept));
       const bool known = k == m_world.ownerKey().toLower() || k == m_world.objectKey().toLower() || m_world.gap().rezzed.contains(a[0].s);
       if (!known) return Value::number(0.0f);
       const QString key = k == m_world.ownerKey().toLower() ? m_world.ownerKey() : (k == m_world.objectKey().toLower() ? m_world.objectKey() : a[0].s);

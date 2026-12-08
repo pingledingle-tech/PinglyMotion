@@ -1122,16 +1122,17 @@ QString Interpreter::damageTarget() const
   return m_world.attachPoint() > 0 ? m_world.ownerKey() : m_world.objectKey();
 }
 
-void Interpreter::damageEvent(const QString& source, const QString& name, double amount, int type)
+void Interpreter::damageEvent(const QString& source, const QString& name, double amount, int type, const QString& owner, bool onDamage)
 {
   Detected d;
-  d.key = d.owner = source;
+  d.key = source;
+  d.owner = owner.isEmpty() ? source : owner;
   d.name = name;
   d.type = source == m_world.ownerKey() ? 1 : 8;
   d.damageEvent = true;
   d.damage = d.originalDamage = float(amount);
   d.damageType = type;
-  if (handles("on_damage")) queueEvent(Event{"on_damage", {Value::integer(1)}, source, name, {d}});
+  if (onDamage && handles("on_damage")) queueEvent(Event{"on_damage", {Value::integer(1)}, source, name, {d}});
   else applyDamage({d});
 }
 

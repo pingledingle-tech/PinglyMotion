@@ -845,6 +845,17 @@ class World
     virtual bool hasAttachments() const { return false; }
     // llGetAttachedList: the keys of the objects the avatar wears (HUDs left out); a plain World has none
     virtual QStringList attachedKeys(const QString& avatar) const { Q_UNUSED(avatar); return QStringList(); }
+    // llGetAttachedListFiltered: every object the avatar wears with its attachment point (HUDs included), in attach order
+    virtual std::vector<std::pair<QString, int>> attachmentsOf(const QString& avatar) const { Q_UNUSED(avatar); return {}; }
+    // llDamage on another object or avatar of the world: its scripts (an avatar's: the scripts of what it wears; a seated
+    // avatar's: the seat's) get the damage events. false: nobody with scripts has that key (the caller only keeps a health).
+    // healthOf: the health of such an object or avatar as its scripts keep it
+    virtual bool damageOther(double time, const QString& target, double amount, int type)
+    {
+      Q_UNUSED(time); Q_UNUSED(target); Q_UNUSED(amount); Q_UNUSED(type);
+      return false;
+    }
+    virtual bool healthOf(const QString& key, double& health) { Q_UNUSED(key); Q_UNUSED(health); return false; }
     // Step 9b-7: llSensor and llSensorRepeat look for avatars and other objects of the world: name and id filters
     // (empty and null key: any), type mask (AGENT 1, ACTIVE 2, PASSIVE 4, SCRIPTED 8), range in metres (at most 96) and
     // arc in radians around the object's forward direction; the nearest first, at most 16. A plain World knows no one.

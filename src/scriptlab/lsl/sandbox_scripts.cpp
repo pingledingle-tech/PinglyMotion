@@ -824,6 +824,17 @@ QStringList Sandbox::attachedKeys(const QString& avatar) const
   return out;
 }
 
+std::vector<std::pair<QString, int>> Sandbox::attachmentsOf(const QString& avatar) const
+{
+  std::vector<std::pair<QString, int>> out;
+  for (const Object& o : m_objects)
+  {
+    const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+    if (!o.gone() && owner == avatar && o.spec.attached > 0) out.emplace_back(o.spec.key, o.spec.attached);
+  }
+  return out;
+}
+
 QString Sandbox::nameOf(const QString& key, int from) const
 {
   // an offline avatar of the avatars list is not in the region: llKey2Name answers "" (Anafin HUD test, gap 4)
