@@ -127,7 +127,7 @@ inline Value objectDetail(const ObjectDetails& d, int flag, const QString& made)
     case 47: return av ? Value::vector(0.0f, 0.0f, 0.0f) : vec(d.scale);             // OBJECT_SCALE
     case 48: return av ? Value::vector(0.0f, 0.0f, 0.0f) : vec(d.textColor);         // OBJECT_TEXT_COLOR
     case 49: return Value::number(av ? 0.0f : d.textAlpha);                          // OBJECT_TEXT_ALPHA
-    case 50: return Value::number(0.0f);                                             // OBJECT_HEALTH: no damage in the sandbox region
+    case 50: return Value::number(d.health);                                         // OBJECT_HEALTH: PRIM_HEALTH (an avatar: its health)
     case 51: return Value::number(0.0f);                                             // OBJECT_DAMAGE: collision damage output
     case 52: return Value::integer(0);                                               // OBJECT_DAMAGE_TYPE: DAMAGE_TYPE_GENERIC
     case 55: return Value::integer(0);                                               // OBJECT_LOCKED

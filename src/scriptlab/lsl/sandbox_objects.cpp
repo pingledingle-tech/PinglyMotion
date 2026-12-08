@@ -54,11 +54,12 @@ int Sandbox::scriptInPrim(int from, const QString& name) const
   return -1;
 }
 
-bool Sandbox::details(int from, const QString& key, ObjectDetails& out) const
+bool Sandbox::details(int from, const QString& givenKey, ObjectDetails& out) const
 {
   Q_UNUSED(from);
+  const QString key = knownKey(givenKey);   // A8 of the 8 Dec code review: a key in capital letters is the same one
   out = ObjectDetails();
-  out.key = key;
+  out.key = givenKey;
   for (size_t i = 0; i < m_objects.size(); ++i)
   {
     const Object& o = m_objects[i];
@@ -93,6 +94,7 @@ bool Sandbox::details(int from, const QString& key, ObjectDetails& out) const
     for (int k = 0; k < 3; ++k) out.textColor[k] = root.textColor[k];
     out.textAlpha = root.textAlpha;
     out.character = o.character.exists;
+    out.health = const_cast<Sandbox*>(this)->objectHealth(int(i));   // WP-08 task 29: OBJECT_HEALTH is PRIM_HEALTH
     return true;
   }
   // an avatar: one given for the sensors, someone sitting on an object, or the owner
@@ -101,6 +103,7 @@ bool Sandbox::details(int from, const QString& key, ObjectDetails& out) const
   {
     out.avatar = true;
     out.height = height;
+    out.health = float(m_shared.healthOfAvatar(key));   // WP-08 task 29: OBJECT_HEALTH of an avatar (the sandbox's choice: its health)
     out.name = name;
     out.owner = key;
     out.inGroup = inGroup;

@@ -452,6 +452,7 @@ class Sandbox
       KeyframedMotion keyframes;             // step 8: llSetKeyframedMotion
       CharacterState character;              // WP-08: llCreateCharacter and the pathfinding functions (pathfinding.h)
       PhysicsState physics;                  // step 18: llGetAccel and the other physics reads
+      GapState gap;                          // WP-08 task 29: what every script of the object shares (rezzed, notecard cache)
       // step 9: llCreateLink. A linked object stays in the list; linkedTo is its root's place (-1: not a child) and the
       // root's linkChildren lists the objects linked to it, the newest first (each joins at link 2). ownPrims is what the
       // object had before; spec.prims is the whole linkset's count while linked, so every script reads the same count.
@@ -612,8 +613,32 @@ class Sandbox
     bool hasAttachments() const;
     QStringList attachedKeys(const QString& avatar) const;
     std::vector<std::pair<QString, int>> attachmentsOf(const QString& avatar) const;
-    bool damageOther(int from, double time, const QString& target, double amount, int type);   // sandbox_damage.cpp
-    bool healthOf(const QString& key, double& health);
+    // sandbox_damage.cpp (WP-08 task 29): one hit is shared by every script of the objects it reaches. Each script with
+    // on_damage gets it; when the last of them is done (or dropped it) the damage is applied once (damageDone, settleHit).
+    struct DamageHit
+    {
+      QString sourceKey, sourceName, sourceOwner;
+      double amount = 0.0;
+      int type = 0;
+      std::vector<int> objects;     // the objects whose scripts get the events
+      QString avatar;               // the avatar hit (lower case), empty for an object
+      int waiting = 0;              // scripts whose on_damage has not finished
+      bool adjusted = false;        // a script changed the damage with llAdjustDamage (the last one to finish wins: a guess)
+      float damage = 0.0f;
+    };
+    // from: the calling script's slot (-1: a test input); sourceWornByTarget: the source is worn by, or seats, the avatar it
+    // hits, so on_damage does not fire (the wiki). false: nothing in the world has that key.
+    bool startHit(int from, double time, const QString& sourceKey, const QString& sourceName, const QString& sourceOwner, bool sourceObject,
+                  const QString& target, double amount, int type);
+    bool damageOther(int from, double time, const QString& target, double amount, int type);
+    bool damageDone(int from, double time, const Detected& d);
+    void settleHit(int from, double time, int hit);
+    bool healthOf(int from, const QString& key, double& health);
+    // the health of an object of the world: its root prim's PRIM_HEALTH (OBJECT_HEALTH)
+    float objectHealth(int object);
+    // A8 of the 8 Dec code review: a key written with capital letters is the same avatar or object; the key as the sandbox
+    // keeps it (the given key when nothing matches)
+    QString knownKey(const QString& key) const;
     int linkNumber(int slot) const;
     // parked item 5 (7 Dec 2026): the key of the prim a script is in. The root prim has the object's key, a child prim
     // a key made from the object's key and its own link number (as llGetLinkKey); it stays when objects are linked.
@@ -694,6 +719,9 @@ class Sandbox
     bool m_settling = false;      // during start() with m_settleStartup: chat is held
     struct HeldChat { int from; double time; QString kind; QString target; int channel; QString text; bool to; };
     std::vector<HeldChat> m_heldChat;
+    SharedState m_shared;                // WP-08 task 29: sky, parcel, avatar health, game controller, damage throttle
+    std::map<int, DamageHit> m_damageHits;
+    int m_hitCounter = 0;
     std::map<QString, ChatThrottle> m_chatThrottles;   // item 5 of the sandbox gap list: Second Life's chat throttles, by owner key   // the object whose text box came last: the textbox input's default
     std::vector<PendingLoad> m_loads;
     std::vector<PendingRez> m_rezzes;   // WP-09

@@ -292,6 +292,39 @@ expect("run: a debug channel error the test asks for", ["run", "debug_menu.lsl",
     'EXPECT ok expect 2 {"no_errors":true}',
     "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
 ])
+# ---- one shared world (WP-08 task 29; code review of 8 Dec 2026, A1, A5, A6, A9) ----
+expect("run: llAdjustDamage outside on_damage fails no_errors", ["run", "--test", "shared_adjust_outside.json"], 1, [
+    'EXPECT ok expect 1 {"said":"health 90.000000"}',
+    'shared_adjust_outside.json (object Worn):10:9: error runtime-debug: At t=0 the script showed an error on the debug channel: llAdjustDamage can only be called in the on_damage event. If the test wants this, add the expectation {"log": {"type": "debug", "text": "..."}}.',
+    'shared_adjust_outside.json: error expect-failed: expect 2 {"no_errors":true}: a script error was shown on the debug channel at t=0 (line 10): llAdjustDamage can only be called in the on_damage event.',
+    "RESULT run: FAIL (1 of 2 expectations met, 2 errors) [simulated]",
+])
+expect("run: more than 10 llDamage in 30 seconds fails no_errors", ["run", "--test", "shared_rapid_fire.json"], 1, [
+    'EXPECT ok expect 1 {"said":"hit 10"}',
+    'EXPECT ok expect 2 {"not_said":"hit 11"}',
+    'shared_rapid_fire.json (object Gun):7:34: error runtime-debug: At t=0 the script showed an error on the debug channel: llDamage: too many damage requests for aaaaaaaa-0000-4000-8000-0000000000a2: at most 10 in 30 seconds per receiver. If the test wants this, add the expectation {"log": {"type": "debug", "text": "..."}}.',
+    'shared_rapid_fire.json (object Gun):7:34: error runtime-debug: At t=0 the script showed an error on the debug channel: llDamage: too many damage requests for aaaaaaaa-0000-4000-8000-0000000000a2: at most 10 in 30 seconds per receiver. If the test wants this, add the expectation {"log": {"type": "debug", "text": "..."}}.',
+    'shared_rapid_fire.json: error expect-failed: expect 3 {"no_errors":true}: a script error was shown on the debug channel at t=0 (line 7): llDamage: too many damage requests for aaaaaaaa-0000-4000-8000-0000000000a2: at most 10 in 30 seconds per receiver; a script error was shown on the debug channel at t=0 (line 7): llDamage: too many damage requests for aaaaaaaa-0000-4000-8000-0000000000a2: at most 10 in 30 seconds per receiver.',
+    "RESULT run: FAIL (2 of 3 expectations met, 3 errors) [simulated]",
+])
+expect("run: two scripts in one object share the hit", ["run", "--test", "shared_two_scripts.json"], 0, [
+    'EXPECT ok expect 1 {"said":"shield sees 0.000000 health 100.000000"}',
+    'EXPECT ok expect 2 {"said":"plain sees 0.000000 health 100.000000"}',
+    'EXPECT ok expect 3 {"no_errors":true}',
+    "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
+])
+expect("run: a test file reads only scripts", ["run", "--test", "shared_path_absolute.json"], 1, [
+    'shared_path_absolute.json: error test-file: objects 1: /etc/hostname: "file" must be a script (.lsl, .luau, .slua or .lua).',
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+])
+expect("run: a test file reads only scripts, also next to the test file", ["run", "--test", "shared_path_not_script.json"], 1, [
+    'shared_path_not_script.json: error test-file: objects 1: lines.txt: "file" must be a script (.lsl, .luau, .slua or .lua).',
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+])
+expect("run: a test file reads no script two folders up", ["run", "--test", "shared_path_outside.json"], 1, [
+    'shared_path_outside.json: error test-file: objects 1: ../../examples/sit/furniture.lsl: "file" must be in the test file\'s folder or the folder above it, not elsewhere on the computer.',
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+])
 # ---- crawl (WP-29, Pingle-Works issue 651): every button of every menu, each press in a fresh run ----
 expect("crawl: a HUD menu", ["crawl", "crawl_menu.lsl", "--test", "crawl_menu.json"], 1, [
     'DIALOG (open): "Main menu" [Settings, Hover, Say hi, Silent,  , Crash, Close]',

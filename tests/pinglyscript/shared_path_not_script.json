@@ -1,0 +1,4 @@
+{
+  "note": "A9 of the 8 Dec code review: a file that is not a script is refused, next to the test file.",
+  "objects": [{"name": "H", "file": "lines.txt"}]
+}

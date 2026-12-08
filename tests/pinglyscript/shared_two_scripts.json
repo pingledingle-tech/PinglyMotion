@@ -1,0 +1,14 @@
+{
+  "note": "WP-08 task 29: two scripts in one object share one hit and one health (the shield's llAdjustDamage counts for both).",
+  "seconds": 1,
+  "objects": [
+    {"name": "Gun", "file": "shared_one_gun.lsl"},
+    {"name": "Target", "key": "aaaaaaaa-0000-4000-8000-0000000000a2",
+     "scripts": [{"name": "shield", "file": "shared_shield.lsl"}, {"name": "plain", "file": "shared_plain.lsl"}]}
+  ],
+  "expect": [
+    {"said": "shield sees 0.000000 health 100.000000"},
+    {"said": "plain sees 0.000000 health 100.000000"},
+    {"no_errors": true}
+  ]
+}
