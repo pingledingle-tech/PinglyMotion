@@ -136,7 +136,7 @@ Die Daten stammen aus den Projektdokumenten vom 25. November 2026.
 | Webversion (im Browser) | Built | Öffne sie mit **Im Browser ausprobieren** im Menü der Website. Öffnen und Speichern laufen über Hochladen und Herunterladen im Browser. Der Aurora-Link, die Live-Ordner des Script Lab und der KI-Assistent brauchen das Programm auf deinem Computer. |
 | KI-Assistent (lokale Steuerung) | Built | Bei jedem Start aus. Claude: Eine Erweiterung wird mitgeliefert. ChatGPT und andere Werkzeuge: Die Einrichtung ist beschrieben, aber **von uns nicht getestet**. |
 | Aurora-Live-Verbindung | Partly built | Funktioniert unter Windows mit einem speziellen Build (einem Fork) des Aurora-Viewers. Mit dem normalen Aurora funktioniert sie noch nicht. |
-| Übersetzungen | Not built | Das Programm gibt es nur auf Englisch. Die Technik dafür ist vorhanden. |
+| Übersetzungen | Partly built | Das Programm gibt es auf Englisch, Japanisch und vereinfachtem Chinesisch. Du wählst die Sprache in **Setup** unter **Language**; sie gilt ab dem nächsten Start des Programms. Die japanischen und chinesischen Texte sind erste Entwürfe, die keine Person mit dieser Muttersprache geprüft hat. |
 | Code-Signierung für Windows | Not built | Windows warnt möglicherweise vor einem unbekannten Herausgeber. |
 | Installer | Not built | Der Windows-Download ist eine Zip-Datei. |
 

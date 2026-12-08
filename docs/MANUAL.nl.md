@@ -136,7 +136,7 @@ De data komen uit de projectdocumenten van 25 november 2026.
 | Webversie (in een browser) | Built | Open hem met **Probeer in je browser** in het menu van de website. Openen en opslaan gaan via uploaden en downloaden in de browser. De Aurora-koppeling, de Live-mappen van het Script Lab en de AI-assistent hebben het programma op je computer nodig. |
 | AI-assistent (lokale besturing) | Built | Bij elke start uit. Claude: er wordt een extensie meegeleverd. ChatGPT en andere hulpmiddelen: de installatie is beschreven maar **door ons niet getest**. |
 | Live koppeling met Aurora | Partly built | Werkt op Windows met een speciale build (een fork) van de Aurora-viewer. Met de gewone Aurora werkt het nog niet. |
-| Vertalingen | Not built | Het programma is alleen in het Engels. De techniek ervoor bestaat. |
+| Vertalingen | Partly built | Het programma is er in het Engels, Japans en vereenvoudigd Chinees. Kies de taal in **Setup** onder **Language**; die geldt vanaf de volgende start van het programma. De Japanse en Chinese teksten zijn eerste versies die nog geen moedertaalspreker heeft gecontroleerd. |
 | Codeondertekening voor Windows | Not built | Windows kan waarschuwen voor een onbekende uitgever. |
 | Installatieprogramma | Not built | De Windows-download is een zipbestand. |
 

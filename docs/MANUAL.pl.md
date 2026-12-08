@@ -136,7 +136,7 @@ Daty pochodzą z dokumentów projektu z 25 listopada 2026.
 | Wersja webowa (w przeglądarce) | Built | Otwórz ją pozycją **Wypróbuj w przeglądarce** w menu strony. Otwieranie i zapisywanie działa przez wysyłanie i pobieranie plików w przeglądarce. Połączenie z Aurorą, foldery Live w Script Lab i asystent AI wymagają programu na twoim komputerze. |
 | Asystent AI (sterowanie lokalne) | Built | Wyłączony przy każdym uruchomieniu. Claude: dostarczone jest rozszerzenie. ChatGPT i inne narzędzia: konfiguracja jest opisana, ale **nie testowana przez nas**. |
 | Połączenie na żywo z Aurorą | Partly built | Działa w Windows ze specjalną kompilacją (forkiem) przeglądarki Aurora. Ze zwykłą Aurorą jeszcze nie działa. |
-| Tłumaczenia | Not built | Program jest tylko po angielsku. Mechanizm istnieje. |
+| Tłumaczenia | Partly built | Program jest po angielsku, japońsku i chińsku uproszczonym. Język wybierasz w **Setup** w części **Language**; działa od następnego uruchomienia programu. Teksty japońskie i chińskie to pierwsze wersje, których nie sprawdził żaden rodzimy użytkownik języka. |
 | Podpisywanie kodu dla Windows | Not built | Windows może ostrzegać o nieznanym wydawcy. |
 | Instalator | Not built | Pobranie dla Windows to plik zip. |
 

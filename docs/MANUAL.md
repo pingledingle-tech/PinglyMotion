@@ -134,7 +134,7 @@ Dates are from the project documents of 25 November 2026.
 | Web version (in a browser) | Built | Open it with **Try in your browser** in the website menu. Open and save use the browser's upload and download. The Aurora link, Script Lab Live folders and the AI assistant need the program on your computer. |
 | AI assistant (local control) | Built | Off at every start. Claude: an extension is provided. ChatGPT and other tools: setup is written but **not tested by us**. |
 | Aurora live link | Partly built | Works on Windows with a special build (a fork) of the Aurora viewer. It does not work with the normal Aurora yet. |
-| Translations | Not built | The program is English only. The plumbing exists. |
+| Translations | Partly built | The program comes in English, Japanese and Simplified Chinese. Pick the language in **Setup** under **Language**; it is used the next time the program starts. The Japanese and Chinese texts are first drafts that no native speaker has checked. |
 | Windows code signing | Not built | Windows may warn about an unknown publisher. |
 | Installer | Not built | The Windows download is a zip file. |
 

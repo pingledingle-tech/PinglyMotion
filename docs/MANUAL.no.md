@@ -136,7 +136,7 @@ Datoene er fra prosjektets dokumenter per 25. november 2026.
 | Nettversjon (i en nettleser) | Built | Åpne den med **Prøv i nettleseren** i menyen på nettsiden. Åpne og lagre går gjennom opplasting og nedlasting i nettleseren. Aurora-koblingen, Live-mappene i Script Lab og KI-assistenten trenger programmet på datamaskinen din. |
 | AI-assistent (lokal styring) | Built | Av ved hver oppstart. Claude: en utvidelse følger med. ChatGPT og andre verktøy: oppsettet er skrevet, men **ikke testet av oss**. |
 | Direkte kobling til Aurora | Partly built | Fungerer på Windows med en spesialbygd versjon (en fork) av Aurora-viseren. Fungerer ikke med vanlig Aurora ennå. |
-| Oversettelser | Not built | Programmet finnes bare på engelsk. Rørleggerarbeidet er på plass. |
+| Oversettelser | Partly built | Programmet finnes på engelsk, japansk og forenklet kinesisk. Velg språk i **Setup** under **Language**; det brukes neste gang programmet starter. De japanske og kinesiske tekstene er første utkast som ingen med språket som morsmål har sjekket. |
 | Kodesignering for Windows | Not built | Windows kan advare om ukjent utgiver. |
 | Installasjonsprogram | Not built | Windows-nedlastingen er en zip-fil. |
 
