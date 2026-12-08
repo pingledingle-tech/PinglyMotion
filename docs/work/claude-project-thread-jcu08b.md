@@ -1,6 +1,6 @@
 Branch: claude/project-thread-jcu08b
 Status: active
-Pull request: pending
+Pull request: #835
 Files:
 - src/scriptlab/lsl/coverage.*
 - src/scriptlab/lsl/mutate.*
@@ -25,4 +25,4 @@ request (834) that claims those files has merged.
 
 ## Wishes
 
-| 2026-12-08 | owner | Code coverage, mutation testing and a state graph for LSL scripts (plan PLAN_pinglyscript_testplattform_8des task 4; «Start alle», 8 Dec 09:49) | Sees which lines, branches and states the tests never reach, and whether the tests would notice a fault | Running: pull request pending | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-08 | owner | Code coverage, mutation testing and a state graph for LSL scripts (plan PLAN_pinglyscript_testplattform_8des task 4; «Start alle», 8 Dec 09:49) | Sees which lines, branches and states the tests never reach, and whether the tests would notice a fault | Running: pull request 835 | [WP-08](../packages/WP-08-script-test-cli.md) |
