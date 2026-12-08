@@ -3,6 +3,7 @@ Status: done
 Pull request: #816
 Files:
 - src/bodylist.*
+- src/bodyshape.*
 - src/bodylistdialog.*
 - src/pinglymotionwindowbodies.cpp
 - src/pinglymotionwindow.cpp
