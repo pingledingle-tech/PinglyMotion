@@ -507,6 +507,14 @@ Value Interpreter::callBuiltinObject(Fn fn, const QString& name, std::vector<Val
     // -------------------------------------------- more record-only functions and the animation override (step 9b-8)
     case Fn::RecordOnly:
       m_world.recordOnly(m_now, name, recordArgs(a));
+      // two of them also keep their value for llGetPrimitiveParams (PRIM_CLICK_ACTION, PRIM_COLLISION_SOUND)
+      if (name == QLatin1String("llSetClickAction")) primOf(m_world, qMax(1, m_world.linkNumber())).clickAction = a[0].i;
+      else if (name == QLatin1String("llCollisionSound"))
+      {
+        PrimState& p = primOf(m_world, qMax(1, m_world.linkNumber()));
+        p.collisionSound = a[0].s == nullKeyText() ? QString() : a[0].s;
+        p.collisionVolume = clamp01(a[1].f[0]);
+      }
       return Value();
     case Fn::SetAnimationOverride:
     case Fn::ResetAnimationOverride:

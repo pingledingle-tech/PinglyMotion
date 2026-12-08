@@ -211,8 +211,9 @@ void LslPrimsTest::unsupportedRuleStops()
   QJsonObject a = run("llSetPrimitiveParams([PRIM_GLOW, 0, 0.5, PRIM_TYPE, 1]); say(\"not reached\");");
   QCOMPARE(stops(a), QStringList({"PRIM_TYPE in llSetPrimitiveParams is not supported yet in the Script Lab sandbox, so the script was stopped here."}));
   QCOMPARE(said(a), QStringList());
-  a = run("llGetLinkPrimitiveParams(LINK_ROOT, [PRIM_BUMP_SHINY, 0]); say(\"not reached\");");
-  QCOMPARE(stops(a), QStringList({"PRIM_BUMP_SHINY in llGetLinkPrimitiveParams is not supported yet in the Script Lab sandbox, so the script was stopped here."}));
+  // the appearance rules run since the appearance job (tst_lslappearance); a rule number Second Life does not know still stops
+  a = run("llGetLinkPrimitiveParams(LINK_ROOT, [123]); say(\"not reached\");");
+  QCOMPARE(stops(a), QStringList({"The primitive rule 123 in llGetLinkPrimitiveParams is not supported yet in the Script Lab sandbox, so the script was stopped here."}));
   a = run("llSetPrimitiveParams([123, 1]);");
   QCOMPARE(stops(a), QStringList({"The primitive rule 123 in llSetPrimitiveParams is not supported yet in the Script Lab sandbox, so the script was stopped here."}));
   // a function that is only named

@@ -136,32 +136,6 @@ inline Value objectDetail(const ObjectDetails& d, int flag, const QString& made)
   }
 }
 
-inline const char* ruleName(int rule)
-{
-  switch (rule)
-  {
-    case 2: return "PRIM_MATERIAL";
-    case 9: return "PRIM_TYPE";
-    case 19: return "PRIM_BUMP_SHINY";
-    case 21: return "PRIM_FLEXIBLE";
-    case 22: return "PRIM_TEXGEN";
-    case 23: return "PRIM_POINT_LIGHT";
-    case 30: return "PRIM_PHYSICS_SHAPE_TYPE";
-    case 32: return "PRIM_OMEGA";
-    case 35: return "PRIM_SLICE";
-    case 36: return "PRIM_SPECULAR";
-    case 37: return "PRIM_NORMAL";
-    case 39: return "PRIM_ALPHA_MODE";
-    case 40: return "PRIM_ALLOW_UNSIT";
-    case 41: return "PRIM_SCRIPTED_SIT_ONLY";
-    case 42: return "PRIM_SIT_TARGET";
-    case 44: return "PRIM_PROJECTOR";
-    case 45: return "PRIM_REFLECTION_PROBE";
-    case 49: return "PRIM_GLTF_NORMAL";
-    default: return nullptr;
-  }
-}
-
 struct RuleResult
 {
   QString unsupported;   // a rule the sandbox does not run yet: the script stops with this
@@ -311,6 +285,12 @@ inline RuleResult applyRules(World& w, double now, const QString& function, cons
       [[fallthrough]];
       default:
       {
+        if (rule != 9)
+        {
+          const int took = applyAppearanceRule(w, now, function, rules, i, links, have, result.problem);
+          if (took > 0) { used = size_t(took); break; }
+          if (took == 0) break;
+        }
         const char* name = ruleName(rule);
         result.unsupported = QString("%1 in %2 is not supported yet in the Script Lab sandbox, so the script was stopped here.")
                                .arg(name ? QString::fromLatin1(name) : QString("The primitive rule %1").arg(rule), function);
@@ -416,6 +396,9 @@ inline RuleResult readRules(World& w, const QString& function, const std::vector
         break;
       default:
       {
+        const int took = readAppearanceRule(w, function, rules, i, link, out, result.problem);
+        if (took > 0) { used = size_t(took); break; }
+        if (took == 0) break;
         const char* name = ruleName(rule);
         result.unsupported = QString("%1 in %2 is not supported yet in the Script Lab sandbox, so the script was stopped here.")
                                .arg(name ? QString::fromLatin1(name) : QString("The primitive rule %1").arg(rule), function);
