@@ -250,6 +250,36 @@ expect("run: without creator the owner made the object", ["run", "creator_guard.
     'EXPECT ok expect 2 {"no_errors":true}',
     "RESULT run: PASS (2 of 2 expectations met, 0 errors) [simulated]",
 ])
+# ---- sandbox gap item 3 (8 Dec 2026): a run stops at its seconds; scripts have their object's permissions ----
+out = expect("run: the run stops at its seconds", ["run", "run_end.lsl", "--test", "run_end.json"], 0, [
+    'EXPECT ok expect 1 {"said":"menu 11"}',
+    'EXPECT ok expect 2 {"not_said":"menu 12"}',
+    'EXPECT ok expect 3 {"no_errors":true}',
+    "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
+])
+# the last menu started at t=20 and its llDialog second ends at 21; 29 touches wait (before 8 Dec the log ran on to t=50)
+if "END time=21.000 stopped=false state=default timer=0 listens=0 waiting=29" not in out.splitlines():
+    problems.append("run_end: wrong END line:\n" + out[-400:])
+expect("run: a full-permission object and its script", ["run", "perms_full.lsl", "--test", "perms_full.json"], 0, [
+    'EXPECT ok expect 1 {"said":"check done"}',
+    'EXPECT ok expect 2 {"not_said":"not mod/copy/trans"}',
+    'EXPECT ok expect 3 {"not_said":"cannot modify"}',
+    'EXPECT ok expect 4 {"no_errors":true}',
+    "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
+])
+expect("run: without permissions the next owner may only transfer", ["run", "perms_full.lsl", "--test", "perms_default.json"], 0, [
+    'EXPECT ok expect 1 {"said":"next owner cannot modify the object"}',
+    'EXPECT ok expect 2 {"said":"next owner script not mod/copy/trans"}',
+    'EXPECT ok expect 3 {"no_errors":true}',
+    "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
+])
+expect("run: a script with its own permissions", ["run", "--test", "perms_scripts.json"], 0, [
+    'EXPECT ok expect 1 {"said":"check done"}',
+    'EXPECT ok expect 2 {"not_said":"cannot modify"}',
+    'EXPECT ok expect 3 {"said":"next owner script not mod/copy/trans"}',
+    'EXPECT ok expect 4 {"no_errors":true}',
+    "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
+])
 # ---- job 1 of the 6 Dec script checker list: an error on the debug channel is a script error ----
 expect("run: a debug channel error fails the run", ["run", "debug_menu.lsl", "--test", "debug_fail.json"], 1, [
     'EXPECT ok expect 1 {"said":"Menu sent"}',
