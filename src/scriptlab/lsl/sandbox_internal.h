@@ -160,6 +160,9 @@ class ObjectWorld : public RlvWorld
     }
     bool hasAttachments() const override { return m_sandbox.hasAttachments(); }
     QStringList attachedKeys(const QString& avatar) const override { return m_sandbox.attachedKeys(avatar); }
+    std::vector<std::pair<QString, int>> attachmentsOf(const QString& avatar) const override { return m_sandbox.attachmentsOf(avatar); }
+    bool damageOther(double time, const QString& target, double amount, int type) override { return m_sandbox.damageOther(m_slot, time, target, amount, type); }
+    bool healthOf(const QString& key, double& health) override { return m_sandbox.healthOf(key, health); }
     std::vector<Detected> sense(const QString& name, const QString& id, int type, double range, double arc) override
     {
       return m_sandbox.sense(m_slot, name, id, type, range, arc);

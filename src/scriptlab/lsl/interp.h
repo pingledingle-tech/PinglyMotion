@@ -174,7 +174,9 @@ class Interpreter
     // Group 4: damage from outside (a damage input) or from this object's own llDamage: queues on_damage(1) with the damage
     // detected (llDetectedDamage, llAdjustDamage); a script without on_damage has it applied at once. After on_damage the
     // damage is applied to the health, final_damage(1) is queued and, for an attachment whose wearer reaches 0, on_death.
-    void damageEvent(const QString& source, const QString& name, double amount, int type);
+    // owner: the owner of the source (empty: the source itself); onDamage false: the source is worn by the avatar it hits,
+    // so on_damage does not fire (the wiki) and the damage is applied at once
+    void damageEvent(const QString& source, const QString& name, double amount, int type, const QString& owner = QString(), bool onDamage = true);
     // Group 4: a game controller input from an avatar: keeps the state llGetGameControlMode* answers and queues
     // game_control(id, button_levels, axes)
     void gameControlEvent(const QString& id, int mode, int buttons, const QList<double>& axes, bool deliver = true);

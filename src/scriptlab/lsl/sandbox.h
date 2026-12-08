@@ -603,6 +603,9 @@ class Sandbox
     bool isSitting(const QString& key) const;
     bool hasAttachments() const;
     QStringList attachedKeys(const QString& avatar) const;
+    std::vector<std::pair<QString, int>> attachmentsOf(const QString& avatar) const;
+    bool damageOther(int from, double time, const QString& target, double amount, int type);   // sandbox_damage.cpp
+    bool healthOf(const QString& key, double& health);
     int linkNumber(int slot) const;
     // parked item 5 (7 Dec 2026): the key of the prim a script is in. The root prim has the object's key, a child prim
     // a key made from the object's key and its own link number (as llGetLinkKey); it stays when objects are linked.

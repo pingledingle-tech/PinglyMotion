@@ -61,10 +61,10 @@ the function records what it was asked and answers the most common case.
 | `llWorldPosToHUD` | camera at `<128,128,20>` looking along +x, 60 degree field of view, 16:9; needs `PERMISSION_TRACK_CAMERA` | simulated |
 | `llGetVisualParams` | 0.0 for each asked parameter | simulated |
 | `llSetParcelForSale` | needs permission 0x80000; the parcel's sale state is kept | simulated |
-| `llGetAttachedListFiltered` | the filter is not applied | simulated (known gap) |
+| `llGetAttachedListFiltered` | the wiki's filter: `FILTER_INCLUDE` points (may repeat; `ATTACH_ANY_HUD` is every HUD point; none: every point), HUDs only with `FILTER_FLAG_HUDS` in an experience that is on and that the avatar accepted; in attach order; `NOT FOUND` for an avatar not here. Guessed: the HUD is taken to have a script of the same experience, and an option pair the sandbox does not know is skipped (logged) | simulated (from the wiki) |
 | `llClearExperience`, `llClearExperiencePermissions`, `llGetExperienceList`, `llSetExperienceKey` | experience state kept in the sandbox | simulated |
 | `llGetInventoryAcquireTime` | a fixed time for each item | simulated |
-| `llGiveAgentInventory` | recorded only | simulated (known gap) |
+| `llGiveAgentInventory` | each item is given like `llGiveInventory` (an avatar of the sandbox keeps the objects); the wiki's rules: no-copy items left out, no-transfer items left out unless the agent is the owner, missing items skipped without an error, `TRANSFER_NO_ITEMS` when nothing is left, `TRANSFER_BAD_ROOT` for an empty destination or more than four levels. Guessed: which system folders are refused (Trash, Lost And Found, Current Outfit, My Outfits, Received Items, Marketplace Listings, Inbox), and `TRANSFER_THROTTLE`/`TRANSFER_NO_PERMS` never come; the 3 s delay is kept | simulated (from the wiki) |
 | `llTransferOwnership` | WP-09 part 4: the owner really changes (in place, `TRANSFER_FLAG_TAKE`, `TRANSFER_FLAG_COPY`), `changed(CHANGED_OWNER)`, next-owner permissions ([CONTROL.md](CONTROL.md), "Objects that are copied and given") | simulated |
 | `llGetObjectLinkKey`, `llRezObjectWithParams`, `llDerezObject`, `llDetectedRezzer` | rez parameters are applied in the order given; a rezzed object knows its rezzer. WP-09: an item with scripts becomes a live object (new key, `on_rez`, `llGetStartString`); `DEREZ_DIE` deletes it and `DEREZ_TO_INVENTORY` puts it back into the rezzer with its state ([CONTROL.md](CONTROL.md), "Objects that are rezzed, taken and rezzed again") | simulated |
 | `llSignRSA`, `llVerifyRSA` | real RSA (own big-integer code, PKCS#1 v1.5); algorithms sha1, sha224, sha256, sha384, sha512; PKCS#8 and PKCS#1 keys; a 512-bit key gives 88 characters for sha1/sha256 and an empty string for longer digests | rezless measured. The test keys are throwaway keys made for the tests |
@@ -77,13 +77,13 @@ the order of the events follows the `lsl-definitions` text. Real Second Life als
 
 | Function | What the sandbox does | Basis |
 |---|---|---|
-| `llDamage` | on this object (or on its wearer for an attachment): `on_damage(1)`, then the health falls, then `final_damage(1)`; a rezzed object or the owner avatar only loses health (their scripts get no event here); an unknown key or an amount of 0 or less does nothing | simulated |
+| `llDamage` | on an object of the sandbox with scripts (this one or another; any of its prim keys), every script of it gets `on_damage(1)`, then the health falls, then `final_damage(1)`; on an avatar, the scripts of what it wears get the events (its health is the avatar's); on a seated avatar, the seat gets them (the wiki). The wiki: when the source is worn by the avatar it hits, `on_damage` does not fire and only `final_damage` comes. `llDetectedKey`/`llDetectedName` are the source object, `llDetectedOwner` its owner (guessed). A key without scripts in the sandbox only loses health in the caller's count; an unknown key or an amount of 0 or less does nothing | simulated |
 | `llAdjustDamage` | changes the amount of the event given by index, only inside `on_damage` | simulated |
 | `llDetectedDamage` | `[current damage, damage type, original damage]` inside `on_damage` and `final_damage`, `[]` elsewhere | simulated (the list order follows the tooltip) |
-| `llGetHealth` | 100.0 until damaged for the owner, this object and objects it rezzed; 0.0 for any other key | simulated |
+| `llGetHealth` | 100.0 until damaged for the owner, this object, objects it rezzed, and every object of the sandbox with scripts (and avatars that wear one), as their scripts keep it; 0.0 for any other key | simulated |
 | `llGetGameControlMode`, `llGetGameControlModeButtons`, `llGetGameControlModeAxes` | the state of the last `game_control` input; 0, 0 and six zeros before any | simulated |
 
-Known gaps: damage for a script in another object, respawn after `on_death`, objects dying at health 0, and a damage-disabled parcel.
+Known gaps: the throttle (10 calls per 30 s per target), healing with a negative amount, respawn after `on_death`, objects dying at health 0, and a damage-disabled parcel.
 
 ## Group 5: pathfinding (12), simulated on flat open ground
 

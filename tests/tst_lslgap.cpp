@@ -65,6 +65,9 @@ class LslGapTest : public QObject
     void damageSelf();
     void damageNoHandler();
     void healthOfOthers();
+    void damageBetweenObjects();
+    void giveAgentInventoryRules();
+    void attachedListFiltered();
     void gameControl();
     void newInputsRefuse();
 
@@ -817,7 +820,97 @@ void LslGapTest::healthOfOthers()
     on_death() { llOwnerSay("dead"); } })lsl";
   const QJsonObject hud = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 1}, {"inputs", QJsonArray{damageIn(0.5, 60)}},
       {"objects", QJsonArray{QJsonObject{{"name", "worn"}, {"attached", 2}, {"source", src}}}}});
-  QCOMPARE(sayOf(hud), QStringList({"100.000000", "hit", "health 40.000000", "hit", "health 0.000000", "dead"}));
+  // the wiki: on_damage does not fire when the source is worn by the avatar it hits (final_damage does); the input from
+  // outside fires it
+  QCOMPARE(sayOf(hud), QStringList({"100.000000", "health 40.000000", "hit", "health 0.000000", "dead"}));
+}
+
+// one round of llDamage from a free object: on another object, on the owner (what it wears gets the events) and on a seated
+// avatar (the seat gets them); a worn object hurting its own wearer gets final_damage only
+void LslGapTest::damageBetweenObjects()
+{
+  const QString target = "aaaaaaaa-0000-4000-8000-0000000000a2";
+  const QString guest = "11111111-2222-3333-4444-555555555555";
+  const QString gun = QString(R"lsl(integer n;
+    default { state_entry() { llSetTimerEvent(0.5); }
+      timer() { if (++n == 1) { llDamage("%1", 30.0, DAMAGE_TYPE_FIRE); llDamage(llGetOwner(), 10.0, 0); llDamage("%2", 5.0, 0); }
+                else { llOwnerSay("health " + (string)llGetHealth("%1") + " " + (string)llGetHealth(llGetOwner())); llSetTimerEvent(0.0); } } })lsl").arg(target, guest);
+  const QString hit = R"lsl(default { state_entry() { %1 }
+      on_damage(integer n) { llOwnerSay("on " + llList2CSV(llDetectedDamage(0)) + " by " + llDetectedName(0) + " " + (string)(llDetectedOwner(0) == llGetOwner())); }
+      final_damage(integer n) { llOwnerSay("final " + (string)llGetHealth(%2)); }
+      timer() { llSetTimerEvent(0.0); llDamage(llGetOwner(), 1.0, 0); } })lsl";
+  const QJsonObject a = Control::run(QJsonObject{{"command", "lsl_run"}, {"seconds", 2},
+      {"inputs", QJsonArray{QJsonObject{{"at", 0.2}, {"type", "sit"}, {"object", "Seat"}, {"id", guest}, {"name", "Guest"}}}},
+      {"objects", QJsonArray{
+        QJsonObject{{"name", "Gun"}, {"source", gun}},
+        QJsonObject{{"name", "Target"}, {"key", target}, {"source", QString(hit).arg("", "llGetKey()")}},
+        QJsonObject{{"name", "Worn"}, {"attached", 2}, {"source", QString(hit).arg("llSetTimerEvent(1.5);", "llGetOwner()")}},
+        QJsonObject{{"name", "Seat"}, {"source", QString(hit).arg("llSitTarget(<0, 0, 1>, ZERO_ROTATION);", "llGetKey()")}}}}});
+  QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
+  QMap<QString, QStringList> said;
+  for (const QJsonValue& v : a["log"].toArray())
+    if (v.toObject()["type"].toString() == "owner_say") said[v.toObject()["object"].toString()] << v.toObject()["text"].toString();
+  QCOMPARE(said["Target"], QStringList({"on 30.000000, 5, 30.000000 by Gun 1", "final 70.000000"}));
+  QCOMPARE(said["Worn"], QStringList({"on 10.000000, 0, 10.000000 by Gun 1", "final 90.000000", "final 89.000000"}));
+  QCOMPARE(said["Seat"], QStringList({"on 5.000000, 0, 5.000000 by Gun 1", "final 95.000000"}));
+  QCOMPARE(said["Gun"], QStringList({"health 70.000000 90.000000"}));
+}
+
+void LslGapTest::giveAgentInventoryRules()
+{
+  const QString ann = "aaaaaaaa-0000-4000-8000-000000000001";
+  const QJsonObject extra{{"seconds", 40}, {"avatars", QJsonArray{QJsonObject{{"name", "Ann"}, {"key", ann}}}},
+                          {"inventory", QJsonArray{QJsonObject{{"name", "Card"}, {"type", "notecard"}, {"lines", QJsonArray{"x"}}},
+                                                   QJsonObject{{"name", "NoCopy"}, {"type", "notecard"}, {"copy", false}},
+                                                   QJsonObject{{"name", "NoTrans"}, {"type", "notecard"}, {"transfer", false}},
+                                                   QJsonObject{{"name", "Box"}, {"type", "object"}}}}};
+  const QJsonObject a = run(QString(R"lsl(
+    say((string)llGiveAgentInventory("%1", "F", ["NoCopy"], []));
+    say((string)llGiveAgentInventory("%1", "F", ["NoTrans"], []));
+    say((string)llGiveAgentInventory(llGetOwner(), "F", ["NoTrans"], []));
+    say((string)llGiveAgentInventory("%1", "F", ["Card"], [TRANSFER_DEST, "Trash"]));
+    say((string)llGiveAgentInventory("%1", "F", ["Card"], [TRANSFER_DEST, "a|b|c|d|e"]));
+    say((string)llGiveAgentInventory("%1", "F", ["Card"], [TRANSFER_DEST, " | "]));
+    say((string)llGiveAgentInventory("%1", "F", ["Card"], [TRANSFER_DEST, "Gifts|Shop"]));
+    say((string)llGiveAgentInventory("%1", "F", ["Box", "NoCopy", "Box", "Nope"], []));
+    say((string)llGetInventoryNumber(INVENTORY_ALL));
+  )lsl").arg(ann), extra);
+  QCOMPARE(sayOf(a), QStringList({"-4", "-4", "0", "-5", "-5", "-5", "0", "0", "5"}));   // 5: the script is an item too
+  // Ann keeps the object (once); the no-copy card is named as left out
+  QStringList annHas;
+  for (const QJsonValue& v : a["inventories"].toArray())
+    if (v.toObject()["name"].toString() == "Ann")
+      for (const QJsonValue& item : v.toObject()["items"].toArray()) annHas << item.toObject()["name"].toString();
+  QCOMPARE(annHas, QStringList({"Box"}));
+  const QStringList folders = entries(a, "inventory");
+  QCOMPARE(folders.size(), 3);
+  QVERIFY(folders[1].contains(R"("destination":"Gifts|Shop")"));
+  QVERIFY(folders[2].contains(R"("left_out":["NoCopy"])"));
+}
+
+void LslGapTest::attachedListFiltered()
+{
+  const QString asker = R"lsl(default { state_entry() { llSetTimerEvent(0.5); }
+    timer() { llSetTimerEvent(0.0);
+      llOwnerSay(llList2CSV(llGetAttachedListFiltered(llGetOwner(), [])));
+      llOwnerSay(llList2CSV(llGetAttachedListFiltered(llGetOwner(), [FILTER_INCLUDE, ATTACH_HEAD])));
+      llOwnerSay(llList2CSV(llGetAttachedListFiltered(llGetOwner(), [FILTER_INCLUDE, ATTACH_HEAD, FILTER_INCLUDE, 45])));
+      llOwnerSay("[" + llList2CSV(llGetAttachedListFiltered(llGetOwner(), [FILTER_INCLUDE, ATTACH_ANY_HUD])) + "]");
+      llOwnerSay(llList2CSV(llGetAttachedListFiltered(llGetOwner(), [FILTER_FLAGS, FILTER_FLAG_HUDS])));
+      llOwnerSay(llList2CSV(llGetAttachedListFiltered(llGetOwner(), [FILTER_FLAGS, FILTER_FLAG_HUDS, FILTER_INCLUDE, ATTACH_ANY_HUD]))); } })lsl";
+  const QString idle = "default { state_entry() { } }";
+  QJsonObject request{{"command", "lsl_run"}, {"seconds", 1}, {"objects", QJsonArray{
+    QJsonObject{{"name", "Asker"}, {"source", asker}},
+    QJsonObject{{"name", "Hat"}, {"key", "aaaaaaaa-0000-4000-8000-000000000002"}, {"attached", 2}, {"source", idle}},
+    QJsonObject{{"name", "Hud"}, {"key", "aaaaaaaa-0000-4000-8000-000000000003"}, {"attached", 35}, {"source", idle}},
+    QJsonObject{{"name", "Wing"}, {"key", "aaaaaaaa-0000-4000-8000-000000000004"}, {"attached", 45}, {"source", idle}},
+    QJsonObject{{"name", "Theirs"}, {"key", "aaaaaaaa-0000-4000-8000-000000000005"}, {"attached", 2}, {"owner", "11111111-2222-3333-4444-555555555555"}, {"source", idle}}}}};
+  const QString hat = "aaaaaaaa-0000-4000-8000-000000000002", hud = "aaaaaaaa-0000-4000-8000-000000000003", wing = "aaaaaaaa-0000-4000-8000-000000000004";
+  // without an experience HUDs never come back
+  QCOMPARE(sayOf(Control::run(request)), QStringList({hat + ", " + wing, hat, hat + ", " + wing, "[]", hat + ", " + wing, ""}));
+  // in an experience the owner accepted, FILTER_FLAG_HUDS adds them
+  request["experience"] = QJsonObject{{"members", QJsonArray{"a2e76fcd-9360-4f6d-a924-000000000001"}}};
+  QCOMPARE(sayOf(Control::run(request)), QStringList({hat + ", " + wing, hat, hat + ", " + wing, "[]", hat + ", " + hud + ", " + wing, hud}));
 }
 
 void LslGapTest::gameControl()
