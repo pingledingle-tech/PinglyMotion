@@ -1,0 +1,4 @@
+{
+  "note": "Names a script by a path that is not relative to the test file; cover, mutate and run refuse it",
+  "objects": [{"name": "Door", "file": "/tmp/door.lsl"}]
+}
