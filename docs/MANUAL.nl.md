@@ -600,7 +600,7 @@ De bibliotheek bevat 631 kant-en-klare bewegingen. Gebruik er een als begin.
 4. Het toont ook lengte, skelet, waar het vandaan komt en de licentie.
 5. Druk op **Use this**. De clip opent als jouw animatie. Het programma vraagt eerst door als je niet-opgeslagen wijzigingen hebt. De statusregel zegt "Opened Slow walk from the library. Save it under your own name." De eigen naam van de clip is de naam van de animatie tot je opslaat.
 
-De Library deelt de rechterkant met Selected joint. Schakel met de tabbladen onderaan. In de Expert-modus zet **Add as a second figure** een clip in plaats daarvan naast je figuur.
+De Library deelt de rechterkant met Selected joint. Schakel met de tabbladen bovenaan het paneel. In de Expert-modus zet **Add as a second figure** een clip in plaats daarvan naast je figuur.
 
 **Voorbeeld.** Druk op **Library**. Kies **Slow walk**. Druk op **Use this**. Druk op **Start**. De Timeline toont dan 114 frames.
 

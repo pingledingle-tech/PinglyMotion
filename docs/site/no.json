@@ -166,7 +166,7 @@
  "ai_link": "Les hvordan du slår den på (brukerveiledning)",
  "ai_anchor": "kapittel-11-ai-assistenter",
  "ai_shot_alt": "Vinduet Connect an AI i programmet: velg Claude, ChatGPT eller Other, en kort liste over hvordan det holdes trygt, og knappen Turn on AI Assistant.",
- "ai_shot_cap": "Det ekte vinduet. Selve programmet er på engelsk.",
+ "ai_shot_cap": "Det ekte vinduet, her på engelsk. På en datamaskin som bruker japansk eller kinesisk, snakker programmet det språket av seg selv (bytt i Setup > Language).",
  "sc_pause": "Stopp figurene",
  "sc_play": "Spill av figurene",
  "sc2_kick": "I programmet · valgfritt",

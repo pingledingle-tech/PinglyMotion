@@ -166,7 +166,7 @@
  "ai_link": "Przeczytaj, jak go włączyć (instrukcja)",
  "ai_anchor": "rozdział-11-asystenci-ai",
  "ai_shot_alt": "Okno Connect an AI w programie: wybór Claude, ChatGPT lub Other, krótka lista, jak dba się o bezpieczeństwo, i przycisk Turn on AI Assistant.",
- "ai_shot_cap": "Prawdziwe okno. Sam program jest po angielsku.",
+ "ai_shot_cap": "Prawdziwe okno, tutaj po angielsku. Na komputerze ustawionym na japoński lub chiński program sam mówi w tym języku (zmiana w Setup > Language).",
  "sc_pause": "Zatrzymaj postacie",
  "sc_play": "Odtwórz postacie",
  "sc2_kick": "W programie · opcjonalnie",
