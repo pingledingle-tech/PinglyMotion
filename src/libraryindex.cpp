@@ -15,7 +15,7 @@
 
 namespace
 {
-  // the bundled index is small (about 400 kB for 531 clips), but an own library set with
+  // the bundled index is small (about 400 kB for 631 clips), but an own library set with
   // PINGLYMOTION_LIBRARY_FOLDER can be much bigger: about 6000 clips with measured descriptions
   // make a 16 MB index, so 64 MB leaves room for about 20000 clips; a larger file is not ours
   const qint64 MaxIndexBytes = 64 * 1024 * 1024;

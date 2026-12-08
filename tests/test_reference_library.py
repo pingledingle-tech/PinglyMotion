@@ -20,7 +20,7 @@ CLIP_FIELDS = ["id", "name", "description", "tags", "source", "licence", "credit
                "skeleton", "joints", "frames", "fps", "duration_s"]
 
 
-EXPECTED_CLIPS = 531  # 55 first batch + 51 second batch + 470 third batch (WP-02 part E; change with the index)
+EXPECTED_CLIPS = 631  # 55 first batch + 51 second batch + 470 third batch (WP-02 part E; change with the index)
 
 
 def load():

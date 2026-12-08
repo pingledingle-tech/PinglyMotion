@@ -188,7 +188,7 @@ class OwnerRules(unittest.TestCase):
             self.assertNotIn("beta.3", words(p), code)
             self.assertNotIn("beta.3", words(about(code)), code)
             self.assertIn('id="roadmap"', about(code), code)
-            self.assertIn("531", texts(code)["r_now"], code)
+            self.assertIn("631", texts(code)["r_now"], code)
             self.assertIn("Pingly LSL/RLV Script Checker", texts(code)["w9"], code)
             self.assertEqual(p.count('<a href="share.html">'), 2, code)  # menu, footer (the scene has a button)
             self.assertIn('<a class="btn quiet" href="share.html">', p, code)
@@ -202,7 +202,7 @@ class OwnerRules(unittest.TestCase):
             buttons = re.findall(r'<a class="btn( quiet)?" href="([^"]+)">', top)
             self.assertEqual(buttons, [("", "#download"), (" quiet", "app/?lang=%s" % code)], code)
             self.assertIn('<p class="proof">%s</p>' % texts(code)["proof"], top, code)
-            self.assertIn("531", texts(code)["proof"], code)
+            self.assertIn("631", texts(code)["proof"], code)
 
     def test_front_page_order(self):
         # the shorter front page (the project owner, 6 Dec 2026: "still far too long"): the scenes, the AI helper, the

@@ -147,10 +147,10 @@ class TestLibraryPanel : public QObject
     {
       LibraryIndex index;
       QVERIFY(index.load(Library));
-      QCOMPARE(index.size(), 531);
+      QCOMPARE(index.size(), 631);
       // the kinds of move with their numbers, as the mockup shows them
-      const QList<QPair<QString, int>> expected = {{"", 531}, {"walk", 92}, {"dance", 28}, {"sit", 17},
-                                                   {"stand", 50}, {"gesture", 21}, {"idle", 41}, {"wave", 3}};
+      const QList<QPair<QString, int>> expected = {{"", 631}, {"walk", 144}, {"dance", 34}, {"sit", 22},
+                                                   {"stand", 58}, {"gesture", 32}, {"idle", 46}, {"wave", 5}};
       QCOMPARE(int(sizeof(LibrarySpec::kinds) / sizeof(LibrarySpec::kinds[0])), int(expected.size()));
       for (int i = 0; i < expected.size(); i++)
       {
@@ -208,18 +208,20 @@ class TestLibraryPanel : public QObject
       };
       // each word must begin a word of the id, name, description or tags, case ignored
       QCOMPARE(ids("slow walk", ""), QStringList({"cmu-07-04", "cmu-37-01", "cmu-17-03", "cmu-20-08", "cmu-77-14", "cmu-77-15",
-                                           "cmu-77-29", "cmu-77-30", "cmu-77-32", "cmu-77-33", "cmu-77-34", "cmu-139-11",
-                                           "cmu-139-29", "cmu-139-31", "cmu-139-32", "cmu-139-33", "cmu-139-34", "cmu-21-08",
-                                           "cmu-120-22", "m2m-walk-cautious", "m2m-walk-injured", "m2m-tightrope-walk", "m2m-walk-stealth", "m2m-zombie-walk",
-                                           "m2m-zombie-walk-2", "m2m-zombie-walk-3"}));
+                                                  "cmu-77-29", "cmu-77-30", "cmu-77-32", "cmu-77-33", "cmu-77-34", "cmu-139-11",
+                                                  "cmu-139-29", "cmu-139-31", "cmu-139-32", "cmu-139-33", "cmu-139-34", "cmu-21-08",
+                                                  "cmu-120-22", "cmu-142-05", "cmu-142-07", "cmu-142-12", "cmu-91-10", "cmu-91-14",
+                                                  "cmu-91-18", "cmu-91-21", "cmu-91-24", "cmu-91-25", "cmu-91-26", "cmu-132-45",
+                                                  "cmu-77-19", "cmu-77-28", "cmu-77-31", "m2m-walk-cautious", "m2m-walk-injured", "m2m-tightrope-walk",
+                                                  "m2m-walk-stealth", "m2m-zombie-walk", "m2m-zombie-walk-2", "m2m-zombie-walk-3"}));
       QCOMPARE(ids("SLOW Walk", ""), ids("slow walk", ""));
-      QCOMPARE(ids("wave", ""), QStringList({"cmu-13-27", "cmu-14-24", "m2m-greeting"}));
+      QCOMPARE(ids("wave", ""), QStringList({"cmu-13-27", "cmu-14-24", "cmu-141-16", "cmu-143-25", "m2m-greeting"}));
       // "sit" finds "sitting", never the inside of a word like "position"
-      QCOMPARE(ids("sit", "").size(), 17);
+      QCOMPARE(ids("sit", "").size(), 22);
       QVERIFY(ids("sit", "").contains("m2m-sitting-idle"));
       QCOMPARE(ids("osition", ""), QStringList());
-      QCOMPARE(ids("happy", "dance"), QStringList({"cmu-18-15", "cmu-19-15", "cmu-20-01", "cmu-21-01", "m2m-dance-arm-pump"}));
-      QCOMPARE(ids("", "").size(), 531);
+      QCOMPARE(ids("happy", "dance"), QStringList({"cmu-18-15", "cmu-19-15", "cmu-20-01", "cmu-21-01", "cmu-142-20", "m2m-dance-arm-pump"}));
+      QCOMPARE(ids("", "").size(), 631);
     }
 
     void indexTexts()
@@ -238,8 +240,8 @@ class TestLibraryPanel : public QObject
       QVERIFY(idle);
       QCOMPARE(LibraryIndex::fromText(*idle), QStringLiteral("Mesh2Motion"));
       QCOMPARE(LibraryIndex::licenceText(*idle), QStringLiteral("CC0 1.0: free to use for anything."));
-      QCOMPARE(LibraryIndex::countText(531, 531), QStringLiteral("531 clips"));
-      QCOMPARE(LibraryIndex::countText(12, 531), QStringLiteral("12 of 531 clips"));
+      QCOMPARE(LibraryIndex::countText(631, 631), QStringLiteral("631 clips"));
+      QCOMPARE(LibraryIndex::countText(12, 631), QStringLiteral("12 of 631 clips"));
       QCOMPARE(index.findByPath(clipPath(walk->file)), walk);
       QCOMPARE(index.findByPath(QStringLiteral("/somewhere/else.bvh")), nullptr);
     }
@@ -253,14 +255,14 @@ class TestLibraryPanel : public QObject
       QCOMPARE(panel.explainLabel()->text(), QStringLiteral("Ready-made moves to start from. Pick one, then press Use this."));
       QCOMPARE(panel.searchField()->placeholderText(), QStringLiteral("Search the library"));
       QCOMPARE(panel.searchField()->toolTip(), QStringLiteral("Type words like walk, wave or sit."));
-      QCOMPARE(panel.countLabel()->text(), QStringLiteral("531 clips"));
-      QCOMPARE(panel.kindButton("")->text(), QStringLiteral("All  531"));
-      QCOMPARE(panel.kindButton("walk")->text(), QStringLiteral("Walk  92"));
-      QCOMPARE(panel.kindButton("wave")->accessibleName(), QStringLiteral("Wave: 3 clips"));
+      QCOMPARE(panel.countLabel()->text(), QStringLiteral("631 clips"));
+      QCOMPARE(panel.kindButton("")->text(), QStringLiteral("All  631"));
+      QCOMPARE(panel.kindButton("walk")->text(), QStringLiteral("Walk  144"));
+      QCOMPARE(panel.kindButton("wave")->accessibleName(), QStringLiteral("Wave: 5 clips"));
       QCOMPARE(panel.useButton()->text(), QStringLiteral("Use this"));
       QCOMPARE(panel.useButton()->toolTip(), QStringLiteral("Opens this move as your animation. Save it under your own name."));
       QCOMPARE(panel.previewButton()->text(), QStringLiteral("Play preview"));
-      QCOMPARE(panel.shownClipIds().size(), 531);
+      QCOMPARE(panel.shownClipIds().size(), 631);
       // the first clip in library order is picked, with its facts
       QCOMPARE(panel.selectedClipId(), QStringLiteral("cmu-07-04"));
       QCOMPARE(panel.nameLabel()->text(), QStringLiteral("Slow walk"));
@@ -283,12 +285,14 @@ class TestLibraryPanel : public QObject
       QCOMPARE(panel.shownClipIds(), QStringList({"cmu-07-04", "cmu-37-01", "cmu-17-03", "cmu-20-08", "cmu-77-14", "cmu-77-15",
                                                   "cmu-77-29", "cmu-77-30", "cmu-77-32", "cmu-77-33", "cmu-77-34", "cmu-139-11",
                                                   "cmu-139-29", "cmu-139-31", "cmu-139-32", "cmu-139-33", "cmu-139-34", "cmu-21-08",
-                                                  "cmu-120-22", "m2m-walk-cautious", "m2m-walk-injured", "m2m-tightrope-walk", "m2m-walk-stealth", "m2m-zombie-walk",
-                                                  "m2m-zombie-walk-2", "m2m-zombie-walk-3"}));
-      QCOMPARE(panel.countLabel()->text(), QStringLiteral("26 of 531 clips"));
+                                                  "cmu-120-22", "cmu-142-05", "cmu-142-07", "cmu-142-12", "cmu-91-10", "cmu-91-14",
+                                                  "cmu-91-18", "cmu-91-21", "cmu-91-24", "cmu-91-25", "cmu-91-26", "cmu-132-45",
+                                                  "cmu-77-19", "cmu-77-28", "cmu-77-31", "m2m-walk-cautious", "m2m-walk-injured", "m2m-tightrope-walk",
+                                                  "m2m-walk-stealth", "m2m-zombie-walk", "m2m-zombie-walk-2", "m2m-zombie-walk-3"}));
+      QCOMPARE(panel.countLabel()->text(), QStringLiteral("40 of 631 clips"));
       panel.setSearchText(QStringLiteral("wave"));
-      QCOMPARE(panel.shownClipIds(), QStringList({"cmu-13-27", "cmu-14-24", "m2m-greeting"}));
-      QCOMPARE(panel.countLabel()->text(), QStringLiteral("3 of 531 clips"));
+      QCOMPARE(panel.shownClipIds(), QStringList({"cmu-13-27", "cmu-14-24", "cmu-141-16", "cmu-143-25", "m2m-greeting"}));
+      QCOMPARE(panel.countLabel()->text(), QStringLiteral("5 of 631 clips"));
       // the picked clip follows the list: the first hit, its facts shown
       QCOMPARE(panel.selectedClipId(), QStringLiteral("cmu-13-27"));
       QVERIFY(!panel.noHitShown());
@@ -303,9 +307,10 @@ class TestLibraryPanel : public QObject
       QCOMPARE(panel.shownClipIds(), QStringList({"cmu-05-03", "cmu-05-06", "cmu-05-12", "cmu-60-01", "cmu-55-02", "cmu-18-15",
                                                   "cmu-05-02", "cmu-49-09", "cmu-19-15", "cmu-20-01", "cmu-21-01", "cmu-143-35",
                                                   "cmu-90-30", "cmu-90-31", "cmu-90-28", "cmu-85-14", "cmu-60-02", "cmu-61-01",
-                                                  "cmu-120-05", "cmu-120-06", "cmu-120-07", "m2m-dance-arm-pump", "m2m-dance-body-roll", "m2m-dance-charleston",
+                                                  "cmu-120-05", "cmu-120-06", "cmu-120-07", "cmu-142-20", "cmu-141-12", "cmu-111-05",
+                                                  "cmu-60-03", "cmu-61-02", "cmu-49-22", "m2m-dance-arm-pump", "m2m-dance-body-roll", "m2m-dance-charleston",
                                                   "m2m-dance-reach-hip", "m2m-dance-simple", "m2m-dab", "m2m-moonwalk"}));
-      QCOMPARE(panel.countLabel()->text(), QStringLiteral("28 of 531 clips"));
+      QCOMPARE(panel.countLabel()->text(), QStringLiteral("34 of 631 clips"));
       // the chosen kind is checked and bold (not colour alone); the others are not
       QVERIFY(panel.kindButton("dance")->isChecked());
       QCOMPARE(panel.kindButton("dance")->font().weight(), QFont::DemiBold);
@@ -313,12 +318,12 @@ class TestLibraryPanel : public QObject
       QCOMPARE(panel.kindButton("")->font().weight(), QFont::Normal);
       // kind and search together
       panel.setSearchText(QStringLiteral("happy"));
-      QCOMPARE(panel.shownClipIds(), QStringList({"cmu-18-15", "cmu-19-15", "cmu-20-01", "cmu-21-01", "m2m-dance-arm-pump"}));
+      QCOMPARE(panel.shownClipIds(), QStringList({"cmu-18-15", "cmu-19-15", "cmu-20-01", "cmu-21-01", "cmu-142-20", "m2m-dance-arm-pump"}));
       // All again
       panel.setSearchText(QString());
       QTest::mouseClick(panel.kindButton(""), Qt::LeftButton);
-      QCOMPARE(panel.shownClipIds().size(), 531);
-      QCOMPARE(panel.countLabel()->text(), QStringLiteral("531 clips"));
+      QCOMPARE(panel.shownClipIds().size(), 631);
+      QCOMPARE(panel.countLabel()->text(), QStringLiteral("631 clips"));
     }
 
     void noHitEmptyState()
@@ -330,7 +335,7 @@ class TestLibraryPanel : public QObject
       panel.setSearchText(QStringLiteral("xyzzy"));
       QVERIFY(panel.noHitShown());
       QCOMPARE(panel.shownClipIds(), QStringList());
-      QCOMPARE(panel.countLabel()->text(), QStringLiteral("0 of 531 clips"));
+      QCOMPARE(panel.countLabel()->text(), QStringLiteral("0 of 631 clips"));
       QCOMPARE(panel.noHitTitle()->text(), QStringLiteral("No clip found"));
       QCOMPARE(panel.showAllButton()->text(), QStringLiteral("Show all clips"));
       // Use this does nothing without a hit
@@ -342,9 +347,9 @@ class TestLibraryPanel : public QObject
       QVERIFY(!panel.noHitShown());
       QCOMPARE(panel.searchText(), QString());
       QCOMPARE(panel.kind(), QString());
-      QCOMPARE(panel.shownClipIds().size(), 531);
+      QCOMPARE(panel.shownClipIds().size(), 631);
       QCOMPARE(status.size(), 1);
-      QCOMPARE(status.first().first().toString(), QStringLiteral("Showing all 531 clips."));
+      QCOMPARE(status.first().first().toString(), QStringLiteral("Showing all 631 clips."));
     }
 
     void missingLibraryEmptyState()
@@ -368,7 +373,7 @@ class TestLibraryPanel : public QObject
       // and the library back
       QVERIFY(panel.setLibraryFolder(Library));
       QVERIFY(!panel.missingShown());
-      QCOMPARE(panel.shownClipIds().size(), 531);
+      QCOMPARE(panel.shownClipIds().size(), 631);
     }
 
     void useThisAsksForThePickedClip()
@@ -519,11 +524,11 @@ class TestLibraryPanel : public QObject
       panel->focusSearch();
       QTRY_VERIFY(panel->searchField()->hasFocus());
       QTest::keyClicks(panel->searchField(), QStringLiteral("wave"));
-      QCOMPARE(panel->shownClipIds().size(), 3);
+      QCOMPARE(panel->shownClipIds().size(), 5);
       // Esc clears the field
       QTest::keyClick(panel->searchField(), Qt::Key_Escape);
       QCOMPARE(panel->searchText(), QString());
-      QCOMPARE(panel->shownClipIds().size(), 531);
+      QCOMPARE(panel->shownClipIds().size(), 631);
       // Down arrow goes to the list
       QTest::keyClick(panel->searchField(), Qt::Key_Down);
       QTRY_VERIFY(panel->list()->hasFocus());
@@ -745,7 +750,7 @@ class TestLibraryPanel : public QObject
       panel.setSearchText(QString());
       // back to the moves: the clip, its preview and Use this come back
       panel.setKind(QString());
-      QCOMPARE(panel.shownClipIds().size(), 531);
+      QCOMPARE(panel.shownClipIds().size(), 631);
       QVERIFY(!panel.selectedClipId().startsWith(QStringLiteral("example:")));
       QCOMPARE(panel.useButton()->text(), QStringLiteral("Use this"));
       QVERIFY(!panel.previewButton()->isHidden());
