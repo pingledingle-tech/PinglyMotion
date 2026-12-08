@@ -128,6 +128,8 @@ ADD_SUBDIRECTORY (applog)
 # body measuring for the AI (WP-02 part B): shape profile, clearance, balance, hover
 ADD_SUBDIRECTORY (bodymeasure)
 ADD_SUBDIRECTORY (bodyshape)
+# the named body list, each body with its own shape and hover table (src/bodylist.*, src/bodylistdialog.*)
+ADD_SUBDIRECTORY (bodylist)
 
 # fingers in the hand's own words for the AI (WP-02 part C): calibration, set_hand, describe_pose
 ADD_SUBDIRECTORY (handaxes)

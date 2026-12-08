@@ -48,6 +48,7 @@
 #include "updatechecker.h"
 #include "workmode.h"
 #include "viewtoolspec.h"
+#include "bodylist.h"
 
 class QCloseEvent;
 class QMenu;
@@ -127,6 +128,16 @@ class PinglyMotionWindow : public QMainWindow
     // WP-26 part 2: puts the body shape kept from last time back on the figure (at start; the
     // tests call it again)
     void restoreBodyShape();
+    // the named body list (src/bodylist.h, src/pinglymotionwindowbodies.cpp): View > Body lists the
+    // bodies by name, one click puts one on the figure; the tests call these without the menu
+    const BodyList::List& bodies() const { return m_bodies; }
+    // puts the body with this name on the figure; false when there is none or its shape cannot be read
+    bool pickBody(const QString& name);
+    // Keep this shape as a body... without its dialog: the index of the body (new, or the one that
+    // has this shape already), -1 when there is no shape or the list is full
+    int keepBodyShapeAsBody();
+    // what Bodies and hover... does after Keep these bodies
+    void setBodies(const BodyList::List& list);
 
   signals:
     void resetCamera();
@@ -370,6 +381,16 @@ class PinglyMotionWindow : public QMainWindow
     // WP-26 part 2: puts a shape read from Aurora or a file on the figure and hands it to the
     // measuring commands (bodyShapeProfile); at start, the shape kept from last time
     void applyBodyShape(const BodyShape::Shape& shape);
+    // the named body list: View > Body > Keep this shape as a body... and Bodies and hover...
+    void bodyKeepFromMenu();
+    void bodyListFromMenu();
+    void openBodyList(int selected);
+    // reads the list kept from last time (at start, before the shape kept from last time comes back)
+    void restoreBodies();
+    // marks the body whose shape is on the figure (none when the shape is no body of the list)
+    void syncActiveBody();
+    // the bodies by name in View > Body, and Keep and Bodies and hover greyed with their reasons
+    void updateBodyList();
 
     void setJointLimits(bool on);
     void setLoop(bool on);
@@ -756,6 +777,13 @@ class PinglyMotionWindow : public QMainWindow
     // control API (null: the default shape). Kept even when the bones equal the default,
     // because its rig boxes still give the yellow limit.
     std::shared_ptr<const AvatarProfile::Profile> m_bodyShapeProfile;
+    // the shape on the figure as it was read (its XML for Keep this shape as a body), and the list
+    BodyShape::Shape m_currentBodyShape;
+    BodyList::List m_bodies;
+    QAction* m_bodyNoneAction = nullptr;
+    QAction* m_bodyKeepAction = nullptr;
+    QAction* m_bodyListAction = nullptr;
+    QList<QAction*> m_bodyPickActions;
     QAction* m_lightThemeAction = nullptr;
     QAction* m_expertModeAction = nullptr;
     // UX job U2: the view settings in the View menu (src/viewmenuspec.h). Body, Joint groups

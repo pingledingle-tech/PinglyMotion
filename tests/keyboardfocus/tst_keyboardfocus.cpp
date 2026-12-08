@@ -51,6 +51,7 @@
 
 #include "aboutdialog.h"
 #include "beatgriddialog.h"
+#include "bodylistdialog.h"
 #include "aiconnectdialog.h"
 #include "animexportdialog.h"
 #include "animfile.h"
@@ -384,6 +385,19 @@ namespace
       // WP-23: Edit > Beat grid..., off (the fields greyed) and on at 128 BPM
       {"beatgrid", []() -> QDialog* { return new BeatGridDialog(BeatGrid::Grid(), 30, 120); }},
       {"beatgrid_on", []() -> QDialog* { BeatGrid::Grid g; g.bpm = 128.0; return new BeatGridDialog(g, 30, 120); }},
+      // View > Body > Bodies and hover..., with one body and a hover row (the shape is not read here)
+      {"bodylist", []() -> QDialog*
+       {
+         BodyList::List list;
+         BodyList::Body body;
+         body.name = QStringLiteral("Body A");
+         body.fileName = QStringLiteral("shape.xml");
+         body.xml = "<linden_genepool/>";
+         body.hover = {{QStringLiteral("Stand"), -1.9, false}};
+         list.bodies << body;
+         list.active = body.name;
+         return new BodyListDialog(list);
+       }},
     };
   }
 

@@ -840,6 +840,195 @@ Green: live, the pose shows on your avatar</source>
     </message>
 </context>
 <context>
+    <name>BodyList</name>
+    <message>
+        <source>Give the body a name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another body has this name already.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aurora body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The list is full: remove a body first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open a shape file or take one from Aurora first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The body list kept from last time could not be used: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the file is too big.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the file is damaged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>it was kept by another version of PinglyMotion.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The body list is too big to be kept for the next start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The body list could not be kept for the next start: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BodyListDialog</name>
+    <message>
+        <source>Your bodies. Pick one to change its name or hover table.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The name shown in View &gt; Body. Each body needs its own name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The hover for each pose of this body, in cm. Hover lifts or lowers the avatar in Second Life.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tick it when the pose sits or lies on the ground.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no body left in the list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds a row for one more pose of this body.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes the picked pose out of the table.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copies the table as text for a notecard in your AO (animation overrider).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes this body out of the list. Its shape file stays where it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fix the name first: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keeps the bodies and their hover tables for this and later starts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BodyListSpec</name>
+    <message>
+        <source>Bodies and hover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Each body keeps its own shape and its own hover table. Pick a body in View &gt; Body to put it on the figure.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hover table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pose</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hover (cm)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add pose</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove pose</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy as notecard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove body</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (on the figure)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shape from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shape from your avatar in Aurora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No bodies left. Keep these bodies empties the list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New pose</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The table is full: remove a pose first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a pose in the table first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a pose to the table first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep these bodies</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BodyShape</name>
     <message>
         <source>Your avatar in Aurora has the default body shape, so the figure stays as it was.</source>
@@ -5592,6 +5781,46 @@ Pick the ones you want.</source>
         <source>Scripts are small programs in Second Life objects. RLV lets them limit the viewer.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Keep this shape as a body...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bodies and hover...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds this shape to your bodies, with its own hover table.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename or remove bodies, and fill in each body&apos;s hover table.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts this body&apos;s shape on the figure.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No bodies kept yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open a shape file, then choose Keep this shape as a body.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open a shape file or take one from Aurora first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The list is full: remove a body in Bodies and hover first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep a shape as a body first.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PMMesh</name>
@@ -6656,6 +6885,34 @@ Pick a smaller file, then try again.</source>
     </message>
     <message>
         <source>Extra joints: wings, tail and hind legs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The body %1 could not be put on the figure: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The figure now has the body %1: %2 m tall.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its hover table has 1 pose.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its hover table has %1 poses.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The shape on the figure is kept as the body %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The shape on the figure is the body %1 already.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your bodies and their hover tables are kept.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

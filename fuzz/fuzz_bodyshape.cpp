@@ -15,7 +15,12 @@
  *     at start): a refused file always says why, an accepted one keeps the same
  *     rules;
  *   - the input as the "xml" of a body_shape.json that is otherwise right: it
- *     must give the same answer as reading the XML directly.
+ *     must give the same answer as reading the XML directly;
+ *   - the input as bodies.json, the named body list (BodyList::loadFrom): a
+ *     refused file always says why; an accepted list keeps its limits (at most
+ *     MAX_BODIES bodies with clean, unique names, a shape in each, at most
+ *     MAX_HOVER_ROWS hover rows with finite values in range) and gives the
+ *     same list again after being written and read back.
  *
  * fuzz_control reads shape XML too, but only up to 2 KB and slowly (about 30
  * inputs a second); a real shape file is 20 to 400 KB. Nothing may crash.
@@ -32,6 +37,7 @@
 #include <QJsonObject>
 
 #include "avatarprofile.h"
+#include "bodylist.h"
 #include "bodyshape.h"
 
 namespace
@@ -160,6 +166,41 @@ extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data, size_t size)
       check(wrapped.joints.size() == fromFile.joints.size());
       check(wrapped.fileName == QLatin1String("kept.xml"));
     }
+  }
+
+  // the bytes as bodies.json, the named body list kept for the next start
+  BodyList::List list;
+  QString listError;
+  if (BodyList::loadFrom(bytes, list, &listError))
+  {
+    check(listError.isEmpty());
+    check(list.bodies.size() <= BodyList::MAX_BODIES);
+    for (int i = 0; i < list.bodies.size(); ++i)
+    {
+      const BodyList::Body& body = list.bodies[i];
+      check(!body.name.isEmpty() && body.name == BodyList::cleanName(body.name));
+      check(list.indexOf(body.name) == i);
+      check(!body.xml.isEmpty() && body.xml.size() <= AvatarProfile::MAX_SHAPE_BYTES);
+      check(!body.fileName.contains(QLatin1Char('/')));
+      check(body.leftOut >= 0 && body.leftOut <= 1000);
+      check(body.hover.size() <= BodyList::MAX_HOVER_ROWS);
+      for (const BodyList::HoverRow& row : body.hover)
+      {
+        check(std::isfinite(row.cm) && row.cm >= BodyList::MIN_HOVER_CM && row.cm <= BodyList::MAX_HOVER_CM);
+        check(!row.pose.contains(QLatin1Char('|')) && row.pose.size() <= BodyList::MAX_POSE_NAME);
+      }
+      check(!BodyList::notecard(body).isEmpty());
+    }
+    check(list.active.isEmpty() || list.activeIndex() >= 0);
+    // written and read back, the list is the same
+    const QByteArray written = BodyList::toJson(list);
+    BodyList::List again;
+    check(BodyList::loadFrom(written, again));
+    check(BodyList::toJson(again) == written);
+  }
+  else
+  {
+    check(!listError.isEmpty());
   }
   return 0;
 }
