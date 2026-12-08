@@ -1,0 +1,5 @@
+{
+  "note": "Settings for pinglyscript suite (PinglyMotion's Test Center, docs/SCRIPT_CLI.md): run it in this folder with: pinglyscript suite .",
+  "exclude": ["template/"],
+  "expect_fail": ["examples/failing/**"]
+}

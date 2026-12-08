@@ -64,12 +64,13 @@ The second line gives the commit, the build time in UTC and where it was built (
 | Command | What it does |
 |---|---|
 | `pinglyscript check <file.lsl\|file.luau> ... [--strict] [--language lsl\|slua] [--json]` | Compiles each script as Second Life does (errors) and adds the lint warnings. Nothing runs. SLua files: see "SLua". |
-| `pinglyscript run <file.lsl\|file.luau> [--test <test.json>] [--seconds N] [--mode rlva\|rlv] [--language lsl\|slua] [--json]` | Runs the script in the sandbox (default 10 simulated seconds), prints the event log and checks the test file's expectations. |
+| `pinglyscript run <file.lsl\|file.luau> [--test <test.json>] [--seconds N] [--seed N] [--mode rlva\|rlv] [--language lsl\|slua] [--json]` | Runs the script in the sandbox (default 10 simulated seconds), prints the event log and checks the test file's expectations. `--seed N` runs the scripts in a shuffled order with that seed (as `"order": "shuffle", "seed": N` in the test file), so a failure that `suite --repeat` found can be run again. |
 | `pinglyscript run --test <test.json> ...` | The same with several objects, given in the test file. |
 | `pinglyscript rlv <file> ... [--mode rlva\|rlv] [--strict] [--json]` | Checks RLV lines: a text file with one `@` line per line (`#` and `//` lines are skipped), or the `llOwnerSay("@...")` text of a `.lsl` script. |
 | `pinglyscript scenario <file.rlvtest\|folder> ... [--objects <folder>] [--mode rlva\|rlv] [--json]` | Runs `.rlvtest` scenarios, as `pinglymotion_rlvtest` does ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Tests with pass or fail"). |
 | `pinglyscript compare <old> <new> [--seconds N] [--mode rlva\|rlv] [--json]` | Runs two versions (two `.lsl` scripts or two test files) and shows them side by side (see "Compare two versions: compare"). |
 | `pinglyscript crawl <file.lsl> [--test <test.json>] [--entry touch\|touch:<object>\|<input JSON>] [--textbox "<part>=<answer>"] [--max-runs N] [--mode rlva\|rlv] [--json]` | Presses every button of every menu (`llDialog`) the script shows, many presses in one run of the whole world, and lists each dialog, what is wrong with the menus and which buttons were not pressed (see "Press every menu button: crawl"). |
+| `pinglyscript suite [<folder>] [--changed] [--repeat N] [--seed N] [--junit <file>] [--store <folder>] [--no-store] [--strict] [--mode rlva\|rlv] [--json]` | Test Center: tests every script, test file and scenario below the folder and keeps the results on this computer in `.pinglytest/` (see "Test a whole project: suite"). |
 | `pinglyscript capabilities [--json]` | What this build can do: version (with commit and build time), commands, codes, lint ids, expect keys, the levels, and how many LSL functions run in the sandbox. |
 | `pinglyscript version [--json]` (also `--version`, `-V`) | Which build this is: the full version, the commit, the build time and where it was built (see "Which version is this?"). |
 | `pinglyscript help` | The short help, which also says that the sandbox is a simulation. |
@@ -285,9 +286,40 @@ stops before its `on_damage` ran. Two mistakes Second Life shows on `DEBUG_CHANN
 find the same avatar or object. Examples: `tests/pinglyscript/shared_*.json` (`shared_two_scripts.json`, `shared_adjust_outside.json`, `shared_rapid_fire.json`);
 all rules and guesses: [LSL_GAP_FUNCTIONS.md](LSL_GAP_FUNCTIONS.md), group 4. Not measured in Second Life.
 
+## Test a whole project: suite (Test Center, WP-08 task 30)
+
+`pinglyscript suite <folder>` tests a whole project in one call, on your own computer, without GitHub Actions, a server or a window. It is the core of the Test Center (plan "pinglyscript as test platform", 8 Dec 2026, task 2). Every case runs through the same commands as above, so the answers are the same.
+
+What it finds below the folder (folders whose name starts with `.`, such as `.git` and `.pinglytest`, are skipped):
+
+| File | Case |
+|---|---|
+| `*.lsl`, `*.luau`, `*.slua` | `check`; a `.lsl` file with an RLV line (`"@` in its text) also gets `rlv` |
+| `<name>.pinglytest.json` | `run --test`, with `<name>.lsl` (or `.luau`, `.slua`) next to it or in the folder above it as its script when there is one, so a `tests/` folder can sit next to the scripts |
+| `<name>.pinglycrawl.json` | `crawl --test`, its script found the same way; the case says how many of the buttons found were pressed |
+| `*.rlvtest` | `scenario`, against the folder `objects` of `pinglysuite.json`, else the `scripts/` folder beside the scenario's folder (the layout of `rlv-tools-template/`), else the scenario's own folder |
+
+The answer has one line per case, `PASS|FAIL|ERROR <kind> <file> (<errors>, <warnings>...)`, then the error lines of each case that failed in the usual finding form (warnings too with `--strict`), so the VS Code problem matcher reads them, and the last line `RESULT suite: PASS|FAIL (<n> cases: <passed> passed, <failed> failed; <ran> ran, <cached> from the cache) [<levels>]`. `ERROR` means the command of that case was wrong, for example a broken test file. A folder with nothing to test fails with `suite-empty`. Exit code: 0 all passed, 1 a case failed (or nothing was found), 2 the suite's own command line or `pinglysuite.json` was wrong.
+
+The store: `<folder>/.pinglytest/` (another folder with `--store <folder>`; nothing at all with `--no-store`). It has its own `.gitignore` with `*`, so git never takes it, and nothing in it is sent anywhere.
+
+| File | What it holds |
+|---|---|
+| `runs/<UTC time>.json` | The whole `--json` answer of each run; the newest 20 are kept |
+| `last.json`, `last.junit.xml` | The newest answer, and the same as JUnit XML (one `<testcase>` per case, classname `pinglyscript.<kind>`, `<failure>` with the finding lines) for VS Code test extensions and other tools |
+| `cache.json` | The result of each case under a key: the tool's full version, the command line, and the SHA-256 of every file the case reads (the script, the test file, every `"file"` it names, the scenario's object folder) |
+
+`--changed` takes a case's result from the cache when its key is there, and runs only the cases whose files (or the tool) changed; a cached failure stays a failure, marked "unchanged, from the cache". `--junit <file>` also writes the JUnit XML there. `--json` prints the whole answer as one JSON object (`cases` with kind, name, command, result, exit, errors, warnings, summary, findings, seconds, level, and `coverage` for a crawl; `counts`; `store`, `run_file`).
+
+`--repeat N` (1 to 100) runs every `run` test file N more times with the scripts in a shuffled order, seeds `--seed` (default 1), `--seed`+1, and so on. When the answer (exit code, findings and expectations) is not the same in every order, the case fails with `suite-order`, which names the seeds and the command to run one again (`pinglyscript run ... --seed N`). The sandbox is otherwise deterministic, so this is how a test that depends on the order of scripts shows up.
+
+An optional `pinglysuite.json` in the folder: `exclude` (paths or patterns to skip: `*` and `?` stay in one folder, `**` crosses folders, a path ending in `/` is everything below it), `expect_fail` (cases that must fail, such as teaching examples; one that passes fails with `suite-expected-fail`), `objects` (the scenario folder, inside the tested folder), `strict` (true or false), `mode` (`rlva` or `rlv`) and `note`. Another key is a usage error. `rlv-tools-template/pinglysuite.json` skips `template/` and expects `examples/failing/` to fail, so `pinglyscript suite .` in a copy of the template passes.
+
+A pass is a result in the sandbox, not in Second Life. Not done yet (plan, task 2): a stored golden log to compare against (`--baseline`) and an optional git hook.
+
 ## Limits
 
 - Inputs are checked as `lsl_run` checks them: at most 3600 simulated seconds (more by the seconds that `time_jump` inputs skip, 100 days at most in all), 200 inputs, 256 objects, 512 scripts (256 per object), 262144 characters of source per script and 4194304 in all (the object, script and size limits are the sandbox's own guard for its memory, not Second Life's), 1 MB per test file, 200 expectations. Hard limits stop a script that loops forever or uses too much memory.
 - Expectations are checked at the end of the run, not at a given time; for checks between steps use a `.rlvtest` scenario.
-- The sandbox never goes on the network. The tool reads only the files and folders named on the command line and in the test file, and writes nothing.
+- The sandbox never goes on the network. The tool reads only the files and folders named on the command line and in the test file, and writes nothing, except `suite`, which writes its results into `.pinglytest/` (or `--store`, or nowhere with `--no-store`) and the `--junit` file.
 - RLV answers follow RLVa's code and the RLV specification, checked against recorded answers where they exist ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Reference answers from Second Life"). LSL answers from real Second Life are not recorded yet (WP-07).

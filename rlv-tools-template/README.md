@@ -16,6 +16,8 @@ The workflow runs the runner `pinglymotion_rlvtest` (built from PinglyMotion's s
 
 Locally, with a PinglyMotion build: `pinglymotion_rlvtest --objects scripts scenarios` and `pinglymotion_rlvref reference`.
 
+On your own computer, without GitHub: `pinglyscript suite .` in this folder checks every script, runs every scenario and keeps the results in `.pinglytest/` (ignored by git). `pinglysuite.json` tells it to skip `template/` and that `examples/failing/` must fail. `pinglyscript suite . --changed` runs only what changed since the last run.
+
 ## A scenario
 
 A short text file (`#` is a note): `touch Root`, `menu Lock`, `send @sendim=n`, `say -77 Lock`, `wait 2`, and the test lines `expect lock:cuffs_lock`, `expect not blocked:sendim`, `expect said:Root Ready`. The rules are in PinglyMotion's `docs/SCRIPT_LAB.md`, "Tests with pass or fail". Start from `template/scenario.rlvtest`. A scenario with no `expect` line fails, because it tests nothing.
