@@ -1,6 +1,6 @@
 Branch: claude/project-thread-tt706t
 Status: active
-Pull request: pending
+Pull request: #837
 Files:
 - src/cli/suite.*
 - tests/test_pinglyscript_suite.py
@@ -12,4 +12,4 @@ Optional git hook for the Test Center (the project owner's «Hook ja», 8 Dec 20
 
 ## Wishes
 
-| 2026-12-08 | owner | Optional git hook for the Test Center: test what changed before each push («Hook ja», 8 Dec 14:32) | A broken script is caught before it is pushed, on the owner's own computer only; nothing runs when the computer is off | Running: pull request pending | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-08 | owner | Optional git hook for the Test Center: test what changed before each push («Hook ja», 8 Dec 14:32) | A broken script is caught before it is pushed, on the owner's own computer only; nothing runs when the computer is off | Running: pull request 837 | [WP-08](../packages/WP-08-script-test-cli.md) |
