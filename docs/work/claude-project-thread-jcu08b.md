@@ -1,5 +1,5 @@
 Branch: claude/project-thread-jcu08b
-Status: active
+Status: done
 Pull request: #838
 Files:
 - src/cli/suite.cpp
