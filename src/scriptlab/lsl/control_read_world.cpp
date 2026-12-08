@@ -660,7 +660,7 @@ QString readObject(const QJsonObject& o, const QString& where, ObjectSpec& spec,
     if (!o.value("scripts").isArray()) return where + "\"scripts\" must be a list of scripts, each with name and source.";
     const QJsonArray list = o.value("scripts").toArray();
     if (list.isEmpty() || list.size() > Sandbox::MAX_SCRIPTS_PER_OBJECT)
-      return where + QString("\"scripts\" must hold 1 to %1 scripts.").arg(Sandbox::MAX_SCRIPTS_PER_OBJECT);
+      return where + QString("\"scripts\" must hold 1 to %1 scripts%2").arg(Sandbox::MAX_SCRIPTS_PER_OBJECT).arg(Sandbox::GUARD_NOTE);
     int highest = 1;
     for (int i = 0; i < list.size(); ++i)
     {

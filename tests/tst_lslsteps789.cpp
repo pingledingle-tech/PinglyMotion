@@ -503,7 +503,7 @@ void LslSteps789Test::linkRefusals()
     linkObject("Far", far.toLatin1().constData(), 1, QString(), QJsonObject{{"position", QJsonArray{128 + 64, 128, 20}}}),
     linkObject("Worn", worn.toLatin1().constData(), 1, QString(), QJsonObject{{"attached", 3}}),
     linkObject("Foreign", foreign.toLatin1().constData(), 1, QString(), QJsonObject{{"owner", STRANGER}}),
-    // 255 prims with one script (an object takes at most 32 scripts)
+    // 255 prims with one script (any number of scripts would do)
     linkObject("Big", big.toLatin1().constData(), 255, QString(), QJsonObject{{"scripts", QJsonArray{QJsonObject{{"name", "Root"}, {"link", 1}, {"source", "default { state_entry() { } }"}}}}}),
     // a script in an attachment: fails silently
     linkObject("Hat", "11111111-0000-4000-8000-000000000008", 1, QString(R"lsl(

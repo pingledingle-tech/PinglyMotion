@@ -287,7 +287,7 @@ all rules and guesses: [LSL_GAP_FUNCTIONS.md](LSL_GAP_FUNCTIONS.md), group 4. No
 
 ## Limits
 
-- Inputs are checked as `lsl_run` checks them: at most 3600 simulated seconds (more by the seconds that `time_jump` inputs skip, 100 days at most in all), 200 inputs, 16 objects, 262144 characters of source per script and 1048576 in all, 1 MB per test file, 200 expectations. Hard limits stop a script that loops forever or uses too much memory.
+- Inputs are checked as `lsl_run` checks them: at most 3600 simulated seconds (more by the seconds that `time_jump` inputs skip, 100 days at most in all), 200 inputs, 256 objects, 512 scripts (256 per object), 262144 characters of source per script and 4194304 in all (the object, script and size limits are the sandbox's own guard for its memory, not Second Life's), 1 MB per test file, 200 expectations. Hard limits stop a script that loops forever or uses too much memory.
 - Expectations are checked at the end of the run, not at a given time; for checks between steps use a `.rlvtest` scenario.
 - The sandbox never goes on the network. The tool reads only the files and folders named on the command line and in the test file, and writes nothing.
 - RLV answers follow RLVa's code and the RLV specification, checked against recorded answers where they exist ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Reference answers from Second Life"). LSL answers from real Second Life are not recorded yet (WP-07).

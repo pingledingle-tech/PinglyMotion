@@ -336,7 +336,10 @@ struct InventoryItem
 class Inventory
 {
   public:
-    static constexpr int MAX_ITEMS = 256;
+    // the items an object can be given (MAX_GIVEN_ITEMS) plus its scripts (Sandbox::MAX_SCRIPTS_PER_OBJECT, 256); a sandbox
+    // guard, Second Life has no fixed number (WP-08 task 25)
+    static constexpr int MAX_GIVEN_ITEMS = 224;
+    static constexpr int MAX_ITEMS = MAX_GIVEN_ITEMS + 256;
     static constexpr int MAX_NOTECARD_LINES = 2000;
     static constexpr int MAX_NOTECARD_CHARS = 65536;   // one notecard, all lines together
     // the key an item gets when none is given (also used for animation names that are not in the inventory)

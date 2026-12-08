@@ -570,7 +570,7 @@ QString readInput(const QJsonObject& o, const QStringList& known, const QString&
 
 // WP-09: the characters of the scripts inside object items of one lsl_run (all inventories together); run() sets it to 0
 thread_local qint64 t_itemScriptChars = 0;
-static constexpr int MAX_ITEM_SCRIPTS = 32;    // scripts inside object items, one inventory together
+static constexpr int MAX_ITEM_SCRIPTS = Sandbox::MAX_SCRIPTS_PER_OBJECT;    // scripts inside object items, one inventory together
 
 // "linkset_data" of an object or an object item: {"name": "text value", ...}, the Linkset Data it holds from the start
 QString readLinksetPairs(const QJsonValue& value, const QString& at, QList<QPair<QString, QString>>& out)
@@ -697,7 +697,8 @@ bool rezzable(const std::vector<ObjectSpec>& specs, const QString& name)
 // step 9b-4: "inventory" of an object: [{name, type, key, lines}]; empty when fine
 QString readInventory(const QJsonValue& v, const QString& where, std::vector<InventoryItem>& out)
 {
-  static const int MAX_GIVEN = Inventory::MAX_ITEMS - Sandbox::MAX_SCRIPTS_PER_OBJECT;
+  static const int MAX_GIVEN = Inventory::MAX_GIVEN_ITEMS;
+  static_assert(Inventory::MAX_ITEMS == Inventory::MAX_GIVEN_ITEMS + Sandbox::MAX_SCRIPTS_PER_OBJECT, "given items and scripts share the inventory");
   static const int MAX_OBJECT_CHARS = 131072;   // all notecard lines of one object together
   const QString shape = where + "\"inventory\" must be a list of items, each {\"name\", \"type\" (texture, sound, landmark, clothing, object, notecard, script, "
                                  "bodypart, animation, gesture, setting or material), \"key\" (optional), \"lines\" (a notecard's lines), \"creator\" and "

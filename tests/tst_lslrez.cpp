@@ -372,7 +372,7 @@ void LslRezTest::worldLimit()
 {
   // a sandbox limit, not Second Life's: at most MAX_WORLD_OBJECTS objects in all
   const QString stationSource =
-    "default { touch_start(integer n) { integer i; for (i = 0; i < 70; i++) llRezObject(\"Carrot\", llGetPos(), ZERO_VECTOR, ZERO_ROTATION, i); } }";
+    "default { touch_start(integer n) { integer i; for (i = 0; i < 520; i++) llRezObject(\"Carrot\", llGetPos(), ZERO_VECTOR, ZERO_ROTATION, i); } }";
   const QJsonObject answer = station(stationSource, carrot("default { on_rez(integer p) { } }"), QJsonArray{QJsonObject{{"at", 1}, {"type", "touch"}, {"object", "Station"}}}, 2);
   int ok = 0, limited = 0;
   for (const QJsonObject& e : entries(answer, "rez"))
@@ -381,7 +381,7 @@ void LslRezTest::worldLimit()
     if (e["result"].toString() == "sandbox_limit") ++limited;
   }
   QCOMPARE(ok, Sandbox::MAX_WORLD_OBJECTS - 1);
-  QCOMPARE(limited, 70 - (Sandbox::MAX_WORLD_OBJECTS - 1));
+  QCOMPARE(limited, 520 - (Sandbox::MAX_WORLD_OBJECTS - 1));
   QCOMPARE(answer["objects"].toArray().size(), Sandbox::MAX_WORLD_OBJECTS);
 }
 

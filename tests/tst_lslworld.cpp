@@ -409,10 +409,10 @@ void LslWorldTest::refusesBadInput()
   const QString ok = "default { state_entry() { } }";
   QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"source", ok}, {"objects", QJsonArray{}}}),
            QString("Give either \"source\" (one script) or \"objects\" (several scripts), not both."));
-  QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{}}}), QString("\"objects\" must hold 1 to 16 objects."));
+  QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{}}}), QString("\"objects\" must hold 1 to 256 objects; the sandbox's own guard for its memory, not a Second Life limit."));
   QJsonArray many;
-  for (int i = 0; i < 17; ++i) many.append(object(QString("o%1").arg(i), ok));
-  QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", many}}), QString("\"objects\" must hold 1 to 16 objects."));
+  for (int i = 0; i < 257; ++i) many.append(object(QString("o%1").arg(i), ok));
+  QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", many}}), QString("\"objects\" must hold 1 to 256 objects; the sandbox's own guard for its memory, not a Second Life limit."));
   QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{object("a", ok), object("a", ok)}}}),
            QString("Object 2: two objects are named \"a\"; each needs its own name."));
   QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{QJsonObject{{"name", "a"}}}}}),
