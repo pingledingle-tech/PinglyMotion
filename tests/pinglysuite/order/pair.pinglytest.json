@@ -1,0 +1,8 @@
+{
+  "seconds": 2,
+  "objects": [
+    {"name": "Listener", "file": "listener.lsl", "position": [128, 128, 20]},
+    {"name": "Speaker", "file": "speaker.lsl", "position": [129, 128, 20]}
+  ],
+  "expect": [{"said": "heard hello"}]
+}
