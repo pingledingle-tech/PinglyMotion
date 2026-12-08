@@ -94,6 +94,27 @@ namespace MenuSpec
     return QString();
   }
 
+  // the named body list (src/bodylist.h) after one more line at the end of View > Body: the bodies
+  // by name (one click puts one on the figure), then these two items
+  inline constexpr Item viewBodyKeep = {"viewBodyKeepAction", QT_TRANSLATE_NOOP("MenuSpec", "Keep this shape as a body..."), "", ""};
+  inline constexpr Item viewBodyList = {"viewBodyListAction", QT_TRANSLATE_NOOP("MenuSpec", "Bodies and hover..."), "", ""};
+  inline constexpr const char* bodyKeepTip = QT_TRANSLATE_NOOP("MenuSpec", "Adds this shape to your bodies, with its own hover table.");
+  inline constexpr const char* bodyListTip = QT_TRANSLATE_NOOP("MenuSpec", "Rename or remove bodies, and fill in each body's hover table.");
+  inline constexpr const char* bodyPickTip = QT_TRANSLATE_NOOP("MenuSpec", "Puts this body's shape on the figure.");
+  // the line in the menu while the list is empty, greyed with this tip
+  inline constexpr const char* bodyNone = QT_TRANSLATE_NOOP("MenuSpec", "No bodies kept yet");
+  inline constexpr const char* bodyNoneTip = QT_TRANSLATE_NOOP("MenuSpec", "Open a shape file, then choose Keep this shape as a body.");
+  // why Keep this shape as a body or Bodies and hover is greyed
+  inline constexpr const char* bodyKeepNoShape = QT_TRANSLATE_NOOP("MenuSpec", "Open a shape file or take one from Aurora first.");
+  inline constexpr const char* bodyKeepFull = QT_TRANSLATE_NOOP("MenuSpec", "The list is full: remove a body in Bodies and hover first.");
+  inline constexpr const char* bodyListEmpty = QT_TRANSLATE_NOOP("MenuSpec", "Keep a shape as a body first.");
+  inline QString bodyKeepBlocked(bool hasShape, bool alreadyKept, bool listFull)
+  {
+    if (!hasShape) return QCoreApplication::translate("MenuSpec", bodyKeepNoShape);
+    if (!alreadyKept && listFull) return QCoreApplication::translate("MenuSpec", bodyKeepFull);
+    return QString();
+  }
+
   // why a control cannot be used right now (design charter P6), not tied to one item
   inline constexpr const char* openFirst = QT_TRANSLATE_NOOP("MenuSpec", "Open an animation first.");
   inline constexpr const char* setKeyPickJoint = QT_TRANSLATE_NOOP("MenuSpec", "Pick a joint first. Click it on the figure or in the list.");

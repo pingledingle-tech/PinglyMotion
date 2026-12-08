@@ -16,6 +16,10 @@ Part 2 (started by the project owner on 5 Dec 2026, «Start 1, 2, 3, 4, 5», ite
 
 - [x] 3. The measuring commands of the control API (`avatar_profile`, `measure_clearance`, `check_balance`, `suggest_hover`) use the shape taken in the window when no file is given, and the choice is remembered at the next start. Done: a shape loaded with `avatar_profile` still wins and `reset` goes back to the window's shape; every answer names the body in `body_from`; the window keeps the shape in `body_shape.json` next to the settings file on the user's computer until Default body shape. Tests: `tests/bodymeasure` (`windowShapeIsMeasuredWhenNoneIsLoaded`), `tests/bodyshape` (remember, recall, damaged file), `tests/mainwindow` (a new start brings the shape back).
 
+Part 3 (started by the project owner on 8 Dec 2026, «Så start liste»):
+
+- [x] 4. A named body list for people with more than one avatar or mesh body: each body has a name the user chooses, its own shape and its own hover table (one row per pose: hover in cm, and whether the pose is on the ground; Copy as notecard gives the AO notecard text). **View > Body** lists the bodies by name and one click puts one on the figure; **Keep this shape as a body...** adds the shape on the figure, **Bodies and hover...** renames and removes bodies and edits the hover tables. The list and the chosen body come back at the next start (`bodies.json` next to the settings file, on the user's computer only). Code `src/bodylist.*`, `src/bodylistdialog.*`, `src/pinglymotionwindowbodies.cpp`; tests `tests/bodylist`, `tests/mainwindow` (`bodyListSwitchesAndComesBack`), `tests/menutexts`, `tests/tooltips`, `tests/keyboardfocus`; `fuzz_bodyshape` also reads `bodies.json`.
+
 ## Limits
 
 - Only the skeleton's proportions come over: bone lengths and sizes. The outfit (mesh body, clothes, hair) does not: those meshes are other creators' assets and Aurora never sends them. The sliders that change only the mesh (for example belly or muscle) change nothing on PinglyMotion's own Ruth2 and Max bodies.

@@ -851,6 +851,195 @@ Green: live, the pose shows on your avatar</source>
     </message>
 </context>
 <context>
+    <name>BodyList</name>
+    <message>
+        <source>Give the body a name.</source>
+        <translation>ボディに名前を付けてください。</translation>
+    </message>
+    <message>
+        <source>Another body has this name already.</source>
+        <translation>この名前のボディはすでにあります。</translation>
+    </message>
+    <message>
+        <source>Aurora body</source>
+        <translation>Aurora のボディ</translation>
+    </message>
+    <message>
+        <source>Body</source>
+        <translation>ボディ</translation>
+    </message>
+    <message>
+        <source>The list is full: remove a body first.</source>
+        <translation>リストがいっぱいです。先にボディを削除してください。</translation>
+    </message>
+    <message>
+        <source>Open a shape file or take one from Aurora first.</source>
+        <translation>先に体型ファイルを開くか、Aurora から体型を取り込んでください。</translation>
+    </message>
+    <message>
+        <source>The body list kept from last time could not be used: %1</source>
+        <translation>前回保存したボディのリストを使えませんでした: %1</translation>
+    </message>
+    <message>
+        <source>the file is too big.</source>
+        <translation>ファイルが大きすぎます。</translation>
+    </message>
+    <message>
+        <source>the file is damaged.</source>
+        <translation>ファイルが壊れています。</translation>
+    </message>
+    <message>
+        <source>it was kept by another version of PinglyMotion.</source>
+        <translation>別のバージョンの PinglyMotion で保存されました。</translation>
+    </message>
+    <message>
+        <source>The body list is too big to be kept for the next start.</source>
+        <translation>ボディのリストが大きすぎて、次回の起動用に保存できません。</translation>
+    </message>
+    <message>
+        <source>The body list could not be kept for the next start: %1</source>
+        <translation>ボディのリストを次回の起動用に保存できませんでした: %1</translation>
+    </message>
+</context>
+<context>
+    <name>BodyListDialog</name>
+    <message>
+        <source>Your bodies. Pick one to change its name or hover table.</source>
+        <translation>あなたのボディです。選ぶと名前やホバー表を変えられます。</translation>
+    </message>
+    <message>
+        <source>Bodies</source>
+        <translation>ボディ</translation>
+    </message>
+    <message>
+        <source>The name shown in View &gt; Body. Each body needs its own name.</source>
+        <translation>表示 &gt; ボディ に出る名前です。ボディごとに別の名前が必要です。</translation>
+    </message>
+    <message>
+        <source>The hover for each pose of this body, in cm. Hover lifts or lowers the avatar in Second Life.</source>
+        <translation>このボディのポーズごとのホバー (cm) です。ホバーは Second Life でアバターを上げ下げします。</translation>
+    </message>
+    <message>
+        <source>Tick it when the pose sits or lies on the ground.</source>
+        <translation>ポーズが地面に座るか横たわるときにチェックします。</translation>
+    </message>
+    <message>
+        <source>There is no body left in the list.</source>
+        <translation>リストにボディが残っていません。</translation>
+    </message>
+    <message>
+        <source>Adds a row for one more pose of this body.</source>
+        <translation>このボディのポーズを 1 行追加します。</translation>
+    </message>
+    <message>
+        <source>Takes the picked pose out of the table.</source>
+        <translation>選んだポーズを表から外します。</translation>
+    </message>
+    <message>
+        <source>Copies the table as text for a notecard in your AO (animation overrider).</source>
+        <translation>表を AO (アニメーション・オーバーライダー) のノートカード用のテキストとしてコピーします。</translation>
+    </message>
+    <message>
+        <source>Takes this body out of the list. Its shape file stays where it is.</source>
+        <translation>このボディをリストから外します。体型ファイルはそのまま残ります。</translation>
+    </message>
+    <message>
+        <source>Fix the name first: %1</source>
+        <translation>先に名前を直してください: %1</translation>
+    </message>
+    <message>
+        <source>Keeps the bodies and their hover tables for this and later starts.</source>
+        <translation>ボディとホバー表を今回と次回以降の起動用に保存します。</translation>
+    </message>
+</context>
+<context>
+    <name>BodyListSpec</name>
+    <message>
+        <source>Bodies and hover</source>
+        <translation>ボディとホバー</translation>
+    </message>
+    <message>
+        <source>Each body keeps its own shape and its own hover table. Pick a body in View &gt; Body to put it on the figure.</source>
+        <translation>ボディごとに体型とホバー表を持ちます。表示 &gt; ボディ でボディを選ぶとフィギュアに反映されます。</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>名前</translation>
+    </message>
+    <message>
+        <source>Hover table</source>
+        <translation>ホバー表</translation>
+    </message>
+    <message>
+        <source>Pose</source>
+        <translation>ポーズ</translation>
+    </message>
+    <message>
+        <source>Hover (cm)</source>
+        <translation>ホバー (cm)</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>地面の上</translation>
+    </message>
+    <message>
+        <source>Add pose</source>
+        <translation>ポーズを追加</translation>
+    </message>
+    <message>
+        <source>Remove pose</source>
+        <translation>ポーズを削除</translation>
+    </message>
+    <message>
+        <source>Copy as notecard</source>
+        <translation>ノートカードとしてコピー</translation>
+    </message>
+    <message>
+        <source>Remove body</source>
+        <translation>ボディを削除</translation>
+    </message>
+    <message>
+        <source>%1 (on the figure)</source>
+        <translation>%1 (フィギュアに反映中)</translation>
+    </message>
+    <message>
+        <source>Shape from %1</source>
+        <translation>%1 の体型</translation>
+    </message>
+    <message>
+        <source>Shape from your avatar in Aurora</source>
+        <translation>Aurora のあなたのアバターの体型</translation>
+    </message>
+    <message>
+        <source>No bodies left. Keep these bodies empties the list.</source>
+        <translation>ボディが残っていません。「このボディを保存」でリストが空になります。</translation>
+    </message>
+    <message>
+        <source>New pose</source>
+        <translation>新しいポーズ</translation>
+    </message>
+    <message>
+        <source>The table is full: remove a pose first.</source>
+        <translation>表がいっぱいです。先にポーズを削除してください。</translation>
+    </message>
+    <message>
+        <source>Pick a pose in the table first.</source>
+        <translation>先に表でポーズを選んでください。</translation>
+    </message>
+    <message>
+        <source>Add a pose to the table first.</source>
+        <translation>先に表にポーズを追加してください。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Keep these bodies</source>
+        <translation>このボディを保存</translation>
+    </message>
+</context>
+<context>
     <name>BodyShape</name>
     <message>
         <source>Your avatar in Aurora has the default body shape, so the figure stays as it was.</source>
@@ -898,7 +1087,7 @@ Green: live, the pose shows on your avatar</source>
     </message>
     <message>
         <source>it was kept by another version of PinglyMotion.</source>
-        <translation>別のバージョンの PinglyMotion が残したものです。</translation>
+        <translation>別のバージョンの PinglyMotion で保存されました。</translation>
     </message>
     <message>
         <source>The figure has the body shape of your avatar in Aurora from last time: %1 m tall. View &gt; Body &gt; Default body shape goes back.</source>
@@ -5612,6 +5801,46 @@ Pick the ones you want.</source>
         <source>Click and bend is off. Press B or use the View menu to turn it on.</source>
         <translation>クリックして曲げるがオフです。オンにするには B を押すか、表示メニューを使います。</translation>
     </message>
+    <message>
+        <source>Keep this shape as a body...</source>
+        <translation>この体型をボディとして保存...</translation>
+    </message>
+    <message>
+        <source>Bodies and hover...</source>
+        <translation>ボディとホバー...</translation>
+    </message>
+    <message>
+        <source>Adds this shape to your bodies, with its own hover table.</source>
+        <translation>この体型を専用のホバー表付きでボディに追加します。</translation>
+    </message>
+    <message>
+        <source>Rename or remove bodies, and fill in each body&apos;s hover table.</source>
+        <translation>ボディの名前変更や削除、各ボディのホバー表の入力をします。</translation>
+    </message>
+    <message>
+        <source>Puts this body&apos;s shape on the figure.</source>
+        <translation>このボディの体型をフィギュアに反映します。</translation>
+    </message>
+    <message>
+        <source>No bodies kept yet</source>
+        <translation>保存したボディはまだありません</translation>
+    </message>
+    <message>
+        <source>Open a shape file, then choose Keep this shape as a body.</source>
+        <translation>体型ファイルを開いてから「この体型をボディとして保存」を選んでください。</translation>
+    </message>
+    <message>
+        <source>Open a shape file or take one from Aurora first.</source>
+        <translation>先に体型ファイルを開くか、Aurora から体型を取り込んでください。</translation>
+    </message>
+    <message>
+        <source>The list is full: remove a body in Bodies and hover first.</source>
+        <translation>リストがいっぱいです。先に「ボディとホバー」でボディを削除してください。</translation>
+    </message>
+    <message>
+        <source>Keep a shape as a body first.</source>
+        <translation>先に体型をボディとして保存してください。</translation>
+    </message>
 </context>
 <context>
     <name>PMMesh</name>
@@ -6694,6 +6923,34 @@ Finds joints on all tabs. Press Enter to pick the first one.</source>
     <message>
         <source>The 3D view needs OpenGL 3.3, which this computer does not have.</source>
         <translation>3D ビューには OpenGL 3.3 が必要ですが、このコンピューターにはありません。</translation>
+    </message>
+    <message>
+        <source>The body %1 could not be put on the figure: %2</source>
+        <translation>ボディ %1 をフィギュアに反映できませんでした: %2</translation>
+    </message>
+    <message>
+        <source>The figure now has the body %1: %2 m tall.</source>
+        <translation>フィギュアはボディ %1 になりました: 身長 %2 m。</translation>
+    </message>
+    <message>
+        <source>Its hover table has 1 pose.</source>
+        <translation>ホバー表のポーズは 1 つです。</translation>
+    </message>
+    <message>
+        <source>Its hover table has %1 poses.</source>
+        <translation>ホバー表のポーズは %1 個です。</translation>
+    </message>
+    <message>
+        <source>The shape on the figure is kept as the body %1.</source>
+        <translation>フィギュアの体型をボディ %1 として保存しました。</translation>
+    </message>
+    <message>
+        <source>The shape on the figure is the body %1 already.</source>
+        <translation>フィギュアの体型はすでにボディ %1 です。</translation>
+    </message>
+    <message>
+        <source>Your bodies and their hover tables are kept.</source>
+        <translation>ボディとホバー表を保存しました。</translation>
     </message>
 </context>
 <context>

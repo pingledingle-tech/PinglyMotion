@@ -37,6 +37,7 @@
 #include <memory>
 
 #include "animationview.h"
+#include "bodylist.h"
 #include "bodyshape.h"
 #include "camera.h"
 #include "selectedjointpanel.h"
@@ -89,6 +90,7 @@ class TestMainWindow : public QObject
     void controlCameraMatchesTheView();
     void jointsOnAndOffInAurora();
     void bodyShapeFromAFile();
+    void bodyListSwitchesAndComesBack();
     void libraryClipOpensWithLivingHands();
 
     void lightDialogFollowsEveryEdge();
@@ -110,6 +112,8 @@ void TestMainWindow::initTestCase()
   UserSettings::readSettings();
   // WP-26 part 2: no body shape kept from an earlier run
   BodyShape::forget();
+  // the named body list: none kept from an earlier run
+  QFile::remove(BodyList::path());
 }
 
 void TestMainWindow::init()
@@ -383,7 +387,8 @@ void TestMainWindow::bodyShapeFromAFile()
   QVERIFY(body);
   QStringList texts;
   for (QAction* action : body->actions()) texts << (action->isSeparator() ? QStringLiteral("-") : action->text());
-  QCOMPARE(texts, (QStringList{"Ruth2", "Max", "-", "Take the body shape from Aurora", "Open a shape file...", "Default body shape"}));
+  QCOMPARE(texts, (QStringList{"Ruth2", "Max", "-", "Take the body shape from Aurora", "Open a shape file...", "Default body shape",
+                               "-", "No bodies kept yet", "Keep this shape as a body...", "Bodies and hover..."}));
   QAction* aurora = m_window->findChild<QAction*>(QStringLiteral("viewBodyShapeFromAuroraAction"));
   QAction* file = m_window->findChild<QAction*>(QStringLiteral("viewBodyShapeFileAction"));
   QAction* standard = m_window->findChild<QAction*>(QStringLiteral("viewBodyShapeDefaultAction"));
@@ -438,6 +443,125 @@ void TestMainWindow::bodyShapeFromAFile()
   // the measuring is back on the default shape, and nothing is kept for the next start
   QCOMPARE(run(QJsonObject{{"command", "avatar_profile"}})["body_from"].toString(), QStringLiteral("default"));
   QVERIFY(!QFile::exists(BodyShape::rememberedPath()));
+  // the animation itself never changed
+  QVERIFY(!m_window->windowTitle().startsWith(QLatin1Char('*')));
+}
+
+// the named body list: each body keeps its own shape and hover table, one click switches, and the
+// list and the chosen body come back at the next start (synthetic shapes, neutral names)
+void TestMainWindow::bodyListSwitchesAndComesBack()
+{
+  QMenu* menu = m_window->findChild<QMenu*>(QStringLiteral("viewBodyMenu"));
+  QVERIFY(menu);
+  QAction* none = m_window->findChild<QAction*>(QStringLiteral("viewBodyNoneAction"));
+  QAction* keep = m_window->findChild<QAction*>(QStringLiteral("viewBodyKeepAction"));
+  QAction* list = m_window->findChild<QAction*>(QStringLiteral("viewBodyListAction"));
+  QVERIFY(none && keep && list);
+  emit menu->aboutToShow();
+  // nothing kept yet: the menu says what to do, and both items say why they are greyed
+  QVERIFY(none->isVisible());
+  QVERIFY(!none->isEnabled());
+  QCOMPARE(none->toolTip(), QStringLiteral("Open a shape file, then choose Keep this shape as a body."));
+  QVERIFY(!keep->isEnabled());
+  QCOMPARE(keep->toolTip(), QStringLiteral("Open a shape file or take one from Aurora first."));
+  QVERIFY(!list->isEnabled());
+  QCOMPARE(list->toolTip(), QStringLiteral("Keep a shape as a body first."));
+  QCOMPARE(m_window->keepBodyShapeAsBody(), -1);
+
+  // two bodies from two shape files
+  m_window->openBodyShapeFile(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/tests/data/shapes/synthetic_stand.xml"));
+  emit menu->aboutToShow();
+  QVERIFY(keep->isEnabled());
+  QCOMPARE(keep->toolTip(), QStringLiteral("Adds this shape to your bodies, with its own hover table."));
+  QCOMPARE(m_window->keepBodyShapeAsBody(), 0);
+  QCOMPARE(m_window->statusBar()->currentMessage(), QStringLiteral("The shape on the figure is kept as the body synthetic_stand."));
+  // the same shape again is the same body, not a second one
+  QCOMPARE(m_window->keepBodyShapeAsBody(), 0);
+  QCOMPARE(m_window->statusBar()->currentMessage(), QStringLiteral("The shape on the figure is the body synthetic_stand already."));
+  m_window->openBodyShapeFile(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/tests/data/shapes/synthetic_kne.xml"));
+  // a shape that is no body of the list ticks none of them
+  QCOMPARE(m_window->bodies().active, QString());
+  QCOMPARE(m_window->keepBodyShapeAsBody(), 1);
+  QCOMPARE(m_window->bodies().bodies.size(), 2);
+  QCOMPARE(m_window->bodies().active, QStringLiteral("synthetic_kne"));
+
+  // Bodies and hover: new names and a hover table for the second body
+  BodyList::List changed = m_window->bodies();
+  changed.bodies[0].name = QStringLiteral("Body A");
+  changed.bodies[1].name = QStringLiteral("Body B");
+  changed.bodies[1].hover = {{QStringLiteral("Stand"), -1.9, false}, {QStringLiteral("Kneel"), -9.5, true}};
+  changed.active = QStringLiteral("Body B");
+  m_window->setBodies(changed);
+  QCOMPARE(m_window->statusBar()->currentMessage(), QStringLiteral("Your bodies and their hover tables are kept."));
+
+  // the bodies by name in View > Body, the one on the figure ticked
+  emit menu->aboutToShow();
+  QVERIFY(!none->isVisible());
+  QStringList texts;
+  for (QAction* action : menu->actions())
+    if (action->isVisible()) texts << (action->isSeparator() ? QStringLiteral("-") : action->text());
+  QCOMPARE(texts, (QStringList{"Ruth2", "Max", "-", "Take the body shape from Aurora", "Open a shape file...", "Default body shape",
+                               "-", "Body A", "Body B", "Keep this shape as a body...", "Bodies and hover..."}));
+  QAction* pickA = m_window->findChild<QAction*>(QStringLiteral("viewBodyPickAction1"));
+  QAction* pickB = m_window->findChild<QAction*>(QStringLiteral("viewBodyPickAction2"));
+  QVERIFY(pickA && pickB);
+  QVERIFY(!pickA->isChecked());
+  QVERIFY(pickB->isChecked());
+  QCOMPARE(pickA->toolTip(), QStringLiteral("Puts this body's shape on the figure."));
+  QVERIFY(list->isEnabled());
+  QCOMPARE(list->toolTip(), QStringLiteral("Rename or remove bodies, and fill in each body's hover table."));
+
+  // one click switches: the figure and the measuring get Body A's shape
+  pickA->trigger();
+  QVERIFY(view()->hasBodyShape());
+  QCOMPARE(m_window->bodies().active, QStringLiteral("Body A"));
+  QVERIFY2(m_window->statusBar()->currentMessage().startsWith(QStringLiteral("The figure now has the body Body A: ")),
+           qPrintable(m_window->statusBar()->currentMessage()));
+  QVERIFY(m_window->statusBar()->currentMessage().endsWith(QStringLiteral(" m tall. Its hover table has 0 poses.")));
+  QCOMPARE(run(QJsonObject{{"command", "avatar_profile"}})["source"].toString(), QStringLiteral("shape XML: synthetic_stand.xml (View > Body)"));
+  emit menu->aboutToShow();
+  pickA = m_window->findChild<QAction*>(QStringLiteral("viewBodyPickAction1"));
+  pickB = m_window->findChild<QAction*>(QStringLiteral("viewBodyPickAction2"));
+  QVERIFY(pickA->isChecked() && !pickB->isChecked());
+  QVERIFY(m_window->pickBody(QStringLiteral("body b")));
+  QVERIFY(m_window->statusBar()->currentMessage().endsWith(QStringLiteral(" m tall. Its hover table has 2 poses.")));
+  QCOMPARE(run(QJsonObject{{"command", "avatar_profile"}})["source"].toString(), QStringLiteral("shape XML: synthetic_kne.xml (View > Body)"));
+  QVERIFY(!m_window->pickBody(QStringLiteral("Body Q")));
+
+  // a new start: the list, the chosen body and its hover table come back
+  m_window.reset();
+  m_window = std::make_unique<PinglyMotionWindow>();
+  m_window->resize(1280, 900);
+  QVERIFY(view());
+  QVERIFY(view()->hasBodyShape());
+  QCOMPARE(m_window->bodies().bodies.size(), 2);
+  QCOMPARE(m_window->bodies().active, QStringLiteral("Body B"));
+  QCOMPARE(m_window->bodies().bodies[1].hover.size(), 2);
+  QCOMPARE(m_window->bodies().bodies[1].hover[1].pose, QStringLiteral("Kneel"));
+  QCOMPARE(m_window->bodies().bodies[1].hover[1].cm, -9.5);
+  QVERIFY(m_window->bodies().bodies[1].hover[1].ground);
+  QCOMPARE(run(QJsonObject{{"command", "avatar_profile"}})["source"].toString(), QStringLiteral("shape XML: synthetic_kne.xml (View > Body)"));
+  menu = m_window->findChild<QMenu*>(QStringLiteral("viewBodyMenu"));
+  emit menu->aboutToShow();
+  QVERIFY(m_window->findChild<QAction*>(QStringLiteral("viewBodyPickAction2"))->isChecked());
+
+  // Default body shape: no body is ticked, the list stays, and Keep says why it is greyed
+  QAction* standard = m_window->findChild<QAction*>(QStringLiteral("viewBodyShapeDefaultAction"));
+  standard->trigger();
+  QVERIFY(!view()->hasBodyShape());
+  QCOMPARE(m_window->bodies().active, QString());
+  QCOMPARE(m_window->bodies().bodies.size(), 2);
+  emit menu->aboutToShow();
+  QVERIFY(!m_window->findChild<QAction*>(QStringLiteral("viewBodyPickAction2"))->isChecked());
+  keep = m_window->findChild<QAction*>(QStringLiteral("viewBodyKeepAction"));
+  QVERIFY(!keep->isEnabled());
+  QCOMPARE(keep->toolTip(), QStringLiteral("Open a shape file or take one from Aurora first."));
+
+  // removing every body in Bodies and hover empties the list and deletes the file
+  m_window->setBodies(BodyList::List());
+  QVERIFY(!QFile::exists(BodyList::path()));
+  emit menu->aboutToShow();
+  QVERIFY(m_window->findChild<QAction*>(QStringLiteral("viewBodyNoneAction"))->isVisible());
   // the animation itself never changed
   QVERIFY(!m_window->windowTitle().startsWith(QLatin1Char('*')));
 }
