@@ -1,6 +1,6 @@
-Branch: claude/project-thread-fhywwl
-Status: active
-Pull request: pending
+Branch: claude/audit-8dec-rest-1796720962
+Status: done
+Pull request: #832
 Files:
 - src/controlapilibrary.cpp
 - src/pinglymotionwindowbuild.cpp
