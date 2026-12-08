@@ -7,6 +7,7 @@ Files:
 - src/CMakeLists.txt
 - CMakeLists.txt
 - tests/test_pinglyscript_slua.py
+- fuzz/CMakeLists.txt
 - tests/pinglyscript/slua_*
 - docs/SLUA_RULES.md
 - docs/SCRIPT_CLI.md

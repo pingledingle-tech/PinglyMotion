@@ -185,16 +185,28 @@ ADD_SUBDIRECTORY (src)
 OPTION (PINGLYMOTION_LUA "Fetch and build the Lua engine (SLua): SLua scripts are checked and run" OFF)
 IF (PINGLYMOTION_LUA)
   INCLUDE (${CMAKE_SOURCE_DIR}/cmake/slua.cmake)
-  TARGET_LINK_LIBRARIES (pinglymotion_script PUBLIC Luau.Compiler Luau.VM Luau.Ast Luau.Analysis)
-  # Linden Lab's type definitions of SLua (tests/data/lsl-definitions, the one copy in the repository) as bytes for the
-  # type check of src/scriptlab/lua/sluatypes.cpp; written again when the copy changes
+  TARGET_LINK_LIBRARIES (pinglymotion_script PUBLIC Luau.Compiler Luau.VM Luau.Ast)
+  # The SLua type check (src/scriptlab/lua/sluatypes.cpp, Luau.Analysis) is an object library that registers itself with
+  # Slua::check when it is linked: only the programs below get it, not every test program that links the Script Lab core
+  # (Luau.Analysis is large; in all ~300 test programs it filled the disk of the sanitizer build).
+  # Linden Lab's type definitions of SLua (tests/data/lsl-definitions, the one copy in the repository) go in as bytes,
+  # written again when the copy changes.
   SET (_slua_defs "${CMAKE_SOURCE_DIR}/tests/data/lsl-definitions/generated/secondlife.d.luau")
   SET_PROPERTY (DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_slua_defs}")
   FILE (READ "${_slua_defs}" _slua_defs_hex HEX)
   STRING (REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," _slua_defs_hex "${_slua_defs_hex}")
   FILE (WRITE "${CMAKE_BINARY_DIR}/generated/slua_definitions.inc.tmp" "${_slua_defs_hex}\n")
   CONFIGURE_FILE ("${CMAKE_BINARY_DIR}/generated/slua_definitions.inc.tmp" "${CMAKE_BINARY_DIR}/generated/slua_definitions.inc" COPYONLY)
-  TARGET_INCLUDE_DIRECTORIES (pinglymotion_script PRIVATE "${CMAKE_BINARY_DIR}/generated")
+  ADD_LIBRARY (pinglymotion_sluatypes OBJECT src/scriptlab/lua/sluatypes.cpp)
+  TARGET_INCLUDE_DIRECTORIES (pinglymotion_sluatypes PRIVATE "${CMAKE_BINARY_DIR}/generated" ${CMAKE_SOURCE_DIR}/src)
+  TARGET_COMPILE_DEFINITIONS (pinglymotion_sluatypes PRIVATE PINGLYMOTION_HAVE_SLUA)
+  TARGET_LINK_LIBRARIES (pinglymotion_sluatypes PUBLIC pinglymotion_script Luau.Analysis Qt6::Core)
+  FOREACH (_slua_types_user pinglymotion pinglyscript pinglyscript_web)
+    IF (TARGET ${_slua_types_user})
+      # the property, not TARGET_LINK_LIBRARIES: the targets use both of its signatures
+      SET_PROPERTY (TARGET ${_slua_types_user} APPEND PROPERTY LINK_LIBRARIES pinglymotion_sluatypes)
+    ENDIF ()
+  ENDFOREACH ()
   TARGET_COMPILE_DEFINITIONS (pinglymotion_script PRIVATE PINGLYMOTION_HAVE_SLUA "PINGLYMOTION_SLUA_COMMIT=\"${PINGLYMOTION_SLUA_COMMIT}\"")
 ENDIF (PINGLYMOTION_LUA)
 

@@ -247,4 +247,12 @@ std::vector<Slua::Finding> SluaTypes::check(const QString& source)
   return out;
 }
 
+#ifdef PINGLYMOTION_HAVE_SLUA
+namespace
+{
+// a program that links this file (an object library: always linked whole) gets the type check in Slua::check
+[[maybe_unused]] const bool registered = (Slua::setTypeCheck(&SluaTypes::check), true);
+} // namespace
+#endif
+
 } // namespace lsl
