@@ -260,13 +260,14 @@ void Sandbox::deliver(const SandboxInput& input)
     }
     if (input.type == "damage")
     {
-      // group 4: damage hits the object (every script of it that handles on_damage; the first script keeps the health state
-      // for the others); for an attachment the damage hits its wearer
+      // group 4: damage hits the object (every script of it shares the hit, WP-08 task 29); for an attachment the damage hits
+      // its wearer, so everything the wearer has on with scripts gets it and the wearer has one health
       entry["id"] = key;
       entry["damage"] = input.damage;
       entry["damage_type"] = input.damageType;
       m_log.log(t, entry);
-      for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->damageEvent(key, name, input.damage, input.damageType);
+      const QString wearer = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+      startHit(-1, t, key, name, key, false, o.spec.attached > 0 ? wearer : o.spec.key, input.damage, input.damageType);
       return;
     }
     if (input.type == "game_control")

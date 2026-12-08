@@ -155,14 +155,18 @@ class ObjectWorld : public RlvWorld
     bool sitsOnObject(const QString& key) const override
     {
       for (const Sandbox::Sitter& sitter : state().sitters)
-        if (sitter.key == key) return true;
+        if (sitter.key.compare(key, Qt::CaseInsensitive) == 0) return true;
       return false;
     }
     bool hasAttachments() const override { return m_sandbox.hasAttachments(); }
     QStringList attachedKeys(const QString& avatar) const override { return m_sandbox.attachedKeys(avatar); }
     std::vector<std::pair<QString, int>> attachmentsOf(const QString& avatar) const override { return m_sandbox.attachmentsOf(avatar); }
     bool damageOther(double time, const QString& target, double amount, int type) override { return m_sandbox.damageOther(m_slot, time, target, amount, type); }
-    bool healthOf(const QString& key, double& health) override { return m_sandbox.healthOf(key, health); }
+    bool healthOf(const QString& key, double& health) override { return m_sandbox.healthOf(m_slot, key, health); }
+    bool damageDone(double time, const Detected& d) override { return m_sandbox.damageDone(m_slot, time, d); }
+    // WP-08 task 29: one world. What the object shares lives with the object, what the region shares with the Sandbox.
+    GapState& gap() override { return state().gap; }
+    SharedState& shared() override { return m_sandbox.m_shared; }
     std::vector<Detected> sense(const QString& name, const QString& id, int type, double range, double arc) override
     {
       return m_sandbox.sense(m_slot, name, id, type, range, arc);

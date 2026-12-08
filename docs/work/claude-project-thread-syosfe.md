@@ -1,5 +1,5 @@
 Branch: claude/project-thread-syosfe
-Status: active
+Status: done
 Pull request: #831
 Files:
 - src/scriptlab/lsl/world.h
@@ -12,18 +12,24 @@ Files:
 - src/scriptlab/lsl/sandbox_input.cpp
 - src/scriptlab/lsl/builtins_gap.cpp
 - src/scriptlab/lsl/builtins_object.cpp
+- src/scriptlab/lsl/builtins_region.cpp
+- src/scriptlab/lsl/sandbox_objects.cpp
 - src/scriptlab/lsl/builtins_detail_objects.h
 - src/scriptlab/lsl/builtins_detail_appearance.h
 - src/scriptlab/lsl/interp.cpp
 - src/scriptlab/lsl/interp.h
 - src/cli/pinglyscript.cpp
 - tests/tst_lslgap.cpp
+- tests/tst_lslshared.cpp
+- tests/tst_lslrest.cpp
+- tests/CMakeLists.txt
 - tests/pinglyscript/sharedworld/**
 - tests/test_pinglyscript.py
 - docs/SCRIPT_CLI.md
 - docs/SCRIPT_LAB.md
 - docs/DEV.md
-- docs/packages/WP-08.md
+- docs/LSL_GAP_FUNCTIONS.md
+- docs/packages/WP-08-script-test-cli.md
 - docs/packages/WISHES.md
 - docs/STATUS.md
 

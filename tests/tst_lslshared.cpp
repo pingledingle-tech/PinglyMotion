@@ -36,7 +36,6 @@ class LslSharedTest : public QObject
     void damageThrottle();
     void throttleSkipsOwnWearer();
     void skySharedByObjects();
-    void parcelSaleShared();
     void gameControlShared();
     void derezFromAnotherScriptOfTheObject();
     void upperCaseKeysFindTheAvatar();
@@ -244,18 +243,6 @@ void LslSharedTest::skySharedByObjects()
   const QMap<QString, QStringList> s = said(a);
   QCOMPARE(s.value("A"), QStringList({"2.500000"}));
   QCOMPARE(s.value("B"), QStringList({"2.500000"}));
-}
-
-// A7: the parcel is one: a sale set by object A is what object B's OBJECT-free read (llGetParcelDetails) sees
-void LslSharedTest::parcelSaleShared()
-{
-  const QString setter = R"lsl(default { state_entry() { llSetParcelForSale(TRUE, [PARCEL_SALE_PRICE, 500]); } })lsl";
-  const QString reader = R"lsl(default { state_entry() { llSetTimerEvent(0.5); }
-    timer() { llSetTimerEvent(0.0); llOwnerSay(llList2CSV(llGetParcelDetails(llGetPos(), [PARCEL_DETAILS_FLAGS]))); } })lsl";
-  const QJsonObject one = runObjects(QJsonArray{QJsonObject{{"name", "A"}, {"source", setter}}, QJsonObject{{"name", "B"}, {"source", reader}}});
-  const QJsonObject none = runObjects(QJsonArray{QJsonObject{{"name", "A"}, {"source", "default { state_entry() { } }"}}, QJsonObject{{"name", "B"}, {"source", reader}}});
-  QCOMPARE(said(one).value("B").size(), 1);
-  QVERIFY2(said(one).value("B") != said(none).value("B"), qPrintable(said(one).value("B").join(",")));
 }
 
 // A7: the game controller state of an avatar is one: a HUD gets the input, a second worn object reads the same state

@@ -777,31 +777,33 @@ void LslGapTest::damageInput()
   })lsl";
   const QStringList got = lines("say((string)llGetHealth(llGetKey())); say(\"none \" + llList2CSV(llDetectedDamage(0)));",
                                 QJsonObject{{"inputs", QJsonArray{damageIn(0.1, 30, 5)}}}, ev);
-  QCOMPARE(got, QStringList({"100.000000", "none ",
+  // an object's health is its PRIM_HEALTH, 0 unless set, and damage does not change it (WP-08 task 29; the wiki, PRIM_HEALTH)
+  QCOMPARE(got, QStringList({"0.000000", "none ",
                              "on 1 30.000000, 5, 30.000000",
                              "adjusted 10.000000, 5, 30.000000",
-                             "final 1 10.000000, 5, 30.000000 health 90.000000"}));
+                             "final 1 10.000000, 5, 30.000000 health 0.000000"}));
 }
 
 void LslGapTest::damageSelf()
 {
-  // llDamage on the object itself comes back as on_damage; damage past 0 stops at 0 (the second one comes from outside later)
+  // llDamage on the object itself comes back as on_damage (the second one comes from outside later); the object's health is
+  // its PRIM_HEALTH, which damage does not change (WP-08 task 29; the wiki, PRIM_HEALTH)
   const QString ev = R"lsl(on_damage(integer n) { say("hit " + llList2CSV(llDetectedDamage(0)) + " by " + (string)llDetectedKey(0)); }
   final_damage(integer n) { say("health " + (string)llGetHealth(llGetKey())); })lsl";
-  const QStringList got = lines("llDamage(llGetKey(), 25.0, DAMAGE_TYPE_FIRE); llDamage(llGetKey(), 0.0, 0);",
+  const QStringList got = lines("llSetPrimitiveParams([PRIM_HEALTH, 80.0]); llDamage(llGetKey(), 25.0, DAMAGE_TYPE_FIRE); llDamage(llGetKey(), 0.0, 0);",
                                 QJsonObject{{"inputs", QJsonArray{damageIn(0.5, 500)}}}, ev);
   QCOMPARE(got.size(), 4);
   QVERIFY(got[0].startsWith("hit 25.000000, 5, 25.000000 by c0ffee"));
-  QCOMPARE(got[1], QString("health 75.000000"));
+  QCOMPARE(got[1], QString("health 80.000000"));
   QVERIFY(got[2].startsWith("hit 500.000000, 0, 500.000000"));
-  QCOMPARE(got[3], QString("health 0.000000"));
+  QCOMPARE(got[3], QString("health 80.000000"));
 }
 
 void LslGapTest::damageNoHandler()
 {
-  // a script without on_damage still has the damage applied and gets final_damage
+  // a script without on_damage still gets final_damage (an object's health stays its PRIM_HEALTH, 0 here)
   const QString ev = R"lsl(final_damage(integer n) { say("final " + (string)n + " " + (string)llGetHealth(llGetKey())); })lsl";
-  QCOMPARE(lines("llDamage(llGetKey(), 40.0, DAMAGE_TYPE_ACID);", QJsonObject(), ev), QStringList({"final 1 60.000000"}));
+  QCOMPARE(lines("llDamage(llGetKey(), 40.0, DAMAGE_TYPE_ACID);", QJsonObject(), ev), QStringList({"final 1 0.000000"}));
 }
 
 void LslGapTest::healthOfOthers()
@@ -850,10 +852,11 @@ void LslGapTest::damageBetweenObjects()
   QMap<QString, QStringList> said;
   for (const QJsonValue& v : a["log"].toArray())
     if (v.toObject()["type"].toString() == "owner_say") said[v.toObject()["object"].toString()] << v.toObject()["text"].toString();
-  QCOMPARE(said["Target"], QStringList({"on 30.000000, 5, 30.000000 by Gun 1", "final 70.000000"}));
+  // objects keep their PRIM_HEALTH (0 here): damage changes only an avatar's health (WP-08 task 29; the wiki, PRIM_HEALTH)
+  QCOMPARE(said["Target"], QStringList({"on 30.000000, 5, 30.000000 by Gun 1", "final 0.000000"}));
   QCOMPARE(said["Worn"], QStringList({"on 10.000000, 0, 10.000000 by Gun 1", "final 90.000000", "final 89.000000"}));
-  QCOMPARE(said["Seat"], QStringList({"on 5.000000, 0, 5.000000 by Gun 1", "final 95.000000"}));
-  QCOMPARE(said["Gun"], QStringList({"health 70.000000 90.000000"}));
+  QCOMPARE(said["Seat"], QStringList({"on 5.000000, 0, 5.000000 by Gun 1", "final 0.000000"}));
+  QCOMPARE(said["Gun"], QStringList({"health 0.000000 90.000000"}));
 }
 
 void LslGapTest::giveAgentInventoryRules()

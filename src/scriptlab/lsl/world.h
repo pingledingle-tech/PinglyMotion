@@ -386,6 +386,8 @@ struct Detected
   TouchHit hit;                     // where the touch hit (the test input's face, st, uv ...; else the middle of face 0)
   // group 4: a damage event (on_damage, final_damage): llDetectedDamage answers [damage, type, original damage]
   bool damageEvent = false;
+  bool damageAdjusted = false;      // llAdjustDamage changed it in on_damage
+  int damageHit = 0;                // WP-08 task 29: the Sandbox's number for this hit (0: a plain World, the script settles it)
   float damage = 0.0f;
   float originalDamage = 0.0f;
   int damageType = 0;
@@ -485,6 +487,7 @@ struct ObjectDetails
   float boundMax[3] = {0.0f, 0.0f, 0.0f};   // prim's position, along the region's axes (llGetBoundingBox)
   bool character = false;           // an object that llCreateCharacter made a pathfinding character (OBJECT_PATHFINDING_TYPE)
   Perms perms;                      // WP-09 parts 3 and 4: OBJECT_PERMS
+  float health = 0.0f;              // WP-08 task 29: OBJECT_HEALTH, an object's PRIM_HEALTH or an avatar's health
 };
 
 // Gap list 2, step 3: the region every object of the sandbox stands in, with canned settings, so every run gives the
@@ -640,10 +643,24 @@ struct EstateState
 
 // WP-08 gap job: the small pieces of state the newer functions need (builtins_gap.cpp). Simulated, not measured in Second Life
 // unless a function's comment says so.
+//
+// WP-08 task 29 (one shared world): this part belongs to one object, so every script of the object sees the same (the Sandbox
+// keeps one per object; a plain World, one script alone, keeps its own). What belongs to the region or to an avatar is in
+// SharedState below.
 struct GapState
 {
   QSet<QString> cachedNotecards;    // notecards an asynchronous read has put in the region cache (names of inventory items)
+  // group 3
+  QMap<QString, QString> rezzed;          // objects this object rezzed, still there: key -> item name (llDerezObject, llDetectedRezzer;
+                                          // the wiki: the rezzer must be the object hosting the script, so any script of it)
+  QMap<QString, int> forcedSits;          // llSitOnLink: avatar -> the link whose sit target was chosen (recorded; the avatar is not moved)
+};
 
+// WP-08 task 29: what the whole region shares, whichever script or object asks: the sky, the parcel, the health of each avatar,
+// the game controller state of each avatar and the llDamage throttle of each receiver. The Sandbox keeps one for its world; a
+// plain World keeps its own. Keys are kept in lower case (a key in capital letters is the same avatar).
+struct SharedState
+{
   // group 2, sky: what llSetEnvironment, llReplaceEnvironment and the agent versions changed. Parameter values are kept as JSON
   // (a vector or rotation is an array of numbers) in the order the parameter gives them; the type of each comes from the table
   // in builtins_gap.cpp.
@@ -657,16 +674,29 @@ struct GapState
   EnvLevel regionEnv, parcelEnv;
   QMap<QString, EnvLevel> agentEnv; // per avatar, by llSetAgentEnvironment and llReplaceAgentEnvironment
   QMap<int, QJsonArray> groundTextures;   // llSetGroundTexture: TERRAIN_* -> its values
-
-  // group 3
-  QMap<QString, QString> rezzed;          // objects this object rezzed, still there: key -> item name (llDerezObject, llDetectedRezzer)
-  QMap<QString, int> forcedSits;          // llSitOnLink: avatar -> the link whose sit target was chosen (recorded; the avatar is not moved)
   struct ParcelSale { bool forSale = false; int price = 0; QString agent; bool objects = false; } sale;   // llSetParcelForSale
 
-  // group 4: health (100 until damaged; a missing key is 100) and the game controller state of each avatar
-  QMap<QString, double> health;
+  // group 4: the health of each avatar (100 until damaged; a missing key is 100). An object's health is its PRIM_HEALTH (the
+  // wiki: objects start with 0 and llDamage never changes it), so it is not kept here.
+  static constexpr double AVATAR_HEALTH = 100.0;
+  QMap<QString, double> avatarHealth;
+  double healthOfAvatar(const QString& key) const { return avatarHealth.value(key.toLower(), AVATAR_HEALTH); }
   struct GameControl { int mode = 0; int buttons = 0; QList<double> axes = {0, 0, 0, 0, 0, 0}; };
-  QMap<QString, GameControl> gameControl;
+  QMap<QString, GameControl> gameControl;   // per avatar (lower case)
+
+  // the wiki, llDamage: at most 10 calls in 30 seconds per receiver; more shout an error on DEBUG_CHANNEL
+  static constexpr int DAMAGE_CALLS = 10;
+  static constexpr double DAMAGE_SECONDS = 30.0;
+  QMap<QString, std::deque<double>> damageCalls;   // receiver (lower case) -> when the recent calls were made
+  // true (and counted) when one more llDamage on this receiver at time now is allowed
+  bool allowDamage(const QString& receiver, double now)
+  {
+    std::deque<double>& calls = damageCalls[receiver.toLower()];
+    while (!calls.empty() && calls.front() <= now - DAMAGE_SECONDS) calls.pop_front();
+    if (int(calls.size()) >= DAMAGE_CALLS) return false;
+    calls.push_back(now);
+    return true;
+  }
 };
 
 // Pingle-Works report after WP-14: L$ balances. Off unless lsl_run gives "balance" (the owner's) or an avatar's
@@ -801,6 +831,8 @@ class World
     // the simulated prims of the object (step 9b-3)
     virtual PrimStore& primStore() { return m_prims; }
     virtual GapState& gap() { return m_gap; }
+    // WP-08 task 29: what the region and its avatars share (sky, parcel, avatar health, game controller, damage throttle)
+    virtual SharedState& shared() { return m_shared; }
     // WP-08: the pathfinding character of the object (llCreateCharacter and the functions that move it)
     virtual CharacterState& character() { return m_character; }
     // WP-08: path_update goes to the scripts in the root prim of the character (rezless measured). The Sandbox routes it and
@@ -848,14 +880,18 @@ class World
     // llGetAttachedListFiltered: every object the avatar wears with its attachment point (HUDs included), in attach order
     virtual std::vector<std::pair<QString, int>> attachmentsOf(const QString& avatar) const { Q_UNUSED(avatar); return {}; }
     // llDamage on another object or avatar of the world: its scripts (an avatar's: the scripts of what it wears; a seated
-    // avatar's: the seat's) get the damage events. false: nobody with scripts has that key (the caller only keeps a health).
-    // healthOf: the health of such an object or avatar as its scripts keep it
+    // avatar's: the seat's) get the damage events, one hit shared by all of them. false: nothing in the world has that key (a
+    // plain World always: the caller handles itself and its owner). healthOf: one health for an object (its PRIM_HEALTH) or
+    // an avatar (kept for the whole region); false when the world does not know the key
     virtual bool damageOther(double time, const QString& target, double amount, int type)
     {
       Q_UNUSED(time); Q_UNUSED(target); Q_UNUSED(amount); Q_UNUSED(type);
       return false;
     }
     virtual bool healthOf(const QString& key, double& health) { Q_UNUSED(key); Q_UNUSED(health); return false; }
+    // WP-08 task 29: a script finished (or dropped) the on_damage of a hit the Sandbox numbered (Detected::damageHit): the
+    // Sandbox applies the damage once, when every script of the hit is done. false: a plain World, the script settles it itself.
+    virtual bool damageDone(double time, const Detected& d) { Q_UNUSED(time); Q_UNUSED(d); return false; }
     // Step 9b-7: llSensor and llSensorRepeat look for avatars and other objects of the world: name and id filters
     // (empty and null key: any), type mask (AGENT 1, ACTIVE 2, PASSIVE 4, SCRIPTED 8), range in metres (at most 96) and
     // arc in radians around the object's forward direction; the nearest first, at most 16. A plain World knows no one.
@@ -1024,6 +1060,7 @@ class World
     float m_scale[3] = {0.5f, 0.5f, 0.5f};
     PrimStore m_prims;
     GapState m_gap;
+    SharedState m_shared;
     CharacterState m_character;
     Inventory m_inventory;
     std::vector<HttpReply> m_httpReplies;

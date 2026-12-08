@@ -478,6 +478,30 @@ namespace
     return out;
   }
 
+  // why a test file's "file" may not be read, or empty (A9 of the 8 Dec 2026 code review). A test file someone else wrote must not
+  // read any file of the computer (its text would show in compile errors and in what the script says): "file" must be a script
+  // (.lsl, .luau, .slua or .lua, also after following a link) in the test file's folder, below it, or in the folder above it and
+  // below that (so tests/ can sit next to the scripts).
+  QString scriptFileProblem(const QString& rel, const QDir& base)
+  {
+    auto scriptName = [](const QString& name) {
+      const QString suffix = QFileInfo(name).suffix().toLower();
+      return suffix == QLatin1String("lsl") || suffix == QLatin1String("luau") || suffix == QLatin1String("slua") || suffix == QLatin1String("lua");
+    };
+    if (!scriptName(rel)) return QStringLiteral("\"file\" must be a script (.lsl, .luau, .slua or .lua).");
+    const QFileInfo info(base.filePath(rel));
+    if (!info.exists()) return QString();   // readText says the file is missing
+    const QString real = info.canonicalFilePath();
+    if (!scriptName(real)) return QStringLiteral("\"file\" is a link to a file that is not a script.");
+    QDir root(base.canonicalPath().isEmpty() ? base.absolutePath() : base.canonicalPath());
+    root.cdUp();
+    const QString top = root.canonicalPath().isEmpty() ? root.absolutePath() : root.canonicalPath();
+    const QString inside = QDir(top).relativeFilePath(real);
+    if (inside.startsWith(QLatin1String("..")) || QDir::isAbsolutePath(inside))
+      return QStringLiteral("\"file\" must be in the test file's folder or the folder above it, not elsewhere on the computer.");
+    return QString();
+  }
+
   // replaces "file" in objects[] and objects[].scripts[] by "source", read relative to the test file
   QString loadObjectFiles(QJsonObject& request, const QDir& base)
   {
@@ -488,6 +512,11 @@ namespace
       if (o.contains("source")) return QStringLiteral("give either \"file\" or \"source\", not both.");
       const QString rel = o.value("file").toString();
       if (rel.isEmpty()) return QStringLiteral("\"file\" must be a file name.");
+      // A9 of the 8 Dec code review: a test file from someone else must not read any file of the computer (its text would show in
+      // the compile errors). "file" is a script, named relative to the test file: an absolute path, a drive letter, or a file that
+      // is not .lsl, .luau, .slua or .lua (also after following a link) is refused.
+      const QString problem0 = scriptFileProblem(rel, base);
+      if (!problem0.isEmpty()) return rel + QStringLiteral(": ") + problem0;
       QString text;
       const QString problem = readText(base.filePath(rel), lsl::Lexer::MAX_SOURCE_CHARS * 4, text);
       if (!problem.isEmpty()) return rel + QStringLiteral(": ") + problem;

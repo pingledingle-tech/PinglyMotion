@@ -440,7 +440,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     {
       const bool parcel = fn == Fn::GetDayLength || fn == Fn::GetDayOffset;
       const bool length = fn == Fn::GetDayLength || fn == Fn::GetRegionDayLength;
-      const GapState& g = m_world.gap();
+      const SharedState& g = m_world.shared();
       int v = length ? int(m_world.region().dayLength) : DEFAULT_DAY_OFFSET;
       const int region = length ? g.regionEnv.dayLength : g.regionEnv.dayOffset;
       const int own = length ? g.parcelEnv.dayLength : g.parcelEnv.dayOffset;
@@ -451,7 +451,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     case Fn::GetRegionTimeOfDay:
     {
       // the same clock as llGetTimeOfDay (rezless measured that the two read alike)
-      const GapState& g = m_world.gap();
+      const SharedState& g = m_world.shared();
       const double angle = dayAngle(m_world.region(), m_now, g.regionEnv.dayLength);
       const double len = g.regionEnv.dayLength > 0 ? double(g.regionEnv.dayLength) : m_world.region().dayLength;
       return Value::number(float(angle / (2.0 * 3.14159265358979323846) * len));
@@ -467,11 +467,11 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       const bool parcel = fn == Fn::GetSunRotation || fn == Fn::GetMoonRotation || fn == Fn::GetMoonDirection;
       const bool moon = fn == Fn::GetMoonRotation || fn == Fn::GetRegionMoonRotation || fn == Fn::GetMoonDirection || fn == Fn::GetRegionMoonDirection;
       const bool direction = fn == Fn::GetMoonDirection || fn == Fn::GetRegionMoonDirection || fn == Fn::GetRegionSunDirection;
-      const GapState& g = m_world.gap();
+      const SharedState& g = m_world.shared();
       const int id = moon ? 9 : 14;
       Value rotation;
       bool set = false;
-      for (const GapState::EnvLevel* level : {parcel ? &g.parcelEnv : nullptr, &g.regionEnv})
+      for (const SharedState::EnvLevel* level : {parcel ? &g.parcelEnv : nullptr, &g.regionEnv})
       {
         if (!level || !level->params.contains(id)) continue;
         std::vector<Value> vals;
@@ -497,7 +497,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       const bool region = x == -1.0f && y == -1.0f;
       if (!region && (x < 0.0f || y < 0.0f || x >= RegionSettings::SIZE || y >= RegionSettings::SIZE))
         return Value::makeList({Value::integer(ENV_NO_ENVIRONMENT)});
-      const GapState& g = m_world.gap();
+      const SharedState& g = m_world.shared();
       std::vector<Value> out;
       for (const Value& p : a[1].list)
       {
@@ -543,8 +543,8 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     case Fn::SetAgentEnvironment:
     {
       const bool agent = fn == Fn::SetAgentEnvironment;
-      GapState& g = m_world.gap();
-      GapState::EnvLevel* level = nullptr;
+      SharedState& g = m_world.shared();
+      SharedState::EnvLevel* level = nullptr;
       if (agent)
       {
         const ExperienceState& x = m_world.experience();
@@ -566,7 +566,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       const std::vector<Value>& rules = a[agent ? 2 : 1].list;
       if (rules.empty())
       {
-        *level = GapState::EnvLevel();   // an empty list removes the overrides
+        *level = SharedState::EnvLevel();   // an empty list removes the overrides
         if (agent) g.agentEnv.remove(a[0].s);
         m_world.log(m_now, QJsonObject{{"type", "environment"}, {"op", "clear"}});
         return Value::integer(ENV_OK);
@@ -596,8 +596,8 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     case Fn::ReplaceAgentEnvironment:
     {
       const bool agent = fn == Fn::ReplaceAgentEnvironment;
-      GapState& g = m_world.gap();
-      GapState::EnvLevel* level = nullptr;
+      SharedState& g = m_world.shared();
+      SharedState::EnvLevel* level = nullptr;
       if (agent)
       {
         const ExperienceState& x = m_world.experience();
@@ -663,7 +663,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
         }
         parsed.insert(id, json);
       }
-      for (auto it = parsed.constBegin(); it != parsed.constEnd(); ++it) m_world.gap().groundTextures.insert(it.key(), it.value());
+      for (auto it = parsed.constBegin(); it != parsed.constEnd(); ++it) m_world.shared().groundTextures.insert(it.key(), it.value());
       m_world.log(m_now, QJsonObject{{"type", "environment"}, {"op", "ground_texture"}, {"params", int(parsed.size())}});
       return Value::integer(ENV_OK);
     }
@@ -732,7 +732,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     case Fn::GetVisualParams:
     {
       // simulated: every avatar of the sandbox has the neutral shape, so every asked parameter is 0.0
-      if (!m_world.agents().contains(a[0].s)) return Value::makeList({Value::string("NOT FOUND")});
+      if (!m_world.agents().contains(a[0].s, Qt::CaseInsensitive)) return Value::makeList({Value::string("NOT FOUND")});
       std::vector<Value> out(a[1].list.size(), Value::number(0.0f));
       return Value::makeList(std::move(out));
     }
@@ -762,7 +762,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       // PARCEL_SALE_OK 0, _NO_PERMISSIONS 2, _INVALID_PRICE 4, _BAD_PARAMS 5 (the wiki list); the parcel is the sandbox's one parcel
       const QString owner = m_world.region().parcelOwner;
       if (!(m_permissions & 0x80000) || (!owner.isEmpty() && owner != m_world.ownerKey())) return Value::integer(2);
-      GapState::ParcelSale sale;
+      SharedState::ParcelSale sale;
       const std::vector<Value>& rules = a[1].list;
       for (size_t i = 0; i < rules.size(); i += 2)
       {
@@ -780,8 +780,8 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
         if (sale.price < 0) return Value::integer(4);
         sale.forSale = true;
       }
-      else sale = GapState::ParcelSale();
-      m_world.gap().sale = sale;
+      else sale = SharedState::ParcelSale();
+      m_world.shared().sale = sale;
       m_world.log(m_now, QJsonObject{{"type", "parcel"}, {"op", "for_sale"}, {"for_sale", sale.forSale}, {"price", sale.price}});
       return Value::integer(0);
     }
@@ -791,7 +791,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       // [FILTER_FLAGS, FILTER_FLAG_HUDS]. HUDs come back only with that flag, and only when the script has an experience
       // that is on in the region and the avatar has accepted it (the sandbox takes it that the HUD has a script of the
       // same experience). A pair it does not know is skipped (guessed: the wiki does not say what happens)
-      if (!m_world.agents().contains(a[0].s)) return Value::makeList({Value::string("NOT FOUND")});
+      if (!m_world.agents().contains(a[0].s, Qt::CaseInsensitive)) return Value::makeList({Value::string("NOT FOUND")});
       const std::vector<Value>& rules = a[1].list;
       QList<int> include;
       int flags = 0;
@@ -1049,28 +1049,52 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       const QString target = a[0].s.toLower();
       const double amount = double(a[1].f[0]);
       if (!(amount > 0.0)) return Value();
-      // an object of the sandbox with scripts (this one too), a seated avatar's seat, or an avatar that wears scripted objects:
-      // their scripts get the events (Sandbox::damageOther)
-      if (m_world.damageOther(m_now, a[0].s, amount, a[2].i)) return Value();
-      const bool self = target == m_world.objectKey().toLower() || (target == m_world.ownerKey().toLower() && m_world.attachPoint() > 0);
-      if (self) damageEvent(m_world.objectKey(), m_world.objectName(), amount, a[2].i);
-      else if (target == m_world.ownerKey().toLower() || m_world.gap().rezzed.contains(a[0].s))
+      // the wiki: at most 10 calls in 30 seconds per receiver, except on the avatar wearing this attachment or sitting on this
+      // object; more shout an error on DEBUG_CHANNEL (the text is the sandbox's own; the wiki gives none) and do nothing
+      const bool ownWearer = target == m_world.ownerKey().toLower() && m_world.attachPoint() > 0;
+      if (!ownWearer && !m_world.sitsOnObject(a[0].s) && !m_world.shared().allowDamage(target, m_now))
       {
-        GapState& gap = m_world.gap();
-        const QString key = target == m_world.ownerKey().toLower() ? m_world.ownerKey() : a[0].s;
-        gap.health[key] = qMax(0.0, gap.health.value(key, 100.0) - amount);
+        debug(QString("llDamage: too many damage requests for %1: at most %2 in %3 seconds per receiver.")
+                .arg(a[0].s).arg(SharedState::DAMAGE_CALLS).arg(int(SharedState::DAMAGE_SECONDS)));
+        return Value();
+      }
+      // the Sandbox: an object of the world (this one too), a seated avatar's seat, or an avatar (what it wears gets the
+      // events; its health is the avatar's, shared by everything it wears) (Sandbox::damageOther)
+      if (m_world.damageOther(m_now, a[0].s, amount, a[2].i)) return Value();
+      // a plain World (one script alone)
+      const bool self = target == m_world.objectKey().toLower() || target == m_world.primKey().toLower() || ownWearer;
+      if (self) damageEvent(m_world.objectKey(), m_world.objectName(), amount, a[2].i, QString(), !ownWearer);
+      else if (target == m_world.ownerKey().toLower())
+      {
+        SharedState& shared = m_world.shared();
+        shared.avatarHealth[target] = qMax(0.0, shared.healthOfAvatar(target) - amount);
         if (!m_world.logFull())
-          m_world.log(m_now, QJsonObject{{"type", "damage"}, {"target", key}, {"health", gap.health[key]},
-                                         {"note", "Simulated: only the health changes; that object's scripts get no damage events here."}});
+          m_world.log(m_now, QJsonObject{{"type", "damage"}, {"target", m_world.ownerKey()}, {"health", shared.avatarHealth[target]},
+                                         {"note", "Simulated: only the health changes; nothing the avatar wears has scripts here."}});
       }
       else if (!m_world.logFull())
-        m_world.log(m_now, QJsonObject{{"type", "damage"}, {"target", a[0].s}, {"note", "Simulated: no avatar or object of the sandbox has that key, so nothing was damaged."}});
+        m_world.log(m_now, QJsonObject{{"type", "damage"}, {"target", a[0].s},
+                                       {"note", m_world.gap().rezzed.contains(a[0].s)
+                                                  ? "Simulated: an object's health is its PRIM_HEALTH, which damage does not change; that object's scripts get no damage events here."
+                                                  : "Simulated: no avatar or object of the sandbox has that key, so nothing was damaged."}});
       return Value();
     }
     case Fn::AdjustDamage:
     {
-      if (m_damageAdjustable && a[0].i >= 0 && a[0].i < qint32(m_detected.size()))
-        m_detected[size_t(a[0].i)].damage = a[1].f[0];
+      // the wiki: from any event other than on_damage an error is shouted on DEBUG_CHANNEL (the text is the sandbox's own;
+      // the wiki gives none); indexes out of range fail silently
+      if (!m_damageAdjustable)
+      {
+        debug("llAdjustDamage can only be called in the on_damage event.");
+        return Value();
+      }
+      if (a[0].i >= 0 && a[0].i < qint32(m_detected.size()))
+      {
+        Detected& d = m_detected[size_t(a[0].i)];
+        d.damage = a[1].f[0];
+        d.damageAdjusted = true;
+        if (size_t(a[0].i) < m_damageInFlight.size()) m_damageInFlight[size_t(a[0].i)] = d;
+      }
       return Value();
     }
     case Fn::DetectedDamage:
@@ -1081,20 +1105,22 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     }
     case Fn::GetHealth:
     {
+      // WP-08 task 29: one health whichever way it is asked. An avatar's is kept for the whole region; an object's is its
+      // PRIM_HEALTH (the wiki: objects start with 0, damage never changes it), the same as OBJECT_HEALTH. An unknown key: 0.
+      double kept = 0.0;
+      if (m_world.healthOf(a[0].s, kept)) return Value::number(float(kept));
       const QString k = a[0].s.toLower();
-      double kept = 100.0;
-      if (k != m_world.objectKey().toLower() && m_world.healthOf(a[0].s, kept)) return Value::number(float(kept));
-      const bool known = k == m_world.ownerKey().toLower() || k == m_world.objectKey().toLower() || m_world.gap().rezzed.contains(a[0].s);
-      if (!known) return Value::number(0.0f);
-      const QString key = k == m_world.ownerKey().toLower() ? m_world.ownerKey() : (k == m_world.objectKey().toLower() ? m_world.objectKey() : a[0].s);
-      return Value::number(float(m_world.gap().health.value(key, 100.0)));
+      if (k == m_world.ownerKey().toLower()) return Value::number(float(m_world.shared().healthOfAvatar(k)));
+      if (k == m_world.objectKey().toLower() || k == m_world.primKey().toLower())
+        return Value::number(m_world.primStore().prim(qMax(1, m_world.linkNumber()), m_world.numberOfPrims()).health);
+      return Value::number(0.0f);
     }
-    case Fn::GetGameControlMode: return Value::integer(m_world.gap().gameControl.value(a[0].s).mode);
-    case Fn::GetGameControlModeButtons: return Value::integer(m_world.gap().gameControl.value(a[0].s).buttons);
+    case Fn::GetGameControlMode: return Value::integer(m_world.shared().gameControl.value(a[0].s.toLower()).mode);
+    case Fn::GetGameControlModeButtons: return Value::integer(m_world.shared().gameControl.value(a[0].s.toLower()).buttons);
     case Fn::GetGameControlModeAxes:
     {
       std::vector<Value> out;
-      for (double v : m_world.gap().gameControl.value(a[0].s).axes) out.push_back(Value::number(float(v)));
+      for (double v : m_world.shared().gameControl.value(a[0].s.toLower()).axes) out.push_back(Value::number(float(v)));
       return Value::makeList(out);
     }
 

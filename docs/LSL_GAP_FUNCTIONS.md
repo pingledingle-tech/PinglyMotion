@@ -71,19 +71,24 @@ the function records what it was asked and answers the most common case.
 
 ## Group 4: damage, health, game controller (7)
 
-There is no combat model and no controller. The sandbox keeps a health number (100 at the start, never below 0) per avatar and object and raises
-the events from the `damage` and `game_control` inputs ([CONTROL.md](CONTROL.md)). Nothing here was measured in Second Life, so every row is simulated;
+There is no combat model and no controller. One shared world (WP-08 task 29, 8 Dec 2026): an avatar has one health for the whole region
+(100 at the start, never below 0 or above 100), shared by every script of everything it wears; an object's health is its `PRIM_HEALTH`
+(0 unless a script sets it), and `llDamage` never changes it. That follows the Second Life wiki (`PRIM_HEALTH`, `OBJECT_HEALTH`: "Damaging
+an object ... will not directly affect its health") and the wiki's combat guide "Damageable Objects" (no death for objects). The events come
+from `llDamage` and from the `damage` and `game_control` inputs ([CONTROL.md](CONTROL.md)). Nothing here was measured in Second Life;
 the order of the events follows the `lsl-definitions` text. Real Second Life also needs a damage-enabled parcel; the sandbox assumes it is.
 
 | Function | What the sandbox does | Basis |
 |---|---|---|
-| `llDamage` | on an object of the sandbox with scripts (this one or another; any of its prim keys), every script of it gets `on_damage(1)`, then the health falls, then `final_damage(1)`; on an avatar, the scripts of what it wears get the events (its health is the avatar's); on a seated avatar, the seat gets them (the wiki). The wiki: when the source is worn by the avatar it hits, `on_damage` does not fire and only `final_damage` comes. `llDetectedKey`/`llDetectedName` are the source object, `llDetectedOwner` its owner (guessed). A key without scripts in the sandbox only loses health in the caller's count; an unknown key or an amount of 0 or less does nothing | simulated |
-| `llAdjustDamage` | changes the amount of the event given by index, only inside `on_damage` | simulated |
+| `llDamage` | one hit, shared by every script it reaches: on an object of the sandbox (this one or another; any of its prim keys), every script of it with `on_damage` gets `on_damage(1)`; when the last of them is done (or dropped it: a state change, a reset or a stop does not lose the damage) the damage is applied once and every script gets `final_damage(1)` with the damage as applied. On an avatar, the scripts of what it wears get the events and the avatar's health falls; at 0 every script of what it wears gets `on_death`, once. On a seated avatar, the seat gets them. The wiki: when the source is worn by the avatar it hits or seats it, `on_damage` does not fire and only `final_damage` comes. At most 10 calls in 30 seconds per receiver (not counted: the avatar wearing the source, or sitting on it); more show `llDamage: too many damage requests for <key>: at most 10 in 30 seconds per receiver.` on `DEBUG_CHANNEL` and do nothing, so `no_errors` fails (the wiki; the text is the sandbox's own). `llDetectedKey`/`llDetectedName` are the source object, `llDetectedOwner` its owner (guessed). An unknown key or an amount of 0 or less does nothing | simulated; the wiki for the rules, guessed: when several scripts change one hit with `llAdjustDamage`, the last one to finish wins |
+| `llAdjustDamage` | changes the amount of the event given by index, only inside `on_damage`; anywhere else it shows `llAdjustDamage can only be called in the on_damage event.` on `DEBUG_CHANNEL` (the wiki; the text is the sandbox's own) | simulated |
 | `llDetectedDamage` | `[current damage, damage type, original damage]` inside `on_damage` and `final_damage`, `[]` elsewhere | simulated (the list order follows the tooltip) |
-| `llGetHealth` | 100.0 until damaged for the owner, this object, objects it rezzed, and every object of the sandbox with scripts (and avatars that wear one), as their scripts keep it; 0.0 for any other key | simulated |
-| `llGetGameControlMode`, `llGetGameControlModeButtons`, `llGetGameControlModeAxes` | the state of the last `game_control` input; 0, 0 and six zeros before any | simulated |
+| `llGetHealth` | an avatar of the sandbox (any letter case): its health; an object or one of its prim keys: its `PRIM_HEALTH`, the same as `OBJECT_HEALTH` in `llGetObjectDetails`; 0.0 for any other key | the wiki; `OBJECT_HEALTH` of an avatar giving its health is the sandbox's choice |
+| `llGetGameControlMode`, `llGetGameControlModeButtons`, `llGetGameControlModeAxes` | the state of the last `game_control` input of that avatar, the same for every script; 0, 0 and six zeros before any | simulated |
 
-Known gaps: the throttle (10 calls per 30 s per target), healing with a negative amount, respawn after `on_death`, objects dying at health 0, and a damage-disabled parcel.
+A sensor with `DAMAGEABLE` (0x20) finds objects with a script that has `on_damage` or `final_damage` (the `lsl-definitions`); avatars are not
+marked, because the sandbox region has damage off in its flags. Known gaps: healing with a negative amount, several hits gathered into one
+`on_damage` (here each hit is its own event), respawn after `on_death`, damage between different regions, and a damage-disabled parcel.
 
 ## Group 5: pathfinding (12), simulated on flat open ground
 

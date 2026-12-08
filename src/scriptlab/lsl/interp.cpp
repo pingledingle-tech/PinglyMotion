@@ -138,8 +138,9 @@ void Interpreter::stopWith(const Stop& stop)
   QJsonObject entry{{"type", stop.kind}, {"message", stop.message}};
   if (stop.line > 0) { entry["line"] = stop.line; entry["column"] = stop.column; }
   m_world.log(m_now, entry, true);
-  m_queue.clear();
+  clearQueue();
   m_frames.clear();
+  releaseDroppedDamage();
   // llDie: the script's own stop entry comes first, then the object goes (and its other scripts stop)
   if (m_dieRequested)
   {
@@ -159,7 +160,8 @@ void Interpreter::setRunning(bool running)
   m_running = running;
   if (!running)
   {
-    m_queue.clear();
+    clearQueue();
+    releaseDroppedDamage();
     return;
   }
   // running again: the timer and a repeating sensor count their interval from now
@@ -266,9 +268,10 @@ void Interpreter::enterState(int index)
   m_state = index;
   if (!m_listens.empty()) m_listensClosed = true;
   m_listens.clear();
-  m_queue.clear();
+  clearQueue();
   m_sensorActive = false;   // a state change removes the sensor
   queueEvent(Event{"state_entry", {}, QString(), QString()});
+  releaseDroppedDamage();
 }
 
 void Interpreter::start(bool run)
@@ -404,7 +407,7 @@ void Interpreter::resetScript()
   m_callDepth = 0;
   if (!m_listens.empty()) m_listensClosed = true;
   m_listens.clear();
-  m_queue.clear();
+  clearQueue();
   m_timerInterval = 0.0;
   m_permissions = 0;
   m_permissionKey.clear();
@@ -436,24 +439,42 @@ void Interpreter::resetScript()
   enterState(0);
 }
 
-void Interpreter::queueEvent(const Event& event)
+bool Interpreter::queueEvent(const Event& event)
 {
-  if (m_stopped || !m_running || m_away || m_state < 0 || m_state >= int(m_script.states.size())) return;
+  if (m_stopped || !m_running || m_away || m_state < 0 || m_state >= int(m_script.states.size())) return false;
   const State& state = m_script.states[size_t(m_state)];
   bool handled = false;
   if (m_lua) handled = m_lua->handles(event.name) || m_lua->waitsForStart();
   else
     for (const EventHandler& h : state.events) if (h.name == event.name) handled = true;
-  if (!handled) return;
+  if (!handled) return false;
   if (event.name == "timer")
-    for (const Event& e : m_queue) if (e.name == "timer") return;
+    for (const Event& e : m_queue) if (e.name == "timer") return false;
   if (int(m_queue.size()) >= m_limits.maxQueue)
   {
     m_world.log(m_now, QJsonObject{{"type", "event_dropped"}, {"name", event.name},
                                    {"message", QString("More than %1 events were waiting; this one was dropped, as in Second Life.").arg(m_limits.maxQueue)}});
-    return;
+    return false;
   }
   m_queue.push_back(event);
+  return true;
+}
+
+void Interpreter::clearQueue()
+{
+  for (const Event& e : m_queue)
+    if (e.name == QLatin1String("on_damage")) m_droppedDamage.insert(m_droppedDamage.end(), e.detected.begin(), e.detected.end());
+  m_queue.clear();
+}
+
+void Interpreter::releaseDroppedDamage()
+{
+  while (!m_droppedDamage.empty())
+  {
+    std::vector<Detected> dropped;
+    dropped.swap(m_droppedDamage);
+    for (const Detected& d : dropped) finishDamage({d});
+  }
 }
 
 void Interpreter::processQueue()
@@ -468,10 +489,12 @@ void Interpreter::processQueue()
     }
     catch (const Stop& stop)
     {
+      endInterruptedDamage();
       stopWith(stop);
     }
     catch (const Reset&)
     {
+      endInterruptedDamage();
       resetScript();
     }
   }
@@ -539,6 +562,7 @@ void Interpreter::dispatch(const Event& event)
   m_globalWritten = false;
   m_inEvent = true;
   m_damageAdjustable = event.name == "on_damage";
+  if (m_damageAdjustable) m_damageInFlight = event.detected;
   Flow flow = Flow::Normal;
   if (m_lua)
   {
@@ -552,7 +576,7 @@ void Interpreter::dispatch(const Event& event)
     catch (...)
     {
       m_inEvent = false;
-      m_damageAdjustable = false;
+      endInterruptedDamage();   // WP-08 task 29: a stop or reset in on_damage still applies the damage
       m_detectedKey.clear();
       m_detectedName.clear();
       m_detected.clear();
@@ -564,7 +588,9 @@ void Interpreter::dispatch(const Event& event)
   if (m_damageAdjustable)
   {
     m_damageAdjustable = false;
-    applyDamage(m_detected);
+    std::vector<Detected> done;
+    done.swap(m_damageInFlight);
+    finishDamage(done);
   }
   if (message && flow != Flow::State && !m_globalWritten && m_world.actions() == actionsBefore)
   {
@@ -1132,31 +1158,78 @@ void Interpreter::damageEvent(const QString& source, const QString& name, double
   d.damageEvent = true;
   d.damage = d.originalDamage = float(amount);
   d.damageType = type;
-  if (onDamage && handles("on_damage")) queueEvent(Event{"on_damage", {Value::integer(1)}, source, name, {d}});
-  else applyDamage({d});
+  if (!(onDamage && queueDamage(d))) finishDamage({d});
 }
 
+bool Interpreter::queueDamage(const Detected& d)
+{
+  if (!handles("on_damage")) return false;
+  return queueEvent(Event{"on_damage", {Value::integer(1)}, d.key, d.name, {d}});
+}
+
+void Interpreter::endInterruptedDamage()
+{
+  // a stop or reset inside on_damage: the damage as llAdjustDamage left it is still applied
+  if (!m_damageAdjustable) return;
+  m_damageAdjustable = false;
+  std::vector<Detected> done;
+  done.swap(m_damageInFlight);
+  finishDamage(done);
+}
+
+void Interpreter::finishDamage(const std::vector<Detected>& damage)
+{
+  std::vector<Detected> local;
+  for (const Detected& d : damage)
+    if (d.damageHit == 0 || !m_world.damageDone(m_now, d)) local.push_back(d);
+  if (!local.empty()) applyDamage(local);
+}
+
+// a plain World (one script alone): an attachment's damage hits its wearer's health; an object's health is its PRIM_HEALTH,
+// which damage never changes (the wiki, PRIM_HEALTH and OBJECT_HEALTH)
 void Interpreter::applyDamage(const std::vector<Detected>& damage)
 {
+  const bool avatar = m_world.attachPoint() > 0;
   const QString target = damageTarget();
-  GapState& gap = m_world.gap();
-  const double before = gap.health.value(target, 100.0);
-  double health = before;
-  for (const Detected& d : damage) health -= double(d.damage);
-  health = qBound(0.0, health, 100.0);
-  gap.health[target] = health;
+  double before = 0.0, health = 0.0;
+  if (avatar)
+  {
+    SharedState& shared = m_world.shared();
+    before = health = shared.healthOfAvatar(target);
+    for (const Detected& d : damage) health -= double(d.damage);
+    health = qBound(0.0, health, SharedState::AVATAR_HEALTH);
+    shared.avatarHealth[target.toLower()] = health;
+  }
   if (!m_world.logFull())
-    m_world.log(m_now, QJsonObject{{"type", "damage"}, {"target", target}, {"health", health},
-                                   {"note", "Simulated: the sandbox applies the damage as the lsl-definitions describe it; real Second Life needs a damage-enabled parcel."}});
+  {
+    QJsonObject entry{{"type", "damage"}, {"target", target}};
+    if (avatar)
+    {
+      entry["health"] = health;
+      entry["note"] = "Simulated: the sandbox applies the damage as the lsl-definitions describe it; real Second Life needs a damage-enabled parcel.";
+    }
+    else entry["note"] = "Simulated: an object's health is its PRIM_HEALTH, which damage does not change (Second Life wiki, PRIM_HEALTH).";
+    m_world.log(m_now, entry);
+  }
+  finalDamage(damage);
+  if (avatar && before > 0.0 && health <= 0.0) deathEvent();
+}
+
+void Interpreter::finalDamage(const std::vector<Detected>& damage)
+{
   if (handles("final_damage"))
     queueEvent(Event{"final_damage", {Value::integer(qint32(damage.size()))}, damage.empty() ? QString() : damage[0].key,
                      damage.empty() ? QString() : damage[0].name, damage});
-  if (before > 0.0 && health <= 0.0 && m_world.attachPoint() > 0) queueEvent(Event{"on_death", {}, QString(), QString()});
+}
+
+void Interpreter::deathEvent()
+{
+  queueEvent(Event{"on_death", {}, QString(), QString()});
 }
 
 void Interpreter::gameControlEvent(const QString& id, int mode, int buttons, const QList<double>& axes, bool deliver)
 {
-  GapState::GameControl& gc = m_world.gap().gameControl[id];
+  SharedState::GameControl& gc = m_world.shared().gameControl[id.toLower()];
   gc.mode = mode;
   gc.buttons = buttons;
   gc.axes = axes;
