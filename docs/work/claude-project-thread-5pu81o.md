@@ -1,6 +1,6 @@
 Branch: claude/project-thread-5pu81o
-Status: active
-Pull request: pending
+Status: done
+Pull request: #833
 Files:
 - src/scriptlab/lsl/crawl.*
 - src/cli/pinglyscript.cpp
@@ -8,6 +8,9 @@ Files:
 - tests/pinglyscript/crawl_*
 - docs/SCRIPT_CLI.md
 - docs/CONTROL.md
+- src/controlapi.cpp
+- tools/mcp/commands.json
+- tests/tst_control.cpp
 - docs/packages/WP-29-menu-crawler.md
 - docs/STATUS.md
 
@@ -21,4 +24,4 @@ of `src/cli/pinglyscript.cpp`, the crawl section of `docs/SCRIPT_CLI.md` and new
 
 ## Wishes
 
-| 2026-12-08 | owner | Menu crawler 2.0: say which buttons were pressed, start the world again less often, less noise from dialog-no-close | Knows how much of the menus a crawl tested, faster crawls, fewer false findings | Running: pull request pending | [WP-29](../packages/WP-29-menu-crawler.md) |
+| 2026-12-08 | owner | Menu crawler 2.0: say which buttons were pressed, start the world again less often, less noise from dialog-no-close | Knows how much of the menus a crawl tested, faster crawls, fewer false findings | Done: coverage report (pressed and not pressed buttons), many presses in one run (OpenCollar: 3146 presses and 1235 dialogs instead of 2036 and 637 in the same simulated time), one dialog-no-close finding (pull request 833) | [WP-29](../packages/WP-29-menu-crawler.md) |

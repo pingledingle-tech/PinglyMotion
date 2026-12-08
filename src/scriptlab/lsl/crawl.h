@@ -19,6 +19,8 @@ namespace Crawl
   constexpr int MAX_RUNS = 5000;
   constexpr int DEFAULT_MAX_DEPTH = 10;  // presses after the entry
   constexpr int MAX_DEPTH = 30;
+  constexpr int DEFAULT_CHAIN = 20;      // new presses in one run (crawler 2.0); 1 starts the world again for every press
+  constexpr int MAX_CHAIN = 100;
   constexpr double DEFAULT_STEP = 2.0;   // simulated seconds between presses (llDialog sleeps the script 1 second)
   constexpr int MAX_RULES = 50;          // textbox, same, close and back entries each
   constexpr int MAX_FINDINGS = 500;

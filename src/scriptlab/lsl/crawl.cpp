@@ -3,6 +3,7 @@
 #include "scriptlab/lsl/crawl.h"
 
 #include <QElapsedTimer>
+#include <QHash>
 #include <QJsonArray>
 #include <QRegularExpression>
 #include <QSet>
@@ -25,21 +26,35 @@ namespace
 {
   QJsonObject fail(const QString& message) { return QJsonObject{{"ok", false}, {"error", "lsl_crawl: " + message}}; }
 
-  // one press: a dialog button, or the text typed into a text box
+  // one step of a run: a dialog button, the text typed into a text box, or the entry inputs again ("reopen",
+  // crawler 2.0: the menu is opened again in the same run instead of starting the whole world again)
   struct Step
   {
-    bool textBox = false;
+    enum Kind { Button, Text, Reopen };
+    Kind kind = Button;
     QString object;   // the object that showed it ("" in a world of one script)
     QString to;       // the avatar the dialog was shown to
     QString text;     // the button, or the typed text
+    bool isPress() const { return kind != Reopen; }
   };
 
+  // a dialog the crawl found
   struct Node
   {
-    QVector<Step> path;
-    QJsonObject dialog;   // its dialog log entry
-    QString key;          // the dialog with numbers and "same" patterns left out
+    QJsonObject dialog;      // its dialog log entry
+    QString key;             // the dialog with numbers and "same" patterns left out
+    int parent = -1;         // the node whose press showed it first
+    Step via;                // that press
+    QVector<Step> path;      // the short way there from a fresh start: the parent's path and the press
+    QVector<Step> runPath;   // the inputs of the run that found it (used when the short way does not reach it)
+    bool useRunPath = false;
     int depth = 0;
+    bool textBox = false;
+    QStringList buttons;     // each button once, in the order shown (a text box: its one answer)
+    QSet<QString> pressed;   // the buttons pressed (crawler 2.0 coverage report)
+    QSet<QString> planned;   // pressed or in the run being planned
+    int chain = 0;           // new presses a run from here plans (0: the setting); shorter after a run that went wrong early
+    int reshown = 0, moved = 0;   // new presses here that showed this menu again, or something else
   };
 
   struct Settings
@@ -54,6 +69,9 @@ namespace
     int maxDepth = DEFAULT_MAX_DEPTH;
     double step = DEFAULT_STEP;
     double start = 0.0;   // the time of the first entry input
+    int chain = DEFAULT_CHAIN;          // new presses in one run (1: every press in a fresh run, as before 2.0)
+    QString noClose = "summary";        // dialog-no-close: one summary finding, one per dialog ("each") or none
+    int room = 0;                       // inputs a run has for presses after the entry
   };
 
   bool readWords(const QJsonObject& r, const char* field, QStringList& out, QString& problem)
@@ -124,7 +142,8 @@ namespace
 
   QString readSettings(const QJsonObject& request, Settings& s)
   {
-    s.close = QStringList{"Close", "Cancel", "Exit", "Quit", "Done", "OK", "X", "Lukk", "Avbryt"};
+    // "Ignore" is the button the viewer adds to every dialog in Second Life (crawler 2.0)
+    s.close = QStringList{"Close", "Cancel", "Exit", "Quit", "Done", "OK", "X", "Ignore", "Lukk", "Avbryt"};
     s.back = QStringList{"Back", "Main", "Menu", "Return", "Up", "Tilbake", "Meny", "<", "◀", "←"};
     QString problem;
     if (!request.value("entry").isArray() || request.value("entry").toArray().isEmpty() || request.value("entry").toArray().size() > MAX_ENTRY)
@@ -139,10 +158,18 @@ namespace
     if (!readNumber(request, "max_runs", 1, MAX_RUNS, true, runs, problem) || !readNumber(request, "max_depth", 1, MAX_DEPTH, true, depth, problem) ||
         !readNumber(request, "step", 0.1, 60, false, s.step, problem))
       return problem;
+    double chain = s.chain;
+    if (!readNumber(request, "chain", 1, MAX_CHAIN, true, chain, problem)) return problem;
+    s.chain = int(chain);
+    if (request.contains("no_close"))
+    {
+      s.noClose = request.value("no_close").toString();
+      if (s.noClose != "summary" && s.noClose != "each" && s.noClose != "off") return "\"no_close\" must be \"summary\", \"each\" or \"off\".";
+    }
     s.maxRuns = int(runs);
     s.maxDepth = int(depth);
     s.world = request;
-    for (const char* key : {"command", "entry", "textbox", "same", "close", "back", "max_runs", "max_depth", "step", "seconds", "log_limit"})
+    for (const char* key : {"command", "entry", "textbox", "same", "close", "back", "max_runs", "max_depth", "step", "chain", "no_close", "seconds", "log_limit"})
       s.world.remove(key);
     if (s.world.contains("inputs") && !s.world.value("inputs").isArray()) return "\"inputs\" must be a list, as in lsl_run.";
     s.baseInputs = s.world.take("inputs").toArray();
@@ -165,6 +192,7 @@ namespace
     const double end = entryEnd + s.maxDepth * s.step;
     if (end > Control::MAX_SECONDS)
       return QString("the presses would end after %1 simulated seconds (at most %2): use a smaller \"step\" or \"max_depth\".").arg(end, 0, 'f', 0).arg(Control::MAX_SECONDS);
+    s.room = qMin(most, int(std::floor((Control::MAX_SECONDS - entryEnd) / s.step + 1e-9)));
     return QString();
   }
 
@@ -205,7 +233,10 @@ namespace
   {
     QStringList parts{"(open)"};
     for (const Step& st : path)
-      parts << (st.textBox ? QString("[typed \"%1\"]").arg(st.text) : isBlank(st.text) ? QString("\"%1\"").arg(st.text) : st.text);
+      parts << (st.kind == Step::Reopen ? QString("(open)")
+                : st.kind == Step::Text ? QString("[typed \"%1\"]").arg(st.text)
+                : isBlank(st.text)      ? QString("\"%1\"").arg(st.text)
+                                        : st.text);
     return parts.join(" > ");
   }
 
@@ -214,7 +245,12 @@ namespace
     QJsonArray list;
     for (const Step& st : path)
     {
-      QJsonObject o{{st.textBox ? "text" : "button", st.text}};
+      if (st.kind == Step::Reopen)
+      {
+        list.append(QJsonObject{{"open", true}});
+        continue;
+      }
+      QJsonObject o{{st.kind == Step::Text ? "text" : "button", st.text}};
       if (!st.object.isEmpty()) o["object"] = st.object;
       list.append(o);
     }
@@ -229,40 +265,68 @@ namespace
     return QString();
   }
 
-  // what one run shows after its last press
-  struct Outcome
+  // what one step of a run (or the entry) shows, from its first input until the next step
+  struct Window
   {
-    QJsonObject failed;    // the run itself failed (compile errors, a wrong option)
-    QJsonObject rejected;  // the input of the last press, when the sandbox refused it
-    QJsonArray rejectedAll;  // every refused input after the start of the entry
-    QJsonObject dialog;    // the newest dialog after the last press, if any
-    bool visible = false;  // anything the avatar sees or hears after the last press
-    QJsonArray errors;     // error, limit and unsupported entries after the start of the entry
-    bool limited = false;  // a script was stopped by a limit (an endless loop, too much memory)
+    QJsonObject rejected;    // its input, when the sandbox refused it
+    QJsonArray rejectedAll;  // every refused input in it
+    QJsonObject dialog;      // the newest dialog in it, if any
+    bool visible = false;    // anything the avatar sees or hears in it
+    QJsonArray errors;       // error, limit and unsupported entries in it
+    bool limited = false;    // a script was stopped by a limit (an endless loop, too much memory)
+    bool broken = false;     // a script error or limit: the world may not be as planned after it
   };
 
-  Outcome runPath(const Settings& s, const QVector<Step>& path, Rlv::Mode mode, double& usedSeconds)
+  struct Outcome
+  {
+    QJsonObject failed;        // the run itself failed (compile errors, a wrong option)
+    QVector<Window> windows;   // [0] the entry, then one per step
+  };
+
+  int inputCount(const QVector<Step>& steps, const Settings& s)
+  {
+    int n = 0;
+    for (const Step& st : steps) n += st.kind == Step::Reopen ? int(s.entry.size()) : 1;
+    return n;
+  }
+
+  Outcome runSteps(const Settings& s, const QVector<Step>& steps, Rlv::Mode mode, double& usedSeconds)
   {
     QJsonObject request = s.world;
     QJsonArray inputs = s.baseInputs;
+    QVector<double> starts;   // the time of the first input of the entry and of each step
     double at = s.start;
+    starts << at;
     for (const QJsonValue& v : s.entry)
     {
       QJsonObject in = v.toObject();
       if (in.value("at").isDouble() && std::isfinite(in.value("at").toDouble())) at = qMax(at, in.value("at").toDouble());
+      if (inputs.size() == s.baseInputs.size()) starts[0] = at;
       in["at"] = at;
       inputs.append(in);
       at += s.step;
     }
-    for (const Step& st : path)
+    for (const Step& st : steps)
     {
-      QJsonObject in{{"type", st.textBox ? "textbox" : "dialog"}, {"at", at}, {st.textBox ? "text" : "button", st.text}};
+      starts << at;
+      if (st.kind == Step::Reopen)
+      {
+        // the entry again, one step apart; an "at" in it was only its earliest time in the first opening
+        for (const QJsonValue& v : s.entry)
+        {
+          QJsonObject in = v.toObject();
+          in["at"] = at;
+          inputs.append(in);
+          at += s.step;
+        }
+        continue;
+      }
+      QJsonObject in{{"type", st.kind == Step::Text ? "textbox" : "dialog"}, {"at", at}, {st.kind == Step::Text ? "text" : "button", st.text}};
       if (!st.object.isEmpty()) in["object"] = st.object;
       if (!st.to.isEmpty()) in["id"] = st.to;
       inputs.append(in);
       at += s.step;
     }
-    const double lastAt = at - s.step;
     request["inputs"] = inputs;
     request["seconds"] = at;
     request["log_limit"] = World::MAX_LOG_LIMIT;
@@ -277,6 +341,7 @@ namespace
       out.failed = answer;
       return out;
     }
+    out.windows.resize(starts.size());
     static const QSet<QString> quiet = {"input", "event", "listen", "listen_remove", "timer_set", "sleep", "debug", "startup", "script_state",
                                         "linkset_data", "state", "message_linked", "script_start"};
     const QJsonArray log = answer.value("log").toArray();
@@ -286,23 +351,52 @@ namespace
       const double t = e.value("t").toDouble();
       const QString type = e.value("type").toString();
       if (t + 1e-9 < s.start) continue;
+      // the step whose window holds this entry: the last one that started at or before it (the entry before its first input)
+      const int w = qMax(0, int(std::upper_bound(starts.begin(), starts.end(), t + 1e-9) - starts.begin()) - 1);
+      Window& win = out.windows[w];
       if ((type == "error" || type == "limit" || type == "unsupported") && e.contains("message"))
       {
-        QJsonObject err = e;
-        err["after_last_press"] = t + 1e-9 >= lastAt;
-        out.errors.append(err);
-        if (type == "limit") out.limited = true;
+        win.errors.append(e);
+        if (type == "limit") win.limited = true;
+        if (type != "unsupported") win.broken = true;
       }
       if (type == "input" && e.contains("error"))
       {
-        out.rejectedAll.append(e);
-        if (t + 1e-9 >= lastAt) out.rejected = e;
+        win.rejectedAll.append(e);
+        win.rejected = e;
       }
-      if (t + 1e-9 < lastAt) continue;
-      if (type == "dialog") out.dialog = e;
-      if (!quiet.contains(type)) out.visible = true;
+      // a dialog of the entry may come at its first input; a press shows nothing it did before it
+      if (t + 1e-9 < starts.at(w)) continue;
+      if (type == "dialog") win.dialog = e;
+      if (!quiet.contains(type)) win.visible = true;
     }
     return out;
+  }
+}
+
+namespace
+{
+  // a press planned on a node may go ahead when the dialog shown before it is that menu, perhaps in another state
+  // (a button more or less, other numbers or names in the text): the same object and avatar, the same first line
+  // and the button to press in it (OpenCollar: the main menu gets a Weld button, Access lists other names)
+  bool sameMenu(const QJsonObject& shown, const QJsonObject& planned)
+  {
+    if (shown.isEmpty()) return false;
+    if (shown.value("object") != planned.value("object") || shown.value("to") != planned.value("to")) return false;
+    if (shown.value("text_box").toBool() != planned.value("text_box").toBool()) return false;
+    static const QRegularExpression number("-?\\d+(?:[.,]\\d+)?");
+    const QString a = shown.value("message").toString().section(QLatin1Char('\n'), 0, 0).trimmed().replace(number, "#");
+    const QString b = planned.value("message").toString().section(QLatin1Char('\n'), 0, 0).trimmed().replace(number, "#");
+    return a == b;
+  }
+
+  bool fits(const QJsonObject& shown, const QJsonObject& planned, const QString& plannedKey, const QString& shownKey, const Step& press)
+  {
+    if (shown.isEmpty()) return false;
+    if (shownKey == plannedKey) return true;
+    if (!sameMenu(shown, planned)) return false;
+    if (press.kind == Step::Text) return true;
+    return shown.value("buttons").toArray().contains(press.text);
   }
 }
 
@@ -312,21 +406,24 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
   const QString problem = readSettings(request, s);
   if (!problem.isEmpty()) return fail(problem);
 
-  QJsonArray dialogs, findings;
+  QJsonArray findings;
   QSet<QString> seenFindings;
   int errors = 0, warnings = 0;
-  auto add = [&](const char* severity, const QString& code, const QString& message, const QVector<Step>& path) {
+  auto add = [&](const char* severity, const QString& code, const QString& message, const QVector<Step>& path, const QVector<Step>& runPath) {
     const QString id = code + QLatin1Char('\n') + message;
     if (seenFindings.contains(id)) return;
     seenFindings.insert(id);
     if (QLatin1String(severity) == QLatin1String("error")) ++errors;
     else ++warnings;
     if (findings.size() >= MAX_FINDINGS) return;
-    findings.append(QJsonObject{{"severity", severity}, {"code", code}, {"message", message}, {"path", pathJson(path)}, {"where", pathText(path)}});
+    QJsonObject f{{"severity", severity}, {"code", code}, {"message", message}, {"path", pathJson(path)}, {"where", pathText(path)}};
+    // the inputs of the run that found it, when they are not the short way (crawler 2.0: several presses in one run)
+    if (runPath.size() != path.size()) f["run_path"] = pathJson(runPath);
+    findings.append(f);
   };
   QSet<QString> seenErrors;
-  auto addErrors = [&](const Outcome& o, const QVector<Step>& path) {
-    for (const QJsonValue& v : o.errors)
+  auto addErrors = [&](const Window& w, const QVector<Step>& path, const QVector<Step>& runPath) {
+    for (const QJsonValue& v : w.errors)
     {
       const QJsonObject e = v.toObject();
       const QString kind = e.value("type").toString();
@@ -336,7 +433,7 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
       const QString message = QString("line %1: %2%3").arg(e.value("line").toInt()).arg(e.value("message").toString(), where);
       if (seenErrors.contains(kind + message)) continue;
       seenErrors.insert(kind + message);
-      add(kind == "unsupported" ? "warning" : "error", "runtime-" + kind, message, path);
+      add(kind == "unsupported" ? "warning" : "error", "runtime-" + kind, message, path, runPath);
     }
   };
 
@@ -349,117 +446,340 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
   const qint64 wallLimit = qBound(qint64(MAX_MILLISECONDS), qint64(s.maxRuns) * 150, qint64(MAX_WALL_MILLISECONDS));
   bool complete = true;
   QString limitNote;
-  QSet<QString> visited;
-  std::deque<Node> queue;
-  auto addDialog = [&](const QJsonObject& d, const QVector<Step>& path, int depth) {
-    QJsonObject o{{"message", d.value("message")}, {"buttons", d.value("buttons")}, {"path", pathJson(path)}, {"where", pathText(path)}, {"depth", depth}};
-    if (d.contains("object")) o["object"] = d.value("object");
-    if (d.value("text_box").toBool()) o["text_box"] = true;
-    dialogs.append(o);
-    if (d.value("text_box").toBool()) return;
+  std::vector<Node> nodes;
+  QHash<QString, int> byKey;
+  int noCloseCount = 0, noCloseFirst = -1;
+  QSet<int> freshOnly;   // nodes whose way in the middle of a run failed once
+  bool depthCut = false;  // a dialog deeper than max_depth was left out
+
+  // a dialog seen for the first time becomes a node; the checks of one dialog run once
+  auto addNode = [&](const QJsonObject& d, const QString& key, int parent, const Step& via, const QVector<Step>& runPath) {
+    Node n;
+    n.dialog = d;
+    n.key = key;
+    n.parent = parent;
+    n.via = via;
+    if (parent >= 0)
+    {
+      n.path = nodes[size_t(parent)].path;
+      n.path.push_back(via);
+      n.depth = nodes[size_t(parent)].depth + 1;
+    }
+    n.runPath = runPath;
+    n.textBox = d.value("text_box").toBool();
+    if (n.textBox) n.buttons << answerFor(d, s);
+    else
+      for (const QJsonValue& b : d.value("buttons").toArray())
+        if (!n.buttons.contains(b.toString())) n.buttons << b.toString();
+    const int index = int(nodes.size());
+    byKey.insert(key, index);
+    nodes.push_back(n);
+    if (n.textBox) return;
     QStringList buttons;
     for (const QJsonValue& b : d.value("buttons").toArray()) buttons << b.toString();
     const QString shown = QString("\"%1\" [%2]").arg(World::clip(d.value("message").toString()).left(80), buttons.join(", "));
     if (!std::any_of(buttons.begin(), buttons.end(), [&](const QString& b) { return matches(b, s.close); }))
-      add("warning", "dialog-no-close", "The dialog " + shown + " has no button that closes it (such as Close or Cancel).", path);
-    if (depth > 0 && !std::any_of(buttons.begin(), buttons.end(), [&](const QString& b) { return matches(b, s.back); }))
-      add("warning", "dialog-no-back", "The dialog " + shown + " is below the first menu but has no button back (such as Back).", path);
+    {
+      ++noCloseCount;
+      if (noCloseFirst < 0) noCloseFirst = index;
+      if (s.noClose == "each") add("warning", "dialog-no-close", "The dialog " + shown + " has no button that closes it (such as Close or Cancel).", n.path, n.path);
+    }
+    if (n.depth > 0 && !std::any_of(buttons.begin(), buttons.end(), [&](const QString& b) { return matches(b, s.back); }))
+      add("warning", "dialog-no-back", "The dialog " + shown + " is below the first menu but has no button back (such as Back).", n.path, n.path);
   };
 
   // the entry: it must open a dialog
   ++runs;
-  const Outcome first = runPath(s, {}, mode, usedSeconds);
+  const Outcome first = runSteps(s, {}, mode, usedSeconds);
   if (!first.failed.isEmpty())
   {
     QJsonObject out = first.failed;
     out["error"] = "lsl_crawl: the world did not run: " + first.failed.value("error").toString();
     return out;
   }
-  addErrors(first, {});
-  for (const QJsonValue& v : first.rejectedAll)
-    add("error", "input-rejected", QString("The entry %1 input at t=%2 was rejected: %3").arg(v.toObject().value("input").toString()).arg(v.toObject().value("t").toDouble()).arg(v.toObject().value("error").toString()), {});
-  if (first.dialog.isEmpty())
-    add("error", "no-dialog", "The entry inputs opened no dialog (llDialog or llTextBox), so there is no menu to press.", {});
+  addErrors(first.windows[0], {}, {});
+  for (const QJsonValue& v : first.windows[0].rejectedAll)
+    add("error", "input-rejected", QString("The entry %1 input at t=%2 was rejected: %3").arg(v.toObject().value("input").toString()).arg(v.toObject().value("t").toDouble()).arg(v.toObject().value("error").toString()), {}, {});
+  if (first.windows[0].dialog.isEmpty())
+    add("error", "no-dialog", "The entry inputs opened no dialog (llDialog or llTextBox), so there is no menu to press.", {}, {});
   else
-  {
-    Node root{{}, first.dialog, dialogKey(first.dialog, s), 0};
-    visited.insert(root.key);
-    addDialog(first.dialog, {}, 0);
-    queue.push_back(root);
-  }
+    addNode(first.windows[0].dialog, dialogKey(first.windows[0].dialog, s), -1, Step{}, {});
 
-  while (!queue.empty() && complete)
-  {
-    const Node node = queue.front();
-    queue.pop_front();
-    // the presses of this dialog: every button once, or the answer of a text box
-    QVector<Step> actions;
-    const QString object = node.dialog.value("object").toString(), to = node.dialog.value("to").toString();
-    if (node.dialog.value("text_box").toBool())
-      actions.push_back({true, object, to, answerFor(node.dialog, s)});
-    else
+  // the next button of a node still to press, or -1
+  auto nextButton = [&](const Node& n) {
+    for (int i = 0; i < n.buttons.size(); ++i)
+      if (!n.planned.contains(n.buttons.at(i))) return i;
+    return -1;
+  };
+  // the way from the first menu to a node, as presses
+  auto wayTo = [&](int target) {
+    QVector<Step> way;
+    for (int i = target; i >= 0 && nodes[size_t(i)].parent >= 0; i = nodes[size_t(i)].parent) way.prepend(nodes[size_t(i)].via);
+    return way;
+  };
+  auto wayNodes = [&](int target) {   // the node each press of wayTo is pressed on
+    QVector<int> list;
+    for (int i = target; i >= 0 && nodes[size_t(i)].parent >= 0; i = nodes[size_t(i)].parent) list.prepend(nodes[size_t(i)].parent);
+    return list;
+  };
+  auto prefixOf = [&](const Node& n) { return n.useRunPath ? n.runPath : n.path; };
+  // the first node (in the order found, so the shallow ones first) with a button left that a run has room for
+  auto pickStart = [&](bool& noRoom) {
+    noRoom = false;
+    for (size_t i = 0; i < nodes.size(); ++i)
     {
-      QSet<QString> pressed;
-      for (const QJsonValue& b : node.dialog.value("buttons").toArray())
+      if (nextButton(nodes[i]) < 0) continue;
+      if (inputCount(prefixOf(nodes[i]), s) + 1 > s.room)
       {
-        if (pressed.contains(b.toString())) continue;
-        pressed.insert(b.toString());
-        actions.push_back({false, object, to, b.toString()});
+        noRoom = true;
+        continue;
       }
+      return int(i);
     }
-    for (const Step& action : actions)
+    return -1;
+  };
+
+  while (complete)
+  {
+    bool noRoom = false;
+    const int start = pickStart(noRoom);
+    if (start < 0)
     {
-      if (runs >= s.maxRuns || usedSeconds >= MAX_TOTAL_SECONDS || limitRuns >= MAX_LIMIT_RUNS || clock.elapsed() >= wallLimit)
+      if (noRoom)
       {
         complete = false;
-        if (runs >= s.maxRuns) limitNote = QString("the limit of %1 runs (max_runs)").arg(s.maxRuns);
-        else if (usedSeconds >= MAX_TOTAL_SECONDS) limitNote = QString("the limit of %1 simulated seconds for all runs together").arg(MAX_TOTAL_SECONDS, 0, 'f', 0);
-        else if (limitRuns >= MAX_LIMIT_RUNS) limitNote = QString("%1 runs that a limit stopped (an endless loop or too much memory)").arg(MAX_LIMIT_RUNS);
-        else limitNote = QString("the time limit of %1 seconds").arg(wallLimit / 1000);
+        limitNote = QString("the limit of %1 inputs in one run").arg(Control::MAX_INPUTS);
+      }
+      break;
+    }
+    if (runs >= s.maxRuns || usedSeconds >= MAX_TOTAL_SECONDS || limitRuns >= MAX_LIMIT_RUNS || clock.elapsed() >= wallLimit)
+    {
+      complete = false;
+      if (runs >= s.maxRuns) limitNote = QString("the limit of %1 runs (max_runs)").arg(s.maxRuns);
+      else if (usedSeconds >= MAX_TOTAL_SECONDS) limitNote = QString("the limit of %1 simulated seconds for all runs together").arg(MAX_TOTAL_SECONDS, 0, 'f', 0);
+      else if (limitRuns >= MAX_LIMIT_RUNS) limitNote = QString("%1 runs that a limit stopped (an endless loop or too much memory)").arg(MAX_LIMIT_RUNS);
+      else limitNote = QString("the time limit of %1 seconds").arg(wallLimit / 1000);
+      break;
+    }
+
+    // plan the run: the way to the start node, then its buttons one by one; after each new press the menu is opened
+    // again (the entry inputs) and the way to the next node with a button left is pressed, so one run presses many
+    // buttons, whether a button shows the same menu, another menu or closes it (crawler 2.0)
+    const QVector<Step> prefix = prefixOf(nodes[size_t(start)]);
+    QVector<Step> steps = prefix;
+    QVector<int> on(prefix.size(), -1);   // the node a planned press is pressed on (-1: no check)
+    QVector<bool> fresh(prefix.size(), false);   // a new press, not a way there
+    QVector<int> goal(prefix.size(), start);     // the node a step leads towards
+    int used = inputCount(prefix, s), news = 0, cur = start;
+    const int chain = nodes[size_t(start)].chain > 0 ? nodes[size_t(start)].chain : s.chain;
+    while (cur >= 0 && news < chain)
+    {
+      Node& n = nodes[size_t(cur)];
+      const int b = nextButton(n);
+      if (b < 0) break;
+      if (used + 1 > s.room) break;
+      Step st;
+      st.kind = n.textBox ? Step::Text : Step::Button;
+      st.object = n.dialog.value("object").toString();
+      st.to = n.dialog.value("to").toString();
+      st.text = n.buttons.at(b);
+      n.planned.insert(st.text);
+      steps << st;
+      on << cur;
+      fresh << true;
+      goal << cur;
+      ++used;
+      ++news;
+      if (news >= chain) break;
+      // a menu whose buttons mostly show it again (switches, + and -) is pressed on directly, without opening it again
+      if (!n.textBox && nextButton(n) >= 0 && (n.reshown + n.moved == 0 ? n.depth > 0 : n.reshown >= n.moved) && !freshOnly.contains(cur))
+        continue;
+      // the next node with a button left: this one, or the first found; not one whose way failed in a run before
+      // (a press on the way changed the world, such as OpenCollar's Lock button; it is reached from a fresh start)
+      int next = nextButton(n) >= 0 && !freshOnly.contains(cur) ? cur : -1;
+      for (size_t i = 0; next < 0 && i < nodes.size(); ++i)
+        if (nextButton(nodes[i]) >= 0 && !freshOnly.contains(int(i))) next = int(i);
+      if (next < 0) break;
+      const QVector<Step> way = wayTo(next);
+      const QVector<int> wayOn = wayNodes(next);
+      if (used + int(s.entry.size()) + int(way.size()) + 1 > s.room) break;
+      steps << Step{Step::Reopen, QString(), QString(), QString()};
+      on << -1;
+      fresh << false;
+      goal << next;
+      for (int i = 0; i < way.size(); ++i)
+      {
+        steps << way.at(i);
+        on << wayOn.at(i);
+        fresh << false;
+        goal << next;
+      }
+      used += int(s.entry.size()) + int(way.size());
+      cur = next;
+    }
+
+    ++runs;
+    const Outcome o = runSteps(s, steps, mode, usedSeconds);
+    if (o.failed.isEmpty())
+      for (const Window& w : o.windows)
+        if (w.limited)
+        {
+          ++limitRuns;
+          break;
+        }
+    if (!o.failed.isEmpty())
+    {
+      // nothing of this run counts; its first new press is taken as done so the crawl moves on
+      QVector<Step> path = nodes[size_t(start)].path;
+      for (int k = int(prefix.size()); k < steps.size(); ++k)
+        if (fresh.at(k))
+        {
+          path.push_back(steps.at(k));
+          nodes[size_t(start)].pressed.insert(steps.at(k).text);
+          break;
+        }
+      add("error", "run", o.failed.value("error").toString(), path, steps);
+      for (Node& n : nodes) n.planned = n.pressed;
+      continue;
+    }
+
+    // the way there must reach the start node (window of the last prefix step, or of the entry)
+    const QJsonObject atStart = o.windows[prefix.size()].dialog;
+    if (!prefix.isEmpty()) addErrors(o.windows[prefix.size()], prefix, prefix);
+    if ((atStart.isEmpty() ? QString() : dialogKey(atStart, s)) != nodes[size_t(start)].key)
+    {
+      if (!nodes[size_t(start)].useRunPath && nodes[size_t(start)].runPath.size() != nodes[size_t(start)].path.size())
+      {
+        // the short way showed another dialog: the next run takes the inputs of the run that found it
+        nodes[size_t(start)].useRunPath = true;
+        for (Node& n : nodes) n.planned = n.pressed;
+        continue;
+      }
+    }
+
+    // read the run step by step; it stops counting at the first step that does not find the dialog it was planned on
+    QVector<Step> runPath = prefix;
+    int done = 0;   // new presses read before the run stopped counting
+    for (int k = int(prefix.size()); k < steps.size(); ++k)
+    {
+      const Step& st = steps.at(k);
+      const Window& w = o.windows[k + 1];
+      const QJsonObject before = o.windows[k].dialog;
+      if (on.at(k) >= 0 && k > int(prefix.size()))
+      {
+        // the step before must have shown the dialog this press is for
+        const Node& want = nodes[size_t(on.at(k))];
+        if (!fits(before, want.dialog, want.key, before.isEmpty() ? QString() : dialogKey(before, s), st))
+        {
+          freshOnly.insert(goal.at(k));
+          break;
+        }
+      }
+      runPath.push_back(st);
+      if (st.kind == Step::Reopen)
+      {
+        addErrors(w, nodes[0].path, runPath);
+        if (!w.rejected.isEmpty() || w.broken) break;
+        continue;
+      }
+      const int at = on.at(k);
+      QVector<Step> path = nodes[size_t(at)].path;
+      path.push_back(st);
+      if (!fresh.at(k))
+      {
+        // a press on the way to a node: only its errors count
+        addErrors(w, path, runPath);
+        if (!w.rejected.isEmpty() || w.broken) break;
+        continue;
+      }
+      nodes[size_t(at)].pressed.insert(st.text);
+      ++done;
+      addErrors(w, path, runPath);
+      const QString label = st.kind == Step::Text ? QString("The text box answer \"%1\"").arg(st.text) : QString("The button \"%1\"").arg(st.text);
+      if (!w.rejected.isEmpty())
+      {
+        add("error", "input-rejected", label + " was rejected: " + w.rejected.value("error").toString(), path, runPath);
         break;
       }
-      QVector<Step> path = node.path;
-      path.push_back(action);
-      ++runs;
-      const Outcome o = runPath(s, path, mode, usedSeconds);
-      if (o.limited) ++limitRuns;
-      if (!o.failed.isEmpty())
-      {
-        add("error", "run", o.failed.value("error").toString(), path);
-        continue;
-      }
-      addErrors(o, path);
-      const QString label = action.textBox ? QString("The text box answer \"%1\"").arg(action.text) : QString("The button \"%1\"").arg(action.text);
-      if (!o.rejected.isEmpty())
-      {
-        add("error", "input-rejected", label + " was rejected: " + o.rejected.value("error").toString(), path);
-        continue;
-      }
-      const bool blank = !action.textBox && isBlank(action.text);
-      const QString key = o.dialog.isEmpty() ? QString() : dialogKey(o.dialog, s);
+      const bool blank = st.kind == Step::Button && isBlank(st.text);
+      const QString key = w.dialog.isEmpty() ? QString() : dialogKey(w.dialog, s);
+      if (key == nodes[size_t(at)].key || sameMenu(w.dialog, nodes[size_t(at)].dialog)) ++nodes[size_t(at)].reshown;
+      else ++nodes[size_t(at)].moved;
       if (blank)
       {
-        if (key != node.key)
+        if (key != nodes[size_t(at)].key)
           add("warning", "blank-slot", QString("The blank button \"%1\" %2 instead of showing the same dialog again.")
-                                         .arg(action.text, o.dialog.isEmpty() ? "closes the menu" : "shows another dialog"), path);
-        continue;
+                                         .arg(st.text, w.dialog.isEmpty() ? "closes the menu" : "shows another dialog"), path, runPath);
       }
-      if (!o.visible && !(!action.textBox && matches(action.text, s.close)))
-        add("warning", "button-silent", label + " gives no answer: nothing is said or shown after it is pressed.", path);
-      if (key.isEmpty() || visited.contains(key)) continue;
-      if (node.depth + 1 > s.maxDepth)
+      else
       {
-        complete = false;
-        limitNote = QString("the depth limit of %1 presses (max_depth)").arg(s.maxDepth);
-        continue;
+        if (!w.visible && !(st.kind == Step::Button && matches(st.text, s.close)))
+          add("warning", "button-silent", label + " gives no answer: nothing is said or shown after it is pressed.", path, runPath);
+        if (!key.isEmpty() && !byKey.contains(key))
+        {
+          if (nodes[size_t(at)].depth + 1 > s.maxDepth)
+            depthCut = true;   // the crawl goes on with the other menus
+          else
+            addNode(w.dialog, key, at, st, runPath);
+        }
       }
-      visited.insert(key);
-      addDialog(o.dialog, path, node.depth + 1);
-      queue.push_back({path, o.dialog, key, node.depth + 1});
+      // after a script error the world may not be as planned: the rest waits for a later run
+      if (w.broken) break;
     }
+    // a run that went wrong early wastes the simulated time of the presses after it, so the next run from here plans
+    // about twice as many as were read; a run read to the end may plan twice as many again
+    Node& began = nodes[size_t(start)];
+    began.chain = done >= news ? qMin(s.chain, qMax(1, chain) * 2) : qBound(qMin(4, s.chain), done * 2 + 2, s.chain);
+    // what was planned but not reached is pressed in a later run
+    for (Node& n : nodes) n.planned = n.pressed;
+  }
+  if (complete && depthCut)
+  {
+    complete = false;
+    limitNote = QString("the depth limit of %1 presses (max_depth)").arg(s.maxDepth);
   }
   if (!complete)
-    add("warning", "crawl-incomplete", "The crawl stopped at " + limitNote + "; some buttons were not pressed.", {});
+    add("warning", "crawl-incomplete", "The crawl stopped at " + limitNote + "; some buttons were not pressed.", {}, {});
+  if (s.noClose == "summary" && noCloseCount > 0)
+  {
+    const Node& n = nodes[size_t(noCloseFirst)];
+    QStringList buttons;
+    for (const QJsonValue& b : n.dialog.value("buttons").toArray()) buttons << b.toString();
+    const QString shown = QString("\"%1\" [%2]").arg(World::clip(n.dialog.value("message").toString()).left(80), buttons.join(", "));
+    add("warning", "dialog-no-close",
+        (noCloseCount == 1 ? QString("The dialog %1 has no button of its own that closes it").arg(shown)
+                           : QString("%1 dialogs, such as %2, have no button of their own that closes them").arg(noCloseCount).arg(shown)) +
+            " (such as Close or Cancel). The viewer's Ignore button still closes every dialog in Second Life.",
+        n.path, n.path);
+  }
+
+  // the dialogs, each with the buttons pressed and not pressed (crawler 2.0 coverage report)
+  QJsonArray dialogs;
+  int total = 0, pressed = 0, full = 0;
+  for (const Node& n : nodes)
+  {
+    QJsonObject o{{"message", n.dialog.value("message")}, {"buttons", n.dialog.value("buttons")}, {"path", pathJson(n.path)}, {"where", pathText(n.path)}, {"depth", n.depth}};
+    if (n.dialog.contains("object")) o["object"] = n.dialog.value("object");
+    QJsonArray yes, no;
+    for (const QString& b : n.buttons) (n.pressed.contains(b) ? yes : no).append(b);
+    if (n.textBox)
+    {
+      o["text_box"] = true;
+      o["answered"] = !yes.isEmpty();
+    }
+    else
+    {
+      o["pressed"] = yes;
+      o["not_pressed"] = no;
+    }
+    total += int(n.buttons.size());
+    pressed += int(yes.size());
+    if (no.isEmpty()) ++full;
+    dialogs.append(o);
+  }
+  const QJsonObject coverage{{"buttons", QJsonObject{{"total", total}, {"pressed", pressed}, {"not_pressed", total - pressed},
+                                                     {"percent", total == 0 ? 0 : int(std::floor(100.0 * pressed / total))}}},
+                             {"dialogs", QJsonObject{{"found", int(nodes.size())}, {"every_button_pressed", full}}}};
 
   return QJsonObject{{"ok", true},
                      {"level", "simulated"},
@@ -467,6 +787,7 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
                      {"runs", runs},
                      {"complete", complete},
                      {"dialogs", dialogs},
+                     {"coverage", coverage},
                      {"findings", findings},
                      {"errors", errors},
                      {"warnings", warnings},
