@@ -241,6 +241,8 @@ starting poses and motions on the Second Life skeleton. Start from one instead o
   (ids starting with `sl/`) that open (layout in `docs/REFERENCE_LIBRARY_SCHEMA.md`).
 - Folders: `library/` next to the program, or `PINGLYMOTION_LIBRARY_FOLDER`; the download folder is
   `PinglyMotion-reference` in the user's home folder (the script's default), or `PINGLYMOTION_REFERENCE_FOLDER`.
+- An own library in `PINGLYMOTION_LIBRARY_FOLDER` may be big: `index.json` and `cards.json` are read up to 64 MB each
+  (about 15000 clips with long descriptions); a larger file is not read, the same limit as the Library panel's.
 
 ### import_motion: motion from a text-to-motion tool (WP-02 task F1)
 
