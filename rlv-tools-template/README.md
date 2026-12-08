@@ -18,6 +18,8 @@ Locally, with a PinglyMotion build: `pinglymotion_rlvtest --objects scripts scen
 
 On your own computer, without GitHub: `pinglyscript suite .` in this folder checks every script, runs every scenario and keeps the results in `.pinglytest/` (ignored by git). `pinglysuite.json` tells it to skip `template/` and that `examples/failing/` must fail. `pinglyscript suite . --changed` runs only what changed since the last run.
 
+If you want it, `pinglyscript suite . --install-hook` makes git test what changed before each `git push` from your computer and stops the push when a test fails (`git push --no-verify` pushes anyway). It runs only on that computer and only when you push, so nothing happens while the computer is off. `pinglyscript suite . --remove-hook` takes it away. A pre-push hook that pinglyscript did not write is left alone.
+
 ## A scenario
 
 A short text file (`#` is a note): `touch Root`, `menu Lock`, `send @sendim=n`, `say -77 Lock`, `wait 2`, and the test lines `expect lock:cuffs_lock`, `expect not blocked:sendim`, `expect said:Root Ready`. The rules are in PinglyMotion's `docs/SCRIPT_LAB.md`, "Tests with pass or fail". Start from `template/scenario.rlvtest`. A scenario with no `expect` line fails, because it tests nothing.

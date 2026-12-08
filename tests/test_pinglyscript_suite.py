@@ -206,9 +206,58 @@ with tempfile.TemporaryDirectory() as tmp:
                           (["suite", "project", "--changed", "--no-store"], "--no-store cannot go with --changed or --store."),
                           (["suite", "project", "--repeat", "0"], "--repeat must be a whole number from 1 to 100."),
                           (["suite", "project", "failing"], "suite takes one folder."),
-                          (["suite", "project", "--fast"], "Unknown option --fast for suite. Options: --changed, --repeat, --seed, --junit, --store, --no-store, --strict, --mode, --json.")):
+                          (["suite", "project", "--fast"], "Unknown option --fast for suite. Options: --changed, --repeat, --seed, --junit, --store, --no-store, --strict, --mode, --json, --install-hook, --remove-hook.")):
         code, out = run(tmp, *args)
         want(code == 2 and out[:1] == ["usage error: " + message], "%s: %d %s" % (" ".join(args), code, out[:1]))
+
+    # ---- the optional git hook: --install-hook writes .git/hooks/pre-push, --remove-hook takes it away ----
+    repo = os.path.join(tmp, "repo")
+    shutil.copytree(os.path.join(SRC, "project"), os.path.join(repo, "proj"))
+    hook = os.path.join(repo, ".git", "hooks", "pre-push")
+    code, out = run(tmp, "suite", "repo/proj", "--install-hook")
+    want(code == 2 and out[0] == "usage error: repo/proj is not inside a git working copy, so there is no hook to install.", "no git: %d %s" % (code, out[:1]))
+    git = shutil.which("git")
+    if git:
+        subprocess.run([git, "init", "-q", repo], check=True)
+    else:
+        os.makedirs(os.path.dirname(hook))
+    code, out = run(tmp, "suite", "repo/proj", "--install-hook", "--strict")
+    want(code == 0 and out[0] == 'Installed the Test Center hook repo/.git/hooks/pre-push: each git push from this computer first runs "pinglyscript suite . --changed" '
+         "in proj and stops the push when a test fails.", "install: %d %s" % (code, out[:1]))
+    with open(hook, encoding="utf-8") as f:
+        text = f.read()
+    want(text.startswith("#!/bin/sh\n# pinglyscript-suite-hook:") and "\"$tool\" suite . --changed --strict\n" in text and "/'proj' || exit 0\n" in text,
+         "hook text:\n" + text)
+    want(os.name == "nt" or os.access(hook, os.X_OK), "the hook must be executable")
+    code, out = run(tmp, "suite", "repo/proj", "--install-hook")
+    want(code == 0 and out[0].startswith("Updated the Test Center hook"), "install again: %d %s" % (code, out[:1]))
+    sh = shutil.which("sh")
+    if git and sh and os.name != "nt":
+        # the hook itself: passes on the good project, stops on a broken script (as git push would)
+        env = dict(os.environ, PINGLYSCRIPT=TOOL, QT_QPA_PLATFORM="offscreen")
+        p = subprocess.run([sh, hook], cwd=repo, capture_output=True, text=True, timeout=300, env=env)
+        want(p.returncode == 0 and "RESULT suite: PASS" in p.stdout, "hook on a good project: %d\n%s%s" % (p.returncode, p.stdout, p.stderr))
+        with open(os.path.join(repo, "proj", "bad.lsl"), "w", encoding="utf-8") as f:
+            f.write('default { state_entry() { integer x = "a"; } }\n')
+        p = subprocess.run([sh, hook], cwd=repo, capture_output=True, text=True, timeout=300, env=env)
+        want(p.returncode == 1 and "Test Center: the push was stopped because a test failed" in p.stderr, "hook on a broken script: %d\n%s%s" % (p.returncode, p.stdout, p.stderr))
+        p = subprocess.run([sh, hook], cwd=repo, capture_output=True, text=True, timeout=300, env=dict(env, PINGLYSCRIPT="/nowhere/pinglyscript", PATH="/usr/bin:/bin"))
+        want(p.returncode == 0 and "pinglyscript was not found" in p.stderr, "hook without the tool lets the push go: %d %s" % (p.returncode, p.stderr))
+    code, out = run(tmp, "suite", "repo/proj", "--remove-hook")
+    want(code == 0 and out == ["Removed the Test Center hook repo/.git/hooks/pre-push: git push no longer runs pinglyscript suite."] and not os.path.exists(hook),
+         "remove: %d %s" % (code, out))
+    code, out = run(tmp, "suite", "repo/proj", "--remove-hook")
+    want(code == 0 and out == ["No pre-push hook in repo/.git/hooks/pre-push: nothing to remove."], "remove again: %d %s" % (code, out))
+    with open(hook, "w", encoding="utf-8") as f:
+        f.write("#!/bin/sh\nexit 0\n")
+    for flag, message in (("--install-hook", 'repo/.git/hooks/pre-push already holds another pre-push hook; it is left alone. Add the line "pinglyscript suite . --changed" to it yourself.'),
+                          ("--remove-hook", "repo/.git/hooks/pre-push was not written by pinglyscript; it is left alone.")):
+        code, out = run(tmp, "suite", "repo/proj", flag)
+        want(code == 2 and out[:1] == ["usage error: " + message], "%s on a foreign hook: %d %s" % (flag, code, out[:1]))
+    with open(hook, encoding="utf-8") as f:
+        want(f.read() == "#!/bin/sh\nexit 0\n", "a foreign hook must stay as it was")
+    code, out = run(tmp, "suite", "repo/proj", "--install-hook", "--changed")
+    want(code == 2 and out[0] == "usage error: --install-hook and --remove-hook take only the folder (and --strict or --mode for the hook's runs).", "hook + --changed: %s" % out[:1])
 
     # ---- capabilities and help name the command ----
     code, out = run(tmp, "capabilities", "--json")
