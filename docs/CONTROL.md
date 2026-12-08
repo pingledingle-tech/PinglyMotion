@@ -999,7 +999,11 @@ Life: test the final script there too.
   (`"@sit:" + (string)id + "=force"` checks `sit`).
 - `lsl_run {source, seconds, inputs, keep_rlv}` runs the script with a simulated clock: `state_entry` of the default
   state first, then events until `seconds` (0 to 3600, default 10) have passed. Nothing waits for real
-  time. `script_memory` (a whole number of bytes, 1024 to 65536, off by default) runs every script with Second Life's
+  time. The run stops at `seconds` (8 Dec 2026): an event that would start later waits in the script's queue, and the
+  answer has `events_waiting` with how many (only when there are some; `lsl_event` runs them on). An event that started
+  before the end still runs to its end, so a sleep or a forced delay in it (`llDialog` holds the script a second) can end
+  `time` and the log up to that long after `seconds`. Before, the waiting events all ran on: a test of 80 seconds with
+  60 quick clicks ended at t=98.6. `script_memory` (a whole number of bytes, 1024 to 65536, off by default) runs every script with Second Life's
   memory limit: the estimated code (9 bytes for each token of the source, a rough estimate that can be about 30 percent
   off) plus the values must fit in it, else the script stops with a `limit` entry that starts "Stack-Heap Collision:
   with Second Life's memory limit on" and names the estimate, as Second Life crashes such a script. 65536 is
@@ -1690,7 +1694,10 @@ project owner's run of `tools/firestorm/lsl_questions_lifecycle.lsl` in Firestor
 to a second avatar). Test files: `tests/tst_lslgive.cpp` and `tests/pinglyscript/give.json`.
 
 - **Permissions.** An object of `objects` and any `inventory` item can give `copy`, `modify` and `transfer` (true or false, default true: what the owner
-  may do) and `next_owner`: `{"copy": false, "modify": false, "transfer": true}` (the default, as Second Life gives a new object). When the owner changes
+  may do) and `next_owner`: `{"copy": false, "modify": false, "transfer": true}` (the default, as Second Life gives a new object). So can a run with
+  one `source` (at the top) and a script in `scripts` of an object. A script without its own has the permissions of its object (8 Dec 2026), so
+  `"next_owner": {"copy": true, "modify": true, "transfer": true}` on the object makes a full-permission product such as OpenCollar, whose scripts
+  check `llGetInventoryPermMask(llGetScriptName(), MASK_NEXT)` at start, quiet (`tests/pinglyscript/perms_full.json`, `perms_scripts.json`). When the owner changes
   (a give to another avatar, `llTransferOwnership`), the owner keeps only what the next owner was allowed. `llGetObjectPermMask`,
   `llGetInventoryPermMask` and `OBJECT_PERMS` answer from them (`MASK_BASE` and `MASK_OWNER` the owner's, `MASK_NEXT` the next owner's with `PERM_MOVE`,
   `MASK_GROUP` and `MASK_EVERYONE` nothing).

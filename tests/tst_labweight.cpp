@@ -386,8 +386,9 @@ void LabWeightTest::openCollar()
   QVERIFY(answer.value("result").toObject().value("log_truncated").toBool());
   // 149 since 7 Dec 2026: @versionnew names RLVa as Firestorm does, and OpenCollar's RLV start sends one link message more (heard by 20 scripts)
   QCOMPARE(w.sent(), qint64(149));
-  QCOMPARE(w.received(), qint64(2689));
-  QCOMPARE(w.unused(), qint64(2508));
+  // 2612 since 8 Dec 2026: the run stops at its 21 seconds, so the link messages still waiting then are not counted
+  QCOMPARE(w.received(), qint64(2612));
+  QCOMPARE(w.unused(), qint64(2433));
   // what can be better: the long lists and text, the messages, joining and memory limits, unused globals
   QStringList kinds;
   for (const LabImprove::Suggestion& s : LabImprove::suggest(ls, w)) kinds << s.kind;
