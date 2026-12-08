@@ -378,3 +378,15 @@ The example files are in `tests/pinglyscript/` (`cover_door.lsl`, a weak test `c
 - Expectations are checked at the end of the run, not at a given time; for checks between steps use a `.rlvtest` scenario.
 - The sandbox never goes on the network. The tool reads only the files and folders named on the command line and in the test file, and writes nothing, except `suite`, which writes its results into `.pinglytest/` (or `--store`, or nowhere with `--no-store`) and the `--junit` file.
 - RLV answers follow RLVa's code and the RLV specification, checked against recorded answers where they exist ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Reference answers from Second Life"). LSL answers from real Second Life are not recorded yet (WP-07).
+
+## AI agent kit: MCP without a window (WP-08 task 32)
+
+`tools/agent/` lets an AI agent on your own computer install pinglyscript, find out what it can do, write and run tests and read the results, without the PinglyMotion window (task 5 of the plan "pinglyscript as test platform", 8 Dec 2026). Set-up and every tool: [tools/agent/README.md](../tools/agent/README.md).
+
+- `pinglyscript_mcp.py`: an MCP server over stdio (Python 3.8 or newer, standard library only) with the tools `pinglyscript_version`, `_capabilities`, `_explain`, `_check`, `_rlv`, `_run`, `_crawl`, `_scenario`, `_compare`, `_suite`, `_cover`, `_mutate`, `_states`, `_last_results`, `_validate_test` and `_new_test` (the three coverage tools need a build with `cover`, WP-08 task 31). Each starts pinglyscript with `--json` and a fixed argument list (never a shell), and accepts only paths inside the folders given with `--root`; `--read-only` stops it writing.
+- `schemas/pinglytest.schema.json` and `schemas/pinglycrawl.schema.json`: JSON Schemas of the test file and the crawl file, made by `make_schemas.py` from `tools/mcp/commands.json`; the test checks that their top-level and expect keys are exactly the ones pinglyscript accepts and that every test file in this repository fits them.
+- `codes.json`: a plain explanation of every finding code and lint id (`pinglyscript_explain`).
+- `get_pinglyscript.ps1`: installs `pinglyscript.exe` with its four DLLs on Windows from the Windows zip after a SHA-256 check (`-AddToPath`, `-Kit` for this kit, `-ShowMcpConfig` for the Claude Desktop, Claude Code and Codex settings).
+- `AI_TEST_STANDARD.md`: the rules every AI agent follows (version, file names, order check → rlv → run → crawl → suite, `no_errors` in every test, a failing test before a fix, the level and "not Second Life" in every answer, private projects stay private).
+
+Test: `tests/test_pinglyscript_mcp.py` (ctest `pinglyscript_mcp`). A pass is a result in the sandbox, not in Second Life.
