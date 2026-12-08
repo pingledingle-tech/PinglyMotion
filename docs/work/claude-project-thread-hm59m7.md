@@ -1,9 +1,10 @@
 Branch: claude/project-thread-hm59m7
-Status: active
-Pull request: pending
+Status: done
+Pull request: #823
 Files:
 - src/scriptlab/lsl/chatthrottle.h
 - src/scriptlab/lsl/builtins_comm.cpp
+- src/scriptlab/lsl/interp.h
 - src/scriptlab/lsl/world.h
 - src/scriptlab/lsl/sandbox.h
 - src/scriptlab/lsl/sandbox_internal.h

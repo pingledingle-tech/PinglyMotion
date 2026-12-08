@@ -365,6 +365,8 @@ class Sandbox
     QJsonArray memoryReport() const;
     // the scripts whose open listeners only grew in the run (Interpreter::listensOnlyGrew): {object, script, open_listens}
     QJsonArray listenGrowth() const;
+    // item 5 of the sandbox gap list: the chat throttles of the run, by owner key (lower case)
+    const std::map<QString, ChatThrottle>& chatThrottles() const { return m_chatThrottles; }
     // the newest dialog shown by any object (empty when none)
     QJsonObject lastDialog() const { return m_lastDialog; }
     // F7: true holds the chat said while the scripts enter their default state and delivers it once every
@@ -682,7 +684,8 @@ class Sandbox
     bool m_settleStartup = false;
     bool m_settling = false;      // during start() with m_settleStartup: chat is held
     struct HeldChat { int from; double time; QString kind; QString target; int channel; QString text; bool to; };
-    std::vector<HeldChat> m_heldChat;   // the object whose text box came last: the textbox input's default
+    std::vector<HeldChat> m_heldChat;
+    std::map<QString, ChatThrottle> m_chatThrottles;   // item 5 of the sandbox gap list: Second Life's chat throttles, by owner key   // the object whose text box came last: the textbox input's default
     std::vector<PendingLoad> m_loads;
     std::vector<PendingRez> m_rezzes;   // WP-09
     Inventory m_ownerInventory;         // WP-09 part 2

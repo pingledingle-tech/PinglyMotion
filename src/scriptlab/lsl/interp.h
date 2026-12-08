@@ -500,6 +500,8 @@ class Interpreter
     // the built-in functions by family, one file each (builtins_<family>.cpp); handled is false when
     // the function is not one of that family's
     Value callBuiltinComm(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
+    // item 5 of the sandbox gap list: logs a message that Second Life's chat throttle dropped (chatthrottle.h)
+    Value chatThrottled(const QString& function, ChatThrottle::Kind kind, QJsonObject entry);
     Value callBuiltinRegion(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
     Value callBuiltinPhysics(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
     Value callBuiltinMedia(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
