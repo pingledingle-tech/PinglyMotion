@@ -237,5 +237,62 @@ class Helpers(unittest.TestCase):
         self.assertNotIn(skip, linux)
 
 
+def branch(name, sha="tip", protected=False):
+    return {"name": name, "protected": protected, "commit": {"sha": sha}}
+
+
+def closed_pr(number, sha="tip", merged=True, repo=REPO, ref="x"):
+    return {"number": number, "merged_at": "2026-12-08T08:00:00Z" if merged else None,
+            "head": {"ref": ref, "sha": sha, "repo": {"full_name": repo}}}
+
+
+class Branches(unittest.TestCase):
+    def names(self, branches, open_prs=(), closed=None):
+        delete, keep = am.branches_to_delete(REPO, branches, list(open_prs), closed or {})
+        return [n for n, _ in delete], dict(keep)
+
+    def test_merged_branch_with_nothing_after_is_deleted(self):
+        delete, keep = self.names([branch("a")], closed={"a": [closed_pr(5)]})
+        self.assertEqual(delete, ["a"])
+        self.assertEqual(keep, {})
+
+    def test_main_and_protected_branches_are_never_touched(self):
+        delete, keep = self.names([branch("main"), branch("rel", protected=True)],
+                                  closed={"main": [closed_pr(1)], "rel": [closed_pr(2)]})
+        self.assertEqual((delete, keep), ([], {}))
+
+    def test_open_pull_request_keeps_the_branch(self):
+        open_pr = {"head": {"ref": "a", "repo": {"full_name": REPO}}}
+        delete, keep = self.names([branch("a")], [open_pr], {"a": [closed_pr(5)]})
+        self.assertEqual(delete, [])
+        self.assertIn("open", keep["a"])
+
+    def test_commits_after_the_merge_keep_the_branch(self):
+        delete, keep = self.names([branch("a", sha="new")], closed={"a": [closed_pr(5, sha="old")]})
+        self.assertEqual(delete, [])
+        self.assertIn("after", keep["a"])
+
+    def test_closed_unmerged_and_no_pull_request_keep_the_branch(self):
+        delete, keep = self.names([branch("a"), branch("b")], closed={"a": [closed_pr(5, merged=False)]})
+        self.assertEqual(delete, [])
+        self.assertIn("without merging", keep["a"])
+        self.assertIn("no pull request", keep["b"])
+
+    def test_newest_pull_request_of_a_reused_name_decides(self):
+        # claude/project-thread-x names come back: an old merged pull request, a newer closed one
+        closed = {"a": [closed_pr(3), closed_pr(9, merged=False)]}
+        self.assertEqual(self.names([branch("a")], closed=closed)[0], [])
+        closed = {"a": [closed_pr(3, merged=False), closed_pr(9)]}
+        self.assertEqual(self.names([branch("a")], closed=closed)[0], ["a"])
+
+    def test_repository_name_case_does_not_matter(self):
+        closed = {"a": [closed_pr(5, repo=REPO.upper())]}
+        self.assertEqual(self.names([branch("a")], closed=closed)[0], ["a"])
+
+    def test_pull_request_from_a_fork_with_the_same_name_does_not_count(self):
+        closed = {"a": [closed_pr(5, repo="someone/fork")]}
+        self.assertEqual(self.names([branch("a")], closed=closed)[0], [])
+
+
 if __name__ == "__main__":
     unittest.main()

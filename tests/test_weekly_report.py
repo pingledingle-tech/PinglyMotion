@@ -99,8 +99,37 @@ class ReportTests(unittest.TestCase):
         text = self.report()
         self.assertIn("## Job files still active (1)", text)
         self.assertIn("- job/a (pull request #20)", text)
-        self.assertNotIn("job/b", text)
+        active = text[text.index("## Job files still active"):text.index("## Done job files")]
+        self.assertNotIn("job/b", active)
         self.assertIn("## Job files still active (0)", self.report(jobs=[]))
+
+    def test_done_job_files_not_archived(self):
+        text = self.report()
+        self.assertIn("## Done job files not archived (1)", text)
+        self.assertIn("- job/b (pull request #1)", text)
+        self.assertIn("## Done job files not archived (0)\n\n- none", self.report(jobs=[]))
+
+    def test_jobs_running_counts_recent_pulls(self):
+        recent = [{"number": n, "title": "Job %d" % n, "created_at": "2026-11-20T00:00:00Z",
+                   "updated_at": "2026-11-24T10:00:00Z"} for n in (31, 32)]
+        old = {"number": 30, "title": "Parked draft", "created_at": "2026-11-01T00:00:00Z",
+               "updated_at": "2026-11-20T10:00:00Z", "draft": True}
+        text = self.report(open_pulls=recent + [old])
+        self.assertIn("## Jobs running (2: open pull requests changed in the last 24 hours)", text)
+        self.assertNotIn("- #30 Parked", text[text.index("## Jobs running"):text.index("## Branches")])
+
+    def test_branches_section(self):
+        repo = "o/r"
+        branches = [{"name": n, "protected": n == "main", "commit": {"sha": "tip"}}
+                    for n in ("main", "merged", "open", "lost")]
+        merged = {"number": 5, "merged_at": "2026-11-24T00:00:00Z",
+                  "head": {"ref": "merged", "sha": "tip", "repo": {"full_name": repo}}}
+        open_prs = [{"head": {"ref": "open", "repo": {"full_name": repo}}}]
+        text = self.report(branch_data=(branches, open_prs, {"merged": [merged], "lost": []}), repo=repo)
+        self.assertIn("- 1 with an open pull request.", text)
+        self.assertIn("deletes these on its next run (merged, nothing after): `merged`.", text)
+        self.assertIn("  - `lost`: no pull request", text)
+        self.assertIn("## Branches besides main\n\n- Could not be read.", self.report())
 
     def test_linden_definitions_section(self):
         # item 7 of the 6 Dec script checker list: the lines of tools/lsl_definitions_watch.py go in as they are
