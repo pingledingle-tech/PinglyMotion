@@ -1,0 +1,4 @@
+{
+  "note": "Goals for coverage and the mutation test (WP-08 item 31); the door's weak test misses both",
+  "coverage": {"lines": 40, "branches": 50, "mutation": 80, "mutants": 10}
+}

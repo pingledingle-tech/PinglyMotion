@@ -70,7 +70,7 @@ The second line gives the commit, the build time in UTC and where it was built (
 | `pinglyscript scenario <file.rlvtest\|folder> ... [--objects <folder>] [--mode rlva\|rlv] [--json]` | Runs `.rlvtest` scenarios, as `pinglymotion_rlvtest` does ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Tests with pass or fail"). |
 | `pinglyscript compare <old> <new> [--seconds N] [--mode rlva\|rlv] [--json]` | Runs two versions (two `.lsl` scripts or two test files) and shows them side by side (see "Compare two versions: compare"). |
 | `pinglyscript crawl <file.lsl> [--test <test.json>] [--entry touch\|touch:<object>\|<input JSON>] [--textbox "<part>=<answer>"] [--max-runs N] [--mode rlva\|rlv] [--json]` | Presses every button of every menu (`llDialog`) the script shows, many presses in one run of the whole world, and lists each dialog, what is wrong with the menus and which buttons were not pressed (see "Press every menu button: crawl"). |
-| `pinglyscript suite [<folder>] [--changed] [--repeat N] [--seed N] [--junit <file>] [--store <folder>] [--no-store] [--strict] [--mode rlva\|rlv] [--json]` | Test Center: tests every script, test file and scenario below the folder and keeps the results on this computer in `.pinglytest/` (see "Test a whole project: suite"). |
+| `pinglyscript suite [<folder>] [--changed] [--repeat N] [--seed N] [--cover] [--mutate] [--junit <file>] [--store <folder>] [--no-store] [--strict] [--mode rlva\|rlv] [--json]` | Test Center: tests every script, test file and scenario below the folder and keeps the results on this computer in `.pinglytest/`; with coverage goals it also says how much the tests reach and notice (see "Test a whole project: suite" and "The test method"). |
 | `pinglyscript cover [<file.lsl>] --test <test.json> [--test ...] [--min P] [--json]` | Code coverage: runs the tests and shows which lines, branches, event handlers, functions, states and state changes of each LSL script they never reached (see "Coverage, mutants and states"). |
 | `pinglyscript mutate [<file.lsl>] --test <test.json> [--test ...] [--max N] [--min-score P] [--json]` | Mutation test: makes small changes to the scripts and lists the ones no test noticed. |
 | `pinglyscript states <file.lsl> ... [--test <test.json>] [--dot] [--json]` | The state graph: every state and state change, the unreachable states, and with `--test` how often each change was taken. |
@@ -319,6 +319,29 @@ The store: `<folder>/.pinglytest/` (another folder with `--store <folder>`; noth
 An optional `pinglysuite.json` in the folder: `exclude` (paths or patterns to skip: `*` and `?` stay in one folder, `**` crosses folders, a path ending in `/` is everything below it), `expect_fail` (cases that must fail, such as teaching examples; one that passes fails with `suite-expected-fail`), `objects` (the scenario folder, inside the tested folder), `strict` (true or false), `mode` (`rlva` or `rlv`) and `note`. Another key is a usage error. `rlv-tools-template/pinglysuite.json` skips `template/` and expects `examples/failing/` to fail, so `pinglyscript suite .` in a copy of the template passes.
 
 A pass is a result in the sandbox, not in Second Life. Not done yet (plan, task 2): a stored golden log to compare against (`--baseline`) and an optional git hook.
+
+### Coverage and mutation goals in suite
+
+`"coverage"` in `pinglysuite.json` sets goals in percent: `lines`, `branches`, `states` (as `cover` counts them, over all LSL scripts of the folder together), `mutation` (killed mutants, with `--mutate`), `mutants` (per test file, default 40) and `untested` (`"warn"`, the default, or `"fail"`). With goals, or with `--cover`, the suite counts what every `run`, `crawl` and `scenario` case reaches (those cases then always run again, also with `--changed`, because a result from the cache has no counts) and adds one more case:
+
+```
+FAIL coverage LSL scripts (lines 6 of 16 (37.5 %), branches 2 of 4, states 1 of 4 in 2 LSL scripts, 1 untested)
+covered/lamp.lsl: warning suite-untested: No test file runs this script (0 of 2 lines). Give it a <name>.pinglytest.json.
+(all LSL scripts): error suite-coverage: Lines: 6 of 16 (37.5 %), below the goal of 40 % in pinglysuite.json.
+```
+
+A script under the `lines` goal gets a `suite-coverage` warning with the lines not run; a goal missed by all scripts together is an error and fails the case (exit 1). `--mutate` also runs `mutate` on every `run` test file and adds the case `mutation` (`suite-mutation` error below the `mutation` goal; each surviving mutant is a `suite-mutant-survived` warning, printed with `--strict` and always in the JSON answer). Mutation is slow (about a second a mutant for a big collar), so it belongs before a job is done, not at every save. Without goals and options nothing changes. `rlv-tools-template/pinglysuite.json` asks for 70 % of the lines and 80 % killed mutants; its scenarios reach 71.9 % of the lines (8 Dec 2026).
+
+### The test method
+
+The way to test a script project, for the project owner and for every AI (the rules are also in `CLAUDE.md`, "How every script is tested"):
+
+1. **A fault gets a failing test first**, then the fix (the rule of WP-08 and WP-07, "Rule for who is right").
+2. **Every script has a test file** (`<name>.pinglytest.json` next to it or in `tests/`, or a scenario or crawl that runs it): `suite` warns `suite-untested`, or fails with `"untested": "fail"`.
+3. **The tests reach the code**: `pinglyscript cover` shows the lines, handlers, branches and state changes no test reaches; add the input that gets there. Goal: 70 % of the lines (`"coverage": {"lines": 70}`).
+4. **The tests check the answer, not only that it runs**: `pinglyscript mutate` (or `suite --mutate`) before a job is called done; for every surviving mutant add an expectation that checks what the line does, or say why the change makes no difference. Goal: 80 % killed.
+5. **The truth is Second Life**: what matters most is compared with answers recorded in Second Life (`tools/firestorm/`, `reference/`); a pass in the sandbox is said to be a pass in the sandbox.
+6. **One command**: `pinglyscript suite .` with the goals in `pinglysuite.json` runs everything and fails when a goal is missed, so nobody forgets a step.
 
 ## Coverage, mutants and states (WP-08 task 31)
 
