@@ -30,6 +30,18 @@
                             each test in the owner test list (issue 47). Check runs are
                             read with per_page=100. Never writes to GitHub. Exits 0.
 
+    work.py preflight PATH...  before a job starts: fail when the files it will claim
+                            overlap an active job (job files here and on open pull
+                            requests), note shared list files it should not claim
+    work.py capacity        how many jobs may run now (2 to 5), from the last 24 hours:
+                            updates from main per merged job pull request, failed pull
+                            request builds and builds busy now. GET only. Exits 0
+    work.py gitslot -- CMD  run a git network command (clone, fetch, pull, push) while
+                            holding one of two slots: at most two run at once in this
+                            session; the others wait
+    work.py wishes          the WISHES.md rows that wait in job files ("## Wishes");
+                            `archive` folds them into WISHES.md after the merge
+
 Option for list and check:
     --no-remote   do not ask GitHub, use the job files in this checkout only
 
@@ -140,6 +152,7 @@ def parse_job(text, source="local"):
         problems.append("'Status:' must be active or done, not '%s'" % fields.get("Status", ""))
     job = Job(branch, status, fields.get("Pull request", ""), files, source, problems)
     job.what = what_sentence(text)
+    job.text = text
     return job
 
 
@@ -331,9 +344,10 @@ def all_overlaps(jobs, repo_files, mine=None):
 
 def unlisted_changes(job, changed):
     """Changed paths the job file does not list. The job's own file and job files
-    moved into docs/work/archive/ by `archive` never need listing."""
+    moved into docs/work/archive/ by `archive` never need listing, nor WISHES.md, into which
+    `archive` folds the wish rows of the moved files."""
     own = WORK_DIR + "/" + job_file_name(job.branch) if job.branch else None
-    return [p for p in changed if p != own and not p.startswith(ARCHIVE_DIR + "/")
+    return [p for p in changed if p != own and not p.startswith(ARCHIVE_DIR + "/") and p != WISHES_FILE
             and not any(matches(pat, p) for pat in job.files)]
 
 
@@ -483,6 +497,7 @@ def cmd_archive(dry_run):
     moves, skipped = archive_plan(jobs, states)
     for name, reason in skipped:
         print("skipped %s: %s" % (name, reason))
+    moved = []
     if moves:
         os.makedirs(ARCHIVE_DIR, exist_ok=True)
     for name in moves:
@@ -491,9 +506,12 @@ def cmd_archive(dry_run):
         else:
             target = archive_name(name, ARCHIVE_DIR, jobs)
             git("mv", "%s/%s" % (WORK_DIR, name), "%s/%s" % (ARCHIVE_DIR, target))
+            moved.append(target)
             print("moved %s/%s to %s/%s" % (WORK_DIR, name, ARCHIVE_DIR, target))
     if not moves:
         print("Nothing to archive.")
+    elif not dry_run:
+        fold_wishes([os.path.join(ARCHIVE_DIR, n) for n in moved])
     return 0
 
 
@@ -927,8 +945,267 @@ def cmd_render_status(write, no_remote):
     return 0
 
 
+# ------------------------------------------------- parallel jobs (up to five)
+#
+# Up to five jobs may run at once when their files do not overlap; at most two git network
+# operations (clone, fetch, pull, push) run at once in one session; the limit drops by itself
+# when the last day showed many merge conflicts, failed builds or a full CI queue
+# (CLAUDE.md, "Parallel jobs"). Measured on 4-8 Dec 2026: 51 of the 75 updates from main after
+# 5 Dec were conflicts in docs/packages/WISHES.md alone, so jobs write their wish rows into
+# their own job file and `archive` folds them into WISHES.md after the merge.
+
+WISHES_FILE = "docs/packages/WISHES.md"
+LIST_FILES = ("docs/STATUS.md", WISHES_FILE, "docs/packages/PARKED.md", "docs/testing/next-beta.md")
+MAX_JOBS = 5
+MIN_JOBS = 2
+GIT_SLOTS = 2
+
+
+def section_text(text, title):
+    """The body of the '## <title>' section of a job file ('' if there is none)."""
+    m = re.search(r"^##\s+%s\s*$" % re.escape(title), text or "", re.M)
+    if not m:
+        return ""
+    body = text[m.end():]
+    nxt = re.search(r"^##\s", body, re.M)
+    return body[:nxt.start()] if nxt else body
+
+
+def wish_key(line):
+    """A WISHES.md row starts with its date and is known by its first three cells (date, source,
+    wish), as in merge_lines.py. The header and the |---| line are no rows."""
+    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+    if not line.lstrip().startswith("|") or len(cells) < 3 or not re.match(r"^\d{4}-\d{2}-\d{2}$", cells[0]):
+        return None
+    return tuple(cells[:3])
+
+
+def wish_rows(text):
+    """The WISHES.md rows a job file carries in its '## Wishes' section, in order."""
+    return [line.strip() for line in section_text(text, "Wishes").splitlines() if wish_key(line)]
+
+
+def fold_rows(wishes, rows):
+    """WISHES.md text with the rows put in: a row whose key is already there replaces that row,
+    the others go to the top of the table (newest first) in the order given. Returns (text, changed, added)."""
+    lines = wishes.split("\n")
+    where = {}
+    head = None
+    for i, line in enumerate(lines):
+        if head is None and re.match(r"^\|\s*-{3,}", line.strip()):
+            head = i
+        elif head is not None and wish_key(line):
+            where.setdefault(wish_key(line), i)
+    if head is None:
+        raise ValueError("no table in %s" % WISHES_FILE)
+    new, changed = [], 0
+    for row in rows:
+        if not wish_key(row):
+            continue
+        i = where.get(wish_key(row))
+        if i is None:
+            if row not in new:
+                new.append(row)
+        elif lines[i] != row:
+            lines[i] = row
+            changed += 1
+    lines[head + 1:head + 1] = new
+    return "\n".join(lines), changed, len(new)
+
+
+def fold_wishes(paths):
+    """Put the '## Wishes' rows of the given (archived) job files into WISHES.md and stage it."""
+    rows = []
+    for path in paths:
+        with open(path, encoding="utf-8") as handle:
+            rows += wish_rows(handle.read())
+    if not rows:
+        return
+    with open(WISHES_FILE, encoding="utf-8") as handle:
+        text = handle.read()
+    text, changed, added = fold_rows(text, rows)
+    with open(WISHES_FILE, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    git("add", WISHES_FILE)
+    print("%s: %d row(s) changed, %d added from merged job files" % (WISHES_FILE, changed, added))
+
+
+def cmd_wishes(no_remote):
+    """The wish rows that wait in job files (open pull requests or not yet archived)."""
+    jobs, notes = collect(no_remote, current_branch())
+    for note in notes:
+        print("note: " + note, file=sys.stderr)
+    found = 0
+    for job in sorted(jobs.values(), key=lambda j: j.branch):
+        for row in wish_rows(getattr(job, "text", "")):
+            found += 1
+            print("%s (%s, %s): %s" % (job.branch, job.status, job.pull_request or "no pull request", row))
+    if not found:
+        print("No wish rows wait in job files.")
+    return 0
+
+
+def holds_files(job):
+    """A job holds its files while it is active or while its pull request is open (a job marks
+    itself done before its pull request merges)."""
+    return job.active or job.source.startswith("pull request")
+
+
+def preflight_problems(planned, jobs, repo_files):
+    """(overlaps, list_files) for a planned job: [(job, found)] with jobs that hold files it
+    shares, and the shared list files it names (those changes belong in the job file instead)."""
+    overlaps = []
+    for job in sorted(jobs, key=lambda j: j.branch):
+        if holds_files(job):
+            # the shared list files are merged line by line or folded after the merge: not a conflict
+            found = [f for f in job_overlaps(planned, job, repo_files) if f[2] not in LIST_FILES]
+            if found:
+                overlaps.append((job, found))
+    lists = [f for f in LIST_FILES if any(matches(p, f) or p == f for p in planned.files)]
+    return overlaps, lists
+
+
+def cmd_preflight(patterns, no_remote):
+    if not patterns:
+        print("usage: work.py preflight PATH_OR_PATTERN... (the Files: the new job will claim)")
+        return 2
+    planned = parse_job("Branch: (planned)\nStatus: active\nFiles:\n%s\n"
+                        % "\n".join("- " + p for p in patterns))
+    jobs, notes = collect(no_remote, None)
+    for note in notes:
+        print("note: " + note, file=sys.stderr)
+    repo_files = [p for p in git("ls-files").splitlines() if p]
+    overlaps, lists = preflight_problems(planned, list(jobs.values()), repo_files)
+    for job, found in overlaps:
+        print("CONFLICT with %s (%s):" % (job.branch, job.source))
+        for a, b, where in found[:10]:
+            print("  %s  <->  %s   (both claim %s)" % (a, b, where))
+    for path in lists:
+        print("note: %s is a shared list file: write wish rows in the job file's '## Wishes' "
+              "section, tick packages, but do not claim the list files" % path)
+    running = sum(1 for j in jobs.values() if holds_files(j))
+    print("running jobs: %d (limit up to %d; run `work.py capacity` for today's limit)" % (running, MAX_JOBS))
+    if overlaps:
+        print("Do not start: wait for the job above, or start a job with other files.")
+        return 1
+    print("No file conflict: the job may start when a slot is free.")
+    return 0
+
+
+def job_limit(merged, syncs, failed_builds, finished_builds, busy_builds):
+    """(limit, reasons): how many jobs may run now, from the last day's numbers.
+
+    merged          job pull requests merged in the window
+    syncs           updates from main (merge commits) in those pull requests
+    failed_builds   Build runs of pull requests that failed in the window
+    finished_builds Build runs of pull requests that finished (success or failure)
+    busy_builds     Build runs queued or running right now
+    """
+    limit, reasons = MAX_JOBS, []
+    if merged < 4:
+        limit = 4
+        reasons.append("only %d merged job(s) in the window: start at 4" % merged)
+    sync_rate = syncs / merged if merged else 0.0
+    fail_rate = failed_builds / finished_builds if finished_builds else 0.0
+    if sync_rate > 1.0 or fail_rate > 0.25:
+        limit = MIN_JOBS
+    elif sync_rate > 0.5 or fail_rate > 0.15:
+        limit = min(limit, 3)
+    if merged:
+        reasons.append("%.2f updates from main per merged pull request (over 0.5 gives 3, over 1.0 gives 2)" % sync_rate)
+    if finished_builds:
+        reasons.append("%.0f%% of pull request builds failed (over 15%% gives 3, over 25%% gives 2)" % (100 * fail_rate))
+    if busy_builds >= 2 * MIN_JOBS:
+        limit = MIN_JOBS
+        reasons.append("%d builds queued or running: CI is full, start nothing new beyond %d" % (busy_builds, MIN_JOBS))
+    return max(MIN_JOBS, limit), reasons
+
+
+def cmd_capacity(hours=24):
+    """Read the last day from GitHub (GET only) and print today's job limit."""
+    try:
+        slug = repo_slug()
+        since = datetime.now(timezone.utc).timestamp() - hours * 3600
+        pulls = json.loads(gh_api("repos/%s/pulls?state=closed&per_page=100&sort=updated&direction=desc" % slug))
+        open_pulls = json.loads(gh_api("repos/%s/pulls?state=open&per_page=100" % slug))
+        merged = [p for p in pulls if p.get("merged_at") and p["head"]["ref"].startswith("claude/")
+                  and datetime.fromisoformat(p["merged_at"].replace("Z", "+00:00")).timestamp() >= since]
+        syncs = 0
+        for p in merged:
+            commits = json.loads(gh_api("repos/%s/pulls/%d/commits?per_page=100" % (slug, p["number"])))
+            syncs += sum(1 for c in commits if len(c.get("parents", [])) > 1)
+        day = datetime.fromtimestamp(since, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        runs = json.loads(gh_api("repos/%s/actions/workflows/build.yml/runs?event=pull_request&per_page=100&created=%%3E%%3D%s"
+                                 % (slug, day)))["workflow_runs"]
+    except FileNotFoundError:
+        print("gh is not installed: limit unknown, use %d" % MIN_JOBS)
+        return 1
+    except (subprocess.CalledProcessError, RuntimeError, ValueError, KeyError) as error:
+        print("GitHub call failed (%s): limit unknown, use %d" % (str(error).splitlines()[0], MIN_JOBS))
+        return 1
+    finished = [r for r in runs if r.get("conclusion") in ("success", "failure")]
+    failed = sum(1 for r in finished if r["conclusion"] == "failure")
+    busy = sum(1 for r in runs if r.get("status") in ("queued", "in_progress", "waiting", "pending"))
+    limit, reasons = job_limit(len(merged), syncs, failed, len(finished), busy)
+    running = sum(1 for p in open_pulls if p["head"]["ref"].startswith("claude/") and not p.get("draft"))
+    drafts = sum(1 for p in open_pulls if p["head"]["ref"].startswith("claude/") and p.get("draft"))
+    print("Last %d h: %d job pull requests merged, %d updates from main, %d of %d pull request builds failed, %d builds busy now."
+          % (hours, len(merged), syncs, failed, len(finished), busy))
+    for reason in reasons:
+        print("- " + reason)
+    print("Job limit now: %d. Open job pull requests: %d ready, %d draft." % (limit, running, drafts))
+    return 0
+
+
+def git_slot_paths(directory=None):
+    directory = directory or os.path.join(os.environ.get("TMPDIR", "/tmp"), "pinglymotion-git-slots")
+    os.makedirs(directory, exist_ok=True)
+    return [os.path.join(directory, "slot%d.lock" % i) for i in range(GIT_SLOTS)]
+
+
+def acquire_git_slot(directory=None, wait=3600.0, pause=1.0):
+    """An open, locked slot file (one of GIT_SLOTS), or None after `wait` seconds."""
+    import fcntl
+    deadline = time.monotonic() + wait
+    told = False
+    while True:
+        for path in git_slot_paths(directory):
+            handle = open(path, "a")
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return handle
+            except OSError:
+                handle.close()
+        if time.monotonic() >= deadline:
+            return None
+        if not told:
+            print("waiting for a free git slot (%d git network operations already run)" % GIT_SLOTS, file=sys.stderr)
+            told = True
+        time.sleep(pause)
+
+
+def cmd_gitslot(command):
+    """Run one git network command (clone, fetch, pull, push) while holding one of two slots."""
+    if not command:
+        print("usage: work.py gitslot -- git push -u origin BRANCH")
+        return 2
+    slot = acquire_git_slot()
+    if slot is None:
+        print("no git slot became free within an hour", file=sys.stderr)
+        return 1
+    try:
+        return subprocess.call(command)
+    finally:
+        slot.close()
+
+
 def main(argv):
     args = [a for a in argv[1:]]
+    if args[:1] == ["gitslot"]:
+        rest = args[1:]
+        return cmd_gitslot(rest[1:] if rest[:1] == ["--"] else rest)
+    if args[:1] == ["preflight"]:
+        return cmd_preflight([a for a in args[1:] if not a.startswith("--")], "--no-remote" in args)
     no_remote = "--no-remote" in args
     mine = "--mine" in args
     annotate = "--annotate" in args
@@ -941,9 +1218,14 @@ def main(argv):
             del args[i:i + 2]
     dry_run = "--dry-run" in args
     args = [a for a in args if not a.startswith("--")]
-    if len(args) != 1 or args[0] not in ("list", "check", "check-lists", "archive", "status", "render-status"):
+    if len(args) != 1 or args[0] not in ("list", "check", "check-lists", "archive", "status", "render-status",
+                                         "capacity", "wishes"):
         print(__doc__)
         return 2
+    if args[0] == "capacity":
+        return cmd_capacity()
+    if args[0] == "wishes":
+        return cmd_wishes(no_remote)
     if args[0] == "render-status":
         return cmd_render_status(write, no_remote)
     if args[0] == "status":
