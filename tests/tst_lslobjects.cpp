@@ -226,7 +226,8 @@ void LslObjectsTest::remoteLoadPinAndErrors()
     QJsonObject{{"name", "Loader"}, {"inventory", QJsonArray{QJsonObject{{"name", "Card"}, {"lines", QJsonArray{"x"}}}}},
                 {"scripts", QJsonArray{script("loader", loader), script("payload", payload)}}},
     QJsonObject{{"name", "Target"}, {"key", TARGET}, {"start_parameter", 5}, {"scripts", QJsonArray{script("main", main)}}}};
-  const QJsonObject a = run(objects);
+  // llRemoteLoadScriptPin holds the script 3 seconds each time: the run needs time for every load (a run stops at its seconds)
+  const QJsonObject a = run(objects, QJsonArray(), 20);
   QCOMPARE(said(a), QStringList({"Loader/payload: in Loader param 0 scripts 2",
                                  "Target/main: main on_rez 5",
                                  "Target/main: main changed 1 payload",
@@ -271,7 +272,8 @@ void LslObjectsTest::remoteLoadReplacesAndParamLastsUntilReset()
   const QJsonArray objects{
     QJsonObject{{"name", "Loader"}, {"scripts", QJsonArray{script("loader", loader), script("payload", payload)}}},
     QJsonObject{{"name", "Target"}, {"key", TARGET}, {"scripts", QJsonArray{script("main", "default { state_entry() { llSetRemoteScriptAccessPin(7); } }")}}}};
-  const QJsonObject a = run(objects);
+  // llRemoteLoadScriptPin holds the script 3 seconds each time: the run needs time for every load (a run stops at its seconds)
+  const QJsonObject a = run(objects, QJsonArray(), 8);
   QCOMPARE(said(a), QStringList({"Loader/payload: Loader param 0 count 1",
                                  "Target/payload: Target param 4 count 1",
                                  "Target/payload: Target param 0 count 1"}));

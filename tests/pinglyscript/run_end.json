@@ -1,0 +1,177 @@
+{
+  "note": "Sandbox gap item 3 (8 Dec 2026): 40 touches at t=10 to 13.9, each menu costs a second (llDialog). The run asks for 20 seconds, so it stops there: menus 1 to 11 (started at t=10 to 20), the other 29 touches wait.",
+  "seconds": 20,
+  "inputs": [
+    {
+      "at": 10.0,
+      "type": "touch"
+    },
+    {
+      "at": 10.1,
+      "type": "touch"
+    },
+    {
+      "at": 10.2,
+      "type": "touch"
+    },
+    {
+      "at": 10.3,
+      "type": "touch"
+    },
+    {
+      "at": 10.4,
+      "type": "touch"
+    },
+    {
+      "at": 10.5,
+      "type": "touch"
+    },
+    {
+      "at": 10.6,
+      "type": "touch"
+    },
+    {
+      "at": 10.7,
+      "type": "touch"
+    },
+    {
+      "at": 10.8,
+      "type": "touch"
+    },
+    {
+      "at": 10.9,
+      "type": "touch"
+    },
+    {
+      "at": 11.0,
+      "type": "touch"
+    },
+    {
+      "at": 11.1,
+      "type": "touch"
+    },
+    {
+      "at": 11.2,
+      "type": "touch"
+    },
+    {
+      "at": 11.3,
+      "type": "touch"
+    },
+    {
+      "at": 11.4,
+      "type": "touch"
+    },
+    {
+      "at": 11.5,
+      "type": "touch"
+    },
+    {
+      "at": 11.6,
+      "type": "touch"
+    },
+    {
+      "at": 11.7,
+      "type": "touch"
+    },
+    {
+      "at": 11.8,
+      "type": "touch"
+    },
+    {
+      "at": 11.9,
+      "type": "touch"
+    },
+    {
+      "at": 12.0,
+      "type": "touch"
+    },
+    {
+      "at": 12.1,
+      "type": "touch"
+    },
+    {
+      "at": 12.2,
+      "type": "touch"
+    },
+    {
+      "at": 12.3,
+      "type": "touch"
+    },
+    {
+      "at": 12.4,
+      "type": "touch"
+    },
+    {
+      "at": 12.5,
+      "type": "touch"
+    },
+    {
+      "at": 12.6,
+      "type": "touch"
+    },
+    {
+      "at": 12.7,
+      "type": "touch"
+    },
+    {
+      "at": 12.8,
+      "type": "touch"
+    },
+    {
+      "at": 12.9,
+      "type": "touch"
+    },
+    {
+      "at": 13.0,
+      "type": "touch"
+    },
+    {
+      "at": 13.1,
+      "type": "touch"
+    },
+    {
+      "at": 13.2,
+      "type": "touch"
+    },
+    {
+      "at": 13.3,
+      "type": "touch"
+    },
+    {
+      "at": 13.4,
+      "type": "touch"
+    },
+    {
+      "at": 13.5,
+      "type": "touch"
+    },
+    {
+      "at": 13.6,
+      "type": "touch"
+    },
+    {
+      "at": 13.7,
+      "type": "touch"
+    },
+    {
+      "at": 13.8,
+      "type": "touch"
+    },
+    {
+      "at": 13.9,
+      "type": "touch"
+    }
+  ],
+  "expect": [
+    {
+      "said": "menu 11"
+    },
+    {
+      "not_said": "menu 12"
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "note": "Sandbox gap item 3 (8 Dec 2026): without permissions in the test, the next owner may only transfer, as Second Life gives a new object, and the script has the same.",
+  "seconds": 1,
+  "expect": [
+    {
+      "said": "next owner cannot modify the object"
+    },
+    {
+      "said": "next owner script not mod/copy/trans"
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

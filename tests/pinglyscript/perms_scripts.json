@@ -1,0 +1,42 @@
+{
+  "note": "Sandbox gap item 3 (8 Dec 2026): a full-permission object with two scripts; the second gives its own permissions (no copy for the next owner) and so still complains.",
+  "objects": [
+    {
+      "name": "Collar",
+      "next_owner": {
+        "copy": true,
+        "modify": true,
+        "transfer": true
+      },
+      "scripts": [
+        {
+          "name": "core",
+          "file": "perms_full.lsl"
+        },
+        {
+          "name": "addon",
+          "file": "perms_full.lsl",
+          "next_owner": {
+            "modify": true,
+            "transfer": true
+          }
+        }
+      ]
+    }
+  ],
+  "seconds": 1,
+  "expect": [
+    {
+      "said": "check done"
+    },
+    {
+      "not_said": "cannot modify"
+    },
+    {
+      "said": "next owner script not mod/copy/trans"
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

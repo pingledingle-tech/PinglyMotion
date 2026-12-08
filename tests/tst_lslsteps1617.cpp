@@ -270,7 +270,8 @@ void LslSteps1617Test::sendAndAnswer()
       llOwnerSay((string)type + "|" + (string)channel + "|" + (string)message + "|" + sender + "|" + (string)idata + "|" + sdata);
     }
   })lsl";
-  const QJsonObject a = runSource(src, QJsonArray{QJsonObject{{"at", 1.0}, {"type", "remote_data"}, {"kind", "reply"}, {"idata", 9}, {"text", "world"}}});
+  // llSendRemoteData holds the script 3 seconds: the reply that came at t=1 runs after that (a run stops at its seconds)
+  const QJsonObject a = runSource(src, QJsonArray{QJsonObject{{"at", 1.0}, {"type", "remote_data"}, {"kind", "reply"}, {"idata", 9}, {"text", "world"}}}, 5);
   QCOMPARE(said(a), (QStringList{QString("sent %1").arg(CH1), QString("3|remote-chan|%1|192.0.2.10|9|world").arg(CH1)}));
   const QJsonArray send = ofType(a, "remote_data", "send");
   QCOMPARE(int(send.size()), 1);
@@ -282,7 +283,7 @@ void LslSteps1617Test::sendAndAnswer()
   QCOMPARE(s["message"].toString(), QString(CH1));
   // answered once: a second reply finds nothing
   const QJsonObject b = runSource(src, QJsonArray{QJsonObject{{"at", 1.0}, {"type", "remote_data"}, {"kind", "reply"}},
-                                                  QJsonObject{{"at", 1.5}, {"type", "remote_data"}, {"kind", "reply"}}});
+                                                  QJsonObject{{"at", 1.5}, {"type", "remote_data"}, {"kind", "reply"}}}, 5);
   QCOMPARE(said(b).size(), 2);
   QCOMPARE(ofType(b, "input")[1].toObject()["error"].toString(), QString("No script of the object has sent a message with llSendRemoteData."));
 }
@@ -294,10 +295,11 @@ void LslSteps1617Test::sendNewestAndUnknown()
     remote_data(integer type, key channel, key message, string sender, integer idata, string sdata) { llOwnerSay(sdata + " " + (string)message); }
   })lsl";
   // no id: the newest message (the second, key ...002) is answered
-  const QJsonObject a = runSource(src, QJsonArray{QJsonObject{{"at", 1.0}, {"type", "remote_data"}, {"kind", "reply"}, {"text", "A"}}});
+  // two sends hold the script 6 seconds before the replies run
+  const QJsonObject a = runSource(src, QJsonArray{QJsonObject{{"at", 1.0}, {"type", "remote_data"}, {"kind", "reply"}, {"text", "A"}}}, 8);
   QCOMPARE(said(a), QStringList{QString("A %1").arg(MSG2)});
   // the first message by its id
-  const QJsonObject b = runSource(src, QJsonArray{QJsonObject{{"at", 1.0}, {"type", "remote_data"}, {"kind", "reply"}, {"text", "B"}, {"id", CH1}}});
+  const QJsonObject b = runSource(src, QJsonArray{QJsonObject{{"at", 1.0}, {"type", "remote_data"}, {"kind", "reply"}, {"text", "B"}, {"id", CH1}}}, 8);
   QCOMPARE(said(b), QStringList{QString("B %1").arg(CH1)});
   // an id no script sent
   const QJsonObject c = runSource(src, QJsonArray{QJsonObject{{"at", 1.0}, {"type", "remote_data"}, {"kind", "reply"}, {"id", "nobody"}}});

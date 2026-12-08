@@ -357,6 +357,7 @@ bool Sandbox::applyLoads()
       InventoryItem script;
       script.name = load.name;
       script.type = 10;
+      script.perms = o.spec.perms;   // 8 Dec 2026: a loaded script has the permissions of the object it is loaded into
       o.inventory.add(script, o.spec.key);
     }
     Slot& slot = m_slots[size_t(at)];
