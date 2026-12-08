@@ -1567,7 +1567,7 @@
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>Show timeline</string>
+    <string>Timeline</string>
    </property>
   </action>
   <action name="helpOpenLogAction">

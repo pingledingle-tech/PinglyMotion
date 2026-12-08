@@ -83,7 +83,7 @@ Where: `src/pinglymotionwindow.ui`.
 | A15 | Protect First Frame | Option | Lock the first frame (Edit menu since 24 Nov 2026, the Options menu is gone). Tip: "Keeps frame 0 as it is, so the loop has no jump." | yes |
 | A16 | Loop | Option | Loop playback | yes, verify |
 | A17 | Skeleton | View option | Joint dots (moved from Options > Show skeleton to View in job U2, [UX_DECISIONS.md](UX_DECISIONS.md) 6q) | yes, verify |
-| A18 | Timeline | View option | Show timeline | yes |
+| A18 | Timeline | View option | Timeline (was "Show timeline" until 8 Dec 2026; now named like the other panels, audit L2) | yes |
 | A19 | Configure PinglyMotion... | Settings | Gone from the menus (24 Nov 2026); the window's code stays. Fog and Floor transparency are in the View menu. | no |
 | A20 | Reset Camera, tip "Reset camera view to default position" | Reset the 3D view | Reset view. Tip: "Puts the camera back where it started." | yes |
 | A21 | About... | Credits | no change | no |
