@@ -56,6 +56,10 @@ public:
   void reset();
   // the script has a handler for this event (state_entry: the main chunk has not run yet)
   bool handles(const QString& event) const;
+  // the main chunk has not run yet, so the script cannot have registered its handlers: an event that arrives now is kept
+  // until it has run and then goes to the handlers it registered (in Second Life every script of an object has started
+  // before events reach it; the sandbox starts them one after another)
+  bool waitsForStart() const { return !m_mainDone; }
   // runs the main chunk (for state_entry) or the event's handlers; throws the Interpreter's Stop or Reset after the call
   void dispatch(const QString& name, const std::vector<Value>& args);
   // the script's memory in the engine (its own allocations, after a garbage collection at the end of each event)
