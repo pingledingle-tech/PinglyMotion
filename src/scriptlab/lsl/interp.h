@@ -175,8 +175,15 @@ class Interpreter
     // detected (llDetectedDamage, llAdjustDamage); a script without on_damage has it applied at once. After on_damage the
     // damage is applied to the health, final_damage(1) is queued and, for an attachment whose wearer reaches 0, on_death.
     // owner: the owner of the source (empty: the source itself); onDamage false: the source is worn by the avatar it hits,
-    // so on_damage does not fire (the wiki) and the damage is applied at once
+    // so on_damage does not fire (the wiki) and the damage is applied at once. Only for a plain World (one script alone):
+    // the Sandbox numbers each hit and uses queueDamage, finalDamage and deathEvent, so every script of the hit shares it.
     void damageEvent(const QString& source, const QString& name, double amount, int type, const QString& owner = QString(), bool onDamage = true);
+    // WP-08 task 29: queues on_damage with d (its damageHit set by the Sandbox); false when the script does not take it (no
+    // on_damage in its state, not running, the queue full), so the Sandbox does not wait for it
+    bool queueDamage(const Detected& d);
+    // WP-08 task 29: the Sandbox applied a hit: final_damage with the damage as applied, and on_death when the wearer died
+    void finalDamage(const std::vector<Detected>& damage);
+    void deathEvent();
     // Group 4: a game controller input from an avatar: keeps the state llGetGameControlMode* answers and queues
     // game_control(id, button_levels, axes)
     void gameControlEvent(const QString& id, int mode, int buttons, const QList<double>& axes, bool deliver = true);
@@ -422,8 +429,17 @@ class Interpreter
     void sense(const QString& name, const QString& id, int type, double range, double arc);
     bool m_inEvent = false;
     bool m_damageAdjustable = false;   // inside on_damage: llAdjustDamage works
+    std::vector<Detected> m_damageInFlight;   // the damage of the on_damage now running, as llAdjustDamage left it
+    std::vector<Detected> m_droppedDamage;    // on_damage events taken out of the queue without running (state change, reset, stop)
     QString damageTarget() const;      // whose health a damage to this object hits: the wearer of an attachment, else the object
+    // WP-08 task 29: an on_damage is over (it ran, or was dropped): the Sandbox settles the hit, a plain World applies it here
+    void finishDamage(const std::vector<Detected>& damage);
     void applyDamage(const std::vector<Detected>& damage);
+    void endInterruptedDamage();
+    // empties the queue; its on_damage events go to m_droppedDamage, and releaseDroppedDamage settles them (the simulator
+    // applies the damage whatever the script does: the wiki, llDamage, on_damage runs "before the damage is applied")
+    void clearQueue();
+    void releaseDroppedDamage();
     bool m_started = false;
     std::vector<IncomingRequest> m_incoming;   // gap list 2, step 4: requests waiting for llHTTPResponse
     void dropExpiredRequests();
@@ -476,7 +492,7 @@ class Interpreter
     void processQueue();
     void dispatch(const Event& event);
     void changeState(const QString& name);
-    void queueEvent(const Event& event);
+    bool queueEvent(const Event& event);
     void deliverInput(const Input& input);
     void stopWith(const Stop& stop);
     void resetScript();

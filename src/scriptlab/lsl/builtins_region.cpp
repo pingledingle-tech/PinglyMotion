@@ -357,7 +357,7 @@ Value Interpreter::callBuiltinRegion(Fn fn, const QString& name, std::vector<Val
     case Fn::GetAttachedList:
     {
       // an avatar of the sandbox: the keys of the objects it wears (not HUDs); any other key: ["NOT FOUND"]
-      if (!m_world.agents().contains(a[0].s)) return Value::makeList({Value::string("NOT FOUND")});
+      if (!m_world.agents().contains(a[0].s, Qt::CaseInsensitive)) return Value::makeList({Value::string("NOT FOUND")});
       std::vector<Value> out;
       for (const QString& key : m_world.attachedKeys(a[0].s)) out.push_back(Value::key(key));
       Value result = Value::makeList(std::move(out));

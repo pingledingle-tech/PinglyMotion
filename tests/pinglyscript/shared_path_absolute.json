@@ -1,0 +1,4 @@
+{
+  "note": "A9 of the 8 Dec code review: a test file may not read a file that is not a script, anywhere.",
+  "objects": [{"name": "H", "file": "/etc/hostname"}]
+}
