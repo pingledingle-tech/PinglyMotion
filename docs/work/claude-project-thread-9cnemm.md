@@ -34,6 +34,8 @@ Files:
 - tests/tst_lslworld.cpp
 - tests/tst_lslsteps19.cpp
 - tests/tst_lslmoney.cpp
+- tests/tst_labwatcher.cpp
+- tests/data/scriptlab/scenarios.json
 - tests/test_gen_sl_verified.py
 - tests/test_snapshot_members.py
 - tests/pinglyscript/CMakeLists.txt
