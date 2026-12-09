@@ -1,6 +1,6 @@
 Branch: claude/project-thread-3dbeuu
 Status: active
-Pull request: pending
+Pull request: #844
 Files:
 - docs/testing/next-beta.md
 - docs/work/claude-project-thread-3dbeuu.md
