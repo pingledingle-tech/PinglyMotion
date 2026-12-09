@@ -678,6 +678,30 @@ Green: live, the pose shows on your avatar</source>
         <source>Aurora sent no body shape back.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Used when the live link to Aurora is on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Used when Aurora is live.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This Aurora build cannot pose an Animesh, so the pose shows on your avatar. Use our Aurora build with Animesh posing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for your Animesh: in Aurora, open the Poser on one of your own Animesh objects.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The pose shows on your Animesh.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The pose shows on your Animesh &quot;%1&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AuroraPose</name>
@@ -7030,6 +7054,10 @@ Pick a smaller file, then try again.</source>
         <source>Frame 1 is the start pose, so it begins at 2.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Aurora link: the pose shows on your avatar again.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PropDelete</name>
@@ -12771,6 +12799,26 @@ Error: %2</source>
     </message>
     <message>
         <source>A new language is used the next time PinglyMotion starts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the pose on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My avatar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selected Animesh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The live pose shows on your own avatar in Aurora.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The live pose shows on one of your own Animesh objects (a pet, a creature, an NPC): the one Aurora&apos;s Poser has open. Only you see it.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

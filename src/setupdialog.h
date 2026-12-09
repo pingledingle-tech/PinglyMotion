@@ -61,6 +61,14 @@ namespace SetupText
   inline constexpr const char* connectionsLabel = QT_TRANSLATE_NOOP("SetupDialog", "Connections");
   inline constexpr const char* aiAssistantChoice = QT_TRANSLATE_NOOP("SetupDialog", "AI Assistant");
   inline constexpr const char* auroraChoice = QT_TRANSLATE_NOOP("SetupDialog", "Live link to Aurora");
+  // WP-32: where the live pose shows in Aurora; the line under it is the window's state text
+  inline constexpr const char* auroraTargetLabel = QT_TRANSLATE_NOOP("SetupDialog", "Show the pose on");
+  inline constexpr const char* auroraTargetAvatar = QT_TRANSLATE_NOOP("SetupDialog", "My avatar");
+  inline constexpr const char* auroraTargetAnimesh = QT_TRANSLATE_NOOP("SetupDialog", "Selected Animesh");
+  inline constexpr const char* auroraTargetAvatarTip = QT_TRANSLATE_NOOP("SetupDialog",
+    "The live pose shows on your own avatar in Aurora.");
+  inline constexpr const char* auroraTargetAnimeshTip = QT_TRANSLATE_NOOP("SetupDialog",
+    "The live pose shows on one of your own Animesh objects (a pet, a creature, an NPC): the one Aurora's Poser has open. Only you see it.");
   inline constexpr const char* doneButton = QT_TRANSLATE_NOOP("SetupDialog", "Done");
   // Language (docs/TRANSLATION.md): "system" first, then English, then every language with a file
   inline constexpr const char* languageLabel = QT_TRANSLATE_NOOP("SetupDialog", "Language");
@@ -108,6 +116,13 @@ class SetupDialog : public QDialog
     QString aiAssistantStatus() const;
     QString auroraLinkStatus() const;
 
+    // WP-32: where the live pose shows, and the state line under the choice
+    void setAuroraTarget(bool animesh, const QString& statusText);
+    bool auroraTargetAnimeshChecked() const;
+    QRadioButton* auroraTargetAvatarRadio() const { return m_auroraAvatarRadio; }
+    QRadioButton* auroraTargetAnimeshRadio() const { return m_auroraAnimeshRadio; }
+    QString auroraTargetStatus() const;
+
   signals:
     // the user changed a choice; PinglyMotionWindow stores it and applies it (same path as its
     // own menu actions, so the window and the dialog never disagree)
@@ -124,6 +139,8 @@ class SetupDialog : public QDialog
     // use (setRemoteControl, the Aurora action) and then shows the real state again.
     void aiAssistantRequested(bool on);
     void auroraLinkRequested(bool on);
+    // WP-32: the user chose where the live pose shows (true: the selected Animesh)
+    void auroraTargetRequested(bool animesh);
     // Language: the user picked another entry; the window stores it, the next start uses it
     void languageRequested(const QString& code);
     // "Show the welcome card again": the window closes Setup and shows the card (UX phase 6a)
@@ -144,6 +161,9 @@ class SetupDialog : public QDialog
     QCheckBox* m_auroraCheck = nullptr;
     QLabel* m_aiStatus = nullptr;
     QLabel* m_auroraStatus = nullptr;
+    QRadioButton* m_auroraAvatarRadio = nullptr;
+    QRadioButton* m_auroraAnimeshRadio = nullptr;
+    QLabel* m_auroraTargetStatus = nullptr;
     QComboBox* m_languageCombo = nullptr;
 };
 

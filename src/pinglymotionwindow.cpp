@@ -849,6 +849,20 @@ PinglyMotionWindow::PinglyMotionWindow() :
   {
     statusBar()->showMessage(tr("Aurora link: %1").arg(message),10000);
   });
+  // WP-32: Aurora's answer to Setup's "Show the pose on" choice
+  connect(m_auroraLink,&AuroraLink::targetAnswered,this,[this](bool ok,const QString& nameOrError)
+  {
+    if(!ok)
+    {
+      m_auroraAnimeshName.clear();
+      statusBar()->showMessage(tr("Aurora link: %1").arg(nameOrError),10000);
+      return;
+    }
+    m_auroraAnimeshName=nameOrError;
+    statusBar()->showMessage(m_auroraLink->target()==AuroraLink::Target::Animesh
+                               ? AuroraLink::targetText(AuroraLink::Target::Animesh,true,true,true,true,nameOrError)
+                               : tr("Aurora link: the pose shows on your avatar again."),8000);
+  });
   // status bar: Aurora link off, connecting or live; the dot turns it on or off
   m_auroraIndicator=new AuroraIndicator(this);
   statusBar()->addPermanentWidget(m_auroraIndicator);

@@ -1176,7 +1176,12 @@ body.xl-off .xlb, body.xl-off .xlintro, body.xl-off .xlpop { display:none !impor
     <button class="switch" role="switch" id="suAi" data-cmd="aiswitch" aria-checked="false" data-name="AI Assistant" data-tipline="Lets an AI app on this PC help. Off each time PinglyMotion starts."><span class="track"></span>AI Assistant<span class="st"></span></button>
     <span class="cap" id="suAiSt">AI Assistant off</span>
     <button class="switch" role="switch" id="suAurora" data-cmd="auroraswitch" aria-checked="false" data-name="Live link to Aurora" data-tipline="Shows your animation live on your avatar in Aurora."><span class="track"></span>Live link to Aurora<span class="st"></span></button>
-    <span class="cap" id="suAuroraSt">Aurora off</span></div>
+    <span class="cap" id="suAuroraSt">Aurora off</span>
+    <div class="label" id="suAuTL">Show the pose on</div>
+    <div class="seg" role="radiogroup" aria-labelledby="suAuTL" id="suAuTarget">
+      <button class="btn compact" role="radio" data-su="tavatar" data-name="My avatar" data-tipline="The live pose shows on your own avatar in Aurora.">My avatar</button>
+      <button class="btn compact" role="radio" data-su="tanimesh" data-name="Selected Animesh" data-tipline="The live pose shows on one of your own Animesh objects (a pet, a creature, an NPC): the one Aurora's Poser has open. Only you see it.">Selected Animesh</button></div>
+    <span class="cap" id="suAuTargetSt" hidden></span></div>
   <div class="setupsec" style="border:0;padding:0"><label class="label" for="suLang">Language</label>
     <select class="m2sel" id="suLang" data-name="Language" data-tipline="The language of menus, buttons and help. The translations are first drafts and can have mistakes." style="align-self:flex-start"><option value="system" selected>Same as this computer</option><option value="en">English</option><option value="ja">日本語</option><option value="zh_CN">简体中文</option></select>
     <span class="cap">A new language is used the next time PinglyMotion starts.</span></div>
@@ -2707,6 +2712,7 @@ function syncMenuChecks() {
 // ---------- Mockup job 2: the program's dialogs (src/animexportdialog.cpp, gltfimportdialog.cpp, retargetdialog.cpp,
 // aiconnectdialog.cpp, aboutdialog.ui, whatsnewdialog.ui, updatenotificationdialog.*), the AI Assistant and Aurora ----------
 let aiOn = false, auroraOn = false, aiWho = "claude", suggestOnRequest = store.get("suggest", false); // the AI Assistant and Aurora are off at every start, as in the program
+let auTarget = "avatar"; // WP-32: where the live pose shows (My avatar / Selected Animesh), until the program closes, not stored
 function openExport() {
   const secs = doc ? (doc.frames / 30) : 0;
   $("#exLen").textContent = `Length: ${secs.toFixed(1)} seconds. Second Life accepts up to 60 seconds.`;
@@ -3405,6 +3411,10 @@ function syncSetup() {
   m("#suTheme [data-su]", b => b.dataset.su === theme);
   if (!$("#suScale").children.length) $("#suScale").innerHTML = [100, 125, 150, 175, 200].map(p => `<button class="btn compact" role="radio" data-su="s${p}">${p}%</button>`).join("");
   m("#suScale [data-su]", b => b.dataset.su === "s" + scale);
+  // WP-32: where the live pose shows; the line says what the Animesh choice waits for
+  m("#suAuTarget [data-su]", b => b.dataset.su === "t" + auTarget);
+  const tSt = $("#suAuTargetSt"); tSt.hidden = auTarget !== "animesh";
+  tSt.textContent = !auroraOn ? "Used when the live link to Aurora is on." : "Waiting for your Animesh: in Aurora, open the Poser on one of your own Animesh objects.";
   $("#suCam").innerHTML = Object.entries(SCHEMES).map(([id, s]) => `<button class="radio" role="radio" aria-checked="${id === scheme}" tabindex="${id === scheme ? 0 : -1}" data-scheme="${id}"><span class="dotr"></span>${s.name}${id === "default" ? " (simple, the default)" : " habits"}</button>`).join("");
   $("#suHints").setAttribute("aria-checked", hintsOn); $("#suLua").setAttribute("aria-checked", luaOn); syncSwitches($("#dlgSetup"));
 }
@@ -3412,6 +3422,7 @@ function openSetup() { syncSetup(); openDialog("#dlgSetup"); const f = $('#suExp
 function setupChoice(v) {
   if (v === "beginner" || v === "expert") { setExpert(v === "expert"); }
   else if (v === "dark" || v === "light") { theme = v; store.set("theme", theme); feedback((v === "dark" ? "Dark" : "Light") + " theme."); }
+  else if (v === "tavatar" || v === "tanimesh") { auTarget = v.slice(1); feedback(auTarget === "animesh" ? "The pose goes to the Animesh Aurora's Poser has open." : "The pose shows on your avatar."); syncSetup(); }
   else if (v[0] === "s") { scale = +v.slice(1); store.set("scale", scale); feedback("Text size " + scale + "%."); }
   applyPrefs(); renderAll(); const f = $(`[data-su="${v}"]`); if (f) f.focus();
 }

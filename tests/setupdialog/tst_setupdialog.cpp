@@ -62,6 +62,8 @@ class TestSetupDialog : public QObject
     void connectionsStayAfterEverythingElse();
     void connectionsStringsAreTheStatusBarsOwn();
     void windowConnectsSetupToTheSameCodeAsTheStatusBar();
+    // WP-32: "Show the pose on" My avatar / Selected Animesh under the Aurora switch
+    void auroraTargetChoice();
 
     // Language (docs/TRANSLATION.md): "Same as this computer", English, then each language in its
     // own name; a pick emits the code, the window stores it for the next start; the section is last
@@ -557,6 +559,60 @@ void TestSetupDialog::windowConnectsSetupToTheSameCodeAsTheStatusBar()
   QVERIFY(body.contains(QStringLiteral("ControlServer::contact")));
   // and the switches never turn on by themselves: setRemoteControl(true) only for --control
   QCOMPARE(body.count(QStringLiteral("setRemoteControl(true)")), 0);
+  // WP-32: the target choice goes to the link, and the dialog shows the link's own choice and state
+  QVERIFY(body.contains(QStringLiteral("&SetupDialog::auroraTargetRequested")));
+  QVERIFY(body.contains(QStringLiteral("m_auroraLink->setTarget(animesh ? AuroraLink::Target::Animesh : AuroraLink::Target::Avatar);")));
+  QVERIFY(body.contains(QStringLiteral("dialog.setAuroraTarget(m_auroraLink->target()==AuroraLink::Target::Animesh,m_auroraLink->targetText(m_auroraAnimeshName));")));
+  QVERIFY(body.contains(QStringLiteral("AuroraLink::targetAnswered")));
+}
+
+void TestSetupDialog::auroraTargetChoice()
+{
+  SetupDialog dialog;
+  dialog.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+  QRadioButton* avatar = dialog.auroraTargetAvatarRadio();
+  QRadioButton* animesh = dialog.auroraTargetAnimeshRadio();
+  QVERIFY(avatar && animesh);
+  QCOMPARE(avatar->text(), QStringLiteral("My avatar"));
+  QCOMPARE(animesh->text(), QStringLiteral("Selected Animesh"));
+  QCOMPARE(QString::fromLatin1(SetupText::auroraTargetLabel), QStringLiteral("Show the pose on"));
+  QCOMPARE(animesh->toolTip(), QStringLiteral("The live pose shows on one of your own Animesh objects (a pet, a creature, an NPC): the one Aurora's Poser has open. Only you see it."));
+  QCOMPARE(avatar->toolTip(), QStringLiteral("The live pose shows on your own avatar in Aurora."));
+  // it starts on the avatar, under the Aurora switch and its line, with no state line
+  QVERIFY(avatar->isChecked());
+  QVERIFY(!dialog.auroraTargetAnimeshChecked());
+  QVERIFY(avatar->geometry().top() > dialog.auroraLinkBox()->geometry().bottom());
+  QLabel* status = dialog.findChild<QLabel*>(QStringLiteral("setupAuroraTargetStatus"));
+  QVERIFY(status && !status->isVisible());
+  QVERIFY(dialog.languageBox()->geometry().top() > animesh->geometry().bottom());
+  // a click sends a request, nothing else
+  QSignalSpy targetSpy(&dialog, &SetupDialog::auroraTargetRequested);
+  QSignalSpy auroraSpy(&dialog, &SetupDialog::auroraLinkRequested);
+  animesh->click();
+  QCOMPARE(targetSpy.count(), 1);
+  QCOMPARE(targetSpy.at(0).at(0).toBool(), true);
+  avatar->click();
+  QCOMPARE(targetSpy.count(), 2);
+  QCOMPARE(targetSpy.at(1).at(0).toBool(), false);
+  QCOMPARE(auroraSpy.count(), 0);
+  // the window's choice and state: never a request
+  const QString waiting = QStringLiteral("Waiting for your Animesh: in Aurora, open the Poser on one of your own Animesh objects.");
+  dialog.setAuroraTarget(true, waiting);
+  QVERIFY(animesh->isChecked());
+  QVERIFY(dialog.auroraTargetAnimeshChecked());
+  QCOMPARE(dialog.auroraTargetStatus(), waiting);
+  QVERIFY(status->isVisible());
+  dialog.setAuroraTarget(false, QString());
+  QVERIFY(avatar->isChecked());
+  QVERIFY(!status->isVisible());
+  QCOMPARE(targetSpy.count(), 2);
+  // keyboard: the choice is reached with Tab and changed with the arrow keys (charter P8)
+  QVERIFY(avatar->focusPolicy() & Qt::TabFocus);
+  avatar->setFocus();
+  QTest::keyClick(avatar, Qt::Key_Right);
+  QTRY_VERIFY(animesh->isChecked());
+  QCOMPARE(targetSpy.count(), 3);
 }
 
 void TestSetupDialog::languageOpensWithTheSetting()

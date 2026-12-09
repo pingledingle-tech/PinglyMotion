@@ -574,6 +574,8 @@ class PinglyMotionWindow : public QMainWindow
     // the joint names of the open animation that can be left out ("position" and the joints)
     QStringList auroraJointNames() const;
     QSet<QString> m_auroraLeftOut;
+    // WP-32: the name of the Animesh Aurora shows the pose on (from its last answer)
+    QString m_auroraAnimeshName;
     // why the sliders cannot be used now ("Stop playing first."), or empty
     QString jointBlockedReason() const;
     void resetJointClicked();

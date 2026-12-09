@@ -39,6 +39,13 @@
  *                Aurora    -> {"ok":true,"xml":"<linden_genepool ...>","left_out":n}: the
  *                user's own avatar as Aurora's Appearance to XML saves it; n worn
  *                items the user may not modify had their sliders left out
+ *   WP-32, when Aurora lists it (our own fork):
+ *   "pose-target": PinglyMotion -> {"type":"target","target":"animesh"|"avatar"}
+ *                Aurora    -> {"ok":true,"name":"..."}: the live poses now go to the
+ *                user's own Animesh that Aurora's Poser has open (only on the user's
+ *                screen), or {"ok":false,"error":"..."} and they stay on the avatar.
+ *                Whole animations ("anim") play on the avatar only, so with the
+ *                Animesh as target the timeline sends single poses while it plays.
  *
  * Licensed under the GNU General Public License version 2 or later.
  */
@@ -87,6 +94,27 @@ class AuroraLink : public QObject
     bool canPlayAnimations() const;
     // WP-26: this Aurora can send the shape of the user's own avatar
     bool canReadShape() const;
+
+    // WP-32: where the live pose shows: the user's own avatar or the Animesh
+    // that Aurora's Poser has open. The choice lasts until PinglyMotion closes
+    // and is sent again after every new connection.
+    enum class Target { Avatar, Animesh };
+    void setTarget(Target target);
+    Target target() const;
+    // this Aurora can pose a selected Animesh ("pose-target")
+    bool canPoseAnimesh() const;
+    // Aurora accepted the Animesh: the poses show on it now. Until then the
+    // Animesh is asked for again every few seconds (the user may open Aurora's
+    // Poser on it later); a refusal is reported once, not at every ask.
+    bool animeshLive() const;
+    static const int TARGET_RETRY_MS = 3000;
+    // the message of the "pose-target" feature, as sent (for the tests)
+    static QByteArray targetMessage(Target target);
+    // the state line under the target choice in Setup: empty for the avatar; for the
+    // Animesh what it waits for, why it cannot, or the Animesh's name once it shows there
+    static QString targetText(Target target,bool enabled,bool connected,bool capable,bool live,const QString& name);
+    // the same for this link (name: the Animesh's name from the last targetAnswered)
+    QString targetText(const QString& name) const;
 
     // asks Aurora for the pose the user made in its Poser; poseReceived()
     // or errorReceived() answers. Nothing happens when not connected.
@@ -150,6 +178,9 @@ class AuroraLink : public QObject
     // Aurora's answer to requestShape(): the shape XML, and how many worn items
     // Aurora left out because the user may not modify them
     void shapeReceived(const QByteArray& xml,int leftOut);
+    // WP-32: Aurora's answer to the target: ok with the Animesh's name (empty
+    // for the avatar), or not ok with Aurora's reason (the poses stay on the avatar)
+    void targetAnswered(bool ok,const QString& nameOrError);
 
   private slots:
     void tick();
@@ -167,7 +198,7 @@ class AuroraLink : public QObject
     void setReady(bool ready);
 
     // what the message waiting for Aurora's answer was
-    enum class Sent { Other, PoseGet, ShapeGet };
+    enum class Sent { Other, PoseGet, ShapeGet, Target };
 
     QTcpSocket* m_socket;
     QTimer m_tick;
@@ -195,6 +226,14 @@ class AuroraLink : public QObject
     bool m_canReadPose=false;
     bool m_canPlayAnim=false;
     bool m_canReadShape=false;
+    // WP-32: Aurora's hello listed "pose-target"; the chosen target; Aurora took the Animesh
+    bool m_canTarget=false;
+    Target m_target=Target::Avatar;
+    bool m_animeshLive=false;
+    // when the target was last asked for, and Aurora's last refusal (shown once)
+    qint64 m_lastTargetAsk=0;
+    QString m_lastRefusal;
+    void queueTarget();
     std::function<WholeAnimation()> m_animSource;
     // messages that go before the next pose, oldest first
     QList<QPair<QByteArray,Sent>> m_outbox;
