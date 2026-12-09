@@ -13,6 +13,7 @@
 #include "rlvworld.h"
 #include "sandbox.h"
 #include "sandbox_internal.h"
+#include "lsl_constants.h"
 #include "scriptlab/rlvgate.h"
 #include "scriptlab/rlvstate.h"
 
@@ -713,19 +714,19 @@ void Sandbox::deliverGive(const SandboxInput& input)
 int Sandbox::transferOwnership(int from, double time, const QString& agent, int flags)
 {
   // TRANSFER_BAD_OPTS -1, _NO_TARGET -2, _NO_PERMS -6, _NO_ATTACHMENT -7 (Second Life wiki, llTransferOwnership)
-  if (flags & ~0x6) return -1;
+  if (flags & ~(lc::TRANSFER_FLAG_TAKE | lc::TRANSFER_FLAG_COPY)) return lc::TRANSFER_BAD_OPTS;
   const int index = m_slots[size_t(from)].object;
   const Object& o = m_objects[size_t(index)];
   bool here = agent == OWNER_KEY;
   for (const AvatarSpec& a : m_avatars)
     if (a.key == agent) here = a.onlineAt(time);
-  if (!here) return -2;
-  if (o.spec.attached > 0) return -7;
-  if (!o.spec.perms.transfer || ((flags & 0x4) && !o.spec.perms.copy)) return -6;
+  if (!here) return lc::TRANSFER_NO_TARGET;
+  if (o.spec.attached > 0) return lc::TRANSFER_NO_ATTACHMENT;
+  if (!o.spec.perms.transfer || ((flags & lc::TRANSFER_FLAG_COPY) && !o.spec.perms.copy)) return lc::TRANSFER_NO_PERMS;
   for (const PendingTransfer& t : m_ownerTransfers)
-    if (t.object == index) return -3;   // TRANSFER_THROTTLE: one transfer of an object waits already (sandbox choice)
+    if (t.object == index) return lc::TRANSFER_THROTTLE;   // TRANSFER_THROTTLE: one transfer of an object waits already (sandbox choice)
   m_ownerTransfers.push_back(PendingTransfer{index, time, agent, flags});
-  return 0;
+  return lc::TRANSFER_OK;
 }
 
 bool Sandbox::applyTransfers()

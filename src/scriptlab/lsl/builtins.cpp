@@ -553,6 +553,7 @@ Value Interpreter::callBuiltinFamily(const QString& name, std::vector<Value>& a)
   result = callBuiltinMath(fn, name, a, handled); if (handled) return result;
   result = callBuiltinPrims(fn, name, a, handled); if (handled) return result;
   result = callBuiltinGap(fn, name, a, handled); if (handled) return result;
+  result = callBuiltinPathfinding(fn, name, a, handled); if (handled) return result;
   failAt("unsupported", name + " is not supported yet in the Script Lab sandbox, so the script was stopped here.");
 }
 
