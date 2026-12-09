@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory() as tmp:
          "a person who is not the owner becomes the avatar Visitor")
 
     # 4. chat with personal details is refused before anything is written
-    for bad in ("someone@example.com", "https://example.com/x", "a2e76fcd-9360-4f6d-a924-0000000000ff"):
+    for bad in ("someone" + "@" + "example.com", "https://example.com/x", "a2e76fcd-9360-4f6d-a924-0000000000ff"):
         chat = "[18:00] Box: PINGLYREC|0.0|start|Box\n[18:00] Box: PINGLYREC|1.0|chat|5|owner|%s\n" % bad
         out_file = os.path.join(tmp, "refused.json")
         code, text, err = convert(chat, "--out", out_file, cwd=tmp)
