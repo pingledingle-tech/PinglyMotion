@@ -1,7 +1,7 @@
 // GUI test of the figure on the Script Lab web page (WP-28, docs/SCRIPT_LAB_WEB.md "The figure") in headless
 // Chromium: a run that starts and stops animations moves and stops the figure, the stand-in chosen by name, another
 // stand-in, the visitor's own .bvh file (and a broken one), Play/Pause, the time slider, turning by button, key and
-// drag, New, a run without animations, both themes, a phone-wide window, less motion, and no request outside the page.
+// drag, an Animesh object's animations (WP-32), New, a run without animations, both themes, a phone-wide window, less motion, and no request outside the page.
 //
 //   node tools/web/scriptlab/figure_test.mjs <folder with pinglyscript.js | --stub> <docs folder> [output folder]
 //
@@ -83,6 +83,8 @@ try {
       at6: m.playingAt(events, 6).map((p) => p.name).join(','),
       tl: m.timeline({ time: 2, log: [{ t: 1, type: 'say', text: 'x' }, { t: 1.5, type: 'animation_start', name: 'q' }, { t: 3, type: 'animation_stop', name: 'q' }, { type: 'animation_start' }] }),
       empty: m.timeline(null),
+      // WP-32: an Animesh object's animations play on the same figure
+      obj: m.timeline({ time: 4, log: [{ t: 1, type: 'object_animation', op: 'start', animation: 'walk' }, { t: 2, type: 'object_animation', op: 'stop', animation: 'walk' }, { t: 2, type: 'object_animation', op: 'list' }, { t: 3, type: 'object_animation', op: 'start' }] }),
     };
   });
   check('a clip answers its own name (dance1 is a dance)', pure.dance1 === 'm2m-dance-simple/name', pure.dance1);
@@ -91,6 +93,7 @@ try {
   check('a word of the name picks the stand-in (My Dance 9)', pure.word === 'm2m-dance-simple/word', pure.word);
   check('a name nothing answers gets the dance stand-in', pure.none === 'm2m-dance-simple/stand-in' && pure.uuid.endsWith('/stand-in'), `${pure.none} ${pure.uuid}`);
   check('starting an animation that plays changes nothing', pure.at25 === 'a,b' && pure.at35 === 'a@1,b@2' && pure.at6 === 'a', `${pure.at25} | ${pure.at35} | ${pure.at6}`);
+  check('an Animesh object\'s animations (object_animation) are in the timeline', pure.obj.events.map((e) => `${e.type}:${e.name}@${e.t}`).join() === 'start:walk@1,stop:walk@2' && pure.obj.names.join() === 'walk', JSON.stringify(pure.obj));
   check('the timeline keeps only animation lines and runs to the last one', pure.tl.events.length === 2 && pure.tl.names.join() === 'q' && pure.tl.end === 3 && pure.empty.events.length === 0, JSON.stringify(pure.tl));
 
   // a run that starts and stops animations
@@ -192,6 +195,18 @@ try {
   await page.locator('#figure-box').screenshot({ path: join(outDir, 'figure-dark.png') });
   await page.click('button[data-theme-choice="light"]');
   await page.locator('#figure-box').screenshot({ path: join(outDir, 'figure-light.png') });
+
+  // an Animesh object (WP-32): its object animations move the same figure. Only with the stand-in program: the real
+  // program needs the animation in the object's contents, which the page does not give
+  if (stub) {
+    await setEditor(page, 'default\n{\n    touch_start(integer n)\n    {\n    }\n    state_entry()\n    {\n        llStartObjectAnimation("walk");\n        llStopObjectAnimation("walk");\n    }\n}\n');
+    await page.click('#run');
+    await page.waitForSelector('#figure-box[data-ready="true"]');
+    const objNames = await page.locator('#figure-anims .lab-figure-name').allTextContents();
+    const ow = await at(page, 1.5);
+    const os = await at(page, 2.5);
+    check('an Animesh object\'s animation moves the figure and stops it', objNames.join() === 'walk' && ow.animation === 'walk' && os.animation === '' && os.clip === 'm2m-idle-a', `${objNames.join()} ${JSON.stringify(ow)} ${JSON.stringify(os)}`);
+  }
 
   // a run without animations, then New
   await setEditor(page, 'default\n{\n    state_entry()\n    {\n        llOwnerSay("Hi");\n    }\n}\n');
