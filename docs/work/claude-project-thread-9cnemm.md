@@ -1,5 +1,5 @@
 Branch: claude/project-thread-9cnemm
-Status: active
+Status: done
 Pull request: #847
 Files:
 - src/scriptlab/lsl/control*
