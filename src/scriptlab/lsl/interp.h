@@ -93,7 +93,6 @@ class Interpreter
     Interpreter(const Script& script, World& world, const Limits& limits = Limits());
     ~Interpreter();
     // WP-20: the script is SLua (Script::slua), run by Linden Lab's engine through SluaHost instead of the LSL tree
-    bool isSlua() const { return m_slua; }
     // where llFrand's sequence starts (the sandbox gives every script its own, F5)
     void setRandomSeed(quint32 seed) { m_random = seed; }
 
@@ -115,6 +114,9 @@ class Interpreter
     // globals, state, listens, timer, sensor, targets, permissions and memory. Events waiting in the original are not copied
     // (the copy starts with an empty queue), nor its URLs, remote data channel or pending requests.
     void copyStateFrom(const Interpreter& other);
+    // WP-08 task 39 (crawl snapshot): every part of the state of other, a script made from the same Script; LSL only
+    void restoreFrom(const Interpreter& other);
+    bool isSlua() const { return m_slua; }
     bool away() const { return m_away; }
     // runs events until the simulated clock reaches the given time, or nothing is left to do
     void runUntil(double seconds);

@@ -627,10 +627,11 @@ int Sandbox::waitingEvents() const
   return n;
 }
 
-void Sandbox::runUntil(double seconds)
+void Sandbox::runUntil(double seconds, bool syncClocks)
 {
-  setEnd(seconds);
-  const double end = m_end;
+  // without syncClocks the queues have no end, as in a longer run: only the clock stops at seconds
+  setEnd(syncClocks ? seconds : MAX_TIME);
+  const double end = std::isfinite(seconds) ? qBound(0.0, seconds, MAX_TIME) : 0.0;
   if (!m_started) start();
   const AvatarScope scope(m_rlv, m_avatarView.get());
   while (true)
@@ -643,6 +644,7 @@ void Sandbox::runUntil(double seconds)
     if (!m_inputs.empty()) next = qMin(next, m_inputs.front().at);
     if (!(next <= end))
     {
+      if (!syncClocks) break;
       for (Slot& slot : m_slots)
         if (!slot.interp->stopped()) slot.interp->syncTo(end);
       m_now = qMax(m_now, end);

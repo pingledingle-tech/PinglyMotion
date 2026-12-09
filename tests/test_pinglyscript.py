@@ -337,6 +337,7 @@ expect("crawl: a HUD menu", ["crawl", "crawl_menu.lsl", "--test", "crawl_menu.js
     'crawl_menu.json: warning blank-slot: The blank button " " closes the menu instead of showing the same dialog again. At: (open) > " "',
     'crawl_menu.json: error runtime-error: line 51: Math error: division by zero. At: (open) > Crash',
     'crawl_menu.json: warning dialog-no-close: The dialog "Settings" [[ ] Sound, Name, ◀ Back] ' + NO_CLOSE + ' At: (open) > Settings',
+    "SNAPSHOT crawl: the world started once and each run began from a copy at t=1 (checked against 2 fresh runs)",
     "COVERAGE crawl: 14 of 14 buttons pressed (100 %)",
     "RESULT crawl: FAIL (4 dialogs, 4 runs, 1 error, 4 warnings) [simulated]",
 ])
@@ -351,6 +352,7 @@ expect("crawl: one press per run", ["crawl", "crawl_menu.lsl", "--test", "crawl_
     'crawl_menu_each.json: warning button-silent: The button "Silent" gives no answer: nothing is said or shown after it is pressed. At: (open) > Silent',
     'crawl_menu_each.json: warning blank-slot: The blank button " " closes the menu instead of showing the same dialog again. At: (open) > " "',
     'crawl_menu_each.json: error runtime-error: line 51: Math error: division by zero. At: (open) > Crash',
+    "SNAPSHOT crawl: the world started once and each run began from a copy at t=1 (checked against 2 fresh runs)",
     "COVERAGE crawl: 14 of 14 buttons pressed (100 %)",
     "RESULT crawl: FAIL (4 dialogs, 15 runs, 1 error, 4 warnings) [simulated]",
 ])
@@ -361,6 +363,7 @@ expect("crawl: a menu that changes", ["crawl", "crawl_lock.lsl"], 0, [
     'DIALOG (open) > Poses: "Poses" [Sit, Kneel, Stand, Back]',
     'crawl_lock.lsl: warning dialog-no-back: The dialog "Collar menu, locked 1" [Weld, ■ Lock, Bell, Poses, Wave, Close] is below the first menu but has no button back (such as Back). At: (open) > □ Lock',
     'crawl_lock.lsl: warning dialog-no-close: The dialog "Poses" [Sit, Kneel, Stand, Back] ' + NO_CLOSE + ' At: (open) > Poses',
+    "SNAPSHOT crawl: the world started once and each run began from a copy at t=1 (checked against 2 fresh runs)",
     "COVERAGE crawl: 15 of 15 buttons pressed (100 %)",
     "RESULT crawl: PASS (3 dialogs, 11 runs, 0 errors, 2 warnings) [simulated]",
 ])
@@ -368,6 +371,7 @@ expect("crawl: two objects", ["crawl", "--test", "crawl_two.json"], 0, [
     'DIALOG (open): hud: "HUD" [Board, Close]',
     'DIALOG (open) > Board: board: "Board" [Start, Back, Close]',
     'crawl_two.json: warning button-silent: The button "Back" gives no answer: nothing is said or shown after it is pressed. At: (open) > Board > Back',
+    "SNAPSHOT crawl: the world started once and each run began from a copy at t=1 (checked against 2 fresh runs)",
     "COVERAGE crawl: 5 of 5 buttons pressed (100 %)",
     "RESULT crawl: PASS (2 dialogs, 5 runs, 0 errors, 1 warning) [simulated]",
 ])
@@ -384,11 +388,13 @@ out = expect("crawl: the run limit", ["crawl", "crawl_menu.lsl", "--test", "craw
     "NOT PRESSED (open): Close",
     "NOT PRESSED (open) > Settings: [ ] Sound, Name, ◀ Back",
     "NOT PRESSED (open) > Hover: +, -, Close",
+    "SNAPSHOT crawl: the world started once and each run began from a copy at t=1 (checked against 2 fresh runs)",
     "COVERAGE crawl: 6 of 13 buttons pressed (46 %)",
     "RESULT crawl: FAIL (3 dialogs, 2 runs, 1 error, 5 warnings, incomplete) [simulated]",
 ])
 expect("crawl: no menu", ["crawl", "-"], 1, [
     "<stdin>: error no-dialog: The entry inputs opened no dialog (llDialog or llTextBox), so there is no menu to press. At: (open)",
+    "SNAPSHOT crawl: not used, the world started for every run: the crawl ended before the snapshot was checked",
     "COVERAGE crawl: 0 of 0 buttons pressed (0 %)",
     "RESULT crawl: FAIL (0 dialogs, 1 run, 1 error, 0 warnings) [simulated]",
 ], stdin='default { touch_start(integer n) { llOwnerSay("no menu"); } }\n')
@@ -598,7 +604,7 @@ if code != 0 or out.splitlines()[-1] != "RESULT states: 1 script, 1 unreachable 
 
 # ---- the command line itself ----
 expect("no such command", ["bogus"], 2, [
-    "usage error: unknown command \"bogus\". Commands: check, run, rlv, scenario, crawl, compare, suite, cover, mutate, states, capabilities, version, help.",
+    "usage error: unknown command \"bogus\". Commands: check, run, rlv, scenario, crawl, compare, suite, cover, mutate, states, relay-check, stranger, capabilities, version, help.",
     "Run \"pinglyscript help\" for the commands.",
 ])
 expect("unknown option", ["check", "--nope", "x.lsl"], 2, [

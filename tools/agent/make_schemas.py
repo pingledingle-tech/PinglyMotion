@@ -44,6 +44,15 @@ EXTRA_OPTIONS = {
     "next_owner": {"type": "object", "properties": {"copy": {"type": "boolean"}, "modify": {"type": "boolean"}, "transfer": {"type": "boolean"}},
                    "additionalProperties": False,
                    "description": "The next owner's permissions, for example {\"copy\": true, \"modify\": true, \"transfer\": true} for a full-permission product"},
+    # wave 2 of the test platform (WP-08 tasks 36 and 37, docs/SCRIPT_CLI.md)
+    "chaos": {"type": "object", "properties": {"seed": {"type": "integer", "minimum": 0}, "faults": {"type": "array", "items": {"enum": ["reset", "region_restart", "relog", "permissions", "replies"]}},
+                                               "count": {"type": "integer", "minimum": 0}, "from": {"type": "number"}, "until": {"type": "number"}},
+              "additionalProperties": False,
+              "description": "Faults at random times from a seed: script resets, region restarts, relogs, random permission and RLV/dataserver answers; the same seed gives the same run (--chaos N sets the seed)"},
+    "contracts": {"type": "array", "items": {"type": "object"},
+                  "description": "Rules for the link messages or chat between scripts: name, link_message {num, from} or chat {channel, from}, text (a regular expression), parts {separator, min, max}, id, required; a broken or unused contract is an error"},
+    "memory_curve": {"type": "number", "minimum": 1,
+                     "description": "Sample every script's memory and open listeners every so many simulated seconds; memory-growing and listens-growing warn when they only grow"},
 }
 
 # keys only a run test file has
@@ -99,6 +108,7 @@ CRAWL_KEYS = {
     "step": {"type": "number", "description": "Simulated seconds between presses, default 2"},
     "chain": {"type": "integer", "minimum": 1, "maximum": 100, "description": "New presses in one run, default 20; 1 presses every button in a fresh run"},
     "no_close": {"enum": ["summary", "each", "off"], "description": "How dialog-no-close is reported (default summary)"},
+    "snapshot": {"type": "boolean", "description": "Start the world once and begin every run from a copy (default true; checked against fresh runs first)"},
 }
 
 

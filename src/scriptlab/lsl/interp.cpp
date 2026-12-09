@@ -402,6 +402,94 @@ void Interpreter::copyStateFrom(const Interpreter& o)
   m_keyCounter = o.m_keyCounter;
 }
 
+// WP-08 task 39: the whole state of a script that started the same way, for the crawl's world snapshot. Every data member of
+// the class is copied except the ones named on the "kept" line (tests/test_snapshot_members.py checks the list, so a new
+// member cannot be forgotten). The real-time budget starts again: a run from a snapshot gets the time a fresh run gets.
+void Interpreter::restoreFrom(const Interpreter& o)
+{
+  // kept: m_slua m_lua m_script m_world m_clockStart m_eventStart
+  m_limits = o.m_limits;
+  m_globals = o.m_globals;
+  m_frames = o.m_frames;
+  m_state = o.m_state;
+  m_queue = o.m_queue;
+  m_later = o.m_later;
+  m_inputs = o.m_inputs;
+  m_listens = o.m_listens;
+  m_listensOpened = o.m_listensOpened;
+  m_listensClosed = o.m_listensClosed;
+  m_nextListen = o.m_nextListen;
+  m_now = o.m_now;
+  m_end = o.m_end;
+  m_timeBase = o.m_timeBase;
+  m_timerInterval = o.m_timerInterval;
+  m_nextTimer = o.m_nextTimer;
+  m_permissions = o.m_permissions;
+  m_permissionKey = o.m_permissionKey;
+  m_targets = o.m_targets;
+  m_nextTarget = o.m_nextTarget;
+  m_memoryLimit = o.m_memoryLimit;
+  m_messages = o.m_messages;
+  m_id = o.m_id;
+  m_globalWritten = o.m_globalWritten;
+  m_experienceAsked = o.m_experienceAsked;
+  m_profiling = o.m_profiling;
+  m_spPeak = o.m_spPeak;
+  m_rotTargets = o.m_rotTargets;
+  m_nextRotTarget = o.m_nextRotTarget;
+  m_controls = o.m_controls;
+  m_controlsAccept = o.m_controlsAccept;
+  m_controlsPassOn = o.m_controlsPassOn;
+  m_overrides = o.m_overrides;
+  m_objectAnims = o.m_objectAnims;
+  m_playing = o.m_playing;
+  m_detectedKey = o.m_detectedKey;
+  m_detectedName = o.m_detectedName;
+  m_detected = o.m_detected;
+  m_sensorActive = o.m_sensorActive;
+  m_sensorName = o.m_sensorName;
+  m_sensorId = o.m_sensorId;
+  m_sensorType = o.m_sensorType;
+  m_sensorRange = o.m_sensorRange;
+  m_sensorArc = o.m_sensorArc;
+  m_sensorRate = o.m_sensorRate;
+  m_sensorNext = o.m_sensorNext;
+  m_inEvent = o.m_inEvent;
+  m_damageAdjustable = o.m_damageAdjustable;
+  m_damageInFlight = o.m_damageInFlight;
+  m_droppedDamage = o.m_droppedDamage;
+  m_started = o.m_started;
+  m_incoming = o.m_incoming;
+  m_remoteChannel = o.m_remoteChannel;
+  m_remoteReceived = o.m_remoteReceived;
+  m_remoteSent = o.m_remoteSent;
+  m_remoteSentChannel = o.m_remoteSentChannel;
+  m_steps = o.m_steps;
+  m_callDepth = o.m_callDepth;
+  m_evalDepth = o.m_evalDepth;
+  m_memory = o.m_memory;
+  m_memoryPeak = o.m_memoryPeak;
+  m_events = o.m_events;
+  m_random = o.m_random;
+  m_keyCounter = o.m_keyCounter;
+  m_eventSteps = o.m_eventSteps;
+  m_mostEventSteps = o.m_mostEventSteps;
+  m_stopped = o.m_stopped;
+  m_stopReason = o.m_stopReason;
+  m_stopKind = o.m_stopKind;
+  m_running = o.m_running;
+  m_away = o.m_away;
+  m_dieRequested = o.m_dieRequested;
+  m_returnValue = o.m_returnValue;
+  m_jumpLabel = o.m_jumpLabel;
+  m_nextState = o.m_nextState;
+  m_line = o.m_line;
+  m_column = o.m_column;
+  m_discardResult = o.m_discardResult;
+  m_clockStart = WallClock::now();
+  m_eventStart = m_clockStart;
+}
+
 void Interpreter::resetScript()
 {
   m_world.scriptReset();

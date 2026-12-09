@@ -3,7 +3,7 @@ Status: active
 Pull request: #847
 Files:
 - src/scriptlab/lsl/control*
-- src/scriptlab/lsl/chaos.*
+- src/scriptlab/lsl/generate.*
 - src/scriptlab/lsl/soak.*
 - src/scriptlab/lsl/contract.*
 - src/scriptlab/lsl/relaycheck.*
@@ -16,11 +16,12 @@ Files:
 - src/scriptlab/lsl/relay.*
 - src/scriptlab/lsl/crawl.*
 - src/scriptlab/lsl/builtins*
-- src/scriptlab/lua/sluahost.*
+- src/scriptlab/rlvstate.h
 - src/cli/pinglyscript.cpp
 - src/cli/pinglyscript_commands.cpp
 - src/cli/pinglyscript_internal.h
 - src/cli/protocol_cmd.*
+- src/cli/suite.*
 - src/cli/sl_verified.*
 - src/CMakeLists.txt
 - tests/CMakeLists.txt
@@ -28,18 +29,18 @@ Files:
 - tests/test_pinglyscript.py
 - tests/test_pinglyscript_wave2.py
 - tests/test_sl_recorder.py
-- tests/tst_lslwave2.cpp
-- tests/tst_lslsnapshot.cpp
+- tests/test_pinglyscript_suite.py
+- tests/test_gen_sl_verified.py
+- tests/test_snapshot_members.py
+- tests/pinglyscript/CMakeLists.txt
 - tests/pinglyscript/w2_*
 - tools/firestorm/**
 - tools/gen_sl_verified.py
 - tools/agent/**
-- tools/mcp/commands.json
 - docs/SCRIPT_CLI.md
 - docs/CONTROL.md
 - docs/DEV.md
 - docs/packages/WP-08-script-test-cli.md
-- docs/packages/WP-29*.md
 - docs/STATUS.md
 
 ## What

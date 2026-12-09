@@ -35,6 +35,21 @@ class RlvState : public QObject
   Q_OBJECT
 
   public:
+    // WP-08 task 39 (crawl snapshot): what other holds; the avatar view (m_avatar) stays this state's own
+    void copyStateFrom(const RlvState& other)
+    {
+      // kept: m_avatar
+      m_objects = other.m_objects;
+      m_objectKeys = other.m_objectKeys;
+      m_notifies = other.m_notifies;
+      m_total = other.m_total;
+      m_counts = other.m_counts;
+      m_mode = other.m_mode;
+      m_recorded = other.m_recorded;
+      m_recordedBy = other.m_recordedBy;
+      m_shared = other.m_shared;
+      m_hasShared = other.m_hasShared;
+    }
     // bounds so that a script or a control client cannot make the state grow without end. They are the sandbox's
     // memory guard, not a viewer limit: Firestorm's RLVa (RlvObject::addCommand) and Kokua (RRInterface::add) keep
     // every restriction and every object; Aurora guards its memory at 65536 issuers and 65536 rules per issuer

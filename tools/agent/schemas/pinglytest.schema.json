@@ -16,6 +16,46 @@
       "type": "integer",
       "description": "The owner's L$ at the start; with balances, payments move simulated L$ (no real L$ ever moves)"
     },
+    "chaos": {
+      "type": "object",
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "faults": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "reset",
+              "region_restart",
+              "relog",
+              "permissions",
+              "replies"
+            ]
+          }
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "from": {
+          "type": "number"
+        },
+        "until": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Faults at random times from a seed: script resets, region restarts, relogs, random permission and RLV/dataserver answers; the same seed gives the same run (--chaos N sets the seed)"
+    },
+    "contracts": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Rules for the link messages or chat between scripts: name, link_message {num, from} or chat {channel, from}, text (a regular expression), parts {separator, min, max}, id, required; a broken or unused contract is an error"
+    },
     "copy": {
       "type": "boolean",
       "description": "The object's copy permission (default true)"
@@ -260,6 +300,11 @@
         "type": "string"
       },
       "description": "Print only the log entries of these types, for example [\"owner_say\", \"dialog\"]; expectations still read the whole log"
+    },
+    "memory_curve": {
+      "type": "number",
+      "minimum": 1,
+      "description": "Sample every script's memory and open listeners every so many simulated seconds; memory-growing and listens-growing warn when they only grow"
     },
     "mode": {
       "enum": [

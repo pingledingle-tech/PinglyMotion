@@ -776,6 +776,14 @@ class World
     static constexpr int MAX_TEXT_BYTES = 1023;
 
     virtual ~World() {}
+    // WP-08 task 39 (crawl snapshot): every part of other's state; where the log goes (m_target) stays
+    void restoreFrom(const World& other)
+    {
+      // kept: m_target
+      World* const target = m_target;
+      World::operator=(other);
+      m_target = target;
+    }
 
     // fixed names and keys, so runs are repeatable
     virtual QString ownerKey() const { return "a2e76fcd-9360-4f6d-a924-000000000001"; }

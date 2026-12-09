@@ -58,8 +58,8 @@ namespace pscli
 {
   const char* const SIMULATION_NOTE =
     "Simulation: a sandbox with a simulated clock, not Second Life. Test the final script in Second Life too.";
-  // How sure an answer is (job 4 of the plan, docs/SCRIPT_CLI.md, "How sure an answer is"). Nothing is
-  // "live-verified" yet: no LSL or RLV answer of this tool has been compared with real Second Life.
+  // How sure an answer is (job 4 of the plan, docs/SCRIPT_CLI.md, "How sure an answer is"). A run is never
+  // "live-verified"; the answers recorded in real Second Life are counted in sl_verified.h (capabilities shows them).
   const char* const LEVEL_SYNTAX = "syntax-checked";   // the compiler rules, from Linden Lab's definitions
   const char* const LEVEL_SOURCE = "source-checked";   // the RLV table, compared with RLVa's source and the RLV specification
   const char* const LEVEL_SIMULATED = "simulated";     // a run in the sandbox
@@ -1136,7 +1136,7 @@ namespace pscli
       "Output: one finding per line, \"<file>:<line>:<column>: <error|warning> <code>: <message>\",\n"
       "then a last line \"RESULT <command>: PASS|FAIL (...) [level]\". run also prints LOG, END and EXPECT lines.\n"
       "The level says how sure the answer is: syntax-checked (check), source-checked (rlv: the RLVa source and\n"
-      "the RLV specification), simulated (run, scenario). Nothing is verified in Second Life yet.\n"
+      "the RLV specification), simulated (run, scenario). Only the answers listed by capabilities were compared with Second Life.\n"
       "Codes: compile, not-simulated, a lint id (unused-local, unreachable, ...), rlv-syntax, rlv-unknown,\n"
       "rlv-param, rlv-option, rlv-no-key, rlv-refused, rlv-line-limit, listen-growing, runtime-<kind>, expect-failed, test-file, scenario-file, file, and the crawl codes.\n"
       "With --json the answer is one JSON object with the same findings.\n"

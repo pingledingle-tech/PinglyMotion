@@ -6,6 +6,7 @@
 
 #include <cmath>
 
+#include <QHash>
 #include <QJsonArray>
 #include <QRandomGenerator>
 
@@ -191,9 +192,39 @@ static void addWaitingAnswer(QJsonObject& answer, const Sandbox& sandbox)
   if (waiting > 0) answer["events_waiting"] = waiting;
 }
 
-QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session)
+// WP-08 task 39: what a snapshot keeps (see control.h)
+struct Snapshot::Data
+{
+  struct Parsed
+  {
+    std::shared_ptr<const Script> script;
+    std::vector<Diagnostic> warnings;
+  };
+  QHash<QString, Parsed> parses;     // "0" or "1" (SLua) and the source -> the compiled script
+  std::unique_ptr<RlvState> rlv;     // the boot's RLV state (the boot sandbox points at it)
+  std::unique_ptr<Sandbox> boot;     // the world at until
+};
+
+Snapshot::Snapshot(double until) : d(new Data), m_until(until) {}
+Snapshot::~Snapshot()
+{
+  // the sandbox points at the RLV state, so it goes first
+  if (d) d->boot.reset();
+}
+bool Snapshot::ready() const { return d && d->boot; }
+
+QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session) { return run(given, rlv, session, nullptr); }
+
+QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session, Snapshot* snapshot)
 {
   t_itemScriptChars = 0;
+  // a snapshot only for a plain run (crawl); anything else runs as before
+  if (snapshot && (session || given.contains("chaos") || given.contains("memory_curve")))
+  {
+    if (!snapshot->ready()) snapshot->m_problem = "the world uses chaos, a memory curve or a session";
+    snapshot = nullptr;
+  }
+  const bool taking = snapshot && !snapshot->ready();
   // WP-08 task 36: repeat inputs and chaos become plain inputs and answers before anything else is read
   QJsonObject chaosReport;
   QString generateProblem;
@@ -206,7 +237,7 @@ QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session)
                                        "description", "scale", "start_parameter", "inventory", "avatars", "http", "region", "experience", "estate", "transfers",
                                        "order", "seed", "script_memory", "permissions", "replies", "relay", "startup", "rlv_folders",
                                        "log_limit", "balance", "start_delay", "language", "creator", "rlv_mode",
-                                       "copy", "modify", "transfer", "next_owner", "contracts", "memory_curve"};
+                                       "copy", "modify", "transfer", "next_owner", "contracts", "memory_curve", "chaos"};
     if (!known.contains(it.key()))
       return fail("Unknown option \"" + clip(it.key(), 40) + "\". Options: " + known.mid(1).join(", ") + ".");
   }
@@ -485,6 +516,27 @@ QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session)
     std::vector<ScriptEntry> entries;
     for (const ScriptSource& source : sources[i])
     {
+      const QString cacheKey = QLatin1String(source.slua ? "1" : "0") + source.source;
+      if (snapshot && snapshot->d->parses.contains(cacheKey))
+      {
+        const Snapshot::Data::Parsed& cached = snapshot->d->parses[cacheKey];
+        for (const Diagnostic& d : cached.warnings)
+        {
+          QJsonObject w{{"line", d.line}, {"column", d.column}, {"message", d.message}};
+          if (several) w["object"] = specs[i].name;
+          if (severalScripts[i]) w["script"] = source.name;
+          warnings.append(w);
+        }
+        ScriptEntry entry;
+        entry.name = source.name;
+        entry.link = source.link;
+        entry.running = source.running;
+        entry.hasPerms = source.hasPerms;
+        entry.perms = source.perms;
+        entry.script = cached.script;
+        entries.push_back(entry);
+        continue;
+      }
       Parser::Result parsed = parseScript(source.source, source.slua);
       if (!parsed.ok())
       {
@@ -513,14 +565,17 @@ QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session)
       entry.hasPerms = source.hasPerms;
       entry.perms = source.perms;
       entry.script = std::shared_ptr<const Script>(std::move(parsed.script));
+      if (snapshot) snapshot->d->parses.insert(cacheKey, Snapshot::Data::Parsed{entry.script, parsed.warnings});
       entries.push_back(entry);
     }
     scripts.push_back(entries);
   }
 
   std::unique_ptr<RlvState> ownState;
-  if (!rlv) ownState.reset(new RlvState);
-  RlvState& state = rlv ? *rlv : *ownState;
+  if (!rlv || taking) ownState.reset(new RlvState);
+  // taking a snapshot: the world keeps an RLV state of its own, in the caller's dialect
+  if (taking && rlv) ownState->setMode(rlv->mode());
+  RlvState& state = rlv && !taking ? *rlv : *ownState;
   // a change of dialect clears what is held, as the Viewer rules switch does
   if (hasRlvMode) state.setMode(rlvMode);
   if (!keepRlv) state.reset();
@@ -578,9 +633,44 @@ QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session)
     sandbox->setMoney(book);   // adds the avatars' balances (their keys are known once they are added)
   }
   if (relayOn) sandbox->setRelay(relay);
-  for (const SandboxInput& in : inputs) sandbox->addInput(in);
+  if (taking)
+  {
+    // WP-08 task 39: the world runs to the snapshot's time once and is kept
+    const int objects = sandbox->objectCount(), scriptsBuilt = sandbox->scriptCount();
+    for (const SandboxInput& in : inputs) sandbox->addInput(in);
+    sandbox->setEnd(snapshot->until());
+    sandbox->start();
+    sandbox->runUntil(snapshot->until(), false);
+    QString why;
+    if (sandbox->objectCount() != objects || sandbox->scriptCount() != scriptsBuilt)
+      why = "an object was rezzed, copied or linked, or a script loaded, before the menu opened";
+    else if (sandbox->waitingEvents() > 0)
+      why = QString("the scripts were still busy at t=%1 (events waiting)").arg(snapshot->until());
+    else
+      sandbox->canBeSnapshot(why);
+    if (!why.isEmpty())
+    {
+      snapshot->m_problem = why;
+      return QJsonObject{{"ok", true}, {"snapshot", false}, {"reason", why}};
+    }
+    snapshot->d->rlv = std::move(ownState);
+    snapshot->d->boot = std::move(sandbox);
+    return QJsonObject{{"ok", true}, {"snapshot", true}};
+  }
+  bool restored = false;
+  if (snapshot)
+  {
+    QString why;
+    restored = sandbox->restoreFrom(*snapshot->d->boot, why);
+    if (!restored) return fail("the world snapshot does not fit this run: " + why);
+    // what the boot delivered is not delivered again
+    for (const SandboxInput& in : inputs)
+      if (in.at > snapshot->until()) sandbox->addInput(in);
+  }
+  else
+    for (const SandboxInput& in : inputs) sandbox->addInput(in);
   sandbox->setEnd(seconds);   // 8 Dec 2026: the state_entry events of start() already stop at the end too
-  sandbox->start();
+  if (!restored) sandbox->start();
   Soak::Recorder curve;
   if (curveStep > 0.0)
   {

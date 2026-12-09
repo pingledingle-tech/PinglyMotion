@@ -72,6 +72,7 @@ namespace
     int chain = DEFAULT_CHAIN;          // new presses in one run (1: every press in a fresh run, as before 2.0)
     QString noClose = "summary";        // dialog-no-close: one summary finding, one per dialog ("each") or none
     int room = 0;                       // inputs a run has for presses after the entry
+    bool snapshot = true;               // WP-08 task 39: start the world once and copy it for every run
   };
 
   bool readWords(const QJsonObject& r, const char* field, QStringList& out, QString& problem)
@@ -166,10 +167,15 @@ namespace
       s.noClose = request.value("no_close").toString();
       if (s.noClose != "summary" && s.noClose != "each" && s.noClose != "off") return "\"no_close\" must be \"summary\", \"each\" or \"off\".";
     }
+    if (request.contains("snapshot"))
+    {
+      if (!request.value("snapshot").isBool()) return "\"snapshot\" must be true (start the world once, the default) or false (start it for every run).";
+      s.snapshot = request.value("snapshot").toBool();
+    }
     s.maxRuns = int(runs);
     s.maxDepth = int(depth);
     s.world = request;
-    for (const char* key : {"command", "entry", "textbox", "same", "close", "back", "max_runs", "max_depth", "step", "chain", "no_close", "seconds", "log_limit"})
+    for (const char* key : {"command", "entry", "textbox", "same", "close", "back", "max_runs", "max_depth", "step", "chain", "no_close", "seconds", "log_limit", "snapshot"})
       s.world.remove(key);
     if (s.world.contains("inputs") && !s.world.value("inputs").isArray()) return "\"inputs\" must be a list, as in lsl_run.";
     s.baseInputs = s.world.take("inputs").toArray();
@@ -281,6 +287,7 @@ namespace
   {
     QJsonObject failed;        // the run itself failed (compile errors, a wrong option)
     QVector<Window> windows;   // [0] the entry, then one per step
+    QJsonObject answer;        // the whole answer of the run (the snapshot check compares it)
   };
 
   int inputCount(const QVector<Step>& steps, const Settings& s)
@@ -290,7 +297,7 @@ namespace
     return n;
   }
 
-  Outcome runSteps(const Settings& s, const QVector<Step>& steps, Rlv::Mode mode, double& usedSeconds)
+  Outcome runSteps(const Settings& s, const QVector<Step>& steps, Rlv::Mode mode, double& usedSeconds, Control::Snapshot* snapshot)
   {
     QJsonObject request = s.world;
     QJsonArray inputs = s.baseInputs;
@@ -334,8 +341,9 @@ namespace
     usedSeconds += at;
     RlvState rlv;
     rlv.setMode(mode);
-    const QJsonObject answer = Control::run(request, &rlv, nullptr);
+    const QJsonObject answer = Control::run(request, &rlv, nullptr, snapshot);
     Outcome out;
+    out.answer = answer;
     if (!answer.value("ok").toBool())
     {
       out.failed = answer;
@@ -488,9 +496,69 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
       add("warning", "dialog-no-back", "The dialog " + shown + " is below the first menu but has no button back (such as Back).", n.path, n.path);
   };
 
+  // WP-08 task 39: the world starts once, up to just before the entry, and every run starts from a copy of it. The first
+  // runs also start fresh and must give the same answer, else every run starts fresh (a part of the state the copy misses
+  // would show there). The simulated seconds still count the start, so the limits and the result stay the same.
+  std::unique_ptr<Control::Snapshot> snapshot;
+  QJsonObject snapshotInfo{{"used", false}};
+  int snapshotChecks = SNAPSHOT_CHECK_RUNS;
+  if (!s.snapshot) snapshotInfo["reason"] = "turned off (\"snapshot\": false)";
+  else
+  {
+    // just before the first entry input (its "at" is its earliest time: a big object finishes starting first)
+    double entryAt = s.start;
+    const QJsonValue firstAt = s.entry.first().toObject().value("at");
+    if (firstAt.isDouble() && std::isfinite(firstAt.toDouble())) entryAt = qMax(entryAt, firstAt.toDouble());
+    const double until = entryAt - s.step / 2.0;
+    snapshot.reset(new Control::Snapshot(until));
+    QJsonObject take = s.world;
+    take["inputs"] = s.baseInputs;
+    take["seconds"] = until;
+    take["log_limit"] = World::MAX_LOG_LIMIT;
+    take["command"] = "lsl_run";
+    RlvState rlv;
+    rlv.setMode(mode);
+    const QJsonObject taken = Control::run(take, &rlv, nullptr, snapshot.get());
+    if (!snapshot->ready())
+    {
+      snapshotInfo["reason"] = !snapshot->problem().isEmpty() ? snapshot->problem() : taken.value("error").toString();
+      snapshot.reset();
+    }
+    else
+      snapshotInfo["until"] = until;
+  }
+  // a run of the crawl: from the snapshot once it is checked; while it is checked, both ways
+  auto runOne = [&](const QVector<Step>& steps) -> Outcome {
+    if (!snapshot) return runSteps(s, steps, mode, usedSeconds, nullptr);
+    if (snapshotChecks <= 0) return runSteps(s, steps, mode, usedSeconds, snapshot.get());
+    const Outcome fresh = runSteps(s, steps, mode, usedSeconds, nullptr);
+    double ignored = 0.0;
+    const Outcome copied = runSteps(s, steps, mode, ignored, snapshot.get());
+    if (fresh.answer != copied.answer)
+    {
+      QString where = "the answers differ";
+      const QJsonArray a = fresh.answer.value("log").toArray(), b = copied.answer.value("log").toArray();
+      for (int i = 0; i < qMax(a.size(), b.size()); ++i)
+        if (i >= a.size() || i >= b.size() || a[i] != b[i])
+        {
+          where = QString("the logs differ from entry %1 (t=%2)").arg(i + 1).arg((i < a.size() ? a[i] : b[i]).toObject().value("t").toDouble());
+          break;
+        }
+      snapshotInfo["reason"] = "a run from the snapshot was not the same as a fresh run (" + where + ")";
+      snapshotInfo.remove("until");
+      snapshot.reset();
+    }
+    else if (--snapshotChecks == 0)
+    {
+      snapshotInfo["used"] = true;
+      snapshotInfo["checked_runs"] = SNAPSHOT_CHECK_RUNS;
+    }
+    return fresh;
+  };
+
   // the entry: it must open a dialog
   ++runs;
-  const Outcome first = runSteps(s, {}, mode, usedSeconds);
+  const Outcome first = runOne({});
   if (!first.failed.isEmpty())
   {
     QJsonObject out = first.failed;
@@ -619,7 +687,7 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
     }
 
     ++runs;
-    const Outcome o = runSteps(s, steps, mode, usedSeconds);
+    const Outcome o = runOne(steps);
     if (o.failed.isEmpty())
       for (const Window& w : o.windows)
         if (w.limited)
@@ -753,6 +821,12 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
         n.path, n.path);
   }
 
+  if (snapshot && snapshotChecks > 0)
+  {
+    snapshotInfo["reason"] = "the crawl ended before the snapshot was checked";
+    snapshotInfo.remove("until");
+  }
+
   // the dialogs, each with the buttons pressed and not pressed (crawler 2.0 coverage report)
   QJsonArray dialogs;
   int total = 0, pressed = 0, full = 0;
@@ -786,6 +860,7 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
                      {"simulation", "Simulation: a sandbox with a simulated clock, not Second Life. Test the final script in Second Life too."},
                      {"runs", runs},
                      {"complete", complete},
+                     {"snapshot", snapshotInfo},
                      {"dialogs", dialogs},
                      {"coverage", coverage},
                      {"findings", findings},

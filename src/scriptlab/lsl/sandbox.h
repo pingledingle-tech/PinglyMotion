@@ -284,6 +284,14 @@ class Sandbox
     Sandbox(const Sandbox&) = delete;
     Sandbox& operator=(const Sandbox&) = delete;
 
+    // WP-08 task 39, the crawl's world snapshot: makes this sandbox (built from the same request with the same compiled
+    // scripts, not started) the same as other, a sandbox that ran its start. False with why when it cannot: other rezzed
+    // or loaded something, a script is SLua, or the two were not built alike. The caller compares a run from the
+    // snapshot with a fresh run once (Crawl), because a state the copy misses would only show as a different answer.
+    bool restoreFrom(const Sandbox& other, QString& why);
+    // whether a started sandbox can be a snapshot now (nothing waiting to be rezzed or loaded, no SLua script)
+    bool canBeSnapshot(QString& why) const;
+
     // Adds an object with its compiled script (kept alive by the Sandbox). Before start() only.
     // Returns an empty string, or why the object was refused.
     QString addObject(const ObjectSpec& spec, std::shared_ptr<const Script> script, const Limits& limits = Limits());
@@ -327,7 +335,9 @@ class Sandbox
     // an input; refused (false) when MAX_PENDING_INPUTS are waiting
     bool addInput(const SandboxInput& input);
     // runs everything due until the simulated clock reaches end (seconds since the start)
-    void runUntil(double end);
+    // syncClocks false (WP-08 task 39, the crawl snapshot): the scripts' clocks stay where their last event left them,
+    // so a run that goes on from a copy is the same as one that never stopped
+    void runUntil(double end, bool syncClocks = true);
     // Pingle-Works wish 5: moves the clock forward by seconds in one jump, without running the time in between. Every clock
     // (llGetUnixTime, llGetTimestamp, llGetWallclock, llGetTimeOfDay, llGetTime) moves; a timer or sensor that fell due fires once
     // and then counts its interval from the new time; replies and requests waiting for their time are delivered or time out.
