@@ -1,6 +1,6 @@
 Branch: claude/project-thread-pmjwmg
 Status: active
-Pull request: pending
+Pull request: #846
 Files:
 - .github/ISSUE_TEMPLATE/share_a_pose.yml
 - docs/POSE_SHARING.md
