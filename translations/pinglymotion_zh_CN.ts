@@ -12872,7 +12872,7 @@ Error: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The live pose shows on one of your own Animesh objects (a pet, a creature, an NPC): the one Aurora&apos;s Poser has open. Only you see it.</source>
+        <source>The live pose shows on your own Animesh (a pet, a creature, an NPC). It is the one Aurora&apos;s Poser has open. Only you see it.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

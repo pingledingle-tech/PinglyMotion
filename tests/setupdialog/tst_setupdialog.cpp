@@ -577,7 +577,7 @@ void TestSetupDialog::auroraTargetChoice()
   QCOMPARE(avatar->text(), QStringLiteral("My avatar"));
   QCOMPARE(animesh->text(), QStringLiteral("Selected Animesh"));
   QCOMPARE(QString::fromLatin1(SetupText::auroraTargetLabel), QStringLiteral("Show the pose on"));
-  QCOMPARE(animesh->toolTip(), QStringLiteral("The live pose shows on one of your own Animesh objects (a pet, a creature, an NPC): the one Aurora's Poser has open. Only you see it."));
+  QCOMPARE(animesh->toolTip(), QStringLiteral("The live pose shows on your own Animesh (a pet, a creature, an NPC). It is the one Aurora's Poser has open. Only you see it."));
   QCOMPARE(avatar->toolTip(), QStringLiteral("The live pose shows on your own avatar in Aurora."));
   // it starts on the avatar, under the Aurora switch and its line, with no state line
   QVERIFY(avatar->isChecked());

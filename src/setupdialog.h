@@ -68,7 +68,7 @@ namespace SetupText
   inline constexpr const char* auroraTargetAvatarTip = QT_TRANSLATE_NOOP("SetupDialog",
     "The live pose shows on your own avatar in Aurora.");
   inline constexpr const char* auroraTargetAnimeshTip = QT_TRANSLATE_NOOP("SetupDialog",
-    "The live pose shows on one of your own Animesh objects (a pet, a creature, an NPC): the one Aurora's Poser has open. Only you see it.");
+    "The live pose shows on your own Animesh (a pet, a creature, an NPC). It is the one Aurora's Poser has open. Only you see it.");
   inline constexpr const char* doneButton = QT_TRANSLATE_NOOP("SetupDialog", "Done");
   // Language (docs/TRANSLATION.md): "system" first, then English, then every language with a file
   inline constexpr const char* languageLabel = QT_TRANSLATE_NOOP("SetupDialog", "Language");
