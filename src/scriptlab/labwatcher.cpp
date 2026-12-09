@@ -197,6 +197,7 @@ bool LabWatcher::unwatch()
   m_recording = false;
   m_recorded.clear();
   m_replay = QJsonObject();
+  m_cover.reset();
   emit watchChanged();
   emit recipeChanged();
   emit resultChanged();
@@ -379,7 +380,12 @@ void LabWatcher::runFolder(const QString& trigger)
     if (!m_ownRlv) m_ownRlv.reset(new RlvState);
     rlv = m_ownRlv.get();
   }
+  // code coverage: a new count for each run of the folder; the replays after it add to it
+  m_cover.reset(new lsl::coverage::Recorder);
+  m_cover->start();
   QJsonObject folder = LabFolder::run(linkset, m_options, rlv, m_world);
+  m_cover->stop();
+  m_cover->forgetScripts();
   if (!folder.value("ok").toBool()) m_world->clear();
   m_lastLinkset = linkset;
   const int run = ++m_runs;
@@ -703,6 +709,13 @@ LabWeight::Weight LabWatcher::weight() const
   return LabWeight::measure(m_lastLinkset, m_folderResult.value("result").toObject().value("objects").toArray());
 }
 
+QVector<LabCoverage::Script> LabWatcher::coverage() const
+{
+  if (!watching() || !m_linkset || !m_cover || !m_folderResult.value("ok").toBool() || m_lastLinkset.name.isEmpty())
+    return QVector<LabCoverage::Script>();
+  return LabCoverage::measure(m_lastLinkset, *m_cover);
+}
+
 LabWatcher::Result LabWatcher::replayRecipe(bool first)
 {
   if (!watching() || !m_linkset) return {tr("No folder is watched as one object.")};
@@ -715,7 +728,11 @@ LabWatcher::Result LabWatcher::replayRecipe(bool first)
 
   const LabFolder::Linkset linkset = m_lastLinkset.name.isEmpty() ? LabFolder::open(m_folder, m_slua) : m_lastLinkset;
   const Rlv::Mode mode = m_rlv ? m_rlv->mode() : Rlv::Mode::Rlva;
+  if (!m_cover) m_cover.reset(new lsl::coverage::Recorder);
+  m_cover->start();
   const LabRecipe::Replay replay = LabRecipe::replay(linkset, m_options, *parsed.value, mode);
+  m_cover->stop();
+  m_cover->forgetScripts();
 
   // compare with the facts kept from last time, then keep the new ones
   const QString resultPath = QDir(m_folder).filePath(LabRecipe::resultFile());

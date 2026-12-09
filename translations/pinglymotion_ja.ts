@@ -3520,6 +3520,41 @@ Pick the ones you want.</source>
     </message>
 </context>
 <context>
+    <name>LabCoverage</name>
+    <message>
+        <source>An SLua script is run, not measured.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The script has a mistake, so nothing was measured.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lines never run: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Event never handled: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Function never called: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>State never entered: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 lines (%3 percent)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 lines (%3 percent) in %4 scripts</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LabDialogBox</name>
     <message>
         <source>Menu from a script</source>
@@ -4579,6 +4614,70 @@ Pick the ones you want.</source>
     <message>
         <source>The event log was full, so a list of events may be short. Stops and calls are counted in full.</source>
         <translation>イベントログがいっぱいだったので、イベントの一覧が短いかもしれません。停止と呼び出しはすべて数えています。</translation>
+    </message>
+    <message>
+        <source>How much of the scripts ran</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much of each script ran</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conditions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Never reached</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lines that ran at least once, of the lines with a statement</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ways of if, while and for that ran: an if has two, true and false</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What no run reached: lines, events, functions, conditions and states. Press Enter to see the first line in the editor.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press Enter or double-click a script to see its first line that never ran</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No LSL script could be measured.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Together: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation type="unfinished">なし</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing: all of it ran</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Counted: the run of the folder and the replays of your recording. Measured here, not in Second Life.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Counted: the run of the folder only. Record steps on Player and every replay adds what it reaches. Measured here, not in Second Life.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

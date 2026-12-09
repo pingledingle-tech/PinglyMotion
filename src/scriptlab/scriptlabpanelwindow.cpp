@@ -93,6 +93,7 @@ void ScriptLabPanel::refreshImprove()
       m_improveReports = LabImprove::canRun(linkset, folder);
     }
     c.suggestions = m_improveSuggestions;
+    c.coverage = m_watcher->coverage();
     c.reports = m_improveReports;
     const QJsonObject replay = m_watcher->lastReplay();
     c.replayed = !replay.isEmpty() && replay.value("ran").toBool();

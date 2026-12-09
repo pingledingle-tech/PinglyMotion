@@ -25,6 +25,7 @@
 #include <QVector>
 #include <QWidget>
 
+#include "labcoverage.h"
 #include "labimprove.h"
 #include "labweight.h"
 
@@ -52,6 +53,7 @@ class LabImproveView : public QWidget
       QVector<LabImprove::Suggestion> suggestions;
       QVector<LabImprove::Report> reports;
       bool logFull = false;          // the run's event log was full
+      QVector<LabCoverage::Script> coverage;   // how much of each script the run and the replays reached
     };
 
     explicit LabImproveView(QWidget* parent = nullptr);
@@ -69,6 +71,11 @@ class LabImproveView : public QWidget
     QStringList peakRows() const;        // per script: "name | peak" (code estimate plus the most the values used; marked near the limit)
     QStringList estimateRows() const;    // per script: "name | estimate" (code plus values, rough)
     QStringList runRows() const;
+    // the code coverage: the line over the table, the rows (cells joined with " | ": script, lines, conditions,
+    // never reached) and the note under it
+    QString coverageLine() const;
+    QStringList coverageRows() const;
+    QString coverageNote() const;
 
   signals:
     void importRequested();
@@ -99,6 +106,10 @@ class LabImproveView : public QWidget
     QLabel* m_before = nullptr;
     QLabel* m_betterTitle = nullptr;
     QListWidget* m_better = nullptr;
+    QLabel* m_coverTitle = nullptr;
+    QLabel* m_coverLine = nullptr;
+    QTreeWidget* m_cover = nullptr;
+    QLabel* m_coverNote = nullptr;
     QLabel* m_runTitle = nullptr;
     QTreeWidget* m_run = nullptr;
     QLabel* m_runNote = nullptr;

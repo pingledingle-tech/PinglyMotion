@@ -37,6 +37,7 @@ class TestLabImproveView : public QObject
     void emptyState();
     void watchedSetup();
     void peakWarning();
+    void coverage();
     void recordAndPlace();
     void beforeAndAfter();
     void keyboardOrder();
@@ -186,6 +187,48 @@ void TestLabImproveView::peakWarning()
   QVERIFY(!table->topLevelItem(1)->toolTip(0).contains("close to the limit"));
 }
 
+void TestLabImproveView::coverage()
+{
+  QTemporaryDir dir;
+  const QString top = makeSetup(dir);
+  // a script that never gets its message: its handler and the line in it never run
+  writeFile(top + "/Root/quiet.lsl", "default {\n  state_entry() { llOwnerSay(\"hi\"); }\n  touch_start(integer n) {\n    llOwnerSay(\"touched\");\n  }\n}\n");
+  RlvState state;
+  LabWatcher watcher;
+  ScriptLabPanel panel;
+  panel.setState(&state);
+  panel.setWatcher(&watcher);
+  QVERIFY(panel.watchFolder(top));
+  panel.resize(900, 900);
+  panel.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&panel));
+  panel.showPage(ScriptLabPanel::ImprovePage);
+  LabImproveView* view = panel.improveView();
+  QCOMPARE(view->coverageLine(), QString("Together: 7 of 8 lines (87.5 percent) in 5 scripts."));
+  QVERIFY(view->coverageNote().startsWith("Counted: the run of the folder only."));
+  const QStringList rows = view->coverageRows();
+  QCOMPARE(rows.size(), 5);
+  QCOMPARE(rows.at(0), QString("hub | 2 of 2 | 2 of 2 | Nothing: all of it ran"));
+  QCOMPARE(rows.at(1), QString("idle | 1 of 1 | 1 of 2 | Function never called: noop (line 4); line 5: the if was never true"));
+  int quiet = -1;
+  for (int i = 0; i < rows.size(); ++i)
+    if (rows.at(i).startsWith("quiet | ")) quiet = i;
+  QVERIFY(quiet >= 0);
+  QVERIFY2(rows.at(quiet).startsWith("quiet | 1 of 2 | none | Lines never run: 4; Event never handled: "), qPrintable(rows.at(quiet)));
+  QTreeWidget* table = view->findChild<QTreeWidget*>("scriptLabImproveCover");
+  QCOMPARE(table->headerItem()->text(3), QString("Never reached"));
+  QVERIFY(!table->topLevelItem(0)->icon(0).isNull());   // a word and an icon, not colour alone (charter P10)
+  QCOMPARE(table->topLevelItem(quiet)->toolTip(0), QString("Root/quiet.lsl, line 4. Press Enter to see it in the editor."));
+  // Enter on that row shows the first line that never ran in the editor
+  table->setCurrentItem(table->topLevelItem(quiet));
+  table->setFocus();
+  QTest::keyClick(table, Qt::Key_Return);
+  QCOMPARE(panel.currentPage(), ScriptLabPanel::LivePage);
+  QCOMPARE(panel.shownScript(), QString("Root/quiet.lsl"));
+  QCOMPARE(panel.scriptView()->textCursor().blockNumber(), 3);
+  QCOMPARE(watcher.coverage().size(), 5);
+}
+
 void TestLabImproveView::recordAndPlace()
 {
   QTemporaryDir dir;
@@ -270,7 +313,7 @@ void TestLabImproveView::keyboardOrder()
   // Tab goes down the page in screen order (charter P8); every control has a name
   const QList<QWidget*> order = {view->findChild<QPushButton*>("scriptLabImproveImport"), view->findChild<QPushButton*>("scriptLabImproveRecord"),
                                  view->findChild<QTreeWidget*>("scriptLabImproveTable"), view->findChild<QListWidget*>("scriptLabImproveBetter"),
-                                 view->findChild<QTreeWidget*>("scriptLabImproveRun")};
+                                 view->findChild<QTreeWidget*>("scriptLabImproveCover"), view->findChild<QTreeWidget*>("scriptLabImproveRun")};
   order.first()->setFocus();
   QTRY_COMPARE(QApplication::focusWidget(), order.first());
   for (int i = 1; i < order.size(); ++i)

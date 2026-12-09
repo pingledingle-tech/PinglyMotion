@@ -149,6 +149,39 @@ LabImproveView::LabImproveView(QWidget* parent)
     if (!file.isEmpty() && line > 0) emit placeRequested(file, line);
   });
 
+  // code coverage: how much of each script the run and the replays reached
+  m_coverTitle = heading(tr("How much of the scripts ran"), "scriptLabImproveCoverTitle");
+  m_coverLine = new WrapLabel(this);
+  m_coverLine->setObjectName("scriptLabImproveCoverLine");
+  m_layout->addWidget(m_coverLine);
+  m_cover = new QTreeWidget(this);
+  m_cover->setObjectName("scriptLabImproveCover");
+  m_cover->setAccessibleName(tr("How much of each script ran"));
+  m_cover->setColumnCount(4);
+  m_cover->setHeaderLabels({tr("Script"), tr("Lines"), tr("Conditions"), tr("Never reached")});
+  m_cover->headerItem()->setToolTip(1, tr("Lines that ran at least once, of the lines with a statement"));
+  m_cover->headerItem()->setToolTip(2, tr("Ways of if, while and for that ran: an if has two, true and false"));
+  m_cover->headerItem()->setToolTip(3, tr("What no run reached: lines, events, functions, conditions and states. Press Enter to see the first line in the editor."));
+  m_cover->setRootIsDecorated(false);
+  m_cover->setWordWrap(true);
+  m_cover->setSelectionMode(QAbstractItemView::SingleSelection);
+  m_cover->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+  m_cover->header()->setStretchLastSection(true);
+  m_cover->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+  m_cover->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+  m_cover->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+  m_cover->setToolTip(tr("Press Enter or double-click a script to see its first line that never ran"));
+  m_layout->addWidget(m_cover);
+  connect(m_cover, &QTreeWidget::itemActivated, this, [this](QTreeWidgetItem* item, int)
+  {
+    const QString file = item->data(0, FileRole).toString();
+    const int line = item->data(0, LineRole).toInt();
+    if (!file.isEmpty() && line > 0) emit placeRequested(file, line);
+  });
+  m_coverNote = new WrapLabel(this);
+  m_coverNote->setObjectName("scriptLabImproveCoverNote");
+  m_layout->addWidget(m_coverNote);
+
   // can this run here (part c)
   m_runTitle = heading(tr("Can this run here?"), "scriptLabImproveRunTitle");
   m_run = new QTreeWidget(this);
@@ -167,13 +200,15 @@ LabImproveView::LabImproveView(QWidget* parent)
   const int line = fontMetrics().height();
   m_table->setMinimumHeight(5 * line);
   m_better->setMinimumHeight(5 * line);
+  m_cover->setMinimumHeight(5 * line);
   m_run->setMinimumHeight(5 * line);
 
   // tab order follows the screen (charter P8)
   setTabOrder(m_import, m_record);
   setTabOrder(m_record, m_table);
   setTabOrder(m_table, m_better);
-  setTabOrder(m_better, m_run);
+  setTabOrder(m_better, m_cover);
+  setTabOrder(m_cover, m_run);
 
   applyStyle();
   refresh();
@@ -218,6 +253,10 @@ void LabImproveView::refresh()
                      static_cast<QWidget*>(m_tableNote), static_cast<QWidget*>(m_beforeTitle), static_cast<QWidget*>(m_before),
                      static_cast<QWidget*>(m_betterTitle), static_cast<QWidget*>(m_better)})
     w->setVisible(measured);
+  const bool covered = measured && !c.coverage.isEmpty();
+  for (QWidget* w : {static_cast<QWidget*>(m_coverTitle), static_cast<QWidget*>(m_coverLine), static_cast<QWidget*>(m_cover),
+                     static_cast<QWidget*>(m_coverNote)})
+    w->setVisible(covered);
   const bool reported = c.watched && !c.reports.isEmpty();
   m_runTitle->setVisible(reported);
   m_run->setVisible(reported);
@@ -260,6 +299,33 @@ void LabImproveView::refresh()
     if (!s.file.isEmpty() && s.line > 0) item->setToolTip(tr("%1, line %2. Press Enter to see it in the editor.").arg(s.file).arg(s.line));
   }
 
+  // code coverage
+  m_cover->clear();
+  QString total = LabCoverage::totalWords(c.coverage);
+  m_coverLine->setText(total.isEmpty() ? tr("No LSL script could be measured.") : tr("Together: %1.").arg(total));
+  const QIcon reachedIcon = LucideIcons::icon(QStringLiteral("circle-check"), Theme::color(Theme::Token::Success, dark), Theme::color(Theme::Token::TextMuted, dark));
+  const QIcon missedIcon = LucideIcons::icon(QStringLiteral("triangle-alert"), Theme::color(Theme::Token::Warning, dark), Theme::color(Theme::Token::TextMuted, dark));
+  for (const LabCoverage::Script& s : c.coverage)
+  {
+    QTreeWidgetItem* item;
+    if (!s.measured)
+      item = new QTreeWidgetItem(m_cover, {s.name, QString(), QString(), s.notMeasured});
+    else
+    {
+      const QString conditions = s.branches == 0 ? tr("none") : tr("%1 of %2").arg(s.branchesHit).arg(s.branches);
+      item = new QTreeWidgetItem(m_cover, {s.name, tr("%1 of %2").arg(s.linesHit).arg(s.lines), conditions,
+                                           s.missed.isEmpty() ? tr("Nothing: all of it ran") : s.missed.join(QStringLiteral("; "))});
+      // a word and an icon, not colour alone (P10)
+      item->setIcon(0, s.missed.isEmpty() ? reachedIcon : missedIcon);
+    }
+    for (int col = 1; col < 3; ++col) item->setTextAlignment(col, Qt::AlignRight | Qt::AlignVCenter);
+    item->setData(0, FileRole, s.file);
+    item->setData(0, LineRole, s.firstMissedLine);
+    item->setToolTip(0, s.measured && s.firstMissedLine > 0 ? tr("%1, line %2. Press Enter to see it in the editor.").arg(s.file).arg(s.firstMissedLine) : s.file);
+  }
+  m_coverNote->setText(c.replayed ? tr("Counted: the run of the folder and the replays of your recording. Measured here, not in Second Life.")
+                                  : tr("Counted: the run of the folder only. Record steps on Player and every replay adds what it reaches. Measured here, not in Second Life."));
+
   // can this run here: the verdict in words and an icon, then what works and what is missing (P10)
   m_run->clear();
   for (const LabImprove::Report& r : c.reports)
@@ -282,13 +348,13 @@ void LabImproveView::refresh()
 void LabImproveView::applyStyle()
 {
   const bool dark = isDark(this);
-  for (QLabel* l : {m_title, m_weightTitle, m_beforeTitle, m_betterTitle, m_runTitle})
+  for (QLabel* l : {m_title, m_weightTitle, m_beforeTitle, m_betterTitle, m_coverTitle, m_runTitle})
   {
     QFont f = l->font();
     f.setWeight(QFont::Weight(Theme::Size::labelWeight));
     l->setFont(f);
   }
-  for (QLabel* l : {m_steps, m_tableNote, m_runNote})
+  for (QLabel* l : {m_steps, m_tableNote, m_coverNote, m_runNote})
   {
     QPalette muted = l->palette();
     muted.setColor(QPalette::WindowText, Theme::color(Theme::Token::TextMuted, dark));
@@ -381,4 +447,26 @@ QStringList LabImproveView::runRows() const
   if (!m_run->isVisibleTo(this)) return out;
   for (int i = 0; i < m_run->topLevelItemCount(); ++i) out << m_run->topLevelItem(i)->text(0);
   return out;
+}
+
+QString LabImproveView::coverageLine() const
+{
+  return m_coverLine->isVisibleTo(this) ? m_coverLine->text() : QString();
+}
+
+QStringList LabImproveView::coverageRows() const
+{
+  QStringList out;
+  if (!m_cover->isVisibleTo(this)) return out;
+  for (int i = 0; i < m_cover->topLevelItemCount(); ++i)
+  {
+    const QTreeWidgetItem* item = m_cover->topLevelItem(i);
+    out << QStringList{item->text(0), item->text(1), item->text(2), item->text(3)}.join(QStringLiteral(" | "));
+  }
+  return out;
+}
+
+QString LabImproveView::coverageNote() const
+{
+  return m_coverNote->isVisibleTo(this) ? m_coverNote->text() : QString();
 }
