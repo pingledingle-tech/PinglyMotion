@@ -1164,6 +1164,15 @@ void Interpreter::damageEvent(const QString& source, const QString& name, double
 bool Interpreter::queueDamage(const Detected& d)
 {
   if (!handles("on_damage")) return false;
+  // WP-08 task 30: hits that wait for this script come in one on_damage (the wiki: its number is "the number of damage events
+  // pending"), at most MAX_DAMAGE_DETECTED of them (the sandbox's choice, the most llDetected* gives in other events)
+  for (auto it = m_queue.rbegin(); it != m_queue.rend(); ++it)
+    if (it->name == "on_damage" && it->detected.size() < MAX_DAMAGE_DETECTED)
+    {
+      it->detected.push_back(d);
+      it->args = {Value::integer(qint32(it->detected.size()))};
+      return true;
+    }
   return queueEvent(Event{"on_damage", {Value::integer(1)}, d.key, d.name, {d}});
 }
 
@@ -1192,13 +1201,12 @@ void Interpreter::applyDamage(const std::vector<Detected>& damage)
   const bool avatar = m_world.attachPoint() > 0;
   const QString target = damageTarget();
   double before = 0.0, health = 0.0;
+  bool died = false;
   if (avatar)
   {
-    SharedState& shared = m_world.shared();
-    before = health = shared.healthOfAvatar(target);
-    for (const Detected& d : damage) health -= double(d.damage);
-    health = qBound(0.0, health, SharedState::AVATAR_HEALTH);
-    shared.avatarHealth[target.toLower()] = health;
+    double total = 0.0;
+    for (const Detected& d : damage) total += double(d.damage);
+    died = m_world.shared().hitAvatar(target, total, m_now, before, health);
   }
   if (!m_world.logFull())
   {
@@ -1212,7 +1220,7 @@ void Interpreter::applyDamage(const std::vector<Detected>& damage)
     m_world.log(m_now, entry);
   }
   finalDamage(damage);
-  if (avatar && before > 0.0 && health <= 0.0) deathEvent();
+  if (died) deathEvent();
 }
 
 void Interpreter::finalDamage(const std::vector<Detected>& damage)

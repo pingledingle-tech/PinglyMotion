@@ -180,6 +180,8 @@ class Interpreter
     void damageEvent(const QString& source, const QString& name, double amount, int type, const QString& owner = QString(), bool onDamage = true);
     // WP-08 task 29: queues on_damage with d (its damageHit set by the Sandbox); false when the script does not take it (no
     // on_damage in its state, not running, the queue full), so the Sandbox does not wait for it
+    // several hits waiting for this script share one on_damage, up to this many (WP-08 task 30)
+    static constexpr size_t MAX_DAMAGE_DETECTED = 16;
     bool queueDamage(const Detected& d);
     // WP-08 task 29: the Sandbox applied a hit: final_damage with the damage as applied, and on_death when the wearer died
     void finalDamage(const std::vector<Detected>& damage);

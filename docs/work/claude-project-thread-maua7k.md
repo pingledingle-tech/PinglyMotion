@@ -1,6 +1,6 @@
 Branch: claude/project-thread-maua7k
-Status: active
-Pull request: pending
+Status: done
+Pull request: #841
 Files:
 - src/scriptlab/lsl/world.h
 - src/scriptlab/lsl/world.cpp
@@ -29,4 +29,4 @@ WP-08 task 30 (the project owner on 9 Dec 2026: «Fiks alt»; the rest of the co
 
 ## Wishes
 
-| 2026-12-09 | owner | Fix the rest of the code review of 8 Dec: healing, several hits in one on_damage, respawn, attach order | Damage and healing scripts are tested like in Second Life | Running: pull request pending | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-09 | owner | Fix the rest of the code review of 8 Dec: healing, several hits in one on_damage, respawn, attach order | Damage and healing scripts are tested like in Second Life | Running: pull request 841 | [WP-08](../packages/WP-08-script-test-cli.md) |

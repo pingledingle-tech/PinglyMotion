@@ -681,9 +681,52 @@ struct SharedState
 
   // group 4: the health of each avatar (100 until damaged; a missing key is 100). An object's health is its PRIM_HEALTH (the
   // wiki: objects start with 0 and llDamage never changes it), so it is not kept here.
+  // WP-08 task 30: the region settings llGetEnv answers (the combat guide "LSL Combat2", read 9 Dec 2026): an avatar regains
+  // health_regen_rate points a second up to 100, and with restore_health on its health is 100 again after it reached 0
+  // (on_death). Guessed, not in the wiki: healing starts at once after a hit, and the avatar stays at 0 (taking no more damage)
+  // for RESPAWN_SECONDS before it has 100 again (Second Life sends it home then; the sandbox leaves it where it is).
   static constexpr double AVATAR_HEALTH = 100.0;
-  QMap<QString, double> avatarHealth;
-  double healthOfAvatar(const QString& key) const { return avatarHealth.value(key.toLower(), AVATAR_HEALTH); }
+  static constexpr double HEALTH_REGEN_RATE = 0.166667;
+  static constexpr bool RESTORE_HEALTH = true;
+  static constexpr double RESPAWN_SECONDS = 1.0;
+  QMap<QString, double> avatarHealth;     // avatar (lower case) -> health at the time in avatarHealthAt
+  QMap<QString, double> avatarHealthAt;
+  QMap<QString, double> deadUntil;        // avatar (lower case) -> until when it is at 0 after reaching it
+  double healthOfAvatar(const QString& key, double now) const
+  {
+    const QString k = key.toLower();
+    if (deadUntil.contains(k) && now < deadUntil.value(k)) return 0.0;
+    if (!avatarHealth.contains(k)) return AVATAR_HEALTH;
+    const double kept = avatarHealth.value(k);
+    const double since = qMax(0.0, now - avatarHealthAt.value(k));
+    return qMin(AVATAR_HEALTH, kept + HEALTH_REGEN_RATE * since);
+  }
+  // one hit on an avatar at time now: damage lowers its health, negative damage heals it (the wiki, llDamage), never above 100.
+  // true when the avatar reached 0 (on_death); with restore_health it has 100 again RESPAWN_SECONDS later
+  bool hitAvatar(const QString& key, double damage, double now, double& before, double& after)
+  {
+    const QString k = key.toLower();
+    before = healthOfAvatar(k, now);
+    if (deadUntil.contains(k) && now < deadUntil.value(k))
+    {
+      after = 0.0;
+      return false;
+    }
+    after = qBound(0.0, before - damage, AVATAR_HEALTH);
+    const bool died = before > 0.0 && after <= 0.0;
+    if (died && RESTORE_HEALTH)
+    {
+      deadUntil[k] = now + RESPAWN_SECONDS;
+      avatarHealth[k] = AVATAR_HEALTH;
+      avatarHealthAt[k] = now + RESPAWN_SECONDS;
+    }
+    else
+    {
+      avatarHealth[k] = after;
+      avatarHealthAt[k] = now;
+    }
+    return died;
+  }
   struct GameControl { int mode = 0; int buttons = 0; QList<double> axes = {0, 0, 0, 0, 0, 0}; };
   QMap<QString, GameControl> gameControl;   // per avatar (lower case)
 

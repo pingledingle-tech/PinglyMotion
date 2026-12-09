@@ -1,6 +1,6 @@
 /*
  * PinglyMotion Script Lab - LSL interpreter: llDamage between the objects and avatars of the world (WP-08, small gaps), and
- * one shared health (WP-08 task 29)
+ * one shared health (WP-08 task 29); healing, respawn and several hits in one on_damage (WP-08 task 30)
  *
  * Part of the class Sandbox (sandbox.h); sandbox.cpp has the set-up and the run loop.
  *
@@ -51,7 +51,7 @@ float Sandbox::objectHealth(int object)
 bool Sandbox::damageOther(int from, double time, const QString& target, double amount, int type)
 {
   const Object& source = m_objects[size_t(m_slots[size_t(from)].object)];
-  const QString sourceOwner = source.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : source.spec.ownerKey;
+  const QString sourceOwner = ownerOf(source);
   return startHit(from, time, source.spec.key, source.name, sourceOwner, true, target, amount, type);
 }
 
@@ -76,7 +76,7 @@ bool Sandbox::startHit(int from, double time, const QString& sourceKey, const QS
     for (size_t i = 0; i < m_objects.size(); ++i)
     {
       const Object& o = m_objects[i];
-      const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+      const QString owner = ownerOf(o);
       if (!o.gone() && o.spec.attached > 0 && o.slotCount > 0 && owner.toLower() == avatar) hit.push_back(int(i));
     }
   }
@@ -166,11 +166,10 @@ void Sandbox::settleHit(int from, double time, int id)
   d.damageType = h.type;
   d.damageAdjusted = h.adjusted;
   double before = 0.0, after = 0.0;
+  bool died = false;
   if (!h.avatar.isEmpty())
   {
-    before = m_shared.healthOfAvatar(h.avatar);
-    after = qBound(0.0, before - double(h.damage), SharedState::AVATAR_HEALTH);
-    m_shared.avatarHealth[h.avatar] = after;
+    died = m_shared.hitAvatar(h.avatar, double(h.damage), time, before, after);
   }
   if (!m_log.logFull())
   {
@@ -179,12 +178,12 @@ void Sandbox::settleHit(int from, double time, int id)
     if (!h.avatar.isEmpty())
     {
       entry["health"] = after;
-      entry["note"] = "Simulated: the avatar's health, one for everything it wears; real Second Life needs a damage-enabled parcel.";
+      entry["note"] = died ? "Simulated: the avatar's health reached 0 (on_death); the region setting restore_health gives it 100 again (Second Life also sends the avatar home)."
+                           : "Simulated: the avatar's health, one for everything it wears; real Second Life needs a damage-enabled parcel.";
     }
     else entry["note"] = "Simulated: an object's health is its PRIM_HEALTH, which damage does not change (Second Life wiki, PRIM_HEALTH).";
     m_log.log(time, entry);
   }
-  const bool died = !h.avatar.isEmpty() && before > 0.0 && after <= 0.0;
   for (int index : h.objects)
   {
     const Object& o = m_objects[size_t(index)];
@@ -211,7 +210,7 @@ bool Sandbox::healthOf(int from, const QString& givenKey, double& health)
   }
   ObjectDetails d;
   if (!details(from, key, d) || !d.avatar) return false;
-  health = m_shared.healthOfAvatar(key);
+  health = m_shared.healthOfAvatar(key, timeFor(from));
   return true;
 }
 

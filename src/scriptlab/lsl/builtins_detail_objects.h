@@ -62,8 +62,8 @@ inline QString envValue(const QString& key, const RegionSettings& r, double now)
     {"region_product_sku", "0"}, {"region_rating", "PG"}, {"dynamic_pathfinding", "enabled"},
     {"sim_channel", "Second Life Server"}, {"sim_version", "10.11.30.215699"}, {"simulator_hostname", "sandbox.invalid"},
     {"whisper_range", "10"}, {"chat_range", "20"}, {"shout_range", "100"}, {"death_action", "0"},
-    {"invulnerability_time", "0.0"}, {"damage_throttle", "0.0"}, {"health_regen_rate", "0.166667"}, {"damage_limit", "0"},
-    {"allow_damage_adjust", "1"}, {"restrict_combat_log", "1"}, {"restore_health", "1"}};
+    {"invulnerability_time", "0.0"}, {"damage_throttle", "0.0"}, {"health_regen_rate", QString::number(SharedState::HEALTH_REGEN_RATE)}, {"damage_limit", "0"},
+    {"allow_damage_adjust", "1"}, {"restrict_combat_log", "1"}, {"restore_health", SharedState::RESTORE_HEALTH ? "1" : "0"}};
   if (key == "region_start_time") return QString::number(r.unixStart);
   if (key == "frame_number") return QString::number(qint64(std::floor(now * 45.0)) + 1);   // 45 frames a second
   return fixed.value(key);

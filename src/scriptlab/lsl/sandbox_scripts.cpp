@@ -85,7 +85,7 @@ void Sandbox::chatToWorn(int from, double time, const QString& avatar, int chann
   {
     const Object& o = m_objects[size_t(slot.object)];
     if (o.gone() || o.spec.attached <= 0) continue;
-    if ((o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey) != avatar) continue;
+    if (ownerOf(o) != avatar) continue;
     if (slot.object == speakerSlot.object && slot.link == speakerSlot.link) continue;
     slot.interp->syncTo(time);
     slot.interp->receive(channel, speaker.name, primKey(from), text, speakerSlot.interp->id());
@@ -268,8 +268,8 @@ QString Sandbox::remoteLoadScript(int from, double time, const QString& target, 
     if (m_objects[i].spec.key == target && !m_objects[i].gone()) index = int(i);
   if (index < 0) return "unknown_target";
   const Object& o = m_objects[size_t(index)];
-  const QString sourceOwner = source.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : source.spec.ownerKey;
-  const QString targetOwner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+  const QString sourceOwner = ownerOf(source);
+  const QString targetOwner = ownerOf(o);
   // Second Life wiki: on an attachment of another owner the call fails without a word
   if (o.spec.attached > 0 && sourceOwner != targetOwner) return "other_owner_attachment";
   if (o.remotePin == 0 || o.remotePin != pin) return "wrong_pin";
@@ -382,7 +382,7 @@ void Sandbox::dropInventory(const SandboxInput& input, int target, QJsonObject& 
   Object& o = m_objects[size_t(target)];
   QString name, key;
   avatar(input, name, key);
-  const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+  const QString owner = ownerOf(o);
   const bool modify = key == owner;   // the owner may change the object; the sandbox gives no one else modify rights
   entry["item"] = World::clip(input.item);
   entry["item_type"] = input.itemType;
@@ -762,7 +762,7 @@ std::vector<Detected> Sandbox::sense(int from, const QString& name, const QStrin
     Detected d;
     d.key = o.spec.key;
     d.name = o.name;
-    d.owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+    d.owner = ownerOf(o);
     d.type = 8;   // SCRIPTED
     // A10 of the 8 Dec code review: DAMAGEABLE (0x20) is an object with a script that has on_damage or final_damage (the
     // lsl-definitions). Avatars are not marked: the sandbox region has damage off in its flags (llGetRegionFlags).
@@ -818,27 +818,29 @@ bool Sandbox::hasAttachments() const
   return false;
 }
 
+// WP-08 task 30: the objects the avatar wears, in the order they were attached (the wiki, llGetAttachedListFiltered): worn from
+// the start first, in the order of the request, then each attach input in turn
+std::vector<const Sandbox::Object*> Sandbox::wornBy(const QString& avatar) const
+{
+  std::vector<const Object*> out;
+  for (const Object& o : m_objects)
+    if (!o.gone() && o.spec.attached > 0 && ownerOf(o).compare(avatar, Qt::CaseInsensitive) == 0) out.push_back(&o);
+  std::stable_sort(out.begin(), out.end(), [](const Object* a, const Object* b) { return a->attachOrder < b->attachOrder; });
+  return out;
+}
+
 QStringList Sandbox::attachedKeys(const QString& avatar) const
 {
   QStringList out;
-  for (const Object& o : m_objects)
-  {
-    const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
-    if (o.gone() || owner.compare(avatar, Qt::CaseInsensitive) != 0 || o.spec.attached <= 0) continue;
-    if (o.spec.attached >= 31 && o.spec.attached <= 38) continue;   // HUDs are never listed
-    out << o.spec.key;
-  }
+  for (const Object* o : wornBy(avatar))
+    if (o->spec.attached < 31 || o->spec.attached > 38) out << o->spec.key;   // HUDs are never listed
   return out;
 }
 
 std::vector<std::pair<QString, int>> Sandbox::attachmentsOf(const QString& avatar) const
 {
   std::vector<std::pair<QString, int>> out;
-  for (const Object& o : m_objects)
-  {
-    const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
-    if (!o.gone() && owner.compare(avatar, Qt::CaseInsensitive) == 0 && o.spec.attached > 0) out.emplace_back(o.spec.key, o.spec.attached);
-  }
+  for (const Object* o : wornBy(avatar)) out.emplace_back(o->spec.key, o->spec.attached);
   return out;
 }
 
@@ -863,7 +865,7 @@ QString Sandbox::nameOf(const QString& key, int from) const
 QString Sandbox::ownerOf(const QString& key) const
 {
   for (const Object& o : m_objects)
-    if (!o.gone() && hasPrimKey(o, key)) return o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+    if (!o.gone() && hasPrimKey(o, key)) return ownerOf(o);
   return QString();
 }
 

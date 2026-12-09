@@ -281,8 +281,8 @@ bool Sandbox::createLink(int from, double time, const QString& targetKey, bool p
     entry(false, "The target is attached to an avatar.", "llCreateLink: the target must not be attached to an avatar.");
     return false;
   }
-  const QString callerOwner = caller.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : caller.spec.ownerKey;
-  const QString targetOwner = t.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : t.spec.ownerKey;
+  const QString callerOwner = ownerOf(caller);
+  const QString targetOwner = ownerOf(t);
   if (callerOwner != targetOwner)
   {
     entry(false, "The two objects have different owners.", "llCreateLink: both objects must have the same owner.");
