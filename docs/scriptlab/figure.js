@@ -1,6 +1,7 @@
 // The figure on the Script Lab web page (WP-28, docs/SCRIPT_LAB_WEB.md "The figure"). After Run, scriptlab.js sends
 // the run's answer (event scriptlab:run); this file replays its animation_start and animation_stop log lines on a stick
-// figure: the newest animation that still plays moves the figure, and it stands when none plays.
+// figure: the newest animation that still plays moves the figure, and it stands when none plays. The object_animation
+// lines of an Animesh object (llStartObjectAnimation, llStopObjectAnimation; WP-32) play on the same figure.
 // The real animation lives in the object in Second Life, so each name plays a stand-in motion: a public Mesh2Motion
 // clip (CC0 1.0, figureclips.js, built by tools/site/build_scriptlab_figure.py) chosen by the name, or a .bvh file
 // the visitor picks, read only in this browser. Nothing is sent anywhere, nothing is stored.
@@ -38,11 +39,20 @@ export function timeline(answer) {
   const events = [];
   const names = [];
   for (const e of (answer && Array.isArray(answer.log) ? answer.log : [])) {
-    if (!e || (e.type !== 'animation_start' && e.type !== 'animation_stop') || typeof e.name !== 'string') continue;
+    if (!e) continue;
+    let type, name;
+    if (e.type === 'animation_start' || e.type === 'animation_stop') {
+      type = e.type === 'animation_start' ? 'start' : 'stop';
+      name = e.name;
+    } else if (e.type === 'object_animation' && (e.op === 'start' || e.op === 'stop')) {
+      // an Animesh object plays it (WP-32): the figure stands in for the object
+      type = e.op;
+      name = e.animation;
+    } else continue;
+    if (typeof name !== 'string') continue;
     const t = typeof e.t === 'number' && Number.isFinite(e.t) ? Math.max(0, e.t) : 0;
-    const type = e.type === 'animation_start' ? 'start' : 'stop';
-    events.push({ t, type, name: e.name });
-    if (type === 'start' && !names.includes(e.name)) names.push(e.name);
+    events.push({ t, type, name });
+    if (type === 'start' && !names.includes(name)) names.push(name);
   }
   let end = answer && typeof answer.time === 'number' && Number.isFinite(answer.time) ? answer.time : 0;
   for (const e of events) end = Math.max(end, e.t);
