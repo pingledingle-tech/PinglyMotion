@@ -64,5 +64,6 @@ ENDFOREACH ()
 IF (TARGET pinglymotion_sluatypes)
   SET_PROPERTY (TARGET fuzz_slua APPEND PROPERTY LINK_LIBRARIES pinglymotion_sluatypes)
 ENDIF ()
-pinglymotion_fuzz_target (scripttest ${CMAKE_SOURCE_DIR}/src/cli/pinglyscript.cpp ${CMAKE_SOURCE_DIR}/src/cli/pinglyscript_commands.cpp)
+pinglymotion_fuzz_target (scripttest ${CMAKE_SOURCE_DIR}/src/cli/pinglyscript.cpp ${CMAKE_SOURCE_DIR}/src/cli/pinglyscript_commands.cpp
+                          ${CMAKE_SOURCE_DIR}/src/cli/suite.cpp ${CMAKE_SOURCE_DIR}/src/cli/report_junit.cpp ${CMAKE_SOURCE_DIR}/src/cli/cover_cmd.cpp)
 TARGET_COMPILE_DEFINITIONS (fuzz_scripttest PRIVATE PINGLYSCRIPT_NO_MAIN "FUZZ_SCRIPT_DIR=\"${CMAKE_SOURCE_DIR}/tests/pinglyscript\"")
