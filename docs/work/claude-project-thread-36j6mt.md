@@ -1,6 +1,6 @@
 Branch: claude/project-thread-36j6mt
 Status: done
-Pull request: pending
+Pull request: #848
 Files:
 - src/scriptlab/lsl/parser.cpp
 - src/scriptlab/lsl/parser_checker.cpp
