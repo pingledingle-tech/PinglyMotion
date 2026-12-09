@@ -19,6 +19,11 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Dragging Script Lab (WP-01 AZ2):** Float Script Lab, pop out a tab or a part, then drag the Script Lab window by its title bar. Do the other windows follow it, and does a part window you drag alone stay alone?
 
 
+## WP-32 (the pose on your Animesh, optional)
+
+- [ ] **Live pose on an Animesh:** Needs the Aurora build from the fork branch `feat/livemesh-pose-target`. In Aurora, rez one of your own Animesh objects and open the Poser on it. In PinglyMotion turn on the live link and choose **Setup > Show the pose on: Selected Animesh**. Does the Animesh take the pose while you edit, and does another resident see nothing?
+- [ ] **The Animesh script in Second Life:** Put `examples/animesh/animesh.lsl` and two of your animations into an Animesh object. Does it play the first, and does a touch play the next?
+
 ## Hands tab: spread and copy (optional)
 
 - [ ] **Spread the fingers:** Open the Hands tab, pick **Flat**, then move **Spread the fingers** from Together to Wide. Do the fingers fan out in a natural way on the figure (and in Second Life after export, with a Bento or mesh hand)?
