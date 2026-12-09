@@ -1345,6 +1345,8 @@ Six example objects in `examples/objects/`, each one folder in the folder model 
 
 Two sit templates in `examples/sit/` (WP-17): `poseball.lsl` (one sitter, the first animation of the object plays, the ball hides) and `furniture.lsl` (one sitter, a menu of every animation in the object). An animation exported from PinglyMotion becomes a sit object without writing a script. Their test files sit, choose and stand in the sandbox; `tests/test_sit_templates.py` runs them in every build. How to use them: [examples/sit/README.md](../examples/sit/README.md).
 
+An Animesh template in `examples/animesh/` (WP-32): `animesh.lsl` makes an Animesh object (a pet, a creature, an NPC) play the animations in its contents with `llStartObjectAnimation`, the next one on touch or by itself every `LOOP_SECONDS`. Its test file and `pinglysuite.json` (70 % of the lines, 80 % killed mutants) run in the sandbox; `tests/test_animesh_template.py` runs them and every setting in every build. The `object_animation` log lines show which animation the object plays, and the figure on the Script Lab web page plays them. How to use it: [examples/animesh/README.md](../examples/animesh/README.md).
+
 ## A real, large setup: the OpenCollar collar (queue 1, item 5, part a)
 
 Built 25 November 2026 (technical, nothing changes on screen), part (a) of «improve a finished setup» (jobs list, issue 74, queue 1, item 5; approved by the project owner on 24 November 2026, 22:19, 23:56 and 23:57, and 25 November 2026, 00:03 and 00:09). Parts (b), the weight view, and (c), suggestions and «Can this run here?», follow in their own pull requests.
