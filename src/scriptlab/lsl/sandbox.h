@@ -439,7 +439,7 @@ class Sandbox
       // and nothing in the world finds it until it is rezzed again
       bool taken = false;
       bool gone() const { return dead || taken; }
-      // WP-08 task 33: when it was put on by an attach input (0: worn from the start); llGetAttachedList and
+      // WP-08 task 34: when it was put on by an attach input (0: worn from the start); llGetAttachedList and
       // llGetAttachedListFiltered list "in the order they were attached" (the wiki)
       quint64 attachOrder = 0;
       QString rezzer;              // WP-09: the key of the object that rezzed it last (empty: given in the request or rezzed by the owner)
@@ -616,7 +616,7 @@ class Sandbox
     bool hasAttachments() const;
     QStringList attachedKeys(const QString& avatar) const;
     std::vector<std::pair<QString, int>> attachmentsOf(const QString& avatar) const;
-    std::vector<const Object*> wornBy(const QString& avatar) const;   // WP-08 task 33: in attach order
+    std::vector<const Object*> wornBy(const QString& avatar) const;   // WP-08 task 34: in attach order
     // the owner of an object: the one in its spec, or the owner of the world when it names none (code review 8 Dec 2026: the
     // same expression was written out 27 times)
     static QString ownerOf(const Object& o) { return o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey; }
@@ -729,7 +729,7 @@ class Sandbox
     SharedState m_shared;                // WP-08 task 29: sky, parcel, avatar health, game controller, damage throttle
     std::map<int, DamageHit> m_damageHits;
     int m_hitCounter = 0;
-    quint64 m_attachCounter = 0;   // WP-08 task 33: the order of attach inputs
+    quint64 m_attachCounter = 0;   // WP-08 task 34: the order of attach inputs
     std::map<QString, ChatThrottle> m_chatThrottles;   // item 5 of the sandbox gap list: Second Life's chat throttles, by owner key   // the object whose text box came last: the textbox input's default
     std::vector<PendingLoad> m_loads;
     std::vector<PendingRez> m_rezzes;   // WP-09

@@ -40,7 +40,7 @@ ADD_LIBRARY (pinglymotion_script STATIC
              # Script Lab Live (issue 292): the folder watch behind lab_watch and the panel
              scriptlab/labwatcher.cpp
              # Script Lab lane 1, job B: the folder is the object (one linkset per folder)
-             scriptlab/labfolder.cpp scriptlab/labtint.cpp scriptlab/labrecipe.cpp scriptlab/labweight.cpp scriptlab/labimprove.cpp
+             scriptlab/labfolder.cpp scriptlab/labtint.cpp scriptlab/labrecipe.cpp scriptlab/labweight.cpp scriptlab/labimprove.cpp scriptlab/labcoverage.cpp
              # Script Lab job A4: the channel map (who talks to whom in a run)
              scriptlab/labchannelmap.cpp scriptlab/labchains.cpp
              scriptlab/labrestrictionchoice.cpp

@@ -681,7 +681,7 @@ struct SharedState
 
   // group 4: the health of each avatar (100 until damaged; a missing key is 100). An object's health is its PRIM_HEALTH (the
   // wiki: objects start with 0 and llDamage never changes it), so it is not kept here.
-  // WP-08 task 33: the region settings llGetEnv answers (the combat guide "LSL Combat2", read 9 Dec 2026): an avatar regains
+  // WP-08 task 34: the region settings llGetEnv answers (the combat guide "LSL Combat2", read 9 Dec 2026): an avatar regains
   // health_regen_rate points a second up to 100, and with restore_health on its health is 100 again after it reached 0
   // (on_death). Guessed, not in the wiki: healing starts at once after a hit, and the avatar stays at 0 (taking no more damage)
   // for RESPAWN_SECONDS before it has 100 again (Second Life sends it home then; the sandbox leaves it where it is).

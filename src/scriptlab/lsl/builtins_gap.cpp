@@ -1032,7 +1032,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     {
       const QString target = a[0].s.toLower();
       const double amount = double(a[1].f[0]);
-      // WP-08 task 33: negative damage heals (the wiki, llDamage: "Negative damage can be used to heal instead"); 0 does nothing
+      // WP-08 task 34: negative damage heals (the wiki, llDamage: "Negative damage can be used to heal instead"); 0 does nothing
       if (amount == 0.0 || !std::isfinite(amount)) return Value();
       // the wiki: at most 10 calls in 30 seconds per receiver, except on the avatar wearing this attachment or sitting on this
       // object, or when the damage is negative; more shout an error on DEBUG_CHANNEL (the text is the sandbox's own; the wiki

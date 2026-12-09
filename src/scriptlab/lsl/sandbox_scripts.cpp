@@ -819,7 +819,7 @@ bool Sandbox::hasAttachments() const
   return false;
 }
 
-// WP-08 task 33: the objects the avatar wears, in the order they were attached (the wiki, llGetAttachedListFiltered): worn from
+// WP-08 task 34: the objects the avatar wears, in the order they were attached (the wiki, llGetAttachedListFiltered): worn from
 // the start first, in the order of the request, then each attach input in turn
 std::vector<const Sandbox::Object*> Sandbox::wornBy(const QString& avatar) const
 {

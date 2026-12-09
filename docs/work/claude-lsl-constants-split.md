@@ -33,7 +33,7 @@ Files:
 
 ## What
 
-WP-08 task 34 (the project owner on 9 Dec 2026: «Fiks alt»; the last points of the code review of 8 Dec 2026): named LSL constants generated from the Linden definitions instead of bare numbers in the sandbox, and the source files that passed 1200 lines split (pathfinding, damage a script takes, three pinglyscript commands). No change in behaviour. Also renumbers the previous job's task 30 to 33, because main already had a task 30.
+WP-08 task 35 (the project owner on 9 Dec 2026: «Fiks alt»; the last points of the code review of 8 Dec 2026): named LSL constants generated from the Linden definitions instead of bare numbers in the sandbox, and the source files that passed 1200 lines split (pathfinding, damage a script takes, three pinglyscript commands). No change in behaviour. Also renumbers the previous job's task 30 to 34, because main already had tasks 30 and 33.
 
 ## Wishes
 

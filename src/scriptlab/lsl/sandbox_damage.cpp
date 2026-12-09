@@ -1,6 +1,6 @@
 /*
  * PinglyMotion Script Lab - LSL interpreter: llDamage between the objects and avatars of the world (WP-08, small gaps), and
- * one shared health (WP-08 task 29); healing, respawn and several hits in one on_damage (WP-08 task 33)
+ * one shared health (WP-08 task 29); healing, respawn and several hits in one on_damage (WP-08 task 34)
  *
  * Part of the class Sandbox (sandbox.h); sandbox.cpp has the set-up and the run loop.
  *

@@ -34,7 +34,7 @@ void Interpreter::damageEvent(const QString& source, const QString& name, double
 bool Interpreter::queueDamage(const Detected& d)
 {
   if (!handles("on_damage")) return false;
-  // WP-08 task 33: hits that wait for this script come in one on_damage (the wiki: its number is "the number of damage events
+  // WP-08 task 34: hits that wait for this script come in one on_damage (the wiki: its number is "the number of damage events
   // pending"), at most MAX_DAMAGE_DETECTED of them (the sandbox's choice, the most llDetected* gives in other events)
   for (auto it = m_queue.rbegin(); it != m_queue.rend(); ++it)
     if (it->name == "on_damage" && it->detected.size() < MAX_DAMAGE_DETECTED)

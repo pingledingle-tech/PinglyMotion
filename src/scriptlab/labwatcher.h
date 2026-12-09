@@ -59,7 +59,9 @@
 
 #include <memory>
 
+#include "labcoverage.h"
 #include "labfolder.h"
+#include "lsl/coverage.h"
 #include "labrecipe.h"
 #include "labweight.h"
 
@@ -192,6 +194,10 @@ class LabWatcher : public QObject
     // name) and "steps_text" (the recipe's step lines); empty when there was none since watching
     QJsonObject lastReplay() const { return m_replay; }
 
+    // How much of each script the last folder run and the replays since then reached (lines and conditions).
+    // Empty when no folder is watched as one object or it did not run. LSL only; measured in the sandbox.
+    QVector<LabCoverage::Script> coverage() const;
+
     // Reads, checks and runs one script now (also used by the tests and the
     // first run after watch). relative is a path from scripts(). In linkset
     // mode it runs the whole folder, with relative as the file that changed.
@@ -252,6 +258,7 @@ class LabWatcher : public QObject
     bool m_recording = false;
     QVector<LabRecipe::Step> m_recorded;
     QJsonObject m_replay;
+    std::unique_ptr<lsl::coverage::Recorder> m_cover;   // what the last folder run and the replays since ran
 };
 
 #endif
