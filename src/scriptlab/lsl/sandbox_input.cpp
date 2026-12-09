@@ -13,6 +13,7 @@
 #include "rlvworld.h"
 #include "sandbox.h"
 #include "sandbox_internal.h"
+#include "lsl_constants.h"
 #include "scriptlab/rlvgate.h"
 #include "scriptlab/rlvstate.h"
 
@@ -337,7 +338,7 @@ void Sandbox::deliver(const SandboxInput& input)
       entry["on_target"] = sitter.onTarget;
       m_log.log(t, entry);
       o.sitters.push_back(sitter);
-      for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->changedEvent(0x20);   // CHANGED_LINK
+      for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->changedEvent(lc::CHANGED_LINK);
       return;
     }
     if (input.type == "stand")
@@ -365,7 +366,7 @@ void Sandbox::deliver(const SandboxInput& input)
       }
       o.sitters.erase(o.sitters.begin() + std::ptrdiff_t(found));
       m_log.log(t, entry);
-      for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->changedEvent(0x20);
+      for (int i = 0; i < o.slotCount; ++i) m_slots[size_t(o.firstSlot + i)].interp->changedEvent(lc::CHANGED_LINK);
       return;
     }
     if (input.type == "money")

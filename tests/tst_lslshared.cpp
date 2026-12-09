@@ -10,7 +10,7 @@
  * never changes an object's health, only an avatar's; no death for objects). Where the wiki says nothing, the test names the
  * sandbox's choice: those lines are guesses, not measured in Second Life.
  *
- * WP-08 task 30 (9 Dec 2026): healing with negative damage, several hits in one on_damage, the avatar's health coming back
+ * WP-08 task 34 (9 Dec 2026): healing with negative damage, several hits in one on_damage, the avatar's health coming back
  * (restore_health) and growing again (health_regen_rate), and the attach order; sources: the combat guide "LSL Combat2" and
  * the wiki pages llDamage, on_damage, on_death and llGetAttachedListFiltered (read 9 Dec 2026).
  *
@@ -44,7 +44,7 @@ class LslSharedTest : public QObject
     void derezFromAnotherScriptOfTheObject();
     void upperCaseKeysFindTheAvatar();
     void damageableSensor();
-    // WP-08 task 30 (the rest of the code review of 8 Dec 2026)
+    // WP-08 task 34 (the rest of the code review of 8 Dec 2026)
     void negativeDamageHeals();
     void severalHitsInOneOnDamage();
     void avatarComesBackAfterDeath();
@@ -187,7 +187,7 @@ void LslSharedTest::damageSurvivesAStateChange()
   const QJsonObject a = runObjects(QJsonArray{QJsonObject{{"name", "Worn"}, {"attached", 2}, {"source", src}}}, 2,
                                    QJsonArray{QJsonObject{{"at", 0.5}, {"type", "touch"}, {"object", "Worn"}},
                                               QJsonObject{{"at", 0.5}, {"type", "damage"}, {"object", "Worn"}, {"damage", 40}}});
-  // 60 plus half a second of health_regen_rate (WP-08 task 30)
+  // 60 plus half a second of health_regen_rate (WP-08 task 34)
   QCOMPARE(said(a).value("Worn"), QStringList({"health 60.083330"}));
 }
 

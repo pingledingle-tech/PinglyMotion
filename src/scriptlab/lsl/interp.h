@@ -180,7 +180,7 @@ class Interpreter
     void damageEvent(const QString& source, const QString& name, double amount, int type, const QString& owner = QString(), bool onDamage = true);
     // WP-08 task 29: queues on_damage with d (its damageHit set by the Sandbox); false when the script does not take it (no
     // on_damage in its state, not running, the queue full), so the Sandbox does not wait for it
-    // several hits waiting for this script share one on_damage, up to this many (WP-08 task 30)
+    // several hits waiting for this script share one on_damage, up to this many (WP-08 task 34)
     static constexpr size_t MAX_DAMAGE_DETECTED = 16;
     bool queueDamage(const Detected& d);
     // WP-08 task 29: the Sandbox applied a hit: final_damage with the damage as applied, and on_death when the wearer died
@@ -531,6 +531,7 @@ class Interpreter
     Value callBuiltinMath(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
     Value callBuiltinPrims(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
     Value callBuiltinGap(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
+    Value callBuiltinPathfinding(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);   // builtins_pathfinding.cpp
 
     // variables
     Var* find(const QString& name);

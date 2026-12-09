@@ -13,6 +13,7 @@
 #include "rlvworld.h"
 #include "sandbox.h"
 #include "sandbox_internal.h"
+#include "lsl_constants.h"
 #include "scriptlab/rlvgate.h"
 #include "scriptlab/rlvstate.h"
 
@@ -741,7 +742,7 @@ std::vector<Detected> Sandbox::sense(int from, const QString& name, const QStrin
     Detected d;
     d.key = d.owner = a.key;
     d.name = a.name;
-    d.type = 1;
+    d.type = lc::AGENT;
     d.group = a.inGroup ? 1 : 0;
     for (int i = 0; i < 3; ++i) { d.position[i] = a.position[i]; d.velocity[i] = a.velocity[i]; }
     for (int i = 0; i < 4; ++i) d.rotation[i] = a.rotation[i];
@@ -763,13 +764,13 @@ std::vector<Detected> Sandbox::sense(int from, const QString& name, const QStrin
     d.key = o.spec.key;
     d.name = o.name;
     d.owner = ownerOf(o);
-    d.type = 8;   // SCRIPTED
+    d.type = lc::SCRIPTED;
     // A10 of the 8 Dec code review: DAMAGEABLE (0x20) is an object with a script that has on_damage or final_damage (the
     // lsl-definitions). Avatars are not marked: the sandbox region has damage off in its flags (llGetRegionFlags).
     for (int k = 0; k < o.slotCount; ++k)
     {
       const Interpreter& in = *m_slots[size_t(o.firstSlot + k)].interp;
-      if (!in.stopped() && (in.handles("on_damage") || in.handles("final_damage"))) d.type |= 0x20;
+      if (!in.stopped() && (in.handles("on_damage") || in.handles("final_damage"))) d.type |= lc::DAMAGEABLE;
     }
     float p[3];
     where(int(i), p);
@@ -796,7 +797,7 @@ bool Sandbox::unSit(int from, double time, const QString& key)
     {
       Slot& slot = m_slots[size_t(o.firstSlot + k)];
       slot.interp->syncTo(time);
-      slot.interp->changedEvent(0x20);   // CHANGED_LINK
+      slot.interp->changedEvent(lc::CHANGED_LINK);
     }
     return true;
   }
@@ -818,7 +819,7 @@ bool Sandbox::hasAttachments() const
   return false;
 }
 
-// WP-08 task 30: the objects the avatar wears, in the order they were attached (the wiki, llGetAttachedListFiltered): worn from
+// WP-08 task 34: the objects the avatar wears, in the order they were attached (the wiki, llGetAttachedListFiltered): worn from
 // the start first, in the order of the request, then each attach input in turn
 std::vector<const Sandbox::Object*> Sandbox::wornBy(const QString& avatar) const
 {

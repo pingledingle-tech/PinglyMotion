@@ -15,6 +15,7 @@
 #include "rlvworld.h"
 #include "sandbox.h"
 #include "sandbox_internal.h"
+#include "lsl_constants.h"
 #include "scriptlab/rlvgate.h"
 #include "scriptlab/rlvstate.h"
 
@@ -347,7 +348,7 @@ bool Sandbox::createLink(int from, double time, const QString& targetKey, bool p
     {
       Slot& slot = m_slots[size_t(o.firstSlot + i)];
       slot.interp->syncTo(time);
-      slot.interp->changedEvent(0x20);   // CHANGED_LINK
+      slot.interp->changedEvent(lc::CHANGED_LINK);
     }
   }
   return true;
@@ -400,7 +401,7 @@ int Sandbox::breakAllLinks(int from, double time)
     {
       Slot& slot = m_slots[size_t(o.firstSlot + i)];
       slot.interp->syncTo(time);
-      slot.interp->changedEvent(0x20);   // CHANGED_LINK
+      slot.interp->changedEvent(lc::CHANGED_LINK);
     }
   }
   return released;
@@ -451,7 +452,7 @@ bool Sandbox::breakLink(int from, double time, int link)
     {
       Slot& slot = m_slots[size_t(o.firstSlot + i)];
       slot.interp->syncTo(time);
-      slot.interp->changedEvent(0x20);   // CHANGED_LINK
+      slot.interp->changedEvent(lc::CHANGED_LINK);
     }
   }
   return true;

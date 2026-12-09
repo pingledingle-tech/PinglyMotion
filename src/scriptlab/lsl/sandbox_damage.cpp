@@ -1,6 +1,6 @@
 /*
  * PinglyMotion Script Lab - LSL interpreter: llDamage between the objects and avatars of the world (WP-08, small gaps), and
- * one shared health (WP-08 task 29); healing, respawn and several hits in one on_damage (WP-08 task 30)
+ * one shared health (WP-08 task 29); healing, respawn and several hits in one on_damage (WP-08 task 34)
  *
  * Part of the class Sandbox (sandbox.h); sandbox.cpp has the set-up and the run loop.
  *
@@ -17,6 +17,7 @@
 #include "rlvworld.h"
 #include "sandbox.h"
 #include "sandbox_internal.h"
+#include "lsl_constants.h"
 
 namespace lsl
 {
@@ -115,7 +116,7 @@ bool Sandbox::startHit(int from, double time, const QString& sourceKey, const QS
     d.key = sourceKey;
     d.owner = sourceOwner.isEmpty() ? sourceKey : sourceOwner;
     d.name = sourceName;
-    d.type = sourceObject ? 8 : 1;
+    d.type = sourceObject ? lc::SCRIPTED : lc::AGENT;
     d.damageEvent = true;
     d.damage = d.originalDamage = float(amount);
     d.damageType = type;
@@ -159,7 +160,7 @@ void Sandbox::settleHit(int from, double time, int id)
   d.key = h.sourceKey;
   d.owner = h.sourceOwner.isEmpty() ? h.sourceKey : h.sourceOwner;
   d.name = h.sourceName;
-  d.type = h.sourceKey == h.sourceOwner ? 1 : 8;
+  d.type = h.sourceKey == h.sourceOwner ? lc::AGENT : lc::SCRIPTED;
   d.damageEvent = true;
   d.damage = h.damage;
   d.originalDamage = float(h.amount);
