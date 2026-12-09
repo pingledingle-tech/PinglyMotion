@@ -67,7 +67,7 @@ bool Sandbox::details(int from, const QString& givenKey, ObjectDetails& out) con
     Object& w = const_cast<Object&>(o);   // PrimStore makes its prims on first use
     out.name = o.name;
     out.description = o.description;
-    out.owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+    out.owner = ownerOf(o);
     out.creator = o.spec.creatorKey;
     out.rezzer = o.rezzer;
     out.perms = o.spec.perms;   // WP-09 parts 3 and 4
@@ -103,7 +103,7 @@ bool Sandbox::details(int from, const QString& givenKey, ObjectDetails& out) con
   {
     out.avatar = true;
     out.height = height;
-    out.health = float(m_shared.healthOfAvatar(key));   // WP-08 task 29: OBJECT_HEALTH of an avatar (the sandbox's choice: its health)
+    out.health = float(m_shared.healthOfAvatar(key, timeFor(from)));   // WP-08 task 29: OBJECT_HEALTH of an avatar (the sandbox's choice: its health)
     out.name = name;
     out.owner = key;
     out.inGroup = inGroup;
@@ -112,7 +112,7 @@ bool Sandbox::details(int from, const QString& givenKey, ObjectDetails& out) con
     // the scripts in the objects the avatar wears
     for (const Object& o : m_objects)
     {
-      const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+      const QString owner = ownerOf(o);
       if (o.gone() || o.spec.attached <= 0 || owner != key) continue;
       ++out.attached;
       out.totalScripts += o.slotCount;

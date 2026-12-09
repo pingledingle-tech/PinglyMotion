@@ -10,6 +10,10 @@
  * never changes an object's health, only an avatar's; no death for objects). Where the wiki says nothing, the test names the
  * sandbox's choice: those lines are guesses, not measured in Second Life.
  *
+ * WP-08 task 30 (9 Dec 2026): healing with negative damage, several hits in one on_damage, the avatar's health coming back
+ * (restore_health) and growing again (health_regen_rate), and the attach order; sources: the combat guide "LSL Combat2" and
+ * the wiki pages llDamage, on_damage, on_death and llGetAttachedListFiltered (read 9 Dec 2026).
+ *
  * Licensed under the GNU General Public License version 2 or later.
  */
 
@@ -40,6 +44,12 @@ class LslSharedTest : public QObject
     void derezFromAnotherScriptOfTheObject();
     void upperCaseKeysFindTheAvatar();
     void damageableSensor();
+    // WP-08 task 30 (the rest of the code review of 8 Dec 2026)
+    void negativeDamageHeals();
+    void severalHitsInOneOnDamage();
+    void avatarComesBackAfterDeath();
+    void avatarRegainsHealth();
+    void attachedListInAttachOrder();
 
   private:
     static QJsonObject runObjects(const QJsonArray& objects, double seconds = 2, const QJsonArray& inputs = QJsonArray());
@@ -177,7 +187,8 @@ void LslSharedTest::damageSurvivesAStateChange()
   const QJsonObject a = runObjects(QJsonArray{QJsonObject{{"name", "Worn"}, {"attached", 2}, {"source", src}}}, 2,
                                    QJsonArray{QJsonObject{{"at", 0.5}, {"type", "touch"}, {"object", "Worn"}},
                                               QJsonObject{{"at", 0.5}, {"type", "damage"}, {"object", "Worn"}, {"damage", 40}}});
-  QCOMPARE(said(a).value("Worn"), QStringList({"health 60.000000"}));
+  // 60 plus half a second of health_regen_rate (WP-08 task 30)
+  QCOMPARE(said(a).value("Worn"), QStringList({"health 60.083330"}));
 }
 
 // A4: on_damage resets the script: the damage (as adjusted before the reset) is still applied
@@ -297,6 +308,84 @@ void LslSharedTest::damageableSensor()
   QStringList got = said(a).value("Seeker");
   QVERIFY2(got.contains("Shield 32"), qPrintable(got.join(" | ")));
   QVERIFY2(!got.join(" ").contains("Plain"), qPrintable(got.join(" | ")));
+}
+
+// task 30: negative damage heals an avatar (the wiki, llDamage: "Negative damage can be used to heal instead"), never above
+// 100, and healing is not counted by the throttle (the wiki: the throttle is skipped when the damage is negative)
+void LslSharedTest::negativeDamageHeals()
+{
+  const QString src = R"lsl(default { state_entry() {
+      llDamage(llGetOwner(), 30.0, 0);
+      llDamage(llGetOwner(), -20.0, 0);
+      llOwnerSay((string)llGetHealth(llGetOwner()));
+      integer i; for (i = 0; i < 12; ++i) llDamage(llGetOwner(), -5.0, 0);
+      llOwnerSay((string)llGetHealth(llGetOwner())); } })lsl";
+  const QJsonObject a = runObjects(QJsonArray{QJsonObject{{"name", "Medic"}, {"source", src}}});
+  QCOMPARE(said(a).value("Medic"), QStringList({"90.000000", "100.000000"}));
+  QCOMPARE(debugTexts(a), QStringList());
+}
+
+// task 30: two hits that wait for one script come in one on_damage (the wiki: its number is "the number of damage events
+// pending"); each is adjusted on its own and the avatar's health drops by both
+void LslSharedTest::severalHitsInOneOnDamage()
+{
+  const QString shooter = R"lsl(integer n;
+    default { state_entry() { llSetTimerEvent(0.5); }
+      timer() { if (++n == 1) { llDamage(llGetOwner(), 10.0, 0); llDamage(llGetOwner(), 20.0, DAMAGE_TYPE_FIRE); }
+                else { llOwnerSay("health " + (string)llGetHealth(llGetOwner())); llSetTimerEvent(0.0); } } })lsl";
+  const QString vest = R"lsl(default {
+    on_damage(integer n) { llOwnerSay("on_damage " + (string)n + ": " + llList2CSV(llDetectedDamage(0)) + " / " + llList2CSV(llDetectedDamage(1)));
+      llAdjustDamage(1, 5.0); }
+    final_damage(integer n) { llOwnerSay("final " + llList2CSV(llDetectedDamage(0))); } })lsl";
+  const QJsonObject a = runObjects(QJsonArray{
+      QJsonObject{{"name", "Shooter"}, {"source", shooter}},
+      QJsonObject{{"name", "Vest"}, {"attached", 6}, {"source", vest}}});
+  const QMap<QString, QStringList> s = said(a);
+  QCOMPARE(s.value("NOT OK"), QStringList());
+  QCOMPARE(s.value("Vest"), QStringList({"on_damage 2: 10.000000, 0, 10.000000 / 20.000000, 5, 20.000000",
+                                         "final 10.000000, 0, 10.000000", "final 5.000000, 5, 20.000000"}));
+  // 100 - 10 - 5, plus half a second of health_regen_rate
+  QCOMPARE(s.value("Shooter"), QStringList({"health 85.083340"}));
+}
+
+// task 30: an avatar at 0 gets on_death and stays at 0 for a moment (the sandbox's choice: 1 second, while Second Life sends it
+// home), then has 100 again (region setting restore_health, on in the sandbox and by default in Second Life)
+void LslSharedTest::avatarComesBackAfterDeath()
+{
+  const QString src = R"lsl(integer n;
+    default { state_entry() { llSetTimerEvent(0.5); }
+      timer() { ++n; if (n == 1) llDamage(llGetOwner(), 150.0, 0);
+                else if (n == 2) { llDamage(llGetOwner(), 150.0, 0); llOwnerSay("dead " + (string)llGetHealth(llGetOwner())); }
+                else { llOwnerSay("back " + (string)llGetHealth(llGetOwner())); llSetTimerEvent(0.0); } }
+      on_death() { llOwnerSay("on_death"); } })lsl";
+  const QJsonObject a = runObjects(QJsonArray{QJsonObject{{"name", "Hat"}, {"attached", 2}, {"source", src}}}, 2);
+  QCOMPARE(said(a).value("Hat"), QStringList({"on_death", "dead 0.000000", "back 100.000000"}));
+}
+
+// task 30: an avatar regains health_regen_rate (0.166667) points a second, up to 100 (the combat guide; llGetEnv answers it)
+void LslSharedTest::avatarRegainsHealth()
+{
+  const QString src = R"lsl(default { state_entry() { llDamage(llGetOwner(), 50.0, 0); llSetTimerEvent(6.0); }
+      timer() { llSetTimerEvent(0.0); llOwnerSay(llGetEnv("health_regen_rate") + " " + (string)llGetHealth(llGetOwner())); } })lsl";
+  const QJsonObject a = runObjects(QJsonArray{QJsonObject{{"name", "Gun"}, {"source", src}}}, 7);
+  QCOMPARE(said(a).value("Gun"), QStringList({"0.166667 51.000000"}));
+}
+
+// task 30: llGetAttachedList and llGetAttachedListFiltered list in the order the objects were attached (the wiki): the hat worn
+// from the start comes before the cap put on later, although the cap comes first in the request
+void LslSharedTest::attachedListInAttachOrder()
+{
+  const QString asker = R"lsl(default { state_entry() { llSetTimerEvent(0.5); }
+    timer() { llSetTimerEvent(0.0);
+      llOwnerSay(llList2CSV(llGetAttachedList(llGetOwner())) + " | " + llList2CSV(llGetAttachedListFiltered(llGetOwner(), []))); } })lsl";
+  const QString idle = "default { state_entry() { } }";
+  const QString cap = "aaaaaaaa-0000-4000-8000-0000000000c1", hat = "aaaaaaaa-0000-4000-8000-0000000000c2";
+  const QJsonObject a = runObjects(QJsonArray{
+      QJsonObject{{"name", "Asker"}, {"source", asker}},
+      QJsonObject{{"name", "Cap"}, {"key", cap}, {"source", idle}},
+      QJsonObject{{"name", "Hat"}, {"key", hat}, {"attached", 2}, {"source", idle}}},
+      1, QJsonArray{QJsonObject{{"at", 0.2}, {"type", "attach"}, {"object", "Cap"}, {"point", 1}}});
+  QCOMPARE(said(a).value("Asker"), QStringList({hat + ", " + cap + " | " + hat + ", " + cap}));
 }
 
 QTEST_GUILESS_MAIN(LslSharedTest)

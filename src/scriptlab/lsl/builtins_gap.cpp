@@ -1048,11 +1048,13 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     {
       const QString target = a[0].s.toLower();
       const double amount = double(a[1].f[0]);
-      if (!(amount > 0.0)) return Value();
+      // WP-08 task 30: negative damage heals (the wiki, llDamage: "Negative damage can be used to heal instead"); 0 does nothing
+      if (amount == 0.0 || !std::isfinite(amount)) return Value();
       // the wiki: at most 10 calls in 30 seconds per receiver, except on the avatar wearing this attachment or sitting on this
-      // object; more shout an error on DEBUG_CHANNEL (the text is the sandbox's own; the wiki gives none) and do nothing
+      // object, or when the damage is negative; more shout an error on DEBUG_CHANNEL (the text is the sandbox's own; the wiki
+      // gives none) and do nothing
       const bool ownWearer = target == m_world.ownerKey().toLower() && m_world.attachPoint() > 0;
-      if (!ownWearer && !m_world.sitsOnObject(a[0].s) && !m_world.shared().allowDamage(target, m_now))
+      if (amount > 0.0 && !ownWearer && !m_world.sitsOnObject(a[0].s) && !m_world.shared().allowDamage(target, m_now))
       {
         debug(QString("llDamage: too many damage requests for %1: at most %2 in %3 seconds per receiver.")
                 .arg(a[0].s).arg(SharedState::DAMAGE_CALLS).arg(int(SharedState::DAMAGE_SECONDS)));
@@ -1066,10 +1068,10 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       if (self) damageEvent(m_world.objectKey(), m_world.objectName(), amount, a[2].i, QString(), !ownWearer);
       else if (target == m_world.ownerKey().toLower())
       {
-        SharedState& shared = m_world.shared();
-        shared.avatarHealth[target] = qMax(0.0, shared.healthOfAvatar(target) - amount);
+        double before = 0.0, after = 0.0;
+        m_world.shared().hitAvatar(target, amount, m_now, before, after);
         if (!m_world.logFull())
-          m_world.log(m_now, QJsonObject{{"type", "damage"}, {"target", m_world.ownerKey()}, {"health", shared.avatarHealth[target]},
+          m_world.log(m_now, QJsonObject{{"type", "damage"}, {"target", m_world.ownerKey()}, {"health", after},
                                          {"note", "Simulated: only the health changes; nothing the avatar wears has scripts here."}});
       }
       else if (!m_world.logFull())
@@ -1110,7 +1112,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       double kept = 0.0;
       if (m_world.healthOf(a[0].s, kept)) return Value::number(float(kept));
       const QString k = a[0].s.toLower();
-      if (k == m_world.ownerKey().toLower()) return Value::number(float(m_world.shared().healthOfAvatar(k)));
+      if (k == m_world.ownerKey().toLower()) return Value::number(float(m_world.shared().healthOfAvatar(k, m_now)));
       if (k == m_world.objectKey().toLower() || k == m_world.primKey().toLower())
         return Value::number(m_world.primStore().prim(qMax(1, m_world.linkNumber()), m_world.numberOfPrims()).health);
       return Value::number(0.0f);

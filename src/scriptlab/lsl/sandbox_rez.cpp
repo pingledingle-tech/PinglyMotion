@@ -165,7 +165,7 @@ int Sandbox::rezStored(const InventoryItem& item, const std::function<void(int)>
   Object& o = m_objects[size_t(index)];
   o.name = item.name;   // a rezzed object has its item's name ("Carrot 1")
   o.spec.perms = item.perms;
-  const QString oldOwner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+  const QString oldOwner = ownerOf(o);
   if (o.spec.creatorKey.isEmpty()) o.spec.creatorKey = item.creator.isEmpty() ? oldOwner : item.creator;   // a new owner did not make it
   o.spec.ownerKey = ownerKey == OWNER_KEY ? QString() : ownerKey;
   o.spec.ownerName = ownerKey == OWNER_KEY ? QString() : nameOf(ownerKey);
@@ -182,7 +182,7 @@ bool Sandbox::applyRezzes()
   for (const PendingRez& r : rezzes)
   {
     const QString rezzerKey = m_objects[size_t(r.from)].spec.key, rezzerHandle = m_objects[size_t(r.from)].spec.name;
-    const QString owner = m_objects[size_t(r.from)].spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : m_objects[size_t(r.from)].spec.ownerKey;
+    const QString owner = ownerOf(m_objects[size_t(r.from)]);
     if (r.item.storedObject >= 0)
     {
       if (!m_objects[size_t(r.item.storedObject)].taken) continue;   // gone meanwhile
@@ -255,7 +255,7 @@ QString Sandbox::takeObject(int index, double time, int into, const QString& by,
   item.storedObject = index;
   item.perms = o.spec.perms;
   // the item names who made the object (llGetInventoryCreator), also after it changes hands
-  item.creator = !o.spec.creatorKey.isEmpty() ? o.spec.creatorKey : (o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey);
+  item.creator = !o.spec.creatorKey.isEmpty() ? o.spec.creatorKey : ownerOf(o);
   const bool added = target.add(item, into < 0 ? avatarKey : m_objects[size_t(into)].spec.key);
   const QString to = into < 0 ? (avatarKey == OWNER_KEY ? QString("owner") : nameOf(avatarKey)) : by;
   QJsonObject entry{{"type", "take"}, {"object", o.spec.name}, {"key", o.spec.key}, {"item", World::clip(name)}, {"to", to}};
@@ -320,7 +320,7 @@ void Sandbox::deliverTake(const SandboxInput& input)
   }
   Object& o = m_objects[size_t(target)];
   entry["object"] = o.spec.name;
-  const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+  const QString owner = ownerOf(o);
   QString problem;
   if (o.dead) problem = "The object was deleted.";
   else if (o.taken) problem = "The object is in an inventory already.";
@@ -493,7 +493,7 @@ void Sandbox::deliverCopy(const SandboxInput& input)
   }
   const Object& o = m_objects[size_t(target)];
   entry["object"] = o.spec.name;
-  const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+  const QString owner = ownerOf(o);
   QString problem;
   if (o.dead) problem = "The object was deleted.";
   else if (o.taken) problem = "The object is in an inventory.";
@@ -586,7 +586,7 @@ void Sandbox::ownerChangedEvent(int index, double time)
 void Sandbox::changeOwner(int index, double time, const QString& key, const QString& how)
 {
   Object& o = m_objects[size_t(index)];
-  if (o.spec.creatorKey.isEmpty()) o.spec.creatorKey = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;   // still its maker
+  if (o.spec.creatorKey.isEmpty()) o.spec.creatorKey = ownerOf(o);   // still its maker
   o.spec.ownerKey = key == OWNER_KEY ? QString() : key;
   o.spec.ownerName = key == OWNER_KEY ? QString() : nameOf(key);
   o.spec.perms.passToNextOwner();
@@ -599,13 +599,13 @@ void Sandbox::changeOwner(int index, double time, const QString& key, const QStr
 QString Sandbox::giveInventory(int from, double time, const QString& to, const InventoryItem& given)
 {
   const int giver = m_slots[size_t(from)].object;
-  const QString giverOwner = m_objects[size_t(giver)].spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : m_objects[size_t(giver)].spec.ownerKey;
+  const QString giverOwner = ownerOf(m_objects[size_t(giver)]);
   int targetObject = -1;
   for (size_t i = 0; i < m_objects.size(); ++i)
     if (m_objects[i].spec.key == to && !m_objects[i].gone()) targetObject = int(i);
   Inventory* avatarTarget = targetObject < 0 ? avatarInventoryFor(to) : nullptr;
   QString receiverOwner;
-  if (targetObject >= 0) receiverOwner = m_objects[size_t(targetObject)].spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : m_objects[size_t(targetObject)].spec.ownerKey;
+  if (targetObject >= 0) receiverOwner = ownerOf(m_objects[size_t(targetObject)]);
   else if (avatarTarget) receiverOwner = to;
   else
   {
@@ -748,7 +748,7 @@ bool Sandbox::applyTransfers()
                                       {"note", "The avatar refused the object (accepts_objects false): the owner stays, and no changed event comes."}});
       continue;
     }
-    const QString owner = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+    const QString owner = ownerOf(o);
     if (t.flags & 0x4)
     {
       // TRANSFER_FLAG_COPY: a copy goes to the avatar's inventory; the object stays with its owner

@@ -266,7 +266,7 @@ void Sandbox::deliver(const SandboxInput& input)
       entry["damage"] = input.damage;
       entry["damage_type"] = input.damageType;
       m_log.log(t, entry);
-      const QString wearer = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+      const QString wearer = ownerOf(o);
       startHit(-1, t, key, name, key, false, o.spec.attached > 0 ? wearer : o.spec.key, input.damage, input.damageType);
       return;
     }
@@ -396,7 +396,7 @@ void Sandbox::deliver(const SandboxInput& input)
         return;
       }
       // with balances (the "balance" options) the payer must have the L$; they go to the object's owner
-      const QString ownerKey = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+      const QString ownerKey = ownerOf(o);
       if (!m_money.pay(key, ownerKey, input.amount))
       {
         entry["error"] = QString("The avatar has only L$%1, so it cannot pay L$%2.").arg(m_money.balances.value(key)).arg(input.amount);
@@ -645,6 +645,7 @@ void Sandbox::deliver(const SandboxInput& input)
         }
       }
       o.spec.attached = point;
+      if (!already) o.attachOrder = ++m_attachCounter;
       if (already) entry["note"] = "The object was already attached; only its point changed.";
       m_log.log(t, entry);
       if (!already)
@@ -777,7 +778,7 @@ QString Sandbox::rlvBlocksTouch(const QString& toucher, int target) const
   RlvGate::TouchTarget tt;
   tt.key = o.spec.key;
   tt.attachPoint = o.spec.attached;
-  tt.wearer = o.spec.ownerKey.isEmpty() ? QString(OWNER_KEY) : o.spec.ownerKey;
+  tt.wearer = ownerOf(o);
   tt.wornBySelf = o.spec.attached > 0 && tt.wearer == toucher;
   float p[3], at[3];
   where(target, p);

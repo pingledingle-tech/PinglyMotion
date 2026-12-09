@@ -854,9 +854,9 @@ void LslGapTest::damageBetweenObjects()
     if (v.toObject()["type"].toString() == "owner_say") said[v.toObject()["object"].toString()] << v.toObject()["text"].toString();
   // objects keep their PRIM_HEALTH (0 here): damage changes only an avatar's health (WP-08 task 29; the wiki, PRIM_HEALTH)
   QCOMPARE(said["Target"], QStringList({"on 30.000000, 5, 30.000000 by Gun 1", "final 0.000000"}));
-  QCOMPARE(said["Worn"], QStringList({"on 10.000000, 0, 10.000000 by Gun 1", "final 90.000000", "final 89.000000"}));
+  QCOMPARE(said["Worn"], QStringList({"on 10.000000, 0, 10.000000 by Gun 1", "final 90.000000", "final 89.166660"}));   // one second of health_regen_rate between the hits (WP-08 task 30)
   QCOMPARE(said["Seat"], QStringList({"on 5.000000, 0, 5.000000 by Gun 1", "final 0.000000"}));
-  QCOMPARE(said["Gun"], QStringList({"health 0.000000 90.000000"}));
+  QCOMPARE(said["Gun"], QStringList({"health 0.000000 90.083340"}));   // half a second of health_regen_rate (WP-08 task 30)
 }
 
 void LslGapTest::giveAgentInventoryRules()
