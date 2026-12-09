@@ -205,6 +205,32 @@ SetupDialog::SetupDialog(QWidget* parent) :
   m_auroraStatus = captionLabel(this, QString());
   m_auroraStatus->setObjectName(QStringLiteral("setupAuroraLinkStatus"));
   outer->addWidget(m_auroraStatus);
+  // WP-32: where the live pose shows. The choice lasts until PinglyMotion closes; the window
+  // sets the real choice and its state, and a click only sends a request
+  QHBoxLayout* targetRow = new QHBoxLayout();
+  QLabel* targetLabel = new QLabel(tr2(SetupText::auroraTargetLabel), this);
+  targetRow->addWidget(targetLabel);
+  QButtonGroup* targetGroup = new QButtonGroup(this);
+  m_auroraAvatarRadio = new QRadioButton(tr2(SetupText::auroraTargetAvatar), this);
+  m_auroraAvatarRadio->setObjectName(QStringLiteral("setupAuroraTargetAvatar"));
+  m_auroraAvatarRadio->setToolTip(tr2(SetupText::auroraTargetAvatarTip));
+  m_auroraAvatarRadio->setChecked(true);
+  m_auroraAnimeshRadio = new QRadioButton(tr2(SetupText::auroraTargetAnimesh), this);
+  m_auroraAnimeshRadio->setObjectName(QStringLiteral("setupAuroraTargetAnimesh"));
+  m_auroraAnimeshRadio->setToolTip(tr2(SetupText::auroraTargetAnimeshTip));
+  for (QRadioButton* radio : {m_auroraAvatarRadio, m_auroraAnimeshRadio})
+  {
+    targetGroup->addButton(radio);
+    targetRow->addWidget(radio);
+  }
+  connect(m_auroraAvatarRadio, &QRadioButton::clicked, this, [this]() { emit auroraTargetRequested(false); });
+  connect(m_auroraAnimeshRadio, &QRadioButton::clicked, this, [this]() { emit auroraTargetRequested(true); });
+  targetRow->addStretch(1);
+  outer->addLayout(targetRow);
+  m_auroraTargetStatus = captionLabel(this, QString());
+  m_auroraTargetStatus->setObjectName(QStringLiteral("setupAuroraTargetStatus"));
+  outer->addWidget(m_auroraTargetStatus);
+  m_auroraTargetStatus->setVisible(false);
 
   // Language (docs/TRANSLATION.md): added last, so nothing above moves (charter P12). Each language
   // is written in its own name, so a user who cannot read the current one still finds theirs.
@@ -282,3 +308,15 @@ QString SetupDialog::languageChecked() const
 }
 
 QString SetupDialog::auroraLinkStatus() const { return m_auroraStatus ? m_auroraStatus->text() : QString(); }
+
+void SetupDialog::setAuroraTarget(bool animesh, const QString& statusText)
+{
+  QSignalBlocker blockAvatar(m_auroraAvatarRadio);
+  QSignalBlocker blockAnimesh(m_auroraAnimeshRadio);
+  (animesh ? m_auroraAnimeshRadio : m_auroraAvatarRadio)->setChecked(true);
+  m_auroraTargetStatus->setText(statusText);
+  m_auroraTargetStatus->setVisible(!statusText.isEmpty());
+}
+
+bool SetupDialog::auroraTargetAnimeshChecked() const { return m_auroraAnimeshRadio && m_auroraAnimeshRadio->isChecked(); }
+QString SetupDialog::auroraTargetStatus() const { return m_auroraTargetStatus ? m_auroraTargetStatus->text() : QString(); }

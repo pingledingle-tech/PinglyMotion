@@ -89,6 +89,11 @@ class AuroraLinkTest : public QObject
     void animationMessagesAreExact();
     void linkReadsTheBodyShape();
     void bodyShapeNeedsAuroraThatCanSendIt();
+    void linkPosesTheSelectedAnimesh();
+    void animeshTargetIsAskedAfterReconnect();
+    void animeshNeedsAuroraThatCanPoseIt();
+    void targetMessagesAreExact();
+    void targetTextSaysWhatTheChoiceWaitsFor();
 
   private:
     // the stand-in LiveMesh: takes the client, checks the greeting "AURPOS1\n",
@@ -1024,6 +1029,159 @@ void AuroraLinkTest::bodyShapeNeedsAuroraThatCanSendIt()
   // nothing but heartbeats goes out
   const QJsonObject next = nextMessage(300);
   QVERIFY(next.isEmpty() || next.value("heartbeat").toBool());
+}
+
+// WP-32: what the fork's pose session lists with Animesh posing
+static const QJsonArray WP32_FEATURES = {"auth", "auth-mutual", "pose-bvh", "pose", "pose-read", "anim", "shape-read", "pose-target"};
+
+void AuroraLinkTest::linkPosesTheSelectedAnimesh()
+{
+  AuroraLink link;
+  link.setInterval(10);
+  link.setQuaternionSource([this]() { return m_animation->poseQuaternions(m_animation->getFrame()); });
+  int asked = 0;
+  link.setAnimationSource([&asked]() { asked++; return AuroraLink::WholeAnimation{QString("HIERARCHY"), false, 0.0, 0.0}; });
+  QSignalSpy answers(&link, &AuroraLink::targetAnswered);
+  QSignalSpy errors(&link, &AuroraLink::errorReceived);
+  link.setEnabled(true, m_server->serverPort());
+  QVERIFY(accept(3000, WP32_FEATURES));
+  answerAuth();
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose"));
+  reply(QJsonObject{{"ok", true}});
+  QVERIFY(link.canPoseAnimesh());
+  QVERIFY(!link.animeshLive());
+
+  // Aurora's Poser has no Animesh open: the reason comes back, the poses stay on the avatar
+  link.setTarget(AuroraLink::Target::Animesh);
+  QCOMPARE(link.target(), AuroraLink::Target::Animesh);
+  QCOMPARE(nextRealMessage(), (QJsonObject{{"type", "target"}, {"target", "animesh"}}));
+  reply(QJsonObject{{"ok", false}, {"error", "Open the Poser on one of your own Animesh objects first."}});
+  QTRY_COMPARE(answers.count(), 1);
+  QCOMPARE(answers.at(0).at(0).toBool(), false);
+  QCOMPARE(answers.at(0).at(1).toString(), QString("Open the Poser on one of your own Animesh objects first."));
+  QVERIFY(!link.animeshLive());
+  QCOMPARE(errors.count(), 0);
+  // it is asked for again by itself (the user may open the Poser later); the same refusal is not shown twice
+  QCOMPARE(nextRealMessage(AuroraLink::TARGET_RETRY_MS + 2000), (QJsonObject{{"type", "target"}, {"target", "animesh"}}));
+  reply(QJsonObject{{"ok", false}, {"error", "Open the Poser on one of your own Animesh objects first."}});
+  QTest::qWait(100);
+  QCOMPARE(answers.count(), 1);
+
+  // choosing it again asks again: now Aurora takes the Animesh and the pose goes at once
+  link.setTarget(AuroraLink::Target::Avatar);
+  link.setTarget(AuroraLink::Target::Animesh);
+  QCOMPARE(nextRealMessage(), (QJsonObject{{"type", "target"}, {"target", "avatar"}}));
+  reply(QJsonObject{{"ok", true}, {"name", ""}});
+  QCOMPARE(nextRealMessage(), (QJsonObject{{"type", "target"}, {"target", "animesh"}}));
+  reply(QJsonObject{{"ok", true}, {"name", "Pet\u0001 dragon"}});
+  QTRY_COMPARE(answers.count(), 2);
+  QCOMPARE(answers.at(1).at(0).toBool(), true);
+  QCOMPARE(answers.at(1).at(1).toString(), QString("Pet dragon"));
+  QVERIFY(link.animeshLive());
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose"));
+  reply(QJsonObject{{"ok", true}});
+
+  // Start: Aurora plays whole animations on the avatar only, so the frames go one by one
+  link.setPlayback(true, 0.0);
+  QVERIFY(!link.playingInAurora());
+  QCOMPARE(asked, 0);
+  m_animation->setFrame(4);
+  m_animation->setRotation(findNode(m_animation, "lForeArm"), 10, 20, 30);
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose"));
+  reply(QJsonObject{{"ok", true}});
+
+  // back to the avatar: Aurora is told, and Start plays the whole animation again
+  link.setTarget(AuroraLink::Target::Avatar);
+  QVERIFY(!link.animeshLive());
+  QCOMPARE(nextRealMessage(), (QJsonObject{{"type", "target"}, {"target", "avatar"}}));
+  reply(QJsonObject{{"ok", true}});
+  QTRY_COMPARE(answers.count(), 3);
+  QCOMPARE(answers.at(2).at(1).toString(), QString());
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose"));
+  reply(QJsonObject{{"ok", true}});
+  link.setPlayback(true, 0.0);
+  QVERIFY(link.playingInAurora());
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("anim"));
+  reply(QJsonObject{{"ok", true}});
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("anim-play"));
+  reply(QJsonObject{{"ok", true}});
+
+  // choosing the Animesh while the whole animation plays stops it first
+  link.setTarget(AuroraLink::Target::Animesh);
+  QVERIFY(!link.playingInAurora());
+  QCOMPARE(nextRealMessage(), (QJsonObject{{"type", "anim-stop"}}));
+  reply(QJsonObject{{"ok", true}});
+  QCOMPARE(nextRealMessage(), (QJsonObject{{"type", "target"}, {"target", "animesh"}}));
+}
+
+void AuroraLinkTest::animeshTargetIsAskedAfterReconnect()
+{
+  AuroraLink link;
+  link.setInterval(10);
+  link.setQuaternionSource([this]() { return m_animation->poseQuaternions(m_animation->getFrame()); });
+  // chosen before the link is on: asked for first, before any pose
+  link.setTarget(AuroraLink::Target::Animesh);
+  link.setEnabled(true, m_server->serverPort());
+  QVERIFY(accept(3000, WP32_FEATURES));
+  answerAuth();
+  QCOMPARE(nextRealMessage(), (QJsonObject{{"type", "target"}, {"target", "animesh"}}));
+  reply(QJsonObject{{"ok", true}, {"name", "Pet"}});
+  QTRY_VERIFY(link.animeshLive());
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose"));
+  reply(QJsonObject{{"ok", true}});
+  // Aurora goes away: no longer live; on the next connection the Animesh is asked for again
+  dropClient();
+  QTRY_VERIFY(!link.connected());
+  QVERIFY(!link.animeshLive());
+  QVERIFY(accept(5000, WP32_FEATURES));
+  answerAuth();
+  QCOMPARE(nextRealMessage(), (QJsonObject{{"type", "target"}, {"target", "animesh"}}));
+}
+
+void AuroraLinkTest::animeshNeedsAuroraThatCanPoseIt()
+{
+  AuroraLink link;
+  link.setInterval(10);
+  link.setQuaternionSource([this]() { return m_animation->poseQuaternions(m_animation->getFrame()); });
+  link.setTarget(AuroraLink::Target::Animesh);
+  link.setEnabled(true, m_server->serverPort());
+  QVERIFY(accept(3000, WP26_FEATURES));
+  answerAuth();
+  // an Aurora without "pose-target": no target message, the poses go to the avatar as before
+  QCOMPARE(nextRealMessage()["type"].toString(), QString("pose"));
+  reply(QJsonObject{{"ok", true}});
+  QVERIFY(!link.canPoseAnimesh());
+  QVERIFY(!link.animeshLive());
+  link.setTarget(AuroraLink::Target::Avatar);
+  link.setTarget(AuroraLink::Target::Animesh);
+  const QJsonObject next = nextMessage(300);
+  QVERIFY(next.isEmpty() || next.value("heartbeat").toBool());
+}
+
+void AuroraLinkTest::targetMessagesAreExact()
+{
+  QCOMPARE(AuroraLink::targetMessage(AuroraLink::Target::Animesh), QByteArray(R"({"target":"animesh","type":"target"})"));
+  QCOMPARE(AuroraLink::targetMessage(AuroraLink::Target::Avatar), QByteArray(R"({"target":"avatar","type":"target"})"));
+}
+
+void AuroraLinkTest::targetTextSaysWhatTheChoiceWaitsFor()
+{
+  using T = AuroraLink::Target;
+  QCOMPARE(AuroraLink::targetText(T::Avatar, true, true, true, true, QString("Pet")), QString());
+  QCOMPARE(AuroraLink::targetText(T::Animesh, false, false, false, false, QString()), QString("Used when the live link to Aurora is on."));
+  QCOMPARE(AuroraLink::targetText(T::Animesh, true, false, false, false, QString()), QString("Used when Aurora is live."));
+  QCOMPARE(AuroraLink::targetText(T::Animesh, true, true, false, false, QString()),
+           QString("This Aurora build cannot pose an Animesh, so the pose shows on your avatar. Use our Aurora build with Animesh posing."));
+  QCOMPARE(AuroraLink::targetText(T::Animesh, true, true, true, false, QString()),
+           QString("Waiting for your Animesh: in Aurora, open the Poser on one of your own Animesh objects."));
+  QCOMPARE(AuroraLink::targetText(T::Animesh, true, true, true, true, QString("Pet")), QString("The pose shows on your Animesh \"Pet\"."));
+  QCOMPARE(AuroraLink::targetText(T::Animesh, true, true, true, true, QString()), QString("The pose shows on your Animesh."));
+  // a new link starts on the avatar
+  AuroraLink link;
+  QCOMPARE(link.target(), T::Avatar);
+  QCOMPARE(link.targetText(QString()), QString());
+  link.setTarget(T::Animesh);
+  QCOMPARE(link.targetText(QString()), QString("Used when the live link to Aurora is on."));
 }
 
 QTEST_MAIN(AuroraLinkTest)
