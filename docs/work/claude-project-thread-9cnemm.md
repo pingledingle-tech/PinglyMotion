@@ -30,6 +30,10 @@ Files:
 - tests/test_pinglyscript_wave2.py
 - tests/test_sl_recorder.py
 - tests/test_pinglyscript_suite.py
+- tests/tst_lsllint.cpp
+- tests/tst_lslworld.cpp
+- tests/tst_lslsteps19.cpp
+- tests/tst_lslmoney.cpp
 - tests/test_gen_sl_verified.py
 - tests/test_snapshot_members.py
 - tests/pinglyscript/CMakeLists.txt
