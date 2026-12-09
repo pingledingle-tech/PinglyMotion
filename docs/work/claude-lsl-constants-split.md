@@ -1,6 +1,6 @@
 Branch: claude/lsl-constants-split
-Status: active
-Pull request: pending
+Status: done
+Pull request: #843
 Files:
 - tools/gen_lsl_constants.py
 - tests/test_gen_lsl_constants.py
