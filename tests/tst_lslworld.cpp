@@ -450,7 +450,7 @@ void LslWorldTest::eventNeedsAWorld()
                    "moving, at_target, not_at_target, step, drop, experience, relay_release, relay_ping, damage, game_control, time_jump, take or rez."));
   QCOMPARE(Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "fly"}}, &session)["error"].toString(),
            QString("\"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", "
-                   "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", " "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\" or \"give\"."));
+                   "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", " "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\", \"give\" or \"reset\"."));
   QCOMPARE(Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "touch"}, {"at", 1}}, &session)["error"].toString(),
            QString("Unknown option \"at\". Fields: type, object, channel, kind, name, id, text, button, point, link, hold, with, face, st, uv, normal, binormal, touch_pos, change, levels, edges, amount, url, method, body, headers, "
                    "address, subject, idata, channel_key, seconds, phase, pos, tnum, targetpos, ourpos, dt, item, item_type, position, key, value, damage, damage_type, mode, buttons, axes, skip, to."));

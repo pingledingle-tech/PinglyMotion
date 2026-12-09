@@ -1,7 +1,7 @@
 /*
  * PinglyMotion - Pingly LSL/RLV Script Checker: "pinglyscript suite", the Test Center core (see suite.h)
  *
- *   pinglyscript suite [<folder>] [--changed] [--repeat N] [--seed N] [--cover] [--mutate] [--junit <file>] [--store <folder>]
+ *   pinglyscript suite [<folder>] [--changed] [--repeat N] [--chaos N] [--seed N] [--cover] [--mutate] [--junit <file>] [--store <folder>]
  *                      [--no-store] [--strict] [--mode rlva|rlv] [--json]
  *   pinglyscript suite [<folder>] --install-hook|--remove-hook [--strict] [--mode rlva|rlv]
  *
@@ -88,6 +88,7 @@ namespace suite
       QString mode;
       int repeat = 0;
       quint32 seed = 1;
+      int chaos = 0;             // --chaos N (WP-08 task 36): every test file N more times with chaos seeds --seed, --seed+1, ...
       bool cover = false;        // --cover: measure coverage even without goals in pinglysuite.json
       bool mutate = false;       // --mutate: run the mutation test (slow; before a job is done, not at every save)
       QString error;
@@ -235,6 +236,13 @@ namespace suite
           o.repeat = v.toInt(&ok);
           if (!ok || o.repeat < 1 || o.repeat > MAX_REPEAT) { o.error = QStringLiteral("--repeat must be a whole number from 1 to %1.").arg(MAX_REPEAT); return o; }
         }
+        else if (a == QLatin1String("--chaos"))
+        {
+          if (!value(v)) return o;
+          bool ok = false;
+          o.chaos = v.toInt(&ok);
+          if (!ok || o.chaos < 1 || o.chaos > MAX_REPEAT) { o.error = QStringLiteral("--chaos must be a whole number from 1 to %1.").arg(MAX_REPEAT); return o; }
+        }
         else if (a == QLatin1String("--seed"))
         {
           if (!value(v)) return o;
@@ -245,7 +253,7 @@ namespace suite
         }
         else if (a.startsWith(QLatin1String("--")))
         {
-          o.error = QStringLiteral("Unknown option %1 for suite. Options: --changed, --repeat, --seed, --cover, --mutate, --junit, --store, --no-store, --strict, --mode, --json, --install-hook, --remove-hook.").arg(a.left(40));
+          o.error = QStringLiteral("Unknown option %1 for suite. Options: --changed, --repeat, --chaos, --seed, --cover, --mutate, --junit, --store, --no-store, --strict, --mode, --json, --install-hook, --remove-hook.").arg(a.left(40));
           return o;
         }
         else if (o.folder.isEmpty()) o.folder = a;
@@ -254,7 +262,7 @@ namespace suite
       if (o.folder.isEmpty()) o.folder = QStringLiteral(".");
       if (o.noStore && (o.changed || !o.store.isEmpty())) o.error = QStringLiteral("--no-store cannot go with --changed or --store.");
       if (o.installHook && o.removeHook) o.error = QStringLiteral("give either --install-hook or --remove-hook, not both.");
-      else if ((o.installHook || o.removeHook) && (o.changed || o.noStore || o.repeat > 0 || !o.store.isEmpty() || !o.junit.isEmpty() || o.json || o.cover || o.mutate))
+      else if ((o.installHook || o.removeHook) && (o.changed || o.noStore || o.repeat > 0 || o.chaos > 0 || !o.store.isEmpty() || !o.junit.isEmpty() || o.json || o.cover || o.mutate))
         o.error = QStringLiteral("--install-hook and --remove-hook take only the folder (and --strict or --mode for the hook's runs).");
       return o;
     }
@@ -535,6 +543,7 @@ namespace suite
       QCryptographicHash h(QCryptographicHash::Sha256);
       h.addData(QByteArray(CACHE_FORMAT) + '\n' + version.toUtf8() + '\n' + k.kind.toUtf8() + '\n' + k.keyArgs.join(QChar(0x1f)).toUtf8() + '\n');
       if (k.repeatable && o.repeat > 0) h.addData(QByteArrayLiteral("repeat ") + QByteArray::number(o.repeat) + " seed " + QByteArray::number(o.seed) + '\n');
+      if (k.repeatable && o.chaos > 0) h.addData(QByteArrayLiteral("chaos ") + QByteArray::number(o.chaos) + " seed " + QByteArray::number(o.seed) + '\n');
       if (k.expectFail) h.addData(QByteArrayLiteral("expect_fail\n"));
       QStringList inputs = k.inputs;
       inputs.removeDuplicates();
@@ -628,6 +637,34 @@ namespace suite
                                other.size() == 1 ? QString() : QStringLiteral("s"), other.join(QStringLiteral(", ")), k.args.join(QLatin1Char(' ')), other.first())}});
         }
       }
+      QJsonArray chaosSeeds;
+      if (k.repeatable && o.chaos > 0 && exit != 2)
+      {
+        // WP-08 task 36: the same test with chaos (resets, region restarts, relogs, random answers) from N seeds
+        QStringList failedSeeds;
+        for (int i = 0; i < o.chaos; ++i)
+        {
+          const quint32 seed = o.seed + quint32(i);
+          const Answer r = call(QStringList(k.args) << QStringLiteral("--chaos") << QString::number(seed));
+          if (r.exit == 2)
+          {
+            exit = 2;
+            findings = findingsOf(r, k.shown);
+            break;
+          }
+          if (r.exit != 0) failedSeeds << QString::number(seed);
+          chaosSeeds.append(QJsonObject{{"seed", double(seed)}, {"result", r.exit == 0 ? "passed" : "failed"}});
+        }
+        if (!failedSeeds.isEmpty())
+        {
+          exit = 1;
+          findings.append(QJsonObject{
+            {"file", k.shown}, {"severity", "error"}, {"code", "suite-chaos"},
+            {"message", QStringLiteral("The test fails with chaos seed%1 %2 (%3 of %4). Run it again with: pinglyscript %5 --chaos %6")
+                          .arg(failedSeeds.size() == 1 ? QString() : QStringLiteral("s"), failedSeeds.join(QStringLiteral(", "))).arg(failedSeeds.size()).arg(o.chaos)
+                          .arg(k.args.join(QLatin1Char(' ')), failedSeeds.first())}});
+        }
+      }
       QString result;
       if (exit == 2) result = QStringLiteral("error");
       else if (k.expectFail) result = exit == 1 ? QStringLiteral("passed") : QStringLiteral("failed");
@@ -640,6 +677,7 @@ namespace suite
       QString summary = plural(errors, "error") + QStringLiteral(", ") + plural(warnings, "warning");
       if (k.expectFail) summary += exit == 1 ? QStringLiteral(", failed as expected") : QStringLiteral(", passed but must fail");
       if (!seeds.isEmpty()) summary += QStringLiteral(", %1 shuffled orders").arg(seeds.size());
+      if (!chaosSeeds.isEmpty()) summary += QStringLiteral(", %1 chaos seeds").arg(chaosSeeds.size());
       // a crawl says how many of the buttons it found it pressed (Crawler 2.0, WP-29 item 2)
       const QJsonObject buttons = a.json.value("coverage").toObject().value("buttons").toObject();
       if (!buttons.isEmpty())
@@ -652,6 +690,7 @@ namespace suite
       if (a.json.contains("coverage")) c["coverage"] = a.json.value("coverage");
       if (k.expectFail) c["expect_fail"] = true;
       if (!seeds.isEmpty()) c["seeds"] = seeds;
+      if (!chaosSeeds.isEmpty()) c["chaos_seeds"] = chaosSeeds;
       return c;
     }
 
@@ -1032,6 +1071,7 @@ namespace suite
       {"simulation", QString::fromLatin1(SIMULATION_NOTE)},
     };
     if (o.repeat > 0) answer["repeat"] = QJsonObject{{"times", o.repeat}, {"first_seed", double(o.seed)}};
+    if (o.chaos > 0) answer["chaos"] = QJsonObject{{"times", o.chaos}, {"first_seed", double(o.seed)}};
     if (cases.isEmpty())
       answer["findings"] = QJsonArray{QJsonObject{{"file", shown}, {"severity", "error"}, {"code", "suite-empty"},
                                                   {"message", QStringLiteral("No scripts, test files or scenarios were found below this folder, so nothing was tested.")}}};

@@ -37,6 +37,14 @@ class RlvWorld : public World
 
     // where the replies go (set after the Interpreter is made)
     void attach(Interpreter* interpreter) { m_interpreter = interpreter; }
+    // WP-08 task 39 (crawl snapshot): other's state; the RLV state and the interpreter stay this world's own
+    void restoreFrom(const RlvWorld& other)
+    {
+      // kept: m_rlv m_interpreter
+      World::restoreFrom(other);
+      m_lines = other.m_lines;
+      m_refused = other.m_refused;
+    }
 
     void ownerSay(double time, const QString& text) override;
 

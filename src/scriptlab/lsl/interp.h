@@ -93,7 +93,6 @@ class Interpreter
     Interpreter(const Script& script, World& world, const Limits& limits = Limits());
     ~Interpreter();
     // WP-20: the script is SLua (Script::slua), run by Linden Lab's engine through SluaHost instead of the LSL tree
-    bool isSlua() const { return m_slua; }
     // where llFrand's sequence starts (the sandbox gives every script its own, F5)
     void setRandomSeed(quint32 seed) { m_random = seed; }
 
@@ -115,6 +114,9 @@ class Interpreter
     // globals, state, listens, timer, sensor, targets, permissions and memory. Events waiting in the original are not copied
     // (the copy starts with an empty queue), nor its URLs, remote data channel or pending requests.
     void copyStateFrom(const Interpreter& other);
+    // WP-08 task 39 (crawl snapshot): every part of the state of other, a script made from the same Script; LSL only
+    void restoreFrom(const Interpreter& other);
+    bool isSlua() const { return m_slua; }
     bool away() const { return m_away; }
     // runs events until the simulated clock reaches the given time, or nothing is left to do
     void runUntil(double seconds);
@@ -252,6 +254,9 @@ class Interpreter
     void setRunning(bool running);
     // llResetOtherScript from another script: no effect on a script that is not running or stopped, as in Second Life
     void resetFromOtherScript();
+    // WP-08 task 36: the owner resets the script in the viewer (Reset Scripts; the "reset" input and chaos): a stopped script
+    // starts again too, as in Second Life; a script that never started is left alone
+    void resetFromViewer();
     // stops the script from outside (llDie from another script of the object); logs an entry of that type
     void halt(const QString& kind, const QString& message);
 
@@ -477,6 +482,7 @@ class Interpreter
 
     bool m_stopped = false;
     QString m_stopReason;
+    QString m_stopKind;   // WP-08 task 36: the kind of the stop (error, limit, removed, die, ...)
     bool m_running = true;           // llSetScriptState (gap list 2, step 2)
     bool m_away = false;             // WP-09: the object is in an inventory (setAway)
     bool m_dieRequested = false;     // llDie: once the script has stopped, the world deletes the object

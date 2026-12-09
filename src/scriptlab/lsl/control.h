@@ -13,6 +13,9 @@
 #define LSL_CONTROL_H
 
 #include <QJsonObject>
+#include <QString>
+
+#include <memory>
 
 class RlvState;
 
@@ -47,6 +50,29 @@ namespace Control
   // "order" ("fixed", "reverse" or "shuffle" with "seed") changes the order the scripts run in; the world keeps it.
   // With rlv and session, the world is kept in session for lsl_event.
   QJsonObject run(const QJsonObject& request, RlvState* rlv = nullptr, Session* session = nullptr);
+
+  // WP-08 task 39, the crawl's world snapshot: the world started once and kept at a time ("until"), and the compiled
+  // scripts. The first run(request, rlv, nullptr, &snapshot) takes it: the request (without the inputs the runs add
+  // later) runs to until and the answer is only {"ok": true, "snapshot": true}, or why it could not be kept. Every later
+  // run with it starts from that world: the inputs at or before until are taken as delivered, the rest are added. A
+  // request with "chaos", "memory_curve" or a session is never taken.
+  class Snapshot
+  {
+    public:
+      explicit Snapshot(double until);
+      ~Snapshot();
+      Snapshot(const Snapshot&) = delete;
+      Snapshot& operator=(const Snapshot&) = delete;
+      double until() const { return m_until; }
+      bool ready() const;
+      QString problem() const { return m_problem; }
+      struct Data;
+      std::unique_ptr<Data> d;
+      QString m_problem;
+    private:
+      double m_until;
+  };
+  QJsonObject run(const QJsonObject& request, RlvState* rlv, Session* session, Snapshot* snapshot);
   // {"command":"lsl_event","type":"touch","object":"hud","seconds":1}: sends one event to the world
   // of the last lsl_run (kept in session) and runs it on; answers the log of this command only.
   QJsonObject event(const QJsonObject& request, Session* session);

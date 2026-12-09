@@ -18,6 +18,7 @@
 #include "cli/pinglyscript_internal.h"
 #include "scriptlab/lsl/control.h"
 #include "scriptlab/lsl/crawl.h"
+#include "sl_verified.h"
 #include "scriptlab/lsl/expect.h"
 #include "scriptlab/lsl/builtins.h"
 #include "scriptlab/lsl/lint.h"
@@ -152,7 +153,8 @@ namespace pscli
         list.append(f);
       }
       printJson(QJsonObject{{"command", "crawl"}, {"level", LEVEL_SIMULATED}, {"passed", passed}, {"simulation", QString::fromLatin1(SIMULATION_NOTE)},
-                            {"findings", list}, {"dialogs", dialogs}, {"coverage", answer.value("coverage")}, {"runs", answer.value("runs")}, {"complete", answer.value("complete")}});
+                            {"findings", list}, {"dialogs", dialogs}, {"coverage", answer.value("coverage")}, {"runs", answer.value("runs")}, {"complete", answer.value("complete")},
+                            {"snapshot", answer.value("snapshot")}});
     }
     else
     {
@@ -180,6 +182,13 @@ namespace pscli
       }
       if (notPressedMore > 0) print(QStringLiteral("NOT PRESSED: %1 more (--json lists them all)").arg(plural(notPressedMore, "dialog")));
       const QJsonObject buttons = answer.value("coverage").toObject().value("buttons").toObject();
+      // WP-08 task 39: whether the world started once (the snapshot) or for every run
+      const QJsonObject snap = answer.value("snapshot").toObject();
+      if (snap.value("used").toBool())
+        print(QStringLiteral("SNAPSHOT crawl: the world started once and each run began from a copy at t=%1 (checked against %2 fresh runs)")
+                .arg(snap.value("until").toDouble()).arg(snap.value("checked_runs").toInt()));
+      else
+        print(QStringLiteral("SNAPSHOT crawl: not used, the world started for every run: %1").arg(snap.value("reason").toString()));
       print(QStringLiteral("COVERAGE crawl: %1 of %2 pressed (%3 %)")
               .arg(buttons.value("pressed").toInt()).arg(plural(buttons.value("total").toInt(), "button")).arg(buttons.value("percent").toInt()));
       print(QStringLiteral("RESULT crawl: %1 (%2, %3, %4, %5%6) [%7]")
@@ -318,18 +327,36 @@ namespace pscli
     const QStringList codes = {"compile", "not-simulated", "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-option", "rlv-no-key", "rlv-refused", "rlv-line-limit", "listen-growing", "runtime-error",
                                "runtime-limit", "runtime-unsupported", "memory-near-limit", "expect-failed", "input-rejected", "test-file", "scenario-file",
                                "scenario-empty", "scenario-not-run", "step-skipped", "file", "run",
-                               "no-dialog", "dialog-no-close", "dialog-no-back", "button-silent", "blank-slot", "crawl-incomplete"};
+                               "no-dialog", "dialog-no-close", "dialog-no-back", "button-silent", "blank-slot", "crawl-incomplete",
+                               // wave 2 of the test platform (WP-08 tasks 36-37)
+                               "contract-broken", "contract-unused", "memory-growing", "listens-growing", "suite-chaos",
+                               "relay-no-version", "relay-no-implversion", "relay-silent", "relay-ok-not-applied", "relay-ko-but-applied",
+                               "relay-bad-reply", "relay-ok-to-garbage", "relay-wrong-target", "relay-release-kept", "relay-no-release-answer",
+                               "obeys-stranger", "obeys-name"};
+    // WP-08 task 38: what a person recorded in real Second Life, counted from reference/ by tools/gen_sl_verified.py
+    QJsonArray slSources;
+    int slLsl = 0, slRlv = 0, slDifferences = 0;
+    for (const slverified::Source& s : slverified::SOURCES)
+    {
+      slSources.append(QJsonObject{{"kind", s.kind}, {"file", s.file}, {"viewer", s.viewer}, {"date", s.date}, {"answers", s.answers}, {"differences", s.differences}});
+      (QLatin1String(s.kind) == QLatin1String("lsl") ? slLsl : slRlv) += s.answers;
+      slDifferences += s.differences;
+    }
     QStringList keys = lsl::Expect::keys();
     keys.removeAll(QStringLiteral("note"));
     QJsonObject answer{
       {"simulation", QString::fromLatin1(SIMULATION_NOTE)},
-      {"commands", QJsonArray{"check", "run", "rlv", "scenario", "crawl", "compare", "suite", "cover", "mutate", "states", "capabilities", "version", "help"}},
+      {"commands", QJsonArray{"check", "run", "rlv", "scenario", "crawl", "compare", "suite", "cover", "mutate", "states", "relay-check", "stranger", "capabilities", "version", "help"}},
       {"codes", QJsonArray::fromStringList(codes)},
       {"lint_ids", QJsonArray::fromStringList(lsl::Lint::ids())},
       {"expect_keys", QJsonArray::fromStringList(keys)},
       {"rlv_modes", QJsonArray{"rlva", "rlv"}},
       {"levels", QJsonArray{LEVEL_SYNTAX, LEVEL_SOURCE, LEVEL_SIMULATED}},
+      // a run's own answers are never checked in Second Life; only the recorded answers below were compared there
       {"live_verified", false},
+      {"verified_in_sl", QJsonObject{{"lsl_answers", slLsl}, {"rlv_answers", slRlv}, {"known_differences", slDifferences},
+                                     {"measured_by_others", slverified::OTHERS_MEASURED}, {"sources", slSources},
+                                     {"note", "Only these recorded answers were compared with Second Life; everything else is simulated."}}},
       {"lsl_functions", QJsonObject{{"total", total}, {"run_in_sandbox", running}, {"not_yet", total - running}}},
       {"lsl_events", lsl::Builtins::eventCount()},
       // WP-20: SLua scripts are checked and run when the build has Linden Lab's engine
@@ -346,7 +373,10 @@ namespace pscli
       print(versionLines());
       print(QString::fromLatin1(SIMULATION_NOTE));
       print(QStringLiteral("LSL functions: %1 of %2 run in the sandbox; the others stop a run with runtime-unsupported.").arg(running).arg(total));
-      print(QStringLiteral("Levels: %1 (check), %2 (rlv), %3 (run, scenario). Nothing is verified in Second Life yet.").arg(LEVEL_SYNTAX, LEVEL_SOURCE, LEVEL_SIMULATED));
+      print(QStringLiteral("Levels: %1 (check), %2 (rlv), %3 (run, scenario).").arg(LEVEL_SYNTAX, LEVEL_SOURCE, LEVEL_SIMULATED));
+      print(QStringLiteral("Compared with Second Life: %1 LSL and %2 RLV answers recorded in Firestorm and Kokua (%3 known differences, see reference/); "
+                           "%4 more answers measured by others. Everything else is simulated, and no run of yours is checked in Second Life.")
+              .arg(slLsl).arg(slRlv).arg(slDifferences).arg(slverified::OTHERS_MEASURED));
       print(QStringLiteral("Codes: ") + codes.join(QStringLiteral(", ")) + QStringLiteral(", and the lint ids: ") + lsl::Lint::ids().join(QStringLiteral(", ")) + QStringLiteral("."));
       print(QStringLiteral("Expect keys: ") + keys.join(QStringLiteral(", ")) + QStringLiteral("."));
       if (lsl::Slua::available())

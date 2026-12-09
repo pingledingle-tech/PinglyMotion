@@ -270,7 +270,7 @@ with tempfile.TemporaryDirectory() as tmp:
                           (["suite", "project", "--changed", "--no-store"], "--no-store cannot go with --changed or --store."),
                           (["suite", "project", "--repeat", "0"], "--repeat must be a whole number from 1 to 100."),
                           (["suite", "project", "failing"], "suite takes one folder."),
-                          (["suite", "project", "--fast"], "Unknown option --fast for suite. Options: --changed, --repeat, --seed, --cover, --mutate, --junit, --store, --no-store, --strict, --mode, --json, --install-hook, --remove-hook.")):
+                          (["suite", "project", "--fast"], "Unknown option --fast for suite. Options: --changed, --repeat, --chaos, --seed, --cover, --mutate, --junit, --store, --no-store, --strict, --mode, --json, --install-hook, --remove-hook.")):
         code, out = run(tmp, *args)
         want(code == 2 and out[:1] == ["usage error: " + message], "%s: %d %s" % (" ".join(args), code, out[:1]))
 

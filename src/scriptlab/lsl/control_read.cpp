@@ -291,11 +291,11 @@ QString readInput(const QJsonObject& o, const QStringList& known, const QString&
   in.type = o.value("type").toString("chat");
   static const QStringList types = {"chat", "touch", "dialog", "textbox", "attach", "detach", "changed", "sit", "stand", "control", "money", "http_request", "email", "remote_data",
                                      "collision", "land_collision", "moving", "at_target", "not_at_target", "step", "drop", "experience",
-                                     "relay_release", "relay_ping", "damage", "game_control", "time_jump", "take", "rez", "copy", "give"};
+                                     "relay_release", "relay_ping", "damage", "game_control", "time_jump", "take", "rez", "copy", "give", "reset"};
   if (!types.contains(in.type))
     return where + "\"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", "
                     "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", "
-                    "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\" or \"give\".";
+                    "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\", \"give\" or \"reset\".";
   if (o.contains("channel") && !wholeNumber(o.value("channel"), -2147483648.0, 2147483647.0, in.channel))
     return where + "\"channel\" must be a whole number.";
   for (const char* field : {"name", "id", "text", "object", "kind", "button"})

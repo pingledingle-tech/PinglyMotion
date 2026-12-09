@@ -60,6 +60,7 @@ class Linter
         m_function.clear();
       }
 
+      senderChecks();
       for (const State& s : m_script.states)
         for (const EventHandler& e : s.events)
         {
@@ -242,6 +243,106 @@ class Linter
       if (e.kind == ExprKind::Assign && e.op == "=")
         warn(e.line, e.column, "assign-in-condition", "This condition assigns with =; write == to compare.");
       expr(e);
+    }
+
+    // ------------------------------------------------ who may control the script (WP-08 task 37)
+
+    struct Use
+    {
+      QSet<QString> names;   // names read
+      QSet<QString> calls;   // functions called
+      bool rlv = false;      // llOwnerSay of a text that starts with "@"
+      bool state = false;    // a state change
+    };
+
+    static void use(const Expr& e, Use& u)
+    {
+      if (e.kind == ExprKind::Name) u.names.insert(e.name);
+      if (e.kind == ExprKind::Call)
+      {
+        u.calls.insert(e.name);
+        if (e.name == QLatin1String("llOwnerSay") && !e.args.empty())
+        {
+          const Expr* first = e.args[0].get();
+          while (first->kind == ExprKind::Binary) first = first->args[0].get();
+          if (first->kind == ExprKind::Literal && first->value.type == Type::String && first->value.s.startsWith('@')) u.rlv = true;
+        }
+      }
+      for (const auto& a : e.args) use(*a, u);
+    }
+
+    static void use(const Stmt& s, Use& u)
+    {
+      if (s.kind == StmtKind::State) u.state = true;
+      if (s.expr) use(*s.expr, u);
+      for (const auto& e : s.init) use(*e, u);
+      for (const auto& e : s.step) use(*e, u);
+      for (const auto& b : s.body) use(*b, u);
+    }
+
+    // every llListen call of the script, and whether it filters by the speaker's key (a third argument that is not
+    // "" or NULL_KEY)
+    void listens(const Expr& e, int& total, int& byKey) const
+    {
+      if (e.kind == ExprKind::Call && e.name == QLatin1String("llListen") && e.args.size() == 4)
+      {
+        ++total;
+        Value id;
+        if (!constValue(*e.args[2], id) || !(id.s.isEmpty() || id.s == QLatin1String("00000000-0000-0000-0000-000000000000"))) ++byKey;
+      }
+      for (const auto& a : e.args) listens(*a, total, byKey);
+    }
+
+    void listens(const Stmt& s, int& total, int& byKey) const
+    {
+      if (s.expr) listens(*s.expr, total, byKey);
+      for (const auto& e : s.init) listens(*e, total, byKey);
+      for (const auto& e : s.step) listens(*e, total, byKey);
+      for (const auto& b : s.body) listens(*b, total, byKey);
+    }
+
+    // a listen handler that never looks at who spoke, in a script whose llListen calls do not filter by key, and that does
+    // what only the owner should make it do: anyone (and any object) on that channel controls the script
+    void senderChecks()
+    {
+      int total = 0, byKey = 0;
+      for (const Function& f : m_script.functions) listens(*f.body, total, byKey);
+      for (const State& st : m_script.states)
+        for (const EventHandler& e : st.events) listens(*e.body, total, byKey);
+      if (total == 0 || byKey == total) return;
+      static const QStringList strong = {"llMessageLinked", "llGiveInventory", "llGiveInventoryList", "llGiveMoney", "llTransferLindenDollars", "llDie",
+                                         "llSetScriptState", "llResetOtherScript", "llLinksetDataWrite", "llLinksetDataDelete", "llLinksetDataReset",
+                                         "llRequestPermissions", "llAttachToAvatar", "llDetachFromAvatar", "llSetRemoteScriptAccessPin"};
+      for (const State& st : m_script.states)
+        for (const EventHandler& e : st.events)
+        {
+          if (e.name != QLatin1String("listen") || e.params.size() != 4) continue;
+          Use u;
+          use(*e.body, u);
+          if (u.names.contains(e.params[1].name) || u.names.contains(e.params[2].name)) continue;
+          // functions called from the handler count as part of it (one level)
+          QString does;
+          if (u.rlv) does = "sends RLV commands";
+          else if (u.state) does = "changes state";
+          for (const QString& name : strong)
+            if (does.isEmpty() && u.calls.contains(name)) does = "calls " + name;
+          if (does.isEmpty())
+            for (const QString& called : u.calls)
+              if (const Function* f = m_functions.value(called))
+              {
+                Use inner;
+                use(*f->body, inner);
+                if (inner.rlv) does = "sends RLV commands (in " + called + ")";
+                for (const QString& name : strong)
+                  if (does.isEmpty() && inner.calls.contains(name)) does = "calls " + name + " (in " + called + ")";
+                if (!does.isEmpty()) break;
+              }
+          if (does.isEmpty()) continue;
+          warn(e.line, e.column, "listen-no-sender-check",
+               "The listen handler " + does + " but never looks at who spoke (" + e.params[1].name + " or " + e.params[2].name +
+               "), and llListen does not filter by key: anyone, or any object, on that channel can control the script. "
+               "Check llGetOwnerKey(" + e.params[2].name + ") == llGetOwner(), or give llListen the speaker's key.");
+        }
     }
 
     // ------------------------------------------------ the whole-script facts (pre-pass)
@@ -691,7 +792,7 @@ QStringList ids()
   return {"unused-local",   "unused-param", "unused-global", "unused-function", "shadowed",  "unreachable",
           "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
           "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-no-key", "dialog-buttons", "dialog-button-label", "dialog-message",
-          "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null"};
+          "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null", "listen-no-sender-check"};
 }
 
 } // namespace Lint

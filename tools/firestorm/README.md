@@ -29,6 +29,10 @@ The same way, with the same `LSLREF|` lines, for the answers the sandbox only gu
 
 Compare with `compare_lsl_chat.py <chat.txt> --script tools/firestorm/<script> --pinglyscript <path>`. Script errors that Second Life shows in chat (for example "You must call llCreateCharacter before ...") are not `LSLREF|` lines, so the comparison does not read them; keep them with the copied chat.
 
+## Record any object in Second Life (WP-08 task 38)
+
+`recorder/pingly_recorder.lsl` goes into an object in Second Life next to its own scripts and says one `PINGLYREC|...` line per touch, chat, link message (with `recorder/recorder_linker.lsl`), change, attach and detach to the owner, with no names or keys of people. `chatlog_to_test.py` turns the copied chat into a `pinglyscript` test file (`python3 tools/firestorm/chatlog_to_test.py chat.txt --object "My HUD" --script my_hud.lsl --out my_hud.pinglytest.json`) and refuses chat with an e-mail address, a web address or a key. The steps are in [docs/SCRIPT_CLI.md](../../docs/SCRIPT_CLI.md), "Compare with Second Life as a routine". `recorder/` has its own tests (`pinglyscript suite tools/firestorm/recorder --mutate`).
+
 ## Measurements from the rezless project
 
 `reference/lsl/rezless.cases` holds LSL expressions and the answer the rezless project (MIT licence, <https://github.com/i-doll/rezless>) reports for Second Life; `check_rezless_cases.py` runs them in the sandbox and lists SAME, DIFFERENT, NO-ANSWER, KNOWN or STALE (`reference/lsl/rezless_known.txt` holds the understood differences). These answers are rezless's, not measured by us; the test is `tests/test_rezlesscases.py`. More: `docs/rezless/rlv-checklist.md`, `docs/rezless/slua-measurements.md`.

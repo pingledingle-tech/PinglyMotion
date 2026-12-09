@@ -1172,6 +1172,11 @@ but there it only shortens what is printed: its expectations read the whole log
 
 `lsl_crawl` takes the fields of `lsl_run` for the world and presses every button of every menu (`llDialog`, and `llTextBox`) it reaches, many presses in one `lsl_run` of the whole world (crawler 2.0: the menu is opened again in the same run), following each new dialog until no new one appears (Pingle-Works issue 651). `entry` (required) is 1 to 20 inputs that open the first menu; `inputs` are a set-up before it. Optional: `textbox`, `same`, `close`, `back`, `max_runs`, `max_depth`, `step`, `chain` (new presses in one run, 1 to 100, default 20; 1 is a fresh run per press) and `no_close` (`summary`, `each` or `off`). The answer has `runs`, `complete`, `passed`, `dialogs` (`object`, `message`, `buttons`, `text_box`, `path`, `where`, `depth`, `pressed`, `not_pressed`, `answered`), `coverage` (`buttons`: `total`, `pressed`, `not_pressed`, `percent`; `dialogs`: `found`, `every_button_pressed`) and `findings` (`severity`, `code`, `message`, `path`, `where`, `run_path`) with the codes `dialog-no-close`, `dialog-no-back`, `button-silent`, `blank-slot`, `input-rejected`, `no-dialog`, `runtime-<kind>` and `crawl-incomplete`. Every run has an RLV state of its own in the sandbox's RLV mode; `rlv_state` and the world of `lsl_event` are not touched. A crawl stops after 20 seconds, 100000 simulated seconds of runs together, or 25 runs that a script limit stopped (`crawl-incomplete`). `pinglyscript crawl` is the same code ([SCRIPT_CLI.md](SCRIPT_CLI.md), "Press every menu button: crawl"), where every field is described.
 
+`lsl_crawl` starts the world once, up to just before the first entry input, and begins every run from a copy of it (WP-08 task 39, the
+world snapshot); the first 2 runs are also made fresh and must give the same answer, else every run starts fresh. `"snapshot": false`
+turns it off, and the answer's `snapshot` says whether it was used (`used`, `until`, `checked_runs`, or `reason`). See
+[SCRIPT_CLI.md](SCRIPT_CLI.md), "Press every menu button: crawl".
+
 #### Several objects and lsl_event (Script Lab step 5, issue 291)
 
 `lsl_run` can run several scripts in one world: instead of `source` give `objects`, a list of 1 to 256 entries
@@ -1304,6 +1309,15 @@ own listens and timer. At most 512 scripts in all objects together and 4194304 c
   run (a run with no jump keeps 3600). The jump writes a `time_jump` log entry (`skipped`, `from`, `to`, `unix_time`). The
   `login` and `logout` times of `avatars` (0 to 3600) stay as they are. The clock stops at 10 million seconds: a longer jump
   is cut short and the entry says so in `note`. The Script Lab recipe has the same thing as the step `skip`.
+- Reset, repeat inputs, chaos, memory curve and contracts (WP-08 tasks 36 and 37): the input `{"type": "reset", "object": "hud"}`
+  resets every script of the object, as the viewer's Reset button (not a removed or dead script); a `repeat` input
+  (`at`, `times`, `every`, `input`, and `texts` or `random_text` `{min, max, seed}`) stands for many inputs; `chaos`
+  (`seed`, `count`, `faults`: `reset`, `region_restart`, `relog`, `permissions`, `replies`; `from`, `until`) adds faults
+  from a seed, and the answer's `chaos` lists them; `memory_curve` (seconds between samples) adds `memory_curve` to the
+  answer and the warnings `memory-growing` and `listens-growing`; `contracts` checks the link messages and chat between
+  the scripts and adds `contract-broken` and `contract-unused` to `warnings` with `"severity": "error"`. With repeats and
+  chaos a run takes up to 5000 inputs. The fields are explained in [SCRIPT_CLI.md](SCRIPT_CLI.md), "Chaos, repeat inputs,
+  memory curve and contracts".
 - Order: Second Life runs scripts at the same time, in no set order. The sandbox runs them one after the other in a
   fixed order (objects in list order, each object's scripts in list order; a script runs every event waiting for it
   before the next script runs), so the same request always gives the same log. A set of scripts that only works in

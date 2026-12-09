@@ -2207,7 +2207,7 @@
         },
         {
           "expect": {
-            "error": "\"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", \"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", \"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\" or \"give\".",
+            "error": "\"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", \"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", \"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\", \"give\" or \"reset\".",
             "ok": false
           },
           "request": {"command":"lsl_event","type":"fly"}
@@ -2238,14 +2238,14 @@
         },
         {
           "expect": {
-            "error": "Input 1: \"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", \"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", \"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\" or \"give\".",
+            "error": "Input 1: \"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", \"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", \"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\", \"give\" or \"reset\".",
             "ok": false
           },
           "request": {"command":"lsl_run","inputs":[{"at":1,"type":"fly"}],"source":"default { }"}
         },
         {
           "expect": {
-            "error": "Unknown option \"colour\". Options: source, objects, seconds, inputs, keep_rlv, description, scale, start_parameter, inventory, avatars, http, region, experience, estate, transfers, order, seed, script_memory, permissions, replies, relay, startup, rlv_folders, log_limit, balance, start_delay, language, creator, rlv_mode, copy, modify, transfer, next_owner.",
+            "error": "Unknown option \"colour\". Options: source, objects, seconds, inputs, keep_rlv, description, scale, start_parameter, inventory, avatars, http, region, experience, estate, transfers, order, seed, script_memory, permissions, replies, relay, startup, rlv_folders, log_limit, balance, start_delay, language, creator, rlv_mode, copy, modify, transfer, next_owner, contracts, memory_curve, chaos.",
             "ok": false
           },
           "request": {"colour":1,"command":"lsl_run","source":"default { }"}

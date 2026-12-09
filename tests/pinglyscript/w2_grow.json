@@ -1,0 +1,3 @@
+{"seconds": 3600, "memory_curve": 300,
+ "inputs":[{"type":"repeat","at":10,"times":50,"every":60,"input":{"type":"chat","channel":9},"random_text":{"min":5,"max":30,"seed":4}}],
+ "contracts":[{"name":"menu","link_message":{"num":500},"text":"^menu\\|[a-z]+$","parts":{"separator":"|","min":2,"max":2}},{"name":"never","chat":{"channel":77},"required":true}]}

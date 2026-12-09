@@ -51,7 +51,7 @@ ADD_LIBRARY (pinglymotion_script STATIC
              # the LSL interpreter (issue 289); the control commands lsl_check and lsl_run
              scriptlab/lsl/ast.cpp scriptlab/lsl/lexer.cpp scriptlab/lsl/parser.cpp scriptlab/lsl/parser_checker.cpp scriptlab/lsl/lint.cpp
              scriptlab/lsl/builtins.cpp scriptlab/lsl/interp.cpp scriptlab/lsl/interp_eval.cpp scriptlab/lsl/interp_damage.cpp scriptlab/lsl/world.cpp scriptlab/lsl/rlvworld.cpp scriptlab/lsl/control.cpp scriptlab/lsl/control_read.cpp scriptlab/lsl/control_read_world.cpp
-             scriptlab/lsl/sandbox.cpp scriptlab/lsl/sandbox_input.cpp scriptlab/lsl/sandbox_scripts.cpp scriptlab/lsl/sandbox_objects.cpp scriptlab/lsl/sandbox_rez.cpp scriptlab/lsl/sandbox_damage.cpp scriptlab/lsl/session.cpp scriptlab/lsl/relay.cpp
+             scriptlab/lsl/sandbox.cpp scriptlab/lsl/sandbox_input.cpp scriptlab/lsl/sandbox_scripts.cpp scriptlab/lsl/sandbox_objects.cpp scriptlab/lsl/sandbox_rez.cpp scriptlab/lsl/sandbox_damage.cpp scriptlab/lsl/sandbox_snapshot.cpp scriptlab/lsl/session.cpp scriptlab/lsl/relay.cpp
              scriptlab/lsl/builtins_comm.cpp scriptlab/lsl/builtins_region.cpp scriptlab/lsl/builtins_physics.cpp scriptlab/lsl/builtins_media.cpp scriptlab/lsl/builtins_object.cpp scriptlab/lsl/builtins_gap.cpp scriptlab/lsl/builtins_pathfinding.cpp scriptlab/lsl/pathfinding.cpp scriptlab/lsl/rsa.cpp
              scriptlab/lsl/builtins_lists.cpp scriptlab/lsl/builtins_strings.cpp scriptlab/lsl/builtins_math.cpp scriptlab/lsl/builtins_prims.cpp
              # the expectations of a script test (pinglyscript test files, the expect option of lsl_run and lab_watch)
@@ -60,6 +60,8 @@ ADD_LIBRARY (pinglymotion_script STATIC
              scriptlab/lsl/crawl.cpp
              # code coverage, mutants and the state graph (WP-08 item 31): pinglyscript cover, mutate and states
              scriptlab/lsl/coverage.cpp scriptlab/lsl/mutate.cpp scriptlab/lsl/stategraph.cpp
+             # wave 2 of the test platform (WP-08 tasks 36 to 38): repeat inputs and chaos, contracts, the memory curve, relay and stranger checks
+             scriptlab/lsl/generate.cpp scriptlab/lsl/contract.cpp scriptlab/lsl/soak.cpp scriptlab/lsl/relaycheck.cpp
              # Script Lab lane 1, job G: the LSL-to-SLua converter, level 1 "LSL style" (docs/SLUA_RULES.md)
              scriptlab/lsl/luair.cpp scriptlab/lsl/luaprinter.cpp scriptlab/lsl/sluadata.cpp
              scriptlab/lsl/slualevel1.cpp scriptlab/lsl/lsl2slua.cpp
@@ -352,7 +354,7 @@ ENDIF ()
 # with the Script Lab core above (docs/SCRIPT_CLI.md). QtCore only; not for the web build.
 IF (NOT PINGLYMOTION_WEB)
   # a console program on Windows too (the program above is a window program in Release), so its answers reach the terminal
-  ADD_EXECUTABLE (pinglyscript cli/pinglyscript.cpp cli/pinglyscript_commands.cpp cli/suite.cpp cli/report_junit.cpp cli/cover_cmd.cpp)
+  ADD_EXECUTABLE (pinglyscript cli/pinglyscript.cpp cli/pinglyscript_commands.cpp cli/suite.cpp cli/report_junit.cpp cli/cover_cmd.cpp cli/protocol_cmd.cpp)
   SET_TARGET_PROPERTIES (pinglyscript PROPERTIES WIN32_EXECUTABLE FALSE)
   # its version, commit and build time come from the generated header buildinfo.h (PINGLYMOTION_FULL_VERSION)
   TARGET_INCLUDE_DIRECTORIES (pinglyscript PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/scriptlab)
@@ -364,7 +366,7 @@ ENDIF ()
 # (cli/pinglyscript.cpp, without its main) plus the editor's suggestions and help. QtCore only. Built for
 # the web page and for its desktop test (tests/scriptweb); the desktop program does not use it.
 IF (PINGLYMOTION_WEB OR PINGLYMOTION_TESTS)
-  ADD_LIBRARY (pinglyscript_webapi STATIC scriptweb/scriptwebapi.cpp cli/pinglyscript.cpp cli/pinglyscript_commands.cpp cli/suite.cpp cli/report_junit.cpp cli/cover_cmd.cpp)
+  ADD_LIBRARY (pinglyscript_webapi STATIC scriptweb/scriptwebapi.cpp cli/pinglyscript.cpp cli/pinglyscript_commands.cpp cli/suite.cpp cli/report_junit.cpp cli/cover_cmd.cpp cli/protocol_cmd.cpp)
   TARGET_COMPILE_DEFINITIONS (pinglyscript_webapi PRIVATE PINGLYSCRIPT_NO_MAIN)
   TARGET_INCLUDE_DIRECTORIES (pinglyscript_webapi PUBLIC ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/scriptweb
                               PRIVATE ${CMAKE_SOURCE_DIR}/src/scriptlab)

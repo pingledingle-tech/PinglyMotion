@@ -144,6 +144,29 @@ void Sandbox::deliver(const SandboxInput& input)
     relayInput(input, single ? m_slots[0].interp->now() : m_now);
     return;
   }
+  if (input.type == "reset")
+  {
+    // WP-08 task 36: the owner resets every script of the object in the viewer (Reset Scripts), also scripts an error
+    // stopped; the chaos option uses it too
+    QJsonObject entry{{"type", "input"}, {"input", "reset"}, {"name", name}};
+    if (target >= 0 && m_tag) entry["object"] = m_objects[size_t(target)].spec.name;
+    if (target < 0 || m_objects[size_t(target)].dead || m_objects[size_t(target)].taken)
+    {
+      entry["error"] = target < 0 ? "There is no object named \"" + World::clip(input.object) + "\"."
+                                  : QStringLiteral("The object is not in the region any more, so there is nothing to reset.");
+      m_log.log(m_now, entry);
+      return;
+    }
+    m_log.log(m_now, entry);
+    const Object& o = m_objects[size_t(target)];
+    for (int i = 0; i < o.slotCount; ++i)
+    {
+      Interpreter& interp = *m_slots[size_t(o.firstSlot + i)].interp;
+      interp.syncTo(m_now);
+      interp.resetFromViewer();
+    }
+    return;
+  }
   if (input.type == "take")
   {
     deliverTake(input);

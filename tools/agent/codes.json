@@ -311,6 +311,142 @@
       ],
       "text": "The command of one suite case was wrong (for example a broken test file or a script that is missing); the case shows ERROR.",
       "fix": "Run the case's command by hand and read its message."
+    },
+    "contract-broken": {
+      "severity": "error",
+      "commands": [
+        "run"
+      ],
+      "text": "A link message or chat line broke a contract of the test file: its number, sender, text pattern or number of parts is not what the contract says.",
+      "fix": "Make the sender send what the receiver expects, or correct the contract if the protocol changed on purpose."
+    },
+    "contract-unused": {
+      "severity": "error",
+      "commands": [
+        "run"
+      ],
+      "text": "A contract marked required matched no message in the run, so that part of the protocol was never used.",
+      "fix": "Add inputs that make the scripts use it, or drop \"required\" when it is optional."
+    },
+    "memory-growing": {
+      "severity": "warning",
+      "commands": [
+        "run"
+      ],
+      "text": "With memory_curve, a script's memory only grew over the run; the warning says how fast and when it would reach its limit (a stack-heap collision in Second Life).",
+      "fix": "Look for a list or text that only grows: cap it, or clear entries that are no longer needed."
+    },
+    "listens-growing": {
+      "severity": "warning",
+      "commands": [
+        "run"
+      ],
+      "text": "With memory_curve, a script's open listeners only grew over the run. In Second Life llListen fails at 65.",
+      "fix": "Remove the old listener (llListenRemove) before opening a new one."
+    },
+    "suite-chaos": {
+      "severity": "error",
+      "commands": [
+        "suite"
+      ],
+      "text": "With suite --chaos N, a test file that passes on its own failed with one of the chaos seeds (resets, region restarts, relogs, random answers).",
+      "fix": "Run the command the finding gives (run --chaos <seed>) and make the script survive that fault, for example by keeping its settings in Linkset Data."
+    },
+    "relay-no-version": {
+      "severity": "error",
+      "commands": [
+        "relay-check"
+      ],
+      "text": "The relay did not answer !version, so a trap cannot tell that it is a relay.",
+      "fix": "Answer !version with the protocol version, for example 1100."
+    },
+    "relay-no-implversion": {
+      "severity": "warning",
+      "commands": [
+        "relay-check"
+      ],
+      "text": "The relay did not answer !implversion.",
+      "fix": "Answer !implversion with the relay's name and version."
+    },
+    "relay-silent": {
+      "severity": "error",
+      "commands": [
+        "relay-check"
+      ],
+      "text": "The relay answered none of the test lines.",
+      "fix": "Listen on channel -1812221819 and answer every line meant for the wearer with ok or ko."
+    },
+    "relay-ok-not-applied": {
+      "severity": "error",
+      "commands": [
+        "relay-check"
+      ],
+      "text": "The relay said ok to an RLV command but the viewer never got it.",
+      "fix": "Send the command with llOwnerSay(\"@...\") before answering ok."
+    },
+    "relay-ko-but-applied": {
+      "severity": "error",
+      "commands": [
+        "relay-check"
+      ],
+      "text": "The relay said ko but still sent the RLV command to the viewer.",
+      "fix": "Answer ko only for what was not done."
+    },
+    "relay-bad-reply": {
+      "severity": "error",
+      "commands": [
+        "relay-check"
+      ],
+      "text": "An answer did not have the form ident,controller key,command,ack.",
+      "fix": "Answer ident + \",\" + the controller's key + \",\" + the command + \",\" + ok or ko, with llRegionSayTo to the controller."
+    },
+    "relay-ok-to-garbage": {
+      "severity": "error",
+      "commands": [
+        "relay-check"
+      ],
+      "text": "The relay answered ok to a line that is not a command.",
+      "fix": "Answer ko to anything it does not know."
+    },
+    "relay-wrong-target": {
+      "severity": "error",
+      "commands": [
+        "relay-check"
+      ],
+      "text": "The relay obeyed or answered a line that names another avatar's key.",
+      "fix": "Compare the key in the line with llGetOwner() and ignore lines for others."
+    },
+    "relay-release-kept": {
+      "severity": "error",
+      "commands": [
+        "relay-check"
+      ],
+      "text": "After !release the relay still held a restriction.",
+      "fix": "On !release, clear what that controller set (@clear or each restriction with =y)."
+    },
+    "relay-no-release-answer": {
+      "severity": "warning",
+      "commands": [
+        "relay-check"
+      ],
+      "text": "The relay released but did not answer !release.",
+      "fix": "Answer !release with ok."
+    },
+    "obeys-stranger": {
+      "severity": "warning",
+      "commands": [
+        "stranger"
+      ],
+      "text": "Everything the script did for the owner's inputs it also did when a stranger sent them.",
+      "fix": "If only the owner should control it, check llDetectedKey(0) == llGetOwner() in touch and llGetOwnerKey(id) == llGetOwner() in listen. A script meant for everyone can ignore this."
+    },
+    "obeys-name": {
+      "severity": "warning",
+      "commands": [
+        "stranger"
+      ],
+      "text": "The script obeyed chat from an object that only has the owner's name, owned by a stranger.",
+      "fix": "Check the speaker's key with llGetOwnerKey(id) == llGetOwner(), not the name: anyone can name an object anything."
     }
   },
   "lint": {
@@ -337,7 +473,8 @@
     "listen-leak": "A new llListen in an event that runs again and again, never removed: listeners pile up until llListen fails at 65.",
     "timer-too-fast": "llSetTimerEvent under 0.05 seconds.",
     "sensor-too-fast": "llSensorRepeat under 1 second.",
-    "key-not-null": "A key declared without a start value and compared with NULL_KEY: it starts as \"\", so the comparison is FALSE until it is set."
+    "key-not-null": "A key declared without a start value and compared with NULL_KEY: it starts as \"\", so the comparison is FALSE until it is set.",
+    "listen-no-sender-check": "A listen handler sends RLV, changes state, gives items or money or sends link messages, but never looks at who spoke, and the llListen does not filter by key: anyone on that channel can control the script."
   },
   "slua_lint": {
     "slua-unknown-function": "An ll function name SLua does not have.",

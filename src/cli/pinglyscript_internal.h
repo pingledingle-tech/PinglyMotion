@@ -65,6 +65,9 @@ namespace pscli
     // run --seed (Test Center): the scripts run in a shuffled order with this seed, over the test file's order
     bool seedGiven = false;
     quint32 seed = 0;
+    // run --chaos (WP-08 task 36): the test runs with chaos from this seed, the test file's own chaos faults or all of them
+    bool chaosGiven = false;
+    quint32 chaos = 0;
   };
 
   void print(const QString& text);
