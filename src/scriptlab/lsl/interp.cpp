@@ -135,6 +135,7 @@ void Interpreter::stopWith(const Stop& stop)
 {
   m_stopped = true;
   m_stopReason = stop.message;
+  m_stopKind = stop.kind;
   QJsonObject entry{{"type", stop.kind}, {"message", stop.message}};
   if (stop.line > 0) { entry["line"] = stop.line; entry["column"] = stop.column; }
   m_world.log(m_now, entry, true);
@@ -172,6 +173,16 @@ void Interpreter::setRunning(bool running)
 void Interpreter::resetFromOtherScript()
 {
   if (m_stopped || !m_running) return;
+  resetScript();
+}
+
+void Interpreter::resetFromViewer()
+{
+  // a script that removed itself or whose object died is gone; the viewer cannot reset it
+  if (!m_started || m_stopKind == QLatin1String("removed") || m_stopKind == QLatin1String("die")) return;
+  m_stopped = false;
+  m_stopReason.clear();
+  m_stopKind.clear();
   resetScript();
 }
 
@@ -352,6 +363,7 @@ void Interpreter::copyStateFrom(const Interpreter& o)
   m_started = o.m_started;
   m_stopped = o.m_stopped;
   m_stopReason = o.m_stopReason;
+  m_stopKind = o.m_stopKind;
   m_running = o.m_running;
   m_away = o.m_away;
   m_globals = o.m_globals;

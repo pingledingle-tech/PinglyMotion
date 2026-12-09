@@ -387,6 +387,7 @@ class Sandbox
     const Interpreter& interpreter(int index) const;
     // a script by its place in scriptCount()
     Interpreter& scriptInterpreter(int slot) { return *m_slots[size_t(slot)].interp; }
+    const Interpreter& scriptInterpreter(int slot) const { return *m_slots[size_t(slot)].interp; }
     // how many prims an object has
     int prims(int index) const { return m_objects[size_t(index)].spec.prims; }
     // the Linkset Data of an object

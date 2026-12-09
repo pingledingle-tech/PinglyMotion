@@ -1,0 +1,245 @@
+{
+  "note": "The recorder writes one PINGLYREC line per touch, chat, link message, change and attach, and stops and starts on /4747.",
+  "seconds": 40,
+  "avatars": [
+    {
+      "name": "Visitor",
+      "key": "11111111-2222-4333-8444-555555555555"
+    }
+  ],
+  "objects": [
+    {
+      "name": "Box",
+      "attached": 0,
+      "scripts": [
+        {
+          "name": "pingly_recorder",
+          "file": "pingly_recorder.lsl"
+        },
+        {
+          "name": "recorder_linker",
+          "file": "recorder_linker.lsl"
+        }
+      ]
+    },
+    {
+      "name": "Talker",
+      "position": [
+        129,
+        128,
+        20
+      ],
+      "scripts": [
+        {
+          "name": "recorder_helper",
+          "file": "recorder_helper.lsl"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "type": "touch",
+      "at": 1.25,
+      "object": "Box"
+    },
+    {
+      "type": "touch",
+      "at": 2,
+      "object": "Box",
+      "id": "11111111-2222-4333-8444-555555555555"
+    },
+    {
+      "type": "chat",
+      "at": 3,
+      "channel": 5,
+      "text": "hello|there"
+    },
+    {
+      "type": "chat",
+      "at": 4,
+      "channel": 5,
+      "text": "hi",
+      "id": "11111111-2222-4333-8444-555555555555"
+    },
+    {
+      "type": "touch",
+      "at": 5,
+      "object": "Talker"
+    },
+    {
+      "type": "chat",
+      "at": 6,
+      "channel": 5,
+      "text": "01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789XYZ"
+    },
+    {
+      "type": "changed",
+      "at": 7,
+      "object": "Box",
+      "change": "inventory"
+    },
+    {
+      "type": "chat",
+      "at": 8,
+      "channel": 4747,
+      "text": "stop"
+    },
+    {
+      "type": "touch",
+      "at": 9,
+      "object": "Box"
+    },
+    {
+      "type": "chat",
+      "at": 10,
+      "channel": 4747,
+      "text": "stop"
+    },
+    {
+      "type": "chat",
+      "at": 11,
+      "channel": 4747,
+      "text": "start"
+    },
+    {
+      "type": "chat",
+      "at": 12,
+      "channel": 4747,
+      "text": "start"
+    },
+    {
+      "type": "touch",
+      "at": 13.5,
+      "object": "Box"
+    },
+    {
+      "type": "chat",
+      "at": 14,
+      "channel": 4747,
+      "text": "other"
+    },
+    {
+      "type": "chat",
+      "at": 15,
+      "channel": 4747,
+      "text": "stop",
+      "id": "11111111-2222-4333-8444-555555555555"
+    },
+    {
+      "type": "touch",
+      "at": 16,
+      "object": "Box"
+    },
+    {
+      "type": "chat",
+      "at": 17,
+      "channel": 6,
+      "text": "menu|main"
+    },
+    {
+      "type": "chat",
+      "at": 18,
+      "channel": 5,
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "type": "chat",
+      "at": 19,
+      "channel": 0,
+      "text": "public"
+    },
+    {
+      "type": "take",
+      "at": 20,
+      "object": "Box"
+    },
+    {
+      "type": "rez",
+      "at": 25,
+      "item": "Box"
+    },
+    {
+      "type": "touch",
+      "at": 26,
+      "object": "Box"
+    }
+  ],
+  "expect": [
+    {
+      "no_errors": true
+    },
+    {
+      "said": "PINGLYREC|0.0|start|Box",
+      "exact": true
+    },
+    {
+      "said": "PINGLYREC|1.3|touch|owner|0",
+      "exact": true
+    },
+    {
+      "said": "PINGLYREC|2.0|touch|other|0",
+      "exact": true
+    },
+    {
+      "said": "PINGLYREC|3.0|chat|5|owner|hello/there",
+      "exact": true
+    },
+    {
+      "said": "PINGLYREC|4.0|chat|5|other|hi",
+      "exact": true
+    },
+    {
+      "said": "PINGLYREC|5.0|chat|5|object|from/object",
+      "exact": true
+    },
+    {
+      "said": "PINGLYREC|6.0|chat|5|owner|01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789...",
+      "exact": true
+    },
+    {
+      "said": "PINGLYREC|7.0|changed|1",
+      "exact": true
+    },
+    {
+      "said": "PINGLYREC|8.0|stop",
+      "exact": true
+    },
+    {
+      "not_said": "PINGLYREC|9.0|touch|owner|0"
+    },
+    {
+      "said": "PINGLYREC|0.0|start|Box",
+      "exact": true
+    },
+    {
+      "said": "PINGLYREC|2.5|touch|owner|0",
+      "exact": true
+    },
+    {
+      "said": "PINGLYREC|5.0|touch|owner|0",
+      "exact": true
+    },
+    {
+      "not_said": "PINGLYREC|3.0|stop"
+    },
+    {
+      "said": "PINGLYREC|6.0|link|42|menu/main",
+      "exact": true
+    },
+    {
+      "said": "PINGLYREC|7.0|chat|5|owner|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "exact": true
+    },
+    {
+      "not_said": "|chat|0|"
+    },
+    {
+      "said": "PINGLYREC|1.0|touch|owner|0",
+      "exact": true
+    },
+    {
+      "not_said": "|touch|object|"
+    }
+  ]
+}

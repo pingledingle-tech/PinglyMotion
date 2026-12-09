@@ -35,6 +35,7 @@
 
 #include "buildinfo.h"
 #include "cli/cover_cmd.h"
+#include "cli/protocol_cmd.h"
 #include "cli/pinglyscript.h"
 #include "cli/pinglyscript_internal.h"
 #include "cli/suite.h"
@@ -221,6 +222,16 @@ namespace pscli
         if (!ok || seed > 4294967295ULL) { o.error = QStringLiteral("--seed must be a whole number from 0 to 4294967295."); return o; }
         o.seed = quint32(seed);
         o.seedGiven = true;
+      }
+      else if (a == QLatin1String("--chaos"))
+      {
+        QString text;
+        if (!value(text)) return o;
+        bool ok = false;
+        const qulonglong seed = text.toULongLong(&ok);
+        if (!ok || seed > 4294967295ULL) { o.error = QStringLiteral("--chaos must be a whole number from 0 to 4294967295 (the seed of the faults)."); return o; }
+        o.chaos = quint32(seed);
+        o.chaosGiven = true;
       }
       else if (a == QLatin1String("--seconds"))
       {
@@ -590,7 +601,7 @@ namespace pscli
 
   int commandRun(const QStringList& args)
   {
-    const Options o = readOptions(args, {"--json", "--test", "--seconds", "--mode", "--language", "--seed"});
+    const Options o = readOptions(args, {"--json", "--test", "--seconds", "--mode", "--language", "--seed", "--chaos"});
     if (!o.error.isEmpty()) return usageError(o.error);
     if (o.files.size() > 1) return usageError(QStringLiteral("run takes one script; give several in the test file's \"objects\"."));
     if (o.files.isEmpty() && o.test.isEmpty()) return usageError(QStringLiteral("run needs a .lsl file, or --test with a test file that has \"objects\"."));
@@ -737,6 +748,13 @@ namespace pscli
       request["order"] = QStringLiteral("shuffle");
       request["seed"] = double(o.seed);
     }
+    if (o.chaosGiven)
+    {
+      // the test file's chaos with this seed, or chaos with every fault
+      QJsonObject chaos = request.value("chaos").toObject();
+      chaos["seed"] = double(o.chaos);
+      request["chaos"] = chaos;
+    }
     // the whole log, unless the test file asks for less (Pingle-Works report after WP-14: a long run lost its end)
     if (!request.contains("log_limit")) request["log_limit"] = lsl::World::MAX_LOG_LIMIT;
     request["command"] = QStringLiteral("lsl_run");
@@ -877,7 +895,9 @@ namespace pscli
     for (const QJsonValue& v : answer.value("warnings").toArray())
     {
       const QJsonObject w = v.toObject();
-      findings.push_back({w.contains("object") || scriptName.isEmpty() ? testName : scriptName, w.value("line").toInt(), w.value("column").toInt(), "warning",
+      // WP-08 task 37: a broken contract comes as an error
+      findings.push_back({w.contains("object") || scriptName.isEmpty() ? testName : scriptName, w.value("line").toInt(), w.value("column").toInt(),
+                          w.value("severity").toString() == QLatin1String("error") ? "error" : "warning",
                           w.contains("code") ? w.value("code").toString() : QStringLiteral("not-simulated"), w.value("message").toString()});
     }
     for (const QJsonValue& v : answer.value("memory_warnings").toArray())
@@ -1055,8 +1075,8 @@ namespace pscli
       "  pinglyscript check <file.lsl|file.luau> ... [--strict] [--language lsl|slua] [--json]\n"
       "      Compiles each script as Second Life does and adds lint warnings, without running it.\n"
       "      .luau and .slua files are SLua (Second Life's Lua), compiled by Linden Lab's SLua engine.\n"
-      "  pinglyscript run <file.lsl|file.luau> [--test <test.json>] [--seconds N] [--seed N] [--mode rlva|rlv] [--language lsl|slua] [--json]\n"
-      "  pinglyscript run --test <test.json> [--seconds N] [--seed N] [--mode rlva|rlv] [--json]\n"
+      "  pinglyscript run <file.lsl|file.luau> [--test <test.json>] [--seconds N] [--seed N] [--chaos N] [--mode rlva|rlv] [--language lsl|slua] [--json]\n"
+      "  pinglyscript run --test <test.json> [--seconds N] [--seed N] [--chaos N] [--mode rlva|rlv] [--json]\n"
       "      Runs the script in the sandbox (default 10 simulated seconds) and prints the event log.\n"      "      --seed N runs the scripts in a shuffled order with that seed (order \"shuffle\" of the test file).\n"
       "      The test file is JSON: any lsl_run option (inputs, seconds, avatars, objects with \"file\", ...)\n"
       "      and \"expect\": a list such as [{\"said\":\"Ready\"}, {\"restriction\":\"detach\"}, {\"state\":\"locked\"}].\n"
@@ -1085,7 +1105,7 @@ namespace pscli
       "  pinglyscript compare <old> <new> [--seconds N] [--mode rlva|rlv] [--json]\n"
       "      Runs two versions (two .lsl scripts or two test files) and shows them side by side:\n"
       "      start-up time, events, chat lines, link messages, RLV lines, dialogs, memory, findings.\n"
-      "  pinglyscript suite [<folder>] [--changed] [--repeat N] [--seed N] [--cover] [--mutate] [--junit <file>] [--store <folder>]\n"
+      "  pinglyscript suite [<folder>] [--changed] [--repeat N] [--chaos N] [--seed N] [--cover] [--mutate] [--junit <file>] [--store <folder>]\n"
       "                     [--no-store] [--strict] [--mode rlva|rlv] [--json]\n"
       "      Test Center: finds every script (.lsl, .luau, .slua), test file (<name>.pinglytest.json,\n"
       "      <name>.pinglycrawl.json) and scenario (.rlvtest) below the folder and runs check, rlv, run, crawl\n"
@@ -1153,9 +1173,11 @@ int pinglyscriptRun(const QStringList& arguments, QString* output)
   if (command == QLatin1String("cover")) return pinglyscriptCover(args, outputSink);
   if (command == QLatin1String("mutate")) return pinglyscriptMutate(args, outputSink);
   if (command == QLatin1String("states")) return pinglyscriptStates(args, outputSink);
+  if (command == QLatin1String("relay-check")) return pinglyscriptRelayCheck(args, outputSink);
+  if (command == QLatin1String("stranger")) return pinglyscriptStranger(args, outputSink);
   if (command == QLatin1String("capabilities")) return commandCapabilities(args);
   if (command == QLatin1String("version") || command == QLatin1String("--version") || command == QLatin1String("-V")) return commandVersion(args);
-  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, crawl, compare, suite, cover, mutate, states, capabilities, version, help.").arg(command.left(40)));
+  return usageError(QStringLiteral("unknown command \"%1\". Commands: check, run, rlv, scenario, crawl, compare, suite, cover, mutate, states, relay-check, stranger, capabilities, version, help.").arg(command.left(40)));
 }
 
 #ifndef PINGLYSCRIPT_NO_MAIN
