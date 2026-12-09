@@ -231,6 +231,43 @@ class Form(Base):
         self.assertFalse(ps.parse_form("### Pose name\n\nWave\n")["cc0"])
 
 
+class IssueTemplate(Base):
+    """The real form file must keep the labels the checker reads (WP-30 task 2)."""
+
+    PATH = os.path.join(ps.ROOT, ".github", "ISSUE_TEMPLATE", "share_a_pose.yml")
+
+    def labels(self):
+        import re
+        with open(self.PATH, encoding="utf-8") as f:
+            return re.findall(r"^\s+label:\s*(.+?)\s*$", f.read(), re.M)
+
+    def test_the_form_has_every_label_the_checker_reads(self):
+        labels = self.labels()
+        for key, label in ps.FORM_LABELS.items():
+            self.assertIn(label, labels, key)
+
+    def test_the_cc0_checkbox_holds_the_words_the_checker_looks_for(self):
+        with open(self.PATH, encoding="utf-8") as f:
+            text = f.read().lower()
+        self.assertIn(ps.CC0_BOX, text)
+        self.assertIn("cc0", text)
+
+    def test_every_tag_in_the_form_is_in_the_library_list_and_the_other_way(self):
+        import re
+        with open(self.PATH, encoding="utf-8") as f:
+            m = re.search(r"from this list: ([a-z, ]+)\.", f.read())
+        listed = [t.strip() for t in m.group(1).split(",")]
+        with open(ps.INDEX, encoding="utf-8") as f:
+            vocab = json.load(f)["tag_vocabulary"]
+        self.assertEqual(sorted(listed), sorted(vocab))
+
+    def test_the_form_asks_for_no_account_names_or_email(self):
+        with open(self.PATH, encoding="utf-8") as f:
+            text = f.read().lower()
+        self.assertIn("is public", text)
+        self.assertIn("do not write your real name", text)
+
+
 class CommandLine(Base):
     def run_tool(self, *args):
         return subprocess.run([sys.executable, TOOL] + list(args), capture_output=True, text=True)

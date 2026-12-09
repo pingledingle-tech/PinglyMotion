@@ -79,6 +79,7 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Exact colours, shapes, icons and sizes | AI session, developer | current guidance |
 | [design_tokens.json](design_tokens.json) | The same values for code; must agree with DESIGN_SYSTEM.md | developer | reference |
 | [UX_DECISIONS.md](UX_DECISIONS.md) | Timeline and poser as one design; the "Build order" of interface steps | AI session, developer | current guidance |
+| [POSE_SHARING.md](POSE_SHARING.md) | How a user shares a pose as CC0 through the "Share a pose" issue form, and what happens to it | visitor | guide (draft until the project owner has read it) |
 | [POSING_UX.md](POSING_UX.md) | Older posing interface plan: mouse, keys, mockup pictures (`images/posing-ux/`) | developer | plan (older; UX_DECISIONS wins) |
 | [mockup/index.html](mockup/index.html) | Clickable picture of the program as it is built (25 Nov 2026): windows that move and remember their place, Reset layout, the Animate / Script switch, the helper, the beginner view, Script Lab as one window with tabs that pop out, Convert to SLua, the help view and the guide page. A picture, not the program; the differences are listed in [UX_DECISIONS.md](UX_DECISIONS.md), 6zc. The side tabs, the HUD page and the other Mockup 2 proposals are gone from it | developer | plan |
 | [TEACHING_TEXTS.md](TEACHING_TEXTS.md) | Inventory of texts in the program, voice guide, the glossary | developer, AI session | current guidance |
