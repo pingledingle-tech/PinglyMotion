@@ -1,6 +1,6 @@
 Branch: claude/project-thread-9cnemm
 Status: active
-Pull request: pending
+Pull request: #847
 Files:
 - src/scriptlab/lsl/control*
 - src/scriptlab/lsl/chaos.*
