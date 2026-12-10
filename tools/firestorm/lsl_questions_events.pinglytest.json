@@ -1,0 +1,170 @@
+{
+  "note": "The sandbox answers of lsl_questions_events.lsl (what pinglyscript does today, not Second Life). A touch by someone else and a second touch by the owner are ignored. The run ends at 14.5 seconds, just before the listen questions: the 66th listen stops the script with a run-time error, which a test file cannot ask for, so tests/test_lslref.py checks that part. compare_lsl_chat.py compares all answers with the chat from Second Life.",
+  "seconds": 14.5,
+  "avatars": [
+    {
+      "name": "Visitor",
+      "key": "11111111-2222-4333-8444-555555555555"
+    }
+  ],
+  "objects": [
+    {
+      "name": "Box",
+      "scripts": [
+        {
+          "name": "Script",
+          "file": "lsl_questions_events.lsl"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "at": 0.5,
+      "type": "touch",
+      "name": "Visitor"
+    },
+    {
+      "at": 1,
+      "type": "touch"
+    },
+    {
+      "at": 3,
+      "type": "touch"
+    }
+  ],
+  "expect": [
+    {
+      "said": "LSLREF|wait_set_pos|0.200000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|wait_set_rot|0.200000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|wait_set_local_rot|0.200000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|wait_set_scale|0.000000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|wait_set_color|0.000000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|wait_set_text|0.000000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|wait_set_texture|0.200000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|wait_set_link_texture|0.200000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|wait_set_prim_params|0.200000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|wait_set_link_prim_params|0.200000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|wait_set_link_prim_params_fast|0.000000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|wait_request_agent_data|0.100000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|wait_message_linked|0.000000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|memory_limit|65536",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|memory_set_60000|1",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|memory_limit_after|60000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|link_order|abc",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|link_queue_100|59",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|link_during_event|0",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|link_after_sleep_10|10",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|state_order|exit_default,entry_second",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|state_keeps_timer|0",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|state_keeps_queued_link|0",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|timer_per_second_0.01|100",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|timer_first_0.5|0.500000",
+      "exact": true
+    },
+    {
+      "said": "LSLREF|timer_after_zero|0",
+      "exact": true
+    },
+    {
+      "said": "LSL event questions ready: touch to start",
+      "exact": true
+    },
+    {
+      "log": {
+        "type": "prim",
+        "op": "texture"
+      }
+    },
+    {
+      "log": {
+        "type": "dataserver_request",
+        "function": "llRequestAgentData"
+      }
+    },
+    {
+      "not_said": "LSLREF|listen_"
+    },
+    {
+      "no_errors": true
+    },
+    {
+      "log": {
+        "type": "prim",
+        "op": "color"
+      }
+    }
+  ]
+}

@@ -114,6 +114,32 @@ for part, least in (("lsl_questions_pathfinding.lsl", 15), ("lsl_questions_misc.
     code, out = compare(["[12:00]  Test box: " + s for s in said])
     want(code == 1, part + " answers against the first question script must not pass")
 
+# the event and time questions: check without errors (one warning: the 0.01 s timer is the question), compare as
+# the same with --script, and stop on the 66th listen with the sandbox's run-time error (a test file cannot ask for
+# that, so tools/firestorm/lsl_questions_events.pinglytest.json ends before it)
+events = os.path.join(ROOT, "tools", "firestorm", "lsl_questions_events.lsl")
+p = subprocess.run([TOOL, "check", events], capture_output=True, text=True, env=env)
+want(p.returncode == 0 and "0 errors, 1 warning" in p.stdout and "timer-too-fast" in p.stdout, "lsl_questions_events.lsl must check with only the timer warning:\n" + p.stdout)
+with tempfile.TemporaryDirectory() as tmp:
+    test = os.path.join(tmp, "touch.json")
+    json.dump({"seconds": 60, "inputs": [{"at": 1, "type": "touch"}]}, open(test, "w"))
+    p = subprocess.run([TOOL, "run", events, "--test", test, "--json"], capture_output=True, text=True, env=env)
+log = json.loads(p.stdout)["answer"]["log"]
+said = [e["text"] for e in log if e.get("type") == "owner_say"]
+asked = [s for s in said if s.startswith("LSLREF|")]
+want(len(asked) >= 25, "lsl_questions_events.lsl must ask at least 25 questions, asked %d" % len(asked))
+for line in ("LSLREF|link_order|abc", "LSLREF|state_order|exit_default,entry_second", "LSLREF|listen_65|65"):
+    want(line in said, "lsl_questions_events.lsl must say " + line)
+want(not any(s.startswith("LSLREF|listen_66") for s in said) and "LSLREF|#|done" not in said,
+     "lsl_questions_events.lsl must stop at the 66th listen in the sandbox")
+want(any(e.get("type") == "error" and "Too many listens" in e.get("message", "") for e in log),
+     "the 66th listen must stop lsl_questions_events.lsl with the run-time error")
+code, out = compare(["[12:00]  Test box: " + s for s in said], "--script", events)
+want(code == 0 and " 0 DIFFERENT, 0 ONLY-SL, 0 ONLY-BOX, 0 KNOWN, 0 STALE" in out[-1] and any(o.startswith("NOTE the sandbox script stopped") for o in out),
+     "lsl_questions_events.lsl must compare as the same and note the stop (exit %d):\n%s" % (code, "\n".join(out)))
+p = subprocess.run([TOOL, "run", "--test", os.path.join(ROOT, "tools", "firestorm", "lsl_questions_events.pinglytest.json")], capture_output=True, text=True, env=env)
+want(p.returncode == 0 and "RESULT run: PASS" in p.stdout, "lsl_questions_events.pinglytest.json must pass:\n" + p.stdout[-800:])
+
 # the object lifecycle questions (WP-09): steps by hand in Second Life, the same steps in a test file (--test)
 life = os.path.join(ROOT, "tools", "firestorm", "lsl_questions_lifecycle.lsl")
 life_test = os.path.join(ROOT, "tools", "firestorm", "lsl_questions_lifecycle.json")
