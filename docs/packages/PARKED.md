@@ -7,7 +7,7 @@ Not started and not in a work package. Do not start anything here unless the pro
 - Simpler 3D body option (carried over)
 - Additional UI languages and language switcher (carried over): the language choice in Setup, Japanese (`ja`) and Chinese, Simplified (`zh_CN`) are done as [WP-35](WP-35-program-languages.md); Chinese, Traditional (`zh_TW`) and other languages stay parked. Notes in [TRANSLATION.md](../TRANSLATION.md)
 - Windows code signing via SignPath Foundation, issue #146 (carried over); the draft pull request 749 is prepared and off until the owner applies
-- Project homepage text polish, issue #147 (carried over)
+- Project homepage text polish, issue #147 (carried over): started by the owner on 10 Dec 2026 01:45 Oslo («Kan du polere hjemmesidene»); first round done: the roadmap on the About pages brought up to date in all six languages
 - Separate RLV tools repository, issue #294 (carried over)
 - Outfit from Aurora: meshes and clothes are other creators' assets and Aurora never sends them. The body shape is [WP-26](WP-26-aurora-body-shape.md)
 - Video to animation with our own helper program, issue #17 ([WP-31](WP-31-video-to-animation.md)): parked by the owner on 5 Dec 2026 16:41 («A»). The measured test said stop: the helper would use the same pose model as the free XR Animator and was no better (limbs about 17 degrees off, forearm twist wrong in a third of the frames, feet slide four times as much; [VIDEO_TO_MOTION.md](../research/VIDEO_TO_MOTION.md), section 12). Users keep the XR Animator route of [VIDEO_GUIDE.md](../VIDEO_GUIDE.md).
