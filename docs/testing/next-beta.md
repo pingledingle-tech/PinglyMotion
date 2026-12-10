@@ -19,6 +19,11 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Dragging Script Lab (WP-01 AZ2):** Float Script Lab, pop out a tab or a part, then drag the Script Lab window by its title bar. Do the other windows follow it, and does a part window you drag alone stay alone?
 
 
+## WP-32 (the pose on your Animesh, optional)
+
+- [ ] **Live pose on an Animesh:** Needs the Aurora build from the fork branch `feat/livemesh-pose-target`. In Aurora, rez one of your own Animesh objects and open the Poser on it. In PinglyMotion turn on the live link and choose **Setup > Show the pose on: Selected Animesh**. Does the Animesh take the pose while you edit, and does another resident see nothing?
+- [ ] **The Animesh script in Second Life:** Put `examples/animesh/animesh.lsl` and two of your animations into an Animesh object. Does it play the first, and does a touch play the next?
+
 ## Hands tab: spread and copy (optional)
 
 - [ ] **Spread the fingers:** Open the Hands tab, pick **Flat**, then move **Spread the fingers** from Together to Wide. Do the fingers fan out in a natural way on the figure (and in Second Life after export, with a Bento or mesh hand)?
@@ -95,6 +100,7 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Two worn objects (optional, about 3 minutes):** Make two boxes. Put `tools/firestorm/rlv_two_objects.lsl` in the first and `tools/firestorm/rlv_two_objects_helper.lsl` in the second, and wear both. Touch the first and wait until nearby chat says `RLVREF|# done`. Copy the chat from `RLVREF|# start` and give it to your AI (`tools/firestorm/chat_to_rlvref.py` makes a reference file from it). It only hides hover text for a moment and clears it after each question.
 - [ ] **Pathfinding questions:** The same way as the LSL questions, with `tools/firestorm/lsl_questions_pathfinding.lsl`, in a box standing on the ground. The box may walk up to 2 metres for about 15 seconds. Wait until `LSLREF|#|done` (about 20 seconds) and copy all of nearby chat, error lines too.
 - [ ] **Other questions:** The same way as the LSL questions, with `tools/firestorm/lsl_questions_misc.lsl` (god-mode functions, protected linkset data, materials, day cycle). Wait until `LSLREF|#|done`, copy nearby chat, then delete the box.
+- [x] **Event and time questions:** Done by the project owner in Firestorm on 10 Dec 2026 (twice, the same answers). 27 of 29 answers were the same; the two differences (a timer during `llSleep`, the fastest timer) are fixed. The answers are in `reference/lsl/firestorm_2026-12-10_events.lslref`.
 
 ## WP-09 (what an object keeps in Second Life, optional, about 4 minutes)
 

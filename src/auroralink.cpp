@@ -96,6 +96,67 @@ bool AuroraLink::canReadShape() const
   return m_connected && m_canReadShape;
 }
 
+bool AuroraLink::canPoseAnimesh() const
+{
+  return m_connected && m_canTarget;
+}
+
+AuroraLink::Target AuroraLink::target() const
+{
+  return m_target;
+}
+
+bool AuroraLink::animeshLive() const
+{
+  return m_connected && m_animeshLive;
+}
+
+QByteArray AuroraLink::targetMessage(Target target)
+{
+  QJsonObject message;
+  message["type"]="target";
+  message["target"]=target==Target::Animesh ? QStringLiteral("animesh") : QStringLiteral("avatar");
+  return QJsonDocument(message).toJson(QJsonDocument::Compact);
+}
+
+QString AuroraLink::targetText(Target target,bool enabled,bool connected,bool capable,bool live,const QString& name)
+{
+  if(target==Target::Avatar) return QString();
+  if(!enabled) return tr("Used when the live link to Aurora is on.");
+  if(!connected) return tr("Used when Aurora is live.");
+  if(!capable) return tr("This Aurora build cannot pose an Animesh, so the pose shows on your avatar. Use our Aurora build with Animesh posing.");
+  if(!live) return tr("Waiting for your Animesh: in Aurora, open the Poser on one of your own Animesh objects.");
+  return name.isEmpty() ? tr("The pose shows on your Animesh.") : tr("The pose shows on your Animesh \"%1\".").arg(name);
+}
+
+QString AuroraLink::targetText(const QString& name) const
+{
+  return targetText(m_target,m_enabled,m_connected,canPoseAnimesh(),animeshLive(),name);
+}
+
+void AuroraLink::setTarget(Target target)
+{
+  if(target==m_target) return;
+  m_target=target;
+  m_animeshLive=false;
+  m_lastRefusal.clear();
+  if(m_state!=State::Ready || !m_canTarget) return;
+  // a whole animation plays on the avatar only: it stops, and single poses take over
+  if(target==Target::Animesh && m_animActive)
+  {
+    m_outbox.append({QByteArray(R"({"type":"anim-stop"})"),Sent::Other});
+    m_animActive=false;
+  }
+  queueTarget();
+  tick();
+}
+
+void AuroraLink::queueTarget()
+{
+  m_outbox.append({targetMessage(m_target),Sent::Target});
+  m_lastTargetAsk=QDateTime::currentMSecsSinceEpoch();
+}
+
 bool AuroraLink::playingInAurora() const
 {
   return m_connected && m_animActive;
@@ -141,6 +202,9 @@ QByteArray AuroraLink::animPlayMessage(double seconds,bool playing)
 void AuroraLink::setPlayback(bool playing,double seconds)
 {
   if(m_state!=State::Ready || !m_canPlayAnim) return;
+  // WP-32: Aurora plays whole animations on the avatar only; for the Animesh the
+  // timeline's poses go one by one, as without "anim"
+  if(m_target==Target::Animesh && m_canTarget && !m_animActive) return;
   if(playing)
   {
     // the animation goes once when playing starts; editing is off while it plays
@@ -309,6 +373,8 @@ void AuroraLink::onConnected()
   m_lastSent.clear();
   m_outbox.clear();
   m_animActive=false;
+  m_animeshLive=false;
+  m_lastRefusal.clear();
   m_sent=Sent::Other;
   m_buffer.clear();
   m_waiting=false;
@@ -351,6 +417,10 @@ void AuroraLink::tick()
 {
   if(m_state!=State::Ready || m_waiting) return;
   const qint64 now=QDateTime::currentMSecsSinceEpoch();
+  // WP-32: the Animesh Aurora has not taken yet is asked for again now and then
+  if(m_target==Target::Animesh && m_canTarget && !m_animeshLive && m_outbox.isEmpty()
+     && now-m_lastTargetAsk>=TARGET_RETRY_MS)
+    queueTarget();
   // a request or the whole animation goes before the next pose
   if(!m_outbox.isEmpty())
   {
@@ -452,6 +522,7 @@ void AuroraLink::handleLine(const QByteArray& line)
     m_canReadPose=features.contains(QJsonValue("pose-read"));
     m_canPlayAnim=features.contains(QJsonValue("anim"));
     m_canReadShape=features.contains(QJsonValue("shape-read"));
+    m_canTarget=features.contains(QJsonValue("pose-target"));
     const QByteArray key=readKey(tokenFilePath(m_connectPort));
     if(key.isEmpty())
     {
@@ -489,6 +560,8 @@ void AuroraLink::handleLine(const QByteArray& line)
       return;
     }
     m_state=State::Ready;
+    // WP-32: the Animesh chosen before this connection is asked for first
+    if(m_target==Target::Animesh && m_canTarget) queueTarget();
     setReady(true);
     m_tick.start();
     // the pose of the moment goes at once, not after the first tick
@@ -498,6 +571,27 @@ void AuroraLink::handleLine(const QByteArray& line)
 
   const Sent sent=m_sent;
   m_sent=Sent::Other;
+  if(sent==Sent::Target)
+  {
+    // the answer belongs to the target sent last; a newer choice is already on its way
+    const bool current=!m_outbox.contains(qMakePair(targetMessage(Target::Avatar),Sent::Target))
+                       && !m_outbox.contains(qMakePair(targetMessage(Target::Animesh),Sent::Target));
+    if(!current) return;
+    m_animeshLive=ok && m_target==Target::Animesh;
+    if(ok)
+    {
+      m_lastRefusal.clear();
+      // the pose of the moment goes again, now to the new target
+      m_lastSent.clear();
+      emit targetAnswered(true,m_target==Target::Animesh ? clipPeerText(message.value("name").toString()) : QString());
+      return;
+    }
+    const QString error=clipPeerText(message.value("error").toString());
+    if(error==m_lastRefusal) return;
+    m_lastRefusal=error;
+    emit targetAnswered(false,error);
+    return;
+  }
   if(!ok)
   {
     emit errorReceived(clipPeerText(message.value("error").toString()));

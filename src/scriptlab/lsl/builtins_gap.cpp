@@ -11,6 +11,7 @@
  */
 
 #include "builtins_internal.h"
+#include "lsl_constants.h"
 #include "rsa.h"
 
 #include <array>
@@ -227,23 +228,6 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
   auto debug = [&](const QString& text)
   {
     m_world.log(m_now, QJsonObject{{"type", "debug"}, {"channel", DEBUG_CHANNEL}, {"text", text}});
-  };
-  auto pathfindingDebug = debug;
-  // one log entry of a pathfinding function: what the sandbox did (or why nothing happened)
-  auto pathfindingNote = [&](const QString& function, const QString& text)
-  {
-    if (!m_world.logFull()) m_world.log(m_now, QJsonObject{{"type", "pathfinding"}, {"function", function}, {"note", "Simulated: " + text + "."}});
-  };
-  // a pathfinding call on an object that is no character: Second Life shows the owner this error and the script goes on, with
-  // no path_update (rezless measured on the beta grid; llExecCharacterCmd names itself llExecPathingCmd there)
-  auto noCharacter = [&](const QString& function)
-  {
-    debug("You must call llCreateCharacter before " + function + ".");
-  };
-  // path_update goes to every script in the root prim of the character, whichever prim asked (rezless measured)
-  auto pathUpdate = [&](int type)
-  {
-    if (!m_world.routePathUpdate(type)) pathUpdateEvent(type);
   };
 
   switch (fn)
@@ -755,6 +739,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
                                        {"note", "Simulated: no email was sent."}});
       m_now = qMin(m_now + EMAIL_DELAY, 1.0e7);
       m_world.log(m_now, QJsonObject{{"type", "sleep"}, {"seconds", EMAIL_DELAY}, {"forced", "llTargetedEmail"}});
+      timerDuringSleep();
       return Value();
     }
     case Fn::SetParcelForSale:
@@ -799,18 +784,18 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       for (size_t i = 0; i < rules.size(); i += 2)
       {
         const bool pair = i + 1 < rules.size() && rules[i].type == Type::Integer && rules[i + 1].type == Type::Integer;
-        if (pair && rules[i].i == 1) include << rules[i + 1].i;
-        else if (pair && rules[i].i == 2) flags |= rules[i + 1].i;
+        if (pair && rules[i].i == lc::FILTER_INCLUDE) include << rules[i + 1].i;
+        else if (pair && rules[i].i == lc::FILTER_FLAGS) flags |= rules[i + 1].i;
         else unknown = true;
       }
       const ExperienceState& x = m_world.experience();
-      const bool huds = (flags & 1) && x.present && x.state == ExperienceState::None && x.members.contains(a[0].s);
+      const bool huds = (flags & lc::FILTER_FLAG_HUDS) && x.present && x.state == ExperienceState::None && x.members.contains(a[0].s);
       std::vector<Value> out;
       for (const auto& worn : m_world.attachmentsOf(a[0].s))
       {
-        const bool hud = worn.second >= 31 && worn.second <= 38;
+        const bool hud = worn.second >= lc::ATTACH_HUD_CENTER_2 && worn.second <= lc::ATTACH_HUD_BOTTOM_RIGHT;
         if (hud && !huds) continue;
-        if (!include.isEmpty() && !include.contains(worn.second) && !(hud && include.contains(-1))) continue;
+        if (!include.isEmpty() && !include.contains(worn.second) && !(hud && include.contains(lc::ATTACH_ANY_HUD))) continue;
         out.push_back(Value::key(worn.first));
       }
       if (unknown && !m_world.logFull())
@@ -869,10 +854,10 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       bool hasDest = false;
       for (size_t i = 0; i < rules.size(); i += 2)
       {
-        if (i + 1 >= rules.size() || rules[i].type != Type::Integer || !(rules[i].i == 0 || rules[i].i == 1) ||
-            rules[i + 1].type != (rules[i].i == 0 ? Type::String : Type::Integer))
-          return Value::integer(-1);
-        if (rules[i].i != 0) continue;
+        if (i + 1 >= rules.size() || rules[i].type != Type::Integer || !(rules[i].i == lc::TRANSFER_DEST || rules[i].i == lc::TRANSFER_FLAGS) ||
+            rules[i + 1].type != (rules[i].i == lc::TRANSFER_DEST ? Type::String : Type::Integer))
+          return Value::integer(lc::TRANSFER_BAD_OPTS);
+        if (rules[i].i != lc::TRANSFER_DEST) continue;
         hasDest = true;
         dest.clear();
         for (const QString& part : rules[i + 1].s.split('|'))
@@ -882,9 +867,9 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       {
         // guessed: which system folders are refused, and whether five levels are refused or cut (refused here)
         static const QStringList refused{"trash", "lost and found", "current outfit", "my outfits", "received items", "marketplace listings", "inbox"};
-        if (dest.isEmpty() || dest.size() > 4 || refused.contains(dest.first().toLower())) return Value::integer(-5);
+        if (dest.isEmpty() || dest.size() > 4 || refused.contains(dest.first().toLower())) return Value::integer(lc::TRANSFER_BAD_ROOT);
       }
-      if (!m_world.agents().contains(a[0].s)) return Value::integer(-2);
+      if (!m_world.agents().contains(a[0].s)) return Value::integer(lc::TRANSFER_NO_TARGET);
       const bool toOwner = a[0].s.toLower() == m_world.ownerKey().toLower();
       QJsonArray given, skipped;
       QStringList seen;
@@ -905,7 +890,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
         if (result == "given") given.append(World::clip(item.name));
         else skipped.append(World::clip(item.name));
       }
-      if (given.isEmpty()) return Value::integer(-4);
+      if (given.isEmpty()) return Value::integer(lc::TRANSFER_NO_ITEMS);
       if (!m_world.logFull())
       {
         QJsonObject entry{{"type", "inventory"}, {"op", "give_folder"}, {"agent", a[0].s}, {"folder", World::clip(a[1].s)}, {"items", given},
@@ -914,7 +899,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
         if (!skipped.isEmpty()) entry["left_out"] = skipped;
         m_world.log(m_now, entry);
       }
-      return Value::integer(0);
+      return Value::integer(lc::TRANSFER_OK);
     }
     case Fn::TransferOwnership:
     {
@@ -928,12 +913,12 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
           m_world.log(m_now, QJsonObject{{"type", "ownership"}, {"op", "transfer"}, {"agent", a[0].s}, {"flags", a[1].i}, {"result", sandboxAnswer}});
         return Value::integer(sandboxAnswer);
       }
-      if (a[1].i & ~0x6) return Value::integer(-1);
-      if (!m_world.agents().contains(a[0].s)) return Value::integer(-2);
-      if (m_world.attachPoint() != 0) return Value::integer(-7);
+      if (a[1].i & ~(lc::TRANSFER_FLAG_TAKE | lc::TRANSFER_FLAG_COPY)) return Value::integer(lc::TRANSFER_BAD_OPTS);
+      if (!m_world.agents().contains(a[0].s)) return Value::integer(lc::TRANSFER_NO_TARGET);
+      if (m_world.attachPoint() != 0) return Value::integer(lc::TRANSFER_NO_ATTACHMENT);
       m_world.log(m_now, QJsonObject{{"type", "ownership"}, {"op", "transfer"}, {"agent", a[0].s}, {"flags", a[1].i},
                                      {"note", "Recorded only: the owner of the object does not change in a run without the sandbox."}});
-      return Value::integer(0);
+      return Value::integer(lc::TRANSFER_OK);
     }
     case Fn::GetObjectLinkKey:
     {
@@ -1023,11 +1008,11 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     {
       // TRUE when the object was rezzed by this object and is still there; flags DEREZ_DIE 0, _MAKE_TEMP 1, _TO_INVENTORY 2
       GapState& g = m_world.gap();
-      if (a[1].i < 0 || a[1].i > 2 || !g.rezzed.contains(a[0].s)) return Value::integer(0);
+      if (a[1].i < lc::DEREZ_DIE || a[1].i > lc::DEREZ_TO_INVENTORY || !g.rezzed.contains(a[0].s)) return Value::integer(0);
       const QString item = g.rezzed.take(a[0].s);
-      if (a[1].i != 1)   // MAKE_TEMP leaves the object in place
+      if (a[1].i != lc::DEREZ_MAKE_TEMP)   // MAKE_TEMP leaves the object in place
       {
-        m_world.log(m_now, QJsonObject{{"type", "rez"}, {"op", a[1].i == 0 ? "derez" : "derez_to_inventory"}, {"object", a[0].s}, {"item", World::clip(item)}});
+        m_world.log(m_now, QJsonObject{{"type", "rez"}, {"op", a[1].i == lc::DEREZ_DIE ? "derez" : "derez_to_inventory"}, {"object", a[0].s}, {"item", World::clip(item)}});
         // WP-09: a live object of the sandbox is deleted, or goes back into this object's inventory with its state
         m_world.derezObject(m_now, a[0].s, a[1].i);
       }
@@ -1048,7 +1033,7 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
     {
       const QString target = a[0].s.toLower();
       const double amount = double(a[1].f[0]);
-      // WP-08 task 30: negative damage heals (the wiki, llDamage: "Negative damage can be used to heal instead"); 0 does nothing
+      // WP-08 task 34: negative damage heals (the wiki, llDamage: "Negative damage can be used to heal instead"); 0 does nothing
       if (amount == 0.0 || !std::isfinite(amount)) return Value();
       // the wiki: at most 10 calls in 30 seconds per receiver, except on the avatar wearing this attachment or sitting on this
       // object, or when the damage is negative; more shout an error on DEBUG_CHANNEL (the text is the sandbox's own; the wiki
@@ -1124,180 +1109,6 @@ Value Interpreter::callBuiltinGap(Fn fn, const QString& name, std::vector<Value>
       std::vector<Value> out;
       for (double v : m_world.shared().gameControl.value(a[0].s.toLower()).axes) out.push_back(Value::number(float(v)));
       return Value::makeList(out);
-    }
-
-    // -------------------------------------------- pathfinding (simulated: one flat region, no obstacles, no navmesh)
-    case Fn::CreateCharacter:
-    case Fn::UpdateCharacter:
-    {
-      CharacterState& c = m_world.character();
-      const QString fname = fn == Fn::CreateCharacter ? "llCreateCharacter" : "llUpdateCharacter";
-      if (fn == Fn::UpdateCharacter && !c.exists) { pathfindingNote(fname, "the object is not a pathfinding character, so nothing changes"); return Value(); }
-      // llUpdateCharacter changes only the settings it names. A second llCreateCharacter starts again from the defaults but keeps
-      // the character's radius and length (rezless measured: the speed fell back to the default, the size stayed)
-      CharacterState t = c;
-      if (fn == Fn::CreateCharacter)
-      {
-        t = CharacterState();
-        if (c.exists) { t.radius = c.radius; t.length = c.length; }
-      }
-      const QString error = Pathfinding::applyCharacterOptions(t, a[0].list);
-      if (!error.isEmpty()) { pathfindingDebug(fname + ": " + error); return Value(); }
-      t.exists = true;
-      c = t;
-      if (!m_world.logFull())
-        m_world.log(m_now, QJsonObject{{"type", "pathfinding"}, {"function", fname}, {"speed", c.desiredSpeed}, {"max_speed", c.maxSpeed},
-                                       {"note", "Simulated: the sandbox keeps the settings; it moves the character in a straight line at its desired speed."}});
-      return Value();
-    }
-    case Fn::DeleteCharacter:
-    {
-      m_world.character() = CharacterState();
-      return Value();
-    }
-    case Fn::NavigateTo:
-    {
-      CharacterState& c = m_world.character();
-      if (!c.exists) { noCharacter("llNavigateTo"); return Value(); }
-      const QString error = Pathfinding::applyNavigateOptions(c, a[1].list);
-      if (!error.isEmpty()) { pathfindingDebug("llNavigateTo: " + error); return Value(); }
-      float here[3];
-      m_world.position(here);
-      const float goal[3] = {a[0].f[0], a[0].f[1], a[0].f[2]};
-      c.mode = CharacterState::None;
-      if (!Pathfinding::insideRegion(here)) { pathUpdate(Pathfinding::PU_FAILURE_INVALID_START); return Value(); }
-      // the sandbox region has no neighbour (llEdgeOfWorld is TRUE), so a goal outside it is no goal
-      if (!Pathfinding::insideRegion(goal)) { pathUpdate(Pathfinding::PU_FAILURE_INVALID_GOAL); return Value(); }
-      c.mode = CharacterState::Navigate;
-      c.points = {{goal[0], goal[1], goal[2]}};
-      c.slowdownSent = false;
-      pathfindingNote("llNavigateTo", "walking in a straight line (the sandbox has no navmesh); the character moves in \"step\" inputs");
-      return Value();
-    }
-    case Fn::PatrolPoints:
-    {
-      CharacterState& c = m_world.character();
-      if (!c.exists) { noCharacter("llPatrolPoints"); return Value(); }
-      std::vector<std::array<float, 3>> points;
-      for (const Value& v : a[0].list)
-      {
-        if (v.type != Type::Vector) { pathfindingDebug("llPatrolPoints: the list must hold only vectors"); return Value(); }
-        points.push_back({v.f[0], v.f[1], v.f[2]});
-      }
-      if (points.size() < 2) { pathfindingDebug("llPatrolPoints: at least two positions are needed"); return Value(); }
-      const QString error = Pathfinding::applyPatrolOptions(c, a[1].list);
-      if (!error.isEmpty()) { pathfindingDebug("llPatrolPoints: " + error); return Value(); }
-      c.mode = CharacterState::Patrol;
-      c.points = points;
-      c.next = 0;
-      pathfindingNote("llPatrolPoints", "walking the points in order and starting again at the first (a guess); nothing is raised on the way");
-      return Value();
-    }
-    case Fn::WanderWithin:
-    {
-      CharacterState& c = m_world.character();
-      if (!c.exists) { noCharacter("llWanderWithin"); return Value(); }
-      const QString error = Pathfinding::applyWanderOptions(c, a[2].list);
-      if (!error.isEmpty()) { pathfindingDebug("llWanderWithin: " + error); return Value(); }
-      c.mode = CharacterState::Wander;
-      for (int i = 0; i < 3; ++i) { c.origin[i] = a[0].f[i]; c.halfExtent[i] = std::fabs(a[1].f[i]); }
-      float first[3] = {c.origin[0], c.origin[1], c.origin[2]};
-      for (int i = 0; i < 2; ++i)
-      {
-        c.random = c.random * 1664525u + 1013904223u;
-        const float r = float(c.random >> 8) / 16777216.0f;
-        first[i] = qBound(1.0f, c.origin[i] + (r * 2.0f - 1.0f) * c.halfExtent[i], Pathfinding::REGION_SIZE - 1.0f);
-      }
-      c.points = {{first[0], first[1], first[2]}};
-      pathfindingNote("llWanderWithin", "walking to random points of the box (the same ones in every run); nothing is raised on the way");
-      return Value();
-    }
-    case Fn::Pursue:
-    case Fn::Evade:
-    {
-      const QString fname = fn == Fn::Pursue ? "llPursue" : "llEvade";
-      CharacterState& c = m_world.character();
-      if (!c.exists) { noCharacter(fname); return Value(); }
-      if (fn == Fn::Pursue)
-      {
-        const QString error = Pathfinding::applyPursueOptions(c, a[1].list);
-        if (!error.isEmpty()) { pathfindingDebug(fname + ": " + error); return Value(); }
-      }
-      ObjectDetails d;
-      if (!m_world.details(a[0].s, d)) { c.mode = CharacterState::None; pathUpdate(Pathfinding::PU_FAILURE_TARGET_GONE); return Value(); }
-      c.target = a[0].s;
-      c.mode = fn == Fn::Pursue ? CharacterState::Pursue : CharacterState::Evade;
-      c.reachedSent = false;
-      c.spottedSent = false;
-      pathfindingNote(fname, fn == Fn::Pursue ? "walking toward the target (PURSUIT_INTERCEPT and PURSUIT_FUZZ_FACTOR are kept, not used)"
-                                             : "walking away from the target; open ground has nowhere to hide, so only PU_EVADE_SPOTTED comes");
-      return Value();
-    }
-    case Fn::FleeFrom:
-    {
-      CharacterState& c = m_world.character();
-      if (!c.exists) { noCharacter("llFleeFrom"); return Value(); }
-      if (!(a[1].f[0] > 0.0f)) return Value();
-      c.mode = CharacterState::Flee;
-      for (int i = 0; i < 3; ++i) c.from[i] = a[0].f[i];
-      c.fleeDistance = double(a[1].f[0]);
-      pathfindingNote("llFleeFrom", "walking straight away from the position until the distance is reached (PU_GOAL_REACHED is a guess)");
-      return Value();
-    }
-    case Fn::ExecCharacterCmd:
-    {
-      CharacterState& c = m_world.character();
-      if (!c.exists) { noCharacter("llExecPathingCmd"); return Value(); }
-      if (a[0].i == 0 || a[0].i == 2) { c.mode = CharacterState::None; pathfindingNote("llExecCharacterCmd", "stopped"); }
-      else if (a[0].i == 1)
-      {
-        const std::vector<Value>& o = a[1].list;
-        if (o.empty() || (o[0].type != Type::Float && o[0].type != Type::Integer))
-        {
-          pathfindingDebug("llExecCharacterCmd: CHARACTER_CMD_JUMP needs the height as the first option");
-          return Value();
-        }
-        ++c.jumps;
-        pathfindingNote("llExecCharacterCmd", "jump recorded; the sandbox does not move the character up");
-      }
-      return Value();
-    }
-    case Fn::GetClosestNavPoint:
-    {
-      double radius = 20.0;
-      const QString error = Pathfinding::checkNavPointOptions(a[1].list, &radius);
-      if (!error.isEmpty()) { pathfindingDebug("llGetClosestNavPoint: " + error); return Value::makeList({}); }
-      const float point[3] = {a[0].f[0], a[0].f[1], a[0].f[2]};
-      float found[3];
-      if (!Pathfinding::closestNavPoint(point, m_world.region().ground, radius, found)) return Value::makeList({});
-      return Value::makeList({Value::vector(found[0], found[1], found[2])});
-    }
-    case Fn::GetStaticPath:
-    {
-      // [waypoints..., status]: the lsl-definitions say the answer uses the PU_ codes; the sandbox's navmesh is the flat region
-      // a radius outside 0.125 .. 5 gives an empty list (rezless measured: -1, 0.1 and 6 gave [], 0.125 and 5 an answer)
-      if (!(a[2].f[0] >= 0.125f && a[2].f[0] <= 5.0f)) return Value::makeList({});
-      const QString error = Pathfinding::checkStaticPathOptions(a[3].list);
-      if (!error.isEmpty()) { pathfindingDebug("llGetStaticPath: " + error); return Value::makeList({Value::integer(Pathfinding::PU_FAILURE_OTHER)}); }
-      const float start[3] = {a[0].f[0], a[0].f[1], a[0].f[2]}, end[3] = {a[1].f[0], a[1].f[1], a[1].f[2]};
-      if (!Pathfinding::insideRegion(start)) return Value::makeList({Value::integer(Pathfinding::PU_FAILURE_INVALID_START)});
-      if (!Pathfinding::insideRegion(end)) return Value::makeList({Value::integer(Pathfinding::PU_FAILURE_INVALID_GOAL)});
-      const float ground = m_world.region().ground;
-      return Value::makeList({Value::vector(start[0], start[1], ground), Value::vector(end[0], end[1], ground), Value::integer(Pathfinding::PU_GOAL_REACHED)});
-    }
-
-    // -------------------------------------------- god mode (the owner of a sandbox object never has the god bit)
-    case Fn::GodLikeRezObject:
-    case Fn::SetInventoryPermMask:
-    case Fn::SetObjectPermMask:
-    {
-      const char* fname = fn == Fn::GodLikeRezObject ? "llGodLikeRezObject" : (fn == Fn::SetInventoryPermMask ? "llSetInventoryPermMask" : "llSetObjectPermMask");
-      QJsonArray args;
-      for (const Value& v : a) args.append(v.type == Type::Integer ? QJsonValue(v.i) : QJsonValue(World::clip(toLslString(v))));
-      if (!m_world.logFull())
-        m_world.log(m_now, QJsonObject{{"type", "god_mode"}, {"function", QString::fromLatin1(fname)}, {"args", args},
-                                       {"note", "Simulated: only a god-mode account can use this function and the sandbox owner has no god bit, so nothing happens (what Second Life does for a non-god owner was not measured)."}});
-      return Value();
     }
 
     // -------------------------------------------- RSA signatures (rsa.h)

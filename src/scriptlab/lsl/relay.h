@@ -57,6 +57,15 @@ namespace lsl
 class RlvRelay
 {
   public:
+    // WP-08 task 39 (crawl snapshot): other's controllers and answers; the RLV state stays this relay's own
+    void restoreFrom(const RlvRelay& other)
+    {
+      // kept: m_rlv
+      m_wearer = other.m_wearer;
+      m_settings = other.m_settings;
+      m_nextAnswer = other.m_nextAnswer;
+      m_controllers = other.m_controllers;
+    }
     static constexpr qint32 CHANNEL = -1812221819;
     static constexpr int PROTOCOL_VERSION = 1100;
     // more are refused (ko), so the state stays bounded; as many as the sandbox holds objects in all (Sandbox::MAX_WORLD_OBJECTS,

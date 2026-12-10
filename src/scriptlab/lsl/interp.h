@@ -93,7 +93,6 @@ class Interpreter
     Interpreter(const Script& script, World& world, const Limits& limits = Limits());
     ~Interpreter();
     // WP-20: the script is SLua (Script::slua), run by Linden Lab's engine through SluaHost instead of the LSL tree
-    bool isSlua() const { return m_slua; }
     // where llFrand's sequence starts (the sandbox gives every script its own, F5)
     void setRandomSeed(quint32 seed) { m_random = seed; }
 
@@ -115,6 +114,9 @@ class Interpreter
     // globals, state, listens, timer, sensor, targets, permissions and memory. Events waiting in the original are not copied
     // (the copy starts with an empty queue), nor its URLs, remote data channel or pending requests.
     void copyStateFrom(const Interpreter& other);
+    // WP-08 task 39 (crawl snapshot): every part of the state of other, a script made from the same Script; LSL only
+    void restoreFrom(const Interpreter& other);
+    bool isSlua() const { return m_slua; }
     bool away() const { return m_away; }
     // runs events until the simulated clock reaches the given time, or nothing is left to do
     void runUntil(double seconds);
@@ -180,7 +182,7 @@ class Interpreter
     void damageEvent(const QString& source, const QString& name, double amount, int type, const QString& owner = QString(), bool onDamage = true);
     // WP-08 task 29: queues on_damage with d (its damageHit set by the Sandbox); false when the script does not take it (no
     // on_damage in its state, not running, the queue full), so the Sandbox does not wait for it
-    // several hits waiting for this script share one on_damage, up to this many (WP-08 task 30)
+    // several hits waiting for this script share one on_damage, up to this many (WP-08 task 34)
     static constexpr size_t MAX_DAMAGE_DETECTED = 16;
     bool queueDamage(const Detected& d);
     // WP-08 task 29: the Sandbox applied a hit: final_damage with the damage as applied, and on_death when the wearer died
@@ -252,6 +254,9 @@ class Interpreter
     void setRunning(bool running);
     // llResetOtherScript from another script: no effect on a script that is not running or stopped, as in Second Life
     void resetFromOtherScript();
+    // WP-08 task 36: the owner resets the script in the viewer (Reset Scripts; the "reset" input and chaos): a stopped script
+    // starts again too, as in Second Life; a script that never started is left alone
+    void resetFromViewer();
     // stops the script from outside (llDie from another script of the object); logs an entry of that type
     void halt(const QString& kind, const QString& message);
 
@@ -442,6 +447,7 @@ class Interpreter
     // applies the damage whatever the script does: the wiki, llDamage, on_damage runs "before the damage is applied")
     void clearQueue();
     void releaseDroppedDamage();
+    void timerDuringSleep();   // a timer event that fell due during llSleep or a forced delay
     bool m_started = false;
     std::vector<IncomingRequest> m_incoming;   // gap list 2, step 4: requests waiting for llHTTPResponse
     void dropExpiredRequests();
@@ -477,6 +483,7 @@ class Interpreter
 
     bool m_stopped = false;
     QString m_stopReason;
+    QString m_stopKind;   // WP-08 task 36: the kind of the stop (error, limit, removed, die, ...)
     bool m_running = true;           // llSetScriptState (gap list 2, step 2)
     bool m_away = false;             // WP-09: the object is in an inventory (setAway)
     bool m_dieRequested = false;     // llDie: once the script has stopped, the world deletes the object
@@ -531,6 +538,7 @@ class Interpreter
     Value callBuiltinMath(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
     Value callBuiltinPrims(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
     Value callBuiltinGap(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);
+    Value callBuiltinPathfinding(builtin_detail::Fn fn, const QString& name, std::vector<Value>& a, bool& handled);   // builtins_pathfinding.cpp
 
     // variables
     Var* find(const QString& name);

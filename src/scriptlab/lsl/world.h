@@ -681,7 +681,7 @@ struct SharedState
 
   // group 4: the health of each avatar (100 until damaged; a missing key is 100). An object's health is its PRIM_HEALTH (the
   // wiki: objects start with 0 and llDamage never changes it), so it is not kept here.
-  // WP-08 task 30: the region settings llGetEnv answers (the combat guide "LSL Combat2", read 9 Dec 2026): an avatar regains
+  // WP-08 task 34: the region settings llGetEnv answers (the combat guide "LSL Combat2", read 9 Dec 2026): an avatar regains
   // health_regen_rate points a second up to 100, and with restore_health on its health is 100 again after it reached 0
   // (on_death). Guessed, not in the wiki: healing starts at once after a hit, and the avatar stays at 0 (taking no more damage)
   // for RESPAWN_SECONDS before it has 100 again (Second Life sends it home then; the sandbox leaves it where it is).
@@ -776,6 +776,14 @@ class World
     static constexpr int MAX_TEXT_BYTES = 1023;
 
     virtual ~World() {}
+    // WP-08 task 39 (crawl snapshot): every part of other's state; where the log goes (m_target) stays
+    void restoreFrom(const World& other)
+    {
+      // kept: m_target
+      World* const target = m_target;
+      World::operator=(other);
+      m_target = target;
+    }
 
     // fixed names and keys, so runs are repeatable
     virtual QString ownerKey() const { return "a2e76fcd-9360-4f6d-a924-000000000001"; }

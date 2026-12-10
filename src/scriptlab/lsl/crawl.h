@@ -19,6 +19,7 @@ namespace Crawl
   constexpr int MAX_RUNS = 5000;
   constexpr int DEFAULT_MAX_DEPTH = 10;  // presses after the entry
   constexpr int MAX_DEPTH = 30;
+  constexpr int SNAPSHOT_CHECK_RUNS = 2;  // WP-08 task 39: runs made both fresh and from the snapshot before it is trusted
   constexpr int DEFAULT_CHAIN = 20;      // new presses in one run (crawler 2.0); 1 starts the world again for every press
   constexpr int MAX_CHAIN = 100;
   constexpr double DEFAULT_STEP = 2.0;   // simulated seconds between presses (llDialog sleeps the script 1 second)

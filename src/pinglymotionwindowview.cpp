@@ -672,6 +672,8 @@ void PinglyMotionWindow::openSetupDialog()
   {
     dialog.setAiAssistant(m_controlServer->running(),m_controlIndicator->text());
     dialog.setAuroraLink(m_auroraLink->enabled(),m_auroraIndicator->text());
+    // WP-32: where the live pose shows, and what that choice waits for
+    dialog.setAuroraTarget(m_auroraLink->target()==AuroraLink::Target::Animesh,m_auroraLink->targetText(m_auroraAnimeshName));
   };
   showConnections();
   connect(&dialog,&SetupDialog::aiAssistantRequested,&dialog,[this,showConnections](bool on)
@@ -684,6 +686,13 @@ void PinglyMotionWindow::openSetupDialog()
     if(m_auroraAction) m_auroraAction->setChecked(on);
     showConnections();
   });
+  connect(&dialog,&SetupDialog::auroraTargetRequested,&dialog,[this,showConnections](bool animesh)
+  {
+    m_auroraAnimeshName.clear();
+    m_auroraLink->setTarget(animesh ? AuroraLink::Target::Animesh : AuroraLink::Target::Avatar);
+    showConnections();
+  });
+  connect(m_auroraLink,&AuroraLink::targetAnswered,&dialog,[showConnections](bool,const QString&){ showConnections(); });
   connect(m_auroraLink,&AuroraLink::connectedChanged,&dialog,[showConnections](bool){ showConnections(); });
   connect(m_controlServer.data(),&ControlServer::contact,&dialog,[showConnections](){ showConnections(); });
   connect(m_controlServer.data(),&ControlServer::refused,&dialog,[showConnections](){ showConnections(); });

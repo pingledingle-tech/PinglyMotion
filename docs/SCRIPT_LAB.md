@@ -1345,6 +1345,8 @@ Six example objects in `examples/objects/`, each one folder in the folder model 
 
 Two sit templates in `examples/sit/` (WP-17): `poseball.lsl` (one sitter, the first animation of the object plays, the ball hides) and `furniture.lsl` (one sitter, a menu of every animation in the object). An animation exported from PinglyMotion becomes a sit object without writing a script. Their test files sit, choose and stand in the sandbox; `tests/test_sit_templates.py` runs them in every build. How to use them: [examples/sit/README.md](../examples/sit/README.md).
 
+An Animesh template in `examples/animesh/` (WP-32): `animesh.lsl` makes an Animesh object (a pet, a creature, an NPC) play the animations in its contents with `llStartObjectAnimation`, the next one on touch or by itself every `LOOP_SECONDS`. Its test file and `pinglysuite.json` (70 % of the lines, 80 % killed mutants) run in the sandbox; `tests/test_animesh_template.py` runs them and every setting in every build. The `object_animation` log lines show which animation the object plays, and the figure on the Script Lab web page plays them. How to use it: [examples/animesh/README.md](../examples/animesh/README.md).
+
 ## A real, large setup: the OpenCollar collar (queue 1, item 5, part a)
 
 Built 25 November 2026 (technical, nothing changes on screen), part (a) of «improve a finished setup» (jobs list, issue 74, queue 1, item 5; approved by the project owner on 24 November 2026, 22:19, 23:56 and 23:57, and 25 November 2026, 00:03 and 00:09). Parts (b), the weight view, and (c), suggestions and «Can this run here?», follow in their own pull requests.
@@ -1456,6 +1458,22 @@ sandbox with them on every change (`tests/test_lslref.py`, `tests/test_rlvref.py
 - **Next measurement.** `tools/firestorm/rlv_two_objects.lsl` with `rlv_two_objects_helper.lsl` asks what happens with
   two worn objects (status of all objects, `@clear` of one, the same restriction from both, whether `@notify` hears the
   other object). Not run in Second Life yet.
+
+## Event and time findings in the sandbox (10 Dec 2026)
+
+Built 10 December 2026 (technical, nothing changes on screen), WP-08 task 40: the project owner ran
+`tools/firestorm/lsl_questions_events.lsl` twice in Firestorm and both runs gave the same answers, kept as
+`reference/lsl/firestorm_2026-12-10_events.lslref`; `tests/test_lslref.py` compares the sandbox with them. 27 of 29
+answers were already the same (13 forced delays, the memory limit, link message order, 59 of 100 link messages kept by
+the event queue, events during `llSleep`, the order `state_exit` then `state_entry`, a waiting link message lost on a
+state change, the first timer event, `llSetTimerEvent(0.0)`, the listen limit with "Too Many Listens"). Two were fixed:
+
+- **A timer that falls due during a sleep.** A timer event that falls due while the script sleeps (`llSleep` or a
+  forced delay such as `llSetPos`) is queued then, so it comes before the events the script raises after the sleep
+  (`Interpreter::timerDuringSleep`). Before, it was queued when the event ended, after them.
+- **The fastest timer.** `llSetTimerEvent(0.01)` gives about 20 timer events a second in Second Life, so two timer
+  events are at least 0.05 seconds apart (`MIN_TIMER_EVENT` in `src/scriptlab/lsl/interp.cpp`); before, the sandbox
+  gave 100. The interval the script set is kept as it is.
 
 ## Forced delays
 

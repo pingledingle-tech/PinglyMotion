@@ -29,6 +29,9 @@ namespace lsl
 namespace
 {
   const double MIN_TIMER = 0.01;
+  // the shortest time between two timer events: Second Life gave 20 timer events a second for llSetTimerEvent(0.01)
+  // (tools/firestorm/lsl_questions_events.lsl, recorded twice by the project owner on 10 Dec 2026)
+  const double MIN_TIMER_EVENT = 0.05;
   const double MAX_TIME = 1.0e7;
 }
 
@@ -135,6 +138,7 @@ void Interpreter::stopWith(const Stop& stop)
 {
   m_stopped = true;
   m_stopReason = stop.message;
+  m_stopKind = stop.kind;
   QJsonObject entry{{"type", stop.kind}, {"message", stop.message}};
   if (stop.line > 0) { entry["line"] = stop.line; entry["column"] = stop.column; }
   m_world.log(m_now, entry, true);
@@ -172,6 +176,16 @@ void Interpreter::setRunning(bool running)
 void Interpreter::resetFromOtherScript()
 {
   if (m_stopped || !m_running) return;
+  resetScript();
+}
+
+void Interpreter::resetFromViewer()
+{
+  // a script that removed itself or whose object died is gone; the viewer cannot reset it
+  if (!m_started || m_stopKind == QLatin1String("removed") || m_stopKind == QLatin1String("die")) return;
+  m_stopped = false;
+  m_stopReason.clear();
+  m_stopKind.clear();
   resetScript();
 }
 
@@ -352,6 +366,7 @@ void Interpreter::copyStateFrom(const Interpreter& o)
   m_started = o.m_started;
   m_stopped = o.m_stopped;
   m_stopReason = o.m_stopReason;
+  m_stopKind = o.m_stopKind;
   m_running = o.m_running;
   m_away = o.m_away;
   m_globals = o.m_globals;
@@ -388,6 +403,94 @@ void Interpreter::copyStateFrom(const Interpreter& o)
   m_memory = o.m_memory;
   m_memoryPeak = o.m_memoryPeak;
   m_keyCounter = o.m_keyCounter;
+}
+
+// WP-08 task 39: the whole state of a script that started the same way, for the crawl's world snapshot. Every data member of
+// the class is copied except the ones named on the "kept" line (tests/test_snapshot_members.py checks the list, so a new
+// member cannot be forgotten). The real-time budget starts again: a run from a snapshot gets the time a fresh run gets.
+void Interpreter::restoreFrom(const Interpreter& o)
+{
+  // kept: m_slua m_lua m_script m_world m_clockStart m_eventStart
+  m_limits = o.m_limits;
+  m_globals = o.m_globals;
+  m_frames = o.m_frames;
+  m_state = o.m_state;
+  m_queue = o.m_queue;
+  m_later = o.m_later;
+  m_inputs = o.m_inputs;
+  m_listens = o.m_listens;
+  m_listensOpened = o.m_listensOpened;
+  m_listensClosed = o.m_listensClosed;
+  m_nextListen = o.m_nextListen;
+  m_now = o.m_now;
+  m_end = o.m_end;
+  m_timeBase = o.m_timeBase;
+  m_timerInterval = o.m_timerInterval;
+  m_nextTimer = o.m_nextTimer;
+  m_permissions = o.m_permissions;
+  m_permissionKey = o.m_permissionKey;
+  m_targets = o.m_targets;
+  m_nextTarget = o.m_nextTarget;
+  m_memoryLimit = o.m_memoryLimit;
+  m_messages = o.m_messages;
+  m_id = o.m_id;
+  m_globalWritten = o.m_globalWritten;
+  m_experienceAsked = o.m_experienceAsked;
+  m_profiling = o.m_profiling;
+  m_spPeak = o.m_spPeak;
+  m_rotTargets = o.m_rotTargets;
+  m_nextRotTarget = o.m_nextRotTarget;
+  m_controls = o.m_controls;
+  m_controlsAccept = o.m_controlsAccept;
+  m_controlsPassOn = o.m_controlsPassOn;
+  m_overrides = o.m_overrides;
+  m_objectAnims = o.m_objectAnims;
+  m_playing = o.m_playing;
+  m_detectedKey = o.m_detectedKey;
+  m_detectedName = o.m_detectedName;
+  m_detected = o.m_detected;
+  m_sensorActive = o.m_sensorActive;
+  m_sensorName = o.m_sensorName;
+  m_sensorId = o.m_sensorId;
+  m_sensorType = o.m_sensorType;
+  m_sensorRange = o.m_sensorRange;
+  m_sensorArc = o.m_sensorArc;
+  m_sensorRate = o.m_sensorRate;
+  m_sensorNext = o.m_sensorNext;
+  m_inEvent = o.m_inEvent;
+  m_damageAdjustable = o.m_damageAdjustable;
+  m_damageInFlight = o.m_damageInFlight;
+  m_droppedDamage = o.m_droppedDamage;
+  m_started = o.m_started;
+  m_incoming = o.m_incoming;
+  m_remoteChannel = o.m_remoteChannel;
+  m_remoteReceived = o.m_remoteReceived;
+  m_remoteSent = o.m_remoteSent;
+  m_remoteSentChannel = o.m_remoteSentChannel;
+  m_steps = o.m_steps;
+  m_callDepth = o.m_callDepth;
+  m_evalDepth = o.m_evalDepth;
+  m_memory = o.m_memory;
+  m_memoryPeak = o.m_memoryPeak;
+  m_events = o.m_events;
+  m_random = o.m_random;
+  m_keyCounter = o.m_keyCounter;
+  m_eventSteps = o.m_eventSteps;
+  m_mostEventSteps = o.m_mostEventSteps;
+  m_stopped = o.m_stopped;
+  m_stopReason = o.m_stopReason;
+  m_stopKind = o.m_stopKind;
+  m_running = o.m_running;
+  m_away = o.m_away;
+  m_dieRequested = o.m_dieRequested;
+  m_returnValue = o.m_returnValue;
+  m_jumpLabel = o.m_jumpLabel;
+  m_nextState = o.m_nextState;
+  m_line = o.m_line;
+  m_column = o.m_column;
+  m_discardResult = o.m_discardResult;
+  m_clockStart = WallClock::now();
+  m_eventStart = m_clockStart;
 }
 
 void Interpreter::resetScript()
@@ -1026,7 +1129,7 @@ void Interpreter::advanceTo(double t)
   queueDueLater();
   if (m_timerInterval > 0.0 && m_nextTimer <= m_now)
   {
-    m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER);
+    m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER_EVENT);
     queueEvent(Event{"timer", {}, QString(), QString()});
   }
   if (m_sensorActive && m_sensorNext <= m_now)
@@ -1034,6 +1137,15 @@ void Interpreter::advanceTo(double t)
     m_sensorNext = qMax(m_sensorNext + m_sensorRate, m_now + MIN_TIMER);
     sense(m_sensorName, m_sensorId, m_sensorType, m_sensorRange, m_sensorArc);
   }
+}
+
+void Interpreter::timerDuringSleep()
+{
+  // Second Life queues a timer event that falls due while the script sleeps (llSleep or a forced delay), so it comes
+  // before the events the script raises after the sleep; recorded on 10 Dec 2026 (state_keeps_timer)
+  if (!m_running || m_stopped || m_away || !(m_timerInterval > 0.0) || m_nextTimer > m_now) return;
+  m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER_EVENT);
+  queueEvent(Event{"timer", {}, QString(), QString()});
 }
 
 void Interpreter::skipTo(double t)
@@ -1121,7 +1233,7 @@ void Interpreter::runUntil(double seconds)
     if (m_running) queueDueLater();
     if (m_running && m_timerInterval > 0.0 && m_nextTimer <= m_now)
     {
-      m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER);
+      m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER_EVENT);
       queueEvent(Event{"timer", {}, QString(), QString()});
     }
     if (m_running && m_sensorActive && m_sensorNext <= m_now)
@@ -1136,115 +1248,6 @@ void Interpreter::runUntil(double seconds)
       deliverInput(in);
     }
   }
-}
-
-} // namespace lsl
-
-namespace lsl
-{
-
-QString Interpreter::damageTarget() const
-{
-  return m_world.attachPoint() > 0 ? m_world.ownerKey() : m_world.objectKey();
-}
-
-void Interpreter::damageEvent(const QString& source, const QString& name, double amount, int type, const QString& owner, bool onDamage)
-{
-  Detected d;
-  d.key = source;
-  d.owner = owner.isEmpty() ? source : owner;
-  d.name = name;
-  d.type = source == m_world.ownerKey() ? 1 : 8;
-  d.damageEvent = true;
-  d.damage = d.originalDamage = float(amount);
-  d.damageType = type;
-  if (!(onDamage && queueDamage(d))) finishDamage({d});
-}
-
-bool Interpreter::queueDamage(const Detected& d)
-{
-  if (!handles("on_damage")) return false;
-  // WP-08 task 30: hits that wait for this script come in one on_damage (the wiki: its number is "the number of damage events
-  // pending"), at most MAX_DAMAGE_DETECTED of them (the sandbox's choice, the most llDetected* gives in other events)
-  for (auto it = m_queue.rbegin(); it != m_queue.rend(); ++it)
-    if (it->name == "on_damage" && it->detected.size() < MAX_DAMAGE_DETECTED)
-    {
-      it->detected.push_back(d);
-      it->args = {Value::integer(qint32(it->detected.size()))};
-      return true;
-    }
-  return queueEvent(Event{"on_damage", {Value::integer(1)}, d.key, d.name, {d}});
-}
-
-void Interpreter::endInterruptedDamage()
-{
-  // a stop or reset inside on_damage: the damage as llAdjustDamage left it is still applied
-  if (!m_damageAdjustable) return;
-  m_damageAdjustable = false;
-  std::vector<Detected> done;
-  done.swap(m_damageInFlight);
-  finishDamage(done);
-}
-
-void Interpreter::finishDamage(const std::vector<Detected>& damage)
-{
-  std::vector<Detected> local;
-  for (const Detected& d : damage)
-    if (d.damageHit == 0 || !m_world.damageDone(m_now, d)) local.push_back(d);
-  if (!local.empty()) applyDamage(local);
-}
-
-// a plain World (one script alone): an attachment's damage hits its wearer's health; an object's health is its PRIM_HEALTH,
-// which damage never changes (the wiki, PRIM_HEALTH and OBJECT_HEALTH)
-void Interpreter::applyDamage(const std::vector<Detected>& damage)
-{
-  const bool avatar = m_world.attachPoint() > 0;
-  const QString target = damageTarget();
-  double before = 0.0, health = 0.0;
-  bool died = false;
-  if (avatar)
-  {
-    double total = 0.0;
-    for (const Detected& d : damage) total += double(d.damage);
-    died = m_world.shared().hitAvatar(target, total, m_now, before, health);
-  }
-  if (!m_world.logFull())
-  {
-    QJsonObject entry{{"type", "damage"}, {"target", target}};
-    if (avatar)
-    {
-      entry["health"] = health;
-      entry["note"] = "Simulated: the sandbox applies the damage as the lsl-definitions describe it; real Second Life needs a damage-enabled parcel.";
-    }
-    else entry["note"] = "Simulated: an object's health is its PRIM_HEALTH, which damage does not change (Second Life wiki, PRIM_HEALTH).";
-    m_world.log(m_now, entry);
-  }
-  finalDamage(damage);
-  if (died) deathEvent();
-}
-
-void Interpreter::finalDamage(const std::vector<Detected>& damage)
-{
-  if (handles("final_damage"))
-    queueEvent(Event{"final_damage", {Value::integer(qint32(damage.size()))}, damage.empty() ? QString() : damage[0].key,
-                     damage.empty() ? QString() : damage[0].name, damage});
-}
-
-void Interpreter::deathEvent()
-{
-  queueEvent(Event{"on_death", {}, QString(), QString()});
-}
-
-void Interpreter::gameControlEvent(const QString& id, int mode, int buttons, const QList<double>& axes, bool deliver)
-{
-  SharedState::GameControl& gc = m_world.shared().gameControl[id.toLower()];
-  gc.mode = mode;
-  gc.buttons = buttons;
-  gc.axes = axes;
-  if (!deliver) return;
-  std::vector<Value> list;
-  for (double v : axes) list.push_back(Value::number(float(v)));
-  queueEvent(Event{"game_control", {Value::key(id), Value::integer(buttons), Value::makeList(list)}, QString(), QString()});
 }
 
 } // namespace lsl

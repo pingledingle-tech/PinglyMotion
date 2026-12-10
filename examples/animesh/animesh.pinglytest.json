@@ -1,0 +1,124 @@
+{
+  "note": "Animesh player (pet with two animations): plays the first at once; a touch, also a stranger's, plays the next and after the last the first again; another change (a colour) does nothing; new contents start again from the first; a new owner resets the script. A pass is a result in the sandbox, not in Second Life.",
+  "seconds": 6,
+  "avatars": [
+    {
+      "name": "Bo Resident",
+      "key": "bbbbbbbb-0000-0000-0000-000000000002"
+    }
+  ],
+  "inventory": [
+    {
+      "name": "Sit idle",
+      "type": "animation"
+    },
+    {
+      "name": "Walk",
+      "type": "animation"
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "touch"
+    },
+    {
+      "at": 2,
+      "type": "touch",
+      "name": "Bo Resident",
+      "id": "bbbbbbbb-0000-0000-0000-000000000002"
+    },
+    {
+      "at": 3,
+      "type": "touch"
+    },
+    {
+      "at": 4,
+      "type": "changed",
+      "change": 1
+    },
+    {
+      "at": 3.5,
+      "type": "changed",
+      "change": 2
+    },
+    {
+      "at": 5,
+      "type": "changed",
+      "change": 128
+    }
+  ],
+  "expect": [
+    {
+      "log": {
+        "t": 0,
+        "type": "owner_say",
+        "text": "Playing \"Sit idle\" (1 of 2)."
+      }
+    },
+    {
+      "log": {
+        "t": 1,
+        "type": "object_animation",
+        "op": "stop",
+        "animation": "Sit idle"
+      }
+    },
+    {
+      "log": {
+        "t": 1,
+        "type": "owner_say",
+        "text": "Playing \"Walk\" (2 of 2)."
+      }
+    },
+    {
+      "log": {
+        "t": 2,
+        "type": "object_animation",
+        "op": "start",
+        "animation": "Sit idle"
+      }
+    },
+    {
+      "log": {
+        "t": 3,
+        "type": "object_animation",
+        "op": "start",
+        "animation": "Walk"
+      }
+    },
+    {
+      "log": {
+        "t": 4,
+        "type": "owner_say",
+        "text": "Playing \"Sit idle\" (1 of 2)."
+      }
+    },
+    {
+      "log": {
+        "t": 5,
+        "type": "object_animation",
+        "op": "start",
+        "animation": "Sit idle"
+      }
+    },
+    {
+      "no_log": {
+        "t": 3.5,
+        "type": "object_animation"
+      }
+    },
+    {
+      "no_log": {
+        "t": 3.5,
+        "type": "state"
+      }
+    },
+    {
+      "timer": 0
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

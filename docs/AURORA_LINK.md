@@ -11,7 +11,8 @@ built from
 (branch `feat/livemesh-pose-29nov`, an experiment in our own fork; it is not an official Aurora feature).
 Taking a pose back and playing whole animations (WP-13) need its branch
 `feat/livemesh-pose-read-anim`; taking your body shape (WP-26) needs
-`feat/livemesh-shape-read`.
+`feat/livemesh-shape-read`; showing the pose on your Animesh (WP-32) needs
+`feat/livemesh-pose-target`.
 
 ## Use it
 
@@ -51,6 +52,20 @@ Taking a pose back and playing whole animations (WP-13) need its branch
    and Export stay the same. The shape is kept on your computer and comes
    back at the next start, and the body measuring commands of the control
    API use it (WP-26 part 2) until **Default body shape**.
+
+8. Show the pose on your Animesh (WP-32): in Aurora, open the Poser on one
+   of your own Animesh objects (a pet, a creature, an NPC) so that it is the
+   Poser's subject. In PinglyMotion open **Setup** and, under **Live link to
+   Aurora**, choose **Show the pose on: Selected Animesh**. The line under
+   the choice says what it waits for, and then *The pose shows on your
+   Animesh "name".* Aurora takes only an Animesh the Poser itself would let
+   you pose: yours (or your group's), in your region, within 50 m. Until it
+   has one, PinglyMotion asks again every 3 seconds, so you can open the
+   Poser after choosing. While you play, the frames go one by one (Aurora
+   plays whole animations on your avatar only). **My avatar** goes back. The
+   choice lasts until PinglyMotion closes. Only you see it: nothing reaches
+   Second Life. A ready script that plays the animation in Second Life is
+   `examples/animesh/animesh.lsl`.
 
 The link is off every time PinglyMotion starts. If Aurora is closed or its
 preview is off, PinglyMotion keeps trying every 2 seconds. The Blender add-on and
@@ -186,13 +201,24 @@ JSON, `{"ok":true}` or `{"ok":false,"error":"..."}`.
    Second Life does. While a shape is set it takes the place of the male
    skeleton, for both figures and both bodies.
 
+**Animesh as target (WP-32), when Aurora lists `pose-target`:**
+PinglyMotion sends `{"type":"target","target":"animesh"}` (or `"avatar"`)
+when the choice in Setup changes, first thing after every new connection
+when the Animesh is chosen, and again every 3 seconds until Aurora takes it
+(`AuroraLink::TARGET_RETRY_MS`). Aurora answers `{"ok":true,"name":"..."}`:
+the next poses go to the Animesh its Poser has open; or
+`{"ok":false,"error":"..."}` and they stay on the avatar (the same refusal
+is shown once). With the Animesh chosen, Start does not send `anim`: the
+timeline's poses go one by one. An Aurora without `pose-target` gets no
+target message, and the line in Setup says so.
+
 Aurora's side: `crates/aurora-viewer/src/blender_live/transport.rs`,
 `pose.rs` and `token.rs` in the fork, and its `docs/BLENDER_LIVE.md`
 ("Wire protocol", "Live poses").
 
 Code: `src/auroralink.*`, `BVH::bvhPoseText` in `src/bvh.cpp`, joints on and off in `src/aurorajoints.*`, the body shape in `src/bodyshape.*` and `AvatarSkin::setBodyShape`.
 Tests: `tests/tst_auroralink.cpp`, with a stand-in for Aurora's LiveMesh and
-its token file; joints on and off in `tests/aurorajoints`, `tests/selectedjoint` and `tests/mainwindow`; the body shape in `tests/bodyshape`, `tests/menutexts` and `tests/mainwindow`. The environment variable `PINGLYMOTION_AURORA_TOKEN_DIR` sets the
+its token file (also the Animesh target); the Setup choice in `tests/setupdialog`; joints on and off in `tests/aurorajoints`, `tests/selectedjoint` and `tests/mainwindow`; the body shape in `tests/bodyshape`, `tests/menutexts` and `tests/mainwindow`. The environment variable `PINGLYMOTION_AURORA_TOKEN_DIR` sets the
 token folder instead of Aurora's data folder; the tests use it, and it can
 point PinglyMotion at a test server by hand.
 

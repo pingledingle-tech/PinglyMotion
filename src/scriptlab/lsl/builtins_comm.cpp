@@ -83,6 +83,7 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
       // the script then sleeps 1 second (the wiki's forced delay; measured in Firestorm on 4 Dec 2026: 1.0 s)
       m_now = qMin(m_now + 1.0, 1.0e7);
       m_world.log(m_now, QJsonObject{{"type", "sleep"}, {"seconds", 1.0}, {"forced", "llDialog"}});
+      timerDuringSleep();
       return Value();
     }
     case Fn::GetPos:
@@ -137,7 +138,7 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
       else
       {
         m_timerInterval = qMax(double(seconds), 0.01);
-        m_nextTimer = m_now + m_timerInterval;
+        m_nextTimer = m_now + qMax(m_timerInterval, 0.05);   // at most 20 timer events a second, as recorded in Second Life
       }
       m_world.log(m_now, QJsonObject{{"type", "timer_set"}, {"seconds", m_timerInterval}});
       return Value();
@@ -149,6 +150,7 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
       {
         m_now = qMin(m_now + double(seconds), 1.0e7);
         m_world.log(m_now, QJsonObject{{"type", "sleep"}, {"seconds", double(seconds)}});
+        timerDuringSleep();
       }
       return Value();
     }
@@ -401,6 +403,7 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
                                        {"note", "Simulated: no email was sent."}});
       m_now = qMin(m_now + EMAIL_DELAY, 1.0e7);
       m_world.log(m_now, QJsonObject{{"type", "sleep"}, {"seconds", EMAIL_DELAY}, {"forced", "llEmail"}});
+      timerDuringSleep();
       return Value();
     }
     case Fn::GetNextEmail:

@@ -1,7 +1,8 @@
 // A stand-in for the Script Lab program (pinglyscript.js and .wasm) in the figure page test (WP-28,
 // tools/web/scriptlab/figure_test.mjs), so the figure can be tested without a WebAssembly build. It answers the
 // requests the page makes; "run" logs one animation_start or animation_stop line per llStartAnimation or
-// llStopAnimation call in the script, in the order they are written, one simulated second apart from 1 s.
+// llStopAnimation call in the script, and one object_animation line per llStartObjectAnimation or llStopObjectAnimation
+// call (an Animesh object, WP-32), in the order they are written, one simulated second apart from 1 s.
 // Never published: the real program is built by .github/workflows/scriptlab-web.yml.
 window.createPinglyScript = async function createPinglyScript() {
   function answer(request) {
@@ -13,10 +14,11 @@ window.createPinglyScript = async function createPinglyScript() {
       case 'rlv': return { ok: true, result: { passed: true, findings: [] } };
       case 'run': {
         const log = [{ t: 0, type: 'state', name: 'default' }];
-        const re = /ll(Start|Stop)Animation\s*\(\s*"([^"]*)"\s*\)/g;
+        const re = /ll(Start|Stop)(Object)?Animation\s*\(\s*"([^"]*)"\s*\)/g;
         let m, t = 1;
         while ((m = re.exec(request.source))) {
-          log.push({ t, type: m[1] === 'Start' ? 'animation_start' : 'animation_stop', name: m[2] });
+          if (m[2]) log.push({ t, type: 'object_animation', op: m[1] === 'Start' ? 'start' : 'stop', animation: m[3] });
+          else log.push({ t, type: m[1] === 'Start' ? 'animation_start' : 'animation_stop', name: m[3] });
           t += 1;
         }
         return { ok: true, result: { passed: true, findings: [], answer: { log, time: request.seconds || 10 } } };

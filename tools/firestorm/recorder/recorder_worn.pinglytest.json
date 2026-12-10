@@ -1,0 +1,18 @@
+{
+  "note": "Worn: attach and detach lines; a new owner starts the recorder again.",
+  "seconds": 20,
+  "objects": [{"name": "Collar", "attached": 39, "scripts": [{"name": "pingly_recorder", "file": "pingly_recorder.lsl"}]}],
+  "inputs": [
+    {"type": "detach", "at": 2, "object": "Collar"},
+    {"type": "attach", "at": 4, "object": "Collar"},
+    {"type": "changed", "at": 6, "object": "Collar", "change": "owner"},
+    {"type": "touch", "at": 8.04, "object": "Collar"}
+  ],
+  "expect": [
+    {"no_errors": true},
+    {"said": "PINGLYREC|2.0|detach", "exact": true},
+    {"said": "PINGLYREC|4.0|attach", "exact": true},
+    {"said": "PINGLYREC|6.0|changed|128", "exact": true},
+    {"said": "PINGLYREC|2.0|touch|owner|0", "exact": true}
+  ]
+}

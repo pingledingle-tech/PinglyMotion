@@ -55,6 +55,22 @@ void LslLintTest::checks_data()
   QTest::addColumn<QString>("source");
   QTest::addColumn<QStringList>("expected");
 
+  // WP-08 task 37: a listen handler that acts for anyone who speaks
+  QTest::newRow("listen acts without a sender check")
+      << "default { state_entry() { llListen(5, \"\", NULL_KEY, \"\"); }\n listen(integer c, string n, key id, string m) { if (m == \"lock\") llOwnerSay(\"@detach=n\"); } }"
+      << QStringList{"2:2 listen-no-sender-check"};
+  QTest::newRow("listen acts through a function")
+      << "lock() { llMessageLinked(LINK_SET, 1, \"lock\", \"\"); }\ndefault { state_entry() { llListen(5, \"\", NULL_KEY, \"\"); }\n listen(integer c, string n, key id, string m) { lock(); } }"
+      << QStringList{"3:2 listen-no-sender-check"};
+  QTest::newRow("listen checks the speaker's owner")
+      << "default { state_entry() { llListen(5, \"\", NULL_KEY, \"\"); }\n listen(integer c, string n, key id, string m) { if (llGetOwnerKey(id) == llGetOwner()) llOwnerSay(\"@detach=n\"); } }"
+      << QStringList{};
+  QTest::newRow("listen filtered by key")
+      << "default { state_entry() { llListen(5, \"\", llGetOwner(), \"\"); }\n listen(integer c, string n, key id, string m) { llOwnerSay(\"@detach=n\"); } }"
+      << QStringList{};
+  QTest::newRow("listen that only talks")
+      << "default { state_entry() { llListen(5, \"\", NULL_KEY, \"\"); }\n listen(integer c, string n, key id, string m) { llOwnerSay(m); } }"
+      << QStringList{};
   QTest::newRow("unused local") << "default { state_entry() {\n integer a;\n integer b = 2;\n integer c = 1; llOwnerSay((string)c); } }"
                                 << QStringList{"2:10 unused-local", "3:10 unused-local"};
   QTest::newRow("assigned local is not read") << "default { state_entry() { integer a; a = 3; } }" << QStringList{"1:35 unused-local"};
@@ -215,7 +231,7 @@ default
   QCOMPARE(Lint::ids(), (QStringList{"unused-local", "unused-param", "unused-global", "unused-function", "shadowed", "unreachable",
                                      "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
                                      "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-no-key", "dialog-buttons", "dialog-button-label", "dialog-message",
-                                     "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null"}));
+                                     "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null", "listen-no-sender-check"}));
 
   // job 2 of the 6 Dec script checker list: the messages say what Second Life does and what to do
   const Lint::Result d = Lint::lint("default { touch_start(integer n) { llDialog(llDetectedKey(0), \"m\", [\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\",\"A button name that is too long\"], 5); llListen(-5, \"\", llDetectedKey(0), \"\"); llSetTimerEvent(0.01); } listen(integer c, string n, key i, string m) { } timer() { } }");
@@ -326,10 +342,11 @@ void LslLintTest::repositoryScripts()
       if (!r.valid()) continue;   // bad_syntax.lsl and the like
       ++linted;
       // the fuzz corpus tries edge values on purpose (a sensor every 0.0001 seconds): the Second Life load warnings
-      // of job 2 of the 6 Dec script checker list are right there, so only those are allowed in it
+      // of job 2 of the 6 Dec script checker list are right there, so only those are allowed in it; its listeners obey
+      // anyone on purpose (functions.lsl changes state on any chat), so listen-no-sender-check is right there too
       if (folder.endsWith(QLatin1String("corpus/lsl")))
         r.warnings.erase(std::remove_if(r.warnings.begin(), r.warnings.end(), [](const LintWarning& w) {
-          return w.id == QLatin1String("sensor-too-fast") || w.id == QLatin1String("timer-too-fast"); }), r.warnings.end());
+          return w.id == QLatin1String("sensor-too-fast") || w.id == QLatin1String("timer-too-fast") || w.id == QLatin1String("listen-no-sender-check"); }), r.warnings.end());
       QVERIFY2(r.warnings.empty(), qPrintable(name + ": " + (r.warnings.empty() ? QString()
                                                     : QString("%1:%2 %3").arg(r.warnings[0].line).arg(r.warnings[0].column).arg(r.warnings[0].message))));
     }
