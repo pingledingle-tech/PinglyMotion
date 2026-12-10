@@ -1,10 +1,13 @@
 Branch: claude/project-thread-3dbeuu
-Status: active
+Status: done
 Pull request: #844
 Files:
 - docs/testing/next-beta.md
 - docs/work/claude-project-thread-3dbeuu.md
 - docs/STATUS.md
+- docs/site/release.json
+- docs/download.html
+- docs/index*.html
 
 ## What
 
