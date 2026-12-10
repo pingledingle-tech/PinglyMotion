@@ -522,6 +522,7 @@ Value Interpreter::callBuiltin(const QString& name, std::vector<Value>& a)
   {
     m_now = qMin(m_now + delay, 1.0e7);
     m_world.log(m_now, QJsonObject{{"type", "sleep"}, {"seconds", delay}, {"forced", name}});
+    timerDuringSleep();
   }
   return result;
 }

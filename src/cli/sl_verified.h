@@ -18,6 +18,7 @@ struct Source
 
 inline constexpr Source SOURCES[] = {
   {"lsl", "reference/lsl/firestorm_2026-12-04.lslref", "Firestorm (Second Life server, Mono)", "2026-12-04", 38, 5},
+  {"lsl", "reference/lsl/firestorm_2026-12-10_events.lslref", "Firestorm (Second Life server, Mono)", "2026-12-10", 29, 0},
   {"lsl", "reference/lsl/firestorm_lifecycle_2026-12-05.lslref", "Firestorm", "2026-12-05", 31, 6},
   {"rlv", "reference/rlv/firestorm_2026-12-04.rlvref", "Firestorm (RLVa 2.4.2)", "2026-12-04", 25, 3},
   {"rlv", "reference/rlv/kokua_2026-12-03.rlvref", "Kokua 26.4.0 (RLV 2.9.35)", "2026-12-03", 12, 1},

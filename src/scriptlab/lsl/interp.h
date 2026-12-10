@@ -447,6 +447,7 @@ class Interpreter
     // applies the damage whatever the script does: the wiki, llDamage, on_damage runs "before the damage is applied")
     void clearQueue();
     void releaseDroppedDamage();
+    void timerDuringSleep();   // a timer event that fell due during llSleep or a forced delay
     bool m_started = false;
     std::vector<IncomingRequest> m_incoming;   // gap list 2, step 4: requests waiting for llHTTPResponse
     void dropExpiredRequests();

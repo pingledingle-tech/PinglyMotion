@@ -1,0 +1,36 @@
+# Recorded answers of Second Life to tools/firestorm/lsl_questions_events.lsl (WP-08 task 40).
+# viewer: Firestorm (Second Life server, Mono)
+# date: 2026-12-10
+# source: recorded
+# The project owner ran the script twice in a box on 10 Dec 2026 and pasted the chat; both runs gave the same answers.
+# The script stopped on the 66th listen with "Too Many Listens" (a script run-time error), so there is no done line.
+# The two differences found (state_keeps_timer, timer_per_second_0.01) are fixed in the sandbox.
+wait_set_pos|0.200000
+wait_set_rot|0.200000
+wait_set_local_rot|0.200000
+wait_set_scale|0.000000
+wait_set_color|0.000000
+wait_set_text|0.000000
+wait_set_texture|0.200000
+wait_set_link_texture|0.200000
+wait_set_prim_params|0.200000
+wait_set_link_prim_params|0.200000
+wait_set_link_prim_params_fast|0.000000
+wait_request_agent_data|0.100000
+wait_message_linked|0.000000
+memory_limit|65536
+memory_set_60000|1
+memory_limit_after|60000
+link_order|abc
+link_queue_100|59
+link_during_event|0
+link_after_sleep_10|10
+state_order|exit_default,entry_second
+state_keeps_timer|1
+state_keeps_queued_link|0
+timer_per_second_0.01|20
+timer_first_0.5|0.500000
+timer_after_zero|0
+listen_63|63
+listen_64|64
+listen_65|65

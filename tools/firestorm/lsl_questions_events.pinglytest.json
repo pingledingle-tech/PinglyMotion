@@ -119,7 +119,7 @@
       "exact": true
     },
     {
-      "said": "LSLREF|state_keeps_timer|0",
+      "said": "LSLREF|state_keeps_timer|1",
       "exact": true
     },
     {
@@ -127,7 +127,7 @@
       "exact": true
     },
     {
-      "said": "LSLREF|timer_per_second_0.01|100",
+      "said": "LSLREF|timer_per_second_0.01|20",
       "exact": true
     },
     {

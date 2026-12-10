@@ -29,6 +29,9 @@ namespace lsl
 namespace
 {
   const double MIN_TIMER = 0.01;
+  // the shortest time between two timer events: Second Life gave 20 timer events a second for llSetTimerEvent(0.01)
+  // (tools/firestorm/lsl_questions_events.lsl, recorded twice by the project owner on 10 Dec 2026)
+  const double MIN_TIMER_EVENT = 0.05;
   const double MAX_TIME = 1.0e7;
 }
 
@@ -1126,7 +1129,7 @@ void Interpreter::advanceTo(double t)
   queueDueLater();
   if (m_timerInterval > 0.0 && m_nextTimer <= m_now)
   {
-    m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER);
+    m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER_EVENT);
     queueEvent(Event{"timer", {}, QString(), QString()});
   }
   if (m_sensorActive && m_sensorNext <= m_now)
@@ -1134,6 +1137,15 @@ void Interpreter::advanceTo(double t)
     m_sensorNext = qMax(m_sensorNext + m_sensorRate, m_now + MIN_TIMER);
     sense(m_sensorName, m_sensorId, m_sensorType, m_sensorRange, m_sensorArc);
   }
+}
+
+void Interpreter::timerDuringSleep()
+{
+  // Second Life queues a timer event that falls due while the script sleeps (llSleep or a forced delay), so it comes
+  // before the events the script raises after the sleep; recorded on 10 Dec 2026 (state_keeps_timer)
+  if (!m_running || m_stopped || m_away || !(m_timerInterval > 0.0) || m_nextTimer > m_now) return;
+  m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER_EVENT);
+  queueEvent(Event{"timer", {}, QString(), QString()});
 }
 
 void Interpreter::skipTo(double t)
@@ -1221,7 +1233,7 @@ void Interpreter::runUntil(double seconds)
     if (m_running) queueDueLater();
     if (m_running && m_timerInterval > 0.0 && m_nextTimer <= m_now)
     {
-      m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER);
+      m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER_EVENT);
       queueEvent(Event{"timer", {}, QString(), QString()});
     }
     if (m_running && m_sensorActive && m_sensorNext <= m_now)

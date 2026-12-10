@@ -38,8 +38,10 @@ def known_open(reference, kind, stem):
             if len(parts) >= 2 and not line.startswith("#") and parts[1].split("/")[0] == stem and parts[0] != "fixed":
                 count += 1
         return count
-    name = "known_lifecycle.txt" if "lifecycle" in stem else "known.txt"
+    name = "known_lifecycle.txt" if "lifecycle" in stem else "known_events.txt" if "events" in stem else "known.txt"
     path = os.path.join(reference, "lsl", name)
+    if not os.path.exists(path):
+        return 0
     for line in open(path, encoding="utf-8").read().splitlines():
         parts = line.split()
         if len(parts) >= 2 and not line.startswith("#") and parts[1] != "fixed":
