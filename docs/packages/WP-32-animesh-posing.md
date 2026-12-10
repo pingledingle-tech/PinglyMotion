@@ -3,7 +3,7 @@ Title: Posing Animesh (the live link drives a selected Animesh object)
 Status: done
 Owner-approved: yes
 Priority: 32
-Reason: Parked idea 9 ([PARKED.md](PARKED.md), [IDEAS.md](../IDEAS.md)). The project owner started it on 5 Dec 2026 10:12 Oslo («Start 1, 2, 3, 4, 5»; item 5 was Animesh posing, video to animation and the shared pose library). Gain: people who make Animesh creatures, pets and NPCs see their animation on the Animesh object in Aurora while they edit, and get a ready script that plays it. The project owner started it again on 9 Dec 2026 15:57 Oslo («2 start den»); tasks 1 and 2 merged in pull request 845; task 4 in pull request 849, task 3 in the fork's branch `feat/livemesh-pose-target` (a draft pull request in the fork only).
+Reason: Done: the project owner said OK on 10 Dec 2026 (tasks 1 to 4 built; the optional Second Life check is in next-beta.md). Parked idea 9 ([PARKED.md](PARKED.md), [IDEAS.md](../IDEAS.md)). The project owner started it on 5 Dec 2026 10:12 Oslo («Start 1, 2, 3, 4, 5»; item 5 was Animesh posing, video to animation and the shared pose library). Gain: people who make Animesh creatures, pets and NPCs see their animation on the Animesh object in Aurora while they edit, and get a ready script that plays it. The project owner started it again on 9 Dec 2026 15:57 Oslo («2 start den»); tasks 1 and 2 merged in pull request 845; task 4 in pull request 849, task 3 in the fork's branch `feat/livemesh-pose-target` (a draft pull request in the fork only).
 
 ## Tasks
 
