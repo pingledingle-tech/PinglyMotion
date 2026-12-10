@@ -1,4 +1,4 @@
-# Beta Test Checklist (`v0.3.0-beta.9`, the next build after `v0.3.0-beta.4`)
+# Beta Test Checklist (`v0.3.0-beta.10`, the next build after `v0.3.0-beta.9`)
 
 Short, disposable checklist for features that need human eyes in the Windows build. Archive this file under `docs/testing/archive/` when a beta cycle is completed.
 
@@ -169,3 +169,8 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Update from beta.4:** Start beta.4 with the update check ticked in Setup. Does it offer beta.9 (the numbers 5 to 8 were skipped on purpose) and install it?
 - [ ] **The script checker on your own scripts:** Run `pinglyscript check` on an OpenCollar or restraint script you use in Second Life. Are the new warnings (an RLV line without a key, a key compared with NULL_KEY before it was set, a listen that keeps growing) useful, or do they shout about things that are fine?
 - [ ] **Two prims that talk:** In Script Lab, put a script that uses `llRegionSayTo` to a child prim's key into a linked object. Does only that prim hear it, as in Second Life?
+
+## New in beta.10 (optional)
+
+- [ ] **Update from beta.9:** Start beta.9 with the update check ticked in Setup. Does it offer beta.10 (a signed update) and install it? (The name beta.10 is used because beta.5 is older than beta.9 and would be refused.)
+- [ ] **Coverage table in Script Lab:** Open Script Lab, run *Improve a setup* on an example. Is the table of which script lines ran easy to read, and does it show which lines no test reaches?
