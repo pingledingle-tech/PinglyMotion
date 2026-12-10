@@ -3,7 +3,7 @@ Title: Script Test Command Line (Pingly LSL/RLV Script Checker, command pinglysc
 Status: waiting
 Owner-approved: yes
 Priority: 8
-Reason: Waiting for the project owner: everything approved is merged; the Firestorm run (5b) is done and fixed; open are the optional two-object run (5d) and the upkeep part (6). The project owner approved parts 1 and 2 on 30 Nov 2026 («1 og 2, bygg på det vi har») and the rest of the plan on 30 Nov 2026 16:21 Oslo («Ok kjør på billigst måte»). Comparing LSL with real Second Life and the upkeep part wait for the owner.
+Reason: Waiting for the project owner: everything approved is merged; the Firestorm run (5b) is done and fixed; open are the optional two-object run (5d) and the upkeep part (6). The project owner approved parts 1 and 2 on 30 Nov 2026 («1 og 2, bygg på det vi har») and the rest of the plan on 30 Nov 2026 16:21 Oslo («Ok kjør på billigst måte»). Comparing LSL with real Second Life and the upkeep part wait for the owner. The ready event and time question script (task 40, pull request 850, merged 10 Dec 2026) waits for a run on the owner's PC in Second Life.
 
 ## Tasks
 
