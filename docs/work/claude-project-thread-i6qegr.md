@@ -1,6 +1,6 @@
 Branch: claude/project-thread-i6qegr
 Status: done
-Pull request: pending
+Pull request: #853
 Files:
 - docs/pinglyscript.html
 
