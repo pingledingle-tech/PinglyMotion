@@ -1,6 +1,6 @@
 Branch: claude/project-thread-i6qegr
 Status: done
-Pull request: pending
+Pull request: #852
 Files:
 - docs/site/*.json
 - docs/about*.html
