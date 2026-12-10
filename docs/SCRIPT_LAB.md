@@ -1459,6 +1459,22 @@ sandbox with them on every change (`tests/test_lslref.py`, `tests/test_rlvref.py
   two worn objects (status of all objects, `@clear` of one, the same restriction from both, whether `@notify` hears the
   other object). Not run in Second Life yet.
 
+## Event and time findings in the sandbox (10 Dec 2026)
+
+Built 10 December 2026 (technical, nothing changes on screen), WP-08 task 40: the project owner ran
+`tools/firestorm/lsl_questions_events.lsl` twice in Firestorm and both runs gave the same answers, kept as
+`reference/lsl/firestorm_2026-12-10_events.lslref`; `tests/test_lslref.py` compares the sandbox with them. 27 of 29
+answers were already the same (13 forced delays, the memory limit, link message order, 59 of 100 link messages kept by
+the event queue, events during `llSleep`, the order `state_exit` then `state_entry`, a waiting link message lost on a
+state change, the first timer event, `llSetTimerEvent(0.0)`, the listen limit with "Too Many Listens"). Two were fixed:
+
+- **A timer that falls due during a sleep.** A timer event that falls due while the script sleeps (`llSleep` or a
+  forced delay such as `llSetPos`) is queued then, so it comes before the events the script raises after the sleep
+  (`Interpreter::timerDuringSleep`). Before, it was queued when the event ended, after them.
+- **The fastest timer.** `llSetTimerEvent(0.01)` gives about 20 timer events a second in Second Life, so two timer
+  events are at least 0.05 seconds apart (`MIN_TIMER_EVENT` in `src/scriptlab/lsl/interp.cpp`); before, the sandbox
+  gave 100. The interval the script set is kept as it is.
+
 ## Forced delays
 
 Job 3 of the 6 Dec script checker list (the project owner: «start 1 2 og 3 når det passer best», 6 Dec 2026). Some LSL functions make the script sleep after they finish, the "forced delay": `llInstantMessage` 2 seconds, `llGiveInventoryList` and `llRemoteLoadScriptPin` 3 seconds, `llSetPos`, `llSetRot` and `llSetPrimitiveParams` 0.2 seconds, `llRezObject` 0.1 seconds, `llEmail` 20 seconds, and 54 more. The sandbox now does the same: the simulated clock moves on by the delay and the log gets a `sleep` entry with `forced` (the function) and `seconds`, so a test sees it and timing works as in Second Life: an event that comes during the sleep waits in the queue, and a gift or update script that gives many items takes as long as it does in Second Life.

@@ -124,7 +124,7 @@ want(not any("listen-no-sender-check" in l for l in out), "a key check must not 
 # 8. what was compared with Second Life (task 38)
 code, data = run_json("capabilities")
 v = data.get("verified_in_sl", {})
-want(v.get("lsl_answers") == 69 and v.get("rlv_answers") == 37 and v.get("measured_by_others") == 92 and len(v.get("sources", [])) == 4,
+want(v.get("lsl_answers") == 98 and v.get("rlv_answers") == 37 and v.get("measured_by_others") == 92 and len(v.get("sources", [])) == 5,
      "verified_in_sl: %s" % json.dumps(v))
 want(data.get("live_verified") is False, "live_verified stays false: a run of the user's own script is never checked in Second Life")
 for c in ("relay-check", "stranger"):
@@ -133,7 +133,7 @@ for c in ("contract-broken", "memory-growing", "suite-chaos", "relay-wrong-targe
     want(c in data.get("codes", []), "capabilities codes: no %s" % c)
 want("listen-no-sender-check" in data.get("lint_ids", []), "capabilities lint ids: no listen-no-sender-check")
 code, out = run("capabilities")
-has(out, "Compared with Second Life: 69 LSL and 37 RLV answers recorded in Firestorm and Kokua", "capabilities text")
+has(out, "Compared with Second Life: 98 LSL and 37 RLV answers recorded in Firestorm and Kokua", "capabilities text")
 want(not any("Nothing is verified" in l for l in out), "the old text must be gone")
 
 # 9. the crawl's world snapshot (task 39): the same result as fresh runs, and the answer says which was used

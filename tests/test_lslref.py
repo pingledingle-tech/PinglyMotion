@@ -137,6 +137,10 @@ want(any(e.get("type") == "error" and "Too many listens" in e.get("message", "")
 code, out = compare(["[12:00]  Test box: " + s for s in said], "--script", events)
 want(code == 0 and " 0 DIFFERENT, 0 ONLY-SL, 0 ONLY-BOX, 0 KNOWN, 0 STALE" in out[-1] and any(o.startswith("NOTE the sandbox script stopped") for o in out),
      "lsl_questions_events.lsl must compare as the same and note the stop (exit %d):\n%s" % (code, "\n".join(out)))
+# the answers recorded in Second Life on 10 Dec 2026 compare as the same (the two differences found are fixed)
+code, out, _ = compare_full(open(os.path.join(ROOT, "reference", "lsl", "firestorm_2026-12-10_events.lslref"), encoding="utf-8").read().split("\n"),
+                         "--script", events, "--known", os.path.join(ROOT, "reference", "lsl", "known_events.txt"), name="rec.lslref")
+want(code == 0 and "RESULT: 29 SAME, 0 DIFFERENT" in out[-1], "the recorded event answers must compare as the same (exit %d):\n%s" % (code, "\n".join(out)))
 p = subprocess.run([TOOL, "run", "--test", os.path.join(ROOT, "tools", "firestorm", "lsl_questions_events.pinglytest.json")], capture_output=True, text=True, env=env)
 want(p.returncode == 0 and "RESULT run: PASS" in p.stdout, "lsl_questions_events.pinglytest.json must pass:\n" + p.stdout[-800:])
 

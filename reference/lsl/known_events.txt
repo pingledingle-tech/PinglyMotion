@@ -1,0 +1,5 @@
+# Known differences between Second Life and the PinglyMotion sandbox for tools/firestorm/lsl_questions_events.lsl
+# (WP-08 task 40). One line per difference: <question id> <fixed|deliberate|unresolved> <reason in a few words>
+# First recorded run: reference/lsl/firestorm_2026-12-10_events.lslref (Firestorm, 10 Dec 2026, run twice). The two
+# differences it found (state_keeps_timer: a timer that falls due during llSleep is queued before what the script
+# raises after the sleep; timer_per_second_0.01: at most 20 timer events a second) are fixed and compare SAME.

@@ -579,11 +579,19 @@ void LslInterpTest::runawayLoopIsStopped()
   QCOMPARE(last(a)["message"].toString(), QString("One event of the script ran more than 500000 steps and was stopped (an endless loop? A limit of the sandbox, not of Second Life)."));
   QCOMPARE(last(a)["line"].toInt(), 4);
 
-  // a tight timer cannot run forever either
-  const QJsonObject b = run("default { state_entry() { llSetTimerEvent(0.0001); } timer() { } }", 3600);
+  // a script that keeps raising its own events cannot run forever either
+  const QJsonObject b = run("default { state_entry() { llMessageLinked(LINK_THIS, 0, \"\", NULL_KEY); }"
+                            " link_message(integer s, integer n, string t, key k) { llMessageLinked(LINK_THIS, 0, \"\", NULL_KEY); } }", 3600);
   QCOMPARE(b["stopped"].toBool(), true);
   QVERIFY(last(b)["message"].toString().contains("events"));
   QVERIFY(b["stop_reason"].toString().contains("events"));
+
+  // a tight timer gives at most 20 events a second, as recorded in Second Life on 10 Dec 2026 (llSetTimerEvent(0.01)
+  // gave 20 a second): the 200th event of llSetTimerEvent(0.0001) comes after 10 seconds
+  const QJsonObject c = run("integer n; default { state_entry() { llSetTimerEvent(0.0001); }"
+                            " timer() { if (++n == 200) llOwnerSay((string)llRound(llGetTime())); } }", 15);
+  QCOMPARE(c["stopped"].toBool(), false);
+  QCOMPARE(said(c), QStringList({"10"}));
   QCOMPARE(b["log_truncated"].toBool(), true);
 }
 
