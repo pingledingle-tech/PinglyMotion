@@ -1,6 +1,6 @@
 Branch: claude/project-thread-5s833w
 Status: done
-Pull request: pending
+Pull request: #856
 Files:
 - README.md
 - docs/AURORA_LINK.md
