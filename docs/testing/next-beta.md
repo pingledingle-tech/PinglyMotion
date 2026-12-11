@@ -21,8 +21,20 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 ## WP-32 (the pose on your Animesh, optional)
 
-- [ ] **Live pose on an Animesh:** Needs the Aurora build from the fork branch `feat/livemesh-pose-target`. In Aurora, rez one of your own Animesh objects and open the Poser on it. In PinglyMotion turn on the live link and choose **Setup > Show the pose on: Selected Animesh**. Does the Animesh take the pose while you edit, and does another resident see nothing?
+- [ ] **Live pose on an Animesh:** Needs the Aurora build from the fork branch `build/livemesh-pose-target` (source `feat/livemesh-shape-read`). In Aurora, rez one of your own Animesh objects and open the Poser on it. In PinglyMotion turn on the live link and choose **Setup > Show the pose on: Selected Animesh**. Does the Animesh take the pose while you edit, and does another resident see nothing?
 - [ ] **The Animesh script in Second Life:** Put `examples/animesh/animesh.lsl` and two of your animations into an Animesh object. Does it play the first, and does a touch play the next?
+
+## Aurora fixes in our fork (optional, a separate test build)
+
+Needs the Windows build of the fork branch `build/aurora-fixes-12dec` (the eight fixes, no live link in it). Only what a person must judge; the fork's own tests cover the rest. Nothing is sent to Aurora.
+
+- [ ] **Keep FK after a key (5358):** In the animation editor switch a joint to FK and set a key. Does the joint stay in FK, and does picking another joint, or choosing IK, put it back as before?
+- [ ] **Poser Start again (3236):** Pose, press Stop, change the animation or pose, press Start. Does Reset all go back to the pose of that moment, not the first one?
+- [ ] **Ears and jaw (3972):** In the Poser use Position on an ear or the jaw. Does only that joint move, and does the head stay still? Do arms, legs and neck still bend as a chain?
+- [ ] **Hover from @adjustheight (5637):** Wear something that sends `@adjustheight`. Do your feet touch the ground, with no float or sink?
+- [ ] **Outfit portrait (3857):** Make an Auto Portrait in a pose. Does the face keep the expression and the eyes as they play?
+- [ ] **Animation preview (6179):** Open the preview of an animation with a long name. Is it as wide as in Firestorm?
+- [ ] **AO sit and turn (3266, 5767):** Sit with an AO sit set: does the base sit start first and never take the joints of the set's sit? Turn on the spot, then stop: does the turn animation end with the turn?
 
 ## Hands tab: spread and copy (optional)
 
@@ -131,7 +143,7 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 
 ## WP-13 (pose back from Aurora and whole animations in Aurora, optional, needs our Aurora fork build)
 
-- [ ] **Whole animation in Aurora:** Build the fork's branch `feat/livemesh-pose-read-anim`, turn on LiveMesh preview in Aurora and the Aurora link in PinglyMotion. Open a library clip and press Start. Does your avatar play the whole animation smoothly at the same speed as PinglyMotion, and does Stop leave it on the frame you stopped on?
+- [ ] **Whole animation in Aurora:** Build the fork's branch `feat/livemesh-shape-read`, turn on LiveMesh preview in Aurora and the Aurora link in PinglyMotion. Open a library clip and press Start. Does your avatar play the whole animation smoothly at the same speed as PinglyMotion, and does Stop leave it on the frame you stopped on?
 - [ ] **Pose back from Aurora:** On a stopped frame, let the pose show on your avatar, open Aurora's Poser and move one hand away from your outfit. In PinglyMotion choose **Edit > Take the pose from Aurora**. Does the hand come back the way you set it in Aurora, and does Undo take it back?
 
 ## WP-21 (joints on and off in Aurora, optional, needs our own Aurora build)

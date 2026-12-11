@@ -128,7 +128,7 @@ In the Aurora viewer, open **Build > LiveMesh** and click **Enable preview**; th
 (the Aurora button in the status bar, or Setup) in PinglyMotion. The pose you make shows on your own avatar at once, visible only to you, with no
 upload. Playing the animation plays it on your avatar too. The link uses Aurora's LiveMesh (the same local link
 as its Blender add-on) with a session key. For now it needs Aurora from the
-[fork](https://github.com/pingledingle-tech/Aurora-Viewer-Fork) (branch `feat/livemesh-pose-29nov`; taking a pose back and playing whole animations need the branch `feat/livemesh-pose-read-anim`). See
+[fork](https://github.com/pingledingle-tech/Aurora-Viewer-Fork) (branch `feat/livemesh-shape-read` has everything: live poses, pose back, whole animations, body shape and Animesh; it is an experiment, not an Aurora feature). See
 [docs/AURORA_LINK.md](docs/AURORA_LINK.md).
 
 ## Credits and licence
