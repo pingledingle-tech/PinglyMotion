@@ -57,7 +57,7 @@ Start with a manual pose or animation; in the future also investigate AI-generat
 
 - **Journey:** Connect PinglyMotion to Aurora, adjust a pose or frame and see the avatar locally in the viewer.
 - **Value:** Judge fit on the actual avatar before uploading.
-- **Status and limit:** Works today, see [AURORA_LINK.md](AURORA_LINK.md). The pose is sent as quaternions per joint when Aurora supports it (old #95), otherwise as BVH (old #78). The preview is local only: nothing is uploaded and others do not see it. It needs Aurora built from the fork until the change is proposed upstream. Since 3 Dec 2026 a pose can also be taken back from Aurora (Edit > Take the pose from Aurora) and the whole animation plays in Aurora (WP-13); both need the fork's branch `feat/livemesh-pose-read-anim`. Avatar shape is a future idea.
+- **Status and limit:** Works today, see [AURORA_LINK.md](AURORA_LINK.md). The pose is sent as quaternions per joint when Aurora supports it (old #95), otherwise as BVH (old #78). The preview is local only: nothing is uploaded and others do not see it. It needs Aurora built from the fork until the change is proposed upstream. Since 3 Dec 2026 a pose can also be taken back from Aurora (Edit > Take the pose from Aurora) and the whole animation plays in Aurora (WP-13); the body shape (WP-26) and the Animesh (WP-32) came later. All of it is in the fork's branch `feat/livemesh-shape-read`.
 - **Pass when:** changing a joint in PinglyMotion shows the same pose on the avatar in Aurora, without an upload. Done (old #78, old #95, [#23](https://github.com/pingledingle-tech/PinglyMotion/issues/23), [#64](https://github.com/pingledingle-tech/PinglyMotion/issues/64)); synchronised playback has no issue yet.
 
 ### 5. Ask an AI to help with a pose

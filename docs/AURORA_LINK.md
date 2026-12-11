@@ -8,11 +8,14 @@ The link uses Aurora's **LiveMesh**, the same local link the Blender add-on
 uses, and Aurora's own LiveMesh key. At the moment the live poses need Aurora
 built from
 [pingledingle-tech/Aurora-Viewer-Fork](https://github.com/pingledingle-tech/Aurora-Viewer-Fork)
-(branch `feat/livemesh-pose-29nov`, an experiment in our own fork; it is not an official Aurora feature).
-Taking a pose back and playing whole animations (WP-13) need its branch
-`feat/livemesh-pose-read-anim`; taking your body shape (WP-26) needs
-`feat/livemesh-shape-read`; showing the pose on your Animesh (WP-32) needs
-`feat/livemesh-pose-target`.
+(an experiment in our own fork; it is not an official Aurora feature, and the Aurora team has not approved it).
+Since 10 Dec 2026 one branch holds everything the link uses: **`feat/livemesh-shape-read`** has the live poses,
+taking a pose back and playing whole animations (WP-13), taking your body shape (WP-26) and showing the pose on
+your Animesh (WP-32). The older branches `feat/livemesh-pose-29nov`, `feat/livemesh-pose-read-anim` and
+`feat/livemesh-pose-target` hold only a part of it. The newest ready-made Windows test build with all four is
+the fork's branch `build/livemesh-pose-target` (built 9 Dec 2026). These branches are still on Aurora's code of
+29 Nov 2026: the fork's `main` is newer (11 Dec 2026) but has no LiveMesh poses yet. The separate test build with
+the Aurora fixes (`build/aurora-fixes-12dec`, see `docs/testing/next-beta.md`) has no live link.
 
 ## Use it
 
