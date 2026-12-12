@@ -1,6 +1,6 @@
 Branch: claude/project-thread-4dccxx
 Status: active
-Pull request: pending
+Pull request: #857
 Files:
 - src/motioncleanup.*
 - src/motionimport.cpp
