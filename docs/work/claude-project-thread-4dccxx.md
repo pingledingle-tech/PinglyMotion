@@ -1,5 +1,5 @@
 Branch: claude/project-thread-4dccxx
-Status: active
+Status: done
 Pull request: #857
 Files:
 - src/motioncleanup.*
