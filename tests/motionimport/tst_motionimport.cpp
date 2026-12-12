@@ -16,6 +16,7 @@
 
 #include "animfile.h"
 #include "floorfit.h"
+#include "motioncleanup.h"
 #include "motionimport.h"
 
 #include <QFile>
@@ -106,6 +107,7 @@ class TestMotionImport : public QObject
     void loopSeamMatchesEndAndStart();
     void footLockRuns();
     void floorPutsTheBodyOnTheFloor();
+    void ownStartPoseIsKept();
     void badFilesGiveAReason();
     void resultSurvivesAWriteAndRead();
 };
@@ -233,6 +235,45 @@ void TestMotionImport::floorPutsTheBodyOnTheFloor()
     QVERIFY(std::fabs(pa.x()-pb.x())<1e-4f && std::fabs(pa.z()-pb.z())<1e-4f);
     QVERIFY2(std::fabs(pb.y()-(f==0 ? pa.y() : pa.y()-float(gap)))<1e-3f,qPrintable(QString::number(f)));
   }
+}
+
+void TestMotionImport::ownStartPoseIsKept()
+{
+  // a file that already starts with a start pose (one PinglyMotion made, here
+  // the import of the SOMA fixture with the hip walking forward): importing it
+  // again with in_place and loop_seam works on the motion only, so the loop
+  // eases into the first played frame, not into the standing start pose, and
+  // the file's own start pose comes back as it was, with no extra frame
+  const MotionImport::Result first=MotionImport::convert(travelling(),slSkeleton());
+  QVERIFY2(first.ok(),qPrintable(first.error));
+  const Animation& src=*first.animation;
+  QVERIFY(MotionCleanup::hasStartPose(src));
+  MotionImport::Options o;
+  o.inPlace=true;
+  o.loopSeam=true;
+  const MotionImport::Result r=MotionImport::convert(AnimFile::write(src),slSkeleton(),o);
+  QVERIFY2(r.ok(),qPrintable(r.error));
+  QCOMPARE(r.steps,QStringList({"own_start_pose","resample","in_place","loop_seam","start_pose","floor"}));
+  const Animation& a=*r.animation;
+  QCOMPARE(a.frames,src.frames);
+  // frame 1 is the file's own start pose: every turn zero, the hip where it stood
+  for(int j=0;j<a.joints.size();j++)
+  {
+    if(a.joints[j].kind==AnimFile::JointKind::EndSite) continue;
+    QVERIFY2(angleOf(localTurn(a,j,0))<0.01f,qPrintable(a.joints[j].name));
+  }
+  QVERIFY2(std::fabs(a.position(0,0).y()-src.position(0,0).y())<1e-3f,qPrintable(QString::number(a.position(0,0).y())));
+  // the loop ends in the first played frame, not in the start pose
+  for(int j=0;j<a.joints.size();j++)
+  {
+    if(a.joints[j].kind==AnimFile::JointKind::EndSite) continue;
+    const float seam=angleOf(localTurn(a,j,1).conjugated()*localTurn(a,j,a.frames-1));
+    QVERIFY2(seam<0.5f,qPrintable(QString("%1 %2").arg(a.joints[j].name).arg(seam)));
+  }
+  QVERIFY2(std::fabs(a.position(0,a.frames-1).z()-a.position(0,1).z())<0.01f,
+           qPrintable(QString::number(a.position(0,a.frames-1).z()-a.position(0,1).z())));
+  // the first import (a file without a Second Life start pose) did not do this
+  QVERIFY(!first.steps.contains(QStringLiteral("own_start_pose")));
 }
 
 void TestMotionImport::badFilesGiveAReason()

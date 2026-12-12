@@ -275,7 +275,11 @@ their own account), and `import_motion` brings it in so the AI can check and fix
   need, the neck turns back so the head looks ahead, and the legs keep their place in the world exactly, so the knees
   and feet do not move; frames that are not on all fours, and clips that never are, do not change, and the step is
   listed in `steps` only when it changed something; maths in `src/handplant.*`). `first_frame_is_rest_pose`:
-  the file starts in a T-pose or A-pose, so its first frame is used as the rest pose (default false). The maths is in
+  the file starts in a T-pose or A-pose, so its first frame is used as the rest pose (default false). A file that
+  already starts with a Second Life start pose (every turn zero in frame 1, as PinglyMotion writes it) keeps it: it is
+  taken off before the switches run and put back as it was by `start_pose` (with `start_pose` false it stays off), and
+  `steps` begins with `own_start_pose`; so `in_place` and `loop_seam` on a clip that PinglyMotion made work on the motion
+  only, and the loop no longer eases into the standing start pose. The maths is in
   `src/motionimport.*`, `src/retarget.*`, `src/motioncleanup.*`, `src/footlock.*` and `src/floorfit.*`.
 - The result is written as a new BVH file in the PinglyMotion folder and then opened like `open_file`: `save_as` (a
   file name ending in `.bvh`), or the source name with `_sl.bvh` (`_sl_2.bvh` and so on up to `_sl_99.bvh` when the

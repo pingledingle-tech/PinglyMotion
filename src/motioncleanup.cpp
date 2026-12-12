@@ -198,6 +198,48 @@ Result insertStartPose(const Animation& anim)
   return done(std::move(out));
 }
 
+bool hasStartPose(const Animation& anim)
+{
+  if(!check(anim).isEmpty() || anim.frames<3) return false;
+  const float* first=frameValues(anim,0);
+  bool anyTurn=false;
+  for(const AnimFile::Joint& j : anim.joints)
+    for(int c=0;c<j.channels.size();c++)
+    {
+      if(!isRotation(j.channels[c])) continue;
+      anyTurn=true;
+      if(std::fabs(first[j.firstValue+c])>START_POSE_TOLERANCE) return false;
+    }
+  return anyTurn;
+}
+
+Result dropFirstFrame(const Animation& anim)
+{
+  const QString error=check(anim);
+  if(!error.isEmpty()) return fail(error);
+  if(anim.frames<2) return fail(QObject::tr("The animation has only one frame."));
+  Animation out=anim;
+  out.frames=anim.frames-1;
+  out.values.assign(anim.values.begin()+anim.valuesPerFrame,anim.values.end());
+  return done(std::move(out));
+}
+
+Result insertStartPose(const Animation& anim,const Animation& from)
+{
+  const QString error=check(anim);
+  if(!error.isEmpty()) return fail(error);
+  if(from.frames<1 || from.valuesPerFrame!=anim.valuesPerFrame || from.joints.size()!=anim.joints.size())
+    return fail(QObject::tr("The start pose does not fit the animation."));
+  if(anim.frames+1>AnimFile::MAX_FRAMES)
+    return fail(QObject::tr("The animation already has %1 frames, the most there can be.").arg(AnimFile::MAX_FRAMES));
+  Animation out=anim;
+  out.frames=anim.frames+1;
+  out.values.resize(static_cast<size_t>(out.frames)*out.valuesPerFrame);
+  std::copy(anim.values.begin(),anim.values.end(),out.values.begin()+out.valuesPerFrame);
+  std::copy(from.values.begin(),from.values.begin()+from.valuesPerFrame,out.values.begin());
+  return done(std::move(out));
+}
+
 Result inPlace(const Animation& anim,int firstFrame)
 {
   const QString error=check(anim);

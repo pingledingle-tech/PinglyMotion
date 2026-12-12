@@ -134,6 +134,7 @@ class TestMotionCleanup : public QObject
     void resample20to30();
     void resampleSameRate();
     void startPose();
+    void ownStartPose();
     void inPlace();
     void loopSeam();
     void smoothing();
@@ -212,6 +213,37 @@ void TestMotionCleanup::startPose()
   bool moved=false;
   for(int j : turningJoints(out)) if(angleBetween(turn(out,j,1),turn(out,j,0))>1.0f) moved=true;
   QVERIFY(moved);
+}
+
+void TestMotionCleanup::ownStartPose()
+{
+  // a walk with a start pose: found, taken off and put back exactly
+  const Animation a=walk();
+  QVERIFY(!MotionCleanup::hasStartPose(a));
+  const Animation with=*MotionCleanup::insertStartPose(a).animation;
+  QVERIFY(MotionCleanup::hasStartPose(with));
+  const MotionCleanup::Result off=MotionCleanup::dropFirstFrame(with);
+  QVERIFY2(off.ok(),qPrintable(off.error));
+  QCOMPARE(off.animation->frames,a.frames);
+  for(int f=0;f<a.frames;f++)
+    for(int i=0;i<a.valuesPerFrame;i++) QCOMPARE(off.animation->value(f,i),a.value(f,i));
+  // put back from the file it came from: the same frame 0, not a new one
+  Animation moved=with;
+  for(int i=0;i<moved.valuesPerFrame;i++) if(i<3) moved.values[size_t(i)]+=5.0f;   // a start pose that stands elsewhere
+  const MotionCleanup::Result back=MotionCleanup::insertStartPose(*off.animation,moved);
+  QVERIFY2(back.ok(),qPrintable(back.error));
+  QCOMPARE(back.animation->frames,with.frames);
+  for(int i=0;i<moved.valuesPerFrame;i++) QCOMPARE(back.animation->value(0,i),moved.value(0,i));
+  for(int f=1;f<with.frames;f++)
+    for(int i=0;i<with.valuesPerFrame;i++) QCOMPARE(back.animation->value(f,i),with.value(f,i));
+  // too short to be a start pose and motion; a pose of another skeleton is refused
+  Animation two=with;
+  two.frames=2;
+  two.values.resize(size_t(2)*two.valuesPerFrame);
+  QVERIFY(!MotionCleanup::hasStartPose(two));
+  Animation other=with;
+  other.valuesPerFrame+=1;
+  QVERIFY(!MotionCleanup::insertStartPose(*off.animation,other).ok());
 }
 
 void TestMotionCleanup::inPlace()

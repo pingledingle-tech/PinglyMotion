@@ -16,6 +16,8 @@
 
 #include <QObject>
 
+#include <optional>
+
 namespace MotionImport
 {
   Result convert(const QByteArray& bvh,const AnimFile::Animation& skeleton,const Options& options)
@@ -73,6 +75,21 @@ namespace MotionImport
     // the clean-up steps in the suggested order (src/motioncleanup.h, src/footlock.h)
     MotionCleanup::Result current;
     current.animation=moved.animation;
+    // a file that already starts with a start pose (one PinglyMotion made):
+    // the clean-up works on the motion only, so the loop does not ease into
+    // the standing start pose and in_place measures the travel of the motion
+    // (it is taken off here and put back, as it was, by the step start_pose)
+    std::optional<AnimFile::Animation> ownStart;
+    if(MotionCleanup::hasStartPose(*current.animation))
+    {
+      MotionCleanup::Result dropped=MotionCleanup::dropFirstFrame(*current.animation);
+      if(dropped.ok())
+      {
+        ownStart=current.animation;
+        current=std::move(dropped);
+        result.steps.append(QStringLiteral("own_start_pose"));
+      }
+    }
     struct Step { bool on; const char* name; };
     const Step steps[]={
       {options.resample,"resample"},{options.smooth,"smooth"},{options.footLock,"foot_lock"},
@@ -111,7 +128,8 @@ namespace MotionImport
         plant.limits=options.limits;
         next=HandPlant::plant(*current.animation,plant);
       }
-      else next=MotionCleanup::insertStartPose(*current.animation);
+      else next=ownStart ? MotionCleanup::insertStartPose(*current.animation,*ownStart)
+                         : MotionCleanup::insertStartPose(*current.animation);
       if(!next.ok())
       {
         result.error=QObject::tr("The step %1 failed: %2").arg(name,next.error);
