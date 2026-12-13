@@ -65,6 +65,22 @@ namespace MotionCleanup
   // play it, so this makes every joint that moves part of the animation.
   Result insertStartPose(const AnimFile::Animation& anim);
 
+  // true when frame 0 is such a start pose already (every turn within
+  // START_POSE_TOLERANCE degrees of zero) and at least two frames of motion
+  // follow it: a file that PinglyMotion or the import made before. Steps that
+  // work on the motion (inPlace, blendLoopSeam) must then start at frame 1,
+  // or a loop eases into the standing start pose.
+  constexpr float START_POSE_TOLERANCE=0.01f;   // degrees
+  bool hasStartPose(const AnimFile::Animation& anim);
+
+  // the same animation without its frame 0 (one frame less)
+  Result dropFirstFrame(const AnimFile::Animation& anim);
+
+  // one frame more at the start, as insertStartPose(), but the new frame 0 is
+  // frame 0 of from (an animation with the same joints and channels): an
+  // import that dropped a file's own start pose puts it back with this
+  Result insertStartPose(const AnimFile::Animation& anim,const AnimFile::Animation& from);
+
   // remove the travel of the root over the ground (X and Z; Y is up): the
   // straight line from the first to the last frame is taken away, so the last
   // frame stands where the first does and the sway in between stays. The
