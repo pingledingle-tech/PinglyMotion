@@ -1,0 +1,194 @@
+{
+ "note": "The logger starts on an old log: it goes on from the saved row number, rate, tag and pause, names the old run, flags lost state with L, and starts again from the saved values after a reset.",
+ "seconds": 90,
+ "objects": [
+  {
+   "name": "Logger",
+   "attached": 35,
+   "linkset_data": {
+    "slm:seq": "7",
+    "slm:first": "2",
+    "slm:guard": "7",
+    "slm:rate": "10",
+    "slm:paused": "1",
+    "slm:tag": "old",
+    "slm:life": "77",
+    "slm:last": "1767225000",
+    "slm:r6": "6,1767225000,S,old row"
+   },
+   "scripts": [
+    {
+     "name": "slm_logger",
+     "file": "../slm_logger.lsl"
+    },
+    {
+     "name": "slm_test_meddle",
+     "file": "slm_test_meddle.lsl"
+    }
+   ]
+  }
+ ],
+ "inputs": [
+  {
+   "at": 5,
+   "channel": 9,
+   "text": "status"
+  },
+  {
+   "at": 6,
+   "channel": 9,
+   "text": "resume"
+  },
+  {
+   "at": 7,
+   "channel": 5,
+   "text": "guard"
+  },
+  {
+   "at": 30,
+   "channel": 9,
+   "text": "dump 4"
+  },
+  {
+   "at": 31,
+   "channel": 9,
+   "text": "clear no"
+  },
+  {
+   "at": 32,
+   "channel": 9,
+   "text": "tag"
+  },
+  {
+   "at": 33,
+   "channel": 9,
+   "text": "rate 4000"
+  },
+  {
+   "at": 40,
+   "type": "reset",
+   "object": "Logger"
+  },
+  {
+   "at": 50,
+   "channel": 9,
+   "text": "dump"
+  },
+  {
+   "at": 52,
+   "type": "changed",
+   "object": "Logger",
+   "change": "owner"
+  },
+  {
+   "at": 60,
+   "channel": 9,
+   "text": "status"
+  }
+ ],
+ "expect": [
+  {
+   "said": "SLM|R|old|9,1767225606,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,text=resume"
+  },
+  {
+   "said": "SLM|R|old|10,1767225610,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,0,,0,0,0,L,"
+  },
+  {
+   "said": "SLM|R|old|11,1767225620,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,0,,0,0,0,,"
+  },
+  {
+   "said": "SLM|R|old|12,1767225630,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ","
+  },
+  {
+   "said": "SLM|R|old|7,1767225600,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=77;since_last_s=600;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|old|8,1767225600,A,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,point=35;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|old|13,1767225640,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,life=16548;prev_life=20403;since_last_s=10;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|old|14,1767225650,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM old: 7 rows (2 to 8), every 10 s, 0 crossings, paused 1, "
+  },
+  {
+   "said": "SLM old: 14 rows (2 to 15), every 10 s, 0 crossings, paused 0, "
+  },
+  {
+   "said": "SLM: resumed"
+  },
+  {
+   "said": "SLM|R|old|7,1767225600,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,0,,0,0,0,L,\n"
+  },
+  {
+   "said": "SLM|R|old|13,1767225640,B,"
+  },
+  {
+   "said": "since_last_s=10;"
+  },
+  {
+   "said": "life=20403;prev_life=77;since_last_s=600;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|old|6,1767225000,S,old row"
+  },
+  {
+   "said": "SLM|R|old|10,1767225610,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|E|old|4|0"
+  },
+  {
+   "said": "say /9 clear yes"
+  },
+  {
+   "not_said": "SLM: tag"
+  },
+  {
+   "said": "the rate is 5 to 3600 seconds"
+  },
+  {
+   "said": "prev_life=20403;since_last_s="
+  },
+  {
+   "said": "SLM old: 7 rows"
+  },
+  {
+   "linkset_data": {
+    "slm:life": "543156",
+    "slm:tag": "old",
+    "slm:rate": "10"
+   }
+  },
+  {
+   "no_errors": true
+  }
+ ]
+}

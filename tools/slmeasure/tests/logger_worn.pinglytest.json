@@ -1,0 +1,381 @@
+{
+ "note": "Worn logger with its pong: it measures every 5 seconds, a region crossing writes an X row and a burst, the dump prints the header, the rows and a memory test result, and the commands answer.",
+ "seconds": 120,
+ "objects": [
+  {
+   "name": "Logger",
+   "attached": 35,
+   "linkset_data": {
+    "slmm:empty": "empty|20|5000/5100/60000"
+   },
+   "scripts": [
+    {
+     "name": "slm_logger",
+     "file": "../slm_logger.lsl"
+    },
+    {
+     "name": "slm_pong",
+     "file": "../slm_pong.lsl"
+    }
+   ]
+  }
+ ],
+ "inputs": [
+  {
+   "at": 1,
+   "channel": 9,
+   "text": "help"
+  },
+  {
+   "at": 2,
+   "channel": 9,
+   "text": "rate 1"
+  },
+  {
+   "at": 3,
+   "channel": 9,
+   "text": "rate 5"
+  },
+  {
+   "at": 4,
+   "channel": 9,
+   "text": "tag hud1"
+  },
+  {
+   "at": 5,
+   "channel": 9,
+   "text": "mark start of trip"
+  },
+  {
+   "at": 30,
+   "type": "changed",
+   "object": "Logger",
+   "change": "region"
+  },
+  {
+   "at": 60,
+   "type": "changed",
+   "object": "Logger",
+   "change": "teleport"
+  },
+  {
+   "at": 62,
+   "type": "changed",
+   "object": "Logger",
+   "change": "link"
+  },
+  {
+   "at": 63,
+   "type": "changed",
+   "object": "Logger",
+   "change": "region_start"
+  },
+  {
+   "at": 70,
+   "channel": 9,
+   "text": "pause"
+  },
+  {
+   "at": 80,
+   "channel": 9,
+   "text": "resume"
+  },
+  {
+   "at": 90,
+   "channel": 9,
+   "text": "status"
+  },
+  {
+   "at": 95,
+   "channel": 9,
+   "text": "dump"
+  },
+  {
+   "at": 100,
+   "channel": 9,
+   "text": "dump 3"
+  },
+  {
+   "at": 105,
+   "channel": 9,
+   "text": "clear"
+  },
+  {
+   "at": 106,
+   "channel": 9,
+   "text": "clear yes"
+  },
+  {
+   "at": 107,
+   "channel": 9,
+   "text": "memclear"
+  },
+  {
+   "at": 108,
+   "channel": 9,
+   "text": "dump"
+  },
+  {
+   "at": 110,
+   "channel": 9,
+   "text": "status"
+  }
+ ],
+ "expect": [
+  {
+   "said": "SLM|R|hud1|0,1767225600,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=0;since_last_s=;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|hud1|1,1767225600,A,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,point=35;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|hud1|2,1767225605,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,0,0,0,0,,text=start of trip"
+  },
+  {
+   "said": "SLM|R|hud1|3,1767225608,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,0,0,0,0,0,,"
+  },
+  {
+   "said": "SLM|R|hud1|4,1767225613,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|5,1767225618,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|6,1767225623,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|7,1767225628,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|8,1767225630,X,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,0,0,0,0,B,from=Sandbox;n=1;event_gap_ms=2000;speed_before=0.00;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|hud1|9,1767225631,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,0,0,0,0,0,B,"
+  },
+  {
+   "said": "SLM|R|hud1|10,1767225632,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|11,1767225633,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|12,1767225634,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|13,1767225635,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|14,1767225636,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|15,1767225637,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|16,1767225638,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|17,1767225639,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|18,1767225640,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|19,1767225641,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|20,1767225642,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|21,1767225643,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|22,1767225644,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|23,1767225645,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|24,1767225650,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|25,1767225655,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|26,1767225660,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|27,1767225660,T,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,1,0,0,0,B,from=Sandbox;n=2;event_gap_ms=0;speed_before=0.00;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|hud1|28,1767225661,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|29,1767225662,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|30,1767225662,P,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,1,0,0,0,B,"
+  },
+  {
+   "said": "SLM|R|hud1|31,1767225663,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|32,1767225663,Z,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,1,0,0,0,B,ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|hud1|33,1767225664,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|34,1767225665,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|35,1767225666,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|36,1767225667,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|37,1767225668,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|38,1767225669,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|39,1767225670,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|40,1767225670,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,1,0,0,0,B,text=pause"
+  },
+  {
+   "said": "SLM|R|hud1|41,1767225680,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,0,0,0,0,,text=resume"
+  },
+  {
+   "said": "SLM|R|hud1|42,1767225685,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|43,1767225690,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|44,1767225695,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|45,1767225700,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": "SLM|R|hud1|0,1767225706,C,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+  },
+  {
+   "said": ",0.000,0.0,,0,0,0,0,,"
+  },
+  {
+   "said": "SLM commands on /9"
+  },
+  {
+   "said": "the rate is 5 to 3600 seconds"
+  },
+  {
+   "said": "SLM: measuring every 5 seconds"
+  },
+  {
+   "said": "SLM: tag hud1"
+  },
+  {
+   "said": "SLM|H|1|hud1|seq,unix,kind,region"
+  },
+  {
+   "said": ",N,"
+  },
+  {
+   "said": "text=start of trip"
+  },
+  {
+   "said": ",X,"
+  },
+  {
+   "said": ";n=1;event_gap_ms="
+  },
+  {
+   "said": ",T,"
+  },
+  {
+   "said": ",P,"
+  },
+  {
+   "said": ",Z,"
+  },
+  {
+   "said": "text=pause"
+  },
+  {
+   "said": "SLM: paused"
+  },
+  {
+   "said": "SLM: resumed"
+  },
+  {
+   "said": "SLM|M|hud1|empty|20|5000/5100/60000"
+  },
+  {
+   "said": "SLM|E|hud1|"
+  },
+  {
+   "said": "say /9 clear yes"
+  },
+  {
+   "said": "SLM: the log is empty"
+  },
+  {
+   "said": "memory test results deleted"
+  },
+  {
+   "said": "SLM hud1: 2 rows (0 to 1), every 5 s, 2 crossings, paused 0, "
+  },
+  {
+   "linkset_data": {
+    "slm:tag": "hud1",
+    "slm:rate": "5.000000"
+   }
+  },
+  {
+   "said": ",C,"
+  },
+  {
+   "no_errors": true
+  },
+  {
+   "no_memory_warning": true
+  }
+ ]
+}

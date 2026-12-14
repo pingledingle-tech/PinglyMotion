@@ -25,4 +25,6 @@ IF (Python3_Interpreter_FOUND)
   ADD_TEST (NAME sit_templates COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_sit_templates.py $<TARGET_FILE:pinglyscript>)
   # the LSL template for Animesh objects in examples/animesh/ (WP-32)
   ADD_TEST (NAME animesh_template COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_animesh_template.py $<TARGET_FILE:pinglyscript>)
+  # the SL measure kit in tools/slmeasure/: logger, HUD, memory tests, and the reader slm.py
+  ADD_TEST (NAME slmeasure COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_slmeasure.py $<TARGET_FILE:pinglyscript>)
 ENDIF ()

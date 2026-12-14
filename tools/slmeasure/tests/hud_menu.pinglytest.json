@@ -1,0 +1,297 @@
+{
+ "note": "The HUD with its own logger, and a cart with a logger nearby: the menu sends the commands to both, the answers come back as floating text, a mark comes from the text box, clear asks first, and a stranger's commands are ignored.",
+ "seconds": 400,
+ "avatars": [
+  {
+   "name": "Stranger",
+   "key": "11111111-2222-4333-8444-555555555555"
+  }
+ ],
+ "objects": [
+  {
+   "name": "HUD",
+   "attached": 31,
+   "scripts": [
+    {
+     "name": "slm_hud",
+     "file": "../slm_hud.lsl"
+    },
+    {
+     "name": "slm_logger",
+     "file": "../slm_logger.lsl"
+    },
+    {
+     "name": "slm_pong",
+     "file": "../slm_pong.lsl"
+    }
+   ]
+  },
+  {
+   "name": "Cart",
+   "position": [
+    130,
+    128,
+    20
+   ],
+   "scripts": [
+    {
+     "name": "slm_logger",
+     "file": "../slm_logger.lsl"
+    }
+   ]
+  }
+ ],
+ "inputs": [
+  {
+   "at": 1,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 2,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "Status"
+  },
+  {
+   "at": 4,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 5,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "Rate 30"
+  },
+  {
+   "at": 7,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 8,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "Mark"
+  },
+  {
+   "at": 9,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "bridge, east"
+  },
+  {
+   "at": 11,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 12,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "Dump 50"
+  },
+  {
+   "at": 14,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 15,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "Clear"
+  },
+  {
+   "at": 16,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "No"
+  },
+  {
+   "at": 18,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 19,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "Clear"
+  },
+  {
+   "at": 20,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "Yes, delete"
+  },
+  {
+   "at": 22,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 23,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "Mem clear"
+  },
+  {
+   "at": 25,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 26,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "Close"
+  },
+  {
+   "at": 30,
+   "channel": 9,
+   "text": "pause",
+   "id": "11111111-2222-4333-8444-555555555555",
+   "name": "Stranger"
+  },
+  {
+   "at": 40,
+   "type": "touch",
+   "object": "HUD",
+   "id": "11111111-2222-4333-8444-555555555555",
+   "name": "Stranger"
+  },
+  {
+   "at": 50,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 300,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 301,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "Status"
+  }
+ ],
+ "expect": [
+  {
+   "said": "SLM|R|HUD|0,1767225600,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,life=42234;prev_life=0;since_last_s=;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|HUD|1,1767225600,A,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,point=31;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|HUD|2,1767225609,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,0,0,0,0,,text=bridge  east"
+  },
+  {
+   "said": "SLM|R|Cart|0,1767225600,B,Sandbox,130.0,128.0,20.0,0.00,,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,life=85895;prev_life=0;since_last_s=;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|Cart|1,1767225600,R,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|Cart|2,1767225609,N,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,text=bridge  east"
+  },
+  {
+   "dialog_buttons": [
+    "Rate 30",
+    "Rate 60",
+    "Rate 300",
+    "Pause",
+    "Resume",
+    "Mark",
+    "Status",
+    "Dump",
+    "Dump 50",
+    "Clear",
+    "Mem clear",
+    "Close"
+   ]
+  },
+  {
+   "said": "SLM: measuring every 30 seconds"
+  },
+  {
+   "said": "SLM|R|HUD|"
+  },
+  {
+   "said": "SLM|R|Cart|"
+  },
+  {
+   "said": "text=bridge  east"
+  },
+  {
+   "log": {
+    "type": "message_linked",
+    "text": "SLM: HUD wrote 3 rows to your chat"
+   }
+  },
+  {
+   "said": "SLM: Cart wrote "
+  },
+  {
+   "said": "SLM: the log is empty"
+  },
+  {
+   "said": "SLM: memory test results deleted"
+  },
+  {
+   "not_said": "SLM: paused"
+  },
+  {
+   "log": {
+    "type": "prim",
+    "op": "text",
+    "text": "> status"
+   }
+  },
+  {
+   "log": {
+    "type": "prim",
+    "op": "text",
+    "text": "SLM HUD: 2 rows (0 to 1), every 60 s"
+   }
+  },
+  {
+   "log": {
+    "type": "prim",
+    "op": "text",
+    "text": "SLM Cart: 2 rows (0 to 1), every 60 s"
+   }
+  },
+  {
+   "log": {
+    "type": "prim",
+    "op": "text",
+    "text": "SLM: Cart wrote 3 rows to your chat"
+   }
+  },
+  {
+   "no_errors": true
+  }
+ ]
+}
