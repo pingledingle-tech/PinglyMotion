@@ -24,7 +24,10 @@
      "name": "slm_pong",
      "file": "../slm_pong.lsl"
     }
-   ]
+   ],
+   "linkset_data": {
+    "slmm:empty": "empty|20|5000/5100/60000"
+   }
   },
   {
    "name": "Cart",
@@ -38,7 +41,16 @@
      "name": "slm_logger",
      "file": "../slm_logger.lsl"
     }
-   ]
+   ],
+   "linkset_data": {
+    "slm:seq": "40",
+    "slm:first": "38",
+    "slm:guard": "40",
+    "slm:paused": "1",
+    "slm:r38": "38,1767225000,S,old row",
+    "slm:r39": "39,1767225010,N,old note",
+    "slm:last": "1767225000"
+   }
   }
  ],
  "inputs": [
@@ -168,6 +180,23 @@
    "object": "HUD"
   },
   {
+   "at": 52,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 200,
+   "type": "changed",
+   "object": "HUD",
+   "change": "region"
+  },
+  {
+   "at": 230,
+   "type": "changed",
+   "object": "HUD",
+   "change": "region_start"
+  },
+  {
    "at": 300,
    "type": "touch",
    "object": "HUD"
@@ -177,6 +206,65 @@
    "type": "dialog",
    "object": "HUD",
    "button": "Status"
+  },
+  {
+   "at": 302,
+   "channel": 9,
+   "text": "rate 5"
+  },
+  {
+   "at": 303,
+   "channel": 9,
+   "text": "rate 3600"
+  },
+  {
+   "at": 304,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 305,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "Pause"
+  },
+  {
+   "at": 307,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 308,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "Resume"
+  },
+  {
+   "at": 310,
+   "type": "touch",
+   "object": "HUD"
+  },
+  {
+   "at": 311,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "Mark"
+  },
+  {
+   "at": 312,
+   "type": "dialog",
+   "object": "HUD",
+   "button": "a long note that is longer than sixty letters so the logger cuts it here"
+  },
+  {
+   "at": 314,
+   "channel": 9,
+   "text": "dump 1"
+  },
+  {
+   "at": 316,
+   "channel": 9,
+   "text": "tag"
   }
  ],
  "expect": [
@@ -199,38 +287,44 @@
    "said": ",0.000,0.0,,0,0,0,0,,text=bridge  east"
   },
   {
-   "said": "SLM|R|Cart|0,1767225600,B,Sandbox,130.0,128.0,20.0,0.00,,45.0,1.000,2,"
+   "said": "SLM|R|Cart|40,1767225600,B,Sandbox,130.0,128.0,20.0,0.00,,45.0,1.000,2,"
   },
   {
-   "said": ",0.000,0.0,,,0,0,0,,life=85895;prev_life=0;since_last_s=;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+   "said": ",0.000,0.0,,,0,0,0,,life=85895;prev_life=0;since_last_s=600;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
   },
   {
-   "said": "SLM|R|Cart|1,1767225600,R,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   "said": "SLM|R|Cart|41,1767225600,R,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
   },
   {
    "said": ",0.000,0.0,,,0,0,0,,ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
   },
   {
-   "said": "SLM|R|Cart|2,1767225609,N,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   "said": "SLM|R|Cart|42,1767225609,N,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
   },
   {
    "said": ",0.000,0.0,,,0,0,0,,text=bridge  east"
   },
   {
-   "dialog_buttons": [
-    "Rate 30",
-    "Rate 60",
-    "Rate 300",
-    "Pause",
-    "Resume",
-    "Mark",
-    "Status",
-    "Dump",
-    "Dump 50",
-    "Clear",
-    "Mem clear",
-    "Close"
-   ]
+   "note": "the menu has all twelve buttons",
+   "log": {
+    "type": "dialog",
+    "script": "slm_hud",
+    "t": 1,
+    "buttons": [
+     "Rate 30",
+     "Rate 60",
+     "Rate 300",
+     "Pause",
+     "Resume",
+     "Mark",
+     "Status",
+     "Dump",
+     "Dump 50",
+     "Clear",
+     "Mem clear",
+     "Close"
+    ]
+   }
   },
   {
    "said": "SLM: measuring every 30 seconds"
@@ -260,9 +354,6 @@
    "said": "SLM: memory test results deleted"
   },
   {
-   "not_said": "SLM: paused"
-  },
-  {
    "log": {
     "type": "prim",
     "op": "text",
@@ -280,14 +371,1170 @@
    "log": {
     "type": "prim",
     "op": "text",
-    "text": "SLM Cart: 2 rows (0 to 1), every 60 s"
+    "text": "SLM Cart: 4 rows (38 to 41), every 60 s, 0 crossings, paused 1"
    }
   },
   {
    "log": {
     "type": "prim",
     "op": "text",
-    "text": "SLM: Cart wrote 3 rows to your chat"
+    "text": "SLM: Cart wrote 5 rows to your chat"
+   }
+  },
+  {
+   "note": "the stranger's pause at 30 s does nothing; the owner's Pause later does",
+   "no_log": {
+    "text": "SLM: paused",
+    "t": 30
+   }
+  },
+  {
+   "log": {
+    "type": "message_linked",
+    "object": "HUD",
+    "script": "slm_logger",
+    "text": "SLM: paused",
+    "t": 305
+   }
+  },
+  {
+   "log": {
+    "type": "message_linked",
+    "object": "HUD",
+    "script": "slm_logger",
+    "text": "SLM: resumed",
+    "t": 308
+   }
+  },
+  {
+   "note": "the menu waits two minutes for an answer, and closes its listen when the answer comes or the time is up",
+   "log": {
+    "type": "timer_set",
+    "script": "slm_hud",
+    "seconds": 120,
+    "t": 2
+   }
+  },
+  {
+   "log": {
+    "type": "listen_remove",
+    "script": "slm_hud",
+    "t": 2
+   }
+  },
+  {
+   "log": {
+    "type": "listen_remove",
+    "script": "slm_hud",
+    "t": 173
+   }
+  },
+  {
+   "log": {
+    "type": "timer_set",
+    "script": "slm_hud",
+    "seconds": 0,
+    "t": 173
+   }
+  },
+  {
+   "note": "No sends nothing, Yes, delete sends clear yes",
+   "no_log": {
+    "type": "message_linked",
+    "script": "slm_hud",
+    "text": "clear yes",
+    "t": 16
+   }
+  },
+  {
+   "log": {
+    "type": "message_linked",
+    "script": "slm_hud",
+    "text": "clear yes",
+    "t": 20
+   }
+  },
+  {
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "op": "delete_found",
+    "t": 20
+   }
+  },
+  {
+   "note": "Rate 30 sets the logger's timer at once",
+   "log": {
+    "type": "timer_set",
+    "object": "HUD",
+    "script": "slm_logger",
+    "seconds": 30,
+    "t": 5
+   }
+  },
+  {
+   "log": {
+    "type": "timer_set",
+    "object": "Cart",
+    "script": "slm_logger",
+    "seconds": 30,
+    "t": 5
+   }
+  },
+  {
+   "note": "a measurement row: no gap in the timer, no lost ping, kind S",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "op": "write",
+    "t": 65,
+    "value": ",S,Sandbox,"
+   }
+  },
+  {
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "op": "write",
+    "t": 65,
+    "value": ",0.000,0.0,0,0,0,0,0,,"
+   }
+  },
+  {
+   "note": "the region crossing at 200 s: an X row, then 15 rows a second apart flagged B, then back to every 30 s",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "op": "write",
+    "t": 200,
+    "value": ",X,Sandbox,"
+   }
+  },
+  {
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "op": "write",
+    "t": 200,
+    "value": ",B,from=Sandbox;n=1;event_gap_ms=15000;speed_before=0.00;"
+   }
+  },
+  {
+   "log": {
+    "type": "timer_set",
+    "object": "HUD",
+    "script": "slm_logger",
+    "seconds": 1,
+    "t": 200
+   }
+  },
+  {
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "op": "write",
+    "t": 214,
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "log": {
+    "type": "timer_set",
+    "object": "HUD",
+    "script": "slm_logger",
+    "seconds": 30,
+    "t": 215
+   }
+  },
+  {
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "op": "write",
+    "t": 215,
+    "value": ",0.000,0.0,0,0,0,0,0,,"
+   }
+  },
+  {
+   "no_log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "op": "write",
+    "t": 216
+   }
+  },
+  {
+   "note": "the owner's own chat command is answered in the owner's chat, also after a command from the menu; 5 and 3600 are allowed",
+   "log": {
+    "type": "owner_say",
+    "object": "HUD",
+    "text": "SLM: measuring every 5 seconds",
+    "t": 302
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "object": "HUD",
+    "text": "SLM: measuring every 3600 seconds",
+    "t": 303
+   }
+  },
+  {
+   "linkset_data": {
+    "slm:rate": "3600.000000",
+    "slm:paused": "0"
+   },
+   "object": "HUD"
+  },
+  {
+   "note": "a second touch while the menu is open closes the first menu's listen",
+   "log": {
+    "type": "listen_remove",
+    "script": "slm_hud",
+    "t": 52
+   }
+  },
+  {
+   "note": "Mark opens a text box, not a dialog",
+   "log": {
+    "type": "dialog",
+    "script": "slm_hud",
+    "t": 8,
+    "text_box": true
+   }
+  },
+  {
+   "note": "the floating text keeps the newest six lines, oldest first",
+   "log": {
+    "type": "prim",
+    "op": "text",
+    "script": "slm_hud",
+    "t": 12,
+    "text": "> rate 30\nSLM: measuring every 30 seconds\nSLM: measuring every 30 seconds\n> mark bridge, east\n> dump 50\nSLM: HUD wrote 3 rows to your chat"
+   }
+  },
+  {
+   "note": "a region crossing does not reset the HUD (only a new owner does)",
+   "no_log": {
+    "type": "prim",
+    "op": "text",
+    "text": "touch me",
+    "t": 200
+   }
+  },
+  {
+   "note": "the dump has a header, the memory test result and an end line with the counts",
+   "said": "SLM|H|1|HUD|seq,unix,kind,region"
+  },
+  {
+   "said": "SLM|M|HUD|empty|20|5000/5100/60000"
+  },
+  {
+   "said": "SLM|E|HUD|3|1",
+   "exact": true
+  },
+  {
+   "note": "Mem clear deletes the memory test result",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "op": "delete_found",
+    "deleted": 1,
+    "t": 23
+   }
+  },
+  {
+   "note": "a mark is cut to 60 letters",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "op": "write",
+    "value": "text=a long note that is longer than sixty letters so the logger "
+   }
+  },
+  {
+   "no_log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "op": "write",
+    "value": "text=a long note that is longer than sixty letters so the logger c"
+   }
+  },
+  {
+   "note": "dump 1 gives only the newest row",
+   "said": "SLM|E|HUD|1|0",
+   "exact": true
+  },
+  {
+   "note": "tag without a name changes nothing and shows the help",
+   "log": {
+    "type": "owner_say",
+    "object": "HUD",
+    "t": 316,
+    "text": "SLM commands on /9"
+   }
+  },
+  {
+   "note": "the paused cart starts paused from its old log and goes on from row 40; Resume starts it again",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "name": "slm:r40",
+    "value": "40,1767225600,B,"
+   }
+  },
+  {
+   "no_log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "value": ",S,Sandbox,",
+    "t": 35
+   }
+  },
+  {
+   "note": "Resume unpauses the cart",
+   "linkset_data": {
+    "slm:paused": "0",
+    "slm:rate": "3600.000000"
+   },
+   "object": "Cart"
+  },
+  {
+   "note": "row 0 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 0,
+    "name": "slm:r0",
+    "value": "0,1767225600,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 0 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 0,
+    "name": "slm:r0",
+    "value": ",0.000,0.0,,,0,0,0,,life=42234;prev_life=0;since_last_s=;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+   }
+  },
+  {
+   "note": "row 1 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 0,
+    "name": "slm:r1",
+    "value": "1,1767225600,A,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 1 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 0,
+    "name": "slm:r1",
+    "value": ",0.000,0.0,,,0,0,0,,point=31;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+   }
+  },
+  {
+   "note": "row 40 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 0,
+    "name": "slm:r40",
+    "value": "40,1767225600,B,Sandbox,130.0,128.0,20.0,0.00,,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 40 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 0,
+    "name": "slm:r40",
+    "value": ",0.000,0.0,,,0,0,0,,life=85895;prev_life=0;since_last_s=600;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+   }
+  },
+  {
+   "note": "row 41 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 0,
+    "name": "slm:r41",
+    "value": "41,1767225600,R,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 41 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 0,
+    "name": "slm:r41",
+    "value": ",0.000,0.0,,,0,0,0,,ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+   }
+  },
+  {
+   "note": "row 2 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 9,
+    "name": "slm:r2",
+    "value": "2,1767225609,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 2 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 9,
+    "name": "slm:r2",
+    "value": ",0.000,0.0,,0,0,0,0,,text=bridge  east"
+   }
+  },
+  {
+   "note": "row 42 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 9,
+    "name": "slm:r42",
+    "value": "42,1767225609,N,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 42 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 9,
+    "name": "slm:r42",
+    "value": ",0.000,0.0,,,0,0,0,,text=bridge  east"
+   }
+  },
+  {
+   "note": "row 0 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 20,
+    "name": "slm:r0",
+    "value": "0,1767225620,C,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 0 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 20,
+    "name": "slm:r0",
+    "value": ",0.000,0.0,,0,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 0 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 20,
+    "name": "slm:r0",
+    "value": "0,1767225620,C,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 0 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 20,
+    "name": "slm:r0",
+    "value": ",0.000,0.0,,,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 1 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 35,
+    "name": "slm:r1",
+    "value": "1,1767225635,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 1 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 35,
+    "name": "slm:r1",
+    "value": ",0.000,0.0,0,0,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 2 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 65,
+    "name": "slm:r2",
+    "value": "2,1767225665,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 2 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 65,
+    "name": "slm:r2",
+    "value": ",0.000,0.0,0,0,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 3 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 95,
+    "name": "slm:r3",
+    "value": "3,1767225695,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 3 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 95,
+    "name": "slm:r3",
+    "value": ",0.000,0.0,0,0,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 4 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 125,
+    "name": "slm:r4",
+    "value": "4,1767225725,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 4 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 125,
+    "name": "slm:r4",
+    "value": ",0.000,0.0,0,0,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 5 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 155,
+    "name": "slm:r5",
+    "value": "5,1767225755,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 5 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 155,
+    "name": "slm:r5",
+    "value": ",0.000,0.0,0,0,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 6 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 185,
+    "name": "slm:r6",
+    "value": "6,1767225785,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 6 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 185,
+    "name": "slm:r6",
+    "value": ",0.000,0.0,0,0,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 7 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 200,
+    "name": "slm:r7",
+    "value": "7,1767225800,X,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 7 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 200,
+    "name": "slm:r7",
+    "value": ",0.000,0.0,,0,0,0,0,B,from=Sandbox;n=1;event_gap_ms=15000;speed_before=0.00;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+   }
+  },
+  {
+   "note": "row 8 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 201,
+    "name": "slm:r8",
+    "value": "8,1767225801,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 8 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 201,
+    "name": "slm:r8",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 9 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 202,
+    "name": "slm:r9",
+    "value": "9,1767225802,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 9 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 202,
+    "name": "slm:r9",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 10 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 203,
+    "name": "slm:r10",
+    "value": "10,1767225803,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 10 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 203,
+    "name": "slm:r10",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 11 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 204,
+    "name": "slm:r11",
+    "value": "11,1767225804,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 11 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 204,
+    "name": "slm:r11",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 12 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 205,
+    "name": "slm:r12",
+    "value": "12,1767225805,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 12 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 205,
+    "name": "slm:r12",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 13 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 206,
+    "name": "slm:r13",
+    "value": "13,1767225806,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 13 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 206,
+    "name": "slm:r13",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 14 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 207,
+    "name": "slm:r14",
+    "value": "14,1767225807,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 14 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 207,
+    "name": "slm:r14",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 15 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 208,
+    "name": "slm:r15",
+    "value": "15,1767225808,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 15 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 208,
+    "name": "slm:r15",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 16 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 209,
+    "name": "slm:r16",
+    "value": "16,1767225809,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 16 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 209,
+    "name": "slm:r16",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 17 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 210,
+    "name": "slm:r17",
+    "value": "17,1767225810,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 17 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 210,
+    "name": "slm:r17",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 18 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 211,
+    "name": "slm:r18",
+    "value": "18,1767225811,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 18 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 211,
+    "name": "slm:r18",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 19 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 212,
+    "name": "slm:r19",
+    "value": "19,1767225812,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 19 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 212,
+    "name": "slm:r19",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 20 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 213,
+    "name": "slm:r20",
+    "value": "20,1767225813,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 20 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 213,
+    "name": "slm:r20",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 21 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 214,
+    "name": "slm:r21",
+    "value": "21,1767225814,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 21 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 214,
+    "name": "slm:r21",
+    "value": ",0.000,0.0,0,0,0,0,0,B,"
+   }
+  },
+  {
+   "note": "row 22 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 215,
+    "name": "slm:r22",
+    "value": "22,1767225815,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 22 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 215,
+    "name": "slm:r22",
+    "value": ",0.000,0.0,0,0,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 23 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 230,
+    "name": "slm:r23",
+    "value": "23,1767225830,Z,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 23 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 230,
+    "name": "slm:r23",
+    "value": ",0.000,0.0,,0,0,0,0,,ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+   }
+  },
+  {
+   "note": "row 24 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 245,
+    "name": "slm:r24",
+    "value": "24,1767225845,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 24 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 245,
+    "name": "slm:r24",
+    "value": ",0.000,0.0,0,0,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 25 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 275,
+    "name": "slm:r25",
+    "value": "25,1767225875,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 25 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 275,
+    "name": "slm:r25",
+    "value": ",0.000,0.0,0,0,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 26 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 305,
+    "name": "slm:r26",
+    "value": "26,1767225905,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 26 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 305,
+    "name": "slm:r26",
+    "value": ",0.000,0.0,,0,0,0,0,,text=pause"
+   }
+  },
+  {
+   "note": "row 1 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 305,
+    "name": "slm:r1",
+    "value": "1,1767225905,N,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 1 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 305,
+    "name": "slm:r1",
+    "value": ",0.000,0.0,,,0,0,0,,text=pause"
+   }
+  },
+  {
+   "note": "row 27 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 308,
+    "name": "slm:r27",
+    "value": "27,1767225908,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 27 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 308,
+    "name": "slm:r27",
+    "value": ",0.000,0.0,,0,0,0,0,,text=resume"
+   }
+  },
+  {
+   "note": "row 2 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 308,
+    "name": "slm:r2",
+    "value": "2,1767225908,N,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 2 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 308,
+    "name": "slm:r2",
+    "value": ",0.000,0.0,,,0,0,0,,text=resume"
+   }
+  },
+  {
+   "note": "row 28 of HUD",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 312,
+    "name": "slm:r28",
+    "value": "28,1767225912,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 28 of HUD, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "HUD",
+    "t": 312,
+    "name": "slm:r28",
+    "value": ",0.000,0.0,,0,0,0,0,,text=a long note that is longer than sixty letters so the logger "
+   }
+  },
+  {
+   "note": "row 3 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 312,
+    "name": "slm:r3",
+    "value": "3,1767225912,N,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 3 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 312,
+    "name": "slm:r3",
+    "value": ",0.000,0.0,,,0,0,0,,text=a long note that is longer than sixty letters so the logger "
+   }
+  },
+  {
+   "note": "every measurement sends a numbered ping to slm_pong",
+   "log": {
+    "type": "message_linked",
+    "object": "HUD",
+    "script": "slm_logger",
+    "num": -73930,
+    "text": "11",
+    "t": 200
+   }
+  },
+  {
+   "note": "after Clear the log counts from row 0 again",
+   "log": {
+    "type": "prim",
+    "op": "text",
+    "script": "slm_hud",
+    "t": 301,
+    "text": "SLM HUD: 26 rows (0 to 25), every 30 s, 1 crossings, paused 0"
+   }
+  },
+  {
+   "note": "the counters in Linkset Data at the end",
+   "linkset_data": {
+    "slm:seq": "29",
+    "slm:first": "0",
+    "slm:guard": "32",
+    "slm:last": "1767225912"
+   },
+   "object": "HUD"
+  },
+  {
+   "note": "the menu listens on its own negative channel, never on 0",
+   "no_log": {
+    "type": "dialog",
+    "script": "slm_hud",
+    "channel": 0
+   }
+  },
+  {
+   "note": "after commands from the HUD object the cart answers the owner's own chat in the owner's chat",
+   "log": {
+    "type": "owner_say",
+    "object": "Cart",
+    "t": 302,
+    "text": "SLM: measuring every 5 seconds"
+   }
+  },
+  {
+   "note": "the cart's old log is 600 seconds old at the start",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "name": "slm:r40",
+    "value": ";since_last_s=600;"
    }
   },
   {

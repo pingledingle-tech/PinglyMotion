@@ -417,6 +417,32 @@
       "exact": true
     },
     {
+      "note": "on the way back the floating text says so",
+      "log": {
+        "type": "prim",
+        "op": "text",
+        "t": 255,
+        "text": "Pingle Sim Analyzer\ntour: going back, 4 objects, 25 % covered"
+      }
+    },
+    {
+      "note": "a region sample is taken every 12 ticks of scanning (the first one at the first tick after the tour)",
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "r:0",
+        "t": 305
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "r:1",
+        "t": 365
+      }
+    },
+    {
       "no_errors": true
     }
   ]

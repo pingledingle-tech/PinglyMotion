@@ -420,6 +420,45 @@
       "exact": true
     },
     {
+      "note": "the scanner writes its status when it changes, and the floating text follows it",
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "status",
+        "t": 2,
+        "value": "1|0|1|0|0"
+      }
+    },
+    {
+      "log": {
+        "type": "prim",
+        "op": "text",
+        "t": 20,
+        "text": "Pingle Sim Analyzer\nskanner, 5 objekter, 50 % dekket"
+      }
+    },
+    {
+      "note": "after Yes, delete the main menu comes back",
+      "log": {
+        "type": "dialog",
+        "t": 65,
+        "buttons": [
+          "Rapport",
+          "Start"
+        ]
+      }
+    },
+    {
+      "note": "after Start the menu offers Stopp (the scanner saved run = 1)",
+      "log": {
+        "type": "dialog",
+        "t": 30,
+        "buttons": [
+          "Stopp"
+        ]
+      }
+    },
+    {
       "no_errors": true
     }
   ]

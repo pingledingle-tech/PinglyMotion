@@ -65,6 +65,14 @@ integer dayOf(string date)
 
 integer today() { return dayOf(llGetDate()); }
 
+// days since the rez date, or -1 when the object has no rez date (then it is never "old")
+integer ageOf(string date, integer now)
+{
+    integer d = dayOf(date);
+    if (d < 0) return -1;
+    return now - d;
+}
+
 string who(integer n)
 {
     if (n == 0) return "-";
@@ -123,8 +131,7 @@ pass(integer page)
             list o = llParseStringKeepNulls(llLinksetDataRead(llList2String(ks, i)), ["|"], []);
             integer scripts = llList2Integer(o, 6);
             integer peak = llList2Integer(o, 9);
-            integer age = now - dayOf(llList2String(o, 13));
-            if (dayOf(llList2String(o, 13)) < 0) age = -1;
+            integer age = ageOf(llList2String(o, 13), now);
             ++tObjects;
             if (scripts) ++tScripted;
             tScripts += scripts;
@@ -401,7 +408,7 @@ report()
         for (i = 0; i < llGetListLength(ks) && rows < 250; ++i)
         {
             list o = llParseStringKeepNulls(llLinksetDataRead(llList2String(ks, i)), ["|"], []);
-            integer age = now - dayOf(llList2String(o, 13));
+            integer age = ageOf(llList2String(o, 13), now);
             if (llList2Integer(o, 6) > 0 || age >= 365)
             {
                 ++rows;

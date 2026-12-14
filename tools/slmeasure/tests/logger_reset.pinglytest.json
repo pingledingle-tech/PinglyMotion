@@ -14,13 +14,28 @@
     "slm:tag": "old",
     "slm:life": "77",
     "slm:last": "1767225000",
-    "slm:r6": "6,1767225000,S,old row"
+    "slm:r6": "6,1767225000,S,old row",
+    "slmm:empty": "empty|20|5000/5100/60000"
    },
    "scripts": [
     {
      "name": "slm_logger",
      "file": "../slm_logger.lsl"
     },
+    {
+     "name": "slm_test_meddle",
+     "file": "slm_test_meddle.lsl"
+    }
+   ]
+  },
+  {
+   "name": "Remote",
+   "position": [
+    129,
+    128,
+    20
+   ],
+   "scripts": [
     {
      "name": "slm_test_meddle",
      "file": "slm_test_meddle.lsl"
@@ -84,6 +99,47 @@
    "at": 60,
    "channel": 9,
    "text": "status"
+  },
+  {
+   "at": 62,
+   "channel": 9,
+   "text": "mark a long note that is longer than sixty letters so the logger cuts it here"
+  },
+  {
+   "at": 64,
+   "channel": 9,
+   "text": "status",
+   "id": "c0ffee00-0000-4000-8000-000000000003",
+   "name": "Remote"
+  },
+  {
+   "at": 66,
+   "channel": 9,
+   "text": "dump 1",
+   "id": "c0ffee00-0000-4000-8000-000000000003",
+   "name": "Remote"
+  },
+  {
+   "at": 67,
+   "channel": 9,
+   "text": "SLM status",
+   "id": "c0ffee00-0000-4000-8000-000000000003",
+   "name": "Remote"
+  },
+  {
+   "at": 68,
+   "channel": 9,
+   "text": "status"
+  },
+  {
+   "at": 70,
+   "channel": 9,
+   "text": "rate 3600"
+  },
+  {
+   "at": 72,
+   "channel": 9,
+   "text": "rate 5"
   }
  ],
  "expect": [
@@ -163,7 +219,7 @@
    "said": "SLM|R|old|10,1767225610,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
   },
   {
-   "said": "SLM|E|old|4|0"
+   "said": "SLM|E|old|4|1"
   },
   {
    "said": "say /9 clear yes"
@@ -184,7 +240,440 @@
    "linkset_data": {
     "slm:life": "543156",
     "slm:tag": "old",
-    "slm:rate": "10"
+    "slm:rate": "5.000000"
+   }
+  },
+  {
+   "note": "clear without yes only asks; tag without a name shows the help",
+   "log": {
+    "type": "owner_say",
+    "t": 31,
+    "text": "say /9 clear yes"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 32,
+    "text": "SLM commands on /9"
+   }
+  },
+  {
+   "note": "a long dump pauses a moment between chat lines",
+   "log": {
+    "type": "sleep",
+    "object": "Logger",
+    "script": "slm_logger"
+   }
+  },
+  {
+   "note": "the memory test result is in the dump",
+   "said": "SLM|M|old|empty|20|5000/5100/60000"
+  },
+  {
+   "said": "SLM|E|old|9|1",
+   "exact": true
+  },
+  {
+   "note": "a mark is cut to 60 letters",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "op": "write",
+    "t": 62,
+    "value": ",N,Sandbox,"
+   }
+  },
+  {
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "op": "write",
+    "value": "text=a long note that is longer than sixty letters so the logger "
+   }
+  },
+  {
+   "no_log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "op": "write",
+    "value": "text=a long note that is longer than sixty letters so the logger c"
+   }
+  },
+  {
+   "note": "another object of the owner gets its answers by region say to that object, not in the owner's chat",
+   "log": {
+    "type": "region_say_to",
+    "object": "Logger",
+    "t": 64,
+    "to": "c0ffee00-0000-4000-8000-000000000003",
+    "text": "SLM old: "
+   }
+  },
+  {
+   "no_log": {
+    "type": "owner_say",
+    "object": "Logger",
+    "t": 64
+   }
+  },
+  {
+   "log": {
+    "type": "region_say_to",
+    "object": "Logger",
+    "t": 66,
+    "to": "c0ffee00-0000-4000-8000-000000000003",
+    "text": "SLM: old wrote 1 rows to your chat"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "object": "Logger",
+    "t": 66,
+    "text": "SLM|E|old|1|1"
+   }
+  },
+  {
+   "note": "an answer of another logger (it starts with SLM) is not a command",
+   "no_log": {
+    "object": "Logger",
+    "t": 67,
+    "type": "region_say_to"
+   }
+  },
+  {
+   "note": "the owner's own chat is answered in the owner's chat again",
+   "log": {
+    "type": "owner_say",
+    "object": "Logger",
+    "t": 68,
+    "text": "SLM old: "
+   }
+  },
+  {
+   "note": "5 and 3600 seconds are allowed",
+   "log": {
+    "type": "owner_say",
+    "object": "Logger",
+    "t": 72,
+    "text": "SLM: measuring every 5 seconds"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "object": "Logger",
+    "t": 70,
+    "text": "SLM: measuring every 3600 seconds"
+   }
+  },
+  {
+   "note": "a new rate starts the timer at once",
+   "log": {
+    "type": "timer_set",
+    "object": "Logger",
+    "script": "slm_logger",
+    "seconds": 5,
+    "t": 72
+   }
+  },
+  {
+   "note": "every row writes the oldest row number back, also when it did not change",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "name": "slm:first",
+    "t": 0
+   }
+  },
+  {
+   "note": "the pings count up",
+   "no_log": {
+    "type": "message_linked",
+    "object": "Logger",
+    "num": -73930,
+    "text": "-"
+   }
+  },
+  {
+   "note": "row 7 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 0,
+    "name": "slm:r7",
+    "value": "7,1767225600,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 7 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 0,
+    "name": "slm:r7",
+    "value": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=77;since_last_s=600;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+   }
+  },
+  {
+   "note": "row 8 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 0,
+    "name": "slm:r8",
+    "value": "8,1767225600,A,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 8 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 0,
+    "name": "slm:r8",
+    "value": ",0.000,0.0,,,0,0,0,,point=35;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+   }
+  },
+  {
+   "note": "row 9 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 6,
+    "name": "slm:r9",
+    "value": "9,1767225606,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 9 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 6,
+    "name": "slm:r9",
+    "value": ",0.000,0.0,,,0,0,0,,text=resume"
+   }
+  },
+  {
+   "note": "row 10 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 10,
+    "name": "slm:r10",
+    "value": "10,1767225610,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 10 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 10,
+    "name": "slm:r10",
+    "value": ",0.000,0.0,0,,0,0,0,L,"
+   }
+  },
+  {
+   "note": "row 11 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 20,
+    "name": "slm:r11",
+    "value": "11,1767225620,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 11 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 20,
+    "name": "slm:r11",
+    "value": ",0.000,0.0,0,,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 12 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 30,
+    "name": "slm:r12",
+    "value": "12,1767225630,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 12 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 30,
+    "name": "slm:r12",
+    "value": ",0.000,0.0,0,,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 13 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 40,
+    "name": "slm:r13",
+    "value": "13,1767225640,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 13 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 40,
+    "name": "slm:r13",
+    "value": ",0.000,0.0,,,0,0,0,,life=16548;prev_life=20403;since_last_s=10;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+   }
+  },
+  {
+   "note": "row 14 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 50,
+    "name": "slm:r14",
+    "value": "14,1767225650,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 14 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 50,
+    "name": "slm:r14",
+    "value": ",0.000,0.0,0,,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 15 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 52,
+    "name": "slm:r15",
+    "value": "15,1767225652,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 15 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 52,
+    "name": "slm:r15",
+    "value": ",0.000,0.0,,,0,0,0,,life=543156;prev_life=16548;since_last_s=2;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+   }
+  },
+  {
+   "note": "row 16 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 62,
+    "name": "slm:r16",
+    "value": "16,1767225662,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 16 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 62,
+    "name": "slm:r16",
+    "value": ",0.000,0.0,0,,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 17 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 62,
+    "name": "slm:r17",
+    "value": "17,1767225662,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 17 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 62,
+    "name": "slm:r17",
+    "value": ",0.000,0.0,,,0,0,0,,text=a long note that is longer than sixty letters so the logger "
+   }
+  },
+  {
+   "note": "row 18 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 77,
+    "name": "slm:r18",
+    "value": "18,1767225677,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 18 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 77,
+    "name": "slm:r18",
+    "value": ",0.000,0.0,0,,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 19 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 82,
+    "name": "slm:r19",
+    "value": "19,1767225682,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 19 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 82,
+    "name": "slm:r19",
+    "value": ",0.000,0.0,0,,0,0,0,,"
+   }
+  },
+  {
+   "note": "row 20 of Logger",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 87,
+    "name": "slm:r20",
+    "value": "20,1767225687,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
+   }
+  },
+  {
+   "note": "row 20 of Logger, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Logger",
+    "t": 87,
+    "name": "slm:r20",
+    "value": ",0.000,0.0,0,,0,0,0,,"
    }
   },
   {

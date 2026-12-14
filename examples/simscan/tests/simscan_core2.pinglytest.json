@@ -328,6 +328,482 @@
       }
     },
     {
+      "note": "the third sensor of the round runs too",
+      "log": {
+        "type": "sensor",
+        "t": 1,
+        "found": 0
+      }
+    },
+    {
+      "note": "at most 8 new objects are read per tick: the 12 found take two ticks",
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "o:c0ffee00-0000-4000-8000-000000000014",
+        "t": 10
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "o:c0ffee00-0000-4000-8000-000000000014",
+        "t": 5
+      }
+    },
+    {
+      "note": "the two chairs that left take their duplicate counts with them",
+      "log": {
+        "type": "linkset_data",
+        "op": "delete",
+        "name": "d:5ecc4df5",
+        "t": 85
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "delete",
+        "name": "d:ea402d29",
+        "t": 85
+      }
+    },
+    {
+      "note": "the parcel count of the round at tick 2 is done after 8 ticks",
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "land",
+        "t": 90,
+        "value": "1|1|15000"
+      }
+    },
+    {
+      "note": "every square within the scan radius is marked as seen",
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:10"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:11"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:12"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:13"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:17"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:18"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:19"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:20"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:21"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:22"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:25"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:26"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:27"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:28"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:29"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:30"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:33"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:34"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:35"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:36"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:37"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:38"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:41"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:42"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:43"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:44"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:45"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:46"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:50"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:51"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:52"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:53"
+      }
+    },
+    {
+      "note": "and no other square",
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:0"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:6"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:7"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:8"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:9"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:14"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:15"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:16"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:23"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:24"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:31"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:32"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:39"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:40"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:47"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:48"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:49"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:54"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:55"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:56"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:57"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:58"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:59"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:60"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:61"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:62"
+      }
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "c:63"
+      }
+    },
+    {
+      "note": "a new region tells the menu script",
+      "log": {
+        "type": "message_linked",
+        "num": 7101,
+        "text": "region",
+        "t": 150
+      }
+    },
+    {
       "no_errors": true
     }
   ]

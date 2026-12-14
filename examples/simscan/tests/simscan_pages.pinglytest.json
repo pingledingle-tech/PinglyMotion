@@ -615,6 +615,35 @@
       "exact": true
     },
     {
+      "note": "the report lists the 6 objects with scripts or older than a year, no empty rows",
+      "said": "=== end (6 rows) ===",
+      "exact": false
+    },
+    {
+      "not_said": "=== end (7 rows)"
+    },
+    {
+      "note": "a short page is not cut in the menu window",
+      "no_log": {
+        "type": "dialog",
+        "message": "bruksanvisningen..."
+      }
+    },
+    {
+      "no_log": {
+        "type": "dialog",
+        "message": "the manual..."
+      }
+    },
+    {
+      "note": "Close stops listening at once",
+      "log": {
+        "type": "listen_remove",
+        "t": 75,
+        "handle": 58
+      }
+    },
+    {
       "no_errors": true
     }
   ]
