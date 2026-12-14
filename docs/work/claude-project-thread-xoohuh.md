@@ -1,6 +1,6 @@
 Branch: claude/project-thread-xoohuh
 Status: active
-Pull request: pending
+Pull request: #862
 Files:
 - CMakeLists.txt
 - src/pinglymotion.rc
@@ -24,4 +24,4 @@ SLua download given a second address so one refused download no longer stops a b
 
 ## Wishes
 
-| 2026-12-14 | owner | A solid review of the code and the next test build made ready, with refactoring («Kan du gjøre en solid gjennomgang av koden og klargjør for beta 9.0», «Refactor og slikt», 14 Dec 16:49; name v0.9.0-beta.1 chosen 16:50) | A tested, tidy build to try, and code that stays easy to change | Running: pull request pending | - |
+| 2026-12-14 | owner | A solid review of the code and the next test build made ready, with refactoring («Kan du gjøre en solid gjennomgang av koden og klargjør for beta 9.0», «Refactor og slikt», 14 Dec 16:49; name v0.9.0-beta.1 chosen 16:50) | A tested, tidy build to try, and code that stays easy to change | Running: pull request 862 | - |
