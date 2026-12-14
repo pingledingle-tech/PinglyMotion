@@ -39,4 +39,4 @@ variable go from `tools/work.py` and `tools/slmeasure/slmformat.py`.
 
 ## Wishes
 
-| 2026-12-14 | owner | A solid review of the code and the next test build made ready, with refactoring («Kan du gjøre en solid gjennomgang av koden og klargjør for beta 9.0», «Refactor og slikt», 14 Dec 16:49; name v0.9.0-beta.1 chosen 16:50) | A tested, tidy build to try, and code that stays easy to change | Done: review and version 0.9.0 (pull request 862), signed v0.9.0-beta.1 published 14 Dec 2026, website download buttons (pull request pending) | - |
+| 2026-12-14 | owner | A solid review of the code and the next test build made ready, with refactoring («Kan du gjøre en solid gjennomgang av koden og klargjør for beta 9.0», «Refactor og slikt», 14 Dec 16:49; name v0.9.0-beta.1 chosen 16:50) | A tested, tidy build to try, and code that stays easy to change | Done: review and version 0.9.0 (pull request 862), signed v0.9.0-beta.1 published 14 Dec 2026, website download buttons (pull request 864) | - |
