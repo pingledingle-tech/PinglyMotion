@@ -1,6 +1,6 @@
 Branch: claude/project-thread-o87xp4
 Status: active
-Pull request: pending
+Pull request: #863
 Files:
 - docs/AURORA_LINK.md
 
@@ -10,4 +10,4 @@ Aurora link guide: name the fork's newest test branch with the live link (`build
 
 ## Wishes
 
-| 2026-12-14 | owner | Make the newest Aurora build work together with PinglyMotion's live link | One Aurora build with the newest fixes and the live link; clear rule for which program uses LiveMesh when | Running: pull request pending | [AURORA_LINK.md](../AURORA_LINK.md) |
+| 2026-12-14 | owner | Make the newest Aurora build work together with PinglyMotion's live link | One Aurora build with the newest fixes and the live link; clear rule for which program uses LiveMesh when | Running: pull request 863 (draft) | [AURORA_LINK.md](../AURORA_LINK.md) |
