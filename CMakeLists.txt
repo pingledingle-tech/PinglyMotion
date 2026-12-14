@@ -19,7 +19,7 @@ IF ("${CMAKE_BUILD_TYPE}" MATCHES "Release")
 ENDIF ("${CMAKE_BUILD_TYPE}" MATCHES "Release")
 
 # The version number. Also change it in src/pinglymotion.rc and bin/NEWS.
-PROJECT (pinglymotion VERSION 0.3.0)
+PROJECT (pinglymotion VERSION 0.9.0)
 
 # Web trial build (Qt for WebAssembly; docs/DEV.md, "The web trial build"): configure with the
 # qt-cmake of a WebAssembly Qt and -DPINGLYMOTION_WEB=ON. Off by default, so the desktop build is

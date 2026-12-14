@@ -12,7 +12,14 @@ Files:
 - cmake/slua.cmake
 - docs/MANUAL*.md
 - docs/PinglyMotion-Manual*.pdf
-- docs/RELEASE_SIGNING.md
+- docs/manual*.html
+- docs/DEV.md
+- src/CMakeLists.txt
+- src/scriptlab/lsl/interp.cpp
+- src/scriptlab/lsl/interp_events.cpp
+- src/scriptlab/lua/sluascript.cpp
+- tools/work.py
+- tools/slmeasure/slmformat.py
 
 ## What
 
@@ -21,6 +28,10 @@ becomes 0.9.0 (the owner chose the name v0.9.0-beta.1 on 14 Dec 2026, after v0.3
 bin/NEWS entry, the update check tested from beta.10 to 0.9.0-beta.1, the beta checklist renamed, and the
 SLua download given a second address so one refused download no longer stops a build (nightly fuzz,
 13 Dec). No tag is made: the owner says when.
+
+Refactoring from the review: `interp.cpp` (1262 lines) is split again under the 1200-line rule
+(the events that reach a script move to `interp_events.cpp`, no code changed), unused imports and an unused
+variable go from `tools/work.py` and `tools/slmeasure/slmformat.py`.
 
 ## Wishes
 

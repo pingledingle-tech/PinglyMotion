@@ -1,6 +1,6 @@
 # PinglyMotion-Handbuch
 
-Für PinglyMotion 0.3.0, eine frühe Vorabversion. Geschrieben für Menschen, die neu in Animation und Scripting sind.
+Für PinglyMotion 0.9.0, eine frühe Vorabversion. Geschrieben für Menschen, die neu in Animation und Scripting sind.
 
 Dieses Handbuch sagt, was jeder Teil des Programms tut. Es sagt, was fertig ist und was nicht. Wo etwas ein Test ist oder nicht in Second Life getestet wurde, steht das dabei.
 
