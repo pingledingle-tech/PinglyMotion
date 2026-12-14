@@ -181,6 +181,42 @@
  ],
  "expect": [
   {
+   "said": "SLM|R|HUD|0,1767225600,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,life=42234;prev_life=0;since_last_s=;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|HUD|1,1767225600,A,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,point=31;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|HUD|2,1767225609,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,0,0,0,0,,text=bridge  east"
+  },
+  {
+   "said": "SLM|R|Cart|0,1767225600,B,Sandbox,130.0,128.0,20.0,0.00,,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,life=85895;prev_life=0;since_last_s=;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|Cart|1,1767225600,R,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|Cart|2,1767225609,N,Sandbox,130.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,text=bridge  east"
+  },
+  {
    "dialog_buttons": [
     "Rate 30",
     "Rate 60",

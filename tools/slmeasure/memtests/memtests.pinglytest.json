@@ -1,0 +1,332 @@
+{
+ "note": "Made by tools/slmeasure/gen_memtests.py. Every memory test measures itself 20 times (it resets itself in between), says its result once, and adds one measurement after a region crossing. The numbers are the sandbox's estimate, not Second Life's.",
+ "seconds": 35,
+ "objects": [
+  {
+   "name": "Memory tests",
+   "scripts": [
+    {
+     "name": "slm_logger",
+     "file": "../slm_logger.lsl"
+    },
+    {
+     "name": "slm_mem_empty",
+     "file": "slm_mem_empty.lsl"
+    },
+    {
+     "name": "slm_mem_glob_int_50",
+     "file": "slm_mem_glob_int_50.lsl"
+    },
+    {
+     "name": "slm_mem_glob_float_50",
+     "file": "slm_mem_glob_float_50.lsl"
+    },
+    {
+     "name": "slm_mem_glob_string_50",
+     "file": "slm_mem_glob_string_50.lsl"
+    },
+    {
+     "name": "slm_mem_glob_key_50",
+     "file": "slm_mem_glob_key_50.lsl"
+    },
+    {
+     "name": "slm_mem_glob_vector_50",
+     "file": "slm_mem_glob_vector_50.lsl"
+    },
+    {
+     "name": "slm_mem_glob_rot_50",
+     "file": "slm_mem_glob_rot_50.lsl"
+    },
+    {
+     "name": "slm_mem_glob_list_50",
+     "file": "slm_mem_glob_list_50.lsl"
+    },
+    {
+     "name": "slm_mem_func_50",
+     "file": "slm_mem_func_50.lsl"
+    },
+    {
+     "name": "slm_mem_llnum_50",
+     "file": "slm_mem_llnum_50.lsl"
+    },
+    {
+     "name": "slm_mem_llstr_50",
+     "file": "slm_mem_llstr_50.lsl"
+    },
+    {
+     "name": "slm_mem_lines_100",
+     "file": "slm_mem_lines_100.lsl"
+    },
+    {
+     "name": "slm_mem_locals_1",
+     "file": "slm_mem_locals_1.lsl"
+    },
+    {
+     "name": "slm_mem_locals_12",
+     "file": "slm_mem_locals_12.lsl"
+    },
+    {
+     "name": "slm_mem_locals_13",
+     "file": "slm_mem_locals_13.lsl"
+    },
+    {
+     "name": "slm_mem_locals_24",
+     "file": "slm_mem_locals_24.lsl"
+    },
+    {
+     "name": "slm_mem_locals_25",
+     "file": "slm_mem_locals_25.lsl"
+    },
+    {
+     "name": "slm_mem_string_1000",
+     "file": "slm_mem_string_1000.lsl"
+    },
+    {
+     "name": "slm_mem_string_4000",
+     "file": "slm_mem_string_4000.lsl"
+    },
+    {
+     "name": "slm_mem_list_int_100",
+     "file": "slm_mem_list_int_100.lsl"
+    },
+    {
+     "name": "slm_mem_list_str_100",
+     "file": "slm_mem_list_str_100.lsl"
+    },
+    {
+     "name": "slm_mem_heap_list_100",
+     "file": "slm_mem_heap_list_100.lsl"
+    },
+    {
+     "name": "slm_mem_heap_str_1000",
+     "file": "slm_mem_heap_str_1000.lsl"
+    }
+   ]
+  }
+ ],
+ "inputs": [
+  {
+   "at": 30,
+   "type": "changed",
+   "object": "Memory tests",
+   "change": "region"
+  },
+  {
+   "at": 32,
+   "channel": 9,
+   "text": "dump"
+  }
+ ],
+ "expect": [
+  {
+   "said": "SLM|M|memtest|empty|20|"
+  },
+  {
+   "said": "SLM|M|memtest|glob_int_50|20|"
+  },
+  {
+   "said": "SLM|M|memtest|glob_float_50|20|"
+  },
+  {
+   "said": "SLM|M|memtest|glob_string_50|20|"
+  },
+  {
+   "said": "SLM|M|memtest|glob_key_50|20|"
+  },
+  {
+   "said": "SLM|M|memtest|glob_vector_50|20|"
+  },
+  {
+   "said": "SLM|M|memtest|glob_rot_50|20|"
+  },
+  {
+   "said": "SLM|M|memtest|glob_list_50|20|"
+  },
+  {
+   "said": "SLM|M|memtest|func_50|20|"
+  },
+  {
+   "said": "SLM|M|memtest|llnum_50|20|"
+  },
+  {
+   "said": "SLM|M|memtest|llstr_50|20|"
+  },
+  {
+   "said": "SLM|M|memtest|lines_100|20|"
+  },
+  {
+   "said": "SLM|M|memtest|locals_1|20|"
+  },
+  {
+   "said": "SLM|M|memtest|locals_12|20|"
+  },
+  {
+   "said": "SLM|M|memtest|locals_13|20|"
+  },
+  {
+   "said": "SLM|M|memtest|locals_24|20|"
+  },
+  {
+   "said": "SLM|M|memtest|locals_25|20|"
+  },
+  {
+   "said": "SLM|M|memtest|string_1000|20|"
+  },
+  {
+   "said": "SLM|M|memtest|string_4000|20|"
+  },
+  {
+   "said": "SLM|M|memtest|list_int_100|20|"
+  },
+  {
+   "said": "SLM|M|memtest|list_str_100|20|"
+  },
+  {
+   "said": "SLM|M|memtest|heap_list_100|20|"
+  },
+  {
+   "said": "SLM|M|memtest|heap_str_1000|20|"
+  },
+  {
+   "said": "SLM|X|Memory tests|empty|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|glob_int_50|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|glob_float_50|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|glob_string_50|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|glob_key_50|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|glob_vector_50|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|glob_rot_50|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|glob_list_50|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|func_50|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|llnum_50|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|llstr_50|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|lines_100|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|locals_1|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|locals_12|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|locals_13|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|locals_24|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|locals_25|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|string_1000|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|string_4000|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|list_int_100|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|list_str_100|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|heap_list_100|1|"
+  },
+  {
+   "said": "SLM|X|Memory tests|heap_str_1000|1|"
+  },
+  {
+   "said": "SLM|M|Memory tests|empty|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|glob_int_50|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|glob_float_50|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|glob_string_50|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|glob_key_50|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|glob_vector_50|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|glob_rot_50|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|glob_list_50|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|func_50|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|llnum_50|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|llstr_50|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|lines_100|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|locals_1|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|locals_12|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|locals_13|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|locals_24|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|locals_25|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|string_1000|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|string_4000|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|list_int_100|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|list_str_100|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|heap_list_100|20|"
+  },
+  {
+   "said": "SLM|M|Memory tests|heap_str_1000|20|"
+  },
+  {
+   "no_errors": true
+  }
+ ]
+}

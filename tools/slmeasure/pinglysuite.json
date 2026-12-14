@@ -1,3 +1,4 @@
 {
+  "exclude": ["memtests/"],
   "coverage": {"lines": 70, "mutation": 80, "mutants": 60}
 }
