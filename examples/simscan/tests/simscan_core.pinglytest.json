@@ -1,0 +1,180 @@
+{
+  "note": "Pingle Sim Analyzer 1.0, the scanner alone: what it stores for each object, the coverage squares, the region sample, the avatars, the parcels and an object that leaves. A simulation: script time is 0 in the sandbox.",
+  "seconds": 330,
+  "avatars": [
+    {
+      "name": "Visitor",
+      "key": "b0b00000-0000-4000-8000-000000000001",
+      "position": [
+        140,
+        128,
+        20
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "name": "Sim Analyzer",
+      "attached": 35,
+      "scripts": [
+        {
+          "name": "simscan_core",
+          "file": "../simscan_core.lsl"
+        },
+        {
+          "name": "driver",
+          "file": "driver.lsl"
+        }
+      ]
+    },
+    {
+      "name": "Door",
+      "file": "thing.lsl",
+      "position": [
+        130,
+        128,
+        20
+      ]
+    },
+    {
+      "name": "Cart",
+      "file": "busy.lsl",
+      "position": [
+        120,
+        120,
+        21
+      ]
+    },
+    {
+      "name": "Sleeper",
+      "position": [
+        128,
+        200,
+        30
+      ],
+      "scripts": [
+        {
+          "name": "a",
+          "file": "thing.lsl"
+        },
+        {
+          "name": "b",
+          "file": "thing.lsl",
+          "running": false
+        }
+      ]
+    },
+    {
+      "name": "Old|sign with a very long name that goes on",
+      "file": "thing.lsl",
+      "position": [
+        100,
+        100,
+        25
+      ],
+      "owner": "b0b00000-0000-4000-8000-000000000001",
+      "owner_name": "Visitor"
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "chat",
+      "channel": 5,
+      "text": "on"
+    },
+    {
+      "at": 2,
+      "type": "chat",
+      "channel": 5,
+      "text": "land"
+    },
+    {
+      "at": 200,
+      "type": "take",
+      "object": "Door"
+    },
+    {
+      "at": 300,
+      "type": "chat",
+      "channel": 5,
+      "text": "off"
+    }
+  ],
+  "expect": [
+    {
+      "linkset_data": {
+        "P:a2e76fcd-9360-4f6d-a924-000000000001": "1",
+        "P:b0b00000-0000-4000-8000-000000000001": "2",
+        "av": "2|2|0|0|128",
+        "c:10": "1",
+        "c:11": "1",
+        "c:12": "1",
+        "c:13": "1",
+        "c:17": "1",
+        "c:18": "1",
+        "c:19": "1",
+        "c:20": "1",
+        "c:21": "1",
+        "c:22": "1",
+        "c:25": "1",
+        "c:26": "1",
+        "c:27": "1",
+        "c:28": "1",
+        "c:29": "1",
+        "c:30": "1",
+        "c:33": "1",
+        "c:34": "1",
+        "c:35": "1",
+        "c:36": "1",
+        "c:37": "1",
+        "c:38": "1",
+        "c:41": "1",
+        "c:42": "1",
+        "c:43": "1",
+        "c:44": "1",
+        "c:45": "1",
+        "c:46": "1",
+        "c:50": "1",
+        "c:51": "1",
+        "c:52": "1",
+        "c:53": "1",
+        "d:3880a6b1": "1|Cart",
+        "d:a53d8f54": "1|Old/sign with a very long name t",
+        "d:bcef3118": "1|Sleeper",
+        "gone": "1",
+        "land": "1|1|15000",
+        "o:c0ffee00-0000-4000-8000-000000000004": "Cart|1|1|120|120|21|1|1|0|0|64|1|1|2026-01-01|3|1|15|3880a6b1",
+        "o:c0ffee00-0000-4000-8000-000000000005": "Sleeper|1|1|128|200|30|2|1|0|0|64|1|1|2026-01-01|0|1|15|bcef3118",
+        "o:c0ffee00-0000-4000-8000-000000000006": "Old/sign with a very long name t|2|2|100|100|25|1|1|0|0|64|1|1|2026-01-01|0|1|15|a53d8f54",
+        "p:1": "a2e76fcd-9360-4f6d-a924-000000000001",
+        "p:2": "b0b00000-0000-4000-8000-000000000001",
+        "pn": "2",
+        "r:0": "45.000000|1.000000|2|1767225605",
+        "r:1": "45.000000|1.000000|2|1767225665",
+        "r:2": "45.000000|1.000000|2|1767225725",
+        "r:3": "45.000000|1.000000|2|1767225785",
+        "r:4": "45.000000|1.000000|2|1767225845",
+        "ri": "5",
+        "round": "16",
+        "run": "0",
+        "status": "0|0|16|0|0"
+      }
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "delete",
+        "name": "o:c0ffee00-0000-4000-8000-000000000003"
+      }
+    },
+    {
+      "no_log": {
+        "type": "teleport"
+      }
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

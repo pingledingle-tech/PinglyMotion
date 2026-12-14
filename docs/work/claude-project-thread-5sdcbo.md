@@ -14,3 +14,5 @@ anything. Asked for by the project owner on 14 Dec 2026.
 
 ## Wishes
 
+| 2026-12-14 | owner | A sim analyser HUD to give away, with statistics and AI («Kan du lage den som hud jeg kan gi bort? Lag deg skikkelig bra. Verdens beste sim analyse hud med statistikk og KI», 14 Dec 03:40 Oslo) | Anyone in Second Life can see what makes a region slow or cluttered, follow it over time and get an AI's advice on what to tidy first, without changing anything | Running: version 1 in pull request 860 | [examples/simscan](../../examples/simscan/README.md) |
+| 2026-12-14 | owner | Later versions of the sim analyser HUD: built-in AI call (opt-in, privacy plan first), report as SLM lines, map as a picture, FPS warning, go-there button, several regions | More comfort and history once version 1 is tried in Second Life | Waiting: needs the owner's «start»; the AI call also needs the owner to read the privacy plan | [examples/simscan/LATER.md](../../examples/simscan/LATER.md) |
