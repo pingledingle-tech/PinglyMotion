@@ -261,6 +261,16 @@
    "at": 2990,
    "channel": 9,
    "text": "dump 40"
+  },
+  {
+   "at": 2995,
+   "channel": 9,
+   "text": "rate 2"
+  },
+  {
+   "at": 2996,
+   "channel": 9,
+   "text": "rate 3600"
   }
  ],
  "expect": [
@@ -404,7 +414,1292 @@
   },
   {
    "linkset_data": {
-    "slm:first": "117"
+    "slm:first": "116",
+    "slm:guard": "616",
+    "slm:life": "20403"
+   },
+   "note": "the ring keeps the newest 500 rows (116 to 615); the counters and the rate are saved"
+  },
+  {
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "op": "write",
+    "name": "slm:seq",
+    "value": "616",
+    "t": 2995
+   }
+  },
+  {
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "op": "write",
+    "name": "slm:rate",
+    "value": "5.000000",
+    "t": 1
+   }
+  },
+  {
+   "note": "the timer starts at 60 s and the rate command answers in the owner's chat",
+   "log": {
+    "type": "timer_set",
+    "object": "Cart",
+    "script": "slm_logger",
+    "seconds": 60,
+    "t": 0
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "object": "Cart",
+    "t": 1,
+    "text": "SLM: measuring every 5 seconds"
+   }
+  },
+  {
+   "note": "a dump the owner asked for in chat sends no extra answer",
+   "not_said": "rows to your chat"
+  },
+  {
+   "note": "after the ring wrapped, the oldest row kept is overwritten in turn",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "op": "write",
+    "name": "slm:r115",
+    "value": "615,"
+   }
+  },
+  {
+   "note": "row 0 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 0,
+    "name": "slm:r0",
+    "value": "0,1767225600,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 0 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 0,
+    "name": "slm:r0",
+    "value": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=0;since_last_s=;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+   }
+  },
+  {
+   "note": "row 1 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 0,
+    "name": "slm:r1",
+    "value": "1,1767225600,R,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 1 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 0,
+    "name": "slm:r1",
+    "value": ",0.000,0.0,,,0,0,0,,ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+   }
+  },
+  {
+   "note": "row 2 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2,
+    "name": "slm:r2",
+    "value": "2,1767225602,P,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 2 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2,
+    "name": "slm:r2",
+    "value": ",0.000,0.0,,0,1,0,1,,"
+   }
+  },
+  {
+   "note": "row 3 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 6,
+    "name": "slm:r3",
+    "value": "3,1767225606,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 3 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 6,
+    "name": "slm:r3",
+    "value": ",0.000,0.0,0,0,1,0,1,,"
+   }
+  },
+  {
+   "note": "row 4 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 11,
+    "name": "slm:r4",
+    "value": "4,1767225611,S,Sandbox,128.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 4 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 11,
+    "name": "slm:r4",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 5 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 16,
+    "name": "slm:r5",
+    "value": "5,1767225616,S,Sandbox,130.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 5 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 16,
+    "name": "slm:r5",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 6 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 20,
+    "name": "slm:r6",
+    "value": "6,1767225620,X,Sandbox,132.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 6 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 20,
+    "name": "slm:r6",
+    "value": ",0.000,0.0,,0,1,1,1,B,from=Sandbox;n=1;event_gap_ms=4000;speed_before=0.50;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+   }
+  },
+  {
+   "note": "row 7 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 21,
+    "name": "slm:r7",
+    "value": "7,1767225621,U,Sandbox,132.5,128.0,20.0,0.50,0.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 7 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 21,
+    "name": "slm:r7",
+    "value": ",0.000,0.0,0,0,1,1,1,B,after_s=1.0"
+   }
+  },
+  {
+   "note": "row 8 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 22,
+    "name": "slm:r8",
+    "value": "8,1767225622,S,Sandbox,132.5,128.0,20.0,0.00,0.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 8 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 22,
+    "name": "slm:r8",
+    "value": ",0.000,0.0,0,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 9 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 22.5,
+    "name": "slm:r9",
+    "value": "9,1767225622,V,Sandbox,132.5,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 9 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 22.5,
+    "name": "slm:r9",
+    "value": ",0.000,0.0,,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 10 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 23,
+    "name": "slm:r10",
+    "value": "10,1767225623,S,Sandbox,132.5,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 10 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 23,
+    "name": "slm:r10",
+    "value": ",0.000,0.0,0,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 11 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 24,
+    "name": "slm:r11",
+    "value": "11,1767225624,S,Sandbox,132.5,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 11 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 24,
+    "name": "slm:r11",
+    "value": ",0.000,0.0,0,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 12 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 25,
+    "name": "slm:r12",
+    "value": "12,1767225625,S,Sandbox,132.5,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 12 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 25,
+    "name": "slm:r12",
+    "value": ",0.000,0.0,0,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 13 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 26,
+    "name": "slm:r13",
+    "value": "13,1767225626,S,Sandbox,132.5,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 13 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 26,
+    "name": "slm:r13",
+    "value": ",0.000,0.0,0,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 14 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 27,
+    "name": "slm:r14",
+    "value": "14,1767225627,S,Sandbox,132.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 14 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 27,
+    "name": "slm:r14",
+    "value": ",0.000,0.0,0,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 15 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 28,
+    "name": "slm:r15",
+    "value": "15,1767225628,S,Sandbox,133.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 15 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 28,
+    "name": "slm:r15",
+    "value": ",0.000,0.0,0,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 16 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 29,
+    "name": "slm:r16",
+    "value": "16,1767225629,S,Sandbox,133.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 16 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 29,
+    "name": "slm:r16",
+    "value": ",0.000,0.0,0,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 17 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 30,
+    "name": "slm:r17",
+    "value": "17,1767225630,S,Sandbox,134.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 17 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 30,
+    "name": "slm:r17",
+    "value": ",0.000,0.0,0,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 18 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 31,
+    "name": "slm:r18",
+    "value": "18,1767225631,S,Sandbox,134.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 18 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 31,
+    "name": "slm:r18",
+    "value": ",0.000,0.0,0,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 19 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 32,
+    "name": "slm:r19",
+    "value": "19,1767225632,S,Sandbox,135.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 19 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 32,
+    "name": "slm:r19",
+    "value": ",0.000,0.0,0,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 20 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 33,
+    "name": "slm:r20",
+    "value": "20,1767225633,S,Sandbox,135.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 20 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 33,
+    "name": "slm:r20",
+    "value": ",0.000,0.0,0,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 21 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 34,
+    "name": "slm:r21",
+    "value": "21,1767225634,S,Sandbox,136.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 21 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 34,
+    "name": "slm:r21",
+    "value": ",0.000,0.0,0,0,1,1,1,B,"
+   }
+  },
+  {
+   "note": "row 22 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 35,
+    "name": "slm:r22",
+    "value": "22,1767225635,S,Sandbox,136.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 22 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 35,
+    "name": "slm:r22",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 23 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 40,
+    "name": "slm:r23",
+    "value": "23,1767225640,S,Sandbox,139.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 23 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 40,
+    "name": "slm:r23",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 24 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 40,
+    "name": "slm:r24",
+    "value": "24,1767225640,V,Sandbox,139.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 24 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 40,
+    "name": "slm:r24",
+    "value": ",0.000,0.0,,1,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 25 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 45,
+    "name": "slm:r25",
+    "value": "25,1767225645,S,Sandbox,141.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 25 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 45,
+    "name": "slm:r25",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 26 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 50,
+    "name": "slm:r26",
+    "value": "26,1767225650,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 26 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 50,
+    "name": "slm:r26",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 27 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 55,
+    "name": "slm:r27",
+    "value": "27,1767225655,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 27 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 55,
+    "name": "slm:r27",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 28 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 60,
+    "name": "slm:r28",
+    "value": "28,1767225660,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 28 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 60,
+    "name": "slm:r28",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 29 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 65,
+    "name": "slm:r29",
+    "value": "29,1767225665,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 29 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 65,
+    "name": "slm:r29",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 30 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 70,
+    "name": "slm:r30",
+    "value": "30,1767225670,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 30 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 70,
+    "name": "slm:r30",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 31 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 75,
+    "name": "slm:r31",
+    "value": "31,1767225675,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 31 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 75,
+    "name": "slm:r31",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 32 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 80,
+    "name": "slm:r32",
+    "value": "32,1767225680,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 32 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 80,
+    "name": "slm:r32",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 33 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 85,
+    "name": "slm:r33",
+    "value": "33,1767225685,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 33 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 85,
+    "name": "slm:r33",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 34 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 90,
+    "name": "slm:r34",
+    "value": "34,1767225690,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 34 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 90,
+    "name": "slm:r34",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 35 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 95,
+    "name": "slm:r35",
+    "value": "35,1767225695,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 35 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 95,
+    "name": "slm:r35",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 36 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 100,
+    "name": "slm:r36",
+    "value": "36,1767225700,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 36 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 100,
+    "name": "slm:r36",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 61 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 225,
+    "name": "slm:r61",
+    "value": "61,1767225825,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 61 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 225,
+    "name": "slm:r61",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 86 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 350,
+    "name": "slm:r86",
+    "value": "86,1767225950,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 86 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 350,
+    "name": "slm:r86",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 111 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 475,
+    "name": "slm:r111",
+    "value": "111,1767226075,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 111 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 475,
+    "name": "slm:r111",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 136 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 600,
+    "name": "slm:r136",
+    "value": "136,1767226200,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 136 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 600,
+    "name": "slm:r136",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 161 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 725,
+    "name": "slm:r161",
+    "value": "161,1767226325,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 161 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 725,
+    "name": "slm:r161",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 186 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 850,
+    "name": "slm:r186",
+    "value": "186,1767226450,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 186 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 850,
+    "name": "slm:r186",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 211 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 975,
+    "name": "slm:r211",
+    "value": "211,1767226575,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 211 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 975,
+    "name": "slm:r211",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 236 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1100,
+    "name": "slm:r236",
+    "value": "236,1767226700,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 236 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1100,
+    "name": "slm:r236",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 261 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1225,
+    "name": "slm:r261",
+    "value": "261,1767226825,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 261 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1225,
+    "name": "slm:r261",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 286 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1350,
+    "name": "slm:r286",
+    "value": "286,1767226950,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 286 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1350,
+    "name": "slm:r286",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 311 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1475,
+    "name": "slm:r311",
+    "value": "311,1767227075,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 311 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1475,
+    "name": "slm:r311",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 336 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1600,
+    "name": "slm:r336",
+    "value": "336,1767227200,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 336 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1600,
+    "name": "slm:r336",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 361 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1725,
+    "name": "slm:r361",
+    "value": "361,1767227325,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 361 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1725,
+    "name": "slm:r361",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 386 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1850,
+    "name": "slm:r386",
+    "value": "386,1767227450,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 386 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1850,
+    "name": "slm:r386",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 411 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1975,
+    "name": "slm:r411",
+    "value": "411,1767227575,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 411 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 1975,
+    "name": "slm:r411",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 436 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2100,
+    "name": "slm:r436",
+    "value": "436,1767227700,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 436 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2100,
+    "name": "slm:r436",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 461 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2225,
+    "name": "slm:r461",
+    "value": "461,1767227825,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 461 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2225,
+    "name": "slm:r461",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 486 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2350,
+    "name": "slm:r486",
+    "value": "486,1767227950,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 486 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2350,
+    "name": "slm:r486",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 511 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2475,
+    "name": "slm:r11",
+    "value": "511,1767228075,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 511 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2475,
+    "name": "slm:r11",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 536 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2600,
+    "name": "slm:r36",
+    "value": "536,1767228200,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 536 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2600,
+    "name": "slm:r36",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 561 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2725,
+    "name": "slm:r61",
+    "value": "561,1767228325,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 561 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2725,
+    "name": "slm:r61",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 586 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2850,
+    "name": "slm:r86",
+    "value": "586,1767228450,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 586 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2850,
+    "name": "slm:r86",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "row 611 of Cart",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2975,
+    "name": "slm:r111",
+    "value": "611,1767228575,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+   }
+  },
+  {
+   "note": "row 611 of Cart, after the memory fields",
+   "log": {
+    "type": "linkset_data",
+    "object": "Cart",
+    "t": 2975,
+    "name": "slm:r111",
+    "value": ",0.000,0.0,0,0,1,1,1,,"
+   }
+  },
+  {
+   "note": "a long dump pauses between chat lines",
+   "log": {
+    "type": "sleep",
+    "object": "Cart",
+    "script": "slm_logger"
+   }
+  },
+  {
+   "note": "a rate under 5 seconds is refused",
+   "log": {
+    "type": "owner_say",
+    "object": "Cart",
+    "t": 2995,
+    "text": "the rate is 5 to 3600 seconds"
+   }
+  },
+  {
+   "note": "the dump starts with the header line",
+   "said": "SLM|H|1|Cart|seq,unix,kind,region,x,y,z"
+  },
+  {
+   "note": "3600 seconds is still allowed",
+   "log": {
+    "type": "owner_say",
+    "object": "Cart",
+    "t": 2996,
+    "text": "SLM: measuring every 3600 seconds"
    }
   },
   {

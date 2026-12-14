@@ -337,7 +337,6 @@ default
         integer last = readInt("slm:last");
         gLife = 1 + (integer)llFrand(999999.0);
         llLinksetDataWrite("slm:life", (string)gLife);
-        gRegion = llGetRegionName();
         llListen(CHANNEL, "", NULL_KEY, "");
         string gap;
         if (last > 0) gap = (string)(llGetUnixTime() - last);
@@ -362,8 +361,7 @@ default
         if (change & (CHANGED_REGION | CHANGED_TELEPORT))
         {
             float now = llGetTime();
-            string from = gRegion;
-            gRegion = llGetRegionName();
+            string from = gRegion;    // save() sets gRegion to the new region
             gCross++;
             gCrossAt = now;
             gSpeedBefore = gSpeed;

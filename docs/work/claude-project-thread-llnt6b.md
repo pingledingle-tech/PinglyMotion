@@ -1,6 +1,6 @@
 Branch: claude/project-thread-llnt6b
 Status: active
-Pull request: pending
+Pull request: #861
 Files:
 - tools/slmeasure/
 - examples/simscan/
