@@ -8,7 +8,6 @@ MEM_FIELDS except "date", and raw are the SLM lines alone (never the rest of the
 Licensed under the GNU General Public License version 2 or later."""
 import csv
 import io
-import re
 
 VERSION = "1"
 FIELDS = ("seq,unix,kind,region,x,y,z,speed,jump,fps,dil,agents,used,free,spmax,obj_ms,job_ms,gap_ms,ping_lost,"
@@ -58,7 +57,7 @@ def parse_lines(text, default_tag):
             row["tag"] = parts[2]
             rows.append(row)
         elif kind in ("M", "X") and len(parts) >= 6:
-            name, runs, vals = parts[3], parts[4], parts[5]
+            name, vals = parts[3], parts[5]   # parts[4] is the run count, the same as the number of values
             for i, v in enumerate(vals.split(";")):
                 nums = v.split("/")
                 if len(nums) == 3 and all(n.lstrip("-").isdigit() for n in nums):

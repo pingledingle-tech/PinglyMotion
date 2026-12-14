@@ -68,8 +68,6 @@ Python 3 standard library only. GitHub is reached with the `gh` command
 the local files.
 """
 
-import base64
-import fnmatch
 import json
 import os
 import re
