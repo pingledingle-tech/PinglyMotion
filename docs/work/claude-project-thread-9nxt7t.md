@@ -1,6 +1,6 @@
 Branch: claude/project-thread-9nxt7t
 Status: active
-Pull request: pending
+Pull request: #859
 Files:
 - tools/slmeasure/
 - tests/test_slmeasure.py
@@ -18,4 +18,4 @@ name, avatar name or key. Nothing leaves Second Life (no HTTP).
 
 ## Wishes
 
-| 2026-12-14 | owner | «Lag et fullt ferdig logg system med alt!» – a measuring and logging kit for Second Life (memory, lag, region crossings, carts), stored on the object and read out later | The owner can see how scripts and carts behave in real Second Life over time and check the script checker's memory estimate against it | Running: pull request pending | - |
+| 2026-12-14 | owner | «Lag et fullt ferdig logg system med alt!» – a measuring and logging kit for Second Life (memory, lag, region crossings, carts), stored on the object and read out later | The owner can see how scripts and carts behave in real Second Life over time and check the script checker's memory estimate against it | Running: pull request 859 | - |
