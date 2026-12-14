@@ -1,5 +1,5 @@
 Branch: claude/project-thread-9nxt7t
-Status: active
+Status: done
 Pull request: #859
 Files:
 - tools/slmeasure/
@@ -18,5 +18,5 @@ name, avatar name or key. Nothing leaves Second Life (no HTTP).
 
 ## Wishes
 
-| 2026-12-14 | owner | «Lag et fullt ferdig logg system med alt!» – a measuring and logging kit for Second Life (memory, lag, region crossings, carts), stored on the object and read out later | The owner can see how scripts and carts behave in real Second Life over time and check the script checker's memory estimate against it | Running: pull request 859 | - |
-| 2026-12-14 | owner | «Kanskje med hud ?» – a HUD with buttons for the loggers | The owner works the loggers on the body and on the cart from one menu and sees their answers without typing chat commands | Running: pull request 859 | - |
+| 2026-12-14 | owner | «Lag et fullt ferdig logg system med alt!» – a measuring and logging kit for Second Life (memory, lag, region crossings, carts), stored on the object and read out later | The owner can see how scripts and carts behave in real Second Life over time and check the script checker's memory estimate against it | Done: tools/slmeasure/ with logger, pong, 23 generated memory tests, the reader slm.py (read, compare, report) and FORMAT.md (pull request 859); the owner's first run in Second Life is still to come | - |
+| 2026-12-14 | owner | «Kanskje med hud ?» – a HUD with buttons for the loggers | The owner works the loggers on the body and on the cart from one menu and sees their answers without typing chat commands | Done: slm_hud.lsl (pull request 859) | - |
