@@ -1,0 +1,423 @@
+{
+  "note": "Pingle Sim Analyzer 1.0 in English: the tour through 25 points (the sandbox does not move anyone, so most points are skipped and the middle one is scanned), full scans (limit set to 2), parcels, names on, an object that leaves, and a new region.",
+  "seconds": 420,
+  "avatars": [
+    {
+      "name": "Visitor",
+      "key": "b0b00000-0000-4000-8000-000000000001",
+      "position": [
+        140,
+        128,
+        20
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "name": "Sim Analyzer",
+      "attached": 35,
+      "linkset_data": {
+        "cfg:lang": "1",
+        "cfg:max": "2"
+      },
+      "scripts": [
+        {
+          "name": "simscan_core",
+          "file": "../simscan_core.lsl"
+        },
+        {
+          "name": "simscan_ui",
+          "file": "../simscan_ui.lsl"
+        }
+      ]
+    },
+    {
+      "name": "Door",
+      "file": "thing.lsl",
+      "position": [
+        130,
+        128,
+        20
+      ]
+    },
+    {
+      "name": "Lamp",
+      "file": "thing.lsl",
+      "position": [
+        150,
+        140,
+        22
+      ]
+    },
+    {
+      "name": "Old sign",
+      "file": "thing.lsl",
+      "position": [
+        100,
+        100,
+        25
+      ],
+      "owner": "b0b00000-0000-4000-8000-000000000001",
+      "owner_name": "Visitor"
+    },
+    {
+      "name": "Fountain",
+      "file": "thing.lsl",
+      "position": [
+        70,
+        170,
+        21
+      ],
+      "owner": "c0c00000-0000-4000-8000-000000000002",
+      "owner_name": "Away"
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "touch",
+      "object": "Sim Analyzer"
+    },
+    {
+      "at": 2,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Names: off"
+    },
+    {
+      "at": 3,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Tour"
+    },
+    {
+      "at": 200,
+      "type": "take",
+      "object": "Door"
+    },
+    {
+      "at": 330,
+      "type": "touch",
+      "object": "Sim Analyzer"
+    },
+    {
+      "at": 331,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 332,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 333,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 334,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 335,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 336,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 337,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 338,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 339,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 340,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 341,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 342,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 343,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 344,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 345,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 346,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 347,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 348,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Report"
+    },
+    {
+      "at": 360,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Scan now"
+    },
+    {
+      "at": 362,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Clear"
+    },
+    {
+      "at": 363,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "No"
+    },
+    {
+      "at": 364,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Norsk/English"
+    },
+    {
+      "at": 365,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Navn: på"
+    },
+    {
+      "at": 366,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Start"
+    },
+    {
+      "at": 400,
+      "type": "changed",
+      "object": "Sim Analyzer",
+      "change": "region"
+    },
+    {
+      "at": 405,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Lukk"
+    }
+  ],
+  "expect": [
+    {
+      "said": "Pingle Sim Analyzer 1.0 ready"
+    },
+    {
+      "said": "Names on: report and pages show"
+    },
+    {
+      "said": "Tour: the HUD moves you calmly"
+    },
+    {
+      "log": {
+        "type": "recorded_only"
+      }
+    },
+    {
+      "said": "Tour done."
+    },
+    {
+      "said": "COVERAGE (north up"
+    },
+    {
+      "said": "▣"
+    },
+    {
+      "said": "Parcels: 1, LI 1/15000, seen 100 %"
+    },
+    {
+      "said": "OWNER NOT HERE (scripts)"
+    },
+    {
+      "said": "1. 0.000 ms  Fountain ("
+    },
+    {
+      "said": "OLDEST (days since rez)"
+    },
+    {
+      "said": "MOST SCRIPT TIME (peak)"
+    },
+    {
+      "said": "OVERVIEW"
+    },
+    {
+      "said": "Memory: 192 KB"
+    },
+    {
+      "said": "Answer in plain English"
+    },
+    {
+      "said": ",Visitor,1,"
+    },
+    {
+      "not_said": "Door,"
+    },
+    {
+      "said": "Ny region: skanningen stoppet"
+    },
+    {
+      "linkset_data": {
+        "run": "0",
+        "cfg:lang": "0",
+        "cfg:names": "0"
+      }
+    },
+    {
+      "log": {
+        "type": "recorded_only",
+        "function": "llTeleportAgent",
+        "args": [
+          [
+            25.6,
+            25.6,
+            22
+          ]
+        ]
+      }
+    },
+    {
+      "log": {
+        "type": "recorded_only",
+        "function": "llTeleportAgent",
+        "args": [
+          [
+            76.8,
+            230.40001,
+            22
+          ]
+        ]
+      }
+    },
+    {
+      "log": {
+        "type": "recorded_only",
+        "function": "llTeleportAgent",
+        "args": [
+          [
+            128,
+            128,
+            20
+          ]
+        ]
+      }
+    },
+    {
+      "said": "Pingle Sim Analyzer 1.0 ready. Touch the HUD for the menu. It reads only and never changes anything.",
+      "exact": true
+    },
+    {
+      "said": "Names on: report and pages show owners' names or keys. Share the report with care.",
+      "exact": true
+    },
+    {
+      "said": "Tour: the HUD moves you calmly through 25 points of the region and back here. Say yes in the window that comes. Press Stop to end it.",
+      "exact": true
+    },
+    {
+      "said": "Tour done. / Turen er ferdig.",
+      "exact": true
+    },
+    {
+      "said": "\n[9/12] COVERAGE (north up, 32 m squares)\n□□□□□□□□\n□□□□□□□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□□□□□□□\n□□□□□□□□\n■ scanned  ▣ dense, may hide more  □ not yet\n25 %. Parcels: 1, LI 1/15000, seen 100 %\n",
+      "exact": true
+    },
+    {
+      "said": "\n[7/12] OWNER NOT HERE (scripts)\n1. 0.000 ms  Fountain (Away)\n",
+      "exact": true
+    },
+    {
+      "said": "\n[5/12] OLDEST (days since rez)\n1. 0 d  Lamp <150,140,22>\n2. 0 d  Old sign <100,100,25>\n3. 0 d  Fountain <70,170,21>\n",
+      "exact": true
+    },
+    {
+      "said": "\n[2/12] MOST SCRIPT TIME (peak)\n(none yet)",
+      "exact": true
+    },
+    {
+      "said": "\n[1/12] OVERVIEW\n3 objects, 3 with scripts\nScripts: 3/3 running\nScript time: 0.000 ms\nMemory: 192 KB\nLI 3\nCovered: 25 %, rounds 5\nParcels: 1, LI 1/15000, seen 100 %\n",
+      "exact": true
+    },
+    {
+      "said": "=== Pingle Sim Analyzer 1.0 report ===\nAI: You are a helpful adviser for a Second Life region. Below are numbers from a read-only HUD. Rank the 10 objects to look at first for less lag and clutter, with a short reason for each (high script time, many scripts, much memory, old and forgotten, duplicates, owner not here). Say what is uncertain: the numbers are a snapshot, attachments and spare time are not included. Never suggest deleting other people's things without the owner's consent. Answer in plain English.",
+      "exact": true
+    },
+    {
+      "said": "#totals,objects,with_scripts,scripts,running,script_ms,memory_kb,li,old_365d,coverage_pct\n#totals,3,3,3,3,0.000,192,3,0,25",
+      "exact": true
+    },
+    {
+      "said": "#region,fps_min,fps_avg,fps_max,td_min,td_avg,agents_max,samples,prod,start,limit\n#region,45,45,45,1.00,1.00,2,1,Estate / Full Region,1767225600,40\n#avatars,count,running_scripts,script_ms,max_one_ms,max_one_kb\n#avatars,2,2,0.000,0.000,128",
+      "exact": true
+    },
+    {
+      "said": "#obj,name,owner,owner_here,scripts,running,ms,peak_ms,kb,li,prims,rez_date,age_d,x,y,z,flags,dup\n1,Lamp,Owner,1,1,1,0.000,0.000,64,1,1,2026-01-01,0,150,140,22,0,1\n2,Old sign,Visitor,1,1,1,0.000,0.000,64,1,1,2026-01-01,0,100,100,25,0,1\n3,Fountain,Away,0,1,1,0.000,0.000,64,1,1,2026-01-01,0,70,170,21,0,1\n#flags: 1 physics, 2 temporary, 4 group owned; dup = copies with same name and creator\n=== end (3 rows) ===",
+      "exact": true
+    },
+    {
+      "said": "Ny region: skanningen stoppet. Trykk Nullstill før du starter her.",
+      "exact": true
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

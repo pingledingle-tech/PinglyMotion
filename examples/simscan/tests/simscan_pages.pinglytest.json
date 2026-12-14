@@ -1,0 +1,621 @@
+{
+  "note": "Pingle Sim Analyzer 1.0, the menu script alone with stored numbers (as after a scan in Second Life, with real script times, old dates, a group-owned object, an owner who left, full scans and a before snapshot): every page and the report, in Norwegian and English, with names off and on. The commands to the scanner are only logged here.",
+  "seconds": 80,
+  "avatars": [
+    {
+      "name": "Visitor",
+      "key": "b0b00000-0000-4000-8000-000000000001",
+      "position": [
+        140,
+        128,
+        20
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "name": "Sim Analyzer",
+      "attached": 35,
+      "linkset_data": {
+        "o:00000001-0000-4000-8000-000000000001": "Big club|1|1|120|130|25|42|40|2350|5120|900|120|60|2019-05-17|0|3|9|aaaa0001",
+        "o:00000002-0000-4000-8000-000000000002": "Lamp|2|3|50|60|22|1|1|5|12|16|1|1|2025-12-20|0|1|9|aaaa0002",
+        "o:00000003-0000-4000-8000-000000000003": "Lamp|2|3|52|60|22|1|1|5|8|16|1|1|2025-12-21|0|1|9|aaaa0002",
+        "o:00000004-0000-4000-8000-000000000004": "Vendor, old|3|3|200|30|21|3|2|180|260|192|4|2|2021-02-03|4|2|9|aaaa0003",
+        "o:00000005-0000-4000-8000-000000000005": "Tree|1|4|10|240|20|0|0|0|0|0|8|8|2017-11-30|0|1|9|aaaa0004",
+        "o:00000006-0000-4000-8000-000000000006": "Cube|1|1|128|128|20|0|0|0|0|0|1|1|2025-12-31|0|5|9|aaaa0005",
+        "o:00000007-0000-4000-8000-000000000007": "Cart|4|1|90|90|21|2|2|80|90|64|3|3|2025-06-01|3|4|9|aaaa0006",
+        "p:1": "a2e76fcd-9360-4f6d-a924-000000000001",
+        "p:2": "b0b00000-0000-4000-8000-000000000001",
+        "p:3": "9a000000-0000-4000-8000-0000000000aa",
+        "p:4": "c0c00000-0000-4000-8000-000000000002",
+        "pn": "4",
+        "d:aaaa0001": "1|Big club",
+        "d:aaaa0002": "2|Lamp",
+        "d:aaaa0003": "1|Vendor, old",
+        "d:aaaa0004": "1|Tree",
+        "d:aaaa0005": "1|Cube",
+        "d:aaaa0006": "1|Cart",
+        "c:0": "1",
+        "c:9": "2",
+        "c:27": "1",
+        "c:28": "1",
+        "c:63": "1",
+        "land": "3|400|15000",
+        "full": "1",
+        "av": "6|120|3500|1800|2048",
+        "r:0": "44.5|0.987|5|1767225600",
+        "r:1": "38.0|0.912|6|1767225660",
+        "r:2": "45.0|1.000|4|1767225720",
+        "ri": "3",
+        "snap": "5|4|40|35|2000|1000|120|1766000000",
+        "round": "9",
+        "status": "1|7|3|0|1",
+        "run": "1",
+        "cfg:max": "32"
+      },
+      "scripts": [
+        {
+          "name": "simscan_ui",
+          "file": "../simscan_ui.lsl"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "touch",
+      "object": "Sim Analyzer"
+    },
+    {
+      "at": 2,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 3,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 4,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 6,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 7,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 8,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 9,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 10,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 11,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 12,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 13,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 14,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 15,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 16,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 17,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 18,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 19,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 20,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 21,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 22,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 23,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 24,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 25,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 26,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Rapport"
+    },
+    {
+      "at": 34,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Navn: av"
+    },
+    {
+      "at": 35,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Norsk/English"
+    },
+    {
+      "at": 36,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 37,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 38,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 39,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 40,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 41,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 42,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 43,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 44,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 45,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 46,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 47,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 48,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 49,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 50,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 51,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 52,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 53,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 54,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 55,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 56,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 57,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 58,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 59,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 60,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Report"
+    },
+    {
+      "at": 68,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Save before"
+    },
+    {
+      "at": 69,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Clear"
+    },
+    {
+      "at": 70,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "No"
+    },
+    {
+      "at": 71,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Stop"
+    },
+    {
+      "at": 72,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Scan now"
+    },
+    {
+      "at": 73,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Clear"
+    },
+    {
+      "at": 74,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Yes, delete"
+    },
+    {
+      "at": 75,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Close"
+    }
+  ],
+  "expect": [
+    {
+      "log": {
+        "type": "prim",
+        "op": "text",
+        "text": "Pingle Sim Analyzer\ntur 7/25, 7 objekter, 7 % dekket"
+      }
+    },
+    {
+      "log": {
+        "type": "message_linked",
+        "num": 7100,
+        "text": "scan"
+      }
+    },
+    {
+      "log": {
+        "type": "message_linked",
+        "num": 7100,
+        "text": "off"
+      }
+    },
+    {
+      "log": {
+        "type": "message_linked",
+        "num": 7100,
+        "text": "reset"
+      }
+    },
+    {
+      "log": {
+        "type": "dialog",
+        "buttons": [
+          "Yes, delete",
+          "No"
+        ]
+      }
+    },
+    {
+      "linkset_data": {
+        "cfg:lang": "1",
+        "cfg:names": "1",
+        "cfg:max": "32"
+      }
+    },
+    {
+      "log": {
+        "type": "listen_remove"
+      }
+    },
+    {
+      "said": "Pingle Sim Analyzer 1.0 klar. Trykk på HUD-en for menyen. Den leser bare og endrer aldri noe.",
+      "exact": true
+    },
+    {
+      "said": "\n[1/12] OVERSIKT\n7 objekter, 5 med script\nScript: 46/49 kjører\nScripttid: 2.620 ms\nMinne: 1188 KB\nLI 138\nDekket: 7 %, runder 9\nTeiger: 3, LI 400/15000, sett 34 %\n",
+      "exact": true
+    },
+    {
+      "said": "\n[2/12] MEST SCRIPTTID (høyeste)\n1. 5.120 ms  Big club <120,130,25>\n2. 0.260 ms  Vendor, old <200,30,21>\n3. 0.090 ms  Cart <90,90,21>\n4. 0.012 ms  Lamp <50,60,22>\n5. 0.008 ms  Lamp <52,60,22>\n",
+      "exact": true
+    },
+    {
+      "said": "\n[3/12] FLEST SCRIPT\n1. 42 (40)  Big club <120,130,25>\n2. 3 (2)  Vendor, old <200,30,21>\n3. 2 (2)  Cart <90,90,21>\n4. 1 (1)  Lamp <50,60,22>\n5. 1 (1)  Lamp <52,60,22>\n",
+      "exact": true
+    },
+    {
+      "said": "\n[4/12] MEST MINNE\n1. 900 KB  Big club <120,130,25>\n2. 192 KB  Vendor, old <200,30,21>\n3. 64 KB  Cart <90,90,21>\n4. 16 KB  Lamp <50,60,22>\n5. 16 KB  Lamp <52,60,22>\n",
+      "exact": true
+    },
+    {
+      "said": "\n[5/12] ELDST (dager siden rez)\n1. 2954 d  Tree <10,240,20>\n2. 2421 d  Big club <120,130,25>\n3. 1793 d  Vendor, old <200,30,21>\n4. 214 d  Cart <90,90,21>\n5. 12 d  Lamp <50,60,22>\n",
+      "exact": true
+    },
+    {
+      "said": "\n[6/12] DUBLETTER (samme navn og skaper)\n1. 2 x Lamp\n",
+      "exact": true
+    },
+    {
+      "said": "\n[7/12] EIER IKKE HER (script)\n1. 0.090 ms  Cart (E4)\n",
+      "exact": true
+    },
+    {
+      "said": "\n[8/12] AVATARER (det de har på seg)\nAntall: 6\nScript som kjører: 120\nScripttid sum: 3.500 ms\nHøyeste én avatar: 1.800 ms, 2048 KB\n(ingen navn lagres)",
+      "exact": true
+    },
+    {
+      "said": "\n[9/12] DEKNING (nord opp, 32 m ruter)\n□□□□□□□■\n□□□□□□□□\n□□□□□□□□\n□□□□□□□□\n□□□■■□□□\n□□□□□□□□\n□▣□□□□□□\n■□□□□□□□\n■ skannet  ▣ tett, kan skjule mer  □ ikke ennå\n7 %. Teiger: 3, LI 400/15000, sett 34 %\nHUD-minnet er fullt: nye objekter uten script lagres ikke\n",
+      "exact": true
+    },
+    {
+      "said": "\n[10/12] REGION\nFPS 38/43/45 (min/snitt/max)\nTD 0.91/0.96  avatarer maks 6\nMålinger: 3\nEstate / Full Region, oppe 0 d, plass til 40 avatarer",
+      "exact": true
+    },
+    {
+      "said": "\n[11/12] FØR -> NÅ\nObjekter: 5 -> 7 (+2)\nMed script: 4 -> 5 (+1)\nScript: 40 -> 49 (+9)\nKjører: 35 -> 46 (+11)\nScripttid us: 2000 -> 2620 (+620)\nMinne KB: 1000 -> 1188 (+188)\nLI: 120 -> 138 (+18)\n",
+      "exact": true
+    },
+    {
+      "said": "\n[12/12] HJELP\nLeser bare, endrer aldri noe. Fly rundt eller bruk Tur til kartet er fullt. Rapport skriver tall i lokal chat som bare du ser. Se bruksanvisningen.",
+      "exact": true
+    },
+    {
+      "said": "=== Pingle Sim Analyzer 1.0 report ===\nKI: Du er en hjelpsom rådgiver for en Second Life-region. Under er tall fra en HUD som bare leser. Ranger de 10 objektene som bør ses på først for mindre lag og rot, med kort grunn for hver (høy scripttid, mange script, mye minne, gammelt og glemt, dubletter, eier ikke her). Si hva som er usikkert: tallene er et øyeblikksbilde, vedlegg og spare time er ikke med. Foreslå aldri å slette andres ting uten eierens samtykke. Svar på norsk, enkelt.",
+      "exact": true
+    },
+    {
+      "said": "#totals,objects,with_scripts,scripts,running,script_ms,memory_kb,li,old_365d,coverage_pct\n#totals,7,5,49,46,2.620,1188,138,3,7",
+      "exact": true
+    },
+    {
+      "said": "#region,fps_min,fps_avg,fps_max,td_min,td_avg,agents_max,samples,prod,start,limit\n#region,38,43,45,0.91,0.96,6,3,Estate / Full Region,1767225600,40\n#avatars,count,running_scripts,script_ms,max_one_ms,max_one_kb\n#avatars,6,120,3.500,1.800,2048",
+      "exact": true
+    },
+    {
+      "said": "#obj,name,owner,owner_here,scripts,running,ms,peak_ms,kb,li,prims,rez_date,age_d,x,y,z,flags,dup\n1,Big club,E1,1,42,40,2.350,5.120,900,120,60,2019-05-17,2421,120,130,25,0,1\n2,Lamp,E2,1,1,1,0.005,0.012,16,1,1,2025-12-20,12,50,60,22,0,2\n3,Lamp,E2,1,1,1,0.005,0.008,16,1,1,2025-12-21,11,52,60,22,0,2\n4,Vendor; old,E3,1,3,2,0.180,0.260,192,4,2,2021-02-03,1793,200,30,21,4,1\n5,Tree,E1,1,0,0,0.000,0.000,0,8,8,2017-11-30,2954,10,240,20,0,1\n6,Cart,E4,0,2,2,0.080,0.090,64,3,3,2025-06-01,214,90,90,21,3,1\n#flags: 1 physics, 2 temporary, 4 group owned; dup = copies with same name and creator\n=== end (6 rows) ===",
+      "exact": true
+    },
+    {
+      "said": "Navn på: rapport og sider viser eiernes navn eller nøkler. Del da rapporten bare med omhu.",
+      "exact": true
+    },
+    {
+      "said": "\n[12/12] HELP\nReads only, never changes anything. Fly around or use Tour until the map is full. Report writes numbers in local chat only you see. See the manual.",
+      "exact": true
+    },
+    {
+      "said": "\n[11/12] BEFORE -> NOW\nObjects: 5 -> 7 (+2)\nWith scripts: 4 -> 5 (+1)\nScripts: 40 -> 49 (+9)\nRunning: 35 -> 46 (+11)\nScript time us: 2000 -> 2620 (+620)\nMemory KB: 1000 -> 1188 (+188)\nLI: 120 -> 138 (+18)\n",
+      "exact": true
+    },
+    {
+      "said": "\n[10/12] REGION\nFPS 38/43/45 (min/avg/max)\nTD 0.91/0.96  avatars max 6\nSamples: 3\nEstate / Full Region, up 0 d, room for 40 avatars",
+      "exact": true
+    },
+    {
+      "said": "\n[9/12] COVERAGE (north up, 32 m squares)\n□□□□□□□■\n□□□□□□□□\n□□□□□□□□\n□□□□□□□□\n□□□■■□□□\n□□□□□□□□\n□▣□□□□□□\n■□□□□□□□\n■ scanned  ▣ dense, may hide more  □ not yet\n7 %. Parcels: 3, LI 400/15000, seen 34 %\nHUD memory full: new objects without scripts are not kept\n",
+      "exact": true
+    },
+    {
+      "said": "\n[8/12] AVATARS (what they wear)\nCount: 6\nRunning scripts: 120\nScript time total: 3.500 ms\nHighest one avatar: 1.800 ms, 2048 KB\n(no names are kept)",
+      "exact": true
+    },
+    {
+      "said": "\n[7/12] OWNER NOT HERE (scripts)\n1. 0.090 ms  Cart (c0c00000-0000-4000-8000-000000000002)\n",
+      "exact": true
+    },
+    {
+      "said": "\n[6/12] DUPLICATES (same name and creator)\n1. 2 x Lamp\n",
+      "exact": true
+    },
+    {
+      "said": "\n[5/12] OLDEST (days since rez)\n1. 2954 d  Tree <10,240,20>\n2. 2421 d  Big club <120,130,25>\n3. 1793 d  Vendor, old <200,30,21>\n4. 214 d  Cart <90,90,21>\n5. 12 d  Lamp <50,60,22>\n",
+      "exact": true
+    },
+    {
+      "said": "\n[4/12] MOST MEMORY\n1. 900 KB  Big club <120,130,25>\n2. 192 KB  Vendor, old <200,30,21>\n3. 64 KB  Cart <90,90,21>\n4. 16 KB  Lamp <50,60,22>\n5. 16 KB  Lamp <52,60,22>\n",
+      "exact": true
+    },
+    {
+      "said": "\n[3/12] MOST SCRIPTS\n1. 42 (40)  Big club <120,130,25>\n2. 3 (2)  Vendor, old <200,30,21>\n3. 2 (2)  Cart <90,90,21>\n4. 1 (1)  Lamp <50,60,22>\n5. 1 (1)  Lamp <52,60,22>\n",
+      "exact": true
+    },
+    {
+      "said": "\n[2/12] MOST SCRIPT TIME (peak)\n1. 5.120 ms  Big club <120,130,25>\n2. 0.260 ms  Vendor, old <200,30,21>\n3. 0.090 ms  Cart <90,90,21>\n4. 0.012 ms  Lamp <50,60,22>\n5. 0.008 ms  Lamp <52,60,22>\n",
+      "exact": true
+    },
+    {
+      "said": "\n[1/12] OVERVIEW\n7 objects, 5 with scripts\nScripts: 46/49 running\nScript time: 2.620 ms\nMemory: 1188 KB\nLI 138\nCovered: 7 %, rounds 9\nParcels: 3, LI 400/15000, seen 34 %\n",
+      "exact": true
+    },
+    {
+      "said": "=== Pingle Sim Analyzer 1.0 report ===\nAI: You are a helpful adviser for a Second Life region. Below are numbers from a read-only HUD. Rank the 10 objects to look at first for less lag and clutter, with a short reason for each (high script time, many scripts, much memory, old and forgotten, duplicates, owner not here). Say what is uncertain: the numbers are a snapshot, attachments and spare time are not included. Never suggest deleting other people's things without the owner's consent. Answer in plain English.",
+      "exact": true
+    },
+    {
+      "said": "#obj,name,owner,owner_here,scripts,running,ms,peak_ms,kb,li,prims,rez_date,age_d,x,y,z,flags,dup\n1,Big club,Owner,1,42,40,2.350,5.120,900,120,60,2019-05-17,2421,120,130,25,0,1\n2,Lamp,Visitor,1,1,1,0.005,0.012,16,1,1,2025-12-20,12,50,60,22,0,2\n3,Lamp,Visitor,1,1,1,0.005,0.008,16,1,1,2025-12-21,11,52,60,22,0,2\n4,Vendor; old,9a000000-0000-4000-8000-0000000000aa,1,3,2,0.180,0.260,192,4,2,2021-02-03,1793,200,30,21,4,1\n5,Tree,Owner,1,0,0,0.000,0.000,0,8,8,2017-11-30,2954,10,240,20,0,1\n6,Cart,c0c00000-0000-4000-8000-000000000002,0,2,2,0.080,0.090,64,3,3,2025-06-01,214,90,90,21,3,1\n#flags: 1 physics, 2 temporary, 4 group owned; dup = copies with same name and creator\n=== end (6 rows) ===",
+      "exact": true
+    },
+    {
+      "said": "Saved \"before\". Tidy up, wait a few rounds, and look at page 11.",
+      "exact": true
+    },
+    {
+      "said": "Everything the HUD had stored is deleted (only in the HUD).",
+      "exact": true
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}
