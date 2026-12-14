@@ -19,8 +19,8 @@ the Aurora fixes (`build/aurora-fixes-12dec`, see `docs/testing/next-beta.md`) h
 Since 14 Dec 2026 the fork's branch **`build/aurora-fixes-livemesh-13dec`** holds both: the Aurora fixes of
 13 Dec 2026 and everything of `feat/livemesh-shape-read`. Its link code (`transport.rs`, `pose.rs`, `token.rs`)
 is the same as in `feat/livemesh-shape-read`, with the same port, token file and hello features, so
-PinglyMotion needs no change. Its Windows test build comes from the fork's workflow "Fork Windows test build";
-it has not been tried on a PC yet.
+PinglyMotion needs no change. Its Windows test build ("Fork Windows test build", artifact `Aurora-Viewer-fork-windows-x64`) was built
+green on 14 Dec 2026, including the fork's LiveMesh tests; it has not been tried on a PC yet.
 
 ## Use it
 
