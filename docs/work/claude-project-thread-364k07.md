@@ -18,6 +18,7 @@ Files:
 - docs/SCRIPT_LAB.md
 - docs/CONTROL.md
 - docs/MANUAL.md
+- docs/manual*.html
 - docs/packages/WP-08-script-test-cli.md
 - docs/STATUS.md
 
