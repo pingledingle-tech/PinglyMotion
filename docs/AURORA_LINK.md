@@ -16,6 +16,11 @@ your Animesh (WP-32). The older branches `feat/livemesh-pose-29nov`, `feat/livem
 the fork's branch `build/livemesh-pose-target` (built 9 Dec 2026). These branches are still on Aurora's code of
 29 Nov 2026: the fork's `main` is newer (11 Dec 2026) but has no LiveMesh poses yet. The separate test build with
 the Aurora fixes (`build/aurora-fixes-12dec`, see `docs/testing/next-beta.md`) has no live link.
+Since 14 Dec 2026 the fork's branch **`build/aurora-fixes-livemesh-13dec`** holds both: the Aurora fixes of
+13 Dec 2026 and everything of `feat/livemesh-shape-read`. Its link code (`transport.rs`, `pose.rs`, `token.rs`)
+is the same as in `feat/livemesh-shape-read`, with the same port, token file and hello features, so
+PinglyMotion needs no change. Its Windows test build comes from the fork's workflow "Fork Windows test build";
+it has not been tried on a PC yet.
 
 ## Use it
 
@@ -71,8 +76,12 @@ the Aurora fixes (`build/aurora-fixes-12dec`, see `docs/testing/next-beta.md`) h
    `examples/animesh/animesh.lsl`.
 
 The link is off every time PinglyMotion starts. If Aurora is closed or its
-preview is off, PinglyMotion keeps trying every 2 seconds. The Blender add-on and
-PinglyMotion cannot use LiveMesh at the same time (one client at a time).
+preview is off, PinglyMotion keeps trying every 2 seconds. Aurora serves one LiveMesh program at a time
+(the Blender add-on, PinglyMotion or another local tool). A program that connects while another is served
+waits until the first one lets go: PinglyMotion then stays on "Waiting for Aurora" and comes in by itself.
+Turn the link off in one program to let the other in. A mesh that another program sent stays on your avatar
+after that program lets go (Aurora clears it only when its preview stops), so PinglyMotion can pose and
+animate the avatar with that mesh on.
 
 ### Messages in the status bar
 
