@@ -1,9 +1,10 @@
 Branch: claude/project-thread-5sdcbo
-Status: active
+Status: done
 Pull request: #860
 Files:
 - examples/simscan/
 - tests/test_simscan.py
+- tests/CMakeLists.txt
 
 ## What
 
