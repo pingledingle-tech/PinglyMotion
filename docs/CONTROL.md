@@ -1008,12 +1008,12 @@ Life: test the final script there too.
   before the end still runs to its end, so a sleep or a forced delay in it (`llDialog` holds the script a second) can end
   `time` and the log up to that long after `seconds`. Before, the waiting events all ran on: a test of 80 seconds with
   60 quick clicks ended at t=98.6. `script_memory` (a whole number of bytes, 1024 to 65536, off by default) runs every script with Second Life's
-  memory limit: the estimated code (9 bytes for each token of the source, a rough estimate that can be about 30 percent
-  off) plus the values must fit in it, else the script stops with a `limit` entry that starts "Stack-Heap Collision:
+  memory limit: the estimated code (from the parts of the script, [SCRIPT_LAB.md](SCRIPT_LAB.md), "Memory estimate")
+  plus the values must fit in it, else the script stops with a `limit` entry that starts "Stack-Heap Collision:
   with Second Life's memory limit on" and names the estimate, as Second Life crashes such a script. 65536 is
   Second Life's limit for a Mono script; a script that calls for less (an old titler with 40000, say) can be tried with
   that number. Without it only the sandbox's own, higher cap (256 KB of values) applies. Every script in the answer's
-  `objects` has `memory_code` (the estimate of its code) and `memory_estimate` (code plus values), also without the
+  `objects` has `memory_code` (the estimate of its code) and `memory_estimate` (code plus the memory the values took since the last reset), also without the
   option. The memory report (Script Lab step 20, wish 4 of the Pingle-Works testing): the answer's `memory` has one entry
   per script (`object`, `script`, `limit`, `code`, `memory_peak`, `memory_peak_values`, `memory_percent`): `memory_peak` is
   the estimated code plus the most the values used at any time of the run (kept over resets; a link message that arrived
@@ -2056,7 +2056,7 @@ Canned answers and record-only functions; nothing is fetched, played or shown. W
 
 #### Limits, targets and region reads (Script Lab, third gap-list run, steps 1 to 3)
 Canned-answer and small state functions; nothing changes on screen. Where the Second Life wiki is unclear the function gives its documented return type with a harmless value.
-- **Limits:** `llGetMemoryLimit()` is 65536 (a Mono script) and goes back to it when the script resets. `llSetMemoryLimit(limit)` stores the limit and answers TRUE when it is from the memory the script uses now (`llGetUsedMemory`) up to 65536; otherwise FALSE and nothing changes (the wiki gives no exact rule for the low end). Nothing is enforced: a script may use more than its limit. `llMinEventDelay(delay)` writes a `recorded_only` entry. `llGetEnergy()` is 1.0.
+- **Limits:** `llGetMemoryLimit()` is 65536 (a Mono script) and goes back to it when the script resets. `llSetMemoryLimit(limit)` stores the limit and answers TRUE when it is from the memory the script uses now (`llGetUsedMemory`, the code included) up to 65536; otherwise FALSE and nothing changes (the wiki gives no exact rule for the low end). Nothing is enforced: a script may use more than its limit. `llMinEventDelay(delay)` writes a `recorded_only` entry. `llGetEnergy()` is 1.0.
 - **Sides:** `llGetNumberOfSides()` is 6 and `llGetLinkNumberOfSides(link)` is 6 for a link number the object has (0 and 1 for a single prim) and for `LINK_THIS`, else 0: every simulated prim is a box.
 - **Other objects:** `llGetObjectPrimCount(id)` is the prim count of the object with that key (avatars sitting on it are not counted), 0 for an avatar or an unknown key. `llGetObjectMass(id)` is the object's mass, worked out as `llGetMass` does (the two agree for the own object), 50.0 for an avatar (canned: the sandbox has no avatar body) and 0.0 for an unknown key. `llGetBoundingBox(id)` is `[min, max]`: the smallest box along the region's axes round all prims (each a box turned by its rotation; a child's place and rotation are turned by the root's), relative to the root prim's position; for an avatar the sandbox's avatar box (0.45 by 0.6 by the height) round the avatar's position; `[]` for an unknown key.
 - **`llTarget(position, range)`** gives a handle: 1 for the first, then 2, 3 and so on (the wiki does not say where handles start); every script has its own targets and handles, and a script reset clears them. At most 64 targets are kept per script (the oldest goes). **`llTargetRemove(handle)`** removes it (an unknown handle does nothing). A target stays until it is removed, as in Second Life.
@@ -2216,8 +2216,9 @@ into several statements." at the operator's line and column); while running at m
 nested function calls, 600 levels of nesting (statements, expressions and calls together), 100 000
 events in a run, 65 open listens, 64 waiting events, strings of 65 536 characters, lists of 4 096 entries, about
 256 KB for all variables together per script (Second Life gives a script 64 KB, code included; the sandbox's
-count is rough, 16 bytes per value plus 2 per character, so it keeps the larger limit, and `llGetFreeMemory` answers
-against 64 KB), 2 seconds of real time for one event and 60 seconds for the whole run (the step and real-time
+count is rough, 16 bytes per value plus 2 per character, so it keeps the larger limit; `llGetUsedMemory` answers the
+estimated code plus the values now, and `llGetFreeMemory` the script's memory limit minus the code and the most memory
+the values took since the last reset or change of state, the lowest free memory it has had), 2 seconds of real time for one event and 60 seconds for the whole run (the step and real-time
 limits count per event since the OpenCollar stress test of 6 Dec 2026, so a script that does a little work every
 second runs as long as the test asks; they are limits of the sandbox, not of Second Life, and their messages say so); the log
 keeps 2 000 entries, each text at most 1 023 UTF-8 bytes (cut between whole characters, Aurora's limit for one chat

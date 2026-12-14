@@ -136,12 +136,13 @@ void TestLabImproveView::watchedSetup()
                                            "idle | 64 KB | 0.4 KB | 0 | 3 | 3",
                                            "idle2 | 64 KB | 0 KB | 0 | 3 | 3",
                                            "user | 16 KB | 0 KB | 0 | 3 | 0"}));
-  // idle2 is 29 tokens of source: 29 * 9 = 261 bytes of code, 0 of values
-  QCOMPARE(view->estimateRows().at(2), QString("idle2 | 0.3 KB"));
+  // idle2: the base, one event handler with four parameters and a call of llOwnerSay (one stack block), an if line:
+  // 3400 + 51 + 54 + 32 + 512 + 23 = 4072 bytes of code, 0 of values
+  QCOMPARE(view->estimateRows().at(2), QString("idle2 | 4 KB"));
   QCOMPARE(table->headerItem()->text(6), QString("Estimate"));
   // Peak: the estimated code plus the most the values used at any time (the messages that arrived count); none near the limit
   QCOMPARE(table->headerItem()->text(7), QString("Peak"));
-  QCOMPARE(view->peakRows(), QStringList({"hub | 0.3 KB", "idle | 1.2 KB", "idle2 | 0.3 KB", "user | 0.5 KB"}));
+  QCOMPARE(view->peakRows(), QStringList({"hub | 4 KB", "idle | 4.6 KB", "idle2 | 4 KB", "user | 4.2 KB"}));
   QVERIFY(!view->weightLines().join(' ').contains("Memory warning"));
   QCOMPARE(table->topLevelItem(0)->toolTip(0), QString("hub, in Root. 6 of its messages were not used by the script that got them."));
   QCOMPARE(view->beforeAfterLines(), QStringList({"Record what the setup does on Player. Every later save replays it and shows the weight before and after."}));
@@ -178,12 +179,12 @@ void TestLabImproveView::peakWarning()
   panel.setWatcher(&watcher);
   QVERIFY(panel.watchFolder(top));
   LabImproveView* view = panel.improveView();
-  QCOMPARE(view->peakRows(), QStringList({"heavy | 55 KB (86 percent, near the limit)", "light | 0.1 KB"}));
+  QCOMPARE(view->peakRows(), QStringList({"heavy | 58 KB (91 percent, near the limit)", "light | 3.4 KB"}));
   const QStringList lines = view->weightLines();
   QCOMPARE(lines.size(), 3);
-  QVERIFY(lines.last().startsWith("Memory warning: at its highest, 1 script came close to the limit: heavy (86 percent of 64 KB)."));
+  QVERIFY(lines.last().startsWith("Memory warning: at its highest, 1 script came close to the limit: heavy (91 percent of 64 KB)."));
   QTreeWidget* table = view->findChild<QTreeWidget*>("scriptLabImproveTable");
-  QVERIFY(table->topLevelItem(0)->toolTip(0).contains("Its memory came close to the limit (86 percent at its highest)."));
+  QVERIFY(table->topLevelItem(0)->toolTip(0).contains("Its memory came close to the limit (91 percent at its highest)."));
   QVERIFY(!table->topLevelItem(1)->toolTip(0).contains("close to the limit"));
 }
 
