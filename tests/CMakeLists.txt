@@ -310,6 +310,11 @@ TARGET_INCLUDE_DIRECTORIES (pinglymotion_lsllimits_tests PRIVATE ${CMAKE_SOURCE_
 TARGET_LINK_LIBRARIES (pinglymotion_lsllimits_tests pinglymotion_core Qt6::Core Qt6::Test)
 ADD_TEST (NAME lsllimits COMMAND pinglymotion_lsllimits_tests)
 
+ADD_EXECUTABLE (pinglymotion_lslmemory_tests tst_lslmemory.cpp)
+TARGET_INCLUDE_DIRECTORIES (pinglymotion_lslmemory_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
+TARGET_LINK_LIBRARIES (pinglymotion_lslmemory_tests pinglymotion_core Qt6::Core Qt6::Test)
+ADD_TEST (NAME lslmemory COMMAND pinglymotion_lslmemory_tests)
+
 # item 5 of the sandbox gap list: Second Life's chat throttles
 ADD_EXECUTABLE (pinglymotion_lslchatthrottle_tests tst_lslchatthrottle.cpp)
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_lslchatthrottle_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})

@@ -31,8 +31,8 @@ Value Interpreter::callBuiltinObject(Fn fn, const QString& name, std::vector<Val
     case Fn::GetScriptName: return Value::string(m_world.scriptName());
     case Fn::GenerateKey: return Value::key(nextKey());
     case Fn::ResetScript: throw Reset();
-    case Fn::GetFreeMemory: return Value::integer(qint32(qMax<qint64>(0, 65536 - m_memory)));
-    case Fn::GetUsedMemory: return Value::integer(qint32(qMin<qint64>(m_memory, std::numeric_limits<qint32>::max())));
+    case Fn::GetFreeMemory: return Value::integer(qint32(qMin<qint64>(freeMemory(), std::numeric_limits<qint32>::max())));
+    case Fn::GetUsedMemory: return Value::integer(qint32(qMin<qint64>(usedMemory(), std::numeric_limits<qint32>::max())));
 
     // -------------------------------------------- permissions and animations
     case Fn::RequestPermissions:

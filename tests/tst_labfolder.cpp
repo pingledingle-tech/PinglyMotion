@@ -638,8 +638,9 @@ void TestLabFolder::anafinRunOptionsReachTheRun()
                                                     QJsonArray{"arm", "arm", "Arm", "Arm/arm.lsl"}, QJsonArray{"heard", "arm", "Arm", "Arm/arm.lsl"}}));
 }
 
-// run option "script_memory": Second Life's limit for a script, code (estimated, 9 bytes for each token) and values together.
-// The script has 8 + 5 * 25 = 133 tokens, so about 1197 bytes of code, over a limit of 1024
+// run option "script_memory": Second Life's limit for a script, code (estimated from the parts of the script, memmodel.h) and
+// values together. The code: the base, one event handler, 25 calls of llOwnerSay, its first use and the text "a" once:
+// 3400 + 51 + 25 * 54 + 32 + 2 = 4835 bytes, over a limit of 1024
 void TestLabFolder::scriptMemoryOptionStopsABigScript()
 {
   QTemporaryDir dir;
@@ -665,17 +666,17 @@ void TestLabFolder::scriptMemoryOptionStopsABigScript()
   const QJsonObject limited = LabFolder::run(LabFolder::open(top), QJsonObject{{"seconds", 1}, {"script_memory", 1024}});
   QVERIFY2(limited.value("ok").toBool(), qPrintable(limited.value("error").toString()));
   QCOMPARE(limitMessages(limited),
-           QStringList({"Stack-Heap Collision: with Second Life's memory limit on, the script needs about 1197 bytes (an estimated 1197 for the code "
+           QStringList({"Stack-Heap Collision: with Second Life's memory limit on, the script needs about 4835 bytes (an estimated 4835 for the code "
                         "and 0 for the values) and Second Life keeps 1024 for a script, so it was stopped as in Second Life. The code size is a rough estimate."}));
   QCOMPARE(entries(limited, "owner_say").size(), 0);
   // 65536 is Second Life's limit and this script fits
   const QJsonObject roomy = LabFolder::run(LabFolder::open(top), QJsonObject{{"seconds", 1}, {"script_memory", 65536}});
   QCOMPARE(limitMessages(roomy), QStringList());
   QCOMPARE(entries(roomy, "owner_say").size(), 25);
-  // the answer shows the estimate per script: code 1197, values 0
+  // the answer shows the estimate per script: code 4835, values 0
   const QJsonObject script = roomy.value("result").toObject().value("objects").toArray().at(0).toObject().value("scripts").toArray().at(0).toObject();
-  QCOMPARE(script.value("memory_code").toDouble(), 1197.0);
-  QCOMPARE(script.value("memory_estimate").toDouble(), 1197.0 + script.value("memory").toDouble());
+  QCOMPARE(script.value("memory_code").toDouble(), 4835.0);
+  QCOMPARE(script.value("memory_estimate").toDouble(), 4835.0 + script.value("memory").toDouble());
 }
 
 void TestLabFolder::scriptMemoryOptionIsChecked()

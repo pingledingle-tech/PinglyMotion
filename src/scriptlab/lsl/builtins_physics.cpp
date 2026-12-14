@@ -26,8 +26,8 @@ Value Interpreter::callBuiltinPhysics(Fn fn, const QString& name, std::vector<Va
     // -------------------------------------------- limit reads, llTarget and region reads (third gap list run, steps 1 to 3)
     case Fn::GetMemoryLimit: return Value::integer(m_memoryLimit);
     case Fn::SetMemoryLimit:
-      // TRUE and stored when the limit is from the memory the script uses now up to 65536 (the Mono maximum); else FALSE
-      if (a[0].i < m_memory || a[0].i > Limits::SCRIPT_MEMORY_MAX) return Value::integer(0);
+      // TRUE and stored when the limit is from the memory the script uses now (code and values) up to 65536 (the Mono maximum); else FALSE
+      if (a[0].i < usedMemory() || a[0].i > Limits::SCRIPT_MEMORY_MAX) return Value::integer(0);
       m_memoryLimit = a[0].i;
       return Value::integer(1);
     case Fn::GetNumberOfSides: return Value::integer(primOf(m_world, qMax(1, m_world.linkNumber())).faceCount);   // six for a box, the materials of a mesh

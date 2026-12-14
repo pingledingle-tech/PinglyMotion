@@ -753,7 +753,7 @@ For a finished setup, such as a collar:
 
 It shows how heavy each script is (**Kept**, **Values**, **Sent**, **Got**, **Not used**), what can be better, and per script whether it can run here. **Import a setup** and **Record today's behaviour** are on the tab.
 
-The **Estimate** column is a rough estimate of what a script needs in Second Life: its code (9 bytes for each token of the source) plus its values. It can be about 30 percent off, so measure in Second Life before you trust it.
+The **Estimate** column is a rough estimate of what a script needs in Second Life: its code (estimated from the parts of the script) plus the memory its values took. It is an estimate, so measure in Second Life before you trust it.
 
 ### The OpenCollar example
 

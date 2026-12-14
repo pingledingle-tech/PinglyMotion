@@ -119,21 +119,21 @@ expect("run with failing expectations", ["run", "hud.lsl", "--test", "hud_fail.j
 # the memory report: the most memory a script used at any time (estimated code plus values), a warning near the limit
 out = expect("run memory report", ["run", "memory.lsl", "--test", "memory.json"], 0, [
     "EXPECT ok expect 1 {\"said\":\"done\"}",
-    "EXPECT ok expect 2 {\"max_memory\":60000}",
+    "EXPECT ok expect 2 {\"max_memory\":62000}",
     "EXPECT ok expect 3 {\"no_errors\":true}",
-    "memory.lsl: warning memory-near-limit: Script: about 56419 of 65536 bytes (86 percent) at its highest: close to the limit, so a little more "
+    "memory.lsl: warning memory-near-limit: Script: about 60186 of 65536 bytes (92 percent) at its highest: close to the limit, so a little more "
     "in Second Life (the code size is a rough estimate, about 30 percent off) can stop it with a Stack-Heap Collision.",
     "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
 ])
-line = "MEMORY Script peak=56419 limit=65536 percent=86 code=387 values=56032 (an estimate, about 30 percent off)"
+line = "MEMORY Script peak=60186 limit=65536 percent=92 code=4154 values=56032 (an estimate, about 30 percent off)"
 if line not in out.splitlines():
     problems.append("run memory report: no line %r in:\n%s" % (line, out))
 expect("run memory expectations that fail", ["run", "memory.lsl", "--test", "memory_fail.json"], 1, [
-    "memory.lsl: warning memory-near-limit: Script: about 56419 of 65536 bytes (86 percent) at its highest: close to the limit, so a little more "
+    "memory.lsl: warning memory-near-limit: Script: about 60186 of 65536 bytes (92 percent) at its highest: close to the limit, so a little more "
     "in Second Life (the code size is a rough estimate, about 30 percent off) can stop it with a Stack-Heap Collision.",
-    "memory_fail.json: error expect-failed: expect 1 {\"max_memory\":50000}: Script reached about 56419 bytes of memory, more than 50000.",
-    "memory_fail.json: error expect-failed: expect 2 {\"no_memory_warning\":true}: Script came close to its memory limit (about 56419 of 65536 bytes "
-    "(86 percent) at its highest: close to the limit, so a little more in Second Life (the code size is a rough estimate, about 30 percent off) "
+    "memory_fail.json: error expect-failed: expect 1 {\"max_memory\":50000}: Script reached about 60186 bytes of memory, more than 50000.",
+    "memory_fail.json: error expect-failed: expect 2 {\"no_memory_warning\":true}: Script came close to its memory limit (about 60186 of 65536 bytes "
+    "(92 percent) at its highest: close to the limit, so a little more in Second Life (the code size is a rough estimate, about 30 percent off) "
     "can stop it with a Stack-Heap Collision).",
     "memory_fail.json: error test-file: expect 3 {\"max_memory\":0}: \"max_memory\" must be a whole number of bytes, for example 52000.",
     "RESULT run: FAIL (0 of 3 expectations met, 3 errors) [simulated]",
@@ -684,8 +684,8 @@ expect("compare two versions", ["compare", "oc_boot_old.lsl", "oc_boot_new.lsl",
     "COMPARE rlv_lines: 0 | 0 (same)",
     "COMPARE dialogs: 0 | 0 (same)",
     "COMPARE scripts: 1 | 1 (same)",
-    "COMPARE memory_total: 450 | 117 (-333)",
-    "COMPARE memory_highest: Script 1% (450 bytes) | Script 0% (117 bytes)",
+    "COMPARE memory_total: 3958 | 3547 (-411)",
+    "COMPARE memory_highest: Script 6% (3958 bytes) | Script 5% (3547 bytes)",
     "COMPARE errors: 0 | 0 (same)",
     "COMPARE warnings: 0 | 0 (same)",
     "RESULT compare: both ran [simulated]",
@@ -745,8 +745,8 @@ expect("compare: a viewer answer does not end the start-up", ["compare", "oc_boo
     "COMPARE rlv_lines: 1 | 0 (-1)",
     "COMPARE dialogs: 0 | 0 (same)",
     "COMPARE scripts: 1 | 1 (same)",
-    "COMPARE memory_total: 1009 | 117 (-892)",
-    "COMPARE memory_highest: Script 2% (1009 bytes) | Script 0% (117 bytes)",
+    "COMPARE memory_total: 5017 | 3547 (-1470)",
+    "COMPARE memory_highest: Script 8% (5017 bytes) | Script 5% (3547 bytes)",
     "COMPARE errors: 0 | 0 (same)",
     "COMPARE warnings: 0 | 0 (same)",
     "RESULT compare: both ran [simulated]",
@@ -757,7 +757,7 @@ if 'from="viewer"' not in out:
 # gap 3: far over the limit without "script_memory" is not "close to the limit"
 expect("run: memory over the limit without script_memory", ["run", "memory_over.lsl", "--test", "memory_over.json"], 0, [
     "EXPECT ok expect 1 {\"said\":\"done\"}",
-    "memory_over.lsl: warning memory-near-limit: Script: about 197482 of 65536 bytes (301 percent) at its highest: over the limit, so Second Life would stop it "
+    "memory_over.lsl: warning memory-near-limit: Script: about 201070 of 65536 bytes (307 percent) at its highest: over the limit, so Second Life would stop it "
     "with a Stack-Heap Collision; this run did not stop it, so what came after may not happen in Second Life. Add \"script_memory\": 65536 to the test "
     "to stop it as Second Life does (the code size is a rough estimate, about 30 percent off).",
     "RESULT run: PASS (1 of 1 expectations met, 0 errors) [simulated]",

@@ -21,6 +21,7 @@
 
 #include "builtins.h"
 #include "interp.h"
+#include "memmodel.h"
 #include "../lua/sluahost.h"
 
 namespace lsl
@@ -64,6 +65,7 @@ Interpreter::Interpreter(const Script& script, World& world, const Limits& limit
   m_id = ++lastId;
   m_clockStart = WallClock::now();
   m_eventStart = m_clockStart;
+  m_codeBytes = estimateCodeSize(script).total();
   if (script.slua)
   {
     m_slua = true;
@@ -263,6 +265,7 @@ void Interpreter::initGlobals()
   m_globals.clear();
   m_frames.clear();
   m_memory = 0;
+  m_heapTop = 0;   // a reset gives back all memory the script took
   // WP-20: an SLua script gets a fresh Lua state with its code loaded; its main chunk runs as state_entry
   if (m_lua)
   {
@@ -402,6 +405,8 @@ void Interpreter::copyStateFrom(const Interpreter& o)
   m_sensorNext = o.m_sensorNext;
   m_memory = o.m_memory;
   m_memoryPeak = o.m_memoryPeak;
+  m_heapTop = o.m_heapTop;
+  m_codeBytes = o.m_codeBytes;
   m_keyCounter = o.m_keyCounter;
 }
 
@@ -472,6 +477,8 @@ void Interpreter::restoreFrom(const Interpreter& o)
   m_evalDepth = o.m_evalDepth;
   m_memory = o.m_memory;
   m_memoryPeak = o.m_memoryPeak;
+  m_heapTop = o.m_heapTop;
+  m_codeBytes = o.m_codeBytes;
   m_events = o.m_events;
   m_random = o.m_random;
   m_keyCounter = o.m_keyCounter;
@@ -621,6 +628,7 @@ void Interpreter::dispatch(const Event& event)
     qint64 incoming = 0;
     for (const Value& v : event.args) incoming += v.bytes();
     if (m_memory + incoming > m_memoryPeak) m_memoryPeak = m_memory + incoming;   // the message was in memory when it arrived
+    if (m_memory + incoming > m_heapTop) m_heapTop = m_memory + incoming;
     if (m_memory + incoming > memoryCap())
     {
       m_line = handler ? handler->line : 0;
@@ -718,6 +726,7 @@ void Interpreter::changeState(const QString& name)
   if (target == m_state) return;   // "state x;" while in x does nothing
   dispatch(Event{"state_exit", {}, QString(), QString()});
   m_world.log(m_now, QJsonObject{{"type", "state"}, {"name", name}});
+  if (CodeModel::STATE_CHANGE_FREES) m_heapTop = m_memory;
   enterState(target);
 }
 
