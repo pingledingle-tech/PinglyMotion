@@ -18,6 +18,7 @@ Files:
 - src/scriptlab/lsl/interp.cpp
 - src/scriptlab/lsl/interp_events.cpp
 - src/scriptlab/lua/sluascript.cpp
+- docs/scriptlab/figure.js
 - tools/work.py
 - tools/slmeasure/slmformat.py
 
