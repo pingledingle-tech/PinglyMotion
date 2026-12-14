@@ -330,7 +330,6 @@ stopAll()
         gTourTarget = gTourStart;
         llTeleportAgent(llGetOwner(), "", gTourStart, gTourStart + <1, 0, 0>);
     }
-    status();
 }
 
 default

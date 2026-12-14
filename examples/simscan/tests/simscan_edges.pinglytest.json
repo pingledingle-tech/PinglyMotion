@@ -1,0 +1,393 @@
+{
+  "note": "Pingle Sim Analyzer 1.0, the menu script alone with stored numbers at the edges: a rez date in February, in March and in 1900, objects without a rez date (one without scripts, so it is not old), 10 MB of memory, more than 900 characters of report rows, a duplicate count that sorts first, a before snapshot with an unchanged number, and the scanner running.",
+  "seconds": 60,
+  "objects": [
+    {
+      "name": "Sim Analyzer",
+      "attached": 35,
+      "linkset_data": {
+        "o:00000001-0000-4000-8000-000000000001": "Club A|1|1|120|130|20|12|10|1500|2500|7760|40|20|2025-03-15|0|1|3|cccc0001",
+        "o:00000002-0000-4000-8000-000000000002": "Pole|1|1|60|60|20|1|1|10|20|64|1|1|2024-02-10|0|1|3|00000001",
+        "o:00000003-0000-4000-8000-000000000003": "Statue|1|1|200|200|20|1|1|5|5|64|1|1|2003-06-23|0|1|3|cccc0003",
+        "o:00000004-0000-4000-8000-000000000004": "Ghost|1|1|30|200|20|1|0|0|0|64|1|1||0|1|3|cccc0004",
+        "o:00000005-0000-4000-8000-000000000005": "Rock|1|1|31|201|20|0|0|0|0|0|1|1||0|1|3|cccc0005",
+        "o:00000006-0000-4000-8000-000000000006": "Chair 1|1|1|100|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|bbbb0001",
+        "o:00000007-0000-4000-8000-000000000007": "Chair 2|1|1|105|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|bbbb0001",
+        "o:00000008-0000-4000-8000-000000000008": "Chair 3|1|1|110|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|bbbb0001",
+        "o:00000009-0000-4000-8000-000000000009": "Chair 4|1|1|115|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|bbbb0001",
+        "o:00000010-0000-4000-8000-000000000010": "Chair 5|1|1|120|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|bbbb0001",
+        "o:00000011-0000-4000-8000-000000000011": "Chair 6|1|1|125|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|bbbb0001",
+        "o:00000012-0000-4000-8000-000000000012": "Chair 7|1|1|130|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|bbbb0001",
+        "o:00000013-0000-4000-8000-000000000013": "Chair 8|1|1|135|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|bbbb0001",
+        "o:00000014-0000-4000-8000-000000000014": "Chair 9|1|1|140|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|bbbb0001",
+        "p:1": "a2e76fcd-9360-4f6d-a924-000000000001",
+        "pn": "1",
+        "d:00000001": "2|Pole",
+        "d:bbbb0001": "9|Chair",
+        "d:cccc0001": "1|Club A",
+        "land": "1|60|15000",
+        "av": "2|10|500|400|128",
+        "r:0": "45.0|1.000|2|1767225600",
+        "ri": "2",
+        "snap": "14|13|24|21|1600|10560|50|1766000000",
+        "round": "3",
+        "status": "1|0|3|0|0",
+        "run": "1",
+        "c:0": "1",
+        "c:1": "1",
+        "c:2": "1",
+        "c:3": "1",
+        "c:4": "1",
+        "c:5": "1",
+        "c:6": "1",
+        "c:7": "1",
+        "c:8": "1",
+        "c:9": "1",
+        "c:10": "1",
+        "c:11": "1",
+        "c:12": "1",
+        "c:13": "1",
+        "c:14": "1",
+        "c:15": "1",
+        "c:16": "1",
+        "c:17": "1",
+        "c:18": "1",
+        "c:19": "1",
+        "c:20": "1",
+        "c:21": "1",
+        "c:22": "1",
+        "c:23": "1",
+        "c:24": "1",
+        "c:25": "1",
+        "c:26": "1",
+        "c:29": "1",
+        "c:30": "1",
+        "c:31": "1",
+        "c:32": "1",
+        "c:33": "1",
+        "c:34": "1",
+        "c:35": "1",
+        "c:36": "1",
+        "c:37": "1",
+        "c:38": "1",
+        "c:39": "1",
+        "c:40": "1",
+        "c:41": "1",
+        "c:42": "1",
+        "c:43": "1",
+        "c:44": "2",
+        "r:1": "40.0|0.950|3|1767225660",
+        "c:27": "1",
+        "c:28": "1",
+        "o:00000015-0000-4000-8000-000000000015": "Bench|1|1|70|70|20|0|0|0|0|0|1|1|2025-01-01|0|1|3|cccc0015",
+        "o:00000099-0000-4000-8000-000000000099": "Tower|1|1|180|60|20|50|50|4000|9000|2000|30|10|2025-12-31|0|1|3|cccc0099"
+      },
+      "scripts": [
+        {
+          "name": "simscan_ui",
+          "file": "../simscan_ui.lsl"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "touch",
+      "object": "Sim Analyzer"
+    },
+    {
+      "at": 2,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 3,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 4,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 6,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 7,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 8,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 9,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 10,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 11,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 12,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 13,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 14,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 15,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 16,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 17,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 18,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 19,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 20,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 21,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 22,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 23,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 24,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 25,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 26,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Rapport"
+    },
+    {
+      "at": 40,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Stopp"
+    }
+  ],
+  "expect": [
+    {
+      "note": "the greeting",
+      "said": "Pingle Sim Analyzer 1.0 klar. Trykk på HUD-en for menyen. Den leser bare og endrer aldri noe.",
+      "exact": true
+    },
+    {
+      "note": "page 1: totals; 10240 KB is written as 10 MB; parcels",
+      "said": "\n[1/12] OVERSIKT\n16 objekter, 14 med script\nScript: 71/74 kjører\nScripttid: 5.542 ms\nMinne: 10 MB\nLI 84\nDekket: 70 %, runder 3\nTeiger: 1, LI 60/15000, sett 100 %\n",
+      "exact": true
+    },
+    {
+      "note": "page 2: peak script time; an object read last still gets its place, and the list keeps 5",
+      "said": "\n[2/12] MEST SCRIPTTID (høyeste)\n1. 9.000 ms  Tower <180,60,20>\n2. 2.500 ms  Club A <120,130,20>\n3. 0.020 ms  Pole <60,60,20>\n4. 0.005 ms  Statue <200,200,20>\n5. 0.004 ms  Chair 1 <100,90,20>\n",
+      "exact": true
+    },
+    {
+      "note": "page 3: scripts (running)",
+      "said": "\n[3/12] FLEST SCRIPT\n1. 50 (50)  Tower <180,60,20>\n2. 12 (10)  Club A <120,130,20>\n3. 1 (1)  Pole <60,60,20>\n4. 1 (1)  Statue <200,200,20>\n5. 1 (0)  Ghost <30,200,20>\n",
+      "exact": true
+    },
+    {
+      "note": "page 4: memory, under 10240 KB in KB",
+      "said": "\n[4/12] MEST MINNE\n1. 7760 KB  Club A <120,130,20>\n2. 2000 KB  Tower <180,60,20>\n3. 64 KB  Pole <60,60,20>\n4. 64 KB  Statue <200,200,20>\n5. 64 KB  Ghost <30,200,20>\n",
+      "exact": true
+    },
+    {
+      "note": "page 5: oldest; February and March dates counted right, no date is not old",
+      "said": "\n[5/12] ELDST (dager siden rez)\n1. 8228 d  Statue <200,200,20>\n2. 691 d  Pole <60,60,20>\n3. 365 d  Bench <70,70,20>\n4. 292 d  Club A <120,130,20>\n5. 31 d  Chair 1 <100,90,20>\n",
+      "exact": true
+    },
+    {
+      "note": "page 6: duplicates, also the one whose key sorts first",
+      "said": "\n[6/12] DUBLETTER (samme navn og skaper)\n1. 9 x Chair\n2. 2 x Pole\n",
+      "exact": true
+    },
+    {
+      "note": "page 7: no owner away",
+      "said": "\n[7/12] EIER IKKE HER (script)\n(ingen ennå)",
+      "exact": true
+    },
+    {
+      "note": "page 8: avatars",
+      "said": "\n[8/12] AVATARER (det de har på seg)\nAntall: 2\nScript som kjører: 10\nScripttid sum: 0.500 ms\nHøyeste én avatar: 0.400 ms, 128 KB\n(ingen navn lagres)",
+      "exact": true
+    },
+    {
+      "note": "page 9: coverage, a full square too",
+      "said": "\n[9/12] DEKNING (nord opp, 32 m ruter)\n□□□□□□□□\n□□□□□□□□\n■■■■▣□□□\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■ skannet  ▣ tett, kan skjule mer  □ ikke ennå\n70 %. Teiger: 1, LI 60/15000, sett 100 %\n",
+      "exact": true
+    },
+    {
+      "note": "page 10: region, the average of two samples",
+      "said": "\n[10/12] REGION\nFPS 40/43/45 (min/snitt/max)\nTD 0.95/0.97  avatarer maks 3\nMålinger: 2\nEstate / Full Region, oppe 0 d, plass til 40 avatarer",
+      "exact": true
+    },
+    {
+      "note": "page 11: before and now; an unchanged number has no sign",
+      "said": "\n[11/12] FØR -> NÅ\nObjekter: 14 -> 16 (+2)\nMed script: 13 -> 14 (+1)\nScript: 24 -> 74 (+50)\nKjører: 21 -> 71 (+50)\nScripttid us: 1600 -> 5542 (+3942)\nMinne KB: 10560 -> 10240 (-320)\nLI: 50 -> 84 (+34)\n",
+      "exact": true
+    },
+    {
+      "note": "page 12: help",
+      "said": "\n[12/12] HJELP\nLeser bare, endrer aldri noe. Fly rundt eller bruk Tur til kartet er fullt. Rapport skriver tall i lokal chat som bare du ser. Se bruksanvisningen.",
+      "exact": true
+    },
+    {
+      "note": "report: the AI text",
+      "said": "=== Pingle Sim Analyzer 1.0 report ===\nKI: Du er en hjelpsom rådgiver for en Second Life-region. Under er tall fra en HUD som bare leser. Ranger de 10 objektene som bør ses på først for mindre lag og rot, med kort grunn for hver (høy scripttid, mange script, mye minne, gammelt og glemt, dubletter, eier ikke her). Si hva som er usikkert: tallene er et øyeblikksbilde, vedlegg og spare time er ikke med. Foreslå aldri å slette andres ting uten eierens samtykke. Svar på norsk, enkelt.",
+      "exact": true
+    },
+    {
+      "note": "report: totals",
+      "said": "#totals,objects,with_scripts,scripts,running,script_ms,memory_kb,li,old_365d,coverage_pct\n#totals,16,14,74,71,5.542,10240,84,3,70",
+      "exact": true
+    },
+    {
+      "note": "report: region and avatars",
+      "said": "#region,fps_min,fps_avg,fps_max,td_min,td_avg,agents_max,samples,prod,start,limit\n#region,40,43,45,0.95,0.97,3,2,Estate / Full Region,1767225600,40\n#avatars,count,running_scripts,script_ms,max_one_ms,max_one_kb\n#avatars,2,10,0.500,0.400,128",
+      "exact": true
+    },
+    {
+      "note": "report: rows (more than 900 characters go in two chat lines)",
+      "said": "#obj,name,owner,owner_here,scripts,running,ms,peak_ms,kb,li,prims,rez_date,age_d,x,y,z,flags,dup\n1,Club A,E1,1,12,10,1.500,2.500,7760,40,20,2025-03-15,292,120,130,20,0,1\n2,Pole,E1,1,1,1,0.010,0.020,64,1,1,2024-02-10,691,60,60,20,0,2\n3,Statue,E1,1,1,1,0.005,0.005,64,1,1,2003-06-23,8228,200,200,20,0,0\n4,Ghost,E1,1,1,0,0.000,0.000,64,1,1,,-1,30,200,20,0,0\n5,Chair 1,E1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,100,90,20,0,9\n6,Chair 2,E1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,105,90,20,0,9\n7,Chair 3,E1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,110,90,20,0,9\n8,Chair 4,E1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,115,90,20,0,9\n9,Chair 5,E1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,120,90,20,0,9\n10,Chair 6,E1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,125,90,20,0,9\n11,Chair 7,E1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,130,90,20,0,9\n12,Chair 8,E1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,135,90,20,0,9",
+      "exact": true
+    },
+    {
+      "note": "report: last rows and the end; an object without scripts is a row from 365 days, not without a date",
+      "said": "13,Chair 9,E1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,140,90,20,0,9\n14,Bench,E1,1,0,0,0.000,0.000,0,1,1,2025-01-01,365,70,70,20,0,0\n15,Tower,E1,1,50,50,4.000,9.000,2000,30,10,2025-12-31,1,180,60,20,0,0\n#flags: 1 physics, 2 temporary, 4 group owned; dup = copies with same name and creator\n=== end (15 rows) ===",
+      "exact": true
+    },
+    {
+      "note": "the floating text says the scanner runs",
+      "log": {
+        "type": "prim",
+        "op": "text",
+        "t": 0,
+        "text": "Pingle Sim Analyzer\nskanner, 16 objekter, 70 % dekket"
+      }
+    },
+    {
+      "note": "the menu offers Stopp while the scanner runs",
+      "log": {
+        "type": "dialog",
+        "t": 1,
+        "buttons": [
+          "Stopp"
+        ]
+      }
+    },
+    {
+      "note": "a short page is not cut in the menu window",
+      "no_log": {
+        "type": "dialog",
+        "message": "bruksanvisningen..."
+      }
+    },
+    {
+      "note": "the report waits a moment between chat lines",
+      "log": {
+        "type": "sleep",
+        "script": "simscan_ui"
+      }
+    },
+    {
+      "note": "Stopp tells the scanner to stop",
+      "log": {
+        "type": "message_linked",
+        "num": 7100,
+        "text": "off",
+        "t": 40
+      }
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}
