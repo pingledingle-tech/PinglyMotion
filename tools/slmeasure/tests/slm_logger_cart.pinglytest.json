@@ -1,0 +1,417 @@
+{
+ "note": "Logger in a cart: a rider sits, the cart drives, crosses a region, stops and drives again (a U row with the seconds until it had its speed back), stops (a V row), and the ring buffer wraps after 500 rows.",
+ "seconds": 3000,
+ "avatars": [
+  {
+   "name": "Rider",
+   "key": "11111111-2222-4333-8444-555555555555"
+  }
+ ],
+ "objects": [
+  {
+   "name": "Cart",
+   "scripts": [
+    {
+     "name": "slm_logger",
+     "file": "../slm_logger.lsl"
+    },
+    {
+     "name": "slm_pong",
+     "file": "../slm_pong.lsl"
+    },
+    {
+     "name": "slm_test_drive",
+     "file": "slm_test_drive.lsl"
+    }
+   ]
+  }
+ ],
+ "inputs": [
+  {
+   "at": 1,
+   "channel": 9,
+   "text": "rate 5"
+  },
+  {
+   "at": 2,
+   "type": "sit",
+   "object": "Cart",
+   "id": "11111111-2222-4333-8444-555555555555",
+   "name": "Rider"
+  },
+  {
+   "at": 10,
+   "channel": 5,
+   "text": "go"
+  },
+  {
+   "at": 11.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 12.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 13.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 14.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 15.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 16.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 17.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 18.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 19.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 20,
+   "type": "changed",
+   "object": "Cart",
+   "change": "region"
+  },
+  {
+   "at": 21,
+   "channel": 5,
+   "text": "stop"
+  },
+  {
+   "at": 22.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 23.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 24.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 25.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 26,
+   "channel": 5,
+   "text": "go"
+  },
+  {
+   "at": 27.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 28.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 29.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 30.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 31.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 32.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 33.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 34.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 35.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 36.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 37.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 38.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 39.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 40,
+   "type": "moving",
+   "object": "Cart",
+   "phase": "end"
+  },
+  {
+   "at": 40.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 41.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 42.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 43.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 44.5,
+   "type": "step",
+   "object": "Cart",
+   "dt": 1
+  },
+  {
+   "at": 60,
+   "channel": 9,
+   "text": "dump"
+  },
+  {
+   "at": 2990,
+   "channel": 9,
+   "text": "dump 40"
+  }
+ ],
+ "expect": [
+  {
+   "said": "SLM|R|Cart|0,1767225600,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=0;since_last_s=;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|Cart|1,1767225600,R,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,,0,0,0,,ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|Cart|2,1767225602,P,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,0,1,0,1,,"
+  },
+  {
+   "said": "SLM|R|Cart|3,1767225606,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,0,0,1,0,1,,"
+  },
+  {
+   "said": "SLM|R|Cart|4,1767225611,S,Sandbox,128.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,0,0,1,1,1,,"
+  },
+  {
+   "said": "SLM|R|Cart|5,1767225616,S,Sandbox,130.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|6,1767225620,X,Sandbox,132.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,0,1,1,1,B,from=Sandbox;n=1;event_gap_ms=4000;speed_before=0.50;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+  },
+  {
+   "said": "SLM|R|Cart|7,1767225621,U,Sandbox,132.5,128.0,20.0,0.50,0.5,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,0,0,1,1,1,B,after_s=1.0"
+  },
+  {
+   "said": "SLM|R|Cart|8,1767225622,S,Sandbox,132.5,128.0,20.0,0.00,0.5,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,0,0,1,1,1,B,"
+  },
+  {
+   "said": "SLM|R|Cart|9,1767225622,V,Sandbox,132.5,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,0,1,1,1,B,"
+  },
+  {
+   "said": "SLM|R|Cart|10,1767225623,S,Sandbox,132.5,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|11,1767225624,S,Sandbox,132.5,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|12,1767225625,S,Sandbox,132.5,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|13,1767225626,S,Sandbox,132.5,128.0,20.0,0.00,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|14,1767225627,S,Sandbox,132.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|15,1767225628,S,Sandbox,133.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|16,1767225629,S,Sandbox,133.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|17,1767225630,S,Sandbox,134.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|18,1767225631,S,Sandbox,134.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|19,1767225632,S,Sandbox,135.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|20,1767225633,S,Sandbox,135.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|21,1767225634,S,Sandbox,136.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|22,1767225635,S,Sandbox,136.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|23,1767225640,S,Sandbox,139.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|24,1767225640,V,Sandbox,139.0,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": ",0.000,0.0,,1,1,1,1,,"
+  },
+  {
+   "said": "SLM|R|Cart|25,1767225645,S,Sandbox,141.5,128.0,20.0,0.50,0.0,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|26,1767225650,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|27,1767225655,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+  },
+  {
+   "said": "SLM|R|Cart|28,1767225660,S,Sandbox,141.5,128.0,20.0,0.50,2.5,45.0,1.000,2,"
+  },
+  {
+   "said": ",X,"
+  },
+  {
+   "said": "speed_before=0.50"
+  },
+  {
+   "said": ",U,"
+  },
+  {
+   "said": "after_s="
+  },
+  {
+   "said": ",V,"
+  },
+  {
+   "said": ",P,"
+  },
+  {
+   "said": "SLM|E|Cart|40|0"
+  },
+  {
+   "linkset_data": {
+    "slm:first": "117"
+   }
+  },
+  {
+   "no_errors": true
+  },
+  {
+   "no_memory_warning": true
+  }
+ ]
+}
