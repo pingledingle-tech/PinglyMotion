@@ -50,7 +50,7 @@ ADD_LIBRARY (pinglymotion_script STATIC
              scriptlab/labeffects.cpp
              # the LSL interpreter (issue 289); the control commands lsl_check and lsl_run
              scriptlab/lsl/ast.cpp scriptlab/lsl/lexer.cpp scriptlab/lsl/parser.cpp scriptlab/lsl/parser_checker.cpp scriptlab/lsl/lint.cpp
-             scriptlab/lsl/builtins.cpp scriptlab/lsl/interp.cpp scriptlab/lsl/interp_eval.cpp scriptlab/lsl/interp_damage.cpp scriptlab/lsl/world.cpp scriptlab/lsl/rlvworld.cpp scriptlab/lsl/control.cpp scriptlab/lsl/control_read.cpp scriptlab/lsl/control_read_world.cpp
+             scriptlab/lsl/builtins.cpp scriptlab/lsl/interp.cpp scriptlab/lsl/interp_eval.cpp scriptlab/lsl/interp_damage.cpp scriptlab/lsl/memmodel.cpp scriptlab/lsl/world.cpp scriptlab/lsl/rlvworld.cpp scriptlab/lsl/control.cpp scriptlab/lsl/control_read.cpp scriptlab/lsl/control_read_world.cpp
              scriptlab/lsl/sandbox.cpp scriptlab/lsl/sandbox_input.cpp scriptlab/lsl/sandbox_scripts.cpp scriptlab/lsl/sandbox_objects.cpp scriptlab/lsl/sandbox_rez.cpp scriptlab/lsl/sandbox_damage.cpp scriptlab/lsl/sandbox_snapshot.cpp scriptlab/lsl/session.cpp scriptlab/lsl/relay.cpp
              scriptlab/lsl/builtins_comm.cpp scriptlab/lsl/builtins_region.cpp scriptlab/lsl/builtins_physics.cpp scriptlab/lsl/builtins_media.cpp scriptlab/lsl/builtins_object.cpp scriptlab/lsl/builtins_gap.cpp scriptlab/lsl/builtins_pathfinding.cpp scriptlab/lsl/pathfinding.cpp scriptlab/lsl/rsa.cpp
              scriptlab/lsl/builtins_lists.cpp scriptlab/lsl/builtins_strings.cpp scriptlab/lsl/builtins_math.cpp scriptlab/lsl/builtins_prims.cpp

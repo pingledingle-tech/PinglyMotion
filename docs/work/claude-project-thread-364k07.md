@@ -1,6 +1,6 @@
 Branch: claude/project-thread-364k07
-Status: active
-Pull request: pending
+Status: done
+Pull request: #858
 Files:
 - src/scriptlab/lsl/memmodel.*
 - src/scriptlab/lsl/interp.h
@@ -11,16 +11,15 @@ Files:
 - tests/tst_lslmemory.cpp
 - tests/tst_labfolder.cpp
 - tests/tst_labweight.cpp
-- tests/tst_lslsteps19.cpp
-- tests/tst_lsllink.cpp
+- tests/scriptlabpanel/tst_labimproveview.cpp
 - tests/test_pinglyscript.py
 - tests/pinglyscript/**
 - tests/CMakeLists.txt
-- cmake/test_locks.cmake
 - docs/SCRIPT_LAB.md
-- docs/SCRIPT_CLI.md
 - docs/CONTROL.md
+- docs/MANUAL.md
 - docs/packages/WP-08-script-test-cli.md
+- docs/STATUS.md
 
 ## What
 
@@ -33,4 +32,4 @@ docs say so.
 
 ## Wishes
 
-| 2026-12-14 | owner | Fix what we know about the script checker's memory estimate first and test in Second Life later («Kan du fikse det du vet først? Så tester vi senere i SL?», 14 Dec 02:56) | Scripts that check their own memory (llGetFreeMemory, llGetUsedMemory) get answers close to Second Life in the sandbox, and the memory warning comes nearer to where Second Life stops a script | Running: pull request pending | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-14 | owner | Fix what we know about the script checker's memory estimate first and test in Second Life later («Kan du fikse det du vet først? Så tester vi senere i SL?», 14 Dec 02:56) | Scripts that check their own memory (llGetFreeMemory, llGetUsedMemory) get answers close to Second Life in the sandbox, and the memory warning comes nearer to where Second Life stops a script | Done: improved memory estimate, merged in pull request 858 | [WP-08](../packages/WP-08-script-test-cli.md) |

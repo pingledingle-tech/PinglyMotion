@@ -68,9 +68,6 @@ struct Limits
   int maxEvents = 100000;          // events handled, whole run
   int maxQueue = 64;               // events waiting (Second Life also keeps 64)
   int maxListens = 65;             // open listens (as in Second Life)
-  // A rough estimate of the code a script takes in Second Life: this many bytes for each token of the source. Measured on
-  // eight big scripts in Second Life it is within about 30 percent (docs/SCRIPT_LAB.md, "Memory estimate").
-  static constexpr int CODE_BYTES_PER_TOKEN = 9;
   static constexpr int MEMORY_WARN_PERCENT = 80;    // the memory report warns when code and peak values reach this share of the limit
   static constexpr int SCRIPT_MEMORY_MAX = 65536;   // llSetMemoryLimit: the most a Mono script may ask for
 };
@@ -268,10 +265,16 @@ class Interpreter
     // most steps one event took so far (the step limit counts per event)
     qint64 mostEventSteps() const { return qMax(m_mostEventSteps, m_eventSteps); }
     qint64 memoryBytes() const { return m_memory; }
-    // rough estimate of the code's size (Limits::CODE_BYTES_PER_TOKEN for each token of the source)
-    qint64 codeBytes() const { return qint64(m_script.tokens) * Limits::CODE_BYTES_PER_TOKEN; }
-    // code and values together, the number to hold against Second Life's 64 KB
-    qint64 memoryEstimate() const { return codeBytes() + m_memory; }
+    // estimate of the code's size, from the parts of the script (memmodel.h)
+    qint64 codeBytes() const { return m_codeBytes; }
+    // code and the memory the values took since the last reset, the number to hold against Second Life's 64 KB: memory a
+    // script took for its texts and lists is not given back while it runs (only a reset, or a change of state, frees it;
+    // emptying a text or a list does not). This follows the Second Life wiki and forums and is not measured yet.
+    qint64 memoryEstimate() const { return codeBytes() + m_heapTop; }
+    // llGetUsedMemory: the code and the values now (documented as the memory in use now)
+    qint64 usedMemory() const { return codeBytes() + m_memory; }
+    // llGetFreeMemory: the lowest free memory the script has had since the last reset (or change of state)
+    qint64 freeMemory() const { return qMax<qint64>(0, qint64(m_memoryLimit) - memoryEstimate()); }
     // the most the values used at any time of the run (kept over resets), and with the code the number to hold against the limit
     qint64 memoryPeak() const { return m_memoryPeak; }
     qint64 memoryPeakEstimate() const { return codeBytes() + m_memoryPeak; }
@@ -463,7 +466,13 @@ class Interpreter
     int m_evalDepth = 0;
     qint64 m_memory = 0;
     qint64 m_memoryPeak = 0;   // the highest m_memory (and the largest message that arrived on top of it) of the run
-    void notePeak() { if (m_memory > m_memoryPeak) m_memoryPeak = m_memory; }
+    qint64 m_heapTop = 0;      // the highest m_memory since the last reset (or change of state): memory is not given back
+    qint64 m_codeBytes = 0;    // estimateCodeSize(m_script), counted once
+    void notePeak()
+    {
+      if (m_memory > m_memoryPeak) m_memoryPeak = m_memory;
+      if (m_memory > m_heapTop) m_heapTop = m_memory;
+    }
     int m_events = 0;
     quint32 m_random = 12345u;
     int m_keyCounter = 0;
