@@ -1,0 +1,98 @@
+# SL measure: measure and log in Second Life while you travel
+
+A small kit of LSL scripts and one Python tool. The scripts sit in objects you wear (a HUD, any attachment) or in
+a cart, measure by themselves what a script can see, and keep a log in the object's Linkset Data. Later you print
+the log in your chat, save it, and the tool keeps it in a private folder of yours, compares the memory tests with
+the script checker's estimate and writes a report over time.
+
+Nothing leaves Second Life (no HTTP, no e-mail). Logs name regions and times: keep them private, never in this
+repository. The format is in [FORMAT.md](FORMAT.md).
+
+## What it measures
+
+| Area | What | How |
+|---|---|---|
+| Memory | Used and free memory of the logger, the profiler's peak during a fixed job, at start, every measurement and after every region crossing | `llGetUsedMemory`, `llGetFreeMemory`, `llGetSPMaxMemory` with `llScriptProfiler` |
+| Memory tests | What globals of each type, functions, `ll` calls with numbers or strings, code lines, local variables (1, 12, 13, 24, 25), long strings, lists and lists or strings built while running cost, each against an empty script, 20 times each and once more after every crossing | The scripts in `memtests/`, made by `gen_memtests.py` |
+| Lag | Region frame rate, time dilation, avatars in the region, script time of the whole object, how long a fixed job really took, how late the timer came | `llGetRegionFPS`, `llGetRegionTimeDilation`, `llGetRegionAgentCount`, `OBJECT_SCRIPT_TIME`, `llGetTime` |
+| Region crossings | Time, from which region, the speed before, how long since the last event, the speed afterwards every second for 15 seconds, how long until the speed was back, how far the object jumped, lost link messages, a reset or lost state, someone sitting or standing up | `changed` (`CHANGED_REGION`, `CHANGED_TELEPORT`, `CHANGED_LINK`), the pong script, Linkset Data |
+| Carts | Speed, physics on or off, riders, stops | `llGetVel`, `llGetStatus`, prim count, `moving_end`; worn while sitting: what you sit on (`OBJECT_VELOCITY`, `OBJECT_PHYSICS`, `OBJECT_SIT_COUNT`) |
+| The region | Server version and channel, region type, start time, avatar limit, simulator name, idle | `llGetEnv` (no forced delay; `llGetSimulatorHostname` sleeps 10 seconds and is not used) |
+
+## The parts
+
+| File | Put it where |
+|---|---|
+| [`slm_logger.lsl`](slm_logger.lsl) | Every object that shall measure: a HUD, an attachment, a cart. |
+| [`slm_pong.lsl`](slm_pong.lsl) | Next to the logger, best in another prim of the same object, to count lost link messages. |
+| [`slm_hud.lsl`](slm_hud.lsl) | A HUD you wear: a menu for all your loggers (in the HUD, worn, and carts in the region), and their answers as floating text. |
+| [`memtests/slm_mem_*.lsl`](memtests/) | One test object (a box) with a logger. 23 scripts; each measures itself and stops. |
+| [`gen_memtests.py`](gen_memtests.py) | Makes the memory test scripts again (`--check` says if they are current). |
+| [`slm.py`](slm.py) | Reads a saved chat log, a pasted dump or a CSV file into your private folder; `compare`, `report`. |
+| [`slmformat.py`](slmformat.py) | The format for other tools (`import slmformat`). |
+
+## Commands in Second Life
+
+Say them on channel 9, or use the HUD. Only you, and objects you own, are obeyed.
+
+| Command | What |
+|---|---|
+| `/9 dump` | The whole log as `SLM|...` lines in your chat (only you see them). `/9 dump 50`: the newest 50 rows. |
+| `/9 status` | Rows, rate, crossings, pause, free Linkset Data, memory. |
+| `/9 rate 30` | Measure every 30 seconds (5 to 3600; the default is 60). |
+| `/9 mark text` | A row with a note of your own, for example "start of the trip". No names. |
+| `/9 tag cart1` | The name this logger has in the log (otherwise the object's name). |
+| `/9 pause`, `/9 resume` | Stop and start measuring; the log stays. |
+| `/9 clear yes` | Delete the log (`/9 clear` alone only asks). |
+| `/9 memclear` | Delete the memory test results; then reset the memory test scripts to measure again. |
+
+The log holds the newest 500 rows of every logger (Linkset Data has 128 KB per object; 8 KB are always kept
+free for other scripts). With one row a minute that is about 8 hours; with `/9 rate 300` about 41 hours. Dump
+before it is full if you want everything.
+
+## Read the log on your computer
+
+Needs Python 3 (from python.org). In a terminal, in your PinglyMotion folder:
+
+```
+python tools\slmeasure\slm.py read "C:\path\to\chat.txt" --store "C:\Dev\pingle-sl-maalinger"
+python tools\slmeasure\slm.py report --store "C:\Dev\pingle-sl-maalinger"
+```
+
+The file can be the viewer's saved chat log (Firestorm: Preferences, Chat, Logs) or a text file you pasted the
+dump into, or a CSV file. Only the `SLM|` lines are kept, never the rest of your chat. Reading the same log twice
+adds nothing. If the folder is a private git repository, `--commit` makes a commit and `--push` also pushes it.
+The tool refuses a folder inside this repository.
+
+To compare the memory tests with the script checker (`pinglyscript` on your PATH or given with `--pinglyscript`):
+
+```
+python tools\slmeasure\slm.py compare --store "C:\Dev\pingle-sl-maalinger" --pinglyscript "C:\path\to\pinglyscript.exe"
+```
+
+It writes `fasit/memfasit-<date>.json`: per test the median of what Second Life measured and the checker's
+estimate, both also as the difference to the empty test.
+
+## Honest limits
+
+- The sandbox of the script checker cannot measure Second Life's memory, lag or crossings: it runs these scripts
+  with a simulated clock and estimated memory. The tests here show that the scripts work and print the right lines,
+  not what Second Life will measure. The numbers that count come from Second Life.
+- A script sees only its own memory, the script time of objects, and what the region reports; it cannot see the
+  region's spare time, physics time or network.
+- `job_ms` and `gap_ms` depend on how much script time the region gives all scripts, so they show lag, not the
+  speed of one script.
+- The memory tests measure Mono scripts (the default when you save a script in a Mono-capable region).
+
+## Tests
+
+`tests/test_slmeasure.py` (ctest `slmeasure`) checks the scripts with pinglyscript, runs the suites, checks that
+the memory tests are current, and runs `slm.py` on chat the sandbox wrote. By hand:
+
+```
+pinglyscript suite tools/slmeasure --mutate
+pinglyscript suite tools/slmeasure/memtests
+```
+
+The memory test scripts have their own suite with only the line goal: their extra code is there for its size, so a
+mutation of it cannot change what the script does.

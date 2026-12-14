@@ -55,7 +55,7 @@ A memory test script says its own result once as `SLM|M|memtest|...` when its la
 Keys in `extra`: `B` has `life`, `prev_life`, `since_last_s` and the region keys; `X` and `T` have `from`, `n`,
 `event_gap_ms`, `speed_before` and the region keys; `A` has `point`; `U` has `after_s`; `N` has `text`.
 The region keys are `ver` (`sim_version`), `chan` (`sim_channel`), `prod` (`region_product_name`), `host`
-(`simulator_hostname`), `start` (`region_start_time`) and `limit` (`agent_limit`).
+(`simulator_hostname`), `start` (`region_start_time`), `limit` (`agent_limit`) and `idle` (`region_idle`, 1 when the region idles with nobody in it).
 
 ## CSV files
 

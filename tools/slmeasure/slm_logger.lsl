@@ -89,7 +89,7 @@ string env()
 {
     return "ver=" + clean(llGetEnv("sim_version"), 30) + ";chan=" + clean(llGetEnv("sim_channel"), 30)
         + ";prod=" + clean(llGetEnv("region_product_name"), 30) + ";host=" + clean(llGetEnv("simulator_hostname"), 40)
-        + ";start=" + llGetEnv("region_start_time") + ";limit=" + llGetEnv("agent_limit");
+        + ";start=" + llGetEnv("region_start_time") + ";limit=" + llGetEnv("agent_limit") + ";idle=" + llGetEnv("region_idle");
 }
 
 // the fixed job: its real time shows how much script time the region gives

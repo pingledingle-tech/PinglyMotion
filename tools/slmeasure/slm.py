@@ -196,7 +196,13 @@ def cmd_compare(args):
     if not rows:
         fail("no memory test results in %s/memtests: read a dump with the memory tests first" % args.store)
     sl = {}
+    seen = set()
     for r in rows:
+        # a memory test's own line and the logger's dump of it hold the same runs: count each run once
+        key = (r["date"], r["name"], r["when"], r["run"])
+        if key in seen:
+            continue
+        seen.add(key)
         d = sl.setdefault(r["name"], {"start": [], "inner": [], "free": [], "after_crossing": []})
         if r["when"] == "start":
             d["start"].append(int(r["used"]))
@@ -265,7 +271,7 @@ def report_text(store):
             continue
         tag = rows[0].get("tag", os.path.basename(path))
         t0, t1 = int(rows[0]["unix"] or 0), int(rows[-1]["unix"] or 0)
-        day = lambda t: datetime.datetime.utcfromtimestamp(t).strftime("%Y-%m-%d %H:%M UTC")
+        day = lambda t: datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
         kinds = {}
         for r in rows:
             kinds[r["kind"]] = kinds.get(r["kind"], 0) + 1
