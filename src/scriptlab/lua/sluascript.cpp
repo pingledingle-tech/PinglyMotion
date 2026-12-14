@@ -207,7 +207,8 @@ namespace
     static std::atomic<TypeCheck> slot{nullptr};
     return slot;
   }
-  TypeCheck registeredTypeCheck() { return typeCheckSlot().load(); }
+  // used only when the SLua engine is in the build (PINGLYMOTION_LUA=ON)
+  [[maybe_unused]] TypeCheck registeredTypeCheck() { return typeCheckSlot().load(); }
 }
 
 void setTypeCheck(TypeCheck check)

@@ -1277,6 +1277,7 @@ void BentoTest::updateCheckReadsGitHubRelease_data()
   QTest::newRow("pre-release counts") << QByteArray(R"({"tag_name":"v0.3.0-beta.1","prerelease":true})") << "0.3.0-beta.1";
   QTest::newRow("list, newest first") << QByteArray(R"([{"tag_name":"v0.3.0-beta.2","prerelease":true},{"tag_name":"v0.3.0-beta.1","prerelease":true}])") << "0.3.0-beta.2";
   QTest::newRow("list, any order") << QByteArray(R"([{"tag_name":"v0.2.0"},{"tag_name":"v0.3.0-beta.10","prerelease":true},{"tag_name":"v0.3.0-beta.9","prerelease":true}])") << "0.3.0-beta.10";
+  QTest::newRow("0.9.0 beta beats 0.3.0 betas") << QByteArray(R"([{"tag_name":"latest","prerelease":true},{"tag_name":"v0.9.0-beta.1","prerelease":true},{"tag_name":"v0.3.0-beta.10","prerelease":true}])") << "0.9.0-beta.1";
   QTest::newRow("release beats its betas") << QByteArray(R"([{"tag_name":"v0.3.0-beta.3","prerelease":true},{"tag_name":"v0.3.0"}])") << "0.3.0";
   QTest::newRow("draft in a list is skipped") << QByteArray(R"([{"tag_name":"v9.0.0","draft":true},{"tag_name":"v0.3.0"}])") << "0.3.0";
   QTest::newRow("empty list") << QByteArray("[]") << "";
@@ -1359,6 +1360,7 @@ void BentoTest::updateCheckFindsNewerRelease_data()
   QTest::newRow("release after its beta") << "0.3.0" << "0.3.0-beta.2" << true;
   QTest::newRow("older") << "0.2.0" << "0.3.0" << false;
   QTest::newRow("newer patch") << "0.3.1" << "0.3.0" << true;
+  QTest::newRow("0.9.0-beta.1 after 0.3.0-beta.10") << "0.9.0-beta.1" << "0.3.0-beta.10" << true;
   QTest::newRow("installed version unknown") << "9.0.0" << "dev" << false;
 }
 

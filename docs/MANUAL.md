@@ -1,6 +1,6 @@
 # PinglyMotion User Manual
 
-For PinglyMotion 0.3.0, an early preview. Written for people who are new to animation and to scripting.
+For PinglyMotion 0.9.0, an early preview. Written for people who are new to animation and to scripting.
 
 This manual says what each part of the program does. It says what is finished and what is not. Where something is a trial, or not tested in Second Life, it says so.
 

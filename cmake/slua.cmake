@@ -37,7 +37,11 @@ FUNCTION (pinglymotion_add_slua)
     SET (_slua_exclude EXCLUDE_FROM_ALL)
   ENDIF ()
   FetchContent_Declare (slua
+    # two addresses for the same archive: CMake retries a refused download only on network errors, so a
+    # GitHub answer like 403 (nightly fuzz, 13 Dec 2026) went straight to "Each download failed";
+    # codeload.github.com is where the first address sends the download, so the bytes and the hash are the same
     URL "https://github.com/secondlife/slua/archive/${PINGLYMOTION_SLUA_COMMIT}.tar.gz"
+        "https://codeload.github.com/secondlife/slua/tar.gz/${PINGLYMOTION_SLUA_COMMIT}"
     URL_HASH "SHA256=${PINGLYMOTION_SLUA_SHA256}"
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     ${_slua_exclude}

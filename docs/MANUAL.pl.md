@@ -1,6 +1,6 @@
 # Podręcznik użytkownika PinglyMotion
 
-Dla PinglyMotion 0.3.0, wczesnej wersji zapoznawczej. Napisany dla osób, które dopiero zaczynają z animacją i skryptami.
+Dla PinglyMotion 0.9.0, wczesnej wersji zapoznawczej. Napisany dla osób, które dopiero zaczynają z animacją i skryptami.
 
 Ten podręcznik mówi, co robi każda część programu. Mówi, co jest gotowe, a co nie. Tam, gdzie coś jest próbą albo nie zostało przetestowane w Second Life, jest to napisane.
 

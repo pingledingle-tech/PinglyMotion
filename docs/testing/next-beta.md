@@ -1,4 +1,4 @@
-# Beta Test Checklist (`v0.3.0-beta.10`, the next build after `v0.3.0-beta.9`)
+# Beta Test Checklist (`v0.9.0-beta.1`, the next build after `v0.3.0-beta.10`)
 
 Short, disposable checklist for features that need human eyes in the Windows build. Archive this file under `docs/testing/archive/` when a beta cycle is completed.
 
@@ -186,3 +186,9 @@ Needs the Windows build of the fork branch `build/aurora-fixes-12dec` (the eight
 
 - [ ] **Update from beta.9:** Start beta.9 with the update check ticked in Setup. Does it offer beta.10 (a signed update) and install it? (The name beta.10 is used because beta.5 is older than beta.9 and would be refused.)
 - [ ] **Coverage table in Script Lab:** Open Script Lab, run *Improve a setup* on an example. Is the table of which script lines ran easy to read, and does it show which lines no test reaches?
+
+## New in v0.9.0-beta.1 (optional)
+
+- [ ] **Update from beta.10:** Start beta.10 with the update check ticked in Setup. Does it offer v0.9.0-beta.1 (a signed update, the version number jumps from 0.3 to 0.9 on purpose) and install it? Does the What's new window come once after the update?
+- [ ] **A crawl that loops in place:** Open `examples/ao/Crawl walk.dingle`, export it as .bvh, then bring that file back with File > Import BVH from another skeleton. Does the clip keep its own start pose and height (no easing into a standing pose, no sinking), and does the loop join without a jump?
+- [ ] **The sim analyser HUD:** Put `examples/simscan/` in a HUD as its README says and wear it in a busy region. Are the numbers and pages easy to read, and does it stay quiet when you do not touch it?

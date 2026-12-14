@@ -339,7 +339,8 @@ function setup() {
   window.addEventListener('resize', draw);
   new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
-  window.scriptLabFigure = { showRun, reset, get time() { return t; }, set time(v) { t = v; draw(); } }; // for the page test
+  // for the page test; t0 moves with the time, so a running playback goes on from there instead of jumping back
+  window.scriptLabFigure = { showRun, reset, get time() { return t; }, set time(v) { t = v; t0 = performance.now() - t * 1000; draw(); } };
   draw();
   box.dataset.js = 'true';
 }

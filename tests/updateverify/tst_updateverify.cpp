@@ -243,6 +243,10 @@ void UpdateVerifyTest::downgradeIsRefused_data()
   QTest::newRow("release after its beta") << QByteArray("0.3.0") << QString("0.3.0-beta.2") << true;
   QTest::newRow("beta of a newer version") << QByteArray("0.4.0-beta.1") << QString("0.3.0") << true;
   QTest::newRow("ten after nine") << QByteArray("0.10.0") << QString("0.9.0") << true;
+  // 14 Dec 2026: the build after v0.3.0-beta.10 is v0.9.0-beta.1 (the owner's choice)
+  QTest::newRow("0.9.0-beta.1 after 0.3.0-beta.10") << QByteArray("0.9.0-beta.1") << QString("0.3.0-beta.10") << true;
+  QTest::newRow("back from 0.9.0-beta.1 to 0.3.0-beta.10") << QByteArray("0.3.0-beta.10") << QString("0.9.0-beta.1") << false;
+  QTest::newRow("0.9.0-beta.1 after a 0.3.0 release") << QByteArray("0.9.0-beta.1") << QString("0.3.0") << true;
 }
 
 void UpdateVerifyTest::downgradeIsRefused()

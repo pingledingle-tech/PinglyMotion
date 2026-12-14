@@ -1,3 +1,20 @@
+Version 0.9.0
+---------------------
+
+  - Beta (v0.9.0-beta.1 follows v0.3.0-beta.10): please report problems on GitHub
+  - New: the program in Japanese and Simplified Chinese, with a language choice in Setup
+  - New: Bento face tab (expressions, blink, look at the camera) and a Hands tab that spreads the fingers and copies one hand to the other
+  - New: two figures held together (Edit > Hold a hand on the other figure...) and BPM help that puts keys on the beat of a dance
+  - New: body shape from Aurora and a named body list, each body with its own hover table
+  - New: text to motion helpers (find a clip from a sentence, put two clips together, hands on the floor for a crawl)
+  - New: imported clips stand on the floor, gliding feet are held still, and an import keeps a file's own start pose
+  - New: Animesh template, and the live pose shown on a selected Animesh in the special Aurora build
+  - New: Script Lab and pinglyscript check and run SLua scripts, with Second Life's forced delays, chat limits and damage
+  - New: pinglyscript suite, cover, mutate and crawl test a whole script project (coverage and mutation goals, JUnit, a git hook)
+  - New: a kit to measure memory and lag in Second Life, and a free sim analyser HUD (examples/simscan)
+  - Safer: errors on the debug channel fail a test, AI connection answers never hold the home folder
+  - Windows builds are not code signed yet, so Windows may warn when you start the program
+
 Version 0.1.0
 ---------------------
 

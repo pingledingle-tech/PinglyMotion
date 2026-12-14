@@ -1,6 +1,6 @@
 # PinglyMotion-handleiding
 
-Voor PinglyMotion 0.3.0, een vroege previewversie. Geschreven voor mensen die nieuw zijn met animatie en scripten.
+Voor PinglyMotion 0.9.0, een vroege previewversie. Geschreven voor mensen die nieuw zijn met animatie en scripten.
 
 Deze handleiding zegt wat elk onderdeel van het programma doet. Ze zegt wat af is en wat niet. Waar iets een proef is, of niet in Second Life is getest, staat dat erbij.
 

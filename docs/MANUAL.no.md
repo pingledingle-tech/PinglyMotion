@@ -1,6 +1,6 @@
 # Brukerveiledning for PinglyMotion
 
-For PinglyMotion 0.3.0, en tidlig forhåndsversjon. Skrevet for folk som er nye innen animasjon og skripting.
+For PinglyMotion 0.9.0, en tidlig forhåndsversjon. Skrevet for folk som er nye innen animasjon og skripting.
 
 Denne veiledningen sier hva hver del av programmet gjør. Den sier hva som er ferdig og hva som ikke er det. Der noe er en prøveversjon, eller ikke testet i Second Life, står det.
 
