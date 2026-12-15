@@ -219,8 +219,9 @@ Value Interpreter::callBuiltinPhysics(Fn fn, const QString& name, std::vector<Va
       return Value::integer(danger ? 1 : 0);
     }
     case Fn::GetSPMaxMemory:
-      // 0 until llScriptProfiler(PROFILE_SCRIPT_MEMORY) ran; then the most memory the script used since (it stays after PROFILE_NONE)
-      if (m_profiling && m_memory > m_spPeak) m_spPeak = m_memory;
+      // 0 until llScriptProfiler(PROFILE_SCRIPT_MEMORY) ran; then the most memory the script used since (it stays after PROFILE_NONE),
+      // code included like llGetUsedMemory: measured in Second Life on 14 Dec 2026, it is never below llGetUsedMemory
+      if (m_profiling && usedMemory() > m_spPeak) m_spPeak = usedMemory();
       return Value::integer(qint32(qMin<qint64>(m_spPeak, std::numeric_limits<qint32>::max())));
     default:
       break;

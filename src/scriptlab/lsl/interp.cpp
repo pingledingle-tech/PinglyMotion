@@ -104,7 +104,7 @@ void Interpreter::step(int line, int column)
   m_line = line;
   m_column = column;
   notePeak();
-  if (m_profiling && m_memory > m_spPeak) m_spPeak = m_memory;
+  if (m_profiling && usedMemory() > m_spPeak) m_spPeak = usedMemory();
   ++m_steps;
   if (++m_eventSteps > m_limits.maxSteps) failAt("limit", stepLimitText());
   if ((m_eventSteps & 1023) == 0)

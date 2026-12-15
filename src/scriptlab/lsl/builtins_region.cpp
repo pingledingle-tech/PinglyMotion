@@ -510,7 +510,7 @@ Value Interpreter::callBuiltinRegion(Fn fn, const QString& name, std::vector<Val
       // included, stops it and keeps the peak
       if (a[0].i & 1)
       {
-        if (!m_profiling) { m_profiling = true; m_spPeak = m_memory; }
+        if (!m_profiling) { m_profiling = true; m_spPeak = usedMemory(); }
       }
       else m_profiling = false;
       return Value();

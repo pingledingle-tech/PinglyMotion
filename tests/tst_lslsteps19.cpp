@@ -30,7 +30,8 @@
  *  - llGetSimStats: canned numbers of a healthy region (see builtins.cpp), the agent and script counts are the world's, and a
  *    number that is no SIM_STAT_* gives 0.0.
  *  - llScriptProfiler: PROFILE_SCRIPT_MEMORY (bit 0) starts, any other value stops; llGetSPMaxMemory is the most memory the script
- *    used since the start (measured at every statement), kept after PROFILE_NONE, 0 before any profiling.
+ *    used since the start (measured at every statement), code included like llGetUsedMemory (measured in Second Life, 14 Dec
+ *    2026), kept after PROFILE_NONE, 0 before any profiling.
  *  - llManageEstateAccess: checks in this order: the throttle (30 calls in 30 seconds, for the whole estate), the action (one of
  *    the six ESTATE_ACCESS_* values), the key (a UUID, not NULL_KEY), mainland (message on DEBUG_CHANNEL), the estate rights
  *    of the object's owner (message on DEBUG_CHANNEL; the estate owner is the owner of the world unless "estate" says
@@ -456,13 +457,13 @@ void LslSteps19Test::profiler()
         llScriptProfiler(PROFILE_NONE);
         burn(400);
         integer f = llGetSPMaxMemory();           // the peak is kept, and not raised
-        llOwnerSay((string)a + " " + (string)b + " " + (string)(c > 0) + " " + (string)(c <= llGetUsedMemory()) + " " + (string)(d > c) + " " + (string)(e > d) + " " + (string)(f == e));
+        llOwnerSay((string)a + " " + (string)b + " " + (string)(c > 0) + " " + (string)(c <= llGetUsedMemory()) + " " + (string)(c + 100 >= llGetUsedMemory()) + " " + (string)(d > c) + " " + (string)(e > d) + " " + (string)(f == e));
         llScriptProfiler(PROFILE_SCRIPT_MEMORY);   // a new run starts from the memory in use now
         integer g = llGetSPMaxMemory();
         llOwnerSay((string)(g < e) + " " + (string)(g > 0));
       }
     })lsl";
-  QCOMPARE(said(run(source)), QStringList({"0 0 1 1 1 1 1", "1 1"}));
+  QCOMPARE(said(run(source)), QStringList({"0 0 1 1 1 1 1 1", "1 1"}));
 }
 
 void LslSteps19Test::estateAccess()
