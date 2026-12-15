@@ -1,5 +1,5 @@
 Branch: claude/project-thread-7mb8pc
-Status: active
+Status: done
 Pull request: #866
 Files:
 - src/scriptlab/lsl/sltiming.*
@@ -51,4 +51,4 @@ events and region dips from a seed, and a new `cross` input for region crossings
 
 ## Wishes
 
-| 2026-12-15 | owner | Use the measurement logs for the sandbox too («buke til sandkassa også», «eller lære om sl») | Script tests see the timing of a real region: busy events take a frame, late timers, region dips, crossings and script time | Running: pull request 866 | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-15 | owner | Use the measurement logs for the sandbox too («buke til sandkassa også», «eller lære om sl») | Script tests see the timing of a real region: busy events take a frame, late timers, region dips, crossings and script time | Done: frames and script time on by default, late timers, region dips and region crossings in tests (`timing` option, `cross` input), from the owner's measurements; pull request 866. Not modelled: dilation slowing timers, longer frames under load | [WP-08](../packages/WP-08-script-test-cli.md) |
