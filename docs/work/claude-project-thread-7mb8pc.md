@@ -1,6 +1,6 @@
 Branch: claude/project-thread-7mb8pc
 Status: active
-Pull request: pending
+Pull request: #866
 Files:
 - src/scriptlab/lsl/sltiming.*
 - src/scriptlab/lsl/world.h
@@ -21,6 +21,14 @@ Files:
 - tests/tst_lsltiming.cpp
 - tests/CMakeLists.txt
 - tests/test_pinglyscript.py
+- tests/tst_lslworld.cpp
+- tests/tst_lslsteps19.cpp
+- tests/tst_labwatcher.cpp
+- tests/tst_lslmoney.cpp
+- tests/tst_lslownobject.cpp
+- tests/data/scriptlab/scenarios.json
+- tools/slmeasure/tests/*.pinglytest.json
+- examples/simscan/tests/*.pinglytest.json
 - tests/pinglyscript/sl_timing.*
 - tools/agent/make_schemas.py
 - tools/agent/schemas/*
@@ -43,4 +51,4 @@ events and region dips from a seed, and a new `cross` input for region crossings
 
 ## Wishes
 
-| 2026-12-15 | owner | Use the measurement logs for the sandbox too («buke til sandkassa også», «eller lære om sl») | Script tests see the timing of a real region: busy events take a frame, late timers, region dips, crossings and script time | Running: pull request pending | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-15 | owner | Use the measurement logs for the sandbox too («buke til sandkassa også», «eller lære om sl») | Script tests see the timing of a real region: busy events take a frame, late timers, region dips, crossings and script time | Running: pull request 866 | [WP-08](../packages/WP-08-script-test-cli.md) |

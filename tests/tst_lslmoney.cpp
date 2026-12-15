@@ -278,7 +278,7 @@ void LslMoneyTest::emailTooLong()
     llEmail("mail1@sandbox", "Hi", text);
     llOwnerSay((string)llGetTime());
   } })lsl", QJsonArray(), 30);
-  QCOMPARE(said(a), QStringList({"20.000000"}));
+  QCOMPARE(said(a), QStringList({"20.044450"}));   // the loop of 400 rounds takes two server frames (sltiming.h), then the 20 s sleep
   QCOMPARE(entries(a, "debug"), QStringList({
     R"({"channel":2147483647,"text":"llEmail: the address, subject and message are 4100 bytes with the header, more than 4096, so the email was not sent.","type":"debug"})"}));
   const QStringList sent = entries(a, "email_sent");
@@ -628,7 +628,7 @@ void LslMoneyTest::inputErrors_data()
   QTest::newRow("long subject") << QJsonObject{{"type", "email"}, {"subject", QString(256, 's')}} << "Input 1: \"subject\" must be text of at most 255 characters.";
   QTest::newRow("unknown type") << QJsonObject{{"type", "pay"}}
                                 << "Input 1: \"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", "
-                                   "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", " "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\", \"give\" or \"reset\".";
+                                   "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", " "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\", \"give\", \"reset\" or \"cross\".";
 }
 
 void LslMoneyTest::inputErrors()

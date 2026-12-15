@@ -139,6 +139,7 @@ Value Interpreter::callBuiltinComm(Fn fn, const QString& name, std::vector<Value
       {
         m_timerInterval = qMax(double(seconds), 0.01);
         m_nextTimer = m_now + qMax(m_timerInterval, 0.05);   // at most 20 timer events a second, as recorded in Second Life
+        m_timerLate = drawTimerLate();   // the timing option's timer_late (sltiming.h)
       }
       m_world.log(m_now, QJsonObject{{"type", "timer_set"}, {"seconds", m_timerInterval}});
       return Value();

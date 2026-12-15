@@ -53,6 +53,14 @@ EXTRA_OPTIONS = {
                   "description": "Rules for the link messages or chat between scripts: name, link_message {num, from} or chat {channel, from}, text (a regular expression), parts {separator, min, max}, id, required; a broken or unused contract is an error"},
     "memory_curve": {"type": "number", "minimum": 1,
                      "description": "Sample every script's memory and open listeners every so many simulated seconds; memory-growing and listens-growing warn when they only grow"},
+    # 15 Dec 2026: time like a real region (docs/SCRIPT_LAB.md, "Time like a real region")
+    "timing": {"anyOf": [{"enum": ["sl", "plain"]},
+                         {"type": "object", "properties": {"frames": {"type": "boolean"}, "script_time": {"type": "boolean"},
+                                                           "timer_late": {"anyOf": [{"type": "boolean"}, {"type": "object"}]},
+                                                           "dips": {"anyOf": [{"type": "boolean"}, {"type": "object"}]},
+                                                           "seed": {"type": "integer", "minimum": 0}},
+                          "additionalProperties": False}],
+               "description": "How time behaves, from measurements in Second Life: \"sl\" (all on), \"plain\" (exact times as before 15 Dec 2026) or {frames, script_time, timer_late, dips, seed}; frames and script_time are on by default"},
 }
 
 # keys only a run test file has

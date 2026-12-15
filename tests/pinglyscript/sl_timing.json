@@ -1,0 +1,21 @@
+{
+  "note": "15 Dec 2026: the timing option with late timers and dips (faster dips than Second Life's, so a short test sees them) and a region crossing.",
+  "seconds": 200,
+  "timing": {"timer_late": {"median_ms": 6, "rare_ms": 300, "rare_every": 20}, "dips": {"every_min": 60, "every_max": 90}, "seed": 3},
+  "inputs": [
+    {"at": 20, "type": "changed", "change": 1},
+    {"at": 50, "type": "cross", "region": "East Side", "pause": 1.5},
+    {"at": 199, "type": "touch"}
+  ],
+  "expect": [
+    {"log": {"type": "input", "input": "cross", "region": "East Side"}},
+    {"said": "Now in East Side"},
+    {"no_log": {"type": "owner_say", "text": "Now in Sandbox"}, "note": "only a region change is a crossing"},
+    {"log": {"type": "owner_say", "text": "Region is slow: 37 fps", "t": 79.008}, "note": "the first tick of a dip warns"},
+    {"no_log": {"type": "owner_say", "t": 80.014}, "note": "the second tick of the same dip does not warn again"},
+    {"log": {"type": "owner_say", "text": "Region is slow: 37 fps", "t": 161.003}},
+    {"no_log": {"type": "owner_say", "text": "Region is slow: 45 fps"}, "note": "a healthy region never warns"},
+    {"said": "Late ticks: 9"},
+    {"no_errors": true}
+  ]
+}

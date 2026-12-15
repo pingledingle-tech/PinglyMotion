@@ -1,5 +1,6 @@
 {
   "note": "Pingle Sim Analyzer 1.0: the HUD scans five objects (two owners, one not in the region), shows the pages and writes the report. A simulation: script time is 0 in the sandbox.",
+  "timing": "plain",
   "seconds": 80,
   "avatars": [
     {

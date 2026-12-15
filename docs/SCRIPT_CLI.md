@@ -414,6 +414,18 @@ These are fields of a test file (and of the control command `lsl_run`, [CONTROL.
 
 Example: `tests/pinglyscript/w2_grow.lsl` with `w2_grow.json` (repeat, random text, a memory curve and two contracts) and `w2_chaos.json`.
 
+## Time like a real region (15 Dec 2026)
+
+A test file can give `"timing"`, as `lsl_run` does ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Time like a real region"). Two
+parts are on by default: an event that does a lot of work moves the script's clock one server frame (1/45 s) per 1500
+steps, and `OBJECT_SCRIPT_TIME` is high after a start, an attach or a crossing and falls over minutes. Two more come from
+the owner's measurements in Second Life and are turned on in the test: `"timing": {"timer_late": true}` (timer events
+come about 6 ms late, now and then 300 ms) and `"timing": {"dips": true}` (the region's frame rate and time dilation
+dip to 37 and 0.65 every 10 to 20 minutes). `"timing": "sl"` turns all on, `"timing": "plain"` gives the old exact
+times. Everything random comes from `"seed"` inside `timing` (default 1), so a run is the same on every computer. The
+input `{"at": 30, "type": "cross", "region": "East Side", "pause": 1.5}` crosses into another region: the scripts wait,
+then get `changed(CHANGED_REGION)`. Example: `tests/pinglyscript/sl_timing.lsl` with `sl_timing.json`.
+
 ## Protocol and stranger tests: relay-check, stranger (WP-08 task 37)
 
 `pinglyscript relay-check relay.lsl` wears the relay (the object `Relay`, attached) and puts a trap owned by a stranger next to it. From `--start` (default 5) the trap says six lines on the relay channel, 6 seconds apart: `!version`, `!implversion`, `@detach=n|@fly=n`, a line that is not a command, a command for another avatar's key and `!release`. Each gets a line `CHECK ok|FAIL <command>: <what happened> (sent ... at t=...; answer: ...)`, and what breaks the protocol is a `relay-*` finding. `--accept <button>` presses that button when the relay asks the wearer (a relay with an Ask mode). Several files are one relay of several scripts.

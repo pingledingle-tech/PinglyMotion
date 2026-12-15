@@ -8,6 +8,8 @@
  * Licensed under the GNU General Public License version 2 or later.
  */
 
+#include <algorithm>
+
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -277,8 +279,11 @@ void LslWorldTest::limitStopsOneObjectOthersRun()
   QCOMPARE(objects[0].toObject()["stopped"].toBool(), true);
   QCOMPARE(objects[0].toObject()["stop_reason"].toString(), QString("One event of the script ran more than 500000 steps and was stopped (an endless loop? A limit of the sandbox, not of Second Life)."));
   QCOMPARE(objects[1].toObject()["stopped"].toBool(), false);
-  QCOMPARE(lines(a, {"owner_say", "limit"}),
-           QStringList({"0 loop limit ", "1 clock owner_say tick", "2 clock owner_say tick", "3 clock owner_say tick"}));
+  // 15 Dec 2026 (sltiming.h, frames): 500000 steps take about 7.4 simulated seconds of the loop's own clock, as a long loop
+  // takes seconds in Second Life; the other object's timer goes on at its own times
+  QStringList got = lines(a, {"owner_say", "limit"});
+  std::sort(got.begin(), got.end());
+  QCOMPARE(got, QStringList({"1 clock owner_say tick", "2 clock owner_say tick", "3 clock owner_say tick", "7.4 loop limit "}));
   QCOMPARE(a["stopped"].toBool(), false);
 
   // an endless ping-pong at one moment ends at the event limit of each script, not in a hang. Run with a
@@ -450,10 +455,10 @@ void LslWorldTest::eventNeedsAWorld()
                    "moving, at_target, not_at_target, step, drop, experience, relay_release, relay_ping, damage, game_control, time_jump, take or rez."));
   QCOMPARE(Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "fly"}}, &session)["error"].toString(),
            QString("\"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", "
-                   "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", " "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\", \"give\" or \"reset\"."));
+                   "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", " "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\", \"give\", \"reset\" or \"cross\"."));
   QCOMPARE(Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "touch"}, {"at", 1}}, &session)["error"].toString(),
            QString("Unknown option \"at\". Fields: type, object, channel, kind, name, id, text, button, point, link, hold, with, face, st, uv, normal, binormal, touch_pos, change, levels, edges, amount, url, method, body, headers, "
-                   "address, subject, idata, channel_key, seconds, phase, pos, tnum, targetpos, ourpos, dt, item, item_type, position, key, value, damage, damage_type, mode, buttons, axes, skip, to."));
+                   "address, subject, idata, channel_key, seconds, phase, pos, tnum, targetpos, ourpos, dt, item, item_type, position, key, value, damage, damage_type, mode, buttons, axes, skip, to, region, pause."));
   RlvState rlv;
   run({object("a", "default { touch_start(integer n) { } }")}, 1, rlv, &session);
   QCOMPARE(Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "touch"}, {"object", "zz"}}, &session)["error"].toString(),

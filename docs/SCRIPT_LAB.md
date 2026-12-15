@@ -316,7 +316,7 @@ a script run through the control commands), the one the Objects part shows.
 
 - Fifteen more functions run (technical, nothing changes on screen). Limit reads: `llGetMemoryLimit` (65536 at the start and after a reset) and `llSetMemoryLimit` (TRUE and stored for a limit from the memory the script uses now up to 65536, else FALSE), `llMinEventDelay` (record only), `llGetNumberOfSides` (6) and `llGetLinkNumberOfSides`, `llGetObjectPrimCount`, `llGetObjectMass` (the same mass as `llGetMass` for the own object), `llGetBoundingBox` (the box round all prims of an object, relative to its root prim, along the region's axes) and `llGetEnergy` (1.0).
 - `llTarget(position, range)` gives a handle (1, 2, 3, ...; each script has its own) and `llTargetRemove(handle)` removes it. The only thing that moves an object is the `step` input of the motion model, so that is the only automatic source: after each `step` every target within its range of the object raises `at_target(handle, targetpos, ourpos)` in the script that set it, and when there are targets but none is reached `not_at_target()` is raised once. A target stays until `llTargetRemove`, as in Second Life. `llSetPos` and the manual `at_target` and `not_at_target` inputs work as before; `llSetPos` raises nothing on its own.
-- Region reads: `llGetRegionTimeDilation` (1.0), `llGetRegionFPS` (45.0), `llGetRegionAgentCount` (the agents of the world: the owner and the other avatars) and `llGetSimulatorHostname` (`sim-sandbox.invalid`), canned values kept in `RegionSettings`.
+- Region reads: `llGetRegionTimeDilation` (1.0), `llGetRegionFPS` (45.0), `llGetRegionAgentCount` (the agents of the world: the owner and the other avatars) and `llGetSimulatorHostname` (`sim-sandbox.invalid`), canned values kept in `RegionSettings` (since 15 Dec 2026 the frame rate and time dilation dip with the `timing` option, "Time like a real region" below).
 - Details and the places where the sandbox guesses: [CONTROL.md](CONTROL.md), "Limits, targets and region reads". Tests: `tests/tst_lsllimits.cpp`.
 
 ## What exists now (third gap-list run, steps 4 to 6): region position, pure maths and force records
@@ -1492,3 +1492,33 @@ Items 6 and 7 of the 6 Dec script checker list (the project owner: «Kjør alt u
 - **Who made the object:** `creator` (a key) at the top of a run or test file, or in an object of `objects`, is who made the object. `llGetCreator` and `OBJECT_CREATOR` answer it, so a copy guard or a serial number tied to its maker is tested without a stand-in (`tests/pinglyscript/creator_guard.lsl`). Without it the owner made the object, as before. The maker stays when the object is taken, given or sold; an object rezzed from an item is made by the item's `creator` ([CONTROL.md](CONTROL.md), "Who made the object").
 - **New functions from Linden:** the checker knows LSL from a pinned copy of Linden Lab's lsl-definitions. `tools/lsl_definitions_watch.py` asks GitHub for the newest commit and lists new, gone or changed functions, events, constants and forced delays, and new functions the sandbox does not run yet. The nightly report prints it under "Linden's LSL definitions". It only reports: updating the copy stays a normal job with tests (`tests/data/lsl-definitions/README.md`). SLua is left out.
 
+
+## Time like a real region: frames, script time, late timers, dips and crossings (15 Dec 2026)
+
+Built 15 December 2026 (technical, nothing changes on screen; the project owner: «start 2»). The numbers come from the
+owner's own measurements in Second Life with the SL measure kit (`tools/slmeasure`, 14 and 15 Dec 2026); only these
+summary numbers are used, the logs themselves are private. The code is `src/scriptlab/lsl/sltiming.h`, shared by the
+Script Lab window, `lsl_run`, `lab_watch` and `pinglyscript run`; the tests are `tests/tst_lsltiming.cpp`.
+
+| What Second Life did | What the sandbox does | On by default |
+|---|---|---|
+| A small fixed job in one event (100 rounds building a text and a list) took one server frame, about 22 ms, by `llGetTime` before and after. | **frames:** every 1500 steps (statements and expressions) of one event move the script's clock one frame (1/45 s), so that job takes 22 ms; a small event takes no time. A timer that falls due meanwhile waits in the queue, as during a sleep. LSL only; SLua scripts do not count steps. | yes |
+| `OBJECT_SCRIPT_TIME` was 0.5 to 1.2 ms right after a start, an attach or a region crossing and fell to 0.001 ms within minutes (it is an average). | **script_time:** each running script adds 1 ms right after its start, an attach (or detach), a rez or a crossing, falling with a time constant of 30 seconds to a floor of 0.001 ms. An avatar's `OBJECT_SCRIPT_TIME` adds up the scripts it wears. | yes |
+| A 60 second timer came about 6 ms late as a rule, 95 % within 18 ms, once about 300 ms under load. | **timer_late:** every timer event comes late by a random amount from the seed: half of them more than 6 ms, 95 % within about 18 ms, and one in 200 300 ms late. The timer keeps its own beat: a late tick does not move the next one, so two ticks can be closer than the interval, as in Second Life. | no |
+| The region dipped to about 37 frames a second and a time dilation of 0.65 every 10 to 20 minutes, also with few people. | **dips:** from the seed, a dip every 10 to 20 minutes, 2 seconds long (the length is the sandbox's choice: the log does not show it). `llGetRegionFPS`, `llGetRegionTimeDilation` and `llGetSimStats` (`SIM_STAT_PHYSICS_FPS`, `SIM_STAT_FRAME_MS`) read it. Timers and physics do not slow down in a dip. | no |
+| Three region crossings went well; the scripts went on after 1.1 to 1.8 seconds. | **the `cross` input:** `{"at": 30, "type": "cross", "region": "East Side", "pause": 1.5}`. The scripts run nothing for `pause` seconds (default 1.5, at most 30; their events wait in the queue), then every script gets `changed(CHANGED_REGION)`; `llGetRegionName` and `llGetRegionCorner` answer the new region (one region east), the objects' URLs are released and `OBJECT_SCRIPT_TIME` starts high again. The sandbox has one region, the one the owner is in, so every object of the test crosses along (as worn objects and a vehicle do). | an input |
+
+- **The option:** `"timing": "sl"` turns everything on; `"timing": "plain"` turns frames and script time off (the
+  sandbox before 15 Dec 2026, for an old test that counts on exact times); an object sets each part:
+  `{"frames": true, "script_time": true, "timer_late": true, "dips": true, "seed": 1}`. `timer_late` can be
+  `{"median_ms": 6, "rare_ms": 300, "rare_every": 200}`, `dips` can be
+  `{"every_min": 600, "every_max": 1200, "seconds": 2, "fps": 37, "dilation": 0.65}`.
+- **Always the same run:** everything random comes from `seed` (default 1). The same test gives the same log on every
+  computer; another seed gives other late ticks and other dips.
+- **The answer** has `timing` when the test gives the option: the parts that are on, the seed, and the times of the dips
+  (`dips.times`, `[start, end]` pairs) so a test can look up when they come.
+- **What changes for old tests:** frames and script time are on by default. A script whose event does more than 1500
+  steps now sees its clock move (a loop of a few hundred rounds); an event or input that waits for it comes up to a frame
+  later. `OBJECT_SCRIPT_TIME` is no longer 0. Give `"timing": "plain"` to get the old times back.
+- **Not modelled:** dilation that slows timers and physics, frames that grow longer under load (the measurements saw 2
+  or 3 frames now and then, and once 482 ms), how fast an avatar moves after a crossing, and SLua's script time.

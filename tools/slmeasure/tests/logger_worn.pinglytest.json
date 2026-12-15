@@ -1,5 +1,6 @@
 {
  "note": "Worn logger with its pong: it measures every 5 seconds, a region crossing writes an X row and a burst, the dump prints the header, the rows and a memory test result, and the commands answer.",
+ "timing": "plain",
  "seconds": 120,
  "objects": [
   {

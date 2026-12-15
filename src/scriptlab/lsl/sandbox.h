@@ -170,6 +170,12 @@ struct SandboxInput
   int levels = 0;                 // control (step 9b-6): the CONTROL_* flags held now
   int edges = 0;                  // control: the CONTROL_* flags that changed
   double skip = 0.0;              // time_jump: the seconds the simulated clock moves forward at once
+  // cross (15 Dec 2026, sltiming.h): the region the owner crosses into with everything of the test, and how long the
+  // scripts wait (1.1 to 1.8 seconds measured in Second Life)
+  QString region;
+  double pause = DEFAULT_CROSS_PAUSE;
+  static constexpr double DEFAULT_CROSS_PAUSE = 1.5;
+  static constexpr double MAX_CROSS_PAUSE = 30.0;
   double hold = 0.0;              // touch (gap list 2, step 1): seconds the touch is held (0: a click)
   TouchHit touchHit;              // touch (7 Dec 2026): where it hit: face, st, uv, normal, binormal, touch_pos
   bool hasTouchHit = false;       // the input gave at least one of those (logged then)
@@ -549,6 +555,7 @@ class Sandbox
     void reviveObject(int index, double time, const QString& key, const float pos[3], int param, const QString& startString,
                       const QString& rezzer, const QString& by);
     // the take and rez inputs
+    void deliverCross(const SandboxInput& input);   // 15 Dec 2026: a region crossing (sltiming.h)
     void deliverTake(const SandboxInput& input);
     void deliverRez(const SandboxInput& input);
     // WP-09 part 3: a copy of the object at that place, with a new key and a new handle: the same name, description, Linkset

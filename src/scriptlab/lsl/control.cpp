@@ -237,7 +237,7 @@ QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session, Snaps
                                        "description", "scale", "start_parameter", "inventory", "avatars", "http", "region", "experience", "estate", "transfers",
                                        "order", "seed", "script_memory", "permissions", "replies", "relay", "startup", "rlv_folders",
                                        "log_limit", "balance", "start_delay", "language", "creator", "rlv_mode",
-                                       "copy", "modify", "transfer", "next_owner", "contracts", "memory_curve", "chaos"};
+                                       "copy", "modify", "transfer", "next_owner", "contracts", "memory_curve", "chaos", "timing"};
     if (!known.contains(it.key()))
       return fail("Unknown option \"" + clip(it.key(), 40) + "\". Options: " + known.mid(1).join(", ") + ".");
   }
@@ -414,6 +414,12 @@ QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session, Snaps
     const QString problem = readRegion(request.value("region"), region);
     if (!problem.isEmpty()) return fail(problem);
   }
+  // 15 Dec 2026: how time behaves, from the owner's measurements in Second Life (sltiming.h)
+  if (request.contains("timing"))
+  {
+    const QString problem = SlTiming::read(request.value("timing"), region.timing);
+    if (!problem.isEmpty()) return fail(problem);
+  }
 
   ExperienceState experience;
   if (request.contains("experience"))
@@ -455,7 +461,7 @@ QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session, Snaps
     const QJsonArray list = request.value("inputs").toArray();
     if (list.size() > (generated ? Generate::MAX_GENERATED : MAX_INPUTS)) return fail(QString("At most %1 inputs (%2 with repeat inputs and chaos).").arg(MAX_INPUTS).arg(Generate::MAX_GENERATED));
     static const QStringList known = {"at", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "face", "st", "uv", "normal", "binormal", "touch_pos", "change", "levels", "edges",
-                                       "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip", "to"};
+                                       "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip", "to", "region", "pause"};
     for (int i = 0; i < list.size(); ++i)
     {
       const QString where = QString("Input %1: ").arg(i + 1);
@@ -774,6 +780,7 @@ QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session, Snaps
     for (const QJsonValue& v : curve.findings()) warnings.append(v);
   }
   if (!chaosReport.isEmpty()) answer["chaos"] = chaosReport;
+  if (request.contains("timing")) answer["timing"] = sandbox->region().timing.describe(seconds);
   answer["warnings"] = warnings;
   addExperienceAnswer(answer, *sandbox);
   // only when the request gave "order", so an answer without it is the same as before
@@ -797,7 +804,7 @@ QJsonObject event(const QJsonObject& request, Session* session)
 {
   Sandbox* sandbox = session ? session->sandbox() : nullptr;
   static const QStringList known = {"command", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "face", "st", "uv", "normal", "binormal", "touch_pos", "change", "levels", "edges",
-                                    "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip", "to"};
+                                    "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip", "to", "region", "pause"};
   SandboxInput in;
   const QString problem = readInput(request, known, QString(), in);
   if (!problem.isEmpty())

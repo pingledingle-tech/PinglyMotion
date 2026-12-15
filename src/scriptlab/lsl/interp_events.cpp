@@ -115,6 +115,7 @@ void Interpreter::touch(const std::vector<std::pair<QString, QString>>& touchers
 
 void Interpreter::attachEvent(const QString& id)
 {
+  m_scriptKick = m_now;   // OBJECT_SCRIPT_TIME is high after an attach (sltiming.h); a detach counts as well
   queueEvent(Event{"attach", {Value::key(id)}, QString(), QString()});
 }
 

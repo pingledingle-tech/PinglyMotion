@@ -291,11 +291,11 @@ QString readInput(const QJsonObject& o, const QStringList& known, const QString&
   in.type = o.value("type").toString("chat");
   static const QStringList types = {"chat", "touch", "dialog", "textbox", "attach", "detach", "changed", "sit", "stand", "control", "money", "http_request", "email", "remote_data",
                                      "collision", "land_collision", "moving", "at_target", "not_at_target", "step", "drop", "experience",
-                                     "relay_release", "relay_ping", "damage", "game_control", "time_jump", "take", "rez", "copy", "give", "reset"};
+                                     "relay_release", "relay_ping", "damage", "game_control", "time_jump", "take", "rez", "copy", "give", "reset", "cross"};
   if (!types.contains(in.type))
     return where + "\"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", "
                     "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", "
-                    "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\", \"give\" or \"reset\".";
+                    "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\", \"give\", \"reset\" or \"cross\".";
   if (o.contains("channel") && !wholeNumber(o.value("channel"), -2147483648.0, 2147483647.0, in.channel))
     return where + "\"channel\" must be a whole number.";
   for (const char* field : {"name", "id", "text", "object", "kind", "button"})
@@ -454,6 +454,20 @@ QString readInput(const QJsonObject& o, const QStringList& known, const QString&
       return where + QString("\"skip\" must be a number of seconds from 0.001 to %1 (100 days).").arg(MAX_TOTAL_SKIP, 0, 'f', 0);
   }
   else if (in.type == "time_jump") return where + "a time_jump input needs \"skip\": the seconds the clock moves forward at once (for a day: 86400).";
+  // 15 Dec 2026 (sltiming.h): a region crossing; "region" is the new region's name, "pause" how long the scripts wait
+  for (const char* field : {"region", "pause"})
+    if (o.contains(field) && in.type != "cross") return where + "\"" + field + "\" is only for cross (a region crossing).";
+  if (o.contains("region"))
+  {
+    in.region = o.value("region").toString();
+    if (!o.value("region").isString() || in.region.size() > 35 || !validName(in.region)) return where + "\"region\" must be the new region's name: text of 1 to 35 characters.";
+  }
+  if (o.contains("pause"))
+  {
+    in.pause = o.value("pause").toDouble(-1.0);
+    if (!o.value("pause").isDouble() || !std::isfinite(in.pause) || in.pause < 0.0 || in.pause > SandboxInput::MAX_CROSS_PAUSE)
+      return where + QString("\"pause\" must be a number of seconds from 0 to %1 (how long the scripts wait while the region changes; Second Life: about 1 to 2).").arg(SandboxInput::MAX_CROSS_PAUSE);
+  }
   // second gap list, step 6, part 3: the simple motion model's own step
   if (o.contains("dt"))
   {

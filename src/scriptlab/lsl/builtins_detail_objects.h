@@ -91,7 +91,7 @@ inline Value objectDetail(const ObjectDetails& d, int flag, const QString& made)
     case 9: return Value::integer(d.runningScripts);                                 // OBJECT_RUNNING_SCRIPT_COUNT
     case 10: return Value::integer(d.totalScripts);                                  // OBJECT_TOTAL_SCRIPT_COUNT
     case 11: return Value::integer(d.runningScripts * 65536);                        // OBJECT_SCRIPT_MEMORY: 64 KB per running Mono script
-    case 12: return Value::number(0.0f);                                             // OBJECT_SCRIPT_TIME
+    case 12: return Value::number(float(d.scriptTime));                              // OBJECT_SCRIPT_TIME (sltiming.h)
     case 13: return Value::integer(av ? 0 : d.prims);                                // OBJECT_PRIM_EQUIVALENCE
     case 14: case 15: case 16: return Value::number(av ? 0.0f : float(d.prims));     // OBJECT_SERVER_COST, _STREAMING_COST, _PHYSICS_COST
     case 17: return Value::number(0.0f);                                             // OBJECT_CHARACTER_TIME

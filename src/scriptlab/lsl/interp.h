@@ -91,7 +91,7 @@ class Interpreter
     ~Interpreter();
     // WP-20: the script is SLua (Script::slua), run by Linden Lab's engine through SluaHost instead of the LSL tree
     // where llFrand's sequence starts (the sandbox gives every script its own, F5)
-    void setRandomSeed(quint32 seed) { m_random = seed; }
+    void setRandomSeed(quint32 seed) { m_random = seed; m_seedGiven = seed; }
 
     // enters the default state and runs state_entry (and what it queues at time 0); with run false
     // state_entry only waits in the queue (the Sandbox starts every object first, then runs them)
@@ -138,7 +138,13 @@ class Interpreter
     // runs the waiting events
     void runQueue() { processQueue(); }
     // events are waiting and may start now (the script's clock has not passed the end of the run)
-    bool hasQueued() const { return !m_stopped && m_running && !m_away && !m_queue.empty() && !pastEnd(); }
+    bool hasQueued() const { return !m_stopped && m_running && !m_away && !m_queue.empty() && !pastEnd() && !held(); }
+    // 15 Dec 2026 (the cross input): the object crosses into another region and its scripts run nothing until resumeAt
+    // (their events wait); then changed(CHANGED_REGION) comes, and OBJECT_SCRIPT_TIME starts high again
+    void crossRegion(double resumeAt);
+    bool held() const { return m_now < m_holdUntil; }
+    // 15 Dec 2026: this script's part of OBJECT_SCRIPT_TIME at simulated time t, seconds (sltiming.h; 0 when it does not run)
+    double scriptTimeAt(double t) const;
     // 8 Dec 2026 (sandbox gap item 3, OpenCollar stress test round 2): the end of the run ("seconds"). An event that would
     // start after it waits in the queue: one that started before it still runs to its end (a sleep in it can end later).
     // Without this a test that asked for 80 seconds ran its waiting events on, each llDialog a second, to t=98.6.
@@ -396,6 +402,16 @@ class Interpreter
     double m_timeBase = 0.0;         // llGetTime counts from here
     double m_timerInterval = 0.0;
     double m_nextTimer = 0.0;
+    // 15 Dec 2026 (sltiming.h): the timer's beat stays m_nextTimer; the event comes m_timerLate seconds after it
+    double m_timerLate = 0.0;
+    double timerDue() const { return m_nextTimer + m_timerLate; }
+    double drawTimerLate();
+    SlRandom m_lateRandom{0};
+    bool m_lateSeeded = false;
+    quint32 m_seedGiven = 12345u;
+    double m_holdUntil = 0.0;        // crossRegion: no events run before this time
+    double m_scriptKick = 0.0;       // the last start, attach, rez or crossing (OBJECT_SCRIPT_TIME is high after it)
+    qint64 m_frameSlice = 0;         // steps per server frame of the event that runs (0: the frames model is off)
     int m_permissions = 0;
     QString m_permissionKey;
     struct TargetEntry { int handle; float pos[3]; float range; };

@@ -663,6 +663,53 @@
       },
       "description": "Answers for text boxes whose message contains prompt"
     },
+    "timing": {
+      "anyOf": [
+        {
+          "enum": [
+            "sl",
+            "plain"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "frames": {
+              "type": "boolean"
+            },
+            "script_time": {
+              "type": "boolean"
+            },
+            "timer_late": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "dips": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "description": "How time behaves, from measurements in Second Life: \"sl\" (all on), \"plain\" (exact times as before 15 Dec 2026) or {frames, script_time, timer_late, dips, seed}; frames and script_time are on by default"
+    },
     "transfer": {
       "type": "boolean",
       "description": "The object's transfer permission (default true)"

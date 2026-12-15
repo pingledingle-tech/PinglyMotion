@@ -504,7 +504,7 @@ Value Interpreter::callBuiltinRegion(Fn fn, const QString& name, std::vector<Val
       else if (member) queueEvent(Event{"experience_permissions", {Value::key(agent)}, QString(), QString()});
       return Value();
     }
-    case Fn::GetSimStats: return Value::number(simStat(m_world, a[0].i));
+    case Fn::GetSimStats: return Value::number(simStat(m_world, a[0].i, m_now));
     case Fn::ScriptProfiler:
       // PROFILE_SCRIPT_MEMORY (bit 0) starts profiling memory (the peak starts at the memory used now); any other value, PROFILE_NONE
       // included, stops it and keeps the peak
@@ -544,8 +544,8 @@ Value Interpreter::callBuiltinRegion(Fn fn, const QString& name, std::vector<Val
     case Fn::GetEnergy: return Value::number(1.0f);
     case Fn::Target: return Value::integer(addTarget(a[0].f, a[1].f[0]));
     case Fn::TargetRemove: removeTarget(a[0].i); return Value();
-    case Fn::GetRegionTimeDilation: return Value::number(m_world.region().timeDilation);
-    case Fn::GetRegionFPS: return Value::number(m_world.region().fps);
+    case Fn::GetRegionTimeDilation: return Value::number(float(m_world.region().dilationAt(m_now)));
+    case Fn::GetRegionFPS: return Value::number(float(m_world.region().fpsAt(m_now)));
     case Fn::GetRegionAgentCount: return Value::integer(int(m_world.agents().size()));
     case Fn::GetSimulatorHostname: return Value::string(m_world.region().hostname);
     case Fn::Log10: return Value::number(a[0].f[0] > 0.0f ? std::log10(a[0].f[0]) : 0.0f);   // 0 for a value of 0 or less, as llLog
