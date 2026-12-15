@@ -1,6 +1,6 @@
 Branch: claude/project-thread-kq1hk8
 Status: done
-Pull request: pending
+Pull request: #865
 Files:
 - src/scriptlab/lsl/builtins_physics.cpp
 - src/scriptlab/lsl/builtins_region.cpp
