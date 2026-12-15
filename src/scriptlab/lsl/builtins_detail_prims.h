@@ -407,14 +407,16 @@ inline void applyImpulse(World& w, double now, const float impulse[3], bool loca
 // x and y -10..266 and z 0..4096. Not modelled: the ground snap for a target below the terrain.
 // step 19: llGetSimStats. A healthy, quiet region with canned numbers (the same in every run); the agent and script counts are
 // the world's own. A number that is no SIM_STAT_* gives 0.0 (the wiki does not say).
-inline float simStat(const World& w, int stat)
+// 15 Dec 2026: with the timing option's dips, the frame rate and frame time at simulated time now follow the dip
+inline float simStat(const World& w, int stat, double now)
 {
+  const bool dip = w.region().timing.dips && w.region().timing.inDip(now);
   switch (stat)
   {
     case 0: return 0.0f;                          // SIM_STAT_PCT_CHARS_STEPPED: no pathfinding characters
-    case 1: return w.region().fps;                // SIM_STAT_PHYSICS_FPS: the same as llGetRegionFPS
+    case 1: return float(w.region().fpsAt(now));  // SIM_STAT_PHYSICS_FPS: the same as llGetRegionFPS
     case 2: return 10.0f;                         // SIM_STAT_AGENT_UPDATES
-    case 3: return 22.0f;                         // SIM_STAT_FRAME_MS
+    case 3: return dip ? float(1000.0 / w.region().fpsAt(now)) : 22.0f;   // SIM_STAT_FRAME_MS
     case 4: return 0.5f;                          // SIM_STAT_NET_MS
     case 5: return 4.0f;                          // SIM_STAT_OTHER_MS
     case 6: return 1.5f;                          // SIM_STAT_PHYSICS_MS

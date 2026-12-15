@@ -239,6 +239,19 @@ expect("run: forced delays", ["run", "forced_delay.lsl", "--test", "forced_delay
     'EXPECT ok expect 4 {"no_errors":true}',
     "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
 ])
+# ---- 15 Dec 2026: time like a real region (late timers, dips, a region crossing) ----
+expect("run: the timing option and a region crossing", ["run", "sl_timing.lsl", "--test", "sl_timing.json"], 0, [
+    'EXPECT ok expect 1 {"log":{"input":"cross","region":"East Side","type":"input"}}',
+    'EXPECT ok expect 2 {"said":"Now in East Side"}',
+    'EXPECT ok expect 3 {"no_log":{"text":"Now in Sandbox","type":"owner_say"},"note":"only a region change is a crossing"}',
+    'EXPECT ok expect 4 {"log":{"t":79.008,"text":"Region is slow: 37 fps","type":"owner_say"},"note":"the first tick of a dip warns"}',
+    'EXPECT ok expect 5 {"no_log":{"t":80.014,"type":"owner_say"},"note":"the second tick of the same dip does not warn again"}',
+    'EXPECT ok expect 6 {"log":{"t":161.003,"text":"Region is slow: 37 fps","type":"owner_say"}}',
+    'EXPECT ok expect 7 {"no_log":{"text":"Region is slow: 45 fps","type":"owner_say"},"note":"a healthy region never warns"}',
+    'EXPECT ok expect 8 {"said":"Late ticks: 9"}',
+    'EXPECT ok expect 9 {"no_errors":true}',
+    "RESULT run: PASS (9 of 9 expectations met, 0 errors) [simulated]",
+])
 # ---- item 6 of the 6 Dec script checker list: a test sets who made the object ----
 expect("run: the object's creator from the test file", ["run", "creator_guard.lsl", "--test", "creator_set.json"], 0, [
     'EXPECT ok expect 1 {"said":"Genuine, serial ready"}',
@@ -662,7 +675,7 @@ expect("run: too much chat on channel 0 is dropped", ["run", "chat_spam.lsl", "-
     'EXPECT ok expect 2 {"not_said":"line 201"}',
     'EXPECT ok expect 3 {"log":{"function":"llSay","text":"line 250","type":"chat_throttled"}}',
     'EXPECT ok expect 4 {"said":"after the pause"}',
-    "chat_spam.lsl: warning chat-throttled: 50 messages were dropped, the first at t=0: the objects sent more than 200 messages on channel 0 or DEBUG_CHANNEL in 10 seconds, and Second Life drops chat past that. Say less, or use another channel for messages between objects.",
+    "chat_spam.lsl: warning chat-throttled: 50 messages were dropped, the first at t=0.022: the objects sent more than 200 messages on channel 0 or DEBUG_CHANNEL in 10 seconds, and Second Life drops chat past that. Say less, or use another channel for messages between objects.",
     "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
 ])
 code, out = run("run", "--test", "pair.json")

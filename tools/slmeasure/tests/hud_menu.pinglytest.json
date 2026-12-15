@@ -1,5 +1,6 @@
 {
  "note": "The HUD with its own logger, and a cart with a logger nearby: the menu sends the commands to both, the answers come back as floating text, a mark comes from the text box, clear asks first, and a stranger's commands are ignored.",
+ "timing": "plain",
  "seconds": 400,
  "avatars": [
   {

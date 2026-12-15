@@ -107,6 +107,13 @@ void Interpreter::step(int line, int column)
   if (m_profiling && usedMemory() > m_spPeak) m_spPeak = usedMemory();
   ++m_steps;
   if (++m_eventSteps > m_limits.maxSteps) failAt("limit", stepLimitText());
+  // 15 Dec 2026 (sltiming.h, frames): every slice of work moves the script's clock one server frame, as in Second Life,
+  // where a script that works long runs on over several frames; a timer that falls due meanwhile waits in the queue
+  if (m_frameSlice > 0 && m_inEvent && m_eventSteps % m_frameSlice == 0)
+  {
+    m_now = qMin(m_now + SlTiming::FRAME, 1.0e7);
+    timerDuringSleep();
+  }
   if ((m_eventSteps & 1023) == 0)
   {
     if (elapsedMs() > m_limits.maxWallMs) failAt("limit", eventTimeText());
@@ -171,7 +178,12 @@ void Interpreter::setRunning(bool running)
     return;
   }
   // running again: the timer and a repeating sensor count their interval from now
-  if (m_timerInterval > 0.0) m_nextTimer = m_now + m_timerInterval;
+  m_scriptKick = m_now;
+  if (m_timerInterval > 0.0)
+  {
+    m_nextTimer = m_now + m_timerInterval;
+    m_timerLate = drawTimerLate();
+  }
   if (m_sensorActive) m_sensorNext = m_now + m_sensorRate;
 }
 
@@ -307,6 +319,7 @@ void Interpreter::start(bool run)
     return;
   }
   m_world.log(m_now, QJsonObject{{"type", "state"}, {"name", currentState()}});
+  m_scriptKick = m_now;   // OBJECT_SCRIPT_TIME is high after a start (sltiming.h)
   enterState(0);
   // the object was rezzed (or worn): on_rez follows state_entry with the start parameter (step 9b-2)
   queueEvent(Event{"on_rez", {Value::integer(m_world.startParameter())}, QString(), QString()});
@@ -350,6 +363,7 @@ void Interpreter::startRezzed()
   }
   m_world.log(m_now, QJsonObject{{"type", "state"}, {"name", currentState()}});
   m_state = 0;   // the default state, entered long ago: no state_entry
+  m_scriptKick = m_now;
   queueEvent(Event{"on_rez", {Value::integer(m_world.startParameter())}, QString(), QString()});
 }
 
@@ -361,6 +375,7 @@ void Interpreter::setAway(bool away, double t)
   // rezzed again: the clock moves to the rez time, a timer or sensor that fell due while away fires once and counts its
   // interval from now (as after a time jump), then on_rez
   skipTo(t);
+  m_scriptKick = m_now;
   queueEvent(Event{"on_rez", {Value::integer(m_world.startParameter())}, QString(), QString()});
 }
 
@@ -382,6 +397,9 @@ void Interpreter::copyStateFrom(const Interpreter& o)
   m_timeBase = o.m_timeBase;
   m_timerInterval = o.m_timerInterval;
   m_nextTimer = o.m_nextTimer;
+  m_timerLate = o.m_timerLate;
+  m_holdUntil = o.m_holdUntil;
+  m_scriptKick = o.m_scriptKick;
   m_permissions = o.m_permissions;
   m_permissionKey = o.m_permissionKey;
   m_targets = o.m_targets;
@@ -432,6 +450,13 @@ void Interpreter::restoreFrom(const Interpreter& o)
   m_timeBase = o.m_timeBase;
   m_timerInterval = o.m_timerInterval;
   m_nextTimer = o.m_nextTimer;
+  m_timerLate = o.m_timerLate;
+  m_lateRandom = o.m_lateRandom;
+  m_lateSeeded = o.m_lateSeeded;
+  m_seedGiven = o.m_seedGiven;
+  m_holdUntil = o.m_holdUntil;
+  m_scriptKick = o.m_scriptKick;
+  m_frameSlice = o.m_frameSlice;
   m_permissions = o.m_permissions;
   m_permissionKey = o.m_permissionKey;
   m_targets = o.m_targets;
@@ -589,7 +614,7 @@ void Interpreter::releaseDroppedDamage()
 
 void Interpreter::processQueue()
 {
-  while (!m_queue.empty() && !m_stopped && m_running && !m_away && !pastEnd())
+  while (!m_queue.empty() && !m_stopped && m_running && !m_away && !pastEnd() && !held())
   {
     const Event event = m_queue.front();
     m_queue.pop_front();
@@ -621,6 +646,7 @@ void Interpreter::dispatch(const Event& event)
     failAt("limit", QString("The script handled more than %1 events and was stopped (a limit of the sandbox, not of Second Life).").arg(m_limits.maxEvents));
   if (runElapsedMs() > m_limits.maxRunWallMs) failAt("limit", runTimeText());
   beginEvent();
+  m_frameSlice = (!m_lua && m_world.region().timing.frames) ? SlTiming::SLICE_STEPS : 0;
   // Second Life: a link message or a linkset_data value that does not fit in the receiving script's
   // free memory crashes that script with a Stack-Heap Collision (step 9a)
   if (event.name == "link_message" || event.name == "linkset_data")
@@ -742,7 +768,8 @@ bool Interpreter::handles(const QString& event) const
 double Interpreter::nextWake() const
 {
   if (m_stopped || !m_running || m_away) return std::numeric_limits<double>::infinity();
-  double next = m_timerInterval > 0.0 ? m_nextTimer : std::numeric_limits<double>::infinity();
+  double next = m_timerInterval > 0.0 ? timerDue() : std::numeric_limits<double>::infinity();
+  if (held() && !m_queue.empty()) next = qMin(next, m_holdUntil);
   if (m_sensorActive) next = qMin(next, m_sensorNext);
   if (!m_later.empty()) next = qMin(next, m_later.front().at);
   return next;
@@ -828,9 +855,10 @@ void Interpreter::advanceTo(double t)
   syncTo(t);
   if (!m_running) return;
   queueDueLater();
-  if (m_timerInterval > 0.0 && m_nextTimer <= m_now)
+  if (m_timerInterval > 0.0 && timerDue() <= m_now)
   {
     m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER_EVENT);
+    m_timerLate = drawTimerLate();
     queueEvent(Event{"timer", {}, QString(), QString()});
   }
   if (m_sensorActive && m_sensorNext <= m_now)
@@ -844,9 +872,40 @@ void Interpreter::timerDuringSleep()
 {
   // Second Life queues a timer event that falls due while the script sleeps (llSleep or a forced delay), so it comes
   // before the events the script raises after the sleep; recorded on 10 Dec 2026 (state_keeps_timer)
-  if (!m_running || m_stopped || m_away || !(m_timerInterval > 0.0) || m_nextTimer > m_now) return;
+  if (!m_running || m_stopped || m_away || !(m_timerInterval > 0.0) || timerDue() > m_now) return;
   m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER_EVENT);
+  m_timerLate = drawTimerLate();
   queueEvent(Event{"timer", {}, QString(), QString()});
+}
+
+double Interpreter::drawTimerLate()
+{
+  const SlTiming& timing = m_world.region().timing;
+  if (!timing.timerLate) return 0.0;
+  if (!m_lateSeeded)
+  {
+    // the script's own stream: from the timing seed and the seed the sandbox gave its llFrand, so every script differs
+    // and every run of the same test is the same
+    m_lateRandom = SlRandom((quint64(timing.seed) << 32) ^ quint64(m_seedGiven) ^ 0x5851F42D4C957F2DULL);
+    m_lateSeeded = true;
+  }
+  return timing.timerLateness(m_lateRandom);
+}
+
+void Interpreter::crossRegion(double resumeAt)
+{
+  if (m_stopped || m_away || !std::isfinite(resumeAt)) return;
+  resumeAt = qBound(0.0, resumeAt, MAX_TIME);
+  m_holdUntil = qMax(m_holdUntil, resumeAt);
+  m_scriptKick = resumeAt;
+  // CHANGED_REGION comes when the crossing is done
+  insertLater(LaterEvent{resumeAt, Event{"changed", {Value::integer(0x100)}, QString(), QString()}});
+}
+
+double Interpreter::scriptTimeAt(double t) const
+{
+  if (!m_started || m_stopped || !m_running || m_away) return 0.0;
+  return m_world.region().timing.scriptTimeAfter(t - m_scriptKick);
 }
 
 void Interpreter::skipTo(double t)
@@ -855,9 +914,10 @@ void Interpreter::skipTo(double t)
   syncTo(t);
   if (!m_running) return;
   queueDueLater();
-  if (m_timerInterval > 0.0 && m_nextTimer <= m_now)
+  if (m_timerInterval > 0.0 && timerDue() <= m_now)
   {
     m_nextTimer = m_now + m_timerInterval;
+    m_timerLate = drawTimerLate();
     queueEvent(Event{"timer", {}, QString(), QString()});
   }
   if (m_sensorActive && m_sensorNext <= m_now)
@@ -932,9 +992,10 @@ void Interpreter::runUntil(double seconds)
     }
     m_now = qMax(m_now, next);
     if (m_running) queueDueLater();
-    if (m_running && m_timerInterval > 0.0 && m_nextTimer <= m_now)
+    if (m_running && m_timerInterval > 0.0 && timerDue() <= m_now)
     {
       m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER_EVENT);
+      m_timerLate = drawTimerLate();
       queueEvent(Event{"timer", {}, QString(), QString()});
     }
     if (m_running && m_sensorActive && m_sensorNext <= m_now)

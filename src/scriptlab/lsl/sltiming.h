@@ -1,0 +1,110 @@
+/*
+ * PinglyMotion Script Lab - how time behaves in a Second Life region (15 Dec 2026)
+ *
+ * The numbers come from the project owner's own measurements in Second Life (14 and 15 Dec 2026, the SL measure kit
+ * in tools/slmeasure): a 60 second timer came about 6 ms late as a rule (95 % within 18 ms, once about 300 ms under
+ * load); a small fixed job in one event took one server frame (about 22 ms); the region dipped to about 37 frames a
+ * second and a time dilation of 0.65 every 10 to 20 minutes; OBJECT_SCRIPT_TIME was 0.5 to 1.2 ms after a start, an
+ * attach or a region crossing and fell to 0.001 ms within minutes; a region crossing paused the scripts for 1.1 to
+ * 1.8 seconds. Only these summary numbers are used; the measurement logs themselves are private.
+ *
+ * What the sandbox does with them (the "timing" option of lsl_run and of a pinglyscript test file):
+ *   frames       on by default: an event that does a lot of work moves the script's clock one server frame (1/45 s)
+ *                for every SLICE_STEPS steps, so llGetTime before and after the work differs as in Second Life
+ *   script_time  on by default: OBJECT_SCRIPT_TIME follows a simple model, high after a start, an attach, a rez or a
+ *                region crossing, falling to a small floor over minutes (an average, as in Second Life)
+ *   timer_late   off by default: every timer event comes a few milliseconds late (a seeded random amount), now and
+ *                then a lot later; the timer keeps its own beat, so a late tick does not move the next one
+ *   dips         off by default: the region dips now and then to a lower frame rate and time dilation
+ *                (llGetRegionFPS, llGetRegionTimeDilation and llGetSimStats read it)
+ * Everything random comes from "seed" (default 1), so the same test gives the same run on every computer.
+ *
+ * Licensed under the GNU General Public License version 2 or later.
+ */
+
+#ifndef LSL_SLTIMING_H
+#define LSL_SLTIMING_H
+
+#include <vector>
+
+#include <QJsonObject>
+#include <QJsonValue>
+#include <QString>
+#include <QtGlobal>
+
+namespace lsl
+{
+
+// a small random stream with a fixed sequence for a seed (splitmix64), the same on every computer
+class SlRandom
+{
+  public:
+    explicit SlRandom(quint64 seed = 1) : m_state(seed) {}
+    quint64 next();
+    double uniform();                       // [0, 1)
+    double between(double low, double high) { return low + (high - low) * uniform(); }
+  private:
+    quint64 m_state;
+};
+
+struct SlTiming
+{
+  static constexpr double FRAME = 1.0 / 45.0;        // one server frame (a healthy region runs 45 a second)
+  // steps (statements and expressions) a script may run before its clock moves one frame. The owner's measured job (a
+  // loop of 100 rounds that builds a text and a list) takes one frame in Second Life; in the sandbox it takes between
+  // one and two slices of this size, so it moves the clock by one frame too (tests/tst_lsltiming.cpp checks that).
+  static constexpr qint64 SLICE_STEPS = 1500;
+  // OBJECT_SCRIPT_TIME of one script, in seconds: PEAK right after a start, an attach, a rez or a crossing, falling
+  // with the time constant DECAY to FLOOR
+  static constexpr double SCRIPT_TIME_PEAK = 0.001;   // 1 ms (measured 0.5 to 1.2 ms)
+  static constexpr double SCRIPT_TIME_FLOOR = 1.0e-6; // 0.001 ms
+  static constexpr double SCRIPT_TIME_DECAY = 30.0;   // seconds: about 0.003 ms after three minutes
+  static constexpr double HEALTHY_FPS = 45.0;
+  static constexpr double HEALTHY_DILATION = 1.0;
+
+  bool frames = true;
+  bool scriptTime = true;
+
+  bool timerLate = false;
+  double timerMedianMs = 6.0;      // the typical lateness (half of the timer events come later than this)
+  double timerRareMs = 300.0;      // the lateness of a rare very late tick
+  int timerRareEvery = 200;        // about one tick in this many is rare (0: never)
+
+  bool dips = false;
+  double dipEveryMin = 600.0;      // seconds between two dips: a random time from min to max
+  double dipEveryMax = 1200.0;
+  double dipSeconds = 2.0;         // how long a dip lasts (the sandbox's choice: the measurements do not show it)
+  double dipFps = 37.0;
+  double dipDilation = 0.65;
+
+  quint32 seed = 1;
+
+  // the region's frame rate and time dilation at simulated time t
+  double fpsAt(double t) const { return inDip(t) ? dipFps : HEALTHY_FPS; }
+  double dilationAt(double t) const { return inDip(t) ? dipDilation : HEALTHY_DILATION; }
+  bool inDip(double t) const;
+  // the dips (start, end) that begin before time t, in order
+  std::vector<std::pair<double, double>> dipsBefore(double t) const;
+
+  // a timer lateness in seconds from the stream r (0 when timer_late is off)
+  double timerLateness(SlRandom& r) const;
+  // OBJECT_SCRIPT_TIME of one running script, seconds, kick seconds after its last start, attach, rez or crossing
+  double scriptTimeAfter(double sinceKick) const;
+
+  // what the answer of a run says about the timing (only the parts that differ from the default)
+  QJsonObject describe(double until) const;
+  bool isDefault() const { return frames && scriptTime && !timerLate && !dips; }
+
+  // "timing" of lsl_run: "sl" (everything on), "plain" (everything off: the sandbox before 15 Dec 2026) or an object
+  // {frames, script_time, timer_late, dips, seed}; timer_late and dips are true or an object of their numbers.
+  // Empty when fine, else the message.
+  static QString read(const QJsonValue& v, SlTiming& out);
+
+  private:
+    mutable std::vector<std::pair<double, double>> m_dipCache;   // the dips made so far from the seed
+    void makeDipsUntil(double t) const;
+};
+
+} // namespace lsl
+
+#endif

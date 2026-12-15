@@ -1,5 +1,6 @@
 {
   "note": "Pingle Sim Analyzer 1.0, the scanner alone: what it stores for each object, the coverage squares, the region sample, the avatars, the parcels and an object that leaves. A simulation: script time is 0 in the sandbox.",
+  "timing": "plain",
   "seconds": 330,
   "avatars": [
     {

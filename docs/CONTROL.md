@@ -1313,6 +1313,18 @@ own listens and timer. At most 512 scripts in all objects together and 4194304 c
   run (a run with no jump keeps 3600). The jump writes a `time_jump` log entry (`skipped`, `from`, `to`, `unix_time`). The
   `login` and `logout` times of `avatars` (0 to 3600) stay as they are. The clock stops at 10 million seconds: a longer jump
   is cut short and the entry says so in `note`. The Script Lab recipe has the same thing as the step `skip`.
+- Timing like a real region (15 Dec 2026, from the project owner's measurements in Second Life): `"timing"` is `"sl"`
+  (everything on), `"plain"` (frames and script time off, the sandbox before 15 Dec 2026) or an object with `frames`
+  (default true: every 1500 steps of one event move the script's clock one frame, 1/45 s), `script_time` (default true:
+  `OBJECT_SCRIPT_TIME` is about 1 ms after a start, an attach, a rez or a crossing and falls to 0.001 ms within minutes),
+  `timer_late` (default false; true or `{median_ms, rare_ms, rare_every}`: timer events come a few milliseconds late,
+  now and then 300 ms, on the timer's own beat), `dips` (default false; true or `{every_min, every_max, seconds, fps,
+  dilation}`: `llGetRegionFPS`, `llGetRegionTimeDilation` and `llGetSimStats` dip to 37 and 0.65 for 2 seconds every
+  10 to 20 minutes) and `seed` (default 1; the same seed gives the same run). When it is given, the answer's `timing`
+  says what was on and lists the dips (`dips.times`). A `cross` input `{"at": 30, "type": "cross", "region": "East Side",
+  "pause": 1.5}` is a region crossing: every script waits `pause` seconds (0 to 30, default 1.5; events wait in the
+  queue), then gets `changed(CHANGED_REGION)`, and `llGetRegionName` and `llGetRegionCorner` answer the new region (default
+  name `Next Region`). Details: [SCRIPT_LAB.md](SCRIPT_LAB.md), "Time like a real region".
 - Reset, repeat inputs, chaos, memory curve and contracts (WP-08 tasks 36 and 37): the input `{"type": "reset", "object": "hud"}`
   resets every script of the object, as the viewer's Reset button (not a removed or dead script); a `repeat` input
   (`at`, `times`, `every`, `input`, and `texts` or `random_text` `{min, max, seed}`) stands for many inputs; `chaos`

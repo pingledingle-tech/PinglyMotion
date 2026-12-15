@@ -84,6 +84,7 @@ struct SluaBridge
     {
       in.m_timerInterval = qMax(interval, 0.01);   // the sandbox's shortest timer, as for llSetTimerEvent
       in.m_nextTimer = in.m_now + in.m_timerInterval;
+      in.m_timerLate = in.drawTimerLate();   // the timing option's timer_late (sltiming.h)
     }
     // the engine sets the timer again after every tick: only turning it on or off goes into the log
     if (wasOn != (in.m_timerInterval > 0.0))

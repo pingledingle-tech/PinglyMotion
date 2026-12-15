@@ -1,5 +1,6 @@
 {
   "note": "Pingle Sim Analyzer 1.0, the scanner with stored numbers: a kept peak, an object that is gone, full scans (limit 2, then 32 again), 12 objects so the re-reading goes in pages, two objects that leave at once, a refused tour, a sitting owner who asks for a tour, Clear and a new region.",
+  "timing": "plain",
   "seconds": 170,
   "avatars": [
     {

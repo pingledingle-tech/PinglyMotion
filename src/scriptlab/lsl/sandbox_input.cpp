@@ -167,6 +167,11 @@ void Sandbox::deliver(const SandboxInput& input)
     }
     return;
   }
+  if (input.type == "cross")
+  {
+    deliverCross(input);
+    return;
+  }
   if (input.type == "take")
   {
     deliverTake(input);
@@ -810,6 +815,38 @@ QString Sandbox::rlvBlocksTouch(const QString& toucher, int target) const
   tt.distance = tt.wornBySelf ? 0.0 : distance(p, at);
   const RlvGate::Verdict v = RlvGate::touch(*viewer, tt);
   return v.allowed ? QString() : v.reason;
+}
+
+void Sandbox::deliverCross(const SandboxInput& input)
+{
+  // 15 Dec 2026 (the owner's measurements, sltiming.h): the owner crosses into the next region, and the sandbox's one
+  // region is always where the owner is, so every object of the test goes along (worn objects and a vehicle do in Second
+  // Life). The scripts run nothing for "pause" seconds (their events wait), then every script gets changed(CHANGED_REGION);
+  // llGetRegionName and llGetRegionCorner answer the new region, the objects' URLs are released and OBJECT_SCRIPT_TIME
+  // starts high again.
+  const double t = m_slots.size() == 1 ? qMax(m_now, m_slots[0].interp->now()) : m_now;
+  const QString from = m_region.name;
+  QString to = input.region;
+  if (to.isEmpty()) to = from == QLatin1String("Next Region") ? QStringLiteral("Sandbox") : QStringLiteral("Next Region");
+  m_region.name = to;
+  // the next region to the east (to the west at the edge of the grid)
+  m_region.corner[0] = m_region.corner[0] + 2.0f * RegionSettings::SIZE > 16777216.0f ? m_region.corner[0] - RegionSettings::SIZE
+                                                                                      : m_region.corner[0] + RegionSettings::SIZE;
+  const double resume = qMin(t + input.pause, MAX_TIME);
+  QJsonObject entry{{"type", "input"}, {"input", "cross"}, {"from_region", from}, {"region", to}, {"pause", input.pause},
+                    {"note", "Simulated region crossing: the scripts wait, then get changed(CHANGED_REGION)."}};
+  int released = 0;
+  for (size_t i = 0; i < m_objects.size(); ++i)
+    if (!m_objects[i].gone()) released += releaseObjectUrls(int(i));
+  if (released > 0) entry["urls_released"] = released;
+  m_log.log(t, entry);
+  for (int i : orderedSlots())
+  {
+    Interpreter& interp = *m_slots[size_t(i)].interp;
+    if (m_objects[size_t(m_slots[size_t(i)].object)].gone()) continue;
+    interp.syncTo(t);
+    interp.crossRegion(resume);
+  }
 }
 
 } // namespace lsl

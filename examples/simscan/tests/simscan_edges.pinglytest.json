@@ -1,5 +1,6 @@
 {
   "note": "Pingle Sim Analyzer 1.0, the menu script alone with stored numbers at the edges: a rez date in February, in March and in 1900, objects without a rez date (one without scripts, so it is not old), 10 MB of memory, more than 900 characters of report rows, a duplicate count that sorts first, a before snapshot with an unchanged number, and the scanner running.",
+  "timing": "plain",
   "seconds": 60,
   "objects": [
     {

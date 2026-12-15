@@ -1,5 +1,6 @@
 {
  "note": "The logger starts on an old log: it goes on from the saved row number, rate, tag and pause, names the old run, flags lost state with L, and starts again from the saved values after a reset.",
+ "timing": "plain",
  "seconds": 90,
  "objects": [
   {

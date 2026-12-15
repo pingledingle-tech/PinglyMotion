@@ -1,5 +1,6 @@
 {
  "note": "Logger in a cart: a rider sits, the cart drives, crosses a region, stops and drives again (a U row with the seconds until it had its speed back), stops (a V row), and the ring buffer wraps after 500 rows.",
+ "timing": "plain",
  "seconds": 3000,
  "avatars": [
   {

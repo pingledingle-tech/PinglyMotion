@@ -28,6 +28,7 @@
 
 #include "chatthrottle.h"
 #include "pathfinding.h"
+#include "sltiming.h"
 
 namespace lsl
 {
@@ -491,6 +492,7 @@ struct ObjectDetails
   bool character = false;           // an object that llCreateCharacter made a pathfinding character (OBJECT_PATHFINDING_TYPE)
   Perms perms;                      // WP-09 parts 3 and 4: OBJECT_PERMS
   float health = 0.0f;              // WP-08 task 29: OBJECT_HEALTH, an object's PRIM_HEALTH or an avatar's health
+  double scriptTime = 0.0;          // 15 Dec 2026: OBJECT_SCRIPT_TIME in seconds (the timing option's model; 0 without it)
 };
 
 // Gap list 2, step 3: the region every object of the sandbox stands in, with canned settings, so every run gives the
@@ -529,6 +531,11 @@ struct RegionSettings
   static constexpr float AVATAR_MASS = 50.0f;                // kg, the sandbox's choice
   float timeDilation = 1.0f;                                 // a healthy region
   float fps = 45.0f;                                         // the frame rate of a healthy region
+  // 15 Dec 2026: how time behaves, from the owner's measurements in Second Life (sltiming.h, the "timing" option). With
+  // dips the frame rate and time dilation above are those between the dips.
+  SlTiming timing;
+  double fpsAt(double now) const { return timing.dips ? timing.fpsAt(now) : double(fps); }
+  double dilationAt(double now) const { return timing.dips ? timing.dilationAt(now) : double(timeDilation); }
   QString hostname = "sim-sandbox.invalid";                  // llGetSimulatorHostname: a name that never resolves
 
   // Step 18: llGetRegionFlags (a typical region: fly over allowed, direct teleport allowed; no damage, no sandbox) and llWind

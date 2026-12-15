@@ -56,7 +56,6 @@ int Sandbox::scriptInPrim(int from, const QString& name) const
 
 bool Sandbox::details(int from, const QString& givenKey, ObjectDetails& out) const
 {
-  Q_UNUSED(from);
   const QString key = knownKey(givenKey);   // A8 of the 8 Dec code review: a key in capital letters is the same one
   out = ObjectDetails();
   out.key = givenKey;
@@ -83,6 +82,7 @@ bool Sandbox::details(int from, const QString& givenKey, ObjectDetails& out) con
     {
       const Interpreter& in = *m_slots[size_t(o.firstSlot + k)].interp;
       if (!in.stopped() && in.running()) ++out.runningScripts;
+      out.scriptTime += in.scriptTimeAt(timeFor(from));   // 15 Dec 2026: OBJECT_SCRIPT_TIME (sltiming.h)
     }
     out.inventoryItems = int(o.inventory.items().size());
     out.physics = (o.prims.status & 0x1) ? 1 : 0;
@@ -120,6 +120,7 @@ bool Sandbox::details(int from, const QString& givenKey, ObjectDetails& out) con
       {
         const Interpreter& in = *m_slots[size_t(o.firstSlot + k)].interp;
         if (!in.stopped() && in.running()) ++out.runningScripts;
+        out.scriptTime += in.scriptTimeAt(timeFor(from));   // an avatar's OBJECT_SCRIPT_TIME: the scripts it wears
       }
     }
     for (const Object& o : m_objects)
