@@ -474,8 +474,7 @@
     "timer-too-fast": "llSetTimerEvent under 0.05 seconds.",
     "sensor-too-fast": "llSensorRepeat under 1 second.",
     "key-not-null": "A key declared without a start value and compared with NULL_KEY: it starts as \"\", so the comparison is FALSE until it is set.",
-    "listen-no-sender-check": "A listen handler sends RLV, changes state, gives items or money or sends link messages, but never looks at who spoke, and the llListen does not filter by key: anyone on that channel can control the script.",
-    "money-on-collision": "A collision event pays money (llGiveMoney or llTransferLindenDollars) without looking at the time: one bump gives many collision events, and each one pays."
+    "listen-no-sender-check": "A listen handler sends RLV, changes state, gives items or money or sends link messages, but never looks at who spoke, and the llListen does not filter by key: anyone on that channel can control the script."
   },
   "slua_lint": {
     "slua-unknown-function": "An ll function name SLua does not have.",

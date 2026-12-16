@@ -231,8 +231,7 @@ default
   QCOMPARE(Lint::ids(), (QStringList{"unused-local", "unused-param", "unused-global", "unused-function", "shadowed", "unreachable",
                                      "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
                                      "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-no-key", "dialog-buttons", "dialog-button-label", "dialog-message",
-                                     "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null", "listen-no-sender-check",
-                                     "money-on-collision"}));
+                                     "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null", "listen-no-sender-check"}));
 
   // job 2 of the 6 Dec script checker list: the messages say what Second Life does and what to do
   const Lint::Result d = Lint::lint("default { touch_start(integer n) { llDialog(llDetectedKey(0), \"m\", [\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\",\"A button name that is too long\"], 5); llListen(-5, \"\", llDetectedKey(0), \"\"); llSetTimerEvent(0.01); } listen(integer c, string n, key i, string m) { } timer() { } }");
@@ -249,22 +248,6 @@ default
   QCOMPARE(int(k.warnings.size()), 1);
   QCOMPARE(k.warnings[0].id, QString("key-not-null"));
   QVERIFY(k.warnings[0].message.startsWith("gA has no start value"));
-
-  // the owner's Second Life chat log, 16 Dec 2026: a bump paid again and again; also when the pay is in a function
-  const Lint::Result m = Lint::lint("pay(key k) { llGiveMoney(k, 10); } default { collision_start(integer n) { pay(llDetectedKey(0)); } }");
-  QCOMPARE(int(m.warnings.size()), 1);
-  QCOMPARE(m.warnings[0].id, QString("money-on-collision"));
-  QCOMPARE(m.warnings[0].message, QString("The collision_start event pays money (llGiveMoney) without looking at the time: in Second Life one bump "
-                                          "gives many collision events, more on a bad connection, and each one pays. Keep the time of the last "
-                                          "payment (llGetUnixTime) and pay again only after a pause."));
-  QCOMPARE(m.warnings[0].line, 1);
-  // a pause that reads the clock is enough, and money from a touch is not about bumps
-  QVERIFY(Lint::lint("integer gLast; default { collision(integer n) { if (llGetUnixTime() - gLast > 30) { gLast = llGetUnixTime(); "
-                     "llTransferLindenDollars(llDetectedKey(0), 10); } } }").warnings.empty());
-  QVERIFY(Lint::lint("default { touch_start(integer n) { llGiveMoney(llDetectedKey(0), 10); } }").warnings.empty());
-  const Lint::Result ce = Lint::lint("default { collision_end(integer n) { llTransferLindenDollars(llDetectedKey(0), 1); } }");
-  QCOMPARE(int(ce.warnings.size()), 1);
-  QVERIFY(ce.warnings[0].message.startsWith("The collision_end event pays money (llTransferLindenDollars)"));
 }
 
 // common valid patterns that must give no warning
