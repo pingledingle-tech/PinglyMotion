@@ -1,5 +1,5 @@
 Branch: claude/project-thread-vhfdm1
-Status: active
+Status: done
 Pull request: #869
 Files:
 - src/scriptlab/lsl/world.h
@@ -22,4 +22,4 @@ Sandbox and script checker fixes learned from the project owner's Second Life ch
 
 ## Wishes
 
-| 2026-12-16 | owner | Learn about Second Life from the owner's chat logs and fix what that shows in the sandbox («detter er fra logg verktøyet så du kan lære mer om sl til tools og andre ting», «og rett evt ting du finner i sandkassa») | Scripts that are tested in the sandbox behave more like in Second Life, and the script checker warns about mistakes seen in real products | Running: pull request 869 | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-16 | owner | Learn about Second Life from the owner's chat logs and fix what that shows in the sandbox («detter er fra logg verktøyet så du kan lære mer om sl til tools og andre ting», «og rett evt ting du finner i sandkassa») | Scripts that are tested in the sandbox behave more like in Second Life, and the script checker warns about mistakes seen in real products | Done: chat cut at 1024 bytes with a note, money-on-collision warning, current sim_version, measure HUD dump in parts under 1024 bytes (pull request 869) | [WP-08](../packages/WP-08-script-test-cli.md) |
