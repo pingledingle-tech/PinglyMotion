@@ -46,12 +46,13 @@
   <p>Pingly LSL/RLV Script Checker is a small, free program without a window. You give it an LSL script, and it tells you about mistakes before you take the script into Second Life. It can also run the script in a pretend world on your PC and check that it does what you expect.</p>
   <p>It is the engine of PinglyMotion’s Script Lab, packed as a command you type in a terminal. Same checks, no window. The command is called <code>pinglyscript</code>.</p>
   <p>No terminal? <a href="scriptlab/">Script Lab in your browser</a> has the same checks on one page.</p>
+  <p><b>New here, and you write your scripts with ChatGPT?</b> <a href="#en-chat">Start with the step-by-step guide</a>.</p>
 </section>
 <section aria-labelledby="en-who">
   <h2 id="en-who">Who is it for?</h2>
   <ul class="list">
     <li><b>Scripters</b> who want a quick check without logging in, for example from VS Code.</li>
-    <li><b>People who let an AI write scripts.</b> An AI assistant can run Pingly LSL/RLV Script Checker itself and fix its own mistakes before it hands you the script.</li>
+    <li><b>People who let an AI write scripts.</b> An AI that can run programs on your PC (such as Claude Code or Codex) can run Pingly LSL/RLV Script Checker itself and fix its own mistakes before it hands you the script. A chat AI such as ChatGPT cannot run programs: <a href="#en-chat">use it with copy and paste</a>.</li>
     <li><b>Anyone who keeps scripts in a folder or on GitHub</b> and wants every script checked the same way each time.</li>
   </ul>
 </section>
@@ -95,6 +96,70 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>The script is <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. With <code>--keep tests/bin</code> it also keeps the downloaded file, with its version and date in the name, to copy into another repository.</p>
 </section>
+<section aria-labelledby="en-chat">
+  <h2 id="en-chat">Use it with ChatGPT or another chat AI, step by step</h2>
+  <p>This guide is for you if you have never used the checker and you write scripts with ChatGPT, Gemini, Copilot or another chat AI. One thing first: <b>a chat AI cannot download or start programs on your PC.</b> So you are the hands. You run the check, copy the report and paste it into the chat. The AI reads the report and fixes the script. Then you check again, until there are no errors.</p>
+  <h3>Way 1: in your browser, nothing to install (easiest)</h3>
+  <ol class="list">
+    <li>Open <a href="scriptlab/">Script Lab</a>.</li>
+    <li>Paste your script into the big box and press <b>Check</b>.</li>
+    <li>Open <b>AI help (optional)</b> at the bottom of the page. Choose what the AI should do, for example <b>Fix the script</b>, and press <b>Copy question for your AI</b>. The question holds your script and what the check found.</li>
+    <li>Paste it into your chat (Ctrl+V) and send it.</li>
+    <li>Copy the whole answer from the chat, paste it into the box <b>The AI's answer</b> in Script Lab and press <b>Check the pasted answer</b>.</li>
+    <li>Still errors? Do steps 3 to 5 again. No errors? Press <b>Run</b> to try the script in the pretend world, and then test it in Second Life.</li>
+  </ol>
+  <p>With this way the page sends nothing anywhere: you copy and paste yourself. You do not need the text further down.</p>
+  <h3>Way 2: the checker on your Windows PC</h3>
+  <ol class="list">
+    <li><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Download the Windows zip</a>. Right-click it, choose <b>Extract All</b> and unpack it to <code>C:\PinglyMotion</code>.</li>
+    <li>Start a new chat and paste the text from <a href="#en-prompt">Text for your chat AI</a> below as your first message. Then ask for your script.</li>
+    <li>Save the script: open Notepad, paste the script and choose <b>File</b>, <b>Save as</b>. Pick the folder <code>C:\PinglyMotion</code>, set <b>Save as type</b> to <b>All files</b> and write the name <code>myscript.lsl</code>.</li>
+    <li>Open PowerShell in that folder: open <code>C:\PinglyMotion</code> in File Explorer, click the address bar at the top, type <code>powershell</code> and press Enter.</li>
+    <li>Type this line and press Enter. Nothing shows in the window: the report is now copied.<pre><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Leave out <code>| Set-Clipboard</code> if you want to see the report in the window.</li>
+    <li>Paste the report into the chat (Ctrl+V) and send it. The AI fixes the script. Save the new script over <code>myscript.lsl</code> (step 3) and check again (step 5). Repeat until the last line says <code>RESULT check: PASS</code>.</li>
+    <li>Want to try what the script does? The AI writes a test file. Save it the same way as <code>myscript.pinglytest.json</code> and type:<pre><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Paste that report into the chat too.</li>
+    <li>Test the finished script in Second Life. The checker is a simulation, not Second Life.</li>
+  </ol>
+  <h3>What a report looks like</h3>
+  <pre><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
+RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]</code></pre>
+  <p>Here line 6, column 5 has an error. <code>FAIL</code> means: let the AI fix it and check again. <code>PASS</code> with 0 errors is what you want. You do not have to understand every line: the AI reads them for you.</p>
+  <h3>AIs that can run programs themselves</h3>
+  <p>Some AIs can run programs on your PC, for example Claude Code, Codex, or a chat app with an MCP connection. They can run the checker without your copy and paste: see the <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/agent/README.md">AI agent kit</a> (English). A normal ChatGPT chat cannot do this.</p>
+</section>
+<section aria-labelledby="en-prompt">
+  <h2 id="en-prompt">Text for your chat AI</h2>
+  <p>Copy all of this text and paste it as the first message of a new chat. It tells the AI how the checker works, how to read the reports and how to write a test file. Click in the box, press Ctrl+A to select all of it, then Ctrl+C to copy.</p>
+  <textarea class="prompt" id="en-prompt-text" rows="18" readonly spellcheck="false" lang="en" aria-label="Text to paste into your chat AI">You help me write Second Life scripts (LSL, and SLua, which is still beta in Second Life). I check every script with the Pingly LSL/RLV Script Checker (command: pinglyscript), a free program that checks scripts and runs them in a simulated sandbox. You cannot run it yourself: I run it on my PC (or in Script Lab in my browser) and paste the report to you. Answer in the language I write in, in plain words, one step at a time.
+
+How we work:
+1. When you give me a script, give the whole script in one code block, never only the changed part, and tell me the file name to save it as (for example myscript.lsl).
+2. I run: pinglyscript check myscript.lsl
+   If the script sends RLV commands (llOwnerSay("@...")), I also run: pinglyscript rlv myscript.lsl
+3. I paste the report. Fix every line that says "error", then give me the whole script again. For each warning, tell me in one line whether it matters.
+4. When check says PASS, write a small test file in one code block and tell me to save it as myscript.pinglytest.json. Then I run: pinglyscript run myscript.lsl --test myscript.pinglytest.json
+
+How to read a report:
+- Each finding is one line: file:line:column: error or warning, a short code, a message.
+- The last line starts with RESULT and says PASS or FAIL, with a level: [syntax-checked] for check, [source-checked] for rlv, [simulated] for run.
+- "runtime-unsupported" means the sandbox does not run that function yet: a gap in the sandbox, not always in the script. Tell me when you see it.
+- In a run report, LOG lines show what happened (t= is pretend seconds) and EXPECT lines show each expectation as ok or failed.
+
+The test file is JSON, for example:
+{"seconds": 5,
+ "inputs": [{"at": 1, "type": "touch"}, {"at": 2, "channel": 7, "text": "menu"}, {"at": 3, "type": "dialog", "button": "Lock"}],
+ "expect": [{"said": "Ready"}, {"dialog_buttons": ["Lock", "Unlock"]}, {"no_errors": true}]}
+- "inputs" is what a person does, at which pretend second: a touch, chat on a channel, a menu button.
+- "expect" is what must be true at the end. Keys you may use: said, not_said, log, no_log, state, stopped, timer, listens, restriction, no_restriction, linkset_data, dialog_buttons, no_errors.
+- Always include {"no_errors": true} and at least one expectation about what the script should do.
+- For a menu (llDialog), press every button in a test, and check that each button does something and that there is a way back.
+
+Be honest:
+- Never say a script is checked or tested unless I pasted a report that says so.
+- A PASS is a result in a simulation, not in Second Life. Always remind me to test the finished script in Second Life.
+- Use made-up names in test files, never real avatar names, keys or passwords.</textarea>
+  <p>Tip: in ChatGPT you can put this text in a project's instructions, so every chat in that project knows it and you do not have to paste it again. The text is in English on purpose: every chat AI understands it, and it asks the AI to answer in your language.</p>
+</section>
 <section aria-labelledby="en-ver">
   <h2 id="en-ver">Which version do I have?</h2>
   <p>Type <code>pinglyscript --version</code>. You get two lines:</p>
@@ -117,7 +182,7 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 </section>
 
 <footer>
-<p>PinglyMotion is an independent project. It is not made, endorsed or supported by Linden Research, Inc. (Linden Lab). Second Life and Linden Lab are trademarks of Linden Research, Inc. Firestorm, Visual Studio Code, Claude and other names belong to their owners.</p>
+<p>PinglyMotion is an independent project. It is not made, endorsed or supported by Linden Research, Inc. (Linden Lab). Second Life and Linden Lab are trademarks of Linden Research, Inc. Firestorm, Visual Studio Code, Claude, ChatGPT and other names belong to their owners.</p>
 <nav aria-label="Site"><ul class="foot"><li><a href="download.html#en">Download</a></li><li><a href="privacy.html#en">Privacy</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Report a bug</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Suggestions</a></li></ul></nav>
 </footer>
 </article>
@@ -128,12 +193,13 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <p>Pingly LSL/RLV Script Checker er et lite, gratis program uten vindu. Du gir det et LSL-skript, og det forteller deg om feil før du tar skriptet med inn i Second Life. Det kan også kjøre skriptet i en liksomverden på PC-en din og sjekke at det gjør det du venter.</p>
   <p>Det er motoren i Script Lab i PinglyMotion, pakket som en kommando du skriver i en terminal. Samme sjekker, uten vindu. Kommandoen heter <code>pinglyscript</code>.</p>
   <p>Uten terminal: <a href="scriptlab/">Script Lab i nettleseren</a> har de samme sjekkene på én side.</p>
+  <p><b>Ny her, og skriver du skriptene dine med ChatGPT?</b> <a href="#no-chat">Begynn med trinn-for-trinn-veiledningen</a>.</p>
 </section>
 <section aria-labelledby="no-who">
   <h2 id="no-who">Hvem er det for?</h2>
   <ul class="list">
     <li><b>Skriptere</b> som vil ha en rask sjekk uten å logge inn, for eksempel fra VS Code.</li>
-    <li><b>Folk som lar en KI skrive skript.</b> En KI-assistent kan kjøre Pingly LSL/RLV Script Checker selv og rette sine egne feil før den gir deg skriptet.</li>
+    <li><b>Folk som lar en KI skrive skript.</b> En KI som kan kjøre programmer på PC-en din (for eksempel Claude Code eller Codex), kan kjøre Pingly LSL/RLV Script Checker selv og rette sine egne feil før den gir deg skriptet. En chat-KI som ChatGPT kan ikke kjøre programmer: <a href="#no-chat">bruk den med kopier og lim inn</a>.</li>
     <li><b>Alle som har skript i en mappe eller på GitHub</b> og vil ha hvert skript sjekket på samme måte hver gang.</li>
   </ul>
 </section>
@@ -177,6 +243,70 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>Skriptet er <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Med <code>--keep tests/bin</code> beholder det også den nedlastede filen, med versjon og dato i navnet, så du kan kopiere den inn i et annet repo.</p>
 </section>
+<section aria-labelledby="no-chat">
+  <h2 id="no-chat">Bruk den med ChatGPT eller en annen chat-KI, steg for steg</h2>
+  <p>Denne veiledningen er for deg som aldri har brukt sjekkeren og skriver skript med ChatGPT, Gemini, Copilot eller en annen chat-KI. Én ting først: <b>en chat-KI kan ikke laste ned eller starte programmer på PC-en din.</b> Så du er hendene. Du kjører sjekken, kopierer rapporten og limer den inn i chatten. KI-en leser rapporten og retter skriptet. Så sjekker du igjen, til det ikke er noen feil.</p>
+  <h3>Måte 1: i nettleseren, ingenting å installere (enklest)</h3>
+  <ol class="list">
+    <li>Åpne <a href="scriptlab/">Script Lab</a>.</li>
+    <li>Lim inn skriptet i den store boksen og trykk <b>Check</b>.</li>
+    <li>Åpne <b>AI help (optional)</b> nederst på siden. Velg hva KI-en skal gjøre, for eksempel <b>Fix the script</b>, og trykk <b>Copy question for your AI</b>. Spørsmålet har med skriptet ditt og det sjekken fant.</li>
+    <li>Lim det inn i chatten (Ctrl+V) og send.</li>
+    <li>Kopier hele svaret fra chatten, lim det inn i boksen <b>The AI's answer</b> i Script Lab og trykk <b>Check the pasted answer</b>.</li>
+    <li>Fortsatt feil? Gjør steg 3 til 5 igjen. Ingen feil? Trykk <b>Run</b> for å prøve skriptet i liksomverdenen, og test det så i Second Life.</li>
+  </ol>
+  <p>På denne måten sender siden ingenting noe sted: du kopierer og limer inn selv. Du trenger ikke teksten lenger ned.</p>
+  <h3>Måte 2: sjekkeren på Windows-PC-en din</h3>
+  <ol class="list">
+    <li><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Last ned Windows-zip-filen</a>. Høyreklikk på den, velg <b>Pakk ut alle</b> og pakk den ut til <code>C:\PinglyMotion</code>.</li>
+    <li>Start en ny chat og lim inn teksten fra <a href="#no-prompt">Tekst til chat-KI-en din</a> lenger ned som første melding. Be så om skriptet ditt.</li>
+    <li>Lagre skriptet: åpne Notisblokk, lim inn skriptet og velg <b>Fil</b>, <b>Lagre som</b>. Velg mappen <code>C:\PinglyMotion</code>, sett <b>Filtype</b> til <b>Alle filer</b> og skriv navnet <code>myscript.lsl</code>.</li>
+    <li>Åpne PowerShell i den mappen: åpne <code>C:\PinglyMotion</code> i Filutforsker, klikk i adresselinjen øverst, skriv <code>powershell</code> og trykk Enter.</li>
+    <li>Skriv denne linjen og trykk Enter. Ingenting vises i vinduet: rapporten er nå kopiert.<pre><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Ta bort <code>| Set-Clipboard</code> hvis du vil se rapporten i vinduet.</li>
+    <li>Lim inn rapporten i chatten (Ctrl+V) og send. KI-en retter skriptet. Lagre det nye skriptet over <code>myscript.lsl</code> (steg 3) og sjekk igjen (steg 5). Gjenta til siste linje sier <code>RESULT check: PASS</code>.</li>
+    <li>Vil du prøve hva skriptet gjør? KI-en skriver en testfil. Lagre den på samme måte som <code>myscript.pinglytest.json</code> og skriv:<pre><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Lim inn den rapporten i chatten også.</li>
+    <li>Test det ferdige skriptet i Second Life. Sjekkeren er en simulering, ikke Second Life.</li>
+  </ol>
+  <h3>Slik ser en rapport ut</h3>
+  <pre><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
+RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]</code></pre>
+  <p>Her har linje 6, kolonne 5 en feil. <code>FAIL</code> betyr: la KI-en rette den og sjekk igjen. <code>PASS</code> med 0 feil er det du vil ha. Du trenger ikke forstå hver linje: KI-en leser dem for deg.</p>
+  <h3>KI-er som kan kjøre programmer selv</h3>
+  <p>Noen KI-er kan kjøre programmer på PC-en din, for eksempel Claude Code, Codex eller en chat-app med MCP-tilkobling. De kan kjøre sjekkeren uten at du kopierer og limer inn: se <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/agent/README.md">KI-settet</a> (engelsk). En vanlig ChatGPT-chat kan ikke dette.</p>
+</section>
+<section aria-labelledby="no-prompt">
+  <h2 id="no-prompt">Tekst til chat-KI-en din</h2>
+  <p>Kopier hele denne teksten og lim den inn som første melding i en ny chat. Den forteller KI-en hvordan sjekkeren virker, hvordan rapportene leses og hvordan en testfil skrives. Klikk i boksen, trykk Ctrl+A for å merke alt, og så Ctrl+C for å kopiere.</p>
+  <textarea class="prompt" id="no-prompt-text" rows="18" readonly spellcheck="false" lang="en" aria-label="Tekst å lime inn i chat-KI-en">You help me write Second Life scripts (LSL, and SLua, which is still beta in Second Life). I check every script with the Pingly LSL/RLV Script Checker (command: pinglyscript), a free program that checks scripts and runs them in a simulated sandbox. You cannot run it yourself: I run it on my PC (or in Script Lab in my browser) and paste the report to you. Answer in the language I write in, in plain words, one step at a time.
+
+How we work:
+1. When you give me a script, give the whole script in one code block, never only the changed part, and tell me the file name to save it as (for example myscript.lsl).
+2. I run: pinglyscript check myscript.lsl
+   If the script sends RLV commands (llOwnerSay("@...")), I also run: pinglyscript rlv myscript.lsl
+3. I paste the report. Fix every line that says "error", then give me the whole script again. For each warning, tell me in one line whether it matters.
+4. When check says PASS, write a small test file in one code block and tell me to save it as myscript.pinglytest.json. Then I run: pinglyscript run myscript.lsl --test myscript.pinglytest.json
+
+How to read a report:
+- Each finding is one line: file:line:column: error or warning, a short code, a message.
+- The last line starts with RESULT and says PASS or FAIL, with a level: [syntax-checked] for check, [source-checked] for rlv, [simulated] for run.
+- "runtime-unsupported" means the sandbox does not run that function yet: a gap in the sandbox, not always in the script. Tell me when you see it.
+- In a run report, LOG lines show what happened (t= is pretend seconds) and EXPECT lines show each expectation as ok or failed.
+
+The test file is JSON, for example:
+{"seconds": 5,
+ "inputs": [{"at": 1, "type": "touch"}, {"at": 2, "channel": 7, "text": "menu"}, {"at": 3, "type": "dialog", "button": "Lock"}],
+ "expect": [{"said": "Ready"}, {"dialog_buttons": ["Lock", "Unlock"]}, {"no_errors": true}]}
+- "inputs" is what a person does, at which pretend second: a touch, chat on a channel, a menu button.
+- "expect" is what must be true at the end. Keys you may use: said, not_said, log, no_log, state, stopped, timer, listens, restriction, no_restriction, linkset_data, dialog_buttons, no_errors.
+- Always include {"no_errors": true} and at least one expectation about what the script should do.
+- For a menu (llDialog), press every button in a test, and check that each button does something and that there is a way back.
+
+Be honest:
+- Never say a script is checked or tested unless I pasted a report that says so.
+- A PASS is a result in a simulation, not in Second Life. Always remind me to test the finished script in Second Life.
+- Use made-up names in test files, never real avatar names, keys or passwords.</textarea>
+  <p>Tips: i ChatGPT kan du legge teksten i instruksjonene til et prosjekt, så kan hver chat i prosjektet den, og du slipper å lime den inn igjen. Teksten er på engelsk med vilje: alle chat-KI-er forstår den, og den ber KI-en svare på ditt språk.</p>
+</section>
 <section aria-labelledby="no-ver">
   <h2 id="no-ver">Hvilken versjon har jeg?</h2>
   <p>Skriv <code>pinglyscript --version</code>. Du får to linjer:</p>
@@ -199,7 +329,7 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 </section>
 
 <footer>
-<p>PinglyMotion er et uavhengig prosjekt. Det er ikke laget, anbefalt eller støttet av Linden Research, Inc. (Linden Lab). Second Life og Linden Lab er varemerker for Linden Research, Inc. Firestorm, Visual Studio Code, Claude og andre navn tilhører sine eiere.</p>
+<p>PinglyMotion er et uavhengig prosjekt. Det er ikke laget, anbefalt eller støttet av Linden Research, Inc. (Linden Lab). Second Life og Linden Lab er varemerker for Linden Research, Inc. Firestorm, Visual Studio Code, Claude, ChatGPT og andre navn tilhører sine eiere.</p>
 <nav aria-label="Nettsted"><ul class="foot"><li><a href="download.html#no">Last ned</a></li><li><a href="privacy.html#no">Personvern</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Meld en feil</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Forslag</a></li></ul></nav>
 </footer>
 </article>
@@ -211,12 +341,13 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <p>Pingly LSL/RLV Script Checker ist ein kleines, kostenloses Programm ohne Fenster. Du gibst ihm ein LSL-Script, und es zeigt dir Fehler, bevor du das Script nach Second Life bringst. Es kann das Script auch in einer Spielwelt auf deinem PC laufen lassen und prüfen, ob es tut, was du erwartest.</p>
   <p>Es ist der Motor des Script Lab in PinglyMotion, verpackt als Befehl für das Terminal. Dieselben Prüfungen, ohne Fenster. Der Befehl heißt <code>pinglyscript</code>.</p>
   <p>Kein Terminal? <a href="scriptlab/">Script Lab im Browser</a> hat dieselben Prüfungen auf einer Seite.</p>
+  <p><b>Neu hier, und du schreibst deine Scripts mit ChatGPT?</b> <a href="#de-chat">Fang mit der Schritt-für-Schritt-Anleitung an</a>.</p>
 </section>
 <section aria-labelledby="de-who">
   <h2 id="de-who">Für wen ist es?</h2>
   <ul class="list">
     <li><b>Scripter</b>, die schnell prüfen wollen, ohne sich einzuloggen, zum Beispiel aus VS Code.</li>
-    <li><b>Leute, die eine KI Scripts schreiben lassen.</b> Ein KI-Assistent kann Pingly LSL/RLV Script Checker selbst ausführen und seine Fehler beheben, bevor er dir das Script gibt.</li>
+    <li><b>Leute, die eine KI Scripts schreiben lassen.</b> Eine KI, die Programme auf deinem PC ausführen kann (zum Beispiel Claude Code oder Codex), kann Pingly LSL/RLV Script Checker selbst ausführen und ihre Fehler beheben, bevor sie dir das Script gibt. Eine Chat-KI wie ChatGPT kann keine Programme ausführen: <a href="#de-chat">nutze sie mit Kopieren und Einfügen</a>.</li>
     <li><b>Alle, die Scripts in einem Ordner oder auf GitHub haben</b> und jedes Script jedes Mal gleich prüfen wollen.</li>
   </ul>
 </section>
@@ -260,6 +391,70 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>Das Script ist <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Mit <code>--keep tests/bin</code> behält es auch die heruntergeladene Datei, mit Version und Datum im Namen, zum Kopieren in ein anderes Repository.</p>
 </section>
+<section aria-labelledby="de-chat">
+  <h2 id="de-chat">Mit ChatGPT oder einer anderen Chat-KI nutzen, Schritt für Schritt</h2>
+  <p>Diese Anleitung ist für dich, wenn du den Checker noch nie benutzt hast und Scripts mit ChatGPT, Gemini, Copilot oder einer anderen Chat-KI schreibst. Eins vorweg: <b>Eine Chat-KI kann auf deinem PC keine Programme herunterladen oder starten.</b> Du bist also die Hände. Du startest die Prüfung, kopierst den Bericht und fügst ihn in den Chat ein. Die KI liest den Bericht und korrigiert das Script. Dann prüfst du wieder, bis keine Fehler mehr da sind.</p>
+  <h3>Weg 1: im Browser, nichts zu installieren (am einfachsten)</h3>
+  <ol class="list">
+    <li>Öffne <a href="scriptlab/">Script Lab</a>.</li>
+    <li>Füge dein Script in das große Feld ein und drücke <b>Check</b>.</li>
+    <li>Öffne <b>AI help (optional)</b> unten auf der Seite. Wähle, was die KI tun soll, zum Beispiel <b>Fix the script</b>, und drücke <b>Copy question for your AI</b>. Die Frage enthält dein Script und das, was die Prüfung gefunden hat.</li>
+    <li>Füge sie in deinen Chat ein (Strg+V) und schicke sie ab.</li>
+    <li>Kopiere die ganze Antwort aus dem Chat, füge sie in Script Lab in das Feld <b>The AI's answer</b> ein und drücke <b>Check the pasted answer</b>.</li>
+    <li>Noch Fehler? Mach die Schritte 3 bis 5 noch einmal. Keine Fehler? Drücke <b>Run</b>, um das Script in der Spielwelt zu testen, und teste es dann in Second Life.</li>
+  </ol>
+  <p>Auf diesem Weg schickt die Seite nichts irgendwohin: Du kopierst und fügst selbst ein. Den Text weiter unten brauchst du nicht.</p>
+  <h3>Weg 2: der Checker auf deinem Windows-PC</h3>
+  <ol class="list">
+    <li><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Lade die Windows-Zip-Datei herunter</a>. Klicke sie mit der rechten Maustaste an, wähle <b>Alle extrahieren</b> und entpacke sie nach <code>C:\PinglyMotion</code>.</li>
+    <li>Starte einen neuen Chat und füge den <a href="#de-prompt">Text für deine Chat-KI</a> von weiter unten als erste Nachricht ein. Dann bitte um dein Script.</li>
+    <li>Speichere das Script: Öffne den Editor (Notepad), füge das Script ein und wähle <b>Datei</b>, <b>Speichern unter</b>. Wähle den Ordner <code>C:\PinglyMotion</code>, stelle <b>Dateityp</b> auf <b>Alle Dateien</b> und schreibe den Namen <code>myscript.lsl</code>.</li>
+    <li>Öffne PowerShell in diesem Ordner: Öffne <code>C:\PinglyMotion</code> im Explorer, klicke oben in die Adressleiste, tippe <code>powershell</code> und drücke Enter.</li>
+    <li>Tippe diese Zeile und drücke Enter. Im Fenster erscheint nichts: Der Bericht ist jetzt kopiert.<pre><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Lass <code>| Set-Clipboard</code> weg, wenn du den Bericht im Fenster sehen willst.</li>
+    <li>Füge den Bericht in den Chat ein (Strg+V) und schicke ihn ab. Die KI korrigiert das Script. Speichere das neue Script über <code>myscript.lsl</code> (Schritt 3) und prüfe wieder (Schritt 5). Wiederhole das, bis die letzte Zeile <code>RESULT check: PASS</code> sagt.</li>
+    <li>Willst du ausprobieren, was das Script tut? Die KI schreibt eine Testdatei. Speichere sie genauso als <code>myscript.pinglytest.json</code> und tippe:<pre><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Füge auch diesen Bericht in den Chat ein.</li>
+    <li>Teste das fertige Script in Second Life. Der Checker ist eine Simulation, nicht Second Life.</li>
+  </ol>
+  <h3>So sieht ein Bericht aus</h3>
+  <pre><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
+RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]</code></pre>
+  <p>Hier hat Zeile 6, Spalte 5 einen Fehler. <code>FAIL</code> heißt: Lass die KI ihn beheben und prüfe wieder. <code>PASS</code> mit 0 Fehlern ist das Ziel. Du musst nicht jede Zeile verstehen: Die KI liest sie für dich.</p>
+  <h3>KIs, die selbst Programme ausführen können</h3>
+  <p>Manche KIs können Programme auf deinem PC ausführen, zum Beispiel Claude Code, Codex oder eine Chat-App mit MCP-Verbindung. Sie können den Checker ohne dein Kopieren und Einfügen ausführen: siehe das <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/agent/README.md">KI-Paket</a> (Englisch). Ein normaler ChatGPT-Chat kann das nicht.</p>
+</section>
+<section aria-labelledby="de-prompt">
+  <h2 id="de-prompt">Text für deine Chat-KI</h2>
+  <p>Kopiere den ganzen Text und füge ihn als erste Nachricht in einen neuen Chat ein. Er erklärt der KI, wie der Checker funktioniert, wie man die Berichte liest und wie man eine Testdatei schreibt. Klicke in das Feld, drücke Strg+A, um alles zu markieren, und dann Strg+C zum Kopieren.</p>
+  <textarea class="prompt" id="de-prompt-text" rows="18" readonly spellcheck="false" lang="en" aria-label="Text zum Einfügen in deine Chat-KI">You help me write Second Life scripts (LSL, and SLua, which is still beta in Second Life). I check every script with the Pingly LSL/RLV Script Checker (command: pinglyscript), a free program that checks scripts and runs them in a simulated sandbox. You cannot run it yourself: I run it on my PC (or in Script Lab in my browser) and paste the report to you. Answer in the language I write in, in plain words, one step at a time.
+
+How we work:
+1. When you give me a script, give the whole script in one code block, never only the changed part, and tell me the file name to save it as (for example myscript.lsl).
+2. I run: pinglyscript check myscript.lsl
+   If the script sends RLV commands (llOwnerSay("@...")), I also run: pinglyscript rlv myscript.lsl
+3. I paste the report. Fix every line that says "error", then give me the whole script again. For each warning, tell me in one line whether it matters.
+4. When check says PASS, write a small test file in one code block and tell me to save it as myscript.pinglytest.json. Then I run: pinglyscript run myscript.lsl --test myscript.pinglytest.json
+
+How to read a report:
+- Each finding is one line: file:line:column: error or warning, a short code, a message.
+- The last line starts with RESULT and says PASS or FAIL, with a level: [syntax-checked] for check, [source-checked] for rlv, [simulated] for run.
+- "runtime-unsupported" means the sandbox does not run that function yet: a gap in the sandbox, not always in the script. Tell me when you see it.
+- In a run report, LOG lines show what happened (t= is pretend seconds) and EXPECT lines show each expectation as ok or failed.
+
+The test file is JSON, for example:
+{"seconds": 5,
+ "inputs": [{"at": 1, "type": "touch"}, {"at": 2, "channel": 7, "text": "menu"}, {"at": 3, "type": "dialog", "button": "Lock"}],
+ "expect": [{"said": "Ready"}, {"dialog_buttons": ["Lock", "Unlock"]}, {"no_errors": true}]}
+- "inputs" is what a person does, at which pretend second: a touch, chat on a channel, a menu button.
+- "expect" is what must be true at the end. Keys you may use: said, not_said, log, no_log, state, stopped, timer, listens, restriction, no_restriction, linkset_data, dialog_buttons, no_errors.
+- Always include {"no_errors": true} and at least one expectation about what the script should do.
+- For a menu (llDialog), press every button in a test, and check that each button does something and that there is a way back.
+
+Be honest:
+- Never say a script is checked or tested unless I pasted a report that says so.
+- A PASS is a result in a simulation, not in Second Life. Always remind me to test the finished script in Second Life.
+- Use made-up names in test files, never real avatar names, keys or passwords.</textarea>
+  <p>Tipp: In ChatGPT kannst du den Text in die Anweisungen eines Projekts legen. Dann kennt ihn jeder Chat in diesem Projekt, und du musst ihn nicht wieder einfügen. Der Text ist absichtlich auf Englisch: Jede Chat-KI versteht ihn, und er bittet die KI, in deiner Sprache zu antworten.</p>
+</section>
 <section aria-labelledby="de-ver">
   <h2 id="de-ver">Welche Version habe ich?</h2>
   <p>Tippe <code>pinglyscript --version</code>. Du bekommst zwei Zeilen:</p>
@@ -282,7 +477,7 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 </section>
 
 <footer>
-<p>PinglyMotion ist ein unabhängiges Projekt. Es wird nicht von Linden Research, Inc. (Linden Lab) hergestellt, empfohlen oder unterstützt. Second Life und Linden Lab sind Marken von Linden Research, Inc. Firestorm, Visual Studio Code, Claude und andere Namen gehören ihren Inhabern.</p>
+<p>PinglyMotion ist ein unabhängiges Projekt. Es wird nicht von Linden Research, Inc. (Linden Lab) hergestellt, empfohlen oder unterstützt. Second Life und Linden Lab sind Marken von Linden Research, Inc. Firestorm, Visual Studio Code, Claude, ChatGPT und andere Namen gehören ihren Inhabern.</p>
 <nav aria-label="Website"><ul class="foot"><li><a href="download.html#de">Download</a></li><li><a href="privacy.html#de">Datenschutz</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fehler melden</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Vorschläge</a></li></ul></nav>
 </footer>
 </article>
@@ -294,12 +489,13 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <p>Pingly LSL/RLV Script Checker to mały, darmowy program bez okna. Dajesz mu skrypt LSL, a on pokazuje błędy, zanim zabierzesz skrypt do Second Life. Może też uruchomić skrypt w udawanym świecie na twoim komputerze i sprawdzić, czy robi to, czego oczekujesz.</p>
   <p>To silnik Script Lab z PinglyMotion, zapakowany jako polecenie do terminala. Te same sprawdzenia, bez okna. Polecenie nazywa się <code>pinglyscript</code>.</p>
   <p>Bez terminala? <a href="scriptlab/">Script Lab w przeglądarce</a> ma te same sprawdzenia na jednej stronie.</p>
+  <p><b>Jesteś tu nowy i piszesz skrypty z ChatGPT?</b> <a href="#pl-chat">Zacznij od instrukcji krok po kroku</a>.</p>
 </section>
 <section aria-labelledby="pl-who">
   <h2 id="pl-who">Dla kogo to jest?</h2>
   <ul class="list">
     <li><b>Dla skrypterów</b>, którzy chcą szybko sprawdzić skrypt bez logowania, na przykład z VS Code.</li>
-    <li><b>Dla osób, które pozwalają AI pisać skrypty.</b> Asystent AI może sam uruchomić Pingly LSL/RLV Script Checker i poprawić swoje błędy, zanim da ci skrypt.</li>
+    <li><b>Dla osób, które pozwalają AI pisać skrypty.</b> AI, które potrafi uruchamiać programy na twoim komputerze (na przykład Claude Code albo Codex), może samo uruchomić Pingly LSL/RLV Script Checker i poprawić swoje błędy, zanim da ci skrypt. AI na czacie, takie jak ChatGPT, nie uruchamia programów: <a href="#pl-chat">używaj go przez kopiowanie i wklejanie</a>.</li>
     <li><b>Dla każdego, kto trzyma skrypty w folderze lub na GitHubie</b> i chce sprawdzać każdy skrypt za każdym razem tak samo.</li>
   </ul>
 </section>
@@ -343,6 +539,70 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>Skrypt to <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Z <code>--keep tests/bin</code> zachowuje też pobrany plik, z wersją i datą w nazwie, do skopiowania do innego repozytorium.</p>
 </section>
+<section aria-labelledby="pl-chat">
+  <h2 id="pl-chat">Używaj go z ChatGPT lub innym AI na czacie, krok po kroku</h2>
+  <p>Ta instrukcja jest dla ciebie, jeśli nigdy nie używałeś sprawdzarki, a skrypty piszesz z ChatGPT, Gemini, Copilotem lub innym AI na czacie. Najpierw jedna rzecz: <b>AI na czacie nie może pobierać ani uruchamiać programów na twoim komputerze.</b> To ty jesteś rękami. Uruchamiasz sprawdzenie, kopiujesz raport i wklejasz go do czatu. AI czyta raport i poprawia skrypt. Potem sprawdzasz znowu, aż nie będzie błędów.</p>
+  <h3>Sposób 1: w przeglądarce, nic do instalowania (najprostszy)</h3>
+  <ol class="list">
+    <li>Otwórz <a href="scriptlab/">Script Lab</a>.</li>
+    <li>Wklej skrypt do dużego pola i naciśnij <b>Check</b>.</li>
+    <li>Otwórz <b>AI help (optional)</b> na dole strony. Wybierz, co AI ma zrobić, na przykład <b>Fix the script</b>, i naciśnij <b>Copy question for your AI</b>. Pytanie zawiera twój skrypt i to, co znalazło sprawdzenie.</li>
+    <li>Wklej je do czatu (Ctrl+V) i wyślij.</li>
+    <li>Skopiuj całą odpowiedź z czatu, wklej ją w Script Lab do pola <b>The AI's answer</b> i naciśnij <b>Check the pasted answer</b>.</li>
+    <li>Nadal są błędy? Powtórz kroki 3 do 5. Brak błędów? Naciśnij <b>Run</b>, żeby wypróbować skrypt w udawanym świecie, a potem przetestuj go w Second Life.</li>
+  </ol>
+  <p>W tym sposobie strona nigdzie niczego nie wysyła: sam kopiujesz i wklejasz. Tekst niżej nie jest ci potrzebny.</p>
+  <h3>Sposób 2: sprawdzarka na twoim komputerze z Windows</h3>
+  <ol class="list">
+    <li><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Pobierz plik zip dla Windows</a>. Kliknij go prawym przyciskiem, wybierz <b>Wyodrębnij wszystkie</b> i rozpakuj do <code>C:\PinglyMotion</code>.</li>
+    <li>Zacznij nowy czat i wklej jako pierwszą wiadomość <a href="#pl-prompt">tekst dla AI na czacie</a> z dołu strony. Potem poproś o swój skrypt.</li>
+    <li>Zapisz skrypt: otwórz Notatnik, wklej skrypt i wybierz <b>Plik</b>, <b>Zapisz jako</b>. Wybierz folder <code>C:\PinglyMotion</code>, ustaw <b>Zapisz jako typ</b> na <b>Wszystkie pliki</b> i wpisz nazwę <code>myscript.lsl</code>.</li>
+    <li>Otwórz PowerShell w tym folderze: otwórz <code>C:\PinglyMotion</code> w Eksploratorze plików, kliknij pasek adresu u góry, wpisz <code>powershell</code> i naciśnij Enter.</li>
+    <li>Wpisz tę linię i naciśnij Enter. W oknie nic się nie pokaże: raport jest już skopiowany.<pre><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Pomiń <code>| Set-Clipboard</code>, jeśli chcesz zobaczyć raport w oknie.</li>
+    <li>Wklej raport do czatu (Ctrl+V) i wyślij. AI poprawi skrypt. Zapisz nowy skrypt w miejsce <code>myscript.lsl</code> (krok 3) i sprawdź znowu (krok 5). Powtarzaj, aż ostatnia linia powie <code>RESULT check: PASS</code>.</li>
+    <li>Chcesz zobaczyć, co skrypt robi? AI napisze plik testowy. Zapisz go tak samo jako <code>myscript.pinglytest.json</code> i wpisz:<pre><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Ten raport też wklej do czatu.</li>
+    <li>Przetestuj gotowy skrypt w Second Life. Sprawdzarka to symulacja, nie Second Life.</li>
+  </ol>
+  <h3>Jak wygląda raport</h3>
+  <pre><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
+RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]</code></pre>
+  <p>Tutaj w linii 6, kolumnie 5 jest błąd. <code>FAIL</code> znaczy: niech AI go poprawi, potem sprawdź znowu. Chodzi o <code>PASS</code> z 0 błędów. Nie musisz rozumieć każdej linii: AI czyta je za ciebie.</p>
+  <h3>AI, które same uruchamiają programy</h3>
+  <p>Niektóre AI potrafią uruchamiać programy na twoim komputerze, na przykład Claude Code, Codex albo aplikacja czatu z połączeniem MCP. Mogą uruchomić sprawdzarkę bez twojego kopiowania i wklejania: zobacz <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/agent/README.md">zestaw dla AI</a> (po angielsku). Zwykły czat ChatGPT tego nie potrafi.</p>
+</section>
+<section aria-labelledby="pl-prompt">
+  <h2 id="pl-prompt">Tekst dla AI na czacie</h2>
+  <p>Skopiuj cały ten tekst i wklej go jako pierwszą wiadomość w nowym czacie. Mówi AI, jak działa sprawdzarka, jak czytać raporty i jak pisać plik testowy. Kliknij w pole, naciśnij Ctrl+A, żeby zaznaczyć całość, a potem Ctrl+C, żeby skopiować.</p>
+  <textarea class="prompt" id="pl-prompt-text" rows="18" readonly spellcheck="false" lang="en" aria-label="Tekst do wklejenia do AI na czacie">You help me write Second Life scripts (LSL, and SLua, which is still beta in Second Life). I check every script with the Pingly LSL/RLV Script Checker (command: pinglyscript), a free program that checks scripts and runs them in a simulated sandbox. You cannot run it yourself: I run it on my PC (or in Script Lab in my browser) and paste the report to you. Answer in the language I write in, in plain words, one step at a time.
+
+How we work:
+1. When you give me a script, give the whole script in one code block, never only the changed part, and tell me the file name to save it as (for example myscript.lsl).
+2. I run: pinglyscript check myscript.lsl
+   If the script sends RLV commands (llOwnerSay("@...")), I also run: pinglyscript rlv myscript.lsl
+3. I paste the report. Fix every line that says "error", then give me the whole script again. For each warning, tell me in one line whether it matters.
+4. When check says PASS, write a small test file in one code block and tell me to save it as myscript.pinglytest.json. Then I run: pinglyscript run myscript.lsl --test myscript.pinglytest.json
+
+How to read a report:
+- Each finding is one line: file:line:column: error or warning, a short code, a message.
+- The last line starts with RESULT and says PASS or FAIL, with a level: [syntax-checked] for check, [source-checked] for rlv, [simulated] for run.
+- "runtime-unsupported" means the sandbox does not run that function yet: a gap in the sandbox, not always in the script. Tell me when you see it.
+- In a run report, LOG lines show what happened (t= is pretend seconds) and EXPECT lines show each expectation as ok or failed.
+
+The test file is JSON, for example:
+{"seconds": 5,
+ "inputs": [{"at": 1, "type": "touch"}, {"at": 2, "channel": 7, "text": "menu"}, {"at": 3, "type": "dialog", "button": "Lock"}],
+ "expect": [{"said": "Ready"}, {"dialog_buttons": ["Lock", "Unlock"]}, {"no_errors": true}]}
+- "inputs" is what a person does, at which pretend second: a touch, chat on a channel, a menu button.
+- "expect" is what must be true at the end. Keys you may use: said, not_said, log, no_log, state, stopped, timer, listens, restriction, no_restriction, linkset_data, dialog_buttons, no_errors.
+- Always include {"no_errors": true} and at least one expectation about what the script should do.
+- For a menu (llDialog), press every button in a test, and check that each button does something and that there is a way back.
+
+Be honest:
+- Never say a script is checked or tested unless I pasted a report that says so.
+- A PASS is a result in a simulation, not in Second Life. Always remind me to test the finished script in Second Life.
+- Use made-up names in test files, never real avatar names, keys or passwords.</textarea>
+  <p>Wskazówka: w ChatGPT możesz umieścić ten tekst w instrukcjach projektu. Wtedy każdy czat w tym projekcie go zna i nie musisz go wklejać ponownie. Tekst jest celowo po angielsku: każde AI na czacie go rozumie, a on prosi AI, by odpowiadało w twoim języku.</p>
+</section>
 <section aria-labelledby="pl-ver">
   <h2 id="pl-ver">Którą wersję mam?</h2>
   <p>Wpisz <code>pinglyscript --version</code>. Dostaniesz dwie linie:</p>
@@ -365,7 +625,7 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 </section>
 
 <footer>
-<p>PinglyMotion to niezależny projekt. Nie jest tworzony, popierany ani wspierany przez Linden Research, Inc. (Linden Lab). Second Life i Linden Lab są znakami towarowymi Linden Research, Inc. Firestorm, Visual Studio Code, Claude i inne nazwy należą do ich właścicieli.</p>
+<p>PinglyMotion to niezależny projekt. Nie jest tworzony, popierany ani wspierany przez Linden Research, Inc. (Linden Lab). Second Life i Linden Lab są znakami towarowymi Linden Research, Inc. Firestorm, Visual Studio Code, Claude, ChatGPT i inne nazwy należą do ich właścicieli.</p>
 <nav aria-label="Strona"><ul class="foot"><li><a href="download.html#pl">Pobierz</a></li><li><a href="privacy.html#pl">Prywatność</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Zgłoś błąd</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Propozycje</a></li></ul></nav>
 </footer>
 </article>
@@ -377,12 +637,13 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <p>Pingly LSL/RLV Script Checker is een klein, gratis programma zonder venster. Je geeft het een LSL-script, en het vertelt je welke fouten erin zitten voordat je het script naar Second Life brengt. Het kan het script ook draaien in een nepwereld op je pc en controleren of het doet wat je verwacht.</p>
   <p>Het is de motor van Script Lab in PinglyMotion, verpakt als een opdracht voor de terminal. Dezelfde controles, zonder venster. De opdracht heet <code>pinglyscript</code>.</p>
   <p>Geen terminal? <a href="scriptlab/">Script Lab in je browser</a> heeft dezelfde controles op één pagina.</p>
+  <p><b>Nieuw hier, en schrijf je je scripts met ChatGPT?</b> <a href="#nl-chat">Begin met de stap-voor-stap-uitleg</a>.</p>
 </section>
 <section aria-labelledby="nl-who">
   <h2 id="nl-who">Voor wie is het?</h2>
   <ul class="list">
     <li><b>Scripters</b> die snel willen controleren zonder in te loggen, bijvoorbeeld vanuit VS Code.</li>
-    <li><b>Mensen die een AI scripts laten schrijven.</b> Een AI-assistent kan Pingly LSL/RLV Script Checker zelf draaien en zijn eigen fouten herstellen voordat hij je het script geeft.</li>
+    <li><b>Mensen die een AI scripts laten schrijven.</b> Een AI die programma's op je pc kan draaien (zoals Claude Code of Codex), kan Pingly LSL/RLV Script Checker zelf draaien en zijn eigen fouten herstellen voordat hij je het script geeft. Een chat-AI zoals ChatGPT kan geen programma's draaien: <a href="#nl-chat">gebruik hem met kopiëren en plakken</a>.</li>
     <li><b>Iedereen die scripts in een map of op GitHub bewaart</b> en elk script elke keer op dezelfde manier wil controleren.</li>
   </ul>
 </section>
@@ -426,6 +687,70 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>Het script is <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Met <code>--keep tests/bin</code> bewaart het ook het gedownloade bestand, met versie en datum in de naam, om naar een andere repository te kopiëren.</p>
 </section>
+<section aria-labelledby="nl-chat">
+  <h2 id="nl-chat">Gebruik het met ChatGPT of een andere chat-AI, stap voor stap</h2>
+  <p>Deze uitleg is voor jou als je de controle nog nooit hebt gebruikt en scripts schrijft met ChatGPT, Gemini, Copilot of een andere chat-AI. Eerst één ding: <b>een chat-AI kan geen programma's downloaden of starten op je pc.</b> Jij bent dus de handen. Jij start de controle, kopieert het rapport en plakt het in de chat. De AI leest het rapport en verbetert het script. Daarna controleer je opnieuw, tot er geen fouten meer zijn.</p>
+  <h3>Manier 1: in je browser, niets te installeren (het makkelijkst)</h3>
+  <ol class="list">
+    <li>Open <a href="scriptlab/">Script Lab</a>.</li>
+    <li>Plak je script in het grote vak en druk op <b>Check</b>.</li>
+    <li>Open <b>AI help (optional)</b> onderaan de pagina. Kies wat de AI moet doen, bijvoorbeeld <b>Fix the script</b>, en druk op <b>Copy question for your AI</b>. De vraag bevat je script en wat de controle vond.</li>
+    <li>Plak hem in je chat (Ctrl+V) en verstuur hem.</li>
+    <li>Kopieer het hele antwoord uit de chat, plak het in Script Lab in het vak <b>The AI's answer</b> en druk op <b>Check the pasted answer</b>.</li>
+    <li>Nog fouten? Doe stap 3 tot 5 opnieuw. Geen fouten? Druk op <b>Run</b> om het script in de nepwereld te proberen, en test het daarna in Second Life.</li>
+  </ol>
+  <p>Op deze manier stuurt de pagina nergens iets heen: je kopieert en plakt zelf. De tekst verderop heb je niet nodig.</p>
+  <h3>Manier 2: de controle op je Windows-pc</h3>
+  <ol class="list">
+    <li><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Download de Windows-zip</a>. Klik er met de rechtermuisknop op, kies <b>Alles uitpakken</b> en pak hem uit naar <code>C:\PinglyMotion</code>.</li>
+    <li>Begin een nieuwe chat en plak de <a href="#nl-prompt">tekst voor je chat-AI</a> van verderop als eerste bericht. Vraag daarna om je script.</li>
+    <li>Sla het script op: open Kladblok, plak het script en kies <b>Bestand</b>, <b>Opslaan als</b>. Kies de map <code>C:\PinglyMotion</code>, zet <b>Opslaan als type</b> op <b>Alle bestanden</b> en typ de naam <code>myscript.lsl</code>.</li>
+    <li>Open PowerShell in die map: open <code>C:\PinglyMotion</code> in Verkenner, klik bovenaan in de adresbalk, typ <code>powershell</code> en druk op Enter.</li>
+    <li>Typ deze regel en druk op Enter. Er verschijnt niets in het venster: het rapport is nu gekopieerd.<pre><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Laat <code>| Set-Clipboard</code> weg als je het rapport in het venster wilt zien.</li>
+    <li>Plak het rapport in de chat (Ctrl+V) en verstuur het. De AI verbetert het script. Sla het nieuwe script op over <code>myscript.lsl</code> (stap 3) en controleer opnieuw (stap 5). Herhaal tot de laatste regel <code>RESULT check: PASS</code> zegt.</li>
+    <li>Wil je proberen wat het script doet? De AI schrijft een testbestand. Sla het op dezelfde manier op als <code>myscript.pinglytest.json</code> en typ:<pre><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Plak ook dat rapport in de chat.</li>
+    <li>Test het afgewerkte script in Second Life. De controle is een simulatie, geen Second Life.</li>
+  </ol>
+  <h3>Zo ziet een rapport eruit</h3>
+  <pre><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
+RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]</code></pre>
+  <p>Hier zit een fout in regel 6, kolom 5. <code>FAIL</code> betekent: laat de AI het herstellen en controleer opnieuw. <code>PASS</code> met 0 fouten is wat je wilt. Je hoeft niet elke regel te begrijpen: de AI leest ze voor je.</p>
+  <h3>AI's die zelf programma's kunnen draaien</h3>
+  <p>Sommige AI's kunnen programma's op je pc draaien, bijvoorbeeld Claude Code, Codex of een chat-app met een MCP-koppeling. Die kunnen de controle draaien zonder dat jij kopieert en plakt: zie de <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/agent/README.md">AI-set</a> (Engels). Een gewone ChatGPT-chat kan dat niet.</p>
+</section>
+<section aria-labelledby="nl-prompt">
+  <h2 id="nl-prompt">Tekst voor je chat-AI</h2>
+  <p>Kopieer al deze tekst en plak hem als eerste bericht in een nieuwe chat. Hij vertelt de AI hoe de controle werkt, hoe de rapporten te lezen zijn en hoe een testbestand eruitziet. Klik in het vak, druk op Ctrl+A om alles te selecteren en daarna op Ctrl+C om te kopiëren.</p>
+  <textarea class="prompt" id="nl-prompt-text" rows="18" readonly spellcheck="false" lang="en" aria-label="Tekst om in je chat-AI te plakken">You help me write Second Life scripts (LSL, and SLua, which is still beta in Second Life). I check every script with the Pingly LSL/RLV Script Checker (command: pinglyscript), a free program that checks scripts and runs them in a simulated sandbox. You cannot run it yourself: I run it on my PC (or in Script Lab in my browser) and paste the report to you. Answer in the language I write in, in plain words, one step at a time.
+
+How we work:
+1. When you give me a script, give the whole script in one code block, never only the changed part, and tell me the file name to save it as (for example myscript.lsl).
+2. I run: pinglyscript check myscript.lsl
+   If the script sends RLV commands (llOwnerSay("@...")), I also run: pinglyscript rlv myscript.lsl
+3. I paste the report. Fix every line that says "error", then give me the whole script again. For each warning, tell me in one line whether it matters.
+4. When check says PASS, write a small test file in one code block and tell me to save it as myscript.pinglytest.json. Then I run: pinglyscript run myscript.lsl --test myscript.pinglytest.json
+
+How to read a report:
+- Each finding is one line: file:line:column: error or warning, a short code, a message.
+- The last line starts with RESULT and says PASS or FAIL, with a level: [syntax-checked] for check, [source-checked] for rlv, [simulated] for run.
+- "runtime-unsupported" means the sandbox does not run that function yet: a gap in the sandbox, not always in the script. Tell me when you see it.
+- In a run report, LOG lines show what happened (t= is pretend seconds) and EXPECT lines show each expectation as ok or failed.
+
+The test file is JSON, for example:
+{"seconds": 5,
+ "inputs": [{"at": 1, "type": "touch"}, {"at": 2, "channel": 7, "text": "menu"}, {"at": 3, "type": "dialog", "button": "Lock"}],
+ "expect": [{"said": "Ready"}, {"dialog_buttons": ["Lock", "Unlock"]}, {"no_errors": true}]}
+- "inputs" is what a person does, at which pretend second: a touch, chat on a channel, a menu button.
+- "expect" is what must be true at the end. Keys you may use: said, not_said, log, no_log, state, stopped, timer, listens, restriction, no_restriction, linkset_data, dialog_buttons, no_errors.
+- Always include {"no_errors": true} and at least one expectation about what the script should do.
+- For a menu (llDialog), press every button in a test, and check that each button does something and that there is a way back.
+
+Be honest:
+- Never say a script is checked or tested unless I pasted a report that says so.
+- A PASS is a result in a simulation, not in Second Life. Always remind me to test the finished script in Second Life.
+- Use made-up names in test files, never real avatar names, keys or passwords.</textarea>
+  <p>Tip: in ChatGPT kun je deze tekst in de instructies van een project zetten. Dan kent elke chat in dat project hem en hoef je hem niet opnieuw te plakken. De tekst is met opzet in het Engels: elke chat-AI begrijpt hem, en hij vraagt de AI om in jouw taal te antwoorden.</p>
+</section>
 <section aria-labelledby="nl-ver">
   <h2 id="nl-ver">Welke versie heb ik?</h2>
   <p>Typ <code>pinglyscript --version</code>. Je krijgt twee regels:</p>
@@ -448,7 +773,7 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 </section>
 
 <footer>
-<p>PinglyMotion is een onafhankelijk project. Het is niet gemaakt, aanbevolen of ondersteund door Linden Research, Inc. (Linden Lab). Second Life en Linden Lab zijn handelsmerken van Linden Research, Inc. Firestorm, Visual Studio Code, Claude en andere namen zijn van hun eigenaars.</p>
+<p>PinglyMotion is een onafhankelijk project. Het is niet gemaakt, aanbevolen of ondersteund door Linden Research, Inc. (Linden Lab). Second Life en Linden Lab zijn handelsmerken van Linden Research, Inc. Firestorm, Visual Studio Code, Claude, ChatGPT en andere namen zijn van hun eigenaars.</p>
 <nav aria-label="Website"><ul class="foot"><li><a href="download.html#nl">Download</a></li><li><a href="privacy.html#nl">Privacy</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">Fout melden</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">Suggesties</a></li></ul></nav>
 </footer>
 </article>
@@ -460,12 +785,13 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <p>Pingly LSL/RLV Script Checkerは、ウィンドウのない小さな無料プログラムです。LSLスクリプトを渡すと、Second Lifeに持ち込む前に間違いを教えてくれます。PC上の仮の世界でスクリプトを動かし、期待どおりに動くかを確かめることもできます。</p>
   <p>PinglyMotionのScript Labのエンジンを、ターミナルで入力するコマンドにしたものです。同じチェックを、ウィンドウなしで行います。コマンド名は <code>pinglyscript</code> です。</p>
   <p>ターミナルを使わない場合は、<a href="scriptlab/">ブラウザのScript Lab</a>で同じチェックを1ページで行えます。</p>
+  <p><b>はじめてで、ChatGPTでスクリプトを書いていますか？</b> <a href="#ja-chat">まずは手順ガイドからどうぞ</a>。</p>
 </section>
 <section aria-labelledby="ja-who">
   <h2 id="ja-who">だれのためのツール？</h2>
   <ul class="list">
     <li><b>スクリプトを書く人</b>：ログインせずにすぐチェックしたいとき。たとえばVS Codeから。</li>
-    <li><b>AIにスクリプトを書かせる人</b>：AIアシスタントが自分でPingly LSL/RLV Script Checkerを実行し、スクリプトを渡す前に自分の間違いを直せます。</li>
+    <li><b>AIにスクリプトを書かせる人</b>：PC上でプログラムを実行できるAI（Claude CodeやCodexなど）は、自分でPingly LSL/RLV Script Checkerを実行し、スクリプトを渡す前に自分の間違いを直せます。ChatGPTのようなチャットAIはプログラムを実行できません。<a href="#ja-chat">コピーと貼り付けで使ってください</a>。</li>
     <li><b>スクリプトをフォルダーやGitHubで管理している人</b>：毎回すべてのスクリプトを同じ方法でチェックできます。</li>
   </ul>
 </section>
@@ -509,6 +835,70 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>スクリプトは<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>です。<code>--keep tests/bin</code>をつけると、ダウンロードしたファイルも名前にバージョンと日付をつけて残すので、別のリポジトリにコピーできます。</p>
 </section>
+<section aria-labelledby="ja-chat">
+  <h2 id="ja-chat">ChatGPTなどのチャットAIと使う：手順ガイド</h2>
+  <p>このガイドは、チェッカーを使ったことがなく、ChatGPT、Gemini、CopilotなどのチャットAIでスクリプトを書いている人向けです。最初にひとつ：<b>チャットAIは、あなたのPCでプログラムをダウンロードしたり起動したりできません。</b>手を動かすのはあなたです。チェックを実行し、レポートをコピーしてチャットに貼り付けます。AIがレポートを読んでスクリプトを直します。エラーがなくなるまで、もう一度チェックします。</p>
+  <h3>方法1：ブラウザで、インストール不要（いちばん簡単）</h3>
+  <ol class="list">
+    <li><a href="scriptlab/">Script Lab</a>を開きます。</li>
+    <li>スクリプトを大きな入力欄に貼り付けて、<b>Check</b>を押します。</li>
+    <li>ページ下の<b>AI help (optional)</b>を開きます。AIにしてほしいこと（たとえば<b>Fix the script</b>）を選び、<b>Copy question for your AI</b>を押します。質問には、あなたのスクリプトとチェックの結果が入っています。</li>
+    <li>それをチャットに貼り付けて（Ctrl+V）送ります。</li>
+    <li>チャットの答えを全部コピーし、Script Labの<b>The AI's answer</b>欄に貼り付けて、<b>Check the pasted answer</b>を押します。</li>
+    <li>まだエラーがありますか？ 手順3〜5をくり返します。エラーがなければ、<b>Run</b>を押して仮の世界で試し、そのあとSecond Lifeでも試してください。</li>
+  </ol>
+  <p>この方法では、ページはどこにも何も送りません。コピーと貼り付けはあなた自身が行います。下の文章は必要ありません。</p>
+  <h3>方法2：WindowsのPCでチェッカーを使う</h3>
+  <ol class="list">
+    <li><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/PinglyMotion-latest-windows.zip">Windows用のzipをダウンロード</a>します。右クリックして<b>すべて展開</b>を選び、<code>C:\PinglyMotion</code>に展開します。</li>
+    <li>新しいチャットを始め、下にある<a href="#ja-prompt">チャットAIに渡す文章</a>を最初のメッセージとして貼り付けます。そのあと、スクリプトを頼みます。</li>
+    <li>スクリプトを保存します。メモ帳を開いてスクリプトを貼り付け、<b>ファイル</b>、<b>名前を付けて保存</b>を選びます。フォルダーは<code>C:\PinglyMotion</code>、<b>ファイルの種類</b>は<b>すべてのファイル</b>にして、名前を<code>myscript.lsl</code>とします。</li>
+    <li>そのフォルダーでPowerShellを開きます。エクスプローラーで<code>C:\PinglyMotion</code>を開き、上のアドレスバーをクリックして<code>powershell</code>と入力し、Enterを押します。</li>
+    <li>次の1行を入力してEnterを押します。ウィンドウには何も出ませんが、レポートはコピーされています。<pre><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>レポートをウィンドウで見たいときは、<code>| Set-Clipboard</code>を外してください。</li>
+    <li>レポートをチャットに貼り付けて（Ctrl+V）送ります。AIがスクリプトを直します。新しいスクリプトを<code>myscript.lsl</code>に上書き保存し（手順3）、もう一度チェックします（手順5）。最後の行が<code>RESULT check: PASS</code>になるまでくり返します。</li>
+    <li>スクリプトの動きを試したいですか？ AIがテストファイルを書きます。同じ方法で<code>myscript.pinglytest.json</code>として保存し、次のように入力します。<pre><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>そのレポートもチャットに貼り付けます。</li>
+    <li>完成したスクリプトはSecond Lifeで試してください。チェッカーはシミュレーションで、Second Lifeではありません。</li>
+  </ol>
+  <h3>レポートの見た目</h3>
+  <pre><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
+RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]</code></pre>
+  <p>この例では、6行目の5文字目にエラーがあります。<code>FAIL</code>は「AIに直してもらい、もう一度チェック」という意味です。目標はエラー0の<code>PASS</code>です。すべての行を理解する必要はありません。AIが代わりに読みます。</p>
+  <h3>自分でプログラムを実行できるAI</h3>
+  <p>Claude Code、Codex、MCP接続のあるチャットアプリなど、PC上でプログラムを実行できるAIもあります。それらは、あなたがコピーや貼り付けをしなくてもチェッカーを実行できます。<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/agent/README.md">AIエージェント用キット</a>（英語）をご覧ください。ふつうのChatGPTのチャットではできません。</p>
+</section>
+<section aria-labelledby="ja-prompt">
+  <h2 id="ja-prompt">チャットAIに渡す文章</h2>
+  <p>この文章を全部コピーして、新しいチャットの最初のメッセージとして貼り付けてください。チェッカーのしくみ、レポートの読み方、テストファイルの書き方をAIに伝えます。入力欄をクリックし、Ctrl+Aで全部を選んでから、Ctrl+Cでコピーします。</p>
+  <textarea class="prompt" id="ja-prompt-text" rows="18" readonly spellcheck="false" lang="en" aria-label="チャットAIに貼り付ける文章">You help me write Second Life scripts (LSL, and SLua, which is still beta in Second Life). I check every script with the Pingly LSL/RLV Script Checker (command: pinglyscript), a free program that checks scripts and runs them in a simulated sandbox. You cannot run it yourself: I run it on my PC (or in Script Lab in my browser) and paste the report to you. Answer in the language I write in, in plain words, one step at a time.
+
+How we work:
+1. When you give me a script, give the whole script in one code block, never only the changed part, and tell me the file name to save it as (for example myscript.lsl).
+2. I run: pinglyscript check myscript.lsl
+   If the script sends RLV commands (llOwnerSay("@...")), I also run: pinglyscript rlv myscript.lsl
+3. I paste the report. Fix every line that says "error", then give me the whole script again. For each warning, tell me in one line whether it matters.
+4. When check says PASS, write a small test file in one code block and tell me to save it as myscript.pinglytest.json. Then I run: pinglyscript run myscript.lsl --test myscript.pinglytest.json
+
+How to read a report:
+- Each finding is one line: file:line:column: error or warning, a short code, a message.
+- The last line starts with RESULT and says PASS or FAIL, with a level: [syntax-checked] for check, [source-checked] for rlv, [simulated] for run.
+- "runtime-unsupported" means the sandbox does not run that function yet: a gap in the sandbox, not always in the script. Tell me when you see it.
+- In a run report, LOG lines show what happened (t= is pretend seconds) and EXPECT lines show each expectation as ok or failed.
+
+The test file is JSON, for example:
+{"seconds": 5,
+ "inputs": [{"at": 1, "type": "touch"}, {"at": 2, "channel": 7, "text": "menu"}, {"at": 3, "type": "dialog", "button": "Lock"}],
+ "expect": [{"said": "Ready"}, {"dialog_buttons": ["Lock", "Unlock"]}, {"no_errors": true}]}
+- "inputs" is what a person does, at which pretend second: a touch, chat on a channel, a menu button.
+- "expect" is what must be true at the end. Keys you may use: said, not_said, log, no_log, state, stopped, timer, listens, restriction, no_restriction, linkset_data, dialog_buttons, no_errors.
+- Always include {"no_errors": true} and at least one expectation about what the script should do.
+- For a menu (llDialog), press every button in a test, and check that each button does something and that there is a way back.
+
+Be honest:
+- Never say a script is checked or tested unless I pasted a report that says so.
+- A PASS is a result in a simulation, not in Second Life. Always remind me to test the finished script in Second Life.
+- Use made-up names in test files, never real avatar names, keys or passwords.</textarea>
+  <p>ヒント：ChatGPTでは、この文章をプロジェクトの指示に入れておけます。そうすると、そのプロジェクトのどのチャットも内容を知っているので、毎回貼り付ける必要がありません。文章はわざと英語にしています。どのチャットAIも理解でき、あなたの言語で答えるようAIに頼む内容が入っています。</p>
+</section>
 <section aria-labelledby="ja-ver">
   <h2 id="ja-ver">どのバージョン？</h2>
   <p><code>pinglyscript --version</code>と入力すると、2行が表示されます：</p>
@@ -531,7 +921,7 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
 </section>
 
 <footer>
-<p>PinglyMotionは独立したプロジェクトです。Linden Research, Inc.（Linden Lab）が制作、推奨、サポートしているものではありません。Second LifeとLinden LabはLinden Research, Inc.の商標です。Firestorm、Visual Studio Code、Claudeなどの名称は、それぞれの所有者に帰属します。</p>
+<p>PinglyMotionは独立したプロジェクトです。Linden Research, Inc.（Linden Lab）が制作、推奨、サポートしているものではありません。Second LifeとLinden LabはLinden Research, Inc.の商標です。Firestorm、Visual Studio Code、Claude、ChatGPTなどの名称は、それぞれの所有者に帰属します。</p>
 <nav aria-label="サイト"><ul class="foot"><li><a href="download.html#ja">ダウンロード</a></li><li><a href="privacy.html#ja">プライバシー</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=bug_report.yml">バグを報告</a></li><li><a href="https://github.com/pingledingle-tech/PinglyMotion/issues/new?template=suggestion.yml">提案</a></li></ul></nav>
 </footer>
 </article>

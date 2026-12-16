@@ -55,6 +55,40 @@ class Page(unittest.TestCase):
         self.assertIn("there is no certificate", en)
         self.assertIn("not signed", en)
 
+    def test_chat_ai_guide_and_ready_text(self):
+        # A chat AI (ChatGPT and others) cannot run the checker: the guide says so and works by copy and paste,
+        # in Script Lab or with the Windows checker; the ready text is the same in every language.
+        texts = set()
+        for code in CODES:
+            a = article(self.page, code)
+            for section in ("chat", "prompt"):
+                self.assertIn('<section aria-labelledby="%s-%s">' % (code, section), a, (code, section))
+            self.assertIn('href="#%s-chat"' % code, a, code)
+            self.assertIn('href="#%s-prompt"' % code, a, code)
+            chat = re.search(r'<section aria-labelledby="%s-chat">.*?</section>' % code, a, re.S).group(0)
+            for fact in ('href="scriptlab/"', "Copy question for your AI", "Check the pasted answer",
+                         "releases/download/latest/PinglyMotion-latest-windows.zip", "C:\\PinglyMotion",
+                         ".\\pinglyscript.exe check myscript.lsl | Set-Clipboard",
+                         ".\\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard",
+                         "RESULT check: PASS", "blob/main/tools/agent/README.md"):
+                self.assertIn(fact, chat, (code, fact))
+            m = re.search(r'<textarea class="prompt" id="%s-prompt-text"[^>]*\breadonly\b[^>]*lang="en"[^>]*>(.*?)</textarea>'
+                          % code, a, re.S)
+            self.assertTrue(m, code)
+            texts.add(m.group(1))
+        self.assertEqual(len(texts), 1)
+        text = texts.pop()
+        for fact in ("You cannot run it yourself", "pinglyscript check myscript.lsl", "pinglyscript rlv myscript.lsl",
+                     "--test myscript.pinglytest.json", "runtime-unsupported", "[syntax-checked]", "[simulated]",
+                     "{&quot;no_errors&quot;: true}" if "&quot;" in text else '{"no_errors": true}',
+                     "not in Second Life", "Answer in the language I write in"):
+            self.assertIn(fact, text, fact)
+        # the Script Lab buttons the guide names exist on that page
+        lab = read("scriptlab", "index.html")
+        for label in (">Check<", ">Run<", "AI help (optional)", ">Copy question for your AI<", ">Check the pasted answer<",
+                      "The AI's answer", ">Fix the script<"):
+            self.assertIn(label, lab, label)
+
     def test_no_claims_we_must_not_make(self):
         low = self.page.lower()
         for word in ("aurora", "iso ", "certified", "guarantee", "endorsed by linden"):

@@ -97,6 +97,7 @@ code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospac
   padding:0 var(--xs);border-radius:var(--r-small);overflow-wrap:anywhere}
 pre{background:var(--surface-raised);border-radius:var(--r-small);padding:var(--s) var(--m);margin:0 0 var(--m);overflow-x:auto;max-width:100%}
 pre code{padding:0;background:none;overflow-wrap:normal;white-space:pre}
+textarea.prompt{display:block;width:100%;box-sizing:border-box;min-height:16em;margin:0 0 var(--m);padding:var(--s) var(--m);background:var(--surface-raised);color:var(--text);border:var(--bw) solid var(--border);border-radius:var(--r-small);font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.92em;line-height:1.45;resize:vertical}
 .note{color:var(--text-muted)}
 
 /* ---- Page frame (download, privacy, the manual) ---- */
