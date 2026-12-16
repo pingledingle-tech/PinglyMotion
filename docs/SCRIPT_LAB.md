@@ -1023,11 +1023,14 @@ Not tested automatically (gaps):
 
 - Only the behaviours in the table; others parse but are reported as unknown.
 - `force` commands are accepted (`retained`) but not carried out: there is no world to teleport in, and `@sit:<key>=force` does not sit the avatar. Sitting itself can be tested: the `sit` and `stand` inputs of `lsl_run` and pinglyscript sit an avatar on an object ([CONTROL.md](CONTROL.md), "Sitting and pose balls").
-- Lengths of chat lines are counted in UTF-8 bytes, as Second Life counts them, not in characters: an RLV answer and a
-  text in the log are cut at 1023 bytes ("æ" is 2 bytes, an emoji 4), always between whole characters, so a cut
-  never leaves half a character. 1023 is Aurora's limit for one chat line; whether Second Life cuts at exactly the
-  same place is still to be confirmed (WP-07, external review of 26 Nov 2026). Tests: `tests/tst_rlvstate.cpp`
-  (`utf8Cut`, `replyCutInUtf8Bytes`) and `tests/tst_lslworld.cpp` (`textsAreCutInUtf8Bytes`).
+- Lengths of chat lines are counted in UTF-8 bytes, as Second Life counts them, not in characters: an RLV answer, the
+  avatar's own chat and other texts in the log are cut at 1023 bytes ("æ" is 2 bytes, an emoji 4), always between
+  whole characters, so a cut never leaves half a character (1023 is Aurora's limit for one chat line). A script's chat
+  (`llSay`, `llWhisper`, `llShout`, `llRegionSay`, `llRegionSayTo`, `llOwnerSay`) is cut after 1024 bytes, as Second
+  Life did in the project owner's chat log of 16 Dec 2026 (a longer `llOwnerSay` arrived with exactly its first 1024
+  bytes); that log entry then has `truncated_at` (1024) and a `note` that says how many bytes never arrived, and a
+  listener hears the cut text. Tests: `tests/tst_rlvstate.cpp` (`utf8Cut`, `replyCutInUtf8Bytes`),
+  `tests/tst_lslworld.cpp` (`textsAreCutInUtf8Bytes`) and `tests/tst_lslchatthrottle.cpp` (`longChatIsCutAt1024Bytes`).
 - LSL: up to 256 objects and 512 scripts (256 per object) in one run, 4 194 304 characters of source in all (the sandbox's own guard for its memory, not a Second Life limit; WP-08 task 25), at most 1 000 RLV lines per script and run (a limit of the sandbox; a line over it is not run and gives the finding `rlv-line-limit`), the
   events `state_entry`, `state_exit`, `timer`, `listen`, `touch_start`, `touch`, `touch_end`, `run_time_permissions`, `attach`,
   `link_message`, `linkset_data`, `on_rez`, `changed` and the events of step 9b (`dataserver`, `object_rez`, `control`, `sensor`, `no_sensor`,

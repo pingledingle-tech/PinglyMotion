@@ -61,6 +61,7 @@ class Linter
       }
 
       senderChecks();
+      moneyChecks();
       for (const State& s : m_script.states)
         for (const EventHandler& e : s.events)
         {
@@ -342,6 +343,43 @@ class Linter
                "The listen handler " + does + " but never looks at who spoke (" + e.params[1].name + " or " + e.params[2].name +
                "), and llListen does not filter by key: anyone, or any object, on that channel can control the script. "
                "Check llGetOwnerKey(" + e.params[2].name + ") == llGetOwner(), or give llListen the speaker's key.");
+        }
+    }
+
+    // ------------------------------------------------ money from a bump (the owner's Second Life chat log, 16 Dec 2026)
+
+    // a collision event that pays money (also in a function it calls, one level) but never reads the time: in Second
+    // Life one bump gives many collision events, more on a bad connection, and every one pays
+    void moneyChecks()
+    {
+      static const QStringList pay = {"llGiveMoney", "llTransferLindenDollars"};
+      static const QStringList clock = {"llGetTime", "llGetAndResetTime", "llGetUnixTime", "llGetTimestamp", "llGetGMTclock",
+                                        "llGetWallclock", "llGetTimeOfDay", "llGetDate"};
+      for (const State& st : m_script.states)
+        for (const EventHandler& e : st.events)
+        {
+          if (!e.name.startsWith(QLatin1String("collision"))) continue;
+          Use u;
+          use(*e.body, u);
+          QSet<QString> calls = u.calls;
+          for (const QString& called : u.calls)
+            if (const Function* f = m_functions.value(called))
+            {
+              Use inner;
+              use(*f->body, inner);
+              calls.unite(inner.calls);
+            }
+          QString paid;
+          for (const QString& name : pay)
+            if (paid.isEmpty() && calls.contains(name)) paid = name;
+          if (paid.isEmpty()) continue;
+          bool timed = false;
+          for (const QString& name : clock) timed = timed || calls.contains(name);
+          if (timed) continue;
+          warn(e.line, e.column, "money-on-collision",
+               "The " + e.name + " event pays money (" + paid + ") without looking at the time: in Second Life one bump gives "
+               "many collision events, more on a bad connection, and each one pays. Keep the time of the last payment "
+               "(llGetUnixTime) and pay again only after a pause.");
         }
     }
 
@@ -792,7 +830,8 @@ QStringList ids()
   return {"unused-local",   "unused-param", "unused-global", "unused-function", "shadowed",  "unreachable",
           "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
           "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-no-key", "dialog-buttons", "dialog-button-label", "dialog-message",
-          "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null", "listen-no-sender-check"};
+          "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null", "listen-no-sender-check",
+          "money-on-collision"};
 }
 
 } // namespace Lint

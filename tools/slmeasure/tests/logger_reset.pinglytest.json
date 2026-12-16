@@ -16,7 +16,11 @@
     "slm:life": "77",
     "slm:last": "1767225000",
     "slm:r6": "6,1767225000,S,old row",
-    "slmm:empty": "empty|20|5000/5100/60000"
+    "slmm:empty": "empty|20|5000/5100/60000",
+    "slm:r2": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "slm:r3": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "slm:r4": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééx",
+    "slm:r5": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
    },
    "scripts": [
     {
@@ -172,19 +176,19 @@
    "said": "SLM|R|old|7,1767225600,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,1,"
   },
   {
-   "said": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=77;since_last_s=600;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+   "said": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=77;since_last_s=600;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
   },
   {
    "said": "SLM|R|old|8,1767225600,A,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
   },
   {
-   "said": ",0.000,0.0,,,0,0,0,,point=35;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+   "said": ",0.000,0.0,,,0,0,0,,point=35;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
   },
   {
    "said": "SLM|R|old|13,1767225640,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,1,"
   },
   {
-   "said": ",0.000,0.0,,,0,0,0,,life=16548;prev_life=20403;since_last_s=10;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+   "said": ",0.000,0.0,,,0,0,0,,life=16548;prev_life=20403;since_last_s=10;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
   },
   {
    "said": "SLM|R|old|14,1767225650,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
@@ -211,7 +215,7 @@
    "said": "since_last_s=10;"
   },
   {
-   "said": "life=20403;prev_life=77;since_last_s=600;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+   "said": "life=20403;prev_life=77;since_last_s=600;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
   },
   {
    "said": "SLM|R|old|6,1767225000,S,old row"
@@ -272,7 +276,25 @@
    "said": "SLM|M|old|empty|20|5000/5100/60000"
   },
   {
-   "said": "SLM|E|old|9|1",
+   "said": "\nSLM|R|old|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nSLM|R|old|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "exact": true,
+   "note": "The full dump never sends a message over 1024 bytes (Second Life cuts the rest off, seen in the project owner's log of 16 Dec 2026): it counts bytes, not letters, fills a message to 1023 bytes and sends before a row would not fit. Rows 2 to 5 are long on purpose: 510 + 513 bytes fill one message; row 4 is 510 bytes but only 261 letters, and 510 + 516 do not fit."
+  },
+  {
+   "said": "\nSLM|R|old|éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééx",
+   "exact": true
+  },
+  {
+   "said": "\nSLM|R|old|ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\nSLM|R|old|6,1767225000,S,old row"
+  },
+  {
+   "no_log": {
+    "type": "owner_say",
+    "truncated_at": 1024
+   }
+  },
+  {
+   "said": "SLM|E|old|13|1",
    "exact": true
   },
   {
@@ -414,7 +436,7 @@
     "object": "Logger",
     "t": 0,
     "name": "slm:r7",
-    "value": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=77;since_last_s=600;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+    "value": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=77;since_last_s=600;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
    }
   },
   {
@@ -434,7 +456,7 @@
     "object": "Logger",
     "t": 0,
     "name": "slm:r8",
-    "value": ",0.000,0.0,,,0,0,0,,point=35;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+    "value": ",0.000,0.0,,,0,0,0,,point=35;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
    }
   },
   {
@@ -534,7 +556,7 @@
     "object": "Logger",
     "t": 40,
     "name": "slm:r13",
-    "value": ",0.000,0.0,,,0,0,0,,life=16548;prev_life=20403;since_last_s=10;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+    "value": ",0.000,0.0,,,0,0,0,,life=16548;prev_life=20403;since_last_s=10;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
    }
   },
   {
@@ -574,7 +596,7 @@
     "object": "Logger",
     "t": 52,
     "name": "slm:r15",
-    "value": ",0.000,0.0,,,0,0,0,,life=543156;prev_life=16548;since_last_s=2;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+    "value": ",0.000,0.0,,,0,0,0,,life=543156;prev_life=16548;since_last_s=2;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
    }
   },
   {
@@ -679,6 +701,10 @@
   },
   {
    "no_errors": true
+  },
+  {
+   "not_said": "SLM||old|",
+   "note": "the dump writes one line per memory test result and no empty one after the last"
   }
  ]
 }

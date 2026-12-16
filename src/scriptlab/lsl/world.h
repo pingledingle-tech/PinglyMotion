@@ -781,6 +781,10 @@ class World
     // a text in the log (and chat typed by the avatar) is cut to this many UTF-8 bytes, never inside a
     // character: Aurora's limit for one chat line; the same in Second Life is still to be confirmed
     static constexpr int MAX_TEXT_BYTES = 1023;
+    // a message a script sends with llSay, llWhisper, llShout, llRegionSay, llRegionSayTo or llOwnerSay is cut
+    // after this many UTF-8 bytes: measured in Second Life on 16 Dec 2026 (a longer llOwnerSay arrived with exactly
+    // its first 1024 bytes); the log entry then has "truncated_at" and a note
+    static constexpr int MAX_CHAT_BYTES = 1024;
 
     virtual ~World() {}
     // WP-08 task 39 (crawl snapshot): every part of other's state; where the log goes (m_target) stays
@@ -1094,6 +1098,11 @@ class World
 
     // text cut to MAX_TEXT_BYTES UTF-8 bytes, between whole characters
     static QString clip(const QString& text);
+    // a script's chat message cut to MAX_CHAT_BYTES UTF-8 bytes, between whole characters
+    static QString chatClip(const QString& text);
+    // the log entry of a script's chat message: "text" cut as in Second Life, and when the text was longer,
+    // "truncated_at" (the byte limit) and a note that says how much was lost
+    static QJsonObject chatEntry(QJsonObject entry, const QString& text);
 
   protected:
     // a new URL for this script: the same in every run, never given twice

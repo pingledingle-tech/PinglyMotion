@@ -61,7 +61,7 @@ void Interpreter::deliverInput(const Input& input)
 void Interpreter::receive(int channel, const QString& name, const QString& id, const QString& text, quint64 from)
 {
   if (m_stopped) return;
-  const QString clipped = World::clip(text);
+  const QString clipped = World::chatClip(text);
   // a copy: queueing never changes the listens, but keep the loop independent of them
   const std::vector<Listen> listens = m_listens;
   for (const Listen& l : listens)
