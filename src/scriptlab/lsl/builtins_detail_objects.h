@@ -60,7 +60,7 @@ inline QString envValue(const QString& key, const RegionSettings& r, double now)
     {"estate_id", "1"}, {"estate_name", "mainland"}, {"region_idle", "0"}, {"region_cpu_ratio", "1"},
     {"region_max_prims", "15000"}, {"region_object_bonus", "1.0"}, {"region_product_name", "Estate / Full Region"},
     {"region_product_sku", "0"}, {"region_rating", "PG"}, {"dynamic_pathfinding", "enabled"},
-    {"sim_channel", "Second Life Server"}, {"sim_version", "10.11.30.215699"}, {"simulator_hostname", "sandbox.invalid"},
+    {"sim_channel", "Second Life Server"}, {"sim_version", "2026-11-24.45447161591"} /* the form Second Life showed on 16 Dec 2026 */, {"simulator_hostname", "sandbox.invalid"},
     {"whisper_range", "10"}, {"chat_range", "20"}, {"shout_range", "100"}, {"death_action", "0"},
     {"invulnerability_time", "0.0"}, {"damage_throttle", "0.0"}, {"health_regen_rate", QString::number(SharedState::HEALTH_REGEN_RATE)}, {"damage_limit", "0"},
     {"allow_damage_adjust", "1"}, {"restrict_combat_log", "1"}, {"restore_health", SharedState::RESTORE_HEALTH ? "1" : "0"}};

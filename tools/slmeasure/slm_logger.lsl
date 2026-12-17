@@ -24,6 +24,8 @@
 integer CHANNEL = 9;        // the chat channel for the commands
 float RATE = 60.0;          // seconds between two measurements (changed with /9 rate)
 integer MAX_ROWS = 500;     // the ring buffer: the oldest row is written over when it is full
+integer SAY_BYTES = 1023;   // Second Life cuts one llOwnerSay after 1024 bytes (seen 16 Dec 2026); 1023 is the
+                            // highest multiple of 3 under it, which bytes() can reach
 integer KEEP_FREE = 8192;   // bytes of Linkset Data always left free; older rows are deleted for it
 integer BURST = 15;         // measurements one second apart after a region crossing
 integer JOB_LOOPS = 100;    // the fixed job that is timed every measurement
@@ -209,12 +211,42 @@ timing(float seconds)
     llSetTimerEvent(seconds);
 }
 
+// the length of a text in UTF-8 bytes, rounded up to a multiple of 3 (never too low, at most 2 too high): a region
+// name can have letters of more than one byte, so letters are not enough
+integer bytes(string s)
+{
+    return llStringLength(llStringToBase64(s)) / 4 * 3;
+}
+
+// the dump's chat: Second Life cuts one message after 1024 bytes (seen in a real log on 16 Dec 2026), so a line
+// that would not fit sends what is waiting first
+string gOut;
+integer gOutBytes;
+
+say(string line)
+{
+    integer b = bytes(line);
+    if (gOutBytes + b > SAY_BYTES)
+    {
+        sayNow();
+        llSleep(0.1);
+    }
+    gOut += line;
+    gOutBytes += b;
+}
+
+sayNow()
+{
+    if (gOut != "") llOwnerSay(gOut);
+    gOut = "";
+    gOutBytes = 0;
+}
+
 dump(integer newest)
 {
     integer from = gFirst;
     if (newest > 0 && gSeq - newest > from) from = gSeq - newest;
     llOwnerSay("SLM|H|" + VERSION + "|" + gTag + "|" + FIELDS);
-    string buf;
     integer rows;
     integer i;
     for (i = from; i < gSeq; ++i)
@@ -222,14 +254,8 @@ dump(integer newest)
         string r = llLinksetDataRead("slm:r" + (string)(i % MAX_ROWS));
         if (r != "")
         {
-            buf += "\nSLM|R|" + gTag + "|" + r;
+            say("\nSLM|R|" + gTag + "|" + r);
             rows++;
-            if (llStringLength(buf) > 900)
-            {
-                llOwnerSay(buf);
-                buf = "";
-                llSleep(0.1);
-            }
         }
     }
     list found = llLinksetDataFindKeys("^slm[mx]:", 0, 0);
@@ -237,15 +263,9 @@ dump(integer newest)
     for (i = 0; i < n; ++i)
     {
         string k = llList2String(found, i);
-        buf += "\nSLM|" + llToUpper(llGetSubString(k, 3, 3)) + "|" + gTag + "|" + llLinksetDataRead(k);
-        if (llStringLength(buf) > 700)
-        {
-            llOwnerSay(buf);
-            buf = "";
-            llSleep(0.1);
-        }
+        say("\nSLM|" + llToUpper(llGetSubString(k, 3, 3)) + "|" + gTag + "|" + llLinksetDataRead(k));
     }
-    if (buf != "") llOwnerSay(buf);
+    sayNow();
     llOwnerSay("SLM|E|" + gTag + "|" + (string)rows + "|" + (string)n);
     if (gAskLink || gAsk != NULL_KEY) reply("SLM: " + gTag + " wrote " + (string)rows + " rows to your chat");
 }

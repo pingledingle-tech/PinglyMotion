@@ -347,8 +347,9 @@ void LslWorldTest::avatarChatRange()
 
 void LslWorldTest::textsAreCutInUtf8Bytes()
 {
-  // a text in the log and the avatar's chat are cut at 1023 UTF-8 bytes, between whole characters:
-  // 600 "\u00e9" (2 bytes each) keep 511, 400 "\u20ac" (3 bytes) keep 341, 300 emoji (4 bytes, 2 UTF-16 units) keep 255
+  // a script's chat is cut at 1024 UTF-8 bytes (as Second Life did on 16 Dec 2026) and the avatar's chat at 1023, between
+  // whole characters: 600 "\u00e9" (2 bytes each) keep 512 (the avatar's 511), 400 "\u20ac" (3 bytes) keep 341,
+  // 300 emoji (4 bytes, 2 UTF-16 units) keep 256
   RlvState rlv;
   const QString e(QChar(0xE9));
   const QString euro(QChar(0x20AC));
@@ -367,8 +368,8 @@ void LslWorldTest::textsAreCutInUtf8Bytes()
     if (entry["type"] == "owner_say" || entry["type"] == "say") texts << entry["object"].toString() + " " + entry["type"].toString() + " " + entry["text"].toString();
   }
   // (the ear starts listening after the speaker's state_entry, so it hears only the avatar)
-  QCOMPARE(texts, QStringList({"speaker owner_say " + e.repeated(511), "speaker say " + euro.repeated(341),
-                               "speaker owner_say " + emoji.repeated(255), "ear owner_say 511"}));
+  QCOMPARE(texts, QStringList({"speaker owner_say " + e.repeated(512), "speaker say " + euro.repeated(341),
+                               "speaker owner_say " + emoji.repeated(256), "ear owner_say 511"}));
 }
 
 void LslWorldTest::avatarStateReachesRlv()

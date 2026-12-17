@@ -31,6 +31,7 @@ class LslChatThrottleTest : public QObject
     void sameOwnerSharesTheLimit();
     void otherOwnersHaveTheirOwn();
     void regionSayToBlockInRun();
+    void longChatIsCutAt1024Bytes();
 
   private:
     static QJsonObject run(const QString& body, double seconds = 3);
@@ -221,6 +222,40 @@ void LslChatThrottleTest::regionSayToBlockInRun()
   QCOMPARE(count(r, "chat_throttled"), 2);
   QCOMPARE(count(r, "say"), 1);
   QVERIFY(warningCodes(r).contains("chat-throttled"));
+}
+
+// the owner's Second Life chat log of 16 Dec 2026: a longer llOwnerSay arrived with exactly its first 1024 bytes
+void LslChatThrottleTest::longChatIsCutAt1024Bytes()
+{
+  const QJsonObject a = run("llOwnerSay(llGetSubString(\"" + QString(1100, 'x') + "\", 0, -1)); llOwnerSay(\"" + QString(1024, 'y') +
+                            "\"); llSay(5, \"" + QString(600, QChar(0xE9)) + "\");");
+  QJsonArray said;
+  for (const QJsonValue& v : a["log"].toArray())
+    if (v.toObject()["type"] == "owner_say" || v.toObject()["type"] == "say") said.append(v);
+  QCOMPARE(said.size(), 3);
+  const QJsonObject cut = said[0].toObject();
+  QCOMPARE(cut["text"].toString(), QString(1024, 'x'));
+  QCOMPARE(cut["truncated_at"].toInt(), 1024);
+  QCOMPARE(cut["note"].toString(), QString("Second Life cuts a script's chat message after 1024 bytes: this one had 1100 bytes, so the last 76 never "
+                                           "arrived. Send a long text in parts of at most 1024 bytes (count bytes, not characters)."));
+  // exactly 1024 bytes arrive whole, with no note
+  QCOMPARE(said[1].toObject()["text"].toString(), QString(1024, 'y'));
+  QVERIFY(!said[1].toObject().contains("truncated_at"));
+  QVERIFY(!said[1].toObject().contains("note"));
+  // bytes, not characters, and never half a character: 512 two-byte letters
+  QCOMPARE(said[2].toObject()["text"].toString(), QString(512, QChar(0xE9)));
+  QVERIFY(said[2].toObject()["note"].toString().contains("1200 bytes, so the last 176"));
+
+  // a listener hears the cut text too
+  const QJsonObject heard = runObjects(QJsonArray{
+    QJsonObject{{"name", "speaker"}, {"source", "default { state_entry() { llSetTimerEvent(1.0); } timer() { llSetTimerEvent(0.0); "
+                                                  "llSay(7, \"" + QString(1500, 'z') + "\"); } }"}},
+    QJsonObject{{"name", "ear"}, {"source", "default { state_entry() { llListen(7, \"\", NULL_KEY, \"\"); } "
+                                              "listen(integer c, string n, key i, string m) { llOwnerSay((string)llStringLength(m)); } }"}}});
+  QStringList texts;
+  for (const QJsonValue& v : heard["log"].toArray())
+    if (v.toObject()["type"] == "owner_say") texts << v.toObject()["text"].toString();
+  QCOMPARE(texts, QStringList{"1024"});
 }
 
 QTEST_GUILESS_MAIN(LslChatThrottleTest)

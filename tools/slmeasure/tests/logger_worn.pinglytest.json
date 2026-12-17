@@ -186,13 +186,13 @@
    "said": "SLM|R|hud1|0,1767225600,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,1,"
   },
   {
-   "said": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=0;since_last_s=;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+   "said": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=0;since_last_s=;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
   },
   {
    "said": "SLM|R|hud1|1,1767225600,A,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
   },
   {
-   "said": ",0.000,0.0,,,0,0,0,,point=35;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+   "said": ",0.000,0.0,,,0,0,0,,point=35;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
   },
   {
    "said": "SLM|R|hud1|2,1767225605,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
@@ -222,7 +222,7 @@
    "said": "SLM|R|hud1|8,1767225630,X,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
   },
   {
-   "said": ",0.000,0.0,,0,0,0,0,B,from=Sandbox;n=1;event_gap_ms=2000;speed_before=0.00;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+   "said": ",0.000,0.0,,0,0,0,0,B,from=Sandbox;n=1;event_gap_ms=2000;speed_before=0.00;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
   },
   {
    "said": "SLM|R|hud1|9,1767225631,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
@@ -234,7 +234,7 @@
    "said": "SLM|R|hud1|27,1767225660,T,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
   },
   {
-   "said": ",0.000,0.0,,1,0,0,0,B,from=Sandbox;n=2;event_gap_ms=0;speed_before=0.00;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+   "said": ",0.000,0.0,,1,0,0,0,B,from=Sandbox;n=2;event_gap_ms=0;speed_before=0.00;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
   },
   {
    "said": "SLM|R|hud1|30,1767225662,P,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
@@ -246,7 +246,7 @@
    "said": "SLM|R|hud1|32,1767225663,Z,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
   },
   {
-   "said": ",0.000,0.0,,1,0,0,0,B,ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
+   "said": ",0.000,0.0,,1,0,0,0,B,ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40"
   },
   {
    "said": "SLM|R|hud1|40,1767225670,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"
@@ -482,7 +482,7 @@
     "object": "Logger",
     "t": 0,
     "name": "slm:r0",
-    "value": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=0;since_last_s=;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+    "value": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=0;since_last_s=;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
    }
   },
   {
@@ -502,7 +502,7 @@
     "object": "Logger",
     "t": 0,
     "name": "slm:r1",
-    "value": ",0.000,0.0,,,0,0,0,,point=35;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+    "value": ",0.000,0.0,,,0,0,0,,point=35;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
    }
   },
   {
@@ -642,7 +642,7 @@
     "object": "Logger",
     "t": 30,
     "name": "slm:r8",
-    "value": ",0.000,0.0,,0,0,0,0,B,from=Sandbox;n=1;event_gap_ms=2000;speed_before=0.00;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+    "value": ",0.000,0.0,,0,0,0,0,B,from=Sandbox;n=1;event_gap_ms=2000;speed_before=0.00;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
    }
   },
   {
@@ -1022,7 +1022,7 @@
     "object": "Logger",
     "t": 60,
     "name": "slm:r27",
-    "value": ",0.000,0.0,,1,0,0,0,B,from=Sandbox;n=2;event_gap_ms=0;speed_before=0.00;ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+    "value": ",0.000,0.0,,1,0,0,0,B,from=Sandbox;n=2;event_gap_ms=0;speed_before=0.00;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
    }
   },
   {
@@ -1122,7 +1122,7 @@
     "object": "Logger",
     "t": 63,
     "name": "slm:r32",
-    "value": ",0.000,0.0,,1,0,0,0,B,ver=10.11.30.215699;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
+    "value": ",0.000,0.0,,1,0,0,0,B,ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"
    }
   },
   {
@@ -1550,6 +1550,119 @@
   },
   {
    "no_memory_warning": true
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95,
+    "text": "SLM|R|hud1|0,"
+   },
+   "note": "Where each chat message of the dump ends: a row that would make a message longer than Second Life's 1024 bytes starts the next one (first and last row of every message)."
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95,
+    "text": "SLM|R|hud1|5,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95.1,
+    "text": "SLM|R|hud1|6,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95.1,
+    "text": "SLM|R|hud1|12,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95.2,
+    "text": "SLM|R|hud1|13,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95.2,
+    "text": "SLM|R|hud1|20,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95.3,
+    "text": "SLM|R|hud1|21,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95.3,
+    "text": "SLM|R|hud1|27,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95.4,
+    "text": "SLM|R|hud1|28,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95.4,
+    "text": "SLM|R|hud1|34,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95.5,
+    "text": "SLM|R|hud1|35,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95.5,
+    "text": "SLM|R|hud1|42,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95.6,
+    "text": "SLM|R|hud1|43,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 95.6,
+    "text": "SLM|R|hud1|44,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 100,
+    "text": "SLM|R|hud1|43,"
+   }
+  },
+  {
+   "log": {
+    "type": "owner_say",
+    "t": 100,
+    "text": "SLM|R|hud1|45,"
+   }
   }
  ]
 }

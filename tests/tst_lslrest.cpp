@@ -226,7 +226,7 @@ void LslRestTest::environment()
     llOwnerSay(llGetEnv("frame_number"));
   )lsl");
   QCOMPARE(said(a), QStringList({
-    "sim_channel=[Second Life Server]", "sim_version=[10.11.30.215699]", "dynamic_pathfinding=[enabled]", "estate_id=[1]",
+    "sim_channel=[Second Life Server]", "sim_version=[2026-11-24.45447161591]", "dynamic_pathfinding=[enabled]", "estate_id=[1]",
     "estate_name=[mainland]", "agent_limit=[40]", "region_idle=[0]", "region_cpu_ratio=[1]", "region_product_name=[Estate / Full Region]",
     "region_rating=[PG]", "region_start_time=[1767225600]", "frame_number=[1]", "simulator_hostname=[sandbox.invalid]",
     "whisper_range=[10]", "chat_range=[20]", "shout_range=[100]", "death_action=[0]", "region_name=[]", "nonsense=[]", "=[]",

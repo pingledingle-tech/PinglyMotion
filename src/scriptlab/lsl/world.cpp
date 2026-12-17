@@ -146,6 +146,26 @@ QString World::clip(const QString& text)
   return Utf8Cut::prefix(text, MAX_TEXT_BYTES);
 }
 
+QString World::chatClip(const QString& text)
+{
+  return Utf8Cut::prefix(text, MAX_CHAT_BYTES);
+}
+
+QJsonObject World::chatEntry(QJsonObject entry, const QString& text)
+{
+  const QString cut = chatClip(text);
+  entry["text"] = cut;
+  if (cut.size() < text.size())
+  {
+    const int bytes = text.toUtf8().size();
+    entry["truncated_at"] = MAX_CHAT_BYTES;
+    entry["note"] = QString("Second Life cuts a script's chat message after %1 bytes: this one had %2 bytes, so the last %3 never "
+                            "arrived. Send a long text in parts of at most %1 bytes (count bytes, not characters).")
+                      .arg(MAX_CHAT_BYTES).arg(bytes).arg(bytes - cut.toUtf8().size());
+  }
+  return entry;
+}
+
 void World::log(double time, QJsonObject entry, bool force)
 {
   ++m_actions;
@@ -184,12 +204,12 @@ bool World::logFull()
 void World::chat(double time, const QString& kind, int channel, const QString& text)
 {
   if (logFull()) return;
-  log(time, QJsonObject{{"type", kind}, {"channel", channel}, {"text", clip(text)}});
+  log(time, chatEntry(QJsonObject{{"type", kind}, {"channel", channel}}, text));
 }
 
 void World::ownerSay(double time, const QString& text)
 {
-  log(time, QJsonObject{{"type", "owner_say"}, {"text", clip(text)}});
+  log(time, chatEntry(QJsonObject{{"type", "owner_say"}}, text));
 }
 
 void World::instantMessage(double time, const QString& key, const QString& text)
@@ -204,7 +224,7 @@ void World::animation(double time, bool start, const QString& name)
 
 void World::chatTo(double time, const QString& target, int channel, const QString& text)
 {
-  log(time, QJsonObject{{"type", "region_say_to"}, {"to", target}, {"channel", channel}, {"text", clip(text)}});
+  log(time, chatEntry(QJsonObject{{"type", "region_say_to"}, {"to", target}, {"channel", channel}}, text));
 }
 
 void World::dialog(double time, const QString& avatar, const QString& message, const QStringList& buttons, int channel)
