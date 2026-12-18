@@ -1,6 +1,6 @@
 Branch: claude/project-thread-rtzpth
 Status: done
-Pull request: pending
+Pull request: #891
 Files:
 - src/animationview.h
 - tests/viewmouse/**
