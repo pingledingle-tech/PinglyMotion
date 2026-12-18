@@ -1,6 +1,6 @@
 Branch: claude/project-thread-u0feo9
 Status: active
-Pull request: pending
+Pull request: #876
 Files:
 - src/scriptlab/lsl/interp.*
 - src/scriptlab/lsl/interp_events.cpp
@@ -29,4 +29,4 @@ changes. Production code: 119 lines fewer.
 
 ## Wishes
 
-| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 2 simplification, settings code 312 lines shorter (pull request 875, merged), dead code and small duplicates 119 lines (pull request pending) | - |
+| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 2 simplification, settings code 312 lines shorter (pull request 875, merged), dead code and small duplicates 119 lines (pull request 876) | - |
