@@ -1,0 +1,15 @@
+{
+  "note": "18 Dec 2026: what a rezzed object sees while the owner is logged out, and just after the login (names are empty for name_wait seconds).",
+  "seconds": 31,
+  "timing": "plain",
+  "inputs": [
+    {"at": 7, "type": "relog", "offline": 13, "name_wait": 6}
+  ],
+  "expect": [
+    {"said": "t=5 size=<0.45000, 0.60000, 1.80000> name=[Owner]", "note": "before the logout"},
+    {"said": "t=10 size=<0.00000, 0.00000, 0.00000> name=[] display=[] user=[] agents=0 info=0", "exact": true, "note": "logged out: not in the region"},
+    {"said": "t=25 size=<0.45000, 0.60000, 1.80000> name=[] display=[] user=[] agents=1", "note": "just after the login: here, but no names yet"},
+    {"said": "t=30 size=<0.45000, 0.60000, 1.80000> name=[Owner] display=[Owner] user=[owner] agents=1"},
+    {"no_errors": true}
+  ]
+}

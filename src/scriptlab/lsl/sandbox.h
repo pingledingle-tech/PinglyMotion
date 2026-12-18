@@ -176,6 +176,16 @@ struct SandboxInput
   double pause = DEFAULT_CROSS_PAUSE;
   static constexpr double DEFAULT_CROSS_PAUSE = 1.5;
   static constexpr double MAX_CROSS_PAUSE = 30.0;
+  // relog (18 Dec 2026, the owner's third chat log): the owner logs out and in again. "offline": the seconds away;
+  // "detach_event": whether the worn scripts get attach(NULL_KEY) at the logout (Second Life no longer sends it, the wiki
+  // says, but scripts should be ready for it); "name_wait": the seconds after the login when avatar names are still "".
+  double offline = DEFAULT_RELOG_OFFLINE;
+  bool detachEvent = false;
+  double nameWait = DEFAULT_NAME_WAIT;
+  static constexpr double DEFAULT_RELOG_OFFLINE = 30.0;
+  static constexpr double MAX_RELOG_OFFLINE = 3600.0;
+  static constexpr double DEFAULT_NAME_WAIT = 2.0;
+  static constexpr double MAX_NAME_WAIT = 30.0;
   double hold = 0.0;              // touch (gap list 2, step 1): seconds the touch is held (0: a click)
   TouchHit touchHit;              // touch (7 Dec 2026): where it hit: face, st, uv, normal, binormal, touch_pos
   bool hasTouchHit = false;       // the input gave at least one of those (logged then)
@@ -556,6 +566,8 @@ class Sandbox
                       const QString& rezzer, const QString& by);
     // the take and rez inputs
     void deliverCross(const SandboxInput& input);   // 15 Dec 2026: a region crossing (sltiming.h)
+    void deliverRelog(const SandboxInput& input);   // 18 Dec 2026: the owner logs out ...
+    void deliverLogin(const SandboxInput& input);   // ... and in again ("relog_login", the Sandbox's own input)
     void deliverTake(const SandboxInput& input);
     void deliverRez(const SandboxInput& input);
     // WP-09 part 3: a copy of the object at that place, with a new key and a new handle: the same name, description, Linkset
@@ -677,6 +689,9 @@ class Sandbox
     // Anafin HUD test, gap 4: the simulated time now for a script (its own clock runs ahead of the world's while it runs)
     double timeFor(int slot) const;
     bool avatarOnlineAt(const QString& key, double t) const;
+    // 18 Dec 2026 (relog): the owner is logged out at t; avatar names are not known yet at t (just after a login)
+    bool ownerAwayAt(double t) const { return t >= m_ownerAwayFrom && t < m_ownerAwayUntil; }
+    bool namesLoadingAt(double t) const { return t >= m_namesFrom && t < m_namesUntil; }
     QString ownerOf(const QString& key) const;
 
     void deliver(const SandboxInput& input);
@@ -725,6 +740,10 @@ class Sandbox
     std::vector<Object> m_objects;
     std::vector<Slot> m_slots;
     std::vector<AvatarSpec> m_avatars;
+    // relog (18 Dec 2026): when the owner is away, the objects worn then, and when names are "" after the login
+    double m_ownerAwayFrom = -1.0, m_ownerAwayUntil = -1.0;
+    double m_namesFrom = -1.0, m_namesUntil = -1.0;
+    std::vector<int> m_relogObjects;
     std::vector<HttpReply> m_http;
     MoneyBook m_money;                        // the L$ balances (off unless the run gives "balance")
     std::vector<TransferPlan> m_transfers;   // Anafin HUD test: "transfers" of lsl_run, used in call order by every object

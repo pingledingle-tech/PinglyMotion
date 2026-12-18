@@ -538,6 +538,25 @@ struct RegionSettings
   double dilationAt(double now) const { return timing.dips ? timing.dilationAt(now) : double(timeDilation); }
   QString hostname = "sim-sandbox.invalid";                  // llGetSimulatorHostname: a name that never resolves
 
+  // 18 Dec 2026, the owner's third chat log: the server channel and version (llGetEnv "sim_channel", "sim_version") and
+  // the kind of land ("land" option of "region"): the channels Second Life showed on 17 Dec 2026, and that mainland
+  // regions take 44 avatars, estate regions ("Estate / Full Region 30k") 110. Without the options the old canned values stay.
+  struct Channel { const char* name; const char* version; };
+  static constexpr Channel CHANNELS[] = {{"Second Life Server", "2026-11-24.45447161591"}, {"RC Magnum", "2026-11-24.45447161591"},
+                                         {"RC Ferrari", "2026-11-24.45447161591"}, {"RC LeTigre", "2026-11-24.45447161591"},
+                                         {"Luau", "2026-12-10.48634407012"}};   // "Luau": the channel where SLua runs
+  QString simChannel = "Second Life Server";
+  QString simVersion = "2026-11-24.45447161591";             // the form Second Life showed on 16 Dec 2026
+  QString land;                                              // "", "mainland" or "estate"
+  int agentLimit = 40;                                       // llGetEnv "agent_limit"
+  int agentLimitMax = 100;                                   // llGetEnv "agent_limit_max"
+  QString productName = "Estate / Full Region";              // llGetEnv "region_product_name"
+  int maxPrims = 15000;                                      // llGetEnv "region_max_prims"
+  QString estateName = "mainland";                           // llGetEnv "estate_name"
+  int estateId = 1;                                          // llGetEnv "estate_id": 1 is the mainland estate
+  // sets the land kind and the values that go with it; false for an unknown kind
+  bool setLand(const QString& kind);
+
   // Step 18: llGetRegionFlags (a typical region: fly over allowed, direct teleport allowed; no damage, no sandbox) and llWind
   // (no wind anywhere). No lsl_run option sets them yet (C++ only).
   int regionFlags = 0x100000;                                // REGION_FLAG_ALLOW_DIRECT_TELEPORT only
@@ -991,6 +1010,8 @@ class World
     // llRequestAgentData and the name requests still answer for an offline avatar, as in Second Life)
     virtual bool avatarOnline(const QString& key) const { Q_UNUSED(key); return true; }
     virtual bool offlineAvatar(const QString& key, QString& name) const { Q_UNUSED(key); Q_UNUSED(name); return false; }
+    // relog (18 Dec 2026): true for a moment after the owner logged in again, when avatar names are not known yet
+    virtual bool namesLoading() const { return false; }
     virtual std::deque<double>& httpTimes() { return m_httpTimes; }
     // item 5 of the sandbox gap list: Second Life's chat throttles of the object's owner (chatthrottle.h; the Sandbox keeps
     // one per owner for the whole world)

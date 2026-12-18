@@ -78,8 +78,8 @@ double SlTiming::timerLateness(SlRandom& r) const
 double SlTiming::scriptTimeAfter(double sinceKick) const
 {
   if (!scriptTime) return 0.0;
-  const double dt = std::max(0.0, sinceKick);
-  return SCRIPT_TIME_FLOOR + SCRIPT_TIME_PEAK * std::exp(-dt / SCRIPT_TIME_DECAY);
+  const double dt = std::max(SCRIPT_TIME_WINDOW, sinceKick);
+  return SCRIPT_TIME_FLOOR + SCRIPT_TIME_ARRIVAL / dt;
 }
 
 QJsonObject SlTiming::describe(double until) const

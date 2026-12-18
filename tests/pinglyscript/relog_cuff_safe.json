@@ -1,0 +1,77 @@
+{
+  "note": "18 Dec 2026, the owner's third chat log: log out and in again. With detach_event the worn scripts get attach(NULL_KEY) at the logout; after the login they get on_rez and attach(owner), and avatar names are empty for name_wait seconds.",
+  "seconds": 60,
+  "objects": [
+    {
+      "name": "Cuff",
+      "file": "relog_cuff_safe.lsl",
+      "attached": 6
+    }
+  ],
+  "avatars": [
+    {
+      "name": "Key Holder",
+      "key": "b0b00000-0000-4000-8000-0000000000c1",
+      "position": [
+        140,
+        128,
+        20
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "at": 10,
+      "type": "relog",
+      "offline": 20,
+      "detach_event": true,
+      "name_wait": 2
+    },
+    {
+      "at": 45,
+      "type": "detach"
+    }
+  ],
+  "expect": [
+    {
+      "log": {
+        "type": "input",
+        "input": "relog",
+        "worn": 1
+      }
+    },
+    {
+      "log": {
+        "type": "input",
+        "input": "relog_login",
+        "t": 30
+      }
+    },
+    {
+      "no_log": {
+        "type": "instant_message",
+        "t": 10
+      },
+      "note": "a logout is not a removal: no false alarm to the key holder"
+    },
+    {
+      "log": {
+        "type": "owner_say",
+        "text": "Focusing on Key Holder",
+        "t": 30
+      },
+      "note": "the name is there although the login was just now"
+    },
+    {
+      "log": {
+        "type": "instant_message",
+        "text": "Your sub removed the cuff while locked.",
+        "t": 45
+      },
+      "note": "a real removal while the wearer is there still warns the key holder"
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

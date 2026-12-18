@@ -1,0 +1,11 @@
+{
+  "note": "18 Dec 2026, the owner's third chat log: the Luau channel (where SLua runs) and an estate region.",
+  "seconds": 1,
+  "region": {"channel": "Luau", "land": "estate"},
+  "expect": [
+    {"said": "Luau 2026-12-10.48634407012", "exact": true},
+    {"said": "SLua runs here"},
+    {"said": "Estate / Full Region 30k, 110 avatars, 30000 prims, estate Sandbox Estate", "exact": true},
+    {"no_errors": true}
+  ]
+}
