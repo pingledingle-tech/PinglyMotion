@@ -274,8 +274,8 @@ void LslRegionTest::badRegionInput()
 {
   const QString source = "default { state_entry() { } }";
   const QList<QPair<QJsonObject, QString>> cases = {
-    {QJsonObject{{"region", "Sandbox"}}, "\"region\" must be an object with any of name, corner, ground, water, day_length, time_of_day, unix_start."},
-    {QJsonObject{{"region", QJsonObject{{"weather", 1}}}}, "Region: unknown field \"weather\". Fields: name, corner, ground, water, day_length, time_of_day, unix_start."},
+    {QJsonObject{{"region", "Sandbox"}}, "\"region\" must be an object with any of name, corner, ground, water, day_length, time_of_day, unix_start, channel, land."},
+    {QJsonObject{{"region", QJsonObject{{"weather", 1}}}}, "Region: unknown field \"weather\". Fields: name, corner, ground, water, day_length, time_of_day, unix_start, channel, land."},
     {QJsonObject{{"region", QJsonObject{{"name", QString(36, 'x')}}}}, "Region: \"name\" must be text of 1 to 35 characters."},
     {QJsonObject{{"region", QJsonObject{{"name", " "}}}}, "Region: \"name\" must be text of 1 to 35 characters."},
     {QJsonObject{{"region", QJsonObject{{"corner", QJsonArray{256000, 256000, 5}}}}}, "Region: \"corner\" must be [x, y, 0] in whole metres, x and y 0 to 16777216."},

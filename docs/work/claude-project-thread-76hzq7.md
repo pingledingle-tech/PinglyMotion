@@ -1,5 +1,5 @@
 Branch: claude/project-thread-76hzq7
-Status: active
+Status: done
 Pull request: #870
 Files:
 - src/scriptlab/lsl/sltiming.h
@@ -29,6 +29,8 @@ Files:
 - src/controlapi.cpp
 - src/cli/**
 - tests/tst_lsl*.cpp
+- tests/tst_labwatcher.cpp
+- tests/data/scriptlab/scenarios.json
 - tests/test_pinglyscript*.py
 - tests/pinglyscript/**
 - docs/SCRIPT_LAB.md
@@ -43,4 +45,4 @@ Sandbox and script checker fixes learned from the project owner's third Second L
 
 ## Wishes
 
-| 2026-12-18 | owner | Fix what gives value from the third chat log («Fiks det som gir verdi»): locked cuffs that warn «removed while locked» after a relog, the Luau channel and region sizes, empty name right after login, script time after a crossing | Scripts tested in the sandbox behave more like in Second Life, and false alarms to key holders are found before a product ships | Running: pull request 870 | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-18 | owner | Fix what gives value from the third chat log («Fiks det som gir verdi»): locked cuffs that warn «removed while locked» after a relog, the Luau channel and region sizes, empty name right after login, script time after a crossing | Scripts tested in the sandbox behave more like in Second Life, and false alarms to key holders are found before a product ships | Done: relog input (log out and in again), lint attach-logout, empty names for a moment after a login, region channel (Luau) and land (mainland 44, estate 110), OBJECT_SCRIPT_TIME as total over time since arrival (pull request 870); the small memory peak after a teleport was left out (low value) and the two Pingle-Works items belong to that repository | [WP-08](../packages/WP-08-script-test-cli.md) task 46 |
