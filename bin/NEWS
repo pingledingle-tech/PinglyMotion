@@ -13,6 +13,7 @@ Version 0.9.0
   - New: pinglyscript suite, cover, mutate and crawl test a whole script project (coverage and mutation goals, JUnit, a git hook)
   - New: a kit to measure memory and lag in Second Life, and a free sim analyser HUD (examples/simscan)
   - Safer: errors on the debug channel fail a test, AI connection answers never hold the home folder
+  - Safer: unsaved work is kept once a minute, and offered back when the program stopped without closing
   - Windows builds are not code signed yet, so Windows may warn when you start the program
 
 Version 0.1.0

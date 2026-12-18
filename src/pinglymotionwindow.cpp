@@ -896,6 +896,8 @@ PinglyMotionWindow::PinglyMotionWindow() :
     // started with --control (tests and scripts): on from the start, nobody clicks anything
     setRemoteControl(true);
   }
+  // copies of unsaved work, in case the program stops (src/recovery.h)
+  startRecovery();
 }
 
 void PinglyMotionWindow::setRemoteControl(bool on)
@@ -996,6 +998,8 @@ PinglyMotionWindow::~PinglyMotionWindow()
 {
   stopDancePreview(false);
   fileExit();
+  // the program ends normally: the copies are not needed any more
+  if(m_recovery) m_recovery->finish();
 }
 
 void PinglyMotionWindow::queueAfterShow()
@@ -1008,6 +1012,8 @@ void PinglyMotionWindow::queueAfterShow()
 
 void PinglyMotionWindow::afterShow()
 {
+  // the program stopped without closing last time: its unsaved work first (src/recovery.h)
+  offerLeftBehindWork();
   updateChecker.onStartup();
   // the welcome card, on the first start only; not when a file was given on the command line or
   // the program was started for scripts and tests (--control), where nobody clicks anything
@@ -1063,6 +1069,8 @@ void PinglyMotionWindow::closeEvent(QCloseEvent* event)
   {
     // closing with the window's X button keeps the settings too
     saveUserSettings();
+    // closed normally: the copies of unsaved work are not needed any more (src/recovery.h)
+    if(m_recovery) m_recovery->finish();
     event->accept();
   }
 }

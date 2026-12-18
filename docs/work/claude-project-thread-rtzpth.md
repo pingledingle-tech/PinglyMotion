@@ -1,21 +1,32 @@
 Branch: claude/project-thread-rtzpth
 Status: done
-Pull request: #873
+Pull request: #877
 Files:
-- src/helpermode.cpp
-- src/helpermode.h
-- tests/helpermode/tst_helpermode.cpp
+- src/recovery.*
+- src/pinglymotionwindowrecovery.cpp
+- src/pinglymotionwindow.h
+- src/pinglymotionwindow.cpp
+- src/pinglymotionwindowfile.cpp
+- src/animation.h
+- src/animation.cpp
+- src/CMakeLists.txt
+- tests/recovery/**
+- tests/CMakeLists.txt
+- tests/mainwindow/tst_mainwindow.cpp
+- bin/NEWS
+- docs/testing/next-beta.md
 
 ## What
 
-Full engineering audit 18 Dec 2026, finding P1-1: the window was drawn again and again while
-nothing happened. The Helper switch got a new icon at every refresh; a new icon tells the toolbar
-button its action changed, the window is laid out again, and that layout starts the next refresh of
-the hint cards and the Helper. Measured on Linux (Xvfb, software OpenGL): about 2.2 processor cores
-at rest before, 0.1 % after. The icon is now set only when on/off or the theme colours change.
-New test `helperRestsWhenNothingHappens` (1250 changes of the switch in half a second before the
-fix, 0 after).
+Full engineering audit 18 Dec 2026, finding P1-2 (owner chose «1 a»): a crash lost everything since
+the last save. Now every animation with unsaved changes is copied once a minute as an ordinary
+.dingle file into a folder of the program's own (next to the settings), with a lock while the
+program runs. A normal close removes it. After a crash the next start asks: Open it (opens the work
+as unsaved), Not now (asks again next time) or Throw it away. Two programs at once never see each
+other's work. No file format changes; original files are never touched. Tests: a second process
+that keeps work and is killed (tests/recovery), and the window keeping, finding and opening the work
+again (tests/mainwindow).
 
 ## Wishes
 
-| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 1 done (CodeQL v4.39.7 in pull request 872; idle redraw fix in pull request 873); ranked job list in the owner's notes | - |
+| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 1 done (CodeQL v4.39.7 in pull request 872, idle redraw fix in pull request 873); unsaved work kept after a crash in pull request 877 | - |
