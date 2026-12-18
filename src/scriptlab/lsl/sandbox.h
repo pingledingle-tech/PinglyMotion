@@ -562,6 +562,39 @@ class Sandbox
     // a taken object comes back into the world with a new key (on_rez in every script)
     void reviveObject(int index, double time, const QString& key, const float pos[3], int param, const QString& startString,
                       const QString& rezzer, const QString& by);
+    // the inputs that go to one object (touch, sit, money, dialog, ...), one step per input
+    // (sandbox_input.cpp): what they share is checked first, in deliverToObject
+    struct ObjectInput
+    {
+      const SandboxInput& input;
+      Object& o;
+      int target;
+      QJsonObject& entry;
+      double t;
+      const QString& name;
+      const QString& key;
+    };
+    void deliverToObject(const SandboxInput& input, int target, const QString& name, const QString& key, bool single);
+    void inputTouch(ObjectInput& in);
+    void inputControl(ObjectInput& in);
+    void inputDamage(ObjectInput& in);
+    void inputGameControl(ObjectInput& in);
+    void inputDrop(ObjectInput& in);
+    void inputSit(ObjectInput& in);
+    void inputStand(ObjectInput& in);
+    void inputMoney(ObjectInput& in);
+    void inputCollision(ObjectInput& in);
+    void inputLandCollision(ObjectInput& in);
+    void inputMoving(ObjectInput& in);
+    void inputAtTarget(ObjectInput& in);
+    void inputNotAtTarget(ObjectInput& in);
+    void inputStep(ObjectInput& in);
+    void inputEmail(ObjectInput& in);
+    void inputRemoteData(ObjectInput& in);
+    void inputChanged(ObjectInput& in);
+    void inputAttach(ObjectInput& in);
+    void inputDetach(ObjectInput& in);
+    void inputDialogAnswer(ObjectInput& in);
     // the take and rez inputs
     void deliverCross(const SandboxInput& input);   // 15 Dec 2026: a region crossing (sltiming.h)
     void deliverRelog(const SandboxInput& input);   // 18 Dec 2026: the owner logs out ...
