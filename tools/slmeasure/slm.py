@@ -31,6 +31,7 @@ import statistics
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -85,13 +86,30 @@ def push_remote(store):
             or (branch and cfg("branch.%s.remote" % branch)) or "origin")
 
 
-GITHUB = re.compile(r"^(?:(?:https?|ssh|git)://(?:[^@/]+@)?github\.com(?::\d+)?/|[^@/:]+@github\.com:)"
-                    r"([\w.-]+)/([\w.-]+?)(?:\.git)?/?$", re.I)
+def github_repo(url):
+    """(owner, name) when the URL names a repository on github.com itself, else None."""
+    if re.search(r"[\s#?\\]", url):
+        return None
+    m = re.match(r"^[A-Za-z0-9._-]+@github\.com:([\w.-]+)/([\w.-]+?)(?:\.git)?/?$", url, re.I)
+    if not m:
+        u = urllib.parse.urlsplit(url)
+        if u.scheme.lower() not in ("https", "http", "ssh", "git") or (u.hostname or "").lower() != "github.com":
+            return None
+        m = re.match(r"^/([\w.-]+)/([\w.-]+?)(?:\.git)?/?$", u.path)
+        if not m:
+            return None
+    owner, name = m.groups()
+    return (owner, name) if owner.strip(".") and name.strip(".") else None
 
 
 def local_path(url):
-    """A remote that is a folder on this PC (git's own rule: no scheme, and no host: before the first slash)."""
-    if url.startswith("file://") or re.match(r"^[A-Za-z]:[\\/]", url):
+    """A remote that is a folder on this PC (git's own rule: no scheme, and no host: before the first slash);
+    never a network share."""
+    if url.startswith(("\\\\", "//", "-")):
+        return False
+    if url.lower().startswith("file://"):
+        return url[7:].startswith("/")
+    if re.match(r"^[A-Za-z]:[\\/]", url):
         return True
     return "://" not in url and not re.match(r"^[^/]*:", url)
 
@@ -104,29 +122,31 @@ def github_public(owner, name):
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.load(r).get("private") is not True
     except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return False
+        if e.code == 404 and json.loads(e.read() or b"{}").get("message") == "Not Found":
+            return False  # GitHub's own answer for a repository it does not show
         raise
 
 
 def check_push(store, is_public=github_public):
     """--push only to a folder on this PC or a GitHub repository that is not public; anything else is refused."""
     remote = push_remote(store)
+    if remote.startswith("-") or git(store, "config", "--get", "remote.%s.vcs" % remote).stdout.strip():
+        fail("--push cannot check the remote %s. Leave out --push and push by hand if you are sure it is private." % remote)
     p = git(store, "remote", "get-url", "--push", "--all", remote)
-    urls = p.stdout.split() if p.returncode == 0 else [remote]
+    urls = p.stdout.splitlines() if p.returncode == 0 else [remote]
     for url in urls:
         if local_path(url):
             continue
-        m = GITHUB.match(url)
-        if not m or not m.group(1).strip(".") or not m.group(2).strip("."):
+        repo = github_repo(url)
+        if not repo:
             fail("--push can only check a GitHub repository or a folder on this PC, not %s. "
                  "Leave out --push and push by hand if you are sure it is private." % url)
         try:
-            public = is_public(m.group(1), m.group(2))
-        except Exception as e:  # no network, rate limit: refuse rather than guess
-            fail("--push could not check that %s/%s is private (%s). Nothing was pushed." % (m.group(1), m.group(2), e))
+            public = is_public(*repo)
+        except Exception as e:  # no network, rate limit, an answer that is not GitHub's: refuse rather than guess
+            fail("--push could not check that %s/%s is private (%s). Nothing was pushed." % (repo[0], repo[1], e))
         if public:
-            fail("--push refused: %s/%s is a public repository, and the logs are private." % (m.group(1), m.group(2)))
+            fail("--push refused: %s/%s is a public repository, and the logs are private." % repo)
     return remote
 
 
@@ -218,7 +238,7 @@ def cmd_read(args):
         if done.returncode == 0:
             print("committed in %s" % args.store)
         if args.push:
-            subprocess.run(["git", "-C", args.store, "push", "-q", remote], check=True)
+            subprocess.run(["git", "-C", args.store, "push", "-q", "--", remote], check=True)
             print("pushed")
     return 0
 

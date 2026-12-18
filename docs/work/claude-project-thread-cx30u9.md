@@ -1,5 +1,5 @@
 Branch: claude/project-thread-cx30u9
-Status: active
+Status: done
 Pull request: #874
 Files:
 - tools/slmeasure/slm.py
@@ -19,4 +19,4 @@ is not signed and says so). Tests: `tests/test_slmeasure.py`, `tests/test_securi
 
 ## Wishes
 
-| 2026-12-18 | owner | «PinglyMotion – Full Engineering Audit, Simplification and Stabilization» (security first) | Private SL logs cannot be pushed to a public repository by mistake, and the Windows installer refuses a changed release | Running: SL log push checks the repository is private, Windows installer checks the release signature (pull request 874) | - |
+| 2026-12-18 | owner | «PinglyMotion – Full Engineering Audit, Simplification and Stabilization» (security first) | Private SL logs cannot be pushed to a public repository by mistake, and the Windows installer refuses a changed release | Done: SL log push checks the repository is private, Windows installer checks the release signature (pull request 874) | - |

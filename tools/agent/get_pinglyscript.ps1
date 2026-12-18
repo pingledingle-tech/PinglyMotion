@@ -14,7 +14,8 @@
 
   A real release (-Release or -Tag) is also checked against its signature: the SHA-256 must be the one in the
   release's update-manifest.txt, signed with the project's update key (the same key and check as the program's own
-  updates, src/updatekey.h). A release without a valid signature is refused. The test build "latest" is not signed,
+  updates, src/updatekey.h) and it must name that release. A release without a valid signature is refused. The
+  AI agent kit (-Kit) is fetched from the repository and is not covered by the signature. The test build "latest" is not signed,
   so it is only checked against its SHA-256 list (that catches a broken download, not a changed release).
 
   Run it in PowerShell (Windows PowerShell 5.1 or PowerShell 7):
@@ -89,8 +90,9 @@ try {
   $Manifest = $null   # a release's update-manifest.txt and its signature (bytes)
   $ManifestSig = $null
   $ZipName = ''
+  $ReleaseTag = ''
 
-  # ---- ed25519 begin: the Ed25519 check of RFC 8032 (section 5.1.7) in plain .NET, for the signed update manifest
+  # ---- signature check begin: the Ed25519 check of RFC 8032 (section 5.1.7) in plain .NET, for the signed update manifest
   function Test-Ed25519([byte[]]$PublicKey, [byte[]]$Message, [byte[]]$Signature) {
     Add-Type -AssemblyName System.Numerics
     if ($null -eq $PublicKey -or $null -eq $Signature -or $PublicKey.Length -ne 32 -or $Signature.Length -ne 64) { return $false }
@@ -138,20 +140,25 @@ try {
     $right = Ed-Add $r (Ed-Times $k $pub)
     return ((Ed-Mod ($left[0] * $right[2] - $right[0] * $left[2])).IsZero -and (Ed-Mod ($left[1] * $right[2] - $right[1] * $left[2])).IsZero)
   }
-  # ---- ed25519 end
 
-  # a release's manifest must carry a valid signature; then its SHA-256 for the zip is the one to check
-  function Read-SignedSum([byte[]]$text, [byte[]]$sig, [string]$file) {
+  # a release's manifest must carry a valid signature and name this release (as src/updateverify.cpp checks it);
+  # then its SHA-256 for the zip is the one to check
+  function Read-SignedSum([byte[]]$text, [byte[]]$sig, [string]$file, [string]$tag) {
     if (-not $text -or -not $sig) { Fail 'this release has no signed update-manifest.txt, so it cannot be checked. Nothing was installed.' }
     $key = [byte[]]($(for ($i = 0; $i -lt 64; $i += 2) { [Convert]::ToByte($UpdateKeyHex.Substring($i, 2), 16) }))
     try { $raw = [Convert]::FromBase64String([Text.Encoding]::ASCII.GetString($sig).Trim()) } catch { $raw = [byte[]]@() }
     if (-not (Test-Ed25519 $key $text $raw)) { Fail 'the signature of update-manifest.txt is not valid. Nothing was installed.' }
-    foreach ($line in ([Text.Encoding]::UTF8.GetString($text) -split "`r?`n")) {
+    $lines = @([Text.Encoding]::UTF8.GetString($text) -split "`r?`n")
+    if ($lines[0] -cne 'pinglymotion-update 1' -or $lines -cnotcontains ('version ' + ($tag -replace '^v', ''))) {
+      Fail "the signed update-manifest.txt is not the one of release $tag. Nothing was installed."
+    }
+    foreach ($line in $lines) {
       $w = $line -split ' '
-      if ($w.Count -eq 5 -and $w[0] -eq 'file' -and $w[2] -eq $file -and $w[4] -match '^[0-9a-f]{64}$') { return $w[4] }
+      if ($w.Count -eq 5 -and $w[0] -ceq 'file' -and $w[1] -ceq 'windows' -and $w[2] -ceq $file -and $w[4] -cmatch '^[0-9a-f]{64}$') { return $w[4] }
     }
     Fail "the signed update-manifest.txt does not name $file. Nothing was installed."
   }
+  # ---- signature check end
 
 
   # ---- the sums file: "<sha256> *<file>" lines; latest-windows.txt also has "commit <sha>"
@@ -170,7 +177,7 @@ try {
       $rel = @(Invoke-RestMethod -Uri "$Api/releases/tags/latest" -Headers $Headers)
     }
     foreach ($r in $rel) {
-      $zip = $r.assets | Where-Object { $_.name -match '^PinglyMotion-(latest|v[0-9a-z.\-]+)-windows\.zip$' } | Select-Object -First 1
+      $zip = $r.assets | Where-Object { $_.name -match '^PinglyMotion-(latest|v[0-9a-z.\-]+)-windows\.zip$' -and (-not $Release -or $_.name -ceq "PinglyMotion-$($r.tag_name)-windows.zip") } | Select-Object -First 1
       $sumsName = if ($Release) { 'SHA256SUMS' } else { 'latest-windows.txt' }
       $sums = $r.assets | Where-Object { $_.name -eq $sumsName } | Select-Object -First 1
       if ($zip -and $sums) {
@@ -180,6 +187,7 @@ try {
         Invoke-WebRequest -Uri "$Api/releases/assets/$($zip.id)" -Headers $raw -OutFile $ZipPath -UseBasicParsing
         $script:Expected = Read-Sums $sumsText $zip.name
         $script:ZipName = $zip.name
+        $script:ReleaseTag = $r.tag_name
         if ($Release) {
           foreach ($pair in @(@('update-manifest.txt', 'Manifest'), @('update-manifest.txt.sig', 'ManifestSig'))) {
             $a = $r.assets | Where-Object { $_.name -eq $pair[0] } | Select-Object -First 1
@@ -228,9 +236,11 @@ try {
     Invoke-WebRequest -Uri $url -OutFile $ZipPath -UseBasicParsing -Headers @{ 'User-Agent' = 'pinglyscript-installer' }
     $script:Expected = Read-Sums $sumsText $file
     $script:ZipName = $file
+    $script:ReleaseTag = $Tag
   }
 
   if ($FromZip) {
+    if ($Release) { Fail '-FromZip cannot check a release signature: leave out -Release and -Tag, and give -Sha256' }
     if (-not (Test-Path -LiteralPath $FromZip -PathType Leaf)) { Fail "-FromZip: no such file: $FromZip" }
     Copy-Item -LiteralPath $FromZip -Destination $ZipPath
     $Expected = $Sha256.ToLower()
@@ -243,7 +253,7 @@ try {
     }
     if (-not $Expected) { Fail 'the SHA-256 list does not name the zip, so it cannot be checked' }
     if ($Release) {
-      $signed = Read-SignedSum $Manifest $ManifestSig $ZipName
+      $signed = Read-SignedSum $Manifest $ManifestSig $ZipName $ReleaseTag
       if ($signed -ne $Expected) { Fail 'SHA256SUMS and the signed update-manifest.txt disagree. Nothing was installed.' }
       Say 'Signature of update-manifest.txt is valid.'
     } else {
@@ -292,6 +302,7 @@ try {
       }
     }
     Say "AI agent kit (from $Commit): $kitDir"
+    Say 'NOTE: the kit files come from the repository at that commit or tag and are not covered by the signature.'
     $py = Get-Command python -ErrorAction SilentlyContinue
     if (-not $py) { $py = Get-Command py -ErrorAction SilentlyContinue }
     if ($py) { & $py.Source (Join-Path $kitDir 'pinglyscript_mcp.py') --self-test --root $kitDir }

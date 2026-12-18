@@ -158,9 +158,12 @@ with tempfile.TemporaryDirectory() as tmp:
     git(pushed, "config", "remote.pushDefault", "second")
     asked.clear()
     want(refused(fake(True)) and asked == [("someone", "public")], "--push must check the remote git push uses: %s" % asked)
-    for url in ("https://github.com.example.invalid/a/b", "https://github.com/a/..", "host:path"):
+    for url in ("https://github.com.example.invalid/a/b", "https://github.com/a/..", "host:path", "//server/share/logs",
+                "https://127.0.0.1:9#@github.com/a/b", "https://example.invalid?@github.com/a/b", "file://server/logs"):
         git(pushed, "remote", "set-url", "--push", "second", url)
         want(refused(fake(False)), "--push to %s must be refused" % url)
+    git(pushed, "config", "remote.pushDefault", "--repo=second")
+    want(refused(fake(False)), "a push remote that git would read as an option must be refused")
 
     # 5. the memory tests: their sandbox chat read, compared and reported
     mem_out = chat_of("memtests.pinglytest.json", os.path.join(kit, "memtests"))
