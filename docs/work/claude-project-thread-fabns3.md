@@ -1,5 +1,5 @@
 Branch: claude/project-thread-fabns3
-Status: active
+Status: done
 Pull request: #889
 Files:
 - .github/workflows/auto-merge.yml
@@ -26,4 +26,4 @@ PR 749 (draft, Windows signing) also lists `build.yml`, but changes one line in 
 
 ## Wishes
 
-| 2026-12-18 | owner | Full engineering audit: cut build and CI cost and run time without weakening any required check | Pull requests get green sooner (the sanitizer build, the slowest required check, compiles less), and no red "startup_failure" runs hide real failures in the Actions list | Running: pull request 889 | - |
+| 2026-12-18 | owner | Full engineering audit: cut build and CI cost and run time without weakening any required check | Pull requests get green sooner (the sanitizer build, the slowest required check, compiles less), and no red "startup_failure" runs hide real failures in the Actions list | Done: dead label trigger removed and -g1 really used in the sanitizer build (pull request 889) | - |
