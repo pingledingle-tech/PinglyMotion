@@ -1,20 +1,24 @@
 Branch: claude/project-thread-rtzpth
 Status: done
-Pull request: #890
+Pull request: #891
 Files:
-- src/scriptlab/lsl/sandbox_input.cpp
-- src/scriptlab/lsl/sandbox.h
+- src/animationview.h
+- src/pinglymotionwindow.cpp
+- tests/viewmouse/**
+- CMakeLists.txt
+- cmake/test_locks.cmake
 
 ## What
 
-Full engineering audit 18 Dec 2026, finding P2-3 (second half): `Sandbox::deliver`, which hands a
-test input (touch, sit, money, dialog, ...) to the sandbox, was one function of 662 lines with a
-complexity of 239. The inputs that go to one object now have their shared checks in
-`deliverToObject` and one named step each (`inputTouch`, `inputSit`, `inputMoney`, ...,
-`inputDialogAnswer`), sharing one small `ObjectInput` struct. The code in each step is moved, not
-rewritten. `deliver` is now 174 lines (complexity 74). Same answers: pinglyscript run and crawl on
-every .lsl script and test file in the repository give byte-identical output before and after.
+Engineering audit 18 Dec: a test of the mouse in the 3D view, the weakest-tested part of the
+program (about 13 to 33 % of its lines ran in the tests). Clicking on a bone picks that joint,
+clicking in empty space picks nothing, and dragging a forearm pulls the arm and moves it on screen.
+The test needs real OpenGL: it runs where ctest has a display (the sanitizer job runs ctest under
+xvfb) and skips offscreen. `AnimationView::toScreen` became public so the test can click where a
+joint is drawn.
+
+The test found a real fault: a window deleted without being closed first was hidden by ~QWidget
+after its own part was gone, and the panels' signals then ran its code (UBSan in the sanitizer job).
+The destructor now hides the window while it is still whole.
 
 ## Wishes
-
-| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: CodeQL v4.39.7 (pull request 872), idle redraw fix (873), unsaved work kept after a crash (877), icons made once (878), check_animation in named steps (881), File menu save test (884); sandbox input in named steps in this pull request | - |

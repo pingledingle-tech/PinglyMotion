@@ -246,6 +246,9 @@ class AnimationView : public GlSurfaceWidget
     // the point focusOnPickedJoint() looks at; draws a small picture first so the position
     // follows the current frame and pose; false when the joint is not drawn
     bool drawnJointPosition(const QString& joint, QVector3D* position);
+    // where a point of the scene is drawn in the view, in widget pixels (depth: 0 near to 1 far);
+    // the pull and the labels use it, and tests click a joint there
+    QPointF toScreen(const QVector3D& world,float* depth=nullptr) const;
     // Pull with keys (the Selected joint panel's button, Enter or G in the 3D view): picks the
     // joint up; the arrow keys move it, Enter sets the key, Esc cancels. turnOnly: the other way
     // than the drag choice (Shift + Enter)
@@ -593,7 +596,6 @@ class AnimationView : public GlSurfaceWidget
     void showPullLabel();
     // the dashed line from where the joint was to the pointer, and the target ring (screen space)
     void drawPullLine();
-    QPointF toScreen(const QVector3D& world,float* depth=nullptr) const;
     QVector3D fromScreen(const QPointF& point,float depth) const;
 
     // the letters on the rotation rings (X, Y, Z on their axis colour), placed where the mockup puts them
