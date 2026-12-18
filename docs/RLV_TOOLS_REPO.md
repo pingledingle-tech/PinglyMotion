@@ -1,6 +1,6 @@
 # A separate repository for the project owner's RLV tools (description)
 
-Status: **description only** (Script Lab step 8, issue 294). The repository does not exist and is not created by this page; creating it needs the project owner's go-ahead. This page is the description to review. It is a proposal: names and file formats below can change when the repository is made. Context: [SCRIPT_LAB.md](SCRIPT_LAB.md), [SCRIPT_LAB_PLAN.md](SCRIPT_LAB_PLAN.md).
+Status: the parts that belong in PinglyMotion are built (steps 1 to 3b below, 26 November 2026): the runners, the template folder `rlv-tools-template/` and its workflow `.github/workflows/rlv-scenarios.yml`. A tools repository of one's own is a copy of that folder (step 4); this page creates none. Script Lab step 8, issue 294. The sections below are the description as it was written before the build; where they differ, the template's own `README.md` and [SCRIPT_LAB.md](SCRIPT_LAB.md), "Scenarios in CI and the template folder", win. Context: [SCRIPT_LAB.md](SCRIPT_LAB.md), [SCRIPT_LAB_PLAN.md](SCRIPT_LAB_PLAN.md).
 
 ## Why a separate repository
 
@@ -46,7 +46,7 @@ The runner is meant to use only what the control interface already offers (`rlv_
 
 ## Running scenarios in CI
 
-Idea: a workflow in the tools repository downloads a released PinglyMotion build, starts it with `--control` (on Linux under Xvfb, as PinglyMotion's own CI does, [DEV.md](DEV.md)), and runs every file in `scenarios/` through the runner, which exits with an error on the first failed expectation. What this needs and has not been checked: a Linux build of PinglyMotion that can be downloaded in CI (releases exist as a Windows zip and an AppImage; whether the AppImage runs headless on a hosted runner is not tested), and the runner itself. This is why the description says "headless in CI" only as a goal. A scenario that passes is a sandbox result, never a Second Life result: the final test is always in Second Life.
+As built: the workflow builds the runners from PinglyMotion's source (QtCore only, no window, no AppImage) on a hosted Linux runner and runs every file in `scenarios/`; the first failed expectation fails the run (step 3 below). A scenario that passes is a sandbox result, never a Second Life result: the final test is always in Second Life.
 
 ## What has to be built first (separate jobs, each started on the owner's word)
 
@@ -58,4 +58,4 @@ Idea: a workflow in the tools repository downloads a released PinglyMotion build
 
 ## Not included
 
-No repository is created. No code is changed. Notecard recipes, the stand-in for a closed third-party HUD product and the other ideas in the parked items ([ROADMAP.md](ROADMAP.md), [SCRIPT_LAB_PLAN.md](SCRIPT_LAB_PLAN.md)) are not part of this description.
+No repository is created. Notecard recipes, the stand-in for a closed third-party HUD product and the other ideas in the parked items ([ROADMAP.md](ROADMAP.md), [SCRIPT_LAB_PLAN.md](SCRIPT_LAB_PLAN.md)) are not part of this description.
