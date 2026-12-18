@@ -13,9 +13,8 @@ picker and question: Save writes the opened file; Save As cancelled writes nothi
 new name adds .dingle and renames the title; over an existing file "No" leaves that file as it was
 and "Yes" overwrites it. A changed overwrite check makes the test fail.
 
-Found on the way: the window's destructor calls qApp->exit (as File > Exit does), so in a test
-program every dialog after the first test's window returned at once, as if cancelled. The test's
-cleanup now runs one event loop to its end, which clears that. No program code changes.
+The test relies on the cleanup that clears the program's exit between tests (added on main by the
+pull request "every field named for screen readers ..."); this branch only adds the test.
 
 ## Wishes
 

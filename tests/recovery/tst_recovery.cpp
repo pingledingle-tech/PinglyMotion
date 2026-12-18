@@ -8,11 +8,15 @@
 #include <QDir>
 #include <QFile>
 #include <QProcess>
+#include <QRandomGenerator>
 #include <QTemporaryDir>
 #include <QThread>
 #include <QtTest>
 #include <cstdio>
 
+#include "animation.h"
+#include "bvh.h"
+#include "dingle.h"
 #include "recovery.h"
 
 namespace
@@ -41,6 +45,33 @@ namespace
     std::fflush(stdout);
     for (;;) QThread::sleep(1);
   }
+
+  // the other second process: saves the same animation over the same file again and again, as fast
+  // as it can, says "saving" after the first save, and goes on until it is killed
+  int runSaver(const QString& source, const QString& target)
+  {
+    BVH bvh;
+    Animation animation(&bvh, source);
+    // a save may now and then fail on Windows when a virus scanner or the indexer holds the new file for
+    // a moment; only many failures in a row mean the saver is broken
+    int failures = 0;
+    bool said = false;
+    for (;;)
+    {
+      if (!animation.saveBVH(target).ok())
+      {
+        if (++failures > 50) return 5;
+        continue;
+      }
+      failures = 0;
+      if (!said)
+      {
+        std::printf("saving\n");
+        std::fflush(stdout);
+        said = true;
+      }
+    }
+  }
 }
 
 class TestRecovery : public QObject
@@ -54,6 +85,7 @@ class TestRecovery : public QObject
     void notNowKeepsItForTheNextStart();
     void theIndexCannotPointOutsideItsFolder();
     void emptyFoldersLeftBehindAreRemoved();
+    void killedWhileSavingLeavesAWholeFile();
 };
 
 void TestRecovery::keepsCopiesAndANormalCloseRemovesThem()
@@ -174,8 +206,48 @@ void TestRecovery::emptyFoldersLeftBehindAreRemoved()
   QVERIFY(!QFileInfo::exists(broken));
 }
 
+// audit 18 Dec 2026, data integrity: a program that stops in the middle of a save (a crash, the power,
+// the task manager) leaves the file either as it was or whole, never half-written: saves go to a
+// temporary file that only replaces the real one when everything is written (BVH::animWrite, QSaveFile).
+// A second process saves without a pause and is killed at a random moment, twenty times
+void TestRecovery::killedWhileSavingLeavesAWholeFile()
+{
+  const QString source = QStringLiteral(PINGLYMOTION_SOURCE_DIR "/examples/jump.dingle");
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  // the file every save writes, made here in the same way, so the test never reads while the child writes
+  const QString reference = dir.filePath("reference.dingle");
+  {
+    BVH bvh;
+    Animation animation(&bvh, source);
+    QVERIFY(animation.saveBVH(reference).ok());
+  }
+  const QByteArray whole = readFile(reference);
+  QVERIFY(Dingle::parse(whole).ok());
+
+  const QString target = dir.filePath("work.dingle");
+  for (int round = 0; round < 20; round++)
+  {
+    QProcess child;
+    child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("--saver"), source, target});
+    QVERIFY(child.waitForStarted(10000));
+    QVERIFY2(child.waitForReadyRead(10000), qPrintable(QString::fromUtf8(child.readAllStandardError())));
+    QCOMPARE(child.readAllStandardOutput().trimmed(), QByteArray("saving"));
+    QThread::msleep(QRandomGenerator::global()->bounded(1, 40));
+    QCOMPARE(child.state(), QProcess::Running);   // still saving: it did not stop with an error
+    child.kill();
+    QVERIFY(child.waitForFinished(10000));
+    QVERIFY2(readFile(target) == whole, qPrintable(QStringLiteral("round %1: the file is not whole").arg(round)));
+  }
+}
+
 int main(int argc, char** argv)
 {
+  if (argc >= 4 && qstrcmp(argv[1], "--saver") == 0)
+  {
+    QCoreApplication app(argc, argv);
+    return runSaver(QString::fromLocal8Bit(argv[2]), QString::fromLocal8Bit(argv[3]));
+  }
   if (argc >= 3 && qstrcmp(argv[1], "--child") == 0)
   {
     QCoreApplication app(argc, argv);
