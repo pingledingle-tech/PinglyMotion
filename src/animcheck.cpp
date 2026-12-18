@@ -151,103 +151,136 @@ namespace
     if (total) *total = count;
     return out;
   }
-}
 
-QJsonObject AnimCheck::check(Animation* animation)
-{
-  const int frames = animation->getNumberOfFrames();
-  const int last = frames - 1;
-  double frameTime = animation->frameTime();
-  if (!std::isfinite(frameTime) || frameTime <= 0) frameTime = 1.0 / 30.0;
+  // what the checks share: the animation, its joints and the findings so far
+  struct Check
+  {
+    Animation* animation = nullptr;
+    int frames = 0, last = 0;
+    double frameTime = 1.0 / 30.0;
+    QList<BVHNode*> joints;
+    BVHNode* positionNode = nullptr;
+    // which joints move away from frame 1 (checkWhatMoves)
+    QHash<BVHNode*, bool> moves;
+    bool anyMoves = false, hipMoves = false;
+    Findings findings;
+  };
 
-  for (const QString& name : {QStringLiteral("hip"), QStringLiteral("lThigh"), QStringLiteral("lShin"), QStringLiteral("lFoot"),
-                              QStringLiteral("rFoot")})
-    if (!PoseDescribe::findJoint(animation, name))
-      return QJsonObject{{"ok", false}, {"error", QString("The skeleton has no joint %1, so the animation cannot be checked.").arg(name)}};
-
-  Findings findings;
-  QList<BVHNode*> joints;
-  SkeletonWalk::collect(animation->getMotion(), joints);
-  BVHNode* positionNode = animation->getNode(0);
+  // the motion sampled frame by frame, for the checks on the moving figure
+  struct Motion
+  {
+    MotionDescribe::Samples s;
+    int played = 0;            // the first frame Second Life plays
+    double floorAnkle = 0;     // ankle height on the floor Second Life stands the figure on
+  };
 
   // ---------------------------------------------------------- length (as AnimExport::write)
-  const double duration = std::max(frames - 2, 1) * frameTime;
-  if (duration > AnimExport::MAX_DURATION)
-    findings.add("error", "length",
-                 QString("The animation is %1 s long; Second Life takes at most %2 s. Remove frames (set_frame_count) or raise the frames per second.")
-                   .arg(number(duration)).arg(AnimExport::MAX_DURATION, 0, 'f', 0),
-                 QString("too long (%1 s)").arg(number(duration)), QJsonObject{{"seconds", round2(duration)}});
-  else findings.passed << "length";
+  double checkLength(Check& c)
+  {
+    const int frames = c.frames;
+    const double frameTime = c.frameTime;
+    Findings& findings = c.findings;
+    const double duration = std::max(frames - 2, 1) * frameTime;
+    if (duration > AnimExport::MAX_DURATION)
+      findings.add("error", "length",
+                   QString("The animation is %1 s long; Second Life takes at most %2 s. Remove frames (set_frame_count) or raise the frames per second.")
+                     .arg(number(duration)).arg(AnimExport::MAX_DURATION, 0, 'f', 0),
+                   QString("too long (%1 s)").arg(number(duration)), QJsonObject{{"seconds", round2(duration)}});
+    else findings.passed << "length";
+    return duration;
+  }
 
   // ---------------------------------------------------------- which joints move away from frame 1
   // keys decide: between two keys that equal frame 1 the value equals it too
-  QHash<BVHNode*, bool> moves;
-  bool anyMoves = false;
-  for (BVHNode* node : joints)
+  void checkWhatMoves(Check& c)
   {
-    const QQuaternion q0 = orientation(node, node->frameData(0).rotation());
-    bool moved = false;
-    for (int key : node->keyframeList())
-      if (key > 0 && key <= last && MathUtil::angleRadians(q0, orientation(node, node->frameData(key).rotation())) > STATIC_RADIANS)
-      { moved = true; break; }
-    moves[node] = moved;
-    anyMoves = anyMoves || moved;
+    const int last = c.last;
+    const QList<BVHNode*>& joints = c.joints;
+    BVHNode* positionNode = c.positionNode;
+    Findings& findings = c.findings;
+    QHash<BVHNode*, bool> moves;
+    bool anyMoves = false;
+    for (BVHNode* node : joints)
+    {
+      const QQuaternion q0 = orientation(node, node->frameData(0).rotation());
+      bool moved = false;
+      for (int key : node->keyframeList())
+        if (key > 0 && key <= last && MathUtil::angleRadians(q0, orientation(node, node->frameData(key).rotation())) > STATIC_RADIANS)
+        { moved = true; break; }
+      moves[node] = moved;
+      anyMoves = anyMoves || moved;
+    }
+    bool hipMoves = false;
+    {
+      const QVector3D p0 = positionNode->frameData(0).position();
+      for (int key : positionNode->keyframeList())
+        if (key > 0 && key <= last && (positionNode->frameData(key).position() - p0).lengthSquared() > 0.001) { hipMoves = true; break; }
+    }
+    if (!anyMoves && !hipMoves)
+      findings.add("error", "nothing_moves",
+                   "No joint moves away from frame 1, so Second Life gets an empty animation. Pose frame 2 or later differently from frame 1.",
+                   "nothing moves");
+    else findings.passed << "nothing_moves";
+    c.moves = moves;
+    c.anyMoves = anyMoves;
+    c.hipMoves = hipMoves;
   }
-  bool hipMoves = false;
-  {
-    const QVector3D p0 = positionNode->frameData(0).position();
-    for (int key : positionNode->keyframeList())
-      if (key > 0 && key <= last && (positionNode->frameData(key).position() - p0).lengthSquared() > 0.001) { hipMoves = true; break; }
-  }
-  if (!anyMoves && !hipMoves)
-    findings.add("error", "nothing_moves",
-                 "No joint moves away from frame 1, so Second Life gets an empty animation. Pose frame 2 or later differently from frame 1.",
-                 "nothing moves");
-  else findings.passed << "nothing_moves";
 
   // ---------------------------------------------------------- frame 1 posed, dropped joints
-  QJsonArray heldPosed, dropped;
-  int droppedOther = 0;
-  for (BVHNode* node : joints)
+  void checkFrameOne(Check& c)
   {
-    if (moves.value(node)) continue;
-    const bool classic = PoseDescribe::classicJoints().contains(node->name());
-    if (!classic) { droppedOther++; continue; }
-    dropped << node->name();
-    if (node->name() != "hip" && MathUtil::angleDegrees(QQuaternion(), orientation(node, node->frameData(0).rotation())) > POSED_DEGREES)
-      heldPosed << node->name();
-  }
-  if (!heldPosed.isEmpty())
-  {
-    QStringList names;
-    for (const QJsonValue& v : heldPosed) names << PoseDescribe::friendlyName(v.toString());
-    findings.add("warning", "frame1_posed",
-                 QString("Frame 1 is posed, and %1 keep%2 the frame-1 angle all the time, so Second Life drops %3 and %4 pose is lost. "
-                         "Put frame 1 back to the start pose (all angles 0) or give %3 a key that differs from frame 1.")
-                   .arg(names.join(", ")).arg(names.size() == 1 ? "s" : "").arg(names.size() == 1 ? "it" : "them")
-                   .arg(names.size() == 1 ? "its" : "their"),
-                 QString("frame 1 posed (%1)").arg(names.join(", ")), QJsonObject{{"joints", heldPosed}});
-  }
-  else findings.passed << "frame1_posed";
-  if (anyMoves || hipMoves)
-  {
-    if (!dropped.isEmpty())
+    const QList<BVHNode*>& joints = c.joints;
+    const QHash<BVHNode*, bool>& moves = c.moves;
+    const bool anyMoves = c.anyMoves;
+    const bool hipMoves = c.hipMoves;
+    Findings& findings = c.findings;
+    QJsonArray heldPosed, dropped;
+    int droppedOther = 0;
+    for (BVHNode* node : joints)
     {
-      QJsonObject extra{{"joints", dropped}};
-      if (droppedOther) extra["other_joints"] = droppedOther;
-      findings.add("note", "dropped_joints",
-                   QString("%1 classic joint%2 never move%3 from frame 1 and %4 left out on export, so other animations or the default pose control %5: %6.")
-                     .arg(dropped.size()).arg(dropped.size() == 1 ? "" : "s").arg(dropped.size() == 1 ? "s" : "")
-                     .arg(dropped.size() == 1 ? "is" : "are").arg(dropped.size() == 1 ? "it" : "them")
-                     .arg([&] { QStringList n; for (const QJsonValue& v : dropped) n << v.toString(); return n.join(", "); }()),
-                   QString("%1 joint%2 left out").arg(dropped.size()).arg(dropped.size() == 1 ? "" : "s"), extra);
+      if (moves.value(node)) continue;
+      const bool classic = PoseDescribe::classicJoints().contains(node->name());
+      if (!classic) { droppedOther++; continue; }
+      dropped << node->name();
+      if (node->name() != "hip" && MathUtil::angleDegrees(QQuaternion(), orientation(node, node->frameData(0).rotation())) > POSED_DEGREES)
+        heldPosed << node->name();
     }
-    else findings.passed << "dropped_joints";
+    if (!heldPosed.isEmpty())
+    {
+      QStringList names;
+      for (const QJsonValue& v : heldPosed) names << PoseDescribe::friendlyName(v.toString());
+      findings.add("warning", "frame1_posed",
+                   QString("Frame 1 is posed, and %1 keep%2 the frame-1 angle all the time, so Second Life drops %3 and %4 pose is lost. "
+                           "Put frame 1 back to the start pose (all angles 0) or give %3 a key that differs from frame 1.")
+                     .arg(names.join(", ")).arg(names.size() == 1 ? "s" : "").arg(names.size() == 1 ? "it" : "them")
+                     .arg(names.size() == 1 ? "its" : "their"),
+                   QString("frame 1 posed (%1)").arg(names.join(", ")), QJsonObject{{"joints", heldPosed}});
+    }
+    else findings.passed << "frame1_posed";
+    if (anyMoves || hipMoves)
+    {
+      if (!dropped.isEmpty())
+      {
+        QJsonObject extra{{"joints", dropped}};
+        if (droppedOther) extra["other_joints"] = droppedOther;
+        findings.add("note", "dropped_joints",
+                     QString("%1 classic joint%2 never move%3 from frame 1 and %4 left out on export, so other animations or the default pose control %5: %6.")
+                       .arg(dropped.size()).arg(dropped.size() == 1 ? "" : "s").arg(dropped.size() == 1 ? "s" : "")
+                       .arg(dropped.size() == 1 ? "is" : "are").arg(dropped.size() == 1 ? "it" : "them")
+                       .arg([&] { QStringList n; for (const QJsonValue& v : dropped) n << v.toString(); return n.join(", "); }()),
+                     QString("%1 joint%2 left out").arg(dropped.size()).arg(dropped.size() == 1 ? "" : "s"), extra);
+      }
+      else findings.passed << "dropped_joints";
+    }
   }
 
   // ---------------------------------------------------------- joint limits (keys; between keys the
   // value stays between them, and the overshoot is already cut at the limit)
+  void checkJointLimits(Check& c)
   {
+    const int last = c.last;
+    const QList<BVHNode*>& joints = c.joints;
+    Findings& findings = c.findings;
     QJsonArray past;
     QStringList jointsPast;
     int count = 0;
@@ -298,7 +331,12 @@ QJsonObject AnimCheck::check(Animation* animation)
   // ---------------------------------------------------------- fingers (WP-02 C5), warnings only:
   // a finger joint bent backwards, the thumb out of its range, crossed
   // fingertips, and a hand with some fingers animated and others left out
+  void checkFingers(Check& c)
   {
+    Animation* animation = c.animation;
+    const int last = c.last;
+    const QHash<BVHNode*, bool>& moves = c.moves;
+    Findings& findings = c.findings;
     struct Past { QString joint; int frame = 0; int frames = 0; double degrees = 0, limit = 0; QString what; };
     QList<Past> backwards, thumb;
     QJsonArray crossed, missing;
@@ -455,259 +493,310 @@ QJsonObject AnimCheck::check(Animation* animation)
     }
   }
 
-  // ---------------------------------------------------------- the motion, frame by frame
-  if (frames < 2)
+  // hip offset from frame 1, per axis, as the .anim format stores it
+  void checkHipOffset(Check& c, const Motion& m)
   {
-    findings.passed << "hip_offset" << "foot_under_floor" << "floating" << "foot_sliding" << "jerk" << "dead_start" << "loop_seam";
-  }
-  else
-  {
-    const MotionDescribe::Samples s = MotionDescribe::sample(animation, 0, last);
-    const int played = frames > 2 ? 1 : 0;   // Second Life does not play frame 1
-
-    // hip offset from frame 1, per axis, as the .anim format stores it
+    const int last = c.last;
+    Findings& findings = c.findings;
+    const MotionDescribe::Samples& s = m.s;
+    double worst = 0;
+    int worstFrame = 0;
+    for (int f = 0; f <= last; f++)
     {
-      double worst = 0;
-      int worstFrame = 0;
-      for (int f = 0; f <= last; f++)
-      {
-        const QVector3D d = s.position["hip"][f] - s.position["hip"][0];
-        const double m = qMax(qAbs(d.x()), qMax(qAbs(d.y()), qAbs(d.z())));
-        if (m > worst) { worst = m; worstFrame = f; }
-      }
-      if (worst > HIP_LIMIT_INCHES)
-        findings.add("error", "hip_offset",
-                     QString("The hip moves %1 inches (%2 m) from frame 1 at frame %3; Second Life takes at most 5 m on each axis and cuts the rest.")
-                       .arg(number(worst, 0)).arg(number(worst * AnimExport::INCHES_TO_METERS)).arg(worstFrame + 1),
-                     "hip moves over 5 m", QJsonObject{{"frame", worstFrame + 1}, {"inches", round1(worst)}});
-      else findings.passed << "hip_offset";
+      const QVector3D d = s.position["hip"][f] - s.position["hip"][0];
+      const double m = qMax(qAbs(d.x()), qMax(qAbs(d.y()), qAbs(d.z())));
+      if (m > worst) { worst = m; worstFrame = f; }
     }
+    if (worst > HIP_LIMIT_INCHES)
+      findings.add("error", "hip_offset",
+                   QString("The hip moves %1 inches (%2 m) from frame 1 at frame %3; Second Life takes at most 5 m on each axis and cuts the rest.")
+                     .arg(number(worst, 0)).arg(number(worst * AnimExport::INCHES_TO_METERS)).arg(worstFrame + 1),
+                   "hip moves over 5 m", QJsonObject{{"frame", worstFrame + 1}, {"inches", round1(worst)}});
+    else findings.passed << "hip_offset";
+  }
+
+  // a foot under the floor Second Life stands the figure on
+  void checkUnderFloor(Check& c, const Motion& m)
+  {
+    const int last = c.last;
+    Findings& findings = c.findings;
+    const MotionDescribe::Samples& s = m.s;
+    const int played = m.played;
+    const double floorAnkle = m.floorAnkle;
+    std::vector<bool> under;
+    double deepest = 0;
+    for (int f = played; f <= last; f++)
+    {
+      const double low = qMin(s.position["lFoot"][f].y(), s.position["rFoot"][f].y());
+      under.push_back(low < floorAnkle - UNDER_FLOOR_TOLERANCE);
+      deepest = qMax(deepest, floorAnkle - low);
+    }
+    int total = 0;
+    const QJsonArray spans = spansOf(under, played + 1, 1, &total);
+    if (total)
+      findings.add("warning", "foot_under_floor",
+                   QString("A foot goes up to %1 inches under the floor (frames %2 to %3%4). Second Life stands the hip of frame 1 at standing height, "
+                           "so lower the hip less or bend the legs.")
+                     .arg(number(deepest)).arg(spans.first().toObject()["from"].toInt()).arg(spans.first().toObject()["to"].toInt())
+                     .arg(total > 1 ? QString(" and %1 more stretches").arg(total - 1) : QString()),
+                   "foot under the floor", QJsonObject{{"frames", spans}, {"inches", round1(deepest)}});
+    else findings.passed << "foot_under_floor";
+  }
+
+  // both feet above that floor for a long time
+  void checkFloating(Check& c, const Motion& m)
+  {
+    const int last = c.last;
+    const double frameTime = c.frameTime;
+    Findings& findings = c.findings;
+    const MotionDescribe::Samples& s = m.s;
+    const int played = m.played;
+    const double floorAnkle = m.floorAnkle;
+    std::vector<bool> air;
+    for (int f = played; f <= last; f++)
+      air.push_back(qMin(s.position["lFoot"][f].y(), s.position["rFoot"][f].y()) > floorAnkle + FLOATING_HEIGHT);
+    const int minSteps = int(std::ceil(FLOATING_SECONDS / frameTime)) + 1;
+    int total = 0;
+    const QJsonArray spans = spansOf(air, played + 1, minSteps, &total);
+    if (total)
+      findings.add("warning", "floating",
+                   QString("Both feet are off the floor for %1 s or more (frames %2 to %3). If the figure should stand, lower the hip or straighten the legs; "
+                           "for sitting on something this is expected.")
+                     .arg(number(FLOATING_SECONDS)).arg(spans.first().toObject()["from"].toInt()).arg(spans.first().toObject()["to"].toInt()),
+                   "floating", QJsonObject{{"frames", spans}});
+    else findings.passed << "floating";
+  }
+
+  // foot sliding, as the foot lock (src/footlock.h) holds and lifts it: a
+  // planted foot that strays from where it stands, or a foot that glides
+  // flat along the floor (heel and toe both down) instead of stepping
+  void checkFootSliding(Check& c, const Motion& m)
+  {
+    const int last = c.last;
+    const double frameTime = c.frameTime;
+    Findings& findings = c.findings;
+    const MotionDescribe::Samples& s = m.s;
+    const int played = m.played;
+    double floorY = s.position["lFoot"][played].y();
+    for (int f = played; f <= last; f++)
+      floorY = qMin(floorY, double(qMin(s.position["lFoot"][f].y(), s.position["rFoot"][f].y())));
+    QJsonArray slides;
+    QStringList where;
+    int strays = 0, glides = 0;
+    double worstStray = 0, longestGlide = 0;
+    auto flatStep = [](const QVector3D& a, const QVector3D& b) { QVector3D d = b - a; d.setY(0); return double(d.length()); };
+    for (const QString& side : {QStringLiteral("lFoot"), QStringLiteral("rFoot")})
+    {
+      const std::vector<QVector3D>& p = s.position[side];
+      const std::vector<QVector3D>& toe = s.toe.contains(side) ? s.toe[side] : p;
+      const QString foot = side == "lFoot" ? "left" : "right";
+      // planted: ankle down and nearly still, for PLANT_FRAMES frames or more
+      std::vector<bool> still;
+      for (int f = played; f <= last; f++)
+      {
+        const int a = qMax(f - 1, played), b = qMin(f + 1, last);
+        const double speed = b > a ? double((p[b] - p[a]).length()) / ((b - a) * frameTime) : 0.0;
+        still.push_back(p[f].y() - floorY < CONTACT_HEIGHT && speed < PLANT_SPEED);
+      }
+      std::vector<double> ankleDown, toeDown;
+      int footStrays = 0, footGlides = 0;
+      for (int i = 0; i < int(still.size());)
+      {
+        if (!still[i]) { i++; continue; }
+        int e = i;
+        while (e + 1 < int(still.size()) && still[e + 1]) e++;
+        if (e - i + 1 >= PLANT_FRAMES)
+        {
+          QVector3D pin;
+          for (int k = i; k <= e; k++) pin += p[played + k];
+          pin /= float(e - i + 1);
+          double drift = 0;
+          for (int k = i; k <= e; k++) drift = qMax(drift, flatStep(pin, p[played + k]));
+          // further than MAX_DRIFT_INCHES from the middle is a foot dragged on
+          // purpose (a crawl), which the foot lock leaves alone: not counted
+          if (drift > MAX_DRIFT_INCHES) { i = e + 1; continue; }
+          for (int k = i; k <= e; k++)
+          {
+            ankleDown.push_back(p[played + k].y());
+            toeDown.push_back(toe[played + k].y());
+          }
+          // from the middle: first to last can be twice as far apart
+          if (2 * drift > STRAY_INCHES)
+          {
+            footStrays++;
+            worstStray = qMax(worstStray, 2 * drift);
+            if (slides.size() < MAX_LIST)
+              slides << QJsonObject{{"from", played + i + 1}, {"to", played + e + 1}, {"foot", foot}, {"what", "strays"}, {"inches", round1(2 * drift)}};
+          }
+        }
+        i = e + 1;
+      }
+      // gliding: heel and toe within GLIDE_HEIGHT of where they stand when planted
+      if (!ankleDown.empty())
+      {
+        auto median = [](std::vector<double> v) { std::nth_element(v.begin(), v.begin() + long(v.size() / 2), v.end()); return v[v.size() / 2]; };
+        const double ankleLevel = median(ankleDown), toeLevel = median(toeDown);
+        auto flat = [&](int f) { return p[f].y() - ankleLevel < GLIDE_HEIGHT && toe[f].y() - toeLevel < GLIDE_HEIGHT; };
+        for (int f = played; f < last;)
+        {
+          const bool moving = flat(f) && flat(f + 1) && flatStep(p[f], p[f + 1]) / frameTime > GLIDE_SPEED;
+          if (!moving) { f++; continue; }
+          int e = f;
+          double distance = 0;
+          while (e < last && flat(e) && flat(e + 1) && flatStep(p[e], p[e + 1]) / frameTime > GLIDE_SPEED)
+          {
+            distance += flatStep(p[e], p[e + 1]);
+            e++;
+          }
+          if (distance >= GLIDE_DISTANCE)
+          {
+            footGlides++;
+            longestGlide = qMax(longestGlide, distance);
+            if (slides.size() < MAX_LIST)
+              slides << QJsonObject{{"from", f + 1}, {"to", e + 1}, {"foot", foot}, {"what", "glides"}, {"inches", round1(distance)}};
+          }
+          f = e;
+        }
+      }
+      if (footStrays) where << QString("%1 foot strays while planted %2 time%3").arg(foot).arg(footStrays).arg(footStrays == 1 ? "" : "s");
+      if (footGlides) where << QString("%1 foot glides flat along the floor %2 time%3").arg(foot).arg(footGlides).arg(footGlides == 1 ? "" : "s");
+      strays += footStrays;
+      glides += footGlides;
+    }
+    if (strays + glides)
+      findings.add("warning", "foot_sliding",
+                   QString("A foot slides (%1). Use keep_feet_still: it holds a planted foot where it stands and lifts a gliding foot into a low step.")
+                     .arg(where.join(", ")),
+                   "foot sliding",
+                   QJsonObject{{"frames", slides}, {"strays", strays}, {"glides", glides},
+                               {"worst_stray_inches", round1(worstStray)}, {"longest_glide_inches", round1(longestGlide)}});
+    else findings.passed << "foot_sliding";
+  }
+
+  // jerks: one step much bigger than both neighbours
+  void checkJerks(Check& c, const Motion& m)
+  {
+    Findings& findings = c.findings;
+    const MotionDescribe::Samples& s = m.s;
+    const int played = m.played;
+    QJsonArray jerks;
+    int total = 0;
+    auto look = [&](const QString& joint, const std::vector<double>& step, double minimum, const QString& unit) {
+      for (int i = 1; i + 1 < int(step.size()); i++)
+      {
+        if (i < played) continue;
+        const double around = qMax(step[i - 1], step[i + 1]);
+        if (step[i] >= minimum && step[i] >= JERK_RATIO * around)
+        {
+          if (total < MAX_LIST)
+            jerks << QJsonObject{{"joint", joint}, {"from", i + 1}, {"to", i + 2}, {unit, round1(step[i])}};
+          total++;
+        }
+      }
+    };
+    for (const QString& name : s.joints)
+    {
+      const std::vector<QQuaternion>& q = s.orientation[name];
+      std::vector<double> step;
+      for (int i = 0; i + 1 < s.count; i++) step.push_back(MathUtil::angleDegrees(q[i], q[i + 1]));
+      look(name, step, JERK_DEGREES, "degrees");
+    }
+    {
+      std::vector<double> step;
+      for (int i = 0; i + 1 < s.count; i++) step.push_back((s.position["hip"][i + 1] - s.position["hip"][i]).length());
+      look("hip position", step, JERK_INCHES, "inches");
+    }
+    if (total)
+    {
+      const QJsonObject first = jerks.first().toObject();
+      findings.add("warning", "jerk",
+                   QString("%1 sudden jump%2 in a single frame, first %3 from frame %4 to %5. Add a key in between or ease the change.")
+                     .arg(total).arg(total == 1 ? "" : "s").arg(first["joint"].toString()).arg(first["from"].toInt()).arg(first["to"].toInt()),
+                   QString("%1 jerk%2").arg(total).arg(total == 1 ? "" : "s"), QJsonObject{{"jumps", jerks}, {"count", total}});
+    }
+    else findings.passed << "jerk";
+  }
+
+  // dead start: the first frame anything moves
+  void checkDeadStart(Check& c, const Motion& m)
+  {
+    const double frameTime = c.frameTime;
+    Findings& findings = c.findings;
+    const MotionDescribe::Samples& s = m.s;
+    const int played = m.played;
+    int firstMove = -1;
+    for (int i = played; i + 1 < s.count && firstMove < 0; i++)
+    {
+      if ((s.position["hip"][i + 1] - s.position["hip"][i]).length() / frameTime >= DEAD_START_HIP_SPEED) firstMove = i;
+      for (const QString& name : s.joints)
+        if (MathUtil::angleDegrees(s.orientation[name][i], s.orientation[name][i + 1]) / frameTime >= DEAD_START_SPEED) { firstMove = i; break; }
+    }
+    const double still = firstMove < 0 ? 0.0 : (firstMove - played) * frameTime;
+    if (firstMove >= 0 && still >= DEAD_START_SECONDS)
+      findings.add("warning", "dead_start",
+                   QString("Nothing moves for the first %1 s (frames %2 to %3). Start the motion earlier or remove the frames before it.")
+                     .arg(number(still, 2)).arg(played + 1).arg(firstMove + 1),
+                   QString("dead start (%1 s)").arg(number(still, 2)), QJsonObject{{"frames", span(played + 1, firstMove + 1)}, {"seconds", round2(still)}});
+    else findings.passed << "dead_start";
+  }
+
+  // the loop seam, as describe_motion judges it
+  void checkLoopSeam(Check& c)
+  {
+    Animation* animation = c.animation;
+    Findings& findings = c.findings;
+    const QJsonObject seam = MotionDescribe::loopSeam(animation);
+    const QString verdict = seam["seam"].toString();
+    if (verdict == "jump" || verdict == "small jump")
+    {
+      QStringList names;
+      for (const QJsonValue& v : seam["joints"].toArray())
+        names << QString("%1 %2 degrees").arg(v.toObject()["friendly"].toString()).arg(number(v.toObject()["degrees"].toDouble(), 0));
+      if (seam["hip_jump"].toDouble() > 0.5) names << QString("hip %1 inches").arg(number(seam["hip_jump"].toDouble()));
+      findings.add(verdict == "jump" ? "warning" : "note", "loop_seam",
+                   QString("If the animation loops, it %1 from frame %2 back to frame %3 (%4). Make the last key equal to the first key of the loop.")
+                     .arg(verdict == "jump" ? "jumps" : "jumps a little").arg(seam["loop_out"].toInt()).arg(seam["loop_in"].toInt()).arg(names.join(", ")),
+                   QString("loop seam %1").arg(verdict), seam);
+    }
+    else findings.passed << "loop_seam";
+  }
+
+  // the motion, frame by frame (needs two frames or more)
+  void checkMotion(Check& c)
+  {
+    if (c.frames < 2)
+    {
+      c.findings.passed << "hip_offset" << "foot_under_floor" << "floating" << "foot_sliding" << "jerk" << "dead_start" << "loop_seam";
+      return;
+    }
+    Motion m;
+    m.s = MotionDescribe::sample(c.animation, 0, c.last);
+    m.played = c.frames > 2 ? 1 : 0;   // Second Life does not play frame 1
+    checkHipOffset(c, m);
 
     // the floor Second Life stands the figure on: frame 1's hip at standing
     // height, the legs straight down (the start pose)
-    BVHNode* thigh = PoseDescribe::findJoint(animation, "lThigh");
-    BVHNode* shin = PoseDescribe::findJoint(animation, "lShin");
-    BVHNode* foot = PoseDescribe::findJoint(animation, "lFoot");
+    BVHNode* thigh = PoseDescribe::findJoint(c.animation, "lThigh");
+    BVHNode* shin = PoseDescribe::findJoint(c.animation, "lShin");
+    BVHNode* foot = PoseDescribe::findJoint(c.animation, "lFoot");
     const double legDrop = -(thigh->offset[1] + shin->offset[1] + foot->offset[1]);
-    const double floorAnkle = s.position["hip"][0].y() - legDrop;
-
-    {
-      std::vector<bool> under;
-      double deepest = 0;
-      for (int f = played; f <= last; f++)
-      {
-        const double low = qMin(s.position["lFoot"][f].y(), s.position["rFoot"][f].y());
-        under.push_back(low < floorAnkle - UNDER_FLOOR_TOLERANCE);
-        deepest = qMax(deepest, floorAnkle - low);
-      }
-      int total = 0;
-      const QJsonArray spans = spansOf(under, played + 1, 1, &total);
-      if (total)
-        findings.add("warning", "foot_under_floor",
-                     QString("A foot goes up to %1 inches under the floor (frames %2 to %3%4). Second Life stands the hip of frame 1 at standing height, "
-                             "so lower the hip less or bend the legs.")
-                       .arg(number(deepest)).arg(spans.first().toObject()["from"].toInt()).arg(spans.first().toObject()["to"].toInt())
-                       .arg(total > 1 ? QString(" and %1 more stretches").arg(total - 1) : QString()),
-                     "foot under the floor", QJsonObject{{"frames", spans}, {"inches", round1(deepest)}});
-      else findings.passed << "foot_under_floor";
-    }
-
-    {
-      std::vector<bool> air;
-      for (int f = played; f <= last; f++)
-        air.push_back(qMin(s.position["lFoot"][f].y(), s.position["rFoot"][f].y()) > floorAnkle + FLOATING_HEIGHT);
-      const int minSteps = int(std::ceil(FLOATING_SECONDS / frameTime)) + 1;
-      int total = 0;
-      const QJsonArray spans = spansOf(air, played + 1, minSteps, &total);
-      if (total)
-        findings.add("warning", "floating",
-                     QString("Both feet are off the floor for %1 s or more (frames %2 to %3). If the figure should stand, lower the hip or straighten the legs; "
-                             "for sitting on something this is expected.")
-                       .arg(number(FLOATING_SECONDS)).arg(spans.first().toObject()["from"].toInt()).arg(spans.first().toObject()["to"].toInt()),
-                     "floating", QJsonObject{{"frames", spans}});
-      else findings.passed << "floating";
-    }
-
-    // foot sliding, as the foot lock (src/footlock.h) holds and lifts it: a
-    // planted foot that strays from where it stands, or a foot that glides
-    // flat along the floor (heel and toe both down) instead of stepping
-    {
-      double floorY = s.position["lFoot"][played].y();
-      for (int f = played; f <= last; f++)
-        floorY = qMin(floorY, double(qMin(s.position["lFoot"][f].y(), s.position["rFoot"][f].y())));
-      QJsonArray slides;
-      QStringList where;
-      int strays = 0, glides = 0;
-      double worstStray = 0, longestGlide = 0;
-      auto flatStep = [](const QVector3D& a, const QVector3D& b) { QVector3D d = b - a; d.setY(0); return double(d.length()); };
-      for (const QString& side : {QStringLiteral("lFoot"), QStringLiteral("rFoot")})
-      {
-        const std::vector<QVector3D>& p = s.position[side];
-        const std::vector<QVector3D>& toe = s.toe.contains(side) ? s.toe[side] : p;
-        const QString foot = side == "lFoot" ? "left" : "right";
-        // planted: ankle down and nearly still, for PLANT_FRAMES frames or more
-        std::vector<bool> still;
-        for (int f = played; f <= last; f++)
-        {
-          const int a = qMax(f - 1, played), b = qMin(f + 1, last);
-          const double speed = b > a ? double((p[b] - p[a]).length()) / ((b - a) * frameTime) : 0.0;
-          still.push_back(p[f].y() - floorY < CONTACT_HEIGHT && speed < PLANT_SPEED);
-        }
-        std::vector<double> ankleDown, toeDown;
-        int footStrays = 0, footGlides = 0;
-        for (int i = 0; i < int(still.size());)
-        {
-          if (!still[i]) { i++; continue; }
-          int e = i;
-          while (e + 1 < int(still.size()) && still[e + 1]) e++;
-          if (e - i + 1 >= PLANT_FRAMES)
-          {
-            QVector3D pin;
-            for (int k = i; k <= e; k++) pin += p[played + k];
-            pin /= float(e - i + 1);
-            double drift = 0;
-            for (int k = i; k <= e; k++) drift = qMax(drift, flatStep(pin, p[played + k]));
-            // further than MAX_DRIFT_INCHES from the middle is a foot dragged on
-            // purpose (a crawl), which the foot lock leaves alone: not counted
-            if (drift > MAX_DRIFT_INCHES) { i = e + 1; continue; }
-            for (int k = i; k <= e; k++)
-            {
-              ankleDown.push_back(p[played + k].y());
-              toeDown.push_back(toe[played + k].y());
-            }
-            // from the middle: first to last can be twice as far apart
-            if (2 * drift > STRAY_INCHES)
-            {
-              footStrays++;
-              worstStray = qMax(worstStray, 2 * drift);
-              if (slides.size() < MAX_LIST)
-                slides << QJsonObject{{"from", played + i + 1}, {"to", played + e + 1}, {"foot", foot}, {"what", "strays"}, {"inches", round1(2 * drift)}};
-            }
-          }
-          i = e + 1;
-        }
-        // gliding: heel and toe within GLIDE_HEIGHT of where they stand when planted
-        if (!ankleDown.empty())
-        {
-          auto median = [](std::vector<double> v) { std::nth_element(v.begin(), v.begin() + long(v.size() / 2), v.end()); return v[v.size() / 2]; };
-          const double ankleLevel = median(ankleDown), toeLevel = median(toeDown);
-          auto flat = [&](int f) { return p[f].y() - ankleLevel < GLIDE_HEIGHT && toe[f].y() - toeLevel < GLIDE_HEIGHT; };
-          for (int f = played; f < last;)
-          {
-            const bool moving = flat(f) && flat(f + 1) && flatStep(p[f], p[f + 1]) / frameTime > GLIDE_SPEED;
-            if (!moving) { f++; continue; }
-            int e = f;
-            double distance = 0;
-            while (e < last && flat(e) && flat(e + 1) && flatStep(p[e], p[e + 1]) / frameTime > GLIDE_SPEED)
-            {
-              distance += flatStep(p[e], p[e + 1]);
-              e++;
-            }
-            if (distance >= GLIDE_DISTANCE)
-            {
-              footGlides++;
-              longestGlide = qMax(longestGlide, distance);
-              if (slides.size() < MAX_LIST)
-                slides << QJsonObject{{"from", f + 1}, {"to", e + 1}, {"foot", foot}, {"what", "glides"}, {"inches", round1(distance)}};
-            }
-            f = e;
-          }
-        }
-        if (footStrays) where << QString("%1 foot strays while planted %2 time%3").arg(foot).arg(footStrays).arg(footStrays == 1 ? "" : "s");
-        if (footGlides) where << QString("%1 foot glides flat along the floor %2 time%3").arg(foot).arg(footGlides).arg(footGlides == 1 ? "" : "s");
-        strays += footStrays;
-        glides += footGlides;
-      }
-      if (strays + glides)
-        findings.add("warning", "foot_sliding",
-                     QString("A foot slides (%1). Use keep_feet_still: it holds a planted foot where it stands and lifts a gliding foot into a low step.")
-                       .arg(where.join(", ")),
-                     "foot sliding",
-                     QJsonObject{{"frames", slides}, {"strays", strays}, {"glides", glides},
-                                 {"worst_stray_inches", round1(worstStray)}, {"longest_glide_inches", round1(longestGlide)}});
-      else findings.passed << "foot_sliding";
-    }
-
-    // jerks: one step much bigger than both neighbours
-    {
-      QJsonArray jerks;
-      int total = 0;
-      auto look = [&](const QString& joint, const std::vector<double>& step, double minimum, const QString& unit) {
-        for (int i = 1; i + 1 < int(step.size()); i++)
-        {
-          if (i < played) continue;
-          const double around = qMax(step[i - 1], step[i + 1]);
-          if (step[i] >= minimum && step[i] >= JERK_RATIO * around)
-          {
-            if (total < MAX_LIST)
-              jerks << QJsonObject{{"joint", joint}, {"from", i + 1}, {"to", i + 2}, {unit, round1(step[i])}};
-            total++;
-          }
-        }
-      };
-      for (const QString& name : s.joints)
-      {
-        const std::vector<QQuaternion>& q = s.orientation[name];
-        std::vector<double> step;
-        for (int i = 0; i + 1 < s.count; i++) step.push_back(MathUtil::angleDegrees(q[i], q[i + 1]));
-        look(name, step, JERK_DEGREES, "degrees");
-      }
-      {
-        std::vector<double> step;
-        for (int i = 0; i + 1 < s.count; i++) step.push_back((s.position["hip"][i + 1] - s.position["hip"][i]).length());
-        look("hip position", step, JERK_INCHES, "inches");
-      }
-      if (total)
-      {
-        const QJsonObject first = jerks.first().toObject();
-        findings.add("warning", "jerk",
-                     QString("%1 sudden jump%2 in a single frame, first %3 from frame %4 to %5. Add a key in between or ease the change.")
-                       .arg(total).arg(total == 1 ? "" : "s").arg(first["joint"].toString()).arg(first["from"].toInt()).arg(first["to"].toInt()),
-                     QString("%1 jerk%2").arg(total).arg(total == 1 ? "" : "s"), QJsonObject{{"jumps", jerks}, {"count", total}});
-      }
-      else findings.passed << "jerk";
-    }
-
-    // dead start: the first frame anything moves
-    {
-      int firstMove = -1;
-      for (int i = played; i + 1 < s.count && firstMove < 0; i++)
-      {
-        if ((s.position["hip"][i + 1] - s.position["hip"][i]).length() / frameTime >= DEAD_START_HIP_SPEED) firstMove = i;
-        for (const QString& name : s.joints)
-          if (MathUtil::angleDegrees(s.orientation[name][i], s.orientation[name][i + 1]) / frameTime >= DEAD_START_SPEED) { firstMove = i; break; }
-      }
-      const double still = firstMove < 0 ? 0.0 : (firstMove - played) * frameTime;
-      if (firstMove >= 0 && still >= DEAD_START_SECONDS)
-        findings.add("warning", "dead_start",
-                     QString("Nothing moves for the first %1 s (frames %2 to %3). Start the motion earlier or remove the frames before it.")
-                       .arg(number(still, 2)).arg(played + 1).arg(firstMove + 1),
-                     QString("dead start (%1 s)").arg(number(still, 2)), QJsonObject{{"frames", span(played + 1, firstMove + 1)}, {"seconds", round2(still)}});
-      else findings.passed << "dead_start";
-    }
-
-    // the loop seam, as describe_motion judges it
-    {
-      const QJsonObject seam = MotionDescribe::loopSeam(animation);
-      const QString verdict = seam["seam"].toString();
-      if (verdict == "jump" || verdict == "small jump")
-      {
-        QStringList names;
-        for (const QJsonValue& v : seam["joints"].toArray())
-          names << QString("%1 %2 degrees").arg(v.toObject()["friendly"].toString()).arg(number(v.toObject()["degrees"].toDouble(), 0));
-        if (seam["hip_jump"].toDouble() > 0.5) names << QString("hip %1 inches").arg(number(seam["hip_jump"].toDouble()));
-        findings.add(verdict == "jump" ? "warning" : "note", "loop_seam",
-                     QString("If the animation loops, it %1 from frame %2 back to frame %3 (%4). Make the last key equal to the first key of the loop.")
-                       .arg(verdict == "jump" ? "jumps" : "jumps a little").arg(seam["loop_out"].toInt()).arg(seam["loop_in"].toInt()).arg(names.join(", ")),
-                     QString("loop seam %1").arg(verdict), seam);
-      }
-      else findings.passed << "loop_seam";
-    }
+    m.floorAnkle = m.s.position["hip"][0].y() - legDrop;
+    checkUnderFloor(c, m);
+    checkFloating(c, m);
+    checkFootSliding(c, m);
+    checkJerks(c, m);
+    checkDeadStart(c, m);
+    checkLoopSeam(c);
   }
 
   // ---------------------------------------------------------- keys that change nothing: a key equal
   // to the key before it and the one after it (or the last key, equal to the one before)
+  void checkIdenticalKeys(Check& c)
   {
+    const int last = c.last;
+    const QList<BVHNode*>& joints = c.joints;
+    BVHNode* positionNode = c.positionNode;
+    Findings& findings = c.findings;
     QJsonArray which;
     int total = 0;
     auto same = [](const FrameData& a, const FrameData& b) {
@@ -744,33 +833,66 @@ QJsonObject AnimCheck::check(Animation* animation)
     else findings.passed << "identical_keys";
   }
 
-  // ---------------------------------------------------------- the answer
-  QJsonArray all;
-  for (const QJsonValue& v : findings.errors) all << v;
-  for (const QJsonValue& v : findings.warnings) all << v;
-  for (const QJsonValue& v : findings.notes) all << v;
-  QJsonArray passed;
-  for (const QString& name : findings.passed) passed << name;
+  // the answer: findings by severity, the checks passed and a one-line summary
+  QJsonObject answerOf(const Check& c, double duration)
+  {
+    const int frames = c.frames;
+    const Findings& findings = c.findings;
+    QJsonArray all;
+    for (const QJsonValue& v : findings.errors) all << v;
+    for (const QJsonValue& v : findings.warnings) all << v;
+    for (const QJsonValue& v : findings.notes) all << v;
+    QJsonArray passed;
+    for (const QString& name : findings.passed) passed << name;
 
-  QJsonObject answer;
-  answer["ok"] = true;
-  answer["frames"] = frames;
-  answer["seconds"] = round2(duration);
-  answer["errors"] = int(findings.errors.size());
-  answer["warnings"] = int(findings.warnings.size());
-  answer["notes"] = int(findings.notes.size());
-  answer["findings"] = all;
-  answer["passed"] = passed;
+    QJsonObject answer;
+    answer["ok"] = true;
+    answer["frames"] = frames;
+    answer["seconds"] = round2(duration);
+    answer["errors"] = int(findings.errors.size());
+    answer["warnings"] = int(findings.warnings.size());
+    answer["notes"] = int(findings.notes.size());
+    answer["findings"] = all;
+    answer["passed"] = passed;
 
-  QStringList parts;
-  auto count = [](int n, const char* word) { return QString("%1 %2%3").arg(n).arg(word).arg(n == 1 ? "" : "s"); };
-  if (findings.errors.isEmpty() && findings.warnings.isEmpty())
-    parts << "No errors or warnings";
-  else
-    parts << count(int(findings.errors.size()), "error") + ", " + count(int(findings.warnings.size()), "warning");
-  QStringList words = findings.errorWords + findings.warningWords;
-  if (!words.isEmpty()) parts.last() += ": " + words.join(", ");
-  if (!findings.noteWords.isEmpty()) parts << "notes: " + findings.noteWords.join(", ");
-  answer["summary"] = parts.join("; ") + ".";
-  return answer;
+    QStringList parts;
+    auto count = [](int n, const char* word) { return QString("%1 %2%3").arg(n).arg(word).arg(n == 1 ? "" : "s"); };
+    if (findings.errors.isEmpty() && findings.warnings.isEmpty())
+      parts << "No errors or warnings";
+    else
+      parts << count(int(findings.errors.size()), "error") + ", " + count(int(findings.warnings.size()), "warning");
+    QStringList words = findings.errorWords + findings.warningWords;
+    if (!words.isEmpty()) parts.last() += ": " + words.join(", ");
+    if (!findings.noteWords.isEmpty()) parts << "notes: " + findings.noteWords.join(", ");
+    answer["summary"] = parts.join("; ") + ".";
+    return answer;
+  }
+
+}
+
+QJsonObject AnimCheck::check(Animation* animation)
+{
+  Check c;
+  c.animation = animation;
+  c.frames = animation->getNumberOfFrames();
+  c.last = c.frames - 1;
+  c.frameTime = animation->frameTime();
+  if (!std::isfinite(c.frameTime) || c.frameTime <= 0) c.frameTime = 1.0 / 30.0;
+
+  for (const QString& name : {QStringLiteral("hip"), QStringLiteral("lThigh"), QStringLiteral("lShin"), QStringLiteral("lFoot"),
+                              QStringLiteral("rFoot")})
+    if (!PoseDescribe::findJoint(animation, name))
+      return QJsonObject{{"ok", false}, {"error", QString("The skeleton has no joint %1, so the animation cannot be checked.").arg(name)}};
+
+  SkeletonWalk::collect(animation->getMotion(), c.joints);
+  c.positionNode = animation->getNode(0);
+
+  const double duration = checkLength(c);
+  checkWhatMoves(c);
+  checkFrameOne(c);
+  checkJointLimits(c);
+  checkFingers(c);
+  checkMotion(c);
+  checkIdenticalKeys(c);
+  return answerOf(c, duration);
 }
