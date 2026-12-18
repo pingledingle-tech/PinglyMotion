@@ -1,6 +1,6 @@
 Branch: claude/project-thread-rtzpth
 Status: done
-Pull request: pending
+Pull request: #878
 Files:
 - src/lucideicons.cpp
 - tests/viewtools/tst_viewtools.cpp
