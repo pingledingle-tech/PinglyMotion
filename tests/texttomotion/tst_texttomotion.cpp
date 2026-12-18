@@ -71,6 +71,53 @@ namespace
     static const QStringList moving = {"walk", "run", "dance", "jump", "swim", "climb", "fall", "crawl"};
     return !moving.contains(phrase.action);
   }
+
+  const QList<Clip>& libraryClips()
+  {
+    static const QList<Clip> c = clipsFromIndex(index());
+    return c;
+  }
+
+  const QJsonArray& sentences()
+  {
+    static const QJsonArray s = readJson(QStringLiteral(PINGLYMOTION_TEST_SOURCE "/motionsearch/sentences.json"))["sentences"].toArray();
+    return s;
+  }
+
+  // two variants of the draft: the suggestion, then another clip for the top, else for the base;
+  // when the library has no other clip, the same clips as a loop (loop seam on)
+  struct Variant { int base = -1, top = -1; bool loop = false; };
+
+  // the two variants for one sentence; empty when the sentence finds nothing at all
+  QList<Variant> variantsFor(const QList<Phrase>& phrases, const QList<Clip>& clips, const Suggestion& s)
+  {
+    QList<Variant> variants;
+    const QList<Hit> whole = rankWhole(phrases, clips, 2);
+    if (!whole.isEmpty())
+    {
+      variants << Variant{whole[0].clip, -1, false};
+      if (whole.size() > 1) variants << Variant{whole[1].clip, -1, false};
+      else if (s.ok) variants << Variant{s.base, s.top, false};
+      else variants << Variant{whole[0].clip, -1, true};
+    }
+    else if (s.ok)
+    {
+      variants << Variant{s.base, s.top, false};
+      const int otherTop = nextBest(phrases[s.topPhrase], clips, {s.base, s.top});
+      const int otherBase = nextBest(phrases[s.basePhrase], clips, {s.base, s.top});
+      if (otherTop >= 0) variants << Variant{s.base, otherTop, false};
+      else if (otherBase >= 0) variants << Variant{otherBase, s.top, false};
+      else variants << Variant{s.base, s.top, true};
+    }
+    else if (phrases.size() == 1)
+    {
+      const int first = best(phrases[0], clips);
+      if (first < 0) return variants;
+      const int other = nextBest(phrases[0], clips, {first});
+      variants << Variant{first, -1, false} << (other >= 0 ? Variant{other, -1, false} : Variant{first, -1, true});
+    }
+    return variants;
+  }
 }
 
 class TextToMotionTest : public QObject
@@ -78,7 +125,9 @@ class TextToMotionTest : public QObject
   Q_OBJECT
 
   private slots:
-    void twentySentencesGiveDraftsThatPass();
+    void twentySentencesGiveTwoVariants();
+    void draftsPass_data();
+    void draftsPass();
 
   private:
     // writes the draft as a BVH file, opens it like the program and runs check_animation; the error count
@@ -101,90 +150,80 @@ int TextToMotionTest::errorsOf(const AnimFile::Animation& draft, const QString& 
   return result["errors"].toInt();
 }
 
-void TextToMotionTest::twentySentencesGiveDraftsThatPass()
+// every sentence gives two different variants, and most sentences need two clips put together;
+// only the choice of clips, so it is quick (the drafts themselves are checked one sentence at a time below)
+void TextToMotionTest::twentySentencesGiveTwoVariants()
 {
-  QVERIFY(m_dir.isValid());
-  const QList<Clip> clips = clipsFromIndex(index());
-  const QJsonArray sentences = readJson(QStringLiteral(PINGLYMOTION_TEST_SOURCE "/motionsearch/sentences.json"))["sentences"].toArray();
-  QCOMPARE(sentences.size(), 20);
-  int drafts = 0, combined = 0;
-  for (int n = 0; n < sentences.size(); n++)
+  const QList<Clip>& clips = libraryClips();
+  QCOMPARE(sentences().size(), 20);
+  int combined = 0;
+  for (const QJsonValue& v : sentences())
   {
-    const QString sentence = sentences[n].toObject()["sentence"].toString();
+    const QString sentence = v.toObject()["sentence"].toString();
     const QList<Phrase> phrases = split(sentence);
-    const QList<Hit> whole = rankWhole(phrases, clips, 2);
-    const Suggestion s = suggest(phrases, clips);
+    const QList<Variant> variants = variantsFor(phrases, clips, suggest(phrases, clips));
+    QVERIFY2(variants.size() == 2, qPrintable(sentence));
+    QVERIFY2(variants[0].base != variants[1].base || variants[0].top != variants[1].top || variants[0].loop != variants[1].loop, qPrintable(sentence));
+    for (const Variant& variant : variants)
+      if (variant.top >= 0) combined++;
+  }
+  QVERIFY(combined >= 24);   // most sentences need two clips put together
+}
 
-    // two variants of the draft: the suggestion, then another clip for the top, else for the base;
-    // when the library has no other clip, the same clips as a loop (loop seam on)
-    struct Variant { int base = -1, top = -1; bool loop = false; };
-    QList<Variant> variants;
-    if (!whole.isEmpty())
+// one row per sentence, so a slow machine (the sanitizer build) never meets the time limit of one test
+// function: all 40 drafts in one function took about 200 of the 300 seconds there and timed out twice
+void TextToMotionTest::draftsPass_data()
+{
+  QTest::addColumn<int>("n");
+  for (int n = 0; n < sentences().size(); n++)
+    QTest::newRow(qPrintable(sentences()[n].toObject()["sentence"].toString())) << n;
+}
+
+void TextToMotionTest::draftsPass()
+{
+  QFETCH(int, n);
+  QVERIFY(m_dir.isValid());
+  const QList<Clip>& clips = libraryClips();
+  const QString sentence = sentences()[n].toObject()["sentence"].toString();
+  const QList<Phrase> phrases = split(sentence);
+  const Suggestion s = suggest(phrases, clips);
+  const QList<Variant> variants = variantsFor(phrases, clips, s);
+  QCOMPARE(variants.size(), 2);
+
+  for (int v = 0; v < variants.size(); v++)
+  {
+    const Variant& variant = variants[v];
+    AnimFile::Animation draft;
+    if (variant.top < 0 && !variant.loop) draft = clipAnimation(clips[variant.base].id);   // load_reference: the clip as it is
+    else if (variant.top < 0)
     {
-      variants << Variant{whole[0].clip, -1, false};
-      if (whole.size() > 1) variants << Variant{whole[1].clip, -1, false};
-      else if (s.ok) variants << Variant{s.base, s.top, false};
-      else variants << Variant{whole[0].clip, -1, true};
-    }
-    else if (s.ok)
-    {
-      variants << Variant{s.base, s.top, false};
-      const int otherTop = nextBest(phrases[s.topPhrase], clips, {s.base, s.top});
-      const int otherBase = nextBest(phrases[s.basePhrase], clips, {s.base, s.top});
-      if (otherTop >= 0) variants << Variant{s.base, otherTop, false};
-      else if (otherBase >= 0) variants << Variant{otherBase, s.top, false};
-      else variants << Variant{s.base, s.top, true};
+      // the clip made into a loop: combine_motion of the clip with itself and loop_seam
+      MotionCombine::Options options;
+      options.loopSeam = true;
+      const AnimFile::Animation clip = clipAnimation(clips[variant.base].id);
+      const MotionCombine::Result r = MotionCombine::combine(clip, clip, options);
+      QVERIFY2(r.ok(), qPrintable(sentence + ": " + r.error));
+      draft = *r.animation;
     }
     else
     {
-      QVERIFY2(phrases.size() == 1, qPrintable(sentence));
-      const int first = best(phrases[0], clips);
-      QVERIFY2(first >= 0, qPrintable(sentence));
-      const int other = nextBest(phrases[0], clips, {first});
-      variants << Variant{first, -1, false} << (other >= 0 ? Variant{other, -1, false} : Variant{first, -1, true});
+      MotionCombine::Options options;
+      options.parts.clear();
+      for (const QString& part : s.parts) options.parts << *MotionCombine::partFromName(part);
+      options.length = MotionCombine::Length::Longest;
+      options.footLock = feetStay(phrases[s.basePhrase]);
+      options.loopSeam = variant.loop || !feetStay(phrases[s.basePhrase]);   // a walk or dance is played as a loop
+      const MotionCombine::Result r = MotionCombine::combine(clipAnimation(clips[variant.base].id), clipAnimation(clips[variant.top].id), options);
+      QVERIFY2(r.ok(), qPrintable(sentence + ": " + r.error));
+      draft = *r.animation;
     }
-    QCOMPARE(variants.size(), 2);
-    QVERIFY2(variants[0].base != variants[1].base || variants[0].top != variants[1].top || variants[0].loop != variants[1].loop, qPrintable(sentence));
-
-    for (int v = 0; v < variants.size(); v++)
-    {
-      const Variant& variant = variants[v];
-      AnimFile::Animation draft;
-      if (variant.top < 0 && !variant.loop) draft = clipAnimation(clips[variant.base].id);   // load_reference: the clip as it is
-      else if (variant.top < 0)
-      {
-        // the clip made into a loop: combine_motion of the clip with itself and loop_seam
-        MotionCombine::Options options;
-        options.loopSeam = true;
-        const AnimFile::Animation clip = clipAnimation(clips[variant.base].id);
-        const MotionCombine::Result r = MotionCombine::combine(clip, clip, options);
-        QVERIFY2(r.ok(), qPrintable(sentence + ": " + r.error));
-        draft = *r.animation;
-      }
-      else
-      {
-        MotionCombine::Options options;
-        options.parts.clear();
-        for (const QString& part : s.parts) options.parts << *MotionCombine::partFromName(part);
-        options.length = MotionCombine::Length::Longest;
-        options.footLock = feetStay(phrases[s.basePhrase]);
-        options.loopSeam = variant.loop || !feetStay(phrases[s.basePhrase]);   // a walk or dance is played as a loop
-        const MotionCombine::Result r = MotionCombine::combine(clipAnimation(clips[variant.base].id), clipAnimation(clips[variant.top].id), options);
-        QVERIFY2(r.ok(), qPrintable(sentence + ": " + r.error));
-        draft = *r.animation;
-        combined++;
-      }
-      QString summary;
-      const int errors = errorsOf(draft, QString("draft_%1_%2").arg(n).arg(v + 1), summary);
-      QVERIFY2(errors == 0, qPrintable(QString("%1, variant %2 (%3%4): %5").arg(sentence).arg(v + 1).arg(clips[variant.base].id,
-                                       variant.top >= 0 ? " + " + clips[variant.top].id : QString(), summary)));
-      qInfo("%s, variant %d: %s%s%s: %s", qPrintable(sentence), v + 1, qPrintable(clips[variant.base].id),
-            qPrintable(variant.top >= 0 ? " + " + clips[variant.top].id : QString()), variant.loop ? " (loop)" : "", qPrintable(summary));
-      drafts++;
-    }
+    QString summary;
+    const int errors = errorsOf(draft, QString("draft_%1_%2").arg(n).arg(v + 1), summary);
+    QVERIFY2(errors == 0, qPrintable(QString("%1, variant %2 (%3%4): %5").arg(sentence).arg(v + 1).arg(clips[variant.base].id,
+                                     variant.top >= 0 ? " + " + clips[variant.top].id : QString(), summary)));
+    qInfo("%s, variant %d: %s%s%s: %s", qPrintable(sentence), v + 1, qPrintable(clips[variant.base].id),
+          qPrintable(variant.top >= 0 ? " + " + clips[variant.top].id : QString()), variant.loop ? " (loop)" : "", qPrintable(summary));
   }
-  QCOMPARE(drafts, 40);
-  QVERIFY(combined >= 24);   // most sentences need two clips put together
 }
 
 QTEST_MAIN(TextToMotionTest)
