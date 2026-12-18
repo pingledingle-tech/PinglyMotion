@@ -13,6 +13,7 @@
 #include "animexport.h"
 #include "bvhnode.h"
 #include "handaxes.h"
+#include "mathutil.h"
 
 #include "posedescribe.h"
 
@@ -94,8 +95,8 @@ namespace
   // program's unit times AnimExport::INCHES_TO_METERS (0.0254), so nothing is lost
   QJsonObject positionJson(const QVector3D& inches, bool withMeters = true)
   {
-    auto round2 = [](double v) { return qRound(v * 100.0) / 100.0; };
-    auto round3 = [](double v) { return qRound(v * 1000.0) / 1000.0; };
+    using MathUtil::round2;
+    using MathUtil::round3;
     const QVector3D metres = inches * AnimExport::INCHES_TO_METERS;
     QJsonObject out;
     out["x"] = round2(inches.x());

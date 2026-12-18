@@ -79,9 +79,6 @@ extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data, size_t size)
   limits.maxSteps = 20000;
   limits.maxWallMs = 1000;
   limits.maxEvents = 200;
-  // llOwnerSay("@...") reaches the RLV core (step 4, issue 290)
-  RlvState rlv;
-  RlvWorld world(rlv);
   // step 9b-9: canned HTTP replies (an exact URL, a prefix and the catch-all); never the network
   HttpReply exact;
   exact.url = "https://example.com/";
@@ -93,27 +90,6 @@ extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data, size_t size)
   HttpReply any;
   any.url = "*";
   any.body = "x";
-  world.setHttpReplies({exact, prefix, any});
-  Interpreter interp(*parsed.script, world, limits);
-  world.attach(&interp);
-  Input chat;
-  chat.at = 1.0;
-  chat.channel = 1;
-  chat.text = "hello";
-  interp.addInput(chat);
-  Input touch;
-  touch.at = 2.0;
-  touch.type = "touch";
-  interp.addInput(touch);
-  interp.start();
-  interp.runUntil(5.0);
-  // llListSort counts its steps at once, so a run can end up to one list length over the limit
-  check(interp.mostEventSteps() <= limits.maxSteps + limits.maxListLength + 1);
-  check(world.entries().size() <= World::MAX_LOG_ENTRIES + 1);
-  check(interp.now() <= 1.0e7);
-  check(world.rlvLines() <= RlvWorld::MAX_RLV_LINES);
-  check(rlv.restrictions().size() <= RlvState::MAX_RESTRICTIONS);
-  check(!RlvWorld::stateJson(rlv).isEmpty());
 
   // several objects (step 5): the same script twice, sharing one clock and one RLV state
   std::shared_ptr<const Script> script(Parser::parse(source).script.release());
@@ -164,6 +140,9 @@ extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data, size_t size)
   check(sandbox.log().size() <= World::MAX_LOG_ENTRIES + 2);
   check(sandbox.now() <= 1.0e7);
   check(sandbox.rlvLines() <= 2 * RlvWorld::MAX_RLV_LINES);
+  // llOwnerSay("@...") reaches the RLV core (step 4, issue 290)
+  check(shared.restrictions().size() <= RlvState::MAX_RESTRICTIONS);
+  check(!RlvWorld::stateJson(shared).isEmpty());
   check(sandbox.objectsJson().size() == 2);
   for (const QJsonValue& o : sandbox.objectsJson()) check(o.toObject().value("inventory").toArray().size() <= Inventory::MAX_ITEMS);
   for (int i = 0; i < 2; ++i) check(sandbox.interpreter(i).mostEventSteps() <= limits.maxSteps + limits.maxListLength + 1);

@@ -422,8 +422,6 @@ class Sandbox
     const Inventory& inventory(int index) const { return m_objects[size_t(index)].inventory; }
     // WP-09 part 2: the owner's inventory: the objects the owner took (each item holds its object with its state)
     const Inventory& ownerInventory() const { return m_ownerInventory; }
-    // WP-09 part 4: an avatar's inventory (the owner's, or one of the avatars list); null for an unknown avatar
-    const Inventory* avatarInventory(const QString& key) const;
     // the avatars whose inventory holds something: [{name, key, items: [{name, type}]}] (the owner first)
     QJsonArray inventoriesJson() const;
     RlvState& rlv() { return m_rlv; }

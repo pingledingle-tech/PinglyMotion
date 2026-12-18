@@ -38,8 +38,6 @@ namespace LabCoverage
   // one entry per script of the linkset, in its order
   QVector<Script> measure(const LabFolder::Linkset& linkset, const lsl::coverage::Recorder& recorder);
 
-  // "12 of 15 lines (80.0 percent)"
-  QString lineWords(const Script& s);
   // the line over the table: all scripts together, "9 of 12 lines (75.0 percent) in 2 scripts"
   QString totalWords(const QVector<Script>& scripts);
 }

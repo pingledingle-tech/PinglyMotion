@@ -27,6 +27,7 @@ class TestMathUtil : public QObject
     void rounding();
     void roundingCapsAndCleans();
     void finiteVector();
+    void clampToZeroOne();
     void channelKinds();
 };
 
@@ -101,6 +102,16 @@ void TestMathUtil::rounding()
   QCOMPARE(MathUtil::round2(3.14159), 3.14);
   QCOMPARE(MathUtil::round3(2.71828), 2.718);
   QCOMPARE(MathUtil::rounded(17.4, 1.0), 17.0);
+}
+
+void TestMathUtil::clampToZeroOne()
+{
+  QCOMPARE(MathUtil::clamp01(0.25), 0.25);
+  QCOMPARE(MathUtil::clamp01(-3.0), 0.0);
+  QCOMPARE(MathUtil::clamp01(7.0), 1.0);
+  QCOMPARE(MathUtil::clamp01(1.0), 1.0);
+  QCOMPARE(MathUtil::clamp01(std::numeric_limits<double>::quiet_NaN()), 0.0);
+  QCOMPARE(MathUtil::clamp01(std::numeric_limits<double>::infinity()), 1.0);
 }
 
 void TestMathUtil::roundingCapsAndCleans()

@@ -91,31 +91,10 @@ extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data, size_t size)
   check(parsed.script->slua != nullptr);
   check(parsed.script->states.size() == 1 && parsed.script->states.front().name == "default");
 
-  // lsl_run: one object, a chat and a touch, five seconds of simulated time
   Limits limits;
   limits.maxSteps = 20000;
   limits.maxWallMs = 1000;
   limits.maxEvents = 200;
-  RlvState rlv;
-  RlvWorld world(rlv);
-  Interpreter interp(*parsed.script, world, limits);
-  world.attach(&interp);
-  Input chat;
-  chat.at = 1.0;
-  chat.channel = 1;
-  chat.text = "hello";
-  interp.addInput(chat);
-  Input touch;
-  touch.at = 2.0;
-  touch.type = "touch";
-  interp.addInput(touch);
-  interp.start();
-  interp.runUntil(5.0);
-  check(world.entries().size() <= World::MAX_LOG_ENTRIES + 1);
-  check(interp.now() <= 1.0e7);
-  check(world.rlvLines() <= RlvWorld::MAX_RLV_LINES);
-  check(rlv.restrictions().size() <= RlvState::MAX_RESTRICTIONS);
-  check(!RlvWorld::stateJson(rlv).isEmpty());
 
   // two objects in one sandbox: the same script worn and nearby, sharing one clock and one RLV state
   std::shared_ptr<const Script> script(Slua::parse(source).script.release());
@@ -149,5 +128,6 @@ extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data, size_t size)
   check(sandbox.rlvLines() <= 2 * RlvWorld::MAX_RLV_LINES);
   check(sandbox.objectsJson().size() == 2);
   check(shared.restrictions().size() <= RlvState::MAX_RESTRICTIONS);
+  check(!RlvWorld::stateJson(shared).isEmpty());
   return 0;
 }
