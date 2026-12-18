@@ -36,8 +36,11 @@ class TestUserSettings : public QObject
     void welcomeAndHintCardAreRemembered();
     void fogAndNewKeyEaseStartAsDecided();
     void fogAndFloorStateRoundTrips();
+    void everyKeyAfterAnOldFile();
+    void everyKeyRoundTrips();
 
   private:
+    QMap<QString, QString> savedGroup();
     void writeVersionGroup(const QVariantMap& values);
     void changeEverything();
 
@@ -371,6 +374,114 @@ void TestUserSettings::fogAndFloorStateRoundTrips()
                      Constants::organizationName(), Constants::applicationName());
   QCOMPARE(settings.value(group + QStringLiteral("fog_on")).toString(), QStringLiteral("true"));
   QCOMPARE(settings.value(group + QStringLiteral("floor_translucency")).toInt(), 75);
+}
+
+// Characterization (audit 18 Dec 2026): every key the program writes, with its name and value,
+// so a change to how UserSettings reads and writes cannot rename, drop or change a key unseen.
+// A QRect is written as "rect x y w h", everything else as its text.
+QMap<QString, QString> TestUserSettings::savedGroup()
+{
+  QSettings settings(QSettings::IniFormat, QSettings::UserScope,
+                     Constants::organizationName(), Constants::applicationName());
+  settings.beginGroup(group);
+  QMap<QString, QString> out;
+  for (const QString& key : settings.allKeys())
+  {
+    const QVariant v = settings.value(key);
+    if (v.typeId() == QMetaType::QRect)
+    {
+      const QRect r = v.toRect();
+      out.insert(key, QStringLiteral("rect %1 %2 %3 %4").arg(r.x()).arg(r.y()).arg(r.width()).arg(r.height()));
+    }
+    else out.insert(key, v.toString());
+  }
+  return out;
+}
+
+// a file of an old version (only "loop", and the keys that are not read or not kept any more):
+// what is read, and written back, for each key
+void TestUserSettings::everyKeyAfterAnOldFile()
+{
+  writeVersionGroup({ { "skeleton", true }, { "bento_body", true }, { "fog", true },
+                      { "main_window_width", 1234 }, { "main_window_height", 567 } });
+  UserSettings::setWindowPlace(QStringLiteral("edit_curve_window"), QRect());
+  UserSettings::readSettings();
+  QCOMPARE(UserSettings::body(), QStringLiteral("max"));   // from the old bento_body
+  QCOMPARE(UserSettings::mainWindowWidth(), 1234);
+  QCOMPARE(UserSettings::mainWindowHeight(), 567);
+  UserSettings::writeSettings();
+  const QMap<QString, QString> want{
+    { "body", "max" }, { "camera_habit", "pinglymotion" }, { "click_and_bend", "true" },
+    { "dark_theme", "true" }, { "expert_mode", "false" }, { "floor_shadow", "true" },
+    { "floor_translucency", "33" }, { "fog", "true" }, { "fog_on", "false" },
+    { "hidden_joint_groups", "7" }, { "hide_joints_in_lists", "false" }, { "hint_card", "0" },
+    { "joint_limits", "false" }, { "joint_more_options", "false" }, { "language", "system" },
+    { "last_path", "" }, { "light_brightness", "50" }, { "light_shine", "50" },
+    { "light_warmth", "50" }, { "loop", "true" }, { "main_window_geometry", "" },
+    { "main_window_height", "567" }, { "main_window_width", "1234" },
+    { "new_key_ease_in", "true" }, { "new_key_ease_out", "true" }, { "panel_layout", "" },
+    { "panel_layout_beginner", "" }, { "panel_layout_script", "" }, { "panel_layout_version", "0" },
+    { "protect_first_frame", "false" }, { "pull_limb_on_drag", "true" },
+    { "scriptlab_follow_selection", "true" }, { "scriptlab_language", "lsl" },
+    { "scriptlab_lua_switch", "false" }, { "scriptlab_parts", "" }, { "scriptlab_sized", "0" },
+    { "scriptlab_subtabs", "" }, { "scriptlab_suggest_on_request", "false" },
+    { "scriptlab_tips_closed", "" }, { "scriptlab_windows", "" }, { "show_floor", "true" },
+    { "show_joint_dots", "true" }, { "show_rings", "true" }, { "text_size_percent", "100" },
+    { "timeline_area", "all" }, { "timeline_changed_only", "true" }, { "tips_on", "true" },
+    { "view_tool", "pick" }, { "view_tool_names", "true" }, { "welcome_seen", "false" } };
+  const QMap<QString, QString> got = savedGroup();
+  for (auto it = want.cbegin(); it != want.cend(); ++it)
+    QVERIFY2(got.value(it.key(), QStringLiteral("<missing>")) == it.value(),
+             qPrintable(it.key() + QStringLiteral(" = ") + got.value(it.key(), QStringLiteral("<missing>"))));
+  QCOMPARE(got.keys(), want.keys());
+}
+
+// every key with a value that is not its default survives read and write unchanged
+void TestUserSettings::everyKeyRoundTrips()
+{
+  const QMap<QString, QString> values{
+    { "body", "max" }, { "camera_habit", "sl" }, { "click_and_bend", "false" },
+    { "dark_theme", "false" }, { "expert_mode", "true" }, { "floor_shadow", "false" },
+    { "floor_translucency", "80" }, { "fog_on", "true" }, { "hidden_joint_groups", "21" },
+    { "hide_joints_in_lists", "true" }, { "hint_card", "12" }, { "joint_limits", "true" },
+    { "joint_more_options", "true" }, { "language", "ja" }, { "last_path", "/tmp/some where" },
+    { "light_brightness", "10" }, { "light_shine", "90" }, { "light_warmth", "0" },
+    { "loop", "false" }, { "main_window_geometry", "geometry" }, { "new_key_ease_in", "false" },
+    { "new_key_ease_out", "false" }, { "panel_layout", "expert" },
+    { "panel_layout_beginner", "beginner" }, { "panel_layout_script", "script" },
+    { "panel_layout_version", "9" }, { "protect_first_frame", "true" },
+    { "pull_limb_on_drag", "false" }, { "scriptlab_follow_selection", "false" },
+    { "scriptlab_language", "slua" }, { "scriptlab_lua_switch", "true" },
+    { "scriptlab_parts", "a=open" }, { "scriptlab_sized", "3" }, { "scriptlab_subtabs", "sub" },
+    { "scriptlab_suggest_on_request", "true" }, { "scriptlab_tips_closed", "prim,rlv" },
+    { "scriptlab_windows", "win" }, { "show_floor", "false" }, { "show_joint_dots", "false" },
+    { "show_rings", "false" }, { "text_size_percent", "175" }, { "timeline_area", "hands" },
+    { "timeline_changed_only", "false" }, { "tips_on", "false" }, { "view_tool", "zoom" },
+    { "view_tool_names", "false" }, { "welcome_seen", "true" },
+    { "window_places/edit_curve_window", "rect -20 30 400 300" } };
+  QVariantMap stored;
+  for (auto it = values.cbegin(); it != values.cend(); ++it)
+  {
+    if (it.key().startsWith(QStringLiteral("window_places/"))) stored.insert(it.key(), QRect(-20, 30, 400, 300));
+    else if (it.key().startsWith(QStringLiteral("panel_layout")) && it.key() != QStringLiteral("panel_layout_version"))
+      stored.insert(it.key(), it.value().toUtf8());
+    else if (it.key() == QStringLiteral("main_window_geometry")) stored.insert(it.key(), it.value().toUtf8());
+    else stored.insert(it.key(), it.value());
+  }
+  writeVersionGroup(stored);
+  UserSettings::readSettings();
+  {
+    QSettings settings(QSettings::IniFormat, QSettings::UserScope,
+                       Constants::organizationName(), Constants::applicationName());
+    settings.clear();
+    settings.sync();
+  }
+  UserSettings::writeSettings();
+  const QMap<QString, QString> got = savedGroup();
+  for (auto it = values.cbegin(); it != values.cend(); ++it)
+    QVERIFY2(got.value(it.key(), QStringLiteral("<missing>")) == it.value(),
+             qPrintable(it.key() + QStringLiteral(" = ") + got.value(it.key(), QStringLiteral("<missing>"))));
+  QCOMPARE(got.keys(), values.keys());
 }
 
 QTEST_MAIN(TestUserSettings)

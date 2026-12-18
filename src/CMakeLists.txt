@@ -17,7 +17,6 @@ SET (PINGLYMOTION_CORE_SRC animation.cpp
               pmmesh.cpp
               jointgroups.cpp
               propfile.cpp
-              settings.cpp
               textsize.cpp
               translation.cpp
               updateinstall.cpp
