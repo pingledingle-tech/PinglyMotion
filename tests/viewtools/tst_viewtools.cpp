@@ -15,6 +15,7 @@
  */
 
 #include <QAction>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QLabel>
 #include <QMenu>
@@ -65,6 +66,7 @@ class TestViewTools : public QObject
     void lookInBothThemes();
     void viewAndWindowWiring();
     void pullTextsMatchTheMockup();
+    void iconsAreDrawnOnce();
 
   private:
     static QString read(const QString& path);
@@ -893,4 +895,27 @@ void TestViewTools::pullTextsMatchTheMockup()
 }
 
 QTEST_MAIN(TestViewTools)
+// the toolbar buttons ask for their icon on every paint: the same icon in the
+// same colours comes back shared instead of being drawn again, other colours
+// give another icon, and the outline is read from the SVG data once
+void TestViewTools::iconsAreDrawnOnce()
+{
+  const QColor text(Qt::white), off(Qt::gray), other(Qt::red);
+  const QIcon first = LucideIcons::icon(QStringLiteral("play"), text, off);
+  const QIcon again = LucideIcons::icon(QStringLiteral("play"), text, off);
+  QVERIFY(!first.isNull());
+  QCOMPARE(again.cacheKey(), first.cacheKey());
+  QVERIFY(LucideIcons::icon(QStringLiteral("play"), other, off).cacheKey() != first.cacheKey());
+  QVERIFY(LucideIcons::icon(QStringLiteral("play"), text, other).cacheKey() != first.cacheKey());
+  QVERIFY(LucideIcons::icon(QStringLiteral("no-such-icon"), text, off).isNull());
+  QCOMPARE(LucideIcons::path(QStringLiteral("play")), LucideIcons::path(QStringLiteral("play")));
+  QVERIFY(!LucideIcons::path(QStringLiteral("play")).isEmpty());
+
+  // a hundred paints' worth of asking costs next to nothing now
+  QElapsedTimer clock;
+  clock.start();
+  for (int i = 0; i < 100; ++i) LucideIcons::icon(QStringLiteral("play"), text, off);
+  QVERIFY2(clock.elapsed() < 50, qPrintable(QString::number(clock.elapsed())));
+}
+
 #include "tst_viewtools.moc"
