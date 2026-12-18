@@ -77,14 +77,14 @@
   <h3>Linux (x86_64)</h3>
   <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz">Download for Linux (tar.gz)</a></p>
   <p>Needs Ubuntu 22.04 or newer, or another Linux with glibc 2.35 or newer. No window and no extra libraries are needed.</p>
-  <pre><code>tar -xzf pinglyscript-latest-linux.tar.gz
+  <pre tabindex="0"><code>tar -xzf pinglyscript-latest-linux.tar.gz
 cd pinglyscript-linux
 ./pinglyscript --version</code></pre>
 </section>
 <section aria-labelledby="en-use">
   <h2 id="en-use">How to use it</h2>
   <p>Write the script to a file, then:</p>
-  <pre><code>pinglyscript check hud.lsl
+  <pre tabindex="0"><code>pinglyscript check hud.lsl
 pinglyscript rlv hud.lsl
 pinglyscript run hud.lsl --test hud.json</code></pre>
   <p>Each finding is one line with the file, the line, the column and a short code. The last line says <code>PASS</code> or <code>FAIL</code>. Fix every <code>error</code> and read the warnings. The full guide, with test files, is in <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SCRIPT_CLI.md">SCRIPT_CLI.md</a> (English).</p>
@@ -92,7 +92,7 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
   <p>Ready tasks show every finding in VS Code’s Problems panel, on the right line: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">set-up in VSCODE.md</a> (English).</p>
   <h3>In a Claude session</h3>
   <p>In a Claude session on the web, downloads from the GitHub release page are blocked. A small script fetches Pingly LSL/RLV Script Checker another way (through GitHub’s API), checks its SHA-256 and unpacks it. In a copy of the PinglyMotion repository:</p>
-  <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
+  <pre tabindex="0"><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>The script is <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. With <code>--keep tests/bin</code> it also keeps the downloaded file, with its version and date in the name, to copy into another repository.</p>
 </section>
@@ -115,13 +115,13 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
     <li>Start a new chat and paste the text from <a href="#en-prompt">Text for your chat AI</a> below as your first message. Then ask for your script.</li>
     <li>Save the script: open Notepad, paste the script and choose <b>File</b>, <b>Save as</b>. Pick the folder <code>C:\PinglyMotion</code>, set <b>Save as type</b> to <b>All files</b> and write the name <code>myscript.lsl</code>.</li>
     <li>Open PowerShell in that folder: open <code>C:\PinglyMotion</code> in File Explorer, click the address bar at the top, type <code>powershell</code> and press Enter.</li>
-    <li>Type this line and press Enter. Nothing shows in the window: the report is now copied.<pre><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Leave out <code>| Set-Clipboard</code> if you want to see the report in the window.</li>
+    <li>Type this line and press Enter. Nothing shows in the window: the report is now copied.<pre tabindex="0"><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Leave out <code>| Set-Clipboard</code> if you want to see the report in the window.</li>
     <li>Paste the report into the chat (Ctrl+V) and send it. The AI fixes the script. Save the new script over <code>myscript.lsl</code> (step 3) and check again (step 5). Repeat until the last line says <code>RESULT check: PASS</code>.</li>
-    <li>Want to try what the script does? The AI writes a test file. Save it the same way as <code>myscript.pinglytest.json</code> and type:<pre><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Paste that report into the chat too.</li>
+    <li>Want to try what the script does? The AI writes a test file. Save it the same way as <code>myscript.pinglytest.json</code> and type:<pre tabindex="0"><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Paste that report into the chat too.</li>
     <li>Test the finished script in Second Life. The checker is a simulation, not Second Life.</li>
   </ol>
   <h3>What a report looks like</h3>
-  <pre><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
+  <pre tabindex="0"><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
 RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]</code></pre>
   <p>Here line 6, column 5 has an error. <code>FAIL</code> means: let the AI fix it and check again. <code>PASS</code> with 0 errors is what you want. You do not have to understand every line: the AI reads them for you.</p>
   <h3>AIs that can run programs themselves</h3>
@@ -163,7 +163,7 @@ Be honest:
 <section aria-labelledby="en-ver">
   <h2 id="en-ver">Which version do I have?</h2>
   <p>Type <code>pinglyscript --version</code>. You get two lines:</p>
-  <pre><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
+  <pre tabindex="0"><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
 Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <ul class="list">
     <li><code>0.3.0-beta.3</code> alone means the release beta.3.</li>
@@ -224,14 +224,14 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <h3>Linux (x86_64)</h3>
   <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz">Last ned for Linux (tar.gz)</a></p>
   <p>Krever Ubuntu 22.04 eller nyere, eller en annen Linux med glibc 2.35 eller nyere. Ingen vindu og ingen ekstra biblioteker trengs.</p>
-  <pre><code>tar -xzf pinglyscript-latest-linux.tar.gz
+  <pre tabindex="0"><code>tar -xzf pinglyscript-latest-linux.tar.gz
 cd pinglyscript-linux
 ./pinglyscript --version</code></pre>
 </section>
 <section aria-labelledby="no-use">
   <h2 id="no-use">Slik bruker du det</h2>
   <p>Lagre skriptet i en fil, og kjør:</p>
-  <pre><code>pinglyscript check hud.lsl
+  <pre tabindex="0"><code>pinglyscript check hud.lsl
 pinglyscript rlv hud.lsl
 pinglyscript run hud.lsl --test hud.json</code></pre>
   <p>Hvert funn er én linje med fil, linje, kolonne og en kort kode. Siste linje sier <code>PASS</code> eller <code>FAIL</code>. Rett alle <code>error</code> og les varslene. Hele veiledningen, med testfiler, står i <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SCRIPT_CLI.md">SCRIPT_CLI.md</a> (engelsk).</p>
@@ -239,7 +239,7 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
   <p>Ferdige oppgaver viser hvert funn i VS Codes Problems-panel, på riktig linje: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">oppsett i VSCODE.md</a> (engelsk).</p>
   <h3>I en Claude-økt</h3>
   <p>I en Claude-økt på nettet er nedlasting fra GitHubs utgivelsesside sperret. Et lite skript henter Pingly LSL/RLV Script Checker på en annen måte (gjennom GitHubs API), sjekker SHA-256 og pakker det ut. I en kopi av PinglyMotion-repoet:</p>
-  <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
+  <pre tabindex="0"><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>Skriptet er <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Med <code>--keep tests/bin</code> beholder det også den nedlastede filen, med versjon og dato i navnet, så du kan kopiere den inn i et annet repo.</p>
 </section>
@@ -262,13 +262,13 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
     <li>Start en ny chat og lim inn teksten fra <a href="#no-prompt">Tekst til chat-KI-en din</a> lenger ned som første melding. Be så om skriptet ditt.</li>
     <li>Lagre skriptet: åpne Notisblokk, lim inn skriptet og velg <b>Fil</b>, <b>Lagre som</b>. Velg mappen <code>C:\PinglyMotion</code>, sett <b>Filtype</b> til <b>Alle filer</b> og skriv navnet <code>myscript.lsl</code>.</li>
     <li>Åpne PowerShell i den mappen: åpne <code>C:\PinglyMotion</code> i Filutforsker, klikk i adresselinjen øverst, skriv <code>powershell</code> og trykk Enter.</li>
-    <li>Skriv denne linjen og trykk Enter. Ingenting vises i vinduet: rapporten er nå kopiert.<pre><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Ta bort <code>| Set-Clipboard</code> hvis du vil se rapporten i vinduet.</li>
+    <li>Skriv denne linjen og trykk Enter. Ingenting vises i vinduet: rapporten er nå kopiert.<pre tabindex="0"><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Ta bort <code>| Set-Clipboard</code> hvis du vil se rapporten i vinduet.</li>
     <li>Lim inn rapporten i chatten (Ctrl+V) og send. KI-en retter skriptet. Lagre det nye skriptet over <code>myscript.lsl</code> (steg 3) og sjekk igjen (steg 5). Gjenta til siste linje sier <code>RESULT check: PASS</code>.</li>
-    <li>Vil du prøve hva skriptet gjør? KI-en skriver en testfil. Lagre den på samme måte som <code>myscript.pinglytest.json</code> og skriv:<pre><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Lim inn den rapporten i chatten også.</li>
+    <li>Vil du prøve hva skriptet gjør? KI-en skriver en testfil. Lagre den på samme måte som <code>myscript.pinglytest.json</code> og skriv:<pre tabindex="0"><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Lim inn den rapporten i chatten også.</li>
     <li>Test det ferdige skriptet i Second Life. Sjekkeren er en simulering, ikke Second Life.</li>
   </ol>
   <h3>Slik ser en rapport ut</h3>
-  <pre><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
+  <pre tabindex="0"><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
 RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]</code></pre>
   <p>Her har linje 6, kolonne 5 en feil. <code>FAIL</code> betyr: la KI-en rette den og sjekk igjen. <code>PASS</code> med 0 feil er det du vil ha. Du trenger ikke forstå hver linje: KI-en leser dem for deg.</p>
   <h3>KI-er som kan kjøre programmer selv</h3>
@@ -310,7 +310,7 @@ Be honest:
 <section aria-labelledby="no-ver">
   <h2 id="no-ver">Hvilken versjon har jeg?</h2>
   <p>Skriv <code>pinglyscript --version</code>. Du får to linjer:</p>
-  <pre><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
+  <pre tabindex="0"><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
 Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <ul class="list">
     <li><code>0.3.0-beta.3</code> alene betyr utgivelsen beta.3.</li>
@@ -372,14 +372,14 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <h3>Linux (x86_64)</h3>
   <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz">Für Linux herunterladen (tar.gz)</a></p>
   <p>Braucht Ubuntu 22.04 oder neuer, oder ein anderes Linux mit glibc 2.35 oder neuer. Kein Fenster und keine zusätzlichen Bibliotheken nötig.</p>
-  <pre><code>tar -xzf pinglyscript-latest-linux.tar.gz
+  <pre tabindex="0"><code>tar -xzf pinglyscript-latest-linux.tar.gz
 cd pinglyscript-linux
 ./pinglyscript --version</code></pre>
 </section>
 <section aria-labelledby="de-use">
   <h2 id="de-use">So benutzt du es</h2>
   <p>Speichere das Script in einer Datei und tippe:</p>
-  <pre><code>pinglyscript check hud.lsl
+  <pre tabindex="0"><code>pinglyscript check hud.lsl
 pinglyscript rlv hud.lsl
 pinglyscript run hud.lsl --test hud.json</code></pre>
   <p>Jeder Fund ist eine Zeile mit Datei, Zeile, Spalte und einem kurzen Code. Die letzte Zeile sagt <code>PASS</code> oder <code>FAIL</code>. Behebe jeden <code>error</code> und lies die Warnungen. Die ganze Anleitung mit Testdateien steht in <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SCRIPT_CLI.md">SCRIPT_CLI.md</a> (Englisch).</p>
@@ -387,7 +387,7 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
   <p>Fertige Aufgaben zeigen jeden Fund im Problems-Fenster von VS Code, auf der richtigen Zeile: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">Einrichtung in VSCODE.md</a> (Englisch).</p>
   <h3>In einer Claude-Sitzung</h3>
   <p>In einer Claude-Sitzung im Web sind Downloads von der GitHub-Release-Seite gesperrt. Ein kleines Script holt Pingly LSL/RLV Script Checker auf anderem Weg (über die GitHub-API), prüft die SHA-256 und entpackt es. In einer Kopie des PinglyMotion-Repositorys:</p>
-  <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
+  <pre tabindex="0"><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>Das Script ist <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Mit <code>--keep tests/bin</code> behält es auch die heruntergeladene Datei, mit Version und Datum im Namen, zum Kopieren in ein anderes Repository.</p>
 </section>
@@ -410,13 +410,13 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
     <li>Starte einen neuen Chat und füge den <a href="#de-prompt">Text für deine Chat-KI</a> von weiter unten als erste Nachricht ein. Dann bitte um dein Script.</li>
     <li>Speichere das Script: Öffne den Editor (Notepad), füge das Script ein und wähle <b>Datei</b>, <b>Speichern unter</b>. Wähle den Ordner <code>C:\PinglyMotion</code>, stelle <b>Dateityp</b> auf <b>Alle Dateien</b> und schreibe den Namen <code>myscript.lsl</code>.</li>
     <li>Öffne PowerShell in diesem Ordner: Öffne <code>C:\PinglyMotion</code> im Explorer, klicke oben in die Adressleiste, tippe <code>powershell</code> und drücke Enter.</li>
-    <li>Tippe diese Zeile und drücke Enter. Im Fenster erscheint nichts: Der Bericht ist jetzt kopiert.<pre><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Lass <code>| Set-Clipboard</code> weg, wenn du den Bericht im Fenster sehen willst.</li>
+    <li>Tippe diese Zeile und drücke Enter. Im Fenster erscheint nichts: Der Bericht ist jetzt kopiert.<pre tabindex="0"><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Lass <code>| Set-Clipboard</code> weg, wenn du den Bericht im Fenster sehen willst.</li>
     <li>Füge den Bericht in den Chat ein (Strg+V) und schicke ihn ab. Die KI korrigiert das Script. Speichere das neue Script über <code>myscript.lsl</code> (Schritt 3) und prüfe wieder (Schritt 5). Wiederhole das, bis die letzte Zeile <code>RESULT check: PASS</code> sagt.</li>
-    <li>Willst du ausprobieren, was das Script tut? Die KI schreibt eine Testdatei. Speichere sie genauso als <code>myscript.pinglytest.json</code> und tippe:<pre><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Füge auch diesen Bericht in den Chat ein.</li>
+    <li>Willst du ausprobieren, was das Script tut? Die KI schreibt eine Testdatei. Speichere sie genauso als <code>myscript.pinglytest.json</code> und tippe:<pre tabindex="0"><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Füge auch diesen Bericht in den Chat ein.</li>
     <li>Teste das fertige Script in Second Life. Der Checker ist eine Simulation, nicht Second Life.</li>
   </ol>
   <h3>So sieht ein Bericht aus</h3>
-  <pre><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
+  <pre tabindex="0"><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
 RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]</code></pre>
   <p>Hier hat Zeile 6, Spalte 5 einen Fehler. <code>FAIL</code> heißt: Lass die KI ihn beheben und prüfe wieder. <code>PASS</code> mit 0 Fehlern ist das Ziel. Du musst nicht jede Zeile verstehen: Die KI liest sie für dich.</p>
   <h3>KIs, die selbst Programme ausführen können</h3>
@@ -458,7 +458,7 @@ Be honest:
 <section aria-labelledby="de-ver">
   <h2 id="de-ver">Welche Version habe ich?</h2>
   <p>Tippe <code>pinglyscript --version</code>. Du bekommst zwei Zeilen:</p>
-  <pre><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
+  <pre tabindex="0"><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
 Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <ul class="list">
     <li><code>0.3.0-beta.3</code> allein bedeutet die Version beta.3.</li>
@@ -520,14 +520,14 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <h3>Linux (x86_64)</h3>
   <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz">Pobierz dla Linuksa (tar.gz)</a></p>
   <p>Wymaga Ubuntu 22.04 lub nowszego albo innego Linuksa z glibc 2.35 lub nowszym. Nie potrzeba okna ani dodatkowych bibliotek.</p>
-  <pre><code>tar -xzf pinglyscript-latest-linux.tar.gz
+  <pre tabindex="0"><code>tar -xzf pinglyscript-latest-linux.tar.gz
 cd pinglyscript-linux
 ./pinglyscript --version</code></pre>
 </section>
 <section aria-labelledby="pl-use">
   <h2 id="pl-use">Jak go używać</h2>
   <p>Zapisz skrypt w pliku i wpisz:</p>
-  <pre><code>pinglyscript check hud.lsl
+  <pre tabindex="0"><code>pinglyscript check hud.lsl
 pinglyscript rlv hud.lsl
 pinglyscript run hud.lsl --test hud.json</code></pre>
   <p>Każde znalezisko to jedna linia z plikiem, linią, kolumną i krótkim kodem. Ostatnia linia mówi <code>PASS</code> albo <code>FAIL</code>. Popraw każdy <code>error</code> i przeczytaj ostrzeżenia. Pełny przewodnik z plikami testowymi jest w <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SCRIPT_CLI.md">SCRIPT_CLI.md</a> (po angielsku).</p>
@@ -535,7 +535,7 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
   <p>Gotowe zadania pokazują każde znalezisko w panelu Problems w VS Code, na właściwej linii: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">konfiguracja w VSCODE.md</a> (po angielsku).</p>
   <h3>W sesji Claude</h3>
   <p>W sesji Claude w przeglądarce pobieranie ze strony wydań GitHuba jest zablokowane. Mały skrypt pobiera Pingly LSL/RLV Script Checker inną drogą (przez API GitHuba), sprawdza SHA-256 i go rozpakowuje. W kopii repozytorium PinglyMotion:</p>
-  <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
+  <pre tabindex="0"><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>Skrypt to <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Z <code>--keep tests/bin</code> zachowuje też pobrany plik, z wersją i datą w nazwie, do skopiowania do innego repozytorium.</p>
 </section>
@@ -558,13 +558,13 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
     <li>Zacznij nowy czat i wklej jako pierwszą wiadomość <a href="#pl-prompt">tekst dla AI na czacie</a> z dołu strony. Potem poproś o swój skrypt.</li>
     <li>Zapisz skrypt: otwórz Notatnik, wklej skrypt i wybierz <b>Plik</b>, <b>Zapisz jako</b>. Wybierz folder <code>C:\PinglyMotion</code>, ustaw <b>Zapisz jako typ</b> na <b>Wszystkie pliki</b> i wpisz nazwę <code>myscript.lsl</code>.</li>
     <li>Otwórz PowerShell w tym folderze: otwórz <code>C:\PinglyMotion</code> w Eksploratorze plików, kliknij pasek adresu u góry, wpisz <code>powershell</code> i naciśnij Enter.</li>
-    <li>Wpisz tę linię i naciśnij Enter. W oknie nic się nie pokaże: raport jest już skopiowany.<pre><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Pomiń <code>| Set-Clipboard</code>, jeśli chcesz zobaczyć raport w oknie.</li>
+    <li>Wpisz tę linię i naciśnij Enter. W oknie nic się nie pokaże: raport jest już skopiowany.<pre tabindex="0"><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Pomiń <code>| Set-Clipboard</code>, jeśli chcesz zobaczyć raport w oknie.</li>
     <li>Wklej raport do czatu (Ctrl+V) i wyślij. AI poprawi skrypt. Zapisz nowy skrypt w miejsce <code>myscript.lsl</code> (krok 3) i sprawdź znowu (krok 5). Powtarzaj, aż ostatnia linia powie <code>RESULT check: PASS</code>.</li>
-    <li>Chcesz zobaczyć, co skrypt robi? AI napisze plik testowy. Zapisz go tak samo jako <code>myscript.pinglytest.json</code> i wpisz:<pre><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Ten raport też wklej do czatu.</li>
+    <li>Chcesz zobaczyć, co skrypt robi? AI napisze plik testowy. Zapisz go tak samo jako <code>myscript.pinglytest.json</code> i wpisz:<pre tabindex="0"><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Ten raport też wklej do czatu.</li>
     <li>Przetestuj gotowy skrypt w Second Life. Sprawdzarka to symulacja, nie Second Life.</li>
   </ol>
   <h3>Jak wygląda raport</h3>
-  <pre><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
+  <pre tabindex="0"><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
 RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]</code></pre>
   <p>Tutaj w linii 6, kolumnie 5 jest błąd. <code>FAIL</code> znaczy: niech AI go poprawi, potem sprawdź znowu. Chodzi o <code>PASS</code> z 0 błędów. Nie musisz rozumieć każdej linii: AI czyta je za ciebie.</p>
   <h3>AI, które same uruchamiają programy</h3>
@@ -606,7 +606,7 @@ Be honest:
 <section aria-labelledby="pl-ver">
   <h2 id="pl-ver">Którą wersję mam?</h2>
   <p>Wpisz <code>pinglyscript --version</code>. Dostaniesz dwie linie:</p>
-  <pre><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
+  <pre tabindex="0"><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
 Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <ul class="list">
     <li>Samo <code>0.3.0-beta.3</code> oznacza wydanie beta.3.</li>
@@ -668,14 +668,14 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <h3>Linux (x86_64)</h3>
   <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz">Downloaden voor Linux (tar.gz)</a></p>
   <p>Heeft Ubuntu 22.04 of nieuwer nodig, of een andere Linux met glibc 2.35 of nieuwer. Geen venster en geen extra bibliotheken nodig.</p>
-  <pre><code>tar -xzf pinglyscript-latest-linux.tar.gz
+  <pre tabindex="0"><code>tar -xzf pinglyscript-latest-linux.tar.gz
 cd pinglyscript-linux
 ./pinglyscript --version</code></pre>
 </section>
 <section aria-labelledby="nl-use">
   <h2 id="nl-use">Zo gebruik je het</h2>
   <p>Sla het script op in een bestand en typ:</p>
-  <pre><code>pinglyscript check hud.lsl
+  <pre tabindex="0"><code>pinglyscript check hud.lsl
 pinglyscript rlv hud.lsl
 pinglyscript run hud.lsl --test hud.json</code></pre>
   <p>Elke vondst is één regel met het bestand, de regel, de kolom en een korte code. De laatste regel zegt <code>PASS</code> of <code>FAIL</code>. Herstel elke <code>error</code> en lees de waarschuwingen. De volledige handleiding, met testbestanden, staat in <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SCRIPT_CLI.md">SCRIPT_CLI.md</a> (Engels).</p>
@@ -683,7 +683,7 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
   <p>Kant-en-klare taken tonen elke vondst in het Problems-paneel van VS Code, op de juiste regel: <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">instellen in VSCODE.md</a> (Engels).</p>
   <h3>In een Claude-sessie</h3>
   <p>In een Claude-sessie op het web zijn downloads van de GitHub-releasepagina geblokkeerd. Een klein script haalt Pingly LSL/RLV Script Checker op een andere manier op (via de API van GitHub), controleert de SHA-256 en pakt het uit. In een kopie van de PinglyMotion-repository:</p>
-  <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
+  <pre tabindex="0"><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>Het script is <a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>. Met <code>--keep tests/bin</code> bewaart het ook het gedownloade bestand, met versie en datum in de naam, om naar een andere repository te kopiëren.</p>
 </section>
@@ -706,13 +706,13 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
     <li>Begin een nieuwe chat en plak de <a href="#nl-prompt">tekst voor je chat-AI</a> van verderop als eerste bericht. Vraag daarna om je script.</li>
     <li>Sla het script op: open Kladblok, plak het script en kies <b>Bestand</b>, <b>Opslaan als</b>. Kies de map <code>C:\PinglyMotion</code>, zet <b>Opslaan als type</b> op <b>Alle bestanden</b> en typ de naam <code>myscript.lsl</code>.</li>
     <li>Open PowerShell in die map: open <code>C:\PinglyMotion</code> in Verkenner, klik bovenaan in de adresbalk, typ <code>powershell</code> en druk op Enter.</li>
-    <li>Typ deze regel en druk op Enter. Er verschijnt niets in het venster: het rapport is nu gekopieerd.<pre><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Laat <code>| Set-Clipboard</code> weg als je het rapport in het venster wilt zien.</li>
+    <li>Typ deze regel en druk op Enter. Er verschijnt niets in het venster: het rapport is nu gekopieerd.<pre tabindex="0"><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>Laat <code>| Set-Clipboard</code> weg als je het rapport in het venster wilt zien.</li>
     <li>Plak het rapport in de chat (Ctrl+V) en verstuur het. De AI verbetert het script. Sla het nieuwe script op over <code>myscript.lsl</code> (stap 3) en controleer opnieuw (stap 5). Herhaal tot de laatste regel <code>RESULT check: PASS</code> zegt.</li>
-    <li>Wil je proberen wat het script doet? De AI schrijft een testbestand. Sla het op dezelfde manier op als <code>myscript.pinglytest.json</code> en typ:<pre><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Plak ook dat rapport in de chat.</li>
+    <li>Wil je proberen wat het script doet? De AI schrijft een testbestand. Sla het op dezelfde manier op als <code>myscript.pinglytest.json</code> en typ:<pre tabindex="0"><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>Plak ook dat rapport in de chat.</li>
     <li>Test het afgewerkte script in Second Life. De controle is een simulatie, geen Second Life.</li>
   </ol>
   <h3>Zo ziet een rapport eruit</h3>
-  <pre><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
+  <pre tabindex="0"><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
 RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]</code></pre>
   <p>Hier zit een fout in regel 6, kolom 5. <code>FAIL</code> betekent: laat de AI het herstellen en controleer opnieuw. <code>PASS</code> met 0 fouten is wat je wilt. Je hoeft niet elke regel te begrijpen: de AI leest ze voor je.</p>
   <h3>AI's die zelf programma's kunnen draaien</h3>
@@ -754,7 +754,7 @@ Be honest:
 <section aria-labelledby="nl-ver">
   <h2 id="nl-ver">Welke versie heb ik?</h2>
   <p>Typ <code>pinglyscript --version</code>. Je krijgt twee regels:</p>
-  <pre><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
+  <pre tabindex="0"><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
 Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <ul class="list">
     <li>Alleen <code>0.3.0-beta.3</code> betekent de release beta.3.</li>
@@ -816,14 +816,14 @@ Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <h3>Linux（x86_64）</h3>
   <p><a href="https://github.com/pingledingle-tech/PinglyMotion/releases/download/latest/pinglyscript-latest-linux.tar.gz">Linux用をダウンロード（tar.gz）</a></p>
   <p>Ubuntu 22.04以降、またはglibc 2.35以降のLinuxが必要です。ウィンドウも追加のライブラリもいりません。</p>
-  <pre><code>tar -xzf pinglyscript-latest-linux.tar.gz
+  <pre tabindex="0"><code>tar -xzf pinglyscript-latest-linux.tar.gz
 cd pinglyscript-linux
 ./pinglyscript --version</code></pre>
 </section>
 <section aria-labelledby="ja-use">
   <h2 id="ja-use">使い方</h2>
   <p>スクリプトをファイルに保存して、次のように入力します：</p>
-  <pre><code>pinglyscript check hud.lsl
+  <pre tabindex="0"><code>pinglyscript check hud.lsl
 pinglyscript rlv hud.lsl
 pinglyscript run hud.lsl --test hud.json</code></pre>
   <p>見つかったことは、ファイル、行、列、短いコードを含む1行で示されます。最後の行は<code>PASS</code>か<code>FAIL</code>です。<code>error</code>はすべて直し、警告も読んでください。テストファイルを含む詳しい説明は<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/SCRIPT_CLI.md">SCRIPT_CLI.md</a>（英語）にあります。</p>
@@ -831,7 +831,7 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
   <p>用意されたタスクで、見つかったことがVS CodeのProblemsパネルの正しい行に表示されます：<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/docs/VSCODE.md">VSCODE.mdの設定方法</a>（英語）。</p>
   <h3>Claudeのセッションで</h3>
   <p>Web上のClaudeのセッションでは、GitHubのリリースページからのダウンロードがブロックされます。小さなスクリプトが別の方法（GitHubのAPI経由）でpinglyscriptを取得し、SHA-256を確認して展開します。PinglyMotionリポジトリのコピーで：</p>
-  <pre><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
+  <pre tabindex="0"><code>bash tools/get_pinglyscript.sh --dir /tmp/pinglyscript-linux
 /tmp/pinglyscript-linux/pinglyscript --version</code></pre>
   <p>スクリプトは<a href="https://github.com/pingledingle-tech/PinglyMotion/blob/main/tools/get_pinglyscript.sh">tools/get_pinglyscript.sh</a>です。<code>--keep tests/bin</code>をつけると、ダウンロードしたファイルも名前にバージョンと日付をつけて残すので、別のリポジトリにコピーできます。</p>
 </section>
@@ -854,13 +854,13 @@ pinglyscript run hud.lsl --test hud.json</code></pre>
     <li>新しいチャットを始め、下にある<a href="#ja-prompt">チャットAIに渡す文章</a>を最初のメッセージとして貼り付けます。そのあと、スクリプトを頼みます。</li>
     <li>スクリプトを保存します。メモ帳を開いてスクリプトを貼り付け、<b>ファイル</b>、<b>名前を付けて保存</b>を選びます。フォルダーは<code>C:\PinglyMotion</code>、<b>ファイルの種類</b>は<b>すべてのファイル</b>にして、名前を<code>myscript.lsl</code>とします。</li>
     <li>そのフォルダーでPowerShellを開きます。エクスプローラーで<code>C:\PinglyMotion</code>を開き、上のアドレスバーをクリックして<code>powershell</code>と入力し、Enterを押します。</li>
-    <li>次の1行を入力してEnterを押します。ウィンドウには何も出ませんが、レポートはコピーされています。<pre><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>レポートをウィンドウで見たいときは、<code>| Set-Clipboard</code>を外してください。</li>
+    <li>次の1行を入力してEnterを押します。ウィンドウには何も出ませんが、レポートはコピーされています。<pre tabindex="0"><code>.\pinglyscript.exe check myscript.lsl | Set-Clipboard</code></pre>レポートをウィンドウで見たいときは、<code>| Set-Clipboard</code>を外してください。</li>
     <li>レポートをチャットに貼り付けて（Ctrl+V）送ります。AIがスクリプトを直します。新しいスクリプトを<code>myscript.lsl</code>に上書き保存し（手順3）、もう一度チェックします（手順5）。最後の行が<code>RESULT check: PASS</code>になるまでくり返します。</li>
-    <li>スクリプトの動きを試したいですか？ AIがテストファイルを書きます。同じ方法で<code>myscript.pinglytest.json</code>として保存し、次のように入力します。<pre><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>そのレポートもチャットに貼り付けます。</li>
+    <li>スクリプトの動きを試したいですか？ AIがテストファイルを書きます。同じ方法で<code>myscript.pinglytest.json</code>として保存し、次のように入力します。<pre tabindex="0"><code>.\pinglyscript.exe run myscript.lsl --test myscript.pinglytest.json | Set-Clipboard</code></pre>そのレポートもチャットに貼り付けます。</li>
     <li>完成したスクリプトはSecond Lifeで試してください。チェッカーはシミュレーションで、Second Lifeではありません。</li>
   </ol>
   <h3>レポートの見た目</h3>
-  <pre><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
+  <pre tabindex="0"><code>myscript.lsl:6:5: error compile: Expected ";" at the end of the statement, found "}".
 RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]</code></pre>
   <p>この例では、6行目の5文字目にエラーがあります。<code>FAIL</code>は「AIに直してもらい、もう一度チェック」という意味です。目標はエラー0の<code>PASS</code>です。すべての行を理解する必要はありません。AIが代わりに読みます。</p>
   <h3>自分でプログラムを実行できるAI</h3>
@@ -902,7 +902,7 @@ Be honest:
 <section aria-labelledby="ja-ver">
   <h2 id="ja-ver">どのバージョン？</h2>
   <p><code>pinglyscript --version</code>と入力すると、2行が表示されます：</p>
-  <pre><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
+  <pre tabindex="0"><code>pinglyscript 0.3.0-beta.3-12-e92f9e2
 Commit: e92f9e2. Built: 2026-12-02 14:01:30 UTC. From: main.</code></pre>
   <ul class="list">
     <li><code>0.3.0-beta.3</code>だけなら、リリースbeta.3です。</li>

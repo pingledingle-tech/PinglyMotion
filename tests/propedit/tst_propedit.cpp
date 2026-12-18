@@ -1128,8 +1128,8 @@ void TestPropEdit::windowMakesUndoSteps()
   const QString view = source("animationview.cpp");
   QVERIFY(view.contains(QStringLiteral("if(event->key()==Qt::Key_Escape) cancelPropDrag();")));
   QVERIFY(view.contains(QStringLiteral("emit statusMessage(PropEdit::tr(PropEdit::cancelled));")));
-  // the prop file is written in one go
-  QVERIFY(source("pinglymotionwindowfile.cpp").contains(QStringLiteral("file.write(PropFile::write(records));")));
+  // the prop file is written in one go (PropsInScene::writePropFile, tests/propsinfile)
+  QVERIFY(source("pinglymotionwindowfile.cpp").contains(QStringLiteral("PropsInScene::writePropFile(fileName,")));
 }
 
 // ---------------------------------------------------------------- WP-01 Part C

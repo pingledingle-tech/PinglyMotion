@@ -52,6 +52,12 @@ namespace PropsInScene
 
   // true when File > Open should treat this file name as a prop file
   bool isPropFileName(const QString& fileName);
+
+  // What File > Save Props does: the name with ".prp" at the end (kept when it is there in any case)
+  QString withPrpEnding(const QString& fileName);
+  // writes the records as a .prp file in one go (the old file stays whole when writing fails);
+  // empty when it worked, otherwise why not, for the user
+  QString writePropFile(const QString& fileName, const QList<PropRecord>& records);
 }
 
 #endif
