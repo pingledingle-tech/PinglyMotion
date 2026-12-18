@@ -13,7 +13,9 @@
 
 #define VER_DEBUG                   0
 
-appIcon ICON ICON_FILENAME
+// Qt gives every window the icon named IDI_ICON1 (taskbar, title bar, Alt+Tab); the first icon
+// in the file is also the one Explorer shows for PinglyMotion.exe
+IDI_ICON1 ICON ICON_FILENAME
 
 1               VERSIONINFO
 FILEVERSION     VER_FILEVERSION

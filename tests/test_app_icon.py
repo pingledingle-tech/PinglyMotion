@@ -4,6 +4,9 @@
 - It holds the sizes Windows uses (16 to 256 px), each as a PNG picture.
 - The 256 px picture is the first, because the Linux builds take picture 0
   ("convert ...ico[0]" in .github/workflows/release.yml and latest.yml).
+- The running program shows it on its windows: the Windows resource file names
+  it IDI_ICON1 (the name Qt looks for; another name left the taskbar without
+  it), and icons.qrc carries it for QApplication::setWindowIcon.
 - The corners are see-through (a rounded square) and the middle of the head is
   white, so the white figure on the dark square is there.
 Standard library only.
@@ -84,6 +87,17 @@ class AppIconTest(unittest.TestCase):
         self.assertLess(max(r, g, b), 90)
         r, g, b, a = rows[int(0.19 * h)][w // 2]  # the middle of the head: white
         self.assertGreater(min(r, g, b), 230)
+
+    def test_running_program_finds_it(self):
+        src = os.path.join(os.path.dirname(ICO))
+        rc = open(os.path.join(src, "..", "pinglymotion.rc"), encoding="utf-8").read()
+        self.assertRegex(rc, r"(?m)^IDI_ICON1\s+ICON\s+ICON_FILENAME\s*$")
+        self.assertIn('"icons\\\\pinglymotion.ico"', rc)
+        qrc = open(os.path.join(src, "..", "icons.qrc"), encoding="utf-8").read()
+        self.assertIn("<file>icons/pinglymotion.ico</file>", qrc)
+        window = open(os.path.join(src, "..", "pinglymotionwindow.cpp"), encoding="utf-8").read()
+        self.assertIn('":/icons/icons/pinglymotion.ico"', window)
+        self.assertIn("QApplication::setWindowIcon(", window)
 
 
 if __name__ == "__main__":
