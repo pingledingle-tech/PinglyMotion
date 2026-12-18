@@ -568,7 +568,7 @@ void TestScriptLabDesign::foldingAndKeyboard()
   QTest::keyClick(restrictions->header(), Qt::Key_Space);
   QVERIFY(restrictions->isExpanded());
   QVERIFY(!restrictions->body()->isHidden());
-  QCOMPARE(restrictions->header()->icon().cacheKey() == openIcon, false);   // a new icon, the down chevron again
+  QCOMPARE(restrictions->header()->icon().cacheKey(), openIcon);   // the down chevron again (icons are made once and shared)
   // Reset all, then the "Try:" lines, then the Restrictions header, then its list
   const auto nextFocus = [](QWidget* from)
   {

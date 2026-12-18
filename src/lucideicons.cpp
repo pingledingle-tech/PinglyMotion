@@ -5,6 +5,7 @@
  */
 #include "lucideicons.h"
 
+#include <QHash>
 #include <QPainter>
 #include <QPen>
 #include <QPixmap>
@@ -284,16 +285,31 @@ namespace LucideIcons
 
   QPainterPath path(const QString& name)
   {
+    // read each icon's SVG data once: buttons ask for their icon on every
+    // paint, and reading the data again each time showed up in the profile
+    static QHash<QString,QPainterPath> made;
+    const auto found=made.constFind(name);
+    if(found!=made.constEnd()) return *found;
     QPainterPath result;
     for(const Shape& shape : shapes)
       if(name==QLatin1String(shape.name))
         for(const char* d : shape.paths)
           result.addPath(fromSvgPath(QLatin1String(d)));
+    made.insert(name,result);
     return result;
   }
 
   QIcon icon(const QString& name,const QColor& colour,const QColor& disabledColour)
   {
+    // the same icon in the same colours is drawn once and shared after that
+    // (QIcon copies share their pictures); a theme change brings new colours,
+    // so the list is emptied when it grows past what two themes need
+    static QHash<QString,QIcon> made;
+    const QString key=name+QLatin1Char(' ')+QString::number(colour.rgba(),16)
+                      +QLatin1Char(' ')+QString::number(disabledColour.rgba(),16);
+    const auto found=made.constFind(key);
+    if(found!=made.constEnd()) return *found;
+    if(made.size()>=1024) made.clear();
     const QPainterPath outline=path(name);
     if(outline.isEmpty()) return QIcon();
     QIcon result;
@@ -314,6 +330,7 @@ namespace LucideIcons
           painter.end();
           result.addPixmap(pixmap,mode);
         }
+    made.insert(key,result);
     return result;
   }
 }
