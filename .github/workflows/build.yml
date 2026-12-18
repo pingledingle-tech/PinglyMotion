@@ -548,14 +548,18 @@ jobs:
         # -fno-sanitize-recover: any undefined behaviour stops the program, so a test cannot pass over it
         # build number and build time are fixed so that ccache can reuse objects (nothing is shipped from here)
         # -g1: line tables only, enough for the file and line in every sanitizer stack trace, and the
-        # cache is a fraction of full -g (issue 580); -j 4 on the 4 CPUs (16 GB RAM)
+        # cache is a fraction of full -g (issue 580); -j 4 on the 4 CPUs (16 GB RAM). It goes in the
+        # Debug flags: CMake puts CMAKE_<LANG>_FLAGS_DEBUG ("-g") after CMAKE_<LANG>_FLAGS, and the last
+        # -g wins, so until 18 Dec every object had full -g (measured: objects 39 % smaller, compile 13 %
+        # faster with -g1; tests/test_ci_workflows_cost.py keeps it)
         env:
           SOURCE_DATE_EPOCH: '0'
         run: |
           ccache --zero-stats
           cmake -S . -B build-sanitize -G Ninja -DCMAKE_BUILD_TYPE=Debug -DPINGLYMOTION_TESTS=ON -DPINGLYMOTION_LUA=ON -DBUILD_NUMBER=0 \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g1" \
+            -DCMAKE_C_FLAGS_DEBUG=-g1 -DCMAKE_CXX_FLAGS_DEBUG=-g1 \
+            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer" \
             -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
           cmake --build build-sanitize -j 4
           ccache --show-stats
