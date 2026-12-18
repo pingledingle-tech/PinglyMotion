@@ -1,6 +1,6 @@
 Branch: claude/project-thread-u0feo9
-Status: active
-Pull request: pending
+Status: done
+Pull request: #882
 Files:
 - tests/CMakeLists.txt
 - tests/aboutdialog/CMakeLists.txt
@@ -32,4 +32,4 @@ No program code changes.
 
 ## Wishes
 
-| 2026-12-18 | owner | Audit phase 2: simplify code and remove duplicates and dead code («Ikke stopp med slike ting, beslutt og kjør videre selv») | Less code to maintain and cheaper builds, same behaviour | Running: settings code 312 lines shorter (pull request 875), dead code and small duplicates 119 lines (pull request 876), 80 fewer compile steps per build (pull request 876 and pending) | - |
+| 2026-12-18 | owner | Audit phase 2: simplify code and remove duplicates and dead code («Ikke stopp med slike ting, beslutt og kjør videre selv») | Less code to maintain and cheaper builds, same behaviour | Running: settings code 312 lines shorter (pull request 875), dead code and small duplicates 119 lines (pull request 876), 80 fewer compile steps per build (pull request 876 and 882) | - |
