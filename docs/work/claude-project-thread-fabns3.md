@@ -1,6 +1,6 @@
 Branch: claude/project-thread-fabns3
 Status: active
-Pull request: pending
+Pull request: #889
 Files:
 - .github/workflows/auto-merge.yml
 - .github/workflows/build.yml
@@ -26,4 +26,4 @@ PR 749 (draft, Windows signing) also lists `build.yml`, but changes one line in 
 
 ## Wishes
 
-| 2026-12-18 | owner | Full engineering audit: cut build and CI cost and run time without weakening any required check | Pull requests get green sooner (the sanitizer build, the slowest required check, compiles less), and no red "startup_failure" runs hide real failures in the Actions list | Running: pull request pending | - |
+| 2026-12-18 | owner | Full engineering audit: cut build and CI cost and run time without weakening any required check | Pull requests get green sooner (the sanitizer build, the slowest required check, compiles less), and no red "startup_failure" runs hide real failures in the Actions list | Running: pull request 889 | - |
