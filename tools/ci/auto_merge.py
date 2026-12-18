@@ -31,7 +31,8 @@ the checks were read on, so a push in between makes GitHub refuse it.
 
 A merge made with the workflow's own token starts no workflow on main, so after
 a merge this script starts the Build workflow on main (workflow_dispatch, with
-quick=true: only the Linux job, as for a push to main), and the Pages workflow
+quick=true: the Linux job, plus the sanitizer build that only saves its compiler
+cache, as for a push to main), and the Pages workflow
 when the pull request changed a website file.
 
 After the merges, every run tidies the branches (branches_to_delete): a branch
@@ -314,8 +315,9 @@ def permission_of(repo, login):
 
 def dispatch_fields(workflow):
     """The fields of the workflow_dispatch call after a merge. build.yml gets quick=true:
-    only its Linux job, the same quick check as a push to main, because the pull request
-    has just passed the Windows and sanitizer jobs (a full run cost ~30 min, issue 580)."""
+    its Linux job, the same quick check as a push to main, because the pull request has
+    just passed the Windows and sanitizer jobs (a full run cost ~30 min, issue 580); the
+    sanitizer job then only builds and saves its compiler cache for the next pull requests."""
     fields = {"ref": BASE_BRANCH}
     if workflow == "build.yml":
         fields["inputs[quick]"] = "true"
