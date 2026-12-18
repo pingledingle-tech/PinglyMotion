@@ -613,6 +613,32 @@ qint64 nthSunday(int year, int month, int n)
 }
 }
 
+bool RegionSettings::setLand(const QString& kind)
+{
+  if (kind == QLatin1String("mainland"))
+  {
+    // the owner's log of 17 Dec 2026: mainland regions take 44 avatars; the other values stay the sandbox's old ones
+    agentLimit = 44;
+    estateName = "mainland";
+    estateId = 1;
+  }
+  else if (kind == QLatin1String("estate"))
+  {
+    // the same log: estate regions sold as "Estate / Full Region 30k" (30 000 prims) take 110 avatars. The estate's
+    // name and id are the sandbox's choice.
+    agentLimit = 110;
+    agentLimitMax = 110;
+    productName = "Estate / Full Region 30k";
+    maxPrims = 30000;
+    parcelMaxPrims = 30000;
+    estateName = "Sandbox Estate";
+    estateId = 1000;
+  }
+  else return false;
+  land = kind;
+  return true;
+}
+
 QString RegionSettings::date(double now) const
 {
   return dateOf(microsecondsAt(unixStart, now) / 1000000).toString("yyyy-MM-dd");

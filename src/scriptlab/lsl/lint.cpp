@@ -61,6 +61,7 @@ class Linter
       }
 
       senderChecks();
+      logoutChecks();
       for (const State& s : m_script.states)
         for (const EventHandler& e : s.events)
         {
@@ -342,6 +343,89 @@ class Linter
                "The listen handler " + does + " but never looks at who spoke (" + e.params[1].name + " or " + e.params[2].name +
                "), and llListen does not filter by key: anyone, or any object, on that channel can control the script. "
                "Check llGetOwnerKey(" + e.params[2].name + ") == llGetOwner(), or give llListen the speaker's key.");
+        }
+    }
+
+    // 18 Dec 2026, the owner's third chat log: a locked cuff told its key holder "removed while locked" after each relog,
+    // with no detach. Which side of a condition on the attach handler's key means "detached": +1 when the condition is
+    // true for NULL_KEY (id == NULL_KEY), -1 when it is true for an avatar (id, id != NULL_KEY), 0 when unknown
+    static int detachSide(const Expr& c, const QString& id)
+    {
+      auto isId = [&](const Expr& e) { return e.kind == ExprKind::Name && e.name == id; };
+      auto isNull = [](const Expr& e)
+      {
+        return (e.kind == ExprKind::Name && e.name == QLatin1String("NULL_KEY")) ||
+               (e.kind == ExprKind::Literal && (e.value.s.isEmpty() || e.value.s == QLatin1String("00000000-0000-0000-0000-000000000000")));
+      };
+      if (isId(c)) return -1;
+      if (c.kind == ExprKind::Binary && c.args.size() == 2 && (c.op == QLatin1String("==") || c.op == QLatin1String("!=")))
+      {
+        const bool pair = (isId(*c.args[0]) && isNull(*c.args[1])) || (isNull(*c.args[0]) && isId(*c.args[1]));
+        if (pair) return c.op == QLatin1String("==") ? 1 : -1;
+      }
+      return 0;
+    }
+
+    // the statements of the detach branches of a handler (if (id == NULL_KEY) ... / if (id) ... else ...)
+    static void detachBranches(const Stmt& s, const QString& id, std::vector<const Stmt*>& out)
+    {
+      if (s.kind == StmtKind::If && s.expr)
+      {
+        const int side = detachSide(*s.expr, id);
+        if (side > 0 && !s.body.empty()) out.push_back(s.body[0].get());
+        if (side < 0 && s.body.size() > 1) out.push_back(s.body[1].get());
+        if (side != 0) return;
+      }
+      for (const auto& b : s.body) detachBranches(*b, id, out);
+    }
+
+    // an attach handler whose detach branch tells someone (an instant message, llRegionSayTo, an e-mail or an HTTP request)
+    // without ever asking whether the wearer is still in the region: attach(NULL_KEY) may come at a logout as well (the
+    // Second Life wiki: scripts should expect it), and an unfinished detach event finishes at the next login, so the key
+    // holder gets a false "removed while locked"
+    void logoutChecks()
+    {
+      static const QStringList tells = {"llInstantMessage", "llRegionSayTo", "llEmail", "llHTTPRequest"};
+      static const QStringList presence = {"llGetAgentSize", "llGetAgentInfo", "llGetAgentList", "llRequestAgentData", "llGetObjectDetails"};
+      for (const State& st : m_script.states)
+        for (const EventHandler& e : st.events)
+        {
+          if (e.name != QLatin1String("attach") || e.params.size() != 1) continue;
+          std::vector<const Stmt*> branches;
+          detachBranches(*e.body, e.params[0].name, branches);
+          if (branches.empty()) continue;
+          Use all;
+          use(*e.body, all);
+          for (const QString& called : all.calls.values())
+            if (const Function* f = m_functions.value(called)) use(*f->body, all);
+          bool checks = false;
+          for (const QString& name : presence) checks = checks || all.calls.contains(name);
+          if (checks) continue;
+          QString does;
+          for (const Stmt* b : branches)
+          {
+            Use u;
+            use(*b, u);
+            for (const QString& name : tells)
+              if (does.isEmpty() && u.calls.contains(name)) does = "calls " + name;
+            if (does.isEmpty())
+              for (const QString& called : u.calls)
+                if (const Function* f = m_functions.value(called))
+                {
+                  Use inner;
+                  use(*f->body, inner);
+                  for (const QString& name : tells)
+                    if (does.isEmpty() && inner.calls.contains(name)) does = "calls " + name + " (in " + called + ")";
+                  if (!does.isEmpty()) break;
+                }
+            if (!does.isEmpty()) break;
+          }
+          if (does.isEmpty()) continue;
+          warn(e.line, e.column, "attach-logout",
+               "When the object is taken off, the attach handler " + does + ", but it never checks whether the wearer is still in the "
+               "region. attach(NULL_KEY) can also come at a logout, and an unfinished detach event finishes at the next login, so a "
+               "locked restraint may tell its key holder \"removed while locked\" after a relog. Check llGetAgentSize(llGetOwner()) != "
+               "ZERO_VECTOR first, or remember the lock and decide at the next attach.");
         }
     }
 
@@ -792,7 +876,8 @@ QStringList ids()
   return {"unused-local",   "unused-param", "unused-global", "unused-function", "shadowed",  "unreachable",
           "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
           "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-no-key", "dialog-buttons", "dialog-button-label", "dialog-message",
-          "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null", "listen-no-sender-check"};
+          "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null", "listen-no-sender-check",
+          "attach-logout"};
 }
 
 } // namespace Lint

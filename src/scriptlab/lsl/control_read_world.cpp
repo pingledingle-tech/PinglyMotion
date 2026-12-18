@@ -237,10 +237,11 @@ QString readRelay(const QJsonValue& v, bool& on, RlvRelay::Settings& out)
   return QString();
 }
 
-// gap list 2, step 3: "region" of lsl_run: {name, corner, ground, water, day_length, time_of_day, unix_start}; empty when fine
+// gap list 2, step 3: "region" of lsl_run: {name, corner, ground, water, day_length, time_of_day, unix_start, channel,
+// land}; empty when fine
 QString readRegion(const QJsonValue& v, RegionSettings& out)
 {
-  static const QStringList fields = {"name", "corner", "ground", "water", "day_length", "time_of_day", "unix_start"};
+  static const QStringList fields = {"name", "corner", "ground", "water", "day_length", "time_of_day", "unix_start", "channel", "land"};
   if (!v.isObject()) return "\"region\" must be an object with any of " + fields.join(", ") + ".";
   const QJsonObject o = v.toObject();
   for (auto it = o.begin(); it != o.end(); ++it)
@@ -271,6 +272,25 @@ QString readRegion(const QJsonValue& v, RegionSettings& out)
     }
     if (!ok) return "Region: \"corner\" must be [x, y, 0] in whole metres, x and y 0 to 16777216.";
   }
+  // 18 Dec 2026: the server channel (its version goes with it) and the kind of land
+  if (o.contains("channel"))
+  {
+    QStringList names;
+    bool found = false;
+    for (const RegionSettings::Channel& c : RegionSettings::CHANNELS)
+    {
+      names << QString("\"%1\"").arg(c.name);
+      if (o.value("channel").toString() == QLatin1String(c.name))
+      {
+        out.simChannel = c.name;
+        out.simVersion = c.version;
+        found = true;
+      }
+    }
+    if (!found) return "Region: \"channel\" must be one of " + names.join(", ") + ".";
+  }
+  if (o.contains("land") && !out.setLand(o.value("land").toString()))
+    return "Region: \"land\" must be \"mainland\" (44 avatars) or \"estate\" (Estate / Full Region 30k, 110 avatars).";
   double ground = out.ground, water = out.water, day = out.dayLength, time = out.timeOfDay, start = double(out.unixStart);
   if (!number("ground", 0.0, 4096.0, ground)) return "Region: \"ground\" must be the ground height in metres, 0 to 4096.";
   if (!number("water", 0.0, 4096.0, water)) return "Region: \"water\" must be the water height in metres, 0 to 4096.";

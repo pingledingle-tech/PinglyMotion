@@ -134,7 +134,11 @@ bool Sandbox::details(int from, const QString& givenKey, ObjectDetails& out) con
       if (!a.onlineAt(timeFor(from))) return false;   // Anafin HUD test, gap 4: an offline avatar is not in the region
       return asAvatar(a.name, a.position, a.velocity, a.rotation, a.inGroup, a.height);
     }
-  if (key == OWNER_KEY) return asAvatar(OWNER_NAME, AVATAR_POSITION, nullptr, nullptr, false);
+  if (key == OWNER_KEY)
+  {
+    if (ownerAwayAt(timeFor(from))) return false;   // relog: logged out, not in the region
+    return asAvatar(OWNER_NAME, AVATAR_POSITION, nullptr, nullptr, false);
+  }
   for (const Object& o : m_objects)
     for (const Sitter& sitter : o.sitters)
       if (sitter.key == key) return asAvatar(sitter.name, AVATAR_POSITION, nullptr, nullptr, false);
@@ -154,9 +158,9 @@ QStringList Sandbox::agents(int from) const
   QStringList out;
   bool ownerListed = false;
   for (const AvatarSpec& a : m_avatars) if (a.key == OWNER_KEY) ownerListed = true;
-  if (!ownerListed) out << OWNER_KEY;
-  // Anafin HUD test, gap 4: an offline avatar is not in the region (a listed owner too)
+  // Anafin HUD test, gap 4: an offline avatar is not in the region (a listed owner too); relog: nor a logged-out owner
   const double t = timeFor(from);
+  if (!ownerListed && !ownerAwayAt(t)) out << OWNER_KEY;
   for (const AvatarSpec& a : m_avatars) if (a.onlineAt(t) && !out.contains(a.key)) out << a.key;
   for (const Object& o : m_objects)
     for (const Sitter& sitter : o.sitters)

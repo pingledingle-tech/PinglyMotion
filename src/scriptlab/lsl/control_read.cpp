@@ -291,11 +291,11 @@ QString readInput(const QJsonObject& o, const QStringList& known, const QString&
   in.type = o.value("type").toString("chat");
   static const QStringList types = {"chat", "touch", "dialog", "textbox", "attach", "detach", "changed", "sit", "stand", "control", "money", "http_request", "email", "remote_data",
                                      "collision", "land_collision", "moving", "at_target", "not_at_target", "step", "drop", "experience",
-                                     "relay_release", "relay_ping", "damage", "game_control", "time_jump", "take", "rez", "copy", "give", "reset", "cross"};
+                                     "relay_release", "relay_ping", "damage", "game_control", "time_jump", "take", "rez", "copy", "give", "reset", "cross", "relog"};
   if (!types.contains(in.type))
     return where + "\"type\" must be \"chat\", \"touch\", \"dialog\", \"textbox\", \"attach\", \"detach\", \"changed\", \"sit\", \"stand\", \"control\", \"money\", \"http_request\", "
                     "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", "
-                    "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\", \"give\", \"reset\" or \"cross\".";
+                    "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\", \"give\", \"reset\", \"cross\" or \"relog\".";
   if (o.contains("channel") && !wholeNumber(o.value("channel"), -2147483648.0, 2147483647.0, in.channel))
     return where + "\"channel\" must be a whole number.";
   for (const char* field : {"name", "id", "text", "object", "kind", "button"})
@@ -467,6 +467,27 @@ QString readInput(const QJsonObject& o, const QStringList& known, const QString&
     in.pause = o.value("pause").toDouble(-1.0);
     if (!o.value("pause").isDouble() || !std::isfinite(in.pause) || in.pause < 0.0 || in.pause > SandboxInput::MAX_CROSS_PAUSE)
       return where + QString("\"pause\" must be a number of seconds from 0 to %1 (how long the scripts wait while the region changes; Second Life: about 1 to 2).").arg(SandboxInput::MAX_CROSS_PAUSE);
+  }
+  // 18 Dec 2026, the owner's third chat log: the owner logs out and in again ("offline" seconds away, "detach_event":
+  // attach(NULL_KEY) at the logout, "name_wait": seconds after the login when avatar names are still "")
+  for (const char* field : {"offline", "detach_event", "name_wait"})
+    if (o.contains(field) && in.type != "relog") return where + "\"" + field + "\" is only for relog (the owner logs out and in again).";
+  if (o.contains("offline"))
+  {
+    in.offline = o.value("offline").toDouble(-1.0);
+    if (!o.value("offline").isDouble() || !std::isfinite(in.offline) || in.offline < 0.1 || in.offline > SandboxInput::MAX_RELOG_OFFLINE)
+      return where + QString("\"offline\" must be the seconds the owner is logged out, 0.1 to %1.").arg(SandboxInput::MAX_RELOG_OFFLINE);
+  }
+  if (o.contains("detach_event"))
+  {
+    if (!o.value("detach_event").isBool()) return where + "\"detach_event\" must be true or false (whether the worn scripts get attach(NULL_KEY) at the logout).";
+    in.detachEvent = o.value("detach_event").toBool();
+  }
+  if (o.contains("name_wait"))
+  {
+    in.nameWait = o.value("name_wait").toDouble(-1.0);
+    if (!o.value("name_wait").isDouble() || !std::isfinite(in.nameWait) || in.nameWait < 0.0 || in.nameWait > SandboxInput::MAX_NAME_WAIT)
+      return where + QString("\"name_wait\" must be the seconds after the login when avatar names are still empty, 0 to %1.").arg(SandboxInput::MAX_NAME_WAIT);
   }
   // second gap list, step 6, part 3: the simple motion model's own step
   if (o.contains("dt"))

@@ -181,6 +181,7 @@ class ObjectWorld : public RlvWorld
     AnswerPlan nextAnswer(AnswerKind kind) override { return m_sandbox.m_answers[int(kind)].take(); }
     MoneyBook& money() override { return m_sandbox.m_money; }
     bool avatarOnline(const QString& key) const override { return m_sandbox.avatarOnlineAt(key, m_sandbox.timeFor(m_slot)); }
+    bool namesLoading() const override { return m_sandbox.namesLoadingAt(m_sandbox.timeFor(m_slot)); }
     bool offlineAvatar(const QString& key, QString& name) const override
     {
       const double t = m_sandbox.timeFor(m_slot);

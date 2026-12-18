@@ -480,7 +480,8 @@ A deliberately small slice, not a physics engine: one more `inputs` type and two
   and `llGetDate`.
 - **Canned region:** the sandbox has one region with settings: name `Sandbox`, corner `<256000, 256000, 0>`, flat
   ground and water at 20 m, a day of 4 hours that starts at noon, and the start time 2026-01-01 00:00:00 UTC. `lsl_run`
-  can give other values with `region` (`name`, `corner`, `ground`, `water`, `day_length`, `time_of_day`, `unix_start`),
+  can give other values with `region` (`name`, `corner`, `ground`, `water`, `day_length`, `time_of_day`, `unix_start`,
+  `channel`, `land`),
   and an avatar can give `height`. Details: [CONTROL.md](CONTROL.md), "The region and the avatars in it".
 - **Time is never real:** every clock function (also `llGetUnixTime` and the creation time in `llGetObjectDetails`)
   reads the start time plus the simulated seconds, so every run gives the same answers and the tests never depend on
@@ -1506,7 +1507,7 @@ Script Lab window, `lsl_run`, `lab_watch` and `pinglyscript run`; the tests are 
 | What Second Life did | What the sandbox does | On by default |
 |---|---|---|
 | A small fixed job in one event (100 rounds building a text and a list) took one server frame, about 22 ms, by `llGetTime` before and after. | **frames:** every 1500 steps (statements and expressions) of one event move the script's clock one frame (1/45 s), so that job takes 22 ms; a small event takes no time. A timer that falls due meanwhile waits in the queue, as during a sleep. LSL only; SLua scripts do not count steps. | yes |
-| `OBJECT_SCRIPT_TIME` was 0.5 to 1.2 ms right after a start, an attach or a region crossing and fell to 0.001 ms within minutes (it is an average). | **script_time:** each running script adds 1 ms right after its start, an attach (or detach), a rez or a crossing, falling with a time constant of 30 seconds to a floor of 0.001 ms. An avatar's `OBJECT_SCRIPT_TIME` adds up the scripts it wears. | yes |
+| `OBJECT_SCRIPT_TIME` was 0.5 to 1.2 ms right after a start, an attach or a region crossing and fell to 0.001 ms within minutes (it is an average). | **script_time:** each running script reports 0.001 ms plus 0.48 ms spread over the seconds since its start, an attach (or detach), a rez or a crossing (about 1 ms in the first half second, 0.48 ms after one second, 0.24 ms after two, 0.017 ms after 30): Second Life reports the time used since arrival divided by the time since arrival (the owner's logs of 15 and 17 Dec 2026, nine crossings: 0.48, 0.21, 0.14, 0.11, 0.09 ms one second apart). Until 18 Dec 2026 the sandbox let it fall with a 30 second time constant, which stayed far too high in the first seconds. An avatar's `OBJECT_SCRIPT_TIME` adds up the scripts it wears. | yes |
 | A 60 second timer came about 6 ms late as a rule, 95 % within 18 ms, once about 300 ms under load. | **timer_late:** every timer event comes late by a random amount from the seed: half of them more than 6 ms, 95 % within about 18 ms, and one in 200 300 ms late. The timer keeps its own beat: a late tick does not move the next one, so two ticks can be closer than the interval, as in Second Life. | no |
 | The region dipped to about 37 frames a second and a time dilation of 0.65 every 10 to 20 minutes, also with few people. | **dips:** from the seed, a dip every 10 to 20 minutes, 2 seconds long (the length is the sandbox's choice: the log does not show it). `llGetRegionFPS`, `llGetRegionTimeDilation` and `llGetSimStats` (`SIM_STAT_PHYSICS_FPS`, `SIM_STAT_FRAME_MS`) read it. Timers and physics do not slow down in a dip. | no |
 | Three region crossings went well; the scripts went on after 1.1 to 1.8 seconds. | **the `cross` input:** `{"at": 30, "type": "cross", "region": "East Side", "pause": 1.5}`. The scripts run nothing for `pause` seconds (default 1.5, at most 30; their events wait in the queue), then every script gets `changed(CHANGED_REGION)`; `llGetRegionName` and `llGetRegionCorner` answer the new region (one region east), the objects' URLs are released and `OBJECT_SCRIPT_TIME` starts high again. The sandbox has one region, the one the owner is in, so every object of the test crosses along (as worn objects and a vehicle do). | an input |
@@ -1525,3 +1526,24 @@ Script Lab window, `lsl_run`, `lab_watch` and `pinglyscript run`; the tests are 
   later. `OBJECT_SCRIPT_TIME` is no longer 0. Give `"timing": "plain"` to get the old times back.
 - **Not modelled:** dilation that slows timers and physics, frames that grow longer under load (the measurements saw 2
   or 3 frames now and then, and once 482 ms), how fast an avatar moves after a crossing, and SLua's script time.
+
+## Log out and in again, names after a login, the server channel and the land (18 Dec 2026)
+
+Built 18 December 2026 (technical, nothing changes on screen; the project owner: «Fiks det som gir verdi»), from the
+owner's third Second Life chat log (17 Dec 2026). Only these summary facts are used; the log itself is private.
+
+| What Second Life did | What the sandbox does |
+|---|---|
+| A locked wrist cuff said "You've removed your restraints while locked" and told the key holder, right after two relogs, with no detach before. | **the `relog` input:** `{"at": 10, "type": "relog", "offline": 20, "detach_event": false, "name_wait": 2}`. The owner logs out: the objects the owner wears stop (their waiting events are lost, their timers wait), and the owner is not in the region (`llGetAgentSize` gives `ZERO_VECTOR`, `llKey2Name` `""`, `llGetAgentInfo` 0, not in `llGetAgentList`). With `"detach_event": true` the worn scripts first get `attach(NULL_KEY)`: the Second Life wiki says this no longer happens at a logout, but scripts should be ready for it, and a detach event that did not finish runs on at the next rez. After `offline` seconds (default 30, 0.1 to 3600) the owner logs in: every worn script gets `on_rez`, then `attach(owner)` (the wiki's event order). The log has an `input` entry `relog` (with `worn`, the number of worn objects) and one `relog_login`. |
+| A hearing restriction said "You are now focusing on " with no name right after the login. | **names after a login:** for `name_wait` seconds after the login (default 2, 0 to 30; the length is the sandbox's choice) `llKey2Name`, `llGetDisplayName` and `llGetUsername` give `""` for every avatar. `llRequestDisplayName`, `llRequestUsername` and `llRequestAgentData` answer as usual through `dataserver`. |
+| The lint finds the cuff's fault without running. | **`attach-logout`:** an `attach` handler that tells someone (`llInstantMessage`, `llRegionSayTo`, `llEmail`, `llHTTPRequest`, also in a function it calls) in its detach branch (`if (id == NULL_KEY)`, or the `else` of `if (id)` / `if (id != NULL_KEY)`) but never asks whether the wearer is still there (`llGetAgentSize`, `llGetAgentInfo`, `llGetAgentList`, `llRequestAgentData` or `llGetObjectDetails`). |
+| Regions ran on five channels the same day: Second Life Server, RC Magnum, RC Ferrari and RC LeTigre (version 2026-11-24.45447161591) and Luau (2026-12-10.48634407012), the channel where SLua runs. | **`channel` in `region`:** `{"region": {"channel": "Luau"}}` makes `llGetEnv("sim_channel")` and `llGetEnv("sim_version")` answer that channel and its version. Without it: `Second Life Server`. |
+| Mainland regions took 44 avatars, estate regions 110; "Estate / Full Region 30k" (30 000 prims) was a common product. | **`land` in `region`:** `"mainland"` gives `agent_limit` 44 (estate `mainland`, id 1); `"estate"` gives `agent_limit` and `agent_limit_max` 110, `region_product_name` `Estate / Full Region 30k`, `region_max_prims` and the parcel's prims 30000, estate `Sandbox Estate` (id 1000, the sandbox's choice). Without it the old canned values stay (`agent_limit` 40, `Estate / Full Region`, 15000 prims). |
+
+- **Examples:** `tests/pinglyscript/relog_cuff.lsl` (the faulty cuff: a false alarm at the logout and "Focusing on "
+  with no name) and `relog_cuff_safe.lsl` (the same cuff done right) with `relog_cuff.json` and `relog_cuff_safe.json`;
+  `relog_presence.lsl` with `relog_presence.json` (what a rezzed object sees while the owner is away);
+  `region_channel.lsl` with `region_luau.json` and `region_mainland.json`.
+- **Not modelled:** the other avatars do not log out with the owner; `relog` always takes the owner; a region restart
+  (the main channel restarts on Tuesday, the RC channels on Wednesday) is the `changed` input with `CHANGED_REGION_START`.
+

@@ -60,6 +60,11 @@ bool Sandbox::restoreFrom(const Sandbox& o, QString& why)
     a.interp->restoreFrom(*b.interp);
   }
   m_avatars = o.m_avatars;
+  m_ownerAwayFrom = o.m_ownerAwayFrom;
+  m_ownerAwayUntil = o.m_ownerAwayUntil;
+  m_namesFrom = o.m_namesFrom;
+  m_namesUntil = o.m_namesUntil;
+  m_relogObjects = o.m_relogObjects;
   m_http = o.m_http;
   m_money = o.m_money;
   m_transfers = o.m_transfers;

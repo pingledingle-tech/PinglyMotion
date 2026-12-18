@@ -1,6 +1,6 @@
 Branch: claude/project-thread-76hzq7
 Status: active
-Pull request: pending
+Pull request: #870
 Files:
 - src/scriptlab/lsl/sltiming.h
 - src/scriptlab/lsl/sltiming.cpp
@@ -22,6 +22,10 @@ Files:
 - src/scriptlab/lsl/sandbox_internal.h
 - src/scriptlab/lsl/sandbox_objects.cpp
 - src/scriptlab/lsl/sandbox_scripts.cpp
+- src/scriptlab/lsl/sandbox_snapshot.cpp
+- tools/agent/codes.json
+- tools/agent/schemas/**
+- tools/mcp/commands.json
 - src/controlapi.cpp
 - src/cli/**
 - tests/tst_lsl*.cpp
@@ -39,4 +43,4 @@ Sandbox and script checker fixes learned from the project owner's third Second L
 
 ## Wishes
 
-| 2026-12-18 | owner | Fix what gives value from the third chat log («Fiks det som gir verdi»): locked cuffs that warn «removed while locked» after a relog, the Luau channel and region sizes, empty name right after login, script time after a crossing | Scripts tested in the sandbox behave more like in Second Life, and false alarms to key holders are found before a product ships | Running: pull request pending | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-18 | owner | Fix what gives value from the third chat log («Fiks det som gir verdi»): locked cuffs that warn «removed while locked» after a relog, the Luau channel and region sizes, empty name right after login, script time after a crossing | Scripts tested in the sandbox behave more like in Second Life, and false alarms to key holders are found before a product ships | Running: pull request 870 | [WP-08](../packages/WP-08-script-test-cli.md) |
