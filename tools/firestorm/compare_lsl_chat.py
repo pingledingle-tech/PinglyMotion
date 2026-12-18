@@ -7,8 +7,8 @@
 
 The input is the text copied from nearby chat after tools/firestorm/lsl_questions.lsl ran in Second Life,
 or a .lslref file made earlier with --save. --script names the question script that ran in Second Life
-(default tools/firestorm/lsl_questions.lsl; the other parts are lsl_questions_pathfinding.lsl and
-lsl_questions_misc.lsl). The SAME script runs in the sandbox (pinglyscript run, one
+(default tools/firestorm/lsl_questions.lsl; the other parts are lsl_questions_pathfinding.lsl,
+lsl_questions_misc.lsl, lsl_questions_events.lsl and lsl_questions_limits.lsl). The SAME script runs in the sandbox (pinglyscript run, one
 touch), and every answer is compared. A question script with several steps by hand (lsl_questions_lifecycle.lsl:
 take, rez again, copy, reset) comes with a pinglyscript test file that does the same steps; --test names it
 instead of --script, and the answers of every object in that run are read:
@@ -23,7 +23,10 @@ instead of --script, and the answers of every object in that run are read:
 The exit code is 1 for a DIFFERENT, ONLY-SL, ONLY-BOX or STALE line that --known does not cover, and for
 input that must not be written. A chat line is "<time> <object name>: LSLREF|<id>|<value>"; only the text
 from "LSLREF|" on is kept. The answers "long_<n>" are the length of the received line (from "LSLREF|" to its
-end): it shows where Second Life cuts a message. With --save the recorded answers are written as a .lslref
+end): it shows where Second Life cuts a message. The answers "count_<name>_<n>" (lsl_questions_limits.lsl: many lines
+sent as fast as the script can) are counted, not compared one by one: they become one answer "count_<name>", the
+number of lines that arrived (Second Life drops chat above its throttle). Lines said on channel 0 (llSay) are read
+from the sandbox as well as llOwnerSay lines. With --save the recorded answers are written as a .lslref
 file (source recorded; comment lines, then one "<id>|<value>" per line).
 
 Nothing private is written: a line that looks like an e-mail address, a web address or a key (UUID) is
@@ -32,6 +35,7 @@ is only read, never run. A pass or a difference here says what the sandbox does 
 on one day with one viewer; it is not a verdict on any other script.
 Licensed under the GNU General Public License version 2 or later."""
 import argparse
+import collections
 import datetime
 import json
 import os
@@ -45,12 +49,16 @@ SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lsl_questions
 SUSPECT = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}|https?://|secondlife://|"
                      r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 STATES = ("fixed", "deliberate", "unresolved")
+COUNTED = re.compile(r"^(count_[a-z0-9_]+?)_([0-9]+)$")
+# simulated seconds the sandbox runs a question script after the touch (the limits script takes about 85)
+SECONDS = {"lsl_questions_limits.lsl": 180}
 MAX_INPUT = 2 * 1024 * 1024
 
 
 def answers_from_lines(lines):
     """{id: value} from texts that start with LSLREF| (the "long_<n>" answers become the length received)"""
     out = {}
+    counted = collections.OrderedDict()   # count_<name> -> the numbers <n> that arrived
     for line in lines:
         text = line.replace("\r", "")
         i = text.find(MARK)
@@ -64,7 +72,14 @@ def answers_from_lines(lines):
             raise ValueError("The answer %r looks like an e-mail address, a web address or a key. Look at the chat text before it goes into the repository." % ident)
         if ident.startswith("long_"):
             value = "received %d characters" % len(body.rstrip("\n"))
+        many = COUNTED.match(ident)
+        if many:
+            counted.setdefault(many.group(1), set()).add(many.group(2))
+            out.setdefault(many.group(1), None)   # keeps the place of the first line
+            continue
         out.setdefault(ident, value)
+    for ident, numbers in counted.items():
+        out[ident] = "received %d lines" % len(numbers)
     return out
 
 
@@ -94,14 +109,16 @@ def sandbox_answers(tool, script=SCRIPT, test=None):
         with tempfile.TemporaryDirectory() as tmp:
             touch = os.path.join(tmp, "touch.json")
             with open(touch, "w", encoding="utf-8") as f:
-                json.dump({"seconds": 60, "inputs": [{"at": 1, "type": "touch"}]}, f)
+                json.dump({"seconds": SECONDS.get(os.path.basename(script), 60), "inputs": [{"at": 1, "type": "touch"}]}, f)
             p = subprocess.run([tool, "run", script, "--test", touch, "--json"], capture_output=True, text=True, timeout=300)
     try:
         data = json.loads(p.stdout)
     except ValueError:
         raise ValueError("pinglyscript gave no answer:\n" + p.stdout[:500])
     log = data.get("answer", {}).get("log", [])
-    lines = [e.get("text", "") for e in log if e.get("type") == "owner_say"]
+    # what the owner sees in nearby chat: llOwnerSay and llSay on channel 0 (lsl_questions_limits.lsl)
+    lines = [e.get("text", "") for e in log
+             if e.get("type") == "owner_say" or (e.get("type") == "say" and e.get("channel") == 0)]
     out = answers_from_lines(lines)
     if not out:
         raise ValueError("The sandbox did not answer. Findings: " + json.dumps(data.get("findings", []))[:500])

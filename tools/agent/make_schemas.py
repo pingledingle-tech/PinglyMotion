@@ -44,23 +44,7 @@ EXTRA_OPTIONS = {
     "next_owner": {"type": "object", "properties": {"copy": {"type": "boolean"}, "modify": {"type": "boolean"}, "transfer": {"type": "boolean"}},
                    "additionalProperties": False,
                    "description": "The next owner's permissions, for example {\"copy\": true, \"modify\": true, \"transfer\": true} for a full-permission product"},
-    # wave 2 of the test platform (WP-08 tasks 36 and 37, docs/SCRIPT_CLI.md)
-    "chaos": {"type": "object", "properties": {"seed": {"type": "integer", "minimum": 0}, "faults": {"type": "array", "items": {"enum": ["reset", "region_restart", "relog", "permissions", "replies"]}},
-                                               "count": {"type": "integer", "minimum": 0}, "from": {"type": "number"}, "until": {"type": "number"}},
-              "additionalProperties": False,
-              "description": "Faults at random times from a seed: script resets, region restarts, relogs, random permission and RLV/dataserver answers; the same seed gives the same run (--chaos N sets the seed)"},
-    "contracts": {"type": "array", "items": {"type": "object"},
-                  "description": "Rules for the link messages or chat between scripts: name, link_message {num, from} or chat {channel, from}, text (a regular expression), parts {separator, min, max}, id, required; a broken or unused contract is an error"},
-    "memory_curve": {"type": "number", "minimum": 1,
-                     "description": "Sample every script's memory and open listeners every so many simulated seconds; memory-growing and listens-growing warn when they only grow"},
-    # 15 Dec 2026: time like a real region (docs/SCRIPT_LAB.md, "Time like a real region")
-    "timing": {"anyOf": [{"enum": ["sl", "plain"]},
-                         {"type": "object", "properties": {"frames": {"type": "boolean"}, "script_time": {"type": "boolean"},
-                                                           "timer_late": {"anyOf": [{"type": "boolean"}, {"type": "object"}]},
-                                                           "dips": {"anyOf": [{"type": "boolean"}, {"type": "object"}]},
-                                                           "seed": {"type": "integer", "minimum": 0}},
-                          "additionalProperties": False}],
-               "description": "How time behaves, from measurements in Second Life: \"sl\" (all on), \"plain\" (exact times as before 15 Dec 2026) or {frames, script_time, timer_late, dips, seed}; frames and script_time are on by default"},
+    # chaos, contracts, memory_curve and timing: commands.json describes them since 18 Dec 2026 (src/controlapi.cpp, lsl_run)
 }
 
 # keys only a run test file has

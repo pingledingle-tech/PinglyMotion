@@ -1,0 +1,5 @@
+{
+  "seconds": 25,
+  "inputs": [{"at": 1, "type": "cross", "region": "Other"}],
+  "expect": [{"said": "start 0"}, {"said": "arrived 1"}, {"said": "later 0"}, {"no_errors": true}]
+}

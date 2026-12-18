@@ -118,6 +118,9 @@ class Linter
     // OpenCollar test round 2, gap 5: names compared with "" in the || or && chain being looked at; such a key is
     // tested for both start values (k == NULL_KEY || k == ""), so key-not-null stays quiet for it there
     QSet<QString> m_emptyGuarded;
+    // pinglyscript list of 11 Dec, item 5: names compared with "" anywhere in the script (pre-pass). A script that tests a key
+    // against "" somewhere knows that it can be empty, so a NULL_KEY test of it elsewhere (often after it was set) is no mistake
+    QSet<QString> m_emptyComparedAnywhere;
     std::vector<std::vector<Variable>> m_scopes;
     std::vector<LintWarning> m_warnings;
 
@@ -351,6 +354,10 @@ class Linter
     {
       if ((e.kind == ExprKind::Assign || e.kind == ExprKind::IncDec) && !e.args.empty()) m_assigned.insert(e.args[0]->name);
       if (e.kind == ExprKind::Call) m_calledAnywhere.insert(e.name);
+      if (e.kind == ExprKind::Binary && (e.op == "==" || e.op == "!=") && e.args.size() == 2)
+        for (int side = 0; side < 2; ++side)
+          if (e.args[size_t(side)]->kind == ExprKind::Name && isEmptyText(*e.args[size_t(1 - side)]))
+            m_emptyComparedAnywhere.insert(e.args[size_t(side)]->name);
       for (const auto& a : e.args) scanExpr(*a);
     }
 
@@ -646,7 +653,7 @@ class Linter
         const Expr& b = *e.args[size_t(1 - side)];
         if (a.kind != ExprKind::Name || b.kind != ExprKind::Name || b.name != QLatin1String("NULL_KEY")) continue;
         Variable* v = find(a.name);
-        if (!v || !v->emptyKey || v->keyWarned || m_emptyGuarded.contains(a.name)) continue;
+        if (!v || !v->emptyKey || v->keyWarned || m_emptyGuarded.contains(a.name) || m_emptyComparedAnywhere.contains(a.name)) continue;
         v->keyWarned = true;
         warn(e.line, e.column, "key-not-null",
              QString("%1 has no start value, so it starts as an empty key (\"\"), not NULL_KEY: until it is set, %1 %2 NULL_KEY is %3. "
