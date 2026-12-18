@@ -67,6 +67,13 @@ namespace MathUtil
   inline double round2(double v) { return rounded(v, 100.0); }
   inline double round3(double v) { return rounded(v, 1000.0); }
 
+  // v cut to 0 to 1; NaN gives 0
+  inline double clamp01(double v)
+  {
+    if (!(v > 0.0)) return 0.0;
+    return v > 1.0 ? 1.0 : v;
+  }
+
   // all three parts are finite (no NaN, no infinity)
   inline bool finite(const QVector3D& v)
   {
