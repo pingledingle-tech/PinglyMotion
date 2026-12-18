@@ -8,10 +8,12 @@ name: Auto-merge
 #
 # Security: this workflow never checks out or runs a pull request's code. It
 # checks out main only for the script and talks to the GitHub API.
+#
+# No trigger on "label added": GitHub blocks pull_request_target in public
+# repositories since 2 Dec 2026, and every such run ended as "startup_failure"
+# (strip-ai-lines.yml says the same). A label added before the checks end is
+# seen by the run after the last check; one added later by the sweep below.
 on:
-  # the label was added
-  pull_request_target:
-    types: [labeled]
   # checks finished: look again at every labelled pull request
   workflow_run:
     workflows: [Build, CodeQL, Privacy, Dependency review, Work board, Fuzz]
@@ -31,8 +33,6 @@ permissions: {}
 
 jobs:
   auto-merge:
-    # pull_request_target: only when the label just added is ours
-    if: github.event_name != 'pull_request_target' || github.event.label.name == 'auto-merge'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -51,10 +51,4 @@ jobs:
       - name: Merge labelled pull requests whose checks are green
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          if [ -n "$PR_NUMBER" ]; then
-            python3 tools/ci/auto_merge.py --pr "$PR_NUMBER"
-          else
-            python3 tools/ci/auto_merge.py
-          fi
+        run: python3 tools/ci/auto_merge.py
