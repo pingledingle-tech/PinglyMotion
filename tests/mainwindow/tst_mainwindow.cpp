@@ -44,6 +44,7 @@
 #include "camera.h"
 #include "selectedjointpanel.h"
 #include "constants.h"
+#include "dingle.h"
 #include "handstab.h"
 #include "pinglymotionwindow.h"
 #include "recovery.h"
@@ -51,6 +52,8 @@
 #include "textsize.h"
 #include "uirender.h"
 #include <QDialog>
+#include <QMessageBox>
+#include <QTimer>
 
 namespace
 {
@@ -70,6 +73,51 @@ namespace
     for (int i = 1; i <= 10; i++) send(QEvent::MouseMove, from + (to - from) * i / 10, Qt::NoButton, button);
     send(QEvent::MouseButtonRelease, to, button, Qt::NoButton);
   }
+
+  // answers the message boxes that open next, in this order: clicks the given button of each one and
+  // keeps its text. A box beyond the list, one without that button, or any other modal dialog is closed
+  // (rejected) and noted, so a test never hangs on a question it did not expect
+  class BoxAnswers : public QObject
+  {
+    public:
+      explicit BoxAnswers(const QList<QMessageBox::StandardButton>& answers) : m_answers(answers)
+      {
+        m_timer.setInterval(10);
+        QObject::connect(&m_timer, &QTimer::timeout, this, [this]() { answer(); });
+        m_timer.start();
+      }
+      QStringList texts;
+      int unexpected = 0;
+
+    private:
+      void answer()
+      {
+        for (QWidget* widget : QApplication::topLevelWidgets())
+        {
+          QDialog* dialog = qobject_cast<QDialog*>(widget);
+          if (!dialog || !dialog->isVisible() || !dialog->isModal()) continue;
+          QMessageBox* box = qobject_cast<QMessageBox*>(dialog);
+          if (!box)
+          {
+            // another dialog (a file picker, for example) is never expected here
+            unexpected++;
+            dialog->reject();
+            return;
+          }
+          texts << box->text();
+          QAbstractButton* button = m_answers.isEmpty() ? nullptr : box->button(m_answers.takeFirst());
+          if (button) button->click();
+          else
+          {
+            unexpected++;
+            box->reject();
+          }
+          return;
+        }
+      }
+      QList<QMessageBox::StandardButton> m_answers;
+      QTimer m_timer;
+  };
 }
 
 class TestMainWindow : public QObject
@@ -99,8 +147,16 @@ class TestMainWindow : public QObject
     void unsavedWorkIsKeptAndComesBack();
 
     void lightDialogFollowsEveryEdge();
+    void closingUnsavedWorkAsksAndCancelKeepsIt();
+    void dontSaveThrowsOnlyTheChangesAway();
+    void saveInTheQuestionWritesTheFile();
+    void failedSaveKeepsTheWork();
 
   private:
+    // opens a copy of the example in its own folder of the work folder and changes the frame rate;
+    // returns the new frame rate
+    int openAndChange(const QString& folder);
+    int fpsOnDisk(const QString& path);
     QJsonObject run(const QJsonObject& request);
     AnimationView* view() const;
 
@@ -139,7 +195,15 @@ void TestMainWindow::cleanup()
 {
   // a test that changed the animation leaves it unsaved: start the next one from a new window
   run(QJsonObject{{"command", "new_animation"}, {"discard", true}});
+  // a test that failed half-way may leave unsaved work: closing the window would ask, so the answer is ready
+  BoxAnswers closing({QMessageBox::Discard});
   m_window.reset();
+  // closing the window ends with qApp->exit() (fileExit, as when the program ends), after which every
+  // exec() returns at once: a question box would not wait for its answer in the next test. A short run
+  // of the application's own loop clears that again
+  // (exit, not quit: quit would first try to close every window). It must stay after the reset above
+  QTimer::singleShot(0, qApp, []() { QCoreApplication::exit(0); });
+  QCoreApplication::exec();
 }
 
 QJsonObject TestMainWindow::run(const QJsonObject& request)
@@ -698,6 +762,117 @@ void TestMainWindow::lightDialogFollowsEveryEdge()
     dialog->hide();
   }
   TextSize::apply(100);
+}
+
+// audit 18 Dec 2026, data integrity: File > New with unsaved changes asks first (askToSaveChanges).
+// Cancel leaves everything as it was: the same file, still unsaved, with the change
+void TestMainWindow::closingUnsavedWorkAsksAndCancelKeepsIt()
+{
+  const int fps = openAndChange(QStringLiteral("cancel"));
+  QVERIFY(fps > 0);
+  BoxAnswers answers({QMessageBox::Cancel});
+  m_window->findChild<QAction*>(QStringLiteral("fileNewAction"))->trigger();
+  QCOMPARE(answers.unexpected, 0);
+  QCOMPARE(answers.texts.size(), 1);
+  QVERIFY2(answers.texts.first().contains(QStringLiteral("jump")), qPrintable(answers.texts.first()));
+  const QJsonObject state = run(QJsonObject{{"command", "state"}});
+  QVERIFY(m_window->windowTitle().contains(QStringLiteral("[jump.dingle]")));
+  QCOMPARE(state.value("unsaved_changes").toBool(), true);
+  QCOMPARE(state.value("fps").toInt(), fps);
+  QVERIFY(fpsOnDisk(m_work.filePath("cancel/jump.dingle")) != fps);
+}
+
+// "Don't Save" starts the new animation and leaves the file on disk as it was
+void TestMainWindow::dontSaveThrowsOnlyTheChangesAway()
+{
+  const int fps = openAndChange(QStringLiteral("discard"));
+  QVERIFY(fps > 0);
+  BoxAnswers answers({QMessageBox::Discard});
+  m_window->findChild<QAction*>(QStringLiteral("fileNewAction"))->trigger();
+  QCOMPARE(answers.unexpected, 0);
+  QCOMPARE(answers.texts.size(), 1);
+  const QJsonObject state = run(QJsonObject{{"command", "state"}});
+  QCOMPARE(state.value("file").toString(), QString());
+  QCOMPARE(state.value("unsaved_changes").toBool(), false);
+  QVERIFY(fpsOnDisk(m_work.filePath("discard/jump.dingle")) != fps);
+}
+
+// "Save" writes the change into the open file, then starts the new animation
+void TestMainWindow::saveInTheQuestionWritesTheFile()
+{
+  const int fps = openAndChange(QStringLiteral("save"));
+  QVERIFY(fps > 0);
+  BoxAnswers answers({QMessageBox::Save});
+  m_window->findChild<QAction*>(QStringLiteral("fileNewAction"))->trigger();
+  QCOMPARE(answers.unexpected, 0);
+  QCOMPARE(answers.texts.size(), 1);
+  QCOMPARE(run(QJsonObject{{"command", "state"}}).value("file").toString(), QString());
+  QCOMPARE(fpsOnDisk(m_work.filePath("save/jump.dingle")), fps);
+}
+
+// a save that fails (here: the folder of the file is gone) says so and never throws the work away:
+// not from File > Save, and not from the question before File > New. Once the folder is back, Save works
+void TestMainWindow::failedSaveKeepsTheWork()
+{
+  const int fps = openAndChange(QStringLiteral("gone"));
+  QVERIFY(fps > 0);
+  QVERIFY(QDir(m_work.filePath("gone")).removeRecursively());
+
+  {
+    BoxAnswers answers({QMessageBox::Ok});
+    m_window->findChild<QAction*>(QStringLiteral("fileSaveAction"))->trigger();
+    QCOMPARE(answers.unexpected, 0);
+    QCOMPARE(answers.texts.size(), 1);   // the warning that the file could not be saved
+    QVERIFY(!QFile::exists(m_work.filePath("gone/jump.dingle")));
+    const QJsonObject state = run(QJsonObject{{"command", "state"}});
+    QCOMPARE(state.value("unsaved_changes").toBool(), true);
+    QCOMPARE(state.value("fps").toInt(), fps);
+  }
+  {
+    // the question before File > New: Save, then the warning; the animation stays open
+    BoxAnswers answers({QMessageBox::Save, QMessageBox::Ok});
+    m_window->findChild<QAction*>(QStringLiteral("fileNewAction"))->trigger();
+    QCOMPARE(answers.unexpected, 0);
+    QCOMPARE(answers.texts.size(), 2);
+    const QJsonObject state = run(QJsonObject{{"command", "state"}});
+    QVERIFY(m_window->windowTitle().contains(QStringLiteral("[jump.dingle]")));
+    QCOMPARE(state.value("unsaved_changes").toBool(), true);
+    QCOMPARE(state.value("fps").toInt(), fps);
+  }
+  {
+    QVERIFY(QDir().mkpath(m_work.filePath("gone")));
+    BoxAnswers answers({});
+    m_window->findChild<QAction*>(QStringLiteral("fileSaveAction"))->trigger();
+    QCOMPARE(answers.unexpected, 0);
+    QCOMPARE(answers.texts.size(), 0);
+    QCOMPARE(run(QJsonObject{{"command", "state"}}).value("unsaved_changes").toBool(), false);
+    QCOMPARE(fpsOnDisk(m_work.filePath("gone/jump.dingle")), fps);
+  }
+}
+
+int TestMainWindow::openAndChange(const QString& folder)
+{
+  QDir(m_work.filePath(folder)).removeRecursively();
+  if (!QDir().mkpath(m_work.filePath(folder))) return -1;
+  if (!QFile::copy(m_work.filePath("jump.dingle"), m_work.filePath(folder + "/jump.dingle"))) return -1;
+  // each test its own work folder, so the file is a plain name in it as the control commands want
+  const QJsonObject opened = m_window->controlForTests(QJsonObject{{"command", "open_file"}, {"path", "jump.dingle"}}, m_work.filePath(folder));
+  if (!opened.value("ok").toBool()) qWarning("%s", qPrintable(opened.value("error").toString()));
+  const int fps = fpsOnDisk(m_work.filePath(folder + "/jump.dingle")) == 15 ? 20 : 15;
+  run(QJsonObject{{"command", "set_fps"}, {"fps", fps}});
+  const QJsonObject state = run(QJsonObject{{"command", "state"}});
+  if (!state.value("unsaved_changes").toBool() || state.value("fps").toInt() != fps) return -1;
+  return fps;
+}
+
+// the frame rate stored in a saved file
+int TestMainWindow::fpsOnDisk(const QString& path)
+{
+  QFile file(path);
+  if (!file.open(QIODevice::ReadOnly)) return -1;
+  const Dingle::Result read = Dingle::parse(file.readAll());
+  if (!read.ok() || read.animation->frameTime <= 0) return -1;
+  return qRound(1.0 / read.animation->frameTime);
 }
 
 #include "tst_mainwindow.moc"
