@@ -19,6 +19,7 @@
  ***************************************************************************/
 
 #include <QScopedValueRollback>
+#include "framespeech.h"
 #include <QActionGroup>
 #include <cstdlib>
 #include <QCursor>
@@ -393,6 +394,8 @@ void PinglyMotionWindow::setCurrentFrame(int frame)
     ui->currentFrameSlider->setValue(frame);
     ui->currentFrameSlider->blockSignals(false);
     ui->currentFrameLabel->setText(QString::number(frame+1));
+    // "Frame 3 of 30" for a screen reader, said out loud only when stopped (src/framespeech.h)
+    FrameSpeech::update(ui->currentFrameLabel,ui->currentFrameSlider,ui->framesSpin->value(),playstate==PLAYSTATE_STOPPED);
 
     timeline->setCurrentFrame(frame);
     // check if we are at the first frame and if it's protected

@@ -122,8 +122,8 @@ html.js .themes{display:flex}
 .langs a[aria-current="true"]::before,nav.site a[aria-current="page"]::before,.themes button[aria-pressed="true"]::before,.mare-btn[aria-pressed="true"]::before{content:"";width:.5em;height:.5em;border-radius:var(--r-round);background:currentColor}
 /* the small optional joke-script switch: quieter than the rest */
 .mare-btn{min-height:28px;padding:0 var(--s);font-size:var(--caption);font-weight:500;background:transparent}
-header.hero{padding:var(--l) 0 var(--s)}
-header.hero h1{font-size:var(--heading);letter-spacing:-.01em}
+.hero{padding:var(--l) 0 var(--s)}
+.hero h1{font-size:var(--heading);letter-spacing:-.01em}
 main{padding:0 0 var(--x3)}
 section{background:var(--surface);border:var(--bw) solid var(--hairline);border-radius:var(--r-panel);
   padding:var(--xxl);margin:0 0 var(--xl)}

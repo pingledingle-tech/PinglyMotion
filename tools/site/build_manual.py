@@ -392,7 +392,7 @@ def build_html(md, lang="en"):
 <div class="wrap">
 %(menu)s
 <nav class="site" aria-label="%(langs)s">%(langnav)s</nav>
-<p class="manual-more"><a href="%(pdf)s">%(pdflabel)s</a> · <a href="%(repo)s/issues">%(bug)s</a></p>
+<aside class="manual-more" aria-label="%(pdflabel)s"><p><a href="%(pdf)s">%(pdflabel)s</a> · <a href="%(repo)s/issues">%(bug)s</a></p></aside>
 <main class="manual" id="manual" lang="%(lang)s">
 <!-- Made by tools/site/build_manual.py from docs/%(source)s. Do not edit by hand. -->
 %(body)s

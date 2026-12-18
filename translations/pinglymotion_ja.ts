@@ -3574,10 +3574,6 @@ Pick the ones you want.</source>
         <translation>一度も入らなかったステート：%1</translation>
     </message>
     <message>
-        <source>%1 of %2 lines (%3 percent)</source>
-        <translation>%2 行中 %1 行（%3 パーセント）</translation>
-    </message>
-    <message>
         <source>%1 of %2 lines (%3 percent) in %4 scripts</source>
         <translation>%4 個のスクリプトで %2 行中 %1 行（%3 パーセント）</translation>
     </message>
@@ -7154,6 +7150,10 @@ Do you want to open it again?</source>
     <message>
         <source>The kept work could not be opened. It stays for the next start.</source>
         <translation>取ってあった作業を開けませんでした。次の起動のために残しておきます。</translation>
+    </message>
+    <message>
+        <source>Frame %1 of %2</source>
+        <translation>フレーム %1 / %2</translation>
     </message>
 </context>
 <context>
@@ -13251,6 +13251,14 @@ Click to turn them on or off.</source>
     <message>
         <source>Quick actions</source>
         <translation>クイック操作</translation>
+    </message>
+    <message>
+        <source>More buttons: the ones that do not fit in the window</source>
+        <translation>その他のボタン：ウィンドウに収まらないボタン</translation>
+    </message>
+    <message>
+        <source>More buttons</source>
+        <translation>その他のボタン</translation>
     </message>
 </context>
 <context>

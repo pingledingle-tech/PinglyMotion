@@ -22,6 +22,8 @@ SET_TARGET_PROPERTIES (pinglymotion_mainpanels_tests PROPERTIES AUTOUIC OFF)
 # the stand-in 3D view first, so the designer file's header finds it
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_mainpanels_tests BEFORE PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/stub)
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_mainpanels_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR})
+# the window's own reflow code is checked to use the screen's width (audit 18 Dec 2026)
+TARGET_COMPILE_DEFINITIONS (pinglymotion_mainpanels_tests PRIVATE PINGLYMOTION_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 TARGET_LINK_LIBRARIES (pinglymotion_mainpanels_tests pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} Qt6::Test)
 ADD_TEST (NAME mainpanels WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/bin COMMAND pinglymotion_mainpanels_tests)
 SET_TESTS_PROPERTIES (mainpanels PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

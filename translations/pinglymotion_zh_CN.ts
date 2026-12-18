@@ -3574,10 +3574,6 @@ Pick the ones you want.</source>
         <translation>从未进入的状态：%1</translation>
     </message>
     <message>
-        <source>%1 of %2 lines (%3 percent)</source>
-        <translation>%2 行中的 %1 行（%3%）</translation>
-    </message>
-    <message>
         <source>%1 of %2 lines (%3 percent) in %4 scripts</source>
         <translation>%4 个脚本中 %2 行里的 %1 行（%3%）</translation>
     </message>
@@ -7154,6 +7150,10 @@ Do you want to open it again?</source>
     <message>
         <source>The kept work could not be opened. It stays for the next start.</source>
         <translation>无法打开保留的工作。它会留到下次启动。</translation>
+    </message>
+    <message>
+        <source>Frame %1 of %2</source>
+        <translation>第 %1 帧，共 %2 帧</translation>
     </message>
 </context>
 <context>
@@ -13251,6 +13251,14 @@ Click to turn them on or off.</source>
     <message>
         <source>Quick actions</source>
         <translation>快捷操作</translation>
+    </message>
+    <message>
+        <source>More buttons: the ones that do not fit in the window</source>
+        <translation>更多按钮：窗口中放不下的按钮</translation>
+    </message>
+    <message>
+        <source>More buttons</source>
+        <translation>更多按钮</translation>
     </message>
 </context>
 <context>

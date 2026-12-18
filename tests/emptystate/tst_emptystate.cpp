@@ -18,6 +18,7 @@
 #include <QSignalSpy>
 #include <QToolBar>
 #include <QToolButton>
+#include <QStyle>
 #include <QtTest>
 
 #include "emptystate.h"
@@ -119,6 +120,7 @@ class TestEmptyState : public QObject
     void topThemeButton();
     void topIcons();
     void topIconsFollowTheTheme();
+    void topMoreButtonIsSeenAndNamed();
 };
 
 // ---------------- empty state ----------------
@@ -504,6 +506,28 @@ void TestEmptyState::topIconsFollowTheTheme()
   // the greyed look is a different picture again
   QVERIFY(grab(f.top->button("topSaveAction")->icon(), QIcon::Disabled) != darkSave);
   QVERIFY(f.bar.styleSheet().contains(Theme::color(Theme::Token::SurfaceRaised).name()));
+}
+
+// In a narrow window Qt folds the last buttons away behind its own button. It was drawn as an
+// empty box on the dark theme and had no name (audit 18 Dec 2026): now it has the theme's arrow,
+// fits its narrow place and has a name and a tip.
+void TestEmptyState::topMoreButtonIsSeenAndNamed()
+{
+  Fixture f;
+  QToolButton* more = f.bar.findChild<QToolButton*>(QStringLiteral("qt_toolbar_ext_button"));
+  QVERIFY(more);
+  QVERIFY(!more->icon().isNull());
+  QVERIFY(!more->accessibleName().isEmpty());
+  QVERIFY(!more->toolTip().isEmpty());
+  const int side = more->style()->pixelMetric(QStyle::PM_ToolBarExtensionExtent, nullptr, more);
+  QCOMPARE(more->iconSize(), QSize(side, side));
+  // the arrow is drawn in the theme's text colour, so it shows on the dark and the light theme
+  const QImage arrow = more->icon().pixmap(32, 32).toImage();
+  bool hasText = false;
+  for (int y = 0; y < arrow.height() && !hasText; ++y)
+    for (int x = 0; x < arrow.width() && !hasText; ++x)
+      if (qAlpha(arrow.pixel(x, y)) > 200 && QColor(arrow.pixel(x, y)).rgb() == Theme::color(Theme::Token::Text).rgb()) hasText = true;
+  QVERIFY(hasText);
 }
 
 QTEST_MAIN(TestEmptyState)

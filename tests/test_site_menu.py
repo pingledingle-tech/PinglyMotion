@@ -65,6 +65,24 @@ class Menu(unittest.TestCase):
             self.assertEqual([h for h, _ in links], BM.hrefs(code), code)
             self.assertEqual([h for h, cur in links if cur], [BM.hrefs(code)[-1]], code)
 
+    def test_landmarks_for_screen_readers(self):
+        # audit 18 Dec 2026 (axe-core): two navigation lists with the same name could not be told
+        # apart, and the theme switch, the title and the manual's PDF line were outside every landmark
+        for path in ("download.html", "privacy.html", "library.html", "pinglyscript.html"):
+            page = read(path)
+            names = re.findall(r'<nav (?:class="site" )?aria-label="([^"]+)"><ul class="foot">', page)
+            menus = re.findall(r'<nav class="site" aria-label="([^"]+)">', page)
+            self.assertEqual(len(names), 6, path)
+            self.assertFalse(set(names) & set(menus), path)
+            top = page.index('<div class="top">')
+            self.assertEqual(page.rfind("<header>", 0, top), page.rfind("<", 0, top - 1), path)
+            self.assertIn('<div class="hero">', page[top:page.index("</header>", top)], path)
+        for path in ("share.html", "scriptlab/index.html"):
+            self.assertIn('<header class="top">', read(path), path)
+        for code in BM.MANUAL_LANGS:
+            page = read("manual.html" if code == "en" else "manual.%s.html" % code)
+            self.assertIn('<aside class="manual-more" aria-label="', page, code)
+
     def test_no_old_mockup_name_in_the_menu(self):
         # the mockup used to be called "Try in browser" in the menu; that name now means the real program
         for code in BM.CODES:

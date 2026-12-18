@@ -301,6 +301,21 @@ private slots:
     QCOMPARE(wrapTimeline(r,width,n),wrap);
   }
 
+  // a window held wider than its screen by the panels' least widths is laid out for the screen
+  // (200 percent on a 1920 x 1080 screen leaves 960; audit 18 Dec 2026)
+  void reflow_roomForPanels()
+  {
+    // held at its least width, wider than the screen: the screen decides
+    QCOMPARE(roomForPanels(1077,1077,960),960);
+    // the user made it wider than it has to be (across two screens): it keeps its width
+    QCOMPARE(roomForPanels(2400,1077,1920),2400);
+    // it fits: nothing changes
+    QCOMPARE(roomForPanels(1280,1077,1920),1280);
+    QCOMPARE(roomForPanels(960,900,960),960);
+    // no screen known
+    QCOMPARE(roomForPanels(1077,1077,0),1077);
+  }
+
   void reflow_floating()
   {
     QCOMPARE(canFloat(Reflow::Wide),true);
