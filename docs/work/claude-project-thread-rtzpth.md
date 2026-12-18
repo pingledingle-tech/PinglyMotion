@@ -1,6 +1,6 @@
 Branch: claude/project-thread-rtzpth
 Status: done
-Pull request: pending
+Pull request: #873
 Files:
 - src/helpermode.cpp
 - src/helpermode.h
@@ -18,4 +18,4 @@ fix, 0 after).
 
 ## Wishes
 
-| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 1 done (CodeQL v4.39.7 in pull request 872; idle redraw fix in pull request pending); ranked job list in the owner's notes | - |
+| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 1 done (CodeQL v4.39.7 in pull request 872; idle redraw fix in pull request 873); ranked job list in the owner's notes | - |
