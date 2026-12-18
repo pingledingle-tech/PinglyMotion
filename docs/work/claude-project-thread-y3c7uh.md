@@ -1,6 +1,6 @@
 Branch: claude/project-thread-y3c7uh
 Status: active
-Pull request: pending
+Pull request: #871
 Files:
 - src/scriptlab/lsl/lint.cpp
 - src/scriptlab/lsl/builtins_physics.cpp
@@ -22,6 +22,7 @@ Files:
 - docs/SCRIPT_CLI.md
 - docs/packages/WP-08-script-test-cli.md
 - docs/STATUS.md
+- docs/testing/next-beta.md
 
 ## What
 
@@ -34,3 +35,5 @@ in Second Life. Shares files with the job of pull request 870 (same area, asked 
 merge updates from main.
 
 ## Wishes
+
+| 2026-12-18 | owner | Fix the rest of the script checker list («Kan du ikke bare fikse alle 5», 18 Dec 02:01): a limits question script, the OpenCollar round 2 false alarms, commands.json, the memory peak on arrival, and ready steps for the three Second Life runs | Fewer false alarms, AI tools see every run option, and the sandbox's guessed limits can be measured in Second Life | Done: built (pull request 871); the Second Life runs wait for the owner | [WP-08](WP-08-script-test-cli.md) task 45 |

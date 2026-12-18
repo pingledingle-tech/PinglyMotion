@@ -1,0 +1,230 @@
+{
+  "note": "The sandbox answers of lsl_questions_limits.lsl (what pinglyscript does today, not Second Life): forced delays from the wiki's table, refused llDialog menus without the 1 second wait, and the chat throttle (llOwnerSay not counted, llSay on channel 0 dropped after 200 lines in 10 seconds). A touch by someone else is ignored. compare_lsl_chat.py compares all answers with the chat from Second Life.",
+  "seconds": 120,
+  "avatars": [
+    {
+      "name": "Visitor",
+      "key": "11111111-2222-4333-8444-555555555555"
+    }
+  ],
+  "objects": [
+    {
+      "name": "Box",
+      "scripts": [
+        {
+          "name": "Script",
+          "file": "lsl_questions_limits.lsl"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "at": 0.5,
+      "type": "touch",
+      "id": "11111111-2222-4333-8444-555555555555",
+      "name": "Visitor"
+    },
+    {
+      "at": 1,
+      "type": "touch"
+    }
+  ],
+  "expect": [
+    {
+      "said": "Limits questions ready: touch to start (about 2 minutes)"
+    },
+    {
+      "said": "LSLREF|wait_adjust_sound_volume|0.100000"
+    },
+    {
+      "said": "LSLREF|wait_get_primitive_params|0.200000"
+    },
+    {
+      "said": "LSLREF|wait_offset_texture|0.200000"
+    },
+    {
+      "said": "LSLREF|wait_rotate_texture|0.200000"
+    },
+    {
+      "said": "LSLREF|wait_scale_texture|0.200000"
+    },
+    {
+      "said": "LSLREF|wait_xor_base64_strings|0.300000"
+    },
+    {
+      "said": "LSLREF|wait_set_remote_script_access_pin|0.200000"
+    },
+    {
+      "said": "LSLREF|wait_get_prim_media_params|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_set_prim_media_params|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_clear_prim_media|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_get_parcel_prim_owners|2.000000"
+    },
+    {
+      "said": "LSLREF|wait_parcel_media_query|2.000000"
+    },
+    {
+      "said": "LSLREF|wait_parcel_media_command_list|2.000000"
+    },
+    {
+      "said": "LSLREF|wait_request_simulator_data|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_instant_message|2.000000"
+    },
+    {
+      "said": "LSLREF|wait_load_url|0.100000"
+    },
+    {
+      "said": "LSLREF|wait_map_destination|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_map_beacon|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_open_floater|0.200000"
+    },
+    {
+      "said": "LSLREF|wait_get_simulator_hostname|10.000000"
+    },
+    {
+      "said": "LSLREF|wait_open_remote_data_channel|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_close_remote_data_channel|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_remote_data_reply|3.000000"
+    },
+    {
+      "said": "LSLREF|wait_refresh_prim_url|20.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_ok|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_empty_message|0.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_message_511_bytes|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_message_512_bytes|0.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_12_buttons|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_13_buttons|0.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_label_24_bytes|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_label_25_bytes|0.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_label_12_two_byte_letters|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_label_13_two_byte_letters|0.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_empty_label|0.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_space_label|1.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_integer_button|0.000000"
+    },
+    {
+      "said": "LSLREF|wait_dialog_no_buttons|1.000000"
+    },
+    {
+      "said": "LSLREF|phase|chat test starts"
+    },
+    {
+      "said": "LSLREF|#|done"
+    },
+    {
+      "log": {
+        "type": "debug",
+        "text": "llDialog: must supply a message"
+      }
+    },
+    {
+      "log": {
+        "type": "debug",
+        "text": "llDialog: message too long, must be less than 512 characters"
+      }
+    },
+    {
+      "log": {
+        "type": "debug",
+        "text": "llDialog: button list too long, must be 12 or fewer entries"
+      }
+    },
+    {
+      "log": {
+        "type": "debug",
+        "text": "llDialog: button labels must be 24 or fewer characters long"
+      }
+    },
+    {
+      "log": {
+        "type": "debug",
+        "text": "llDialog: all buttons must have label strings"
+      }
+    },
+    {
+      "said": "LSLREF|count_owner_say_250|1"
+    },
+    {
+      "log": {
+        "type": "say",
+        "text": "LSLREF|count_say_200|1"
+      }
+    },
+    {
+      "no_log": {
+        "type": "say",
+        "text": "LSLREF|count_say_201|1"
+      }
+    },
+    {
+      "log": {
+        "type": "chat_throttled",
+        "text": "LSLREF|count_say_201|1"
+      }
+    },
+    {
+      "said": "LSLREF|count_owner_say_1|1"
+    },
+    {
+      "not_said": "LSLREF|count_owner_say_0|1"
+    },
+    {
+      "not_said": "LSLREF|count_owner_say_251|1"
+    },
+    {
+      "log": {
+        "type": "say",
+        "text": "LSLREF|count_say_1|1"
+      }
+    },
+    {
+      "log": {
+        "type": "sleep",
+        "seconds": 12.0
+      }
+    }
+  ]
+}

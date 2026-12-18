@@ -144,6 +144,35 @@ want(code == 0 and "RESULT: 29 SAME, 0 DIFFERENT" in out[-1], "the recorded even
 p = subprocess.run([TOOL, "run", "--test", os.path.join(ROOT, "tools", "firestorm", "lsl_questions_events.pinglytest.json")], capture_output=True, text=True, env=env)
 want(p.returncode == 0 and "RESULT run: PASS" in p.stdout, "lsl_questions_events.pinglytest.json must pass:\n" + p.stdout[-800:])
 
+# the limits questions (forced delays not measured before, llDialog limits, chat throttles; 18 Dec 2026): check
+# with only the deprecation warnings, end with done, compare as the same, and count the flood lines instead of
+# comparing them one by one (the sandbox drops llSay lines above 200 in 10 seconds, llOwnerSay lines it keeps)
+limits = os.path.join(ROOT, "tools", "firestorm", "lsl_questions_limits.lsl")
+p = subprocess.run([TOOL, "check", limits], capture_output=True, text=True, env=env)
+want(p.returncode == 0 and "0 errors, 6 warnings" in p.stdout and "not-simulated" in p.stdout,
+     "lsl_questions_limits.lsl must check with only the deprecation warnings:\n" + p.stdout)
+with tempfile.TemporaryDirectory() as tmp:
+    test = os.path.join(tmp, "touch.json")
+    json.dump({"seconds": 180, "inputs": [{"at": 1, "type": "touch"}]}, open(test, "w"))
+    p = subprocess.run([TOOL, "run", limits, "--test", test, "--json"], capture_output=True, text=True, env=env)
+log = json.loads(p.stdout)["answer"]["log"]
+said = [e["text"] for e in log if e.get("type") == "owner_say" or (e.get("type") == "say" and e.get("channel") == 0)]
+asked = {s.split("|")[1] for s in said if s.startswith("LSLREF|") and "|count_" not in s}
+want(len(asked) >= 40, "lsl_questions_limits.lsl must ask at least 40 questions, asked %d" % len(asked))
+for line in ("LSLREF|wait_dialog_ok|1.000000", "LSLREF|wait_dialog_13_buttons|0.000000", "LSLREF|wait_instant_message|2.000000", "LSLREF|#|done"):
+    want(line in said, "lsl_questions_limits.lsl must say " + line)
+code, out = compare(["[12:00]  Test box: " + s for s in said], "--script", limits)
+want(code == 0 and " 0 DIFFERENT, 0 ONLY-SL, 0 ONLY-BOX, 0 KNOWN, 0 STALE" in out[-1], "lsl_questions_limits.lsl must compare as the same (exit %d):\n%s" % (code, "\n".join(out)))
+want("SAME count_owner_say = received 250 lines" in out and "SAME count_say = received 200 lines" in out,
+     "the flood lines must be counted:\n" + "\n".join(out))
+# fewer lines arriving in Second Life is a difference in the count, not 50 missing answers
+fewer = ["[12:00]  Test box: " + s for s in said if not s.startswith("LSLREF|count_say_1")]
+code, out = compare(fewer, "--script", limits)
+want(code == 1 and "DIFFERENT count_say: Second Life says 'received 89 lines', the sandbox says 'received 200 lines'" in out and "ONLY-BOX" not in out[-1].split(",")[2],
+     "a smaller count must be one DIFFERENT line:\n" + "\n".join(out))
+p = subprocess.run([TOOL, "run", "--test", os.path.join(ROOT, "tools", "firestorm", "lsl_questions_limits.pinglytest.json")], capture_output=True, text=True, env=env)
+want(p.returncode == 0 and "RESULT run: PASS" in p.stdout, "lsl_questions_limits.pinglytest.json must pass:\n" + p.stdout[-800:])
+
 # the object lifecycle questions (WP-09): steps by hand in Second Life, the same steps in a test file (--test)
 life = os.path.join(ROOT, "tools", "firestorm", "lsl_questions_lifecycle.lsl")
 life_test = os.path.join(ROOT, "tools", "firestorm", "lsl_questions_lifecycle.json")
