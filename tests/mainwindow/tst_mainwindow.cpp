@@ -34,6 +34,7 @@
 #include <QStatusBar>
 #include <QtTest>
 
+#include <functional>
 #include <memory>
 
 #include "animationview.h"
@@ -49,12 +50,44 @@
 #include "textsize.h"
 #include "uirender.h"
 #include <QDialog>
+#include <QFileDialog>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QTimer>
 
 namespace
 {
   // a mouse drag sent straight to the widget (the window is not shown, so QTest's mouse functions,
   // which go through the platform window, cannot be used): press, ten moves with the button held,
   // release; the cursor follows, as the view reads it
+  // answers the next modal dialog of kind T (a file picker or a question) that opens while the
+  // code under test waits in it: "answer" gets the dialog and closes it; a dialog of another
+  // kind (the picker that is still closing when the question comes) is not touched
+  template <class T>
+  void whenADialogOpens(const std::function<void(T*)>& answer)
+  {
+    auto* poll = new QTimer;
+    poll->setInterval(20);
+    QObject::connect(poll, &QTimer::timeout, poll, [poll, answer] {
+      T* dialog = qobject_cast<T*>(QApplication::activeModalWidget());
+      if (!dialog || !dialog->isVisible()) return;
+      poll->stop();
+      poll->deleteLater();
+      answer(dialog);
+    });
+    poll->start();
+  }
+
+  // types the whole path into the file picker's name field, as a user does (selectFile does not
+  // replace the suggested name with one of a file that does not exist yet), and presses Save
+  void saveUnder(QFileDialog* picker, const QString& file)
+  {
+    auto* name = picker->findChild<QLineEdit*>(QStringLiteral("fileNameEdit"));
+    QVERIFY(name);
+    name->setText(file);
+    QMetaObject::invokeMethod(picker, "accept");
+  }
+
   void drag(QWidget* widget, Qt::MouseButton button, const QPoint& from, const QPoint& to)
   {
     auto send = [widget](QEvent::Type type, const QPoint& at, Qt::MouseButton changed, Qt::MouseButtons held)
@@ -94,6 +127,7 @@ class TestMainWindow : public QObject
     void bodyListSwitchesAndComesBack();
     void libraryClipOpensWithLivingHands();
     void unsavedWorkIsKeptAndComesBack();
+    void fileMenuSaveAndSaveAs();
 
     void lightDialogFollowsEveryEdge();
 
@@ -137,6 +171,12 @@ void TestMainWindow::cleanup()
   // a test that changed the animation leaves it unsaved: start the next one from a new window
   run(QJsonObject{{"command", "new_animation"}, {"discard", true}});
   m_window.reset();
+  // the window's destructor ends the program as File > Exit does (qApp->exit). In this test program
+  // that would make every later dialog's event loop return at once, so a file picker or a question
+  // in a later test would be "cancelled" before it is answered; running one event loop to its end
+  // clears that again
+  QTimer::singleShot(0, qApp, &QCoreApplication::quit);
+  QCoreApplication::exec();
 }
 
 QJsonObject TestMainWindow::run(const QJsonObject& request)
@@ -641,6 +681,82 @@ void TestMainWindow::unsavedWorkIsKeptAndComesBack()
   QVERIFY(run(QJsonObject{{"command", "save_file"}, {"path", "jump_saved.dingle"}}).value("ok").toBool());
   QTRY_VERIFY(!own.exists("copy-0.dingle"));
   QVERIFY(!own.exists("index.json"));
+}
+
+// File > Save and File > Save As, through the menu and its dialogs, as a user does: Save writes
+// the opened file, Save As asks for a name (".dingle" is added), asks before it overwrites a file
+// and does nothing when the user says no or cancels
+void TestMainWindow::fileMenuSaveAndSaveAs()
+{
+  QVERIFY(QFile::copy(m_work.filePath("jump.dingle"), m_work.filePath("menu.dingle")));
+  QVERIFY(run(QJsonObject{{"command", "open_file"}, {"path", "menu.dingle"}}).value("ok").toBool());
+  QAction* save = m_window->findChild<QAction*>(QStringLiteral("fileSaveAction"));
+  QAction* saveAs = m_window->findChild<QAction*>(QStringLiteral("fileSaveAsAction"));
+  QVERIFY(save && saveAs);
+  auto fps = [this] { return run(QJsonObject{{"command", "state"}}).value("fps").toInt(); };
+  auto unsaved = [this] { return run(QJsonObject{{"command", "state"}}).value("unsaved_changes").toBool(); };
+  const int startFps = fps();
+  const int newFps = startFps == 24 ? 25 : 24;
+
+  // Save: no dialog, the opened file is written
+  QVERIFY(run(QJsonObject{{"command", "set_fps"}, {"fps", newFps}}).value("ok").toBool());
+  QVERIFY(unsaved());
+  save->trigger();
+  QVERIFY(!unsaved());
+  QVERIFY(run(QJsonObject{{"command", "new_animation"}}).value("ok").toBool());
+  QVERIFY(run(QJsonObject{{"command", "open_file"}, {"path", "menu.dingle"}}).value("ok").toBool());
+  QCOMPARE(fps(), newFps);
+
+  // Save As, cancelled: nothing is written, the title keeps the old name
+  QVERIFY(run(QJsonObject{{"command", "set_fps"}, {"fps", startFps}}).value("ok").toBool());
+  whenADialogOpens<QFileDialog>([](QFileDialog* picker) { picker->reject(); });
+  saveAs->trigger();
+  QVERIFY(unsaved());
+  QVERIFY(m_window->windowTitle().contains(QStringLiteral("[menu.dingle]")));
+
+  // Save As with a new name without an ending: written as .dingle, the title and the list follow
+  const QString asName = m_work.filePath("menu_as");
+  whenADialogOpens<QFileDialog>([asName](QFileDialog* picker) {
+    saveUnder(picker, asName);
+  });
+  saveAs->trigger();
+  QVERIFY(QFile::exists(asName + ".dingle"));
+  QVERIFY(!unsaved());
+  QVERIFY2(m_window->windowTitle().contains(QStringLiteral("[menu_as.dingle]")), qPrintable(m_window->windowTitle()));
+
+  // Save As over an existing file: the question comes first; "No" leaves that file as it was
+  QVERIFY(run(QJsonObject{{"command", "set_fps"}, {"fps", newFps}}).value("ok").toBool());
+  const QByteArray menuBefore = [&] { QFile f(m_work.filePath("menu.dingle")); f.open(QIODevice::ReadOnly); return f.readAll(); }();
+  QString question;
+  const QString target = m_work.filePath("menu.dingle");
+  auto pickTarget = [target](QFileDialog* picker) {
+    saveUnder(picker, target);
+  };
+  whenADialogOpens<QFileDialog>([&question, pickTarget](QFileDialog* picker) {
+    pickTarget(picker);
+    whenADialogOpens<QMessageBox>([&question](QMessageBox* message) {
+      question = message->text();
+      message->button(QMessageBox::No)->click();
+    });
+  });
+  saveAs->trigger();
+  QVERIFY2(question.contains(QStringLiteral("menu.dingle")), qPrintable(question));
+  QVERIFY(unsaved());
+  QCOMPARE([&] { QFile f(m_work.filePath("menu.dingle")); f.open(QIODevice::ReadOnly); return f.readAll(); }(), menuBefore);
+
+  // ... and "Yes" overwrites it
+  whenADialogOpens<QFileDialog>([pickTarget](QFileDialog* picker) {
+    pickTarget(picker);
+    whenADialogOpens<QMessageBox>([](QMessageBox* message) {
+      message->button(QMessageBox::Yes)->click();
+    });
+  });
+  saveAs->trigger();
+  QVERIFY(!unsaved());
+  QVERIFY2(m_window->windowTitle().contains(QStringLiteral("[menu.dingle]")), qPrintable(m_window->windowTitle()));
+  QVERIFY(run(QJsonObject{{"command", "new_animation"}}).value("ok").toBool());
+  QVERIFY(run(QJsonObject{{"command", "open_file"}, {"path", "menu.dingle"}}).value("ok").toBool());
+  QCOMPARE(fps(), newFps);
 }
 
 void TestMainWindow::lightDialogFollowsEveryEdge()
