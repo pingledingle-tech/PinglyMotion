@@ -1,6 +1,6 @@
 Branch: claude/project-thread-801jo5
 Status: done
-Pull request: pending
+Pull request: #880
 Files:
 - tests/texttomotion/tst_texttomotion.cpp
 
