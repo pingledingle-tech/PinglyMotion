@@ -5,10 +5,10 @@
 # A folder of its own, added from the top CMakeLists.txt.
 FIND_PACKAGE (Qt6 REQUIRED COMPONENTS Test)
 
-ADD_EXECUTABLE (pinglymotion_linedraw_tests tst_linedraw.cpp ${CMAKE_SOURCE_DIR}/src/skinrenderer.cpp)
+ADD_EXECUTABLE (pinglymotion_linedraw_tests tst_linedraw.cpp)
 TARGET_COMPILE_DEFINITIONS (pinglymotion_linedraw_tests PRIVATE PINGLYMOTION_LINEDRAW_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_linedraw_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
-TARGET_LINK_LIBRARIES (pinglymotion_linedraw_tests pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} Qt6::Test OpenGL::GL)
+TARGET_LINK_LIBRARIES (pinglymotion_linedraw_tests pinglymotion_app pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} Qt6::Test OpenGL::GL)
 # The picture needs an OpenGL 3.3 context. Qt's offscreen platform gets one
 # from the X server, so without a display the test runs under xvfb-run when
 # it is there; with neither it skips the picture parts (QSKIP says why).

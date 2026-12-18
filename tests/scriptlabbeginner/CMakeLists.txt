@@ -4,14 +4,12 @@
 # register texts. A folder of its own, added from the top CMakeLists.txt.
 FIND_PACKAGE (Qt6 REQUIRED COMPONENTS Test Widgets)
 
-ADD_EXECUTABLE (pinglymotion_scriptlabbeginner_tests tst_scriptlabbeginner.cpp
-                ${CMAKE_SOURCE_DIR}/src/prop.cpp ${CMAKE_SOURCE_DIR}/src/propmanager.cpp
-                ${CMAKE_SOURCE_DIR}/src/meshmodel.cpp)
+ADD_EXECUTABLE (pinglymotion_scriptlabbeginner_tests tst_scriptlabbeginner.cpp)
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_scriptlabbeginner_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/scriptlab)
 TARGET_COMPILE_DEFINITIONS (pinglymotion_scriptlabbeginner_tests PRIVATE
   PINGLYMOTION_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
   PINGLYMOTION_DOCS_DIR="${CMAKE_SOURCE_DIR}/docs"
   PINGLYMOTION_EXAMPLES_DIR="${CMAKE_SOURCE_DIR}/examples")
-TARGET_LINK_LIBRARIES (pinglymotion_scriptlabbeginner_tests pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} OpenGL::GL Qt6::Widgets Qt6::Test)
+TARGET_LINK_LIBRARIES (pinglymotion_scriptlabbeginner_tests pinglymotion_app pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} OpenGL::GL Qt6::Widgets Qt6::Test)
 ADD_TEST (NAME scriptlabbeginner COMMAND pinglymotion_scriptlabbeginner_tests)
 SET_TESTS_PROPERTIES (scriptlabbeginner PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
