@@ -1,6 +1,6 @@
 Branch: claude/project-thread-rtzpth
 Status: done
-Pull request: pending
+Pull request: #877
 Files:
 - src/recovery.*
 - src/pinglymotionwindowrecovery.cpp
@@ -29,4 +29,4 @@ again (tests/mainwindow).
 
 ## Wishes
 
-| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 1 done (CodeQL v4.39.7 in pull request 872, idle redraw fix in pull request 873); unsaved work kept after a crash in pull request pending | - |
+| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 1 done (CodeQL v4.39.7 in pull request 872, idle redraw fix in pull request 873); unsaved work kept after a crash in pull request 877 | - |
