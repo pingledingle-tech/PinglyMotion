@@ -1,6 +1,6 @@
 Branch: claude/project-thread-rtzpth
 Status: done
-Pull request: pending
+Pull request: #890
 Files:
 - src/scriptlab/lsl/sandbox_input.cpp
 - src/scriptlab/lsl/sandbox.h
