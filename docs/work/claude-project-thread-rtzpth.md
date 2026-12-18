@@ -1,6 +1,6 @@
 Branch: claude/project-thread-rtzpth
 Status: done
-Pull request: pending
+Pull request: #884
 Files:
 - tests/mainwindow/tst_mainwindow.cpp
 
