@@ -1,6 +1,6 @@
 Branch: claude/project-thread-fln9mf
 Status: active
-Pull request: pending
+Pull request: #887
 Files:
 - src/panellayout.h
 - src/pinglymotionwindowview.cpp
@@ -40,4 +40,4 @@ the focus.
 
 ## Wishes
 
-| 2026-12-18 | owner | Audit proposals A-C: 200 percent scaling fits a 1080p screen, website landmarks, current frame for screen readers | People with large text see every panel, screen reader users find their way on the website and hear the frame | Running: pull request pending | - |
+| 2026-12-18 | owner | Audit proposals A-C: 200 percent scaling fits a 1080p screen, website landmarks, current frame for screen readers | People with large text see every panel, screen reader users find their way on the website and hear the frame | Running: pull request 887 | - |
