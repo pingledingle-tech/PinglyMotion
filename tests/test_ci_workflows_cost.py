@@ -6,6 +6,10 @@
 2. The asan-ubsan job puts -g1 in the Debug flags. CMake adds CMAKE_<LANG>_FLAGS_DEBUG
    ("-g") after CMAKE_<LANG>_FLAGS and the last -g wins, so a -g1 in the plain flags
    is silently replaced by full debug info (objects 39 % larger, compile 13 % slower).
+3. After every merge to main (a push, or the quick run tools/ci/auto_merge.py starts) the
+   asan-ubsan job builds and saves its compiler cache but runs no tests (CACHE_ONLY), one such
+   build at a time; pull requests and the nightly run keep every test. Before 18 Dec only the
+   nightly run saved that cache, so pull requests recompiled everything merged since the night.
 
 Run: python3 tests/test_ci_workflows_cost.py
 """
@@ -39,10 +43,29 @@ def triggers(text):
     return names
 
 
+def asan_job(text):
+    """The text of the asan-ubsan job, up to the next job."""
+    job = text.split("\n  asan-ubsan:", 1)[1]
+    return re.split(r"\n  [A-Za-z0-9_-]+:\n", job, maxsplit=1)[0]
+
+
+def steps(job):
+    """(name, step text) for every step of a job."""
+    parts = re.split(r"\n      - ", job.split("\n    steps:\n", 1)[1])
+    out = []
+    for part in parts:
+        m = re.search(r"name: ([^\n]+)", part)
+        out.append((m.group(1).strip() if m else part.split("\n", 1)[0].strip(), part))
+    return out
+
+
+AFTER_MERGE = ("(github.event_name == 'push' && github.ref == 'refs/heads/main') || "
+               "(github.event_name == 'workflow_dispatch' && inputs.quick)")
+
+
 def asan_configure(text):
     """The cmake configure command of the asan-ubsan job, joined into one line."""
-    job = text.split("\n  asan-ubsan:", 1)[1]
-    job = re.split(r"\n  [A-Za-z0-9_-]+:\n", job, maxsplit=1)[0]
+    job = asan_job(text)
     m = re.search(r"cmake -S \. -B build-sanitize(?:[^\n]*\\\n)*[^\n]*", job)
     assert m, "no configure command in the asan-ubsan job"
     return m.group(0).replace("\\\n", " ")
@@ -72,6 +95,47 @@ class AsanDebugInfo(unittest.TestCase):
         self.assertTrue(flags)
         self.assertNotRegex(flags.group(1), r"(^|\s)-g\S*")
         self.assertIn("-fsanitize=address,undefined", flags.group(1))
+
+
+class AsanCacheAfterMerge(unittest.TestCase):
+    def setUp(self):
+        self.job = asan_job(read(os.path.join(WORKFLOWS, "build.yml")))
+        self.steps = steps(self.job)
+
+    def test_job_runs_after_a_merge(self):
+        cond = re.search(r"\n    if: ([^\n]+)", self.job).group(1)
+        self.assertEqual(cond.strip(), "needs.changes.outputs.code == 'true'")
+
+    def test_cache_only_is_exactly_the_after_merge_runs(self):
+        self.assertIn("CACHE_ONLY: ${{ " + AFTER_MERGE + " }}", self.job)
+
+    def test_one_cache_build_at_a_time_never_cancelled(self):
+        self.assertIn("group: asan-${{ (" + AFTER_MERGE + ") && 'main-cache' || github.run_id }}", self.job)
+        self.assertRegex(self.job, r"cancel-in-progress: false")
+
+    def test_build_and_save_run_every_time(self):
+        names = [n for n, _ in self.steps]
+        build = next(n for n in names if n.startswith("Configure and build"))
+        save = next(n for n in names if n.startswith("Save compiler output"))
+        self.assertLess(names.index(build), names.index(save))
+        for name, text in self.steps:
+            if name == build:
+                self.assertNotIn("env.CACHE_ONLY", text)
+            if name == save:
+                self.assertIn("if: github.event_name != 'pull_request'", text)
+                self.assertNotIn("env.CACHE_ONLY", text)
+
+    def test_every_step_after_the_save_is_a_test_skipped_only_after_a_merge(self):
+        names = [n for n, _ in self.steps]
+        save = next(i for i, n in enumerate(names) if n.startswith("Save compiler output"))
+        after = self.steps[save + 1:]
+        self.assertGreaterEqual(len(after), 5)
+        for name, text in after:
+            with self.subTest(name):
+                self.assertIn("if: env.CACHE_ONLY != 'true'", text)
+        for name, text in self.steps[:save + 1]:
+            with self.subTest(name):
+                self.assertNotIn("env.CACHE_ONLY", text)
 
 
 if __name__ == "__main__":

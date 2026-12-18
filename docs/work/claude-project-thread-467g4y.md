@@ -1,11 +1,12 @@
 Branch: claude/project-thread-467g4y
-Status: active
-Pull request: pending
+Status: done
+Pull request: #892
 Files:
 - .github/workflows/build.yml
 - tests/test_ci_workflows_cost.py
 - docs/DEV.md
 - tools/ci/auto_merge.py
+- tests/test_ci_auto_merge.py
 
 ## What
 
@@ -16,3 +17,4 @@ merge replaces a waiting one. Shares build.yml with draft pull request 749 (othe
 
 ## Wishes
 
+| 2026-12-18 | owner | Save the sanitizer compiler cache after every merge to main («start» on the CI cost audit proposal) | Pull requests get green sooner: the slowest required check (asan-ubsan) starts from main's newest compiled files instead of last night's | Done: after a merge the sanitizer job only builds and saves its cache, one build at a time; pull requests and the nightly run keep every test (pull request 892) | - |

@@ -3,7 +3,8 @@ name: Build
 # Pull requests, the nightly run and releases: Linux build and tests, Windows
 # build (the zip), and the tests under AddressSanitizer/UndefinedBehaviorSanitizer.
 # Branches are tested through their pull request. After a merge, main gets only
-# the Linux build and tests as a quick check.
+# the Linux build and tests as a quick check, and the sanitizer build without its
+# tests, which only fills the compiler cache that the next pull requests read.
 on:
   push:
     branches: [main]
@@ -502,12 +503,21 @@ jobs:
 
   asan-ubsan:
     needs: changes
-    # not after a merge to main (the quick check there is the Linux job), neither on a push nor
-    # when tools/ci/auto_merge.py starts the quick run after its merge
-    if: needs.changes.outputs.code == 'true' && !(github.event_name == 'push' && github.ref == 'refs/heads/main') && !(github.event_name == 'workflow_dispatch' && inputs.quick)
+    if: needs.changes.outputs.code == 'true'
+    # After a merge to main (a push, or the quick run tools/ci/auto_merge.py starts after its merge)
+    # the job only builds and saves the compiler cache; its tests are skipped there, because the pull
+    # request already ran them. Pull requests only read main's cache, so without this they rebuilt
+    # everything merged since the nightly run (10-27 % of the files, 11-27 min; audit 18 Dec 2026).
+    # One such build at a time: a newer merge replaces a waiting one (never cancels a running one,
+    # whose cache is still worth saving). Pull requests and the nightly run each have a group of their own.
+    concurrency:
+      group: asan-${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.quick)) && 'main-cache' || github.run_id }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env:
+      # 'true' after a merge to main: build and save the cache, run no tests (tests/test_ci_workflows_cost.py)
+      CACHE_ONLY: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.quick) }}
       ASAN_OPTIONS: detect_leaks=0:halt_on_error=1:abort_on_error=1
       UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
       # compiler cache: an object is reused only when compiler, flags and source text are identical
@@ -564,25 +574,31 @@ jobs:
           cmake --build build-sanitize -j 4
           ccache --show-stats
       - name: Save compiler output (ccache)
-        # not for pull requests (see the restore step); saved right after the build, also when a test fails
+        # not for pull requests (see the restore step); saved right after the build, also when a test fails;
+        # after every merge to main too (CACHE_ONLY above), so pull requests start from main's newest objects
         if: github.event_name != 'pull_request'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /home/runner/.ccache
           key: ccache-asan-${{ hashFiles('**/CMakeLists.txt') }}-${{ github.sha }}
       - name: Run tests under sanitizers
+        if: env.CACHE_ONLY != 'true'
         # four at a time (RESOURCE_LOCK keeps tests that share a user file apart); the file tests
         # run once, in the leak-sanitizer step below, with the same options plus leak detection
         run: xvfb-run -a -s "-screen 0 1280x1000x24" ctest --test-dir build-sanitize --output-on-failure -j 4 -E "$LEAK_TESTS"
       - name: Program starts and opens files (under sanitizers)
+        if: env.CACHE_ONLY != 'true'
         run: xvfb-run -a -s "-screen 0 1280x1000x24" tests/smoke_gui.sh build-sanitize/src/PinglyMotion
       - name: Remote control from start to finish (under sanitizers)
+        if: env.CACHE_ONLY != 'true'
         run: xvfb-run -a -s "-screen 0 1280x1000x24" python3 tests/smoke_control.py build-sanitize/src/PinglyMotion
       - name: Closing an animation and removing a figure (under sanitizers)
+        if: env.CACHE_ONLY != 'true'
         env:
           PINGLYMOTION_REQUIRE_XDOTOOL: '1'
         run: xvfb-run -a -s "-screen 0 1280x1000x24" python3 tests/smoke_close.py build-sanitize/src/PinglyMotion
       - name: File readers and writers with the leak sanitizer
+        if: env.CACHE_ONLY != 'true'
         # detect_leaks is off above because Qt and the GUI tests leave some behind on purpose; the tests of
         # the file code leave none, so a reader that loses a node on a refused file fails here (audit item C16)
         env:
