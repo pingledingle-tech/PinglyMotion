@@ -1,12 +1,13 @@
 Branch: claude/project-thread-2t1fqe
-Status: active
-Pull request: pending
+Status: done
+Pull request: #883
 Files:
 - src/pinglymotion.rc
 - src/icons.qrc
 - src/pinglymotionwindow.cpp
 - tests/mainwindow/tst_mainwindow.cpp
 - tests/test_app_icon.py
+- docs/testing/next-beta.md
 
 ## What
 
@@ -18,4 +19,4 @@ as the program's icon, so Linux and the panels taken out of the window get it to
 
 ## Wishes
 
-| 2026-12-18 | owner | Show the program icon in the taskbar while PinglyMotion runs | The user finds the running program by its stick-figure icon in the taskbar and Alt+Tab | Running: pull request pending | - |
+| 2026-12-18 | owner | Show the program icon in the taskbar while PinglyMotion runs | The user finds the running program by its stick-figure icon in the taskbar and Alt+Tab | Running: pull request 883 | - |
