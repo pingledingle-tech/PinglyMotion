@@ -6,6 +6,7 @@
 
 // Easing maths for the six easing choices (issue #53, step 1). See easing.h.
 #include "easing.h"
+#include "mathutil.h"
 
 #include <cmath>
 
@@ -19,13 +20,6 @@ namespace
 
   // the sine ease that BVHNode::interpolate uses today, as a function of t=pos/steps
   double sine(double t) { return 0.5-std::cos(Pi*t)/2; }
-
-  double clamp01(double t)
-  {
-    if(!(t>0)) return 0;   // also NaN
-    if(t>1) return 1;
-    return t;
-  }
 
   double finiteOr(double v,double fallback) { return std::isfinite(v) ? v : fallback; }
 }
@@ -53,7 +47,7 @@ bool presetFromIndex(int index,Preset& preset)
 
 double s(Preset preset,double t)
 {
-  t=clamp01(t);
+  t=MathUtil::clamp01(t);
   if(t==0) return 0;
   if(t==1) return 1;
 

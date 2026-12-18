@@ -2,23 +2,8 @@
 # It is added from the top CMakeLists.txt after tests/, when PINGLYMOTION_TESTS is on.
 FIND_PACKAGE (Qt6 REQUIRED COMPONENTS Test)
 
-# the parts of the program that open and save animations
-SET (ANIMFILE_APP_SRC ${CMAKE_SOURCE_DIR}/src/animation.cpp
-                      ${CMAKE_SOURCE_DIR}/src/avatarskin.cpp
-                      ${CMAKE_SOURCE_DIR}/src/bvh.cpp
-                      ${CMAKE_SOURCE_DIR}/src/bvhnode.cpp
-                      ${CMAKE_SOURCE_DIR}/src/constants.cpp
-                      ${CMAKE_SOURCE_DIR}/src/dingle.cpp
-                      ${CMAKE_SOURCE_DIR}/src/iktree.cpp
-                      ${CMAKE_SOURCE_DIR}/src/releaseinfo.cpp
-                      ${CMAKE_SOURCE_DIR}/src/pmmesh.cpp
-                      ${CMAKE_SOURCE_DIR}/src/jointgroups.cpp
-                      ${CMAKE_SOURCE_DIR}/src/propfile.cpp
-                      ${CMAKE_SOURCE_DIR}/src/textsize.cpp
-                      ${CMAKE_SOURCE_DIR}/src/usersettings.cpp
-                      ${CMAKE_SOURCE_DIR}/src/versionnumber.cpp)
-
-ADD_EXECUTABLE (pinglymotion_animfile_tests tst_animfile.cpp  ${ANIMFILE_APP_SRC})
+# the parts of the program that open and save animations come from pinglymotion_core
+ADD_EXECUTABLE (pinglymotion_animfile_tests tst_animfile.cpp)
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_animfile_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
 TARGET_COMPILE_DEFINITIONS (pinglymotion_animfile_tests PRIVATE
   PINGLYMOTION_EXAMPLES="${CMAKE_SOURCE_DIR}/examples"
