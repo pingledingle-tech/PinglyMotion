@@ -3560,10 +3560,6 @@ Pick the ones you want.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 of %2 lines (%3 percent)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>%1 of %2 lines (%3 percent) in %4 scripts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7112,6 +7108,10 @@ Do you want to open it again?</source>
     </message>
     <message>
         <source>The kept work could not be opened. It stays for the next start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame %1 of %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -13190,6 +13190,14 @@ Click to turn them on or off.</source>
     <name>TopBar</name>
     <message>
         <source>Quick actions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More buttons: the ones that do not fit in the window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More buttons</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

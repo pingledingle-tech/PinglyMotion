@@ -364,6 +364,17 @@ namespace PanelLayout
     return std::max(std::max(n.joints,n.jointCard),n.timelineWrapped);
   }
 
+  // The width the panels are laid out for. A window can be kept wider than its screen by the
+  // least widths of the panels it has now (200 percent on a 1920 x 1080 screen leaves 960):
+  // then the panels are laid out for the screen, so they rearrange, the least width falls and
+  // the window can be made as wide as the screen. A window the user made wider than its least
+  // width (across two screens, say) keeps its own width. Audit 18 Dec 2026.
+  inline int roomForPanels(int width,int leastWidth,int screenWidth)
+  {
+    if (screenWidth>0 && width>screenWidth && width<=leastWidth) return screenWidth;
+    return width;
+  }
+
   // The layout for a window `width` logical pixels wide (the width inside
   // the frame): the first one that fits, Wide before Medium before Narrow.
   inline Reflow chooseReflow(int width,const ReflowNeeds& n)

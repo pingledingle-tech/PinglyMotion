@@ -39,6 +39,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QFileDialog>
+#include "framespeech.h"
 #include "startfolder.h"
 #include "logging.h"
 #include "applog.h"
@@ -348,6 +349,8 @@ void PinglyMotionWindow::updateInputs()
       ui->framesSpin->setValue(anim->getNumberOfFrames());
     }
     ui->currentFrameSlider->setMaximum(anim->getNumberOfFrames()-1);
+    // a new frame count renames the frame for a screen reader, silently (src/framespeech.h)
+    FrameSpeech::update(ui->currentFrameLabel,ui->currentFrameSlider,anim->getNumberOfFrames(),false);
     // Frame back / Frame forward: not past the first or the last frame
     if(m_transport) m_transport->setFrame(anim->getFrame(),anim->getNumberOfFrames());
     {

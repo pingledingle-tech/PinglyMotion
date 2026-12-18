@@ -6,6 +6,7 @@
 #include "topbar.h"
 
 #include <QAction>
+#include <QStyle>
 #include <QToolBar>
 #include <QToolButton>
 #include <QWidget>
@@ -180,6 +181,17 @@ void TopBar::applyLook()
     if (spec == &MenuSpec::topTheme) icon = m_dark ? QStringLiteral("sun") : QStringLiteral("moon");
     m_buttons.at(i)->setIcon(LucideIcons::icon(icon, text, disabled));
   }
+  // in a narrow window Qt folds the last buttons away behind its own button; its arrow was drawn
+  // dark on the dark theme and it had no name, so it looked like an empty box (audit 18 Dec 2026)
+  if (QToolButton* more = m_bar->findChild<QToolButton*>(QStringLiteral("qt_toolbar_ext_button")))
+  {
+    more->setIcon(LucideIcons::icon(QStringLiteral("chevron-down"), text, disabled));
+    // Qt gives this button a narrow fixed place (the style's tool bar extension size)
+    const int side = more->style()->pixelMetric(QStyle::PM_ToolBarExtensionExtent, nullptr, more);
+    more->setIconSize(QSize(side, side));
+    more->setToolTip(tr("More buttons: the ones that do not fit in the window"));
+    more->setAccessibleName(tr("More buttons"));
+  }
   const QString radius = QString::number(Theme::Size::radiusControl);
   const QColor raised = Theme::color(Token::SurfaceRaised);
   m_bar->setStyleSheet(QStringLiteral(
@@ -188,7 +200,8 @@ void TopBar::applyLook()
     "QToolBar QToolButton:hover { background: %6; }"
     "QToolBar QToolButton:checked { background: %6; border-color: %10; }"
     "QToolBar QToolButton:disabled { color: %8; }"
-    "QToolBar QToolButton:focus { border: %11px solid %12; }")
+    "QToolBar QToolButton:focus { border: %11px solid %12; }"
+    "QToolBar QToolButton#qt_toolbar_ext_button { padding: 0px; border: none; min-height: 0px; }")
     .arg(Theme::color(Token::Surface).name(), raised.name(), text.name(), Theme::color(Token::Border).name(), radius,
          Theme::mix(raised, text, 0.08).name())
     .arg(Theme::Size::borderWidth)

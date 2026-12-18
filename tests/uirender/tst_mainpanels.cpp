@@ -25,6 +25,7 @@
 #include <QApplication>
 #include <QMainWindow>
 #include <QToolButton>
+#include <QFile>
 #include <QtTest>
 
 #include <QSlider>
@@ -145,6 +146,7 @@ class TestMainPanels : public QObject
     void eachTimelineRowBreaksOnlyWhenItDoesNotFit();
     void viewGetsTheBiggerPartAtTheStart_data();
     void viewGetsTheBiggerPartAtTheStart();
+    void aWindowWiderThanItsScreenFitsItAfterwards();
 };
 
 void TestMainPanels::panelsRearrangeAndNothingIsClipped_data()
@@ -639,6 +641,46 @@ void TestMainPanels::viewGetsTheBiggerPartAtTheStart()
   }
   QVERIFY2(controls >= w.panels.timelineControls->minimumSizeHint().height(), qPrintable(where));
 }
+
+// 200 percent on a 1920 x 1080 screen leaves 960 pixels; the window was held at the least width of
+// the wide layout (1077 at 100 percent text), so Setup and the Selected joint panel were off the
+// screen. Laid out for the screen (PanelLayout::roomForPanels), it fits (audit 18 Dec 2026).
+void TestMainPanels::aWindowWiderThanItsScreenFitsItAfterwards()
+{
+  UiRender::Scope scope(UiRender::Variant{true, 100});
+  MainWindow w;
+  const PanelLayout::ReflowNeeds needs = w.panels.needs(&w.window);
+  const int held = PanelLayout::wideNeed(needs);
+  w.arrange(held);
+  const int screen = 960;
+  QVERIFY2(w.window.minimumSizeHint().width() > screen,
+           qPrintable(QStringLiteral("the wide layout needs only %1").arg(w.window.minimumSizeHint().width())));
+  const int room = PanelLayout::roomForPanels(w.window.width(), w.window.minimumSizeHint().width(), screen);
+  QCOMPARE(room, screen);
+  w.arrange(room);
+  // like the window: shrink once the new layout has settled (a singleShot in updateReflow)
+  w.window.resize(room, w.window.height());
+  w.settle();
+  QVERIFY2(w.window.minimumSizeHint().width() <= screen,
+           qPrintable(QStringLiteral("still needs %1").arg(w.window.minimumSizeHint().width())));
+  QCOMPARE(w.window.width(), screen);
+  for (QDockWidget* dock : w.dockList())
+  {
+    if (!dock->isVisible()) continue;
+    const QRect box(dock->mapTo(&w.window, QPoint(0, 0)), dock->size());
+    QVERIFY2(box.right() < screen, qPrintable(dock->objectName()));
+    QVERIFY2(panelProblems(dock).isEmpty(), qPrintable(panelProblems(dock).join(QStringLiteral("; "))));
+  }
+  // the window does the same with the width the screen leaves
+  QFile view(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/pinglymotionwindowview.cpp"));
+  QVERIFY(view.open(QIODevice::ReadOnly));
+  const QString source = QString::fromUtf8(view.readAll());
+  QVERIFY(source.contains(QStringLiteral("PanelLayout::roomForPanels(width(),minimumSizeHint().width(),screenWidth)")));
+  // never a maximised or full-screen window
+  QVERIFY(source.contains(QStringLiteral("const bool own=!isMaximized() && !isFullScreen();")));
+  QVERIFY(source.contains(QStringLiteral("PanelLayout::chooseReflow(room,needs)")));
+}
+
 
 QTEST_MAIN(TestMainPanels)
 #include "tst_mainpanels.moc"

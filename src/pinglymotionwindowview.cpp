@@ -35,6 +35,8 @@
 #include <QGridLayout>
 #include <QCloseEvent>
 #include <QResizeEvent>
+#include <QScreen>
+#include <QTimer>
 #include <QStyle>
 #include <QDir>
 #include <QFileDialog>
@@ -569,13 +571,24 @@ void PinglyMotionWindow::updateReflow()
   // a maximised or full-screen window may still be on its way to its size
   if(!isVisible() || isMinimized()) return;
   const PanelLayout::ReflowNeeds needs=m_panels->needs(this);
-  const PanelLayout::Reflow next=PanelLayout::chooseReflow(width(),needs);
+  // a window held wider than its screen by the panels is laid out for the screen, then made to fit it
+  const int frame=frameGeometry().width()-width();
+  const int screenWidth=screen() ? screen()->availableGeometry().width()-frame : 0;
+  // a maximised window reaches past the screen by its borders on Windows: never resize it
+  const bool own=!isMaximized() && !isFullScreen();
+  const int room=own ? PanelLayout::roomForPanels(width(),minimumSizeHint().width(),screenWidth) : width();
+  if(room<width())
+    QTimer::singleShot(0,this,[this,room]()
+    {
+      if(width()>room) resize(std::max(room,minimumSizeHint().width()),height());
+    });
+  const PanelLayout::Reflow next=PanelLayout::chooseReflow(room,needs);
   const PanelLayout::Reflow was=m_reflower.mode();
   // the timeline's rows break into shorter lines when they do not fit on one
-  m_panels->setTimelineWrapped(PanelLayout::wrapTimeline(next,width(),needs));
+  m_panels->setTimelineWrapped(PanelLayout::wrapTimeline(next,room,needs));
   if(next==was) return;
   qCInfo(lcView,"panels: %s layout for %d px (wide needs %d, medium %d) at %d percent text",
-         PanelLayout::reflowName(next),width(),PanelLayout::wideNeed(needs),PanelLayout::mediumNeed(needs),
+         PanelLayout::reflowName(next),room,PanelLayout::wideNeed(needs),PanelLayout::mediumNeed(needs),
          TextSize::percent());
   m_applyingTab=true;
   m_reflower.setMode(this,reflowDocks(),next);

@@ -1,38 +1,43 @@
 Branch: claude/project-thread-fln9mf
-Status: done
-Pull request: #879
+Status: active
+Pull request: pending
 Files:
-- src/pinglymotionwindow.ui
-- src/usersettingsdialog.ui
-- src/aboutdialog.ui
-- src/camerakeysdialog.cpp
-- src/keysmousedialog.cpp
-- src/retargetdialog.cpp
-- src/whatsnewdialog.cpp
-- src/scriptlab/labhelpview.cpp
-- src/pinglymotionwindowfile.cpp
-- src/bvh.cpp
-- src/propsinscene.*
-- tests/keyboardfocus/tst_keyboardfocus.cpp
-- tests/propsinfile/tst_propsinfile.cpp
-- tests/propedit/tst_propedit.cpp
-- tests/documentsafety/tst_documentsafety.cpp
-- tests/test_site_pinglyscript.py
+- src/panellayout.h
+- src/pinglymotionwindowview.cpp
+- src/topbar.cpp
+- src/framespeech.h
+- src/pinglymotionwindowscene.cpp
+- src/pinglymotionwindowfields.cpp
+- CMakeLists.txt
+- tests/framespeech/*
+- tests/panellayout/tst_panellayout.cpp
+- tests/uirender/tst_mainpanels.cpp
+- tests/uirender/CMakeLists.txt
+- tests/emptystate/tst_emptystate.cpp
+- tests/test_site_menu.py
+- tools/site/build_manual.py
+- docs/site.css
+- docs/download.html
+- docs/library.html
+- docs/privacy.html
 - docs/pinglyscript.html
+- docs/share.html
+- docs/scriptlab/index.html
+- docs/manual*.html
 - translations/pinglymotion_*.ts
 
 ## What
 
-Audit 18 Dec 2026, phase 2, usability and accessibility (section 11 of the owner's audit). Every field,
-list and text in the program gets a name a screen reader can say (label buddies or an accessible name),
-and the keyboard test now checks it for every window. File > Save Props asked about the wrong file name
-(without .prp, so an existing .prp was overwritten without a question), asked twice for a name ending in
-.prp, and failed silently when the file could not be written; now it asks once about the real name,
-writes in one go and says what went wrong. The retarget dialog's error text used a fixed red instead of
-the theme's danger colour. Two error boxes put a file path into rich text unescaped. 53 texts were
-missing in Japanese and Chinese (unsaved work dialog, Animesh link, Script Lab coverage). The scrolling
-code blocks on the pinglyscript web page can be reached by Tab.
+Audit 18 Dec 2026, usability and accessibility, proposals A to C from the audit note. A: at 200 percent
+on a 1920 x 1080 screen the window was held wider than the screen by the wide panel layout, so Setup and
+the Selected joint panel were off screen; the panels are now laid out for the width the screen leaves
+and the window shrinks to fit (never a maximised or full-screen window), and the top bar's "more
+buttons" arrow is visible and named. B: the website pages get one banner landmark each, named footer
+link lists and a named side box in the manual, so axe finds no landmark problems. C: a screen reader
+hears "Frame 3 of 30" for the frame number and the frame slider, and stepping through a stopped
+animation is said out loud (Qt 6.8 and newer), never while playing, dragging or when the slider has
+the focus.
 
 ## Wishes
 
-| 2026-12-18 | owner | Full engineering audit, section 11: usability and accessibility of the real program and website | Screen readers name every field, saving props never fails silently, Japanese and Chinese users see the newest dialogs in their language | Done: 15 fields named for screen readers and checked by test, Save Props asks about the right name and never fails silently, retarget error colour from the theme, 53 Japanese and Chinese texts, keyboard access to code blocks on the website (pull request 879); larger layout proposals in the Drive audit note | - |
+| 2026-12-18 | owner | Audit proposals A-C: 200 percent scaling fits a 1080p screen, website landmarks, current frame for screen readers | People with large text see every panel, screen reader users find their way on the website and hear the frame | Running: pull request pending | - |
