@@ -16,7 +16,9 @@ a folder of your own, compares the memory tests with the script checker's estima
         speed was back, resets, lost link messages), lag per region, memory over time and the memory tests.
 
 The folder must be outside the PinglyMotion repository: the logs hold region names and are private. It can be a
-plain folder or a private git repository. Nothing is sent anywhere unless you use --push.
+plain folder or a private git repository. Nothing is sent anywhere unless you use --push. Before --push reads or
+writes anything, it checks where the push goes: a folder on this PC, or a GitHub repository that GitHub does not show
+to everyone (it asks api.github.com for the repository's name, without logging in). Anything else is refused.
 Licensed under the GNU General Public License version 2 or later."""
 import argparse
 import csv
@@ -28,6 +30,9 @@ import re
 import statistics
 import subprocess
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from slmformat import FIELDS, KINDS, MEM_FIELDS, parse_lines  # noqa: E402
@@ -68,6 +73,83 @@ def check_store(store):
             fail("the folder %s is a clone of PinglyMotion: the logs are private. Use a private repository of your own." % store)
 
 
+def git(store, *args):
+    return subprocess.run(["git", "-C", store, *args], capture_output=True, text=True)
+
+
+def push_remote(store):
+    """The remote a plain git push in the store would use."""
+    def cfg(key):
+        return git(store, "config", "--get", key).stdout.strip()
+    branch = git(store, "symbolic-ref", "-q", "--short", "HEAD").stdout.strip()
+    return ((branch and cfg("branch.%s.pushRemote" % branch)) or cfg("remote.pushDefault")
+            or (branch and cfg("branch.%s.remote" % branch)) or "origin")
+
+
+def github_repo(url):
+    """(owner, name) when the URL names a repository on github.com itself, else None."""
+    if re.search(r"[\s#?\\]", url):
+        return None
+    m = re.match(r"^[A-Za-z0-9._-]+@github\.com:([\w.-]+)/([\w.-]+?)(?:\.git)?/?$", url, re.I)
+    if not m:
+        u = urllib.parse.urlsplit(url)
+        if u.scheme.lower() not in ("https", "http", "ssh", "git") or (u.hostname or "").lower() != "github.com":
+            return None
+        m = re.match(r"^/([\w.-]+)/([\w.-]+?)(?:\.git)?/?$", u.path)
+        if not m:
+            return None
+    owner, name = m.groups()
+    return (owner, name) if owner.strip(".") and name.strip(".") else None
+
+
+def local_path(url):
+    """A remote that is a folder on this PC (git's own rule: no scheme, and no host: before the first slash);
+    never a network share."""
+    if url.startswith(("\\\\", "//", "-")):
+        return False
+    if url.lower().startswith("file://"):
+        return url[7:].startswith("/")
+    if re.match(r"^[A-Za-z]:[\\/]", url):
+        return True
+    return "://" not in url and not re.match(r"^[^/]*:", url)
+
+
+def github_public(owner, name):
+    """True when anyone can see the GitHub repository: it answers without logging in and is not private."""
+    req = urllib.request.Request("https://api.github.com/repos/%s/%s" % (owner, name),
+                                 headers={"Accept": "application/vnd.github+json", "User-Agent": "slm.py"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.load(r).get("private") is not True
+    except urllib.error.HTTPError as e:
+        if e.code == 404 and json.loads(e.read() or b"{}").get("message") == "Not Found":
+            return False  # GitHub's own answer for a repository it does not show
+        raise
+
+
+def check_push(store, is_public=github_public):
+    """--push only to a folder on this PC or a GitHub repository that is not public; anything else is refused."""
+    remote = push_remote(store)
+    if remote.startswith("-") or git(store, "config", "--get", "remote.%s.vcs" % remote).stdout.strip():
+        fail("--push cannot check the remote %s. Leave out --push and push by hand if you are sure it is private." % remote)
+    p = git(store, "remote", "get-url", "--push", "--all", remote)
+    urls = p.stdout.splitlines() if p.returncode == 0 else [remote]
+    for url in urls:
+        if local_path(url):
+            continue
+        repo = github_repo(url)
+        if not repo:
+            fail("--push can only check a GitHub repository or a folder on this PC, not %s. "
+                 "Leave out --push and push by hand if you are sure it is private." % url)
+        try:
+            public = is_public(*repo)
+        except Exception as e:  # no network, rate limit, an answer that is not GitHub's: refuse rather than guess
+            fail("--push could not check that %s/%s is private (%s). Nothing was pushed." % (repo[0], repo[1], e))
+        if public:
+            fail("--push refused: %s/%s is a public repository, and the logs are private." % repo)
+    return remote
+
+
 def row_key(r):
     return (r.get("unix", ""), r.get("seq", ""), r.get("kind", ""))
 
@@ -93,6 +175,11 @@ def write_csv(path, fields, rows):
 
 def cmd_read(args):
     check_store(args.store)
+    remote = None
+    if args.push:
+        if not os.path.isdir(os.path.join(args.store, ".git")):
+            fail("--push needs a git repository in %s (git init, or clone your private repository there)" % args.store)
+        remote = check_push(args.store)
     date = args.date or datetime.date.today().isoformat()
     os.makedirs(args.store, exist_ok=True)
     readme = os.path.join(args.store, "README.md")
@@ -151,7 +238,7 @@ def cmd_read(args):
         if done.returncode == 0:
             print("committed in %s" % args.store)
         if args.push:
-            subprocess.run(["git", "-C", args.store, "push", "-q"], check=True)
+            subprocess.run(["git", "-C", args.store, "push", "-q", "--", remote], check=True)
             print("pushed")
     return 0
 
@@ -373,7 +460,7 @@ def main(argv=None):
     r.add_argument("--date", help="the date for the memory test file (default today)")
     r.add_argument("--tag", help="the logger's name for a CSV file without a tag column")
     r.add_argument("--commit", action="store_true", help="commit the folder when it is a git repository")
-    r.add_argument("--push", action="store_true", help="also push that commit")
+    r.add_argument("--push", action="store_true", help="also push that commit (only to a folder on this PC or a GitHub repository that is not public)")
     c = sub.add_parser("compare", help="compare the memory tests with the script checker")
     c.add_argument("--store", required=True)
     c.add_argument("--pinglyscript", default="pinglyscript", help="the pinglyscript program (default: the one on your PATH)")

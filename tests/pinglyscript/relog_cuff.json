@@ -1,0 +1,56 @@
+{
+  "note": "18 Dec 2026, the owner's third chat log: the faulty cuff after a relog. It tells the key holder removed while locked at the logout, and says Focusing on with no name right after the login. relog_cuff_safe.json runs the cuff done right.",
+  "seconds": 60,
+  "objects": [
+    {
+      "name": "Cuff",
+      "file": "relog_cuff.lsl",
+      "attached": 6
+    }
+  ],
+  "avatars": [
+    {
+      "name": "Key Holder",
+      "key": "b0b00000-0000-4000-8000-0000000000c1",
+      "position": [
+        140,
+        128,
+        20
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "at": 10,
+      "type": "relog",
+      "offline": 20,
+      "detach_event": true,
+      "name_wait": 2
+    }
+  ],
+  "expect": [
+    {
+      "log": {
+        "type": "input",
+        "input": "relog",
+        "worn": 1
+      }
+    },
+    {
+      "log": {
+        "type": "instant_message",
+        "text": "Your sub removed the cuff while locked.",
+        "t": 10
+      },
+      "note": "the false alarm: the owner only logged out"
+    },
+    {
+      "said": "Focusing on ",
+      "exact": true,
+      "note": "the name is not known yet right after the login"
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

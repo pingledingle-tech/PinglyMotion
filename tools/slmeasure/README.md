@@ -62,7 +62,9 @@ python tools\slmeasure\slm.py report --store "C:\Dev\pingle-sl-maalinger"
 The file can be the viewer's saved chat log (Firestorm: Preferences, Chat, Logs) or a text file you pasted the
 dump into, or a CSV file. Only the `SLM|` lines are kept, never the rest of your chat. Reading the same log twice
 adds nothing. If the folder is a private git repository, `--commit` makes a commit and `--push` also pushes it.
-The tool refuses a folder inside this repository.
+The tool refuses a folder inside this repository. Before `--push` reads anything, it checks where the push goes: a
+folder on this PC, or a GitHub repository that GitHub does not show to everyone (it asks `api.github.com` for the
+repository's name, without logging in). A public repository, another host, or no answer from GitHub stops it.
 
 To compare the memory tests with the script checker (`pinglyscript` on your PATH or given with `--pinglyscript`):
 

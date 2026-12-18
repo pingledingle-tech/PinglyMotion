@@ -12,7 +12,9 @@
  *   frames       on by default: an event that does a lot of work moves the script's clock one server frame (1/45 s)
  *                for every SLICE_STEPS steps, so llGetTime before and after the work differs as in Second Life
  *   script_time  on by default: OBJECT_SCRIPT_TIME follows a simple model, high after a start, an attach, a rez or a
- *                region crossing, falling to a small floor over minutes (an average, as in Second Life)
+ *                region crossing, then the time used since arrival divided by the seconds since arrival (an average
+ *                over the whole stay, as the owner's logs of 15 and 17 Dec 2026 showed: 0.48, 0.21, 0.14, 0.11,
+ *                0.09 ms one second apart after a crossing), down towards a small floor
  *   timer_late   off by default: every timer event comes a few milliseconds late (a seeded random amount), now and
  *                then a lot later; the timer keeps its own beat, so a late tick does not move the next one
  *   dips         off by default: the region dips now and then to a lower frame rate and time dilation
@@ -54,11 +56,14 @@ struct SlTiming
   // loop of 100 rounds that builds a text and a list) takes one frame in Second Life; in the sandbox it takes between
   // one and two slices of this size, so it moves the clock by one frame too (tests/tst_lsltiming.cpp checks that).
   static constexpr qint64 SLICE_STEPS = 1500;
-  // OBJECT_SCRIPT_TIME of one script, in seconds: PEAK right after a start, an attach, a rez or a crossing, falling
-  // with the time constant DECAY to FLOOR
-  static constexpr double SCRIPT_TIME_PEAK = 0.001;   // 1 ms (measured 0.5 to 1.2 ms)
-  static constexpr double SCRIPT_TIME_FLOOR = 1.0e-6; // 0.001 ms
-  static constexpr double SCRIPT_TIME_DECAY = 30.0;   // seconds: about 0.003 ms after three minutes
+  // OBJECT_SCRIPT_TIME of one script, in seconds: FLOOR (what a quiet script uses every second) plus the work of arriving,
+  // ARRIVAL, spread over the seconds since the start, attach, rez or crossing: FLOOR + ARRIVAL / max(seconds, WINDOW).
+  // Second Life reports the total time since arrival divided by the time since arrival (the owner's logs of 15 and
+  // 17 Dec 2026, nine crossings and teleports: 0.48, 0.21, 0.14, 0.11, 0.09 ms one second apart), so the value falls as
+  // 1 / seconds, not with a fixed time constant.
+  static constexpr double SCRIPT_TIME_ARRIVAL = 4.8e-4; // 0.48 ms one second after arriving
+  static constexpr double SCRIPT_TIME_WINDOW = 0.5;     // seconds: right after arriving the value is about 1 ms (measured 0.5 to 1.2 ms)
+  static constexpr double SCRIPT_TIME_FLOOR = 1.0e-6;   // 0.001 ms
   static constexpr double HEALTHY_FPS = 45.0;
   static constexpr double HEALTHY_DILATION = 1.0;
 

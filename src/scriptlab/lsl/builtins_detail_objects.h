@@ -56,14 +56,21 @@ inline QString displayNameOf(const QString& name)
 inline QString envValue(const QString& key, const RegionSettings& r, double now)
 {
   static const QHash<QString, QString> fixed = {
-    {"agent_limit", "40"}, {"agent_limit_max", "100"}, {"agent_reserved", "0"}, {"agent_unreserved", "40"},
-    {"estate_id", "1"}, {"estate_name", "mainland"}, {"region_idle", "0"}, {"region_cpu_ratio", "1"},
-    {"region_max_prims", "15000"}, {"region_object_bonus", "1.0"}, {"region_product_name", "Estate / Full Region"},
-    {"region_product_sku", "0"}, {"region_rating", "PG"}, {"dynamic_pathfinding", "enabled"},
-    {"sim_channel", "Second Life Server"}, {"sim_version", "2026-11-24.45447161591"} /* the form Second Life showed on 16 Dec 2026 */, {"simulator_hostname", "sandbox.invalid"},
+    {"agent_reserved", "0"}, {"region_idle", "0"}, {"region_cpu_ratio", "1"},
+    {"region_object_bonus", "1.0"}, {"region_product_sku", "0"}, {"region_rating", "PG"}, {"dynamic_pathfinding", "enabled"},
+    {"simulator_hostname", "sandbox.invalid"},
     {"whisper_range", "10"}, {"chat_range", "20"}, {"shout_range", "100"}, {"death_action", "0"},
     {"invulnerability_time", "0.0"}, {"damage_throttle", "0.0"}, {"health_regen_rate", QString::number(SharedState::HEALTH_REGEN_RATE)}, {"damage_limit", "0"},
     {"allow_damage_adjust", "1"}, {"restrict_combat_log", "1"}, {"restore_health", SharedState::RESTORE_HEALTH ? "1" : "0"}};
+  // the region's channel, version and land kind (RegionSettings, the "region" option)
+  if (key == "agent_limit" || key == "agent_unreserved") return QString::number(r.agentLimit);
+  if (key == "agent_limit_max") return QString::number(r.agentLimitMax);
+  if (key == "estate_id") return QString::number(r.estateId);
+  if (key == "estate_name") return r.estateName;
+  if (key == "region_max_prims") return QString::number(r.maxPrims);
+  if (key == "region_product_name") return r.productName;
+  if (key == "sim_channel") return r.simChannel;
+  if (key == "sim_version") return r.simVersion;
   if (key == "region_start_time") return QString::number(r.unixStart);
   if (key == "frame_number") return QString::number(qint64(std::floor(now * 45.0)) + 1);   // 45 frames a second
   return fixed.value(key);

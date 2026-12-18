@@ -137,6 +137,7 @@ class Interpreter
     void syncTo(double t);
     // runs the waiting events
     void runQueue() { processQueue(); }
+    void dropQueue() { clearQueue(); }   // relog (18 Dec 2026): what was waiting is lost with a logout
     // events are waiting and may start now (the script's clock has not passed the end of the run)
     bool hasQueued() const { return !m_stopped && m_running && !m_away && !m_queue.empty() && !pastEnd() && !held(); }
     // 15 Dec 2026 (the cross input): the object crosses into another region and its scripts run nothing until resumeAt

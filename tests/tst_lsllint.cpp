@@ -65,6 +65,26 @@ void LslLintTest::checks_data()
   QTest::newRow("listen checks the speaker's owner")
       << "default { state_entry() { llListen(5, \"\", NULL_KEY, \"\"); }\n listen(integer c, string n, key id, string m) { if (llGetOwnerKey(id) == llGetOwner()) llOwnerSay(\"@detach=n\"); } }"
       << QStringList{};
+  // 18 Dec 2026, the owner's third chat log: a locked cuff tells the key holder from attach(NULL_KEY) without asking
+  // whether the wearer is still there (a logout looks the same)
+  QTest::newRow("detach tells the key holder")
+      << "key holder; integer locked = 1;\ndefault { attach(key id) { if (id == NULL_KEY) { if (locked) llInstantMessage(holder, \"removed while locked\"); } } }"
+      << QStringList{"2:11 attach-logout"};
+  QTest::newRow("detach in the else branch, through a function")
+      << "key holder;\ntell() { llRegionSayTo(holder, 0, \"removed while locked\"); }\ndefault { attach(key id) { if (id) llOwnerSay(\"locked\"); else tell(); } }"
+      << QStringList{"3:11 attach-logout"};
+  QTest::newRow("NULL_KEY on the left counts too")
+      << "key holder;\ndefault { attach(key id) { if (NULL_KEY == id) llInstantMessage(holder, \"off\"); } }"
+      << QStringList{"2:11 attach-logout"};
+  QTest::newRow("detach checks the wearer is still there")
+      << "key holder;\ndefault { attach(key id) { if (id == NULL_KEY && llGetAgentSize(llGetOwner()) != ZERO_VECTOR) llInstantMessage(holder, \"off\"); } }"
+      << QStringList{};
+  QTest::newRow("attach side only tells")
+      << "key holder;\ndefault { attach(key id) { if (id != NULL_KEY) llInstantMessage(holder, \"worn\"); } }"
+      << QStringList{};
+  QTest::newRow("detach only talks to the wearer")
+      << "default { attach(key id) { if (id == NULL_KEY) llOwnerSay(\"bye\"); } }"
+      << QStringList{};
   QTest::newRow("listen filtered by key")
       << "default { state_entry() { llListen(5, \"\", llGetOwner(), \"\"); }\n listen(integer c, string n, key id, string m) { llOwnerSay(\"@detach=n\"); } }"
       << QStringList{};
@@ -231,7 +251,8 @@ default
   QCOMPARE(Lint::ids(), (QStringList{"unused-local", "unused-param", "unused-global", "unused-function", "shadowed", "unreachable",
                                      "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
                                      "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-no-key", "dialog-buttons", "dialog-button-label", "dialog-message",
-                                     "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null", "listen-no-sender-check"}));
+                                     "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null", "listen-no-sender-check",
+                                     "attach-logout"}));
 
   // job 2 of the 6 Dec script checker list: the messages say what Second Life does and what to do
   const Lint::Result d = Lint::lint("default { touch_start(integer n) { llDialog(llDetectedKey(0), \"m\", [\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\",\"A button name that is too long\"], 5); llListen(-5, \"\", llDetectedKey(0), \"\"); llSetTimerEvent(0.01); } listen(integer c, string n, key i, string m) { } timer() { } }");

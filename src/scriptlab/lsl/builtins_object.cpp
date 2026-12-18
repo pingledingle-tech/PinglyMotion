@@ -692,6 +692,7 @@ Value Interpreter::callBuiltinObject(Fn fn, const QString& name, std::vector<Val
     case Fn::GetUsername:
     {
       ObjectDetails d;
+      if (m_world.namesLoading()) return Value::string(QString());   // relog: just after a login, names are not known yet
       return Value::string(m_world.details(a[0].s, d) && d.avatar ? usernameOf(d.name) : QString());
     }
 

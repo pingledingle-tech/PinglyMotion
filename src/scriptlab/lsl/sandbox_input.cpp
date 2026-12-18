@@ -172,6 +172,16 @@ void Sandbox::deliver(const SandboxInput& input)
     deliverCross(input);
     return;
   }
+  if (input.type == "relog")
+  {
+    deliverRelog(input);
+    return;
+  }
+  if (input.type == "relog_login")
+  {
+    deliverLogin(input);
+    return;
+  }
   if (input.type == "take")
   {
     deliverTake(input);
@@ -847,6 +857,80 @@ void Sandbox::deliverCross(const SandboxInput& input)
     interp.syncTo(t);
     interp.crossRegion(resume);
   }
+}
+
+void Sandbox::deliverRelog(const SandboxInput& input)
+{
+  // 18 Dec 2026, the owner's third chat log: a locked cuff said "removed while locked" right after each relog, with no
+  // detach before. The owner logs out: the objects the owner wears leave with the owner (their scripts get no events and
+  // their timers wait), the owner is not in the region (llGetAgentSize ZERO_VECTOR, llKey2Name "", llGetAgentInfo 0,
+  // not in llGetAgentList). With "detach_event" the worn scripts first get attach(NULL_KEY), as scripts should expect
+  // (the Second Life wiki: it no longer happens at a logout). After "offline" seconds the owner logs in again
+  // (deliverLogin): on_rez, then attach(owner), as at a login in Second Life (the wiki's event order).
+  const double t = m_slots.size() == 1 ? qMax(m_now, m_slots[0].interp->now()) : m_now;
+  QJsonObject entry{{"type", "input"}, {"input", "relog"}, {"offline", input.offline}, {"detach_event", input.detachEvent},
+                    {"name_wait", input.nameWait}};
+  if (ownerAwayAt(t))
+  {
+    entry["error"] = "The owner is logged out already.";
+    m_log.log(t, entry);
+    return;
+  }
+  m_relogObjects.clear();
+  for (size_t i = 0; i < m_objects.size(); ++i)
+  {
+    const Object& o = m_objects[i];
+    if (!o.gone() && o.spec.attached > 0 && ownerOf(o) == QLatin1String(OWNER_KEY)) m_relogObjects.push_back(int(i));
+  }
+  entry["worn"] = int(m_relogObjects.size());
+  entry["note"] = input.detachEvent ? QStringLiteral("Simulated logout: the worn scripts get attach(NULL_KEY) while the owner is leaving, then stop until the login.")
+                                    : QStringLiteral("Simulated logout: the worn scripts stop until the login (no attach(NULL_KEY), as in Second Life today).");
+  m_log.log(t, entry);
+  m_ownerAwayFrom = t;
+  m_ownerAwayUntil = qMin(t + input.offline, MAX_TIME);
+  for (int index : m_relogObjects)
+  {
+    const Object& o = m_objects[size_t(index)];
+    for (int k = 0; k < o.slotCount; ++k)
+    {
+      Interpreter& interp = *m_slots[size_t(o.firstSlot + k)].interp;
+      interp.syncTo(t);
+      if (input.detachEvent)
+      {
+        interp.attachEvent(NULL_KEY);
+        interp.runQueue();
+      }
+      interp.dropQueue();   // what was waiting is lost with the logout
+      interp.setAway(true, t);
+    }
+  }
+  SandboxInput login;
+  login.type = "relog_login";
+  login.at = m_ownerAwayUntil;
+  login.nameWait = input.nameWait;
+  schedule(login);
+}
+
+void Sandbox::deliverLogin(const SandboxInput& input)
+{
+  const double t = qMax(m_now, input.at);
+  m_namesFrom = t;
+  m_namesUntil = qMin(t + input.nameWait, MAX_TIME);
+  m_log.log(t, QJsonObject{{"type", "input"}, {"input", "relog_login"}, {"worn", int(m_relogObjects.size())},
+                           {"note", QString("Simulated login: the worn scripts get on_rez, then attach(owner); for %1 s avatar names are \"\" "
+                                            "(llKey2Name, llGetDisplayName, llGetUsername), as in Second Life just after a login.").arg(input.nameWait)}});
+  for (int index : m_relogObjects)
+  {
+    const Object& o = m_objects[size_t(index)];
+    if (o.gone()) continue;
+    for (int k = 0; k < o.slotCount; ++k)
+    {
+      Interpreter& interp = *m_slots[size_t(o.firstSlot + k)].interp;
+      interp.setAway(false, t);   // on_rez
+      interp.attachEvent(QString(OWNER_KEY));
+    }
+  }
+  m_relogObjects.clear();
 }
 
 } // namespace lsl

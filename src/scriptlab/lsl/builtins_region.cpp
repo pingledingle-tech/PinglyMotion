@@ -103,8 +103,10 @@ Value Interpreter::callBuiltinRegion(Fn fn, const QString& name, std::vector<Val
 
     case Fn::GetDisplayName:
     {
-      // the display name of an avatar in the sandbox; "" for any other key (the wiki: not in the region, not cached)
+      // the display name of an avatar in the sandbox; "" for any other key (the wiki: not in the region, not cached), and
+      // for every avatar for a moment after a login (relog): llRequestDisplayName and dataserver answer then
       ObjectDetails d;
+      if (m_world.namesLoading()) return Value::string(QString());
       return Value::string(m_world.details(a[0].s, d) && d.avatar ? displayNameOf(d.name) : QString());
     }
     case Fn::RequestDisplayName:

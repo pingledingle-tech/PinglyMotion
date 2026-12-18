@@ -262,6 +262,53 @@ expect("run: the timing option and a region crossing", ["run", "sl_timing.lsl", 
     'EXPECT ok expect 9 {"no_errors":true}',
     "RESULT run: PASS (9 of 9 expectations met, 0 errors) [simulated]",
 ])
+# ---- 18 Dec 2026, the owner's third chat log: relog, attach-logout, names after a login, channel and land ----
+expect("run: a locked cuff after a relog (false alarm, no name)", ["run", "--test", "relog_cuff.json"], 0, [
+    'EXPECT ok expect 1 {"log":{"input":"relog","type":"input","worn":1}}',
+    'EXPECT ok expect 2 {"log":{"t":10,"text":"Your sub removed the cuff while locked.","type":"instant_message"},"note":"the false alarm: the owner only logged out"}',
+    'EXPECT ok expect 3 {"exact":true,"note":"the name is not known yet right after the login","said":"Focusing on "}',
+    'EXPECT ok expect 4 {"no_errors":true}',
+    'RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]',
+])
+expect("run: the same cuff done right after a relog", ["run", "--test", "relog_cuff_safe.json"], 0, [
+    'EXPECT ok expect 1 {"log":{"input":"relog","type":"input","worn":1}}',
+    'EXPECT ok expect 2 {"log":{"input":"relog_login","t":30,"type":"input"}}',
+    'EXPECT ok expect 3 {"no_log":{"t":10,"type":"instant_message"},"note":"a logout is not a removal: no false alarm to the key holder"}',
+    'EXPECT ok expect 4 {"log":{"t":30,"text":"Focusing on Key Holder","type":"owner_say"},"note":"the name is there although the login was just now"}',
+    'EXPECT ok expect 5 {"log":{"t":45,"text":"Your sub removed the cuff while locked.","type":"instant_message"},"note":"a real removal while the wearer is there still warns the key holder"}',
+    'EXPECT ok expect 6 {"no_errors":true}',
+    'RESULT run: PASS (6 of 6 expectations met, 0 errors) [simulated]',
+])
+expect("run: the owner logged out and just logged in", ["run", "relog_presence.lsl", "--test", "relog_presence.json"], 0, [
+    'EXPECT ok expect 1 {"note":"before the logout","said":"t=5 size=<0.45000, 0.60000, 1.80000> name=[Owner]"}',
+    'EXPECT ok expect 2 {"exact":true,"note":"logged out: not in the region","said":"t=10 size=<0.00000, 0.00000, 0.00000> name=[] display=[] user=[] agents=0 info=0"}',
+    'EXPECT ok expect 3 {"note":"just after the login: here, but no names yet","said":"t=25 size=<0.45000, 0.60000, 1.80000> name=[] display=[] user=[] agents=1"}',
+    'EXPECT ok expect 4 {"said":"t=30 size=<0.45000, 0.60000, 1.80000> name=[Owner] display=[Owner] user=[owner] agents=1"}',
+    'EXPECT ok expect 5 {"no_errors":true}',
+    'RESULT run: PASS (5 of 5 expectations met, 0 errors) [simulated]',
+])
+expect("run: the Luau channel and an estate region", ["run", "region_channel.lsl", "--test", "region_luau.json"], 0, [
+    'EXPECT ok expect 1 {"exact":true,"said":"Luau 2026-12-10.48634407012"}',
+    'EXPECT ok expect 2 {"said":"SLua runs here"}',
+    'EXPECT ok expect 3 {"exact":true,"said":"Estate / Full Region 30k, 110 avatars, 30000 prims, estate Sandbox Estate"}',
+    'EXPECT ok expect 4 {"no_errors":true}',
+    'RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]',
+])
+expect("run: a mainland region on an RC channel", ["run", "region_channel.lsl", "--test", "region_mainland.json"], 0, [
+    'EXPECT ok expect 1 {"exact":true,"said":"RC Magnum 2026-11-24.45447161591"}',
+    'EXPECT ok expect 2 {"not_said":"SLua runs here"}',
+    'EXPECT ok expect 3 {"exact":true,"said":"Estate / Full Region, 44 avatars, 15000 prims, estate mainland"}',
+    'EXPECT ok expect 4 {"no_errors":true}',
+    'RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]',
+])
+expect("run: relog fields only for relog", ["run", "region_channel.lsl", "--test", "relog_bad.json"], 1, [
+    'relog_bad.json: error run: Input 1: "offline" is only for relog (the owner logs out and in again).',
+    'RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]',
+])
+expect("check: attach-logout (a locked cuff that cannot tell a logout from a detach)", ["check", "relog_cuff.lsl", "relog_cuff_safe.lsl"], 0, [
+    'relog_cuff.lsl:12:5: warning attach-logout: When the object is taken off, the attach handler calls llInstantMessage, but it never checks whether the wearer is still in the region. attach(NULL_KEY) can also come at a logout, and an unfinished detach event finishes at the next login, so a locked restraint may tell its key holder "removed while locked" after a relog. Check llGetAgentSize(llGetOwner()) != ZERO_VECTOR first, or remember the lock and decide at the next attach.',
+    'RESULT check: PASS (0 errors, 1 warning in 2 files) [syntax-checked]',
+])
 # ---- item 6 of the 6 Dec script checker list: a test sets who made the object ----
 expect("run: the object's creator from the test file", ["run", "creator_guard.lsl", "--test", "creator_set.json"], 0, [
     'EXPECT ok expect 1 {"said":"Genuine, serial ready"}',

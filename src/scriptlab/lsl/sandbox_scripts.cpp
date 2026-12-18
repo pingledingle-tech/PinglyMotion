@@ -593,6 +593,7 @@ bool Sandbox::avatarOnlineAt(const QString& key, double t) const
 {
   for (const AvatarSpec& a : m_avatars)
     if (a.key == key) return a.onlineAt(t);
+  if (key == OWNER_KEY && ownerAwayAt(t)) return false;   // relog: logged out
   return true;
 }
 
@@ -848,13 +849,16 @@ std::vector<std::pair<QString, int>> Sandbox::attachmentsOf(const QString& avata
 QString Sandbox::nameOf(const QString& key, int from) const
 {
   // an offline avatar of the avatars list is not in the region: llKey2Name answers "" (Anafin HUD test, gap 4)
+  // relog (18 Dec 2026): a logged-out owner too, and every avatar for a moment after the owner's login (names not known
+  // yet, the owner's third chat log: "focusing on " with no name)
   const double t = timeFor(from);
+  const bool loading = namesLoadingAt(t);
   for (const AvatarSpec& a : m_avatars)
-    if (a.key == key) return a.onlineAt(t) ? a.name : QString();
-  if (key == OWNER_KEY) return OWNER_NAME;
+    if (a.key == key) return a.onlineAt(t) && !loading ? a.name : QString();
+  if (key == OWNER_KEY) return ownerAwayAt(t) || loading ? QString() : QString(OWNER_NAME);
   for (const Object& o : m_objects)
     for (const Sitter& sitter : o.sitters)
-      if (sitter.key == key) return sitter.name;
+      if (sitter.key == key) return loading ? QString() : sitter.name;
   for (const Object& o : m_objects)
   {
     if (hasPrimKey(o, key)) return o.gone() ? QString() : o.name;

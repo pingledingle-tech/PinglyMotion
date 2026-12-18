@@ -5,8 +5,9 @@
  * What is fixed here:
  *  - frames (on by default): the owner's measured job (100 rounds building a text and a list) moves llGetTime by one
  *    server frame (1/45 s); a small event does not move it; "plain" turns it off.
- *  - script_time (on by default): OBJECT_SCRIPT_TIME is about 1 ms after the start and falls to 0.001 ms within minutes;
- *    an attach makes it high again; "plain" gives 0.
+ *  - script_time (on by default): OBJECT_SCRIPT_TIME is about 1 ms after the start, then falls as the time used since
+ *    arrival divided by the seconds since arrival (17 Dec 2026: 0.48, 0.24, 0.16, 0.12, 0.10 ms one second apart after a
+ *    crossing, as measured), towards 0.001 ms; an attach makes it high again; "plain" gives 0.
  *  - timer_late (off by default): timer events come late by a seeded amount, typical 6 ms, 95 % within 18 ms, now and
  *    then 300 ms; the timer keeps its own beat (a late tick does not move the next); the same seed gives the same run.
  *  - dips (off by default): llGetRegionFPS and llGetRegionTimeDilation drop to 37 / 0.65 during a dip, every 10 to 20
@@ -41,6 +42,7 @@ class LslTimingTest : public QObject
     void plainTurnsTheModelsOff();
     void scriptTimeIsHighAfterStartAndFalls();
     void scriptTimeIsHighAgainAfterAnAttach();
+    void scriptTimeAfterACrossingIsTotalOverTime();
     void timersAreOnTimeByDefault();
     void lateTimersFollowTheMeasurements();
     void lateTimersKeepTheirBeat();
@@ -120,11 +122,29 @@ void LslTimingTest::scriptTimeIsHighAfterStartAndFalls()
   const QJsonObject a = run(SCRIPT_TIME, 300);
   const QStringList st = says(a["log"].toArray(), "st ");
   QCOMPARE(st.size(), 10);
-  // 30 s after the start: still well above the floor; three minutes on: near 0.003 ms; five minutes: the floor
-  QVERIFY2(st[0].toDouble() > 0.3 && st[0].toDouble() < 1.2, qPrintable(st[0]));
-  for (int i = 1; i < st.size(); ++i) QVERIFY(st[i].toDouble() <= st[i - 1].toDouble());
-  QVERIFY2(st[5].toDouble() < 0.005, qPrintable(st[5]));
-  QVERIFY2(std::fabs(st[9].toDouble() - 0.001) < 0.0002, qPrintable(st[9]));
+  // every 30 s: 0.001 ms plus 0.48 ms spread over the seconds since the start (30 s: 0.017 ms; five minutes: 0.0026 ms)
+  for (int i = 0; i < st.size(); ++i)
+  {
+    const double want = 0.001 + 0.48 / (30.0 * (i + 1));
+    QVERIFY2(std::fabs(st[i].toDouble() - want) < 0.0002, qPrintable(QString("%1: %2, want %3").arg(i).arg(st[i]).arg(want)));
+    if (i > 0) QVERIFY(st[i].toDouble() < st[i - 1].toDouble());
+  }
+}
+
+void LslTimingTest::scriptTimeAfterACrossingIsTotalOverTime()
+{
+  // the owner's measure HUD after a crossing (17 Dec 2026): 0.48, 0.21, 0.14, 0.11, 0.09 ms one second apart; a falling
+  // 1 / seconds gives 0.48, 0.24, 0.16, 0.12, 0.10 (an exponential fall with a 30 s time constant would stay near 0.45)
+  const char* const SECONDS = "integer n; default { state_entry() { } changed(integer c) { if (c & CHANGED_REGION) { n = 0; llSetTimerEvent(1.0); } }"
+                              " timer() { llOwnerSay(\"x \" + (string)(llList2Float(llGetObjectDetails(llGetKey(), [OBJECT_SCRIPT_TIME]), 0) * 1000.0));"
+                              " if (++n == 5) llSetTimerEvent(0.0); } }";
+  const QJsonObject a = run(SECONDS, 20, QJsonValue(), QJsonArray{QJsonObject{{"at", 5}, {"type", "cross"}, {"pause", 0}}});
+  QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
+  const QStringList x = says(a["log"].toArray(), "x ");
+  QCOMPARE(x.size(), 5);
+  const double measured[5] = {0.48, 0.21, 0.14, 0.11, 0.09};
+  for (int i = 0; i < 5; ++i)
+    QVERIFY2(std::fabs(x[i].toDouble() - measured[i]) < 0.035, qPrintable(QString("%1: %2, measured %3").arg(i).arg(x[i]).arg(measured[i])));
 }
 
 void LslTimingTest::scriptTimeIsHighAgainAfterAnAttach()
@@ -134,7 +154,7 @@ void LslTimingTest::scriptTimeIsHighAgainAfterAnAttach()
   QCOMPARE(at.size(), 1);
   QVERIFY2(at[0].toDouble() > 0.9, qPrintable(at[0]));
   const QStringList st = says(a["log"].toArray(), "st ");
-  QVERIFY2(st.last().toDouble() > 0.01, qPrintable(st.last()));   // 390 s: 90 s after the attach, not yet at the floor
+  QVERIFY2(st.last().toDouble() > 0.005, qPrintable(st.last()));   // 390 s: 90 s after the attach, 0.0063 ms, not yet at the floor
 }
 
 void LslTimingTest::timersAreOnTimeByDefault()
