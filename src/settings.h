@@ -21,28 +21,17 @@
 #ifndef SETTINGS_H
 #define SETTINGS_H
 
+#include "constants.h"
+
 #include <QSettings>
 
-class Settings : public QObject
+// QSettings on the program's own INI file, in the user's folder under the organisation and
+// program name of constants.h; every part of the program that keeps settings opens it this way
+class Settings : public QSettings
 {
-  Q_OBJECT
-
   public:
-    explicit Settings(QObject* parent = nullptr);
-    ~Settings();
-
-    QStringList childGroups() const;
-    QStringList childKeys() const;
-    void beginGroup(const QString& prefix);
-    void endGroup();
-
-    QVariant value(const QString& key, const QVariant& defaultValue = QVariant());
-    void setValue(const QString& key, const QVariant& value);
-    bool contains(const QString& key) const;
-    void remove(const QString& key);
-
-  private:
-    QSettings m_settings;
+    Settings() : QSettings(QSettings::IniFormat, QSettings::UserScope,
+                           Constants::organizationName(), Constants::applicationName()) {}
 };
 
 #endif

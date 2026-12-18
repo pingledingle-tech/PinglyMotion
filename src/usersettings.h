@@ -26,7 +26,6 @@
 */
 
 #include <QByteArray>
-#include <QMap>
 #include <QRect>
 #include <QStringList>
 
@@ -47,8 +46,6 @@ class UserSettings
     static bool jointLimits();
     static void setProtectFirstFrame(bool value);
     static bool protectFirstFrame();
-    // retired: the timeline's visibility is part of panel_layout since the
-    // three panels; read for old files only, never written again
     static void setDarkTheme(bool value);
     // the panel layout (QMainWindow::saveState) and the version it was saved
     // with; a layout of another version is not loaded (docs/archive/PANELS_PLAN.md, 7)
@@ -203,7 +200,7 @@ class UserSettings
     static int mainWindowWidth();
     static int mainWindowHeight();
 
-    static void setLastPath(QString value);
+    static void setLastPath(const QString& value);
     static QString lastPath();
 
     static void setFog(bool on);
@@ -216,116 +213,9 @@ class UserSettings
     static void setEaseOut(bool on);
     static bool easeOut();
 
+    // the values live in usersettings.cpp, one place for each with its key name and default
     static void readSettings();
     static void writeSettings();
-
-private:
-    static const QString m_userSettingsGroup;
-    static const QString m_userSettingsVersionGroup;
-
-    static bool m_loop;
-    static const QString m_loopKey;
-    static bool m_jointLimits;
-    static const QString m_jointLimitsKey;
-    static bool m_protectFirstFrame;
-    static const QString m_protectFirstFrameKey;
-    static bool m_darkTheme;
-    static QByteArray m_panelLayout;
-    static QByteArray m_panelLayoutBeginner;
-    static QByteArray m_panelLayoutScript;
-    static const QString m_panelLayoutKey;
-    static int m_panelLayoutVersion;
-    static const QString m_panelLayoutVersionKey;
-    static QByteArray m_mainWindowGeometry;
-    static const QString m_mainWindowGeometryKey;
-    static const QString m_darkThemeKey;
-    static QString m_body;
-    static const QString m_bodyKey;
-    static QString m_language;
-    static const QString m_languageKey;
-    static const QString m_bentoBodyKey;   // read from files of older versions
-    static int m_lightBrightness;
-    static const QString m_lightBrightnessKey;
-    static int m_lightShine;
-    static const QString m_lightShineKey;
-    static int m_lightWarmth;
-    static const QString m_lightWarmthKey;
-    static bool m_floorShadow;
-    static const QString m_floorShadowKey;
-    static int m_hiddenJointGroups;
-    static const QString m_hiddenJointGroupsKey;
-    static bool m_hideJointsInLists;
-    static const QString m_hideJointsInListsKey;
-    static bool m_tipsOn;
-    static const QString m_tipsOnKey;
-    static QString m_scriptLabParts;
-    static const QString m_scriptLabPartsKey;
-    static QString m_scriptLabTipsClosed;
-    static const QString m_scriptLabTipsClosedKey;
-    static bool m_scriptLabFollowSelection;
-    static const QString m_scriptLabFollowSelectionKey;
-    static QString m_scriptLabWindows;
-    static const QString m_scriptLabWindowsKey;
-    static int m_scriptLabSized;
-    static const QString m_scriptLabSizedKey;
-    static QString m_scriptLabSubTabs;
-    static const QString m_scriptLabSubTabsKey;
-    static bool m_pullLimbOnDrag;
-    static const QString m_pullLimbOnDragKey;
-    static bool m_jointMoreOptions;
-    static const QString m_jointMoreOptionsKey;
-    static bool m_welcomeSeen;
-    static const QString m_welcomeSeenKey;
-    static int m_hintCard;
-    static const QString m_hintCardKey;
-    static bool m_expertMode;
-    static const QString m_expertModeKey;
-    static bool m_suggestOnRequestOnly;
-    static const QString m_suggestOnRequestOnlyKey;
-    static bool m_luaSwitch;
-    static const QString m_luaSwitchKey;
-    static QString m_scriptLanguage;
-    static const QString m_scriptLanguageKey;
-    static QMap<QString, QRect> m_windowPlaces;
-    static const QString m_windowPlacesGroup;
-    static QString m_cameraHabit;
-    static const QString m_cameraHabitKey;
-    static QString m_viewTool;
-    static const QString m_viewToolKey;
-    static bool m_showFloor;
-    static const QString m_showFloorKey;
-    static bool m_showRings;
-    static const QString m_showRingsKey;
-    static bool m_viewToolNames;
-    static const QString m_viewToolNamesKey;
-    static bool m_showJointDots;
-    static const QString m_showJointDotsKey;
-    static bool m_clickAndBend;
-    static const QString m_clickAndBendKey;
-    static QString m_timelineArea;
-    static const QString m_timelineAreaKey;
-    static bool m_timelineChangedOnly;
-    static const QString m_timelineChangedOnlyKey;
-    static int m_textSizePercent;
-    static const QString m_textSizePercentKey;
-
-    static int m_mainWindowWidth;
-    static const QString m_mainWindowWidthKey;
-    static int m_mainWindowHeight;
-    static const QString m_mainWindowHeightKey;
-
-    static QString m_lastPath;
-    static const QString m_lastPathKey;
-
-    static bool m_fog;
-    static const QString m_fogKey;
-    static int  m_floorTranslucency;
-    static const QString  m_floorTranslucencyKey;
-
-    static bool m_easeIn;
-    static const QString m_easeInKey;
-    static bool m_easeOut;
-    static const QString m_easeOutKey;
 };
 
 #endif
