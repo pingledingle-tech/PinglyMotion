@@ -75,6 +75,7 @@ private slots:
   void badPropsListsAreRefused();
   void tooManyProps();
   void fileOpenKnowsPropFiles();
+  void savePropsAsksAboutTheRightNameAndNeverFailsSilently();
   // WP-10 A1: mesh props
   void meshPropSavedWithRelativePath();
   void meshPathHelpers();
@@ -370,6 +371,43 @@ void TestPropsInFile::fileOpenKnowsPropFiles()
   QVERIFY(!mainSource.isEmpty());
   QVERIFY(mainSource.contains(QStringLiteral("(*.dingle *.avm *.bvh *.prp)")));
   QVERIFY(mainSource.contains(QStringLiteral("w->storePropsInAnimation(path);")));
+}
+
+// File > Save Props: the overwrite question is about the file that is written (with .prp), and a file
+// that cannot be written says so instead of doing nothing (audit 18 Dec 2026)
+void TestPropsInFile::savePropsAsksAboutTheRightNameAndNeverFailsSilently()
+{
+  QCOMPARE(PropsInScene::withPrpEnding(QStringLiteral("/a/ski")), QStringLiteral("/a/ski.prp"));
+  QCOMPARE(PropsInScene::withPrpEnding(QStringLiteral("/a/ski.prp")), QStringLiteral("/a/ski.prp"));
+  QCOMPARE(PropsInScene::withPrpEnding(QStringLiteral("/a/SKI.PRP")), QStringLiteral("/a/SKI.PRP"));
+  QCOMPARE(PropsInScene::withPrpEnding(QStringLiteral("/a/ski.dingle")), QStringLiteral("/a/ski.dingle.prp"));
+
+  PropManager props(1);
+  fill(props);
+  const QList<PropRecord> records = PropsInScene::recordsOf(props);
+  QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  const QString path = dir.filePath(QStringLiteral("ski.prp"));
+  QCOMPARE(PropsInScene::writePropFile(path, records), QString());
+  const PropsInScene::OpenResult again = PropsInScene::readPropFile(path);
+  QVERIFY2(again.ok(), qPrintable(again.error));
+  QCOMPARE(again.props.size(), records.size());
+
+  // a folder that is not there: an error for the user, and no file
+  const QString nowhere = dir.filePath(QStringLiteral("missing/ski.prp"));
+  const QString error = PropsInScene::writePropFile(nowhere, records);
+  QVERIFY(!error.isEmpty());
+  QVERIFY(error.contains(QStringLiteral("could not be saved")));
+  QVERIFY(!QFile::exists(nowhere));
+
+  // the window uses both and shows the error; the old check looked at the name without .prp
+  QFile window(QStringLiteral(PINGLYMOTION_SOURCE_DIR "/src/pinglymotionwindowfile.cpp"));
+  QVERIFY(window.open(QIODevice::ReadOnly));
+  const QString source = QString::fromUtf8(window.readAll());
+  QVERIFY(source.contains(QStringLiteral("fileName=PropsInScene::withPrpEnding(fileName);")));
+  QVERIFY(source.contains(QStringLiteral("if(!checkFileOverwrite(QFileInfo(fileName))) return;")));
+  QVERIFY(source.contains(QStringLiteral("PropsInScene::writePropFile(fileName,")));
+  QVERIFY(!source.contains(QStringLiteral("file.write(PropFile::write(records))")));
 }
 
 // a mesh prop is saved with its file relative to the .dingle file, and opens again with the same file

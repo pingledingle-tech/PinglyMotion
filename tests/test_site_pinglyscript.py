@@ -117,6 +117,10 @@ class Page(unittest.TestCase):
     def test_code_blocks_scroll_inside(self):
         css = read("site.css")
         self.assertRegex(css, r"\npre\{[^}]*overflow-x:auto")
+        # a block that scrolls sideways can be reached by Tab, so the arrow keys scroll it (WCAG 2.1.1)
+        page = read("pinglyscript.html")
+        self.assertGreater(page.count("<pre"), 0)
+        self.assertEqual(page.count("<pre"), page.count('<pre tabindex="0">'))
 
 
 if __name__ == "__main__":

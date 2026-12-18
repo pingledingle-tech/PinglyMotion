@@ -1,6 +1,6 @@
 Branch: claude/project-thread-fln9mf
-Status: active
-Pull request: pending
+Status: done
+Pull request: #879
 Files:
 - src/pinglymotionwindow.ui
 - src/usersettingsdialog.ui
@@ -15,6 +15,8 @@ Files:
 - src/propsinscene.*
 - tests/keyboardfocus/tst_keyboardfocus.cpp
 - tests/propsinfile/tst_propsinfile.cpp
+- tests/propedit/tst_propedit.cpp
+- tests/documentsafety/tst_documentsafety.cpp
 - tests/test_site_pinglyscript.py
 - docs/pinglyscript.html
 - translations/pinglymotion_*.ts
@@ -33,4 +35,4 @@ code blocks on the pinglyscript web page can be reached by Tab.
 
 ## Wishes
 
-| 2026-12-18 | owner | Full engineering audit, section 11: usability and accessibility of the real program and website | Screen readers name every field, saving props never fails silently, Japanese and Chinese users see the newest dialogs in their language | Running: pull request pending | - |
+| 2026-12-18 | owner | Full engineering audit, section 11: usability and accessibility of the real program and website | Screen readers name every field, saving props never fails silently, Japanese and Chinese users see the newest dialogs in their language | Done: 15 fields named for screen readers and checked by test, Save Props asks about the right name and never fails silently, retarget error colour from the theme, 53 Japanese and Chinese texts, keyboard access to code blocks on the website (pull request 879); larger layout proposals in the Drive audit note | - |

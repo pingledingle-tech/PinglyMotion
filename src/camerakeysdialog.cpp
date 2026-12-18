@@ -74,6 +74,7 @@ CameraKeysDialog::CameraKeysDialog(QWidget* parent) : QDialog(parent), m_table(n
 
   m_table = new QTableWidget(5 + CameraHabitSpec::sharedRowCount, 2, this);
   m_table->setHorizontalHeaderLabels({tr2(CameraKeysText::actionHeader), tr2(CameraKeysText::gestureHeader)});
+  m_table->setAccessibleName(windowTitle());   // a name for a screen reader (charter P8)
   m_table->verticalHeader()->setVisible(false);
   m_table->horizontalHeader()->setStretchLastSection(true);
   m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);

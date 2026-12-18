@@ -286,7 +286,7 @@ Animation::LoadProblem BVH::parseLimFile(BVHNode* root,const QString& limFile) c
 
   if(!limit.open(QIODevice::ReadOnly))
   {
-    return {QObject::tr("Missing Limits File"),QObject::tr("<qt>Limits file not found at:<br>%1</qt>").arg(limFile)};
+    return {QObject::tr("Missing Limits File"),QObject::tr("<qt>Limits file not found at:<br>%1</qt>").arg(limFile.toHtmlEscaped())};
   }
 
   while(!limit.atEnd())

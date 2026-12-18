@@ -230,7 +230,7 @@ QString PinglyMotionWindow::selectFileToOpen(const QString& caption)
     QFileInfo fileInfo(file);
     if(!fileInfo.exists())
     {
-      QMessageBox::warning(this,QObject::tr("Load Animation File"),QObject::tr("<qt>Animation file not found:<br />%1</qt>").arg(file));
+      QMessageBox::warning(this,QObject::tr("Load Animation File"),QObject::tr("<qt>Animation file not found:<br />%1</qt>").arg(file.toHtmlEscaped()));
       file=QString();
     }
     else
@@ -767,35 +767,28 @@ void PinglyMotionWindow::fileSaveProps()
 #else
   {
     const DialogGuard open;
-   //// For some unknown reason passing "this" locks up the OSX pinglymotion window. Possibly a QT4 bug, needs investigation
-#ifdef __APPLE__
-   fileName = QFileDialog::getSaveFileName(NULL, tr("Save Props"), currentFile, m_propFilter);
-#else
-   fileName = QFileDialog::getSaveFileName(this, tr("Save Props"), currentFile, m_propFilter);
-#endif
+    // the program asks before it overwrites, once, about the name with .prp at the end
+    fileName=QFileDialog::getSaveFileName(this,tr("Save Props"),currentFile,m_propFilter,nullptr,QFileDialog::DontConfirmOverwrite);
   }
 #endif
 
   if(!fileName.isEmpty())
   {
-    QFileInfo fileInfo(fileName);
-    // make sure file has proper extension (.prp)
-    if(fileInfo.suffix().toLower()!="prp")
-      fileName+=".prp";
+    fileName=PropsInScene::withPrpEnding(fileName);
 
 #ifndef Q_OS_WASM
-    // check if file exists
-    // Obsolete for Qt 4.x
-    if(!checkFileOverwrite(fileInfo)) return;
+    // asked about the name that is written, with .prp at the end
+    if(!checkFileOverwrite(QFileInfo(fileName))) return;
 #endif
 
     // the whole file in one go (PropFile::write; docs/DEV.md "Web-ready code"), the dialog only names it
-    const QList<PropRecord> records=PropsInScene::recordsOf(*scene->propManager());
-    QFile file(fileName);
-    if(file.open(QIODevice::WriteOnly))
-      file.write(PropFile::write(records));
+    const QString error=PropsInScene::writePropFile(fileName,PropsInScene::recordsOf(*scene->propManager()));
+    if(!error.isEmpty())
+    {
+      QMessageBox::warning(this,tr("Save Props"),error);
+      return;
+    }
 #ifdef Q_OS_WASM
-    file.close();
     const QString notOffered=WebFiles::offerDownload(fileName);
     if(!notOffered.isEmpty()) QMessageBox::warning(this,tr("Save Props"),notOffered);
 #endif

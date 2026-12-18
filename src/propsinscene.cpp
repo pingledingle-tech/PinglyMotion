@@ -12,6 +12,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QObject>
+#include <QSaveFile>
 
 QList<PropRecord> PropsInScene::recordsOf(const PropManager& props)
 {
@@ -76,6 +77,20 @@ QList<PropRecord> PropsInScene::withStoredMeshPaths(QList<PropRecord> records, c
 bool PropsInScene::isPropFileName(const QString& fileName)
 {
   return QFileInfo(fileName).suffix().compare(QLatin1String("prp"), Qt::CaseInsensitive) == 0;
+}
+
+QString PropsInScene::withPrpEnding(const QString& fileName)
+{
+  return isPropFileName(fileName) ? fileName : fileName + QStringLiteral(".prp");
+}
+
+QString PropsInScene::writePropFile(const QString& fileName, const QList<PropRecord>& records)
+{
+  const QByteArray bytes = PropFile::write(records);
+  QSaveFile file(fileName);
+  if(!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit())
+    return QObject::tr("The props could not be saved: %1\nPick another folder or free some disk space, then try again.").arg(file.errorString());
+  return QString();
 }
 
 PropsInScene::OpenResult PropsInScene::readPropFile(const QString& fileName)

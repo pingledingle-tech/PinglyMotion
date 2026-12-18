@@ -34,6 +34,7 @@ WhatsNewDialog::WhatsNewDialog(QString news, QWidget* parent) :
   ui->setupUi(this);
 
   ui->plainTextEdit->setPlainText(news);
+  ui->plainTextEdit->setAccessibleName(windowTitle());   // a name for a screen reader (charter P8)
   DialogFit::install(this, ui->scrollArea);
 }
 

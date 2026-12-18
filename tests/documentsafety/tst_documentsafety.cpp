@@ -321,7 +321,7 @@ void DocumentSafetyTest::everyFilePickerOfTheWindowIsGuarded()
              qPrintable(QStringLiteral("file picker without a DialogGuard at offset %1").arg(match.capturedStart())));
     found++;
   }
-  QCOMPARE(found, 12);
+  QCOMPARE(found, 11);   // Save Props lost its old macOS copy (18 Dec 2026)
 }
 
 QTEST_MAIN(DocumentSafetyTest)

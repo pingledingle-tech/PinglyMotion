@@ -78,6 +78,9 @@
        <layout class="QGridLayout">
         <item row="0" column="0">
          <widget class="QLabel" name="animationLabel">
+          <property name="buddy">
+           <cstring>selectAnimationCombo</cstring>
+          </property>
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
             <horstretch>0</horstretch>
@@ -140,6 +143,9 @@
         </item>
         <item row="1" column="2">
          <widget class="QLabel" name="scaleLabel">
+          <property name="buddy">
+           <cstring>scaleSpin</cstring>
+          </property>
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
             <horstretch>0</horstretch>
@@ -597,6 +603,9 @@
         </item>
         <item row="1" column="0">
          <widget class="QLabel" name="propNameLabel">
+          <property name="buddy">
+           <cstring>propNameCombo</cstring>
+          </property>
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
             <horstretch>0</horstretch>
@@ -1130,6 +1139,9 @@
       </item>
       <item row="0" column="1">
        <widget class="QLabel" name="loopInLabel">
+        <property name="buddy">
+         <cstring>loopInSpinBox</cstring>
+        </property>
         <property name="sizePolicy">
          <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
           <horstretch>0</horstretch>
@@ -1191,6 +1203,9 @@
       </item>
       <item row="1" column="1">
        <widget class="QLabel" name="loopOutLabel">
+        <property name="buddy">
+         <cstring>loopOutSpinBox</cstring>
+        </property>
         <property name="sizePolicy">
          <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
           <horstretch>0</horstretch>
@@ -1302,6 +1317,9 @@
         </item>
         <item>
          <widget class="QSpinBox" name="framesSpin">
+          <property name="accessibleName">
+           <string>Number of frames</string>
+          </property>
           <property name="toolTip">
            <string>How many frames the animation has. More frames make it longer.</string>
           </property>
@@ -1318,6 +1336,9 @@
         </item>
         <item>
          <widget class="QLabel" name="fpsLabel">
+          <property name="buddy">
+           <cstring>fpsSpin</cstring>
+          </property>
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
             <horstretch>0</horstretch>

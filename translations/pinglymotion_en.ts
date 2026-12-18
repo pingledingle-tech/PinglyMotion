@@ -58,6 +58,10 @@
         <source>When there is a new version, offer to download and install it for you.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Thanks and credits</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AddFigureDialog</name>
@@ -7058,6 +7062,58 @@ Pick a smaller file, then try again.</source>
         <source>Aurora link: the pose shows on your avatar again.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Number of frames</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A new animation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unsaved work</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PinglyMotion stopped without closing last time (%1). It kept a copy of the work that was not saved:
+
+%2
+
+Do you want to open it again?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens the kept work as unsaved. Save it to keep it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keeps the copy and asks again at the next start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Throw it away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deletes the kept copy. This cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The unsaved work is open again. Save it to keep it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The kept work could not be opened. It stays for the next start.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PropDelete</name>
@@ -10642,6 +10698,26 @@ Mesh hands ignore it and follow the finger joints.</source>
     </message>
     <message>
         <source>The legs are too short to measure.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The animation has only one frame.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The start pose does not fit the animation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The props could not be saved: %1
+Pick another folder or free some disk space, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Recovery</name>
+    <message>
+        <source>The folder for unsaved work could not be made.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
