@@ -12,6 +12,12 @@
   Two ways to GitHub, as tools/get_pinglyscript.sh: GitHub's API (api.github.com) first, then the plain release
   download, so either is enough. The SHA-256 check is the same for both.
 
+  A real release (-Release or -Tag) is also checked against its signature: the SHA-256 must be the one in the
+  release's update-manifest.txt, signed with the project's update key (the same key and check as the program's own
+  updates, src/updatekey.h) and it must name that release. A release without a valid signature is refused. The
+  AI agent kit (-Kit) is fetched from the repository and is not covered by the signature. The test build "latest" is not signed,
+  so it is only checked against its SHA-256 list (that catches a broken download, not a changed release).
+
   Run it in PowerShell (Windows PowerShell 5.1 or PowerShell 7):
     powershell -ExecutionPolicy Bypass -File get_pinglyscript.ps1 -AddToPath -Kit
 
@@ -62,6 +68,7 @@ $ProgressPreference = 'SilentlyContinue'      # Invoke-WebRequest is many times 
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
 $Repo = 'pingledingle-tech/PinglyMotion'
+$UpdateKeyHex = '254386da7c7f8c6aefb458d2fe39e2873cd83fb16482bc16a6bb7dc0db6051cb'   # = src/updatekey.h
 $Api = "https://api.github.com/repos/$Repo"
 $Headers = @{ 'User-Agent' = 'pinglyscript-installer'; 'Accept' = 'application/vnd.github+json' }
 $Needed = @('pinglyscript.exe', 'Qt6Core.dll', 'libgcc_s_seh-1.dll', 'libstdc++-6.dll', 'libwinpthread-1.dll')
@@ -80,6 +87,79 @@ try {
   $ZipPath = Join-Path $Work 'PinglyMotion-windows.zip'
   $Expected = ''
   $Commit = ''        # the commit (or tag) the kit files are taken from
+  $Manifest = $null   # a release's update-manifest.txt and its signature (bytes)
+  $ManifestSig = $null
+  $ZipName = ''
+  $ReleaseTag = ''
+
+  # ---- signature check begin: the Ed25519 check of RFC 8032 (section 5.1.7) in plain .NET, for the signed update manifest
+  function Test-Ed25519([byte[]]$PublicKey, [byte[]]$Message, [byte[]]$Signature) {
+    Add-Type -AssemblyName System.Numerics
+    if ($null -eq $PublicKey -or $null -eq $Signature -or $PublicKey.Length -ne 32 -or $Signature.Length -ne 64) { return $false }
+    if ($null -eq $Message) { $Message = [byte[]]@() }
+    $big = [Numerics.BigInteger]
+    $prime = $big::Pow(2, 255) - 19
+    $order = $big::Pow(2, 252) + $big::Parse('27742317777372353535851937790883648493')
+    function Ed-Mod($x) { $r = $x % $prime; if ($r.Sign -lt 0) { $r = $r + $prime }; return $r }
+    function Ed-Inv($x) { return $big::ModPow((Ed-Mod $x), $prime - 2, $prime) }
+    function Ed-Num([byte[]]$b) { return [Numerics.BigInteger]::new([byte[]]($b + [byte]0)) }   # little-endian, unsigned
+    $curve = Ed-Mod ((Ed-Inv ([Numerics.BigInteger]121666)) * -121665)
+    $rootm1 = $big::ModPow([Numerics.BigInteger]2, ($prime - 1) / 4, $prime)
+    function Ed-Point([byte[]]$s) {
+      $b = [byte[]]$s.Clone(); $odd = ($b[31] -band 0x80) -ne 0; $b[31] = $b[31] -band 0x7f
+      $y = Ed-Num $b
+      if ($y -ge $prime) { return $null }
+      $xx = Ed-Mod (($y * $y - 1) * (Ed-Inv ($y * $y * $curve + 1)))
+      $x = $big::ModPow($xx, ($prime + 3) / 8, $prime)
+      if (-not (Ed-Mod ($x * $x - $xx)).IsZero) { $x = Ed-Mod ($x * $rootm1) }
+      if (-not (Ed-Mod ($x * $x - $xx)).IsZero) { return $null }
+      if ($x.IsZero -and $odd) { return $null }
+      if ($x.IsEven -eq $odd) { $x = $prime - $x }
+      return , @($x, $y, $big::One, (Ed-Mod ($x * $y)))
+    }
+    function Ed-Add($u, $v) {
+      $t1 = Ed-Mod (($u[1] - $u[0]) * ($v[1] - $v[0])); $t2 = Ed-Mod (($u[1] + $u[0]) * ($v[1] + $v[0]))
+      $t3 = Ed-Mod ($u[3] * $v[3] * $curve * 2); $t4 = Ed-Mod ($u[2] * $v[2] * 2)
+      $e = $t2 - $t1; $f = $t4 - $t3; $g = $t4 + $t3; $h = $t2 + $t1
+      return , @((Ed-Mod ($e * $f)), (Ed-Mod ($g * $h)), (Ed-Mod ($f * $g)), (Ed-Mod ($e * $h)))
+    }
+    function Ed-Times($n, $pt) {
+      $acc = @($big::Zero, $big::One, $big::One, $big::Zero)
+      while ($n.Sign -gt 0) { if (-not $n.IsEven) { $acc = Ed-Add $acc $pt }; $pt = Ed-Add $pt $pt; $n = $n / 2 }
+      return , $acc
+    }
+    $pub = Ed-Point $PublicKey; $r = Ed-Point ([byte[]]$Signature[0..31])
+    if ($null -eq $pub -or $null -eq $r) { return $false }
+    $s = Ed-Num ([byte[]]$Signature[32..63])
+    if ($s -ge $order) { return $false }
+    $sha = [Security.Cryptography.SHA512]::Create()
+    $k = (Ed-Num ($sha.ComputeHash([byte[]]($Signature[0..31] + $PublicKey + $Message)))) % $order
+    $gx = $big::Parse('15112221349535400772501151409588531511454012693041857206046113283949847762202')
+    $gy = $big::Parse('46316835694926478169428394003475163141307993866256225615783033603165251855960')
+    $left = Ed-Times $s @($gx, $gy, $big::One, (Ed-Mod ($gx * $gy)))
+    $right = Ed-Add $r (Ed-Times $k $pub)
+    return ((Ed-Mod ($left[0] * $right[2] - $right[0] * $left[2])).IsZero -and (Ed-Mod ($left[1] * $right[2] - $right[1] * $left[2])).IsZero)
+  }
+
+  # a release's manifest must carry a valid signature and name this release (as src/updateverify.cpp checks it);
+  # then its SHA-256 for the zip is the one to check
+  function Read-SignedSum([byte[]]$text, [byte[]]$sig, [string]$file, [string]$tag) {
+    if (-not $text -or -not $sig) { Fail 'this release has no signed update-manifest.txt, so it cannot be checked. Nothing was installed.' }
+    $key = [byte[]]($(for ($i = 0; $i -lt 64; $i += 2) { [Convert]::ToByte($UpdateKeyHex.Substring($i, 2), 16) }))
+    try { $raw = [Convert]::FromBase64String([Text.Encoding]::ASCII.GetString($sig).Trim()) } catch { $raw = [byte[]]@() }
+    if (-not (Test-Ed25519 $key $text $raw)) { Fail 'the signature of update-manifest.txt is not valid. Nothing was installed.' }
+    $lines = @([Text.Encoding]::UTF8.GetString($text) -split "`r?`n")
+    if ($lines[0] -cne 'pinglymotion-update 1' -or $lines -cnotcontains ('version ' + ($tag -replace '^v', ''))) {
+      Fail "the signed update-manifest.txt is not the one of release $tag. Nothing was installed."
+    }
+    foreach ($line in $lines) {
+      $w = $line -split ' '
+      if ($w.Count -eq 5 -and $w[0] -ceq 'file' -and $w[1] -ceq 'windows' -and $w[2] -ceq $file -and $w[4] -cmatch '^[0-9a-f]{64}$') { return $w[4] }
+    }
+    Fail "the signed update-manifest.txt does not name $file. Nothing was installed."
+  }
+  # ---- signature check end
+
 
   # ---- the sums file: "<sha256> *<file>" lines; latest-windows.txt also has "commit <sha>"
   function Read-Sums([string]$text, [string]$file) {
@@ -97,7 +177,7 @@ try {
       $rel = @(Invoke-RestMethod -Uri "$Api/releases/tags/latest" -Headers $Headers)
     }
     foreach ($r in $rel) {
-      $zip = $r.assets | Where-Object { $_.name -match '^PinglyMotion-(latest|v[0-9a-z.\-]+)-windows\.zip$' } | Select-Object -First 1
+      $zip = $r.assets | Where-Object { $_.name -match '^PinglyMotion-(latest|v[0-9a-z.\-]+)-windows\.zip$' -and (-not $Release -or $_.name -ceq "PinglyMotion-$($r.tag_name)-windows.zip") } | Select-Object -First 1
       $sumsName = if ($Release) { 'SHA256SUMS' } else { 'latest-windows.txt' }
       $sums = $r.assets | Where-Object { $_.name -eq $sumsName } | Select-Object -First 1
       if ($zip -and $sums) {
@@ -106,6 +186,18 @@ try {
         Say "Downloading $($zip.name) ($([math]::Round($zip.size / 1MB)) MB) from release $($r.tag_name) ..."
         Invoke-WebRequest -Uri "$Api/releases/assets/$($zip.id)" -Headers $raw -OutFile $ZipPath -UseBasicParsing
         $script:Expected = Read-Sums $sumsText $zip.name
+        $script:ZipName = $zip.name
+        $script:ReleaseTag = $r.tag_name
+        if ($Release) {
+          foreach ($pair in @(@('update-manifest.txt', 'Manifest'), @('update-manifest.txt.sig', 'ManifestSig'))) {
+            $a = $r.assets | Where-Object { $_.name -eq $pair[0] } | Select-Object -First 1
+            if ($a) {
+              $f = Join-Path $Work $pair[0]
+              Invoke-WebRequest -Uri "$Api/releases/assets/$($a.id)" -Headers $raw -OutFile $f -UseBasicParsing
+              Set-Variable -Scope Script -Name $pair[1] -Value ([IO.File]::ReadAllBytes($f))
+            }
+          }
+        }
         $script:Commit = if ($Release) { $r.tag_name } elseif ($sumsText -match '(?m)^commit ([0-9a-f]{40})') { $Matches[1] } else { '' }
         return $true
       }
@@ -127,6 +219,13 @@ try {
       $sumsText = Get-Text "$base/$Tag/SHA256SUMS"
       $url = "$base/$Tag/$file"
       $script:Commit = $Tag
+      foreach ($pair in @(@('update-manifest.txt', 'Manifest'), @('update-manifest.txt.sig', 'ManifestSig'))) {
+        $f = Join-Path $Work $pair[0]
+        try {
+          Invoke-WebRequest -Uri "$base/$Tag/$($pair[0])" -OutFile $f -UseBasicParsing -Headers @{ 'User-Agent' = 'pinglyscript-installer' }
+          Set-Variable -Scope Script -Name $pair[1] -Value ([IO.File]::ReadAllBytes($f))
+        } catch { }
+      }
     } else {
       $file = 'PinglyMotion-latest-windows.zip'
       $sumsText = Get-Text "$base/latest/latest-windows.txt"
@@ -136,9 +235,12 @@ try {
     Say "Downloading $file ..."
     Invoke-WebRequest -Uri $url -OutFile $ZipPath -UseBasicParsing -Headers @{ 'User-Agent' = 'pinglyscript-installer' }
     $script:Expected = Read-Sums $sumsText $file
+    $script:ZipName = $file
+    $script:ReleaseTag = $Tag
   }
 
   if ($FromZip) {
+    if ($Release) { Fail '-FromZip cannot check a release signature: leave out -Release and -Tag, and give -Sha256' }
     if (-not (Test-Path -LiteralPath $FromZip -PathType Leaf)) { Fail "-FromZip: no such file: $FromZip" }
     Copy-Item -LiteralPath $FromZip -Destination $ZipPath
     $Expected = $Sha256.ToLower()
@@ -150,6 +252,13 @@ try {
       try { Get-Direct } catch { Fail "the download failed both ways: $($_.Exception.Message)" }
     }
     if (-not $Expected) { Fail 'the SHA-256 list does not name the zip, so it cannot be checked' }
+    if ($Release) {
+      $signed = Read-SignedSum $Manifest $ManifestSig $ZipName $ReleaseTag
+      if ($signed -ne $Expected) { Fail 'SHA256SUMS and the signed update-manifest.txt disagree. Nothing was installed.' }
+      Say 'Signature of update-manifest.txt is valid.'
+    } else {
+      Say 'NOTE: the test build "latest" is not signed; it is checked against its SHA-256 list only. -Release takes a signed release.'
+    }
   }
 
   if ($Expected) {
@@ -193,6 +302,7 @@ try {
       }
     }
     Say "AI agent kit (from $Commit): $kitDir"
+    Say 'NOTE: the kit files come from the repository at that commit or tag and are not covered by the signature.'
     $py = Get-Command python -ErrorAction SilentlyContinue
     if (-not $py) { $py = Get-Command py -ErrorAction SilentlyContinue }
     if ($py) { & $py.Source (Join-Path $kitDir 'pinglyscript_mcp.py') --self-test --root $kitDir }

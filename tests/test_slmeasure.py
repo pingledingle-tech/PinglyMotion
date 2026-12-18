@@ -2,6 +2,7 @@
 """The SL measure kit (tools/slmeasure/): the scripts pass pinglyscript check and their suites (logger, pong and HUD
 with the coverage goal, the generated memory tests), the generated memory tests are current, and slm.py reads a chat
 log (only the SLM lines are kept, nothing twice), reads a CSV file, refuses a folder inside this repository,
+--push only to a folder on this PC or a GitHub repository that is not public,
 compares the memory tests with the sandbox and writes a report.
 Usage: test_slmeasure.py <path of pinglyscript>
 Licensed under the GNU General Public License version 2 or later."""
@@ -108,6 +109,61 @@ with tempfile.TemporaryDirectory() as tmp:
     code, out, err = slm("read", log_file, "--store", os.path.join(ROOT, "tools", "slmeasure", "data"))
     want(code == 2 and "inside the PinglyMotion repository" in err, "a store in the repository must be refused: %s" % err)
     want(not os.path.exists(os.path.join(KIT, "data")), "slm.py wrote into the repository")
+    # --push goes only to a folder on this PC or a GitHub repository that is not public, checked before anything is written
+    def git(cwd, *args):
+        return subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True)
+    pushed = os.path.join(tmp, "pushstore")
+    bare = os.path.join(tmp, "bare.git")
+    git(tmp, "init", "-q", "--bare", bare)
+    git(tmp, "init", "-q", pushed)
+    git(pushed, "config", "user.name", "t")
+    git(pushed, "config", "user.email", "0+test@users.noreply.github.com")
+    git(pushed, "remote", "add", "origin", bare)
+    git(pushed, "commit", "-q", "--allow-empty", "-m", "start")
+    git(pushed, "push", "-q", "-u", "origin", "HEAD")
+    code, out, err = slm("read", log_file, "--store", pushed, "--push")
+    want(code == 0 and "pushed" in out and git(bare, "log", "--oneline").stdout.strip(),
+         "--push to a folder on this PC must work: %d %s %s" % (code, out, err))
+    git(pushed, "remote", "set-url", "--push", "origin", "https://example.invalid/logs.git")
+    before = (git(pushed, "rev-parse", "HEAD").stdout, sorted(os.listdir(os.path.join(pushed, "raw"))))
+    code, out, err = slm("read", csv_file, "--store", pushed, "--tag", "y", "--push")
+    want(code == 2 and "can only check a GitHub repository" in err, "--push to another host must be refused: %d %s" % (code, err))
+    want((git(pushed, "rev-parse", "HEAD").stdout, sorted(os.listdir(os.path.join(pushed, "raw")))) == before,
+         "a refused --push must write and commit nothing")
+    sys.path.insert(0, kit)
+    import slm as slm_module  # noqa: E402
+    asked = []
+
+    def fake(public):
+        def answer(owner, name):
+            asked.append((owner, name))
+            if public is None:
+                raise OSError("no network")
+            return public
+        return answer
+
+    def refused(is_public):
+        try:
+            slm_module.check_push(pushed, is_public)
+        except SystemExit as e:
+            return e.code == 2
+        return False
+    for url in ("https://github.com/someone/logs.git", "git" + "@github.com:someone/logs.git"):  # (split: not an e-mail address)
+        git(pushed, "remote", "set-url", "--push", "origin", url)
+        want(refused(fake(True)), "--push to a public GitHub repository must be refused: %s" % url)
+        want(refused(fake(None)), "--push must be refused when GitHub cannot be asked: %s" % url)
+        want(not refused(fake(False)), "--push to a private GitHub repository must be allowed: %s" % url)
+    want(asked and all(a == ("someone", "logs") for a in asked), "the wrong repository was checked: %s" % asked)
+    git(pushed, "remote", "add", "second", "https://github.com/someone/public.git")
+    git(pushed, "config", "remote.pushDefault", "second")
+    asked.clear()
+    want(refused(fake(True)) and asked == [("someone", "public")], "--push must check the remote git push uses: %s" % asked)
+    for url in ("https://github.com.example.invalid/a/b", "https://github.com/a/..", "host:path", "//server/share/logs",
+                "https://127.0.0.1:9#@github.com/a/b", "https://example.invalid?@github.com/a/b", "file://server/logs"):
+        git(pushed, "remote", "set-url", "--push", "second", url)
+        want(refused(fake(False)), "--push to %s must be refused" % url)
+    git(pushed, "config", "remote.pushDefault", "--repo=second")
+    want(refused(fake(False)), "a push remote that git would read as an option must be refused")
 
     # 5. the memory tests: their sandbox chat read, compared and reported
     mem_out = chat_of("memtests.pinglytest.json", os.path.join(kit, "memtests"))

@@ -14,12 +14,19 @@ when a change makes a claim on that page untrue, so the page and the code stay t
   settings
 - every tagged release gets SHA256SUMS (checked before publishing) and a signed build
   provenance attestation for its files
+- the Windows installer of the script checker (tools/agent/get_pinglyscript.ps1) takes a
+  release only when its update manifest carries a valid signature of the key in
+  src/updatekey.h and names that release (run with PowerShell where there is one: RFC 8032
+  test vectors, the real manifest of v0.9.0-beta.1, changed copies, another tag)
 
 Run: python3 tests/test_security_claims.py
 """
 
+import base64
 import os
 import re
+import shutil
+import subprocess
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -218,6 +225,77 @@ class ReleaseFiles(unittest.TestCase):
         self.assertIsNotNone(needs)
         for job in ("sign", "checks-build", "checks-codeql", "checks-fuzz"):
             self.assertIn(job, needs.group(1))
+
+
+class InstallerSignature(unittest.TestCase):
+    """get_pinglyscript.ps1 checks a release's signed update manifest before it installs anything."""
+
+    PS1 = os.path.join(ROOT, "tools", "agent", "get_pinglyscript.ps1")
+    MANIFEST = ("pinglymotion-update 1\nversion 0.9.0-beta.1\n"
+                "file windows PinglyMotion-v0.9.0-beta.1-windows.zip 61021494 95a5e32a2c12526b6a96b060db022a2949f805c23a880108465065e291464bba\n"
+                "file linux PinglyMotion-v0.9.0-beta.1-linux-x86_64.AppImage 58292728 80c74c0d85aba1485fbe50b434f5ab029c4f4502388c4dbb05f2cbc2cd836b88\n")
+    SIG = "dRyfUFEc49w3EcI5lM/jPvRdegJU3+ecgyDuwB3ZYnXlumRiFUP/mMCTFHBIAB7qitL/+7DWpGtlOMk4QmchBw=="
+
+    def setUp(self):
+        self.ps1 = read(self.PS1)
+        self.key = re.search(r'PINGLYMOTION_UPDATE_PUBLIC_KEY_HEX "([0-9a-f]{64})"', read(os.path.join(SRC, "updatekey.h"))).group(1)
+
+    def test_uses_the_update_key_for_releases(self):
+        self.assertIn("$UpdateKeyHex = '%s'" % self.key, self.ps1)
+        self.assertIn("Test-Ed25519 $key $text $raw", self.ps1)
+        self.assertIn("if ($Release) {\n      $signed = Read-SignedSum", self.ps1)
+
+    def shells(self):
+        # PowerShell 7 and, on Windows, Windows PowerShell 5.1: the installer is meant for both
+        found = [s for s in (shutil.which("pwsh"), shutil.which("powershell")) if s]
+        if not found:
+            self.skipTest("no PowerShell here")
+        return found
+
+    def run_ps(self, shell, lines):
+        block = self.ps1.split("# ---- signature check begin", 1)[1].split("\n", 1)[1].split("# ---- signature check end", 1)[0]
+        head = ["$UpdateKeyHex = '%s'" % self.key, "function Fail([string]$t) { 'FAIL ' + $t; exit 3 }",
+                "function Hex([string]$h) { [byte[]]($(for ($i = 0; $i -lt $h.Length; $i += 2) { [Convert]::ToByte($h.Substring($i, 2), 16) })) }"]
+        return subprocess.run([shell, "-NoProfile", "-NonInteractive", "-Command", "\n".join(head) + "\n" + block + "\n" + "\n".join(lines)],
+                              capture_output=True, text=True, timeout=300)
+
+    def test_signed_manifest(self):
+        text, sig = self.MANIFEST.encode().hex(), self.SIG.encode().hex()
+        zip_name = "PinglyMotion-v0.9.0-beta.1-windows.zip"
+        cases = [
+            ((text, sig, zip_name, "v0.9.0-beta.1"), "95a5e32a2c12526b6a96b060db022a2949f805c23a880108465065e291464bba"),
+            ((text, sig, zip_name, "v1.2.3"), "FAIL the signed update-manifest.txt is not the one of release v1.2.3"),  # an old release under a new tag
+            ((text, sig, "PinglyMotion-v1.2.3-windows.zip", "v0.9.0-beta.1"), "FAIL the signed update-manifest.txt does not name"),
+            ((text, "", zip_name, "v0.9.0-beta.1"), "FAIL this release has no signed update-manifest.txt"),
+            ((text, "41414141", zip_name, "v0.9.0-beta.1"), "FAIL the signature of update-manifest.txt is not valid"),
+        ]
+        for shell in self.shells():
+            for (t, g, f, tag), want in cases:
+                p = self.run_ps(shell, ["Read-SignedSum (Hex '%s') (Hex '%s') '%s' '%s'" % (t, g, f, tag)])
+                self.assertTrue(p.stdout.strip().startswith(want), "%s %s: %s %s" % (shell, tag, p.stdout, p.stderr[:300]))
+
+    def test_ed25519(self):
+        key, sig = self.key, base64.b64decode(self.SIG).hex()
+        text = self.MANIFEST.encode().hex()
+        order = 2 ** 252 + 27742317777372353535851937790883648493
+        s_plus_l = (int.from_bytes(bytes.fromhex(sig[64:]), "little") + order).to_bytes(32, "little").hex()
+        flipped = sig[:10] + ("0" if sig[10] != "0" else "1") + sig[11:]
+        rfc1 = ("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a", "",
+                "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b")
+        rfc2 = ("3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c", "72",
+                "92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00")
+        cases = [
+            (rfc1, True), (rfc2, True), ((key, text, sig), True),
+            ((key, self.MANIFEST.replace("61021494", "61021495").encode().hex(), sig), False),  # a changed size
+            ((key, text, flipped), False),                                                      # a changed signature
+            ((rfc2[0], text, sig), False),                                                      # another key
+            ((key, text, sig[:64] + s_plus_l), False),                                          # S + L: same point, not allowed
+            ((key, text, sig[:62]), False),                                                     # too short
+        ]
+        lines = ["[string](Test-Ed25519 (Hex '%s') (Hex '%s') (Hex '%s'))" % c for c, _ in cases]
+        for shell in self.shells():
+            p = self.run_ps(shell, lines)
+            self.assertEqual(p.stdout.split(), [str(ok) for _, ok in cases], "%s: %s" % (shell, p.stderr[:500]))
 
 
 if __name__ == "__main__":
