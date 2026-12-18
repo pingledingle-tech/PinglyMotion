@@ -1,17 +1,21 @@
 Branch: claude/project-thread-rtzpth
 Status: done
-Pull request: #872
+Pull request: pending
 Files:
-- .github/workflows/codeql.yml
+- src/helpermode.cpp
+- src/helpermode.h
+- tests/helpermode/tst_helpermode.cpp
 
 ## What
 
-Full engineering audit, phase 1 (owner 18 Dec 2026): first fix. Moves the CodeQL
-actions (init, analyze) from v4.39.5 to v4.39.7, the release that fixes advisory
-GHSA-r4rr-x8p7-qv2x (Dependabot pull request 867 only goes to v4.39.6). The
-pinned commit 536ab0cf61cdc964bbc218ac93b5274e7c297b2c is the tag v4.39.7 in
-github/codeql-action. Baseline commit of the audit: 4adb77b.
+Full engineering audit 18 Dec 2026, finding P1-1: the window was drawn again and again while
+nothing happened. The Helper switch got a new icon at every refresh; a new icon tells the toolbar
+button its action changed, the window is laid out again, and that layout starts the next refresh of
+the hint cards and the Helper. Measured on Linux (Xvfb, software OpenGL): about 2.2 processor cores
+at rest before, 0.1 % after. The icon is now set only when on/off or the theme colours change.
+New test `helperRestsWhenNothingHappens` (1250 changes of the switch in half a second before the
+fix, 0 after).
 
 ## Wishes
 
-| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 1 baseline and security; first fix CodeQL action v4.39.7 (pull request 872) | - |
+| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 1 done (CodeQL v4.39.7 in pull request 872; idle redraw fix in pull request pending); ranked job list in the owner's notes | - |
