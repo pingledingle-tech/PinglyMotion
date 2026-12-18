@@ -6,7 +6,8 @@
  * every dialog of the program, in dark and light, at 100 and 200 percent text. For every control
  * (button, slider, field, list, tab bar) that is visible and enabled it checks, exactly:
  *  - it can be reached by Tab (its focus policy takes Tab);
- *  - it has a name for a screen reader: its own text, or an accessible name when it is an icon;
+ *  - it has a name for a screen reader: its own text, or an accessible name when it is an icon; a
+ *    field, list or text has a label whose buddy it is, or an accessible name;
  *  - it shows where the focus is: the picture of the control with the keyboard focus differs from
  *    the picture without it;
  *  - the Tab chain visits every such control and comes round to where it started (so no control is
@@ -21,6 +22,7 @@
 #include <functional>
 #include <memory>
 
+#include <QAccessible>
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QAbstractSlider>
@@ -197,6 +199,16 @@ namespace
       }();
       if (iconOnly && w->accessibleName().trimmed().isEmpty())
         out << QStringLiteral("%1: %2 has no text and no accessible name").arg(where, label(w));
+      // a field, list or text gets its name from a label next to it (the label's buddy) or an
+      // accessible name; a tab bar is named by its tabs
+      if (!iconOnly && !qobject_cast<const QAbstractButton*>(w) && !qobject_cast<const QTabBar*>(w))
+      {
+        QAccessibleInterface* a = QAccessible::queryAccessibleInterface(w);
+        // not a->text(Name): on Linux a combo box says its current item there, on Windows it says
+        // nothing without a buddy or a name (the Windows build of 18 Dec 2026 found two of them)
+        const bool named = !w->accessibleName().trimmed().isEmpty() || (a && !a->relations(QAccessible::Label).isEmpty());
+        if (!named) out << QStringLiteral("%1: %2 has no name for a screen reader (no label buddy, no accessible name)").arg(where, label(w));
+      }
     }
     return out;
   }

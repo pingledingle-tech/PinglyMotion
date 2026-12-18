@@ -25,6 +25,7 @@
 
 #include "retargetdialog.h"
 #include "dialogfit.h"
+#include "theme.h"
 
 namespace RetargetUi
 {
@@ -169,7 +170,8 @@ RetargetDialog::RetargetDialog(const AnimFile::Animation& source,const AnimFile:
 
   m_problem=new QLabel(this);
   m_problem->setWordWrap(true);
-  m_problem->setStyleSheet(QStringLiteral("color: #b00020;"));
+  // the theme's danger colour, readable in dark and light (charter P7, P9)
+  m_problem->setStyleSheet(QStringLiteral("color: %1;").arg(Theme::color(Theme::Token::Danger).name()));
   layout->addWidget(m_problem);
 
   m_notes=new QLabel(this);
@@ -179,6 +181,7 @@ RetargetDialog::RetargetDialog(const AnimFile::Animation& source,const AnimFile:
   layout->addWidget(m_notes);
 
   m_table=new QTableWidget(this);
+  m_table->setAccessibleName(windowTitle());   // a name for a screen reader (charter P8)
   m_table->setColumnCount(3);
   m_table->setHorizontalHeaderLabels({tr("Joint in your file"),tr("Joint on the avatar"),tr("What happens")});
   m_table->horizontalHeader()->setStretchLastSection(true);

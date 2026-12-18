@@ -48,6 +48,7 @@ KeysMouseDialog::KeysMouseDialog(QWidget* parent) : QDialog(parent), m_table(nul
   const int rowCount = int(rows.size());
   m_table = new QTableWidget(rowCount, 2, this);
   m_table->setHorizontalHeaderLabels({tr2(KeysMouseText::actionHeader), tr2(KeysMouseText::gestureHeader)});
+  m_table->setAccessibleName(windowTitle());   // a name for a screen reader (charter P8)
   m_table->verticalHeader()->setVisible(false);
   m_table->horizontalHeader()->setStretchLastSection(true);
   m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);

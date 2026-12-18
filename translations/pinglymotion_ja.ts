@@ -58,6 +58,10 @@
         <source>Last Checked: %1</source>
         <translation>最終確認：%1</translation>
     </message>
+    <message>
+        <source>Thanks and credits</source>
+        <translation>謝辞とクレジット</translation>
+    </message>
 </context>
 <context>
     <name>AddFigureDialog</name>
@@ -692,27 +696,27 @@ Green: live, the pose shows on your avatar</source>
     </message>
     <message>
         <source>Used when the live link to Aurora is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora とのライブリンクがオンのときに使います。</translation>
     </message>
     <message>
         <source>Used when Aurora is live.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora がライブのときに使います。</translation>
     </message>
     <message>
         <source>This Aurora build cannot pose an Animesh, so the pose shows on your avatar. Use our Aurora build with Animesh posing.</source>
-        <translation type="unfinished"></translation>
+        <translation>この Aurora ビルドは Animesh にポーズを付けられないので、ポーズはあなたのアバターに表示されます。Animesh のポーズに対応した私たちの Aurora ビルドを使ってください。</translation>
     </message>
     <message>
         <source>Waiting for your Animesh: in Aurora, open the Poser on one of your own Animesh objects.</source>
-        <translation type="unfinished"></translation>
+        <translation>Animesh を待っています：Aurora で、自分の Animesh オブジェクトの 1 つで Poser を開いてください。</translation>
     </message>
     <message>
         <source>The pose shows on your Animesh.</source>
-        <translation type="unfinished"></translation>
+        <translation>ポーズはあなたの Animesh に表示されています。</translation>
     </message>
     <message>
         <source>The pose shows on your Animesh &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>ポーズはあなたの Animesh「%1」に表示されています。</translation>
     </message>
 </context>
 <context>
@@ -3547,35 +3551,35 @@ Pick the ones you want.</source>
     <name>LabCoverage</name>
     <message>
         <source>An SLua script is run, not measured.</source>
-        <translation type="unfinished"></translation>
+        <translation>SLua スクリプトは実行しますが、測定はしません。</translation>
     </message>
     <message>
         <source>The script has a mistake, so nothing was measured.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトに間違いがあるので、何も測定していません。</translation>
     </message>
     <message>
         <source>Lines never run: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>一度も実行されなかった行：%1</translation>
     </message>
     <message>
         <source>Event never handled: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>一度も処理されなかったイベント：%1</translation>
     </message>
     <message>
         <source>Function never called: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>一度も呼ばれなかった関数：%1</translation>
     </message>
     <message>
         <source>State never entered: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>一度も入らなかったステート：%1</translation>
     </message>
     <message>
         <source>%1 of %2 lines (%3 percent)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 行中 %1 行（%3 パーセント）</translation>
     </message>
     <message>
         <source>%1 of %2 lines (%3 percent) in %4 scripts</source>
-        <translation type="unfinished"></translation>
+        <translation>%4 個のスクリプトで %2 行中 %1 行（%3 パーセント）</translation>
     </message>
 </context>
 <context>
@@ -4641,67 +4645,67 @@ Pick the ones you want.</source>
     </message>
     <message>
         <source>How much of the scripts ran</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトのどれだけが実行されたか</translation>
     </message>
     <message>
         <source>How much of each script ran</source>
-        <translation type="unfinished"></translation>
+        <translation>各スクリプトのどれだけが実行されたか</translation>
     </message>
     <message>
         <source>Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>行</translation>
     </message>
     <message>
         <source>Conditions</source>
-        <translation type="unfinished"></translation>
+        <translation>条件</translation>
     </message>
     <message>
         <source>Never reached</source>
-        <translation type="unfinished"></translation>
+        <translation>一度も届かなかった所</translation>
     </message>
     <message>
         <source>Lines that ran at least once, of the lines with a statement</source>
-        <translation type="unfinished"></translation>
+        <translation>文のある行のうち、少なくとも 1 回実行された行</translation>
     </message>
     <message>
         <source>Ways of if, while and for that ran: an if has two, true and false</source>
-        <translation type="unfinished"></translation>
+        <translation>実行された if、while、for の分かれ道：if には真と偽の 2 つがあります</translation>
     </message>
     <message>
         <source>What no run reached: lines, events, functions, conditions and states. Press Enter to see the first line in the editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>どの実行も届かなかったもの：行、イベント、関数、条件、ステート。Enter を押すと、エディターで最初の行を見られます。</translation>
     </message>
     <message>
         <source>Press Enter or double-click a script to see its first line that never ran</source>
-        <translation type="unfinished"></translation>
+        <translation>Enter を押すかスクリプトをダブルクリックすると、一度も実行されなかった最初の行を見られます</translation>
     </message>
     <message>
         <source>No LSL script could be measured.</source>
-        <translation type="unfinished"></translation>
+        <translation>測定できる LSL スクリプトはありませんでした。</translation>
     </message>
     <message>
         <source>Together: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>合計：%1。</translation>
     </message>
     <message>
         <source>none</source>
-        <translation type="unfinished">なし</translation>
+        <translation>なし</translation>
     </message>
     <message>
         <source>%1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 中 %1</translation>
     </message>
     <message>
         <source>Nothing: all of it ran</source>
-        <translation type="unfinished"></translation>
+        <translation>なし：すべて実行されました</translation>
     </message>
     <message>
         <source>Counted: the run of the folder and the replays of your recording. Measured here, not in Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>数えたもの：フォルダーの実行と、あなたの記録の再生。Second Life ではなく、ここで測定しました。</translation>
     </message>
     <message>
         <source>Counted: the run of the folder only. Record steps on Player and every replay adds what it reaches. Measured here, not in Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>数えたもの：フォルダーの実行だけ。Player で手順を記録すると、再生ごとに届いた所が加わります。Second Life ではなく、ここで測定しました。</translation>
     </message>
 </context>
 <context>
@@ -7093,7 +7097,63 @@ Finds joints on all tabs. Press Enter to pick the first one.</source>
     </message>
     <message>
         <source>Aurora link: the pose shows on your avatar again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora リンク：ポーズは再びあなたのアバターに表示されています。</translation>
+    </message>
+    <message>
+        <source>Number of frames</source>
+        <translation>フレーム数</translation>
+    </message>
+    <message>
+        <source>A new animation</source>
+        <translation>新しいアニメーション</translation>
+    </message>
+    <message>
+        <source>Unsaved work</source>
+        <translation>保存していない作業</translation>
+    </message>
+    <message>
+        <source>PinglyMotion stopped without closing last time (%1). It kept a copy of the work that was not saved:
+
+%2
+
+Do you want to open it again?</source>
+        <translation>前回 PinglyMotion は閉じずに止まりました（%1）。保存していなかった作業のコピーを取ってあります：
+
+%2
+
+もう一度開きますか？</translation>
+    </message>
+    <message>
+        <source>Open it</source>
+        <translation>開く</translation>
+    </message>
+    <message>
+        <source>Opens the kept work as unsaved. Save it to keep it.</source>
+        <translation>取ってあった作業を、保存していない状態で開きます。残すには保存してください。</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>今はしない</translation>
+    </message>
+    <message>
+        <source>Keeps the copy and asks again at the next start.</source>
+        <translation>コピーを残し、次の起動時にもう一度たずねます。</translation>
+    </message>
+    <message>
+        <source>Throw it away</source>
+        <translation>捨てる</translation>
+    </message>
+    <message>
+        <source>Deletes the kept copy. This cannot be undone.</source>
+        <translation>取ってあったコピーを削除します。元に戻せません。</translation>
+    </message>
+    <message>
+        <source>The unsaved work is open again. Save it to keep it.</source>
+        <translation>保存していない作業をもう一度開きました。残すには保存してください。</translation>
+    </message>
+    <message>
+        <source>The kept work could not be opened. It stays for the next start.</source>
+        <translation>取ってあった作業を開けませんでした。次の起動のために残しておきます。</translation>
     </message>
 </context>
 <context>
@@ -10702,6 +10762,27 @@ Try a BVH file for a person with arms and legs.</source>
         <source>The file cannot be opened: %1</source>
         <translation>ファイルを開けません：%1</translation>
     </message>
+    <message>
+        <source>The animation has only one frame.</source>
+        <translation>アニメーションのフレームが 1 つしかありません。</translation>
+    </message>
+    <message>
+        <source>The start pose does not fit the animation.</source>
+        <translation>開始ポーズがアニメーションに合いません。</translation>
+    </message>
+    <message>
+        <source>The props could not be saved: %1
+Pick another folder or free some disk space, then try again.</source>
+        <translation>小物を保存できませんでした：%1
+別のフォルダーを選ぶか、ディスクの空きを作ってから、もう一度試してください。</translation>
+    </message>
+</context>
+<context>
+    <name>Recovery</name>
+    <message>
+        <source>The folder for unsaved work could not be made.</source>
+        <translation>保存していない作業のためのフォルダーを作れませんでした。</translation>
+    </message>
 </context>
 <context>
     <name>RetargetDialog</name>
@@ -12857,23 +12938,23 @@ Error: %2</source>
     </message>
     <message>
         <source>Show the pose on</source>
-        <translation type="unfinished"></translation>
+        <translation>ポーズを表示する先</translation>
     </message>
     <message>
         <source>My avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>自分のアバター</translation>
     </message>
     <message>
         <source>Selected Animesh</source>
-        <translation type="unfinished"></translation>
+        <translation>選んだ Animesh</translation>
     </message>
     <message>
         <source>The live pose shows on your own avatar in Aurora.</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブのポーズは Aurora の自分のアバターに表示されます。</translation>
     </message>
     <message>
         <source>The live pose shows on your own Animesh (a pet, a creature, an NPC). It is the one Aurora&apos;s Poser has open. Only you see it.</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブのポーズは自分の Animesh（ペット、生き物、NPC）に表示されます。Aurora の Poser で開いているものです。見えるのはあなただけです。</translation>
     </message>
 </context>
 <context>

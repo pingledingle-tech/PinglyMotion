@@ -58,6 +58,10 @@
         <source>Last Checked: %1</source>
         <translation>上次检查：%1</translation>
     </message>
+    <message>
+        <source>Thanks and credits</source>
+        <translation>致谢与署名</translation>
+    </message>
 </context>
 <context>
     <name>AddFigureDialog</name>
@@ -692,27 +696,27 @@ Green: live, the pose shows on your avatar</source>
     </message>
     <message>
         <source>Used when the live link to Aurora is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>与 Aurora 的实时链接开启时使用。</translation>
     </message>
     <message>
         <source>Used when Aurora is live.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora 实时连接时使用。</translation>
     </message>
     <message>
         <source>This Aurora build cannot pose an Animesh, so the pose shows on your avatar. Use our Aurora build with Animesh posing.</source>
-        <translation type="unfinished"></translation>
+        <translation>这个 Aurora 版本不能给 Animesh 摆姿势，所以姿势显示在你的化身上。请使用我们支持 Animesh 姿势的 Aurora 版本。</translation>
     </message>
     <message>
         <source>Waiting for your Animesh: in Aurora, open the Poser on one of your own Animesh objects.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在等待你的 Animesh：在 Aurora 中，对你自己的一个 Animesh 物体打开 Poser。</translation>
     </message>
     <message>
         <source>The pose shows on your Animesh.</source>
-        <translation type="unfinished"></translation>
+        <translation>姿势显示在你的 Animesh 上。</translation>
     </message>
     <message>
         <source>The pose shows on your Animesh &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>姿势显示在你的 Animesh“%1”上。</translation>
     </message>
 </context>
 <context>
@@ -3547,35 +3551,35 @@ Pick the ones you want.</source>
     <name>LabCoverage</name>
     <message>
         <source>An SLua script is run, not measured.</source>
-        <translation type="unfinished"></translation>
+        <translation>SLua 脚本会运行，但不测量。</translation>
     </message>
     <message>
         <source>The script has a mistake, so nothing was measured.</source>
-        <translation type="unfinished"></translation>
+        <translation>脚本有错误，所以没有测量任何内容。</translation>
     </message>
     <message>
         <source>Lines never run: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>从未运行的行：%1</translation>
     </message>
     <message>
         <source>Event never handled: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>从未处理的事件：%1</translation>
     </message>
     <message>
         <source>Function never called: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>从未调用的函数：%1</translation>
     </message>
     <message>
         <source>State never entered: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>从未进入的状态：%1</translation>
     </message>
     <message>
         <source>%1 of %2 lines (%3 percent)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 行中的 %1 行（%3%）</translation>
     </message>
     <message>
         <source>%1 of %2 lines (%3 percent) in %4 scripts</source>
-        <translation type="unfinished"></translation>
+        <translation>%4 个脚本中 %2 行里的 %1 行（%3%）</translation>
     </message>
 </context>
 <context>
@@ -4641,67 +4645,67 @@ Pick the ones you want.</source>
     </message>
     <message>
         <source>How much of the scripts ran</source>
-        <translation type="unfinished"></translation>
+        <translation>脚本运行了多少</translation>
     </message>
     <message>
         <source>How much of each script ran</source>
-        <translation type="unfinished"></translation>
+        <translation>每个脚本运行了多少</translation>
     </message>
     <message>
         <source>Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>行</translation>
     </message>
     <message>
         <source>Conditions</source>
-        <translation type="unfinished"></translation>
+        <translation>条件</translation>
     </message>
     <message>
         <source>Never reached</source>
-        <translation type="unfinished"></translation>
+        <translation>从未到达</translation>
     </message>
     <message>
         <source>Lines that ran at least once, of the lines with a statement</source>
-        <translation type="unfinished"></translation>
+        <translation>在有语句的行中，至少运行过一次的行</translation>
     </message>
     <message>
         <source>Ways of if, while and for that ran: an if has two, true and false</source>
-        <translation type="unfinished"></translation>
+        <translation>运行过的 if、while 和 for 分支：一个 if 有真和假两个</translation>
     </message>
     <message>
         <source>What no run reached: lines, events, functions, conditions and states. Press Enter to see the first line in the editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有任何运行到达的内容：行、事件、函数、条件和状态。按 Enter 在编辑器中查看第一行。</translation>
     </message>
     <message>
         <source>Press Enter or double-click a script to see its first line that never ran</source>
-        <translation type="unfinished"></translation>
+        <translation>按 Enter 或双击脚本，查看它第一行从未运行的代码</translation>
     </message>
     <message>
         <source>No LSL script could be measured.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有可以测量的 LSL 脚本。</translation>
     </message>
     <message>
         <source>Together: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>合计：%1。</translation>
     </message>
     <message>
         <source>none</source>
-        <translation type="unfinished">无</translation>
+        <translation>无</translation>
     </message>
     <message>
         <source>%1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 中的 %1</translation>
     </message>
     <message>
         <source>Nothing: all of it ran</source>
-        <translation type="unfinished"></translation>
+        <translation>无：全部都运行了</translation>
     </message>
     <message>
         <source>Counted: the run of the folder and the replays of your recording. Measured here, not in Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>统计范围：文件夹的运行和你录制内容的重放。在这里测量，不是在 Second Life 中。</translation>
     </message>
     <message>
         <source>Counted: the run of the folder only. Record steps on Player and every replay adds what it reaches. Measured here, not in Second Life.</source>
-        <translation type="unfinished"></translation>
+        <translation>统计范围：只有文件夹的运行。在 Player 上录制步骤，每次重放都会加入它到达的内容。在这里测量，不是在 Second Life 中。</translation>
     </message>
 </context>
 <context>
@@ -7093,7 +7097,63 @@ Finds joints on all tabs. Press Enter to pick the first one.</source>
     </message>
     <message>
         <source>Aurora link: the pose shows on your avatar again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aurora 链接：姿势重新显示在你的化身上。</translation>
+    </message>
+    <message>
+        <source>Number of frames</source>
+        <translation>帧数</translation>
+    </message>
+    <message>
+        <source>A new animation</source>
+        <translation>新动画</translation>
+    </message>
+    <message>
+        <source>Unsaved work</source>
+        <translation>未保存的工作</translation>
+    </message>
+    <message>
+        <source>PinglyMotion stopped without closing last time (%1). It kept a copy of the work that was not saved:
+
+%2
+
+Do you want to open it again?</source>
+        <translation>PinglyMotion 上次没有正常关闭就停止了（%1）。它保留了一份未保存工作的副本：
+
+%2
+
+要再次打开吗？</translation>
+    </message>
+    <message>
+        <source>Open it</source>
+        <translation>打开</translation>
+    </message>
+    <message>
+        <source>Opens the kept work as unsaved. Save it to keep it.</source>
+        <translation>以未保存状态打开保留的工作。要保留它，请保存。</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>以后再说</translation>
+    </message>
+    <message>
+        <source>Keeps the copy and asks again at the next start.</source>
+        <translation>保留副本，下次启动时再询问。</translation>
+    </message>
+    <message>
+        <source>Throw it away</source>
+        <translation>丢弃</translation>
+    </message>
+    <message>
+        <source>Deletes the kept copy. This cannot be undone.</source>
+        <translation>删除保留的副本。此操作无法撤销。</translation>
+    </message>
+    <message>
+        <source>The unsaved work is open again. Save it to keep it.</source>
+        <translation>未保存的工作已重新打开。要保留它，请保存。</translation>
+    </message>
+    <message>
+        <source>The kept work could not be opened. It stays for the next start.</source>
+        <translation>无法打开保留的工作。它会留到下次启动。</translation>
     </message>
 </context>
 <context>
@@ -10702,6 +10762,27 @@ Try a BVH file for a person with arms and legs.</source>
         <source>The file cannot be opened: %1</source>
         <translation>无法打开该文件：%1</translation>
     </message>
+    <message>
+        <source>The animation has only one frame.</source>
+        <translation>这个动画只有一帧。</translation>
+    </message>
+    <message>
+        <source>The start pose does not fit the animation.</source>
+        <translation>起始姿势与动画不匹配。</translation>
+    </message>
+    <message>
+        <source>The props could not be saved: %1
+Pick another folder or free some disk space, then try again.</source>
+        <translation>无法保存道具：%1
+请选择另一个文件夹或腾出一些磁盘空间，然后再试一次。</translation>
+    </message>
+</context>
+<context>
+    <name>Recovery</name>
+    <message>
+        <source>The folder for unsaved work could not be made.</source>
+        <translation>无法创建存放未保存工作的文件夹。</translation>
+    </message>
 </context>
 <context>
     <name>RetargetDialog</name>
@@ -12857,23 +12938,23 @@ Error: %2</source>
     </message>
     <message>
         <source>Show the pose on</source>
-        <translation type="unfinished"></translation>
+        <translation>姿势显示在</translation>
     </message>
     <message>
         <source>My avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>我的化身</translation>
     </message>
     <message>
         <source>Selected Animesh</source>
-        <translation type="unfinished"></translation>
+        <translation>所选的 Animesh</translation>
     </message>
     <message>
         <source>The live pose shows on your own avatar in Aurora.</source>
-        <translation type="unfinished"></translation>
+        <translation>实时姿势显示在你在 Aurora 中的化身上。</translation>
     </message>
     <message>
         <source>The live pose shows on your own Animesh (a pet, a creature, an NPC). It is the one Aurora&apos;s Poser has open. Only you see it.</source>
-        <translation type="unfinished"></translation>
+        <translation>实时姿势显示在你自己的 Animesh（宠物、生物、NPC）上。就是 Aurora 的 Poser 打开的那个。只有你能看到。</translation>
     </message>
 </context>
 <context>

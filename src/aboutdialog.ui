@@ -88,6 +88,7 @@
    </item>
    <item>
     <widget class="QTextBrowser" name="creditBrowser">
+     <property name="accessibleName"><string>Thanks and credits</string></property>
      <property name="minimumSize"><size><width>0</width><height>120</height></size></property>
      <property name="sizePolicy">
       <sizepolicy hsizetype="Expanding" vsizetype="Expanding">

@@ -111,6 +111,7 @@ LabHelpView::LabHelpView(const QString& examplesFolder, QWidget* parent) :
   m_text = new QTextBrowser(this);
   m_text->setObjectName(QStringLiteral("scriptLabHelpText"));
   m_text->setOpenLinks(false);
+  m_heading->setBuddy(m_text);   // a screen reader names the text after the topic shown (charter P8)
   m_text->setFrameShape(QFrame::StyledPanel);   // a frame, so the keyboard focus can show on it (charter P8, job B4)
   m_text->setMinimumWidth(Theme::Size::controlDefault * 12);
   TextRoom::minimumHeight(m_text,Theme::Size::controlDefault * 10);

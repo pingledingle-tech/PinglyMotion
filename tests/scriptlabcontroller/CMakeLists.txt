@@ -6,15 +6,10 @@
 # A folder of its own, added from the top CMakeLists.txt.
 FIND_PACKAGE (Qt6 REQUIRED COMPONENTS Test Widgets)
 
-ADD_EXECUTABLE (pinglymotion_scriptlabcontroller_tests tst_scriptlabcontroller.cpp
-                ${CMAKE_SOURCE_DIR}/src/scriptlabcontroller.cpp
-                ${CMAKE_SOURCE_DIR}/src/scene.cpp ${CMAKE_SOURCE_DIR}/src/animationmanager.cpp
-                ${CMAKE_SOURCE_DIR}/src/prop.cpp ${CMAKE_SOURCE_DIR}/src/propmanager.cpp
-                ${CMAKE_SOURCE_DIR}/src/meshmodel.cpp
-                ${CMAKE_SOURCE_DIR}/src/floor.cpp)
+ADD_EXECUTABLE (pinglymotion_scriptlabcontroller_tests tst_scriptlabcontroller.cpp)
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_scriptlabcontroller_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/scriptlab)
 TARGET_COMPILE_DEFINITIONS (pinglymotion_scriptlabcontroller_tests PRIVATE
   PINGLYMOTION_EXAMPLES_DIR="${CMAKE_SOURCE_DIR}/examples")
-TARGET_LINK_LIBRARIES (pinglymotion_scriptlabcontroller_tests pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} OpenGL::GL Qt6::Widgets Qt6::Test)
+TARGET_LINK_LIBRARIES (pinglymotion_scriptlabcontroller_tests pinglymotion_app pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} OpenGL::GL Qt6::Widgets Qt6::Test)
 ADD_TEST (NAME scriptlabcontroller COMMAND pinglymotion_scriptlabcontroller_tests)
 SET_TESTS_PROPERTIES (scriptlabcontroller PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

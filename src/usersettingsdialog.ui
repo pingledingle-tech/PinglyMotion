@@ -133,6 +133,9 @@
             <layout class="QHBoxLayout">
              <item>
               <widget class="QLabel" name="floorTranslucencyLabel">
+               <property name="buddy">
+                <cstring>floorTranslucencySpin</cstring>
+               </property>
                <property name="text">
                 <string>Floor see-through:</string>
                </property>

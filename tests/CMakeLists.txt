@@ -27,9 +27,9 @@ SET_TESTS_PROPERTIES (control PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 ADD_TEST (NAME bento WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/bin COMMAND pinglymotion_tests)
 SET_TESTS_PROPERTIES (bento PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
-ADD_EXECUTABLE (pinglymotion_auroralink_tests tst_auroralink.cpp  ${CMAKE_SOURCE_DIR}/src/auroralink.cpp)
+ADD_EXECUTABLE (pinglymotion_auroralink_tests tst_auroralink.cpp)
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_auroralink_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
-TARGET_LINK_LIBRARIES (pinglymotion_auroralink_tests pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} Qt6::Test)
+TARGET_LINK_LIBRARIES (pinglymotion_auroralink_tests pinglymotion_app pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} Qt6::Test)
 ADD_TEST (NAME auroralink WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/bin COMMAND pinglymotion_auroralink_tests)
 SET_TESTS_PROPERTIES (auroralink PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
@@ -68,9 +68,9 @@ ADD_TEST (NAME jointinfo WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/bin COMMAND pingl
 SET_TESTS_PROPERTIES (jointinfo PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # rows of the joint list: friendly names, headings, search (#14, step 2)
-ADD_EXECUTABLE (pinglymotion_jointlist_tests tst_jointlist.cpp ${CMAKE_SOURCE_DIR}/src/jointlist.cpp)
+ADD_EXECUTABLE (pinglymotion_jointlist_tests tst_jointlist.cpp)
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_jointlist_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
-TARGET_LINK_LIBRARIES (pinglymotion_jointlist_tests pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} Qt6::Test)
+TARGET_LINK_LIBRARIES (pinglymotion_jointlist_tests pinglymotion_app pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} Qt6::Test)
 ADD_TEST (NAME jointlist WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/bin COMMAND pinglymotion_jointlist_tests)
 SET_TESTS_PROPERTIES (jointlist PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
@@ -187,13 +187,9 @@ ADD_TEST (NAME mesh WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/bin COMMAND pinglymoti
 SET_TESTS_PROPERTIES (mesh PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # props, the prop manager, the animation manager and the scene, without drawing (#202)
-ADD_EXECUTABLE (pinglymotion_scene_tests tst_scene.cpp
-                ${CMAKE_SOURCE_DIR}/src/scene.cpp ${CMAKE_SOURCE_DIR}/src/animationmanager.cpp
-                ${CMAKE_SOURCE_DIR}/src/prop.cpp ${CMAKE_SOURCE_DIR}/src/propmanager.cpp
-                ${CMAKE_SOURCE_DIR}/src/meshmodel.cpp
-                ${CMAKE_SOURCE_DIR}/src/floor.cpp)
+ADD_EXECUTABLE (pinglymotion_scene_tests tst_scene.cpp)
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_scene_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
-TARGET_LINK_LIBRARIES (pinglymotion_scene_tests pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} OpenGL::GL Qt6::Test)
+TARGET_LINK_LIBRARIES (pinglymotion_scene_tests pinglymotion_app pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} OpenGL::GL Qt6::Test)
 ADD_TEST (NAME scene WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/bin COMMAND pinglymotion_scene_tests)
 SET_TESTS_PROPERTIES (scene PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
@@ -400,10 +396,10 @@ TARGET_LINK_LIBRARIES (pinglymotion_labrestrictionchoice_tests pinglymotion_core
 ADD_TEST (NAME labrestrictionchoice COMMAND pinglymotion_labrestrictionchoice_tests)
 
 # Script Lab example folders (job E1, docs/EXAMPLES.md): each example opens, compiles and runs with exact answers
-ADD_EXECUTABLE (pinglymotion_examples_tests tst_examples.cpp ${CMAKE_SOURCE_DIR}/src/prop.cpp ${CMAKE_SOURCE_DIR}/src/meshmodel.cpp)
+ADD_EXECUTABLE (pinglymotion_examples_tests tst_examples.cpp)
 TARGET_INCLUDE_DIRECTORIES (pinglymotion_examples_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
 TARGET_COMPILE_DEFINITIONS (pinglymotion_examples_tests PRIVATE EXAMPLES_DIR="${CMAKE_SOURCE_DIR}/examples/objects")
-TARGET_LINK_LIBRARIES (pinglymotion_examples_tests pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} OpenGL::GL Qt6::Test)
+TARGET_LINK_LIBRARIES (pinglymotion_examples_tests pinglymotion_app pinglymotion_shared pinglymotion_core ${PINGLYMOTION_QT_LIBS} OpenGL::GL Qt6::Test)
 ADD_TEST (NAME examples COMMAND pinglymotion_examples_tests)
 SET_TESTS_PROPERTIES (examples PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 IF (Python3_Interpreter_FOUND)
