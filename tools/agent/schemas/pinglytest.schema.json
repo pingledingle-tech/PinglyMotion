@@ -480,8 +480,18 @@
       "type": "array"
     },
     "region": {
-      "description": "The region every object stands in (all optional): name (1 to 35 characters, default Sandbox), corner [x,y,0] (default [256000,256000,0]), ground and water heights in metres (default 20), day_length in seconds (default 14400), time_of_day at the start (default 7200), unix_start (UTC seconds since 1970 at the start, default 1767225600)",
+      "description": "The region every object stands in (all optional): name (1 to 35 characters, default Sandbox), corner [x,y,0] (default [256000,256000,0]), ground and water heights in metres (default 20), day_length in seconds (default 14400), time_of_day at the start (default 7200), unix_start (UTC seconds since 1970 at the start, default 1767225600), channel (Second Life Server, RC Magnum, RC Ferrari, RC LeTigre or Luau: llGetEnv sim_channel and sim_version), land (mainland: 44 avatars; estate: Estate / Full Region 30k, 110 avatars)",
       "properties": {
+        "channel": {
+          "enum": [
+            "Second Life Server",
+            "RC Magnum",
+            "RC Ferrari",
+            "RC LeTigre",
+            "Luau"
+          ],
+          "type": "string"
+        },
         "corner": {
           "items": {
             "type": "number"
@@ -493,6 +503,13 @@
         },
         "ground": {
           "type": "number"
+        },
+        "land": {
+          "enum": [
+            "mainland",
+            "estate"
+          ],
+          "type": "string"
         },
         "name": {
           "type": "string"
