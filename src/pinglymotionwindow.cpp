@@ -1007,6 +1007,10 @@ PinglyMotionWindow::~PinglyMotionWindow()
   fileExit();
   // the program ends normally: the copies are not needed any more
   if(m_recovery) m_recovery->finish();
+  // hide the window while it is still whole: hiding it hides the panels, and their signals run
+  // this window's own code (the Tab state, the helper, the hint cards); a window deleted without
+  // being closed first would otherwise be hidden by ~QWidget, after this part of it is gone
+  hide();
 }
 
 void PinglyMotionWindow::queueAfterShow()
