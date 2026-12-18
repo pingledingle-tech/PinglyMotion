@@ -1,6 +1,6 @@
 Branch: claude/project-thread-rtzpth
-Status: active
-Pull request: pending
+Status: done
+Pull request: #872
 Files:
 - .github/workflows/codeql.yml
 
@@ -14,4 +14,4 @@ github/codeql-action. Baseline commit of the audit: 4adb77b.
 
 ## Wishes
 
-| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 1 baseline and security; first fix CodeQL action v4.39.7 (pull request pending) | - |
+| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 1 baseline and security; first fix CodeQL action v4.39.7 (pull request 872) | - |
