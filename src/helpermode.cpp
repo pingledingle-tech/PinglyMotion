@@ -565,8 +565,16 @@ void HelperMode::syncSwitch()
   const QString tip = tr2(m_on ? HelperSpec::switchTipOn : HelperSpec::switchTipOff);
   m_switch->setToolTip(tip + QStringLiteral("  (") + key + QLatin1Char(')'));
   m_switch->setStatusTip(tip);
-  m_switch->setIcon(LucideIcons::icon(m_on ? QStringLiteral("check") : QStringLiteral("lightbulb"),
-                                      Theme::color(Theme::Token::Text), Theme::color(Theme::Token::TextDisabled)));
+  // a new icon every time would tell the button its action changed, lay the window out
+  // again and so start this refresh again: the window was drawn without end (audit 18 Dec)
+  const QString iconKey = (m_on ? QStringLiteral("check ") : QStringLiteral("lightbulb "))
+                          + Theme::color(Theme::Token::Text).name() + Theme::color(Theme::Token::TextDisabled).name();
+  if (iconKey != m_switchIconKey)
+  {
+    m_switchIconKey = iconKey;
+    m_switch->setIcon(LucideIcons::icon(m_on ? QStringLiteral("check") : QStringLiteral("lightbulb"),
+                                        Theme::color(Theme::Token::Text), Theme::color(Theme::Token::TextDisabled)));
+  }
   for (QObject* object : m_switch->associatedObjects())
     if (QToolButton* tool = qobject_cast<QToolButton*>(object))
     {

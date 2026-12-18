@@ -17,6 +17,7 @@ Short, disposable checklist for features that need human eyes in the Windows bui
 - [ ] **Prop blink:** Click a prop. Is the short blink easy to see without being annoying?
 - [ ] **Leash to something outside (WP-07):** Watch the cuff set example, turn on Show effects in 3D view, then touch the cuffs and choose Leash and a cuff. A line goes from the cuff's leash point to a small square in front of the figure. Does it read as a leash held outside the cuffs?
 - [ ] **Dragging Script Lab (WP-01 AZ2):** Float Script Lab, pop out a tab or a part, then drag the Script Lab window by its title bar. Do the other windows follow it, and does a part window you drag alone stay alone?
+- [ ] **Unsaved work after a crash:** Change an animation, wait two minutes, then end PinglyMotion in Task Manager. Start it again. Does it offer the work back, and does Open it show your change as unsaved?
 
 
 ## WP-32 (the pose on your Animesh, optional)

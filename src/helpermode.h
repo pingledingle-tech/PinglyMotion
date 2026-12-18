@@ -210,6 +210,7 @@ class HelperMode : public QObject
     HelperHighlight* m_highlight;
     QAction* m_switch;
     bool m_on = false;
+    QString m_switchIconKey;  // the icon the switch shows now (state and colours)
     bool m_open = false;
     bool m_held = false;
     int m_lesson = -1;

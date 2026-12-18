@@ -99,6 +99,9 @@ class Animation : public QObject
       bool ok() const { return error.isEmpty(); }
     };
     SaveResult saveBVH(const QString& bvhFile);
+    // writes the animation to another file and changes nothing else: it stays marked as changed
+    // (the copy that is kept in case the program stops, src/recovery.h)
+    SaveResult writeCopy(const QString& file);
     // the pose of one frame as a small BVH, for the Aurora link
     // (leftOut: joints that are off in Aurora, WP-21, src/aurorajoints.h)
     QString poseBvhText(int frame,const QSet<QString>& leftOut=QSet<QString>());

@@ -130,6 +130,8 @@ ADD_SUBDIRECTORY (bodymeasure)
 ADD_SUBDIRECTORY (bodyshape)
 # the named body list, each body with its own shape and hover table (src/bodylist.*, src/bodylistdialog.*)
 ADD_SUBDIRECTORY (bodylist)
+# unsaved work kept in case the program stops (src/recovery.*)
+ADD_SUBDIRECTORY (recovery)
 
 # fingers in the hand's own words for the AI (WP-02 part C): calibration, set_hand, describe_pose
 ADD_SUBDIRECTORY (handaxes)

@@ -133,6 +133,12 @@ Animation::SaveResult Animation::saveBVH(const QString& bvhFile)
   return SaveResult();
 }
 
+Animation::SaveResult Animation::writeCopy(const QString& file)
+{
+  const BVH::WriteResult written=bvh->animWrite(this,file);
+  return written.ok() ? SaveResult() : SaveResult{written.error};
+}
+
 QString Animation::poseBvhText(int frameNumber,const QSet<QString>& leftOut)
 {
   if(!frames) return QString();

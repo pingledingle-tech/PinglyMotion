@@ -49,6 +49,7 @@
 #include "workmode.h"
 #include "viewtoolspec.h"
 #include "bodylist.h"
+#include "recovery.h"
 
 class QCloseEvent;
 class QMenu;
@@ -138,6 +139,14 @@ class PinglyMotionWindow : public QMainWindow
     int keepBodyShapeAsBody();
     // what Bodies and hover... does after Keep these bodies
     void setBodies(const BodyList::List& list);
+    // unsaved work kept in case the program stops (src/recovery.h, src/pinglymotionwindowrecovery.cpp):
+    // copies every animation with unsaved changes now (a timer does it once a minute)
+    void keepUnsavedWork();
+    // opens the work a program left behind when it stopped, marked as unsaved; the number of
+    // animations opened. The tests call it without the question at the start.
+    int restoreLeftBehindWork(const Recovery::Session& session);
+    // this program's own copies (nullptr in the web build)
+    const Recovery* recovery() const { return m_recovery.get(); }
 
   signals:
     void resetCamera();
@@ -728,6 +737,13 @@ class PinglyMotionWindow : public QMainWindow
     QString m_lastOpenError;
     // true while remote control opens a file: problems are reported back, not shown in a message box
     bool m_quietDialogs = false;
+    // the copies of unsaved work and the timer that writes them (none in the web build)
+    std::unique_ptr<Recovery> m_recovery;
+    QTimer m_recoveryTimer;
+    void startRecovery();
+    // at the start: asks whether to open the work a program left behind when it stopped
+    void offerLeftBehindWork();
+    QString restoredName(const QString& keptName) const;
     const int m_precision;
 
     QScopedPointer<WindowControlHost> m_controlHost;

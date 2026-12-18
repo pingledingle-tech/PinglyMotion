@@ -156,6 +156,7 @@ class TestHelperMode : public QObject
     void cardInThePanelIsNeverCut();
     void panelIsDrawnInTheDesignSystemAtEveryTextSize();
     void heldStepsAsideForAnotherGuide();
+    void helperRestsWhenNothingHappens();
     void windowWiringIsInPlace();
 
   private:
@@ -706,6 +707,24 @@ void TestHelperMode::panelIsDrawnInTheDesignSystemAtEveryTextSize()
 
 // audit 5 Dec 2026: one guide at a time. While the welcome card is open the helper is held: the
 // panel, the card in it and the ring go, the switch stays on, and all come back when it is let go.
+// audit 18 Dec 2026: the switch got a new icon at every refresh, the new icon laid the window
+// out again and the layout started the next refresh, so a window at rest was drawn without end
+// (about two processor cores on a test machine). At rest nothing may change any more.
+void TestHelperMode::helperRestsWhenNothingHappens()
+{
+  for (const bool on : {true, false})
+  {
+    Host host;
+    host.setOn(on);
+    QTest::qWait(300);
+    QSignalSpy changed(host.helper->switchAction(), &QAction::changed);
+    QSignalSpy cards(host.cards, &HintCards::changed);
+    QTest::qWait(500);
+    QCOMPARE(changed.count(), 0);
+    QCOMPARE(cards.count(), 0);
+  }
+}
+
 void TestHelperMode::heldStepsAsideForAnotherGuide()
 {
   Host host;

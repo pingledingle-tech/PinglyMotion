@@ -1,17 +1,32 @@
 Branch: claude/project-thread-rtzpth
 Status: done
-Pull request: #872
+Pull request: #877
 Files:
-- .github/workflows/codeql.yml
+- src/recovery.*
+- src/pinglymotionwindowrecovery.cpp
+- src/pinglymotionwindow.h
+- src/pinglymotionwindow.cpp
+- src/pinglymotionwindowfile.cpp
+- src/animation.h
+- src/animation.cpp
+- src/CMakeLists.txt
+- tests/recovery/**
+- tests/CMakeLists.txt
+- tests/mainwindow/tst_mainwindow.cpp
+- bin/NEWS
+- docs/testing/next-beta.md
 
 ## What
 
-Full engineering audit, phase 1 (owner 18 Dec 2026): first fix. Moves the CodeQL
-actions (init, analyze) from v4.39.5 to v4.39.7, the release that fixes advisory
-GHSA-r4rr-x8p7-qv2x (Dependabot pull request 867 only goes to v4.39.6). The
-pinned commit 536ab0cf61cdc964bbc218ac93b5274e7c297b2c is the tag v4.39.7 in
-github/codeql-action. Baseline commit of the audit: 4adb77b.
+Full engineering audit 18 Dec 2026, finding P1-2 (owner chose «1 a»): a crash lost everything since
+the last save. Now every animation with unsaved changes is copied once a minute as an ordinary
+.dingle file into a folder of the program's own (next to the settings), with a lock while the
+program runs. A normal close removes it. After a crash the next start asks: Open it (opens the work
+as unsaved), Not now (asks again next time) or Throw it away. Two programs at once never see each
+other's work. No file format changes; original files are never touched. Tests: a second process
+that keeps work and is killed (tests/recovery), and the window keeping, finding and opening the work
+again (tests/mainwindow).
 
 ## Wishes
 
-| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 1 baseline and security; first fix CodeQL action v4.39.7 (pull request 872) | - |
+| 2026-12-18 | owner | Full engineering audit, simplification and stabilisation of the whole repository, security first | Safer, smaller and easier to maintain program, with measured evidence | Running: phase 1 done (CodeQL v4.39.7 in pull request 872, idle redraw fix in pull request 873); unsaved work kept after a crash in pull request 877 | - |

@@ -145,6 +145,11 @@ void PinglyMotionWindow::connectAnimation(Animation* anim)
   connect(anim, &Animation::currentFrame, this, &PinglyMotionWindow::setCurrentFrame);
   // its Undo history starts once it is open (src/undohistory.h)
   if(m_undo) m_undo->watch(anim);
+  // saved: its kept copy goes away soon after, so an old copy is never offered (src/recovery.h)
+  connect(anim, &Animation::animationDirty, this, [this](bool dirty)
+  {
+    if(!dirty && m_recovery) QTimer::singleShot(0, this, &PinglyMotionWindow::keepUnsavedWork);
+  });
 }
 
 // Menu action: File / New
