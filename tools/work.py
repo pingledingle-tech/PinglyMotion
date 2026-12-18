@@ -897,6 +897,30 @@ def count_open_tests(path=BETA_TEST_FILE):
         return sum(1 for line in handle if re.match(r"^\s*-\s+\[ \]", line))
 
 
+# the folder of the package files, seen from docs/STATUS.md
+STATUS_LINK_FOLDER = "packages"
+
+
+def package_links(text):
+    """A package's Reason line, with its relative links made to work from docs/STATUS.md.
+
+    The line is written in the packages folder, so a link to a neighbouring package file there must
+    get the folder in front when the line is copied into the status page one folder up; otherwise it
+    points at a file that does not exist. Web addresses and links to a heading stay as they are."""
+    def fix(m):
+        target = m.group(1)
+        if re.match(r"[a-z][a-z0-9+.-]*:|#|/", target):
+            return m.group(0)
+        parts = []
+        for part in [STATUS_LINK_FOLDER] + target.split("/"):
+            if part == ".." and parts:
+                parts.pop()
+            elif part not in ("", "."):
+                parts.append(part)
+        return "](%s)" % "/".join(parts)
+    return re.sub(r"\]\(([^)\s]+)\)", fix, text)
+
+
 def render_status(packages, open_pulls=None, open_tests=0):
     lines = [
         "# Project Status (Generated)",
@@ -931,7 +955,7 @@ def render_status(packages, open_pulls=None, open_tests=0):
         lines.append("- **%s** [%s](packages/%s) · %s · approved: %s · %s · %s" % (
             p.get("id", "?"), p.get("title", p["file"]), p["file"],
             p.get("status", "?"), p.get("owner-approved", "no"),
-            progress, p.get("reason", "")))
+            progress, package_links(p.get("reason", ""))))
         lines.append("")
     lines += [
         "## Other Lists",

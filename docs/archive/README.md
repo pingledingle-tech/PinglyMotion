@@ -11,4 +11,3 @@ Documents that are finished, superseded or never became a plan. They are kept fo
 - `AURORA_STUDIO.md`: analysis of Aurora Viewer's animation studio and our options. Finished; the direction was decided on 19 November 2026 (`docs/DECISIONS.md`).
 - `MAYA_LIVE_LINK.md`: research note on Maya and the Aurora live link. Finished; direct Maya support is out of scope.
 - `TESTING_RULE_AUDIT.md`: look back at pull requests under the old testing rule. Finished; the rule is now in `CLAUDE.md`.
-- `RELEASE_NOTES_0.4.0.md`: draft release notes carried over from the predecessor repository. PinglyMotion has no releases yet.

@@ -284,6 +284,14 @@ class RenderStatusTests(unittest.TestCase):
             self.assertIn("- **WP-01** [Demo Pkg](packages/WP-01-demo.md) · waiting · approved: no · 1 / 2 · Needs input\n\n", md)
             self.assertNotIn("open item(s)", md)
 
+    def test_reason_links_work_from_status(self):
+        # a Reason line is written in docs/packages/; in docs/STATUS.md its links must still work
+        reason = ("Idea in [PARKED.md](PARKED.md) and [IDEAS.md](../IDEAS.md#video), "
+                  "[site](https://example.org/a) and [here](#top)")
+        self.assertEqual(work.package_links(reason),
+                         "Idea in [PARKED.md](packages/PARKED.md) and [IDEAS.md](IDEAS.md#video), "
+                         "[site](https://example.org/a) and [here](#top)")
+
 
 class MergeLinesTests(unittest.TestCase):
     """tools/merge_lines.py: the line-by-line merge of the shared list files."""
