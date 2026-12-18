@@ -125,6 +125,16 @@ out = expect("run memory report", ["run", "memory.lsl", "--test", "memory.json"]
     "in Second Life (the code size is a rough estimate, about 30 percent off) can stop it with a Stack-Heap Collision.",
     "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
 ])
+# 17 Dec 2026 measure log: llGetSPMaxMemory is above llGetUsedMemory for 15 seconds after an arrival (SL timing only)
+for name, arrived in (("arrival_peak.json", "1"), ("arrival_peak_plain.json", "0")):
+    expect("run arrival peak " + name, ["run", "arrival_peak.lsl", "--test", name], 0, [
+        "EXPECT ok expect 1 {\"said\":\"start 0\"}",
+        "EXPECT ok expect 2 {\"said\":\"arrived %s\"}" % arrived,
+        "EXPECT ok expect 3 {\"said\":\"later 0\"}",
+        "EXPECT ok expect 4 {\"no_errors\":true}",
+        "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
+    ])
+
 line = "MEMORY Script peak=60186 limit=65536 percent=92 code=4154 values=56032 (an estimate, about 30 percent off)"
 if line not in out.splitlines():
     problems.append("run memory report: no line %r in:\n%s" % (line, out))

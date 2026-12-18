@@ -1524,6 +1524,12 @@ Script Lab window, `lsl_run`, `lab_watch` and `pinglyscript run`; the tests are 
 - **What changes for old tests:** frames and script time are on by default. A script whose event does more than 1500
   steps now sees its clock move (a loop of a few hundred rounds); an event or input that waits for it comes up to a frame
   later. `OBJECT_SCRIPT_TIME` is no longer 0. Give `"timing": "plain"` to get the old times back.
+- **Memory peak on arrival (18 Dec 2026):** the owner's measure log of 17 Dec 2026 (500 rows) had
+  `llGetSPMaxMemory` equal to `llGetUsedMemory` in 475 rows; in most of the others, within 15 seconds after a region
+  crossing or teleport, it was 530 to 1300 bytes (about 2 %) higher while `llGetFreeMemory` stayed the same. With
+  `script_time` on, a profiled script (`llScriptProfiler(PROFILE_SCRIPT_MEMORY)`) now reads at least its used memory plus
+  2 % from `llGetSPMaxMemory` in the 15 seconds after a `cross` input or a `changed` with `CHANGED_REGION` or
+  `CHANGED_TELEPORT`. Test `tests/pinglyscript/arrival_peak.*`.
 - **Not modelled:** dilation that slows timers and physics, frames that grow longer under load (the measurements saw 2
   or 3 frames now and then, and once 482 ms), how fast an avatar moves after a crossing, and SLua's script time.
 

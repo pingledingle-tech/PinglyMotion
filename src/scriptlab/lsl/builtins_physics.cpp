@@ -222,6 +222,12 @@ Value Interpreter::callBuiltinPhysics(Fn fn, const QString& name, std::vector<Va
       // 0 until llScriptProfiler(PROFILE_SCRIPT_MEMORY) ran; then the most memory the script used since (it stays after PROFILE_NONE),
       // code included like llGetUsedMemory: measured in Second Life on 14 Dec 2026, it is never below llGetUsedMemory
       if (m_profiling && usedMemory() > m_spPeak) m_spPeak = usedMemory();
+      // 17 Dec 2026 measure log (500 rows): llGetSPMaxMemory equalled llGetUsedMemory in 475 rows; it was 530 to 1300 bytes
+      // (about 2 %) above it mostly within 15 seconds after a region crossing or teleport, while llGetFreeMemory stayed the
+      // same: memory peaks on arrival. With Second Life timing on, a profiled script reads that peak in those 15 seconds.
+      if (m_spPeak > 0 && m_arrivedAt >= 0.0 && m_now >= m_arrivedAt && m_now - m_arrivedAt <= ARRIVAL_PEAK_SECONDS &&
+          m_world.region().timing.scriptTime)
+        return Value::integer(qint32(qMin<qint64>(qMax(m_spPeak, usedMemory() + usedMemory() / 50), std::numeric_limits<qint32>::max())));
       return Value::integer(qint32(qMin<qint64>(m_spPeak, std::numeric_limits<qint32>::max())));
     default:
       break;

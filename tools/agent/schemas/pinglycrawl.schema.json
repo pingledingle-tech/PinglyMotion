@@ -30,14 +30,14 @@
       "description": "New presses in one run, default 20; 1 presses every button in a fresh run"
     },
     "chaos": {
-      "type": "object",
+      "additionalProperties": false,
+      "description": "Faults at random times from a seed (WP-08 task 36): script resets, region restarts, relogs, random permission and RLV/dataserver answers between from and until; the same seed gives the same run, and the answer's chaos lists the faults (at, fault, object or back)",
       "properties": {
-        "seed": {
-          "type": "integer",
-          "minimum": 0
+        "count": {
+          "minimum": 0,
+          "type": "integer"
         },
         "faults": {
-          "type": "array",
           "items": {
             "enum": [
               "reset",
@@ -46,21 +46,21 @@
               "permissions",
               "replies"
             ]
-          }
-        },
-        "count": {
-          "type": "integer",
-          "minimum": 0
+          },
+          "type": "array"
         },
         "from": {
           "type": "number"
+        },
+        "seed": {
+          "minimum": 0,
+          "type": "integer"
         },
         "until": {
           "type": "number"
         }
       },
-      "additionalProperties": false,
-      "description": "Faults at random times from a seed: script resets, region restarts, relogs, random permission and RLV/dataserver answers; the same seed gives the same run (--chaos N sets the seed)"
+      "type": "object"
     },
     "close": {
       "type": "array",
@@ -70,11 +70,11 @@
       "description": "Button words that close a menu (defaults Close, Cancel, Exit, ...)"
     },
     "contracts": {
-      "type": "array",
+      "description": "Rules for the link messages or chat between the scripts (WP-08 task 37), each {name, link_message {num, from} or chat {channel, from}, text and id (regular expressions), parts {separator, min, max}, required}; a message that breaks one is a contract-broken warning with severity error, a required contract no message matched is contract-unused",
       "items": {
         "type": "object"
       },
-      "description": "Rules for the link messages or chat between scripts: name, link_message {num, from} or chat {channel, from}, text (a regular expression), parts {separator, min, max}, id, required; a broken or unused contract is an error"
+      "type": "array"
     },
     "copy": {
       "type": "boolean",
@@ -334,9 +334,9 @@
       "description": "Default 500"
     },
     "memory_curve": {
-      "type": "number",
+      "description": "Simulated seconds between samples of every script's memory and open listeners (soak test); the answer gets memory_curve ([time, value] pairs per script) and the warnings memory-growing and listens-growing when they only grow",
       "minimum": 1,
-      "description": "Sample every script's memory and open listeners every so many simulated seconds; memory-growing and listens-growing warn when they only grow"
+      "type": "number"
     },
     "mode": {
       "enum": [
@@ -689,24 +689,8 @@
           ]
         },
         {
-          "type": "object",
+          "additionalProperties": false,
           "properties": {
-            "frames": {
-              "type": "boolean"
-            },
-            "script_time": {
-              "type": "boolean"
-            },
-            "timer_late": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "object"
-                }
-              ]
-            },
             "dips": {
               "anyOf": [
                 {
@@ -717,15 +701,31 @@
                 }
               ]
             },
+            "frames": {
+              "type": "boolean"
+            },
+            "script_time": {
+              "type": "boolean"
+            },
             "seed": {
-              "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "type": "integer"
+            },
+            "timer_late": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "object"
+                }
+              ]
             }
           },
-          "additionalProperties": false
+          "type": "object"
         }
       ],
-      "description": "How time behaves, from measurements in Second Life: \"sl\" (all on), \"plain\" (exact times as before 15 Dec 2026) or {frames, script_time, timer_late, dips, seed}; frames and script_time are on by default"
+      "description": "How time behaves, from measurements in Second Life: \"sl\" (all on), \"plain\" (exact times as before 15 Dec 2026) or {frames, script_time, timer_late, dips, seed}; frames and script_time are on by default, and with script_time llGetSPMaxMemory also shows the memory peak for 15 seconds after a region crossing or teleport"
     },
     "transfer": {
       "type": "boolean",

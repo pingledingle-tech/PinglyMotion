@@ -412,6 +412,7 @@ class Interpreter
     quint32 m_seedGiven = 12345u;
     double m_holdUntil = 0.0;        // crossRegion: no events run before this time
     double m_scriptKick = 0.0;       // the last start, attach, rez or crossing (OBJECT_SCRIPT_TIME is high after it)
+    double m_arrivedAt = -1.0;       // the last region crossing or teleport (changed with CHANGED_REGION or CHANGED_TELEPORT), -1 none
     qint64 m_frameSlice = 0;         // steps per server frame of the event that runs (0: the frames model is off)
     int m_permissions = 0;
     QString m_permissionKey;
@@ -427,6 +428,7 @@ class Interpreter
     static constexpr int MAX_EXPERIENCE_REQUESTS = 64;
     QStringList m_experienceAsked;
     bool m_profiling = false;
+    static constexpr double ARRIVAL_PEAK_SECONDS = 15.0;   // llGetSPMaxMemory: the peak after an arrival (measured 17 Dec 2026)
     qint64 m_spPeak = 0;
     int addTarget(const float pos[3], float range);
     struct RotTargetEntry { int handle; float rot[4]; float error; };
