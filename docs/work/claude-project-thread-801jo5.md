@@ -1,6 +1,6 @@
 Branch: claude/project-thread-801jo5
 Status: done
-Pull request: pending
+Pull request: #886
 Files:
 - tests/mainwindow/tst_mainwindow.cpp
 - tests/recovery/tst_recovery.cpp
