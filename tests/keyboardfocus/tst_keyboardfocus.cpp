@@ -204,7 +204,9 @@ namespace
       if (!iconOnly && !qobject_cast<const QAbstractButton*>(w) && !qobject_cast<const QTabBar*>(w))
       {
         QAccessibleInterface* a = QAccessible::queryAccessibleInterface(w);
-        const bool named = a && (!a->text(QAccessible::Name).trimmed().isEmpty() || !a->relations(QAccessible::Labelled).isEmpty());
+        // not a->text(Name): on Linux a combo box says its current item there, on Windows it says
+        // nothing without a buddy or a name (the Windows build of 18 Dec 2026 found two of them)
+        const bool named = !w->accessibleName().trimmed().isEmpty() || (a && !a->relations(QAccessible::Label).isEmpty());
         if (!named) out << QStringLiteral("%1: %2 has no name for a screen reader (no label buddy, no accessible name)").arg(where, label(w));
       }
     }

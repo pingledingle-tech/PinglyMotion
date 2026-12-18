@@ -116,6 +116,9 @@
           <property name="text">
            <string>Figure:</string>
           </property>
+          <property name="buddy">
+           <cstring>figureCombo</cstring>
+          </property>
          </widget>
         </item>
         <item row="1" column="1">
@@ -657,6 +660,9 @@
           </property>
           <property name="text">
            <string>Attach to:</string>
+          </property>
+          <property name="buddy">
+           <cstring>attachToComboBox</cstring>
           </property>
          </widget>
         </item>
