@@ -92,15 +92,6 @@ int findTarget(const Animation& anim,const QString& target)
   return -1;
 }
 
-QVector3D jointInScene(const Animation& anim,const Placement& placement,int joint,int frame)
-{
-  if(joint<0 || joint>=anim.joints.size() || frame<0 || frame>=anim.frames) return QVector3D();
-  std::vector<QQuaternion> world;
-  std::vector<QVector3D> pos;
-  TwoBone::forward(anim,frame,world,pos);
-  return placement.toScene(pos[static_cast<size_t>(joint)]);
-}
-
 std::vector<QVector3D> spots(const Animation& held,const Animation& other,const Options& o)
 {
   std::vector<QVector3D> out;

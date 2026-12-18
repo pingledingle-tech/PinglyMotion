@@ -16,46 +16,16 @@
 namespace lsl
 {
 
-void Interpreter::addInput(const Input& input)
-{
-  Input in = input;
-  if (!std::isfinite(in.at) || in.at < 0.0) in.at = 0.0;
-  auto it = m_inputs.begin();
-  while (it != m_inputs.end() && it->at <= in.at) ++it;
-  m_inputs.insert(it, in);
-}
-
 void Interpreter::hear(int channel, const QString& name, const QString& id, const QString& text)
 {
-  Input in;
-  in.at = m_now;
-  in.channel = channel;
-  in.name = name;
-  in.id = id;
-  in.text = text;
-  in.viewer = true;
-  deliverInput(in);
-}
-
-void Interpreter::deliverInput(const Input& input)
-{
-  const QString name = input.name.isEmpty() ? m_world.ownerName() : input.name;
-  const QString id = input.id.isEmpty() ? m_world.ownerKey() : input.id;
-  if (input.type == "touch")
-  {
-    m_world.log(m_now, QJsonObject{{"type", "input"}, {"input", "touch"}, {"name", name}});
-    // a click: touch_start, touch and touch_end at once (holding a touch is a Sandbox input)
-    touch(id, name, 0, TouchPhase::Start);
-    touch(id, name, 0, TouchPhase::Held);
-    touch(id, name, 0, TouchPhase::End);
-    return;
-  }
-  const QString text = World::clip(input.text);
-  QJsonObject entry{{"type", "input"}, {"input", "chat"}, {"channel", input.channel}, {"name", name}, {"text", text}};
-  // OpenCollar test round 2, gap 4: a viewer answer is not a test input (compare took it as the end of the start-up)
-  if (input.viewer) entry["from"] = "viewer";
-  m_world.log(m_now, entry);
-  receive(input.channel, name, id, text);
+  const QString who = name.isEmpty() ? m_world.ownerName() : name;
+  const QString key = id.isEmpty() ? m_world.ownerKey() : id;
+  const QString clipped = World::clip(text);
+  // logged with "from": "viewer": an answer of the RLV viewer is not a test input (OpenCollar test
+  // round 2, gap 4: compare took it as the end of the start-up)
+  m_world.log(m_now, QJsonObject{{"type", "input"}, {"input", "chat"}, {"channel", channel}, {"name", who},
+                                 {"text", clipped}, {"from", "viewer"}});
+  receive(channel, who, key, clipped);
 }
 
 void Interpreter::receive(int channel, const QString& name, const QString& id, const QString& text, quint64 from)

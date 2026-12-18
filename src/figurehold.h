@@ -106,9 +106,6 @@ namespace FigureHold
   // index of the joint a target names (file name first, then chain name), or -1
   int findTarget(const AnimFile::Animation& anim,const QString& target);
 
-  // where a joint is in the scene in one frame
-  QVector3D jointInScene(const AnimFile::Animation& anim,const Placement& placement,int joint,int frame);
-
   // where the hand should be in each frame of the held figure (index = frame), in the scene;
   // empty when options do not fit the two animations (see hold() for the error)
   std::vector<QVector3D> spots(const AnimFile::Animation& held,const AnimFile::Animation& other,const Options& options);

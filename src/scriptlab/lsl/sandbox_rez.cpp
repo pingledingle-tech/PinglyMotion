@@ -534,13 +534,6 @@ Inventory* Sandbox::avatarInventoryFor(const QString& key)
   return nullptr;
 }
 
-const Inventory* Sandbox::avatarInventory(const QString& key) const
-{
-  if (key == OWNER_KEY) return &m_ownerInventory;
-  const auto it = m_avatarInventories.find(key);
-  return it == m_avatarInventories.end() ? nullptr : &it->second;
-}
-
 QJsonArray Sandbox::inventoriesJson() const
 {
   QJsonArray out;

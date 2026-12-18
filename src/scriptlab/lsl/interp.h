@@ -72,18 +72,6 @@ struct Limits
   static constexpr int SCRIPT_MEMORY_MAX = 65536;   // llSetMemoryLimit: the most a Mono script may ask for
 };
 
-// chat or a touch from outside, at a simulated time
-struct Input
-{
-  double at = 0.0;
-  QString type = "chat";           // "chat" or "touch"
-  int channel = 0;
-  QString name;                    // speaker or toucher name (empty: the owner)
-  QString id;                      // speaker or toucher key (empty: the owner)
-  QString text;
-  bool viewer = false;             // an answer of the RLV viewer (hear), logged with "from": "viewer"
-};
-
 class Interpreter
 {
   public:
@@ -115,10 +103,6 @@ class Interpreter
     void restoreFrom(const Interpreter& other);
     bool isSlua() const { return m_slua; }
     bool away() const { return m_away; }
-    // runs events until the simulated clock reaches the given time, or nothing is left to do
-    void runUntil(double seconds);
-    // chat or touch at a simulated time (sorted in; an input in the past is taken at once)
-    void addInput(const Input& input);
     // a message heard on a channel now, as if said nearby (step 4: RLV replies)
     void hear(int channel, const QString& name, const QString& id, const QString& text);
     // Anafin HUD test, gap 6: the same, heard at simulated time at (an RLV viewer that answers slowly, the replies option);
@@ -392,7 +376,6 @@ class Interpreter
     // Anafin HUD test, gap 6: a dataserver reply as the replies option says: at once, later or never (with a log entry)
     void queueDataserver(const QString& id, const QString& data);
     void queueDueLater();
-    std::vector<Input> m_inputs;     // sorted by time
     std::vector<Listen> m_listens;
     int m_listensOpened = 0;        // llListen calls of the run
     bool m_listensClosed = false;   // a listener was closed (llListenRemove, a reset or a state change)
@@ -530,7 +513,6 @@ class Interpreter
     void dispatch(const Event& event);
     void changeState(const QString& name);
     bool queueEvent(const Event& event);
-    void deliverInput(const Input& input);
     void stopWith(const Stop& stop);
     void resetScript();
 

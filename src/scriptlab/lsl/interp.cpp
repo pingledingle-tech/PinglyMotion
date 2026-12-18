@@ -441,7 +441,6 @@ void Interpreter::restoreFrom(const Interpreter& o)
   m_state = o.m_state;
   m_queue = o.m_queue;
   m_later = o.m_later;
-  m_inputs = o.m_inputs;
   m_listens = o.m_listens;
   m_listensOpened = o.m_listensOpened;
   m_listensClosed = o.m_listensClosed;
@@ -970,49 +969,6 @@ void Interpreter::newBudget()
   beginEvent();
   m_steps = 0;
   m_events = 0;
-}
-
-void Interpreter::runUntil(double seconds)
-{
-  const double end = std::isfinite(seconds) ? qBound(0.0, seconds, MAX_TIME) : 0.0;
-  m_end = end;
-  if (!m_started) start();
-  while (!m_stopped)
-  {
-    processQueue();
-    if (m_stopped) break;
-    if (runElapsedMs() > m_limits.maxRunWallMs)
-    {
-      stopWith(Stop{"limit", runTimeText(), 0, 0});
-      break;
-    }
-    double next = nextWake();   // a script that is not running waits for no timer or sensor
-    if (!m_inputs.empty()) next = qMin(next, m_inputs.front().at);
-    if (!(next <= end))
-    {
-      m_now = qMax(m_now, end);
-      break;
-    }
-    m_now = qMax(m_now, next);
-    if (m_running) queueDueLater();
-    if (m_running && m_timerInterval > 0.0 && timerDue() <= m_now)
-    {
-      m_nextTimer = qMax(m_nextTimer + m_timerInterval, m_now + MIN_TIMER_EVENT);
-      m_timerLate = drawTimerLate();
-      queueEvent(Event{"timer", {}, QString(), QString()});
-    }
-    if (m_running && m_sensorActive && m_sensorNext <= m_now)
-    {
-      m_sensorNext = qMax(m_sensorNext + m_sensorRate, m_now + MIN_TIMER);
-      sense(m_sensorName, m_sensorId, m_sensorType, m_sensorRange, m_sensorArc);
-    }
-    while (!m_inputs.empty() && m_inputs.front().at <= m_now)
-    {
-      const Input in = m_inputs.front();
-      m_inputs.erase(m_inputs.begin());
-      deliverInput(in);
-    }
-  }
 }
 
 } // namespace lsl

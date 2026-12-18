@@ -56,12 +56,6 @@ QVector<LabCoverage::Script> LabCoverage::measure(const LabFolder::Linkset& link
   return out;
 }
 
-QString LabCoverage::lineWords(const Script& s)
-{
-  if (!s.measured) return s.notMeasured;
-  return tr("%1 of %2 lines (%3 percent)").arg(s.linesHit).arg(s.lines).arg(lsl::coverage::percent(s.linesHit, s.lines));
-}
-
 QString LabCoverage::totalWords(const QVector<Script>& scripts)
 {
   int lines = 0, hit = 0, n = 0;
