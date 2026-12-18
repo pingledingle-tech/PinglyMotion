@@ -1,13 +1,16 @@
 Branch: claude/project-thread-801jo5
 Status: done
-Pull request: #880
+Pull request: pending
 Files:
-- tests/texttomotion/tst_texttomotion.cpp
+- tests/mainwindow/tst_mainwindow.cpp
+- tests/recovery/tst_recovery.cpp
+- tests/recovery/CMakeLists.txt
 
 ## What
 
-Audit 18 Dec, test quality: the text-to-motion test checked all 40 drafts in one test function.
-Under the sanitizers that took about 195 of the 300 seconds Qt Test allows one function, and it
-timed out twice in the `asan-ubsan` check (5 and 8 Dec). The drafts are now checked one sentence
-per data row, and the choice of clips (two different variants per sentence, most of them combined)
-in its own quick function. Same checks, nothing removed.
+Audit 18 Dec, data integrity tests (coverage showed the save-before-close question and the real
+File > Save were never run by a test). New tests: in the real main window, "Unsaved Changes" before
+File > New (Cancel keeps everything, Don't Save, Save writes the file) and a save that fails (the folder
+is gone) keeps the work open and unsaved, from File > Save and from the question. In tests/recovery, a
+second process that saves without a pause is killed at random moments 20 times; the file is whole
+every time (atomic save). No product code changes.
