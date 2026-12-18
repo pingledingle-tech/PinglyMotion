@@ -39,9 +39,9 @@ Status words (six, each with a short reason, the project owner, 24 Nov 2026, 23:
 | 25 | BPM help for dances, a beat grid on the timeline (WP-23) | done, merged 5 Dec 2026 | [packages/WP-23-beat-help.md](packages/WP-23-beat-help.md) |
 | 26 | Bento face: ready-made expressions, the Face tab, blink and look at the camera (WP-27) | done, merged 5 Dec 2026 | [packages/WP-27-bento-face.md](packages/WP-27-bento-face.md) |
 | 27 | Press every menu button in one go (menu crawler) and every window size, Play always in view (WP-29 and WP-34) | done, merged 5 Dec 2026 | [packages/WP-29-menu-crawler.md](packages/WP-29-menu-crawler.md), [packages/WP-34-window-sizes.md](packages/WP-34-window-sizes.md) |
-| 28 | Shared pose library, poses from users under CC0 (WP-30) | next: part 1 (the checker) is merged, parts 2 to 4 wait for a free slot | [packages/WP-30-shared-pose-library.md](packages/WP-30-shared-pose-library.md) |
-| 29 | Video to animation (WP-31) | running: part 1, a measured test with a go or stop answer, has an open pull request on 5 Dec 2026 | [packages/WP-31-video-to-animation.md](packages/WP-31-video-to-animation.md) |
-| 30 | Posing Animesh with the live link (WP-32) | next, approved by the project owner on 5 Dec 2026 | [packages/WP-32-animesh-posing.md](packages/WP-32-animesh-posing.md) |
+| 28 | Shared pose library, poses from users under CC0 (WP-30) | parked by the project owner on 10 Dec 2026 after part 1 (the checker, merged); part 2 is a draft pull request | [packages/WP-30-shared-pose-library.md](packages/WP-30-shared-pose-library.md) |
+| 29 | Video to animation (WP-31) | parked by the project owner on 5 Dec 2026: part 1, the measured test, said stop | [packages/WP-31-video-to-animation.md](packages/WP-31-video-to-animation.md) |
+| 30 | Posing Animesh with the live link (WP-32) | done, the project owner said OK on 10 Dec 2026 | [packages/WP-32-animesh-posing.md](packages/WP-32-animesh-posing.md) |
 
 ## Script Lab: folder, editor, converter
 

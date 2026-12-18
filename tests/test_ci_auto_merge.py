@@ -231,8 +231,11 @@ class Helpers(unittest.TestCase):
             text = f.read()
         self.assertIn("    inputs:\n      quick:\n", text)
         skip = "!(github.event_name == 'workflow_dispatch' && inputs.quick)"
-        # windows and asan-ubsan skip a quick run; the Linux job always runs
-        self.assertEqual(text.count(skip), 2)
+        # windows skips a quick run; the Linux job always runs, and asan-ubsan runs only its build
+        # to save the compiler cache (tests/test_ci_workflows_cost.py checks that job)
+        self.assertEqual(text.count(skip), 1)
+        windows = text[text.index("\n  windows:\n"):text.index("\n  linux:\n")]
+        self.assertIn(skip, windows)
         linux = text[text.index("\n  linux:\n"):text.index("\n  asan-ubsan:\n")]
         self.assertNotIn(skip, linux)
 

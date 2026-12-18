@@ -1,6 +1,6 @@
 # Script Lab plan
 
-Status: steps 1 to 7, 9 and 9a are built and merged, see [SCRIPT_LAB.md](SCRIPT_LAB.md); step 8 is a description ([RLV_TOOLS_REPO.md](RLV_TOOLS_REPO.md)); 9b is done (9b-1 to 9b-9 merged on 22 Nov 2026) and the gap lists (9c) are built; the later parts A to G (folder, editor, converter) are done, see [ROADMAP.md](ROADMAP.md). Left: «improve a finished setup» waits for the project owner's decision, and Lua comes last. Decision: [DECISIONS.md](DECISIONS.md), "Script Lab". Order and status: [ROADMAP.md](ROADMAP.md), section "Script Lab: folder, editor, converter". This page is a plan only; no code is changed by it. Each step below is its own issue and its own job, started only when the project owner says "start" or names the job.
+Status: steps 1 to 7, 9 and 9a are built and merged, see [SCRIPT_LAB.md](SCRIPT_LAB.md); step 8's template and workflow are built (`rlv-tools-template/`, [RLV_TOOLS_REPO.md](RLV_TOOLS_REPO.md)); 9b is done (9b-1 to 9b-9 merged on 22 Nov 2026) and the gap lists (9c) are built; the later parts A to G (folder, editor, converter) are done, see [ROADMAP.md](ROADMAP.md). Left: «improve a finished setup» waits for the project owner's decision, and Lua comes last. Decision: [DECISIONS.md](DECISIONS.md), "Script Lab". Order and status: [ROADMAP.md](ROADMAP.md), section "Script Lab: folder, editor, converter". This page is a plan only; no code is changed by it. Each step below is its own issue and its own job, started only when the project owner says "start" or names the job.
 
 ## 1. Goal
 
@@ -84,9 +84,9 @@ The original plan:
 
 - Done (issue 293): the Live page's "Show effects in 3D view" box, off by default. The newest animation still playing at the end of a run plays on a preview figure in place of the user's animation (which is never changed); worn objects are boxes and `@detach` locks are balls at their attachment points ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Effects in the 3D view").
 
-### Step 8: Separate repository for the owner's RLV tools (technical, description written)
+### Step 8: Separate repository for the owner's RLV tools (technical, template done)
 
-A template, examples and scenario files (`.rlvtest`: a command, then the expected state) that run headless in CI. Creating that repository needs the project owner's go-ahead; this step only describes it. The description is [RLV_TOOLS_REPO.md](RLV_TOOLS_REPO.md). The `.rlvtest` format and its runner are not built yet (the layout in section 6 names them, but they do not exist); they are a separate small job.
+A template, examples and scenario files (`.rlvtest`: a command, then the expected state) that run headless in CI. Built on 26 November 2026: the `.rlvtest` format, its runner `pinglymotion_rlvtest`, the template folder `rlv-tools-template/` and its workflow ([RLV_TOOLS_REPO.md](RLV_TOOLS_REPO.md)). A repository of one's own is a copy of the template folder.
 
 ### Step 9: RLVa-only behaviours and a mode switch (technical, done)
 
@@ -127,7 +127,7 @@ From [UX_DECISIONS.md](UX_DECISIONS.md) and [DESIGN_CHARTER.md](DESIGN_CHARTER.m
 
 ## 6. Proposed module layout
 
-This is the layout proposed at the start. `rlvscenario.*`, `tests/data/rlv/*.rlvtest` and `examples/scriptlab/basic.rlvtest` have not been built (see step 8); the rest exists, with the `lsl/` files and the Live, effects and objects files added by later steps (see [SCRIPT_LAB.md](SCRIPT_LAB.md) for what exists).
+This is the layout proposed at the start. `rlvscenario.*`, `tests/data/rlv/*.rlvtest` and `examples/scriptlab/basic.rlvtest` were never made under those names: the `.rlvtest` files are read by `labrecipe.*` and run by `pinglymotion_rlvtest`, with examples in `rlv-tools-template/` (step 8); the rest exists, with the `lsl/` files and the Live, effects and objects files added by later steps (see [SCRIPT_LAB.md](SCRIPT_LAB.md) for what exists).
 
 - `src/scriptlab/rlvcommand.{h,cpp}`, `rlvbehaviours.{h,cpp}`, `rlvstate.{h,cpp}`, `rlvscenario.{h,cpp}`
 - `src/scriptlab/lsl/{lexer,parser,ast,interp,builtins,world}.{h,cpp}`

@@ -33,6 +33,8 @@ jobs:
           python3 tests/test_build_stats.py
       - name: Tests for the watch script
         run: python3 tests/test_watch.py
+      - name: CI cost rules (no pull_request_target, -g1 in the sanitizer build; docs/DEV.md)
+        run: python3 tests/test_ci_workflows_cost.py
       - name: Tests for the fast checks before a push (tools/prepush.py)
         run: python3 tests/test_prepush.py
       - name: No overlapping jobs

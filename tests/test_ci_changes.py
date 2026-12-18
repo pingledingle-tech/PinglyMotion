@@ -102,9 +102,9 @@ ROOT = os.path.normpath(os.path.join(HERE, ".."))
 READ_CALLS = {"open", "read", "read_text", "join", "isfile", "exists", "isdir", "listdir", "walk",
               "copyfile", "copy", "load", "glob", "readfile", "read_file", "Path", "normpath", "abspath"}
 # readers that do not run in the Linux job: the website job runs the website tests and the
-# auto-merge test (build.yml), the Work board runs the watch test on every pull request
+# auto-merge test (build.yml), the Work board runs the watch test and the CI cost test on every pull request
 WEBSITE_READERS = re.compile(r"^(tests/test_site_[^/]+\.py|tests/test_build_status\.py|tools/site/[^/]+\.py|"
-                             r"tests/test_ci_auto_merge\.py|tests/test_watch\.py)$")
+                             r"tests/test_ci_auto_merge\.py|tests/test_watch\.py|tests/test_ci_workflows_cost\.py)$")
 # Readers the scan over-counts: it takes a folder name given to a path call as reading every file
 # in that folder. These name only the files listed (checked in NarrowReaders below).
 NARROW_READERS = {
