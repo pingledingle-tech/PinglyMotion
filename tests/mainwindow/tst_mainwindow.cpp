@@ -32,6 +32,8 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QStatusBar>
+#include <QDockWidget>
+#include <QIcon>
 #include <QtTest>
 
 #include <memory>
@@ -80,6 +82,7 @@ class TestMainWindow : public QObject
     void cleanup();
 
     void startsWithAnUntitledAnimation();
+    void everyWindowShowsTheProgramIcon();
     void menusHoldTheirActions();
     void openedFileShowsOnlyItsNameInTheTitle();
     void saveAndOpenAgainKeepsTheAnimation();
@@ -158,6 +161,26 @@ void TestMainWindow::startsWithAnUntitledAnimation()
   const QString title = m_window->windowTitle();
   QVERIFY2(title.startsWith(QStringLiteral("PinglyMotion ") + Constants::buildLabel() + QStringLiteral(" [")), qPrintable(title));
   QVERIFY2(!title.contains(QLatin1Char('/')) || title.indexOf(QLatin1Char('/')) > title.indexOf(QLatin1Char(']')), qPrintable(title));
+}
+
+void TestMainWindow::everyWindowShowsTheProgramIcon()
+{
+  // the stick figure from src/icons/pinglymotion.ico, in the sizes Windows and Linux use for the
+  // title bar (16), the taskbar (24, 32, 48) and Alt+Tab (256): before, the running program had none
+  const QIcon icon = m_window->windowIcon();
+  QVERIFY(!icon.isNull());
+  for (const int side : {16, 24, 32, 48, 256})
+    QVERIFY2(icon.availableSizes().contains(QSize(side, side)), qPrintable(QString::number(side)));
+  QVERIFY(icon.pixmap(QSize(32, 32)).toImage().pixelColor(0, 0).alpha() < 30);   // the corners are see-through
+  // every other window without an icon of its own gets the program's: a panel taken out of the
+  // window, and a dialog without a parent
+  QCOMPARE(QApplication::windowIcon().cacheKey(), icon.cacheKey());
+  const QList<QDockWidget*> panels = m_window->findChildren<QDockWidget*>();
+  QVERIFY(!panels.isEmpty());
+  for (QDockWidget* panel : panels)
+    QVERIFY2(!panel->windowIcon().isNull(), qPrintable(panel->objectName()));
+  QDialog lonely;
+  QCOMPARE(lonely.windowIcon().cacheKey(), icon.cacheKey());
 }
 
 void TestMainWindow::menusHoldTheirActions()

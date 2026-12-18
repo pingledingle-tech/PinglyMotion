@@ -52,6 +52,7 @@
 #include <QSharedPointer>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QIcon>
 #include <QFormLayout>
 #include <QLabel>
 #include <QPushButton>
@@ -403,6 +404,12 @@ PinglyMotionWindow::PinglyMotionWindow() :
   QApplication::setOrganizationDomain(Constants::organizationDomain());
   QApplication::setApplicationName(Constants::applicationName());
   QApplication::setApplicationVersion(Constants::versionNumberString());
+  // the program icon (the stick figure, src/icons/pinglymotion.ico) on every window while the
+  // program runs: title bar, taskbar, Alt+Tab and panels taken out of the window. On Windows the
+  // icon IDI_ICON1 in src/pinglymotion.rc gives it too; on Linux this is the only source.
+  const QIcon programIcon(QStringLiteral(":/icons/icons/pinglymotion.ico"));
+  QApplication::setWindowIcon(programIcon);
+  setWindowIcon(programIcon);
 
   ui->setupUi(this);
   buildJointPicker();
