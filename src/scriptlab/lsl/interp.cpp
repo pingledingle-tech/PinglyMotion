@@ -400,6 +400,7 @@ void Interpreter::copyStateFrom(const Interpreter& o)
   m_timerLate = o.m_timerLate;
   m_holdUntil = o.m_holdUntil;
   m_scriptKick = o.m_scriptKick;
+  m_arrivedAt = o.m_arrivedAt;
   m_permissions = o.m_permissions;
   m_permissionKey = o.m_permissionKey;
   m_targets = o.m_targets;
@@ -456,6 +457,7 @@ void Interpreter::restoreFrom(const Interpreter& o)
   m_seedGiven = o.m_seedGiven;
   m_holdUntil = o.m_holdUntil;
   m_scriptKick = o.m_scriptKick;
+  m_arrivedAt = o.m_arrivedAt;
   m_frameSlice = o.m_frameSlice;
   m_permissions = o.m_permissions;
   m_permissionKey = o.m_permissionKey;
@@ -898,6 +900,7 @@ void Interpreter::crossRegion(double resumeAt)
   resumeAt = qBound(0.0, resumeAt, MAX_TIME);
   m_holdUntil = qMax(m_holdUntil, resumeAt);
   m_scriptKick = resumeAt;
+  m_arrivedAt = resumeAt;   // llGetSPMaxMemory shows the arrival peak (builtins_physics.cpp)
   // CHANGED_REGION comes when the crossing is done
   insertLater(LaterEvent{resumeAt, Event{"changed", {Value::integer(0x100)}, QString(), QString()}});
 }

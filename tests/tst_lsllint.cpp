@@ -248,6 +248,12 @@ default
   QCOMPARE(int(k.warnings.size()), 1);
   QCOMPARE(k.warnings[0].id, QString("key-not-null"));
   QVERIFY(k.warnings[0].message.startsWith("gA has no start value"));
+
+  // pinglyscript list of 11 Dec, item 5: a key compared with "" anywhere in the script is no mistake in a NULL_KEY test elsewhere
+  const Lint::Result both = Lint::lint("key gA; default { touch_start(integer n) { if (gA == NULL_KEY || gA == \"\") gA = llDetectedKey(0); llOwnerSay((string)(gA != NULL_KEY)); } }");
+  QCOMPARE(int(both.warnings.size()), 0);
+  const Lint::Result apart = Lint::lint("key gA; default { touch_start(integer n) { if (gA != \"\") llOwnerSay(\"a\"); } timer() { if (gA == NULL_KEY) llOwnerSay(\"b\"); } }");
+  QCOMPARE(int(apart.warnings.size()), 0);
 }
 
 // common valid patterns that must give no warning
