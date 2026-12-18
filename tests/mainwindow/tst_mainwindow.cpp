@@ -44,6 +44,7 @@
 #include "constants.h"
 #include "handstab.h"
 #include "pinglymotionwindow.h"
+#include "recovery.h"
 #include "usersettings.h"
 #include "textsize.h"
 #include "uirender.h"
@@ -92,6 +93,7 @@ class TestMainWindow : public QObject
     void bodyShapeFromAFile();
     void bodyListSwitchesAndComesBack();
     void libraryClipOpensWithLivingHands();
+    void unsavedWorkIsKeptAndComesBack();
 
     void lightDialogFollowsEveryEdge();
 
@@ -114,6 +116,8 @@ void TestMainWindow::initTestCase()
   BodyShape::forget();
   // the named body list: none kept from an earlier run
   QFile::remove(BodyList::path());
+  // no unsaved work kept by an earlier run that was stopped (src/recovery.h)
+  QDir(Recovery::defaultRoot()).removeRecursively();
 }
 
 void TestMainWindow::init()
@@ -586,6 +590,59 @@ int main(int argc, char** argv)
 
 // WP-29: View > Lighting... opens a dialog whose content follows when it is dragged at each edge and
 // corner, at 100 and 200 percent text, with Reset and Close always in view
+// audit 18 Dec 2026: unsaved work is copied once a minute; when the program stops without
+// closing, the next start opens it again as unsaved (src/recovery.h)
+void TestMainWindow::unsavedWorkIsKeptAndComesBack()
+{
+  const Recovery* recovery = m_window->recovery();
+  QVERIFY(recovery && recovery->started());
+  const QDir own(recovery->folder());
+  // nothing unsaved: nothing is kept
+  m_window->keepUnsavedWork();
+  QVERIFY(!own.exists("index.json"));
+
+  QVERIFY(run(QJsonObject{{"command", "open_file"}, {"path", "jump.dingle"}}).value("ok").toBool());
+  const int fpsBefore = run(QJsonObject{{"command", "state"}}).value("fps").toInt();
+  const int fps = fpsBefore == 15 ? 20 : 15;
+  QVERIFY(run(QJsonObject{{"command", "set_fps"}, {"fps", fps}}).value("ok").toBool());
+  QVERIFY(run(QJsonObject{{"command", "state"}}).value("unsaved_changes").toBool());
+  m_window->keepUnsavedWork();
+  QVERIFY(own.exists("index.json"));
+  QVERIFY(own.exists("copy-0.dingle"));
+  // the original file is never touched by the copy
+  QCOMPARE(run(QJsonObject{{"command", "state"}}).value("unsaved_changes").toBool(), true);
+
+  // the program stops here: what it leaves is a folder whose lock is gone. The next start
+  // sees exactly that (a real stopped process: tests/recovery)
+  const QString left = QFileInfo(recovery->folder()).absolutePath() + QStringLiteral("/session-test-stopped");
+  QDir(left).removeRecursively();
+  QVERIFY(QDir().mkpath(left));
+  for (const QString& name : {QStringLiteral("index.json"), QStringLiteral("copy-0.dingle")})
+    QVERIFY(QFile::copy(own.filePath(name), QDir(left).filePath(name)));
+  const QList<Recovery::Session> sessions = recovery->leftBehind();
+  QCOMPARE(sessions.count(), 1);
+  QCOMPARE(sessions.first().entries.count(), 1);
+  QCOMPARE(QFileInfo(sessions.first().entries.first().name).fileName(), QStringLiteral("jump.dingle"));
+
+  // the next start begins with a clean window (the control commands never throw work away)
+  QVERIFY(run(QJsonObject{{"command", "save_file"}, {"path", "jump_other.dingle"}}).value("ok").toBool());
+  QVERIFY(run(QJsonObject{{"command", "new_animation"}}).value("ok").toBool());
+  QCOMPARE(m_window->restoreLeftBehindWork(sessions.first()), 1);
+  const QJsonObject state = run(QJsonObject{{"command", "state"}});
+  QCOMPARE(state.value("fps").toInt(), fps);
+  QCOMPARE(state.value("unsaved_changes").toBool(), true);
+  QVERIFY(m_window->windowTitle().contains(QStringLiteral("[jump.dingle]")));
+  // opened again: the folder left behind is gone, and the work is this program's copy now
+  QVERIFY(!QFileInfo::exists(left));
+  QVERIFY(recovery->leftBehind().isEmpty());
+  QVERIFY(own.exists("copy-0.dingle"));
+
+  // saved: its copy goes away
+  QVERIFY(run(QJsonObject{{"command", "save_file"}, {"path", "jump_saved.dingle"}}).value("ok").toBool());
+  QTRY_VERIFY(!own.exists("copy-0.dingle"));
+  QVERIFY(!own.exists("index.json"));
+}
+
 void TestMainWindow::lightDialogFollowsEveryEdge()
 {
   QAction* light = m_window->findChild<QAction*>(QStringLiteral("viewLightingAction"));
