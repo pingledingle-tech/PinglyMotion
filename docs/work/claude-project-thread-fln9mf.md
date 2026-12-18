@@ -1,5 +1,5 @@
 Branch: claude/project-thread-fln9mf
-Status: active
+Status: done
 Pull request: #887
 Files:
 - src/panellayout.h
@@ -40,4 +40,4 @@ the focus.
 
 ## Wishes
 
-| 2026-12-18 | owner | Audit proposals A-C: 200 percent scaling fits a 1080p screen, website landmarks, current frame for screen readers | People with large text see every panel, screen reader users find their way on the website and hear the frame | Running: pull request 887 | - |
+| 2026-12-18 | owner | Audit proposals A-C: 200 percent scaling fits a 1080p screen, website landmarks, current frame for screen readers | People with large text see every panel, screen reader users find their way on the website and hear the frame | Done: 200 percent fits a 1080p screen, website landmarks, current frame named and said for screen readers (pull request 887) | - |
