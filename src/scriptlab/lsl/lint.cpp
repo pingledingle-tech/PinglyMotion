@@ -127,8 +127,6 @@ class Linter
     // (OpenCollar's oc_capture sets g_kExpireFor to "" in one place and NULL_KEY in another, and its timer only stops
     // on NULL_KEY)
     QSet<QString> m_emptyAssigned;
-    // OpenCollar test round 3: names only ever set to llGetOwner() (g_kWearer = llGetOwner()), for attach-logout
-    QSet<QString> m_ownerAssigned, m_otherAssigned;
     bool m_lengthCheck = false;   // the condition being looked at is "if (a != b) return ...;" (list-compare)
     std::vector<std::vector<Variable>> m_scopes;
     std::vector<LintWarning> m_warnings;
@@ -390,24 +388,14 @@ class Linter
       for (const auto& b : s.body) detachBranches(*b, id, out);
     }
 
-    static bool isOwnerCall(const Expr& e) { return e.kind == ExprKind::Call && e.name == QLatin1String("llGetOwner") && e.args.empty(); }
-
-    // the owner's key: llGetOwner(), or a variable that is only ever set to it (g_kWearer = llGetOwner())
-    bool ownerKey(const Expr& e) const
-    {
-      if (isOwnerCall(e)) return true;
-      return e.kind == ExprKind::Name && m_ownerAssigned.contains(e.name) && !m_otherAssigned.contains(e.name);
-    }
-
     // the first call in s (and in the functions it calls, two levels deep) that tells someone else: an instant message
-    // or llRegionSayTo to anyone but the owner (the owner's own HUD leaves with the owner at a logout, OpenCollar test
-    // round 3: oc_core says "OpenCollar=No" to its wearer's HUD), an e-mail or an HTTP request; "" when there is none
+    // or llRegionSayTo, an e-mail or an HTTP request; "" when there is none
     QString tellsOthers(const Expr& e, const QString& in, int depth) const
     {
       if (e.kind == ExprKind::Call)
       {
         const bool toSomeone = e.name == QLatin1String("llInstantMessage") || e.name == QLatin1String("llRegionSayTo");
-        if ((toSomeone && !(e.args.size() >= 1 && ownerKey(*e.args[0]))) || e.name == QLatin1String("llEmail") || e.name == QLatin1String("llHTTPRequest"))
+        if (toSomeone || e.name == QLatin1String("llEmail") || e.name == QLatin1String("llHTTPRequest"))
           return "calls " + e.name + (in.isEmpty() ? QString() : " (in " + in + ")");
         if (depth < 2)
           if (const Function* f = m_functions.value(e.name))
@@ -494,11 +482,6 @@ class Linter
       if (e.kind == ExprKind::Assign && e.op == QLatin1String("=") && e.args.size() == 2 && e.args[0]->kind == ExprKind::Name &&
           isEmptyText(*e.args[1]))
         m_emptyAssigned.insert(e.args[0]->name);
-      if (e.kind == ExprKind::Assign && e.args.size() == 2 && e.args[0]->kind == ExprKind::Name)
-      {
-        if (e.op == QLatin1String("=") && isOwnerCall(*e.args[1])) m_ownerAssigned.insert(e.args[0]->name);
-        else m_otherAssigned.insert(e.args[0]->name);
-      }
       if (e.kind == ExprKind::Binary && (e.op == "==" || e.op == "!=") && e.args.size() == 2)
         for (int side = 0; side < 2; ++side)
           if (e.args[size_t(side)]->kind == ExprKind::Name && isEmptyText(*e.args[size_t(1 - side)]))
@@ -512,7 +495,6 @@ class Linter
       // a local of the same name as a global hides it; assigning the local must not make the global look changed,
       // but a name that is declared again is simply not treated as a constant (safe side)
       if (s.kind == StmtKind::Declare) m_assigned.insert(s.name);
-      if (s.kind == StmtKind::Declare && s.expr) (isOwnerCall(*s.expr) ? m_ownerAssigned : m_otherAssigned).insert(s.name);
       if (s.expr) scanExpr(*s.expr);
       for (const auto& e : s.init) scanExpr(*e);
       for (const auto& e : s.step) scanExpr(*e);

@@ -1078,11 +1078,6 @@ void Sandbox::deliverRelog(const SandboxInput& input)
   entry["worn"] = int(m_relogObjects.size());
   entry["note"] = input.detachEvent ? QStringLiteral("Simulated logout: the worn scripts get attach(NULL_KEY) while the owner is leaving, then stop until the login.")
                                     : QStringLiteral("Simulated logout: the worn scripts stop until the login (no attach(NULL_KEY), as in Second Life today).");
-  // OpenCollar test round 3 (19 Dec 2026): the RLV restrictions live in the viewer, and the viewer closes at a logout,
-  // so the owner logs in with none; a script has to set them again (a relay asks its sources with ping). The
-  // attach(NULL_KEY) of "detach_event" runs first, while the viewer is still there
-  const int heldBefore = m_rlv.restrictions().size();
-  if (heldBefore > 0) entry["rlv_cleared"] = heldBefore;
   m_log.log(t, entry);
   m_ownerAwayFrom = t;
   m_ownerAwayUntil = qMin(t + input.offline, MAX_TIME);
@@ -1102,7 +1097,6 @@ void Sandbox::deliverRelog(const SandboxInput& input)
       interp.setAway(true, t);
     }
   }
-  m_rlv.reset();
   SandboxInput login;
   login.type = "relog_login";
   login.at = m_ownerAwayUntil;

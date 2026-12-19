@@ -857,14 +857,8 @@ expect("check: a key also set to \"\" and tested against NULL_KEY", ["check", "o
     'oc3_key_mixed.lsl:13:23: warning key-not-null: g_kCaptor has no start value and the script also sets it to "" (g_kCaptor = ""), so it can be an empty key, not NULL_KEY: then g_kCaptor != NULL_KEY is TRUE. Use one empty value everywhere (NULL_KEY), or test it with if (g_kCaptor), which is FALSE for both.',
     "RESULT check: PASS (0 errors, 1 warning in 1 file) [syntax-checked]",
 ])
-expect("check: telling the wearer at a detach and a list length check are fine", ["check", "oc3_quiet.lsl"], 0, [
+expect("check: a list length check is fine", ["check", "oc3_quiet.lsl"], 0, [
     "RESULT check: PASS (0 errors, 0 warnings in 1 file) [syntax-checked]",
-])
-expect("run: the RLV restrictions are gone after a relog", ["run", "--test", "oc3_relog_rlv.json"], 0, [
-    'EXPECT ok expect 1 {"log":{"text":"@detach=n","type":"rlv_command"}}',
-    'EXPECT ok expect 2 {"log":{"input":"relog","rlv_cleared":1,"type":"input"}}',
-    'EXPECT ok expect 3 {"no_errors":true}',
-    "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
 ])
 expect("run: a trap that stays behind at a teleport", ["run", "--test", "oc3_stays.json"], 0, [
     'EXPECT ok expect 1 {"said":"Trap heard before"}',

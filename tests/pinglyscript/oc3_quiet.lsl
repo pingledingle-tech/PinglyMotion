@@ -1,7 +1,5 @@
-// OpenCollar test round 3 (19 Dec 2026): two patterns that are not mistakes. The attach handler only tells the
-// wearer (llGetOwner), who is not told anything at a logout, and "if (a != b) return FALSE;" checks the lengths of two
-// lists before their items are compared
-key g_kWearer;
+// OpenCollar test round 3 (19 Dec 2026): "if (a != b) return FALSE;" checks that two lists have the same length (in
+// LSL != between lists compares only their lengths) before their items are compared, so it is no list-compare mistake
 integer same(list a, list b)
 {
     if (a != b) return FALSE;
@@ -12,13 +10,8 @@ integer same(list a, list b)
 }
 default
 {
-    state_entry()
+    touch_start(integer n)
     {
-        g_kWearer = llGetOwner();
-    }
-    attach(key id)
-    {
-        if (id == NULL_KEY) llInstantMessage(g_kWearer, "Collar taken off.");
-        else if (same([1, 2], [1, 2])) llOwnerSay("Same");
+        if (same([1, 2], [1, 2])) llOwnerSay("Same");
     }
 }

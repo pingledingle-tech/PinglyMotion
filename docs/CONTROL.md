@@ -1330,7 +1330,7 @@ own listens and timer. At most 512 scripts in all objects together and 4194304 c
   second, 0.24 ms after two). A `relog` input `{"at": 10, "type": "relog", "offline": 20, "detach_event": false,
   "name_wait": 2}` logs the owner out and in again: the worn scripts stop (with `detach_event` they first get
   `attach(NULL_KEY)`), the owner is not in the region, and at the login every worn script gets `on_rez` and
-  `attach(owner)`; for `name_wait` seconds avatar names are `""`; the owner's RLV restrictions end (`rlv_cleared`) ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Log out and in again").
+  `attach(owner)`; for `name_wait` seconds avatar names are `""`; the owner's RLV restrictions stay ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Log out and in again").
 - Reset, repeat inputs, chaos, memory curve and contracts (WP-08 tasks 36 and 37): the input `{"type": "reset", "object": "hud"}`
   resets every script of the object, as the viewer's Reset button (not a removed or dead script); a `repeat` input
   (`at`, `times`, `every`, `input`, and `texts` or `random_text` `{min, max, seed}`) stands for many inputs; `chaos`
