@@ -241,7 +241,8 @@ QString readRelay(const QJsonValue& v, bool& on, RlvRelay::Settings& out)
 // land}; empty when fine
 QString readRegion(const QJsonValue& v, RegionSettings& out)
 {
-  static const QStringList fields = {"name", "corner", "ground", "water", "day_length", "time_of_day", "unix_start", "channel", "land"};
+  static const QStringList fields = {"name", "corner", "ground", "water", "day_length", "time_of_day", "unix_start", "channel", "land",
+                                     "agent_limit"};
   if (!v.isObject()) return "\"region\" must be an object with any of " + fields.join(", ") + ".";
   const QJsonObject o = v.toObject();
   for (auto it = o.begin(); it != o.end(); ++it)
@@ -291,6 +292,15 @@ QString readRegion(const QJsonValue& v, RegionSettings& out)
   }
   if (o.contains("land") && !out.setLand(o.value("land").toString()))
     return "Region: \"land\" must be \"mainland\" (44 avatars) or \"estate\" (Estate / Full Region 30k, 110 avatars).";
+  // 19 Dec 2026, the owner's fourth chat log: the estate sets its own limit (110, 50, 40 and 12 were seen), so a test can
+  // give it; after land, which sets agent_limit_max
+  if (o.contains("agent_limit"))
+  {
+    const double d = o.value("agent_limit").toDouble(std::nan(""));
+    if (!o.value("agent_limit").isDouble() || !std::isfinite(d) || d != std::floor(d) || d < 1.0 || d > out.agentLimitMax)
+      return QString("Region: \"agent_limit\" must be a whole number of avatars, 1 to %1 (agent_limit_max).").arg(out.agentLimitMax);
+    out.agentLimit = int(d);
+  }
   double ground = out.ground, water = out.water, day = out.dayLength, time = out.timeOfDay, start = double(out.unixStart);
   if (!number("ground", 0.0, 4096.0, ground)) return "Region: \"ground\" must be the ground height in metres, 0 to 4096.";
   if (!number("water", 0.0, 4096.0, water)) return "Region: \"water\" must be the water height in metres, 0 to 4096.";

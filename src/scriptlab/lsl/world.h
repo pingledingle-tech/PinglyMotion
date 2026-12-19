@@ -544,6 +544,7 @@ struct RegionSettings
   struct Channel { const char* name; const char* version; };
   static constexpr Channel CHANNELS[] = {{"Second Life Server", "2026-11-24.45447161591"}, {"RC Magnum", "2026-11-24.45447161591"},
                                          {"RC Ferrari", "2026-11-24.45447161591"}, {"RC LeTigre", "2026-11-24.45447161591"},
+                                         {"RC BlueSteel", "2026-11-24.45447161591"},   // seen 19 Dec 2026
                                          {"Luau", "2026-12-10.48634407012"}};   // "Luau": the channel where SLua runs
   QString simChannel = "Second Life Server";
   QString simVersion = "2026-11-24.45447161591";             // the form Second Life showed on 16 Dec 2026

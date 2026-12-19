@@ -407,9 +407,9 @@ void LslOwnObjectTest::scriptState()
     R"({"object":"box","running":true,"script":"main","target":"ticker","type":"script_state"})"});
   QCOMPARE(entries(a, "script_state"), expected17);
   const QStringList expected18({
-    R"({"channel":2147483647,"object":"box","script":"main","text":"llGetScriptState: there is no script named \"nobody\" in this prim.","type":"debug"})",
-    R"({"channel":2147483647,"object":"box","script":"main","text":"llGetScriptState: there is no script named \"child\" in this prim.","type":"debug"})",
-    R"({"channel":2147483647,"object":"box","script":"main","text":"llSetScriptState: there is no script named \"nobody\" in this prim.","type":"debug"})"});
+    R"({"channel":2147483647,"object":"box","script":"main","text":"Could not find script 'nobody'.","type":"debug"})",
+    R"({"channel":2147483647,"object":"box","script":"main","text":"Could not find script 'child'.","type":"debug"})",
+    R"({"channel":2147483647,"object":"box","script":"main","text":"Could not find script 'nobody'.","type":"debug"})"});
   QCOMPARE(entries(a, "debug"), expected18);
 
   // a script stops itself: the rest of the event runs, then nothing more (its timer does not fire); the answer says so
@@ -451,7 +451,7 @@ void LslOwnObjectTest::resetOtherScript()
   const QStringList expected23({R"({"object":"box","script":"counter","type":"reset"})"});
   QCOMPARE(entries(a, "reset"), expected23);
   const QStringList expected24({
-    R"({"channel":2147483647,"object":"box","script":"main","text":"llResetOtherScript: there is no script named \"missing\" in this prim.","type":"debug"})"});
+    R"({"channel":2147483647,"object":"box","script":"main","text":"Could not find script 'missing'.","type":"debug"})"});
   QCOMPARE(entries(a, "debug"), expected24);
 
   // a script can reset itself with it

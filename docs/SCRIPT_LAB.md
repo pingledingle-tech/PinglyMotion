@@ -481,7 +481,7 @@ A deliberately small slice, not a physics engine: one more `inputs` type and two
 - **Canned region:** the sandbox has one region with settings: name `Sandbox`, corner `<256000, 256000, 0>`, flat
   ground and water at 20 m, a day of 4 hours that starts at noon, and the start time 2026-01-01 00:00:00 UTC. `lsl_run`
   can give other values with `region` (`name`, `corner`, `ground`, `water`, `day_length`, `time_of_day`, `unix_start`,
-  `channel`, `land`),
+  `channel`, `land`, `agent_limit`),
   and an avatar can give `height`. Details: [CONTROL.md](CONTROL.md), "The region and the avatars in it".
 - **Time is never real:** every clock function (also `llGetUnixTime` and the creation time in `llGetObjectDetails`)
   reads the start time plus the simulated seconds, so every run gives the same answers and the tests never depend on
@@ -1552,4 +1552,19 @@ owner's third Second Life chat log (17 Dec 2026). Only these summary facts are u
   `region_channel.lsl` with `region_luau.json` and `region_mainland.json`.
 - **Not modelled:** the other avatars do not log out with the owner; `relog` always takes the owner; a region restart
   (the main channel restarts on Tuesday, the RC channels on Wednesday) is the `changed` input with `CHANGED_REGION_START`.
+
+## Missing scripts, RC BlueSteel and the estate's own avatar limit (19 Dec 2026)
+
+Built 19 December 2026 (technical, nothing changes on screen; the project owner: «Fiks det som gir verdi» for logs like
+this), from the owner's fourth Second Life chat log. Only these summary facts are used; the log itself is private.
+
+| What Second Life did | What the sandbox does |
+|---|---|
+| A script that named a script missing from its prim got the error `Could not find script 'name'.` (the same form as `Could not find notecard 'name'.`). | `llSetScriptState`, `llGetScriptState` and `llResetOtherScript` with a name that is not a script of the prim give a `debug` line with that text (before: the sandbox's own wording). |
+| A region ran on the channel RC BlueSteel (version 2026-11-24.45447161591). | **`channel` in `region`** also takes `"RC BlueSteel"`. |
+| Estate regions let in 110, 50, 40 and 12 avatars (`llGetEnv("agent_limit")`); the estate sets it. Mainland regions stayed at 44. | **`agent_limit` in `region`:** a whole number from 1 up to `agent_limit_max` (110 with `"land": "estate"`, else 100), read after `land`. |
+
+- **Example:** `region_channel.lsl` with `region_estate_limit.json`.
+- **Not changed (measured, the sandbox already does it):** `llGetTime` is a 32-bit float, so after about 2.3 hours
+  (8192 s) it steps in 1/512 s (about 2 ms), as the measuring HUD showed.
 

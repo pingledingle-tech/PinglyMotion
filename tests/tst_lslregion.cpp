@@ -274,8 +274,8 @@ void LslRegionTest::badRegionInput()
 {
   const QString source = "default { state_entry() { } }";
   const QList<QPair<QJsonObject, QString>> cases = {
-    {QJsonObject{{"region", "Sandbox"}}, "\"region\" must be an object with any of name, corner, ground, water, day_length, time_of_day, unix_start, channel, land."},
-    {QJsonObject{{"region", QJsonObject{{"weather", 1}}}}, "Region: unknown field \"weather\". Fields: name, corner, ground, water, day_length, time_of_day, unix_start, channel, land."},
+    {QJsonObject{{"region", "Sandbox"}}, "\"region\" must be an object with any of name, corner, ground, water, day_length, time_of_day, unix_start, channel, land, agent_limit."},
+    {QJsonObject{{"region", QJsonObject{{"weather", 1}}}}, "Region: unknown field \"weather\". Fields: name, corner, ground, water, day_length, time_of_day, unix_start, channel, land, agent_limit."},
     {QJsonObject{{"region", QJsonObject{{"name", QString(36, 'x')}}}}, "Region: \"name\" must be text of 1 to 35 characters."},
     {QJsonObject{{"region", QJsonObject{{"name", " "}}}}, "Region: \"name\" must be text of 1 to 35 characters."},
     {QJsonObject{{"region", QJsonObject{{"corner", QJsonArray{256000, 256000, 5}}}}}, "Region: \"corner\" must be [x, y, 0] in whole metres, x and y 0 to 16777216."},
@@ -287,6 +287,12 @@ void LslRegionTest::badRegionInput()
      "Region: \"time_of_day\" must be the seconds since the region's midnight at the start, 0 up to (not including) day_length."},
     {QJsonObject{{"region", QJsonObject{{"unix_start", 1.5}}}},
      "Region: \"unix_start\" must be the UTC time at the start in whole seconds since 1970, 0 to 2000000000."},
+    {QJsonObject{{"region", QJsonObject{{"agent_limit", 0}}}}, "Region: \"agent_limit\" must be a whole number of avatars, 1 to 100 (agent_limit_max)."},
+    {QJsonObject{{"region", QJsonObject{{"agent_limit", 101}}}}, "Region: \"agent_limit\" must be a whole number of avatars, 1 to 100 (agent_limit_max)."},
+    {QJsonObject{{"region", QJsonObject{{"land", "estate"}, {"agent_limit", 12.5}}}},
+     "Region: \"agent_limit\" must be a whole number of avatars, 1 to 110 (agent_limit_max)."},
+    {QJsonObject{{"region", QJsonObject{{"channel", "RC Nowhere"}}}},
+     "Region: \"channel\" must be one of \"Second Life Server\", \"RC Magnum\", \"RC Ferrari\", \"RC LeTigre\", \"RC BlueSteel\", \"Luau\"."},
     {QJsonObject{{"avatars", QJsonArray{QJsonObject{{"name", "Tall"}, {"height", 4}}}}},
      "Avatar 1: \"height\" must be the avatar's height in metres, 0.5 to 3 (default 1.8)."}};
   for (const auto& c : cases)

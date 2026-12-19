@@ -646,10 +646,11 @@ Value Interpreter::callBuiltinObject(Fn fn, const QString& name, std::vector<Val
     {
       const QString& target = a[0].s;
       const bool self = target == m_world.scriptName();
+      // Second Life's own text (the owner's chat log of 19 Dec 2026), the same form as "Could not find notecard 'x'."
       auto missing = [&]()
       {
         m_world.log(m_now, QJsonObject{{"type", "debug"}, {"channel", DEBUG_CHANNEL},
-                                       {"text", name + ": there is no script named \"" + World::clip(target) + "\" in this prim."}});
+                                       {"text", "Could not find script '" + World::clip(target) + "'."}});
       };
       if (fn == Fn::GetScriptState)
       {
