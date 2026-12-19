@@ -1,0 +1,174 @@
+{
+  "note": "Pingle Sim Analyzer 1.1, the export script (simscan_export.lsl) with stored numbers: every object, the parcels and the coverage as SLM lines (a name with a comma and one with letters of 2 and 3 bytes, an object without a rez date, a broken record), then the same taken out of the HUD when it is full (marks, kept sums per parcel), then an export with nothing left. The owner hash comes from the salt test-salt, so a reader can check it.",
+  "timing": "plain",
+  "seconds": 60,
+  "objects": [
+    {
+      "name": "Sim Analyzer",
+      "attached": 35,
+      "linkset_data": {
+        "cfg:salt": "test-salt",
+        "p:1": "a2e76fcd-9360-4f6d-a924-000000000001",
+        "P:a2e76fcd-9360-4f6d-a924-000000000001": "1",
+        "p:2": "b0b00000-0000-4000-8000-000000000001",
+        "P:b0b00000-0000-4000-8000-000000000001": "2",
+        "pn": "2",
+        "l:5a7d0000-0000-4000-8000-000000000001": "1",
+        "l:5a7d0000-0000-4000-8000-000000000002": "2",
+        "ln": "2",
+        "L:1": "2|2|49152|30|750|d8250697|0",
+        "L:2": "130|2|16384|50|250|12fdbcb2|1",
+        "land": "2|80|1000|65536|30000|1.000000|1|1767225600",
+        "c:0": "1|3|0",
+        "c:9": "2|1|0",
+        "round": "3",
+        "gone": "0",
+        "full": "1",
+        "o:1a000001-0000-4000-8000-000000000001": "Bed, big|1|2|40|60|22|37|35|1500|2000|2368|12|30|2024-05-01|0|1|3|aaaa0001|1",
+        "o:1a000002-0000-4000-8000-000000000002": "Door|2|2|140|10|21|2|2|10|20|128|1|1|2026-01-01|4|2|3|aaaa0002|2",
+        "o:1a000003-0000-4000-8000-000000000003": "Kjøkkenbenk æøå ☃|1|1|10|10|20|0|0|0|0|0|5|5||0|1|1|aaaa0003|1",
+        "o:1a000004-0000-4000-8000-000000000004": "Broken|1",
+        "o:1b000000-0000-4000-8000-000000000000": "Chair 0|1|1|100|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|aaaa1000|1",
+        "o:1b000001-0000-4000-8000-000000000001": "Chair 1|1|1|105|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|aaaa1000|1",
+        "o:1b000002-0000-4000-8000-000000000002": "Chair 2|1|1|110|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|aaaa1000|1",
+        "o:1b000003-0000-4000-8000-000000000003": "Chair 3|1|1|115|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|aaaa1000|1",
+        "o:1b000004-0000-4000-8000-000000000004": "Chair 4|1|1|120|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|aaaa1000|1",
+        "o:1b000005-0000-4000-8000-000000000005": "Chair 5|1|1|125|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|aaaa1000|1",
+        "o:1b000006-0000-4000-8000-000000000006": "Chair 6|1|1|130|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|aaaa1000|1",
+        "o:1b000007-0000-4000-8000-000000000007": "Chair 7|1|1|135|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|aaaa1000|1",
+        "o:1b000008-0000-4000-8000-000000000008": "Chair 8|1|1|140|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|aaaa1000|1",
+        "o:1b000009-0000-4000-8000-000000000009": "Chair 9|1|1|145|90|20|1|1|3|4|32|1|1|2025-12-01|0|1|3|aaaa1000|1",
+        "c:63": "1|0|1",
+        "rep:t": "#totals,test",
+        "rep:r": "#region,test",
+        "cfg:lang": "1",
+        "o:1a000005-0000-4000-8000-000000000005": "Old post|2|2|5|5|20|0|0|0|0|0|1|1|2025-01-01|0|1|1|aaaa0005|1",
+        "o:1a000006-0000-4000-8000-000000000006": "Young post|2|2|6|5|20|0|0|0|0|0|1|1|2025-01-02|0|1|1|aaaa0006|1",
+        "o:1a000007-0000-4000-8000-000000000007": "Leap sign|2|2|7|5|20|1|1|0|0|16|1|1|2024-02-29|0|1|1|aaaa0007|1"
+      },
+      "scripts": [
+        {
+          "name": "simscan_export",
+          "file": "../simscan_export.lsl"
+        },
+        {
+          "name": "driver",
+          "file": "driver.lsl"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "chat",
+      "channel": 7,
+      "text": "all"
+    },
+    {
+      "at": 10,
+      "type": "chat",
+      "channel": 7,
+      "text": "report"
+    },
+    {
+      "at": 20,
+      "type": "chat",
+      "channel": 7,
+      "text": "flush"
+    },
+    {
+      "at": 40,
+      "type": "chat",
+      "channel": 7,
+      "text": "all"
+    }
+  ],
+  "expect": [
+    {
+      "said": "SLM|SH|1|simscan|1767225601|1|key,name,owner,creator,parcel,x,y,z,scripts,running,time_us,peak_us,mem_kb,li,prims,rez_date,flags,first_round,last_round\nSLM|SG|simscan|1767225601,Estate / Full Region,15000,1.0,2,80,1000,65536,1,3,0\nSLM|SP|simscan|1,5a7d0000-0000-4000-8000-000000000001,2,2,49152,30,750,d8250697,0\nSLM|SP|simscan|2,5a7d0000-0000-4000-8000-000000000002,130,2,16384,50,250,12fdbcb2,1\nSLM|SC|simscan|0,1,3,0\nSLM|SC|simscan|9,2,1,0\nSLM|SC|simscan|63,1,0,1\nSLM|SO|simscan|1a000001-0000-4000-8000-000000000001,Bed; big,d8250697,12fdbcb2,1,40,60,22,37,35,1500,2000,2368,12,30,2024-05-01,0,1,3\nSLM|SO|simscan|1a000002-0000-4000-8000-000000000002,Door,12fdbcb2,12fdbcb2,2,140,10,21,2,2,10,20,128,1,1,2026-01-01,4,2,3\nSLM|SO|simscan|1a000003-0000-4000-8000-000000000003,Kjøkkenbenk æøå ☃,d8250697,d8250697,1,10,10,20,0,0,0,0,0,5,5,,0,1,1\nSLM|SO|simscan|1a000005-0000-4000-8000-000000000005,Old post,12fdbcb2,12fdbcb2,1,5,5,20,0,0,0,0,0,1,1,2025-01-01,0,1,1",
+      "exact": true,
+      "note": "the first chat message: header, region, parcels, coverage and rows until 1000 bytes (the name with a comma gets a semicolon; owners are hashes of the salt and the key, sha256('test-salt' + key)[:8])"
+    },
+    {
+      "said": "SLM|SE|simscan|1767225601|1|16|0",
+      "note": "16 rows; the broken record is left out"
+    },
+    {
+      "said": "SLM|SE|simscan|1767225601|2|16|1",
+      "note": "the flush: part 2 of the same export, taken out"
+    },
+    {
+      "said": "SLM|SH|1|simscan|1767225601|3|key,name,owner,creator,parcel,x,y,z,scripts,running,time_us,peak_us,mem_kb,li,prims,rez_date,flags,first_round,last_round\nSLM|SG|simscan|1767225640,Estate / Full Region,15000,1.0,2,80,1000,65536,1,3,0\nSLM|SP|simscan|1,5a7d0000-0000-4000-8000-000000000001,2,2,49152,30,750,d8250697,0\nSLM|SP|simscan|2,5a7d0000-0000-4000-8000-000000000002,130,2,16384,50,250,12fdbcb2,1\nSLM|SC|simscan|0,1,3,0\nSLM|SC|simscan|9,2,1,0\nSLM|SC|simscan|63,1,0,1\nSLM|SE|simscan|1767225601|3|0|0",
+      "exact": true,
+      "note": "after the flush nothing is left to write, but the parcels and the coverage are"
+    },
+    {
+      "linkset_data": {
+        "xp": "3",
+        "xid": "1767225601",
+        "xt": "16|13|50|48|1540|2832|31|3",
+        "xl:1": "30",
+        "xl:2": "1",
+        "x:1a000001": "2",
+        "x:1a000003": "2",
+        "x:1b000009": "2",
+        "o:1a000004-0000-4000-8000-000000000004": "Broken|1",
+        "L:1": "2|2|49152|30|750|d8250697|0",
+        "cfg:salt": "test-salt"
+      },
+      "note": "the sums of what was taken out stay (objects, with scripts, scripts, running, time, memory, LI, old), per parcel the LI; a mark per object; a broken record stays; full is cleared; old = at least 365 days (2025-01-01 is, 2025-01-02 is not, on 2026-01-01)"
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "delete",
+        "name": "full",
+        "t": 20.4
+      },
+      "note": "the HUD is no longer full after the flush"
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "delete",
+        "name": "o:1a000001-0000-4000-8000-000000000001",
+        "t": 20
+      },
+      "note": "an exported object is taken out"
+    },
+    {
+      "no_log": {
+        "type": "linkset_data",
+        "op": "delete",
+        "name": "o:1a000004-0000-4000-8000-000000000004"
+      },
+      "note": "a broken record is never taken out, so the flush cannot loop on it"
+    },
+    {
+      "said": "#obj,name,owner,owner_here,scripts,running,ms,peak_ms,kb,li,prims,rez_date,age_d,x,y,z,flags,dup\n1,Bed; big,O1,1,37,35,1.500,2.000,2368,12,30,2024-05-01,610,40,60,22,0,0\n2,Door,O2,1,2,2,0.010,0.020,128,1,1,2026-01-01,0,140,10,21,4,0\n3,Old post,O2,0,0,0,0.000,0.000,0,1,1,2025-01-01,365,5,5,20,0,0\n4,Leap sign,O2,0,1,1,0.000,0.000,16,1,1,2024-02-29,672,7,5,20,0,0\n5,Chair 0,O1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,100,90,20,0,0\n6,Chair 1,O1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,105,90,20,0,0\n7,Chair 2,O1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,110,90,20,0,0\n8,Chair 3,O1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,115,90,20,0,0\n9,Chair 4,O1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,120,90,20,0,0\n10,Chair 5,O1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,125,90,20,0,0\n11,Chair 6,O1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,130,90,20,0,0\n12,Chair 7,O1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,135,90,20,0,0",
+      "exact": true,
+      "note": "the AI report rows, written by the export script: ages in days (365 is old and listed, 364 without scripts is not; a leap day), owners O1/O2, owner here or not"
+    },
+    {
+      "said": "13,Chair 8,O1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,140,90,20,0,0\n14,Chair 9,O1,1,1,1,0.003,0.004,32,1,1,2025-12-01,31,145,90,20,0,0\n#flags: 1 physics, 2 temporary, 4 group owned; dup = copies with same name and creator\n=== end (14 rows) ===",
+      "exact": true
+    },
+    {
+      "said": "#totals,test",
+      "exact": true,
+      "note": "the totals come from the menu script (rep:t, rep:r)"
+    },
+    {
+      "log": {
+        "type": "linkset_data",
+        "op": "delete",
+        "name": "rep:t",
+        "t": 10.9
+      }
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

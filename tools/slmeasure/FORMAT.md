@@ -1,9 +1,11 @@
-# SL measure format (version 1)
+# SL measure format (version 1, sim analyser lines version 1)
 
 The one description of what the SL measure scripts write and print, for every tool and script that reads or
 writes it. Python tools import [`slmformat.py`](slmformat.py) (`FIELDS`, `KINDS`, `FLAGS`, `MEM_FIELDS`,
-`parse_lines`, `parse_extra`) instead of copying it. A change to the format raises `VERSION` in
-`slm_logger.lsl` and in `slmformat.py` and is written here first.
+`parse_lines`, `parse_extra`, and for the sim analyser `OBJECT_FIELDS`, `PARCEL_FIELDS`, `CELL_FIELDS`,
+`REGION_FIELDS`, `parse_scan`, `scan_summary`) instead of copying it. A change to the logger's lines raises `VERSION`
+in `slm_logger.lsl` and in `slmformat.py`; a change to the sim analyser lines raises `SCAN_VERSION` in
+`slmformat.py` and `VERSION` in `examples/simscan/simscan_export.lsl`. Both are written here first.
 
 ## Lines in the chat
 
@@ -71,3 +73,62 @@ or `after_crossing`.
 | Linkset Data | `slm:r<n>` rows (ring buffer of 500), `slm:seq`, `slm:first`, `slm:guard`, `slm:life`, `slm:last`, `slm:rate`, `slm:paused`, `slm:tag`; memory tests `slmm:<name>` and `slmx:<name>` (value `<name>\|<runs>\|<used>/<inner>/<free>;...`) |
 | Link messages | -73930 ping, -73931 pong, -73932 HUD command, -73933 answer to the HUD |
 | Answers to a HUD in another object | `llRegionSayTo` to that object on the command channel, text starting with `SLM` |
+
+## Sim analyser lines
+
+The Pingle Sim Analyzer HUD ([`examples/simscan/`](../../examples/simscan/README.md)) writes these with
+`simscan_export.lsl`: from the menu (Report, then Export) and by itself when the HUD's linkset data is nearly full.
+Lines are packed into chat messages of at most 1000 bytes (UTF-8), so one message may hold several lines; a reader
+looks for `SLM|S` anywhere in a line, as above.
+
+| Line | Meaning |
+|---|---|
+| `SLM\|SH\|<version>\|<tag>\|<export>\|<part>\|<OBJECT_FIELDS>` | Start of one part. `<version>` is `SCAN_VERSION` (now 1); `<tag>` is `simscan`; `<export>` is the Unix time of the first export since the HUD was cleared; `<part>` counts the parts from 1. |
+| `SLM\|SG\|<tag>\|<REGION_FIELDS>` | The region when the part was written. |
+| `SLM\|SP\|<tag>\|<PARCEL_FIELDS>` | One parcel. |
+| `SLM\|SC\|<tag>\|<CELL_FIELDS>` | One 32 m square of the coverage map. |
+| `SLM\|SO\|<tag>\|<OBJECT_FIELDS>` | One object. |
+| `SLM\|SE\|<tag>\|<export>\|<part>\|<rows>\|<taken_out>` | End of the part: how many `SO` rows it has, and 1 when the objects were taken out of the HUD after it (a part written because the HUD was full). |
+
+`OBJECT_FIELDS`: `key,name,owner,creator,parcel,x,y,z,scripts,running,time_us,peak_us,mem_kb,li,prims,rez_date,flags,first_round,last_round`
+
+| Column | What |
+|---|---|
+| `key` | The object's key (UUID). It is the same in every export, so rows are joined by it, never by name and place. |
+| `name` | The object's name, at most 32 characters; `\|` becomes `/` and `,` becomes `;`. |
+| `owner`, `creator` | A hash, never a name or a key: the first 8 hex characters of SHA-256 of the HUD's salt (`cfg:salt`, a random text made once in the HUD and kept when it is cleared, new for a new owner) and the avatar's or group's key. The same person has the same hash in every export of the same HUD; `-` when unknown. |
+| `parcel` | The parcel's number in this HUD (see `SP`); 0 when unknown. |
+| `x`, `y`, `z` | Position in the region, whole metres. |
+| `scripts`, `running` | `OBJECT_TOTAL_SCRIPT_COUNT`, `OBJECT_RUNNING_SCRIPT_COUNT`. |
+| `time_us`, `peak_us` | `OBJECT_SCRIPT_TIME` in microseconds: the last reading and the highest the HUD saw. |
+| `mem_kb` | `OBJECT_SCRIPT_MEMORY` / 1024. For Mono scripts this is what the scripts may use (64 KB each), not what they use (SL wiki, `OBJECT_SCRIPT_MEMORY`). |
+| `li`, `prims` | `OBJECT_PRIM_EQUIVALENCE` (land impact), `OBJECT_PRIM_COUNT`. |
+| `rez_date` | `YYYY-MM-DD` of `OBJECT_REZ_TIME`, empty when there is none. |
+| `flags` | 1 physical, 2 temporary, 4 owned by its group. |
+| `first_round`, `last_round` | The HUD's scan round when it first and last read the object (they start at 0 again after Clear). |
+
+`PARCEL_FIELDS`: `n,parcel_key,x,y,area,li_total,li_max,owner,group_owned`. `n` is the number the objects' `parcel`
+column uses (it starts at 1 again after Clear, so a reader joins parcels by `parcel_key`); `x`, `y` are the middle
+of the first 4 x 4 m unit of the parcel found; `area` is `PARCEL_DETAILS_AREA` in square metres; `li_total` is
+`llGetParcelPrimCount(..., PARCEL_COUNT_TOTAL, FALSE)`, `li_max` is `llGetParcelMaxPrims(..., FALSE)`; `owner` is
+a hash as above; `group_owned` is 1 when the parcel is deeded to its group.
+
+`CELL_FIELDS`: `cell,state,bands_low,bands_high`. `cell` is 0 to 63, `x / 32 + 8 * (y / 32)`; `state` is 1 when a
+scan saw the whole square, 2 when a scan there was full (it found as many objects as a sensor can give, 32 since
+March 2024) so more can hide; `bands_low` has bit `b` set when the height `64 * b` to `64 * b + 64` metres was all
+inside the sensor at the square's middle (0 to 2047 m), `bands_high` the same from 2048 to 4095 m.
+
+`REGION_FIELDS`: `unix,product,region_max_prims,object_bonus,parcels,li_total,li_max,area_found,whole,round,gone`:
+the time, `llGetEnv` `region_product_name` (commas become spaces), `region_max_prims` and `region_object_bonus`,
+then the HUD's last parcel pass (number of parcels, their LI in use, their room, their areas added up, and 1 when
+that is the region's 65536 square metres), its scan round and how many objects it saw leave.
+
+How the HUD finds every parcel: land is divided into 4 x 4 m units and the smallest parcel is one unit, 16 square
+metres (SL wiki, "About Land"), so `simscan_land.lsl` asks the middle of each of the 64 x 64 units. A parcel's room
+is the region's land impact times its share of the region's area, times the object bonus (Linden Lab knowledge base,
+"Managing parcel objects"); the HUD shows its sum next to `region_max_prims` and the bonus without calling them equal.
+
+`parse_scan` joins several exports, also from several chat logs: a part seen twice (the same tag, export and part)
+is counted once; an object's row comes from the newest part that has it; a parcel by its key; the coverage of all
+parts together (a square scanned whole beats a full one, the height bands add up). A part without its `SE` line, or
+with fewer rows than `SE` says, is marked not complete.

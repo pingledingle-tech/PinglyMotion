@@ -1,4 +1,4 @@
-# Pingle Sim Analyzer 1.0: a free HUD that shows what makes a region slow or cluttered
+# Pingle Sim Analyzer 1.1: a free HUD that shows what makes a region slow or cluttered
 
 *Norsk: [LES_MEG.md](LES_MEG.md). How to build the HUD in Second Life: [BUILD.md](BUILD.md) (English) or [BYGG_HUD.md](BYGG_HUD.md) (norsk).*
 
@@ -13,20 +13,37 @@ kept inside the HUD itself. Nothing is sent out of Second Life.
 
 - **Rounds that cover the region.** Every 20 seconds the HUD scans around you. Fly around, or press **Tour**: the
   HUD moves you calmly through 25 points of the region and back to where you started (only after you say yes).
-- **A coverage map** (8 x 8 squares of 32 m) and a number: how much of the region's land impact the HUD has seen,
-  measured against what the parcels report. You always know how complete the numbers are.
-- **12 pages** in the menu: Overview, Most script time, Most scripts, Most memory, Oldest, Duplicates (same name
+  **Tour, Heights** visits the 25 points at up to 8 heights you type (for example `0 500 1500`), so skyboxes are
+  scanned too; fly before you start it.
+- **Every parcel.** Land in Second Life is divided into 4 x 4 m units and the smallest parcel is one unit (SL wiki,
+  "About Land"), so the HUD asks all 64 x 64 units and finds every parcel, also small and narrow ones. It checks that
+  the parcels' areas add up to the whole region (65536 m²) and says how much is missing when they do not.
+- **A coverage map** (8 x 8 squares of 32 m), with the heights each square was scanned at (64 m bands, ground to
+  4096 m), and per parcel how much of its land impact the HUD has seen. You always know how complete the numbers are,
+  and where (on the ground, in the sky, on which parcel) something is still unseen.
+- **13 pages** in the menu: Overview, Most script time, Most scripts, Most memory, Oldest, Duplicates (same name
   and creator), Owner not here (scripts running for someone who is not in the region), Avatars (what people wear,
-  added up, no names), Coverage, Region (FPS and time dilation, lowest/average/highest, uptime), Before/after, Help.
+  added up, no names), Coverage, Region (FPS and time dilation, lowest/average/highest, uptime), Before/after,
+  Parcels (land impact seen per parcel, the least seen first), Help.
 - **Before and after.** Press **Save before**, tidy up, wait a few rounds and look at page 11.
-- **Report for an AI.** **Report** writes the numbers in local chat (only you see it): a ready instruction for the
-  AI, totals, region and avatar lines, and one line per object with scripts or older than a year. Copy it from
-  your chat history and paste it into the AI of your choice. [AI_PROMPT.md](AI_PROMPT.md) has a longer instruction.
+- **Report for an AI.** **Report, AI report** writes the numbers in local chat (only you see it): a ready
+  instruction for the AI, totals, region and avatar lines, and one line per object with scripts or older than a
+  year. Copy it from your chat history and paste it into the AI of your choice. [AI_PROMPT.md](AI_PROMPT.md) has a
+  longer instruction.
+- **Export for big regions.** **Report, Export** writes every stored object, parcel and coverage square as `SLM|S…`
+  lines in local chat ([FORMAT.md](../../tools/slmeasure/FORMAT.md), "Sim analyser lines"). Keep your chat log on.
+  When the HUD's memory is nearly full it exports by itself and makes room, so a big region can be measured in one
+  session: the pages still count what was exported. Each object row has the object's key, so
+  [`slmformat.py`](../../tools/slmeasure/slmformat.py) (`parse_scan`) joins several exports without double rows,
+  also when the same export was saved twice.
 - **Light.** One small step every 5 seconds, a sensor round every 20 seconds, a few objects read per step.
 - **Norwegian or English** with one button.
 
 ## Privacy
 
+- In the export, owners and creators are a short hash (8 characters) made from a random salt kept in your HUD and
+  the owner's key: the same owner has the same hash in every export of your HUD, and the hash is never a name or a
+  key. A new owner of the HUD gets a new salt.
 - Owners are shown as O1, O2 and so on. Press **Names: off** to switch to names (or keys for owners who are not
   in the region) only when you need them, and think before you share such a report.
 - Avatars are only counted and added up; no avatar names or keys are kept.
@@ -48,8 +65,15 @@ things is still something to handle with care.
 - It cannot see "spare time", "scripts run %" or physics time. Region/Estate > Debug > **Get Top Scripts**
   (for estate managers) is the complete list; this HUD is for everyone else, and for history and advice.
 - Script time is a snapshot. The HUD keeps the highest value it saw for each object (peak) and the last one.
-- The HUD's memory (Linkset Data, 128 KB) holds about 900 objects. When it is nearly full it stops keeping new
-  objects without scripts, and the Coverage page says so.
+- The HUD's memory (Linkset Data, 128 KB) holds about 900 objects. When it is nearly full the export script writes
+  the stored objects to chat and takes them out of the HUD (it keeps a mark of 8 characters per object so it does
+  not read them again). The top lists then only show the objects read since; the totals and the parcels page still
+  count all.
+- The parcels' room is shown next to `region_max_prims` and the region's object bonus. Linden Lab says a parcel's
+  room is the region's land impact times its share of the area, times the bonus; whether `region_max_prims` is
+  always that land impact is not proven, so the HUD shows both numbers and does not call them equal.
+- A tour at heights needs a flying avatar; whether an avatar keeps flying after each teleport is not yet checked
+  in Second Life. Points the HUD could not reach are counted as skipped.
 - The scripts were run and checked in the Pingly LSL/RLV Script Checker's sandbox, a simulation. Script time is 0
   there and nobody is really moved, so real numbers and the tour have to be tried in Second Life.
 
@@ -57,8 +81,10 @@ things is still something to handle with care.
 
 | File | What |
 |---|---|
-| `simscan_core.lsl` | The scanner: sensors, object details, coverage, region samples, parcels, tour. |
-| `simscan_ui.lsl` | The menu, the pages, the hover text and the report. |
+| `simscan_core.lsl` | The scanner: sensors, object details, coverage and heights, region samples, tour. |
+| `simscan_ui.lsl` | The menu, the pages and the hover text. |
+| `simscan_land.lsl` | Every parcel (4 x 4 m grid), the area and room check, the parcels page. |
+| `simscan_export.lsl` | The AI report and the export as SLM lines, also by itself when the HUD is full. |
 | `tests/` | Test files for the Pingly LSL/RLV Script Checker (`pinglyscript suite .`). Not needed in Second Life. |
 | `AI_PROMPT.md` | A longer instruction to paste into an AI together with the report. |
 | `LATER.md` | Ideas for later versions. |

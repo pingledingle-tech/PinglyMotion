@@ -1,5 +1,5 @@
 {
-  "note": "Pingle Sim Analyzer 1.0, the menu script alone with stored numbers (as after a scan in Second Life, with real script times, old dates, a group-owned object, an owner who left, full scans and a before snapshot): every page and the report, in Norwegian and English, with names off and on. The commands to the scanner are only logged here.",
+  "note": "Pingle Sim Analyzer 1.1, the menu script alone with stored numbers (as after a scan in Second Life, with real script times, old dates, a group-owned object, an owner who left, full scans and a before snapshot): every page and the report, in Norwegian and English, with names off and on. The commands to the scanner are only logged here.",
   "timing": "plain",
   "seconds": 80,
   "avatars": [
@@ -18,13 +18,13 @@
       "name": "Sim Analyzer",
       "attached": 35,
       "linkset_data": {
-        "o:00000001-0000-4000-8000-000000000001": "Big club|1|1|120|130|25|42|40|2350|5120|900|120|60|2019-05-17|0|3|9|aaaa0001",
-        "o:00000002-0000-4000-8000-000000000002": "Lamp|2|3|50|60|22|1|1|5|12|16|1|1|2025-12-20|0|1|9|aaaa0002",
-        "o:00000003-0000-4000-8000-000000000003": "Lamp|2|3|52|60|22|1|1|5|8|16|1|1|2025-12-21|0|1|9|aaaa0002",
-        "o:00000004-0000-4000-8000-000000000004": "Vendor, old|3|3|200|30|21|3|2|180|260|192|4|2|2021-02-03|4|2|9|aaaa0003",
-        "o:00000005-0000-4000-8000-000000000005": "Tree|1|4|10|240|20|0|0|0|0|0|8|8|2017-11-30|0|1|9|aaaa0004",
+        "o:00000001-0000-4000-8000-000000000001": "Big club|1|1|120|130|25|42|40|2350|5120|900|120|60|2019-05-17|0|3|9|aaaa0001|1",
+        "o:00000002-0000-4000-8000-000000000002": "Lamp|2|3|50|60|22|1|1|5|12|16|1|1|2025-12-20|0|1|9|aaaa0002|1",
+        "o:00000003-0000-4000-8000-000000000003": "Lamp|2|3|52|60|22|1|1|5|8|16|1|1|2025-12-21|0|1|9|aaaa0002|1",
+        "o:00000004-0000-4000-8000-000000000004": "Vendor, old|3|3|200|30|21|3|2|180|260|192|4|2|2021-02-03|4|2|9|aaaa0003|2",
+        "o:00000005-0000-4000-8000-000000000005": "Tree|1|4|10|240|20|0|0|0|0|0|8|8|2017-11-30|0|1|9|aaaa0004|3",
         "o:00000006-0000-4000-8000-000000000006": "Cube|1|1|128|128|20|0|0|0|0|0|1|1|2025-12-31|0|5|9|aaaa0005",
-        "o:00000007-0000-4000-8000-000000000007": "Cart|4|1|90|90|21|2|2|80|90|64|3|3|2025-06-01|3|4|9|aaaa0006",
+        "o:00000007-0000-4000-8000-000000000007": "Cart|4|1|90|90|21|2|2|80|90|64|3|3|2025-06-01|3|4|9|aaaa0006|2",
         "p:1": "a2e76fcd-9360-4f6d-a924-000000000001",
         "p:2": "b0b00000-0000-4000-8000-000000000001",
         "p:3": "9a000000-0000-4000-8000-0000000000aa",
@@ -41,7 +41,7 @@
         "c:27": "1",
         "c:28": "1",
         "c:63": "1",
-        "land": "3|400|15000",
+        "land": "7|421|1038|62384|15000|1.000000|0|1767225600",
         "full": "1",
         "av": "6|120|3500|1800|2048",
         "r:0": "44.5|0.987|5|1767225600",
@@ -50,14 +50,38 @@
         "ri": "3",
         "snap": "5|4|40|35|2000|1000|120|1766000000",
         "round": "9",
-        "status": "1|7|3|0|1",
+        "status": "1|7|3|0|1|25",
         "run": "1",
-        "cfg:max": "32"
+        "cfg:max": "32",
+        "ln": "7",
+        "l:5a7d0000-0000-4000-8000-000000000001": "1",
+        "l:5a7d0000-0000-4000-8000-000000000002": "2",
+        "l:5a7d0000-0000-4000-8000-000000000003": "3",
+        "L:1": "2|2|40000|300|600|1f2e3d4c|0",
+        "L:2": "130|2|16384|80|250|5a6b7c8d|1",
+        "L:3": "2|200|4096|20|150|1f2e3d4c|0",
+        "xl:3": "12",
+        "L:4": "66|130|1024|9|20|1f2e3d4c|0",
+        "L:5": "70|130|512|6|10|1f2e3d4c|0",
+        "L:6": "74|130|256|4|5|1f2e3d4c|0",
+        "L:7": "78|130|112|2|3|1f2e3d4c|0",
+        "l:5a7d0000-0000-4000-8000-000000000004": "4",
+        "l:5a7d0000-0000-4000-8000-000000000005": "5",
+        "l:5a7d0000-0000-4000-8000-000000000006": "6",
+        "l:5a7d0000-0000-4000-8000-000000000007": "7"
       },
       "scripts": [
         {
           "name": "simscan_ui",
           "file": "../simscan_ui.lsl"
+        },
+        {
+          "name": "simscan_export",
+          "file": "../simscan_export.lsl"
+        },
+        {
+          "name": "simscan_land",
+          "file": "../simscan_land.lsl"
         }
       ]
     }
@@ -217,6 +241,12 @@
       "type": "dialog",
       "object": "Sim Analyzer",
       "button": "Rapport"
+    },
+    {
+      "at": 26.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "KI-rapport"
     },
     {
       "at": 34,
@@ -381,6 +411,12 @@
       "button": "Report"
     },
     {
+      "at": 60.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "AI report"
+    },
+    {
       "at": 68,
       "type": "dialog",
       "object": "Sim Analyzer",
@@ -480,59 +516,60 @@
       }
     },
     {
-      "said": "Pingle Sim Analyzer 1.0 klar. Trykk på HUD-en for menyen. Den leser bare og endrer aldri noe.",
+      "said": "Pingle Sim Analyzer 1.1 klar. Trykk på HUD-en for menyen. Den leser bare og endrer aldri noe.",
       "exact": true
     },
     {
-      "said": "\n[1/12] OVERSIKT\n7 objekter, 5 med script\nScript: 46/49 kjører\nScripttid: 2.620 ms\nMinne: 1188 KB\nLI 138\nDekket: 7 %, runder 9\nTeiger: 3, LI 400/15000, sett 34 %\n",
+      "said": "\n[1/13] OVERSIKT\n7 objekter, 5 med script\nScript: 46/49 kjører\nScripttid: 2.620 ms\nMinne: 1188 KB\nLI 138\nDekket: 7 %, runder 9\nTeiger: 7, LI 421/1038, sett 32 %\nAreal: 62384/65536 m², mangler 3152 m²\nPlass: teigene 1038, regionen 15000 x 1.00\n",
       "exact": true
     },
     {
-      "said": "\n[2/12] MEST SCRIPTTID (høyeste)\n1. 5.120 ms  Big club <120,130,25>\n2. 0.260 ms  Vendor, old <200,30,21>\n3. 0.090 ms  Cart <90,90,21>\n4. 0.012 ms  Lamp <50,60,22>\n5. 0.008 ms  Lamp <52,60,22>\n",
+      "said": "\n[2/13] MEST SCRIPTTID (høyeste)\n1. 5.120 ms  Big club <120,130,25>\n2. 0.260 ms  Vendor, old <200,30,21>\n3. 0.090 ms  Cart <90,90,21>\n4. 0.012 ms  Lamp <50,60,22>\n5. 0.008 ms  Lamp <52,60,22>\n",
       "exact": true
     },
     {
-      "said": "\n[3/12] FLEST SCRIPT\n1. 42 (40)  Big club <120,130,25>\n2. 3 (2)  Vendor, old <200,30,21>\n3. 2 (2)  Cart <90,90,21>\n4. 1 (1)  Lamp <50,60,22>\n5. 1 (1)  Lamp <52,60,22>\n",
+      "said": "\n[3/13] FLEST SCRIPT\n1. 42 (40)  Big club <120,130,25>\n2. 3 (2)  Vendor, old <200,30,21>\n3. 2 (2)  Cart <90,90,21>\n4. 1 (1)  Lamp <50,60,22>\n5. 1 (1)  Lamp <52,60,22>\n",
       "exact": true
     },
     {
-      "said": "\n[4/12] MEST MINNE\n1. 900 KB  Big club <120,130,25>\n2. 192 KB  Vendor, old <200,30,21>\n3. 64 KB  Cart <90,90,21>\n4. 16 KB  Lamp <50,60,22>\n5. 16 KB  Lamp <52,60,22>\n",
+      "said": "\n[4/13] MEST MINNE\n1. 900 KB  Big club <120,130,25>\n2. 192 KB  Vendor, old <200,30,21>\n3. 64 KB  Cart <90,90,21>\n4. 16 KB  Lamp <50,60,22>\n5. 16 KB  Lamp <52,60,22>\n",
       "exact": true
     },
     {
-      "said": "\n[5/12] ELDST (dager siden rez)\n1. 2954 d  Tree <10,240,20>\n2. 2421 d  Big club <120,130,25>\n3. 1793 d  Vendor, old <200,30,21>\n4. 214 d  Cart <90,90,21>\n5. 12 d  Lamp <50,60,22>\n",
+      "said": "\n[5/13] ELDST (dager siden rez)\n1. 2954 d  Tree <10,240,20>\n2. 2421 d  Big club <120,130,25>\n3. 1793 d  Vendor, old <200,30,21>\n4. 214 d  Cart <90,90,21>\n5. 12 d  Lamp <50,60,22>\n",
       "exact": true
     },
     {
-      "said": "\n[6/12] DUBLETTER (samme navn og skaper)\n1. 2 x Lamp\n",
+      "said": "\n[6/13] DUBLETTER (samme navn og skaper)\n1. 2 x Lamp\n",
       "exact": true
     },
     {
-      "said": "\n[7/12] EIER IKKE HER (script)\n1. 0.090 ms  Cart (E4)\n",
+      "said": "\n[7/13] EIER IKKE HER (script)\n1. 0.090 ms  Cart (E4)\n",
       "exact": true
     },
     {
-      "said": "\n[8/12] AVATARER (det de har på seg)\nAntall: 6\nScript som kjører: 120\nScripttid sum: 3.500 ms\nHøyeste én avatar: 1.800 ms, 2048 KB\n(ingen navn lagres)",
+      "said": "\n[8/13] AVATARER (det de har på seg)\nAntall: 6\nScript som kjører: 120\nScripttid sum: 3.500 ms\nHøyeste én avatar: 1.800 ms, 2048 KB\n(ingen navn lagres)",
       "exact": true
     },
     {
-      "said": "\n[9/12] DEKNING (nord opp, 32 m ruter)\n□□□□□□□■\n□□□□□□□□\n□□□□□□□□\n□□□□□□□□\n□□□■■□□□\n□□□□□□□□\n□▣□□□□□□\n■□□□□□□□\n■ skannet  ▣ tett, kan skjule mer  □ ikke ennå\n7 %. Teiger: 3, LI 400/15000, sett 34 %\nHUD-minnet er fullt: nye objekter uten script lagres ikke\n",
+      "said": "\n[9/13] DEKNING (nord opp, 32 m ruter)\n□□□□□□□■\n□□□□□□□□\n□□□□□□□□\n□□□□□□□□\n□□□■■□□□\n□□□□□□□□\n□▣□□□□□□\n■□□□□□□□\n■ skannet  ▣ tett, kan skjule mer  □ ikke ennå\n7 %. Høyde, ruter av 64: 0-256 m 0 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nTeiger: 7, LI 421/1038, sett 32 %\nAreal: 62384/65536 m², mangler 3152 m²\nPlass: teigene 1038, regionen 15000 x 1.00\nHUD-minnet er fullt: nye objekter uten script lagres ikke\n",
       "exact": true
     },
     {
-      "said": "\n[10/12] REGION\nFPS 38/43/45 (min/snitt/max)\nTD 0.91/0.96  avatarer maks 6\nMålinger: 3\nEstate / Full Region, oppe 0 d, plass til 40 avatarer",
+      "said": "\n[10/13] REGION\nFPS 38/43/45 (min/snitt/max)\nTD 0.91/0.96  avatarer maks 6\nMålinger: 3\nEstate / Full Region, oppe 0 d, plass til 40 avatarer",
       "exact": true
     },
     {
-      "said": "\n[11/12] FØR -> NÅ\nObjekter: 5 -> 7 (+2)\nMed script: 4 -> 5 (+1)\nScript: 40 -> 49 (+9)\nKjører: 35 -> 46 (+11)\nScripttid us: 2000 -> 2620 (+620)\nMinne KB: 1000 -> 1188 (+188)\nLI: 120 -> 138 (+18)\n",
+      "said": "\n[11/13] FØR -> NÅ\nObjekter: 5 -> 7 (+2)\nMed script: 4 -> 5 (+1)\nScript: 40 -> 49 (+9)\nKjører: 35 -> 46 (+11)\nScripttid us: 2000 -> 2620 (+620)\nMinne KB: 1000 -> 1188 (+188)\nLI: 120 -> 138 (+18)\n",
       "exact": true
     },
     {
-      "said": "\n[12/12] HJELP\nLeser bare, endrer aldri noe. Fly rundt eller bruk Tur til kartet er fullt. Rapport skriver tall i lokal chat som bare du ser. Se bruksanvisningen.",
-      "exact": true
+      "said": "\n[12/13] TEIGER (sett LI / teigens LI)\nTeiger 7, LI 421/1038\nAreal: 62384/65536 m², mangler 3152 m²\nAlt sett 1, delvis 2, ingenting 4\nMest ikke sett:\n1. T1 <2,2> 122/300 LI, 40000 m²\n2. T2 <130,2> 7/80 LI, 16384 m²\n3. T4 <66,130> 0/9 LI, 1024 m²\n4. T5 <70,130> 0/6 LI, 512 m²\n5. T6 <74,130> 0/4 LI, 256 m²",
+      "exact": true,
+      "note": "the parcels page from simscan_land.lsl: LI seen per parcel (also 12 LI already exported on parcel 3) against the parcel's LI, the most not seen first, and the area not found"
     },
     {
-      "said": "=== Pingle Sim Analyzer 1.0 report ===\nKI: Du er en hjelpsom rådgiver for en Second Life-region. Under er tall fra en HUD som bare leser. Ranger de 10 objektene som bør ses på først for mindre lag og rot, med kort grunn for hver (høy scripttid, mange script, mye minne, gammelt og glemt, dubletter, eier ikke her). Si hva som er usikkert: tallene er et øyeblikksbilde, vedlegg og spare time er ikke med. Foreslå aldri å slette andres ting uten eierens samtykke. Svar på norsk, enkelt.",
+      "said": "=== Pingle Sim Analyzer 1.1 report ===\nKI: Du er en hjelpsom rådgiver for en Second Life-region. Under er tall fra en HUD som bare leser. Ranger de 10 objektene som bør ses på først for mindre lag og rot, med kort grunn for hver (høy scripttid, mange script, mye minne, gammelt og glemt, dubletter, eier ikke her). Si hva som er usikkert: tallene er et øyeblikksbilde, vedlegg og spare time er ikke med. Foreslå aldri å slette andres ting uten eierens samtykke. Svar på norsk, enkelt.",
       "exact": true
     },
     {
@@ -552,55 +589,55 @@
       "exact": true
     },
     {
-      "said": "\n[12/12] HELP\nReads only, never changes anything. Fly around or use Tour until the map is full. Report writes numbers in local chat only you see. See the manual.",
+      "said": "\n[12/13] PARCELS (LI seen / the parcel's LI)\nParcels 7, LI 421/1038\nArea: 62384/65536 m², missing 3152 m²\nAll seen 1, partly 2, nothing 4\nMost not seen:\n1. P1 <2,2> 122/300 LI, 40000 m²\n2. P2 <130,2> 7/80 LI, 16384 m²\n3. P4 <66,130> 0/9 LI, 1024 m²\n4. P5 <70,130> 0/6 LI, 512 m²\n5. P6 <74,130> 0/4 LI, 256 m²",
       "exact": true
     },
     {
-      "said": "\n[11/12] BEFORE -> NOW\nObjects: 5 -> 7 (+2)\nWith scripts: 4 -> 5 (+1)\nScripts: 40 -> 49 (+9)\nRunning: 35 -> 46 (+11)\nScript time us: 2000 -> 2620 (+620)\nMemory KB: 1000 -> 1188 (+188)\nLI: 120 -> 138 (+18)\n",
+      "said": "\n[11/13] BEFORE -> NOW\nObjects: 5 -> 7 (+2)\nWith scripts: 4 -> 5 (+1)\nScripts: 40 -> 49 (+9)\nRunning: 35 -> 46 (+11)\nScript time us: 2000 -> 2620 (+620)\nMemory KB: 1000 -> 1188 (+188)\nLI: 120 -> 138 (+18)\n",
       "exact": true
     },
     {
-      "said": "\n[10/12] REGION\nFPS 38/43/45 (min/avg/max)\nTD 0.91/0.96  avatars max 6\nSamples: 3\nEstate / Full Region, up 0 d, room for 40 avatars",
+      "said": "\n[10/13] REGION\nFPS 38/43/45 (min/avg/max)\nTD 0.91/0.96  avatars max 6\nSamples: 3\nEstate / Full Region, up 0 d, room for 40 avatars",
       "exact": true
     },
     {
-      "said": "\n[9/12] COVERAGE (north up, 32 m squares)\n□□□□□□□■\n□□□□□□□□\n□□□□□□□□\n□□□□□□□□\n□□□■■□□□\n□□□□□□□□\n□▣□□□□□□\n■□□□□□□□\n■ scanned  ▣ dense, may hide more  □ not yet\n7 %. Parcels: 3, LI 400/15000, seen 34 %\nHUD memory full: new objects without scripts are not kept\n",
+      "said": "\n[9/13] COVERAGE (north up, 32 m squares)\n□□□□□□□■\n□□□□□□□□\n□□□□□□□□\n□□□□□□□□\n□□□■■□□□\n□□□□□□□□\n□▣□□□□□□\n■□□□□□□□\n■ scanned  ▣ dense, may hide more  □ not yet\n7 %. Height, squares of 64: 0-256 m 0 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nParcels: 7, LI 421/1038, seen 32 %\nArea: 62384/65536 m², missing 3152 m²\nRoom: parcels 1038, region 15000 x 1.00\nHUD memory full: new objects without scripts are not kept\n",
       "exact": true
     },
     {
-      "said": "\n[8/12] AVATARS (what they wear)\nCount: 6\nRunning scripts: 120\nScript time total: 3.500 ms\nHighest one avatar: 1.800 ms, 2048 KB\n(no names are kept)",
+      "said": "\n[8/13] AVATARS (what they wear)\nCount: 6\nRunning scripts: 120\nScript time total: 3.500 ms\nHighest one avatar: 1.800 ms, 2048 KB\n(no names are kept)",
       "exact": true
     },
     {
-      "said": "\n[7/12] OWNER NOT HERE (scripts)\n1. 0.090 ms  Cart (c0c00000-0000-4000-8000-000000000002)\n",
+      "said": "\n[7/13] OWNER NOT HERE (scripts)\n1. 0.090 ms  Cart (c0c00000-0000-4000-8000-000000000002)\n",
       "exact": true
     },
     {
-      "said": "\n[6/12] DUPLICATES (same name and creator)\n1. 2 x Lamp\n",
+      "said": "\n[6/13] DUPLICATES (same name and creator)\n1. 2 x Lamp\n",
       "exact": true
     },
     {
-      "said": "\n[5/12] OLDEST (days since rez)\n1. 2954 d  Tree <10,240,20>\n2. 2421 d  Big club <120,130,25>\n3. 1793 d  Vendor, old <200,30,21>\n4. 214 d  Cart <90,90,21>\n5. 12 d  Lamp <50,60,22>\n",
+      "said": "\n[5/13] OLDEST (days since rez)\n1. 2954 d  Tree <10,240,20>\n2. 2421 d  Big club <120,130,25>\n3. 1793 d  Vendor, old <200,30,21>\n4. 214 d  Cart <90,90,21>\n5. 12 d  Lamp <50,60,22>\n",
       "exact": true
     },
     {
-      "said": "\n[4/12] MOST MEMORY\n1. 900 KB  Big club <120,130,25>\n2. 192 KB  Vendor, old <200,30,21>\n3. 64 KB  Cart <90,90,21>\n4. 16 KB  Lamp <50,60,22>\n5. 16 KB  Lamp <52,60,22>\n",
+      "said": "\n[4/13] MOST MEMORY\n1. 900 KB  Big club <120,130,25>\n2. 192 KB  Vendor, old <200,30,21>\n3. 64 KB  Cart <90,90,21>\n4. 16 KB  Lamp <50,60,22>\n5. 16 KB  Lamp <52,60,22>\n",
       "exact": true
     },
     {
-      "said": "\n[3/12] MOST SCRIPTS\n1. 42 (40)  Big club <120,130,25>\n2. 3 (2)  Vendor, old <200,30,21>\n3. 2 (2)  Cart <90,90,21>\n4. 1 (1)  Lamp <50,60,22>\n5. 1 (1)  Lamp <52,60,22>\n",
+      "said": "\n[3/13] MOST SCRIPTS\n1. 42 (40)  Big club <120,130,25>\n2. 3 (2)  Vendor, old <200,30,21>\n3. 2 (2)  Cart <90,90,21>\n4. 1 (1)  Lamp <50,60,22>\n5. 1 (1)  Lamp <52,60,22>\n",
       "exact": true
     },
     {
-      "said": "\n[2/12] MOST SCRIPT TIME (peak)\n1. 5.120 ms  Big club <120,130,25>\n2. 0.260 ms  Vendor, old <200,30,21>\n3. 0.090 ms  Cart <90,90,21>\n4. 0.012 ms  Lamp <50,60,22>\n5. 0.008 ms  Lamp <52,60,22>\n",
+      "said": "\n[2/13] MOST SCRIPT TIME (peak)\n1. 5.120 ms  Big club <120,130,25>\n2. 0.260 ms  Vendor, old <200,30,21>\n3. 0.090 ms  Cart <90,90,21>\n4. 0.012 ms  Lamp <50,60,22>\n5. 0.008 ms  Lamp <52,60,22>\n",
       "exact": true
     },
     {
-      "said": "\n[1/12] OVERVIEW\n7 objects, 5 with scripts\nScripts: 46/49 running\nScript time: 2.620 ms\nMemory: 1188 KB\nLI 138\nCovered: 7 %, rounds 9\nParcels: 3, LI 400/15000, seen 34 %\n",
+      "said": "\n[1/13] OVERVIEW\n7 objects, 5 with scripts\nScripts: 46/49 running\nScript time: 2.620 ms\nMemory: 1188 KB\nLI 138\nCovered: 7 %, rounds 9\nParcels: 7, LI 421/1038, seen 32 %\nArea: 62384/65536 m², missing 3152 m²\nRoom: parcels 1038, region 15000 x 1.00\n",
       "exact": true
     },
     {
-      "said": "=== Pingle Sim Analyzer 1.0 report ===\nAI: You are a helpful adviser for a Second Life region. Below are numbers from a read-only HUD. Rank the 10 objects to look at first for less lag and clutter, with a short reason for each (high script time, many scripts, much memory, old and forgotten, duplicates, owner not here). Say what is uncertain: the numbers are a snapshot, attachments and spare time are not included. Never suggest deleting other people's things without the owner's consent. Answer in plain English.",
+      "said": "=== Pingle Sim Analyzer 1.1 report ===\nAI: You are a helpful adviser for a Second Life region. Below are numbers from a read-only HUD. Rank the 10 objects to look at first for less lag and clutter, with a short reason for each (high script time, many scripts, much memory, old and forgotten, duplicates, owner not here). Say what is uncertain: the numbers are a snapshot, attachments and spare time are not included. Never suggest deleting other people's things without the owner's consent. Answer in plain English.",
       "exact": true
     },
     {
@@ -637,11 +674,11 @@
       }
     },
     {
-      "note": "Close stops listening at once",
+      "note": "Close stops listening at once (two more menus than in 1.0: the parcels page is shown again when simscan_land.lsl has made it)",
       "log": {
         "type": "listen_remove",
         "t": 75,
-        "handle": 58
+        "handle": 60
       }
     },
     {
