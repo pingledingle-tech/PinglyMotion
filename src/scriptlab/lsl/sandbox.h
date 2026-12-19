@@ -269,7 +269,7 @@ class Sandbox
     static constexpr int MAX_SITTERS = 16;
     static constexpr int MAX_AVATARS = 64;          // avatars given for sensors
     static constexpr int MAX_HTTP_REPLIES = 64;     // canned replies to llHTTPRequest (step 9b-9)
-    static constexpr int MAX_DETECTED = 16;         // what one sensor scan returns, as in Second Life
+    static constexpr int MAX_DETECTED = 32;         // what one sensor scan returns: 32 in Second Life since 19 March 2024 (wiki llSensor)
     static constexpr double MAX_SENSOR_RANGE = 96.0;          // avatars sitting on one object
     static constexpr double WHISPER_RANGE = 10.0;
     static constexpr double SAY_RANGE = 20.0;
