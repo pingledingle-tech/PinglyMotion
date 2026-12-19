@@ -1,12 +1,14 @@
 # Slik bygger du Pingle Sim Analyzer i Second Life
 
 Ett steg om gangen. Etter hvert steg står det hva du skal se. Du trenger et sted der du kan bygge (din egen tomt
-eller en sandkasse). Hele HUD-en er én boks med to skript.
+eller en sandkasse). Hele HUD-en er én boks med fire skript.
 
 Skriptene henter du her (åpne lenken, merk alt med Ctrl+A og kopier med Ctrl+C):
 
 - Skanneren: <https://raw.githubusercontent.com/pingledingle-tech/PinglyMotion/main/examples/simscan/simscan_core.lsl>
 - Menyen: <https://raw.githubusercontent.com/pingledingle-tech/PinglyMotion/main/examples/simscan/simscan_ui.lsl>
+- Teigene: <https://raw.githubusercontent.com/pingledingle-tech/PinglyMotion/main/examples/simscan/simscan_land.lsl>
+- Eksporten: <https://raw.githubusercontent.com/pingledingle-tech/PinglyMotion/main/examples/simscan/simscan_export.lsl>
 
 ## 1. Lag boksen
 
@@ -29,12 +31,18 @@ skriv `simscan_core`.
 
 **Du ser:** «Compile successful, saving...» og så «Save complete» nederst i skriptvinduet.
 
-## 4. Legg inn menyen
+## 4. Legg inn teigene og eksporten
+
+Gjør det samme med teig-skriptet (nytt navn `simscan_land`) og eksport-skriptet (nytt navn `simscan_export`).
+
+**Du ser:** «Save complete» for hvert av dem. Ingenting i chat ennå.
+
+## 4b. Legg inn menyen
 
 Gjør det samme med menyen: **New Script**, slett alt, lim inn, **Save**, gi nytt navn `simscan_ui`.
 
-**Du ser:** i lokal chat: «Pingle Sim Analyzer 1.0 klar. Trykk på HUD-en for menyen.» Over kassen står det
-«Pingle Sim Analyzer / pause, 0 objekter, 0 % dekket».
+**Du ser:** i lokal chat: «Pingle Sim Analyzer 1.1 klar. Trykk på HUD-en for menyen.» Over kassen står det
+«Pingle Sim Analyzer / pause, 0 objekter, 0 % dekket». I **Content** ligger nå fire skript.
 
 ## 5. Gjør den klar til å gi bort
 
@@ -54,7 +62,7 @@ høyreklikk den, **Edit**, og flytt eller krymp den.
 
 Klikk på HUD-en og trykk **Start**.
 
-**Du ser:** en meny med teksten «[1/12] OVERSIKT». Etter et halvt minutt viser teksten over HUD-en at den skanner og
+**Du ser:** en meny med teksten «[1/13] OVERSIKT». Etter et halvt minutt viser teksten over HUD-en at den skanner og
 at tallet på objekter øker.
 
 ## 8. Gi den bort

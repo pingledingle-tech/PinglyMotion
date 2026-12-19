@@ -1,5 +1,5 @@
 {
-  "note": "Pingle Sim Analyzer 1.0 in English: the tour through 25 points (the sandbox does not move anyone, so most points are skipped and the middle one is scanned), full scans (limit set to 2), parcels, names on, an object that leaves, and a new region.",
+  "note": "Pingle Sim Analyzer 1.1 in English: the tour through 25 points (the sandbox does not move anyone, so most points are skipped and the middle one is scanned), full scans (limit set to 2), parcels, names on, an object that leaves, and a new region.",
   "timing": "plain",
   "seconds": 420,
   "avatars": [
@@ -29,6 +29,14 @@
         {
           "name": "simscan_ui",
           "file": "../simscan_ui.lsl"
+        },
+        {
+          "name": "simscan_land",
+          "file": "../simscan_land.lsl"
+        },
+        {
+          "name": "simscan_export",
+          "file": "../simscan_export.lsl"
         }
       ]
     },
@@ -92,6 +100,12 @@
       "button": "Tour"
     },
     {
+      "at": 3.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Ground"
+    },
+    {
       "at": 200,
       "type": "take",
       "object": "Door"
@@ -100,6 +114,12 @@
       "at": 330,
       "type": "touch",
       "object": "Sim Analyzer"
+    },
+    {
+      "at": 330.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
     },
     {
       "at": 331,
@@ -210,6 +230,12 @@
       "button": "Report"
     },
     {
+      "at": 348.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "AI report"
+    },
+    {
       "at": 360,
       "type": "dialog",
       "object": "Sim Analyzer",
@@ -246,6 +272,48 @@
       "button": "Start"
     },
     {
+      "at": 368,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Tur"
+    },
+    {
+      "at": 368.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Høyder"
+    },
+    {
+      "at": 369,
+      "type": "textbox",
+      "object": "Sim Analyzer",
+      "text": "0 300"
+    },
+    {
+      "at": 372,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Rapport"
+    },
+    {
+      "at": 372.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Eksport"
+    },
+    {
+      "at": 380,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Rapport"
+    },
+    {
+      "at": 380.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Avbryt"
+    },
+    {
       "at": 400,
       "type": "changed",
       "object": "Sim Analyzer",
@@ -260,7 +328,7 @@
   ],
   "expect": [
     {
-      "said": "Pingle Sim Analyzer 1.0 ready"
+      "said": "Pingle Sim Analyzer 1.1 ready"
     },
     {
       "said": "Names on: report and pages show"
@@ -362,7 +430,7 @@
       }
     },
     {
-      "said": "Pingle Sim Analyzer 1.0 ready. Touch the HUD for the menu. It reads only and never changes anything.",
+      "said": "Pingle Sim Analyzer 1.1 ready. Touch the HUD for the menu. It reads only and never changes anything.",
       "exact": true
     },
     {
@@ -370,7 +438,7 @@
       "exact": true
     },
     {
-      "said": "Tour: the HUD moves you calmly through 25 points of the region and back here. Say yes in the window that comes. Press Stop to end it.",
+      "said": "Tour: the HUD moves you calmly through 25 points per height and back here. Say yes in the window that comes. Press Stop to end it.",
       "exact": true
     },
     {
@@ -378,27 +446,27 @@
       "exact": true
     },
     {
-      "said": "\n[9/12] COVERAGE (north up, 32 m squares)\n□□□□□□□□\n□□□□□□□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□□□□□□□\n□□□□□□□□\n■ scanned  ▣ dense, may hide more  □ not yet\n25 %. Parcels: 1, LI 1/15000, seen 100 %\n",
+      "said": "\n[9/13] COVERAGE (north up, 32 m squares)\n□□□□□□□□\n□□□□□□□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□□□□□□□\n□□□□□□□□\n■ scanned  ▣ dense, may hide more  □ not yet\n25 %. Height, squares of 64: 0-256 m 12 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nParcels: 1, LI 1/15000, seen 100 %\nArea: all found (65536 m²)\nRoom: parcels 15000, region 15000 x 1.0\n",
       "exact": true
     },
     {
-      "said": "\n[7/12] OWNER NOT HERE (scripts)\n1. 0.000 ms  Fountain (Away)\n",
+      "said": "\n[7/13] OWNER NOT HERE (scripts)\n1. 0.000 ms  Fountain (Away)\n",
       "exact": true
     },
     {
-      "said": "\n[5/12] OLDEST (days since rez)\n1. 0 d  Lamp <150,140,22>\n2. 0 d  Old sign <100,100,25>\n3. 0 d  Fountain <70,170,21>\n",
+      "said": "\n[5/13] OLDEST (days since rez)\n1. 0 d  Lamp <150,140,22>\n2. 0 d  Old sign <100,100,25>\n3. 0 d  Fountain <70,170,21>\n",
       "exact": true
     },
     {
-      "said": "\n[2/12] MOST SCRIPT TIME (peak)\n(none yet)",
+      "said": "\n[2/13] MOST SCRIPT TIME (peak)\n(none yet)",
       "exact": true
     },
     {
-      "said": "\n[1/12] OVERVIEW\n3 objects, 3 with scripts\nScripts: 3/3 running\nScript time: 0.000 ms\nMemory: 192 KB\nLI 3\nCovered: 25 %, rounds 5\nParcels: 1, LI 1/15000, seen 100 %\n",
+      "said": "\n[1/13] OVERVIEW\n3 objects, 3 with scripts\nScripts: 3/3 running\nScript time: 0.000 ms\nMemory: 192 KB\nLI 3\nCovered: 25 %, rounds 5\nParcels: 1, LI 1/15000, seen 100 %\nArea: all found (65536 m²)\nRoom: parcels 15000, region 15000 x 1.0\n",
       "exact": true
     },
     {
-      "said": "=== Pingle Sim Analyzer 1.0 report ===\nAI: You are a helpful adviser for a Second Life region. Below are numbers from a read-only HUD. Rank the 10 objects to look at first for less lag and clutter, with a short reason for each (high script time, many scripts, much memory, old and forgotten, duplicates, owner not here). Say what is uncertain: the numbers are a snapshot, attachments and spare time are not included. Never suggest deleting other people's things without the owner's consent. Answer in plain English.",
+      "said": "=== Pingle Sim Analyzer 1.1 report ===\nAI: You are a helpful adviser for a Second Life region. Below are numbers from a read-only HUD. Rank the 10 objects to look at first for less lag and clutter, with a short reason for each (high script time, many scripts, much memory, old and forgotten, duplicates, owner not here). Say what is uncertain: the numbers are a snapshot, attachments and spare time are not included. Never suggest deleting other people's things without the owner's consent. Answer in plain English.",
       "exact": true
     },
     {
@@ -406,7 +474,7 @@
       "exact": true
     },
     {
-      "said": "#region,fps_min,fps_avg,fps_max,td_min,td_avg,agents_max,samples,prod,start,limit\n#region,45,45,45,1.00,1.00,2,1,Estate / Full Region,1767225600,40\n#avatars,count,running_scripts,script_ms,max_one_ms,max_one_kb\n#avatars,2,2,0.000,0.000,128",
+      "said": "#region,fps_min,fps_avg,fps_max,td_min,td_avg,agents_max,samples,prod,start,limit\n#region,45,45,45,1.00,1.00,2,1,Estate / Full Region,1767225600,40\n#avatars,count,running_scripts,script_ms,max_one_ms,max_one_kb\n#avatars,2,4,0.000,0.000,256",
       "exact": true
     },
     {
@@ -445,6 +513,27 @@
     },
     {
       "no_errors": true
+    },
+    {
+      "said": "Fly først (høyder i lufta).",
+      "note": "a tour with a height in the air needs a flying avatar (the sandbox has no flying, so it is refused here)"
+    },
+    {
+      "linkset_data": {
+        "cfg:levels": "0 300"
+      }
+    },
+    {
+      "said": "Eksport: SLM-linjer i chat som bare du ser."
+    },
+    {
+      "said": "SLM|SH|1|simscan|"
+    },
+    {
+      "said": "SLM|SP|simscan|1,5a7d0000-0000-4000-8000-000000000001,2,2,65536,1,15000,"
+    },
+    {
+      "said": "SLM|SO|simscan|c0ffee00-0000-4000-8000-00000000000"
     }
   ]
 }
