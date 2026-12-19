@@ -1,6 +1,6 @@
 Branch: claude/project-thread-93c0td
 Status: active
-Pull request: pending
+Pull request: #896
 Files:
 - src/scriptlab/lsl/parcels.*
 - src/scriptlab/lsl/world.*
@@ -38,4 +38,4 @@ item S6 (a rez block for scripts) waits for a measurement in Second Life.
 
 ## Wishes
 
-| 2026-12-19 | owner | Make the sandbox answer like Second Life for scanners and a region's limits: sensor of 32, a Full Region of 20000 or 30000, several parcels, script memory per script kind («Lag alle og jobb», 19 Dec, plan items S1 to S4) | A land or object scanner can be tested in pinglyscript with the numbers Second Life gives, so a test no longer passes a scanner that would miss things in-world | Running: pull request pending | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-19 | owner | Make the sandbox answer like Second Life for scanners and a region's limits: sensor of 32, a Full Region of 20000 or 30000, several parcels, script memory per script kind («Lag alle og jobb», 19 Dec, plan items S1 to S4) | A land or object scanner can be tested in pinglyscript with the numbers Second Life gives, so a test no longer passes a scanner that would miss things in-world | Running: pull request 896 | [WP-08](../packages/WP-08-script-test-cli.md) |
