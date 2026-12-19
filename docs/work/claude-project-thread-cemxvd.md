@@ -1,6 +1,6 @@
 Branch: claude/project-thread-cemxvd
-Status: active
-Pull request: pending
+Status: done
+Pull request: #893
 Files:
 - src/scriptlab/lsl/builtins_object.cpp
 - src/scriptlab/lsl/world.h
@@ -28,4 +28,4 @@ option takes the estate's own avatar limit (estates set 110, 50, 40 and 12 in th
 
 ## Wishes
 
-| 2026-12-19 | owner | New Second Life logs for the sandbox («her kommer nye logger til sandkasse») | The script checker answers like Second Life in more places, so a script that passes there fails less often in-world | Running: pull request pending | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-19 | owner | New Second Life logs for the sandbox («her kommer nye logger til sandkasse») | The script checker answers like Second Life in more places, so a script that passes there fails less often in-world | Done: Script Lab and pinglyscript give Second Life's own "Could not find script" text, take the channel RC BlueSteel and the estate's own avatar limit (pull request 893); the other findings wait as proposals in the owner's notes | [WP-08](../packages/WP-08-script-test-cli.md) |

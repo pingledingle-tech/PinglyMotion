@@ -433,6 +433,10 @@ login, default 2, avatar names are empty), `region` takes `"channel"` (for examp
 tells a key holder the object came off without checking that the wearer is still in the region. Examples:
 `tests/pinglyscript/relog_cuff.lsl`, `relog_cuff_safe.lsl`, `relog_presence.lsl`, `region_channel.lsl`
 ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Log out and in again").
+Since 19 Dec 2026 (the fourth chat log) `region` also takes `"agent_limit"` (the estate's own limit, 1 up to
+`agent_limit_max`) and the channel `"RC BlueSteel"`, and a missing script named in `llSetScriptState`,
+`llGetScriptState` or `llResetOtherScript` gives Second Life's text `Could not find script 'name'.`
+([SCRIPT_LAB.md](SCRIPT_LAB.md), "Missing scripts, RC BlueSteel").
 
 ## Protocol and stranger tests: relay-check, stranger (WP-08 task 37)
 

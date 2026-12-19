@@ -1,0 +1,11 @@
+{
+  "note": "19 Dec 2026, the owner's fourth chat log: an estate on the RC BlueSteel channel that lets in only 50 avatars (estates set 110, 50, 40 and 12).",
+  "seconds": 1,
+  "region": {"channel": "RC BlueSteel", "land": "estate", "agent_limit": 50},
+  "expect": [
+    {"said": "RC BlueSteel 2026-11-24.45447161591", "exact": true},
+    {"not_said": "SLua runs here"},
+    {"said": "Estate / Full Region 30k, 50 avatars, 30000 prims, estate Sandbox Estate", "exact": true},
+    {"no_errors": true}
+  ]
+}

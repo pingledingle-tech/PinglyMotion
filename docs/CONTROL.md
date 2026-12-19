@@ -1895,8 +1895,8 @@ sandbox chooses, and [SCRIPT_LAB.md](SCRIPT_LAB.md) lists those doubts.
   `TRUE` for that key, for any object of the world, and for an avatar with `in_group`; `FALSE` for the owner and other
   avatars, `NULL_KEY` and any other key.
 - **`llSetScriptState(name, running)`**, **`llGetScriptState(name)`** and **`llResetOtherScript(name)`** reach the scripts
-  in the same prim (Second Life wiki). A name that is not a script of the prim gives a `debug` line `<function>: there
-  is no script named "<name>" in this prim.` (the sandbox's wording) and, for `llGetScriptState`, `FALSE`. A script that
+  in the same prim (Second Life wiki). A name that is not a script of the prim gives a `debug` line `Could not find
+  script '<name>'.` (Second Life's text, the owner's chat log of 19 Dec 2026) and, for `llGetScriptState`, `FALSE`. A script that
   is not running keeps its variables, state, listens and timer but gets no events (waiting and new ones are dropped)
   and its timer and sensor wait; running again, they count their interval from then. A script can stop itself (the
   rest of the event still runs; `llGetScriptState` on itself then answers `FALSE`) but not start itself. A stopped script
@@ -1939,8 +1939,9 @@ settings and the sandbox's simulated clock (seconds since the start of the run),
 | `day_length` | `14400` | seconds of one day of the region's sun (60 to 2592000; 14400 is Second Life's default 4 hours) |
 | `time_of_day` | `7200` | `llGetTimeOfDay` at the start: seconds since the region's midnight (0 up to `day_length`; 7200 is noon) |
 | `unix_start` | `1767225600` | `llGetUnixTime` at the start: UTC seconds since 1970 (2026-01-01 00:00:00 UTC; at most 2000000000) |
-| `channel` | `Second Life Server` | `llGetEnv` `sim_channel` and `sim_version` (18 Dec 2026): `Second Life Server`, `RC Magnum`, `RC Ferrari` or `RC LeTigre` (version `2026-11-24.45447161591`) or `Luau`, the channel where SLua runs (version `2026-12-10.48634407012`) |
+| `channel` | `Second Life Server` | `llGetEnv` `sim_channel` and `sim_version` (18 Dec 2026): `Second Life Server`, `RC Magnum`, `RC Ferrari`, `RC LeTigre` or `RC BlueSteel` (version `2026-11-24.45447161591`) or `Luau`, the channel where SLua runs (version `2026-12-10.48634407012`) |
 | `land` | none | `mainland`: `agent_limit` 44; `estate`: `agent_limit` and `agent_limit_max` 110, `region_product_name` `Estate / Full Region 30k`, `region_max_prims` and the parcel's prims 30000, `estate_name` `Sandbox Estate`, `estate_id` 1000. Without it `agent_limit` is 40, `Estate / Full Region`, 15000 prims ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Log out and in again") |
+| `agent_limit` | none | `llGetEnv` `agent_limit`: the avatars the estate lets in, 1 up to `agent_limit_max` (19 Dec 2026: estates set 110, 50, 40 and 12; mainland stays 44). Read after `land` |
 
 The world is kept for `lsl_event`, the region too. An avatar in `avatars` can also give `height` (0.5 to 3 m, default 1.8).
 

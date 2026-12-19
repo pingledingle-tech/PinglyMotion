@@ -301,6 +301,13 @@ expect("run: a mainland region on an RC channel", ["run", "region_channel.lsl", 
     'EXPECT ok expect 4 {"no_errors":true}',
     'RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]',
 ])
+expect("run: an estate's own avatar limit on RC BlueSteel", ["run", "region_channel.lsl", "--test", "region_estate_limit.json"], 0, [
+    'EXPECT ok expect 1 {"exact":true,"said":"RC BlueSteel 2026-11-24.45447161591"}',
+    'EXPECT ok expect 2 {"not_said":"SLua runs here"}',
+    'EXPECT ok expect 3 {"exact":true,"said":"Estate / Full Region 30k, 50 avatars, 30000 prims, estate Sandbox Estate"}',
+    'EXPECT ok expect 4 {"no_errors":true}',
+    'RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]',
+])
 expect("run: relog fields only for relog", ["run", "region_channel.lsl", "--test", "relog_bad.json"], 1, [
     'relog_bad.json: error run: Input 1: "offline" is only for relog (the owner logs out and in again).',
     'RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]',
