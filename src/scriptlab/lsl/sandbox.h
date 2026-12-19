@@ -90,6 +90,9 @@ struct ObjectSpec
   // linkset_data event is raised, as for an object that already held the data when it was rezzed in Second Life
   QList<QPair<QString, QString>> linksetData;
   Perms perms;                    // WP-09 parts 3 and 4: "copy", "modify", "transfer" and "next_owner" of the object
+  // OpenCollar test round 3 (19 Dec 2026): a rezzed object that stays in its region when the owner crosses or teleports
+  // away (a trap, a cage, furniture); false: it goes along, as the sandbox did before
+  bool stays = false;
 };
 
 // step 9b-7: an avatar the sensors can find, standing where the input says (the owner is always there, at the
@@ -174,6 +177,7 @@ struct SandboxInput
   // scripts wait (1.1 to 1.8 seconds measured in Second Life)
   QString region;
   double pause = DEFAULT_CROSS_PAUSE;
+  bool teleport = false;          // cross: a teleport, so changed gets CHANGED_TELEPORT too (OpenCollar test round 3)
   static constexpr double DEFAULT_CROSS_PAUSE = 1.5;
   static constexpr double MAX_CROSS_PAUSE = 30.0;
   // relog (18 Dec 2026, the owner's third chat log): the owner logs out and in again. "offline": the seconds away;
@@ -467,6 +471,9 @@ class Sandbox
       // WP-08 task 34: when it was put on by an attach input (0: worn from the start); llGetAttachedList and
       // llGetAttachedListFiltered list "in the order they were attached" (the wiki)
       quint64 attachOrder = 0;
+      // OpenCollar test round 3: the region a "stays" object was left in (empty: the owner's region). It hears nothing from
+      // the owner's region and is not heard there, until the owner comes back
+      QString leftIn;
       QString rezzer;              // WP-09: the key of the object that rezzed it last (empty: given in the request or rezzed by the owner)
       QString startString;         // WP-09: llGetStartString (REZ_PARAM_STRING of llRezObjectWithParams)
       std::deque<Email> mail;      // gap list 2, step 4: the object's mailbox (email inputs; llGetNextEmail)

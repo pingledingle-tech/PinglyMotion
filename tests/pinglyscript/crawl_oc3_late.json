@@ -1,0 +1,7 @@
+{
+  "note": "OpenCollar test round 3 (19 Dec 2026): a late answer is no button-silent finding, and skip keeps the crawl in the Tools menu.",
+  "objects": [{"name": "Collar", "file": "oc3_crawl_late.lsl", "attached": 39}],
+  "entry": [{"type": "touch", "object": "Collar"}, {"type": "dialog", "object": "Collar", "button": "Tools"}],
+  "skip": ["Back"],
+  "max_seconds": 5000
+}

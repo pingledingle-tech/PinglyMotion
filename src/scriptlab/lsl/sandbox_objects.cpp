@@ -63,6 +63,8 @@ bool Sandbox::details(int from, const QString& givenKey, ObjectDetails& out) con
   {
     const Object& o = m_objects[i];
     if (o.gone() || !hasPrimKey(o, key)) continue;   // parked item 5: a child prim's key finds its object too
+    // OpenCollar test round 3: llGetObjectDetails finds only objects in the asker's region ("stays" objects left behind)
+    if (o.leftIn != (from >= 0 ? m_objects[size_t(m_slots[size_t(from)].object)].leftIn : QString())) continue;
     Object& w = const_cast<Object&>(o);   // PrimStore makes its prims on first use
     out.name = o.name;
     out.description = o.description;
