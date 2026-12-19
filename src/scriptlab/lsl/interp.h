@@ -126,7 +126,7 @@ class Interpreter
     bool hasQueued() const { return !m_stopped && m_running && !m_away && !m_queue.empty() && !pastEnd() && !held(); }
     // 15 Dec 2026 (the cross input): the object crosses into another region and its scripts run nothing until resumeAt
     // (their events wait); then changed(CHANGED_REGION) comes, and OBJECT_SCRIPT_TIME starts high again
-    void crossRegion(double resumeAt);
+    void crossRegion(double resumeAt, int changes = 0x100);
     bool held() const { return m_now < m_holdUntil; }
     // 15 Dec 2026: this script's part of OBJECT_SCRIPT_TIME at simulated time t, seconds (sltiming.h; 0 when it does not run)
     double scriptTimeAt(double t) const;

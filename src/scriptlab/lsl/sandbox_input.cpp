@@ -257,6 +257,7 @@ void Sandbox::deliver(const SandboxInput& input)
   std::vector<size_t> hearers;
   for (size_t i = 0; i < m_slots.size(); ++i)
   {
+    if (!m_objects[size_t(m_slots[i].object)].leftIn.isEmpty()) continue;   // left in another region ("stays")
     float p[3];
     where(m_slots[i].object, p);
     if (distance(p, AVATAR_POSITION) > range) continue;
@@ -1014,18 +1015,40 @@ void Sandbox::deliverCross(const SandboxInput& input)
                                                                                       : m_region.corner[0] + RegionSettings::SIZE;
   const double resume = qMin(t + input.pause, MAX_TIME);
   QJsonObject entry{{"type", "input"}, {"input", "cross"}, {"from_region", from}, {"region", to}, {"pause", input.pause},
-                    {"note", "Simulated region crossing: the scripts wait, then get changed(CHANGED_REGION)."}};
+                    {"note", input.teleport ? "Simulated teleport: the scripts wait, then get changed(CHANGED_REGION | CHANGED_TELEPORT)."
+                                            : "Simulated region crossing: the scripts wait, then get changed(CHANGED_REGION)."}};
+  if (input.teleport) entry["teleport"] = true;
+  // OpenCollar test round 3 (19 Dec 2026): a rezzed "stays" object is left in the region the owner leaves (it gets no
+  // changed event, keeps its URLs and is out of reach of the owner's chat), and is back in reach when the owner returns
+  QJsonArray left, back;
+  for (Object& o : m_objects)
+  {
+    if (o.gone() || !o.spec.stays || o.spec.attached > 0) continue;
+    if (o.leftIn.isEmpty())
+    {
+      o.leftIn = from;
+      left.append(o.spec.name);
+    }
+    else if (o.leftIn == to)
+    {
+      o.leftIn.clear();
+      back.append(o.spec.name);
+    }
+  }
+  if (!left.isEmpty()) entry["left_behind"] = left;
+  if (!back.isEmpty()) entry["back_in_reach"] = back;
   int released = 0;
   for (size_t i = 0; i < m_objects.size(); ++i)
-    if (!m_objects[i].gone()) released += releaseObjectUrls(int(i));
+    if (!m_objects[i].gone() && !m_objects[i].spec.stays) released += releaseObjectUrls(int(i));
   if (released > 0) entry["urls_released"] = released;
   m_log.log(t, entry);
   for (int i : orderedSlots())
   {
     Interpreter& interp = *m_slots[size_t(i)].interp;
-    if (m_objects[size_t(m_slots[size_t(i)].object)].gone()) continue;
+    const Object& o = m_objects[size_t(m_slots[size_t(i)].object)];
+    if (o.gone() || o.spec.stays) continue;
     interp.syncTo(t);
-    interp.crossRegion(resume);
+    interp.crossRegion(resume, input.teleport ? 0x300 : 0x100);
   }
 }
 
@@ -1055,6 +1078,11 @@ void Sandbox::deliverRelog(const SandboxInput& input)
   entry["worn"] = int(m_relogObjects.size());
   entry["note"] = input.detachEvent ? QStringLiteral("Simulated logout: the worn scripts get attach(NULL_KEY) while the owner is leaving, then stop until the login.")
                                     : QStringLiteral("Simulated logout: the worn scripts stop until the login (no attach(NULL_KEY), as in Second Life today).");
+  // OpenCollar test round 3 (19 Dec 2026): the RLV restrictions live in the viewer, and the viewer closes at a logout,
+  // so the owner logs in with none; a script has to set them again (a relay asks its sources with ping). The
+  // attach(NULL_KEY) of "detach_event" runs first, while the viewer is still there
+  const int heldBefore = m_rlv.restrictions().size();
+  if (heldBefore > 0) entry["rlv_cleared"] = heldBefore;
   m_log.log(t, entry);
   m_ownerAwayFrom = t;
   m_ownerAwayUntil = qMin(t + input.offline, MAX_TIME);
@@ -1074,6 +1102,7 @@ void Sandbox::deliverRelog(const SandboxInput& input)
       interp.setAway(true, t);
     }
   }
+  m_rlv.reset();
   SandboxInput login;
   login.type = "relog_login";
   login.at = m_ownerAwayUntil;

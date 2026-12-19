@@ -852,6 +852,46 @@ expect("check: key tested for NULL_KEY and empty", ["check", "oc_key_both.lsl"],
     "RESULT check: PASS (0 errors, 0 warnings in 1 file) [syntax-checked]",
 ])
 
+# ---- OpenCollar test round 3 (19 Dec 2026): gaps found in the checker ----
+expect("check: a key also set to \"\" and tested against NULL_KEY", ["check", "oc3_key_mixed.lsl"], 0, [
+    'oc3_key_mixed.lsl:13:23: warning key-not-null: g_kCaptor has no start value and the script also sets it to "" (g_kCaptor = ""), so it can be an empty key, not NULL_KEY: then g_kCaptor != NULL_KEY is TRUE. Use one empty value everywhere (NULL_KEY), or test it with if (g_kCaptor), which is FALSE for both.',
+    "RESULT check: PASS (0 errors, 1 warning in 1 file) [syntax-checked]",
+])
+expect("check: telling the wearer at a detach and a list length check are fine", ["check", "oc3_quiet.lsl"], 0, [
+    "RESULT check: PASS (0 errors, 0 warnings in 1 file) [syntax-checked]",
+])
+expect("run: the RLV restrictions are gone after a relog", ["run", "--test", "oc3_relog_rlv.json"], 0, [
+    'EXPECT ok expect 1 {"log":{"text":"@detach=n","type":"rlv_command"}}',
+    'EXPECT ok expect 2 {"log":{"input":"relog","rlv_cleared":1,"type":"input"}}',
+    'EXPECT ok expect 3 {"no_errors":true}',
+    "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
+])
+expect("run: a trap that stays behind at a teleport", ["run", "--test", "oc3_stays.json"], 0, [
+    'EXPECT ok expect 1 {"said":"Trap heard before"}',
+    'EXPECT ok expect 2 {"log":{"input":"cross","left_behind":["Trap"],"teleport":true,"type":"input"}}',
+    'EXPECT ok expect 3 {"said":"Teleported to Far Away"}',
+    'EXPECT ok expect 4 {"no_log":{"text":"Trap heard away","type":"owner_say"},"note":"the trap is in another region"}',
+    'EXPECT ok expect 5 {"no_log":{"text":"Trap heard worn Far Away","type":"owner_say"}}',
+    'EXPECT ok expect 6 {"log":{"back_in_reach":["Trap"],"input":"cross","type":"input"}}',
+    'EXPECT ok expect 7 {"said":"Crossed to Sandbox"}',
+    'EXPECT ok expect 8 {"said":"Trap heard worn Sandbox"}',
+    'EXPECT ok expect 9 {"said":"Trap heard back"}',
+    'EXPECT ok expect 10 {"no_log":{"text":"Trap moved region","type":"owner_say"},"note":"a left object gets no changed event"}',
+    'EXPECT ok expect 11 {"no_errors":true}',
+    "RESULT run: PASS (11 of 11 expectations met, 0 errors) [simulated]",
+])
+expect("crawl: a late answer is not silent, and skip", ["crawl", "--test", "crawl_oc3_late.json"], 0, [
+    'DIALOG (open): Collar: "Tools" [Wait, Quiet, Back, Close]',
+    'crawl_oc3_late.json: warning button-silent: The button "Quiet" gives no answer: nothing is said or shown after it is pressed. At: (open) > Quiet',
+    "SNAPSHOT crawl: the world started once and each run began from a copy at t=1 (checked against 2 fresh runs)",
+    'COVERAGE crawl: 3 of 3 buttons pressed (100 %), 1 left out ("skip")',
+    "RESULT crawl: PASS (1 dialog, 2 runs, 0 errors, 1 warning) [simulated]",
+])
+expect("run: stays only for a rezzed object", ["run", "--test", "oc3_stays_bad.json"], 1, [
+    'oc3_stays_bad.json: error run: Object 1: "stays" is only for a rezzed object: a worn object always goes with its avatar.',
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+])
+
 expect("compare needs two files", ["compare", "oc_boot_old.lsl"], 2, [
     "usage error: compare needs two files: two .lsl scripts or two test files (.json), the old version first.",
     'Run "pinglyscript help" for the commands.',

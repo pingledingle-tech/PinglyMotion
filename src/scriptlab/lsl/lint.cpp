@@ -122,6 +122,14 @@ class Linter
     // pinglyscript list of 11 Dec, item 5: names compared with "" anywhere in the script (pre-pass). A script that tests a key
     // against "" somewhere knows that it can be empty, so a NULL_KEY test of it elsewhere (often after it was set) is no mistake
     QSet<QString> m_emptyComparedAnywhere;
+    // OpenCollar test round 3 (19 Dec 2026): names the script sets to "" itself (k = ""). Such a key is "" on purpose
+    // after that, so a test of it against NULL_KEY alone is a mistake even when it is compared with "" elsewhere
+    // (OpenCollar's oc_capture sets g_kExpireFor to "" in one place and NULL_KEY in another, and its timer only stops
+    // on NULL_KEY)
+    QSet<QString> m_emptyAssigned;
+    // OpenCollar test round 3: names only ever set to llGetOwner() (g_kWearer = llGetOwner()), for attach-logout
+    QSet<QString> m_ownerAssigned, m_otherAssigned;
+    bool m_lengthCheck = false;   // the condition being looked at is "if (a != b) return ...;" (list-compare)
     std::vector<std::vector<Variable>> m_scopes;
     std::vector<LintWarning> m_warnings;
 
@@ -382,13 +390,71 @@ class Linter
       for (const auto& b : s.body) detachBranches(*b, id, out);
     }
 
+    static bool isOwnerCall(const Expr& e) { return e.kind == ExprKind::Call && e.name == QLatin1String("llGetOwner") && e.args.empty(); }
+
+    // the owner's key: llGetOwner(), or a variable that is only ever set to it (g_kWearer = llGetOwner())
+    bool ownerKey(const Expr& e) const
+    {
+      if (isOwnerCall(e)) return true;
+      return e.kind == ExprKind::Name && m_ownerAssigned.contains(e.name) && !m_otherAssigned.contains(e.name);
+    }
+
+    // the first call in s (and in the functions it calls, two levels deep) that tells someone else: an instant message
+    // or llRegionSayTo to anyone but the owner (the owner's own HUD leaves with the owner at a logout, OpenCollar test
+    // round 3: oc_core says "OpenCollar=No" to its wearer's HUD), an e-mail or an HTTP request; "" when there is none
+    QString tellsOthers(const Expr& e, const QString& in, int depth) const
+    {
+      if (e.kind == ExprKind::Call)
+      {
+        const bool toSomeone = e.name == QLatin1String("llInstantMessage") || e.name == QLatin1String("llRegionSayTo");
+        if ((toSomeone && !(e.args.size() >= 1 && ownerKey(*e.args[0]))) || e.name == QLatin1String("llEmail") || e.name == QLatin1String("llHTTPRequest"))
+          return "calls " + e.name + (in.isEmpty() ? QString() : " (in " + in + ")");
+        if (depth < 2)
+          if (const Function* f = m_functions.value(e.name))
+          {
+            const QString found = tellsOthers(*f->body, e.name, depth + 1);
+            if (!found.isEmpty()) return found;
+          }
+      }
+      for (const auto& a : e.args)
+      {
+        const QString found = tellsOthers(*a, in, depth);
+        if (!found.isEmpty()) return found;
+      }
+      return QString();
+    }
+
+    QString tellsOthers(const Stmt& s, const QString& in, int depth) const
+    {
+      if (s.expr)
+      {
+        const QString found = tellsOthers(*s.expr, in, depth);
+        if (!found.isEmpty()) return found;
+      }
+      for (const auto& e : s.init)
+      {
+        const QString found = tellsOthers(*e, in, depth);
+        if (!found.isEmpty()) return found;
+      }
+      for (const auto& e : s.step)
+      {
+        const QString found = tellsOthers(*e, in, depth);
+        if (!found.isEmpty()) return found;
+      }
+      for (const auto& b : s.body)
+      {
+        const QString found = tellsOthers(*b, in, depth);
+        if (!found.isEmpty()) return found;
+      }
+      return QString();
+    }
+
     // an attach handler whose detach branch tells someone (an instant message, llRegionSayTo, an e-mail or an HTTP request)
     // without ever asking whether the wearer is still in the region: attach(NULL_KEY) may come at a logout as well (the
     // Second Life wiki: scripts should expect it), and an unfinished detach event finishes at the next login, so the key
     // holder gets a false "removed while locked"
     void logoutChecks()
     {
-      static const QStringList tells = {"llInstantMessage", "llRegionSayTo", "llEmail", "llHTTPRequest"};
       static const QStringList presence = {"llGetAgentSize", "llGetAgentInfo", "llGetAgentList", "llRequestAgentData", "llGetObjectDetails"};
       for (const State& st : m_script.states)
         for (const EventHandler& e : st.events)
@@ -407,20 +473,7 @@ class Linter
           QString does;
           for (const Stmt* b : branches)
           {
-            Use u;
-            use(*b, u);
-            for (const QString& name : tells)
-              if (does.isEmpty() && u.calls.contains(name)) does = "calls " + name;
-            if (does.isEmpty())
-              for (const QString& called : u.calls)
-                if (const Function* f = m_functions.value(called))
-                {
-                  Use inner;
-                  use(*f->body, inner);
-                  for (const QString& name : tells)
-                    if (does.isEmpty() && inner.calls.contains(name)) does = "calls " + name + " (in " + called + ")";
-                  if (!does.isEmpty()) break;
-                }
+            does = tellsOthers(*b, QString(), 0);
             if (!does.isEmpty()) break;
           }
           if (does.isEmpty()) continue;
@@ -438,6 +491,14 @@ class Linter
     {
       if ((e.kind == ExprKind::Assign || e.kind == ExprKind::IncDec) && !e.args.empty()) m_assigned.insert(e.args[0]->name);
       if (e.kind == ExprKind::Call) m_calledAnywhere.insert(e.name);
+      if (e.kind == ExprKind::Assign && e.op == QLatin1String("=") && e.args.size() == 2 && e.args[0]->kind == ExprKind::Name &&
+          isEmptyText(*e.args[1]))
+        m_emptyAssigned.insert(e.args[0]->name);
+      if (e.kind == ExprKind::Assign && e.args.size() == 2 && e.args[0]->kind == ExprKind::Name)
+      {
+        if (e.op == QLatin1String("=") && isOwnerCall(*e.args[1])) m_ownerAssigned.insert(e.args[0]->name);
+        else m_otherAssigned.insert(e.args[0]->name);
+      }
       if (e.kind == ExprKind::Binary && (e.op == "==" || e.op == "!=") && e.args.size() == 2)
         for (int side = 0; side < 2; ++side)
           if (e.args[size_t(side)]->kind == ExprKind::Name && isEmptyText(*e.args[size_t(1 - side)]))
@@ -451,6 +512,7 @@ class Linter
       // a local of the same name as a global hides it; assigning the local must not make the global look changed,
       // but a name that is declared again is simply not treated as a constant (safe side)
       if (s.kind == StmtKind::Declare) m_assigned.insert(s.name);
+      if (s.kind == StmtKind::Declare && s.expr) (isOwnerCall(*s.expr) ? m_ownerAssigned : m_otherAssigned).insert(s.name);
       if (s.expr) scanExpr(*s.expr);
       for (const auto& e : s.init) scanExpr(*e);
       for (const auto& e : s.step) scanExpr(*e);
@@ -596,10 +658,18 @@ class Linter
           expr(*s.expr);
           break;
         case StmtKind::If:
+        {
+          // OpenCollar test round 3: "if (a != b) return FALSE;" is the usual quick check that two lists have the same
+          // length before their items are compared, so list-compare stays quiet for it
+          const Stmt* then = s.body[0].get();
+          while (then && then->kind == StmtKind::Block && !then->body.empty()) then = then->body[0].get();
+          m_lengthCheck = s.expr->kind == ExprKind::Binary && s.expr->op == QLatin1String("!=") && then && then->kind == StmtKind::Return;
           condition(*s.expr);
+          m_lengthCheck = false;
           body(*s.body[0], "if");
           if (s.body.size() > 1) stmt(*s.body[1]);
           break;
+        }
         case StmtKind::While:
           condition(*s.expr);
           body(*s.body[0], "while loop");
@@ -683,7 +753,7 @@ class Linter
           for (const auto& a : e.args) expr(*a);
           if (chain) m_emptyGuarded = saved;
           if ((e.op == "==" || e.op == "!=") && e.args[0]->type == Type::List && e.args[1]->type == Type::List &&
-              !isEmptyList(*e.args[0]) && !isEmptyList(*e.args[1]))
+              !isEmptyList(*e.args[0]) && !isEmptyList(*e.args[1]) && !(m_lengthCheck && e.op == QLatin1String("!=")))
             warn(e.line, e.column, "list-compare", e.op + " between two lists only compares their lengths, not what they hold.");
           if (e.op == "==" || e.op == "!=") keyAgainstNull(e);
           if ((e.op == "/" || e.op == "%") && isZero(*e.args[1]) &&
@@ -737,12 +807,22 @@ class Linter
         const Expr& b = *e.args[size_t(1 - side)];
         if (a.kind != ExprKind::Name || b.kind != ExprKind::Name || b.name != QLatin1String("NULL_KEY")) continue;
         Variable* v = find(a.name);
-        if (!v || !v->emptyKey || v->keyWarned || m_emptyGuarded.contains(a.name) || m_emptyComparedAnywhere.contains(a.name)) continue;
+        const bool setEmpty = m_emptyAssigned.contains(a.name);
+        if (!v || !v->emptyKey || v->keyWarned || m_emptyGuarded.contains(a.name) || (m_emptyComparedAnywhere.contains(a.name) && !setEmpty))
+          continue;
         v->keyWarned = true;
-        warn(e.line, e.column, "key-not-null",
-             QString("%1 has no start value, so it starts as an empty key (\"\"), not NULL_KEY: until it is set, %1 %2 NULL_KEY is %3. "
-                     "Declare it as key %1 = NULL_KEY; or test it with if (%1), which is FALSE for both.")
-               .arg(a.name, e.op, e.op == QLatin1String("==") ? QStringLiteral("FALSE") : QStringLiteral("TRUE")));
+        const QString value = e.op == QLatin1String("==") ? QStringLiteral("FALSE") : QStringLiteral("TRUE");
+        if (setEmpty)
+          warn(e.line, e.column, "key-not-null",
+               QString("%1 has no start value and the script also sets it to \"\" (%1 = \"\"), so it can be an empty key, not "
+                       "NULL_KEY: then %1 %2 NULL_KEY is %3. Use one empty value everywhere (NULL_KEY), or test it with if (%1), "
+                       "which is FALSE for both.")
+                 .arg(a.name, e.op, value));
+        else
+          warn(e.line, e.column, "key-not-null",
+               QString("%1 has no start value, so it starts as an empty key (\"\"), not NULL_KEY: until it is set, %1 %2 NULL_KEY is %3. "
+                       "Declare it as key %1 = NULL_KEY; or test it with if (%1), which is FALSE for both.")
+                 .arg(a.name, e.op, value));
       }
     }
 

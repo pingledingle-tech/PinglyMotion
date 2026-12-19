@@ -1,0 +1,4 @@
+{
+  "note": "OpenCollar test round 3 (19 Dec 2026): \"stays\" is only for a rezzed object.",
+  "objects": [{"name": "Collar", "file": "oc3_worn.lsl", "attached": 39, "stays": true}]
+}
