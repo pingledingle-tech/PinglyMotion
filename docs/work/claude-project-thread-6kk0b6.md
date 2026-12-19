@@ -1,6 +1,6 @@
 Branch: claude/project-thread-6kk0b6
 Status: active
-Pull request: pending
+Pull request: #897
 Files:
 - examples/simscan/simscan_people.lsl
 - examples/simscan/simscan_ui.lsl
