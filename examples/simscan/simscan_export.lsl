@@ -1,4 +1,4 @@
-// Pingle Sim Analyzer 1.1 - export (simscan_export.lsl)
+// Pingle Sim Analyzer 1.2 - export (simscan_export.lsl)
 // Free to use, copy, change and give away. Credit: Pingle. Licence: see LICENSE.txt.
 //
 // Reads only. Writes what the HUD has stored as SLM lines in local chat that only you see
@@ -19,7 +19,7 @@
 
 integer STATUS = 7101;
 integer EXPORT = 7102;
-string  VERSION = "1";       // the version of the sim analyser lines in FORMAT.md
+string  VERSION = "2";       // the version of the sim analyser lines in FORMAT.md (2: SA, SW and SN lines added)
 string  TAG = "simscan";
 integer CHUNK = 1000;      // bytes in one chat message (a message holds at most 1024)
 
@@ -133,6 +133,23 @@ export(integer takeOut)
                 + (string)llList2Integer(v, 1) + "," + (string)llList2Integer(v, 2));
         }
     }
+    // what avatars wear (simscan_people.lsl): numbers only, ranked, the time of the reading last
+    list va = llParseStringKeepNulls(llLinksetDataRead("va"), ["|"], []);
+    list worn = llParseString2List(llList2String(va, 2), [";"], []);
+    for (i = 0; i < llGetListLength(worn); ++i)
+        line("SLM|SA|" + TAG + "|" + (string)(i + 1) + "," + llList2String(worn, i) + "," + llList2String(va, 0));
+    // owner mode (simscan_people.lsl): the pass, then the land impact of every owner on every parcel read
+    string own = llLinksetDataRead("own");
+    if (own != "") line("SLM|SN|" + TAG + "|" + llDumpList2String(llParseStringKeepNulls(own, ["|"], []), ","));
+    ks = llLinksetDataFindKeys("^w:", 0, 0);
+    for (i = 0; i < llGetListLength(ks); ++i)
+    {
+        list w = llParseString2List(llLinksetDataRead(llList2String(ks, i)), [","], []);
+        integer j;
+        for (j = 0; j < llGetListLength(w); ++j)
+            line("SLM|SW|" + TAG + "|" + llGetSubString(llList2String(ks, i), 2, -1) + ","
+                + llDumpList2String(llParseStringKeepNulls(llList2String(w, j), [":"], []), ","));
+    }
     integer rows;
     integer today = dayOf(llGetDate());
     list t = [0, 0, 0, 0, 0, 0, 0, 0];
@@ -229,7 +246,7 @@ report()
     gNames = (integer)llLinksetDataRead("cfg:names");
     gOwnerSeen = [];
     integer now = dayOf(llGetDate());
-    send("=== Pingle Sim Analyzer 1.1 report ===\n" + t(
+    send("=== Pingle Sim Analyzer 1.2 report ===\n" + t(
         "KI: Du er en hjelpsom rådgiver for en Second Life-region. Under er tall fra en HUD som bare leser. Ranger de 10 objektene som bør ses på først for mindre lag og rot, med kort grunn for hver (høy scripttid, mange script, mye minne, gammelt og glemt, dubletter, eier ikke her). Si hva som er usikkert: tallene er et øyeblikksbilde, vedlegg og spare time er ikke med. Foreslå aldri å slette andres ting uten eierens samtykke. Svar på norsk, enkelt.",
         "AI: You are a helpful adviser for a Second Life region. Below are numbers from a read-only HUD. Rank the 10 objects to look at first for less lag and clutter, with a short reason for each (high script time, many scripts, much memory, old and forgotten, duplicates, owner not here). Say what is uncertain: the numbers are a snapshot, attachments and spare time are not included. Never suggest deleting other people's things without the owner's consent. Answer in plain English."));
     send(llLinksetDataRead("rep:t"));

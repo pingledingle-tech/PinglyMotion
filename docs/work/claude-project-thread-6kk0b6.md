@@ -1,5 +1,5 @@
 Branch: claude/project-thread-6kk0b6
-Status: active
+Status: done
 Pull request: #897
 Files:
 - examples/simscan/simscan_people.lsl
@@ -12,6 +12,7 @@ Files:
 - tools/slmeasure/FORMAT.md
 - tools/slmeasure/slmformat.py
 - tests/test_simscan.py
+- docs/testing/next-beta.md
 
 ## What
 
@@ -23,4 +24,4 @@ whether stopped scripts count. New export lines SA, SW and SN, read by slmformat
 
 ## Wishes
 
-| 2026-12-19 | owner | Better region measuring for a region near its script limit, general for every region, not just one («Ikke lag noe bare for dette. Men bruk dette til forbedring», «Lag alle og jobb», 19 Dec) | The sim analyser HUD finds every parcel, says how much it has not seen per parcel and height, and can measure a big region in one session without double rows | Running: part A2 (scripts worn per avatar, owner mode, running and stopped scripts, guide to the true numbers) in this job | [examples/simscan](../../examples/simscan/README.md) |
+| 2026-12-19 | owner | Better region measuring for a region near its script limit, general for every region, not just one («Ikke lag noe bare for dette. Men bruk dette til forbedring», «Lag alle og jobb», 19 Dec) | The sim analyser HUD finds every parcel, says how much it has not seen per parcel and height, and can measure a big region in one session without double rows | Done: part A1 (pull request 895) and part A2 (pull request 897): scripts worn per avatar (numbers only), owner mode (land impact per owner on every parcel with the parcel owner's rights), running against stopped scripts per model, and a guide to the true numbers in the viewer with test B. What only Second Life can show (who gets an owner-mode answer, whether an avatar's count includes its HUDs, whether stopped scripts count) is on the beta test list | [examples/simscan](../../examples/simscan/README.md) |

@@ -1,4 +1,4 @@
-// Pingle Sim Analyzer 1.1 - menu, pages and report (simscan_ui.lsl)
+// Pingle Sim Analyzer 1.2 - menu, pages and report (simscan_ui.lsl)
 // Free to use, copy, change and give away. Credit: Pingle. Licence: see LICENSE.txt.
 //
 // Reads only. Shows what simscan_core.lsl has stored in the HUD's own linkset data:
@@ -7,7 +7,9 @@
 
 integer CMD = 7100;
 integer STATUS = 7101;
-integer PAGES = 13;
+integer PAGES = 17;
+// pages 12 to 16 are made by other scripts (room in memory): simscan_land.lsl the parcels, simscan_people.lsl the rest
+list    MADE = ["land", "own", "att", "run", "guide"];
 integer EXPORT = 7102;
 
 integer gEn;            // 0 = norsk, 1 = English
@@ -29,7 +31,7 @@ integer tOld;
 list    gTopVal;
 list    gTopTxt;
 list    gOwnerSeen;     // [owner#, 1 here / 0 not here] while a pass runs
-string  gLandShown;     // the parcels page text last shown
+string  gShown;         // the text last shown of a page made by another script
 
 string t(string no, string en) { if (gEn) return en; return no; }
 
@@ -374,16 +376,17 @@ string pageText()
         }
         return out;
     }
-    if (gPage == 11)
+    if (gPage >= 11 && gPage <= 15)
     {
-        // the parcels page is made by simscan_land.lsl (room in memory); it answers "landpage" when it is new
-        llMessageLinked(LINK_SET, CMD, "landpage", NULL_KEY);
-        gLandShown = llLinksetDataRead("pg:land");
-        if (gLandShown == "") return head + t("TEIGER\n...", "PARCELS\n...");
-        return head + gLandShown;
+        // made by simscan_land.lsl or simscan_people.lsl, which answer "<name>page" when the page is new
+        string made = llList2String(MADE, gPage - 11);
+        llMessageLinked(LINK_SET, CMD, made + "page", NULL_KEY);
+        gShown = llLinksetDataRead("pg:" + made);
+        if (gShown == "") return head + "...";
+        return head + gShown;
     }
-    return head + t("HJELP\nLeser bare, endrer aldri noe. Fly rundt eller bruk Tur (også i høyder) til kartet er fullt. Rapport: KI-rapport gir tall til en KI, Eksport gir SLM-linjer til leseren. Alt kommer i lokal chat som bare du ser. Se bruksanvisningen.",
-        "HELP\nReads only, never changes anything. Fly around or use Tour (also at heights) until the map is full. Report: AI report gives numbers for an AI, Export gives SLM lines for the reader. All in local chat only you see. See the manual.");
+    return head + t("HJELP\nLeser bare, endrer aldri noe. Fly rundt eller bruk Tur (også i høyder) til kartet er fullt. Side 13-16: eiere, vedlegg, kjører/stoppet, fasit. Rapport: KI-rapport eller Eksport (SLM-linjer). Alt i lokal chat som bare du ser.",
+        "HELP\nReads only, never changes anything. Fly around or use Tour (also at heights) until the map is full. Pages 13-16: owners, worn, running/stopped, guide. Report: AI report or Export (SLM lines). All in local chat only you see.");
 }
 
 hover()
@@ -475,8 +478,8 @@ default
         gEn = (integer)llLinksetDataRead("cfg:lang");
         gNames = (integer)llLinksetDataRead("cfg:names");
         hover();
-        llOwnerSay(t("Pingle Sim Analyzer 1.1 klar. Trykk på HUD-en for menyen. Den leser bare og endrer aldri noe.",
-            "Pingle Sim Analyzer 1.1 ready. Touch the HUD for the menu. It reads only and never changes anything."));
+        llOwnerSay(t("Pingle Sim Analyzer 1.2 klar. Trykk på HUD-en for menyen. Den leser bare og endrer aldri noe.",
+            "Pingle Sim Analyzer 1.2 ready. Touch the HUD for the menu. It reads only and never changes anything."));
     }
 
     changed(integer c)
@@ -494,10 +497,11 @@ default
     link_message(integer from, integer num, string msg, key id)
     {
         if (num != STATUS) return;
-        if (msg == "landpage")
+        if (llGetSubString(msg, -4, -1) == "page")
         {
-            // show the new parcels page at once when it is open in the menu
-            if (gPage == 11 && gListen && llLinksetDataRead("pg:land") != gLandShown) menu();
+            // show a page made by another script at once when it is open in the menu and has changed
+            string made = llList2String(MADE, gPage - 11);
+            if (gPage >= 11 && gPage <= 15 && msg == made + "page" && gListen && llLinksetDataRead("pg:" + made) != gShown) menu();
             return;
         }
         if (msg == "region") llOwnerSay(t("Ny region: skanningen stoppet. Trykk Nullstill før du starter her.",
@@ -545,7 +549,11 @@ default
         }
         else if (msg == t("Side ▶", "Page ▶")) gPage = (gPage + 1) % PAGES;
         else if (msg == t("◀ Side", "◀ Page")) gPage = (gPage + PAGES - 1) % PAGES;
-        else if (msg == t("Vis i chat", "Show in chat")) llOwnerSay("\n" + pageText());
+        else if (msg == t("Vis i chat", "Show in chat"))
+        {
+            if (gPage == 15) llMessageLinked(LINK_SET, CMD, "guide", NULL_KEY);    // the whole guide, longer than a page
+            else llOwnerSay("\n" + pageText());
+        }
         else if (msg == t("Rapport", "Report"))
         {
             gAsk = 2;

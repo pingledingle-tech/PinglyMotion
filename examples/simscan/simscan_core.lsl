@@ -1,4 +1,4 @@
-// Pingle Sim Analyzer 1.1 - scanner (simscan_core.lsl)
+// Pingle Sim Analyzer 1.2 - scanner (simscan_core.lsl)
 // Free to use, copy, change and give away. Credit: Pingle. Licence: see LICENSE.txt.
 //
 // Reads only. This script never changes, returns or deletes anything in the region.

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The Pingle Sim Analyzer HUD in examples/simscan/ (asked for by the project owner on 14 Dec 2026, version 1.1 on
-19 Dec 2026): the four scripts compile with no warning (pinglyscript check --strict), every test file passes
+19 Dec 2026, version 1.2 the same night): the five scripts compile with no warning (pinglyscript check --strict), every test file passes
 (pinglyscript run), the scripts never call a function that changes, returns, deletes or sends something (the HUD
 reads only), the report never holds the region's name, the folder has its manuals and licence, and the export's
 SLM lines fit in a chat message and are read and joined by tools/slmeasure/slmformat.py (parse_scan), also when
-lines are lost, doubled or garbled.
+lines are lost, doubled or garbled; version 1.2's lines of what avatars wear and of the owner pass (SA, SN, SW) are
+read too, and the guide's chat messages fit.
 A pass is a result in the pinglyscript sandbox, a simulation, not in Second Life.
 Usage: test_simscan.py <path of pinglyscript>
 Licensed under the GNU General Public License version 2 or later."""
@@ -20,7 +21,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOL = os.path.abspath(sys.argv[1])
 FOLDER = os.path.join(ROOT, "examples", "simscan")
-SCRIPTS = ["simscan_core.lsl", "simscan_ui.lsl", "simscan_land.lsl", "simscan_export.lsl"]
+SCRIPTS = ["simscan_core.lsl", "simscan_ui.lsl", "simscan_land.lsl", "simscan_export.lsl", "simscan_people.lsl"]
 sys.path.insert(0, os.path.join(ROOT, "tools", "slmeasure"))
 import slmformat  # noqa: E402
 env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
@@ -52,8 +53,8 @@ def passes(name, args):
 
 passes("check --strict", ["check", "--strict", *SCRIPTS])
 tests = sorted(glob.glob(os.path.join(FOLDER, "tests", "*.pinglytest.json")))
-if len(tests) < 8:
-    problems.append("expected 8 test files in examples/simscan/tests, found %d" % len(tests))
+if len(tests) < 10:
+    problems.append("expected 10 test files in examples/simscan/tests, found %d" % len(tests))
 for path in tests:
     passes("run " + os.path.basename(path), ["run", "--test", os.path.relpath(path, FOLDER)])
 
@@ -123,6 +124,33 @@ checks += [(joined["objects"]["1a000001-0000-4000-8000-000000000001"]["scripts"]
 for got, expected in checks:
     if got != expected:
         problems.append("parse_scan: got %r, expected %r" % (got, expected))
+# version 1.2: the five scripts with two avatars; every chat message of the export and the guide fits, and the
+# reader finds what avatars wear (numbers only) and the owner pass
+code, out = tool("run", "--test", os.path.join("tests", "people_hud.pinglytest.json"), "--json")
+said = [e for e in json.loads(out)["answer"]["log"] if e.get("type") == "owner_say"]
+for e in said:
+    if len(e["text"].encode("utf-8")) > 1024:
+        problems.append("a chat message of %s has %d bytes (at most 1024)" % (e.get("script"), len(e["text"].encode("utf-8"))))
+people = slmformat.parse_scan("\n".join("[23:30] Sim Analyzer: " + e["text"] for e in said
+                                        if e.get("script") == "simscan_export"))
+summary = slmformat.scan_summary(people)
+checks = [(people["problems"], []), (len(people["avatars"]), 2), (people["avatars"][0]["running"] if people["avatars"] else "", "2"),
+          (people["avatars"][0]["hud_running"] if people["avatars"] else "", "6"), (summary["worn_running"], 5),
+          (summary["hud_running"], 8), (summary["stopped"], 3), ((people["owner_pass"] or {}).get("read"), "1"),
+          (OWNER in people["owners"].get("5a7d0000-0000-4000-8000-000000000001", {}), True)]
+# an older export keeps its owner pass; a newer reading of the avatars wins; an SA line with a column missing is a problem
+older = "\n".join(["SLM|SH|2|simscan|1767000000|1|" + ",".join(slmformat.OBJECT_FIELDS),
+                   "SLM|SA|simscan|1,9,9,9,9,9,0,0,9,1767000000", "SLM|SN|simscan|3,3,0,2,40,1767999999",
+                   "SLM|SW|simscan|9,aaaa0001,30", "SLM|SW|simscan|9,bbbb0002,10", "SLM|SA|simscan|1,2,3",
+                   "SLM|SE|simscan|1767000000|1|0|0"])
+both = slmformat.parse_scan(older + "\n" + "\n".join("[23:30] Sim Analyzer: " + e["text"] for e in said
+                                                     if e.get("script") == "simscan_export"))
+checks += [(len(both["avatars"]), 2), (both["owner_pass"]["unix"], "1767999999"), (both["owners"], {"#9": {"aaaa0001": 30, "bbbb0002": 10}}),
+           (slmformat.scan_summary(both)["owners_li"], 40), (slmformat.scan_summary(both)["owners"], 2), (len(both["problems"]), 1)]
+for got, expected in checks:
+    if got != expected:
+        problems.append("parse_scan (1.2): got %r, expected %r" % (got, expected))
+
 # garbled lines (cut, letters lost or doubled, columns moved) never make the reader fail
 rnd = random.Random(19122026)
 lines = log.splitlines()

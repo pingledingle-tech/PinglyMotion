@@ -267,71 +267,72 @@
   "expect": [
     {
       "note": "the greeting",
-      "said": "Pingle Sim Analyzer 1.1 klar. Trykk på HUD-en for menyen. Den leser bare og endrer aldri noe.",
+      "said": "Pingle Sim Analyzer 1.2 klar. Trykk på HUD-en for menyen. Den leser bare og endrer aldri noe.",
       "exact": true
     },
     {
       "note": "page 1: totals; 10240 KB is written as 10 MB; parcels",
-      "said": "\n[1/13] OVERSIKT\n16 objekter, 14 med script\nScript: 71/74 kjører\nScripttid: 5.542 ms\nMinne: 10 MB\nLI 84\nDekket: 70 %, runder 3\nTeiger: 1, LI 60/15000, sett 100 %\n",
+      "said": "\n[1/17] OVERSIKT\n16 objekter, 14 med script\nScript: 71/74 kjører\nScripttid: 5.542 ms\nMinne: 10 MB\nLI 84\nDekket: 70 %, runder 3\nTeiger: 1, LI 60/15000, sett 100 %\n",
       "exact": true
     },
     {
       "note": "page 2: peak script time; an object read last still gets its place, and the list keeps 5",
-      "said": "\n[2/13] MEST SCRIPTTID (høyeste)\n1. 9.000 ms  Tower <180,60,20>\n2. 2.500 ms  Club A <120,130,20>\n3. 0.020 ms  Pole <60,60,20>\n4. 0.005 ms  Statue <200,200,20>\n5. 0.004 ms  Chair 1 <100,90,20>\n",
+      "said": "\n[2/17] MEST SCRIPTTID (høyeste)\n1. 9.000 ms  Tower <180,60,20>\n2. 2.500 ms  Club A <120,130,20>\n3. 0.020 ms  Pole <60,60,20>\n4. 0.005 ms  Statue <200,200,20>\n5. 0.004 ms  Chair 1 <100,90,20>\n",
       "exact": true
     },
     {
       "note": "page 3: scripts (running)",
-      "said": "\n[3/13] FLEST SCRIPT\n1. 50 (50)  Tower <180,60,20>\n2. 12 (10)  Club A <120,130,20>\n3. 1 (1)  Pole <60,60,20>\n4. 1 (1)  Statue <200,200,20>\n5. 1 (0)  Ghost <30,200,20>\n",
+      "said": "\n[3/17] FLEST SCRIPT\n1. 50 (50)  Tower <180,60,20>\n2. 12 (10)  Club A <120,130,20>\n3. 1 (1)  Pole <60,60,20>\n4. 1 (1)  Statue <200,200,20>\n5. 1 (0)  Ghost <30,200,20>\n",
       "exact": true
     },
     {
       "note": "page 4: memory, under 10240 KB in KB",
-      "said": "\n[4/13] MEST MINNE\n1. 7760 KB  Club A <120,130,20>\n2. 2000 KB  Tower <180,60,20>\n3. 64 KB  Pole <60,60,20>\n4. 64 KB  Statue <200,200,20>\n5. 64 KB  Ghost <30,200,20>\n",
+      "said": "\n[4/17] MEST MINNE\n1. 7760 KB  Club A <120,130,20>\n2. 2000 KB  Tower <180,60,20>\n3. 64 KB  Pole <60,60,20>\n4. 64 KB  Statue <200,200,20>\n5. 64 KB  Ghost <30,200,20>\n",
       "exact": true
     },
     {
       "note": "page 5: oldest; February and March dates counted right, no date is not old",
-      "said": "\n[5/13] ELDST (dager siden rez)\n1. 8228 d  Statue <200,200,20>\n2. 691 d  Pole <60,60,20>\n3. 365 d  Bench <70,70,20>\n4. 292 d  Club A <120,130,20>\n5. 31 d  Chair 1 <100,90,20>\n",
+      "said": "\n[5/17] ELDST (dager siden rez)\n1. 8228 d  Statue <200,200,20>\n2. 691 d  Pole <60,60,20>\n3. 365 d  Bench <70,70,20>\n4. 292 d  Club A <120,130,20>\n5. 31 d  Chair 1 <100,90,20>\n",
       "exact": true
     },
     {
       "note": "page 6: duplicates, also the one whose key sorts first",
-      "said": "\n[6/13] DUBLETTER (samme navn og skaper)\n1. 9 x Chair\n2. 2 x Pole\n",
+      "said": "\n[6/17] DUBLETTER (samme navn og skaper)\n1. 9 x Chair\n2. 2 x Pole\n",
       "exact": true
     },
     {
       "note": "page 7: no owner away",
-      "said": "\n[7/13] EIER IKKE HER (script)\n(ingen ennå)",
+      "said": "\n[7/17] EIER IKKE HER (script)\n(ingen ennå)",
       "exact": true
     },
     {
       "note": "page 8: avatars",
-      "said": "\n[8/13] AVATARER (det de har på seg)\nAntall: 2\nScript som kjører: 10\nScripttid sum: 0.500 ms\nHøyeste én avatar: 0.400 ms, 128 KB\n(ingen navn lagres)",
+      "said": "\n[8/17] AVATARER (det de har på seg)\nAntall: 2\nScript som kjører: 10\nScripttid sum: 0.500 ms\nHøyeste én avatar: 0.400 ms, 128 KB\n(ingen navn lagres)",
       "exact": true
     },
     {
       "note": "page 9: coverage, a full square too",
-      "said": "\n[9/13] DEKNING (nord opp, 32 m ruter)\n□□□□□□□□\n□□□□□□□□\n■■■■▣□□□\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■ skannet  ▣ tett, kan skjule mer  □ ikke ennå\n70 %. Høyde, ruter av 64: 0-256 m 0 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nTeiger: 1, LI 60/15000, sett 100 %\n",
+      "said": "\n[9/17] DEKNING (nord opp, 32 m ruter)\n□□□□□□□□\n□□□□□□□□\n■■■■▣□□□\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■ skannet  ▣ tett, kan skjule mer  □ ikke ennå\n70 %. Høyde, ruter av 64: 0-256 m 0 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nTeiger: 1, LI 60/15000, sett 100 %\n",
       "exact": true
     },
     {
       "note": "page 10: region, the average of two samples",
-      "said": "\n[10/13] REGION\nFPS 40/43/45 (min/snitt/max)\nTD 0.95/0.97  avatarer maks 3\nMålinger: 2\nEstate / Full Region, oppe 0 d, plass til 40 avatarer",
+      "said": "\n[10/17] REGION\nFPS 40/43/45 (min/snitt/max)\nTD 0.95/0.97  avatarer maks 3\nMålinger: 2\nEstate / Full Region, oppe 0 d, plass til 40 avatarer",
       "exact": true
     },
     {
       "note": "page 11: before and now; an unchanged number has no sign",
-      "said": "\n[11/13] FØR -> NÅ\nObjekter: 14 -> 16 (+2)\nMed script: 13 -> 14 (+1)\nScript: 24 -> 74 (+50)\nKjører: 21 -> 71 (+50)\nScripttid us: 1600 -> 5542 (+3942)\nMinne KB: 10560 -> 10240 (-320)\nLI: 50 -> 84 (+34)\n",
+      "said": "\n[11/17] FØR -> NÅ\nObjekter: 14 -> 16 (+2)\nMed script: 13 -> 14 (+1)\nScript: 24 -> 74 (+50)\nKjører: 21 -> 71 (+50)\nScripttid us: 1600 -> 5542 (+3942)\nMinne KB: 10560 -> 10240 (-320)\nLI: 50 -> 84 (+34)\n",
       "exact": true
     },
     {
-      "note": "page 12: help",
-      "said": "\n[12/13] TEIGER"
+      "note": "page 12: parcels, made by simscan_land.lsl (not in this test): the menu waits for it",
+      "said": "\n[12/17] ...",
+      "exact": true
     },
     {
       "note": "report: the AI text",
-      "said": "=== Pingle Sim Analyzer 1.1 report ===\nKI: Du er en hjelpsom rådgiver for en Second Life-region. Under er tall fra en HUD som bare leser. Ranger de 10 objektene som bør ses på først for mindre lag og rot, med kort grunn for hver (høy scripttid, mange script, mye minne, gammelt og glemt, dubletter, eier ikke her). Si hva som er usikkert: tallene er et øyeblikksbilde, vedlegg og spare time er ikke med. Foreslå aldri å slette andres ting uten eierens samtykke. Svar på norsk, enkelt.",
+      "said": "=== Pingle Sim Analyzer 1.2 report ===\nKI: Du er en hjelpsom rådgiver for en Second Life-region. Under er tall fra en HUD som bare leser. Ranger de 10 objektene som bør ses på først for mindre lag og rot, med kort grunn for hver (høy scripttid, mange script, mye minne, gammelt og glemt, dubletter, eier ikke her). Si hva som er usikkert: tallene er et øyeblikksbilde, vedlegg og spare time er ikke med. Foreslå aldri å slette andres ting uten eierens samtykke. Svar på norsk, enkelt.",
       "exact": true
     },
     {

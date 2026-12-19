@@ -1,4 +1,4 @@
-// Pingle Sim Analyzer 1.1 - parcels (simscan_land.lsl)
+// Pingle Sim Analyzer 1.2 - parcels (simscan_land.lsl)
 // Free to use, copy, change and give away. Credit: Pingle. Licence: see LICENSE.txt.
 //
 // Reads only. Finds every parcel of the region and how much it holds, and checks the sum.

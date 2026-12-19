@@ -1,0 +1,420 @@
+{
+  "note": "Pingle Sim Analyzer 1.2, the menu and simscan_people.lsl with stored numbers: the owner page from a stored pass (eight owners, names on, one without a name, the wearer), nobody answering (no rights), an old pass read again over two parcels, Clear and a new region stopping a pass; running and stopped with nothing, then with seven models and objects already exported; worn per avatar with eight avatars (six shown); the avatars read once a minute while scanning. driver.lsl (channel 8) writes the HUD's linkset data as the other scripts would.",
+  "timing": "plain",
+  "seconds": 75,
+  "avatars": [
+    {
+      "name": "Visitor",
+      "key": "b0b00000-0000-4000-8000-000000000001",
+      "position": [
+        140,
+        128,
+        20
+      ]
+    },
+    {
+      "name": "Guest 0",
+      "key": "b0b00000-0000-4000-8000-000000000010",
+      "position": [
+        100,
+        100,
+        20
+      ]
+    },
+    {
+      "name": "Guest 1",
+      "key": "b0b00000-0000-4000-8000-000000000011",
+      "position": [
+        101,
+        100,
+        20
+      ]
+    },
+    {
+      "name": "Guest 2",
+      "key": "b0b00000-0000-4000-8000-000000000012",
+      "position": [
+        102,
+        100,
+        20
+      ]
+    },
+    {
+      "name": "Guest 3",
+      "key": "b0b00000-0000-4000-8000-000000000013",
+      "position": [
+        103,
+        100,
+        20
+      ]
+    },
+    {
+      "name": "Guest 4",
+      "key": "b0b00000-0000-4000-8000-000000000014",
+      "position": [
+        104,
+        100,
+        20
+      ]
+    },
+    {
+      "name": "Guest 5",
+      "key": "b0b00000-0000-4000-8000-000000000015",
+      "position": [
+        105,
+        100,
+        20
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "name": "Sim Analyzer",
+      "attached": 35,
+      "linkset_data": {
+        "cfg:salt": "test-salt",
+        "cfg:names": "1",
+        "run": "1",
+        "land": "2|90|1000|65536|30000|1.0|1|1767225600",
+        "L:1": "2|2|49152|60|750|x|0",
+        "L:2": "130|2|16384|30|250|y|1",
+        "own": "5|2|0|8|120|1767225600",
+        "w:1": "aaaa0001:50,bbbb0002:10",
+        "w:2": "aaaa0001:10,cccc0003:15",
+        "W:aaaa0001": "60|2",
+        "W:bbbb0002": "10|1",
+        "W:cccc0003": "15|1",
+        "W:d8250697": "5|1",
+        "W:eeee0005": "4|1",
+        "W:ffff0006": "3|1",
+        "W:gggg0007": "3|1",
+        "W:hhhh0008": "20|1",
+        "h:aaaa0001": "b0b00000-0000-4000-8000-000000000001",
+        "h:bbbb0002": "c0c00000-0000-4000-8000-000000000009",
+        "h:d8250697": "a2e76fcd-9360-4f6d-a924-000000000001",
+        "L:3": "120|130|4096|0|60|z|0",
+        "L:4": "160|130|4096|0|60|z|0",
+        "L:5": "200|130|4096|0|60|z|0"
+      },
+      "scripts": [
+        {
+          "name": "simscan_ui",
+          "file": "../simscan_ui.lsl"
+        },
+        {
+          "name": "simscan_people",
+          "file": "../simscan_people.lsl"
+        },
+        {
+          "name": "driver",
+          "file": "driver.lsl"
+        }
+      ]
+    },
+    {
+      "name": "Backpack",
+      "attached": 9,
+      "owner": "b0b00000-0000-4000-8000-000000000001",
+      "owner_name": "Visitor",
+      "scripts": [
+        {
+          "name": "s0",
+          "file": "thing.lsl"
+        },
+        {
+          "name": "s1",
+          "file": "thing.lsl"
+        },
+        {
+          "name": "s2",
+          "file": "thing.lsl"
+        },
+        {
+          "name": "s3",
+          "file": "thing.lsl"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "touch",
+      "object": "Sim Analyzer"
+    },
+    {
+      "at": 2.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Side"
+    },
+    {
+      "at": 4.0,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Side"
+    },
+    {
+      "at": 5.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Side"
+    },
+    {
+      "at": 7.0,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 8.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Side"
+    },
+    {
+      "at": 10.0,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Side"
+    },
+    {
+      "at": 11.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 11.8,
+      "type": "chat",
+      "channel": 8,
+      "text": "own=5|0|2|0|0|1767225600"
+    },
+    {
+      "at": 13.3,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 14.8,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Side"
+    },
+    {
+      "at": 16.3,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 16.5,
+      "type": "chat",
+      "channel": 8,
+      "text": "o:00000001-0000-4000-8000-000000000001=Bed|1|1|1|1|20|10|2|0|0|0|1|1||0|1|1|aaaa0001|1"
+    },
+    {
+      "at": 16.7,
+      "type": "chat",
+      "channel": 8,
+      "text": "o:00000002-0000-4000-8000-000000000002=Bed|1|1|2|1|20|10|4|0|0|0|1|1||0|1|1|aaaa0001|1"
+    },
+    {
+      "at": 16.9,
+      "type": "chat",
+      "channel": 8,
+      "text": "o:00000003-0000-4000-8000-000000000003=Sofa|1|1|3|1|20|5|0|0|0|0|1|1||0|1|1|aaaa0002|1"
+    },
+    {
+      "at": 17.1,
+      "type": "chat",
+      "channel": 8,
+      "text": "o:00000004-0000-4000-8000-000000000004=Door|1|1|4|1|20|2|1|0|0|0|1|1||0|1|1|aaaa0003|1"
+    },
+    {
+      "at": 17.3,
+      "type": "chat",
+      "channel": 8,
+      "text": "o:00000005-0000-4000-8000-000000000005=Lamp|1|1|5|1|20|3|1|0|0|0|1|1||0|1|1|aaaa0004|1"
+    },
+    {
+      "at": 17.5,
+      "type": "chat",
+      "channel": 8,
+      "text": "o:00000006-0000-4000-8000-000000000006=Rug|1|1|6|1|20|4|1|0|0|0|1|1||0|1|1|aaaa0005|1"
+    },
+    {
+      "at": 17.7,
+      "type": "chat",
+      "channel": 8,
+      "text": "o:00000007-0000-4000-8000-000000000007=Sign|1|1|7|1|20|2|0|0|0|0|1|1||0|1|1|aaaa0006|1"
+    },
+    {
+      "at": 17.9,
+      "type": "chat",
+      "channel": 8,
+      "text": "o:00000008-0000-4000-8000-000000000008=Tree|1|1|8|1|20|1|1|0|0|0|1|1||0|1|1|aaaa0007|1"
+    },
+    {
+      "at": 18.1,
+      "type": "chat",
+      "channel": 8,
+      "text": "xt=10|8|40|30|0|0|0|0"
+    },
+    {
+      "at": 19.6,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 21.1,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 22.6,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 24.1,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Side"
+    },
+    {
+      "at": 25.6,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 25.9,
+      "type": "chat",
+      "channel": 8,
+      "text": "own=5|1|1|0|0|1767225000"
+    },
+    {
+      "at": 27.4,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Side"
+    },
+    {
+      "at": 40.9,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 41.9,
+      "type": "chat",
+      "channel": 8,
+      "text": "own=5|1|1|0|0|1767225000"
+    },
+    {
+      "at": 42.2,
+      "type": "chat",
+      "channel": 5,
+      "text": "ownpage"
+    },
+    {
+      "at": 42.4,
+      "type": "chat",
+      "channel": 8,
+      "text": "land="
+    },
+    {
+      "at": 45,
+      "type": "chat",
+      "channel": 8,
+      "text": "land=5|90|1000|65536|30000|1.0|1|1767225600"
+    },
+    {
+      "at": 45.3,
+      "type": "chat",
+      "channel": 5,
+      "text": "reset"
+    },
+    {
+      "at": 46,
+      "type": "changed",
+      "object": "Sim Analyzer",
+      "change": "region"
+    },
+    {
+      "at": 48,
+      "type": "chat",
+      "channel": 5,
+      "text": "guide"
+    },
+    {
+      "at": 50,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Lukk"
+    }
+  ],
+  "expect": [
+    {
+      "note": "nothing scanned yet",
+      "said": "\n[15/17] KJØRER / STOPPET\nKjører 0, stoppet 0 av 0 (0 %)\nStoppet per modell: ingen\nActive Scripts teller bare kjørende. Om stoppede teller når regionen nekter å rezze, er ukjent: se Fasit-siden.",
+      "exact": true
+    },
+    {
+      "note": "a stored pass less than 5 minutes old is shown, not read again: eight owners (one read last with the second most), the six with most LI, names on (one owner not in the region keeps its hash)",
+      "said": "\n[13/17] EIERE (eier-modus, LI per eier)\nTeiger lest 2/5, uten rett 0\nEiere 8, LI 120\n1. Visitor 60 LI, 2 teiger\n2. hhhh0008 20 LI, 1 teig\n3. cccc0003 15 LI, 1 teig\n4. bbbb0002 10 LI, 1 teig\n5. Owner 5 LI, 1 teig (deg)\n6. eeee0005 4 LI, 1 teig",
+      "exact": true
+    },
+    {
+      "note": "nobody answered: no rights",
+      "said": "\n[13/17] EIERE (eier-modus, LI per eier)\nTeiger lest 0/5, uten rett 2\nIngen svar: bare teigens eier, estate-eier eller -forvalter får svar. Bruk Start og Tur.",
+      "exact": true
+    },
+    {
+      "note": "seven models, five shown; exported objects (xt) count in the totals",
+      "said": "\n[15/17] KJØRER / STOPPET\nKjører 40, stoppet 37 av 77 (48.0 %)\nStoppet per modell:\n1. 14 i 2 kopier  Bed\n2. 5 i 1 kopi  Sofa\n3. 3 i 1 kopi  Rug\n4. 2 i 1 kopi  Lamp\n5. 2 i 1 kopi  Sign\nActive Scripts teller bare kjørende. Om stoppede teller når regionen nekter å rezze, er ukjent: se Fasit-siden.",
+      "exact": true
+    },
+    {
+      "note": "eight avatars, six shown; a visitor wears more running scripts than the wearer, so the wearer is A2",
+      "said": "\n[14/17] VEDLEGG PER AVATAR (flest kjørende først)\nAvatarer 8, vedlegg 1\nKjører: 4 i vedlegg, 3 i HUD-er\nA1 1 vedl, 4/4 script, HUD 0, 0.000 ms\nA2 0 vedl, 0/0 script, HUD 3, 0.000 ms (deg)\nA3 0 vedl, 0/0 script, HUD 0, 0.000 ms\nA4 0 vedl, 0/0 script, HUD 0, 0.000 ms\nA5 0 vedl, 0/0 script, HUD 0, 0.000 ms\nA6 0 vedl, 0/0 script, HUD 0, 0.000 ms\n(bare tall, ingen navn)",
+      "exact": true
+    },
+    {
+      "note": "an old pass is read again, all five parcels",
+      "said": "\n[13/17] EIERE (eier-modus, LI per eier)\nTeiger lest 5/5, uten rett 0\nEiere 1, LI 5"
+    },
+    {
+      "note": "Clear while a pass starts: the pass stops and writes nothing",
+      "log": {
+        "type": "linkset_data",
+        "op": "delete",
+        "name": "own",
+        "t": 42.2
+      }
+    },
+    {
+      "note": "no pass result after Clear (without the stop the pass would end here)",
+      "no_log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "own",
+        "t": 55.2
+      }
+    },
+    {
+      "said": "FASIT-GUIDE 3/3"
+    },
+    {
+      "no_memory_warning": true
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

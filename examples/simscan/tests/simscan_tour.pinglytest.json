@@ -146,6 +146,30 @@
       "button": "◀ Page"
     },
     {
+      "at": 330.6,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 330.7,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 330.8,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 330.9,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
       "at": 335,
       "type": "dialog",
       "object": "Sim Analyzer",
@@ -328,7 +352,7 @@
   ],
   "expect": [
     {
-      "said": "Pingle Sim Analyzer 1.1 ready"
+      "said": "Pingle Sim Analyzer 1.2 ready"
     },
     {
       "said": "Names on: report and pages show"
@@ -430,7 +454,7 @@
       }
     },
     {
-      "said": "Pingle Sim Analyzer 1.1 ready. Touch the HUD for the menu. It reads only and never changes anything.",
+      "said": "Pingle Sim Analyzer 1.2 ready. Touch the HUD for the menu. It reads only and never changes anything.",
       "exact": true
     },
     {
@@ -446,27 +470,27 @@
       "exact": true
     },
     {
-      "said": "\n[9/13] COVERAGE (north up, 32 m squares)\n□□□□□□□□\n□□□□□□□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□□□□□□□\n□□□□□□□□\n■ scanned  ▣ dense, may hide more  □ not yet\n25 %. Height, squares of 64: 0-256 m 12 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nParcels: 1, LI 1/15000, seen 100 %\nArea: all found (65536 m²)\nRoom: parcels 15000, region 15000 x 1.0\n",
+      "said": "\n[9/17] COVERAGE (north up, 32 m squares)\n□□□□□□□□\n□□□□□□□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□□□□□□□\n□□□□□□□□\n■ scanned  ▣ dense, may hide more  □ not yet\n25 %. Height, squares of 64: 0-256 m 12 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nParcels: 1, LI 1/15000, seen 100 %\nArea: all found (65536 m²)\nRoom: parcels 15000, region 15000 x 1.0\n",
       "exact": true
     },
     {
-      "said": "\n[7/13] OWNER NOT HERE (scripts)\n1. 0.000 ms  Fountain (Away)\n",
+      "said": "\n[7/17] OWNER NOT HERE (scripts)\n1. 0.000 ms  Fountain (Away)\n",
       "exact": true
     },
     {
-      "said": "\n[5/13] OLDEST (days since rez)\n1. 0 d  Lamp <150,140,22>\n2. 0 d  Old sign <100,100,25>\n3. 0 d  Fountain <70,170,21>\n",
+      "said": "\n[5/17] OLDEST (days since rez)\n1. 0 d  Lamp <150,140,22>\n2. 0 d  Old sign <100,100,25>\n3. 0 d  Fountain <70,170,21>\n",
       "exact": true
     },
     {
-      "said": "\n[2/13] MOST SCRIPT TIME (peak)\n(none yet)",
+      "said": "\n[2/17] MOST SCRIPT TIME (peak)\n(none yet)",
       "exact": true
     },
     {
-      "said": "\n[1/13] OVERVIEW\n3 objects, 3 with scripts\nScripts: 3/3 running\nScript time: 0.000 ms\nMemory: 192 KB\nLI 3\nCovered: 25 %, rounds 5\nParcels: 1, LI 1/15000, seen 100 %\nArea: all found (65536 m²)\nRoom: parcels 15000, region 15000 x 1.0\n",
+      "said": "\n[1/17] OVERVIEW\n3 objects, 3 with scripts\nScripts: 3/3 running\nScript time: 0.000 ms\nMemory: 192 KB\nLI 3\nCovered: 25 %, rounds 5\nParcels: 1, LI 1/15000, seen 100 %\nArea: all found (65536 m²)\nRoom: parcels 15000, region 15000 x 1.0\n",
       "exact": true
     },
     {
-      "said": "=== Pingle Sim Analyzer 1.1 report ===\nAI: You are a helpful adviser for a Second Life region. Below are numbers from a read-only HUD. Rank the 10 objects to look at first for less lag and clutter, with a short reason for each (high script time, many scripts, much memory, old and forgotten, duplicates, owner not here). Say what is uncertain: the numbers are a snapshot, attachments and spare time are not included. Never suggest deleting other people's things without the owner's consent. Answer in plain English.",
+      "said": "=== Pingle Sim Analyzer 1.2 report ===\nAI: You are a helpful adviser for a Second Life region. Below are numbers from a read-only HUD. Rank the 10 objects to look at first for less lag and clutter, with a short reason for each (high script time, many scripts, much memory, old and forgotten, duplicates, owner not here). Say what is uncertain: the numbers are a snapshot, attachments and spare time are not included. Never suggest deleting other people's things without the owner's consent. Answer in plain English.",
       "exact": true
     },
     {
@@ -495,7 +519,7 @@
       }
     },
     {
-      "note": "a region sample is taken every 12 ticks of scanning (the first one at the first tick after the tour)",
+      "note": "a region sample is taken every 12 ticks of scanning (the first one at the first tick after the tour); the second comes 0.95 s late because the menu's page presses at 330 s ask the other scripts for their pages",
       "log": {
         "type": "linkset_data",
         "op": "write",
@@ -508,7 +532,7 @@
         "type": "linkset_data",
         "op": "write",
         "name": "r:1",
-        "t": 365
+        "t": 365.95
       }
     },
     {
@@ -527,7 +551,7 @@
       "said": "Eksport: SLM-linjer i chat som bare du ser."
     },
     {
-      "said": "SLM|SH|1|simscan|"
+      "said": "SLM|SH|2|simscan|"
     },
     {
       "said": "SLM|SP|simscan|1,5a7d0000-0000-4000-8000-000000000001,2,2,65536,1,15000,"
