@@ -1,0 +1,29 @@
+{
+ "note": "19 Dec 2026: no parcels option, so the whole region is one parcel, of a Full Region 30k.",
+ "seconds": 2,
+ "region": {
+  "product": "full30k"
+ },
+ "inputs": [
+  {
+   "at": 1,
+   "type": "touch"
+  }
+ ],
+ "expect": [
+  {
+   "said": "sensor: 1",
+   "exact": true
+  },
+  {
+   "said": "grid 32 m, 64 points: 1 parcels, 30000 of 30000 land impact",
+   "exact": true
+  },
+  {
+   "not_said": "not found"
+  },
+  {
+   "no_errors": true
+  }
+ ]
+}

@@ -42,7 +42,7 @@ class LslSensorsTest : public QObject
     void objectsAreFoundToo();
     void detectedData();
     void touchHasTheAvatarsPlace();
-    void atMostSixteenResults();
+    void atMostThirtyTwoResults();
     void avatarsAreChecked();
     void checkerHasNoWarnings();
     void constantsMatchSecondLife();
@@ -294,13 +294,14 @@ void LslSensorsTest::touchHasTheAvatarsPlace()
   QCOMPARE(said(world), QStringList({"<128.00000, 128.00000, 20.00000> <129.00000, 128.00000, 20.00000>"}));
 }
 
-void LslSensorsTest::atMostSixteenResults()
+void LslSensorsTest::atMostThirtyTwoResults()
 {
+  // the wiki (llSensor): "Only 32 objects will be scanned each time", up from 16 since 19 March 2024
   QJsonArray crowd;
-  for (int i = 0; i < 20; ++i) crowd.append(avatar(QString("P%1").arg(i, 2, 10, QChar('0')), 128, 129 + i, 20));
-  const QString source = "default { state_entry() { llSensor(\"\", NULL_KEY, AGENT, 50.0, PI); } sensor(integer n) { llOwnerSay((string)n + \" \" + llDetectedName(0) + \" \" + llDetectedName(15) + \" [\" + llDetectedName(16) + \"]\"); } }";
-  // the owner (distance 0) and the 15 nearest others
-  QCOMPARE(said(runWith(source, crowd)), QStringList({"16 Owner P14 []"}));
+  for (int i = 0; i < 40; ++i) crowd.append(avatar(QString("P%1").arg(i, 2, 10, QChar('0')), 128, 129 + i, 20));
+  const QString source = "default { state_entry() { llSensor(\"\", NULL_KEY, AGENT, 50.0, PI); } sensor(integer n) { llOwnerSay((string)n + \" \" + llDetectedName(0) + \" \" + llDetectedName(31) + \" [\" + llDetectedName(32) + \"]\"); } }";
+  // the owner (distance 0) and the 31 nearest others
+  QCOMPARE(said(runWith(source, crowd)), QStringList({"32 Owner P30 []"}));
 }
 
 void LslSensorsTest::avatarsAreChecked()

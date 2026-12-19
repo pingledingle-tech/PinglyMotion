@@ -1,0 +1,417 @@
+{
+ "note": "19 Dec 2026: four parcels (one of 512 m2 that a 32 m grid misses, one in two pieces), a Full Region of 20000, and 40 avatars for a sensor that gives 32.",
+ "seconds": 4,
+ "region": {
+  "parcels": [
+   {
+    "name": "Home",
+    "areas": [
+     [
+      0,
+      0,
+      128,
+      256
+     ]
+    ]
+   },
+   {
+    "name": "Shop",
+    "owner": "11111111-2222-3333-4444-555555555555",
+    "areas": [
+     [
+      128,
+      0,
+      256,
+      128
+     ]
+    ]
+   },
+   {
+    "name": "Garden",
+    "areas": [
+     [
+      128,
+      128,
+      192,
+      256
+     ],
+     [
+      192,
+      128,
+      256,
+      192
+     ]
+    ]
+   },
+   {
+    "name": "Kiosk",
+    "owner": "11111111-2222-3333-4444-555555555555",
+    "areas": [
+     [
+      192,
+      192,
+      256,
+      200
+     ]
+    ]
+   }
+  ]
+ },
+ "avatars": [
+  {
+   "name": "Visitor00",
+   "position": [
+    100,
+    100,
+    20
+   ]
+  },
+  {
+   "name": "Visitor01",
+   "position": [
+    101,
+    100,
+    20
+   ]
+  },
+  {
+   "name": "Visitor02",
+   "position": [
+    102,
+    100,
+    20
+   ]
+  },
+  {
+   "name": "Visitor03",
+   "position": [
+    103,
+    100,
+    20
+   ]
+  },
+  {
+   "name": "Visitor04",
+   "position": [
+    104,
+    100,
+    20
+   ]
+  },
+  {
+   "name": "Visitor05",
+   "position": [
+    105,
+    100,
+    20
+   ]
+  },
+  {
+   "name": "Visitor06",
+   "position": [
+    106,
+    100,
+    20
+   ]
+  },
+  {
+   "name": "Visitor07",
+   "position": [
+    107,
+    100,
+    20
+   ]
+  },
+  {
+   "name": "Visitor08",
+   "position": [
+    100,
+    101,
+    20
+   ]
+  },
+  {
+   "name": "Visitor09",
+   "position": [
+    101,
+    101,
+    20
+   ]
+  },
+  {
+   "name": "Visitor10",
+   "position": [
+    102,
+    101,
+    20
+   ]
+  },
+  {
+   "name": "Visitor11",
+   "position": [
+    103,
+    101,
+    20
+   ]
+  },
+  {
+   "name": "Visitor12",
+   "position": [
+    104,
+    101,
+    20
+   ]
+  },
+  {
+   "name": "Visitor13",
+   "position": [
+    105,
+    101,
+    20
+   ]
+  },
+  {
+   "name": "Visitor14",
+   "position": [
+    106,
+    101,
+    20
+   ]
+  },
+  {
+   "name": "Visitor15",
+   "position": [
+    107,
+    101,
+    20
+   ]
+  },
+  {
+   "name": "Visitor16",
+   "position": [
+    100,
+    102,
+    20
+   ]
+  },
+  {
+   "name": "Visitor17",
+   "position": [
+    101,
+    102,
+    20
+   ]
+  },
+  {
+   "name": "Visitor18",
+   "position": [
+    102,
+    102,
+    20
+   ]
+  },
+  {
+   "name": "Visitor19",
+   "position": [
+    103,
+    102,
+    20
+   ]
+  },
+  {
+   "name": "Visitor20",
+   "position": [
+    104,
+    102,
+    20
+   ]
+  },
+  {
+   "name": "Visitor21",
+   "position": [
+    105,
+    102,
+    20
+   ]
+  },
+  {
+   "name": "Visitor22",
+   "position": [
+    106,
+    102,
+    20
+   ]
+  },
+  {
+   "name": "Visitor23",
+   "position": [
+    107,
+    102,
+    20
+   ]
+  },
+  {
+   "name": "Visitor24",
+   "position": [
+    100,
+    103,
+    20
+   ]
+  },
+  {
+   "name": "Visitor25",
+   "position": [
+    101,
+    103,
+    20
+   ]
+  },
+  {
+   "name": "Visitor26",
+   "position": [
+    102,
+    103,
+    20
+   ]
+  },
+  {
+   "name": "Visitor27",
+   "position": [
+    103,
+    103,
+    20
+   ]
+  },
+  {
+   "name": "Visitor28",
+   "position": [
+    104,
+    103,
+    20
+   ]
+  },
+  {
+   "name": "Visitor29",
+   "position": [
+    105,
+    103,
+    20
+   ]
+  },
+  {
+   "name": "Visitor30",
+   "position": [
+    106,
+    103,
+    20
+   ]
+  },
+  {
+   "name": "Visitor31",
+   "position": [
+    107,
+    103,
+    20
+   ]
+  },
+  {
+   "name": "Visitor32",
+   "position": [
+    100,
+    104,
+    20
+   ]
+  },
+  {
+   "name": "Visitor33",
+   "position": [
+    101,
+    104,
+    20
+   ]
+  },
+  {
+   "name": "Visitor34",
+   "position": [
+    102,
+    104,
+    20
+   ]
+  },
+  {
+   "name": "Visitor35",
+   "position": [
+    103,
+    104,
+    20
+   ]
+  },
+  {
+   "name": "Visitor36",
+   "position": [
+    104,
+    104,
+    20
+   ]
+  },
+  {
+   "name": "Visitor37",
+   "position": [
+    105,
+    104,
+    20
+   ]
+  },
+  {
+   "name": "Visitor38",
+   "position": [
+    106,
+    104,
+    20
+   ]
+  },
+  {
+   "name": "Visitor39",
+   "position": [
+    107,
+    104,
+    20
+   ]
+  }
+ ],
+ "inputs": [
+  {
+   "at": 1,
+   "type": "touch"
+  },
+  {
+   "at": 2,
+   "type": "touch"
+  }
+ ],
+ "expect": [
+  {
+   "said": "sensor: 32",
+   "exact": true
+  },
+  {
+   "said": "grid 32 m, 64 points: 3 parcels, 18750 of 20000 land impact",
+   "exact": true
+  },
+  {
+   "said": "not found: 1250 land impact",
+   "exact": true
+  },
+  {
+   "said": "grid 8 m, 1024 points: 4 parcels, 18906 of 20000 land impact",
+   "exact": true
+  },
+  {
+   "said": "not found: 1094 land impact",
+   "exact": true
+  },
+  {
+   "no_errors": true
+  }
+ ]
+}
