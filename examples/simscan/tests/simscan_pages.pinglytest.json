@@ -41,7 +41,7 @@
         "c:27": "1",
         "c:28": "1",
         "c:63": "1",
-        "land": "7|421|1038|62384|15000|1.000000|0|1767225600",
+        "land": "7|421|1038|62384|20000|1.000000|0|1767225600",
         "full": "1",
         "av": "6|120|3500|1800|2048",
         "r:0": "44.5|0.987|5|1767225600",
@@ -520,7 +520,7 @@
       "exact": true
     },
     {
-      "said": "\n[1/13] OVERSIKT\n7 objekter, 5 med script\nScript: 46/49 kjører\nScripttid: 2.620 ms\nMinne: 1188 KB\nLI 138\nDekket: 7 %, runder 9\nTeiger: 7, LI 421/1038, sett 32 %\nAreal: 62384/65536 m², mangler 3152 m²\nPlass: teigene 1038, regionen 15000 x 1.00\n",
+      "said": "\n[1/13] OVERSIKT\n7 objekter, 5 med script\nScript: 46/49 kjører\nScripttid: 2.620 ms\nMinne: 1188 KB\nLI 138\nDekket: 7 %, runder 9\nTeiger: 7, LI 421/1038, sett 32 %\nAreal: 62384/65536 m², mangler 3152 m²\nPlass: teigene 1038, regionen 20000 x 1.00\n",
       "exact": true
     },
     {
@@ -552,7 +552,7 @@
       "exact": true
     },
     {
-      "said": "\n[9/13] DEKNING (nord opp, 32 m ruter)\n□□□□□□□■\n□□□□□□□□\n□□□□□□□□\n□□□□□□□□\n□□□■■□□□\n□□□□□□□□\n□▣□□□□□□\n■□□□□□□□\n■ skannet  ▣ tett, kan skjule mer  □ ikke ennå\n7 %. Høyde, ruter av 64: 0-256 m 0 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nTeiger: 7, LI 421/1038, sett 32 %\nAreal: 62384/65536 m², mangler 3152 m²\nPlass: teigene 1038, regionen 15000 x 1.00\nHUD-minnet er fullt: nye objekter uten script lagres ikke\n",
+      "said": "\n[9/13] DEKNING (nord opp, 32 m ruter)\n□□□□□□□■\n□□□□□□□□\n□□□□□□□□\n□□□□□□□□\n□□□■■□□□\n□□□□□□□□\n□▣□□□□□□\n■□□□□□□□\n■ skannet  ▣ tett, kan skjule mer  □ ikke ennå\n7 %. Høyde, ruter av 64: 0-256 m 0 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nTeiger: 7, LI 421/1038, sett 32 %\nAreal: 62384/65536 m², mangler 3152 m²\nPlass: teigene 1038, regionen 20000 x 1.00\nHUD-minnet er fullt: nye objekter uten script lagres ikke\n",
       "exact": true
     },
     {
@@ -601,7 +601,7 @@
       "exact": true
     },
     {
-      "said": "\n[9/13] COVERAGE (north up, 32 m squares)\n□□□□□□□■\n□□□□□□□□\n□□□□□□□□\n□□□□□□□□\n□□□■■□□□\n□□□□□□□□\n□▣□□□□□□\n■□□□□□□□\n■ scanned  ▣ dense, may hide more  □ not yet\n7 %. Height, squares of 64: 0-256 m 0 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nParcels: 7, LI 421/1038, seen 32 %\nArea: 62384/65536 m², missing 3152 m²\nRoom: parcels 1038, region 15000 x 1.00\nHUD memory full: new objects without scripts are not kept\n",
+      "said": "\n[9/13] COVERAGE (north up, 32 m squares)\n□□□□□□□■\n□□□□□□□□\n□□□□□□□□\n□□□□□□□□\n□□□■■□□□\n□□□□□□□□\n□▣□□□□□□\n■□□□□□□□\n■ scanned  ▣ dense, may hide more  □ not yet\n7 %. Height, squares of 64: 0-256 m 0 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nParcels: 7, LI 421/1038, seen 32 %\nArea: 62384/65536 m², missing 3152 m²\nRoom: parcels 1038, region 20000 x 1.00\nHUD memory full: new objects without scripts are not kept\n",
       "exact": true
     },
     {
@@ -633,7 +633,7 @@
       "exact": true
     },
     {
-      "said": "\n[1/13] OVERVIEW\n7 objects, 5 with scripts\nScripts: 46/49 running\nScript time: 2.620 ms\nMemory: 1188 KB\nLI 138\nCovered: 7 %, rounds 9\nParcels: 7, LI 421/1038, seen 32 %\nArea: 62384/65536 m², missing 3152 m²\nRoom: parcels 1038, region 15000 x 1.00\n",
+      "said": "\n[1/13] OVERVIEW\n7 objects, 5 with scripts\nScripts: 46/49 running\nScript time: 2.620 ms\nMemory: 1188 KB\nLI 138\nCovered: 7 %, rounds 9\nParcels: 7, LI 421/1038, seen 32 %\nArea: 62384/65536 m², missing 3152 m²\nRoom: parcels 1038, region 20000 x 1.00\n",
       "exact": true
     },
     {
