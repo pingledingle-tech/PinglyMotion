@@ -189,8 +189,10 @@ namespace pscli
                 .arg(snap.value("until").toDouble()).arg(snap.value("checked_runs").toInt()));
       else
         print(QStringLiteral("SNAPSHOT crawl: not used, the world started for every run: %1").arg(snap.value("reason").toString()));
-      print(QStringLiteral("COVERAGE crawl: %1 of %2 pressed (%3 %)")
-              .arg(buttons.value("pressed").toInt()).arg(plural(buttons.value("total").toInt(), "button")).arg(buttons.value("percent").toInt()));
+      const int skippedButtons = buttons.value("skipped").toInt();
+      print(QStringLiteral("COVERAGE crawl: %1 of %2 pressed (%3 %)%4")
+              .arg(buttons.value("pressed").toInt()).arg(plural(buttons.value("total").toInt(), "button")).arg(buttons.value("percent").toInt())
+              .arg(skippedButtons > 0 ? QStringLiteral(", %1 left out (\"skip\")").arg(skippedButtons) : QString()));
       print(QStringLiteral("RESULT crawl: %1 (%2, %3, %4, %5%6) [%7]")
               .arg(passed ? "PASS" : "FAIL", plural(int(dialogs.size()), "dialog"), plural(answer.value("runs").toInt(), "run"), plural(errors, "error"), plural(warnings, "warning"),
                    answer.value("complete").toBool() ? QString() : QStringLiteral(", incomplete"), LEVEL_SIMULATED));

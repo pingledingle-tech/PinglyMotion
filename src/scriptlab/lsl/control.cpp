@@ -461,7 +461,7 @@ QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session, Snaps
     const QJsonArray list = request.value("inputs").toArray();
     if (list.size() > (generated ? Generate::MAX_GENERATED : MAX_INPUTS)) return fail(QString("At most %1 inputs (%2 with repeat inputs and chaos).").arg(MAX_INPUTS).arg(Generate::MAX_GENERATED));
     static const QStringList known = {"at", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "face", "st", "uv", "normal", "binormal", "touch_pos", "change", "levels", "edges",
-                                       "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip", "to", "region", "pause", "offline", "detach_event", "name_wait"};
+                                       "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip", "to", "region", "pause", "teleport", "offline", "detach_event", "name_wait"};
     for (int i = 0; i < list.size(); ++i)
     {
       const QString where = QString("Input %1: ").arg(i + 1);
@@ -804,7 +804,7 @@ QJsonObject event(const QJsonObject& request, Session* session)
 {
   Sandbox* sandbox = session ? session->sandbox() : nullptr;
   static const QStringList known = {"command", "type", "object", "channel", "kind", "name", "id", "text", "button", "point", "link", "hold", "with", "face", "st", "uv", "normal", "binormal", "touch_pos", "change", "levels", "edges",
-                                    "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip", "to", "region", "pause", "offline", "detach_event", "name_wait"};
+                                    "amount", "url", "method", "body", "headers", "address", "subject", "idata", "channel_key", "seconds", "phase", "pos", "tnum", "targetpos", "ourpos", "dt", "item", "item_type", "position", "key", "value", "damage", "damage_type", "mode", "buttons", "axes", "skip", "to", "region", "pause", "teleport", "offline", "detach_event", "name_wait"};
   SandboxInput in;
   const QString problem = readInput(request, known, QString(), in);
   if (!problem.isEmpty())

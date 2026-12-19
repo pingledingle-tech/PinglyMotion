@@ -430,7 +430,7 @@ void LslWorldTest::refusesBadInput()
   QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{object("a", ok, {{"key", "not a key!"}})}}}),
            QString("Object 1: \"key\" must be a key: 1 to 36 letters, digits or \"-\"."));
   QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{object("a", ok, {{"colour", 1}})}}}),
-           QString("Object 1: unknown field \"colour\". Fields: name, source, language, scripts, prims, key, owner, owner_name, position, attached, description, scale, start_parameter, inventory, meshes, linkset_data, running, start_delay, copy, modify, transfer, next_owner, creator."));
+           QString("Object 1: unknown field \"colour\". Fields: name, source, language, scripts, prims, key, owner, owner_name, position, attached, description, scale, start_parameter, inventory, meshes, linkset_data, running, start_delay, copy, modify, transfer, next_owner, creator, stays."));
   QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{object("a", ok)}},
                              {"inputs", QJsonArray{QJsonObject{{"type", "touch"}, {"object", "b"}}}}}),
            QString("Input 1: there is no object named \"b\"."));
@@ -459,7 +459,7 @@ void LslWorldTest::eventNeedsAWorld()
                    "\"email\", \"remote_data\", \"collision\", \"land_collision\", \"moving\", \"at_target\", \"not_at_target\", \"step\", \"drop\", \"experience\", " "\"relay_release\", \"relay_ping\", \"damage\", \"game_control\", \"time_jump\", \"take\", \"rez\", \"copy\", \"give\", \"reset\", \"cross\" or \"relog\"."));
   QCOMPARE(Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "touch"}, {"at", 1}}, &session)["error"].toString(),
            QString("Unknown option \"at\". Fields: type, object, channel, kind, name, id, text, button, point, link, hold, with, face, st, uv, normal, binormal, touch_pos, change, levels, edges, amount, url, method, body, headers, "
-                   "address, subject, idata, channel_key, seconds, phase, pos, tnum, targetpos, ourpos, dt, item, item_type, position, key, value, damage, damage_type, mode, buttons, axes, skip, to, region, pause, offline, detach_event, name_wait."));
+                   "address, subject, idata, channel_key, seconds, phase, pos, tnum, targetpos, ourpos, dt, item, item_type, position, key, value, damage, damage_type, mode, buttons, axes, skip, to, region, pause, teleport, offline, detach_event, name_wait."));
   RlvState rlv;
   run({object("a", "default { touch_start(integer n) { } }")}, 1, rlv, &session);
   QCOMPARE(Control::event(QJsonObject{{"command", "lsl_event"}, {"type", "touch"}, {"object", "zz"}}, &session)["error"].toString(),

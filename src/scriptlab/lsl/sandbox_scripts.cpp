@@ -38,6 +38,8 @@ void Sandbox::chat(int from, double time, const QString& kind, int channel, cons
   {
     // a prim never hears itself; the other prims of the same object do (Second Life wiki, llListen)
     if (slot.object == speakerSlot.object && slot.link == speakerSlot.link) continue;
+    // OpenCollar test round 3: chat does not reach another region (an object left behind with "stays")
+    if (m_objects[size_t(slot.object)].leftIn != speaker.leftIn) continue;
     float p[3];
     where(slot.object, p);
     if (range >= 0.0 && distance(here, p) > range) continue;
@@ -67,10 +69,12 @@ void Sandbox::chatTo(int from, double time, const QString& target, int channel, 
     Slot& slot = m_slots[i];
     if (primKey(int(i)) != target) continue;
     if (slot.object == speakerSlot.object && slot.link == speakerSlot.link) continue;
+    if (m_objects[size_t(slot.object)].leftIn != speaker.leftIn) continue;   // llRegionSayTo stays in its region
     slot.interp->syncTo(time);
     slot.interp->receive(channel, speaker.name, speakerKey, text, speakerSlot.interp->id());
   }
-  // llRegionSayTo to the avatar reaches what she wears, the relay too
+  // llRegionSayTo to the avatar reaches what she wears, the relay too; not from an object left in another region
+  if (!speaker.leftIn.isEmpty()) return;
   if (m_relay && channel == RlvRelay::CHANNEL && (target == OWNER_KEY || target == RlvRelay::KEY)) relayHears(from, time, QString(), text, true);
   if (channel != 0) chatToWorn(from, time, target, channel, text);
 }
@@ -88,6 +92,7 @@ void Sandbox::chatToWorn(int from, double time, const QString& avatar, int chann
     if (o.gone() || o.spec.attached <= 0) continue;
     if (ownerOf(o) != avatar) continue;
     if (slot.object == speakerSlot.object && slot.link == speakerSlot.link) continue;
+    if (!speaker.leftIn.isEmpty()) return;   // the avatar is in another region
     slot.interp->syncTo(time);
     slot.interp->receive(channel, speaker.name, primKey(from), text, speakerSlot.interp->id());
   }
@@ -104,6 +109,7 @@ void Sandbox::relayHears(int from, double time, const QString& kind, const QStri
 {
   const Slot& speakerSlot = m_slots[size_t(from)];
   const Object& speaker = m_objects[size_t(speakerSlot.object)];
+  if (!speaker.leftIn.isEmpty()) return;   // left in another region: the relay the owner wears does not hear it
   if (!targeted)
   {
     // the relay is worn by the owner: it hears what is said within reach of the avatar
@@ -150,7 +156,7 @@ void Sandbox::relayInput(const SandboxInput& input, double time)
     {
       float p[3];
       where(int(i), p);
-      if (!m_objects[i].gone() && distance(p, AVATAR_POSITION) <= SHOUT_RANGE) reachable << m_objects[i].spec.key;
+      if (!m_objects[i].gone() && m_objects[i].leftIn.isEmpty() && distance(p, AVATAR_POSITION) <= SHOUT_RANGE) reachable << m_objects[i].spec.key;
     }
     messages = m_relay->ping(reachable, entry);
   }

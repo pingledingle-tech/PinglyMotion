@@ -660,7 +660,7 @@ QString readObject(const QJsonObject& o, const QString& where, ObjectSpec& spec,
 {
   static const QStringList known = {"name", "source", "language", "scripts", "prims", "key", "owner", "owner_name", "position", "attached",
                                      "description", "scale", "start_parameter", "inventory", "meshes", "linkset_data", "running", "start_delay",
-                                     "copy", "modify", "transfer", "next_owner", "creator"};
+                                     "copy", "modify", "transfer", "next_owner", "creator", "stays"};
   for (auto it = o.begin(); it != o.end(); ++it)
     if (!known.contains(it.key())) return where + "unknown field \"" + clip(it.key(), 40) + "\". Fields: " + known.join(", ") + ".";
   if (!o.value("name").isString() || !validName(o.value("name").toString()))
@@ -771,6 +771,13 @@ QString readObject(const QJsonObject& o, const QString& where, ObjectSpec& spec,
   }
   if (o.contains("attached") && !wholeNumber(o.value("attached"), 0, Sandbox::MAX_ATTACH_POINT, spec.attached))
     return where + QString("\"attached\" must be an attachment point from 1 to %1, or 0 (not attached).").arg(Sandbox::MAX_ATTACH_POINT);
+  if (o.contains("stays"))
+  {
+    // OpenCollar test round 3 (19 Dec 2026): the object stays in its region when the owner crosses or teleports away
+    if (!o.value("stays").isBool()) return where + "\"stays\" must be true or false (true: the rezzed object stays in its region when the owner crosses or teleports away).";
+    spec.stays = o.value("stays").toBool();
+    if (spec.stays && spec.attached > 0) return where + "\"stays\" is only for a rezzed object: a worn object always goes with its avatar.";
+  }
   if (o.contains("meshes"))
   {
     // WP-10 B2: [{"link": 1, "faces": 3}, ...], the prims that are meshes and their faces (one per material)
