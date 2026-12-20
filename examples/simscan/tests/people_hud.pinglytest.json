@@ -423,13 +423,15 @@
     },
     {
       "note": "names on: the owner's name instead of the hash",
-      "said": "\n[13/17] OWNERS (owner mode, LI per owner)\nParcels read 1/1, no rights 0\nOwners "
+      "said": "\n[13/17] OWNERS (owner mode, LI per owner)\nParcels read 1/1, no rights 0\nOwners 2, LI 4\n"
     },
     {
-      "said": "1. Owner "
+      "said": "Owner 2 LI, 1 parcel (you)",
+      "note": "the bed and its copy; the worn HUD is not on the parcel"
     },
     {
-      "said": " parcel (you)"
+      "said": "Visitor 2 LI, 1 parcel",
+      "note": "the door and the lamp; with equal LI the order of the two is not fixed"
     },
     {
       "said": "SLM|SH|2|simscan|"

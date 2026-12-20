@@ -386,8 +386,8 @@
       "exact": true
     },
     {
-      "note": "an old pass is read again, all five parcels",
-      "said": "\n[13/17] EIERE (eier-modus, LI per eier)\nTeiger lest 5/5, uten rett 0\nEiere 1, LI 5"
+      "note": "an old pass is read again, all five parcels; nothing is rezzed, so the two parcels with stored LI answer an empty list and count as without rights, the three empty ones are read",
+      "said": "\n[13/17] EIERE (eier-modus, LI per eier)\nTeiger lest 3/5, uten rett 2\nEiere 0, LI 0"
     },
     {
       "note": "Clear while a pass starts: the pass stops and writes nothing",
