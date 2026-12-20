@@ -61,4 +61,11 @@ bool SluaData::constantIsUuid(const QString& name)
 int SluaData::functionCount() { return int(tables().functions.size()); }
 int SluaData::eventCount() { return int(tables().events.size()); }
 
+QStringList SluaData::eventNames()
+{
+  QStringList out = tables().events.keys();
+  out.sort();
+  return out;
+}
+
 } // namespace lsl

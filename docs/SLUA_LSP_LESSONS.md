@@ -38,6 +38,9 @@ that an engine build has.
 The argument count of `ll.*`, the SLua-specific lint, running the script in the sandbox with tests, the RLV check, coverage and mutation.
 slua-lsp is a good "second opinion" on names and types, not a replacement.
 
-## Not built
+## Built after this note (20 December 2026, owner: "Bygg alt")
 
-The ideas above are written as wishes in `docs/packages/WISHES.md` (waiting for the owner's "start"); no lint check was added by this job.
+- `slua-nil-iterate`: only the sure case (a literal `nil`, or a local that is never assigned), so it gives no false warning.
+- "Did you mean" on `slua-unknown-function` and `slua-unknown-event` (case, or one or two letters off).
+- The false "at least N arguments" is kept out by a test (`slua_count.luau`): the type check gives nothing for an untyped parameter a call leaves out, and still warns for a typed one.
+No code of slua-lsp is used.

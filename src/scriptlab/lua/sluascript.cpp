@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <atomic>
 #include <mutex>
+#include <set>
 
 #include "../lsl/builtins.h"
 #include "../lsl/lexer.h"
@@ -86,6 +87,40 @@ QStringList engineLlNames()
   return names;
 }
 
+// "did you mean": the name of the candidates that is the same without regard to case, else the nearest by edit distance
+// (one change for a short name, two for a longer one); empty when nothing is near. The idea comes from the way language servers
+// suggest names (20 Dec 2026, docs/SLUA_LSP_LESSONS.md); no code of them is used.
+QString nearestName(const QString& name, const QStringList& candidates)
+{
+  if (name.size() < 3) return QString();
+  const QString lower = name.toLower();
+  for (const QString& c : candidates)
+    if (c.toLower() == lower && c != name) return c;
+  const int limit = name.size() <= 5 ? 1 : 2;
+  int best = limit + 1;
+  QString found;
+  for (const QString& c : candidates)
+  {
+    if (qAbs(c.size() - name.size()) > limit) continue;
+    // Levenshtein distance with one row
+    QVector<int> row(name.size() + 1);
+    for (int j = 0; j <= name.size(); ++j) row[j] = j;
+    for (int i = 1; i <= c.size(); ++i)
+    {
+      int diagonal = row[0];
+      row[0] = i;
+      for (int j = 1; j <= name.size(); ++j)
+      {
+        const int above = row[j];
+        row[j] = std::min({row[j] + 1, row[j - 1] + 1, diagonal + (c[i - 1] == name[j - 1] ? 0 : 1)});
+        diagonal = above;
+      }
+    }
+    if (row[name.size()] < best) { best = row[name.size()]; found = c; }
+  }
+  return found;
+}
+
 Slua::Finding finding(const Luau::Location& at, bool error, const QString& code, const QString& message)
 {
   Slua::Finding f;
@@ -98,6 +133,28 @@ Slua::Finding finding(const Luau::Location& at, bool error, const QString& code,
 }
 
 QString text(const char* s) { return QString::fromUtf8(s); }
+
+// the locals that are assigned somewhere in the script (first pass of the lint)
+class AssignedLocals : public Luau::AstVisitor
+{
+public:
+  std::set<Luau::AstLocal*>& assigned;
+  explicit AssignedLocals(std::set<Luau::AstLocal*>& out) : assigned(out) {}
+
+  bool visit(Luau::AstStatAssign* node) override
+  {
+    for (size_t i = 0; i < node->vars.size; ++i) mark(node->vars.data[i]);
+    return true;
+  }
+  bool visit(Luau::AstStatCompoundAssign* node) override { mark(node->var); return true; }
+  bool visit(Luau::AstStatFunction* node) override { mark(node->name); return true; }
+
+private:
+  void mark(Luau::AstExpr* e)
+  {
+    if (Luau::AstExprLocal* l = e->as<Luau::AstExprLocal>()) assigned.insert(l->local);
+  }
+};
 
 // the lint: walks the syntax tree once
 class Lint : public Luau::AstVisitor
@@ -114,8 +171,44 @@ public:
     return true;
   }
 
+  // nil given to pairs, ipairs or a for-in loop (20 Dec 2026, from the slua-lsp comparison): a literal nil, or a local that is
+  // declared without a value (or with nil) and never assigned anywhere in the script, so it is nil at every use. Only that
+  // sure case is reported: a local that is assigned somewhere may be filled in time, and the lint cannot follow that.
+  std::set<Luau::AstLocal*> assigned;
+  std::set<Luau::AstLocal*> nilLocals;
+
+  bool visit(Luau::AstStatLocal* node) override
+  {
+    for (size_t i = 0; i < node->vars.size; ++i)
+    {
+      bool isNil = false;
+      if (i < node->values.size)
+        isNil = node->values.data[i]->is<Luau::AstExprConstantNil>();
+      else
+      {
+        Luau::AstExpr* last = node->values.size ? node->values.data[node->values.size - 1] : nullptr;
+        isNil = !last || !(last->is<Luau::AstExprCall>() || last->is<Luau::AstExprVarargs>());
+      }
+      if (isNil && !assigned.count(node->vars.data[i])) nilLocals.insert(node->vars.data[i]);
+    }
+    return true;
+  }
+
+  bool visit(Luau::AstStatForIn* node) override
+  {
+    if (node->values.size == 1 && isNil(node->values.data[0]))
+      found.push_back(finding(node->values.data[0]->location, false, "slua-nil-iterate", QStringLiteral("This loop goes over nil, so it fails when it runs.")));
+    return true;
+  }
+
   bool visit(Luau::AstExprCall* node) override
   {
+    if (Luau::AstExprGlobal* fn = node->func->as<Luau::AstExprGlobal>())
+    {
+      const QString fname = text(fn->name.value);
+      if ((fname == QLatin1String("pairs") || fname == QLatin1String("ipairs")) && node->args.size >= 1 && isNil(node->args.data[0]))
+        found.push_back(finding(node->args.data[0]->location, false, "slua-nil-iterate", QStringLiteral("%1 gets nil here, so it fails when it runs.").arg(fname)));
+    }
     Luau::AstExprIndexName* index = node->func->as<Luau::AstExprIndexName>();
     if (!index) return true;
     Luau::AstExprGlobal* table = index->expr->as<Luau::AstExprGlobal>();
@@ -130,6 +223,13 @@ public:
   }
 
 private:
+  bool isNil(Luau::AstExpr* e) const
+  {
+    if (e->is<Luau::AstExprConstantNil>()) return true;
+    Luau::AstExprLocal* l = e->as<Luau::AstExprLocal>();
+    return l && nilLocals.count(l->local);
+  }
+
   void checkLlCall(Luau::AstExprCall* node, Luau::AstExprIndexName* index, const QString& tableName, const QString& member)
   {
     const QString lslName = QStringLiteral("ll") + member;
@@ -145,7 +245,12 @@ private:
         found.push_back(finding(index->indexLocation, false, "slua-removed", QStringLiteral("ll.%1 is not in SLua's ll table: %2.").arg(member, hint)));
       }
       else
-        found.push_back(finding(index->indexLocation, false, "slua-unknown-function", QStringLiteral("There is no function %1.%2 in SLua.").arg(tableName, member)));
+      {
+        QString message = QStringLiteral("There is no function %1.%2 in SLua.").arg(tableName, member);
+        const QString near = nearestName(member, Slua::llNames());
+        if (!near.isEmpty()) message += QStringLiteral(" Did you mean %1.%2?").arg(tableName, near);
+        found.push_back(finding(index->indexLocation, false, "slua-unknown-function", message));
+      }
       return;
     }
     const BuiltinFunction* b = Builtins::function(lslName);
@@ -178,7 +283,18 @@ private:
     else if (name == QLatin1String("timer"))
       found.push_back(finding(s->location, false, "slua-unknown-event", QStringLiteral("SLua has no timer event for LLEvents: use LLTimers:every(seconds, function).")));
     else
-      found.push_back(finding(s->location, false, "slua-unknown-event", QStringLiteral("SLua's LLEvents has no event named \"%1\".").arg(name)));
+    {
+      QStringList events;
+      for (const QString& n : SluaData::eventNames())
+      {
+        const SluaEvent* known = SluaData::event(n);
+        if (known && known->has(SluaEvent::InLlEvents)) events << n;
+      }
+      QString message = QStringLiteral("SLua's LLEvents has no event named \"%1\".").arg(name);
+      const QString near = nearestName(name, events);
+      if (!near.isEmpty()) message += QStringLiteral(" Did you mean \"%1\"?").arg(near);
+      found.push_back(finding(s->location, false, "slua-unknown-event", message));
+    }
   }
 };
 
@@ -252,7 +368,7 @@ bool isSluaFileName(const QString& name)
 
 QStringList lintIds()
 {
-  return {"slua-unknown-function", "slua-removed", "slua-arguments", "slua-unknown-event", "slua-type"};
+  return {"slua-unknown-function", "slua-removed", "slua-arguments", "slua-unknown-event", "slua-nil-iterate", "slua-type"};
 }
 
 QStringList llNames()
@@ -308,6 +424,10 @@ CheckResult check(const QString& source)
   }
 
   Lint lint;
+  {
+    AssignedLocals first(lint.assigned);
+    parsed.root->visit(&first);
+  }
   parsed.root->visit(&lint);
   r.findings = lint.found;
   // Luau's type check with Linden Lab's definitions: what would go wrong when the script runs (warnings)

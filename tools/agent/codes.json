@@ -482,6 +482,7 @@
     "slua-removed": "A function or library SLua removed.",
     "slua-arguments": "The wrong number of arguments to an ll function.",
     "slua-unknown-event": "An event name Second Life does not raise.",
+    "slua-nil-iterate": "pairs, ipairs or a for loop gets nil, which fails when the script runs.",
     "slua-type": "A type error found by SLua's type check."
   }
 }

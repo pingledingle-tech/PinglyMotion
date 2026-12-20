@@ -116,7 +116,7 @@ for name in caps.get("codes", []) + caps.get("lint_ids", []) + caps.get("slua_li
 codes = json.load(open(os.path.join(AGENT, "codes.json"), encoding="utf-8"))
 for group in ("lint", "slua_lint"):
     for name in codes[group]:
-        want(name in caps.get("lint_ids", []) + caps.get("slua_lint_ids", []) + ["slua-unknown-function", "slua-removed", "slua-arguments", "slua-unknown-event", "slua-type"],
+        want(name in caps.get("lint_ids", []) + caps.get("slua_lint_ids", []) + ["slua-unknown-function", "slua-removed", "slua-arguments", "slua-unknown-event", "slua-nil-iterate", "slua-type"],
              "codes.json explains a lint id pinglyscript does not have: %s" % name)
 
 # ---- every test file of the repository fits the schema, except the ones broken on purpose ----
