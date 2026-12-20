@@ -34,6 +34,7 @@ class LslLintTest : public QObject
     void repositoryScripts();
     void compileErrorsGiveNoWarnings();
     void limit();
+    void newChecks19Dec();
     void lslLintCommand();
 
   private:
@@ -130,12 +131,12 @@ void LslLintTest::checks_data()
       << "default { state_entry() { integer a;\n while (a = 0) { }\n do { } while (a = 0);\n for (; a = 0; ) { } } }"
       << QStringList{"1:35 unused-local", "2:11 assign-in-condition", "3:18 assign-in-condition", "4:11 assign-in-condition"};
   QTest::newRow("comparison and compound assignment in a condition are fine")
-      << "default { state_entry() { integer a; if (a == 1) { } while ((a += 1) < 3) { } } }" << QStringList{};
+      << "default { state_entry() { integer a; if (a == 1) { /* kept */ } while ((a += 1) < 3) { } } }" << QStringList{};
   QTest::newRow("empty body") << "default { state_entry() { integer a;\n if (a == 1);\n while (a > 5);\n for (a = 0; a < 2; a++); } }"
                               << QStringList{"2:13 empty-body", "3:15 empty-body", "4:25 empty-body"};
   QTest::newRow("self assignment") << "default { state_entry() { integer a = 1; a = a; vector v; v.x = v.x; v.x = v.y; llOwnerSay((string)v); } }"
                                    << QStringList{"1:44 self-assign", "1:63 self-assign"};
-  QTest::newRow("list comparison") << "default { state_entry() { list a = [1]; list b = [2];\n if (a == b) { }\n if (a != [3]) { }\n if (a == []) { }\n if ([] != b) { } } }"
+  QTest::newRow("list comparison") << "default { state_entry() { list a = [1]; list b = [2];\n if (a == b) { /* x */ }\n if (a != [3]) { /* x */ }\n if (a == []) { /* x */ }\n if ([] != b) { /* x */ } } }"
                                    << QStringList{"2:8 list-compare", "3:8 list-compare"};
   QTest::newRow("divide by zero") << "default { state_entry() { integer a = 4; float f = 2.0;\n a = a / 0;\n a = a % 0;\n a /= 0;\n f = f / 0.0;\n a = a / 1; } }"
                                   << QStringList{"2:8 divide-by-zero", "3:8 divide-by-zero", "4:4 divide-by-zero", "5:8 divide-by-zero"};
@@ -237,7 +238,7 @@ default
   const Lint::Result u = Lint::lint("integer never() { return 1; }\ndefault { state_entry() { llMakeFire(1, 1.0, 1.0, 1.0, 1.0, \"\", ZERO_VECTOR); } }");
   QCOMPARE(int(u.warnings.size()), 2);
   QCOMPARE(u.warnings[0].message, QString("The function never is never called."));
-  QCOMPARE(u.warnings[1].message, QString("llMakeFire is deprecated in Second Life."));
+  QCOMPARE(u.warnings[1].message, QString("llMakeFire is deprecated in Second Life; use llParticleSystem instead."));
   const Lint::Result v = Lint::lint("default { state_entry() { llOwnerSay(\"@\"); llOwnerSay(\"@nosuch:\" + llGetObjectDesc()); } }");
   QCOMPARE(int(v.warnings.size()), 2);
   QCOMPARE(v.warnings[0].message, QString("RLV text \"@\": no command after \"@\"."));
@@ -252,7 +253,7 @@ default
                                      "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
                                      "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-no-key", "dialog-buttons", "dialog-button-label", "dialog-message",
                                      "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null", "listen-no-sender-check",
-                                     "attach-logout"}));
+                                     "attach-logout", "must-use-result", "god-mode", "script-economy", "empty-if-body", "empty-else-body"}));
 
   // job 2 of the 6 Dec script checker list: the messages say what Second Life does and what to do
   const Lint::Result d = Lint::lint("default { touch_start(integer n) { llDialog(llDetectedKey(0), \"m\", [\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\",\"A button name that is too long\"], 5); llListen(-5, \"\", llDetectedKey(0), \"\"); llSetTimerEvent(0.01); } listen(integer c, string n, key i, string m) { } timer() { } }");
@@ -373,7 +374,10 @@ void LslLintTest::repositoryScripts()
       // anyone on purpose (functions.lsl changes state on any chat), so listen-no-sender-check is right there too
       if (folder.endsWith(QLatin1String("corpus/lsl")))
         r.warnings.erase(std::remove_if(r.warnings.begin(), r.warnings.end(), [](const LintWarning& w) {
-          return w.id == QLatin1String("sensor-too-fast") || w.id == QLatin1String("timer-too-fast") || w.id == QLatin1String("listen-no-sender-check"); }), r.warnings.end());
+          return w.id == QLatin1String("sensor-too-fast") || w.id == QLatin1String("timer-too-fast") || w.id == QLatin1String("listen-no-sender-check") ||
+                 // the corpus calls every kind of function, deprecated and god-mode ones too, and has empty blocks and idle scripts on purpose
+                 w.id == QLatin1String("deprecated") || w.id == QLatin1String("god-mode") || w.id == QLatin1String("must-use-result") ||
+                 w.id == QLatin1String("empty-if-body") || w.id == QLatin1String("empty-else-body") || w.id == QLatin1String("script-economy"); }), r.warnings.end());
       QVERIFY2(r.warnings.empty(), qPrintable(name + ": " + (r.warnings.empty() ? QString()
                                                     : QString("%1:%2 %3").arg(r.warnings[0].line).arg(r.warnings[0].column).arg(r.warnings[0].message))));
     }
@@ -391,6 +395,38 @@ void LslLintTest::compileErrorsGiveNoWarnings()
   const Lint::Result s = Lint::lint("default { state_entry() { ");
   QVERIFY(!s.valid());
   QVERIFY(s.warnings.empty());
+}
+
+// 19 Dec 2026, the lint list after the lsl-lsp comparison and plan S5: ideas from lsl-lsp, own code
+void LslLintTest::newChecks19Dec()
+{
+  // must-use-result: a pure function whose answer is thrown away; a used answer and an impure function are fine
+  QCOMPARE(places("default { state_entry() { list l; llListInsertList(l, [1], -1); } }"),
+           (QStringList{"1:35 must-use-result"}));
+  QCOMPARE(places("default { state_entry() { list l; l = llListInsertList(l, [1], -1); llOwnerSay(llDumpList2String(l, \",\")); } }"), QStringList{});
+  QCOMPARE(places("default { state_entry() { llOwnerSay(\"x\"); } }"), QStringList{});
+  // deprecated: the definitions name the replacement, and the table of the interpreter missed this one
+  const Lint::Result d = Lint::lint("default { state_entry() { llSetLinkPrimitiveParams(1, []); llSetLinkPrimitiveParams(1, []); } }");
+  QCOMPARE(int(d.warnings.size()), 1);
+  QCOMPARE(d.warnings[0].id, QString("deprecated"));
+  QCOMPARE(d.warnings[0].message, QString("llSetLinkPrimitiveParams is deprecated in Second Life; use llSetLinkPrimitiveParamsFast instead."));
+  // god-mode: one warning per function, not an error
+  const Lint::Result g = Lint::lint("default { state_entry() { llSetObjectPermMask(0, 0); llSetObjectPermMask(1, 0); llGodLikeRezObject(NULL_KEY, ZERO_VECTOR); } }");
+  QStringList ids;
+  for (const LintWarning& w : g.warnings) ids << w.id;
+  QCOMPARE(ids, (QStringList{"god-mode", "god-mode"}));
+  // empty blocks of if and else; a comment inside is a reason to keep them
+  QCOMPARE(places("default { state_entry() { if (llGetListLength([]) == 0) { } else { } } }"),
+           (QStringList{"1:57 empty-if-body", "1:66 empty-else-body"}));
+  QCOMPARE(places("default { state_entry() { if (llGetListLength([]) == 0) { // nothing to do yet\n } else { /* later */ } } }"), QStringList{});
+  QCOMPARE(places("default { state_entry() { if (llGetListLength([]) == 0) { llOwnerSay(\"x\"); } } }"), QStringList{});
+  // script-economy: only state_entry and link_message; any other event means the script has work of its own
+  QCOMPARE(places("default { state_entry() { llOwnerSay(\"up\"); }\n link_message(integer s, integer n, string m, key id) { llOwnerSay(m); } }"),
+           (QStringList{"2:2 script-economy"}));
+  QCOMPARE(places("default { link_message(integer s, integer n, string m, key id) { llOwnerSay(m); } touch_start(integer n) { llOwnerSay(\"t\"); } }"), QStringList{});
+  QCOMPARE(places("default { state_entry() { llOwnerSay(\"up\"); } }"), QStringList{});
+  // a helper that is split off on purpose says so in a comment
+  QCOMPARE(places("default { link_message(integer s, integer n, string m, key id) { llOwnerSay(m); } }\n// pinglyscript-ignore: script-economy"), QStringList{});
 }
 
 void LslLintTest::limit()

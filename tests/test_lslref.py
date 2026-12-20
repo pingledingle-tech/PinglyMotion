@@ -101,7 +101,9 @@ want(code == 1 and out[0] == "FAIL No LSLREF line in the input.", "an input with
 for part, least in (("lsl_questions_pathfinding.lsl", 15), ("lsl_questions_misc.lsl", 20)):
     other = os.path.join(ROOT, "tools", "firestorm", part)
     p = subprocess.run([TOOL, "check", other], capture_output=True, text=True, env=env)
-    want(p.returncode == 0 and "0 errors, 0 warnings" in p.stdout, part + " must check clean:\n" + p.stdout)
+    # the three god-mode functions of the misc script are asked on purpose: the lint says so (19 Dec 2026), nothing else
+    clean = "0 errors, 3 warnings" in p.stdout and p.stdout.count("god-mode") == 3 if part.endswith("misc.lsl") else "0 errors, 0 warnings" in p.stdout
+    want(p.returncode == 0 and clean, part + " must check clean:\n" + p.stdout)
     with tempfile.TemporaryDirectory() as tmp:
         test = os.path.join(tmp, "touch.json")
         json.dump({"seconds": 60, "inputs": [{"at": 1, "type": "touch"}]}, open(test, "w"))
@@ -119,7 +121,7 @@ for part, least in (("lsl_questions_pathfinding.lsl", 15), ("lsl_questions_misc.
 # that, so tools/firestorm/lsl_questions_events.pinglytest.json ends before it)
 events = os.path.join(ROOT, "tools", "firestorm", "lsl_questions_events.lsl")
 p = subprocess.run([TOOL, "check", events], capture_output=True, text=True, env=env)
-want(p.returncode == 0 and "0 errors, 1 warning" in p.stdout and "timer-too-fast" in p.stdout, "lsl_questions_events.lsl must check with only the timer warning:\n" + p.stdout)
+want(p.returncode == 0 and "0 errors, 3 warnings" in p.stdout and "timer-too-fast" in p.stdout and p.stdout.count("warning deprecated:") == 2, "lsl_questions_events.lsl must check with the timer warning and its two deprecated calls:\n" + p.stdout)
 with tempfile.TemporaryDirectory() as tmp:
     test = os.path.join(tmp, "touch.json")
     json.dump({"seconds": 60, "inputs": [{"at": 1, "type": "touch"}]}, open(test, "w"))
@@ -149,7 +151,7 @@ want(p.returncode == 0 and "RESULT run: PASS" in p.stdout, "lsl_questions_events
 # comparing them one by one (the sandbox drops llSay lines above 200 in 10 seconds, llOwnerSay lines it keeps)
 limits = os.path.join(ROOT, "tools", "firestorm", "lsl_questions_limits.lsl")
 p = subprocess.run([TOOL, "check", limits], capture_output=True, text=True, env=env)
-want(p.returncode == 0 and "0 errors, 6 warnings" in p.stdout and "not-simulated" in p.stdout,
+want(p.returncode == 0 and "0 errors, 9 warnings" in p.stdout and "not-simulated" in p.stdout,
      "lsl_questions_limits.lsl must check with only the deprecation warnings:\n" + p.stdout)
 with tempfile.TemporaryDirectory() as tmp:
     test = os.path.join(tmp, "touch.json")

@@ -299,3 +299,5 @@ default
         else if (num == EXPORT && msg == "report") report();
     }
 }
+
+// pinglyscript-ignore: script-economy (the export is its own script on purpose: it has its own memory)

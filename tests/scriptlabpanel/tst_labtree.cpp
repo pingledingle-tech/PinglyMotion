@@ -82,7 +82,7 @@ namespace
   const QByteArray MainScript =
     "string greeting = \"hello\";\ndefault\n{\n    state_entry()\n    {\n        llOwnerSay(\"main ready\");\n        llMessageLinked(LINK_SET, 7, greeting, NULL_KEY);\n    }\n}\n";
   const QByteArray LidScript =
-    "default\n{\n    link_message(integer sender, integer num, string text, key id)\n    {\n        llOwnerSay(\"lid got \" + text);\n    }\n}\n";
+    "default\n{\n    link_message(integer sender, integer num, string text, key id)\n    {\n        llOwnerSay(\"lid got \" + text);\n    }\n}\n// pinglyscript-ignore: script-economy\n";
   const QByteArray BrokenScript = "default\n{\n    state_entry()\n    {\n        llOwnerSay(1, 2);\n    }\n}\n";
 }
 

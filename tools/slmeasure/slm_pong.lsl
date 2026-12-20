@@ -13,3 +13,5 @@ default
         if (num == PING) llMessageLinked(sender, PONG, str, "");
     }
 }
+
+// pinglyscript-ignore: script-economy (the pong must be its own script: it answers while the logger is busy)

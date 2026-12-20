@@ -333,6 +333,15 @@ expect("check: attach-logout (a locked cuff that cannot tell a logout from a det
     'relog_cuff.lsl:12:5: warning attach-logout: When the object is taken off, the attach handler calls llInstantMessage, but it never checks whether the wearer is still in the region. attach(NULL_KEY) can also come at a logout, and an unfinished detach event finishes at the next login, so a locked restraint may tell its key holder "removed while locked" after a relog. Check llGetAgentSize(llGetOwner()) != ZERO_VECTOR first, or remember the lock and decide at the next attach.',
     'RESULT check: PASS (0 errors, 1 warning in 2 files) [syntax-checked]',
 ])
+# ---- lint list of 19 Dec 2026 (lsl-lsp comparison, plan S5): thrown-away answers, old and god-mode calls, empty blocks, idle helpers ----
+expect("check: must-use-result, deprecated, god-mode, empty-if-body and script-economy", ["check", "lint_new_checks.lsl", "lint_idle_helper.lsl"], 0, [
+    'lint_new_checks.lsl:6:9: warning must-use-result: llListInsertList only gives back a new value and changes nothing, so the call does nothing when the answer is thrown away. Put the result in a variable: x = llListInsertList(...);',
+    'lint_new_checks.lsl:7:9: warning deprecated: llSetLinkPrimitiveParams is deprecated in Second Life; use llSetLinkPrimitiveParamsFast instead.',
+    'lint_new_checks.lsl:8:9: warning god-mode: llSetObjectPermMask works only for a Linden or a god: in a normal region the call does nothing (the script still compiles).',
+    'lint_new_checks.lsl:9:42: warning empty-if-body: The if has an empty block: nothing happens when the condition is true.',
+    "lint_idle_helper.lsl:3:5: warning script-economy: This script only waits for link messages from another script. Every script uses one of the region's script slots: if the object holds several scripts like this, merge them into the script that sends the messages.",
+    'RESULT check: PASS (0 errors, 5 warnings in 2 files) [syntax-checked]',
+])
 # ---- item 6 of the 6 Dec script checker list: a test sets who made the object ----
 expect("run: the object's creator from the test file", ["run", "creator_guard.lsl", "--test", "creator_set.json"], 0, [
     'EXPECT ok expect 1 {"said":"Genuine, serial ready"}',

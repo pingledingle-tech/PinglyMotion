@@ -55,7 +55,8 @@ namespace Lint
   Result lint(const QString& source);
 
   // the warnings for a script that compiled (Parser::parse filled in the expression types)
-  std::vector<LintWarning> lintScript(const Script& script);
+  // source: the script's text, when known, so an empty block that holds a comment is not reported
+  std::vector<LintWarning> lintScript(const Script& script, const QString& source = QString());
 
   // every warning id, in a fixed order
   QStringList ids();
