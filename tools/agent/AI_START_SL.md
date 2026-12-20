@@ -52,7 +52,23 @@ PROVEN unless marked. Where it was shown is in brackets.
 19. Left and right are the figure's own, not the screen's. Bending a finger toward the palm has the opposite sign on the two hands.
 20. Never guess a number (a frame, an angle, a height) or call a change "small": give the measured number. Never say "all frames are checked" unless every frame was.
 
-## 3. Where to look
+## 3. The sandbox
+
+The sandbox is the simulated Second Life inside `pinglyscript run`, `crawl`, `scenario` and `suite`, and inside the Script Lab window and the Script Lab web page: the same code everywhere. It runs your scripts, avatars, objects, chat, dialogs, RLV and L$ on a clock, with no network and no grid.
+
+- **What it is good for:** finding compile errors, wrong menus, missing permission checks, locks without a way out, scripts that break after a reset or a relog, and memory that grows. A test file says what goes in (`inputs`, `avatars`, `objects`, `http`) and what must come out (expectations). Start from [examples/scriptlab/](../../examples/scriptlab/).
+- **What it is not:** Second Life. A pass means "simulated", never PROVEN. When the sandbox and a recorded Second Life answer differ, Second Life is right and the sandbox is fixed (or the difference listed in `known*.txt`). Never change a correct script to please the sandbox.
+- **Where it guesses or differs** (say so in your answer when it matters):
+  - Memory numbers are low compared with Second Life (item 5).
+  - Time: exact by default for most things; `"timing": "sl"` in the test file adds the measured late timers, frame dips and script time after arrival ([docs/SCRIPT_CLI.md](../../docs/SCRIPT_CLI.md), "Time like a real region").
+  - Empty names after login last 2 s (`name_wait`), a sandbox choice (item 2). Forced delays other than `llSleep` and `llDialog` are UNKNOWN (item 10).
+  - Sounds, particles, materials and similar effects are only written to the log; nothing is seen or heard.
+  - HTTP never goes out: the test file gives the answers (`http`).
+  - The answers listed in [docs/LSL_GAP_FUNCTIONS.md](../../docs/LSL_GAP_FUNCTIONS.md) as "simulated" or "a guess" (pathfinding and god-mode functions least certain).
+  - Object, script and size limits in `run` are the sandbox's own memory guard, not Second Life's ([docs/SCRIPT_CLI.md](../../docs/SCRIPT_CLI.md), "Limits").
+- **Make it closer to Second Life:** record the real object with `tools/firestorm/recorder/` and turn the chat into a test with `chatlog_to_test.py` ([tools/firestorm/README.md](../firestorm/README.md)). Where that test fails, one of the two is wrong: find out which before you change anything.
+
+## 4. Where to look
 
 | Question | File |
 |---|---|
