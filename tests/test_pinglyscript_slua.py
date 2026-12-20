@@ -58,6 +58,10 @@ if not caps["slua"]:
         "slua_hello.luau:1:1: error compile: SLua is not in this build of the script checker (it was built without the SLua engine, PINGLYMOTION_LUA).",
         "RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]",
     ])
+    expect("a .lua file is SLua without the flag", ["check", "slua_ext.lua"], 1, [
+        "slua_ext.lua:1:1: error compile: SLua is not in this build of the script checker (it was built without the SLua engine, PINGLYMOTION_LUA).",
+        "RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]",
+    ])
     expect("run without the engine", ["run", "slua_hello.luau"], 1, [
         "slua_hello.luau: error run: \"language\": \"slua\" needs the SLua engine, and this build was made without it (PINGLYMOTION_LUA).",
         "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
@@ -80,12 +84,14 @@ else:
     ])
     expect("check stdin with --language", ["check", "--language", "slua", "-"], 0,
            ["RESULT check: PASS (0 errors, 0 warnings in 1 file) [syntax-checked]"], stdin='ll.OwnerSay("hi")\n')
+    expect("a .lua file is SLua without the flag", ["check", "slua_ext.lua"], 0,
+           ["RESULT check: PASS (0 errors, 0 warnings in 1 file) [syntax-checked]"])
     expect("an SLua file read as LSL", ["check", "--language", "lsl", "slua_hello.luau"], 1, [
         "slua_hello.luau:1:23: error compile: Unexpected character ':'.",
         "RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]",
     ])
     expect("bad --language", ["check", "--language", "python", "slua_hello.luau"], 2, [
-        "usage error: --language must be lsl or slua (Second Life's Lua). Without it .luau and .slua files are SLua.",
+        "usage error: --language must be lsl or slua (Second Life's Lua). Without it .luau, .slua and .lua files are SLua.",
         "Run \"pinglyscript help\" for the commands.",
     ])
     code, out = run("check", "--json", "slua_lint.luau")

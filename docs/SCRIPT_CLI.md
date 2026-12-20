@@ -80,7 +80,7 @@ The second line gives the commit, the build time in UTC and where it was built (
 | `pinglyscript version [--json]` (also `--version`, `-V`) | Which build this is: the full version, the commit, the build time and where it was built (see "Which version is this?"). |
 | `pinglyscript help` | The short help, which also says that the sandbox is a simulation. |
 
-The file name `-` reads standard input (`check`, `run`, `rlv`, `crawl`). `--mode` picks the RLV dialect: `rlva` (RLVa as in Firestorm, the default) or `rlv` (the RLV specification and Kokua). `--strict` makes warnings fail too. `--language slua` (or `lsl`) says which language every file is; without it a `.luau` or `.slua` file is SLua and anything else is LSL.
+The file name `-` reads standard input (`check`, `run`, `rlv`, `crawl`). `--mode` picks the RLV dialect: `rlva` (RLVa as in Firestorm, the default) or `rlv` (the RLV specification and Kokua). `--strict` makes warnings fail too. `--language slua` (or `lsl`) says which language every file is; without it a `.luau`, `.slua` or `.lua` file is SLua and anything else is LSL (since 20 Dec 2026 `.lua` counts too: before, `check x.lua` read the file as LSL and gave a false error).
 
 ## SLua
 
@@ -305,8 +305,8 @@ What it finds below the folder (folders whose name starts with `.`, such as `.gi
 
 | File | Case |
 |---|---|
-| `*.lsl`, `*.luau`, `*.slua` | `check`; a `.lsl` file with an RLV line (`"@` in its text) also gets `rlv` |
-| `<name>.pinglytest.json` | `run --test`, with `<name>.lsl` (or `.luau`, `.slua`) next to it or in the folder above it as its script when there is one, so a `tests/` folder can sit next to the scripts |
+| `*.lsl`, `*.luau`, `*.slua`, `*.lua` | `check`; a `.lsl` file with an RLV line (`"@` in its text) also gets `rlv` |
+| `<name>.pinglytest.json` | `run --test`, with `<name>.lsl` (or `.luau`, `.slua`, `.lua`) next to it or in the folder above it as its script when there is one, so a `tests/` folder can sit next to the scripts |
 | `<name>.pinglycrawl.json` | `crawl --test`, its script found the same way; the case says how many of the buttons found were pressed |
 | `*.rlvtest` | `scenario`, against the folder `objects` of `pinglysuite.json`, else the `scripts/` folder beside the scenario's folder (the layout of `rlv-tools-template/`), else the scenario's own folder |
 

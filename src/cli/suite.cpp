@@ -133,7 +133,7 @@ namespace suite
     bool isScript(const QString& name)
     {
       const QString s = QFileInfo(name).suffix().toLower();
-      return s == QLatin1String("lsl") || s == QLatin1String("luau") || s == QLatin1String("slua");
+      return s == QLatin1String("lsl") || s == QLatin1String("luau") || s == QLatin1String("slua") || s == QLatin1String("lua");
     }
 
     // a path pattern as in docs/work/README.md: * and ? stay inside one folder, ** crosses folders,

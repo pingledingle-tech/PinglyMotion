@@ -246,7 +246,8 @@ QString engineCommit()
 
 bool isSluaFileName(const QString& name)
 {
-  return name.endsWith(QLatin1String(".luau"), Qt::CaseInsensitive) || name.endsWith(QLatin1String(".slua"), Qt::CaseInsensitive);
+  return name.endsWith(QLatin1String(".luau"), Qt::CaseInsensitive) || name.endsWith(QLatin1String(".slua"), Qt::CaseInsensitive)
+         || name.endsWith(QLatin1String(".lua"), Qt::CaseInsensitive);  // 20 Dec 2026: plain .lua is SLua too (the LSL files never end so)
 }
 
 QStringList lintIds()
