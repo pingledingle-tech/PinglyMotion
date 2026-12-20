@@ -8,6 +8,7 @@ Lets an AI agent on your own computer install the Pingly LSL/RLV Script Checker 
 | `get_pinglyscript.ps1` | Installer for Windows: downloads the PinglyMotion Windows zip, checks its SHA-256 (a release with `-Release` or `-Tag` also against its signed update manifest; the test build is not signed) and installs `pinglyscript.exe` with the four files it needs; `-Kit` adds this kit |
 | `schemas/pinglytest.schema.json`, `schemas/pinglycrawl.schema.json` | JSON Schemas of the test file (`<name>.pinglytest.json`) and the crawl file (`<name>.pinglycrawl.json`), made by `make_schemas.py` |
 | `codes.json` | A plain explanation of every finding code and lint id (`pinglyscript_explain`) |
+| `AI_START_SL.md` | One page to read first: where the Second Life answers are, how sure each is, and the mistakes AIs make most often (LSL, SLua, RLV, animation) |
 | `AI_TEST_STANDARD.md` | The rules every AI agent follows with `pinglyscript` |
 | `make_schemas.py` | Writes the schemas from `tools/mcp/commands.json` (`--check` only compares) |
 
