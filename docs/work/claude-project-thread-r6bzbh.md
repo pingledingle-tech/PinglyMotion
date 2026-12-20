@@ -1,6 +1,6 @@
 Branch: claude/project-thread-r6bzbh
-Status: active
-Pull request: pending
+Status: done
+Pull request: #901
 Files:
 - tools/agent/AI_START_SL.md
 - tools/agent/README.md
@@ -15,4 +15,4 @@ CLAUDE.md and AGENTS.md point to it; CLAUDE.md no longer says that pinglyscript 
 
 ## Wishes
 
-| 2026-12-20 | owner | Teach another AI about Second Life, LSL, RLV and the rest in the best way | Another AI makes fewer wrong guesses and checks scripts the same way | Running: start file for AIs (pull request pending) | - |
+| 2026-12-20 | owner | Teach another AI about Second Life, LSL, RLV and the rest in the best way | Another AI makes fewer wrong guesses and checks scripts the same way | Done: start file for AIs tools/agent/AI_START_SL.md (pull request 901) | - |
