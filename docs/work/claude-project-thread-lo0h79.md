@@ -1,6 +1,6 @@
 Branch: claude/project-thread-lo0h79
 Status: done
-Pull request: pending
+Pull request: #899
 Files:
 - src/scriptlab/lsl/lint.cpp
 - src/scriptlab/lsl/lint.h
@@ -21,4 +21,4 @@ Linden Lab's list, god-mode, empty if/else blocks and script-economy.
 
 ## Wishes
 
-| 2026-12-20 | owner | «Start lint» / «Start alt når det passer»: new lint checks from the lsl-lsp comparison and the script economy plan | The checker finds more real faults (a thrown-away list, old functions, idle helper scripts) | Done: lint checks built, tests and docs in the same pull request (pull request 896) | [WP-08](../packages/WP-08-script-test-cli.md) |
+| 2026-12-20 | owner | «Start lint» / «Start alt når det passer»: new lint checks from the lsl-lsp comparison and the script economy plan | The checker finds more real faults (a thrown-away list, old functions, idle helper scripts) | Done: lint checks built, tests and docs in the same pull request (pull request 899) | [WP-08](../packages/WP-08-script-test-cli.md) |
