@@ -1030,7 +1030,7 @@ Life: test the final script there too.
   `{"type":"chat_throttled","function":"llSay","channel":0,"text":"..."}` (`to` for `llRegionSayTo` and
   `llInstantMessage`; `note` on the first drop of each kind), and `warnings` gets one entry with `code` `chat-throttled`
   per owner and kind. `llOwnerSay` and other channels are not counted (the wiki names no limit for them).
-  The rough code estimate makes the peak about 30 percent uncertain. `lsl_send` answers the same. `inputs` (at most 200) are chat or touches at given times:
+  The peak is a rough estimate (26 percent too low in the one script measured in Second Life, [SCRIPT_LAB.md](SCRIPT_LAB.md), "Memory compared with Second Life"). `lsl_send` answers the same. `inputs` (at most 200) are chat or touches at given times:
   `[{"at":1,"channel":7,"text":"dance"},{"at":2,"type":"touch"}]`; `name` and `id` default to the owner. A touch
   raises `touch_start`, `touch` and `touch_end`; `hold` is how long it is held ("Touches" below).
   A script that does not compile is not run: the answer has `ok: false` and the `errors` of `lsl_check`.

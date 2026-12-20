@@ -195,14 +195,14 @@ namespace
     // script, so the run may look fine although Second Life would have stopped it
     if (percent > 100)
       f["memory_warning"] = in.memoryLimitEnforced()
-        ? QString("about %1 of %2 bytes (%3 percent) at its highest: over the limit, so Second Life stops it with a Stack-Heap Collision (the code size is a rough estimate, about 30 percent off)")
+        ? QString("about %1 of %2 bytes (%3 percent) at its highest: over the limit, so Second Life stops it with a Stack-Heap Collision (a rough estimate, 26 percent too low in the one script measured in Second Life)")
             .arg(peak).arg(limit).arg(percent)
         : QString("about %1 of %2 bytes (%3 percent) at its highest: over the limit, so Second Life would stop it with a Stack-Heap Collision; "
                   "this run did not stop it, so what came after may not happen in Second Life. Add \"script_memory\": 65536 to the test to stop it as Second Life does "
-                  "(the code size is a rough estimate, about 30 percent off)")
+                  "(a rough estimate, 26 percent too low in the one script measured in Second Life)")
             .arg(peak).arg(limit).arg(percent);
     else if (percent >= Limits::MEMORY_WARN_PERCENT)
-      f["memory_warning"] = QString("about %1 of %2 bytes (%3 percent) at its highest: close to the limit, so a little more in Second Life (the code size is a rough estimate, about 30 percent off) can stop it with a Stack-Heap Collision")
+      f["memory_warning"] = QString("about %1 of %2 bytes (%3 percent) at its highest: close to the limit, so a little more in Second Life (a rough estimate, 26 percent too low in the one script measured in Second Life) can stop it with a Stack-Heap Collision")
                               .arg(peak).arg(limit).arg(percent);
     return f;
   }

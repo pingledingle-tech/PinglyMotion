@@ -106,7 +106,7 @@ QJsonArray Recorder::findings() const
       QJsonObject f{{"code", "memory-growing"},
                     {"message", QString("%1 grew from %2 to %3 bytes between t=%4 and t=%5 (about %6 bytes an hour). At that rate it reaches its "
                                         "limit of %7 bytes about %8 hours later and stops with a stack-heap collision in Second Life. Look for a list "
-                                        "or text that only grows (an estimate, about 30 percent off).")
+                                        "or text that only grows (an estimate, 26 percent too low in the one script measured in Second Life).")
                                   .arg(who).arg(first.at(1).toDouble()).arg(last.at(1).toDouble()).arg(first.at(0).toDouble()).arg(last.at(0).toDouble())
                                   .arg(c.value("bytes_per_hour").toDouble()).arg(c.value("limit").toDouble()).arg(std::max(0.0, std::round(hours * 10.0) / 10.0))}};
       if (!c.value("object").toString().isEmpty()) f["object"] = c.value("object").toString();

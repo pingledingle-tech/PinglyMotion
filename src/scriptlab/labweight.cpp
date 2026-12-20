@@ -128,7 +128,7 @@ QStringList LabWeight::summary(const Weight& weight)
   for (const Script& s : weight.scripts)
     if (s.nearLimit()) near << QObject::tr("%1 (%2 percent of %3)").arg(s.name).arg(s.peakPercent()).arg(kb(s.limit));
   if (!near.isEmpty())
-    out << QObject::tr("Memory warning: at its highest, %1 came close to the limit: %2. A little more in Second Life can stop a script with a Stack-Heap Collision. The code size is a rough estimate, about 30 percent off.")
+    out << QObject::tr("Memory warning: at its highest, %1 came close to the limit: %2. A little more in Second Life can stop a script with a Stack-Heap Collision. It is a rough estimate, 26 percent too low in the one script measured in Second Life.")
              .arg(near.size() == 1 ? QObject::tr("1 script") : QObject::tr("%1 scripts").arg(near.size()), near.join(QStringLiteral(", ")));
   return out;
 }

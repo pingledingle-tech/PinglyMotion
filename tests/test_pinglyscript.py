@@ -122,7 +122,7 @@ out = expect("run memory report", ["run", "memory.lsl", "--test", "memory.json"]
     "EXPECT ok expect 2 {\"max_memory\":62000}",
     "EXPECT ok expect 3 {\"no_errors\":true}",
     "memory.lsl: warning memory-near-limit: Script: about 60186 of 65536 bytes (92 percent) at its highest: close to the limit, so a little more "
-    "in Second Life (the code size is a rough estimate, about 30 percent off) can stop it with a Stack-Heap Collision.",
+    "in Second Life (a rough estimate, 26 percent too low in the one script measured in Second Life) can stop it with a Stack-Heap Collision.",
     "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
 ])
 # 17 Dec 2026 measure log: llGetSPMaxMemory is above llGetUsedMemory for 15 seconds after an arrival (SL timing only)
@@ -135,15 +135,15 @@ for name, arrived in (("arrival_peak.json", "1"), ("arrival_peak_plain.json", "0
         "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
     ])
 
-line = "MEMORY Script peak=60186 limit=65536 percent=92 code=4154 values=56032 (an estimate, about 30 percent off)"
+line = "MEMORY Script peak=60186 limit=65536 percent=92 code=4154 values=56032 (an estimate, 26 percent too low in the one script measured in Second Life)"
 if line not in out.splitlines():
     problems.append("run memory report: no line %r in:\n%s" % (line, out))
 expect("run memory expectations that fail", ["run", "memory.lsl", "--test", "memory_fail.json"], 1, [
     "memory.lsl: warning memory-near-limit: Script: about 60186 of 65536 bytes (92 percent) at its highest: close to the limit, so a little more "
-    "in Second Life (the code size is a rough estimate, about 30 percent off) can stop it with a Stack-Heap Collision.",
+    "in Second Life (a rough estimate, 26 percent too low in the one script measured in Second Life) can stop it with a Stack-Heap Collision.",
     "memory_fail.json: error expect-failed: expect 1 {\"max_memory\":50000}: Script reached about 60186 bytes of memory, more than 50000.",
     "memory_fail.json: error expect-failed: expect 2 {\"no_memory_warning\":true}: Script came close to its memory limit (about 60186 of 65536 bytes "
-    "(92 percent) at its highest: close to the limit, so a little more in Second Life (the code size is a rough estimate, about 30 percent off) "
+    "(92 percent) at its highest: close to the limit, so a little more in Second Life (a rough estimate, 26 percent too low in the one script measured in Second Life) "
     "can stop it with a Stack-Heap Collision).",
     "memory_fail.json: error test-file: expect 3 {\"max_memory\":0}: \"max_memory\" must be a whole number of bytes, for example 52000.",
     "RESULT run: FAIL (0 of 3 expectations met, 3 errors) [simulated]",
@@ -165,6 +165,21 @@ expect("run: rez, take and rez again (WP-09)", ["run", "--test", "rez.json"], 0,
     "EXPECT ok expect 9 {\"log\":{\"object\":\"Carrot\",\"type\":\"die\"}}",
     "EXPECT ok expect 10 {\"no_errors\":true}",
     "RESULT run: PASS (10 of 10 expectations met, 0 errors) [simulated]",
+])
+# 20 Dec 2026: two objects with the same name at once (rezzed copies); a test file may not list two with one name
+expect("run: two objects with the same name (two Worker Buckets)", ["run", "--test", "same_name.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"Rezzed Worker Bucket c0ffee00\"}",
+    "EXPECT ok expect 2 {\"said\":\"Heard 2 objects named Worker Bucket; different keys: yes\"}",
+    "EXPECT ok expect 3 {\"said\":\"Sensor found 2, named Worker Bucket: 2\"}",
+    "EXPECT ok expect 4 {\"not_said\":\"Key mismatch\"}",
+    "EXPECT ok expect 5 {\"not_said\":\"Heard 1\"}",
+    "EXPECT ok expect 6 {\"log\":{\"item\":\"Worker Bucket\",\"object\":\"Worker Bucket 2\",\"type\":\"rezzed\"}}",
+    "EXPECT ok expect 7 {\"no_errors\":true}",
+    "RESULT run: PASS (7 of 7 expectations met, 0 errors) [simulated]",
+])
+expect("run: a test file with two objects of one name is refused", ["run", "--test", "same_name_listed.json"], 1, [
+    "same_name_listed.json: error run: Object 2: two objects are named \"Worker Bucket\"; each needs its own name.",
+    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
 ])
 # WP-09 parts 3 and 4: copy, give to a second avatar, a real owner change, and a buyer station that refuses a serial twice
 expect("run: copy and give with a new owner (WP-09 parts 3 and 4)", ["run", "--test", "give.json"], 0, [
@@ -862,7 +877,7 @@ expect("run: memory over the limit without script_memory", ["run", "memory_over.
     "EXPECT ok expect 1 {\"said\":\"done\"}",
     "memory_over.lsl: warning memory-near-limit: Script: about 201070 of 65536 bytes (307 percent) at its highest: over the limit, so Second Life would stop it "
     "with a Stack-Heap Collision; this run did not stop it, so what came after may not happen in Second Life. Add \"script_memory\": 65536 to the test "
-    "to stop it as Second Life does (the code size is a rough estimate, about 30 percent off).",
+    "to stop it as Second Life does (a rough estimate, 26 percent too low in the one script measured in Second Life).",
     "RESULT run: PASS (1 of 1 expectations met, 0 errors) [simulated]",
 ])
 # gap 6: @sit:=force without a key is a ground sit in RLVa

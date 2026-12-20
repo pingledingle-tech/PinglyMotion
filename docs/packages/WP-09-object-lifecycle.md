@@ -64,7 +64,7 @@ Work in Worker-tool-for-SL showed the same gap again and again. Every time, the 
 
 The sandbox already runs several objects with scripts side by side (`objects` in a test file; `Sandbox::Object` in `src/scriptlab/lsl/sandbox.h` holds `LinksetData data`, `Inventory inventory`, `dead`, owner in `spec`). Rezzing today stores only a key in `GapState::rezzed` and logs it (`builtins_gap.cpp`, `Fn::RezObjectWithParams`; `builtins_object.cpp` for `llRezObject`). `llTransferOwnership` logs and returns `TRANSFER_OK` without a change.
 
-The proposal builds on that: a rez appends a new `Object` made from the item's contents, inside the existing limit of 16 objects; take and derez turn an object back into an item that keeps `LinksetData` and script state. Not small: it touches the object list, keys, owners and the event queue. A first look at the code is part 1.
+The proposal builds on that: a rez appends a new `Object` made from the item's contents, inside the limit of 16 objects of that time (raised to 256 objects and 512 scripts on 8 Dec 2026, WP-08 task 25); take and derez turn an object back into an item that keeps `LinksetData` and script state. Not small: it touches the object list, keys, owners and the event queue. A first look at the code is part 1.
 
 ## Limits
 

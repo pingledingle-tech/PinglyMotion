@@ -4528,16 +4528,16 @@ Pick the ones you want.</source>
         <translation>スクリプトが受け取ったが何もしなかったメッセージ</translation>
     </message>
     <message>
-        <source>A rough estimate of the memory the script needs in Second Life: its code (9 bytes for each token of the source) plus its values at the end. Compare it with Kept; it can be about 30 percent off.</source>
-        <translation>Second Life でスクリプトが必要とするメモリの大まかな見積もり：コード（ソースのトークンごとに 9 バイト）と終わりの値の合計。「確保」と比べてください。約 30 パーセントずれることがあります。</translation>
+        <source>A rough estimate of the memory the script needs in Second Life: its code (estimated from its parts) plus its values at the end. Compare it with Kept; it was 26 percent too low in the one script measured in Second Life.</source>
+        <translation>Second Life でスクリプトが必要とするメモリの大まかな見積もり：コード（その部分から見積もったもの）と終わりの値の合計。「確保」と比べてください。Second Life で測った 1 つのスクリプトでは 26 パーセント低すぎました。</translation>
     </message>
     <message>
         <source>The most memory the script needed at any time of the run: its code estimate plus the most its values used. A script near its limit is marked and named in the warning above.</source>
         <translation>実行中にスクリプトが必要とした最大のメモリ：コードの見積もりと、値が使った最大量の合計。上限に近いスクリプトには印が付き、上の警告で名前が挙がります。</translation>
     </message>
     <message>
-        <source>Second Life gives each script 64 KB. Estimate is the code plus the values, a rough estimate that can be about 30 percent off: measure in Second Life (llGetUsedMemory) before you trust it.</source>
-        <translation>Second Life は各スクリプトに 64 KB を与えます。「見積もり」はコードと値の合計で、約 30 パーセントずれることがある大まかな見積もりです：信頼する前に Second Life で測ってください（llGetUsedMemory）。</translation>
+        <source>Second Life gives each script 64 KB. Estimate is the code plus the values, a rough estimate (26 percent too low in the one script measured in Second Life): measure in Second Life (llGetUsedMemory) before you trust it.</source>
+        <translation>Second Life は各スクリプトに 64 KB を与えます。「見積もり」はコードと値の合計で、大まかな見積もりです（Second Life で測った 1 つのスクリプトでは 26 パーセント低すぎました）：信頼する前に Second Life で測ってください（llGetUsedMemory）。</translation>
     </message>
     <message>
         <source>Before and after</source>
@@ -10513,8 +10513,8 @@ Try a BVH file for a person with arms and legs.</source>
         <translation>%1（%3 の %2 パーセント）</translation>
     </message>
     <message>
-        <source>Memory warning: at its highest, %1 came close to the limit: %2. A little more in Second Life can stop a script with a Stack-Heap Collision. The code size is a rough estimate, about 30 percent off.</source>
-        <translation>メモリの警告：最大時、%1 は上限に近づきました：%2。Second Life ではもう少し増えると Stack-Heap Collision でスクリプトが止まることがあります。コードの大きさは約 30 パーセントずれる大まかな見積もりです。</translation>
+        <source>Memory warning: at its highest, %1 came close to the limit: %2. A little more in Second Life can stop a script with a Stack-Heap Collision. It is a rough estimate, 26 percent too low in the one script measured in Second Life.</source>
+        <translation>メモリの警告：最大時、%1 は上限に近づきました：%2。Second Life ではもう少し増えると Stack-Heap Collision でスクリプトが止まることがあります。これは大まかな見積もりで、Second Life で測った 1 つのスクリプトでは 26 パーセント低すぎました。</translation>
     </message>
     <message>
         <source>1 script</source>
