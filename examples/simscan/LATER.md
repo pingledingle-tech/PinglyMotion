@@ -1,6 +1,6 @@
-# Ideas for later versions (not in 1.1)
+# Ideas for later versions (not in 1.2)
 
-Wishes for the Pingle Sim Analyzer after version 1.1. None of them is started; each needs the project owner's
+Wishes for the Pingle Sim Analyzer after version 1.2. None of them is started; each needs the project owner's
 go-ahead.
 
 | Idea | What the user gains | Note |

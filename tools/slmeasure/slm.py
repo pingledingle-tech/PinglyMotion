@@ -11,6 +11,12 @@ a folder of your own, compares the memory tests with the script checker's estima
         Runs the memory test scripts in the sandbox and writes fasit/memfasit-<date>.json: per test what Second Life
         measured (the median of every run) and what the script checker estimates, each also as the difference to
         the empty test.
+    python3 slm.py scan <chat log>... [--store <folder>] [--target N] [--cut N] [--top N] [--out file.md] [--map file.html]
+        Joins the Sim Analyzer HUD's exports (tools/slmeasure/FORMAT.md, "Sim analyser lines"), removes repeats, and
+        writes a report: totals, an estimate with its range, land impact not seen, room not found, what the rest must hold
+        to reach N scripts, the models that give the most per removal and how many objects reach a cut of N scripts,
+        and a coverage map (one HTML page, no names). Without files it reads raw/ of --store (slm.py read keeps the
+        lines there).
     python3 slm.py report --store <folder> [--out <file>]
         A report over every log in the folder: region crossings (how long the timer stopped, how long until the
         speed was back, resets, lost link messages), lag per region, memory over time and the memory tests.
@@ -35,7 +41,8 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from slmformat import FIELDS, KINDS, MEM_FIELDS, parse_lines  # noqa: E402
+from slmformat import FIELDS, KINDS, MEM_FIELDS, parse_lines, parse_scan  # noqa: E402
+import slmscan  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -198,7 +205,8 @@ def cmd_read(args):
         all_rows += rows
         all_mems += mems
         all_raw += raw
-    if not all_rows and not all_mems:
+    scan_lines = [l for l in all_raw if l.startswith("SLM|S")]
+    if not all_rows and not all_mems and not scan_lines:
         fail("no SLM lines found: say /9 dump in Second Life, then save or copy the chat")
     added = {}
     for tag in sorted({r["tag"] for r in all_rows}):
@@ -230,6 +238,8 @@ def cmd_read(args):
         print("%s: %d new rows, %d in all (logs/%s.csv)" % (tag, new, total, safe_tag(tag)))
     if all_mems:
         print("memory tests: %d measurements (memtests/%s.csv)" % (len(all_mems), date))
+    if scan_lines:
+        print("sim analyser: %d lines kept in %s (read them with: slm.py scan --store ...)" % (len(scan_lines), os.path.relpath(raw_path, args.store)))
     if args.commit or args.push:
         if not os.path.isdir(os.path.join(args.store, ".git")):
             fail("--commit needs a git repository in %s (git init, or clone your private repository there)" % args.store)
@@ -451,6 +461,43 @@ def cmd_report(args):
     return 0
 
 
+def cmd_scan(args):
+    """Joins sim analyser exports (files, or the store's raw/ folder) and writes the report and the coverage map."""
+    paths = list(args.files)
+    if not paths and args.store:
+        paths = sorted(glob.glob(os.path.join(args.store, "raw", "*.txt")))
+    if not paths:
+        fail("give export files (saved chat logs) or --store with a folder you have read them into")
+    text = []
+    for path in paths:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            text.append(f.read())
+    scan = parse_scan("\n".join(text))
+    if not scan["objects"] and not scan["parcels"]:
+        fail("no sim analyser export (SLM|SH ... SLM|SE lines) found: use Report, then Export in the HUD, and save the chat")
+    a = slmscan.analyse(scan, target=args.target, cut=args.cut, top=args.top)
+    out, page = args.out, args.map
+    if args.store:
+        stamp = datetime.date.today().isoformat()
+        out = out or os.path.join(args.store, "reports", "scan-%s.md" % stamp)
+        page = page or os.path.join(args.store, "reports", "scan-%s.html" % stamp)
+        check_store(args.store)
+    for target in (out, page):
+        if target and inside(target, REPO):
+            fail("the report holds object names and positions: write it outside the PinglyMotion repository")
+    report = slmscan.report_text(a)
+    for target, content in ((out, report), (page, slmscan.map_html(a) if page else "")):
+        if target:
+            os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
+            with open(target, "w", encoding="utf-8", newline="\n") as f:
+                f.write(content.rstrip("\n") + "\n")
+    print(report)
+    for target in (out, page):
+        if target:
+            print("wrote %s" % target)
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="SL measure reader: read, compare and report (see the top of this file).")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -468,8 +515,16 @@ def main(argv=None):
     p = sub.add_parser("report", help="write a report over every log")
     p.add_argument("--store", required=True)
     p.add_argument("--out", help="the report file (default reports/report-<date>.md in the folder)")
+    s = sub.add_parser("scan", help="join sim analyser exports: estimate, what is missing, gain per removal, coverage map")
+    s.add_argument("files", nargs="*", help="saved chat logs with the HUD's export (default: raw/ in --store)")
+    s.add_argument("--store", help="your private folder (reports go to reports/ in it)")
+    s.add_argument("--target", type=int, help="a script count to reach: says how many scripts per land impact the rest must hold")
+    s.add_argument("--cut", type=int, help="scripts to remove: says how many of the heaviest objects that takes")
+    s.add_argument("--top", type=int, default=12, help="models to list (default 12)")
+    s.add_argument("--out", help="the report file (Markdown)")
+    s.add_argument("--map", help="the coverage map file (one HTML page)")
     args = ap.parse_args(argv)
-    return {"read": cmd_read, "compare": cmd_compare, "report": cmd_report}[args.cmd](args)
+    return {"read": cmd_read, "compare": cmd_compare, "report": cmd_report, "scan": cmd_scan}[args.cmd](args)
 
 
 if __name__ == "__main__":

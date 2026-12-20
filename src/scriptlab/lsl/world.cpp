@@ -561,6 +561,7 @@ bool World::details(const QString& key, ObjectDetails& out)
     out.sitters = sitterCount();
     out.attached = attachPoint();
     out.runningScripts = out.totalScripts = 1;   // a plain World runs one script
+    out.scriptMemory = 65536;                    // one Mono script with the default limit (a plain World does not see llSetMemoryLimit)
     out.inventoryItems = int(inventory().items().size());
     out.physics = (primStore().status & 1) ? 1 : 0;    // STATUS_PHYSICS
     out.phantom = (primStore().status & 16) ? 1 : 0;   // STATUS_PHANTOM
@@ -636,6 +637,17 @@ bool RegionSettings::setLand(const QString& kind)
   }
   else return false;
   land = kind;
+  return true;
+}
+
+bool RegionSettings::setProduct(const QString& product)
+{
+  // Linden Lab's announcement of 2016: a Full Region holds 20 000 land impact, a "Full Region 30k" 30 000; the 30k name is
+  // the one the owner's log of 17 Dec 2026 showed. The whole region's one canned parcel holds all of it.
+  if (product == QLatin1String("full")) { productName = "Estate / Full Region"; maxPrims = 20000; }
+  else if (product == QLatin1String("full30k")) { productName = "Estate / Full Region 30k"; maxPrims = 30000; }
+  else return false;
+  parcelMaxPrims = maxPrims;
   return true;
 }
 

@@ -176,41 +176,67 @@ Value Interpreter::callBuiltinRegion(Fn fn, const QString& name, std::vector<Val
       return Value::number(float(std::fmod(double(m_world.region().unixStart) + std::floor(m_now), 86400.0)));
     case Fn::GetEnv: return Value::string(envValue(a[0].s, m_world.region(), m_now));
 
-    // -------------------------------------------- land and parcel: the whole region is one canned parcel
+    // -------------------------------------------- land and parcel: one canned parcel, or the "parcels" layout (parcels.h)
     case Fn::GetLandOwnerAt:
-      return Value::key(onParcel(a[0]) ? parcelOwnerKey(m_world) : QString("00000000-0000-0000-0000-000000000000"));
+    {
+      const ParcelView p = Parcels::at(m_world, a[0].f[0], a[0].f[1]);
+      return Value::key(p.found ? p.owner : QString("00000000-0000-0000-0000-000000000000"));
+    }
     case Fn::OverMyLand:
     {
-      // TRUE for an object or avatar the sandbox knows (all of them are in the region) while the parcel belongs to the
-      // objects' owner; FALSE for an unknown key (not in the region)
+      // TRUE while the object or avatar stands on a parcel of the script's owner; FALSE for an unknown key (not in the
+      // region). With the one canned parcel every known object and avatar is on it.
       ObjectDetails d;
-      return Value::integer(m_world.details(a[0].s, d) && parcelOwnerKey(m_world) == m_world.ownerKey() ? 1 : 0);
+      if (!m_world.details(a[0].s, d)) return Value::integer(0);
+      const ParcelView p = m_world.region().parcels.empty() ? Parcels::canned(m_world) : Parcels::at(m_world, d.position[0], d.position[1]);
+      return Value::integer(p.found && p.owner == m_world.ownerKey() ? 1 : 0);
     }
-    case Fn::GetParcelFlags: return Value::integer(onParcel(a[0]) ? m_world.region().parcelFlags : 0);
+    case Fn::GetParcelFlags:
+    {
+      const ParcelView p = Parcels::at(m_world, a[0].f[0], a[0].f[1]);
+      return Value::integer(p.found ? p.flags : 0);
+    }
     case Fn::GetParcelPrimCount:
     {
-      // only this object's prims exist in the sandbox: they are the owner's, so TOTAL (0) and OWNER (1) give the count of
-      // this object, every other category (group, other, selected, temp) and a position off the region give 0
-      if (!onParcel(a[0]) && !a[2].i) return Value::integer(0);
-      return Value::integer((a[1].i == 0 || a[1].i == 1) ? qMax(1, m_world.numberOfPrims()) : 0);
+      // the land impact (prims) of the objects standing on the parcel, or with sim_wide on every parcel of its owner. With
+      // the one canned parcel a position off the region still counts the region when sim_wide is TRUE (as before).
+      ParcelView p = Parcels::at(m_world, a[0].f[0], a[0].f[1]);
+      if (!p.found)
+      {
+        if (!a[2].i || !m_world.region().parcels.empty()) return Value::integer(0);
+        p = Parcels::canned(m_world);
+      }
+      return Value::integer(Parcels::primCount(m_world, p, a[1].i, a[2].i != 0));
     }
     case Fn::GetParcelMaxPrims:
-      return Value::integer((onParcel(a[0]) || a[1].i) ? m_world.region().parcelMaxPrims : 0);
+    {
+      ParcelView p = Parcels::at(m_world, a[0].f[0], a[0].f[1]);
+      if (!p.found)
+      {
+        if (!a[1].i || !m_world.region().parcels.empty()) return Value::integer(0);
+        p = Parcels::canned(m_world);
+      }
+      return Value::integer(a[1].i ? Parcels::simWideCapacity(m_world, p) : p.capacity);
+    }
     case Fn::GetParcelPrimOwners:
     {
+      // the wiki: only with owner-like rights on the parcel (here: the script's owner owns it); otherwise an empty list
       std::vector<Value> out;
-      if (onParcel(a[0]))
-      {
-        out.push_back(Value::key(m_world.ownerKey()));
-        out.push_back(Value::integer(qMax(1, m_world.numberOfPrims())));
-      }
+      const ParcelView p = Parcels::at(m_world, a[0].f[0], a[0].f[1]);
+      if (p.found && p.owner == m_world.ownerKey())
+        for (const auto& owner : Parcels::primOwners(m_world, p))
+        {
+          out.push_back(Value::key(owner.first));
+          out.push_back(Value::integer(owner.second));
+        }
       return Value::makeList(std::move(out));
     }
     case Fn::GetParcelDetails:
     {
       // a position off the region gives []; an unknown PARCEL_DETAILS_* value is skipped (as llGetObjectDetails does)
       std::vector<Value> out;
-      if (onParcel(a[0]))
+      const ParcelView pv = Parcels::at(m_world, a[0].f[0], a[0].f[1]);
+      if (pv.found)
       {
         const RegionSettings& r = m_world.region();
         for (const Value& p : a[1].list)
@@ -218,19 +244,19 @@ Value Interpreter::callBuiltinRegion(Fn fn, const QString& name, std::vector<Val
           if (p.type != Type::Integer) continue;
           switch (p.i)
           {
-            case 0: out.push_back(Value::string(r.parcelName)); break;                       // PARCEL_DETAILS_NAME
-            case 1: out.push_back(Value::string(r.parcelDescription)); break;                // PARCEL_DETAILS_DESC
-            case 2: out.push_back(Value::key(parcelOwnerKey(m_world))); break;                      // PARCEL_DETAILS_OWNER
+            case 0: out.push_back(Value::string(pv.name)); break;                            // PARCEL_DETAILS_NAME
+            case 1: out.push_back(Value::string(pv.description)); break;                     // PARCEL_DETAILS_DESC
+            case 2: out.push_back(Value::key(pv.owner)); break;                              // PARCEL_DETAILS_OWNER
             case 3: out.push_back(Value::key(World::GROUP_KEY)); break;                      // PARCEL_DETAILS_GROUP
-            case 4: out.push_back(Value::integer(r.parcelArea)); break;                      // PARCEL_DETAILS_AREA
-            case 5: out.push_back(Value::key(r.parcelId)); break;                            // PARCEL_DETAILS_ID
+            case 4: out.push_back(Value::integer(pv.area)); break;                           // PARCEL_DETAILS_AREA
+            case 5: out.push_back(Value::key(pv.id)); break;                                 // PARCEL_DETAILS_ID
             case 6: out.push_back(Value::integer(r.parcelSeeAvatars)); break;                // PARCEL_DETAILS_SEE_AVATARS
-            case 7: out.push_back(Value::integer(r.parcelMaxPrims)); break;                  // PARCEL_DETAILS_PRIM_CAPACITY
-            case 8: out.push_back(Value::integer(qMax(1, m_world.numberOfPrims()))); break;  // PARCEL_DETAILS_PRIM_USED
+            case 7: out.push_back(Value::integer(pv.capacity)); break;                       // PARCEL_DETAILS_PRIM_CAPACITY
+            case 8: out.push_back(Value::integer(Parcels::primCount(m_world, pv, 0, false))); break;  // PARCEL_DETAILS_PRIM_USED
             case 9: out.push_back(Value::vector(0.0f, 0.0f, 0.0f)); break;                   // PARCEL_DETAILS_LANDING_POINT: none set
             case 10: out.push_back(Value::vector(0.0f, 0.0f, 0.0f)); break;                  // PARCEL_DETAILS_LANDING_LOOKAT: none set
             case 11: out.push_back(Value::integer(r.parcelTpRouting)); break;                // PARCEL_DETAILS_TP_ROUTING
-            case 12: out.push_back(Value::integer(r.parcelFlags)); break;                    // PARCEL_DETAILS_FLAGS
+            case 12: out.push_back(Value::integer(pv.flags)); break;                         // PARCEL_DETAILS_FLAGS
             case 13: out.push_back(Value::integer(r.parcelScriptDanger)); break;             // PARCEL_DETAILS_SCRIPT_DANGER
             default: break;
           }

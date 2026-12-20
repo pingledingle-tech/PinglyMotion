@@ -289,7 +289,7 @@
   ],
   "expect": [
     {
-      "said": "Pingle Sim Analyzer 1.1 klar"
+      "said": "Pingle Sim Analyzer 1.2 klar"
     },
     {
       "said": "OVERSIKT"
@@ -334,7 +334,7 @@
       "said": "Objekter: 5 -> 5 (0)"
     },
     {
-      "said": "=== Pingle Sim Analyzer 1.1 report ==="
+      "said": "=== Pingle Sim Analyzer 1.2 report ==="
     },
     {
       "said": "Ranger de 10 objektene"
@@ -363,39 +363,39 @@
       }
     },
     {
-      "said": "Pingle Sim Analyzer 1.1 klar. Trykk på HUD-en for menyen. Den leser bare og endrer aldri noe.",
+      "said": "Pingle Sim Analyzer 1.2 klar. Trykk på HUD-en for menyen. Den leser bare og endrer aldri noe.",
       "exact": true
     },
     {
-      "said": "\n[1/13] OVERSIKT\n5 objekter, 5 med script\nScript: 5/5 kjører\nScripttid: 0.000 ms\nMinne: 320 KB\nLI 5\nDekket: 50 %, runder 2\nTeiger: ikke lest ennå\n",
+      "said": "\n[1/17] OVERSIKT\n5 objekter, 5 med script\nScript: 5/5 kjører\nScripttid: 0.000 ms\nMinne: 320 KB\nLI 5\nDekket: 50 %, runder 2\nTeiger: ikke lest ennå\n",
       "exact": true
     },
     {
-      "said": "\n[3/13] FLEST SCRIPT\n1. 1 (1)  Door <130,128,20>\n2. 1 (1)  Lamp <150,140,22>\n3. 1 (1)  Lamp <160,140,22>\n4. 1 (1)  Old sign <100,100,25>\n5. 1 (1)  Fountain <70,170,21>\n",
+      "said": "\n[3/17] FLEST SCRIPT\n1. 1 (1)  Door <130,128,20>\n2. 1 (1)  Lamp <150,140,22>\n3. 1 (1)  Lamp <160,140,22>\n4. 1 (1)  Old sign <100,100,25>\n5. 1 (1)  Fountain <70,170,21>\n",
       "exact": true
     },
     {
-      "said": "\n[4/13] MEST MINNE\n1. 64 KB  Door <130,128,20>\n2. 64 KB  Lamp <150,140,22>\n3. 64 KB  Lamp <160,140,22>\n4. 64 KB  Old sign <100,100,25>\n5. 64 KB  Fountain <70,170,21>\n",
+      "said": "\n[4/17] MEST MINNE\n1. 64 KB  Door <130,128,20>\n2. 64 KB  Lamp <150,140,22>\n3. 64 KB  Lamp <160,140,22>\n4. 64 KB  Old sign <100,100,25>\n5. 64 KB  Fountain <70,170,21>\n",
       "exact": true
     },
     {
-      "said": "\n[6/13] DUBLETTER (samme navn og skaper)\n1. 2 x Lamp\n",
+      "said": "\n[6/17] DUBLETTER (samme navn og skaper)\n1. 2 x Lamp\n",
       "exact": true
     },
     {
-      "said": "\n[7/13] EIER IKKE HER (script)\n1. 0.000 ms  Fountain (E3)\n",
+      "said": "\n[7/17] EIER IKKE HER (script)\n1. 0.000 ms  Fountain (E3)\n",
       "exact": true
     },
     {
-      "said": "\n[8/13] AVATARER (det de har på seg)\nAntall: 2\nScript som kjører: 4\nScripttid sum: 0.000 ms\nHøyeste én avatar: 0.000 ms, 256 KB\n(ingen navn lagres)",
+      "said": "\n[8/17] AVATARER (det de har på seg)\nAntall: 2\nScript som kjører: 4\nScripttid sum: 0.000 ms\nHøyeste én avatar: 0.000 ms, 256 KB\n(ingen navn lagres)",
       "exact": true
     },
     {
-      "said": "\n[9/13] DEKNING (nord opp, 32 m ruter)\n□□□□□□□□\n□□■■■■□□\n□■■■■■■□\n□■■■■■■□\n□■■■■■■□\n□■■■■■■□\n□□■■■■□□\n□□□□□□□□\n■ skannet  ▣ tett, kan skjule mer  □ ikke ennå\n50 %. Høyde, ruter av 64: 0-256 m 24 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nTeiger: 1, LI 1/15000, sett 100 %\nAreal: alt funnet (65536 m²)\nPlass: teigene 15000, regionen 15000 x 1.0\n",
+      "said": "\n[9/17] DEKNING (nord opp, 32 m ruter)\n□□□□□□□□\n□□■■■■□□\n□■■■■■■□\n□■■■■■■□\n□■■■■■■□\n□■■■■■■□\n□□■■■■□□\n□□□□□□□□\n■ skannet  ▣ tett, kan skjule mer  □ ikke ennå\n50 %. Høyde, ruter av 64: 0-256 m 24 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nTeiger: 1, LI 6/20000, sett 83 %\nAreal: alt funnet (65536 m²)\nPlass: teigene 20000, regionen 20000 x 1.0\n",
       "exact": true
     },
     {
-      "said": "\n[10/13] REGION\nFPS 45/45/45 (min/snitt/max)\nTD 1.00/1.00  avatarer maks 2\nMålinger: 1\nEstate / Full Region, oppe 0 d, plass til 40 avatarer",
+      "said": "\n[10/17] REGION\nFPS 45/45/45 (min/snitt/max)\nTD 1.00/1.00  avatarer maks 2\nMålinger: 1\nEstate / Full Region, oppe 0 d, plass til 40 avatarer",
       "exact": true
     },
     {
@@ -403,14 +403,14 @@
       "exact": true
     },
     {
-      "said": "\n[11/13] FØR -> NÅ\nObjekter: 5 -> 5 (0)\nMed script: 5 -> 5 (0)\nScript: 5 -> 5 (0)\nKjører: 5 -> 5 (0)\nScripttid us: 0 -> 0 (0)\nMinne KB: 320 -> 320 (0)\nLI: 5 -> 5 (0)\n",
+      "said": "\n[11/17] FØR -> NÅ\nObjekter: 5 -> 5 (0)\nMed script: 5 -> 5 (0)\nScript: 5 -> 5 (0)\nKjører: 5 -> 5 (0)\nScripttid us: 0 -> 0 (0)\nMinne KB: 320 -> 320 (0)\nLI: 5 -> 5 (0)\n",
       "exact": true
     },
     {
-      "said": "\n[12/13] TEIGER"
+      "said": "\n[12/17] TEIGER"
     },
     {
-      "said": "=== Pingle Sim Analyzer 1.1 report ===\nKI: Du er en hjelpsom rådgiver for en Second Life-region. Under er tall fra en HUD som bare leser. Ranger de 10 objektene som bør ses på først for mindre lag og rot, med kort grunn for hver (høy scripttid, mange script, mye minne, gammelt og glemt, dubletter, eier ikke her). Si hva som er usikkert: tallene er et øyeblikksbilde, vedlegg og spare time er ikke med. Foreslå aldri å slette andres ting uten eierens samtykke. Svar på norsk, enkelt.",
+      "said": "=== Pingle Sim Analyzer 1.2 report ===\nKI: Du er en hjelpsom rådgiver for en Second Life-region. Under er tall fra en HUD som bare leser. Ranger de 10 objektene som bør ses på først for mindre lag og rot, med kort grunn for hver (høy scripttid, mange script, mye minne, gammelt og glemt, dubletter, eier ikke her). Si hva som er usikkert: tallene er et øyeblikksbilde, vedlegg og spare time er ikke med. Foreslå aldri å slette andres ting uten eierens samtykke. Svar på norsk, enkelt.",
       "exact": true
     },
     {
@@ -430,7 +430,7 @@
       "exact": true
     },
     {
-      "said": "\n[1/13] OVERSIKT\n0 objekter, 0 med script\nScript: 0/0 kjører\nScripttid: 0.000 ms\nMinne: 0 KB\nLI 0\nDekket: 0 %, runder 0\nTeiger: ikke lest ennå\n",
+      "said": "\n[1/17] OVERSIKT\n0 objekter, 0 med script\nScript: 0/0 kjører\nScripttid: 0.000 ms\nMinne: 0 KB\nLI 0\nDekket: 0 %, runder 0\nTeiger: ikke lest ennå\n",
       "exact": true
     },
     {

@@ -5,7 +5,7 @@
   "expect": [
     {"said": "RC Magnum 2026-11-24.45447161591", "exact": true},
     {"not_said": "SLua runs here"},
-    {"said": "Estate / Full Region, 44 avatars, 15000 prims, estate mainland", "exact": true},
+    {"said": "Estate / Full Region, 44 avatars, 20000 prims, estate mainland", "exact": true},
     {"no_errors": true}
   ]
 }

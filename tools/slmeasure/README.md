@@ -28,7 +28,8 @@ repository. The format is in [FORMAT.md](FORMAT.md).
 | [`slm_hud.lsl`](slm_hud.lsl) | A HUD you wear: a menu for all your loggers (in the HUD, worn, and carts in the region), and their answers as floating text. |
 | [`memtests/slm_mem_*.lsl`](memtests/) | One test object (a box) with a logger. 23 scripts; each measures itself and stops. |
 | [`gen_memtests.py`](gen_memtests.py) | Makes the memory test scripts again (`--check` says if they are current). |
-| [`slm.py`](slm.py) | Reads a saved chat log, a pasted dump or a CSV file into your private folder; `compare`, `report`. |
+| [`slm.py`](slm.py) | Reads a saved chat log, a pasted dump or a CSV file into your private folder; `compare`, `report`, `scan` (the Sim Analyzer's exports). |
+| [`slmscan.py`](slmscan.py) | The arithmetic and the coverage map behind `slm.py scan`. |
 | [`slmformat.py`](slmformat.py) | The format for other tools (`import slmformat`). |
 
 ## Commands in Second Life
@@ -75,6 +76,36 @@ python tools\slmeasure\slm.py compare --store "C:\Dev\pingle-sl-maalinger" --pin
 It writes `fasit/memfasit-<date>.json`: per test the median of what Second Life measured and the checker's
 estimate, both also as the difference to the empty test.
 
+## Read the Sim Analyzer's export
+
+The Pingle Sim Analyzer HUD ([`examples/simscan/`](../../examples/simscan/README.md)) prints `SLM|SH` to `SLM|SE`
+lines (Report, then Export). Save the chat, then:
+
+```
+python tools\slmeasure\slm.py read "C:\path\to\chat.txt" --store "C:\Dev\pingle-sl-maalinger"
+python tools\slmeasure\slm.py scan --store "C:\Dev\pingle-sl-maalinger" --target 40000 --cut 5000
+```
+
+`scan` joins every export in the folder (or the chat logs you name instead of `--store`; a part saved twice counts
+once, an object is one row by its key), and writes a report (`reports/scan-<date>.md`) and a map
+(`reports/scan-<date>.html`, one page, no script, no names). The report says:
+
+- what was **seen**: objects, scripts (running and stopped), land impact, scripts per land impact;
+- an **estimate** of all scripts in objects with a low and a high, from the same ratio with whole 32 m squares drawn
+  again (bootstrap, fixed seed so it repeats): an estimate built on the assumption that the unseen land impact holds
+  as many scripts as the seen, never a count. A second row fills the parcels the HUD did not find like the found ones;
+- the land impact in use that nobody saw, per parcel, and the **room not found** (the region's `region_max_prims`
+  times the object bonus, against the room of the parcels found);
+- with `--target N`: how many scripts per land impact the rest must hold to reach N, and how many times what was seen;
+- the models with the most scripts per copy (the **gain per removal**), and with `--cut N` how many of the heaviest
+  objects take away N scripts;
+- the **coverage**: squares scanned, scanned but full, never scanned; the highest 64 m band that was inside the sensor.
+
+The map shows the 8 x 8 squares of 32 m (hatched: never scanned, dashed: scanned but full, darker: more scripts), the
+objects as dots and the scanned heights. Parcel borders are not in the export, so the map has squares, not parcels.
+Scripts worn on avatars are not in the export of this version. The report holds object names: keep it private; the
+tool refuses to write it inside this repository.
+
 ## Honest limits
 
 - The sandbox of the script checker cannot measure Second Life's memory, lag or crossings: it runs these scripts
@@ -88,7 +119,7 @@ estimate, both also as the difference to the empty test.
 
 ## Tests
 
-`tests/test_slmeasure.py` (ctest `slmeasure`) checks the scripts with pinglyscript, runs the suites, checks that
+`tests/test_slmscan.py` (ctest `slmscan`) checks `slm.py scan` on made-up exports; `tests/test_slmeasure.py` (ctest `slmeasure`) checks the scripts with pinglyscript, runs the suites, checks that
 the memory tests are current, and runs `slm.py` on chat the sandbox wrote. By hand:
 
 ```

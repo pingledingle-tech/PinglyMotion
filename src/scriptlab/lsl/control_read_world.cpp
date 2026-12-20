@@ -238,11 +238,11 @@ QString readRelay(const QJsonValue& v, bool& on, RlvRelay::Settings& out)
 }
 
 // gap list 2, step 3: "region" of lsl_run: {name, corner, ground, water, day_length, time_of_day, unix_start, channel,
-// land}; empty when fine
+// land, agent_limit, product, parcels}; empty when fine
 QString readRegion(const QJsonValue& v, RegionSettings& out)
 {
   static const QStringList fields = {"name", "corner", "ground", "water", "day_length", "time_of_day", "unix_start", "channel", "land",
-                                     "agent_limit"};
+                                     "agent_limit", "product", "parcels"};
   if (!v.isObject()) return "\"region\" must be an object with any of " + fields.join(", ") + ".";
   const QJsonObject o = v.toObject();
   for (auto it = o.begin(); it != o.end(); ++it)
@@ -300,6 +300,14 @@ QString readRegion(const QJsonValue& v, RegionSettings& out)
     if (!o.value("agent_limit").isDouble() || !std::isfinite(d) || d != std::floor(d) || d < 1.0 || d > out.agentLimitMax)
       return QString("Region: \"agent_limit\" must be a whole number of avatars, 1 to %1 (agent_limit_max).").arg(out.agentLimitMax);
     out.agentLimit = int(d);
+  }
+  // 19 Dec 2026: the product (after land, which also sets it) and several parcels (parcels.h)
+  if (o.contains("product") && !out.setProduct(o.value("product").toString()))
+    return "Region: \"product\" must be \"full\" (Estate / Full Region, 20000 land impact) or \"full30k\" (30000).";
+  if (o.contains("parcels"))
+  {
+    const QString problem = Parcels::read(o.value("parcels"), out.parcels);
+    if (!problem.isEmpty()) return problem;
   }
   double ground = out.ground, water = out.water, day = out.dayLength, time = out.timeOfDay, start = double(out.unixStart);
   if (!number("ground", 0.0, 4096.0, ground)) return "Region: \"ground\" must be the ground height in metres, 0 to 4096.";

@@ -1,0 +1,468 @@
+{
+  "note": "Pingle Sim Analyzer 1.2, the five scripts with two avatars: the owner wears the HUD and a collar, a visitor wears hair (one script stopped), shoes and a HUD of its own; two beds of one model have stopped scripts. The owner pages wait for the parcels first, then read one parcel; worn per avatar, running and stopped, the guide in chat, Names on and English, and the export's SA, SN and SW lines. A simulation: script time is 0 and every parcel answers the HUD's owner in the sandbox.",
+  "timing": "plain",
+  "seconds": 160,
+  "avatars": [
+    {
+      "name": "Visitor",
+      "key": "b0b00000-0000-4000-8000-000000000001",
+      "position": [
+        140,
+        128,
+        20
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "name": "Sim Analyzer",
+      "attached": 35,
+      "linkset_data": {
+        "cfg:salt": "test-salt"
+      },
+      "scripts": [
+        {
+          "name": "simscan_core",
+          "file": "../simscan_core.lsl"
+        },
+        {
+          "name": "simscan_ui",
+          "file": "../simscan_ui.lsl"
+        },
+        {
+          "name": "simscan_land",
+          "file": "../simscan_land.lsl"
+        },
+        {
+          "name": "simscan_export",
+          "file": "../simscan_export.lsl"
+        },
+        {
+          "name": "simscan_people",
+          "file": "../simscan_people.lsl"
+        },
+        {
+          "name": "driver",
+          "file": "driver.lsl"
+        }
+      ]
+    },
+    {
+      "name": "Collar",
+      "attached": 39,
+      "scripts": [
+        {
+          "name": "a",
+          "file": "thing.lsl"
+        },
+        {
+          "name": "b",
+          "file": "thing.lsl"
+        }
+      ]
+    },
+    {
+      "name": "Hair",
+      "attached": 2,
+      "owner": "b0b00000-0000-4000-8000-000000000001",
+      "owner_name": "Visitor",
+      "scripts": [
+        {
+          "name": "a",
+          "file": "thing.lsl"
+        },
+        {
+          "name": "b",
+          "file": "thing.lsl",
+          "running": false
+        },
+        {
+          "name": "c",
+          "file": "thing.lsl"
+        }
+      ]
+    },
+    {
+      "name": "Shoes",
+      "attached": 7,
+      "owner": "b0b00000-0000-4000-8000-000000000001",
+      "owner_name": "Visitor",
+      "file": "thing.lsl"
+    },
+    {
+      "name": "Visitor HUD",
+      "attached": 32,
+      "owner": "b0b00000-0000-4000-8000-000000000001",
+      "owner_name": "Visitor",
+      "scripts": [
+        {
+          "name": "a",
+          "file": "thing.lsl"
+        },
+        {
+          "name": "b",
+          "file": "thing.lsl"
+        },
+        {
+          "name": "c",
+          "file": "thing.lsl",
+          "running": false
+        }
+      ]
+    },
+    {
+      "name": "Bed",
+      "position": [
+        130,
+        128,
+        20
+      ],
+      "scripts": [
+        {
+          "name": "a",
+          "file": "thing.lsl"
+        },
+        {
+          "name": "b",
+          "file": "thing.lsl",
+          "running": false
+        },
+        {
+          "name": "c",
+          "file": "thing.lsl",
+          "running": false
+        }
+      ]
+    },
+    {
+      "name": "Bed copy",
+      "position": [
+        132,
+        130,
+        20
+      ],
+      "scripts": [
+        {
+          "name": "a",
+          "file": "bed.lsl"
+        },
+        {
+          "name": "b",
+          "file": "thing.lsl",
+          "running": false
+        }
+      ]
+    },
+    {
+      "name": "Door",
+      "file": "thing.lsl",
+      "position": [
+        125,
+        120,
+        20
+      ],
+      "owner": "b0b00000-0000-4000-8000-000000000001",
+      "owner_name": "Visitor"
+    },
+    {
+      "name": "Lamp",
+      "file": "thing.lsl",
+      "position": [
+        150,
+        140,
+        22
+      ],
+      "owner": "b0b00000-0000-4000-8000-000000000001",
+      "owner_name": "Visitor",
+      "copy": true
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "touch",
+      "object": "Sim Analyzer"
+    },
+    {
+      "at": 2,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Start"
+    },
+    {
+      "at": 3,
+      "type": "touch",
+      "object": "Sim Analyzer"
+    },
+    {
+      "at": 3.2,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Side"
+    },
+    {
+      "at": 3.4000000000000004,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Side"
+    },
+    {
+      "at": 3.6,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Side"
+    },
+    {
+      "at": 3.8000000000000003,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Side"
+    },
+    {
+      "at": 4.0,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Side"
+    },
+    {
+      "at": 4.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 60,
+      "type": "touch",
+      "object": "Sim Analyzer"
+    },
+    {
+      "at": 60.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 61,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 61.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 62,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 62.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 63,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 63.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 64,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Side ▶"
+    },
+    {
+      "at": 64.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Vis i chat"
+    },
+    {
+      "at": 66,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Navn: av"
+    },
+    {
+      "at": 67,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Norsk/English"
+    },
+    {
+      "at": 68,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 68.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 69,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 69.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 70,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 70.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 71,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "◀ Page"
+    },
+    {
+      "at": 71.5,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Show in chat"
+    },
+    {
+      "at": 75,
+      "type": "chat",
+      "channel": 7,
+      "text": "all"
+    },
+    {
+      "at": 80,
+      "type": "dialog",
+      "object": "Sim Analyzer",
+      "button": "Close"
+    }
+  ],
+  "expect": [
+    {
+      "said": "Pingle Sim Analyzer 1.2 klar"
+    },
+    {
+      "note": "owner page before the parcels are read: it waits for simscan_land.lsl",
+      "said": "\n[13/17] EIERE (eier-modus, LI per eier)\nLeser teigene først ...",
+      "exact": true
+    },
+    {
+      "note": "the open menu shows the owner pass as it goes, one parcel at a time",
+      "log": {
+        "type": "dialog",
+        "message": "[13/17] EIERE (eier-modus, LI per eier)\nLeser teig 1 av 1 (2 s hver) ..."
+      }
+    },
+    {
+      "said": "Teiger lest 1/1, uten rett 0\nEiere "
+    },
+    {
+      "said": " teig (deg)"
+    },
+    {
+      "note": "worn per avatar: the owner (collar 2 scripts, HUD 6) first, the visitor (hair with one stopped script, shoes; its HUD 2 of 3 running); no names",
+      "said": "\n[14/17] VEDLEGG PER AVATAR (flest kjørende først)\nAvatarer 2, vedlegg 3\nKjører: 5 i vedlegg, 8 i HUD-er\nA1 1 vedl, 2/2 script, HUD 6, 0.000 ms (deg)\nA2 2 vedl, 3/4 script, HUD 2, 0.000 ms\n(bare tall, ingen navn)",
+      "exact": true
+    },
+    {
+      "note": "running and stopped: the two beds are one model",
+      "said": "\n[15/17] KJØRER / STOPPET\nKjører 4, stoppet 3 av 7 (42.8 %)\nPluss på avatarer: 13 kjører\nStoppet per modell:\n1. 3 i 2 kopier  Bed\nActive Scripts teller bare kjørende. Om stoppede teller når regionen nekter å rezze, er ukjent: se Fasit-siden.",
+      "exact": true
+    },
+    {
+      "note": "the guide page in the menu",
+      "log": {
+        "type": "dialog",
+        "message": "[16/17] FASIT-GUIDE\nHUD-en gir et minimum. Fasit står i vieweren:\n- Active Scripts (Ctrl+Shift+1): kjørende, også vedlegg\n- Script Info, Region Memory (estate)\n- Top Scripts (Region/Estate, Debug)\n- Test B: teller stoppede script?\nTrykk «Vis i chat» for hele guiden."
+      }
+    },
+    {
+      "said": "FASIT-GUIDE 1/3: hvilket tall er hvilket\n- Statistikk (Ctrl+Shift+1), Simulator: «Active Scripts» er script som KJØRER"
+    },
+    {
+      "said": "FASIT-GUIDE 2/3: fasit i vieweren\n- About Land"
+    },
+    {
+      "said": "FASIT-GUIDE 3/3: teller stoppede script? (test B, 5 min, for regioneier)"
+    },
+    {
+      "said": "TRUE-NUMBERS GUIDE 3/3: do stopped scripts count?"
+    },
+    {
+      "said": "\n[15/17] RUNNING / STOPPED\nRunning 4, stopped 3 of 7 (42.8 %)\nPlus on avatars: 13 running\nStopped per model:\n1. 3 in 2 copies  Bed\nActive Scripts counts running ones only. Whether stopped ones count when the region refuses a rez is unknown: see the Guide page.",
+      "exact": true
+    },
+    {
+      "said": "\n[14/17] WORN PER AVATAR (most running first)\nAvatars 2, worn 3\nRunning: 5 worn, 8 in HUDs\nA1 1 worn, 2/2 script, HUD 6, 0.000 ms (you)\nA2 2 worn, 3/4 script, HUD 2, 0.000 ms\n(numbers only, no names)",
+      "exact": true
+    },
+    {
+      "note": "names on: the owner's name instead of the hash",
+      "said": "\n[13/17] OWNERS (owner mode, LI per owner)\nParcels read 1/1, no rights 0\nOwners 2, LI 4\n"
+    },
+    {
+      "said": "Owner 2 LI, 1 parcel (you)",
+      "note": "the bed and its copy; the worn HUD is not on the parcel"
+    },
+    {
+      "said": "Visitor 2 LI, 1 parcel",
+      "note": "the door and the lamp; with equal LI the order of the two is not fixed"
+    },
+    {
+      "said": "SLM|SH|2|simscan|"
+    },
+    {
+      "note": "export: one SA line per avatar, ranked, numbers only",
+      "said": "SLM|SA|simscan|1,1,2,2,6,6,0,512,2,1767225680"
+    },
+    {
+      "said": "SLM|SA|simscan|2,2,4,3,3,2,0,320,3,1767225680"
+    },
+    {
+      "said": "SLM|SN|simscan|1,1,0,"
+    },
+    {
+      "said": "SLM|SW|simscan|1,d8250697,"
+    },
+    {
+      "note": "while the HUD scans, the avatars are read once a minute by the timer",
+      "log": {
+        "type": "linkset_data",
+        "op": "write",
+        "name": "va",
+        "t": 156.55
+      }
+    },
+    {
+      "no_memory_warning": true
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

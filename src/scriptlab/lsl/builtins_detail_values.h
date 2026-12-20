@@ -650,14 +650,16 @@ enum
 };
 
 // the arguments of a record-only call as plain data: numbers, clipped text, vectors and rotations as arrays, a list as its length
-// the sandbox's one parcel covers the whole region: a vector with x and y from 0 up to (not including) 256 is on it
-inline bool onParcel(const Value& position)
-{
-  return position.f[0] >= 0.0f && position.f[0] < RegionSettings::SIZE && position.f[1] >= 0.0f && position.f[1] < RegionSettings::SIZE;
-}
-
+// the owner of the parcel this script's object stands on (with the one canned parcel: that parcel's owner)
 inline QString parcelOwnerKey(const World& w)
 {
+  if (!w.region().parcels.empty())
+  {
+    float p[3];
+    w.position(p);
+    const ParcelView v = Parcels::at(w, p[0], p[1]);
+    if (v.found) return v.owner;
+  }
   return w.region().parcelOwner.isEmpty() ? w.ownerKey() : w.region().parcelOwner;
 }
 

@@ -297,7 +297,24 @@ expect("run: the Luau channel and an estate region", ["run", "region_channel.lsl
 expect("run: a mainland region on an RC channel", ["run", "region_channel.lsl", "--test", "region_mainland.json"], 0, [
     'EXPECT ok expect 1 {"exact":true,"said":"RC Magnum 2026-11-24.45447161591"}',
     'EXPECT ok expect 2 {"not_said":"SLua runs here"}',
-    'EXPECT ok expect 3 {"exact":true,"said":"Estate / Full Region, 44 avatars, 15000 prims, estate mainland"}',
+    'EXPECT ok expect 3 {"exact":true,"said":"Estate / Full Region, 44 avatars, 20000 prims, estate mainland"}',
+    'EXPECT ok expect 4 {"no_errors":true}',
+    'RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]',
+])
+# 19 Dec 2026: several parcels (a 32 m grid misses the 512 m2 kiosk), a Full Region of 20000 or 30000, a sensor of 32
+expect("run: a parcel survey with four parcels", ["run", "parcel_survey.lsl", "--test", "parcel_survey.json"], 0, [
+    'EXPECT ok expect 1 {"exact":true,"said":"sensor: 32"}',
+    'EXPECT ok expect 2 {"exact":true,"said":"grid 32 m, 64 points: 3 parcels, 18750 of 20000 land impact"}',
+    'EXPECT ok expect 3 {"exact":true,"said":"not found: 1250 land impact"}',
+    'EXPECT ok expect 4 {"exact":true,"said":"grid 8 m, 1024 points: 4 parcels, 18906 of 20000 land impact"}',
+    'EXPECT ok expect 5 {"exact":true,"said":"not found: 1094 land impact"}',
+    'EXPECT ok expect 6 {"no_errors":true}',
+    'RESULT run: PASS (6 of 6 expectations met, 0 errors) [simulated]',
+])
+expect("run: a parcel survey of a whole Full Region 30k", ["run", "parcel_survey.lsl", "--test", "parcel_survey_whole.json"], 0, [
+    'EXPECT ok expect 1 {"exact":true,"said":"sensor: 1"}',
+    'EXPECT ok expect 2 {"exact":true,"said":"grid 32 m, 64 points: 1 parcels, 30000 of 30000 land impact"}',
+    'EXPECT ok expect 3 {"not_said":"not found"}',
     'EXPECT ok expect 4 {"no_errors":true}',
     'RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]',
 ])

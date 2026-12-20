@@ -83,10 +83,13 @@ looks for `SLM|S` anywhere in a line, as above.
 
 | Line | Meaning |
 |---|---|
-| `SLM\|SH\|<version>\|<tag>\|<export>\|<part>\|<OBJECT_FIELDS>` | Start of one part. `<version>` is `SCAN_VERSION` (now 1); `<tag>` is `simscan`; `<export>` is the Unix time of the first export since the HUD was cleared; `<part>` counts the parts from 1. |
+| `SLM\|SH\|<version>\|<tag>\|<export>\|<part>\|<OBJECT_FIELDS>` | Start of one part. `<version>` is `SCAN_VERSION` (now 2; 1 was Sim Analyzer 1.1, without `SA`, `SN` and `SW`); `<tag>` is `simscan`; `<export>` is the Unix time of the first export since the HUD was cleared; `<part>` counts the parts from 1. |
 | `SLM\|SG\|<tag>\|<REGION_FIELDS>` | The region when the part was written. |
 | `SLM\|SP\|<tag>\|<PARCEL_FIELDS>` | One parcel. |
 | `SLM\|SC\|<tag>\|<CELL_FIELDS>` | One 32 m square of the coverage map. |
+| `SLM\|SA\|<tag>\|<AVATAR_FIELDS>` | What one avatar in the region wears (version 2). Numbers only, never a name or a key. |
+| `SLM\|SN\|<tag>\|<OWNER_PASS_FIELDS>` | The last owner pass (version 2): how many parcels were asked and how many answered. |
+| `SLM\|SW\|<tag>\|<OWNER_FIELDS>` | One owner's land impact on one parcel, from that pass (version 2). |
 | `SLM\|SO\|<tag>\|<OBJECT_FIELDS>` | One object. |
 | `SLM\|SE\|<tag>\|<export>\|<part>\|<rows>\|<taken_out>` | End of the part: how many `SO` rows it has, and 1 when the objects were taken out of the HUD after it (a part written because the HUD was full). |
 
@@ -128,7 +131,28 @@ metres (SL wiki, "About Land"), so `simscan_land.lsl` asks the middle of each of
 is the region's land impact times its share of the region's area, times the object bonus (Linden Lab knowledge base,
 "Managing parcel objects"); the HUD shows its sum next to `region_max_prims` and the bonus without calling them equal.
 
+`AVATAR_FIELDS`: `rank,worn,scripts,running,hud_scripts,hud_running,time_us,mem_kb,max_one,unix`, written by
+`simscan_people.lsl` (Sim Analyzer 1.2). `rank` is 1 for the avatar with the most running scripts (worn and HUDs
+together); the HUD shows it as A1, A2 ... and the rank changes from one reading to the next, so it never follows a
+person. `worn` is the number of objects `llGetAttachedList` gives (worn objects, never HUDs; SL wiki,
+`llGetAttachedList`); `scripts` and `running` are `OBJECT_TOTAL_SCRIPT_COUNT` and `OBJECT_RUNNING_SCRIPT_COUNT` of
+those added up; `hud_scripts` and `hud_running` are the avatar's own counts (every script it wears) minus them, so
+what runs in its HUDs; `time_us` and `mem_kb` are the avatar's `OBJECT_SCRIPT_TIME` (microseconds) and
+`OBJECT_SCRIPT_MEMORY` / 1024, HUDs included; `max_one` is the most scripts in one worn object; `unix` is the time of
+the reading. At most the 40 avatars with the most running scripts are kept. That an avatar's own count includes its
+HUDs is believed from the SL wiki's wording, not measured in Second Life.
+
+`OWNER_PASS_FIELDS`: `parcels,read,denied,owners,li,unix`. Owner mode asks `llGetParcelPrimOwners` on every parcel
+found (`SP`); Second Life answers only to someone with the parcel owner's rights (the owner, the estate owner or a
+manager) and waits 2 seconds per call (SL wiki). `read` parcels answered, `denied` parcels with objects gave no
+answer, `owners` and `li` are the distinct owners and their land impact added up, `unix` the end of the pass.
+
+`OWNER_FIELDS`: `parcel,owner,li`: the parcel's number as in `SP`, the owner's hash as in `SO`, and the land impact
+of that owner's objects on that parcel as Second Life counts it there.
+
 `parse_scan` joins several exports, also from several chat logs: a part seen twice (the same tag, export and part)
 is counted once; an object's row comes from the newest part that has it; a parcel by its key; the coverage of all
 parts together (a square scanned whole beats a full one, the height bands add up). A part without its `SE` line, or
-with fewer rows than `SE` says, is marked not complete.
+with fewer rows than `SE` says, is marked not complete. `avatars` holds the `SA` rows of the newest reading,
+`owner_pass` the newest `SN` row and `owners` (`{parcel key: {owner hash: li}}`) the `SW` rows of the part with that
+pass; `scan_summary` adds them up (`stopped`, `worn_running`, `hud_running`, `owners`, `owners_li`).
