@@ -481,7 +481,7 @@ A deliberately small slice, not a physics engine: one more `inputs` type and two
 - **Canned region:** the sandbox has one region with settings: name `Sandbox`, corner `<256000, 256000, 0>`, flat
   ground and water at 20 m, a day of 4 hours that starts at noon, and the start time 2026-01-01 00:00:00 UTC. `lsl_run`
   can give other values with `region` (`name`, `corner`, `ground`, `water`, `day_length`, `time_of_day`, `unix_start`,
-  `channel`, `land`, `agent_limit`),
+  `channel`, `land`, `agent_limit`, `product`, `parcels`),
   and an avatar can give `height`. Details: [CONTROL.md](CONTROL.md), "The region and the avatars in it".
 - **Time is never real:** every clock function (also `llGetUnixTime` and the creation time in `llGetObjectDetails`)
   reads the start time plus the simulated seconds, so every run gives the same answers and the tests never depend on
@@ -1544,7 +1544,7 @@ owner's third Second Life chat log (17 Dec 2026). Only these summary facts are u
 | A hearing restriction said "You are now focusing on " with no name right after the login. | **names after a login:** for `name_wait` seconds after the login (default 2, 0 to 30; the length is the sandbox's choice) `llKey2Name`, `llGetDisplayName` and `llGetUsername` give `""` for every avatar. `llRequestDisplayName`, `llRequestUsername` and `llRequestAgentData` answer as usual through `dataserver`. |
 | The lint finds the cuff's fault without running. | **`attach-logout`:** an `attach` handler that tells someone (`llInstantMessage`, `llRegionSayTo`, `llEmail`, `llHTTPRequest`, also in a function it calls) in its detach branch (`if (id == NULL_KEY)`, or the `else` of `if (id)` / `if (id != NULL_KEY)`) but never asks whether the wearer is still there (`llGetAgentSize`, `llGetAgentInfo`, `llGetAgentList`, `llRequestAgentData` or `llGetObjectDetails`). |
 | Regions ran on five channels the same day: Second Life Server, RC Magnum, RC Ferrari and RC LeTigre (version 2026-11-24.45447161591) and Luau (2026-12-10.48634407012), the channel where SLua runs. | **`channel` in `region`:** `{"region": {"channel": "Luau"}}` makes `llGetEnv("sim_channel")` and `llGetEnv("sim_version")` answer that channel and its version. Without it: `Second Life Server`. |
-| Mainland regions took 44 avatars, estate regions 110; "Estate / Full Region 30k" (30 000 prims) was a common product. | **`land` in `region`:** `"mainland"` gives `agent_limit` 44 (estate `mainland`, id 1); `"estate"` gives `agent_limit` and `agent_limit_max` 110, `region_product_name` `Estate / Full Region 30k`, `region_max_prims` and the parcel's prims 30000, estate `Sandbox Estate` (id 1000, the sandbox's choice). Without it the old canned values stay (`agent_limit` 40, `Estate / Full Region`, 15000 prims). |
+| Mainland regions took 44 avatars, estate regions 110; "Estate / Full Region 30k" (30 000 prims) was a common product. | **`land` in `region`:** `"mainland"` gives `agent_limit` 44 (estate `mainland`, id 1); `"estate"` gives `agent_limit` and `agent_limit_max` 110, `region_product_name` `Estate / Full Region 30k`, `region_max_prims` and the parcel's prims 30000, estate `Sandbox Estate` (id 1000, the sandbox's choice). Without it the old canned values stay (`agent_limit` 40, `Estate / Full Region`, 20000 prims since 19 Dec 2026). |
 
 - **Examples:** `tests/pinglyscript/relog_cuff.lsl` (the faulty cuff: a false alarm at the logout and "Focusing on "
   with no name) and `relog_cuff_safe.lsl` (the same cuff done right) with `relog_cuff.json` and `relog_cuff_safe.json`;
@@ -1568,3 +1568,27 @@ this), from the owner's fourth Second Life chat log. Only these summary facts ar
 - **Not changed (measured, the sandbox already does it):** `llGetTime` is a 32-bit float, so after about 2.3 hours
   (8192 s) it steps in 1/512 s (about 2 ms), as the measuring HUD showed.
 
+## Sensor of 32, Full Region of 20 000 and several parcels (19 Dec 2026)
+
+Built 19 December 2026 (technical, nothing changes on screen; the project owner: «Lag alle og jobb» on the plan for
+tools against a region's script limit, items S1 to S4). Only facts from Second Life's wiki, Linden Lab's pages or
+measurements are used; what is still a guess is named.
+
+| Fact (source, checked 19 Dec 2026) | What the sandbox does now |
+|---|---|
+| A sensor scan gives at most 32, since 19 March 2024 (wiki llSensor). | `llSensor` and `llSensorRepeat` give at most 32 (before 16). |
+| A Full Region holds 20 000 land impact, a "Full Region 30k" 30 000 (Linden Lab's announcement of 2016). | `region_max_prims` and the one canned parcel hold 20 000 (before 15 000); `"product": "full30k"` in `region` gives 30 000 and the name `Estate / Full Region 30k`. |
+| A parcel is made of 4 by 4 m blocks that need not touch (wiki "Land"). A parcel holds region capacity x area / 65 536, rounded down (512 m2 of 20 000 is 156); one owner's parcels in a region share the budget of their summed area (Linden Lab knowledge base, "Managing parcel objects"). | `"parcels"` in `region` lays out several parcels (rectangles of 4 m blocks, owner, name, flags). The land functions answer for the parcel at the position; `llGetParcelMaxPrims(pos, TRUE)` uses the summed area of the owner's parcels. |
+| `PARCEL_COUNT_TOTAL` leaves out temp-on-rez objects; `sim_wide` counts the parcels of the same owner (wiki llGetParcelPrimCount). `llGetParcelPrimOwners` is sorted by key, at most 100, and needs owner-like rights (wiki). | `llGetParcelPrimCount` counts every object that stands on the parcel (before: only the script's own object); `llGetParcelPrimOwners` lists every owner there, and gives `[]` on a parcel the script's owner does not own. |
+| `OBJECT_SCRIPT_MEMORY`: a Mono script counts its limit (llSetMemoryLimit, 64 KB by default), LSO a fixed 16 KB, SLua its use rounded up to 4 KB (wiki OBJECT_SCRIPT_MEMORY). | Each running Mono script adds its limit (before always 64 KB), an SLua script its used memory rounded up to 4 KB. The sandbox runs no LSO. |
+
+- **Guesses, not measured (on the list for a measurement in Second Life):** whether stopped scripts count in
+  `OBJECT_SCRIPT_MEMORY` (they do not here, as before); whether `PARCEL_COUNT_OWNER` and `OTHER` leave out temp-on-rez
+  objects (they do here) and whether `llGetParcelPrimOwners` counts them (it does not here); what a point that no
+  parcel of a test's layout covers answers (here: as off the region; in Second Life every block belongs to a parcel);
+  the 10 to 20 seconds that `OBJECT_SCRIPT_MEMORY` takes to change (the sandbox answers at once); land impact is the
+  prim count; nothing is group owned. `AGENT_LIST_PARCEL` and `AGENT_LIST_PARCEL_OWNER` still give the whole region.
+- **Not built:** a rez block for too many scripts in a region. Neither the rule (whether stopped scripts count) nor
+  the exact error text is known; it waits for a measurement.
+- **Examples:** `tests/pinglyscript/parcel_survey.lsl` with `parcel_survey.json` (four parcels: a 32 m grid misses the
+  512 m2 kiosk, an 8 m grid finds it; a sensor of 32) and `parcel_survey_whole.json` (one parcel of a Full Region 30k).

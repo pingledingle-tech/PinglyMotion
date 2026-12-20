@@ -27,6 +27,7 @@
 #include <QStringList>
 
 #include "chatthrottle.h"
+#include "parcels.h"
 #include "pathfinding.h"
 #include "sltiming.h"
 
@@ -477,6 +478,7 @@ struct ObjectDetails
   int sitters = 0;
   int attached = 0;
   int runningScripts = 0;
+  qint64 scriptMemory = 0;          // 19 Dec 2026: OBJECT_SCRIPT_MEMORY, the running scripts as the wiki says (sandbox_objects.cpp)
   int totalScripts = 0;
   int inventoryItems = 0;
   int physics = 0, phantom = 0, tempOnRez = 0;
@@ -512,8 +514,8 @@ struct RegionSettings
   double timeOfDay = 7200.0;                                 // llGetTimeOfDay at the start: noon of that day
   qint64 unixStart = DEFAULT_UNIX_START;                     // llGetUnixTime at the start (UTC seconds since 1970)
 
-  // Land and parcel reads (llGetLandOwnerAt, llGetParcelFlags, llGetParcelDetails and friends). The sandbox has no parcel
-  // model: the whole region is one parcel with these canned values. No lsl_run option sets them yet (C++ only).
+  // Land and parcel reads (llGetLandOwnerAt, llGetParcelFlags, llGetParcelDetails and friends). Without "parcels" the whole
+  // region is one parcel with these canned values (no lsl_run option sets them, C++ only); with it, see parcels.h.
   static constexpr float SIZE = 256.0f;                      // a region is SIZE by SIZE metres; a position outside it is on no parcel
   QString parcelOwner;                                       // the parcel's owner; empty means the objects' owner (then llOverMyLand is TRUE)
   QString parcelName = "Sandbox Parcel";                     // PARCEL_DETAILS_NAME
@@ -521,10 +523,11 @@ struct RegionSettings
   QString parcelId = "5a7d0000-0000-4000-8000-000000000001"; // PARCEL_DETAILS_ID
   int parcelArea = 65536;                                    // PARCEL_DETAILS_AREA: the whole region, in square metres
   int parcelFlags = 0x0800004B;                              // fly, scripts, landmark, create objects, all object entry
-  int parcelMaxPrims = 15000;                                // llGetParcelMaxPrims and PARCEL_DETAILS_PRIM_CAPACITY (a full region)
+  int parcelMaxPrims = 20000;                                // llGetParcelMaxPrims and PARCEL_DETAILS_PRIM_CAPACITY (a full region)
   int parcelSeeAvatars = 1;                                  // PARCEL_DETAILS_SEE_AVATARS
   int parcelTpRouting = 2;                                   // PARCEL_DETAILS_TP_ROUTING: 2, teleports land anywhere
   int parcelScriptDanger = 0;                                // PARCEL_DETAILS_SCRIPT_DANGER
+  std::vector<ParcelSpec> parcels;                           // 19 Dec 2026: the "parcels" option; empty: the one canned parcel
 
   // Third gap list run, step 3: canned region reads (llGetRegionTimeDilation, llGetRegionFPS, llGetSimulatorHostname) and
   // the mass llGetObjectMass gives an avatar. llGetRegionAgentCount counts the agents of the world (llGetAgentList).
@@ -552,11 +555,13 @@ struct RegionSettings
   int agentLimit = 40;                                       // llGetEnv "agent_limit"
   int agentLimitMax = 100;                                   // llGetEnv "agent_limit_max"
   QString productName = "Estate / Full Region";              // llGetEnv "region_product_name"
-  int maxPrims = 15000;                                      // llGetEnv "region_max_prims"
+  int maxPrims = 20000;                                      // llGetEnv "region_max_prims": a Full Region holds 20 000 (Linden Lab, 2016)
   QString estateName = "mainland";                           // llGetEnv "estate_name"
   int estateId = 1;                                          // llGetEnv "estate_id": 1 is the mainland estate
   // sets the land kind and the values that go with it; false for an unknown kind
   bool setLand(const QString& kind);
+  // 19 Dec 2026: the product, "full" (Estate / Full Region, 20 000) or "full30k" (30 000); false for another
+  bool setProduct(const QString& product);
 
   // Step 18: llGetRegionFlags (a typical region: fly over allowed, direct teleport allowed; no damage, no sandbox) and llWind
   // (no wind anywhere). No lsl_run option sets them yet (C++ only).

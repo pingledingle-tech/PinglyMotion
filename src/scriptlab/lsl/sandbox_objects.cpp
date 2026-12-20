@@ -54,6 +54,18 @@ int Sandbox::scriptInPrim(int from, const QString& name) const
   return -1;
 }
 
+namespace
+{
+// 19 Dec 2026: what one running script adds to OBJECT_SCRIPT_MEMORY, as the wiki's page OBJECT_SCRIPT_MEMORY says: a Mono
+// script its limit (llSetMemoryLimit, 64 KB by default), an SLua script the memory it uses rounded up to 4 KB. The sandbox
+// runs no LSO scripts (the wiki's fixed 16 KB). Whether stopped scripts count is not known: they do not count here, as before.
+qint64 scriptMemoryOf(const Interpreter& in)
+{
+  if (in.isSlua()) return (in.usedMemory() + 4095) / 4096 * 4096;
+  return in.memoryLimit();
+}
+}
+
 bool Sandbox::details(int from, const QString& givenKey, ObjectDetails& out) const
 {
   const QString key = knownKey(givenKey);   // A8 of the 8 Dec code review: a key in capital letters is the same one
@@ -81,7 +93,7 @@ bool Sandbox::details(int from, const QString& givenKey, ObjectDetails& out) con
     for (int k = 0; k < o.slotCount; ++k)
     {
       const Interpreter& in = *m_slots[size_t(o.firstSlot + k)].interp;
-      if (!in.stopped() && in.running()) ++out.runningScripts;
+      if (!in.stopped() && in.running()) { ++out.runningScripts; out.scriptMemory += scriptMemoryOf(in); }
       out.scriptTime += in.scriptTimeAt(timeFor(from));   // 15 Dec 2026: OBJECT_SCRIPT_TIME (sltiming.h)
     }
     out.inventoryItems = int(o.inventory.items().size());
@@ -119,7 +131,7 @@ bool Sandbox::details(int from, const QString& givenKey, ObjectDetails& out) con
       for (int k = 0; k < o.slotCount; ++k)
       {
         const Interpreter& in = *m_slots[size_t(o.firstSlot + k)].interp;
-        if (!in.stopped() && in.running()) ++out.runningScripts;
+        if (!in.stopped() && in.running()) { ++out.runningScripts; out.scriptMemory += scriptMemoryOf(in); }
         out.scriptTime += in.scriptTimeAt(timeFor(from));   // an avatar's OBJECT_SCRIPT_TIME: the scripts it wears
       }
     }

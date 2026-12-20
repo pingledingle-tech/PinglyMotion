@@ -26,7 +26,7 @@
         "d:00000001": "2|Pole",
         "d:bbbb0001": "9|Chair",
         "d:cccc0001": "1|Club A",
-        "land": "1|60|15000",
+        "land": "1|60|20000",
         "av": "2|10|500|400|128",
         "r:0": "45.0|1.000|2|1767225600",
         "ri": "2",
@@ -272,7 +272,7 @@
     },
     {
       "note": "page 1: totals; 10240 KB is written as 10 MB; parcels",
-      "said": "\n[1/17] OVERSIKT\n16 objekter, 14 med script\nScript: 71/74 kjører\nScripttid: 5.542 ms\nMinne: 10 MB\nLI 84\nDekket: 70 %, runder 3\nTeiger: 1, LI 60/15000, sett 100 %\n",
+      "said": "\n[1/17] OVERSIKT\n16 objekter, 14 med script\nScript: 71/74 kjører\nScripttid: 5.542 ms\nMinne: 10 MB\nLI 84\nDekket: 70 %, runder 3\nTeiger: 1, LI 60/20000, sett 100 %\n",
       "exact": true
     },
     {
@@ -312,7 +312,7 @@
     },
     {
       "note": "page 9: coverage, a full square too",
-      "said": "\n[9/17] DEKNING (nord opp, 32 m ruter)\n□□□□□□□□\n□□□□□□□□\n■■■■▣□□□\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■ skannet  ▣ tett, kan skjule mer  □ ikke ennå\n70 %. Høyde, ruter av 64: 0-256 m 0 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nTeiger: 1, LI 60/15000, sett 100 %\n",
+      "said": "\n[9/17] DEKNING (nord opp, 32 m ruter)\n□□□□□□□□\n□□□□□□□□\n■■■■▣□□□\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■■■■■■■■\n■ skannet  ▣ tett, kan skjule mer  □ ikke ennå\n70 %. Høyde, ruter av 64: 0-256 m 0 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nTeiger: 1, LI 60/20000, sett 100 %\n",
       "exact": true
     },
     {

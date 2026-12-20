@@ -97,7 +97,7 @@ inline Value objectDetail(const ObjectDetails& d, int flag, const QString& made)
     case 8: return Value::key(av ? NULL_KEY : (d.creator.isEmpty() ? d.owner : d.creator));   // OBJECT_CREATOR: "creator", else the owner
     case 9: return Value::integer(d.runningScripts);                                 // OBJECT_RUNNING_SCRIPT_COUNT
     case 10: return Value::integer(d.totalScripts);                                  // OBJECT_TOTAL_SCRIPT_COUNT
-    case 11: return Value::integer(d.runningScripts * 65536);                        // OBJECT_SCRIPT_MEMORY: 64 KB per running Mono script
+    case 11: return Value::integer(qint32(qMin<qint64>(d.scriptMemory, 2147483647)));  // OBJECT_SCRIPT_MEMORY
     case 12: return Value::number(float(d.scriptTime));                              // OBJECT_SCRIPT_TIME (sltiming.h)
     case 13: return Value::integer(av ? 0 : d.prims);                                // OBJECT_PRIM_EQUIVALENCE
     case 14: case 15: case 16: return Value::number(av ? 0.0f : float(d.prims));     // OBJECT_SERVER_COST, _STREAMING_COST, _PHYSICS_COST

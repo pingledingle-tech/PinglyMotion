@@ -375,7 +375,7 @@
       "said": "▣"
     },
     {
-      "said": "Parcels: 1, LI 1/15000, seen 100 %"
+      "said": "Parcels: 1, LI 4/20000, seen 75 %"
     },
     {
       "said": "OWNER NOT HERE (scripts)"
@@ -470,7 +470,7 @@
       "exact": true
     },
     {
-      "said": "\n[9/17] COVERAGE (north up, 32 m squares)\n□□□□□□□□\n□□□□□□□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□□□□□□□\n□□□□□□□□\n■ scanned  ▣ dense, may hide more  □ not yet\n25 %. Height, squares of 64: 0-256 m 12 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nParcels: 1, LI 1/15000, seen 100 %\nArea: all found (65536 m²)\nRoom: parcels 15000, region 15000 x 1.0\n",
+      "said": "\n[9/17] COVERAGE (north up, 32 m squares)\n□□□□□□□□\n□□□□□□□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□▣▣▣▣□□\n□□□□□□□□\n□□□□□□□□\n■ scanned  ▣ dense, may hide more  □ not yet\n25 %. Height, squares of 64: 0-256 m 12 256-1024 m 0 1024-2048 m 0 2048-4096 m 0\nParcels: 1, LI 4/20000, seen 75 %\nArea: all found (65536 m²)\nRoom: parcels 20000, region 20000 x 1.0\n",
       "exact": true
     },
     {
@@ -486,7 +486,7 @@
       "exact": true
     },
     {
-      "said": "\n[1/17] OVERVIEW\n3 objects, 3 with scripts\nScripts: 3/3 running\nScript time: 0.000 ms\nMemory: 192 KB\nLI 3\nCovered: 25 %, rounds 5\nParcels: 1, LI 1/15000, seen 100 %\nArea: all found (65536 m²)\nRoom: parcels 15000, region 15000 x 1.0\n",
+      "said": "\n[1/17] OVERVIEW\n3 objects, 3 with scripts\nScripts: 3/3 running\nScript time: 0.000 ms\nMemory: 192 KB\nLI 3\nCovered: 25 %, rounds 5\nParcels: 1, LI 3/20000, seen 100 %\nArea: all found (65536 m²)\nRoom: parcels 20000, region 20000 x 1.0\n",
       "exact": true
     },
     {
@@ -554,7 +554,7 @@
       "said": "SLM|SH|2|simscan|"
     },
     {
-      "said": "SLM|SP|simscan|1,5a7d0000-0000-4000-8000-000000000001,2,2,65536,1,15000,"
+      "said": "SLM|SP|simscan|1,5a7d0000-0000-4000-8000-000000000001,2,2,65536,3,20000,"
     },
     {
       "said": "SLM|SO|simscan|c0ffee00-0000-4000-8000-00000000000"

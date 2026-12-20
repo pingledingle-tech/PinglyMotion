@@ -150,7 +150,7 @@ void LslLandTest::parcelFlags()
 
 void LslLandTest::parcelCountsAndOwners()
 {
-  // one object with one prim: the count is 1 for TOTAL and OWNER and 0 for the other categories; 15000 prims in a region
+  // one object with one prim: the count is 1 for TOTAL and OWNER and 0 for the other categories; 20000 prims in a Full Region (Linden Lab, 2016)
   const QJsonObject a = run(R"lsl(
     string c = ",";
     llOwnerSay(llDumpList2String([llGetParcelPrimCount(<1, 1, 1>, PARCEL_COUNT_TOTAL, FALSE),
@@ -165,7 +165,7 @@ void LslLandTest::parcelCountsAndOwners()
     llOwnerSay((string)llGetListLength(o) + " " + llList2String(o, 0) + " " + (string)llList2Integer(o, 1));
     llOwnerSay((string)llGetListLength(llGetParcelPrimOwners(<500, 1, 1>)));
   )lsl");
-  QCOMPARE(said(a), QStringList({"1,1,0,0,0,0", "0,1", "15000,15000,0,15000", QString("2 %1 1").arg(OWNER), "0"}));
+  QCOMPARE(said(a), QStringList({"1,1,0,0,0,0", "0,1", "20000,20000,0,20000", QString("2 %1 1").arg(OWNER), "0"}));
 }
 
 void LslLandTest::parcelDetails()
@@ -183,7 +183,7 @@ void LslLandTest::parcelDetails()
   const QStringList expected({
     QString("Sandbox Parcel||%1|%2").arg(OWNER, GROUP),
     QString("65536|%1|1").arg(PARCEL_ID),
-    "15000|1|<0.00000, 0.00000, 0.00000>|<0.00000, 0.00000, 0.00000>|2|134217803|0",
+    "20000|1|<0.00000, 0.00000, 0.00000>|<0.00000, 0.00000, 0.00000>|2|134217803|0",
     "2", "0"});
   QCOMPARE(said(a), expected);
 }
@@ -227,7 +227,7 @@ void LslLandTest::settingsChangeTheAnswers()
   RegionSettings r;
   QCOMPARE(r.parcelOwner, QString());
   QCOMPARE(r.parcelArea, 65536);
-  QCOMPARE(r.parcelMaxPrims, 15000);
+  QCOMPARE(r.parcelMaxPrims, 20000);
   QCOMPARE(r.parcelFlags, 0x0800004B);
   QCOMPARE(RegionSettings::SIZE, 256.0f);
   World w;

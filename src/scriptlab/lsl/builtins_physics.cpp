@@ -214,8 +214,9 @@ Value Interpreter::callBuiltinPhysics(Fn fn, const QString& name, std::vector<Va
     {
       // the wiki: TRUE over public land, sandbox land, land where not everyone can build, or land that does not allow outside scripts
       const RegionSettings& r = m_world.region();
-      if (!onParcel(a[0])) return Value::integer(0);
-      const bool danger = r.parcelScriptDanger != 0 || (r.regionFlags & 0x100) || !(r.parcelFlags & 0x2) || !(r.parcelFlags & 0x40);
+      const ParcelView p = Parcels::at(m_world, a[0].f[0], a[0].f[1]);   // 19 Dec 2026: the parcel at the position
+      if (!p.found) return Value::integer(0);
+      const bool danger = r.parcelScriptDanger != 0 || (r.regionFlags & 0x100) || !(p.flags & 0x2) || !(p.flags & 0x40);
       return Value::integer(danger ? 1 : 0);
     }
     case Fn::GetSPMaxMemory:

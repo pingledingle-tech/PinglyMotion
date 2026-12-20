@@ -437,6 +437,10 @@ Since 19 Dec 2026 (the fourth chat log) `region` also takes `"agent_limit"` (the
 `agent_limit_max`) and the channel `"RC BlueSteel"`, and a missing script named in `llSetScriptState`,
 `llGetScriptState` or `llResetOtherScript` gives Second Life's text `Could not find script 'name'.`
 ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Missing scripts, RC BlueSteel").
+Since 19 Dec 2026 a sensor gives at most 32, a Full Region holds 20000 (`"product": "full30k"` in `region` gives
+30000), `region` takes `"parcels"` (several parcels with their own owner, so a land scanner can be tested) and
+`OBJECT_SCRIPT_MEMORY` counts each Mono script's limit ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Sensor of 32"). Example:
+`tests/pinglyscript/parcel_survey.lsl`.
 
 ## Protocol and stranger tests: relay-check, stranger (WP-08 task 37)
 
