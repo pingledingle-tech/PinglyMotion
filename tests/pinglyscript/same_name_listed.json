@@ -1,0 +1,8 @@
+{
+  "note": "A test file that lists two objects with the same name is refused: inputs and expectations name an object, so each listed object needs its own name. Rezzed copies may share a name (same_name.json).",
+  "seconds": 2,
+  "objects": [
+    {"name": "Worker Bucket", "position": [130, 128, 20], "file": "same_name_bucket.lsl"},
+    {"name": "Worker Bucket", "position": [132, 128, 20], "file": "same_name_bucket.lsl"}
+  ]
+}

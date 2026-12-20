@@ -806,7 +806,7 @@ namespace pscli
       for (const QJsonValue& v : answer.value("memory").toArray())
       {
         const QJsonObject m = v.toObject();
-        print(QStringLiteral("MEMORY %1%2 peak=%3 limit=%4 percent=%5 code=%6 values=%7 (an estimate, about 30 percent off)")
+        print(QStringLiteral("MEMORY %1%2 peak=%3 limit=%4 percent=%5 code=%6 values=%7 (an estimate, 26 percent too low in the one script measured in Second Life)")
                 .arg(answer.value("objects").toArray().size() > 1 ? m.value("object").toString() + QLatin1Char('/') : QString(), m.value("script").toString(),
                      compact(m.value("memory_peak")), compact(m.value("limit")), compact(m.value("memory_percent")), compact(m.value("code")), compact(m.value("memory_peak_values"))));
       }

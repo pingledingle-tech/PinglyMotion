@@ -4528,16 +4528,16 @@ Pick the ones you want.</source>
         <translation>脚本收到但没有处理的消息</translation>
     </message>
     <message>
-        <source>A rough estimate of the memory the script needs in Second Life: its code (9 bytes for each token of the source) plus its values at the end. Compare it with Kept; it can be about 30 percent off.</source>
-        <translation>对脚本在 Second Life 中所需内存的粗略估计：代码（源代码每个记号 9 字节）加上结束时的值。请与&quot;保留&quot;比较；误差可能约为 30%。</translation>
+        <source>A rough estimate of the memory the script needs in Second Life: its code (estimated from its parts) plus its values at the end. Compare it with Kept; it was 26 percent too low in the one script measured in Second Life.</source>
+        <translation>对脚本在 Second Life 中所需内存的粗略估计：代码（按其各部分估计）加上结束时的值。请与&quot;保留&quot;比较；在 Second Life 中测量过的一个脚本里，它低了 26%。</translation>
     </message>
     <message>
         <source>The most memory the script needed at any time of the run: its code estimate plus the most its values used. A script near its limit is marked and named in the warning above.</source>
         <translation>脚本在运行期间任一时刻所需的最大内存：代码估计加上值的最大用量。接近上限的脚本会被标记并在上方的警告中列出。</translation>
     </message>
     <message>
-        <source>Second Life gives each script 64 KB. Estimate is the code plus the values, a rough estimate that can be about 30 percent off: measure in Second Life (llGetUsedMemory) before you trust it.</source>
-        <translation>Second Life 给每个脚本 64 KB。&quot;估计&quot;是代码加上值，是一个可能有约 30% 误差的粗略估计：在相信它之前请在 Second Life 中测量（llGetUsedMemory）。</translation>
+        <source>Second Life gives each script 64 KB. Estimate is the code plus the values, a rough estimate (26 percent too low in the one script measured in Second Life): measure in Second Life (llGetUsedMemory) before you trust it.</source>
+        <translation>Second Life 给每个脚本 64 KB。&quot;估计&quot;是代码加上值，是一个粗略估计（在 Second Life 中测量过的一个脚本里低了 26%）：在相信它之前请在 Second Life 中测量（llGetUsedMemory）。</translation>
     </message>
     <message>
         <source>Before and after</source>
@@ -10513,8 +10513,8 @@ Try a BVH file for a person with arms and legs.</source>
         <translation>%1（%3 的 %2%）</translation>
     </message>
     <message>
-        <source>Memory warning: at its highest, %1 came close to the limit: %2. A little more in Second Life can stop a script with a Stack-Heap Collision. The code size is a rough estimate, about 30 percent off.</source>
-        <translation>内存警告：在最高时，%1 接近上限：%2。在 Second Life 中再多一点就可能因 Stack-Heap Collision 停止脚本。代码大小是粗略估计，误差约 30%。</translation>
+        <source>Memory warning: at its highest, %1 came close to the limit: %2. A little more in Second Life can stop a script with a Stack-Heap Collision. It is a rough estimate, 26 percent too low in the one script measured in Second Life.</source>
+        <translation>内存警告：在最高时，%1 接近上限：%2。在 Second Life 中再多一点就可能因 Stack-Heap Collision 停止脚本。这是粗略估计，在 Second Life 中测量过的一个脚本里低了 26%。</translation>
     </message>
     <message>
         <source>1 script</source>

@@ -1,0 +1,63 @@
+{
+  "note": "Two objects with the same name at once (two Worker Buckets rezzed from one item): the counter's name filter hears both, its sensor by name finds both, and each has its own key. A test file cannot list two objects with the same name (same_name_listed.json), so the second one comes from llRezObject.",
+  "seconds": 10,
+  "objects": [
+    {
+      "name": "Station",
+      "position": [
+        128,
+        128,
+        20
+      ],
+      "scripts": [
+        {
+          "name": "rezzer",
+          "file": "same_name_rezzer.lsl"
+        },
+        {
+          "name": "counter",
+          "file": "same_name_counter.lsl"
+        }
+      ],
+      "inventory": [
+        {
+          "name": "Worker Bucket",
+          "type": "object",
+          "scripts": [
+            {
+              "name": "bucket",
+              "file": "same_name_bucket.lsl"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "said": "Rezzed Worker Bucket c0ffee00"
+    },
+    {
+      "said": "Heard 2 objects named Worker Bucket; different keys: yes"
+    },
+    {
+      "said": "Sensor found 2, named Worker Bucket: 2"
+    },
+    {
+      "not_said": "Key mismatch"
+    },
+    {
+      "not_said": "Heard 1"
+    },
+    {
+      "log": {
+        "type": "rezzed",
+        "object": "Worker Bucket 2",
+        "item": "Worker Bucket"
+      }
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

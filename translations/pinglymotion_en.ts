@@ -4592,14 +4592,6 @@ Pick the ones you want.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>A rough estimate of the memory the script needs in Second Life: its code (9 bytes for each token of the source) plus its values at the end. Compare it with Kept; it can be about 30 percent off.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Second Life gives each script 64 KB. Estimate is the code plus the values, a rough estimate that can be about 30 percent off: measure in Second Life (llGetUsedMemory) before you trust it.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4681,6 +4673,14 @@ Pick the ones you want.</source>
     </message>
     <message>
         <source>Counted: the run of the folder only. Record steps on Player and every replay adds what it reaches. Measured here, not in Second Life.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A rough estimate of the memory the script needs in Second Life: its code (estimated from its parts) plus its values at the end. Compare it with Kept; it was 26 percent too low in the one script measured in Second Life.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Second Life gives each script 64 KB. Estimate is the code plus the values, a rough estimate (26 percent too low in the one script measured in Second Life): measure in Second Life (llGetUsedMemory) before you trust it.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10294,10 +10294,6 @@ Mesh hands ignore it and follow the finger joints.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Memory warning: at its highest, %1 came close to the limit: %2. A little more in Second Life can stop a script with a Stack-Heap Collision. The code size is a rough estimate, about 30 percent off.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>1 script</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10711,6 +10707,10 @@ Mesh hands ignore it and follow the finger joints.</source>
     <message>
         <source>The props could not be saved: %1
 Pick another folder or free some disk space, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Memory warning: at its highest, %1 came close to the limit: %2. A little more in Second Life can stop a script with a Stack-Heap Collision. It is a rough estimate, 26 percent too low in the one script measured in Second Life.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

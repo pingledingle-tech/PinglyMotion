@@ -11,7 +11,7 @@ Gjetning: alle tider og antall PR-er. Merket "(gjetning)" der det gjelder.
 
 | Oppgave | Størrelse | Hvorfor (lest i koden) |
 |---|---|---|
-| 1. Rezzet objekt kjører (on_rez, ny nøkkel, REZ_PARAM_STRING, rezzer) | Stor | Objekter kan i dag bare legges til før kjøringen starter (`Sandbox::add`: "Objects can only be added before the run starts"). Rez lagrer bare en nøkkel i `GapState::rezzed`. Det finnes et forbilde: `applyLoads` setter inn nye script midt i en kjøring og flytter de andre plassene. `llGetStartString` gir alltid "" i dag. Taket er 16 objekter, og døde objekter blir liggende i lista og teller med. |
+| 1. Rezzet objekt kjører (on_rez, ny nøkkel, REZ_PARAM_STRING, rezzer) | Stor | Objekter kan i dag bare legges til før kjøringen starter (`Sandbox::add`: "Objects can only be added before the run starts"). Rez lagrer bare en nøkkel i `GapState::rezzed`. Det finnes et forbilde: `applyLoads` setter inn nye script midt i en kjøring og flytter de andre plassene. `llGetStartString` gir alltid "" i dag. Taket var 16 objekter da (hevet til 256 objekter og 512 script 8. des. 2026, WP-08 punkt 25), og døde objekter blir liggende i lista og teller med. |
 | 2. Objekt-element med innhold i testfil (scripts, linkset_data, perms, creator) | Liten–middels | `InventoryItem` (world.h) har i dag navn, type, nøkkel, notecard-linjer, creator og beskrivelse, men ikke script, Linkset Data eller rettigheter. Lesing av testfila er i control.cpp. Må komme før 1. |
 | 3. Inputs take, rez, copy, give | Middels–stor | Ingen av dem finnes (inputtypene i control.cpp er chat, touch, dialog, attach, detach, sit, money osv.). "Take" som beholder script-tilstand kan gjøres ved å la objektet sove i lista. "Copy" som beholder tilstanden krever kopi av en hel tolker, og det finnes ingen slik funksjon i interp.h i dag. Det er det mest risikable stykket. |
 | 4. Ekte eierbytte (llTransferOwnership, give + rez, CHANGED_OWNER, neste eiers rettigheter) | Stor, risikabel | Eieren er en fast nøkkel (`OWNER_KEY`, `ownerKey()` brukes rundt 39 steder). Avatarer har ingen inventory i dag: `giveInventory` til eieren svarer bare "given". RLV og `llOwnerSay` går bare til eierens viewer. Tillatelser (animasjon, kontroller) må nullstilles ved eierbytte. |
@@ -27,7 +27,7 @@ Forslag til rekkefølge (gjetning: 5 PR-er, ca. 15–25 timer jobbtid i alt, ste
 - D: oppgave 4 + give (eierbytte, avatar-inventory).
 - E: oppgave 8 + akseptansetesten med gulrot og serienummer.
 
-Risiko: plassnumrene til script flyttes når objekter settes inn midt i kjøringen; kopi av tolker-tilstand; eierbytte berører RLV, tillatelser og lyttere; taket på 16 objekter fylles fort med kopier og døde objekter.
+Risiko: plassnumrene til script flyttes når objekter settes inn midt i kjøringen; kopi av tolker-tilstand; eierbytte berører RLV, tillatelser og lyttere; taket på 16 objekter (nå 256) fylles fort med kopier og døde objekter.
 
 ## 2. Hva mangler for å simulere RLV-skripting
 

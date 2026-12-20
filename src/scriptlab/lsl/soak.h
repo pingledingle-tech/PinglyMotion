@@ -6,7 +6,7 @@
  * the same estimate as the memory report) and its open listeners. A script whose memory keeps growing gets the
  * finding "memory-growing", with how fast it grows and when it would reach its limit at that rate; open listeners
  * that keep growing give "listens-growing". Together with time_jump and repeat inputs a run of hours or days takes
- * seconds. QtCore only. A simulation, not Second Life: the memory numbers are estimates, about 30 percent off.
+ * seconds. QtCore only. A simulation, not Second Life: the memory numbers are estimates (26 percent too low in the one script measured in Second Life, 15 Dec 2026).
  *
  * Licensed under the GNU General Public License version 2 or later.
  */

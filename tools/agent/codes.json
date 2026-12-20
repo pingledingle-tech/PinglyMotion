@@ -145,7 +145,7 @@
       "commands": [
         "run"
       ],
-      "text": "A script's peak memory reached 80 percent of its limit (64 KB unless llSetMemoryLimit set another). The code size is an estimate, about 30 percent off.",
+      "text": "A script's peak memory reached 80 percent of its limit (64 KB unless llSetMemoryLimit set another). The memory is an estimate, 26 percent too low in the one script measured in Second Life.",
       "fix": "Free lists and strings you no longer need, or split the script; test in Second Life too."
     },
     "expect-failed": {
