@@ -1,6 +1,6 @@
 Branch: claude/project-thread-4zqkr2
-Status: active
-Pull request: pending
+Status: done
+Pull request: #900
 Files:
 - src/scriptlab/lua/sluascript.cpp
 - src/cli/suite.cpp
