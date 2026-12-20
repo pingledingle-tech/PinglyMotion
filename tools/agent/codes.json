@@ -475,7 +475,12 @@
     "sensor-too-fast": "llSensorRepeat under 1 second.",
     "key-not-null": "A key declared without a start value and compared with NULL_KEY: it starts as \"\", so the comparison is FALSE until it is set.",
     "listen-no-sender-check": "A listen handler sends RLV, changes state, gives items or money or sends link messages, but never looks at who spoke, and the llListen does not filter by key: anyone on that channel can control the script.",
-    "attach-logout": "The attach handler tells someone (an instant message, llRegionSayTo, an e-mail or an HTTP request) when the object comes off, but never checks whether the wearer is still in the region: a logout or a relog can make a locked restraint report \"removed while locked\" to its key holder. Check llGetAgentSize(llGetOwner()) != ZERO_VECTOR first."
+    "attach-logout": "The attach handler tells someone (an instant message, llRegionSayTo, an e-mail or an HTTP request) when the object comes off, but never checks whether the wearer is still in the region: a logout or a relog can make a locked restraint report \"removed while locked\" to its key holder. Check llGetAgentSize(llGetOwner()) != ZERO_VECTOR first.",
+    "must-use-result": "A call used as a statement that only gives back a value (llListInsertList, llGetSubString and the like): the answer is thrown away, so the line does nothing.",
+    "god-mode": "A function only a Linden or a god can use (llSetObjectPermMask, llSetInventoryPermMask, llGodLikeRezObject): the script compiles, the call does nothing for anyone else.",
+    "script-economy": "A script whose only events are state_entry and link_message: it just waits for another script of the object. Merge such helpers, every script takes a script slot of the region.",
+    "empty-if-body": "An if whose block { } has no statement and no comment.",
+    "empty-else-body": "An else whose block { } has no statement and no comment."
   },
   "slua_lint": {
     "slua-unknown-function": "An ll function name SLua does not have.",

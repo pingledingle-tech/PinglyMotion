@@ -21,13 +21,38 @@ namespace lsl
 namespace
 {
 
+// Which functions are pure, deprecated or god-mode (Linden Lab's lsl-definitions, lint_flags.inc by
+// tools/gen_lsl_lintflags.py). The idea of the three checks comes from lsl-lsp (Sekkmer, MIT): LSL104, LSL091, LSL090.
+struct LintFlags
+{
+  QSet<QString> pure;
+  QSet<QString> god;
+  QHash<QString, QString> deprecated;   // name -> the replacement, empty when Linden names none
+};
+
+const LintFlags& lintFlags()
+{
+  static const LintFlags flags = [] {
+    LintFlags f;
+#define LSL_LINT_PURE(name) f.pure.insert(QStringLiteral(name));
+#define LSL_LINT_GOD(name) f.god.insert(QStringLiteral(name));
+#define LSL_LINT_DEPRECATED(name, use) f.deprecated.insert(QStringLiteral(name), QStringLiteral(use));
+#include "lint_flags.inc"
+#undef LSL_LINT_PURE
+#undef LSL_LINT_GOD
+#undef LSL_LINT_DEPRECATED
+    return f;
+  }();
+  return flags;
+}
+
 // the RLV text of llOwnerSay is at most this long when lint puts constant parts together
 constexpr int MAX_CONSTANT_TEXT = 4096;
 
 class Linter
 {
   public:
-    explicit Linter(const Script& script) : m_script(script) {}
+    Linter(const Script& script, const QString& source) : m_script(script), m_source(source) {}
 
     std::vector<LintWarning> run()
     {
@@ -62,6 +87,7 @@ class Linter
 
       senderChecks();
       logoutChecks();
+      economyCheck();
       for (const State& s : m_script.states)
         for (const EventHandler& e : s.events)
         {
@@ -105,10 +131,12 @@ class Linter
     };
 
     const Script& m_script;
+    const QString m_source;   // the text of the script when known: lets the empty-block checks see a comment inside
     QHash<QString, const Function*> m_functions;
     QSet<QString> m_states;
     QSet<QString> m_called;
     QSet<QString> m_deprecatedSeen;
+    QSet<QString> m_godSeen;
     QString m_function;   // the function being looked at, empty in an event
     QString m_event;      // the event being looked at, empty in a function
     QSet<QString> m_assigned;                    // every variable name the script assigns somewhere
@@ -573,6 +601,57 @@ class Linter
              "the region. Use 1 second or more, or llGetAgentList to find avatars.");
     }
 
+    // Plan "scriptgrense" S5 (19 Dec 2026): a script whose only event besides state_entry is link_message just waits for
+    // another script of the same object. Every script takes a script slot of the region, so such helpers are the first to
+    // merge into the script that sends the messages. Information only: a helper kept for its own memory or for a delay
+    // (a script sleeps alone) is a fine reason, which is why this is judged on the events and nothing else.
+    void economyCheck()
+    {
+      const EventHandler* link = nullptr;
+      for (const State& s : m_script.states)
+        for (const EventHandler& e : s.events)
+        {
+          if (e.name == QLatin1String("link_message")) { if (!link) link = &e; }
+          else if (e.name != QLatin1String("state_entry")) return;
+        }
+      if (!link) return;
+      // a helper that is split off on purpose (its own memory, a script that must not wait for another) says so in a comment
+      if (m_source.contains(QLatin1String("pinglyscript-ignore: script-economy"))) return;
+      warn(link->line, link->column, "script-economy",
+           "This script only waits for link messages from another script. Every script uses one of the region's script slots: "
+           "if the object holds several scripts like this, merge them into the script that sends the messages.");
+    }
+
+    // A call used as a statement whose answer is thrown away, when the function only gives back a value:
+    // llListInsertList(l, x, -1); changes nothing, the new list is lost. Only pure functions of the definitions.
+    void mustUse(const Expr& e)
+    {
+      if (e.kind != ExprKind::Call || m_functions.contains(e.name) || !lintFlags().pure.contains(e.name)) return;
+      warn(e.line, e.column, "must-use-result",
+           e.name + " only gives back a new value and changes nothing, so the call does nothing when the answer is thrown away. "
+           "Put the result in a variable: x = " + e.name + "(...);");
+    }
+
+    // A block with no statement and no comment. A comment is looked for in the source text, from the { to its }.
+    bool emptyBlock(const Stmt& block) const
+    {
+      if (!block.body.empty()) return false;
+      if (m_source.isEmpty()) return true;
+      // the offset of line/column (1-based)
+      int offset = 0;
+      for (int l = 1; l < block.line; ++l)
+      {
+        offset = m_source.indexOf(QLatin1Char('\n'), offset);
+        if (offset < 0) return true;
+        ++offset;
+      }
+      offset += block.column - 1;
+      const int close = m_source.indexOf(QLatin1Char('}'), offset);
+      if (close < 0 || offset >= m_source.size()) return true;
+      const QString inside = m_source.mid(offset, close - offset);
+      return !inside.contains(QLatin1String("//")) && !inside.contains(QLatin1String("/*"));
+    }
+
     void body(const Stmt& s, const QString& what)
     {
       if (s.kind == StmtKind::Empty)
@@ -594,11 +673,19 @@ class Linter
           break;
         case StmtKind::Expression:
           expr(*s.expr);
+          mustUse(*s.expr);
           break;
         case StmtKind::If:
           condition(*s.expr);
           body(*s.body[0], "if");
-          if (s.body.size() > 1) stmt(*s.body[1]);
+          if (s.body[0]->kind == StmtKind::Block && emptyBlock(*s.body[0]))
+            warn(s.body[0]->line, s.body[0]->column, "empty-if-body", "The if has an empty block: nothing happens when the condition is true.");
+          if (s.body.size() > 1)
+          {
+            if (s.body[1]->kind == StmtKind::Block && emptyBlock(*s.body[1]))
+              warn(s.body[1]->line, s.body[1]->column, "empty-else-body", "The else has an empty block: remove it.");
+            stmt(*s.body[1]);
+          }
           break;
         case StmtKind::While:
           condition(*s.expr);
@@ -756,10 +843,21 @@ class Linter
       }
       const BuiltinFunction* b = Builtins::function(e.name);
       if (!b) return;
-      if (b->deprecated && !m_deprecatedSeen.contains(e.name))
+      const LintFlags& flags = lintFlags();
+      const auto dep = flags.deprecated.constFind(e.name);
+      if ((b->deprecated || dep != flags.deprecated.constEnd()) && !m_deprecatedSeen.contains(e.name))
       {
         m_deprecatedSeen.insert(e.name);
-        warn(e.line, e.column, "deprecated", e.name + " is deprecated in Second Life.");
+        const QString use = dep != flags.deprecated.constEnd() ? dep.value() : QString();
+        warn(e.line, e.column, "deprecated",
+             e.name + " is deprecated in Second Life" + (use.isEmpty() ? QString(".") : "; use " + use + " instead."));
+      }
+      // only a Linden or a god can use these: in Second Life the call does nothing for anyone else
+      if (flags.god.contains(e.name) && !m_godSeen.contains(e.name))
+      {
+        m_godSeen.insert(e.name);
+        warn(e.line, e.column, "god-mode",
+             e.name + " works only for a Linden or a god: in a normal region the call does nothing (the script still compiles).");
       }
       if (e.name == QLatin1String("llOwnerSay") && e.args.size() == 1) rlv(*e.args[0]);
       if (e.name == QLatin1String("llDialog")) dialogChecks(e);
@@ -863,9 +961,9 @@ class Linter
 namespace Lint
 {
 
-std::vector<LintWarning> lintScript(const Script& script)
+std::vector<LintWarning> lintScript(const Script& script, const QString& source)
 {
-  Linter linter(script);
+  Linter linter(script, source);
   return linter.run();
 }
 
@@ -874,7 +972,7 @@ Result lint(const QString& source)
   Result result;
   Parser::Result parsed = Parser::parse(source);
   result.errors = std::move(parsed.errors);
-  if (parsed.script && result.errors.empty()) result.warnings = lintScript(*parsed.script);
+  if (parsed.script && result.errors.empty()) result.warnings = lintScript(*parsed.script, source);
   return result;
 }
 
@@ -884,7 +982,7 @@ QStringList ids()
           "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
           "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-no-key", "dialog-buttons", "dialog-button-label", "dialog-message",
           "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null", "listen-no-sender-check",
-          "attach-logout"};
+          "attach-logout", "must-use-result", "god-mode", "script-economy", "empty-if-body", "empty-else-body"};
 }
 
 } // namespace Lint
