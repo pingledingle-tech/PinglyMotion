@@ -1,6 +1,6 @@
 Branch: claude/project-thread-x33oju
-Status: active
-Pull request: pending
+Status: done
+Pull request: #903
 Files:
 - docs/SCRIPT_LAB.md
 - docs/SCRIPT_CLI.md
@@ -28,4 +28,4 @@ shows two objects with the same name at once (two Worker Buckets rezzed from one
 
 ## Wishes
 
-| 2026-12-20 | owner | Fix the sandbox docs and measure script memory again («alle 3», 20 Dec 17:20): the old "16 objects" text, the "about 30 percent" memory claim, and a test of two objects with the same name | The limits and the memory margin the program states are the measured ones, and two Worker Buckets at once are tested | Running: pull request pending | [WP-08](WP-08-script-test-cli.md) |
+| 2026-12-20 | owner | Fix the sandbox docs and measure script memory again («alle 3», 20 Dec 17:20): the old "16 objects" text, the "about 30 percent" memory claim, and a test of two objects with the same name | The limits and the memory margin the program states are the measured ones, and two Worker Buckets at once are tested | Running: pull request 903 | [WP-08](WP-08-script-test-cli.md) |
