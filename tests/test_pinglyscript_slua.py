@@ -58,13 +58,17 @@ if not caps["slua"]:
         "slua_hello.luau:1:1: error compile: SLua is not in this build of the script checker (it was built without the SLua engine, PINGLYMOTION_LUA).",
         "RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]",
     ])
+    expect("a .lua file is SLua without the flag", ["check", "slua_ext.lua"], 1, [
+        "slua_ext.lua:1:1: error compile: SLua is not in this build of the script checker (it was built without the SLua engine, PINGLYMOTION_LUA).",
+        "RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]",
+    ])
     expect("run without the engine", ["run", "slua_hello.luau"], 1, [
         "slua_hello.luau: error run: \"language\": \"slua\" needs the SLua engine, and this build was made without it (PINGLYMOTION_LUA).",
         "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
     ])
 else:
     if caps["languages"] != ["lsl", "slua"] or len(caps["slua_engine"]) != 40 \
-            or caps["slua_lint_ids"] != ["slua-unknown-function", "slua-removed", "slua-arguments", "slua-unknown-event", "slua-type"]:
+            or caps["slua_lint_ids"] != ["slua-unknown-function", "slua-removed", "slua-arguments", "slua-unknown-event", "slua-nil-iterate", "slua-type"]:
         problems.append("capabilities with SLua: wrong answer:\n" + out)
 
     # ---- check ----
@@ -74,18 +78,42 @@ else:
         "slua_lint.luau:3:1: warning slua-arguments: ll.OwnerSay takes 1 argument (Text), but gets 2.",
         "slua_lint.luau:4:4: warning slua-unknown-function: There is no function ll.NoSuchThing in SLua.",
         "slua_lint.luau:5:13: warning slua-removed: SLua has no state_entry event: the code at the top of the script runs when the script starts.",
-        "slua_lint.luau:6:13: warning slua-unknown-event: SLua's LLEvents has no event named \"tuch_start\".",
+        "slua_lint.luau:6:13: warning slua-unknown-event: SLua's LLEvents has no event named \"tuch_start\". Did you mean \"touch_start\"?",
         "slua_bad.luau:2:16: error compile: Expected ')' (to close '(' at column 12), got <eof>",
         "RESULT check: FAIL (1 error, 6 warnings in 3 files) [syntax-checked]",
     ])
+    expect("nil to pairs, ipairs and a loop", ["check", "slua_nil.luau"], 0, [
+        "slua_nil.luau:3:19: warning slua-nil-iterate: pairs gets nil here, so it fails when it runs.",
+        "slua_nil.luau:5:20: warning slua-nil-iterate: ipairs gets nil here, so it fails when it runs.",
+        "slua_nil.luau:6:19: warning slua-nil-iterate: pairs gets nil here, so it fails when it runs.",
+        "slua_nil.luau:8:13: warning slua-nil-iterate: This loop goes over nil, so it fails when it runs.",
+        "RESULT check: PASS (0 errors, 4 warnings in 1 file) [syntax-checked]",
+    ])
+    expect("did you mean", ["check", "slua_typo.luau"], 0, [
+        "slua_typo.luau:2:4: warning slua-unknown-function: There is no function ll.ownersay in SLua. Did you mean ll.OwnerSay?",
+        "slua_typo.luau:3:4: warning slua-unknown-function: There is no function ll.OwnrSay in SLua. Did you mean ll.OwnerSay?",
+        "slua_typo.luau:5:4: warning slua-unknown-function: There is no function ll.NoSuchThing in SLua.",
+        "slua_typo.luau:6:13: warning slua-unknown-event: SLua's LLEvents has no event named \"touch_strat\". Did you mean \"touch_start\"?",
+        "slua_typo.luau:7:13: warning slua-unknown-event: SLua's LLEvents has no event named \"tuch_start\". Did you mean \"touch_start\"?",
+        "slua_typo.luau:8:13: warning slua-unknown-event: SLua's LLEvents has no event named \"Listen\". Did you mean \"listen\"?",
+        "slua_typo.luau:9:13: warning slua-unknown-event: SLua's LLEvents has no event named \"zzzzzzzzzz\".",
+        "RESULT check: PASS (0 errors, 7 warnings in 1 file) [syntax-checked]",
+    ])
+    # an untyped parameter that a call leaves out is no fault; a typed one is (never "at least N arguments" for the first)
+    expect("no false argument count", ["check", "slua_count.luau"], 0, [
+        "slua_count.luau:6:1: warning slua-type: Argument count mismatch. Function 'typed' expects 3 arguments, but only 2 are specified",
+        "RESULT check: PASS (0 errors, 1 warning in 1 file) [syntax-checked]",
+    ])
     expect("check stdin with --language", ["check", "--language", "slua", "-"], 0,
            ["RESULT check: PASS (0 errors, 0 warnings in 1 file) [syntax-checked]"], stdin='ll.OwnerSay("hi")\n')
+    expect("a .lua file is SLua without the flag", ["check", "slua_ext.lua"], 0,
+           ["RESULT check: PASS (0 errors, 0 warnings in 1 file) [syntax-checked]"])
     expect("an SLua file read as LSL", ["check", "--language", "lsl", "slua_hello.luau"], 1, [
         "slua_hello.luau:1:23: error compile: Unexpected character ':'.",
         "RESULT check: FAIL (1 error, 0 warnings in 1 file) [syntax-checked]",
     ])
     expect("bad --language", ["check", "--language", "python", "slua_hello.luau"], 2, [
-        "usage error: --language must be lsl or slua (Second Life's Lua). Without it .luau and .slua files are SLua.",
+        "usage error: --language must be lsl or slua (Second Life's Lua). Without it .luau, .slua and .lua files are SLua.",
         "Run \"pinglyscript help\" for the commands.",
     ])
     code, out = run("check", "--json", "slua_lint.luau")

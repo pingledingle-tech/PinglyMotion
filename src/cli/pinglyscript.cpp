@@ -153,7 +153,7 @@ namespace pscli
   // ---- options ----
 
 
-  // WP-20: the file is SLua (by --language, else by its name: .luau or .slua)
+  // WP-20: the file is SLua (by --language, else by its name: .luau, .slua or .lua)
   bool isSlua(const Options& o, const QString& path)
   {
     if (!o.language.isEmpty()) return o.language == QLatin1String("slua");
@@ -209,7 +209,7 @@ namespace pscli
         if (!value(o.language)) return o;
         if (o.language != QLatin1String("lsl") && o.language != QLatin1String("slua"))
         {
-          o.error = QStringLiteral("--language must be lsl or slua (Second Life's Lua). Without it .luau and .slua files are SLua.");
+          o.error = QStringLiteral("--language must be lsl or slua (Second Life's Lua). Without it .luau, .slua and .lua files are SLua.");
           return o;
         }
       }

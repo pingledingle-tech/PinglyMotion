@@ -15,6 +15,7 @@
 #define LSL_SLUADATA_H
 
 #include <QString>
+#include <QStringList>
 
 namespace lsl
 {
@@ -61,6 +62,8 @@ namespace SluaData
   bool constantIsUuid(const QString& name);
   int functionCount();
   int eventCount();
+  // every event name the definitions know, sorted (for "did you mean")
+  QStringList eventNames();
 }
 
 } // namespace lsl

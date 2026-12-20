@@ -65,6 +65,7 @@ The order of the work and a status word per step are in [ROADMAP.md](ROADMAP.md)
 | [LSL_DEFINITION_CHECK.md](LSL_DEFINITION_CHECK.md) | Generated list: which functions and constants of Linden Lab's LSL definitions the sandbox knows | developer, AI session | current (generated) |
 | [LSL_GAP_FUNCTIONS.md](LSL_GAP_FUNCTIONS.md) | Which LSL functions the sandbox runs, which it does not, and why | developer, AI session | current guidance |
 | [SLUA_RULES.md](SLUA_RULES.md) | The rules of the LSL to SLua converter | developer | reference |
+| [SLUA_LSP_LESSONS.md](SLUA_LSP_LESSONS.md) | What a comparison with slua-lsp showed: what we miss, what not to copy | developer | reference |
 | [PLAYER_CHECK.md](PLAYER_CHECK.md) | Check of whether a Script Lab run can be rebuilt at any time (the player) | developer | reference (done) |
 | [rezless/rlv-checklist.md](rezless/rlv-checklist.md) | RLV commands checked against the open list of the rezless project (not checked by us) | developer, AI session | reference |
 | [rezless/slua-measurements.md](rezless/slua-measurements.md) | SLua measurements from the rezless project (not run by PinglyMotion) | developer, AI session | reference |
