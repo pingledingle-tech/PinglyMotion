@@ -8,6 +8,40 @@ the script checker's estimate and writes a report over time.
 Nothing leaves Second Life (no HTTP, no e-mail). Logs name regions and times: keep them private, never in this
 repository. The format is in [FORMAT.md](FORMAT.md).
 
+## One avatar with Aurora MCP (experimental)
+
+With one HUD, use the updated `slm_logger.lsl` on a HUD attachment point.
+Keep the HUD menu and pong scripts. No land, second avatar or bridge required.
+Enable Aurora MCP, log in, and double-click **Solo.cmd** on Windows (Python 3.9+).
+Choose 1 for five minutes, 2 for fifteen or 3 for an hour. Keep the viewer and
+the console open. A session temporarily samples even a paused logger. It restores
+the normal schedule afterwards. Wear only one updated logger HUD during capture.
+
+The client sends one wearer command on channel 9, then polls owner chat on
+loopback every two seconds. Expect a start line, a row every 10 seconds (30 for
+an hour), extra rows on region changes, and an end line. Movement, sitting,
+teleporting and region crossings are optional manual actions. Try standing still
+for a minute before moving. Detaching the HUD interrupts the session.
+Closing the console stops import, while the HUD finishes on its own.
+A missing end, mixed sources or a row gap prevents import. Restart with a new
+session after an interruption. No login, reset, payment or upload is automated.
+
+Reports appear under **SL-measure** in your home folder, one directory per run.
+Only matching measurements are saved. Treat both the reports and the viewer's
+chat logs as private. The data includes locations and times. The CLI is part of
+PinglyMotion's measurement kit, separate from the editor window.
+
+Optional memory comparisons use the existing test records in this HUD's
+Linkset Data, which can predate the session. For new measurements use the
+memory kit below in the same HUD. Make pinglyscript available on PATH or
+use `--pinglyscript` with its full executable path. Keep its DLLs together.
+The comparison only covers memory probes. Other metrics are reported as observed.
+
+For custom settings run `python aurora.py --help`. The default port is 33777.
+Use `--token-file` for a nonstandard settings folder. Keep the key on this PC.
+For offline testing run `python tests/test_aurora.py` here with pinglyscript
+on PATH. It replays simulated HUD data through a local mock MCP endpoint.
+
 ## What it measures
 
 | Area | What | How |
