@@ -7,7 +7,7 @@
   "inputs": [
     {"at": 0, "channel": 9, "text": "solo abcd123 5"},
     {"at": 0, "channel": 9, "text": "solo abcd|123 5"},
-    {"at": 0, "channel": 9, "text": "solo abcd1234 6"},
+    {"at": 0, "channel": 9, "text": "solo invalid0 6"},
     {"at": 1, "channel": 9, "text": "pause"},
     {"at": 2, "channel": 9, "text": "solo abcd1234 15"},
     {"at": 4, "channel": 9, "text": "status"},
@@ -63,7 +63,15 @@
     {"log": {"type": "linkset_data", "name": "slm:r109", "t": 900, "value": "609,1767226500,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"}},
     {"log": {"type": "linkset_data", "name": "slm:r109", "t": 900, "value": ",0.000,0.0,0,0,0,0,0,,"}},
     {"log": {"type": "linkset_data", "name": "slm:r110", "t": 910, "value": "610,1767226510,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"}},
-    {"log": {"type": "linkset_data", "name": "slm:r110", "t": 910, "value": ",0.000,0.0,0,0,0,0,0,,"}}
+    {"log": {"type": "linkset_data", "name": "slm:r110", "t": 910, "value": ",0.000,0.0,0,0,0,0,0,,"}},
+    {"log": {"object": "Meter", "script": "slm_logger", "seconds": 45, "t": 0, "type": "timer_set"}},
+    {"log": {"id": "", "link": -1, "num": -73930, "object": "Meter", "script": "slm_logger", "scripts": 2, "t": 1, "text": "3", "type": "message_linked"}},
+    {"log": {"id": "", "link": 0, "num": -73931, "object": "Meter", "script": "slm_pong", "scripts": 2, "t": 1, "text": "3", "type": "message_linked"}},
+    {"log": {"object": "Meter", "script": "slm_logger", "seconds": 10, "t": 2, "type": "timer_set"}},
+    {"log": {"object": "Meter", "script": "slm_logger", "seconds": 1, "t": 15, "type": "timer_set"}},
+    {"log": {"object": "Meter", "script": "slm_logger", "seconds": 10, "t": 30, "type": "timer_set"}},
+    {"log": {"object": "Meter", "script": "slm_logger", "seconds": 30, "t": 910.2, "type": "timer_set"}},
+    {"not_said": "SOLO|invalid0|BEGIN|"}
   ],
   "note": "Teleport while temporarily sampling a paused logger. Resume the configured interval after the burst. Include both memory series."
 }

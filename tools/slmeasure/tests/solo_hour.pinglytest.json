@@ -2,12 +2,13 @@
   "timing": "plain",
   "seconds": 3600,
   "objects": [
-    {"name": "Meter", "attached": 38, "scripts": [{"name": "slm_logger", "file": "../slm_logger.lsl"}, {"name": "slm_pong", "file": "../slm_pong.lsl"}], "linkset_data": {"slm:guard": "17", "slm:rate": "45.000000", "slm:seq": "501", "slm:first": "2", "slm:last": "1767225580", "slmm:empty": "empty|1|5000/5100/60000", "slmx:empty": "empty|1|5010/5110/60000"}}
+    {"name": "Meter", "attached": 31, "scripts": [{"name": "slm_logger", "file": "../slm_logger.lsl"}, {"name": "slm_pong", "file": "../slm_pong.lsl"}], "linkset_data": {"slm:guard": "17", "slm:rate": "45.000000", "slm:seq": "501", "slm:first": "2", "slm:last": "1767225580", "slmm:empty": "empty|1|5000/5100/60000", "slmx:empty": "empty|1|5010/5110/60000"}}
   ],
   "inputs": [
+    {"at": 0, "channel": 9, "text": "solo |1234567 5"},
     {"at": 0, "channel": 9, "text": "solo abcd123 5"},
     {"at": 0, "channel": 9, "text": "solo abcd|123 5"},
-    {"at": 0, "channel": 9, "text": "solo abcd1234 6"},
+    {"at": 0, "channel": 9, "text": "solo invalid0 6"},
     {"at": 0, "channel": 9, "text": "solo abcd1234 60"},
     {"at": 4, "channel": 9, "text": "status"},
     {"at": 5, "channel": 9, "text": "mark demo"},
@@ -28,7 +29,7 @@
     {"log": {"type": "linkset_data", "name": "slm:r1", "t": 0, "value": "501,1767225600,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,1,"}},
     {"log": {"type": "linkset_data", "name": "slm:r1", "t": 0, "value": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=0;since_last_s=20;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"}},
     {"log": {"type": "linkset_data", "name": "slm:r2", "t": 0, "value": "502,1767225600,A,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"}},
-    {"log": {"type": "linkset_data", "name": "slm:r2", "t": 0, "value": ",0.000,0.0,,,0,0,0,,point=38;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"}},
+    {"log": {"type": "linkset_data", "name": "slm:r2", "t": 0, "value": ",0.000,0.0,,,0,0,0,,point=31;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"}},
     {"log": {"type": "linkset_data", "name": "slm:r3", "t": 0, "value": "503,1767225600,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"}},
     {"log": {"type": "linkset_data", "name": "slm:r3", "t": 0, "value": ",0.000,0.0,,0,0,0,0,,text=solo"}},
     {"log": {"type": "linkset_data", "name": "slm:r4", "t": 5, "value": "504,1767225605,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"}},
@@ -41,7 +42,13 @@
     {"log": {"type": "linkset_data", "name": "slm:r123", "t": 3570, "value": ",0.000,0.0,0,0,0,0,0,,"}},
     {"log": {"type": "linkset_data", "name": "slm:r124", "t": 3600, "value": "624,1767229200,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"}},
     {"log": {"type": "linkset_data", "name": "slm:r124", "t": 3600, "value": ",0.000,0.0,0,0,0,0,0,,"}},
-    {"said": "SOLO|abcd1234|ROW|"}
+    {"said": "SOLO|abcd1234|ROW|"},
+    {"log": {"object": "Meter", "script": "slm_logger", "seconds": 45, "t": 0, "type": "timer_set"}},
+    {"log": {"id": "", "link": -1, "num": -73930, "object": "Meter", "script": "slm_logger", "scripts": 2, "t": 0, "text": "3", "type": "message_linked"}},
+    {"log": {"object": "Meter", "script": "slm_logger", "seconds": 30, "t": 0, "type": "timer_set"}},
+    {"log": {"id": "", "link": 0, "num": -73931, "object": "Meter", "script": "slm_pong", "scripts": 2, "t": 0, "text": "3", "type": "message_linked"}},
+    {"log": {"object": "Meter", "script": "slm_logger", "seconds": 45, "t": 3600.2, "type": "timer_set"}},
+    {"not_said": "SOLO|invalid0|BEGIN|"}
   ],
   "note": "Owner-only capture. Test duration, persistent counters and the normal schedule."
 }
