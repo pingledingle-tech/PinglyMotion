@@ -1,0 +1,50 @@
+{
+  "timing": "plain",
+  "seconds": 365,
+  "objects": [
+    {"name": "Meter", "attached": 38, "scripts": [{"name": "slm_logger", "file": "../slm_logger.lsl"}, {"name": "slm_pong", "file": "../slm_pong.lsl"}], "linkset_data": {"slm:guard": "17", "slm:rate": "55.000000"}}
+  ],
+  "inputs": [
+    {"at": 0, "channel": 9, "text": "solo abcd123 5"},
+    {"at": 0, "channel": 9, "text": "solo abcd|123 5"},
+    {"at": 0, "channel": 9, "text": "solo invalid0 6"},
+    {"at": 1, "channel": 9, "text": "solo bad 2"},
+    {"at": 2, "channel": 9, "text": "solo abcd1234 5"},
+    {"at": 3, "channel": 9, "text": "solo busy1234 15"},
+    {"at": 4, "channel": 9, "text": "status"},
+    {"at": 305, "channel": 9, "text": "status"}
+  ],
+  "expect": [
+    {"no_errors": true},
+    {"said": "SOLO|abcd1234|BEGIN|5"},
+    {"said": "SOLO|abcd1234|ROW|"},
+    {"said": "SOLO|abcd1234|END|31|0"},
+    {"not_said": "SOLO|bad|"},
+    {"not_said": "SOLO|busy1234|"},
+    {"said": "every 55 s"},
+    {"log": {"type": "owner_say", "t": 4, "text": "SLM Meter: 3 rows (0 to 2), every 55 s, 0 crossings, paused 0"}},
+    {"log": {"type": "owner_say", "t": 305, "text": "SLM Meter: 33 rows (0 to 32), every 55 s, 0 crossings, paused 0"}},
+    {"linkset_data": {"slm:life": "20403", "slm:seq": "34", "slm:first": "0", "slm:guard": "51", "slm:last": "1767225957"}},
+    {"log": {"type": "linkset_data", "name": "slm:r0", "t": 0, "value": "0,1767225600,B,Sandbox,128.0,128.0,20.0,0.00,,45.0,1.000,1,"}},
+    {"log": {"type": "linkset_data", "name": "slm:r0", "t": 0, "value": ",0.000,0.0,,,0,0,0,,life=20403;prev_life=0;since_last_s=;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"}},
+    {"log": {"type": "linkset_data", "name": "slm:r1", "t": 0, "value": "1,1767225600,A,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"}},
+    {"log": {"type": "linkset_data", "name": "slm:r1", "t": 0, "value": ",0.000,0.0,,,0,0,0,,point=38;ver=2026-11-24.45447161591;chan=Second Life Server;prod=Estate / Full Region;host=sandbox.invalid;start=1767225600;limit=40;idle=0"}},
+    {"log": {"type": "linkset_data", "name": "slm:r2", "t": 2, "value": "2,1767225602,N,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"}},
+    {"log": {"type": "linkset_data", "name": "slm:r2", "t": 2, "value": ",0.000,0.0,,0,0,0,0,,text=solo"}},
+    {"log": {"type": "linkset_data", "name": "slm:r3", "t": 12, "value": "3,1767225612,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"}},
+    {"log": {"type": "linkset_data", "name": "slm:r3", "t": 12, "value": ",0.000,0.0,0,0,0,0,0,,"}},
+    {"log": {"type": "linkset_data", "name": "slm:r4", "t": 22, "value": "4,1767225622,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"}},
+    {"log": {"type": "linkset_data", "name": "slm:r4", "t": 22, "value": ",0.000,0.0,0,0,0,0,0,,"}},
+    {"log": {"type": "linkset_data", "name": "slm:r32", "t": 302, "value": "32,1767225902,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"}},
+    {"log": {"type": "linkset_data", "name": "slm:r32", "t": 302, "value": ",0.000,0.0,0,0,0,0,0,,"}},
+    {"log": {"type": "linkset_data", "name": "slm:r33", "t": 357, "value": "33,1767225957,S,Sandbox,128.0,128.0,20.0,0.00,0.0,45.0,1.000,1,"}},
+    {"log": {"type": "linkset_data", "name": "slm:r33", "t": 357, "value": ",0.000,0.0,0,0,0,0,0,,"}},
+    {"log": {"object": "Meter", "script": "slm_logger", "seconds": 55, "t": 0, "type": "timer_set"}},
+    {"log": {"id": "", "link": -1, "num": -73930, "object": "Meter", "script": "slm_logger", "scripts": 2, "t": 2, "text": "3", "type": "message_linked"}},
+    {"log": {"object": "Meter", "script": "slm_logger", "seconds": 10, "t": 2, "type": "timer_set"}},
+    {"log": {"id": "", "link": 0, "num": -73931, "object": "Meter", "script": "slm_pong", "scripts": 2, "t": 2, "text": "3", "type": "message_linked"}},
+    {"log": {"object": "Meter", "script": "slm_logger", "seconds": 55, "t": 302, "type": "timer_set"}},
+    {"not_said": "SOLO|invalid0|BEGIN|"}
+  ],
+  "note": "Owner-only capture. Test duration, persistent counters and the normal schedule."
+}

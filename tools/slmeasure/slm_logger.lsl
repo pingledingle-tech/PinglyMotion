@@ -40,6 +40,10 @@ integer gSeq;               // number of the next row
 integer gFirst;             // number of the oldest row kept
 float gRate;
 integer gPaused;
+string gSolo;
+float gUntil;
+integer gRows;
+float gInterval;
 integer gBurst;             // measurements left in the burst after a crossing
 float gWant;                // the timer interval asked for
 float gLastTick;            // llGetTime of the last timer event
@@ -189,6 +193,11 @@ save(string kind, string extra, string gap)
         + "," + fmt(objMs, 3) + "," + fmt(jobMs, 1) + "," + gap + "," + lost
         + "," + (string)sit + "," + (string)phys + "," + (string)riders + "," + flags + "," + extra;
 
+    if (gSolo != "")
+    {
+        llOwnerSay(gSolo + "ROW|" + row);
+        gRows++;
+    }
     llLinksetDataWrite("slm:r" + (string)(gSeq % MAX_ROWS), row);
     gSeq++;
     if (gSeq - gFirst > MAX_ROWS) gFirst = gSeq - MAX_ROWS;
@@ -303,7 +312,7 @@ command(string msg)
         }
         gRate = r;
         llLinksetDataWrite("slm:rate", (string)r);
-        if (gBurst == 0) timing(r);
+        if (gBurst == 0 && gSolo == "") timing(r);
         reply("SLM: measuring every " + fmt(r, 0) + " seconds");
     }
     else if (cmd == "mark") save("N", "text=" + clean(llDumpList2String(llList2List(w, 1, -1), " "), 60), "");
@@ -341,6 +350,24 @@ command(string msg)
     else reply("SLM commands on /" + (string)CHANNEL + ": dump, dump 50, status, rate 60, mark text, tag name, pause, resume, clear, memclear");
 }
 
+// Only a direct command from the wearer starts a bounded capture.
+// Ordinary rate and pause settings are never overwritten.
+finishSolo()
+{
+    list found = llLinksetDataFindKeys("^slm[mx]:", 0, 0);
+    integer n = llGetListLength(found);
+    integer i;
+    for (i = 0; i < n; ++i)
+    {
+        string k = llList2String(found, i);
+        llOwnerSay(gSolo + llToUpper(llGetSubString(k, 3, 3)) + "|" + llLinksetDataRead(k));
+        llSleep(0.1);
+    }
+    llOwnerSay(gSolo + "END|" + (string)gRows + "|" + (string)n);
+    gSolo = "";
+    if (!gBurst) timing(gRate);
+}
+
 default
 {
     state_entry()
@@ -371,7 +398,15 @@ default
 
     attach(key id)
     {
-        if (id == NULL_KEY) save("D", "", "");
+        if (id == NULL_KEY)
+        {
+            if (gSolo != "")
+            {
+                gSolo = "";
+                timing(gRate);
+            }
+            save("D", "", "");
+        }
         else save("A", "point=" + (string)llGetAttached() + ";" + env(), "");
     }
 
@@ -414,9 +449,14 @@ default
         if (gBurst > 0)
         {
             gBurst--;
-            if (gBurst == 0) timing(gRate);
+            if (gBurst == 0)
+            {
+                if (gSolo != "") timing(gInterval);
+                else timing(gRate);
+            }
         }
-        if (!gPaused) save("S", "", gap);
+        if (!gPaused || gSolo != "") save("S", "", gap);
+        if (gSolo != "" && now >= gUntil) finishSolo();
     }
 
     link_message(integer sender, integer num, string str, key id)
@@ -437,6 +477,24 @@ default
 
     listen(integer channel, string name, key id, string msg)
     {
+        if (llGetSubString(msg, 0, 4) == "solo ")
+        {
+            if (id != llGetOwner() || (llGetAttached() < 31 || llGetAttached() > 38) || gSolo != "") return;
+            list words = llParseString2List(msg, [" "], []);
+            string token = llList2String(words, 1);
+            integer minutes = (integer)llList2String(words, 2);
+            if (llStringLength(token) != 8 || llSubStringIndex(token, "|") >= 0) return;
+            if (minutes != 5 && minutes != 15 && minutes != 60) return;
+            gSolo = "SOLO|" + token + "|";
+            gRows = 0;
+            gUntil = llGetTime() + minutes * 60;
+            gInterval = 10.0;
+            if (minutes == 60) gInterval = 30.0;
+            llOwnerSay(gSolo + "BEGIN|" + (string)minutes);
+            save("N", "text=solo", "");
+            if (!gBurst) timing(gInterval);
+            return;
+        }
         // you, or a HUD or another object of yours
         if (id == llGetOwner()) gAsk = NULL_KEY;
         else if (llGetOwnerKey(id) == llGetOwner() && llGetSubString(msg, 0, 2) != "SLM") gAsk = id;
