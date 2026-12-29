@@ -455,7 +455,7 @@ QString readInput(const QJsonObject& o, const QStringList& known, const QString&
   }
   else if (in.type == "time_jump") return where + "a time_jump input needs \"skip\": the seconds the clock moves forward at once (for a day: 86400).";
   // 15 Dec 2026 (sltiming.h): a region crossing; "region" is the new region's name, "pause" how long the scripts wait
-  for (const char* field : {"region", "pause"})
+  for (const char* field : {"region", "pause", "teleport"})
     if (o.contains(field) && in.type != "cross") return where + "\"" + field + "\" is only for cross (a region crossing).";
   if (o.contains("region"))
   {
@@ -467,6 +467,11 @@ QString readInput(const QJsonObject& o, const QStringList& known, const QString&
     in.pause = o.value("pause").toDouble(-1.0);
     if (!o.value("pause").isDouble() || !std::isfinite(in.pause) || in.pause < 0.0 || in.pause > SandboxInput::MAX_CROSS_PAUSE)
       return where + QString("\"pause\" must be a number of seconds from 0 to %1 (how long the scripts wait while the region changes; Second Life: about 1 to 2).").arg(SandboxInput::MAX_CROSS_PAUSE);
+  }
+  if (o.contains("teleport"))
+  {
+    if (!o.value("teleport").isBool()) return where + "\"teleport\" must be true or false (true: a teleport, changed gets CHANGED_TELEPORT and CHANGED_REGION).";
+    in.teleport = o.value("teleport").toBool();
   }
   // 18 Dec 2026, the owner's third chat log: the owner logs out and in again ("offline" seconds away, "detach_event":
   // attach(NULL_KEY) at the logout, "name_wait": seconds after the login when avatar names are still "")

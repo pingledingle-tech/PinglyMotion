@@ -73,6 +73,10 @@ namespace
     QString noClose = "summary";        // dialog-no-close: one summary finding, one per dialog ("each") or none
     int room = 0;                       // inputs a run has for presses after the entry
     bool snapshot = true;               // WP-08 task 39: start the world once and copy it for every run
+    // OpenCollar test round 3 (19 Dec 2026): buttons never pressed (whole button, any case), so a crawl can stay below a
+    // submenu ("skip": ["BACK"]), and the simulated seconds all runs together may use
+    QStringList skip;
+    double maxSeconds = MAX_TOTAL_SECONDS;
   };
 
   bool readWords(const QJsonObject& r, const char* field, QStringList& out, QString& problem)
@@ -154,13 +158,15 @@ namespace
       if (!v.isObject()) return "each input in \"entry\" must be an object, as in lsl_run's inputs.";
     if (!readPairs(request, "textbox", "prompt", "text", true, s.textBox, problem)) return problem;
     if (!readPairs(request, "same", "text", "as", false, s.same, problem)) return problem;
-    if (!readWords(request, "close", s.close, problem) || !readWords(request, "back", s.back, problem)) return problem;
+    if (!readWords(request, "close", s.close, problem) || !readWords(request, "back", s.back, problem) || !readWords(request, "skip", s.skip, problem))
+      return problem;
     double runs = s.maxRuns, depth = s.maxDepth;
     if (!readNumber(request, "max_runs", 1, MAX_RUNS, true, runs, problem) || !readNumber(request, "max_depth", 1, MAX_DEPTH, true, depth, problem) ||
         !readNumber(request, "step", 0.1, 60, false, s.step, problem))
       return problem;
     double chain = s.chain;
     if (!readNumber(request, "chain", 1, MAX_CHAIN, true, chain, problem)) return problem;
+    if (!readNumber(request, "max_seconds", MIN_TOTAL_SECONDS, MAX_TOTAL_SECONDS_LIMIT, false, s.maxSeconds, problem)) return problem;
     s.chain = int(chain);
     if (request.contains("no_close"))
     {
@@ -175,7 +181,8 @@ namespace
     s.maxRuns = int(runs);
     s.maxDepth = int(depth);
     s.world = request;
-    for (const char* key : {"command", "entry", "textbox", "same", "close", "back", "max_runs", "max_depth", "step", "chain", "no_close", "seconds", "log_limit", "snapshot"})
+    for (const char* key : {"command", "entry", "textbox", "same", "close", "back", "skip", "max_runs", "max_depth", "step", "chain", "no_close", "seconds", "log_limit",
+                            "snapshot", "max_seconds"})
       s.world.remove(key);
     if (s.world.contains("inputs") && !s.world.value("inputs").isArray()) return "\"inputs\" must be a list, as in lsl_run.";
     s.baseInputs = s.world.take("inputs").toArray();
@@ -297,7 +304,8 @@ namespace
     return n;
   }
 
-  Outcome runSteps(const Settings& s, const QVector<Step>& steps, Rlv::Mode mode, double& usedSeconds, Control::Snapshot* snapshot)
+  Outcome runSteps(const Settings& s, const QVector<Step>& steps, Rlv::Mode mode, double& usedSeconds, Control::Snapshot* snapshot,
+                   double tail = 0.0)
   {
     QJsonObject request = s.world;
     QJsonArray inputs = s.baseInputs;
@@ -335,10 +343,11 @@ namespace
       at += s.step;
     }
     request["inputs"] = inputs;
-    request["seconds"] = at;
+    // tail: the run goes on after the last step, so an answer that comes late still falls in its window
+    request["seconds"] = qMin(at + tail, double(Control::MAX_SECONDS));
     request["log_limit"] = World::MAX_LOG_LIMIT;
     request["command"] = "lsl_run";
-    usedSeconds += at;
+    usedSeconds += at + tail;
     RlvState rlv;
     rlv.setMode(mode);
     const QJsonObject answer = Control::run(request, &rlv, nullptr, snapshot);
@@ -445,7 +454,7 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
     }
   };
 
-  int runs = 0, limitRuns = 0;
+  int runs = 0, limitRuns = 0, silentChecks = 0;
   double usedSeconds = 0.0;
   QElapsedTimer clock;
   clock.start();
@@ -574,9 +583,14 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
     addNode(first.windows[0].dialog, dialogKey(first.windows[0].dialog, s), -1, Step{}, {});
 
   // the next button of a node still to press, or -1
+  auto skipped = [&](const QString& button) {
+    for (const QString& w : s.skip)
+      if (button.trimmed().compare(w, Qt::CaseInsensitive) == 0) return true;
+    return false;
+  };
   auto nextButton = [&](const Node& n) {
     for (int i = 0; i < n.buttons.size(); ++i)
-      if (!n.planned.contains(n.buttons.at(i))) return i;
+      if (!n.planned.contains(n.buttons.at(i)) && !skipped(n.buttons.at(i))) return i;
     return -1;
   };
   // the way from the first menu to a node, as presses
@@ -620,11 +634,11 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
       }
       break;
     }
-    if (runs >= s.maxRuns || usedSeconds >= MAX_TOTAL_SECONDS || limitRuns >= MAX_LIMIT_RUNS || clock.elapsed() >= wallLimit)
+    if (runs >= s.maxRuns || usedSeconds >= s.maxSeconds || limitRuns >= MAX_LIMIT_RUNS || clock.elapsed() >= wallLimit)
     {
       complete = false;
       if (runs >= s.maxRuns) limitNote = QString("the limit of %1 runs (max_runs)").arg(s.maxRuns);
-      else if (usedSeconds >= MAX_TOTAL_SECONDS) limitNote = QString("the limit of %1 simulated seconds for all runs together").arg(MAX_TOTAL_SECONDS, 0, 'f', 0);
+      else if (usedSeconds >= s.maxSeconds) limitNote = QString("the limit of %1 simulated seconds for all runs together (\"max_seconds\")").arg(s.maxSeconds, 0, 'f', 0);
       else if (limitRuns >= MAX_LIMIT_RUNS) limitNote = QString("%1 runs that a limit stopped (an endless loop or too much memory)").arg(MAX_LIMIT_RUNS);
       else limitNote = QString("the time limit of %1 seconds").arg(wallLimit / 1000);
       break;
@@ -782,7 +796,21 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
       else
       {
         if (!w.visible && !(st.kind == Step::Button && matches(st.text, s.close)))
-          add("warning", "button-silent", label + " gives no answer: nothing is said or shown after it is pressed.", path, runPath);
+        {
+          // OpenCollar test round 3 (19 Dec 2026): many menus come back a few seconds later, from a timer (OpenCollar's
+          // TIMEOUT_REGISTER of 2 to 5 seconds), after the next press of the run; the same presses again with time to
+          // answer after the last one decide it (at most MAX_SILENT_CHECKS runs in one crawl)
+          bool late = false;
+          const bool checked = silentChecks < MAX_SILENT_CHECKS;
+          if (checked)
+          {
+            ++silentChecks;
+            const Outcome again = runSteps(s, runPath, mode, usedSeconds, snapshot && snapshotChecks <= 0 ? snapshot.get() : nullptr, SILENT_WAIT);
+            late = again.failed.isEmpty() && !again.windows.isEmpty() && again.windows.last().visible;
+          }
+          if (!late)
+            add("warning", "button-silent", label + " gives no answer: nothing is said or shown after it is pressed.", path, runPath);
+        }
         if (!key.isEmpty() && !byKey.contains(key))
         {
           if (nodes[size_t(at)].depth + 1 > s.maxDepth)
@@ -829,13 +857,13 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
 
   // the dialogs, each with the buttons pressed and not pressed (crawler 2.0 coverage report)
   QJsonArray dialogs;
-  int total = 0, pressed = 0, full = 0;
+  int total = 0, pressed = 0, full = 0, skippedCount = 0;
   for (const Node& n : nodes)
   {
     QJsonObject o{{"message", n.dialog.value("message")}, {"buttons", n.dialog.value("buttons")}, {"path", pathJson(n.path)}, {"where", pathText(n.path)}, {"depth", n.depth}};
     if (n.dialog.contains("object")) o["object"] = n.dialog.value("object");
-    QJsonArray yes, no;
-    for (const QString& b : n.buttons) (n.pressed.contains(b) ? yes : no).append(b);
+    QJsonArray yes, no, skip;
+    for (const QString& b : n.buttons) (n.pressed.contains(b) ? yes : (skipped(b) ? skip : no)).append(b);
     if (n.textBox)
     {
       o["text_box"] = true;
@@ -845,15 +873,18 @@ QJsonObject crawl(const QJsonObject& request, Rlv::Mode mode)
     {
       o["pressed"] = yes;
       o["not_pressed"] = no;
+      if (!skip.isEmpty()) o["skipped"] = skip;   // "skip" in the test: left out on purpose, not counted
     }
-    total += int(n.buttons.size());
+    skippedCount += int(skip.size());
+    total += int(n.buttons.size() - skip.size());
     pressed += int(yes.size());
     if (no.isEmpty()) ++full;
     dialogs.append(o);
   }
-  const QJsonObject coverage{{"buttons", QJsonObject{{"total", total}, {"pressed", pressed}, {"not_pressed", total - pressed},
-                                                     {"percent", total == 0 ? 0 : int(std::floor(100.0 * pressed / total))}}},
-                             {"dialogs", QJsonObject{{"found", int(nodes.size())}, {"every_button_pressed", full}}}};
+  QJsonObject buttonCount{{"total", total}, {"pressed", pressed}, {"not_pressed", total - pressed},
+                          {"percent", total == 0 ? 0 : int(std::floor(100.0 * pressed / total))}};
+  if (skippedCount > 0) buttonCount["skipped"] = skippedCount;
+  const QJsonObject coverage{{"buttons", buttonCount}, {"dialogs", QJsonObject{{"found", int(nodes.size())}, {"every_button_pressed", full}}}};
 
   return QJsonObject{{"ok", true},
                      {"level", "simulated"},

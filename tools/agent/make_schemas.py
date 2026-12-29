@@ -100,6 +100,8 @@ CRAWL_KEYS = {
     "step": {"type": "number", "description": "Simulated seconds between presses, default 2"},
     "chain": {"type": "integer", "minimum": 1, "maximum": 100, "description": "New presses in one run, default 20; 1 presses every button in a fresh run"},
     "no_close": {"enum": ["summary", "each", "off"], "description": "How dialog-no-close is reported (default summary)"},
+    "skip": {"type": "array", "items": {"type": "string"}, "description": "Button words never pressed, such as BACK (left out of the coverage)"},
+    "max_seconds": {"type": "number", "minimum": 100, "maximum": 2000000, "description": "Simulated seconds of all runs together, default 100000"},
     "snapshot": {"type": "boolean", "description": "Start the world once and begin every run from a copy (default true; checked against fresh runs first)"},
 }
 

@@ -27,6 +27,14 @@ namespace Crawl
   constexpr int MAX_FINDINGS = 500;
   // all runs of one crawl together at most this many simulated seconds, so a crawl always ends in reasonable time
   constexpr double MAX_TOTAL_SECONDS = 100000.0;
+  // "max_seconds" sets it for one crawl (OpenCollar test round 3, 19 Dec 2026: 100000 reached about 30 percent of
+  // OpenCollar's buttons); the real-time limit below still holds
+  constexpr double MIN_TOTAL_SECONDS = 100.0;
+  constexpr double MAX_TOTAL_SECONDS_LIMIT = 2000000.0;
+  // a press that showed nothing before the next one is run again with this many simulated seconds after it, at most
+  // MAX_SILENT_CHECKS times in one crawl, before it is called button-silent (a menu that a timer shows again)
+  constexpr double SILENT_WAIT = 10.0;
+  constexpr int MAX_SILENT_CHECKS = 60;
   // and at most this long on the real clock, and at most this many runs stopped by a limit (an endless loop costs
   // about a tenth of a second per run), so one crawl never hangs a caller
   constexpr int MAX_MILLISECONDS = 20000;           // the least; it grows with max_runs (150 ms a run)
