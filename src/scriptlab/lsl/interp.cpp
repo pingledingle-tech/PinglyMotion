@@ -474,6 +474,7 @@ void Interpreter::restoreFrom(const Interpreter& o)
   m_spPeak = o.m_spPeak;
   m_rotTargets = o.m_rotTargets;
   m_nextRotTarget = o.m_nextRotTarget;
+  m_keySeries = o.m_keySeries;
   m_controls = o.m_controls;
   m_controlsAccept = o.m_controlsAccept;
   m_controlsPassOn = o.m_controlsPassOn;
