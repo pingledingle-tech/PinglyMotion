@@ -1,6 +1,6 @@
 Branch: ping/project-thread-5964bl
 Status: done
-Pull request: pending
+Pull request: #906
 Files:
 - src/scriptlab/lsl/**
 - src/cli/pinglyscript_commands.cpp
