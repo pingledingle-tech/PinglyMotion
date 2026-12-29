@@ -1,6 +1,6 @@
 Branch: ping/project-thread-5964bl
 Status: done
-Pull request: pending
+Pull request: #908
 Files:
 - docs/CONTROL.md
 - docs/SCRIPT_CLI.md
@@ -12,6 +12,7 @@ Files:
 - tests/pinglyscript/busy_region.json
 - tests/pinglyscript/busy_region.lsl
 - tests/pinglyscript/overloaded_region.json
+- tests/test_pinglyscript.py
 - tests/tst_lsltiming.cpp
 - tools/agent/schemas/pinglycrawl.schema.json
 - tools/agent/schemas/pinglytest.schema.json
