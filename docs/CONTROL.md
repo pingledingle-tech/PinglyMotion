@@ -1321,7 +1321,7 @@ own listens and timer. At most 512 scripts in all objects together and 4194304 c
   now and then 300 ms, on the timer's own beat), `dips` (default false; true or `{every_min, every_max, seconds, fps,
   dilation}`: `llGetRegionFPS`, `llGetRegionTimeDilation` and `llGetSimStats` dip to 37 and 0.65 for 2 seconds every
   10 to 20 minutes, and to 42.4 and 0.96 for 2 seconds after a `cross`), `scripts_run` (29 Dec 2026: 1 to 100, default 100, the
-  percent of the scripts that run in a frame; `"timing": "busy"` is `"sl"` with 21, a region with too many scripts) and `seed` (default 1; the same seed gives the same run). When it is given, the answer's `timing`
+  percent of the scripts that run in a frame; `"timing": "busy"` is `"sl"` with 89, an ordinary busy region; `"timing": "overloaded"` with 21, the worst region measured) and `seed` (default 1; the same seed gives the same run). When it is given, the answer's `timing`
   says what was on and lists the dips (`dips.times`). A `cross` input `{"at": 30, "type": "cross", "region": "East Side",
   "pause": 1.5}` is a region crossing: every script waits `pause` seconds (0 to 30, default 1.5; events wait in the
   queue), then gets `changed(CHANGED_REGION)`, and `llGetRegionName` and `llGetRegionCorner` answer the new region (default

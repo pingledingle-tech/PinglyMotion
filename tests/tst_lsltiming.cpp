@@ -311,11 +311,15 @@ void LslTimingTest::refusesBadOptions()
   QVERIFY(t.frames && t.scriptTime && t.timerLate && t.dips && !t.busy());
   QVERIFY(SlTiming::read("busy", t).isEmpty());
   QVERIFY(t.frames && t.timerLate && t.dips && t.busy());
+  QCOMPARE(t.scriptsRun, 89.0);   // an ordinary busy region
+  QVERIFY(SlTiming::read("overloaded", t).isEmpty());
+  QVERIFY(t.frames && t.timerLate && t.dips);
+  QCOMPARE(t.scriptsRun, 21.0);   // the worst region measured
 }
 
 void LslTimingTest::aBusyRegionSlowsTheScripts()
 {
-  // 29 Dec 2026, a region with about 42 000 scripts where 21 percent of them ran in a frame: the measured job took 109 ms
+  // 29 Dec 2026, the worst region measured ("overloaded"), with about 42 000 scripts where 21 percent of them ran in a frame: the measured job took 109 ms
   // (median) instead of 23, and timers came 39 ms late (median) instead of 6
   const QJsonObject busy{{"scripts_run", 21}, {"timer_late", true}};
   QJsonObject a = run(JOB, 1, busy);

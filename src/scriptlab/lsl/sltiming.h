@@ -26,7 +26,10 @@
  *                measured (29 Dec 2026) a median of 21 percent while the frame rate stayed at 45: the same small job
  *                took 109 ms instead of 23 (4.8 times, as 100 / 21 says) and a timer came 39 ms late instead of 6. With
  *                20 a script gets one turn in every five frames: long work takes five times as long, and every event waits
- *                up to four frames before it starts. "busy" is "sl" with 21 percent.
+ *                up to four frames before it starts. That region is an extreme, not a normal busy region:
+ *                of ten regions visited it was the only one below 75 percent. "overloaded" is "sl" with 21 percent. "busy"
+ *                is "sl" with 89 percent: the median of a region with about 21 600 scripts and 13 avatars (20 Dec 2026, one
+ *                visit of three minutes; only the percent was measured there, not the job and the timer)
  * Everything random comes from "seed" (default 1), so the same test gives the same run on every computer.
  *
  * Licensed under the GNU General Public License version 2 or later.
@@ -90,7 +93,8 @@ struct SlTiming
   double dipFps = 37.0;
   double dipDilation = 0.65;
 
-  static constexpr double BUSY_SCRIPTS_RUN = 21.0;
+  static constexpr double BUSY_SCRIPTS_RUN = 89.0;         // an ordinary busy region
+  static constexpr double OVERLOADED_SCRIPTS_RUN = 21.0;   // the worst region measured
   double scriptsRun = 100.0;       // percent of the scripts that get to run in one frame
   bool busy() const { return scriptsRun < 100.0; }
   // seconds from one turn of a script to its next
@@ -122,7 +126,7 @@ struct SlTiming
   QJsonObject describe(double until) const;
   bool isDefault() const { return frames && scriptTime && !timerLate && !dips && !busy(); }
 
-  // "timing" of lsl_run: "sl" (everything on), "busy" ("sl" in a region with too many scripts), "plain" (everything off: the sandbox before 15 Dec 2026) or an object
+  // "timing" of lsl_run: "sl" (everything on), "busy" ("sl" in an ordinary busy region), "overloaded" ("sl" in the worst region measured), "plain" (everything off: the sandbox before 15 Dec 2026) or an object
   // {frames, script_time, timer_late, dips, scripts_run, seed}; timer_late and dips are true or an object of their numbers.
   // Empty when fine, else the message.
   static QString read(const QJsonValue& v, SlTiming& out);
