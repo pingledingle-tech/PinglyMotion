@@ -1,6 +1,6 @@
 Branch: ping/project-thread-5964bl
-Status: active
-Pull request: pending
+Status: done
+Pull request: #907
 Files:
 - CREDITS.md
 - docs/CONTROL.md
