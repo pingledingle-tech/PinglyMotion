@@ -235,6 +235,7 @@ void LslAvatarTest::cameraRecorded()
 
 void LslAvatarTest::teleportNeedsPermission()
 {
+  // 29 Dec 2026: llTeleportAgentHome asks for no permission (Linden Lab's function definitions and the wiki); the two others do
   const QJsonObject a = run(R"lsl(
     llTeleportAgentHome(llGetOwner());
     llTeleportAgent(llGetOwner(), "", <10, 10, 30>, <0, 1, 0>);
@@ -242,8 +243,8 @@ void LslAvatarTest::teleportNeedsPermission()
     llOwnerSay("done");
   )lsl");
   QCOMPARE(said(a), QStringList{"done"});
-  QCOMPARE(entries(a, "recorded_only"), QStringList());
-  QCOMPARE(debugTexts(a), QStringList(3, "Script trying to teleport but PERMISSION_TELEPORT permission not set"));
+  QCOMPARE(entries(a, "recorded_only"), QStringList({rec("llTeleportAgentHome", QString(R"(["%1"])").arg(OWNER))}));
+  QCOMPARE(debugTexts(a), QStringList(2, "Script trying to teleport but PERMISSION_TELEPORT permission not set"));
 }
 
 void LslAvatarTest::teleportRecorded()
@@ -269,7 +270,7 @@ void LslAvatarTest::teleportOnlyTheOwner()
     llTeleportAgent(NULL_KEY, "", <1, 1, 1>, ZERO_VECTOR);
   )lsl");
   QCOMPARE(entries(a, "recorded_only"), QStringList());
-  QCOMPARE(debugTexts(a), QStringList({"llTeleportAgentHome: only the owner can be teleported", "llTeleportAgent: only the owner can be teleported"}));
+  QCOMPARE(debugTexts(a), QStringList({"llTeleportAgent: only the owner can be teleported"}));   // home: an unknown avatar is left alone
 }
 
 void LslAvatarTest::cameraViewReads()

@@ -459,7 +459,7 @@
       }
     },
     {
-      "no_memory_warning": true
+      "max_memory": 60000
     },
     {
       "no_errors": true

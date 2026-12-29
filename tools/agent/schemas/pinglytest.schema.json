@@ -10,7 +10,7 @@
       "items": {
         "type": "object"
       },
-      "description": "Other avatars in the region: name, key, position, velocity, rotation, in_group, height, online, login, logout, friend, balance, rlv (true, \"rlv\" or \"rlva\": the avatar wears its own RLV viewer)"
+      "description": "Other avatars in the region: name, key, position, velocity, rotation, in_group, height, born (YYYY-MM-DD, DATA_BORN), online, login, logout, friend, balance, rlv (true, \"rlv\" or \"rlva\": the avatar wears its own RLV viewer)"
     },
     "balance": {
       "type": "integer",
@@ -480,7 +480,7 @@
       "type": "array"
     },
     "region": {
-      "description": "The region every object stands in (all optional): name (1 to 35 characters, default Sandbox), corner [x,y,0] (default [256000,256000,0]), ground and water heights in metres (default 20), day_length in seconds (default 14400), time_of_day at the start (default 7200), unix_start (UTC seconds since 1970 at the start, default 1767225600), channel (Second Life Server, RC Magnum, RC Ferrari, RC LeTigre, RC BlueSteel or Luau: llGetEnv sim_channel and sim_version), land (mainland: 44 avatars; estate: Estate / Full Region 30k, 110 avatars), agent_limit (the avatars the estate lets in, 1 up to agent_limit_max), product (full: Estate / Full Region, 20000 land impact; full30k: 30000), parcels (several parcels, each {areas: [[x0,y0,x1,y1], ...] in whole metres, multiples of 4, name, description, owner, flags}; without it the whole region is one parcel)",
+      "description": "The region every object stands in (all optional): name (1 to 35 characters, default Sandbox), corner [x,y,0] (default [256000,256000,0]), ground and water heights in metres (default 20), day_length in seconds (default 14400), time_of_day at the start (default 7200), unix_start (UTC seconds since 1970 at the start, default 1767225600), channel (Second Life Server, RC Magnum, RC Ferrari, RC LeTigre, RC BlueSteel or Luau: llGetEnv sim_channel and sim_version), land (mainland: 44 avatars, 22500 land impact; estate: Estate / Full Region 30k, 110 avatars), agent_limit (the avatars the estate lets in, 1 up to agent_limit_max), product (full: Estate / Full Region, 20000 land impact; full30k: 30000; homestead: 5000; openspace: 1000, 12 avatars), parcels (several parcels, each {areas: [[x0,y0,x1,y1], ...] in whole metres, multiples of 4, name, description, owner, flags}; without it the whole region is one parcel)",
       "properties": {
         "agent_limit": {
           "maximum": 110,
@@ -564,7 +564,9 @@
         "product": {
           "enum": [
             "full",
-            "full30k"
+            "full30k",
+            "homestead",
+            "openspace"
           ],
           "type": "string"
         },
@@ -659,6 +661,7 @@
         {
           "enum": [
             "sl",
+            "busy",
             "plain"
           ]
         },
@@ -681,6 +684,11 @@
             "script_time": {
               "type": "boolean"
             },
+            "scripts_run": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            },
             "seed": {
               "minimum": 0,
               "type": "integer"
@@ -699,7 +707,7 @@
           "type": "object"
         }
       ],
-      "description": "How time behaves, from measurements in Second Life: \"sl\" (all on), \"plain\" (exact times as before 15 Dec 2026) or {frames, script_time, timer_late, dips, seed}; frames and script_time are on by default, and with script_time llGetSPMaxMemory also shows the memory peak for 15 seconds after a region crossing or teleport"
+      "description": "How time behaves, from measurements in Second Life: \"sl\" (all on), \"busy\" (the same where only 21 percent of the scripts run in a frame), \"plain\" (exact times as before 15 Dec 2026) or {frames, script_time, timer_late, dips, scripts_run, seed}; frames and script_time are on by default, and with script_time llGetSPMaxMemory also shows the memory peak for 15 seconds after a region crossing or teleport"
     },
     "transfer": {
       "type": "boolean",

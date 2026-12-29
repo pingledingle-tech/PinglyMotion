@@ -29,7 +29,7 @@ NOT_IN_TEST_FILE = {"source", "file", "expect", "rlv", "log_types"}
 # options pinglyscript's run takes that commands.json has no description of (docs/SCRIPT_CLI.md, docs/CONTROL.md)
 EXTRA_OPTIONS = {
     "avatars": {"type": "array", "items": {"type": "object"},
-                "description": "Other avatars in the region: name, key, position, velocity, rotation, in_group, height, online, login, logout, friend, balance, rlv (true, \"rlv\" or \"rlva\": the avatar wears its own RLV viewer)"},
+                "description": "Other avatars in the region: name, key, position, velocity, rotation, in_group, height, born (YYYY-MM-DD, DATA_BORN), online, login, logout, friend, balance, rlv (true, \"rlv\" or \"rlva\": the avatar wears its own RLV viewer)"},
     "experience": {"type": "object", "description": "The experience the scripts run in (docs/CONTROL.md, experiences)"},
     "estate": {"type": "object", "description": "The estate the region belongs to (docs/CONTROL.md)"},
     "script_memory": {"type": "integer", "description": "65536: a script that goes over its memory limit stops as in Second Life (Stack-Heap Collision); without it the sandbox only warns"},

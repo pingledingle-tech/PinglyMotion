@@ -90,7 +90,7 @@ static QStringList rows(const LabWeight::Weight& w)
   return out;
 }
 
-static const double PEAK_USER = 4336;   // the estimated code, 16 bytes of values and the link message that arrived
+static const double PEAK_USER = 4372;   // the estimated code, 16 bytes of values and the link message that arrived
 
 void LabWeightTest::countsMessagesAndMemory()
 {
@@ -112,7 +112,7 @@ void LabWeightTest::countsMessagesAndMemory()
   const QJsonObject json = LabWeight::toJson(w);
   QCOMPARE(json.value("reserved").toDouble(), double(3 * 65536 + 16384));
   QCOMPARE(json.value("rows").toArray().at(3).toObject(),
-           QJsonObject({{"name", "user"}, {"prim", "User"}, {"limit", 16384}, {"used", 16}, {"peak", PEAK_USER}, {"peak_percent", 26},
+           QJsonObject({{"name", "user"}, {"prim", "User"}, {"limit", 16384}, {"used", 16}, {"peak", PEAK_USER}, {"peak_percent", 27},
                         {"near_limit", false}, {"sent", 0}, {"received", 3}, {"unused", 0}, {"ignored", 0}, {"stopped", false}}));
   // a run that did not happen measures nothing
   QVERIFY(!LabWeight::measure(LabFolder::open(dir.filePath("Setup")), QJsonArray()).valid);
@@ -147,7 +147,7 @@ void LabWeightTest::peakMemoryAndWarning()
   const QStringList lines = LabWeight::summary(w);
   QCOMPARE(lines.size(), 3);
   QCOMPARE(lines.at(2), QString("Memory warning: at its highest, 1 script came close to the limit: heavy (91 percent of 64 KB). "
-                                "A little more in Second Life can stop a script with a Stack-Heap Collision. It is a rough estimate, 26 percent too low in the one script measured in Second Life."));
+                                "A little more in Second Life can stop a script with a Stack-Heap Collision. It is a rough estimate, within 5 percentage points in the eight scripts measured in Second Life."));
   const QJsonObject row = LabWeight::toJson(w).value("rows").toArray().at(0).toObject();
   QCOMPARE(row.value("peak_percent").toInt(), 91);
   QCOMPARE(row.value("near_limit").toBool(), true);

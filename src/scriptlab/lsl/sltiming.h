@@ -19,6 +19,14 @@
  *                then a lot later; the timer keeps its own beat, so a late tick does not move the next one
  *   dips         off by default: the region dips now and then to a lower frame rate and time dilation
  *                (llGetRegionFPS, llGetRegionTimeDilation and llGetSimStats read it)
+ *                Also while "dips" is on, the first 2 seconds after a cross or teleport input run at 42.4 frames and a time
+ *                dilation of 0.96 (the median of ten arrivals the project owner measured, 29 Dec 2026)
+ *   scripts_run  100 by default: the "Scripts Run" percent of the viewer's statistics, the share of the scripts a region gets
+ *                to in one server frame (Linden Lab's knowledge base). In a region with about 42 000 scripts the project owner
+ *                measured (29 Dec 2026) a median of 21 percent while the frame rate stayed at 45: the same small job
+ *                took 109 ms instead of 23 (4.8 times, as 100 / 21 says) and a timer came 39 ms late instead of 6. With
+ *                20 a script gets one turn in every five frames: long work takes five times as long, and every event waits
+ *                up to four frames before it starts. "busy" is "sl" with 21 percent.
  * Everything random comes from "seed" (default 1), so the same test gives the same run on every computer.
  *
  * Licensed under the GNU General Public License version 2 or later.
@@ -82,11 +90,25 @@ struct SlTiming
   double dipFps = 37.0;
   double dipDilation = 0.65;
 
+  static constexpr double BUSY_SCRIPTS_RUN = 21.0;
+  double scriptsRun = 100.0;       // percent of the scripts that get to run in one frame
+  bool busy() const { return scriptsRun < 100.0; }
+  // seconds from one turn of a script to its next
+  double turn() const { return FRAME * 100.0 / scriptsRun; }
+  // how long an event waits for the script's turn, from the stream r: any number of the frames in between is as likely
+  double turnWait(SlRandom& r) const { return busy() ? (turn() - FRAME) * r.uniform() : 0.0; }
+
   quint32 seed = 1;
 
+  static constexpr double ARRIVAL_SECONDS = 2.0;
+  static constexpr double ARRIVAL_FPS = 42.4;
+  static constexpr double ARRIVAL_DILATION = 0.96;
+  double arrivedAt = -1.0;         // when the owner last arrived in a region (Sandbox::deliverCross); negative: not yet
+  bool arriving(double t) const { return dips && arrivedAt >= 0.0 && t >= arrivedAt && t < arrivedAt + ARRIVAL_SECONDS; }
+
   // the region's frame rate and time dilation at simulated time t
-  double fpsAt(double t) const { return inDip(t) ? dipFps : HEALTHY_FPS; }
-  double dilationAt(double t) const { return inDip(t) ? dipDilation : HEALTHY_DILATION; }
+  double fpsAt(double t) const { return inDip(t) ? dipFps : (arriving(t) ? ARRIVAL_FPS : HEALTHY_FPS); }
+  double dilationAt(double t) const { return inDip(t) ? dipDilation : (arriving(t) ? ARRIVAL_DILATION : HEALTHY_DILATION); }
   bool inDip(double t) const;
   // the dips (start, end) that begin before time t, in order
   std::vector<std::pair<double, double>> dipsBefore(double t) const;
@@ -98,10 +120,10 @@ struct SlTiming
 
   // what the answer of a run says about the timing (only the parts that differ from the default)
   QJsonObject describe(double until) const;
-  bool isDefault() const { return frames && scriptTime && !timerLate && !dips; }
+  bool isDefault() const { return frames && scriptTime && !timerLate && !dips && !busy(); }
 
-  // "timing" of lsl_run: "sl" (everything on), "plain" (everything off: the sandbox before 15 Dec 2026) or an object
-  // {frames, script_time, timer_late, dips, seed}; timer_late and dips are true or an object of their numbers.
+  // "timing" of lsl_run: "sl" (everything on), "busy" ("sl" in a region with too many scripts), "plain" (everything off: the sandbox before 15 Dec 2026) or an object
+  // {frames, script_time, timer_late, dips, scripts_run, seed}; timer_late and dips are true or an object of their numbers.
   // Empty when fine, else the message.
   static QString read(const QJsonValue& v, SlTiming& out);
 

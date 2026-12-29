@@ -419,8 +419,10 @@ void LslWorldTest::refusesBadInput()
   QJsonArray many;
   for (int i = 0; i < 257; ++i) many.append(object(QString("o%1").arg(i), ok));
   QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", many}}), QString("\"objects\" must hold 1 to 256 objects; the sandbox's own guard for its memory, not a Second Life limit."));
-  QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{object("a", ok), object("a", ok)}}}),
-           QString("Object 2: two objects are named \"a\"; each needs its own name."));
+  // 29 Dec 2026: two objects may have one name, as in Second Life; the second is "a 2" in the answer
+  const QJsonObject twins = Control::run(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{object("a", ok), object("a", ok)}}}, nullptr);
+  QCOMPARE(twins["error"].toString(), QString());
+  QCOMPARE(twins["objects"].toArray().at(1).toObject()["name"].toString(), QString("a 2"));
   QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{QJsonObject{{"name", "a"}}}}}),
            QString("Object 1: missing \"source\": the object's LSL script as text (or \"scripts\" for several)."));
   QCOMPARE(error(QJsonObject{{"command", "lsl_run"}, {"objects", QJsonArray{object("a", ok, {{"position", QJsonArray{1, 2}}})}}}),

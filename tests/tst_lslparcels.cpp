@@ -34,6 +34,7 @@ class LslParcelsTest : public QObject
 
   private slots:
     void fullRegionProducts();
+    void agentListScopes();
     void parcelCapacities();
     void parcelCountsAndOwners();
     void parcelDetailsAndOwners();
@@ -104,6 +105,37 @@ void LslParcelsTest::fullRegionProducts()
            QStringList({"Estate / Full Region 30k, 30000, 30000, 30000"}));
   QCOMPARE(said(run(QJsonObject{{"source", source}, {"region", QJsonObject{{"land", "estate"}, {"product", "full"}}}})),
            QStringList({"Estate / Full Region, 20000, 20000, 20000"}));
+  // 29 Dec 2026: mainland, Homestead and Openspace (Linden Lab, 2016; mainland and Openspace also measured by the owner)
+  QCOMPARE(said(run(QJsonObject{{"source", source}, {"region", QJsonObject{{"land", "mainland"}}}})),
+           QStringList({"Mainland / Full Region, 22500, 22500, 22500"}));
+  QCOMPARE(said(run(QJsonObject{{"source", source}, {"region", QJsonObject{{"product", "homestead"}}}})),
+           QStringList({"Estate / Homestead, 5000, 5000, 5000"}));
+  QCOMPARE(said(run(QJsonObject{{"source", source}, {"region", QJsonObject{{"product", "openspace"}}}})),
+           QStringList({"Estate / Openspace, 1000, 1000, 1000"}));
+  const QString limit = "default { state_entry() { llOwnerSay(llGetEnv(\"agent_limit\")); } }";
+  QCOMPARE(said(run(QJsonObject{{"source", limit}, {"region", QJsonObject{{"product", "openspace"}}}})), QStringList({"12"}));
+  QCOMPARE(said(run(QJsonObject{{"source", limit}, {"region", QJsonObject{{"product", "openspace"}, {"agent_limit", 9}}}})), QStringList({"9"}));
+}
+
+void LslParcelsTest::agentListScopes()
+{
+  // 29 Dec 2026: AGENT_LIST_PARCEL is the parcel under the script's object, AGENT_LIST_PARCEL_OWNER every parcel of its owner
+  const QString report = "llOwnerSay(\"p\" + (string)llGetListLength(llGetAgentList(AGENT_LIST_PARCEL, [])) + \" o\" "
+                         "+ (string)llGetListLength(llGetAgentList(AGENT_LIST_PARCEL_OWNER, [])) + \" r\" "
+                         "+ (string)llGetListLength(llGetAgentList(AGENT_LIST_REGION, [])));"
+                         "llTeleportAgentHome(\"aaaa0000-0000-4000-8000-000000000003\"); llTeleportAgentHome(\"aaaa0000-0000-4000-8000-000000000001\");";
+  const QJsonArray avatars{
+      QJsonObject{{"name", "Owner"}, {"key", "a2e76fcd-9360-4f6d-a924-000000000001"}, {"position", QJsonArray{60, 60, 20}}},
+      QJsonObject{{"name", "Ann"}, {"key", "aaaa0000-0000-4000-8000-000000000001"}, {"position", QJsonArray{10, 200, 20}}},
+      QJsonObject{{"name", "Bea"}, {"key", "aaaa0000-0000-4000-8000-000000000002"}, {"position", QJsonArray{140, 200, 20}}},
+      QJsonObject{{"name", "Cid"}, {"key", "aaaa0000-0000-4000-8000-000000000003"}, {"position", QJsonArray{200, 64, 20}}}};
+  const QJsonObject a = run(QJsonObject{{"objects", objects(report)}, {"region", layout()}, {"avatars", avatars}});
+  QCOMPARE(said(a), QStringList({"p2 o3 r4"}));
+  // Cid stands on a guest's shop: only Ann, on the owner's land, is sent home
+  QStringList home;
+  for (const QJsonValue& v : a["log"].toArray())
+    if (v.toObject()["type"].toString() == "recorded_only") home << v.toObject()["args"].toArray()[0].toString();
+  QCOMPARE(home, QStringList({"aaaa0000-0000-4000-8000-000000000001"}));
 }
 
 void LslParcelsTest::parcelCapacities()
@@ -165,8 +197,8 @@ void LslParcelsTest::badParcels()
   const QString areas = "\"areas\" must be a list of 1 to 256 rectangles [x0, y0, x1, y1] in whole metres, multiples of 4 from 0 to 256, "
                         "x0 < x1 and y0 < y1 (land is made of 4 by 4 metre blocks).";
   const QList<QPair<QJsonObject, QString>> cases = {
-      {QJsonObject{{"region", QJsonObject{{"product", "homestead"}}}},
-       "Region: \"product\" must be \"full\" (Estate / Full Region, 20000 land impact) or \"full30k\" (30000)."},
+      {QJsonObject{{"region", QJsonObject{{"product", "huge"}}}},
+       "Region: \"product\" must be \"full\" (Estate / Full Region, 20000 land impact), \"full30k\" (30000), \"homestead\" (5000) or \"openspace\" (1000, 12 avatars)."},
       {parcels(QJsonArray()), "Region: \"parcels\" must be a list of 1 to 4096 parcels, each {\"areas\": [[x0, y0, x1, y1], ...], \"name\", \"description\", \"owner\", \"flags\"}."},
       {parcels(QJsonArray{QJsonObject{{"areas", QJsonArray{QJsonArray{0, 0, 130, 256}}}}}), "Region: parcel 1: " + areas},
       {parcels(QJsonArray{QJsonObject{{"areas", QJsonArray{QJsonArray{8, 0, 8, 4}}}}}), "Region: parcel 1: " + areas},

@@ -1,0 +1,16 @@
+{
+  "note": "timing busy: sl in a region where 21 percent of the scripts run in a frame, as measured in a region with about 42 000 scripts.",
+  "seconds": 5,
+  "timing": "busy",
+  "expect": [
+    {
+      "said": "scripts run 21 percent at 45 fps"
+    },
+    {
+      "said": "slow job"
+    },
+    {
+      "no_errors": true
+    }
+  ]
+}

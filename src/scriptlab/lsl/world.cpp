@@ -618,8 +618,12 @@ bool RegionSettings::setLand(const QString& kind)
 {
   if (kind == QLatin1String("mainland"))
   {
-    // the owner's log of 17 Dec 2026: mainland regions take 44 avatars; the other values stay the sandbox's old ones
+    // the owner's log of 17 Dec 2026: mainland regions take 44 avatars; 29 Dec 2026: their capacity is 22 500 land impact (as Linden
+    // Lab announced in 2016). The other values stay the sandbox's old ones
     agentLimit = 44;
+    productName = "Mainland / Full Region";
+    maxPrims = 22500;
+    parcelMaxPrims = 22500;
     estateName = "mainland";
     estateId = 1;
   }
@@ -646,6 +650,11 @@ bool RegionSettings::setProduct(const QString& product)
   // the one the owner's log of 17 Dec 2026 showed. The whole region's one canned parcel holds all of it.
   if (product == QLatin1String("full")) { productName = "Estate / Full Region"; maxPrims = 20000; }
   else if (product == QLatin1String("full30k")) { productName = "Estate / Full Region 30k"; maxPrims = 30000; }
+  // 29 Dec 2026: a Homestead holds 5 000 (Linden Lab, 2016), an Openspace 1 000 (the same, and measured by the owner)
+  // and an Openspace lets 12 avatars in (measured). The Homestead's avatar limit and exact product name were not
+  // measured: the limit stays and the name follows the others.
+  else if (product == QLatin1String("homestead")) { productName = "Estate / Homestead"; maxPrims = 5000; }
+  else if (product == QLatin1String("openspace")) { productName = "Estate / Openspace"; maxPrims = 1000; agentLimit = 12; }
   else return false;
   parcelMaxPrims = maxPrims;
   return true;

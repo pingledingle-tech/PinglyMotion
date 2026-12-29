@@ -197,14 +197,14 @@ namespace
     // script, so the run may look fine although Second Life would have stopped it
     if (percent > 100)
       f["memory_warning"] = in.memoryLimitEnforced()
-        ? QString("about %1 of %2 bytes (%3 percent) at its highest: over the limit, so Second Life stops it with a Stack-Heap Collision (a rough estimate, 26 percent too low in the one script measured in Second Life)")
+        ? QString("about %1 of %2 bytes (%3 percent) at its highest: over the limit, so Second Life stops it with a Stack-Heap Collision (a rough estimate, within 5 percentage points in the eight scripts measured in Second Life)")
             .arg(peak).arg(limit).arg(percent)
         : QString("about %1 of %2 bytes (%3 percent) at its highest: over the limit, so Second Life would stop it with a Stack-Heap Collision; "
                   "this run did not stop it, so what came after may not happen in Second Life. Add \"script_memory\": 65536 to the test to stop it as Second Life does "
-                  "(a rough estimate, 26 percent too low in the one script measured in Second Life)")
+                  "(a rough estimate, within 5 percentage points in the eight scripts measured in Second Life)")
             .arg(peak).arg(limit).arg(percent);
     else if (percent >= Limits::MEMORY_WARN_PERCENT)
-      f["memory_warning"] = QString("about %1 of %2 bytes (%3 percent) at its highest: close to the limit, so a little more in Second Life (a rough estimate, 26 percent too low in the one script measured in Second Life) can stop it with a Stack-Heap Collision")
+      f["memory_warning"] = QString("about %1 of %2 bytes (%3 percent) at its highest: close to the limit, so a little more in Second Life (a rough estimate, within 5 percentage points in the eight scripts measured in Second Life) can stop it with a Stack-Heap Collision")
                               .arg(peak).arg(limit).arg(percent);
     return f;
   }
@@ -266,7 +266,8 @@ QJsonArray Sandbox::balancesJson() const
 
 QJsonArray Sandbox::objectsJson() const
 {
-  static const int MAX_PAIRS_SHOWN = 200;
+  // 29 Dec 2026: 200 before, so a test could not see the last keys of a script that keeps one per parcel or resident
+  static const int MAX_PAIRS_SHOWN = 5000;
   QJsonArray out;
   for (size_t i = 0; i < m_objects.size(); ++i)
   {

@@ -389,6 +389,7 @@ class Interpreter
     // 15 Dec 2026 (sltiming.h): the timer's beat stays m_nextTimer; the event comes m_timerLate seconds after it
     double m_timerLate = 0.0;
     double timerDue() const { return m_nextTimer + m_timerLate; }
+    void seedLateRandom();
     double drawTimerLate();
     SlRandom m_lateRandom{0};
     bool m_lateSeeded = false;
@@ -478,6 +479,7 @@ class Interpreter
     int m_events = 0;
     quint32 m_random = 12345u;
     int m_keyCounter = 0;
+    int m_keySeries = -1;            // the keys of this script (nextKey); -1 until it makes its first
     qint64 m_clockStart = 0;          // WallClock::now() when the real-time budget of the run began
     qint64 m_eventStart = 0;          // WallClock::now() when the event that runs now began
     qint64 m_eventSteps = 0;          // steps of the event that runs now (m_steps counts the whole run)

@@ -61,6 +61,7 @@ namespace
           m_texts.insert(e.value.s);
           m_size.texts += CodeModel::TEXT_PER_CHAR * qint64(e.value.s.size());
         }
+        if (isOperator(e)) m_size.operators += CodeModel::OPERATOR;
         if (isBuiltinCall(e))
         {
           callsBuiltin = true;
@@ -79,6 +80,17 @@ namespace
       }
 
     private:
+      static bool isOperator(const Expr& e)
+      {
+        switch (e.kind)
+        {
+          case ExprKind::Binary:
+          case ExprKind::IncDec: return true;
+          case ExprKind::Assign: return e.op != QLatin1String("=");
+          case ExprKind::Unary: return !(e.op == QLatin1String("-") && !e.args.empty() && e.args[0] && e.args[0]->kind == ExprKind::Literal);
+          default: return false;
+        }
+      }
       bool isBuiltinCall(const Expr& e) const { return e.kind == ExprKind::Call && !m_own.contains(e.name); }
 
       const QSet<QString>& m_own;

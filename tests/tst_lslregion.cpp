@@ -45,6 +45,7 @@ class LslRegionTest : public QObject
     void agentSize();
     void agentList();
     void requestAgentData();
+    void accountAge();
     void regionKeptForLslEvent();
     void badRegionInput();
     void checkerHasNoWarnings();
@@ -257,6 +258,17 @@ void LslRegionTest::requestAgentData()
     QCOMPARE(e["t"].toDouble(), 0.0);
     break;
   }
+}
+
+void LslRegionTest::accountAge()
+{
+  // 29 Dec 2026: "born" of an avatar is what DATA_BORN answers; without it the day the run starts, as before
+  const QString source = QString("default { state_entry() { llRequestAgentData(\"%1\", DATA_BORN); llRequestAgentData(llGetOwner(), DATA_BORN); }"
+                                 " dataserver(key q, string d) { llOwnerSay(d); } }").arg(GUEST);
+  QCOMPARE(said(run(source, QJsonObject{{"avatars", QJsonArray{QJsonObject{{"name", "Old Timer"}, {"key", GUEST}, {"born", "2007-03-09"}}}}})),
+           QStringList({"2007-03-09", "2026-01-01"}));
+  for (const char* bad : {"2007-3-9", "yesterday", "1999-01-01", "2007-02-30"})
+    QVERIFY(run(source, QJsonObject{{"avatars", QJsonArray{QJsonObject{{"name", "Old Timer"}, {"born", bad}}}}})["error"].toString().contains("\"born\" must be"));
 }
 
 void LslRegionTest::regionKeptForLslEvent()

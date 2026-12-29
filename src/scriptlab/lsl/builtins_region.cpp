@@ -63,13 +63,35 @@ Value Interpreter::callBuiltinRegion(Fn fn, const QString& name, std::vector<Val
     }
     case Fn::GetAgentList:
     {
-      // the sandbox is one region with one parcel, owned by the objects' owner: AGENT_LIST_PARCEL (1),
-      // AGENT_LIST_PARCEL_OWNER (2) and AGENT_LIST_REGION (4) give the same avatars; any other scope gives
-      // ["INVALID_SCOPE"]; the options are not used (there are no NPCs)
+      // AGENT_LIST_PARCEL (1): the avatars on the parcel the script's object stands on; AGENT_LIST_PARCEL_OWNER (2): on
+      // any parcel in the region with the same owner as that parcel; AGENT_LIST_REGION (4): all (the wiki). Without the
+      // "parcels" layout the region is one parcel, so all three give the same. Any other scope gives ["INVALID_SCOPE"];
+      // the options are not used (there are no NPCs); at most 100 avatars come back (the wiki)
+      static constexpr size_t MAX_LISTED = 100;
       std::vector<Value> out;
       const int scope = a[0].i;
+      const bool layout = !m_world.region().parcels.empty();
+      auto parcelOf = [&](const QString& key)
+      {
+        ObjectDetails d;
+        return m_world.details(key, d) ? Parcels::at(m_world, d.position[0], d.position[1]) : ParcelView();
+      };
       if (scope != 1 && scope != 2 && scope != 4) out.push_back(Value::string("INVALID_SCOPE"));
-      else for (const QString& key : m_world.agents()) out.push_back(Value::key(key));
+      else
+      {
+        const ParcelView here = layout && scope != 4 ? parcelOf(m_world.objectKey()) : ParcelView();
+        for (const QString& key : m_world.agents())
+        {
+          if (out.size() >= MAX_LISTED) break;
+          if (layout && scope != 4)
+          {
+            const ParcelView there = parcelOf(key);
+            if (!here.found || !there.found) continue;
+            if (scope == 1 ? there.index != here.index : there.owner != here.owner) continue;
+          }
+          out.push_back(Value::key(key));
+        }
+      }
       Value result = Value::makeList(std::move(out));
       checkSize(result);
       return result;
@@ -92,7 +114,10 @@ Value Interpreter::callBuiltinRegion(Fn fn, const QString& name, std::vector<Val
       {
         case 1: data = offline ? "0" : "1"; break;                     // DATA_ONLINE
         case 2: data = offline ? offlineName : d.name; break;          // DATA_NAME: the legacy name
-        case 3: data = m_world.region().date(0.0); break;              // DATA_BORN: the day the run starts
+        case 3:                                                        // DATA_BORN: the avatar's "born", else the day the run starts
+          data = m_world.bornOf(a[0].s);
+          if (data.isEmpty()) data = m_world.region().date(0.0);
+          break;
         case 4: data = "0,0,0,0,0,0"; break;                           // DATA_RATING: ratings no longer exist
         case 8: data = "0"; break;                                     // DATA_PAYINFO: no payment information on file
         default: return Value::key(id);
@@ -425,6 +450,19 @@ Value Interpreter::callBuiltinRegion(Fn fn, const QString& name, std::vector<Val
     case Fn::Teleport:
     {
       QString problem;
+      if (name == QLatin1String("llTeleportAgentHome"))
+      {
+        // 29 Dec 2026: no permission is asked for, and it works on any avatar "who must be standing on land owned by the script
+        // owner" (Linden Lab's lsl_definitions.yaml and the wiki). The text of the refusal is the sandbox's own.
+        ObjectDetails d;
+        if (!m_world.details(a[0].s, d) || !d.avatar) return Value();
+        const ParcelView p = m_world.region().parcels.empty() ? Parcels::canned(m_world) : Parcels::at(m_world, d.position[0], d.position[1]);
+        if (!p.found || p.owner != m_world.ownerKey())
+          m_world.log(m_now, QJsonObject{{"type", "debug"}, {"channel", DEBUG_CHANNEL},
+                                         {"text", "llTeleportAgentHome: the avatar is not on land of the script's owner"}});
+        else m_world.recordOnly(m_now, name, recordArgs(a));
+        return Value();
+      }
       if (!(m_permissions & 0x1000)) problem = "Script trying to teleport but PERMISSION_TELEPORT permission not set";
       else if (a[0].s != m_world.ownerKey()) problem = QString("%1: only the owner can be teleported").arg(name);
       if (!problem.isEmpty())

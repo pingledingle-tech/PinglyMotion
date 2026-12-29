@@ -85,6 +85,7 @@ double SlTiming::scriptTimeAfter(double sinceKick) const
 QJsonObject SlTiming::describe(double until) const
 {
   QJsonObject out{{"frames", frames}, {"script_time", scriptTime}, {"seed", double(seed)}};
+  if (busy()) out["scripts_run"] = scriptsRun;
   if (timerLate) out["timer_late"] = QJsonObject{{"median_ms", timerMedianMs}, {"rare_ms", timerRareMs}, {"rare_every", timerRareEvery}};
   else out["timer_late"] = false;
   if (dips)
@@ -127,11 +128,12 @@ QString SlTiming::read(const QJsonValue& v, SlTiming& out)
   {
     const QString mode = v.toString();
     if (mode == "sl") { out.timerLate = out.dips = true; return QString(); }
+    if (mode == "busy") { out.timerLate = out.dips = true; out.scriptsRun = BUSY_SCRIPTS_RUN; return QString(); }
     if (mode == "plain") { out.frames = out.scriptTime = false; return QString(); }
   }
-  static const QStringList fields = {"frames", "script_time", "timer_late", "dips", "seed"};
+  static const QStringList fields = {"frames", "script_time", "timer_late", "dips", "scripts_run", "seed"};
   if (!v.isObject())
-    return "\"timing\" must be \"sl\" (everything like the measured Second Life region), \"plain\" (no frames, no script time, "
+    return "\"timing\" must be \"sl\" (everything like the measured Second Life region), \"busy\" (the same in a region with too many scripts), \"plain\" (no frames, no script time, "
            "the sandbox before 15 Dec 2026) or an object with any of " + fields.join(", ") + ".";
   const QJsonObject o = v.toObject();
   QString problem = unknown(o, fields, "Timing: ");
@@ -140,6 +142,8 @@ QString SlTiming::read(const QJsonValue& v, SlTiming& out)
     if (o.contains(field) && !o.value(field).isBool()) return QString("Timing: \"%1\" must be true or false.").arg(field);
   out.frames = o.value("frames").toBool(true);
   out.scriptTime = o.value("script_time").toBool(true);
+  if (!number(o, "scripts_run", 1.0, 100.0, out.scriptsRun))
+    return "Timing: \"scripts_run\" must be 1 to 100 (percent of the scripts that run in one frame; 100 in a healthy region).";
   if (o.contains("seed"))
   {
     double s = 0.0;
