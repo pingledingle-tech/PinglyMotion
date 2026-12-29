@@ -190,8 +190,14 @@ for line in ("SCRIPTS Counter count=2 reserved=81920 (each script reserves its w
              "SCRIPTS Worker Bucket 2 count=2 reserved=131072 (each script reserves its whole limit; llSetMemoryLimit lowers it)"):
     if line not in out.splitlines():
         problems.append("run: no line %r in:\n%s" % (line, out))
-# 29 Dec 2026: a region with too many scripts, measured in Second Life: llGetRegionFPS stays 45, the scripts wait
+# 29 Dec 2026: an ordinary busy region (89 percent) and the worst one measured in Second Life (21): llGetRegionFPS stays 45, the scripts wait
 expect("run: a busy region", ["run", "busy_region.lsl", "--test", "busy_region.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"scripts run 89 percent at 45 fps\"}",
+    "EXPECT ok expect 2 {\"said\":\"quick job\"}",
+    "EXPECT ok expect 3 {\"no_errors\":true}",
+    "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
+])
+expect("run: the worst region measured", ["run", "busy_region.lsl", "--test", "overloaded_region.json"], 0, [
     "EXPECT ok expect 1 {\"said\":\"scripts run 21 percent at 45 fps\"}",
     "EXPECT ok expect 2 {\"said\":\"slow job\"}",
     "EXPECT ok expect 3 {\"no_errors\":true}",

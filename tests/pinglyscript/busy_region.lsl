@@ -1,5 +1,5 @@
-// A region with too many scripts (29 Dec 2026): the frame rate looks healthy, but a script gets its turn in only one of
-// about five frames, so the same work takes five times as long.
+// A busy region (29 Dec 2026): the frame rate looks healthy, but not every script gets its turn in every frame. In an ordinary
+// busy region the job stays quick; in the worst region measured (overloaded_region.json) it takes almost five times as long.
 default
 {
     state_entry()

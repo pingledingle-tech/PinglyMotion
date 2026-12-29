@@ -662,6 +662,7 @@
           "enum": [
             "sl",
             "busy",
+            "overloaded",
             "plain"
           ]
         },
@@ -707,7 +708,7 @@
           "type": "object"
         }
       ],
-      "description": "How time behaves, from measurements in Second Life: \"sl\" (all on), \"busy\" (the same where only 21 percent of the scripts run in a frame), \"plain\" (exact times as before 15 Dec 2026) or {frames, script_time, timer_late, dips, scripts_run, seed}; frames and script_time are on by default, and with script_time llGetSPMaxMemory also shows the memory peak for 15 seconds after a region crossing or teleport"
+      "description": "How time behaves, from measurements in Second Life: \"sl\" (all on), \"busy\" (the same in a busy region, 89 percent of the scripts run in a frame), \"overloaded\" (the worst region measured, 21 percent), \"plain\" (exact times as before 15 Dec 2026) or {frames, script_time, timer_late, dips, scripts_run, seed}; frames and script_time are on by default, and with script_time llGetSPMaxMemory also shows the memory peak for 15 seconds after a region crossing or teleport"
     },
     "transfer": {
       "type": "boolean",

@@ -1,13 +1,13 @@
 {
-  "note": "timing busy: sl in a region where 21 percent of the scripts run in a frame, as measured in a region with about 42 000 scripts.",
+  "note": "timing busy: an ordinary busy region, about 21 600 scripts and 13 avatars, where 89 percent of the scripts run in a frame.",
   "seconds": 5,
   "timing": "busy",
   "expect": [
     {
-      "said": "scripts run 21 percent at 45 fps"
+      "said": "scripts run 89 percent at 45 fps"
     },
     {
-      "said": "slow job"
+      "said": "quick job"
     },
     {
       "no_errors": true

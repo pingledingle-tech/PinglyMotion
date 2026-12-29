@@ -424,9 +424,10 @@ steps, and `OBJECT_SCRIPT_TIME` is high after a start, an attach or a crossing a
 the owner's measurements in Second Life and are turned on in the test: `"timing": {"timer_late": true}` (timer events
 come about 6 ms late, now and then 300 ms) and `"timing": {"dips": true}` (the region's frame rate and time dilation
 dip to 37 and 0.65 every 10 to 20 minutes). `"timing": "sl"` turns all on, `"timing": "plain"` gives the old exact
-times. `"timing": "busy"` (29 Dec 2026) is `"sl"` in a region with too many scripts, where only 21 percent of them run in a
-frame: `llGetRegionFPS` still says 45, but the same work takes almost five times as long and every event starts late, as measured
-in Second Life; `"timing": {"scripts_run": 50}` sets the percent. Example: `tests/pinglyscript/busy_region.json`. Everything random comes from `"seed"` inside `timing` (default 1), so a run is the same on every computer. The
+times. `"timing": "busy"` (29 Dec 2026) is `"sl"` in an ordinary busy region, where 89 percent of the scripts run in a
+frame (measured in Second Life with about 21 600 scripts and 13 avatars, one visit of three minutes). `"timing": "overloaded"` is the
+worst case: the one region measured with about 42 000 scripts, an extreme, where only 21 percent run. `llGetRegionFPS` still says
+45 there, but the same work takes almost five times as long and every event starts late. `"timing": {"scripts_run": 50}` sets the percent. Examples: `tests/pinglyscript/busy_region.json` and `overloaded_region.json`. Everything random comes from `"seed"` inside `timing` (default 1), so a run is the same on every computer. The
 input `{"at": 30, "type": "cross", "region": "East Side", "pause": 1.5}` crosses into another region: the scripts wait,
 then get `changed(CHANGED_REGION)`. Example: `tests/pinglyscript/sl_timing.lsl` with `sl_timing.json`. Since 19 Dec 2026
 (OpenCollar test round 3) `"teleport": true` makes it a teleport (`changed(CHANGED_REGION | CHANGED_TELEPORT)`), and a

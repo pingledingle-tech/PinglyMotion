@@ -129,11 +129,12 @@ QString SlTiming::read(const QJsonValue& v, SlTiming& out)
     const QString mode = v.toString();
     if (mode == "sl") { out.timerLate = out.dips = true; return QString(); }
     if (mode == "busy") { out.timerLate = out.dips = true; out.scriptsRun = BUSY_SCRIPTS_RUN; return QString(); }
+    if (mode == "overloaded") { out.timerLate = out.dips = true; out.scriptsRun = OVERLOADED_SCRIPTS_RUN; return QString(); }
     if (mode == "plain") { out.frames = out.scriptTime = false; return QString(); }
   }
   static const QStringList fields = {"frames", "script_time", "timer_late", "dips", "scripts_run", "seed"};
   if (!v.isObject())
-    return "\"timing\" must be \"sl\" (everything like the measured Second Life region), \"busy\" (the same in a region with too many scripts), \"plain\" (no frames, no script time, "
+    return "\"timing\" must be \"sl\" (everything like the measured Second Life region), \"busy\" (the same in a busy region), \"overloaded\" (the same in the worst region measured), \"plain\" (no frames, no script time, "
            "the sandbox before 15 Dec 2026) or an object with any of " + fields.join(", ") + ".";
   const QJsonObject o = v.toObject();
   QString problem = unknown(o, fields, "Timing: ");
