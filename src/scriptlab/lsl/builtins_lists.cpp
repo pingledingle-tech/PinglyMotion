@@ -281,7 +281,7 @@ Value Interpreter::callBuiltinLists(Fn fn, const QString& name, std::vector<Valu
         }
         else piece += c;
       }
-      if (!src.isEmpty()) out.push_back(Value::string(trim(piece, true, true)));
+      out.push_back(Value::string(trim(piece, true, true)));   // "" gives [""], seen in Second Life on 12 Dec 2026
       return Value::makeList(std::move(out));
     }
     case Fn::GetListEntryType:

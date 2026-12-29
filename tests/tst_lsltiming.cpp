@@ -50,6 +50,8 @@ class LslTimingTest : public QObject
     void dipsLowerFpsAndDilation();
     void noDipsByDefault();
     void aCrossingPausesTheScripts();
+    void aBusyRegionSlowsTheScripts();
+    void anArrivalSlowsTheRegion();
     void refusesBadOptions();
     void lateTimeDistribution();
 
@@ -288,6 +290,8 @@ void LslTimingTest::refusesBadOptions()
                      {QJsonObject{{"timer_late", QJsonObject{{"median_ms", 5000}}}}, "\"median_ms\""},
                      {QJsonObject{{"dips", QJsonObject{{"every_min", 900}, {"every_max", 700}}}}, "\"every_max\""},
                      {QJsonObject{{"dips", QJsonObject{{"fps", 60}}}}, "\"fps\""},
+                     {QJsonObject{{"scripts_run", 0}}, "\"scripts_run\" must be"},
+                     {QJsonObject{{"scripts_run", 101}}, "\"scripts_run\" must be"},
                      {QJsonObject{{"dips", QJsonObject{{"often", 1}}}}, "unknown field \"often\""}};
   for (const Bad& b : bad)
   {
@@ -304,7 +308,48 @@ void LslTimingTest::refusesBadOptions()
   // "sl" turns everything on
   SlTiming t;
   QVERIFY(SlTiming::read("sl", t).isEmpty());
-  QVERIFY(t.frames && t.scriptTime && t.timerLate && t.dips);
+  QVERIFY(t.frames && t.scriptTime && t.timerLate && t.dips && !t.busy());
+  QVERIFY(SlTiming::read("busy", t).isEmpty());
+  QVERIFY(t.frames && t.timerLate && t.dips && t.busy());
+}
+
+void LslTimingTest::aBusyRegionSlowsTheScripts()
+{
+  // 29 Dec 2026, a region with about 42 000 scripts where 21 percent of them ran in a frame: the measured job took 109 ms
+  // (median) instead of 23, and timers came 39 ms late (median) instead of 6
+  const QJsonObject busy{{"scripts_run", 21}, {"timer_late", true}};
+  QJsonObject a = run(JOB, 1, busy);
+  QVERIFY2(a["ok"].toBool(), qPrintable(a["error"].toString()));
+  const double job = says(a["log"].toArray(), "job ").value(0).toDouble();
+  QVERIFY2(job > 100.0 && job < 118.0, qPrintable(QString::number(job)));
+  QCOMPARE(a["timing"].toObject()["scripts_run"].toDouble(), 21.0);
+
+  a = run(TICKS, 400, busy);
+  const QStringList ticks = says(a["log"].toArray(), "tick ");
+  QVERIFY(ticks.size() > 390);
+  std::vector<double> late;
+  for (int i = 0; i < ticks.size(); ++i) late.push_back((ticks[i].toDouble() - (i + 1)) * 1000.0);
+  std::sort(late.begin(), late.end());
+  const double median = late[late.size() / 2];
+  QVERIFY2(median > 30.0 && median < 65.0, qPrintable(QString::number(median)));
+
+  // a script can see it, and a healthy region is the default
+  const QString stat = "default { state_entry() { llOwnerSay(\"run \" + (string)llRound(llGetSimStats(SIM_STAT_SCRIPT_RUN_PCT)) + \" \" + (string)llRound(llGetRegionFPS())); } }";
+  QCOMPARE(says(run(stat, 1, QJsonObject{{"scripts_run", 40}})["log"].toArray(), "run "), QStringList{"40 45"});
+  QCOMPARE(says(run(stat, 1)["log"].toArray(), "run "), QStringList{"100 45"});
+  // the same seed gives the same run
+  QCOMPARE(says(run(TICKS, 30, busy)["log"].toArray(), "tick "), says(run(TICKS, 30, busy)["log"].toArray(), "tick "));
+}
+
+void LslTimingTest::anArrivalSlowsTheRegion()
+{
+  // ten arrivals (29 Dec 2026): 42.4 frames and a time dilation of 0.96 in the first two seconds, then healthy again
+  const QString source = "default { changed(integer c) { if (c & CHANGED_REGION) { llOwnerSay(\"r \" + (string)llGetRegionFPS() + \" \" + (string)llGetRegionTimeDilation()); llSetTimerEvent(3.0); } }"
+                         " timer() { llSetTimerEvent(0.0); llOwnerSay(\"r \" + (string)llGetRegionFPS() + \" \" + (string)llGetRegionTimeDilation()); } }";
+  const QJsonArray cross{QJsonObject{{"at", 5}, {"type", "cross"}, {"teleport", true}}};
+  QCOMPARE(says(run(source, 20, QJsonObject{{"dips", true}}, cross)["log"].toArray(), "r "),
+           (QStringList{"42.400000 0.960000", "45.000000 1.000000"}));
+  QCOMPARE(says(run(source, 20, QJsonValue(), cross)["log"].toArray(), "r "), (QStringList{"45.000000 1.000000", "45.000000 1.000000"}));
 }
 
 void LslTimingTest::lateTimeDistribution()

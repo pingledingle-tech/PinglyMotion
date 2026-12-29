@@ -36,10 +36,10 @@ namespace detail
 // step 9b-7: "avatars" of lsl_run: [{name, key, position, velocity, rotation, in_group}]; empty when fine
 QString readAvatars(const QJsonValue& v, std::vector<AvatarSpec>& out)
 {
-  if (!v.isArray()) return "\"avatars\" must be a list of avatars, each {\"name\", \"key\", \"position\", \"velocity\", \"rotation\", \"in_group\", \"friend\", \"height\", \"online\", \"login\", \"logout\", \"rlv\"}.";
+  if (!v.isArray()) return "\"avatars\" must be a list of avatars, each {\"name\", \"key\", \"position\", \"velocity\", \"rotation\", \"in_group\", \"friend\", \"height\", \"born\", \"online\", \"login\", \"logout\", \"rlv\"}.";
   const QJsonArray list = v.toArray();
   if (list.size() > Sandbox::MAX_AVATARS) return QString("\"avatars\" holds at most %1 avatars.").arg(Sandbox::MAX_AVATARS);
-  static const QStringList fields = {"name", "key", "position", "velocity", "rotation", "in_group", "friend", "height", "online", "login", "logout", "rlv", "balance", "accepts_objects"};
+  static const QStringList fields = {"name", "key", "position", "velocity", "rotation", "in_group", "friend", "height", "born", "online", "login", "logout", "rlv", "balance", "accepts_objects"};
   for (int i = 0; i < list.size(); ++i)
   {
     const QString where = QString("Avatar %1: ").arg(i + 1);
@@ -105,6 +105,15 @@ QString readAvatars(const QJsonValue& v, std::vector<AvatarSpec>& out)
       if (!o.value("height").isDouble() || !std::isfinite(h) || h < 0.5 || h > 3.0)
         return where + "\"height\" must be the avatar's height in metres, 0.5 to 3 (default 1.8).";
       a.height = float(h);
+    }
+    if (o.contains("born"))
+    {
+      // 29 Dec 2026: the account's first day, for scripts that ask how old an account is
+      const QString day = o.value("born").toString();
+      const QDate date = QDate::fromString(day, "yyyy-MM-dd");
+      if (!date.isValid() || date.toString("yyyy-MM-dd") != day || date.year() < 2002 || date.year() > 2100)
+        return where + "\"born\" must be the day the account was made, \"YYYY-MM-DD\", for example \"2009-05-17\".";
+      a.born = day;
     }
     // Anafin HUD test, gap 4: online at the start (default true, or false when the avatar logs in before any logout),
     // and the simulated times it logs in and out
@@ -291,7 +300,10 @@ QString readRegion(const QJsonValue& v, RegionSettings& out)
     if (!found) return "Region: \"channel\" must be one of " + names.join(", ") + ".";
   }
   if (o.contains("land") && !out.setLand(o.value("land").toString()))
-    return "Region: \"land\" must be \"mainland\" (44 avatars) or \"estate\" (Estate / Full Region 30k, 110 avatars).";
+    return "Region: \"land\" must be \"mainland\" (44 avatars, 22500 land impact) or \"estate\" (Estate / Full Region 30k, 110 avatars).";
+  // 19 Dec 2026: the product (after land, which also sets it, and before agent_limit: an Openspace takes 12 avatars)
+  if (o.contains("product") && !out.setProduct(o.value("product").toString()))
+    return "Region: \"product\" must be \"full\" (Estate / Full Region, 20000 land impact), \"full30k\" (30000), \"homestead\" (5000) or \"openspace\" (1000, 12 avatars).";
   // 19 Dec 2026, the owner's fourth chat log: the estate sets its own limit (110, 50, 40 and 12 were seen), so a test can
   // give it; after land, which sets agent_limit_max
   if (o.contains("agent_limit"))
@@ -301,9 +313,7 @@ QString readRegion(const QJsonValue& v, RegionSettings& out)
       return QString("Region: \"agent_limit\" must be a whole number of avatars, 1 to %1 (agent_limit_max).").arg(out.agentLimitMax);
     out.agentLimit = int(d);
   }
-  // 19 Dec 2026: the product (after land, which also sets it) and several parcels (parcels.h)
-  if (o.contains("product") && !out.setProduct(o.value("product").toString()))
-    return "Region: \"product\" must be \"full\" (Estate / Full Region, 20000 land impact) or \"full30k\" (30000).";
+  // 19 Dec 2026: several parcels (parcels.h)
   if (o.contains("parcels"))
   {
     const QString problem = Parcels::read(o.value("parcels"), out.parcels);

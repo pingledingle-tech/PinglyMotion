@@ -72,6 +72,7 @@ class SandboxAvatar;
 struct ObjectSpec
 {
   QString name = "Object";
+  QString called;                 // 29 Dec 2026: llGetObjectName when another object has the same name (name is then "<called> 2"); empty: name
   QString key;                    // empty: made from the object's place in the list
   QString ownerKey;               // empty: the owner
   QString ownerName;              // empty: the owner's name
@@ -107,6 +108,7 @@ struct AvatarSpec
   bool inGroup = false;           // llDetectedGroup
   bool isFriend = false;          // job 23: llIsFriend (a friend of the owner)
   float height = RegionSettings::DEFAULT_AVATAR_HEIGHT;   // gap list 2, step 3: llGetAgentSize z, metres
+  QString born;                   // 29 Dec 2026: "YYYY-MM-DD", the account's first day (llRequestAgentData DATA_BORN); empty: not given
   // Anafin HUD test, gap 4: online at the start, and the simulated times it logs in or out (negative: never). An offline
   // avatar is not in the region: llGetAgentList, the sensors, llGetAgentInfo, llGetAgentSize, llKey2Name and
   // llGetObjectDetails do not find it, llRequestAgentData answers DATA_ONLINE "0", and llRequestPermissions gets no answer.

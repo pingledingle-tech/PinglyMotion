@@ -696,6 +696,8 @@ struct GapState
 // plain World keeps its own. Keys are kept in lower case (a key in capital letters is the same avatar).
 struct SharedState
 {
+  int keySeries = 0;                // 29 Dec 2026: the next script's series of keys (Interpreter::nextKey, llGenerateKey)
+
   // group 2, sky: what llSetEnvironment, llReplaceEnvironment and the agent versions changed. Parameter values are kept as JSON
   // (a vector or rotation is an array of numbers) in the order the parameter gives them; the type of each comes from the table
   // in builtins_gap.cpp.
@@ -1054,6 +1056,8 @@ class World
     // the avatars of the world that are offline now. Empty when none matches.
     virtual QString avatarKeyByName(const QString& name, bool includeOffline) const;
     // job 23: llIsFriend: whether the avatar is a friend of the owner (the avatars option's "friend"; nobody by default)
+    // 29 Dec 2026: DATA_BORN, the day the avatar's account was made ("YYYY-MM-DD"); empty: not given, so the day the run starts
+    virtual QString bornOf(const QString& key) const { Q_UNUSED(key); return QString(); }
     virtual bool isFriend(const QString& key) const { Q_UNUSED(key); return false; }
     // "first last" in lower case, with "resident" added to a single name; empty for an empty name
     static QString normalAvatarName(const QString& name);

@@ -1014,6 +1014,7 @@ void Sandbox::deliverCross(const SandboxInput& input)
   m_region.corner[0] = m_region.corner[0] + 2.0f * RegionSettings::SIZE > 16777216.0f ? m_region.corner[0] - RegionSettings::SIZE
                                                                                       : m_region.corner[0] + RegionSettings::SIZE;
   const double resume = qMin(t + input.pause, MAX_TIME);
+  m_region.timing.arrivedAt = resume;   // 29 Dec 2026: with "dips" the first seconds after an arrival run slower
   QJsonObject entry{{"type", "input"}, {"input", "cross"}, {"from_region", from}, {"region", to}, {"pause", input.pause},
                     {"note", input.teleport ? "Simulated teleport: the scripts wait, then get changed(CHANGED_REGION | CHANGED_TELEPORT)."
                                             : "Simulated region crossing: the scripts wait, then get changed(CHANGED_REGION)."}};

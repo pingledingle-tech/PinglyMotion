@@ -44,6 +44,7 @@ class LslParserTest : public QObject
     void checkErrors();
     void warnings();
     void everyRaisedEventIsKnown();
+    void eventNamesAreReserved();
     void nestingLimit();
     void expressionDepthLimit();
     void expressionDepthInEveryPlace();
@@ -320,6 +321,29 @@ void LslParserTest::everyRaisedEventIsKnown()
     "default { transaction_result(key id, integer success, string data) { llOwnerSay(data); } }");
   QVERIFY(r.ok());
   QCOMPARE(int(r.warnings.size()), 0);
+}
+
+void LslParserTest::eventNamesAreReserved()
+{
+  // 29 Dec 2026: Linden Lab's compiler reads these as words of the language (indra.l), so no name can be one of them
+  const QStringList reserved{"state_entry", "state_exit", "touch_start", "touch", "touch_end", "collision_start", "collision", "collision_end",
+                             "land_collision_start", "land_collision", "land_collision_end", "timer", "listen", "sensor", "no_sensor", "control",
+                             "at_target", "not_at_target", "at_rot_target", "not_at_rot_target", "money", "email", "run_time_permissions",
+                             "changed", "attach", "dataserver", "moving_start", "moving_end", "link_message", "on_rez", "object_rez",
+                             "remote_data", "http_response", "http_request"};
+  for (const QString& name : reserved)
+  {
+    const QString want = "\"" + name + "\" is the name of an event";
+    for (const char* source : {"integer %1 = 1; default { state_entry() { } }", "%1() { } default { state_entry() { } }",
+                               "f(integer %1) { } default { state_entry() { } }", "default { state_entry() { integer %1; } }",
+                               "default { touch_start(integer %1) { } }", "default { state_entry() { } } state %1 { state_entry() { } }"})
+      QVERIFY2(firstError(QString(source).arg(name)).startsWith(want), qPrintable(name + ": " + firstError(QString(source).arg(name))));
+  }
+  // not in that compiler's list, so not refused: nothing shows that Second Life does
+  for (const char* name : {"experience_permissions", "transaction_result", "path_update", "linkset_data", "game_control", "on_death", "on_damage", "final_damage", "moneys"})
+    QCOMPARE(firstError(QString("integer %1 = 1; default { state_entry() { llOwnerSay((string)%1); } }").arg(name)), QString());
+  // the events themselves still work, also after a state name
+  QCOMPARE(firstError("default { money(key id, integer amount) { } timer() { } }"), QString());
 }
 
 void LslParserTest::nestingLimit()

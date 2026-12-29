@@ -3,7 +3,7 @@
  *
  *  - the code size is built from the parts of the script (CodeModel): a fixed base, functions and event handlers,
  *    global variables by type, built-in calls (with the first use of each), stack blocks where a handler calls a
- *    built-in function (a vector takes 3 places, a rotation 4), the other lines and each text once
+ *    built-in function (a vector takes 3 places, a rotation 4), the other lines, the operators and each text once
  *  - llGetUsedMemory gives the code and the values now; llGetFreeMemory gives the lowest free memory the script has had
  *  - memory a script took is not given back while it runs: a list built and emptied keeps its memory taken until
  *    a reset or a change of state
@@ -33,6 +33,7 @@ class LslMemoryTest : public QObject
     void vectorAndRotationTakeMorePlaces();
     void noBlocksWithoutBuiltinCall();
     void plainLines();
+    void operators();
     void sameTextCountsOnce();
     void ownFunctionIsNotBuiltin();
     void usedMemoryHoldsTheCode();
@@ -138,6 +139,14 @@ void LslMemoryTest::plainLines()
   for (int i = 0; i < 200; ++i) body += "  x = x + i;\n";
   const CodeSize s = size("default { state_entry() {\n  integer x; integer i;\n" + body + "} }");
   QCOMPARE(s.lines, qint64(200 * CodeModel::LINE));
+  QCOMPARE(s.operators, qint64(200 * CodeModel::OPERATOR));   // the +, not the =
+}
+
+void LslMemoryTest::operators()
+{
+  // +, >, &&, <, ++, +=, ! and ~ count; =, the minus of a number, a cast and the < > of a vector do not
+  const CodeSize s = size("default { state_entry() { integer a = -1; vector v = <1, 2, 3>; if (a + 1 > 0 && a < 5) a++; a += 2; a = !a; a = ~a; string t = (string)a; } }");
+  QCOMPARE(s.operators, qint64(8 * CodeModel::OPERATOR));
 }
 
 void LslMemoryTest::sameTextCountsOnce()

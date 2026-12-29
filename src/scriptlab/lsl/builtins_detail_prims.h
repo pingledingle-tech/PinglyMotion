@@ -410,7 +410,7 @@ inline void applyImpulse(World& w, double now, const float impulse[3], bool loca
 // 15 Dec 2026: with the timing option's dips, the frame rate and frame time at simulated time now follow the dip
 inline float simStat(const World& w, int stat, double now)
 {
-  const bool dip = w.region().timing.dips && w.region().timing.inDip(now);
+  const bool dip = w.region().timing.fpsAt(now) < SlTiming::HEALTHY_FPS;
   switch (stat)
   {
     case 0: return 0.0f;                          // SIM_STAT_PCT_CHARS_STEPPED: no pathfinding characters
@@ -438,7 +438,7 @@ inline float simStat(const World& w, int stat, double now)
     case 22: return 10.0f;                        // SIM_STAT_SPARE_MS
     case 23: return 5.0f;                         // SIM_STAT_SLEEP_MS
     case 24: return 0.25f;                        // SIM_STAT_IO_PUMP_MS
-    case 25: return 100.0f;                       // SIM_STAT_SCRIPT_RUN_PCT: every script ran
+    case 25: return float(w.region().timing.scriptsRun);   // SIM_STAT_SCRIPT_RUN_PCT: 100 (every script ran) or the timing option's scripts_run
     case 26: return 0.0f;                         // SIM_STAT_AI_MS
     default: return 0.0f;
   }

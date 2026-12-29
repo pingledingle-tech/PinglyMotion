@@ -806,7 +806,7 @@ namespace pscli
       for (const QJsonValue& v : answer.value("memory").toArray())
       {
         const QJsonObject m = v.toObject();
-        print(QStringLiteral("MEMORY %1%2 peak=%3 limit=%4 percent=%5 code=%6 values=%7 (an estimate, 26 percent too low in the one script measured in Second Life)")
+        print(QStringLiteral("MEMORY %1%2 peak=%3 limit=%4 percent=%5 code=%6 values=%7 (an estimate, within 5 percentage points in the eight scripts measured in Second Life)")
                 .arg(answer.value("objects").toArray().size() > 1 ? m.value("object").toString() + QLatin1Char('/') : QString(), m.value("script").toString(),
                      compact(m.value("memory_peak")), compact(m.value("limit")), compact(m.value("memory_percent")), compact(m.value("code")), compact(m.value("memory_peak_values"))));
       }
@@ -816,6 +816,13 @@ namespace pscli
         const QJsonObject h = answer.value("memory_highest").toObject();
         print(QStringLiteral("MEMORY highest %1%2 peak=%3 limit=%4 percent=%5").arg(answer.value("objects").toArray().size() > 1 ? h.value("object").toString() + QLatin1Char('/') : QString(),
                                                                                   h.value("script").toString(), compact(h.value("memory_peak")), compact(h.value("limit")), compact(h.value("memory_percent"))));
+      }
+      // 29 Dec 2026: the script count and the reserved memory of an object with several scripts
+      for (const QJsonValue& v : answer.value("script_load").toArray())
+      {
+        const QJsonObject l = v.toObject();
+        print(QStringLiteral("SCRIPTS %1 count=%2 reserved=%3 (each script reserves its whole limit; llSetMemoryLimit lowers it)")
+                .arg(l.value("object").toString(), compact(l.value("scripts")), compact(l.value("reserved"))));
       }
       // the L$ balances when the run counts them ("balance" options; Pingle-Works report after WP-14)
       for (const QJsonValue& v : answer.value("balances").toArray())

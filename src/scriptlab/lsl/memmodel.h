@@ -48,6 +48,10 @@ struct CodeModel
   static constexpr int SLOTS_ROTATION = 4;
   // any other line of code (x = x + i;, if, while, return, a call of the script's own function, ...)
   static constexpr int LINE = 23;
+  // each operator (+, ==, !, +=, ++ and so on; not a plain = and not the minus of a number). 29 Dec 2026: the project owner read
+  // the memory of seven scripts in Second Life; without this the big ones came out 10 to 13 percentage points too low, in step
+  // with their operators and not with the other parts. With it all seven are within 2 points (docs/SCRIPT_LAB.md).
+  static constexpr int OPERATOR = 18;
   // each text written in the script, counted once however often it is written (Mono keeps two bytes a character)
   static constexpr int TEXT_PER_CHAR = 2;
   // Memory a script took is not given back while it runs; a reset gives it all back, and so does a change of state
@@ -65,7 +69,8 @@ struct CodeSize
   qint64 stackBlocks = 0;
   qint64 lines = 0;
   qint64 texts = 0;
-  qint64 total() const { return base + functions + globals + builtinCalls + stackBlocks + lines + texts; }
+  qint64 operators = 0;
+  qint64 total() const { return base + functions + globals + builtinCalls + stackBlocks + lines + texts + operators; }
 };
 
 // The estimated code size of an LSL script. An SLua script (Script::slua) gives 0: its code is counted in the

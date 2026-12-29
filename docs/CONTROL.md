@@ -1030,7 +1030,7 @@ Life: test the final script there too.
   `{"type":"chat_throttled","function":"llSay","channel":0,"text":"..."}` (`to` for `llRegionSayTo` and
   `llInstantMessage`; `note` on the first drop of each kind), and `warnings` gets one entry with `code` `chat-throttled`
   per owner and kind. `llOwnerSay` and other channels are not counted (the wiki names no limit for them).
-  The peak is a rough estimate (26 percent too low in the one script measured in Second Life, [SCRIPT_LAB.md](SCRIPT_LAB.md), "Memory compared with Second Life"). `lsl_send` answers the same. `inputs` (at most 200) are chat or touches at given times:
+  The peak is a rough estimate (within 5 percentage points in the eight scripts measured in Second Life, [SCRIPT_LAB.md](SCRIPT_LAB.md), "Memory compared with Second Life"). `lsl_send` answers the same. `inputs` (at most 200) are chat or touches at given times:
   `[{"at":1,"channel":7,"text":"dance"},{"at":2,"type":"touch"}]`; `name` and `id` default to the owner. A touch
   raises `touch_start`, `touch` and `touch_end`; `hold` is how long it is held ("Touches" below).
   A script that does not compile is not run: the answer has `ok: false` and the `errors` of `lsl_check`.
@@ -1320,7 +1320,8 @@ own listens and timer. At most 512 scripts in all objects together and 4194304 c
   `timer_late` (default false; true or `{median_ms, rare_ms, rare_every}`: timer events come a few milliseconds late,
   now and then 300 ms, on the timer's own beat), `dips` (default false; true or `{every_min, every_max, seconds, fps,
   dilation}`: `llGetRegionFPS`, `llGetRegionTimeDilation` and `llGetSimStats` dip to 37 and 0.65 for 2 seconds every
-  10 to 20 minutes) and `seed` (default 1; the same seed gives the same run). When it is given, the answer's `timing`
+  10 to 20 minutes, and to 42.4 and 0.96 for 2 seconds after a `cross`), `scripts_run` (29 Dec 2026: 1 to 100, default 100, the
+  percent of the scripts that run in a frame; `"timing": "busy"` is `"sl"` with 21, a region with too many scripts) and `seed` (default 1; the same seed gives the same run). When it is given, the answer's `timing`
   says what was on and lists the dips (`dips.times`). A `cross` input `{"at": 30, "type": "cross", "region": "East Side",
   "pause": 1.5}` is a region crossing: every script waits `pause` seconds (0 to 30, default 1.5; events wait in the
   queue), then gets `changed(CHANGED_REGION)`, and `llGetRegionName` and `llGetRegionCorner` answer the new region (default
@@ -1366,7 +1367,7 @@ own listens and timer. At most 512 scripts in all objects together and 4194304 c
   global variable, changed no state and made no log entry) and `ignored` (how many of its own messages the script
   that got them did nothing with), counted over the whole run and across resets, also when the log is full); its `stopped` is true only when all its
   scripts stopped (then `stop_reason` names each script), and `steps` and `open_listens` add up its scripts.
-  `linkset_data` (`count`, `used`, `available` and `pairs`, at most 200 pairs, each name and value cut at 1 023
+  `linkset_data` (`count`, `used`, `available` and `pairs`, at most 5000 pairs, each name and value cut at 1 023
   UTF-8 bytes, between whole characters) is in every entry given with `scripts` and in any entry whose store is not empty.
 
 ```
@@ -1491,7 +1492,7 @@ A request gets the first reply in list order that matches its method and URL. Th
 
 `lsl_run` takes `avatars` (at most 64), the people the sensors can find: `[{"name": "Ann", "position": [128, 133, 20], "velocity": [1, 0, 0], "rotation": [0, 0, 0, 1], "in_group": true, "key": "..."}]`. Only `name` is needed;
 `position` is region metres as for objects (default `[128, 128, 20]`), `key` defaults to `a0000000-0000-4000-8000-000000000001` and so on in list order. The owner always stands at `[128, 128, 20]`, unless an avatar
-with the owner's key is listed. Avatars do not move: a scan always sees them where the input put them. The same list is used for a single script and for `objects`. `height` (metres, default 1.8) is for `llGetAgentSize` (second gap list, step 3). `friend` (true or false, default false) says whether the avatar is a friend of the owner, for `llIsFriend` (job 23).
+with the owner's key is listed. Avatars do not move: a scan always sees them where the input put them. The same list is used for a single script and for `objects`. `height` (metres, default 1.8) is for `llGetAgentSize` (second gap list, step 3). `friend` (true or false, default false) says whether the avatar is a friend of the owner, for `llIsFriend` (job 23). `born` (29 Dec 2026) is the day the account was made, `"2009-05-17"`, which `llRequestAgentData(id, DATA_BORN)` answers; without it the day the run starts.
 
 - `llSensor(name, id, type, range, arc)` scans once, now, and queues `sensor(integer num_detected)` (or `no_sensor()` when nothing is found) at once. It finds the avatars (type `AGENT`, 1) and the other objects of the
   world (type `SCRIPTED`, 8; the sensing object itself is never found) that match: `name` exact and case-sensitive (empty: any), `id` (empty or `NULL_KEY`: any), a `type` mask that has the type's bit (a mask of 0, or `ACTIVE` and
@@ -1679,7 +1680,7 @@ are in the inventory too, as type `script` (an item may not have a script's name
   the item). The item stays in the giver (Second Life keeps a copy-permission item, too). `llGiveInventory` does not sleep here (Second Life sleeps 2 seconds).
 - `llRemoveInventory(name)` removes the item (a missing name does nothing, as in Second Life) and every script of the object gets `changed` with `CHANGED_INVENTORY`;
   an `inventory` entry is logged. Removing the running script itself stops the script as "not supported yet". Removing another script only removes the item: that script keeps running here.
-- `llGetNotecardLine(name, line)` and `llGetNumberOfNotecardLines(name)` return a query key (`5c11ab00-...` numbered in the script, like every `llGenerateKey` and
+- `llGetNotecardLine(name, line)` and `llGetNumberOfNotecardLines(name)` return a query key (`5c11ab00-...` numbered in the script, with a second group of its own for each script, so copies of an object never make the same key; like every `llGenerateKey` and
   `llTransferLindenDollars` key) and queue `dataserver(key query, string data)` at once (Second Life answers some time later): the line (cut at 255 bytes, never in the middle of a
   character), `EOF` (`"\n\n\n"`) for a line past the end or a negative one, or the line count as text. A name that is missing or is not a notecard gives a `debug` line
   `Couldn't find notecard <name>` and `NULL_KEY`, and no event. The queue holds 64 events, so asking for more than 64 lines at once drops the rest (`event_dropped`), as Second Life does.
@@ -1941,9 +1942,9 @@ settings and the sandbox's simulated clock (seconds since the start of the run),
 | `time_of_day` | `7200` | `llGetTimeOfDay` at the start: seconds since the region's midnight (0 up to `day_length`; 7200 is noon) |
 | `unix_start` | `1767225600` | `llGetUnixTime` at the start: UTC seconds since 1970 (2026-01-01 00:00:00 UTC; at most 2000000000) |
 | `channel` | `Second Life Server` | `llGetEnv` `sim_channel` and `sim_version` (18 Dec 2026): `Second Life Server`, `RC Magnum`, `RC Ferrari`, `RC LeTigre` or `RC BlueSteel` (version `2026-11-24.45447161591`) or `Luau`, the channel where SLua runs (version `2026-12-10.48634407012`) |
-| `land` | none | `mainland`: `agent_limit` 44; `estate`: `agent_limit` and `agent_limit_max` 110, `region_product_name` `Estate / Full Region 30k`, `region_max_prims` and the parcel's prims 30000, `estate_name` `Sandbox Estate`, `estate_id` 1000. Without it `agent_limit` is 40, `Estate / Full Region`, 20000 prims ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Log out and in again") |
+| `land` | none | `mainland`: `agent_limit` 44, `region_product_name` `Mainland / Full Region`, `region_max_prims` and the parcel's prims 22500 (since 29 Dec 2026); `estate`: `agent_limit` and `agent_limit_max` 110, `region_product_name` `Estate / Full Region 30k`, `region_max_prims` and the parcel's prims 30000, `estate_name` `Sandbox Estate`, `estate_id` 1000. Without it `agent_limit` is 40, `Estate / Full Region`, 20000 prims ([SCRIPT_LAB.md](SCRIPT_LAB.md), "Log out and in again") |
 | `agent_limit` | none | `llGetEnv` `agent_limit`: the avatars the estate lets in, 1 up to `agent_limit_max` (19 Dec 2026: estates set 110, 50, 40 and 12; mainland stays 44). Read after `land` |
-| `product` | `full` | 19 Dec 2026: `full` (`region_product_name` `Estate / Full Region`, `region_max_prims` and the parcel's prims 20000) or `full30k` (`Estate / Full Region 30k`, 30000). Read after `land` |
+| `product` | `full` | 19 Dec 2026: `full` (`region_product_name` `Estate / Full Region`, `region_max_prims` and the parcel's prims 20000) or `full30k` (`Estate / Full Region 30k`, 30000); 29 Dec 2026: `homestead` (5000) or `openspace` (1000, `agent_limit` 12). Read after `land` and before `agent_limit` |
 | `parcels` | none | 19 Dec 2026: 1 to 4096 parcels, each `{"areas": [[x0, y0, x1, y1], ...], "name", "description", "owner", "flags"}`: rectangles in whole metres, multiples of 4 from 0 to 256 (land is 4 by 4 m blocks), that no other parcel holds; `owner` defaults to the objects' owner, `name` to `Parcel N`, `flags` to 134217803; the ID is `5a7d0000-0000-4000-8000-00000000000N` |
 
 The world is kept for `lsl_event`, the region too. An avatar in `avatars` can also give `height` (0.5 to 3 m, default 1.8).
@@ -1962,15 +1963,16 @@ The world is kept for `lsl_event`, the region too. An avatar in `avatars` can al
 - **`llGetAgentSize(id)`** is `<0.45, 0.6, height>` for an avatar in the region (the owner, the `avatars` of the request,
   avatars sitting on an object), and `ZERO_VECTOR` for any other key (objects too). Width and depth are the sandbox's
   choice; Second Life works the size out from the avatar's shape.
-- **`llGetAgentList(scope, options)`**: the sandbox is one region with one parcel, so `AGENT_LIST_PARCEL`,
-  `AGENT_LIST_PARCEL_OWNER` and `AGENT_LIST_REGION` give the same keys: the owner first (unless `avatars` lists the
+- **`llGetAgentList(scope, options)`**: `AGENT_LIST_PARCEL` gives the avatars on the parcel under the script's
+  object, `AGENT_LIST_PARCEL_OWNER` those on every parcel with the same owner, `AGENT_LIST_REGION` all, at most 100 (since
+  29 Dec 2026; without the `parcels` layout the region is one parcel and all three are the same): the owner first (unless `avatars` lists the
   owner, then in that place), the `avatars` of the request in their order, then avatars sitting on an object that are
   not listed, in the order they sat. Any other scope gives `["INVALID_SCOPE"]`. `options` is not used.
 - **`llRequestAgentData(id, data)`** returns a query key and writes a `dataserver_request` entry
   (`{"function": "llRequestAgentData", "avatar", "data", "query"}`); for an avatar in the region the `dataserver` event
   comes at once with: `DATA_ONLINE` `"1"` (`"0"` for an avatar of the `avatars` list that is offline now, which is
   answered too; see "Answers that are slow, refused or lost"), `DATA_NAME` the avatar's name,
-  `DATA_BORN` the date of the start of the run (`2026-01-01`), `DATA_RATING` `"0,0,0,0,0,0"`, `DATA_PAYINFO` `"0"`. Any
+  `DATA_BORN` the date of the start of the run (`2026-01-01`) or the avatar's `born`, `DATA_RATING` `"0,0,0,0,0,0"`, `DATA_PAYINFO` `"0"`. Any
   other key, or another `data` number, gets no `dataserver` event. The forced delay (0.1 s) is simulated (see "Forced delays").
 
 #### Money, web server and mail (Script Lab, second gap list, step 4)
@@ -2169,7 +2171,7 @@ Record-only and canned-answer functions; nothing is attached, moved or shown. Wh
 - **`llGetAttachedList(id)`** gives the keys of the objects of the world that the avatar wears, in the order of the objects, HUD points (31 to 38) left out; `["NOT FOUND"]` for a key that is no avatar of the sandbox (the wiki). **`llGetAgentLanguage(id)`** gives `en` for an avatar of the sandbox and `""` for any other key.
 - **Camera reads:** `llGetCameraPos`, `llGetCameraRot`, `llGetCameraAspect` and `llGetCameraFOV` need `PERMISSION_TRACK_CAMERA`; without it a `debug` line `Script trying to track camera but PERMISSION_TRACK_CAMERA permission not set` is written and the answer is `ZERO_VECTOR`, `ZERO_ROTATION` or 0.0. With it the sandbox has no camera and answers its canned view: the owner's place `<128, 128, 20>`, `ZERO_ROTATION`, aspect 1.777778 and field of view 1.047198 radians (60 degrees).
 - **Record only:** `llForceMouselook`, `llSetCameraParams`, `llClearCameraParams`, `llSetCameraEyeOffset` and `llSetCameraAtOffset` write `recorded_only` entries (the camera calls do not check `PERMISSION_CONTROL_CAMERA` yet).
-- **Teleports:** `llTeleportAgentHome`, `llTeleportAgent` and `llTeleportAgentGlobalCoords` need `PERMISSION_TELEPORT` (`debug` line `Script trying to teleport but PERMISSION_TELEPORT permission not set` without it) and only teleport the owner (any other key: `debug` line `<function>: only the owner can be teleported`); otherwise a `recorded_only` entry is written and nobody moves.
+- **Teleports:** `llTeleportAgentHome` asks for no permission and works on any avatar that stands on land of the script's owner (Linden Lab's function definitions; since 29 Dec 2026); elsewhere a `debug` line says so. `llTeleportAgent` and `llTeleportAgentGlobalCoords` need `PERMISSION_TELEPORT` (`debug` line `Script trying to teleport but PERMISSION_TELEPORT permission not set` without it) and only teleport the owner (any other key: `debug` line `<function>: only the owner can be teleported`); otherwise a `recorded_only` entry is written and nobody moves.
 - Not done: attachment state that changes, a camera that moves, the teleport throttle, Experiences.
 
 #### Pure functions and object state (Script Lab step 9b-1, issue 310)

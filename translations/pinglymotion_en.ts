@@ -4676,11 +4676,11 @@ Pick the ones you want.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>A rough estimate of the memory the script needs in Second Life: its code (estimated from its parts) plus its values at the end. Compare it with Kept; it was 26 percent too low in the one script measured in Second Life.</source>
+        <source>A rough estimate of the memory the script needs in Second Life: its code (estimated from its parts) plus its values at the end. Compare it with Kept; it was within 5 percentage points in the eight scripts measured in Second Life.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Second Life gives each script 64 KB. Estimate is the code plus the values, a rough estimate (26 percent too low in the one script measured in Second Life): measure in Second Life (llGetUsedMemory) before you trust it.</source>
+        <source>Second Life gives each script 64 KB. Estimate is the code plus the values, a rough estimate (within 5 percentage points in the eight scripts measured in Second Life): measure in Second Life (llGetUsedMemory) before you trust it.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10710,7 +10710,7 @@ Pick another folder or free some disk space, then try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Memory warning: at its highest, %1 came close to the limit: %2. A little more in Second Life can stop a script with a Stack-Heap Collision. It is a rough estimate, 26 percent too low in the one script measured in Second Life.</source>
+        <source>Memory warning: at its highest, %1 came close to the limit: %2. A little more in Second Life can stop a script with a Stack-Heap Collision. It is a rough estimate, within 5 percentage points in the eight scripts measured in Second Life.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

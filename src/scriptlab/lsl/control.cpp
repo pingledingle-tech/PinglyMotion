@@ -127,6 +127,25 @@ namespace
       if (v.toObject().contains("memory_warning")) warnings.append(v);
     answer["memory"] = report;
     answer["memory_warnings"] = warnings;
+    // 29 Dec 2026: how many scripts each object of two or more has, and the memory they reserve. Second Life counts a script's whole
+    // limit (64 KB, or what llSetMemoryLimit set) for the avatar who wears it or the land it stands on, not what it uses.
+    QJsonArray load;
+    for (const QJsonValue& v : report)
+    {
+      const QJsonObject m = v.toObject();
+      int at = -1;
+      for (int i = 0; i < load.size(); ++i)
+        if (load[i].toObject().value("object") == m.value("object")) at = i;
+      if (at < 0) { load.append(QJsonObject{{"object", m.value("object")}, {"scripts", 0}, {"reserved", 0.0}}); at = int(load.size()) - 1; }
+      QJsonObject e = load[at].toObject();
+      e["scripts"] = e.value("scripts").toInt() + 1;
+      e["reserved"] = e.value("reserved").toDouble() + m.value("limit").toDouble();
+      load[at] = e;
+    }
+    QJsonArray several;
+    for (const QJsonValue& v : load)
+      if (v.toObject().value("scripts").toInt() > 1) several.append(v);
+    if (!several.isEmpty()) answer["script_load"] = several;
     // OpenCollar stress test, 6 Dec 2026 (new item 3): the script with the highest peak share of its limit, easy to find
     QJsonObject highest;
     for (const QJsonValue& v : report)
@@ -344,8 +363,21 @@ QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session, Snaps
       if (!problem.isEmpty()) return fail(problem);
       for (const ObjectSpec& other : specs)
       {
-        if (other.name == spec.name) return fail(where + "two objects are named \"" + clip(spec.name, 63) + "\"; each needs its own name.");
         if (!spec.key.isEmpty() && other.key == spec.key) return fail(where + "two objects have the key " + spec.key + "; each needs its own key.");
+      }
+      // 29 Dec 2026 (Pingle-Works): two objects may have one name, as in Second Life (an avatar who wears two buckets). Both
+      // scripts read the same llGetObjectName; the log and the inputs call the second one "<name> 2", like a rezzed copy
+      auto listed = [&specs](const QString& name) {
+        for (const ObjectSpec& other : specs)
+          if (other.name == name) return true;
+        return false;
+      };
+      if (listed(spec.name))
+      {
+        spec.called = spec.name;
+        int n = 2;
+        while (listed(spec.called + " " + QString::number(n))) ++n;
+        spec.name = spec.called + " " + QString::number(n);
       }
       for (const ScriptSource& script : source) total += script.source.size();
       if (total > MAX_TOTAL_SOURCE_CHARS) return fail(QString("The scripts together are too long (at most %1 characters)%2").arg(MAX_TOTAL_SOURCE_CHARS).arg(Sandbox::GUARD_NOTE));
@@ -472,6 +504,9 @@ QJsonObject run(const QJsonObject& given, RlvState* rlv, Session* session, Snaps
       const ObjectSpec* touched = in.object.isEmpty() ? &specs.front() : nullptr;
       for (const ObjectSpec& spec : specs)
         if (spec.name == in.object) touched = &spec;
+      if (!touched)   // an object can be named by its key too
+        for (const ObjectSpec& spec : specs)
+          if (!spec.key.isEmpty() && spec.key == in.object) { touched = &spec; in.object = spec.name; }
       if (!touched && rezzable(specs, in.object)) { inputs.push_back(in); continue; }   // WP-09: an object rezzed while it runs
       if (!touched) return fail(where + "there is no object named \"" + clip(in.object, 63) + "\".");
       if (in.link > touched->prims)

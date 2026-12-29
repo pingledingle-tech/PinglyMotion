@@ -803,6 +803,12 @@ class Linter
           if (e.op == "=" && t.kind == value.kind && (t.kind == ExprKind::Name || t.kind == ExprKind::Member) &&
               t.name == value.name && t.member == value.member)
             warn(e.line, e.column, "self-assign", t.name + " is set to itself, which does nothing.");
+          // 29 Dec 2026: the one compound assignment the compiler lets through although an integer cannot hold a float (Linden
+          // Lab's own script checker tailslide warns about it, W_INT_FLOAT_MUL_ASSIGN, and says why)
+          if (e.op == "*=" && t.type == Type::Integer && value.type == Type::Float)
+            warn(e.line, e.column, "integer-times-float",
+                 t.name + " is an integer: *= with a float compiles, but it does not work as you would expect, and in Second Life the script "
+                 "stops with an error if the answer of this *= is used. Write " + t.name + " = (integer)(" + t.name + " * ...);");
           if ((e.op == "/=" || e.op == "%=") && isZero(value))
             warn(e.line, e.column, "divide-by-zero", "Dividing by zero stops the script with a math error.");
           break;
@@ -1044,7 +1050,7 @@ QStringList ids()
           "assign-in-condition", "empty-body", "self-assign", "list-compare", "divide-by-zero", "deprecated",
           "rlv-syntax", "rlv-unknown", "rlv-param", "rlv-no-key", "dialog-buttons", "dialog-button-label", "dialog-message",
           "listen-channel-zero", "listen-leak", "timer-too-fast", "sensor-too-fast", "key-not-null", "listen-no-sender-check",
-          "attach-logout", "must-use-result", "god-mode", "script-economy", "empty-if-body", "empty-else-body"};
+          "attach-logout", "must-use-result", "god-mode", "script-economy", "integer-times-float", "empty-if-body", "empty-else-body"};
 }
 
 } // namespace Lint

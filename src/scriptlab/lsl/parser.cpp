@@ -43,6 +43,22 @@ bool isKeyword(const QString& word)
   return words.contains(word);
 }
 
+// 29 Dec 2026: the events that Linden Lab's own LSL compiler reads as words of the language (its lexer, lscript_compile/
+// indra.l, gives each its own token), so no variable, function, parameter, state or label can have such a name: "integer
+// money;" is a syntax error in Second Life (seen there on 27 Dec 2026). The events added after that lexer was published
+// (experience_permissions, transaction_result, path_update, linkset_data, game_control, on_death, on_damage,
+// final_damage) are not on the list: nothing shows that they are refused.
+bool isReservedEvent(const QString& word)
+{
+  static const QSet<QString> words = {
+    "state_entry", "state_exit", "touch_start", "touch", "touch_end", "collision_start", "collision", "collision_end",
+    "land_collision_start", "land_collision", "land_collision_end", "timer", "listen", "sensor", "no_sensor", "control",
+    "at_target", "not_at_target", "at_rot_target", "not_at_rot_target", "money", "email", "run_time_permissions", "changed",
+    "attach", "dataserver", "moving_start", "moving_end", "link_message", "on_rez", "object_rez", "remote_data",
+    "http_response", "http_request"};
+  return words.contains(word);
+}
+
 // ================================================================ parser
 
 class SyntaxParser
@@ -172,6 +188,9 @@ class SyntaxParser
       const Token& t = peek();
       if (t.kind != TokenKind::Identifier) error(t, "Expected " + what + ", found " + describe(t) + ".");
       if (isKeyword(t.text) && t.text != "default") error(t, "\"" + t.text + "\" is a keyword and cannot be used as a name.");
+      if (isReservedEvent(t.text))
+        error(t, "\"" + t.text + "\" is the name of an event, and Second Life does not compile a script that uses it as another name. "
+                 "Choose another name, for example \"" + t.text + "_value\".");
       return next();
     }
 

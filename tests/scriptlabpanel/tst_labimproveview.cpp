@@ -142,7 +142,7 @@ void TestLabImproveView::watchedSetup()
   QCOMPARE(table->headerItem()->text(6), QString("Estimate"));
   // Peak: the estimated code plus the most the values used at any time (the messages that arrived count); none near the limit
   QCOMPARE(table->headerItem()->text(7), QString("Peak"));
-  QCOMPARE(view->peakRows(), QStringList({"hub | 4 KB", "idle | 4.6 KB", "idle2 | 4 KB", "user | 4.2 KB"}));
+  QCOMPARE(view->peakRows(), QStringList({"hub | 4.1 KB", "idle | 4.7 KB", "idle2 | 4.1 KB", "user | 4.3 KB"}));
   QVERIFY(!view->weightLines().join(' ').contains("Memory warning"));
   QCOMPARE(table->topLevelItem(0)->toolTip(0), QString("hub, in Root. 6 of its messages were not used by the script that got them."));
   QCOMPARE(view->beforeAfterLines(), QStringList({"Record what the setup does on Player. Every later save replays it and shows the weight before and after."}));

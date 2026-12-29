@@ -23,7 +23,7 @@ def run(*args, stdin=None):
 
 
 def findings(out):
-    return [l for l in out.splitlines() if not l.startswith(("LOG ", "END ", "MEMORY ", "RLV held: ")) and l != SIMULATION]
+    return [l for l in out.splitlines() if not l.startswith(("LOG ", "END ", "MEMORY ", "SCRIPTS ", "RLV held: ")) and l != SIMULATION]
 
 
 def expect(name, args, code, lines, stdin=None):

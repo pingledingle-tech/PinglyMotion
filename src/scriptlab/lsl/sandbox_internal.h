@@ -272,6 +272,12 @@ class ObjectWorld : public RlvWorld
         if (!wanted.isEmpty() && normalAvatarName(a.name) == wanted) return a.key;
       return QString();
     }
+    QString bornOf(const QString& key) const override
+    {
+      for (const AvatarSpec& a : m_sandbox.m_avatars)
+        if (a.key.compare(key, Qt::CaseInsensitive) == 0) return a.born;
+      return QString();
+    }
     bool isFriend(const QString& key) const override
     {
       for (const AvatarSpec& a : m_sandbox.m_avatars)

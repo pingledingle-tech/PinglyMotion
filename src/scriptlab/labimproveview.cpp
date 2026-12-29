@@ -110,7 +110,7 @@ LabImproveView::LabImproveView(QWidget* parent)
   m_table->headerItem()->setToolTip(3, tr("Link messages and chat the script sent"));
   m_table->headerItem()->setToolTip(4, tr("Link messages and chat the script got and handled"));
   m_table->headerItem()->setToolTip(5, tr("Messages the script got and did nothing with"));
-  m_table->headerItem()->setToolTip(6, tr("A rough estimate of the memory the script needs in Second Life: its code (estimated from its parts) plus its values at the end. Compare it with Kept; it was 26 percent too low in the one script measured in Second Life."));
+  m_table->headerItem()->setToolTip(6, tr("A rough estimate of the memory the script needs in Second Life: its code (estimated from its parts) plus its values at the end. Compare it with Kept; it was within 5 percentage points in the eight scripts measured in Second Life."));
   m_table->headerItem()->setToolTip(7, tr("The most memory the script needed at any time of the run: its code estimate plus the most its values used. A script near its limit is marked and named in the warning above."));
   m_table->setRootIsDecorated(false);
   m_table->setUniformRowHeights(true);
@@ -122,7 +122,7 @@ LabImproveView::LabImproveView(QWidget* parent)
   m_layout->addWidget(m_table);
   m_tableNote = new WrapLabel(this);
   m_tableNote->setText(tr("Second Life gives each script 64 KB. Estimate is the code plus the values, a rough estimate ("
-                          "26 percent too low in the one script measured in Second Life): measure in Second Life (llGetUsedMemory) before you trust it."));
+                          "within 5 percentage points in the eight scripts measured in Second Life): measure in Second Life (llGetUsedMemory) before you trust it."));
   m_tableNote->setObjectName("scriptLabImproveTableNote");
   m_layout->addWidget(m_tableNote);
 

@@ -24,7 +24,7 @@ def run(*args, stdin=None, cwd=HERE):
 
 def findings(out):
     """the lines that are not the run's log (LOG, END, MEMORY, RLV held, the simulation note)"""
-    return [l for l in out.splitlines() if not l.startswith(("LOG ", "END ", "MEMORY ", "RLV held: ")) and l != SIMULATION]
+    return [l for l in out.splitlines() if not l.startswith(("LOG ", "END ", "MEMORY ", "SCRIPTS ", "RLV held: ")) and l != SIMULATION]
 
 
 def expect(name, args, code, lines, stdin=None, cwd=HERE):
@@ -121,8 +121,8 @@ out = expect("run memory report", ["run", "memory.lsl", "--test", "memory.json"]
     "EXPECT ok expect 1 {\"said\":\"done\"}",
     "EXPECT ok expect 2 {\"max_memory\":62000}",
     "EXPECT ok expect 3 {\"no_errors\":true}",
-    "memory.lsl: warning memory-near-limit: Script: about 60186 of 65536 bytes (92 percent) at its highest: close to the limit, so a little more "
-    "in Second Life (a rough estimate, 26 percent too low in the one script measured in Second Life) can stop it with a Stack-Heap Collision.",
+    "memory.lsl: warning memory-near-limit: Script: about 60240 of 65536 bytes (92 percent) at its highest: close to the limit, so a little more "
+    "in Second Life (a rough estimate, within 5 percentage points in the eight scripts measured in Second Life) can stop it with a Stack-Heap Collision.",
     "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
 ])
 # 17 Dec 2026 measure log: llGetSPMaxMemory is above llGetUsedMemory for 15 seconds after an arrival (SL timing only)
@@ -135,15 +135,15 @@ for name, arrived in (("arrival_peak.json", "1"), ("arrival_peak_plain.json", "0
         "RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]",
     ])
 
-line = "MEMORY Script peak=60186 limit=65536 percent=92 code=4154 values=56032 (an estimate, 26 percent too low in the one script measured in Second Life)"
+line = "MEMORY Script peak=60240 limit=65536 percent=92 code=4208 values=56032 (an estimate, within 5 percentage points in the eight scripts measured in Second Life)"
 if line not in out.splitlines():
     problems.append("run memory report: no line %r in:\n%s" % (line, out))
 expect("run memory expectations that fail", ["run", "memory.lsl", "--test", "memory_fail.json"], 1, [
-    "memory.lsl: warning memory-near-limit: Script: about 60186 of 65536 bytes (92 percent) at its highest: close to the limit, so a little more "
-    "in Second Life (a rough estimate, 26 percent too low in the one script measured in Second Life) can stop it with a Stack-Heap Collision.",
-    "memory_fail.json: error expect-failed: expect 1 {\"max_memory\":50000}: Script reached about 60186 bytes of memory, more than 50000.",
-    "memory_fail.json: error expect-failed: expect 2 {\"no_memory_warning\":true}: Script came close to its memory limit (about 60186 of 65536 bytes "
-    "(92 percent) at its highest: close to the limit, so a little more in Second Life (a rough estimate, 26 percent too low in the one script measured in Second Life) "
+    "memory.lsl: warning memory-near-limit: Script: about 60240 of 65536 bytes (92 percent) at its highest: close to the limit, so a little more "
+    "in Second Life (a rough estimate, within 5 percentage points in the eight scripts measured in Second Life) can stop it with a Stack-Heap Collision.",
+    "memory_fail.json: error expect-failed: expect 1 {\"max_memory\":50000}: Script reached about 60240 bytes of memory, more than 50000.",
+    "memory_fail.json: error expect-failed: expect 2 {\"no_memory_warning\":true}: Script came close to its memory limit (about 60240 of 65536 bytes "
+    "(92 percent) at its highest: close to the limit, so a little more in Second Life (a rough estimate, within 5 percentage points in the eight scripts measured in Second Life) "
     "can stop it with a Stack-Heap Collision).",
     "memory_fail.json: error test-file: expect 3 {\"max_memory\":0}: \"max_memory\" must be a whole number of bytes, for example 52000.",
     "RESULT run: FAIL (0 of 3 expectations met, 3 errors) [simulated]",
@@ -177,9 +177,25 @@ expect("run: two objects with the same name (two Worker Buckets)", ["run", "--te
     "EXPECT ok expect 7 {\"no_errors\":true}",
     "RESULT run: PASS (7 of 7 expectations met, 0 errors) [simulated]",
 ])
-expect("run: a test file with two objects of one name is refused", ["run", "--test", "same_name_listed.json"], 1, [
-    "same_name_listed.json: error run: Object 2: two objects are named \"Worker Bucket\"; each needs its own name.",
-    "RESULT run: FAIL (0 of 0 expectations met, 1 error) [syntax-checked]",
+# 29 Dec 2026: a test file may list two objects with one name (two worn buckets); the second is "<name> 2" in the log and the inputs
+out = expect("run: a test file with two objects of one name", ["run", "--test", "same_name_listed.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"Heard 2 objects named Worker Bucket; different keys: yes\"}",
+    "EXPECT ok expect 2 {\"log\":{\"object\":\"Worker Bucket\",\"text\":\"first touched\",\"type\":\"owner_say\"}}",
+    "EXPECT ok expect 3 {\"log\":{\"object\":\"Worker Bucket 2\",\"text\":\"second touched\",\"type\":\"owner_say\"}}",
+    "EXPECT ok expect 4 {\"log\":{\"object\":\"Worker Bucket 2\",\"text\":\"different generated key: 1\",\"type\":\"owner_say\"}}",
+    "EXPECT ok expect 5 {\"no_errors\":true}",
+    "RESULT run: PASS (5 of 5 expectations met, 0 errors) [simulated]",
+])
+for line in ("SCRIPTS Counter count=2 reserved=81920 (each script reserves its whole limit; llSetMemoryLimit lowers it)",
+             "SCRIPTS Worker Bucket 2 count=2 reserved=131072 (each script reserves its whole limit; llSetMemoryLimit lowers it)"):
+    if line not in out.splitlines():
+        problems.append("run: no line %r in:\n%s" % (line, out))
+# 29 Dec 2026: a region with too many scripts, measured in Second Life: llGetRegionFPS stays 45, the scripts wait
+expect("run: a busy region", ["run", "busy_region.lsl", "--test", "busy_region.json"], 0, [
+    "EXPECT ok expect 1 {\"said\":\"scripts run 21 percent at 45 fps\"}",
+    "EXPECT ok expect 2 {\"said\":\"slow job\"}",
+    "EXPECT ok expect 3 {\"no_errors\":true}",
+    "RESULT run: PASS (3 of 3 expectations met, 0 errors) [simulated]",
 ])
 # WP-09 parts 3 and 4: copy, give to a second avatar, a real owner change, and a buyer station that refuses a serial twice
 expect("run: copy and give with a new owner (WP-09 parts 3 and 4)", ["run", "--test", "give.json"], 0, [
@@ -312,7 +328,7 @@ expect("run: the Luau channel and an estate region", ["run", "region_channel.lsl
 expect("run: a mainland region on an RC channel", ["run", "region_channel.lsl", "--test", "region_mainland.json"], 0, [
     'EXPECT ok expect 1 {"exact":true,"said":"RC Magnum 2026-11-24.45447161591"}',
     'EXPECT ok expect 2 {"not_said":"SLua runs here"}',
-    'EXPECT ok expect 3 {"exact":true,"said":"Estate / Full Region, 44 avatars, 20000 prims, estate mainland"}',
+    'EXPECT ok expect 3 {"exact":true,"said":"Mainland / Full Region, 44 avatars, 22500 prims, estate mainland"}',
     'EXPECT ok expect 4 {"no_errors":true}',
     'RESULT run: PASS (4 of 4 expectations met, 0 errors) [simulated]',
 ])
@@ -863,8 +879,8 @@ expect("compare: a viewer answer does not end the start-up", ["compare", "oc_boo
     "COMPARE rlv_lines: 1 | 0 (-1)",
     "COMPARE dialogs: 0 | 0 (same)",
     "COMPARE scripts: 1 | 1 (same)",
-    "COMPARE memory_total: 5017 | 3547 (-1470)",
-    "COMPARE memory_highest: Script 8% (5017 bytes) | Script 5% (3547 bytes)",
+    "COMPARE memory_total: 5035 | 3547 (-1488)",
+    "COMPARE memory_highest: Script 8% (5035 bytes) | Script 5% (3547 bytes)",
     "COMPARE errors: 0 | 0 (same)",
     "COMPARE warnings: 0 | 0 (same)",
     "RESULT compare: both ran [simulated]",
@@ -875,9 +891,9 @@ if 'from="viewer"' not in out:
 # gap 3: far over the limit without "script_memory" is not "close to the limit"
 expect("run: memory over the limit without script_memory", ["run", "memory_over.lsl", "--test", "memory_over.json"], 0, [
     "EXPECT ok expect 1 {\"said\":\"done\"}",
-    "memory_over.lsl: warning memory-near-limit: Script: about 201070 of 65536 bytes (307 percent) at its highest: over the limit, so Second Life would stop it "
+    "memory_over.lsl: warning memory-near-limit: Script: about 201196 of 65536 bytes (307 percent) at its highest: over the limit, so Second Life would stop it "
     "with a Stack-Heap Collision; this run did not stop it, so what came after may not happen in Second Life. Add \"script_memory\": 65536 to the test "
-    "to stop it as Second Life does (a rough estimate, 26 percent too low in the one script measured in Second Life).",
+    "to stop it as Second Life does (a rough estimate, within 5 percentage points in the eight scripts measured in Second Life).",
     "RESULT run: PASS (1 of 1 expectations met, 0 errors) [simulated]",
 ])
 # gap 6: @sit:=force without a key is a ground sit in RLVa

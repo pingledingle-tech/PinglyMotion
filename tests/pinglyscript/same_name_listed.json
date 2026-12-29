@@ -1,8 +1,108 @@
 {
-  "note": "A test file that lists two objects with the same name is refused: inputs and expectations name an object, so each listed object needs its own name. Rezzed copies may share a name (same_name.json).",
-  "seconds": 2,
+  "note": "Two objects with the same name in one test file, as an avatar can wear two of the same bucket (29 Dec 2026, before that it was refused). llGetObjectName, the listen filter and the sensors see one name; the log and the inputs call the second one \"Worker Bucket 2\". An input can also give the object's key.",
+  "seconds": 10,
+  "startup": "settle",
   "objects": [
-    {"name": "Worker Bucket", "position": [130, 128, 20], "file": "same_name_bucket.lsl"},
-    {"name": "Worker Bucket", "position": [132, 128, 20], "file": "same_name_bucket.lsl"}
+    {
+      "name": "Counter",
+      "position": [
+        128,
+        128,
+        20
+      ],
+      "scripts": [
+        {
+          "name": "counter",
+          "file": "same_name_counter.lsl"
+        },
+        {
+          "name": "small",
+          "source": "default { state_entry() { llSetMemoryLimit(16384); } }"
+        }
+      ]
+    },
+    {
+      "name": "Worker Bucket",
+      "position": [
+        130,
+        128,
+        20
+      ],
+      "scripts": [
+        {
+          "name": "bucket",
+          "file": "same_name_bucket.lsl"
+        },
+        {
+          "name": "touched",
+          "file": "same_name_touched.lsl"
+        }
+      ]
+    },
+    {
+      "name": "Worker Bucket",
+      "key": "c0ffee00-0000-4000-8000-00000000b002",
+      "position": [
+        132,
+        128,
+        20
+      ],
+      "scripts": [
+        {
+          "name": "bucket",
+          "file": "same_name_bucket.lsl"
+        },
+        {
+          "name": "touched",
+          "file": "same_name_touched.lsl"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "at": 1,
+      "type": "touch",
+      "object": "Counter"
+    },
+    {
+      "at": 2,
+      "type": "touch",
+      "object": "Worker Bucket"
+    },
+    {
+      "at": 3,
+      "type": "touch",
+      "object": "c0ffee00-0000-4000-8000-00000000b002"
+    }
+  ],
+  "expect": [
+    {
+      "said": "Heard 2 objects named Worker Bucket; different keys: yes"
+    },
+    {
+      "log": {
+        "type": "owner_say",
+        "object": "Worker Bucket",
+        "text": "first touched"
+      }
+    },
+    {
+      "log": {
+        "type": "owner_say",
+        "object": "Worker Bucket 2",
+        "text": "second touched"
+      }
+    },
+    {
+      "log": {
+        "type": "owner_say",
+        "object": "Worker Bucket 2",
+        "text": "different generated key: 1"
+      }
+    },
+    {
+      "no_errors": true
+    }
   ]
 }

@@ -111,7 +111,7 @@ void Interpreter::step(int line, int column)
   // where a script that works long runs on over several frames; a timer that falls due meanwhile waits in the queue
   if (m_frameSlice > 0 && m_inEvent && m_eventSteps % m_frameSlice == 0)
   {
-    m_now = qMin(m_now + SlTiming::FRAME, 1.0e7);
+    m_now = qMin(m_now + m_world.region().timing.turn(), 1.0e7);   // busy region: more than one frame until its next turn
     timerDuringSleep();
   }
   if ((m_eventSteps & 1023) == 0)
@@ -266,8 +266,11 @@ float Interpreter::nextRandom()
 
 QString Interpreter::nextKey()
 {
+  // 29 Dec 2026: every script has its own series (the second group, numbered in the order the scripts first ask for a key),
+  // so two copies of an object never make the same key, as in Second Life; a run still gives the same keys every time
+  if (m_keySeries < 0) m_keySeries = m_world.shared().keySeries++;
   ++m_keyCounter;
-  return QString("5c11ab00-0000-4000-8000-%1").arg(m_keyCounter, 12, 10, QChar('0'));
+  return QString("5c11ab00-%1-4000-8000-%2").arg(m_keySeries & 0xffff, 4, 16, QChar('0')).arg(m_keyCounter, 12, 10, QChar('0'));
 }
 
 // ---------------------------------------------------------------- the run
@@ -471,6 +474,7 @@ void Interpreter::restoreFrom(const Interpreter& o)
   m_spPeak = o.m_spPeak;
   m_rotTargets = o.m_rotTargets;
   m_nextRotTarget = o.m_nextRotTarget;
+  m_keySeries = o.m_keySeries;
   m_controls = o.m_controls;
   m_controlsAccept = o.m_controlsAccept;
   m_controlsPassOn = o.m_controlsPassOn;
@@ -648,6 +652,13 @@ void Interpreter::dispatch(const Event& event)
   if (runElapsedMs() > m_limits.maxRunWallMs) failAt("limit", runTimeText());
   beginEvent();
   m_frameSlice = (!m_lua && m_world.region().timing.frames) ? SlTiming::SLICE_STEPS : 0;
+  // 29 Dec 2026 (sltiming.h, scripts_run): in a busy region the script waits for its turn before the event starts
+  if (m_world.region().timing.busy() && event.name != "state_exit")
+  {
+    seedLateRandom();
+    m_now = qMin(m_now + m_world.region().timing.turnWait(m_lateRandom), 1.0e7);
+    timerDuringSleep();
+  }
   // Second Life: a link message or a linkset_data value that does not fit in the receiving script's
   // free memory crashes that script with a Stack-Heap Collision (step 9a)
   if (event.name == "link_message" || event.name == "linkset_data")
@@ -883,14 +894,17 @@ double Interpreter::drawTimerLate()
 {
   const SlTiming& timing = m_world.region().timing;
   if (!timing.timerLate) return 0.0;
-  if (!m_lateSeeded)
-  {
-    // the script's own stream: from the timing seed and the seed the sandbox gave its llFrand, so every script differs
-    // and every run of the same test is the same
-    m_lateRandom = SlRandom((quint64(timing.seed) << 32) ^ quint64(m_seedGiven) ^ 0x5851F42D4C957F2DULL);
-    m_lateSeeded = true;
-  }
+  seedLateRandom();
   return timing.timerLateness(m_lateRandom);
+}
+
+void Interpreter::seedLateRandom()
+{
+  if (m_lateSeeded) return;
+  // the script's own stream: from the timing seed and the seed the sandbox gave its llFrand, so every script differs
+  // and every run of the same test is the same
+  m_lateRandom = SlRandom((quint64(m_world.region().timing.seed) << 32) ^ quint64(m_seedGiven) ^ 0x5851F42D4C957F2DULL);
+  m_lateSeeded = true;
 }
 
 void Interpreter::crossRegion(double resumeAt, int changes)

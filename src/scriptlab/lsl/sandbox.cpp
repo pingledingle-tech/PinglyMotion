@@ -112,7 +112,7 @@ int Sandbox::createObject(const ObjectSpec& s, const std::vector<ScriptEntry>& s
   const bool tagObject = m_tag || m_started;
   Object o;
   o.spec = s;
-  o.name = s.name;
+  o.name = s.called.isEmpty() ? s.name : s.called;
   o.description = s.description.left(127);
   o.tagScripts = tagScripts;
   o.limits = limits;
