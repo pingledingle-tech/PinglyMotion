@@ -276,7 +276,7 @@ void Interpreter::linksetDataEvent(int action, const QString& name, const QStrin
 
 void Interpreter::changedEvent(int flags)
 {
-  if (flags & (0x100 | 0x400)) m_arrivedAt = m_now;   // CHANGED_REGION or CHANGED_TELEPORT: an arrival (llGetSPMaxMemory)
+  if (flags & (0x100 | 0x200)) m_arrivedAt = m_now;   // CHANGED_REGION or CHANGED_TELEPORT: an arrival (llGetSPMaxMemory)
   queueEvent(Event{"changed", {Value::integer(flags)}, QString(), QString()});
 }
 

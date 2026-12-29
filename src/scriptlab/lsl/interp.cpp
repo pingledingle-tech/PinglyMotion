@@ -893,15 +893,15 @@ double Interpreter::drawTimerLate()
   return timing.timerLateness(m_lateRandom);
 }
 
-void Interpreter::crossRegion(double resumeAt)
+void Interpreter::crossRegion(double resumeAt, int changes)
 {
   if (m_stopped || m_away || !std::isfinite(resumeAt)) return;
   resumeAt = qBound(0.0, resumeAt, MAX_TIME);
   m_holdUntil = qMax(m_holdUntil, resumeAt);
   m_scriptKick = resumeAt;
   m_arrivedAt = resumeAt;   // llGetSPMaxMemory shows the arrival peak (builtins_physics.cpp)
-  // CHANGED_REGION comes when the crossing is done
-  insertLater(LaterEvent{resumeAt, Event{"changed", {Value::integer(0x100)}, QString(), QString()}});
+  // CHANGED_REGION (and CHANGED_TELEPORT after a teleport) comes when the crossing is done
+  insertLater(LaterEvent{resumeAt, Event{"changed", {Value::integer(changes)}, QString(), QString()}});
 }
 
 double Interpreter::scriptTimeAt(double t) const

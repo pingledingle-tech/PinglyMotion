@@ -1,0 +1,28 @@
+{
+  "note": "OpenCollar test round 3 (19 Dec 2026): a trap with \"stays\" is left behind at a teleport and is back in reach when the owner returns; the worn object goes along.",
+  "seconds": 40,
+  "objects": [
+    {"name": "Collar", "file": "oc3_worn.lsl", "attached": 39},
+    {"name": "Trap", "file": "oc3_trap.lsl", "position": [130, 128, 20], "stays": true}
+  ],
+  "inputs": [
+    {"at": 5, "type": "chat", "channel": 7, "text": "before"},
+    {"at": 10, "type": "cross", "region": "Far Away", "teleport": true},
+    {"at": 15, "type": "chat", "channel": 7, "text": "away"},
+    {"at": 20, "type": "cross", "region": "Sandbox"},
+    {"at": 25, "type": "chat", "channel": 7, "text": "back"}
+  ],
+  "expect": [
+    {"said": "Trap heard before"},
+    {"log": {"type": "input", "input": "cross", "teleport": true, "left_behind": ["Trap"]}},
+    {"said": "Teleported to Far Away"},
+    {"no_log": {"type": "owner_say", "text": "Trap heard away"}, "note": "the trap is in another region"},
+    {"no_log": {"type": "owner_say", "text": "Trap heard worn Far Away"}},
+    {"log": {"type": "input", "input": "cross", "back_in_reach": ["Trap"]}},
+    {"said": "Crossed to Sandbox"},
+    {"said": "Trap heard worn Sandbox"},
+    {"said": "Trap heard back"},
+    {"no_log": {"type": "owner_say", "text": "Trap moved region"}, "note": "a left object gets no changed event"},
+    {"no_errors": true}
+  ]
+}
